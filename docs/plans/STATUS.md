@@ -1,0 +1,31 @@
+# Trạng thái các work package
+
+File này cho biết mỗi work package đang ở đâu, để Owner không phải mở từng pull request. Nội dung và điều kiện xong của mỗi dòng nằm ở IMP-PSIM-001, Bảng 14. Pull request của một work package sửa dòng của chính nó.
+
+Bảng 1 có mười chín dòng của R0. Cột "Trạng thái" nhận một trong bốn giá trị: Chưa bắt đầu, Đang làm, Bị chặn, Xong. "Xong" có hiệu lực khi pull request được merge. Ba cột cuối là số thật, dùng để ước lượng R1 ở R0-18; dấu "—" nghĩa là chưa có số.
+
+**Bảng 1 - Trạng thái work package của R0**
+
+| Mã | Trạng thái | Nhánh | Số phiên | Thời gian thật | Số lần làm lại |
+|---|---|---|---|---|---|
+| R0-01 Khởi tạo repo (`PSIM-9`) | Đang làm | `build/PSIM-9-add-repo-skeleton` | 1 | — | 0 |
+| R0-02 Bản pin và image (`PSIM-10`) | Chưa bắt đầu | — | — | — | — |
+| R0-03 Kiểm lại field trên bản pin (`PSIM-11`) | Chưa bắt đầu | — | — | — | — |
+| R0-04 Trace lab 3a (`PSIM-12`) | Chưa bắt đầu | — | — | — | — |
+| R0-05 Model và khung hexagonal (`PSIM-13`) | Chưa bắt đầu | — | — | — | — |
+| R0-06 Khung pipeline (`PSIM-14`) | Chưa bắt đầu | — | — | — | — |
+| R0-07 S1 Ingest và S2 Probe (`PSIM-15`) | Chưa bắt đầu | — | — | — | — |
+| R0-08 Dissection engine (`PSIM-16`) | Chưa bắt đầu | — | — | — | — |
+| R0-09 Adapter của 3a (`PSIM-17`) | Chưa bắt đầu | — | — | — | — |
+| R0-10a Công cụ của DSL (`PSIM-18`) | Chưa bắt đầu | — | — | — | — |
+| R0-10b Nội dung của 3a (`PSIM-19`) | Chưa bắt đầu | — | — | — | — |
+| R0-11 S5, S6, bind và xuất bản (`PSIM-20`) | Chưa bắt đầu | — | — | — | — |
+| R0-12 Khung frontend (`PSIM-21`) | Chưa bắt đầu | — | — | — | — |
+| R0-13 Renderer cơ bản (`PSIM-22`) | Chưa bắt đầu | — | — | — | — |
+| R0-14 Popup ba tab (`PSIM-23`) | Chưa bắt đầu | — | — | — | — |
+| R0-15 Số đo và nghiệm thu (`PSIM-24`) | Chưa bắt đầu | — | — | — | — |
+| R0-16 Khung ứng dụng và staging (`PSIM-25`) | Chưa bắt đầu | — | — | — | — |
+| R0-17 Trace lớn để đo (`PSIM-26`) | Chưa bắt đầu | — | — | — | — |
+| R0-18 Work package của R1 (`PSIM-27`) | Chưa bắt đầu | — | — | — | — |
+
+Theo Bảng 1, R0-01 mở đường cho R0-02 và R0-05. Hai step đó chạy song song được, theo Hình 7 của IMP-PSIM-001.

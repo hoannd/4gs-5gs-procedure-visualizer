@@ -1,0 +1,126 @@
+# Workspace of the Python packages and settings of all Python tools.
+# The rule IDs come from the Python Coding Convention and NC-CUDP-006.
+[project]
+name = "psim-workspace"
+version = "0.0.0"
+description = "Development workspace of PSIM"
+requires-python = ">=3.14"
+dependencies = [
+    "psim-adapters",
+    "psim-api",
+    "psim-cli",
+    "psim-core",
+    "psim-worker",
+]
+
+[dependency-groups]
+dev = [
+    "import-linter==2.18",
+    "mypy==2.5.0",
+    "pip-audit==2.10.1",
+    "pre-commit==4.7.0",
+    "pytest==9.2.0",
+    "ruff==0.17.8",
+    "shellcheck-py==0.12.0.1",
+]
+
+[tool.uv]
+package = false
+
+# tools/nas-decipher is not a member. It has its own pyproject.toml, its own
+# lock file and its own licence (SAD B.6.4).
+[tool.uv.workspace]
+members = ["packages/*", "apps/api", "apps/worker"]
+
+[tool.uv.sources]
+psim-adapters = { workspace = true }
+psim-api = { workspace = true }
+psim-cli = { workspace = true }
+psim-core = { workspace = true }
+psim-worker = { workspace = true }
+
+[tool.ruff]
+target-version = "py314"
+line-length = 80 # PY-FMT-02
+src = ["packages", "apps/api", "apps/worker", "tools/ci", "tools/naming"]
+extend-exclude = ["*.md", "*_gen.py", "tools/nas-decipher"]
+force-exclude = true
+
+[tool.ruff.lint] # PY-TOL-01
+select = [
+    "A",       # PY-NAM-04: names of built-ins
+    "ARG",     # unused parameters
+    "ASYNC",   # PY-CON-02: blocking calls in async code
+    "B",       # common faults, PY-STR-03: mutable default values
+    "BLE",     # PY-ERR-03: catch-all handlers
+    "C4",      # clear comprehensions
+    "C90",     # PY-STR-01: function that is too complex
+    "D",       # PY-STR-05: docstrings
+    "D401",    # PY.DOC.01: first line is a command
+    "DTZ",     # dates without a time zone
+    "E",       # PEP 8 errors
+    "ERA",     # code in comments
+    "F",       # Pyflakes
+    "FBT",     # boolean positional parameters
+    "G",       # PY-ERR-05: log format
+    "I",       # PY-FMT-03: order of imports
+    "LOG",     # PY-ERR-05: use of logging
+    "N",       # PY-NAM-01, PY-NAM-03: forms of names
+    "PGH004",  # noqa needs an exact code
+    "PL",      # Pylint rules, PY-STR-01, PY-STR-04
+    "PT",      # PY-TST-01, PY-TST-02: pytest style
+    "PTH",     # pathlib in place of os.path
+    "RET",     # return statements
+    "RUF",     # Ruff rules, PY-CON-02: lost tasks
+    "S",       # PY-SEC-01 to PY-SEC-10: security
+    "SIM",     # simpler code, PY-STR-08: with statement
+    "SLF",     # PY-NAM-02: use of private names
+    "T20",     # PY-ERR-05: print
+    "TID",     # relative imports and banned modules
+    "TRY",     # PY-ERR-04, PY-ERR-09: exceptions
+    "UP",      # old syntax
+    "W",       # PEP 8 warnings
+]
+ignore = [
+    "D105",   # A special method such as __repr__ has a known meaning.
+    "D107",   # The docstring of the class describes __init__.
+    "TRY003", # A long message is allowed. It gives the values (PY-ERR-01).
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/test/**" = [
+    "D",       # The name of a test is its description.
+    "PLR2004", # Tests contain expected numbers.
+    "S101",    # pytest uses assert.
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.mypy] # PY-TOL-02
+strict = true
+python_version = "3.14"
+mypy_path = ["packages", "apps/api", "apps/worker", "tools/ci", "tools/naming"]
+explicit_package_bases = true
+files = ["packages", "apps/api", "apps/worker", "tools/ci", "tools/naming"]
+warn_unreachable = true
+enable_error_code = [
+    "exhaustive-match", # PY-ERR-06
+    "ignore-without-code",
+    "possibly-undefined",
+    "redundant-expr",
+    "truthy-bool",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["packages", "apps/api", "apps/worker"]
+pythonpath = ["tools/ci", "tools/naming"]
+python_files = ["test_*.py", "it_*.py", "e2e_*.py", "bench_*.py"]
+addopts = ["-ra", "--import-mode=importlib"]
+strict = true
+filterwarnings = ["error"] # CORE-07: a warning is an error
+markers = [
+    "integration: needs a real tool or service, runs in test-integration",
+    "e2e: end-to-end test",
+    "bench: benchmark, started by a person",
+]

@@ -1,0 +1,17 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "psim-api"
+version = "0.0.0"
+description = "REST API of PSIM"
+requires-python = ">=3.14"
+dependencies = ["psim-adapters", "psim-core"]
+
+[tool.uv.sources]
+psim-adapters = { workspace = true }
+psim-core = { workspace = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["psim_api"]

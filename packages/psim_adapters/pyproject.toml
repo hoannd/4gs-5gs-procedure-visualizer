@@ -1,0 +1,25 @@
+# The import package is this directory itself (SAD B.4.3), so the wheel
+# adds the package name and the editable install adds the parent directory.
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "psim-adapters"
+version = "0.0.0"
+description = "Outbound adapters of PSIM"
+requires-python = ">=3.14"
+dependencies = ["psim-core"]
+
+[tool.uv.sources]
+psim-core = { workspace = true }
+
+[tool.hatch.build]
+dev-mode-dirs = [".."]
+
+[tool.hatch.build.targets.wheel]
+include = ["*.py"]
+exclude = ["test"]
+
+[tool.hatch.build.targets.wheel.sources]
+"" = "psim_adapters"
