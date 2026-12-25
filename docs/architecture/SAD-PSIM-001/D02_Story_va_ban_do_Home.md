@@ -1,0 +1,442 @@
+# Giải pháp kiến trúc chi tiết — Story và bản đồ Home
+
+## Document Control
+
+| Field | Value |
+|---|---|
+| Document ID | SAD-PSIM-001 |
+| Document Class | Design |
+| Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Story và bản đồ Home |
+| Version | 1.0 |
+| Status | Approved |
+| Date | 2026-12-25 |
+| Classification | Internal |
+| Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
+| Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
+| Owner | Platform Architect (Hoan) |
+| Prepared By | Author Agent (Claude) |
+| Approver | Platform Architect (Hoan) |
+| Writing Convention | Tiếng Việt kỹ thuật, câu ngắn; thuật ngữ 3GPP và tên công cụ giữ nguyên tiếng Anh |
+| Naming Convention | Long Document Structuring Method v0.1; quy tắc tên file ở `00_Khung_quan_tri.md` |
+| Revision Method | patch-don't-rewrite |
+| Part | 23 of 50 |
+| Sections In This Part | §D.2.1 đến §D.2.5 |
+| Depends On | D01 |
+| Creation Order | 21 of 50 |
+
+## Revision History
+
+| Version | Date | Author | Changes | Driver | Reviewed By |
+|---|---|---|---|---|---|
+| 0.1 | 2026-11-28 | Author Agent (Claude) | Bản nháp đầu của part | Owner instruction | — |
+| 0.2 | 2026-12-25 | Author Agent (Claude) | Ví dụ `states.yaml` và `story.yaml`; topology khớp lược đồ mới | D-2: K-05 | — |
+| 1.0 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản khi phê duyệt; nội dung part này không đổi | Owner approval 2026-12-25 | Platform Architect (Hoan) |
+
+---
+## D.2 Story và bản đồ Home
+
+Chương này mô tả phần nội dung đứng trên mọi biến thể: câu chuyện của một UE, và bản đồ kể câu chuyện đó. Màn hình Home là nơi người xem bắt đầu, theo yêu cầu FR-01. Nó cho thấy mạng trông ra sao, UE đang ở đâu, và 11 case xảy ra ở chỗ nào.
+
+Story dựa trên cấu trúc 11 case của chuỗi tài liệu về EMM của Netmanias, đã tóm lược ở SOU-PSIM-001 Mục 4. Anh đã chốt ở Q2 rằng 5GS kể lại cùng 11 case. Theo ràng buộc CR-04, dự án chỉ dùng cấu trúc đó làm tham khảo; hình vẽ, bố cục bản đồ và lời văn là của dự án.
+
+Chương có năm mục. Hai mục đầu nêu topology của 4G và của 5GS. Mục thứ ba nêu trạng thái của UE và màu. Mục thứ tư nêu hotspot, tức điểm bấm của từng case. Mục cuối xử lý RRC_INACTIVE, theo quyết định Q11.
+
+Mọi thứ trong chương là dữ liệu của Scenario Pack, ở thư mục `story/` đã nêu ở mục D.1.1. Chương E.2 mô tả cách màn hình Home vẽ dữ liệu này. Bố cục cụ thể của bản đồ ở đây là đề xuất của tôi, chờ Anh duyệt.
+
+### D.2.1 Topology hai thành phố của 4G
+
+Story cần một mạng đủ lớn để cả 11 case xảy ra, và đủ nhỏ để nhìn một lần là hiểu. Mục này nêu mạng đó cho 4G.
+
+Mạng là một PLMN phủ hai thành phố. Hình D2-1 vẽ các node và vùng. Cách đọc: mỗi khung lớn là một thành phố; mỗi khung nhỏ là một tracking area.
+
+**Hình D2-1 – Topology hai thành phố của 4G**
+
+```mermaid
+flowchart LR
+  subgraph C1["City 1"]
+    subgraph TA1["TA1"]
+      E1["eNB-1"]
+      E2["eNB-2"]
+    end
+    subgraph TA2["TA2"]
+      E3["eNB-3"]
+    end
+    subgraph TA3["TA3"]
+      E4["eNB-4"]
+    end
+    M1["MME-1"]
+    S1["S-GW-1"]
+    P1["P-GW-1"]
+    H["HSS"]
+    PC["PCRF"]
+  end
+  subgraph C2["City 2"]
+    subgraph TA4["TA4"]
+      E5["eNB-5"]
+    end
+    M2["MME-2"]
+    S2["S-GW-2"]
+    P2["P-GW-2"]
+  end
+  E1 --- M1
+  E2 --- M1
+  E3 --- M1
+  E4 --- M1
+  E1 --- E2
+  M1 --- S1
+  S1 --- P1
+  M1 --- H
+  P1 --- PC
+  E5 --- M2
+  M2 --- S2
+  S2 --- P2
+  M2 --- H
+  P2 --- PC
+  M1 --- M2
+```
+
+Theo Hình D2-1, HSS và PCRF đặt ở City 1 và phục vụ cả hai thành phố. Mỗi thành phố có một bộ MME, S-GW và P-GW riêng. Đường nối giữa hai MME là S10; nó chỉ được dùng ở case 11.
+
+Bảng D2-1 nêu lý do có mặt của từng phần tử. Cách đọc: cột "Cần cho case" cho biết phần tử đó phục vụ case nào; một phần tử không phục vụ case nào thì không nên có trên bản đồ.
+
+**Bảng D2-1 – Phần tử của bản đồ 4G và lý do có mặt**
+
+| Phần tử | Số lượng | Cần cho case |
+|---|---|---|
+| eNB-1 | 1 | 1 đến 5: nơi UE bật máy và sống phần đầu của story |
+| eNB-2, cùng TA1 | 1 | 6: đích của handover không kèm TAU |
+| eNB-3, ở TA2 | 1 | 7: đích của cell reselection bên trong TAI list |
+| eNB-4, ở TA3 | 1 | 8 và 9: vùng nằm ngoài TAI list |
+| eNB-5, ở TA4, City 2 | 1 | 11: nơi UE bật lại |
+| MME-1, S-GW-1, P-GW-1 | Mỗi loại 1 | Mọi case ở City 1 |
+| MME-2, S-GW-2, P-GW-2 | Mỗi loại 1 | 11 |
+| HSS | 1 | 1, 2d, 11 |
+| PCRF | 1 | 1, 2, 11 |
+| Đường X2 giữa eNB-1 và eNB-2 | 1 | 6b |
+
+Theo Bảng D2-1, bản đồ có năm eNB và hai bộ node lõi. Con số này là mức tối thiểu để kể đủ 11 case. Tôi không vẽ SPR, dù SOU-PSIM-001 có nhắc: không biến thể nào trong 53 biến thể có bước tới SPR.
+
+**Hành trình của UE.** UE của story, gọi là UE A, bắt đầu ở trạng thái tắt máy, trong vùng của eNB-1. Khi attach, nó nhận TAI list gồm TA1 và TA2. Bảng D2-2 nêu hành trình. Cách đọc: cột "Ở đâu" là vị trí của UE trên bản đồ khi case xảy ra.
+
+**Bảng D2-2 – Hành trình của UE A qua 11 case**
+
+| Case | Tên của 4G | Ở đâu | Điều xảy ra trên bản đồ |
+|---|---|---|---|
+| 1 | Initial Attach | eNB-1 | UE bật máy; biểu tượng đổi màu sang connected |
+| 2 | Detach | eNB-1 | UE tắt máy; đây là nhánh rẽ, sau đó story quay lại case 1 |
+| 3 | S1 Release | eNB-1 | UE ngừng dùng dữ liệu; biểu tượng sang idle |
+| 4 | Service Request | eNB-1 | UE có dữ liệu mới; biểu tượng sang connected |
+| 5 | Periodic TAU | eNB-1 | UE đang idle, báo còn sống; biểu tượng nháy rồi về idle |
+| 6 | Handover không kèm TAU | eNB-1 sang eNB-2 | UE đang connected di chuyển trong TA1 |
+| 7 | Cell reselection không kèm TAU | eNB-2 sang eNB-3 | UE đang idle di chuyển sang TA2, vẫn trong TAI list |
+| 8 | Handover kèm TAU | eNB-3 sang eNB-4 | UE đang connected ra khỏi TAI list; TAI list mới gồm TA3 |
+| 9 | Cell reselection kèm TAU | eNB-4 sang eNB-3 | UE đang idle ra khỏi TAI list mới |
+| 10 | Rời sang thành phố khác | Rời City 1 | UE ra khỏi vùng phủ; mạng xoá đăng ký |
+| 11 | Initial Attach ở thành phố khác | eNB-5 | UE bật lại ở City 2, với GUTI cũ |
+
+Theo Bảng D2-2, story là một đường đi có một nhánh rẽ ở case 2. Vị trí cụ thể của từng case, ví dụ handover từ eNB-1 sang eNB-2, là lựa chọn của tôi để bản đồ kể được chuyện bằng ít eNB nhất. Anh có thể đổi mà không ảnh hưởng tới biến thể nào: file biến thể không chứa tên eNB của bản đồ.
+
+File `topology-4g.yaml` ghi ba thứ: node, vùng và hành trình. Lược đồ của file nằm ở mục Z.2.10. Ví dụ rút gọn:
+
+```yaml
+generation: 4g
+grid: {cols: 12, rows: 6}
+areas:
+  - {key: city1, label: City 1, cells: [0, 0, 8, 6]}
+  - {key: ta1,   label: TA1,    cells: [0, 3, 3, 6], parent: city1}
+nodes:
+  - {key: enb1, lifeline: enb, label: eNB-1, at: [1, 4], area: ta1}
+  - {key: mme1, lifeline: mme, label: MME-1, at: [4, 1], area: city1}
+links:
+  - {from: enb1, to: mme1, interface: S1-MME}
+  - {from: enb1, to: enb2, interface: X2}
+ue:
+  start: {at: enb1, state: {emm: EMM-DEREGISTERED, ecm: ECM-IDLE, rrc: RRC-IDLE}}
+  tai_list: [ta1, ta2]
+```
+
+Vị trí được ghi theo ô lưới, không theo điểm ảnh. Màn hình Home tự co giãn lưới theo kích thước cửa sổ. Trường `lifeline` nối node của bản đồ với từ vựng ở mục D.1.3, để một node trên bản đồ và một lifeline trên diagram dùng cùng tên và cùng biểu tượng.
+
+### D.2.2 Topology của 5GS
+
+Bản đồ 5GS kể cùng câu chuyện trên cùng địa lý. Mục này nêu điểm giữ nguyên và điểm đổi.
+
+Nguyên tắc: hai thành phố, bốn vùng và năm trạm giữ nguyên vị trí. Người xem bật công tắc 4G và 5GS thấy cùng một bản đồ với các node khác tên. Cách này giúp so sánh: cùng một chỗ trên màn hình, MME thành AMF.
+
+Hình D2-2 vẽ topology của 5GS. Cách đọc: giống Hình D2-1; khung "SBI" gom các network function nói chuyện với nhau qua giao diện dịch vụ.
+
+**Hình D2-2 – Topology của 5GS**
+
+```mermaid
+flowchart LR
+  subgraph C1["City 1"]
+    subgraph RA["Registration Area: TA1 và TA2"]
+      G1["gNB-1"]
+      G2["gNB-2"]
+      G3["gNB-3"]
+    end
+    subgraph T3["TA3"]
+      G4["gNB-4"]
+    end
+    subgraph SB1["SBI của City 1"]
+      A1["AMF-1"]
+      SM1["SMF-1"]
+      UD["UDM"]
+      AU["AUSF"]
+      PF["PCF"]
+      NR["NRF"]
+    end
+    U1["UPF-1"]
+  end
+  subgraph C2["City 2"]
+    subgraph T4["TA4"]
+      G5["gNB-5"]
+    end
+    subgraph SB2["SBI của City 2"]
+      A2["AMF-2"]
+      SM2["SMF-2"]
+    end
+    U2["UPF-2"]
+  end
+  G1 --- A1
+  G2 --- A1
+  G3 --- A1
+  G4 --- A1
+  G1 --- G2
+  G1 --- U1
+  SM1 --- U1
+  G5 --- A2
+  G5 --- U2
+  SM2 --- U2
+  SB1 --- SB2
+```
+
+Theo Hình D2-2, các network function của một thành phố không được nối từng đôi. Chúng nằm trong một khung SBI. Đây là cách vẽ đúng với kiến trúc dịch vụ của 5GC, và giữ cho bản đồ không rối. Chỉ ba loại đường được vẽ riêng: N2 từ gNB tới AMF, N3 từ gNB tới UPF, và N4 từ SMF tới UPF.
+
+Bảng D2-3 đặt phần tử của hai bản đồ cạnh nhau. Cách đọc: mỗi dòng là một vị trí trên bản đồ; cột cuối nêu điểm khác đáng chú ý.
+
+**Bảng D2-3 – Phần tử tương ứng giữa bản đồ 4G và bản đồ 5GS**
+
+| Bản đồ 4G | Bản đồ 5GS | Điểm khác |
+|---|---|---|
+| eNB-1 đến eNB-5 | gNB-1 đến gNB-5 | Cùng vị trí |
+| TA1 đến TA4 | TA1 đến TA4 | Cùng vùng |
+| TAI list gồm TA1 và TA2 | Registration Area gồm TA1 và TA2 | Đổi tên gọi |
+| MME-1, MME-2 | AMF-1, AMF-2 | Phần quản lý phiên tách sang SMF |
+| S-GW và P-GW, phần control plane | SMF-1, SMF-2 | Một node thay cho hai |
+| S-GW và P-GW, phần user plane | UPF-1, UPF-2 | Một node thay cho hai |
+| HSS | UDM và AUSF | Xác thực tách thành node riêng |
+| PCRF | PCF | Thêm chính sách về truy nhập và di động |
+| Không có | NRF | Chỉ hiện khi người xem bật; mặc định ẩn |
+| Đường X2 | Đường Xn | Cùng vị trí |
+| Đường S10 giữa hai MME | Khung SBI nối hai thành phố | Chuyển UE context đi trên SBI |
+
+Theo Bảng D2-3, phần lớn ánh xạ là một-một. Hai chỗ lệch là phần lõi gói: 4G có hai node cho mỗi mặt phẳng, 5GS có một. Bảng này cũng là dữ liệu: màn hình Home dùng nó để giữ vị trí của node khi chuyển công tắc, và chế độ so sánh ở mục E.3.7 dùng nó để đặt lifeline cạnh nhau.
+
+Hành trình của UE ở 5GS giống Bảng D2-2, với tên procedure của 5GS. Có một điểm khác về nội dung, đã ghi ở Bảng A5-3: case 1 của 5GS gồm hai biến thể P1, là 1a cho đăng ký và 1b cho phiên dữ liệu đầu tiên. Hotspot của case 1 trên bản đồ 5GS vì vậy mở ra hai bước của story thay vì một.
+
+### D.2.3 Trạng thái UE và mã màu
+
+Biểu tượng của UE trên bản đồ đổi theo trạng thái. Đây là cách story cho thấy kết quả của mỗi case mà không cần mở diagram. Mục này nêu các trạng thái, cách chuyển giữa chúng, và cách hiển thị.
+
+Ở 4G, story dùng ba tổ hợp của ba chiều trạng thái ở Bảng D1-6. Hình D2-3 vẽ các tổ hợp và các case gây chuyển. Cách đọc: mỗi ô là một tổ hợp; số trên mũi tên là số case.
+
+**Hình D2-3 – Trạng thái của UE và các case gây chuyển, ở 4G**
+
+```mermaid
+stateDiagram-v2
+  state "Off: EMM-DEREGISTERED" as OFF
+  state "Connected: EMM-REGISTERED, ECM-CONNECTED" as CON
+  state "Idle: EMM-REGISTERED, ECM-IDLE" as IDL
+  [*] --> OFF
+  OFF --> CON : case 1 và 11
+  CON --> OFF : case 2 và 10
+  IDL --> OFF : case 2 và 10
+  CON --> IDL : case 3
+  IDL --> CON : case 4
+  IDL --> IDL : case 5, 7 và 9
+  CON --> CON : case 6 và 8
+```
+
+Theo Hình D2-3, mỗi case là một cạnh của đồ thị. Hình này cũng là một phép kiểm. Mục D.1.5 đã nêu phép kiểm bên trong một biến thể: các bước đổi trạng thái phải dẫn từ `before` tới `after`. Phép kiểm ở mức story thêm một điều: cặp `before` và `after` của mỗi biến thể phải là một cạnh của đồ thị này, mang đúng số case của biến thể. Một biến thể của case 3 mà có `after` là connected sẽ bị báo lỗi khi build.
+
+Case 5 và case 9 là vòng tự nối trên trạng thái idle, nhưng UE có sang connected trong chốc lát. Hành vi đó nằm bên trong biến thể, qua các step loại `state`; đồ thị của story chỉ ghi điểm đầu và điểm cuối.
+
+File `states.yaml` khai các tổ hợp và cách hiển thị. Lược đồ của file nằm ở mục Z.2.10. Bảng D2-4 nêu đề xuất. Cách đọc: mỗi trạng thái có ba dấu hiệu, để người không phân biệt được màu vẫn đọc được.
+
+**Bảng D2-4 – Trạng thái của UE và cách hiển thị**
+
+| Khoá | Tổ hợp ở 4G | Tổ hợp ở 5GS | Màu | Hình dạng | Nhãn |
+|---|---|---|---|---|---|
+| `off` | EMM-DEREGISTERED | RM-DEREGISTERED | Xám | Viền đứt, không tô | Off |
+| `connected` | EMM-REGISTERED, ECM-CONNECTED, RRC-CONNECTED | RM-REGISTERED, CM-CONNECTED, RRC_CONNECTED | Xanh lá | Tô đặc, có sóng | Connected |
+| `idle` | EMM-REGISTERED, ECM-IDLE, RRC-IDLE | RM-REGISTERED, CM-IDLE, RRC_IDLE | Xanh dương | Tô đặc, không có sóng | Idle |
+| `inactive` | Không có | RM-REGISTERED, CM-CONNECTED, RRC_INACTIVE | Tím | Tô nửa, có sóng nét đứt | Inactive |
+
+Theo Bảng D2-4, màu không bao giờ là dấu hiệu duy nhất. Hình dạng và nhãn chữ lặp lại cùng thông tin. Đây là điều kiện của yêu cầu QR-09 về accessibility. Mã màu cụ thể thuộc theme của giao diện, ở mục E.1.5; `states.yaml` chỉ ghi tên màu theo vai trò.
+
+Đoạn dưới đây là bốn dòng của Bảng D2-4 ở dạng file:
+
+```yaml
+states:
+  off:
+    label: "Off"
+    color: state-off
+    shape: dashed_outline
+    when: {4g: {emm: EMM-DEREGISTERED}, 5g: {rm: RM-DEREGISTERED}}
+  connected:
+    label: Connected
+    color: state-connected
+    shape: solid_wave
+    when:
+      4g: {emm: EMM-REGISTERED, ecm: ECM-CONNECTED, rrc: RRC-CONNECTED}
+      5g: {rm: RM-REGISTERED, cm: CM-CONNECTED, rrc: RRC_CONNECTED}
+  idle:
+    label: Idle
+    color: state-idle
+    shape: solid
+    when:
+      4g: {emm: EMM-REGISTERED, ecm: ECM-IDLE, rrc: RRC-IDLE}
+      5g: {rm: RM-REGISTERED, cm: CM-IDLE, rrc: RRC_IDLE}
+  inactive:
+    label: Inactive
+    color: state-inactive
+    shape: half_wave
+    when:
+      5g: {rm: RM-REGISTERED, cm: CM-CONNECTED, rrc: RRC_INACTIVE}
+```
+
+Trong file, `color` là tên token của theme, không phải mã màu, và `shape` nhận một trong bốn giá trị ứng với cột "Hình dạng". Trạng thái `inactive` chỉ có khoá `5g`, vì 4G không có tổ hợp này.
+
+Cùng các khoá này được dùng ở ba nơi: biểu tượng UE trên bản đồ, dải before và after của màn hình Scenario, và badge trạng thái trên lifeline. Người xem học bộ ký hiệu một lần.
+
+### D.2.4 Hotspot của case và điều hướng
+
+Hotspot là điểm bấm của một case trên bản đồ. Mục này nêu hotspot chứa gì, và đường đi từ bản đồ tới một diagram.
+
+Mỗi case có một hotspot, đặt tại nơi case xảy ra theo Bảng D2-2. Hotspot là một nhãn có số và tên case, ví dụ "3 S1 Release". Với case có di chuyển, hotspot nằm trên mũi tên giữa hai trạm. Ví dụ trong file topology:
+
+```yaml
+points:
+  - {key: edge-city1, at: [8, 4]}     # một điểm trên đường đi, không phải node
+hotspots:
+  - {case: 3, at: enb1, label: S1 Release}
+  - {case: 6, path: [enb1, enb2], label: Handover}
+  - {case: 10, path: [enb3, edge-city1], label: Move to Another City}
+```
+
+Hình D2-4 vẽ đường điều hướng. Cách đọc: đi từ trên xuống; hình thoi là điểm rẽ theo số biến thể của case.
+
+**Hình D2-4 – Điều hướng từ bản đồ Home tới màn hình Scenario**
+
+```mermaid
+flowchart TD
+  H["Bản đồ Home, ở chế độ 4G hoặc 5GS"]
+  K["Người xem bấm hotspot của một case"]
+  P["Bảng của case: mô tả tình huống, trạng thái trước và sau, danh sách biến thể"]
+  Q{"Case có một biến thể?"}
+  V["Người xem chọn biến thể"]
+  S["Màn hình Scenario của biến thể, ở màn hình đầu tiên"]
+  B["Nút quay lại: về bản đồ, hotspot đó còn được chọn"]
+  H --> K
+  K --> P
+  P --> Q
+  Q -->|"Có"| S
+  Q -->|"Không"| V
+  V --> S
+  S --> B
+  B --> H
+```
+
+Theo Hình D2-4, luôn có một bảng của case ở giữa bản đồ và diagram. Bảng này ngắn. Nó cho người xem ngữ cảnh trước khi thấy một diagram dài: UE đang ở đâu, vì sao procedure này chạy, và nó kết thúc ở trạng thái nào. Với case có một biến thể, bảng có một nút duy nhất để mở diagram.
+
+Bảng D2-5 nêu những gì bảng của case hiện cho mỗi biến thể. Cách đọc: cột "Nguồn" là nơi dữ liệu đến từ.
+
+**Bảng D2-5 – Thông tin của một biến thể trong bảng của case**
+
+| Thông tin | Ví dụ | Nguồn |
+|---|---|---|
+| Tên và mô tả ngắn | "S1 Release do eNB khởi tạo" | `title` và `summary` của biến thể |
+| Luồng chính hay luồng phụ | Biến thể P1 đứng đầu và được đánh dấu là luồng của story | `scope` |
+| Trạng thái trước và sau | Connected sang Idle | `before`, `after` |
+| Số màn hình | 1 | Số phần tử của `screens` |
+| Tình trạng bằng chứng | "Có trace: 5 trên 6 bước có gói" hoặc "Chưa có trace" | `evidence/index.json` |
+| Nhãn nhóm | "RRC_INACTIVE", khi có | Biến thể thuộc nhóm ở mục D.2.5 |
+
+Theo Bảng D2-5, tình trạng bằng chứng hiện ngay ở bảng của case. Người xem biết trước biến thể nào có popup mở được. Giá trị `scope` không được hiện bằng chữ P1, P2, P3; đó là thuật ngữ của kế hoạch làm việc. Người xem chỉ thấy biến thể nào thuộc luồng của story.
+
+Ngoài việc bấm hotspot, Home có một chế độ "đi theo story". Ở chế độ này, người xem bấm tới và lui; bản đồ đi qua các case theo thứ tự của Bảng D2-2, di chuyển biểu tượng UE và đổi màu của nó. Mỗi chặng có nút mở biến thể P1 của case đó. Chế độ này phục vụ đào tạo: người hướng dẫn kể cả câu chuyện trong vài phút trước khi đi sâu vào một case.
+
+Thứ tự của story được khai trong `story.yaml`, dưới dạng một danh sách chặng. Nhánh rẽ ở case 2 được khai tường minh: sau case 2, story có một chặng quay lại case 1, để phép kiểm trạng thái ở Hình D2-3 đi qua được. Ví dụ rút gọn, theo lược đồ ở mục Z.2.10:
+
+```yaml
+cases:
+  - no: 1
+    title: {4g: Initial Attach, 5g: Initial Registration}
+    story: UE A bật máy trong vùng của eNB-1 và đăng ký vào mạng lần đầu.
+  - no: 2
+    title: {4g: Detach, 5g: Deregistration}
+    story: UE A tắt máy. Mạng xoá trạng thái đăng ký của nó.
+  - no: 3
+    title: {4g: S1 Release, 5g: AN Release}
+    story: UE A ngừng dùng dữ liệu một lúc. Trạm gốc xin giải phóng kết nối.
+journey:
+  - {case: 1, variants: {4g: [4g/1a], 5g: [5g/1a, 5g/1b]}}
+  - {case: 2, variants: {4g: [4g/2a], 5g: [5g/2a]}}
+  - {case: 1, note: UE A bật máy lại; story quay về luồng chính}
+  - {case: 3, variants: {4g: [4g/3a], 5g: [5g/3a]}}
+exceptions:
+  - {variant: 4g/5b, reason: "Nhánh phụ: periodic TAU có Active Flag kết thúc ở connected"}
+```
+
+File có ba phần. `cases` giữ tiêu đề và lời kể của từng case. `journey` là danh sách chặng; một case có thể xuất hiện nhiều lần. `exceptions` khai các biến thể có cạnh trạng thái nằm ngoài đồ thị, kèm lý do, để phép kiểm ở Bảng D6-3 không báo lỗi.
+
+### D.2.5 RRC_INACTIVE trên bản đồ
+
+Anh đã chốt ở Q11 rằng RRC_INACTIVE có màn hình riêng. Bốn biến thể 3c, 4c, 4d và 7b thuộc nhóm này. Mục này nêu cách nhóm đó xuất hiện trên bản đồ, vốn kể một story không có RRC_INACTIVE.
+
+Giải pháp là không thêm case thứ 12. Story vẫn có 11 case. RRC_INACTIVE xuất hiện như một lối rẽ ở ba case đã có. Hình D2-5 vẽ đồ thị trạng thái của 5GS, có thêm trạng thái thứ tư. Cách đọc: giống Hình D2-3; nhãn trên mũi tên nét mới là mã biến thể.
+
+**Hình D2-5 – Trạng thái của UE ở 5GS, có RRC_INACTIVE**
+
+```mermaid
+stateDiagram-v2
+  state "Off" as OFF
+  state "Connected" as CON
+  state "Idle" as IDL
+  state "Inactive: CM-CONNECTED, RRC_INACTIVE" as INA
+  [*] --> OFF
+  OFF --> CON : case 1 và 11
+  CON --> OFF : case 2 và 10
+  IDL --> OFF : case 2 và 10
+  CON --> IDL : case 3, biến thể 3a và 3b
+  IDL --> CON : case 4, biến thể 4a và 4b
+  IDL --> IDL : case 5, 7a và 9
+  CON --> CON : case 6 và 8
+  CON --> INA : case 3, biến thể 3c
+  INA --> CON : case 4, biến thể 4c và 4d
+  INA --> INA : case 7, biến thể 7b
+```
+
+Theo Hình D2-5, trạng thái inactive song song với idle: UE vào nó từ connected, ra khỏi nó về connected, và có thể đổi cell khi đang ở trong nó. Ba case 3, 4 và 7 vì vậy có hai nhánh ở 5GS: nhánh qua idle và nhánh qua inactive.
+
+Bảng D2-6 nêu cách bản đồ thể hiện nhóm này. Cách đọc: mọi dòng chỉ áp dụng khi công tắc ở 5GS.
+
+**Bảng D2-6 – RRC_INACTIVE trên bản đồ Home của 5GS**
+
+| Phần tử | Cách thể hiện |
+|---|---|
+| Hotspot của case 3, 4 và 7 | Có thêm một dấu nhỏ màu của trạng thái inactive, báo rằng case có biến thể RRC_INACTIVE |
+| Bảng của case | Các biến thể RRC_INACTIVE nằm trong một nhóm riêng, có tiêu đề và một câu giải thích trạng thái này |
+| Biểu tượng UE | Dùng dòng `inactive` của Bảng D2-4 khi người xem đang ở nhánh inactive |
+| RAN-based Notification Area | Một vùng viền đứt bao gNB-1 và gNB-2, bật và tắt được; mặc định tắt |
+| Chế độ đi theo story | Đi theo nhánh idle; có một nút "xem nhánh RRC_INACTIVE" ở case 3 |
+| Bản đồ 4G | Không có phần tử nào ở trên |
+
+Theo Bảng D2-6, vùng RNA là phần tử duy nhất được thêm vào bản đồ. Nó cần cho biến thể 7b: UE ở trạng thái inactive đổi cell, và việc có báo cho mạng hay không phụ thuộc cell mới nằm trong hay ngoài RNA. Tôi đặt RNA gồm gNB-1 và gNB-2, để việc đi từ gNB-2 sang gNB-3 ở case 7 ra khỏi RNA và gây RNA Update.
+
+Có một điểm về tính trung thực của story cần nói rõ. Nhánh inactive không có trong tài liệu gốc về 11 case; nó là phần mở rộng của dự án cho 5GS. Bảng của case ghi điều đó bằng một câu, để người xem không nghĩ rằng story 4G thiếu một phần.
+
+Mục A.5.6 và mục C.7.3 đã ghi một giới hạn: trace mạng lõi thấy rất ít về RRC_INACTIVE. Trên bản đồ, điều này thành một hệ quả thấy được: các biến thể của nhóm này thường hiện "Chưa có trace" hoặc có ít bước có gói. Đó là thông tin đúng, và bảng của case có một dòng giải thích lý do.
+
+Tóm lại, story là một hành trình của một UE qua hai thành phố, khai bằng dữ liệu: topology, đồ thị trạng thái và danh sách chặng. Bản đồ 5GS giữ nguyên địa lý của bản đồ 4G và thêm một trạng thái. Đồ thị trạng thái vừa là thứ người xem thấy, vừa là phép kiểm cho nội dung. Chương D.5 tiếp theo, theo thứ tự tạo, mô tả Message Spec Catalog, nguồn của tab Spec trong popup.
