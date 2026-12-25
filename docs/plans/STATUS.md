@@ -8,7 +8,7 @@ Bảng 1 có mười chín dòng của R0. Cột "Trạng thái" nhận một tr
 
 | Mã | Trạng thái | Nhánh | Số phiên | Thời gian thật | Số lần làm lại |
 |---|---|---|---|---|---|
-| R0-01 Khởi tạo repo (`PSIM-9`) | Đang làm | `build/PSIM-9-add-repo-skeleton` | 1 | — | 0 |
+| R0-01 Khởi tạo repo (`PSIM-9`) | Xong | `build/PSIM-9-add-repo-skeleton` | 1 | — | 0 |
 | R0-02 Bản pin và image (`PSIM-10`) | Chưa bắt đầu | — | — | — | — |
 | R0-03 Kiểm lại field trên bản pin (`PSIM-11`) | Chưa bắt đầu | — | — | — | — |
 | R0-04 Trace lab 3a (`PSIM-12`) | Chưa bắt đầu | — | — | — | — |
