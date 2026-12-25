@@ -2,7 +2,7 @@
 
 PSIM is a web application that replays one day of a mobile phone (UE) in 4G EPS and 5GS networks. It shows each procedure as a sequence diagram. When the user selects a message, PSIM shows the real packet from a trace and the structure in the 3GPP specification. PSIM explains recorded traffic. It is not a network simulator.
 
-The project is in stage 0 (preparation). There is no product code yet.
+The project is in stage 1 (R0, the walking skeleton). The packages are empty frames now. `docs/plans/STATUS.md` shows the state of each work package.
 
 ## Where to find things
 
@@ -14,11 +14,26 @@ Table 1 shows the first documents to read. The documents are in Vietnamese.
 |---|---|
 | What do we build, and why this way? | `docs/architecture/SAD-PSIM-001/` |
 | How do we implement it with Claude Code? | `docs/design/IMP-PSIM-001/` |
-| What is the next step? | `docs/plans/` |
+| What is the next step? | `docs/plans/`, first `STATUS.md` |
 | Which names and code rules do we use? | `docs/standards/` |
 | Where do we not follow a rule, and why? | `docs/exceptions/` |
 
 If two documents in Table 1 give different names, the PSIM profile in `docs/standards/` is correct.
+
+## Development
+
+You need `uv`, `make` and Git. `uv` installs Python 3.14. Table 2 shows the first commands.
+
+**Table 2 - First commands**
+
+| Command | Purpose |
+|---|---|
+| `make setup` | Install the locked packages and the Git hooks |
+| `make check` | Run format, lint, types, import rules and unit tests |
+| `make help` | Show all commands that work today |
+| `tools/cloud/setup_cloud_environment.sh` | Rebuild the environment in a Claude Code cloud session |
+
+The commands in Table 2 are the same ones that the CI runs. A command of a later work package stops with an error that names the package. Development of R0 happens in cloud sessions; `docs/exceptions/EXC-013_Cloud_Development_Environment.md` gives the reason and the limits.
 
 ## Risk profile
 
