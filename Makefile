@@ -6,7 +6,8 @@ SHELL := bash
 MAKEFLAGS += --no-print-directory
 
 UV_RUN := uv run --locked
-SHELL_SCRIPTS := $(wildcard .claude/hooks/*.sh tools/*/*.sh)
+SHELL_SCRIPTS := $(wildcard .claude/hooks/*.sh tools/*/*.sh \
+  lab/*.sh lab/*/*.sh lab/images/*/*.sh)
 
 .PHONY: help
 help: ## Show the commands

@@ -19,13 +19,18 @@ mount -o remount,rw /
 hostname psim-lab
 ip link set lo up
 
+# shellcheck disable=SC2013  # the command line is a list of words
 for word in $(cat /proc/cmdline); do
   case $word in lab_*=*) export "${word?}" ;; esac
 done
+: "${lab_repo:?}" "${lab_out:?}" "${lab_job:?}"
 mount -t hostfs -o "$lab_repo" none /host/repo
 mount -t hostfs -o "$lab_out" none /host/out
 
 status=1
+# srsENB counts time in radio frames, and the radio is about 40 times slower
+# than real time here. One second of radio time is 40 seconds.
+export LAB_ENB_INACTIVITY_MS=1000
 exec > >(tee -a /host/out/console.log) 2>&1
 dockerd > /host/out/dockerd.log 2>&1 &
 for _ in $(seq 120); do

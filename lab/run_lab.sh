@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2329  # wait_for and the trap call the functions
+#
 # Run one lab from the start to the end, and check it.
 # Usage: run_lab.sh <4g|5g> <output directory>
 #
@@ -22,7 +24,7 @@ compose=(docker compose -f "$here/$gen/compose.yaml" --profile ue)
 
 if [[ $gen == 4g ]]; then
   dn=10.40.1.100 tun=tun_srsue
-  ran_ready='mme:eNB-S1 accepted' idle_log='mme:UE Context Release \[Action:2\]'
+  ran_ready='mme:eNB-S1 accepted' idle_log='mme:Number of eNB-UEs is now 0'
   detach_log='mme:Detach request'
   protocols='s1ap gtpv2 diameter pfcp'
 else
@@ -60,9 +62,10 @@ wait_for() {
   note "ok: $what"
 }
 
-# has_log <service>:<pattern>
-has_log() { "${compose[@]}" logs --no-color "${1%%:*}" 2>&1 | grep -q -- "${1#*:}"; }
-has_address() { "${compose[@]}" exec -T ue ip -4 addr show "$tun" | grep -q inet; }
+# has_log <service>:<pattern>. grep reads to the end: "grep -q" stops early,
+# and then "docker compose logs" fails and pipefail gives a wrong result.
+has_log() { "${compose[@]}" logs --no-color "${1%%:*}" 2>&1 | grep -- "${1#*:}" > /dev/null; }
+has_address() { [[ "$("${compose[@]}" exec -T ue ip -4 addr show "$tun")" == *inet* ]]; }
 ue_ping() { "${compose[@]}" exec -T ue ping -I "$tun" -W 5 "$@"; }
 
 rm -f "$LAB_OUT/actions.txt" "$LAB_OUT/$trace"
@@ -88,7 +91,7 @@ else
   "${compose[@]}" exec -T gnb sh -c \
     'nr-cli "$(nr-cli --dump | head -n 1)" --exec "ue-release 1"'
 fi
-wait_for 90 "UE idle" has_log "$idle_log"
+wait_for 240 "UE idle" has_log "$idle_log"
 
 note "4a: ping from the idle UE"
 ue_ping -c 4 "$dn" | tee "$LAB_OUT/ping_from_idle.txt"
@@ -104,10 +107,11 @@ sleep 3
 
 note "stop the capture"
 "${compose[@]}" stop capture
-sha256sum "$LAB_OUT/$trace" | tee "$LAB_OUT/$trace.sha256"
+chmod a+r "$LAB_OUT/$trace"
+(cd "$LAB_OUT" && sha256sum "$trace") | tee "$LAB_OUT/$trace.sha256"
 
 decode_as=()
-if [[ $gen == 5g ]]; then decode_as=(-d tcp.port==7777,http2); fi
+if [[ $gen == 5g ]]; then decode_as=(-d "tcp.port==7777,http2"); fi
 missing=0
 for protocol in $protocols; do
   count="$(docker run --rm -v "$LAB_OUT:/out:ro" psim-lab/capture:0.1.0 \

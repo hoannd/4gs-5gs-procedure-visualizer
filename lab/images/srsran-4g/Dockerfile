@@ -21,9 +21,12 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive \
     apt-get install -y --no-install-recommends \
       iproute2 iputils-ping libboost-program-options1.83.0 \
       libconfig++9v5 libfftw3-single3 libmbedcrypto7t64 libsctp1 libzmq5 \
+      procps \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=build /src/build/srsenb/src/srsenb /src/build/srsue/src/srsue /usr/local/bin/
 COPY --from=build /src/srsenb/rb.conf.example /etc/srsran/rb.conf
 COPY --from=build /src/srsenb/rr.conf.example /etc/srsran/rr.conf
 COPY --from=build /src/srsenb/sib.conf.example /etc/srsran/sib.conf
 RUN ! ldd /usr/local/bin/srsenb /usr/local/bin/srsue | grep "not found"
+COPY srsran-4g/plan_fft.sh /usr/local/bin/
+RUN HOME=/root sh /usr/local/bin/plan_fft.sh
