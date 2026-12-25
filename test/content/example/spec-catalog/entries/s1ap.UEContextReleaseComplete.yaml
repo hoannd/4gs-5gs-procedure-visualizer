@@ -1,0 +1,23 @@
+# Example only: a person must compare the IEs with the spec.
+schema_version: 1
+spec_key: s1ap.UEContextReleaseComplete
+protocol: s1ap
+name: UE CONTEXT RELEASE COMPLETE
+release: Rel-19
+direction: eNB to MME
+source: {doc: TS 36.413, version: 19.0.0, kind: manual}
+ies:
+  - id: MME-UE-S1AP-ID
+    name: MME UE S1AP ID
+    presence: M
+    attrs: {ie_id: 0}
+    field_hints: [s1ap.MME_UE_S1AP_ID]
+  - id: eNB-UE-S1AP-ID
+    name: eNB UE S1AP ID
+    presence: M
+    attrs: {ie_id: 8}
+    field_hints: [s1ap.ENB_UE_S1AP_ID]
+generated:
+  tool_rev: manual
+  at: '2026-12-25T00:00:00Z'
+  reviewed: false

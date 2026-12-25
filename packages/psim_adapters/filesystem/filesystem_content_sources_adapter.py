@@ -7,7 +7,9 @@ from typing import Any
 from pydantic import JsonValue
 from ruamel.yaml import YAML
 from ruamel.yaml.comments import CommentedMap, CommentedSeq
+from ruamel.yaml.composer import Composer
 from ruamel.yaml.error import MarkedYAMLError, YAMLError
+from ruamel.yaml.events import AliasEvent
 
 from psim_core.authoring.source_document import (
     ContentSyntaxError,
@@ -44,14 +46,35 @@ class FilesystemContentSourcesAdapter:
             data = (self._root / path).read_bytes()
         except FileNotFoundError:
             raise NotFoundError(f"no content file {path}") from None
-        value, lines = _parse(data)
+        value, lines = parse_content(data)
         return SourceDocument(path, value, lines)
 
 
-def _parse(data: bytes) -> tuple[JsonValue, dict[Location, int]]:
+class _NoAliasComposer(Composer):
+    """Stop at the first alias.
+
+    D.1.1 wants a copy in the text. A few aliases can also make a document
+    of any size, and the loader turns a value inside itself into null.
+    """
+
+    def compose_node(self, parent: Any, index: Any) -> Any:
+        if self.parser.check_event(AliasEvent):
+            line = self.parser.peek_event().start_mark.line + 1
+            raise ContentSyntaxError("a YAML alias is not allowed", line)
+        return super().compose_node(parent, index)
+
+
+def parse_content(data: bytes) -> tuple[JsonValue, dict[Location, int]]:
+    """Return the data of a YAML text, and the line of each value.
+
+    Raises:
+        ContentSyntaxError: The text is not YAML 1.2, or it has a value that
+            JSON does not have, or an alias.
+    """
     # Only this loader keeps the line of each value. It makes no object of
     # a class that the file names, so it is as safe as the safe loader.
     loader = YAML(typ="rt")
+    loader.Composer = _NoAliasComposer
     try:
         document = loader.load(data)
     except MarkedYAMLError as err:
@@ -67,7 +90,7 @@ def _parse(data: bytes) -> tuple[JsonValue, dict[Location, int]]:
     except RecursionError:
         raise ContentSyntaxError("the data is nested too deep", 1) from None
     lines: dict[Location, int] = {}
-    return _convert(document, (), 1, lines, set()), lines
+    return _convert(document, (), 1, lines), lines
 
 
 def _convert(
@@ -75,16 +98,9 @@ def _convert(
     location: Location,
     line: int,
     lines: dict[Location, int],
-    seen: set[int],
 ) -> JsonValue:
     """Return plain data, and write the line of each value into `lines`."""
     lines[location] = line
-    if isinstance(value, (CommentedMap, CommentedSeq)):
-        # An alias gives the same object again. D.1.1 wants a copy in the
-        # text, and a few aliases can also make a document of any size.
-        if id(value) in seen:
-            raise ContentSyntaxError("a YAML alias is not allowed", line)
-        seen.add(id(value))
     if isinstance(value, CommentedMap):
         if value.merge:
             raise ContentSyntaxError("a YAML merge key is not allowed", line)
@@ -96,7 +112,7 @@ def _convert(
                     f"put the key {key} in quotes", item_line
                 )
             result[str(key)] = _convert(
-                item, (*location, str(key)), item_line, lines, seen
+                item, (*location, str(key)), item_line, lines
             )
         return result
     if isinstance(value, CommentedSeq):
@@ -106,7 +122,6 @@ def _convert(
                 (*location, index),
                 value.lc.item(index)[0] + 1,
                 lines,
-                seen,
             )
             for index, item in enumerate(value)
         ]

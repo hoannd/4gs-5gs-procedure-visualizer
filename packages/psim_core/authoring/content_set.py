@@ -229,8 +229,16 @@ def _find_contract(path: PurePosixPath) -> type[BaseModel] | None:
 def _list_contract_issues(
     document: SourceDocument, err: ValidationError
 ) -> Iterator[ContentIssue]:
-    for error in err.errors(include_url=False, include_input=False):
+    errors = err.errors(include_url=False, include_input=False)
+    places = [error["loc"] for error in errors]
+    for error in errors:
         location = error["loc"]
+        # A list whose items all have faults is not an empty list.
+        if error["type"] == "too_short" and any(
+            len(place) > len(location) and place[: len(location)] == location
+            for place in places
+        ):
+            continue
         name = ".".join(map(str, location)) or "file"
         yield ContentIssue(
             document.path,

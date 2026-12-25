@@ -1,0 +1,4 @@
+pack: core
+schema_version: 1
+baseline_release: 19
+languages: [vi]
