@@ -157,6 +157,7 @@ jobs:
           key: ${{ steps.cache.outputs.cache-primary-key }}
       - run: make image-worker-dev
       - run: make doctor
+      - run: make field-check
 
   scan-deps:
     name: scan-deps
