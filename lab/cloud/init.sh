@@ -28,8 +28,8 @@ mount -t hostfs -o "$lab_repo" none /host/repo
 mount -t hostfs -o "$lab_out" none /host/out
 
 status=1
-# srsENB counts time in radio frames, and the radio is about 40 times slower
-# than real time here. One second of radio time is 40 seconds.
+# srsENB counts time in radio frames, and the radio is about 50 times slower
+# than real time here. One second of radio time is about 50 seconds.
 export LAB_ENB_INACTIVITY_MS=1000
 exec > >(tee -a /host/out/console.log) 2>&1
 dockerd > /host/out/dockerd.log 2>&1 &

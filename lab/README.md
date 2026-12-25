@@ -61,9 +61,9 @@ Table 2 shows the results of 2026-12-25 on a machine with 4 cores and 15 GB of m
 | Lab | Result | Time | Ping from the UE |
 |---|---|---|---|
 | 5GS | 1a, 1b, 3a, 4a and 2a pass | about 3 minutes | 5 to 60 ms |
-| 4G | 1a, 3a, 4a and 2a pass | about 5 minutes | 1.3 s |
+| 4G | 1a, 3a, 4a and 2a pass | about 5 minutes | about 1 s |
 
-Table 2 shows that both labs work, but the simulated 4G radio is about 40 times slower than real time. The order and the content of the messages are correct. Do not use the time between messages of a 4G trace from User-Mode Linux as an example of a real network.
+Table 2 shows that both labs work, but the simulated 4G radio is about 50 times slower than real time. The order and the content of the messages are correct. Do not use the time between messages of a 4G trace from User-Mode Linux as an example of a real network.
 
 ## Settings that are important for the traces
 

@@ -125,6 +125,10 @@ services:
     volumes: [./config:/etc/lab:ro]
     cap_add: [NET_ADMIN]
     devices: [/dev/net/tun]
+    # The kernel must not send IPv6 packets of its own: they wake an idle UE.
+    sysctls:
+      net.ipv6.conf.all.disable_ipv6: 1
+      net.ipv6.conf.default.disable_ipv6: 1
     networks: {radio: {ipv4_address: 10.50.2.31}}
 
 networks:

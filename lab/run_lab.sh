@@ -100,7 +100,10 @@ note "2a: detach the UE"
 if [[ $gen == 4g ]]; then
   "${compose[@]}" stop ue
 else
-  "${compose[@]}" exec -T ue nr-cli imsi-001010000000001 --exec "deregister normal"
+  # After "deregister normal", the UE registers again. After "switch-off" it
+  # stops, so nr-cli can lose its connection: the log shows the result.
+  "${compose[@]}" exec -T ue \
+    nr-cli imsi-001010000000001 --exec "deregister switch-off" || true
 fi
 wait_for 60 "detach complete" has_log "$detach_log"
 sleep 3
