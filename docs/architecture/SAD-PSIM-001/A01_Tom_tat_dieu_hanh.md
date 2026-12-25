@@ -8,7 +8,7 @@
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Tóm tắt điều hành |
 | Version | 1.1 |
-| Status | Draft |
+| Status | Approved |
 | Date | 2026-12-25 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
@@ -33,14 +33,14 @@ Bảng dưới đây là bản ghi của cả bộ tài liệu SAD-PSIM-001, vì
 | 0.1 | 2026-11-28 | Author Agent (Claude) | Bản nháp đầu của cả bộ: file band-0 và 50 part, viết theo Creation Order | Owner instruction | — |
 | 0.2 | 2026-12-25 | Author Agent (Claude) | **Bản vá của cả bộ, theo REV-PSIM-001.** AD-19 đến AD-22 cho năm lỗi K-01 đến K-05: định danh duy nhất toàn cục, mỗi lần chạy một thư mục, `manifest_id` chỉ băm đầu vào, `trace_id` băm dãy gói tin, mười ba lược đồ (B01, B05, C01 đến C08, C10, C11, D01, D02, D06, E07, Z02, Z03). Wireshark ghim ở 4.6.11 (B06, C04, C05, Z01, Z05). Một admin duyệt (B02, B07, C08, D06, E05, G01, G02, G05). Thêm hạng mục N6 và E20; tổng 100,6 tháng công (G02, G03, G04). Riêng part này: thêm Bảng A1-5; sửa Bảng A1-2, Bảng A1-3 | D-2, D-4, D-5, D-6, D-7 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | **Phê duyệt lần đầu của cả bộ.** Nội dung thiết kế không đổi so với bản 0.2. Chỉ các câu nói về trạng thái duyệt được sửa, ở A01, A02, G05 và file band-0 | Owner approval 2026-12-25 | Platform Architect (Hoan) |
-| 1.1 | 2026-12-25 | Author Agent (Claude) | **Bản vá theo quy ước đặt tên.** Tên mười ba port và use case (B04, B06, B07, C01, C03b, C04, C05), `test/` thay `tests/` (B04), Python 3.14 (A01, B06). Thiết kế không đổi | QD-3, QD-4, QD-9; PLAN-PSIM-001 | — |
+| 1.1 | 2026-12-25 | Author Agent (Claude) | **Bản vá theo quy ước đặt tên.** Tên mười ba port và use case (B04, B06, B07, C01, C03b, C04, C05), `test/` thay `tests/` (B04), Python 3.14 (A01, B06). Thiết kế không đổi | QD-3, QD-4, QD-9; PLAN-PSIM-001 | Platform Architect (Hoan) |
 
 ---
 ## A.1 Tóm tắt điều hành
 
 Chương này tóm tắt cả bộ tài liệu SAD-PSIM-001 trong vài trang. Nó được viết sau cùng, khi 49 part kia đã có, nên mọi con số ở đây được lấy từ chính các part đó. Người chỉ đọc một chương thì đọc chương này; người sắp đọc cả bộ thì dùng mục A.1.5 để chọn đường đọc.
 
-Về trạng thái: **Anh đã duyệt toàn bộ nội dung của bộ tài liệu ngày 2026-12-25**, nên bản 1.0 ở trạng thái Approved. Bản 1.1 chỉ đổi tên và phiên bản theo NC-PSIM-001, không đổi thiết kế; nó đang chờ Anh duyệt. Trước đó Anh đã chốt mười hai câu trả lời Q1 đến Q12, mười điểm X-1 đến X-10, mục lục, kế hoạch 50 part, và bảy quyết định D-1 đến D-7 của báo cáo review REV-PSIM-001. Lần duyệt này không đóng ba danh sách của chương G.5: điểm mở OP, quyết định PD và đầu vào OW. Mục A.2.4 nêu cách đọc nhãn **Đề xuất — chờ duyệt** còn lại trong thân tài liệu.
+Về trạng thái: **Anh đã duyệt toàn bộ nội dung của bộ tài liệu ngày 2026-12-25**, nên bản 1.0 ở trạng thái Approved. Bản 1.1 chỉ đổi tên và phiên bản theo NC-PSIM-001, không đổi thiết kế; Anh đã duyệt bản này cùng ngày. Trước đó Anh đã chốt mười hai câu trả lời Q1 đến Q12, mười điểm X-1 đến X-10, mục lục, kế hoạch 50 part, và bảy quyết định D-1 đến D-7 của báo cáo review REV-PSIM-001. Lần duyệt này không đóng ba danh sách của chương G.5: điểm mở OP, quyết định PD và đầu vào OW. Mục A.2.4 nêu cách đọc nhãn **Đề xuất — chờ duyệt** còn lại trong thân tài liệu.
 
 **Bản 0.2 đổi gì.** Bản này vá năm lỗi mà báo cáo review tìm thấy trong hợp đồng dữ liệu, theo quyết định D-2. Nó không đổi kiến trúc, phạm vi hay mục lục. Bảng A1-5 tóm tắt. Cách đọc: cột "Lỗi" dùng mã của báo cáo review; cột cuối là nơi đọc chi tiết.
 

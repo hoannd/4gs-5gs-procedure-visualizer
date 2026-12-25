@@ -14,8 +14,8 @@ Bản ghi này nói PSIM không theo một quy tắc ở đâu, vì sao, và cá
 | Protection | Claude chỉ làm việc qua pull request và không merge. Pipeline `ci` chạy cả khi có push vào `main`, nên lỗi hiện ra ngay. Hook chặn commit thẳng vào `main`, và luật chặn lệnh push vào `main` của Claude Code, được thêm ở R0-01 |
 | Proposed by | Author Agent (Claude), 2026-12-25 |
 | Source | QD-1 của PLAN-PSIM-001, đã duyệt về hướng ngày 2026-12-25 |
-| Approved by | — |
+| Approved by | Platform Architect (Hoan), 2026-12-25 |
 | End date | 2027-06-30, hoặc khi có GitHub Pro |
-| Status | Proposed |
+| Status | Approved |
 
-Bảng 1 có hiệu lực khi Owner merge pull request chứa nó. Tới ngày ở dòng End date, Owner xem lại: hoặc bỏ ngoại lệ, hoặc gia hạn bằng một thay đổi mới.
+Bảng 1 có hiệu lực từ ngày Owner duyệt. Tới ngày ở dòng End date, Owner xem lại: hoặc bỏ ngoại lệ, hoặc gia hạn bằng một thay đổi mới.

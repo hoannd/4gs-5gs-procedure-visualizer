@@ -9,7 +9,7 @@
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Build và đóng gói |
 | Short Name | Kế hoạch implement PSIM |
 | Version | 1.1 |
-| Status | Draft |
+| Status | Approved |
 | Date | 2026-12-25 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
@@ -34,7 +34,7 @@
 | 0.1 | 2026-11-30 | Author Agent (Claude) | Bản nháp đầu của part này | — | — |
 | 0.2 | 2026-12-25 | Author Agent (Claude) | Dockerfile hai stage đã chạy thử; digest của image ở `run.json`; quy tắc của `engine_rev`; cách làm gói mang đi | P-05; SAD 0.2 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản khi phê duyệt; nội dung part này không đổi | Owner approval 2026-12-25 | Platform Architect (Hoan) |
-| 1.1 | 2026-12-25 | Author Agent (Claude) | GitHub Actions và bốn pipeline; image `runtime-wireshark` và `psim-proxy`; Dockerfile ở `deploy/images/`; `uv sync --locked`, `pylock.toml`; tag trên release branch | QD-5, QD-7, QD-8, QD-10 | — |
+| 1.1 | 2026-12-25 | Author Agent (Claude) | GitHub Actions và bốn pipeline; image `runtime-wireshark` và `psim-proxy`; Dockerfile ở `deploy/images/`; `uv sync --locked`, `pylock.toml`; tag trên release branch | QD-5, QD-7, QD-8, QD-10 | Platform Architect (Hoan) |
 
 ---
 

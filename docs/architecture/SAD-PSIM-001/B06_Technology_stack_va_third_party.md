@@ -8,7 +8,7 @@
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Technology stack và third party |
 | Version | 1.1 |
-| Status | Draft |
+| Status | Approved |
 | Date | 2026-12-25 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
@@ -31,7 +31,7 @@
 | 0.1 | 2026-11-28 | Author Agent (Claude) | Bản nháp đầu của part | Owner instruction | — |
 | 0.2 | 2026-12-25 | Author Agent (Claude) | Ghim Wireshark 4.6.11, xét 5.0 ở G0; thêm `ruamel.yaml` | D-4; D-2: K-05 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản khi phê duyệt; nội dung part này không đổi | Owner approval 2026-12-25 | Platform Architect (Hoan) |
-| 1.1 | 2026-12-25 | Author Agent (Claude) | Python 3.14; cột port theo tên mới; `NasCodec` không còn, vì pycrate nằm sau port `ForDecipheringNASMessages` | QD-3, QD-9; K-10 | — |
+| 1.1 | 2026-12-25 | Author Agent (Claude) | Python 3.14; cột port theo tên mới; `NasCodec` không còn, vì pycrate nằm sau port `ForDecipheringNASMessages` | QD-3, QD-9; K-10 | Platform Architect (Hoan) |
 
 ---
 ## B.6 Technology stack và third party

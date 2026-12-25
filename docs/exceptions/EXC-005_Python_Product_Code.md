@@ -14,8 +14,8 @@ Bản ghi này nói PSIM không theo một quy tắc ở đâu, vì sao, và cá
 | Protection | Mọi quy tắc khác của NC-CUDP-006 vẫn áp dụng. `tools/naming` và `tools/ci` chỉ có script, và dùng cấu hình chung ở gốc |
 | Proposed by | Author Agent (Claude), 2026-12-25 |
 | Source | QD-4 của PLAN-PSIM-001, đã duyệt về hướng ngày 2026-12-25 |
-| Approved by | — |
+| Approved by | Platform Architect (Hoan), 2026-12-25 |
 | End date | 2027-12-25, hoặc khi NC-CUDP-006 có phần cho mã sản phẩm |
-| Status | Proposed |
+| Status | Approved |
 
-Bảng 1 có hiệu lực khi Owner merge pull request chứa nó. Tới ngày ở dòng End date, Owner xem lại: hoặc bỏ ngoại lệ, hoặc gia hạn bằng một thay đổi mới.
+Bảng 1 có hiệu lực từ ngày Owner duyệt. Tới ngày ở dòng End date, Owner xem lại: hoặc bỏ ngoại lệ, hoặc gia hạn bằng một thay đổi mới.

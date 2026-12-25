@@ -9,7 +9,7 @@
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Khung quản trị |
 | Short Name | Kế hoạch implement PSIM |
 | Version | 1.1 |
-| Status | Draft |
+| Status | Approved |
 | Date | 2026-12-25 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
@@ -32,7 +32,7 @@
 | 0.1 | 2026-11-30 | Author Agent (Claude) | Bản nháp đầu của file khung quản trị | — | — |
 | 0.2 | 2026-12-25 | Author Agent (Claude) | Cập nhật quy ước số hiệu, decision log với D-1 đến D-7, phép kiểm và ID registry | D-1 đến D-7 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Ghi lần phê duyệt vào decision log, Bảng 0-1, Bảng 0-3 và Bảng 0-5 | Owner approval 2026-12-25 | Platform Architect (Hoan) |
-| 1.1 | 2026-12-25 | Author Agent (Claude) | Thêm QD-1 đến QD-13 vào decision log, dòng 1.1 vào Bảng 0-5; cập nhật Bảng 0-1 và Bảng 0-3 | QD-1 đến QD-13 | — |
+| 1.1 | 2026-12-25 | Author Agent (Claude) | Thêm QD-1 đến QD-13 vào decision log, dòng 1.1 vào Bảng 0-5; cập nhật Bảng 0-1 và Bảng 0-3 | QD-1 đến QD-13 | Platform Architect (Hoan) |
 
 ---
 
@@ -56,7 +56,7 @@ Bảng 0-1 liệt kê các trường front matter. Cách đọc: cột cuối ch
 |---|---|---|
 | Document ID | IMP-PSIM-001 | Giống nhau; Anh đã duyệt ở điểm I-1 |
 | Document Class | Plan | Giống nhau |
-| Version, Status | 1.1, Draft; bản 1.0 đã được duyệt | Giống nhau; cả bộ có một phiên bản, theo PROP-FM-001 §7.4 |
+| Version, Status | 1.1, Approved | Giống nhau; cả bộ có một phiên bản, theo PROP-FM-001 §7.4 |
 | Part | Vị trí đọc, dạng n of 10 | Đổi theo file |
 | Sections In This Part | Dải mục của file | Đổi theo file |
 | Depends On | Các part phải viết trước, ghi bằng mã file | Đổi theo file |
@@ -98,18 +98,18 @@ Bảng 0-3 liệt kê mười part theo thứ tự đọc. Cách đọc: cột P
 
 | Part | File | Mục | Depends On | Creation Order | Trạng thái |
 |---|---|---|---|---|---|
-| 1 of 10 | `1_00_Tom_tat.md` | Tóm tắt, Mục lục, Cách đọc bộ file | Tất cả part khác | 10 of 10 | Bản 1.1, chờ duyệt |
-| 2 of 10 | `1_01_Muc_dich_pham_vi.md` | §1.1 đến §1.4 | — *(part nền)* | 1 of 10 | Bản 1.1, chờ duyệt |
-| 3 of 10 | `1_02_Cau_truc_monorepo.md` | §2.1 đến §2.4 | 1_01 | 2 of 10 | Bản 1.1, chờ duyệt |
-| 4 of 10 | `1_03_Claude_Code.md` | §3.1 đến §3.10 | 1_02 | 3 of 10 | Bản 1.1, chờ duyệt |
-| 5 of 10 | `1_04_Moi_truong_phat_trien.md` | §4.1 đến §4.5 | 1_02, 1_03 | 4 of 10 | Bản 1.1, chờ duyệt |
-| 6 of 10 | `1_05_Thu_tu_implement.md` | §5.1 đến §5.6 | 1_02, 1_04 | 5 of 10 | Bản 1.1, chờ duyệt |
-| 7 of 10 | `1_06_Build_va_dong_goi.md` | §6.1 đến §7.3 | 1_04, 1_05 | 6 of 10 | Bản 1.1, chờ duyệt |
-| 8 of 10 | `1_08_Trien_khai.md` | §8.1 đến §8.6 | 1_06 | 7 of 10 | Bản 1.1, chờ duyệt |
-| 9 of 10 | `1_09_Thu_thap_trace.md` | §9.1 đến §9.8 | 1_05 | 8 of 10 | Bản 1.1, chờ duyệt |
-| 10 of 10 | `1_10_Kiem_rui_ro_buoc_tiep_theo.md` | §10 đến §12, và Phụ lục A | Các part từ 1_01 đến 1_09 | 9 of 10 | Bản 1.1, chờ duyệt |
+| 1 of 10 | `1_00_Tom_tat.md` | Tóm tắt, Mục lục, Cách đọc bộ file | Tất cả part khác | 10 of 10 | Bản 1.1, đã duyệt |
+| 2 of 10 | `1_01_Muc_dich_pham_vi.md` | §1.1 đến §1.4 | — *(part nền)* | 1 of 10 | Bản 1.1, đã duyệt |
+| 3 of 10 | `1_02_Cau_truc_monorepo.md` | §2.1 đến §2.4 | 1_01 | 2 of 10 | Bản 1.1, đã duyệt |
+| 4 of 10 | `1_03_Claude_Code.md` | §3.1 đến §3.10 | 1_02 | 3 of 10 | Bản 1.1, đã duyệt |
+| 5 of 10 | `1_04_Moi_truong_phat_trien.md` | §4.1 đến §4.5 | 1_02, 1_03 | 4 of 10 | Bản 1.1, đã duyệt |
+| 6 of 10 | `1_05_Thu_tu_implement.md` | §5.1 đến §5.6 | 1_02, 1_04 | 5 of 10 | Bản 1.1, đã duyệt |
+| 7 of 10 | `1_06_Build_va_dong_goi.md` | §6.1 đến §7.3 | 1_04, 1_05 | 6 of 10 | Bản 1.1, đã duyệt |
+| 8 of 10 | `1_08_Trien_khai.md` | §8.1 đến §8.6 | 1_06 | 7 of 10 | Bản 1.1, đã duyệt |
+| 9 of 10 | `1_09_Thu_thap_trace.md` | §9.1 đến §9.8 | 1_05 | 8 of 10 | Bản 1.1, đã duyệt |
+| 10 of 10 | `1_10_Kiem_rui_ro_buoc_tiep_theo.md` | §10 đến §12, và Phụ lục A | Các part từ 1_01 đến 1_09 | 9 of 10 | Bản 1.1, đã duyệt |
 
-Theo Bảng 0-3, part đọc đầu tiên là part viết cuối cùng. Mọi part đã được duyệt ở bản 1.0, và đang chờ duyệt ở bản 1.1; khi Anh sửa một điểm, tôi patch đúng part đó và thêm một dòng vào Revision History của nó.
+Theo Bảng 0-3, part đọc đầu tiên là part viết cuối cùng. Mọi part đã được duyệt ở bản 1.0 và bản 1.1; khi Anh sửa một điểm, tôi patch đúng part đó và thêm một dòng vào Revision History của nó.
 
 ## 5. Decision log
 

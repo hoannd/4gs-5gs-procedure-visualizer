@@ -8,8 +8,8 @@
 | Document Class | Standard |
 | Title | PSIM profile của bộ quy ước đặt tên và viết mã |
 | Short Name | PSIM Profile |
-| Version | 0.1 |
-| Status | Draft |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-25 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
@@ -27,6 +27,7 @@
 | Version | Date | Author | Changes | Driver | Reviewed By |
 |---|---|---|---|---|---|
 | 0.1 | 2026-12-25 | Author Agent (Claude) | Bản nháp đầu: giá trị của PSIM cho năm Naming Convention và hai Coding Convention, theo mười ba điểm QD-1 đến QD-13 | PLAN-PSIM-001 | — |
+| 1.0 | 2026-12-25 | Author Agent (Claude) | Phê duyệt lần đầu. Quy tắc và giá trị không đổi so với bản 0.1; chỉ các câu nói về trạng thái duyệt được sửa | Owner approval 2026-12-25 | Platform Architect (Hoan) |
 
 ---
 
@@ -34,9 +35,9 @@
 
 Bộ Naming Convention được viết cho dự án CUDP. Mỗi quy ước có phần quy tắc chung và một cột giá trị cho từng dự án. Tài liệu này điền cột của PSIM. Nó cũng nói chỗ nào PSIM không theo được quy ước, và chỉ tới bản ghi ngoại lệ của chỗ đó. Người viết mã đọc tài liệu này trước, rồi mới mở quy ước gốc khi cần chi tiết.
 
-**Cách làm.** Mọi giá trị đến từ một trong ba nguồn. Nguồn thứ nhất là mười ba đề xuất QD-1 đến QD-13 trong PLAN-PSIM-001, Bảng 2; Owner đã duyệt chúng ngày 2026-12-25. Nguồn thứ hai là SAD-PSIM-001 và IMP-PSIM-001 bản 1.0. Nguồn thứ ba là lựa chọn của người soạn, ở chỗ hai nguồn đầu chưa nói. Mỗi giá trị của nguồn thứ ba được nêu ở Bảng 11, để Owner xem riêng.
+**Cách làm.** Mọi giá trị đến từ một trong ba nguồn. Nguồn thứ nhất là mười ba đề xuất QD-1 đến QD-13 trong PLAN-PSIM-001, Bảng 2; Owner đã duyệt chúng ngày 2026-12-25. Nguồn thứ hai là SAD-PSIM-001 và IMP-PSIM-001 bản 1.0. Nguồn thứ ba là lựa chọn của người soạn, ở chỗ hai nguồn đầu chưa nói. Mỗi giá trị của nguồn thứ ba được nêu ở Bảng 11.
 
-**Trạng thái.** Tài liệu là Draft. Hướng của mười ba điểm QD đã được duyệt, còn câu chữ và các tên cụ thể ở đây thì chưa. Chúng được chốt khi Owner merge pull request của tài liệu này.
+**Trạng thái.** Tài liệu là Approved. Owner đã duyệt mười ba điểm QD và sáu lựa chọn ở Bảng 11. Một thay đổi sau này cần một bản mới của tài liệu.
 
 ---
 
@@ -354,11 +355,11 @@ Ngoại lệ ở mức này cần người phụ trách dự án duyệt. Danh s
 
 ---
 
-## 8. Điểm cần Owner xem
+## 8. Lựa chọn thêm đã được duyệt
 
-**Ngữ cảnh.** Mười ba điểm QD đã được duyệt về hướng. Khi viết chi tiết, tôi phải chọn thêm vài giá trị. Mục này gom chúng lại để Owner không phải tìm trong cả tài liệu.
+**Ngữ cảnh.** Mười ba điểm QD đã được duyệt về hướng. Khi viết chi tiết, tôi phải chọn thêm vài giá trị. Mục này gom chúng lại để người đọc biết giá trị nào không đến từ mười ba điểm QD.
 
-Bảng 11 liệt kê các lựa chọn đó. Merge pull request này nghĩa là đồng ý với cả bảng; một dòng cần đổi thì ghi vào pull request.
+Bảng 11 liệt kê các lựa chọn đó. Owner đã duyệt cả bảng.
 
 **Bảng 11 - Lựa chọn mới của tài liệu này**
 
@@ -373,7 +374,7 @@ Bảng 11 liệt kê các lựa chọn đó. Merge pull request này nghĩa là 
 
 Bảng 11 cho thấy chỉ PF-1 và PF-2 đáng đọc kỹ, vì chúng khó đổi sau khi có mã.
 
-**Tổng kết §8.** Sáu lựa chọn mới đang chờ Owner. Sau khi chúng được chốt, SAD và IMP bản 1.1 dùng đúng các tên này.
+**Tổng kết §8.** Sáu lựa chọn đã được chốt. SAD và IMP bản 1.1 dùng đúng các tên này.
 
 ---
 

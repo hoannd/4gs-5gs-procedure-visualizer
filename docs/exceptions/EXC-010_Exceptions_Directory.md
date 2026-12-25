@@ -14,8 +14,8 @@ Bản ghi này nói PSIM không theo một quy tắc ở đâu, vì sao, và cá
 | Protection | Thư mục chỉ chứa bản ghi `EXC-<nnn>`. Profile có bảng nối tới từng bản ghi |
 | Proposed by | Author Agent (Claude), 2026-12-25 |
 | Source | QD-12 của PLAN-PSIM-001, đã duyệt về hướng ngày 2026-12-25 |
-| Approved by | — |
+| Approved by | Platform Architect (Hoan), 2026-12-25 |
 | End date | 2027-12-25, hoặc khi NC-CUDP-002 thêm thư mục này |
-| Status | Proposed |
+| Status | Approved |
 
-Bảng 1 có hiệu lực khi Owner merge pull request chứa nó. Tới ngày ở dòng End date, Owner xem lại: hoặc bỏ ngoại lệ, hoặc gia hạn bằng một thay đổi mới.
+Bảng 1 có hiệu lực từ ngày Owner duyệt. Tới ngày ở dòng End date, Owner xem lại: hoặc bỏ ngoại lệ, hoặc gia hạn bằng một thay đổi mới.

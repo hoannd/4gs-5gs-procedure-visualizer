@@ -9,7 +9,7 @@
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Mục đích, phạm vi và cách đọc |
 | Short Name | Kế hoạch implement PSIM |
 | Version | 1.1 |
-| Status | Draft |
+| Status | Approved |
 | Date | 2026-12-25 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
@@ -34,7 +34,7 @@
 | 0.1 | 2026-11-30 | Author Agent (Claude) | Bản nháp đầu của part này | — | — |
 | 0.2 | 2026-12-25 | Author Agent (Claude) | Nhãn "Đã kiểm"; phân biệt duyệt việc vá với duyệt câu chữ; hai giới hạn của bản 0.1 đã xử lý; GD-1 theo D-5; Hình 1 thêm REV-PSIM-001 | D-3, D-5 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Mục 1.3: nêu cách đọc nhãn "Đề xuất — chờ duyệt" sau khi cả bộ được duyệt | Owner approval 2026-12-25 | Platform Architect (Hoan) |
-| 1.1 | 2026-12-25 | Author Agent (Claude) | Đường dẫn của SAD và plan trong repo; GD-3 nói GitHub Actions | QD-8, QD-12 | — |
+| 1.1 | 2026-12-25 | Author Agent (Claude) | Đường dẫn của SAD và plan trong repo; GD-3 nói GitHub Actions | QD-8, QD-12 | Platform Architect (Hoan) |
 
 ---
 

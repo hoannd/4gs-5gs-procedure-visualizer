@@ -9,7 +9,7 @@
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Thứ tự implement các component |
 | Short Name | Kế hoạch implement PSIM |
 | Version | 1.1 |
-| Status | Draft |
+| Status | Approved |
 | Date | 2026-12-25 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
@@ -34,7 +34,7 @@
 | 0.1 | 2026-11-30 | Author Agent (Claude) | Bản nháp đầu của part này | — | — |
 | 0.2 | 2026-12-25 | Author Agent (Claude) | Bảng 14 và Hình 7 viết lại phần sai, thêm bốn mã mới; thêm Bảng 33; N6 và E20 vào R1; Hình 8 thêm C5 tới E10 | D-4 đến D-7; P-01 đến P-04, P-08, P-09, P-12 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Mục 5.3: Bảng 14 và Bảng 33 đã được duyệt ở I-16 | Owner approval 2026-12-25 | Platform Architect (Hoan) |
-| 1.1 | 2026-12-25 | Author Agent (Claude) | Bảng 14: đường dẫn `docs/plans/`, `test/golden/lab`; image `runtime-wireshark` | QD-4, QD-10, QD-12 | — |
+| 1.1 | 2026-12-25 | Author Agent (Claude) | Bảng 14: đường dẫn `docs/plans/`, `test/golden/lab`; image `runtime-wireshark` | QD-4, QD-10, QD-12 | Platform Architect (Hoan) |
 
 ---
 

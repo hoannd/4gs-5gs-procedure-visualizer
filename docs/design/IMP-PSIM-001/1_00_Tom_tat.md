@@ -9,7 +9,7 @@
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Tóm tắt và mục lục |
 | Short Name | Kế hoạch implement PSIM |
 | Version | 1.1 |
-| Status | Draft |
+| Status | Approved |
 | Date | 2026-12-25 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
@@ -38,7 +38,7 @@ Bảng dưới đây là bản ghi của cả bộ tài liệu, vì part này đ
 | 0.1 | 2026-11-30 | Author Agent (Claude) | Bản nháp đầu — file khung quản trị và mười part, gồm mười hai mục và một phụ lục | — | — |
 | 0.2 | 2026-12-25 | Author Agent (Claude) | **Bản vá của cả bộ, theo REV-PSIM-001 và SAD-PSIM-001 v0.2.** R0 từ mười lăm thành mười chín work package, không còn phụ thuộc vòng, có chín số đo (1_05). Kho spec của 3GPP ngoài repo (1_04). Dockerfile của Wireshark đã chạy thử (1_06). Phiếu bàn giao ghi `source_sha256`, không ghi `trace_id` (1_09). Sửa cấu hình Claude Code (1_03). R1 lên production với sao lưu và duyệt mức tối thiểu (1_08). Bảng mốc của PD và OW (1_10). Bảng 32 đến Bảng 35 và Hình 14 là mới | D-1 đến D-7; P-01 đến P-16 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | **Phê duyệt lần đầu của cả bộ.** Nội dung plan không đổi so với bản 0.2. Chỉ các câu nói về trạng thái duyệt và cột "Trạng thái" của Bảng 31 được sửa, ở 1_00, 1_01, 1_05, 1_10 và file band-0 | Owner approval 2026-12-25 | Platform Architect (Hoan) |
-| 1.1 | 2026-12-25 | Author Agent (Claude) | **Bản vá của cả bộ theo NC-PSIM-001.** Python 3.14, `test/`, tên nhánh, commit và port, GitHub Actions, thư mục của `docs/` và `deploy/`, tên `prod`. Bảng 14 giữ nguyên thứ tự và nội dung việc | QD-1 đến QD-13; PLAN-PSIM-001 | — |
+| 1.1 | 2026-12-25 | Author Agent (Claude) | **Bản vá của cả bộ theo NC-PSIM-001.** Python 3.14, `test/`, tên nhánh, commit và port, GitHub Actions, thư mục của `docs/` và `deploy/`, tên `prod`. Bảng 14 giữ nguyên thứ tự và nội dung việc | QD-1 đến QD-13; PLAN-PSIM-001 | Platform Architect (Hoan) |
 
 ---
 
