@@ -71,9 +71,10 @@ schemas: ## Write the JSON Schema files from the domain model
 
 # CONTENT=test/content/example builds the example of the SAD, D.1.8.
 # A build of files without a commit has the suffix -dirty, and a new one
-# replaces it.
+# replaces it. The example has its own data directory, because two contents
+# of one commit cannot share a build.
 CONTENT := content
-PSIM_DATA_DIR ?= .data
+PSIM_DATA_DIR ?= $(if $(filter content,$(CONTENT)),.data,.data/example)
 .PHONY: content-build
 content-build: ## Check and build the content, option CONTENT=<directory>
 	rev=$$(git rev-parse --short=12 HEAD); \
