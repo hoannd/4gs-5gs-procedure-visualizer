@@ -54,6 +54,42 @@
   legacy: false
   reserved_on: 2026-12-25
   issued_on: 2026-12-25
+- id: ADR-PSIM-002
+  type: ADR
+  project: PSIM
+  title: NAS message container trên bản Wireshark được pin
+  document_class: ADR
+  id_state: Reserved
+  document_status: Proposed
+  current_version: "0.1"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-002_Nas_Container_On_The_Pinned_Wireshark_v0_1.md
+  legacy: false
+  reserved_on: 2026-12-25
+- id: ADR-PSIM-003
+  type: ADR
+  project: PSIM
+  title: Licence của nas-decipher
+  document_class: ADR
+  id_state: Reserved
+  document_status: Proposed
+  current_version: "0.1"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-003_Licence_Of_Nas_Decipher_v0_1.md
+  legacy: false
+  reserved_on: 2026-12-25
+- id: TST-PSIM-001
+  type: TST
+  project: PSIM
+  title: Báo cáo kiểm field trên bản Wireshark được pin
+  document_class: Test
+  id_state: Reserved
+  document_status: Draft
+  current_version: "0.1"
+  owner: Platform Architect
+  location: docs/test/TST-PSIM-001_Field_Check_Report_v0_1.md
+  legacy: false
+  reserved_on: 2026-12-25
 - id: REV-PSIM-001
   type: REV
   project: PSIM
