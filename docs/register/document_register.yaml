@@ -67,3 +67,15 @@
   legacy: true
   reserved_on: 2026-12-25
   notes: TYPE REV is not in NC-CUDP-002 table 4. The ID stays because IMP-PSIM-001 names it.
+- id: ADR-PSIM-001
+  type: ADR
+  project: PSIM
+  title: Port và nơi lưu của lõi
+  document_class: Design
+  id_state: Reserved
+  document_status: Proposed
+  current_version: "0.1"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-001_Ports_And_Storage_Of_The_Core_v0_1.md
+  legacy: false
+  reserved_on: 2026-12-25
