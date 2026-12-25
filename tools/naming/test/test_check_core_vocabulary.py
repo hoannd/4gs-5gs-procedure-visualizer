@@ -10,6 +10,7 @@ from check_core_vocabulary import list_vocabulary_errors, run
     [
         pytest.param('KEY = "gtpv2.message_type"', id="gtpv2_field"),
         pytest.param('KEY = "nas-eps.seq_no"', id="nas_field"),
+        pytest.param('KEY = "sctp.data_tsn"', id="transport_field"),
         pytest.param("if protocol == 'ngap':", id="protocol_name"),
     ],
 )
@@ -28,6 +29,7 @@ def test_given_protocol_word_when_checked_then_line_reported(
     [
         pytest.param("class ForDecipheringNASMessages:", id="port_name"),
         pytest.param('KEY = "mme_ue_s1ap_id"', id="identifier_kind"),
+        pytest.param('SCTP = "sctp"', id="transport_value"),
     ],
 )
 def test_given_name_of_model_when_checked_then_no_error(line: str) -> None:

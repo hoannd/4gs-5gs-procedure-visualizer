@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://psim.example/schemas/topology-map-1.json",
+  "$defs": {
+    "TopologyNode": {
+      "additionalProperties": false,
+      "description": "One node with one or more functions.",
+      "properties": {
+        "name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "type": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "items": {
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              "minItems": 2,
+              "type": "array",
+              "uniqueItems": true
+            }
+          ]
+        },
+        "group": {
+          "type": "string"
+        },
+        "addresses": {
+          "items": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]{1,3}(\\.[0-9]{1,3}){3}(:[0-9]{1,5})?$",
+                "type": "string"
+              },
+              {
+                "pattern": "^[0-9a-f]*:[0-9a-f:]+$",
+                "type": "string"
+              },
+              {
+                "pattern": "^\\[[0-9a-f:]+\\](:[0-9]{1,5})?$",
+                "type": "string"
+              }
+            ]
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "name",
+        "type",
+        "addresses"
+      ],
+      "title": "TopologyNode",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The Topology Map of a trace, and the file `topology.json`.",
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "type": "integer"
+    },
+    "trace": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "nodes": {
+      "items": {
+        "$ref": "#/$defs/TopologyNode"
+      },
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "trace",
+    "nodes"
+  ],
+  "title": "TopologyMap",
+  "type": "object"
+}

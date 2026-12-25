@@ -1,0 +1,350 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://psim.example/schemas/message-record-1.json",
+  "$defs": {
+    "CauseClass": {
+      "description": "Meaning of the cause for the transaction.",
+      "enum": [
+        "accept",
+        "reject"
+      ],
+      "title": "CauseClass",
+      "type": "string"
+    },
+    "CipherState": {
+      "description": "Whether the payload of a message can be read.",
+      "enum": [
+        "plain",
+        "deciphered",
+        "ciphered"
+      ],
+      "title": "CipherState",
+      "type": "string"
+    },
+    "DecodeQuality": {
+      "description": "Whether the dissector read the whole PDU (B.5.3).",
+      "enum": [
+        "full",
+        "partial"
+      ],
+      "title": "DecodeQuality",
+      "type": "string"
+    },
+    "MessageFlag": {
+      "description": "Remark on the quality of one record.",
+      "enum": [
+        "malformed",
+        "truncated",
+        "unreassembled",
+        "retrans",
+        "hpack_missing",
+        "multi_ue",
+        "unknown_ie"
+      ],
+      "title": "MessageFlag",
+      "type": "string"
+    },
+    "MessageIdentifier": {
+      "additionalProperties": false,
+      "description": "One identifier of a UE, a session or a node in a message.",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        },
+        "role": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scope": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "value"
+      ],
+      "title": "MessageIdentifier",
+      "type": "object"
+    },
+    "MessageKind": {
+      "description": "Role of a message in its transaction.",
+      "enum": [
+        "request",
+        "response",
+        "reject",
+        "indication"
+      ],
+      "title": "MessageKind",
+      "type": "string"
+    },
+    "Transport": {
+      "description": "Transport layer that carried a message.",
+      "enum": [
+        "sctp",
+        "udp",
+        "tcp",
+        "none"
+      ],
+      "title": "Transport",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One PDU in normal form. It has no tree of IEs.",
+  "properties": {
+    "frame": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "sub": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "parent_sub": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "ts": {
+      "description": "Nanoseconds since the epoch",
+      "type": "integer"
+    },
+    "capture_point": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "src_ip": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "dst_ip": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "src_port": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "dst_port": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "transport": {
+      "$ref": "#/$defs/Transport"
+    },
+    "conn_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "src_node": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "dst_node": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "interface": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "protocol": {
+      "type": "string"
+    },
+    "msg_type": {
+      "type": "string"
+    },
+    "msg_name": {
+      "type": "string"
+    },
+    "msg_code": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "kind": {
+      "$ref": "#/$defs/MessageKind"
+    },
+    "ids": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/MessageIdentifier"
+      },
+      "type": "array"
+    },
+    "txn": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "cause": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "cause_class": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CauseClass"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "attrs": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "cipher_state": {
+      "$ref": "#/$defs/CipherState"
+    },
+    "decode_quality": {
+      "$ref": "#/$defs/DecodeQuality"
+    },
+    "flags": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/MessageFlag"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "dup_of": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9]+\\.[0-9]+$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "retrans_of": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9]+\\.[0-9]+$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "body_frame": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "len": {
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "frame",
+    "sub",
+    "ts",
+    "transport",
+    "protocol",
+    "msg_type",
+    "kind",
+    "cipher_state",
+    "decode_quality"
+  ],
+  "title": "MessageRecord",
+  "type": "object"
+}

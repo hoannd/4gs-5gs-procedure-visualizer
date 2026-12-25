@@ -15,10 +15,12 @@ from typing import Final
 TOOL_NAME: Final = "check_core_vocabulary.py"
 
 _PROTOCOL = (
-    r"(?:s1ap|ngap|x2ap|xnap|f1ap|e1ap|gtpv2|gtp|pfcp|diameter|sctp|http2"
+    r"(?:s1ap|ngap|x2ap|xnap|f1ap|e1ap|gtpv2|gtp|pfcp|diameter|http2"
     r"|nas[-_]eps|nas[-_]5gs|lte[-_]rrc|nr[-_]rrc|gsm_a|e212)"
 )
-_FIELD_NAME = re.compile(rf"\b{_PROTOCOL}\.[a-z]")
+# The name of the transport layer alone is a value of the Message Record
+# (SAD-PSIM-001, Z.2.3). A field of it is still a field of a trace.
+_FIELD_NAME = re.compile(rf"\b(?:{_PROTOCOL}|sctp|udp|tcp)\.[a-z]")
 _PROTOCOL_STRING = re.compile(rf"(?P<quote>[\"']){_PROTOCOL}(?P=quote)")
 
 

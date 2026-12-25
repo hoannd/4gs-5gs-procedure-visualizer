@@ -1,0 +1,131 @@
+"""Closed lists of values that several entities share."""
+
+from enum import StrEnum
+
+
+class TraceClass(StrEnum):
+    """Origin of a trace. It decides which AI model may read it (AD-18)."""
+
+    REAL = "real"
+    LAB = "lab"
+
+
+class TraceStatus(StrEnum):
+    """Life cycle of a trace in the Trace Vault (figure C1-2)."""
+
+    UPLOADED = "uploaded"
+    INGESTED = "ingested"
+    DECODED = "decoded"
+    ARCHIVED = "archived"
+    PURGED = "purged"
+
+
+class KeyKind(StrEnum):
+    """Kind of a key in the Key Store (table C3-12)."""
+
+    SIM = "sim"
+    KASME = "kasme"
+    KAMF = "kamf"
+    KNAS = "knas"
+    TLS_KEYLOG = "tls_keylog"
+    IKEV2 = "ikev2"
+    ESP = "esp"
+
+
+class CipherState(StrEnum):
+    """Whether the payload of a message can be read."""
+
+    PLAIN = "plain"
+    DECIPHERED = "deciphered"
+    CIPHERED = "ciphered"
+
+
+class DecodeQuality(StrEnum):
+    """Whether the dissector read the whole PDU (B.5.3)."""
+
+    FULL = "full"
+    PARTIAL = "partial"
+
+
+class MessageKind(StrEnum):
+    """Role of a message in its transaction."""
+
+    REQUEST = "request"
+    RESPONSE = "response"
+    REJECT = "reject"
+    INDICATION = "indication"
+
+
+class BindingState(StrEnum):
+    """Evidence that a step has (table B5-4)."""
+
+    BOUND = "BOUND"
+    BOUND_MULTI = "BOUND_MULTI"
+    CIPHERED = "CIPHERED"
+    NO_PACKET = "NO_PACKET"
+
+
+class BindingMethod(StrEnum):
+    """How the message of a step was found (table C8-2)."""
+
+    ANCHOR = "anchor"
+    TYPED = "typed"
+    TYPED_FIRST = "typed_first"
+    TYPED_WEAK = "typed_weak"
+    POSITIONAL = "positional"
+    WINDOW = "window"
+    MANUAL = "manual"
+    NONE = "none"
+
+
+class ReviewStatus(StrEnum):
+    """Life cycle of the review of a binding (figure B5-2)."""
+
+    DRAFT = "draft"
+    APPROVED = "approved"
+    PUBLISHED = "published"
+    SUPERSEDED = "superseded"
+
+
+class PackStatus(StrEnum):
+    """Life cycle of a closed Evidence Pack."""
+
+    APPROVED = "approved"
+    PUBLISHED = "published"
+    SUPERSEDED = "superseded"
+    WITHDRAWN = "withdrawn"
+
+
+class PrivacyProfile(StrEnum):
+    """How an Evidence Pack shows subscriber data (table C9-3)."""
+
+    RAW = "raw"
+    PSEUDONYMIZED = "pseudonymized"
+
+
+class AnnotationOrigin(StrEnum):
+    """Who wrote the first text of an annotation."""
+
+    HUMAN = "human"
+    AI_DRAFT = "ai_draft"
+
+
+class InstanceOrigin(StrEnum):
+    """Who found a Procedure Instance."""
+
+    DETECTED = "detected"
+    MANUAL = "manual"
+
+
+class Stage(StrEnum):
+    """Stages S1 to S9 of the pipeline. The value is the `psim` command."""
+
+    INGEST = "ingest"
+    PROBE = "probe"
+    DECIPHER = "decipher"
+    INDEX = "index"
+    CORRELATE = "correlate"
+    DETECT = "detect"
+    BIND = "bind"
+    DETAIL = "detail"
+    PUBLISH = "publish"

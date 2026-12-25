@@ -1,0 +1,236 @@
+"""Records that the pipeline writes next to its results (Z.2.8)."""
+
+from collections.abc import Mapping
+from enum import StrEnum
+from typing import Annotated, Self
+
+from pydantic import AwareDatetime, ConfigDict, Field, model_validator
+
+from psim_core.model.contract import (
+    Contract,
+    Count,
+    FirstVersion,
+    NonNegativeNumber,
+    Omittable,
+)
+from psim_core.model.decode_manifest import EngineRev
+from psim_core.model.identifiers import (
+    ConfigRev,
+    CorrelationRev,
+    DetectionRev,
+    ManifestId,
+    MessageKey,
+    PrefixedSHA256,
+    check_content_id,
+    compute_json_rev,
+)
+
+
+class RadioSystem(StrEnum):
+    """System of a NAS security context."""
+
+    EPS = "eps"
+    FIVE_GS = "5gs"
+
+
+class AlgorithmSource(StrEnum):
+    """How the NAS algorithm is known."""
+
+    SMC = "smc"
+    DECLARED = "declared"
+    VERIFIED = "verified"
+    INFERRED = "inferred"
+
+
+class TLSState(StrEnum):
+    """State of a TLS connection before and after decryption."""
+
+    DECRYPTABLE = "decryptable"
+    NO_HANDSHAKE = "no_handshake"
+    NO_SECRET = "no_secret"  # noqa: S105 - a state, not a secret
+    FAILED = "failed"
+    DECRYPTED = "decrypted"
+    CLEARTEXT = "cleartext"
+
+
+class NASContextReport(Contract):
+    """Result of one NAS security context."""
+
+    context: str
+    ue_ref: str
+    rat: RadioSystem
+    ciphering: str
+    integrity: Omittable[str] = None
+    source: AlgorithmSource
+    key_id: str | None = None
+    first_frame: Omittable[int] = None
+    last_frame: Omittable[int] = None
+    deciphered: Count
+    ciphered: Count
+    ciphered_reasons: Mapping[str, int] = Field(default_factory=dict)
+
+
+class TLSConnectionReport(Contract):
+    """Result of one TLS connection."""
+
+    stream: int
+    client: str
+    server: str
+    sni: Omittable[str] = None
+    version: Omittable[str] = None
+    state: TLSState
+
+
+class DerivedTrace(Contract):
+    """The trace after S3. Its ID is calculated like `trace_id`."""
+
+    id: PrefixedSHA256
+    file: str
+
+
+class DecodeQualityCounts(Contract):
+    """Counts of the Index pass."""
+
+    model_config = ConfigDict(extra="allow")
+    __pydantic_extra__: dict[str, Count]
+
+    frames: Count
+    messages: Count
+    malformed: Count
+
+
+class DecodeReport(Contract):
+    """The file `decode-report.json`: results of S2 to S4."""
+
+    schema_version: FirstVersion
+    manifest_id: ManifestId
+    nas: tuple[NASContextReport, ...]
+    tls: tuple[TLSConnectionReport, ...]
+    derived_trace: DerivedTrace
+    quality: DecodeQualityCounts
+
+
+class RunRecord(Contract):
+    """The file `run.json`. No comparison of two runs reads it."""
+
+    schema_version: FirstVersion
+    manifest_id: ManifestId
+    created_at: AwareDatetime
+    image: str
+    stage_seconds: Mapping[str, NonNegativeNumber] = Field(default_factory=dict)
+
+
+class ManualLink(Contract):
+    """A link that the Trace Custodian made by hand."""
+
+    message_key: MessageKey
+    ue: Annotated[
+        str,
+        Field(
+            description="A permanent identifier, or the key of a message "
+            "that belongs to the UE"
+        ),
+    ]
+
+
+class CorrelationInputs(Contract):
+    """Block `inputs`, the only source of `correlation_rev`."""
+
+    manifest_id: ManifestId
+    link_rules_rev: ConfigRev
+    engine_rev: EngineRev
+    manual_links: tuple[ManualLink, ...]
+
+
+class CorrelationCounts(Contract):
+    """Quality of a correlation."""
+
+    model_config = ConfigDict(extra="allow")
+    __pydantic_extra__: dict[str, Count]
+
+    contexts: Count
+    orphan_messages: Count
+    correlation_conflicts: Count
+
+
+class CorrelationRun(Contract):
+    """The file `correlation.json`: one correlation of a Message Index."""
+
+    schema_version: FirstVersion
+    correlation_rev: CorrelationRev
+    inputs: CorrelationInputs
+    quality: CorrelationCounts
+
+    @classmethod
+    def from_inputs(
+        cls, inputs: CorrelationInputs, quality: CorrelationCounts
+    ) -> Self:
+        """Calculate the revision and build the record."""
+        return cls(
+            schema_version=1,
+            correlation_rev=compute_correlation_rev(inputs),
+            inputs=inputs,
+            quality=quality,
+        )
+
+    @model_validator(mode="after")
+    def _check_id(self) -> Self:
+        check_content_id(
+            self.correlation_rev, compute_correlation_rev(self.inputs)
+        )
+        return self
+
+
+class DetectionInputs(Contract):
+    """Block `inputs`, the only source of `detection_rev`."""
+
+    correlation_rev: CorrelationRev
+    signature_rev: ConfigRev
+    engine_rev: EngineRev
+    overrides: Mapping[str, str]
+
+
+class DetectionCounts(Contract):
+    """Quality of a detection."""
+
+    model_config = ConfigDict(extra="allow")
+    __pydantic_extra__: dict[str, Count]
+
+    instances: Count
+    incomplete: Count
+
+
+class DetectionRun(Contract):
+    """The file `detection.json`: one detection on a correlation."""
+
+    schema_version: FirstVersion
+    detection_rev: DetectionRev
+    inputs: DetectionInputs
+    quality: DetectionCounts
+
+    @classmethod
+    def from_inputs(
+        cls, inputs: DetectionInputs, quality: DetectionCounts
+    ) -> Self:
+        """Calculate the revision and build the record."""
+        return cls(
+            schema_version=1,
+            detection_rev=compute_detection_rev(inputs),
+            inputs=inputs,
+            quality=quality,
+        )
+
+    @model_validator(mode="after")
+    def _check_id(self) -> Self:
+        check_content_id(self.detection_rev, compute_detection_rev(self.inputs))
+        return self
+
+
+def compute_correlation_rev(inputs: CorrelationInputs) -> str:
+    """Return the cache key of S5, known before the stage runs."""
+    return f"cr-{compute_json_rev(inputs.model_dump(mode='json'))}"
+
+
+def compute_detection_rev(inputs: DetectionInputs) -> str:
+    """Return the cache key of S6, known before the stage runs."""
+    return f"dt-{compute_json_rev(inputs.model_dump(mode='json'))}"

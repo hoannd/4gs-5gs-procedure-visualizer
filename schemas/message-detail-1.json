@@ -1,0 +1,424 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://psim.example/schemas/message-detail-1.json",
+  "$defs": {
+    "CipherState": {
+      "description": "Whether the payload of a message can be read.",
+      "enum": [
+        "plain",
+        "deciphered",
+        "ciphered"
+      ],
+      "title": "CipherState",
+      "type": "string"
+    },
+    "DataSource": {
+      "additionalProperties": false,
+      "description": "One block of bytes.",
+      "properties": {
+        "id": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/DataSourceKind"
+        },
+        "length": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "bytes": {
+          "contentEncoding": "base64",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "length",
+        "bytes"
+      ],
+      "title": "DataSource",
+      "type": "object"
+    },
+    "DataSourceKind": {
+      "description": "Origin of a block of bytes in the tab Hex.",
+      "enum": [
+        "frame",
+        "reassembled",
+        "decrypted",
+        "deciphered",
+        "original"
+      ],
+      "title": "DataSourceKind",
+      "type": "string"
+    },
+    "DecodeQuality": {
+      "description": "Whether the dissector read the whole PDU (B.5.3).",
+      "enum": [
+        "full",
+        "partial"
+      ],
+      "title": "DecodeQuality",
+      "type": "string"
+    },
+    "DetailNode": {
+      "additionalProperties": false,
+      "description": "One node in the tree of IEs.",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "field": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kind": {
+          "$ref": "#/$defs/NodeKind"
+        },
+        "source": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "offset": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "length": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "quality": {
+          "$ref": "#/$defs/NodeQuality"
+        },
+        "spec_ie": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "masked": {
+          "type": "boolean"
+        },
+        "children": {
+          "items": {
+            "$ref": "#/$defs/DetailNode"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "title": "DetailNode",
+      "type": "object"
+    },
+    "FrameInfo": {
+      "additionalProperties": false,
+      "description": "Facts about the frame that carried the message.",
+      "properties": {
+        "number": {
+          "type": "integer"
+        },
+        "ts": {
+          "type": "integer"
+        },
+        "len": {
+          "type": "integer"
+        },
+        "cap_len": {
+          "type": "integer"
+        },
+        "capture_point": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "number",
+        "ts",
+        "len",
+        "cap_len"
+      ],
+      "title": "FrameInfo",
+      "type": "object"
+    },
+    "MaskedRange": {
+      "additionalProperties": true,
+      "description": "Bytes that the privacy filter replaced.",
+      "properties": {
+        "source": {
+          "type": "integer"
+        },
+        "offset": {
+          "type": "integer"
+        },
+        "length": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "source",
+        "offset",
+        "length"
+      ],
+      "title": "MaskedRange",
+      "type": "object"
+    },
+    "MessageSummary": {
+      "additionalProperties": false,
+      "description": "Head line of the popup.",
+      "properties": {
+        "protocol": {
+          "type": "string"
+        },
+        "msg_type": {
+          "type": "string"
+        },
+        "msg_name": {
+          "type": "string"
+        },
+        "interface": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "src_node": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dst_node": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "src": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dst": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "protocol",
+        "msg_type",
+        "msg_name"
+      ],
+      "title": "MessageSummary",
+      "type": "object"
+    },
+    "NodeKind": {
+      "description": "Kind of a node in the tree of IEs (table Z2-2).",
+      "enum": [
+        "proto",
+        "field",
+        "generated",
+        "expert"
+      ],
+      "title": "NodeKind",
+      "type": "string"
+    },
+    "NodeQuality": {
+      "description": "Whether the dissector understood a node.",
+      "enum": [
+        "ok",
+        "malformed",
+        "unknown",
+        "ciphered"
+      ],
+      "title": "NodeQuality",
+      "type": "string"
+    },
+    "PDURange": {
+      "additionalProperties": false,
+      "description": "Place of the PDU in a data source.",
+      "properties": {
+        "source": {
+          "type": "integer"
+        },
+        "offset": {
+          "type": "integer"
+        },
+        "length": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "source",
+        "offset",
+        "length"
+      ],
+      "title": "PDURange",
+      "type": "object"
+    },
+    "PrivacyMark": {
+      "additionalProperties": false,
+      "description": "Privacy profile of the file and the bytes that it changed.",
+      "properties": {
+        "profile": {
+          "$ref": "#/$defs/PrivacyProfile"
+        },
+        "masked": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/MaskedRange"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "profile"
+      ],
+      "title": "PrivacyMark",
+      "type": "object"
+    },
+    "PrivacyProfile": {
+      "description": "How an Evidence Pack shows subscriber data (table C9-3).",
+      "enum": [
+        "raw",
+        "pseudonymized"
+      ],
+      "title": "PrivacyProfile",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The file `messages/<frame>.<sub>.json`.",
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "type": "integer"
+    },
+    "key": {
+      "pattern": "^[0-9]+\\.[0-9]+$",
+      "type": "string"
+    },
+    "parent": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "frame": {
+      "$ref": "#/$defs/FrameInfo"
+    },
+    "summary": {
+      "$ref": "#/$defs/MessageSummary"
+    },
+    "cipher_state": {
+      "$ref": "#/$defs/CipherState"
+    },
+    "cipher_note": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "decode_quality": {
+      "$ref": "#/$defs/DecodeQuality"
+    },
+    "flags": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "sources": {
+      "items": {
+        "$ref": "#/$defs/DataSource"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "pdu": {
+      "$ref": "#/$defs/PDURange"
+    },
+    "carrier": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/DetailNode"
+      },
+      "type": "array"
+    },
+    "tree": {
+      "items": {
+        "$ref": "#/$defs/DetailNode"
+      },
+      "type": "array"
+    },
+    "privacy": {
+      "$ref": "#/$defs/PrivacyMark"
+    }
+  },
+  "required": [
+    "schema_version",
+    "key",
+    "frame",
+    "summary",
+    "cipher_state",
+    "decode_quality",
+    "sources",
+    "pdu",
+    "tree"
+  ],
+  "title": "MessageDetail",
+  "type": "object"
+}
