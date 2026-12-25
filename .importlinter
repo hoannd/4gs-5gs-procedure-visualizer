@@ -1,0 +1,44 @@
+# Import contracts of SAD-PSIM-001, table B4-3.
+# packages/psim_core/test/test_core_imports.py checks the other half of the
+# rule for psim_core: only the standard library and Pydantic.
+[importlinter]
+root_packages =
+    psim_core
+    psim_adapters
+    psim_cli
+    psim_api
+    psim_worker
+include_external_packages = True
+
+[importlinter:contract:layers]
+name = Inbound adapters use outbound adapters, and both use the core
+type = layers
+layers =
+    psim_cli | psim_api | psim_worker
+    psim_adapters
+    psim_core
+
+[importlinter:contract:contexts]
+name = Bounded contexts are independent and share only the model
+type = layers
+containers = psim_core
+layers =
+    authoring | intake | decoding | correlation | detection | binding | publication | access | ai_access
+    model
+
+[importlinter:contract:licence]
+name = No project code imports the GPL tool or its libraries
+type = forbidden
+source_modules =
+    psim_core
+    psim_adapters
+    psim_cli
+    psim_api
+    psim_worker
+forbidden_modules =
+    nas_decipher
+    pycrate
+    pycrate_asn1rt
+    pycrate_core
+    pycrate_mobile
+    CryptoMobile

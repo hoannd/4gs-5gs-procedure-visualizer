@@ -1,0 +1,49 @@
+# PSIM — 4G EPS and 5GS Procedures Visualizer
+
+Ứng dụng web visualize và replay procedure của 4G EPS và 5GS từ trace đã ghi. Không phải emulator.
+Thiết kế: docs/architecture/SAD-PSIM-001/. Kế hoạch: docs/design/IMP-PSIM-001/ và docs/plans/. Trạng thái: docs/plans/STATUS.md.
+Tên và quy ước mã: docs/standards/, file NC-PSIM-001. Chỗ không theo quy ước: docs/exceptions/.
+
+## Phiên cloud
+- IMPORTANT: đầu mỗi phiên cloud, chạy `tools/cloud/setup_cloud_environment.sh` ở gốc repo. Script dựng lại gói Python, hook của Git, Node.js và Docker. Chạy lại được nhiều lần.
+- Đĩa của máy cloud mất sau phiên. Commit và push lên nhánh của issue sau mỗi phần việc chạy được, và trước khi dừng.
+- Trong thread của project, luật quyền và hook ở `.claude/settings.json` KHÔNG có hiệu lực. Tự giữ các luật dưới đây (docs/exceptions/, EXC-013).
+- Không đưa trace thật, key thật hay file spec lên máy cloud.
+
+## Lệnh
+- `make setup` cài mọi thứ. `make doctor` so bản đang có với bản pin.
+- `make check`: format, lint, kiểu, luật import, test đơn vị. Chạy trước khi báo xong.
+- Lệnh chưa có thì báo lỗi kèm mã work package sẽ tạo ra nó. `make help` liệt kê lệnh đã có.
+- `make test-component`: test adapter trong image worker. `make test-golden`: hồi quy pipeline.
+- Chạy một test: `uv run pytest <đường dẫn>::<tên test>`.
+
+## Luật kiến trúc
+- `psim_core` không import adapter, framework web, driver database. Port là `typing.Protocol`.
+- `psim_adapters` import `psim_core`. Ba inbound adapter không import lẫn nhau.
+- `tools/nas-decipher` là dự án riêng: không import mã dự án, và không được import.
+- Tên giao thức, tên field và loại message chỉ nằm trong `content/`.
+- Mỗi stage S1 đến S9 có một lệnh `psim <stage>`. Làm CLI trước, REST sau.
+- Đọc YAML bằng `ruamel.yaml`, không dùng PyYAML: PyYAML đổi khoá `on` và `no` thành giá trị đúng sai.
+- Gộp trace bằng `mergecap -I none`. Không dùng SHA-256 của file gộp làm `trace_id`.
+
+## Luật dữ liệu
+- IMPORTANT: chỉ dùng trace ở `test/golden/`. Không đọc, không xin trace thật.
+- Không bịa tên field của tshark. Kiểm bằng `make field-check` trên bản pin.
+- Không sửa `test/golden/**/expected/` để phép thử qua. Báo khác biệt, rồi dừng.
+- Không ghi IMSI, SUPI, MSISDN hay key vào log, test và commit, trừ dữ liệu SIM thử của lab.
+- Spec của 3GPP ở `~/psim-specs/`, chỉ đọc. Đọc đúng clause. Không chép lời của spec vào repo.
+- Không tự nhớ số clause. Mọi clause phải được mở và ghi vào `verification.yaml` kèm phiên bản.
+
+## Cách làm việc
+- Một work package là một issue `PSIM-<n>`. Nhánh `<type>/PSIM-<n>-<mô tả>`, sống tối đa hai ngày.
+- Commit và tiêu đề pull request: Conventional Commits, tiếng Anh, ASCII; footer `Refs: PSIM-<n>`.
+- Không push vào main. Không merge: Owner merge.
+- Port tên `For<Verb-ing><Noun>`, use case có đuôi `UseCase`, adapter mang tên công nghệ.
+- Cần chi tiết thiết kế: giao subagent `sad-reader` đọc đúng chương. Không nạp cả bộ SAD.
+- Điều SAD chưa nêu: viết docs/architecture/ADR-PSIM-<nnn> ở trạng thái Proposed và hỏi Owner. Không tự chốt.
+- "Xong" nghĩa là lệnh kiểm của work package đạt, và đầu ra của lệnh nằm trong pull request.
+
+## Bản đồ SAD
+- model: B.5. Pipeline và Decode Manifest: C.1. intake: C.2. decoding: C.3, C.4, C.5.
+- correlation: C.6. detection: C.7, Z.3. binding: C.8. privacy: C.9. API và file tĩnh: B.7, Z.2.
+- content/: band D. apps/web: E.1 đến E.6. psim mcp: E.7. deploy/: G.1, G.2. test/: G.3, Z.4.
