@@ -12,6 +12,7 @@ RUNTIME_WIRESHARK_IMAGE := \
   ghcr.io/hoannd/psim/base/runtime-wireshark:$(RUNTIME_WIRESHARK_TAG)
 # This image stays on the machine that builds it, so it has a local name.
 WORKER_DEV_IMAGE := psim/worker-dev:local
+NEXT_WIRESHARK_IMAGE := psim/wireshark-next:local
 SHELL_SCRIPTS := $(wildcard .claude/hooks/*.sh tools/*/*.sh)
 
 .PHONY: help
@@ -87,14 +88,39 @@ image-worker-dev: ## Build the image where tshark and sharkd run
 	  --build-arg PYTHON_SHA256=$(PYTHON_SHA256) \
 	  deploy/images/psim-worker
 
+# The images of the pinned version do not depend on this one.
+.PHONY: image-wireshark-next
+image-wireshark-next: ## Build an image with the candidate for the next pin
+	docker build --tag $(NEXT_WIRESHARK_IMAGE) \
+	  --build-arg UBUNTU_IMAGE=$(UBUNTU_IMAGE) \
+	  --build-arg WIRESHARK_URL=$(WIRESHARK_NEXT_URL) \
+	  --build-arg WIRESHARK_SHA256=$(WIRESHARK_NEXT_SHA256) \
+	  deploy/images/base/runtime-wireshark
+
 .PHONY: doctor
 doctor: ## Compare the installed versions with the pinned versions
 	$(UV_RUN) python tools/doctor/check_environment.py \
 	  --versions $(VERSIONS) --image $(WORKER_DEV_IMAGE)
 
+# ARGS="s1ap ngap.NAS_PDU" shows only these protocols and fields.
+# WS=5.0 checks the candidate for the next pin (`make image-wireshark-next`).
+SAD_DIR := docs/architecture/SAD-PSIM-001
+FIELD_CHECK_IMAGE := \
+  $(if $(filter 5.0,$(WS)),$(NEXT_WIRESHARK_IMAGE),$(WORKER_DEV_IMAGE))
+.PHONY: field-check
+field-check: ## Compare tshark with the SAD, options ARGS="<protocol>" and WS=5.0
+	$(UV_RUN) python tools/field-check/check_fields.py \
+	  --image $(FIELD_CHECK_IMAGE) \
+	  --fields $(SAD_DIR)/Z01_Danh_muc_field_tshark.md \
+	  --preferences $(SAD_DIR)/C04_Dissection_engine.md $(ARGS)
+ifeq ($(strip $(ARGS)),)
+	$(UV_RUN) python tools/field-check/check_behavior.py \
+	  --image $(FIELD_CHECK_IMAGE)
+endif
+
 # Each of these commands arrives with its work package. Until then it fails,
 # so that nobody takes a missing check for a passed check.
-PENDING := field-check=R0-03 \
+PENDING := \
   schemas=R0-05 test-component=R0-08 test-golden=R0-09 spec-check=R0-10a \
   content-build=R0-10a images=R0-16 up=R0-16 down=R0-16 e2e=R0-16 \
   bundle=R0-15
