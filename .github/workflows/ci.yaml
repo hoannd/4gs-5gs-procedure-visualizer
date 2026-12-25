@@ -114,6 +114,15 @@ jobs:
       - *setup-uv
       - run: make test-tools
 
+  test-integration-database:
+    name: test-integration-database
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - *checkout
+      - *setup-uv
+      - run: make test-database
+
   scan-deps:
     name: scan-deps
     runs-on: ubuntu-24.04

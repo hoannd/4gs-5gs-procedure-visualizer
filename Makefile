@@ -53,6 +53,10 @@ test-unit:
 test-tools:
 	$(UV_RUN) pytest tools
 
+.PHONY: test-database
+test-database: ## Test the migrations, the catalog and the job queue, needs Docker
+	tools/database/run_database_tests.sh
+
 .PHONY: schemas
 schemas: ## Write the JSON Schema files from the domain model
 	$(UV_RUN) python tools/schemas/export_schemas.py schemas

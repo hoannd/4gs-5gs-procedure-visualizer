@@ -24,7 +24,7 @@ psim-core = { workspace = true }
 dev-mode-dirs = [".."]
 
 [tool.hatch.build.targets.wheel]
-include = ["*.py"]
+include = ["*.py", "*.ini", "*.mako", "*.sql"]
 exclude = ["test"]
 
 [tool.hatch.build.targets.wheel.sources]

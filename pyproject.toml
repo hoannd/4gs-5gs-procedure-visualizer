@@ -98,6 +98,13 @@ ignore = [
     "S101",    # pytest uses assert.
 ]
 
+# Alembic writes the first version of these files.
+"packages/psim_adapters/postgres/migrations/versions/*" = [
+    "E501",
+    "N999",    # The name starts with the number of the migration.
+    "PLR0915",
+]
+
 [tool.ruff.lint.pydocstyle]
 convention = "google"
 
