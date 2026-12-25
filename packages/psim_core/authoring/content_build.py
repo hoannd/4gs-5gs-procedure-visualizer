@@ -1,0 +1,149 @@
+"""Make the files of a build from content that has no error."""
+
+from collections.abc import Mapping
+from pathlib import PurePosixPath
+
+from psim_core.authoring.content_set import ContentSet
+from psim_core.model.content_files import (
+    LifelinesFile,
+    StatesFile,
+    StoryFile,
+    TopologyFile,
+)
+from psim_core.model.errors import NotFoundError
+from psim_core.model.scenario import (
+    BuiltLifeline,
+    BuiltScreen,
+    BuiltVariant,
+    IndexedVariant,
+    ScenarioIndex,
+    ScenarioVariant,
+    Screen,
+    ScreenLifeline,
+)
+from psim_core.model.spec_entry import IndexedSpecEntry, SpecIndex
+
+
+def build_variant(
+    content: ContentSet, variant: ScenarioVariant, content_rev: str
+) -> BuiltVariant:
+    """Return the variant with all references to lifelines resolved.
+
+    Raises:
+        NotFoundError: The content has no `lifelines.yaml`.
+    """
+    vocabulary = content.get_model(LifelinesFile)
+    if vocabulary is None:
+        raise NotFoundError("the content has no lifelines.yaml")
+    fields = {
+        name: getattr(variant, name)
+        for name in ScenarioVariant.model_fields
+        if name != "screens"
+    }
+    return BuiltVariant(
+        **fields,
+        schema_version=1,
+        content_rev=content_rev,
+        screens=tuple(
+            _build_screen(screen, vocabulary) for screen in variant.screens
+        ),
+    )
+
+
+def _build_screen(screen: Screen, vocabulary: LifelinesFile) -> BuiltScreen:
+    return BuiltScreen(
+        key=screen.key,
+        title=screen.title,
+        lifelines=tuple(
+            _build_lifeline(item, vocabulary) for item in screen.lifelines
+        ),
+        phases=screen.phases,
+        steps=screen.steps,
+    )
+
+
+def _build_lifeline(
+    item: str | ScreenLifeline, vocabulary: LifelinesFile
+) -> BuiltLifeline:
+    entry = ScreenLifeline(key=item) if isinstance(item, str) else item
+    role = vocabulary.roles.get(entry.key)
+    lifeline = vocabulary.lifelines[role.base if role else entry.key]
+    return BuiltLifeline(
+        key=entry.key,
+        label=role.label if role else lifeline.label,
+        type=lifeline.type,
+        group=lifeline.group,
+        group_label=vocabulary.groups[lifeline.group].label,
+        collapsed=bool(entry.collapsed),
+    )
+
+
+def build_scenario_files(
+    content: ContentSet, content_rev: str
+) -> Mapping[PurePosixPath, bytes]:
+    """Return the files below `scenario/<content_rev>/` (B.7.4)."""
+    files = {}
+    indexed = []
+    for variant in sorted(
+        (file.model for file in content.list_files(ScenarioVariant)),
+        key=_get_sort_key,
+    ):
+        path = PurePosixPath(f"{variant.variant}.json")
+        built = build_variant(content, variant, content_rev)
+        files[path] = built.to_json()
+        indexed.append(
+            IndexedVariant(
+                variant=variant.variant,
+                path=str(path),
+                title=variant.title,
+                summary=variant.summary,
+                scope=variant.scope,
+                counterpart=variant.counterpart,
+                before=variant.before,
+                after=variant.after,
+                screens=tuple(screen.key for screen in variant.screens),
+            )
+        )
+    index = ScenarioIndex(
+        schema_version=1,
+        content_rev=content_rev,
+        story=content.get_model(StoryFile),
+        topologies=tuple(
+            file.model for file in content.list_files(TopologyFile)
+        ),
+        states=content.get_model(StatesFile),
+        variants=tuple(indexed),
+    )
+    files[PurePosixPath("index.json")] = index.to_json()
+    return files
+
+
+def _get_sort_key(variant: ScenarioVariant) -> tuple[str, int, str]:
+    generation, name = variant.variant.split("/")
+    return generation, int(name[:-1]), name[-1]
+
+
+def build_spec_files(
+    content: ContentSet, content_rev: str
+) -> Mapping[PurePosixPath, bytes]:
+    """Return the files below `spec/<content_rev>/` (B.7.4)."""
+    entries = content.map_spec_entries()
+    files = {
+        PurePosixPath(f"{key}.json"): entry.to_json()
+        for key, entry in entries.items()
+    }
+    index = SpecIndex(
+        schema_version=1,
+        content_rev=content_rev,
+        entries=tuple(
+            IndexedSpecEntry(
+                spec_key=key,
+                name=entries[key].name,
+                path=f"{key}.json",
+                reviewed=entries[key].generated.reviewed,
+            )
+            for key in sorted(entries)
+        ),
+    )
+    files[PurePosixPath("index.json")] = index.to_json()
+    return files
