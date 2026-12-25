@@ -1,0 +1,1122 @@
+# Abbreviation Register of PSIM. Fields: NC-CUDP-003 Part 2, section 5.
+# The lists "general" and "3gpp" start as a copy of tables 9, 10 and 11 there.
+# Every entry with profile "psim" is an addition or a term that PSIM owns.
+- abbr: addr
+  full: address
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: alloc
+  full: allocate, allocation
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: api
+  full: Application Programming Interface
+  kind: initialism
+  canonical: API
+  list: general
+  profile: common
+  status: active
+- abbr: arg
+  full: argument
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: async
+  full: asynchronous
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: bps
+  full: bits per second
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: buf
+  full: buffer
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: cb
+  full: callback
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: cfg
+  full: configuration
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: cli
+  full: Command-Line Interface
+  kind: initialism
+  canonical: CLI
+  list: general
+  profile: common
+  status: active
+- abbr: cmd
+  full: command
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: cnt
+  full: count
+  kind: clipping
+  list: general
+  profile: common
+  status: withdrawn
+- abbr: cpu
+  full: Central Processing Unit
+  kind: initialism
+  canonical: CPU
+  list: general
+  profile: common
+  status: active
+- abbr: css
+  full: Cascading Style Sheets
+  kind: initialism
+  canonical: CSS
+  list: general
+  profile: psim
+  status: active
+- abbr: ctx
+  full: context
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: cur
+  full: current
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: del
+  full: delete
+  kind: clipping
+  list: general
+  profile: common
+  status: withdrawn
+- abbr: desc
+  full: descriptor
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: dns
+  full: Domain Name System
+  kind: initialism
+  canonical: DNS
+  list: general
+  profile: common
+  status: active
+- abbr: dst
+  full: destination
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: dur
+  full: duration
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: err
+  full: error
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: evt
+  full: event
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: fd
+  full: file descriptor
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: fmt
+  full: format
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: fn
+  full: function
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: grpc
+  full: gRPC Remote Procedure Calls
+  kind: initialism
+  canonical: GRPC
+  list: general
+  profile: common
+  status: active
+- abbr: hdr
+  full: header
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: html
+  full: HyperText Markup Language
+  kind: initialism
+  canonical: HTML
+  list: general
+  profile: psim
+  status: active
+- abbr: http
+  full: Hypertext Transfer Protocol
+  kind: initialism
+  canonical: HTTP
+  list: general
+  profile: common
+  status: active
+- abbr: id
+  full: identifier
+  kind: initialism
+  canonical: ID
+  list: general
+  profile: common
+  status: active
+- abbr: idx
+  full: index
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: info
+  full: information
+  kind: clipping
+  list: general
+  profile: common
+  status: restricted
+- abbr: init
+  full: initialize
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: ip
+  full: Internet Protocol
+  kind: initialism
+  canonical: IP
+  list: general
+  profile: common
+  status: active
+- abbr: ipv4
+  full: Internet Protocol version 4
+  kind: mixed
+  canonical: IPv4
+  list: general
+  profile: common
+  status: active
+- abbr: ipv6
+  full: Internet Protocol version 6
+  kind: mixed
+  canonical: IPv6
+  list: general
+  profile: common
+  status: active
+- abbr: itr
+  full: iterator
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: json
+  full: JavaScript Object Notation
+  kind: initialism
+  canonical: JSON
+  list: general
+  profile: common
+  status: active
+- abbr: len
+  full: length
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: lvl
+  full: level
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: max
+  full: maximum
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: mcp
+  full: Model Context Protocol
+  kind: initialism
+  canonical: MCP
+  list: general
+  profile: psim
+  status: active
+- abbr: mgr
+  full: manager
+  kind: clipping
+  list: general
+  profile: common
+  status: restricted
+- abbr: min
+  full: minimum
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: ms
+  full: milliseconds
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: msg
+  full: message
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: mtu
+  full: Maximum Transmission Unit
+  kind: initialism
+  canonical: MTU
+  list: general
+  profile: common
+  status: active
+- abbr: ns
+  full: nanoseconds
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: num
+  full: number
+  kind: clipping
+  list: general
+  profile: common
+  status: withdrawn
+- abbr: numa
+  full: Non-Uniform Memory Access
+  kind: initialism
+  canonical: NUMA
+  list: general
+  profile: common
+  status: active
+- abbr: obj
+  full: object
+  kind: clipping
+  list: general
+  profile: common
+  status: restricted
+- abbr: op
+  full: operation
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: os
+  full: Operating System
+  kind: initialism
+  canonical: OS
+  list: general
+  profile: common
+  status: active
+- abbr: pcap
+  full: Packet Capture file format
+  kind: initialism
+  canonical: PCAP
+  list: general
+  profile: psim
+  status: active
+- abbr: pct
+  full: percent
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: pkt
+  full: packet
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: pos
+  full: position
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: pps
+  full: packets per second
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: prev
+  full: previous
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: ptr
+  full: pointer
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: ref
+  full: reference
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: req
+  full: request
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: resp
+  full: response
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: rest
+  full: Representational State Transfer
+  kind: initialism
+  canonical: REST
+  list: general
+  profile: psim
+  status: active
+- abbr: ret
+  full: return
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: rpc
+  full: Remote Procedure Call
+  kind: initialism
+  canonical: RPC
+  list: general
+  profile: common
+  status: active
+- abbr: rx
+  full: receive
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: sec
+  full: seconds
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: seq
+  full: sequence
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: sev
+  full: severity
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: sha
+  full: Secure Hash Algorithm
+  kind: initialism
+  canonical: SHA
+  list: general
+  profile: psim
+  status: active
+- abbr: sql
+  full: Structured Query Language
+  kind: initialism
+  canonical: SQL
+  list: general
+  profile: psim
+  status: active
+- abbr: src
+  full: source
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: sse
+  full: Server-Sent Events
+  kind: initialism
+  canonical: SSE
+  list: general
+  profile: psim
+  status: active
+- abbr: stat
+  full: statistics
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: str
+  full: string
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: sync
+  full: synchronous
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: tcp
+  full: Transmission Control Protocol
+  kind: initialism
+  canonical: TCP
+  list: general
+  profile: common
+  status: active
+- abbr: tls
+  full: Transport Layer Security
+  kind: initialism
+  canonical: TLS
+  list: general
+  profile: common
+  status: active
+- abbr: tmp
+  full: temporary
+  kind: clipping
+  list: general
+  profile: common
+  status: restricted
+- abbr: ts
+  full: timestamp
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: ttl
+  full: Time To Live
+  kind: initialism
+  canonical: TTL
+  list: general
+  profile: common
+  status: active
+- abbr: tx
+  full: transmit
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: udp
+  full: User Datagram Protocol
+  kind: initialism
+  canonical: UDP
+  list: general
+  profile: common
+  status: active
+- abbr: url
+  full: Uniform Resource Locator
+  kind: initialism
+  canonical: URL
+  list: general
+  profile: common
+  status: active
+- abbr: us
+  full: microseconds
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: uuid
+  full: Universally Unique Identifier
+  kind: initialism
+  canonical: UUID
+  list: general
+  profile: common
+  status: active
+- abbr: val
+  full: value
+  kind: clipping
+  list: general
+  profile: common
+  status: active
+- abbr: vlan
+  full: Virtual Local Area Network
+  kind: initialism
+  canonical: VLAN
+  list: general
+  profile: common
+  status: active
+- abbr: yaml
+  full: YAML Ain't Markup Language
+  kind: initialism
+  canonical: YAML
+  list: general
+  profile: common
+  status: active
+- abbr: "4g"
+  full: "4th Generation"
+  kind: digit-leading
+  canonical: "4G"
+  list: "3gpp"
+  profile: psim
+  status: active
+- abbr: "5g"
+  full: "5th Generation"
+  kind: digit-leading
+  canonical: "5G"
+  list: "3gpp"
+  profile: psim
+  status: active
+- abbr: "5gs"
+  full: "5G System"
+  kind: digit-leading
+  canonical: "5GS"
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.501
+- abbr: "5qi"
+  full: "5G QoS Identifier"
+  kind: digit-leading
+  canonical: "5QI"
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.501
+- abbr: amf
+  full: Access and Mobility Management Function
+  kind: initialism
+  canonical: AMF
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.501
+- abbr: arp
+  full: Allocation and Retention Priority
+  kind: initialism
+  canonical: ARP
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.501
+- abbr: ausf
+  full: Authentication Server Function
+  kind: initialism
+  canonical: AUSF
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.501
+- abbr: dl
+  full: Downlink
+  kind: initialism
+  canonical: DL
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.501
+- abbr: drb
+  full: Data Radio Bearer
+  kind: initialism
+  canonical: DRB
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.501
+- abbr: ebi
+  full: EPS Bearer Identity
+  kind: initialism
+  canonical: EBI
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.401
+- abbr: enb
+  full: Evolved Node B
+  kind: initialism
+  canonical: ENB
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.401
+- abbr: epc
+  full: Evolved Packet Core
+  kind: initialism
+  canonical: EPC
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.401
+- abbr: eps
+  full: Evolved Packet System
+  kind: initialism
+  canonical: EPS
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.401
+- abbr: far
+  full: Forwarding Action Rule
+  kind: initialism
+  canonical: FAR
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 29.244
+- abbr: gbr
+  full: Guaranteed Bit Rate
+  kind: initialism
+  canonical: GBR
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.501
+- abbr: gnb
+  full: gNodeB
+  kind: initialism
+  canonical: GNB
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 38.401
+- abbr: gtp
+  full: GPRS Tunnelling Protocol
+  kind: initialism
+  canonical: GTP
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 29.281
+- abbr: guti
+  full: Globally Unique Temporary Identity
+  kind: initialism
+  canonical: GUTI
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.003
+- abbr: hss
+  full: Home Subscriber Server
+  kind: initialism
+  canonical: HSS
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.401
+- abbr: ie
+  full: Information Element
+  kind: initialism
+  canonical: IE
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 29.244
+- abbr: imsi
+  full: International Mobile Subscriber Identity
+  kind: initialism
+  canonical: IMSI
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.003
+- abbr: mbr
+  full: Maximum Bit Rate
+  kind: initialism
+  canonical: MBR
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.501
+- abbr: mme
+  full: Mobility Management Entity
+  kind: initialism
+  canonical: MME
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.401
+- abbr: msisdn
+  full: Mobile Subscriber ISDN Number
+  kind: initialism
+  canonical: MSISDN
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.003
+- abbr: n1
+  full: Reference point between UE and AMF
+  kind: initialism
+  canonical: N1
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.501
+- abbr: n2
+  full: Reference point between RAN and AMF
+  kind: initialism
+  canonical: N2
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.501
+- abbr: n26
+  full: Reference point between MME and AMF
+  kind: initialism
+  canonical: N26
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.501
+- abbr: n3
+  full: Reference point between RAN and UPF
+  kind: initialism
+  canonical: N3
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.501
+- abbr: n4
+  full: Reference point between SMF and UPF
+  kind: initialism
+  canonical: N4
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.501
+- abbr: n6
+  full: Reference point between UPF and Data Network
+  kind: initialism
+  canonical: N6
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.501
+- abbr: n9
+  full: Reference point between two UPFs
+  kind: initialism
+  canonical: N9
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.501
+- abbr: nas
+  full: Non-Access Stratum
+  kind: initialism
+  canonical: NAS
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 24.301, TS 24.501
+- abbr: ngap
+  full: NG Application Protocol
+  kind: initialism
+  canonical: NGAP
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 38.413
+- abbr: nrf
+  full: Network Repository Function
+  kind: initialism
+  canonical: NRF
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.501
+- abbr: nssf
+  full: Network Slice Selection Function
+  kind: initialism
+  canonical: NSSF
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.501
+- abbr: pcf
+  full: Policy Control Function
+  kind: initialism
+  canonical: PCF
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.501
+- abbr: pdr
+  full: Packet Detection Rule
+  kind: initialism
+  canonical: PDR
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 29.244
+- abbr: pdu
+  full: Protocol Data Unit
+  kind: initialism
+  canonical: PDU
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.501
+- abbr: pfcp
+  full: Packet Forwarding Control Protocol
+  kind: initialism
+  canonical: PFCP
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 29.244
+- abbr: pgw
+  full: PDN Gateway
+  kind: initialism
+  canonical: PGW
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.401
+- abbr: qci
+  full: QoS Class Identifier
+  kind: initialism
+  canonical: QCI
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.401
+- abbr: qer
+  full: QoS Enforcement Rule
+  kind: initialism
+  canonical: QER
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 29.244
+- abbr: qfi
+  full: QoS Flow Identifier
+  kind: initialism
+  canonical: QFI
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.501
+- abbr: qos
+  full: Quality of Service
+  kind: mixed
+  canonical: QoS
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.501
+- abbr: ran
+  full: Radio Access Network
+  kind: initialism
+  canonical: RAN
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.501
+- abbr: s1ap
+  full: S1 Application Protocol
+  kind: initialism
+  canonical: S1AP
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 36.413
+- abbr: sbi
+  full: Service Based Interface
+  kind: initialism
+  canonical: SBI
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 29.500
+- abbr: sdf
+  full: Service Data Flow
+  kind: initialism
+  canonical: SDF
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 29.244
+- abbr: seid
+  full: Session Endpoint Identifier
+  kind: initialism
+  canonical: SEID
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 29.244
+- abbr: sgw
+  full: Serving Gateway
+  kind: initialism
+  canonical: SGW
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.401
+- abbr: smf
+  full: Session Management Function
+  kind: initialism
+  canonical: SMF
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.501
+- abbr: suci
+  full: Subscription Concealed Identifier
+  kind: initialism
+  canonical: SUCI
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.003
+- abbr: supi
+  full: Subscription Permanent Identifier
+  kind: initialism
+  canonical: SUPI
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.003
+- abbr: tau
+  full: Tracking Area Update
+  kind: initialism
+  canonical: TAU
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.401
+- abbr: teid
+  full: Tunnel Endpoint Identifier
+  kind: initialism
+  canonical: TEID
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 29.281
+- abbr: tft
+  full: Traffic Flow Template
+  kind: initialism
+  canonical: TFT
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.401
+- abbr: udm
+  full: Unified Data Management
+  kind: initialism
+  canonical: UDM
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.501
+- abbr: ue
+  full: User Equipment
+  kind: initialism
+  canonical: UE
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.501
+- abbr: ul
+  full: Uplink
+  kind: initialism
+  canonical: UL
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.501
+- abbr: upf
+  full: User Plane Function
+  kind: initialism
+  canonical: UPF
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 23.501
+- abbr: urr
+  full: Usage Reporting Rule
+  kind: initialism
+  canonical: URR
+  list: "3gpp"
+  profile: psim
+  status: active
+  reference: TS 29.244
+- abbr: duckdb
+  full: DuckDB, embedded analytical database
+  kind: mixed
+  canonical: DuckDB
+  list: technology
+  profile: psim
+  status: active
+- abbr: filesystem
+  full: Files on a local disk
+  kind: clipping
+  list: technology
+  profile: psim
+  status: active
+- abbr: oidc
+  full: OpenID Connect
+  kind: initialism
+  canonical: OIDC
+  list: technology
+  profile: psim
+  status: active
+- abbr: postgres
+  full: PostgreSQL database
+  kind: clipping
+  list: technology
+  profile: psim
+  status: active
+- abbr: procrastinate
+  full: Procrastinate, job queue on PostgreSQL
+  kind: clipping
+  list: technology
+  profile: psim
+  status: active
+- abbr: sharkd
+  full: sharkd, Wireshark daemon
+  kind: clipping
+  list: technology
+  profile: psim
+  status: active
+- abbr: subprocess
+  full: A program that PSIM starts as a child process
+  kind: clipping
+  list: technology
+  profile: psim
+  status: active
+- abbr: system
+  full: The operating system
+  kind: clipping
+  list: technology
+  profile: psim
+  status: active
+- abbr: tshark
+  full: tshark, Wireshark on the command line
+  kind: clipping
+  list: technology
+  profile: psim
+  status: active
