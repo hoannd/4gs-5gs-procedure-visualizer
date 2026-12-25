@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://psim.example/schemas/failure-signature-1.json",
+  "$defs": {
+    "BadMessage": {
+      "additionalProperties": false,
+      "description": "Message that says that the procedure failed.",
+      "properties": {
+        "msg_type": {
+          "pattern": "^[a-z0-9-]+\\.([A-Za-z0-9_.]+|\\*)$",
+          "type": "string"
+        },
+        "where": {
+          "additionalProperties": false,
+          "patternProperties": {
+            "^(cause|cause_class|kind|attrs\\.[a-z0-9_]+)$": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "final": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "msg_type"
+      ],
+      "title": "BadMessage",
+      "type": "object"
+    },
+    "FailureChoice": {
+      "additionalProperties": false,
+      "description": "List in which one failure is enough.",
+      "properties": {
+        "any": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/BadMessage"
+              },
+              {
+                "$ref": "#/$defs/MissingAnswer"
+              }
+            ]
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "any"
+      ],
+      "title": "FailureChoice",
+      "type": "object"
+    },
+    "FailureSignature": {
+      "additionalProperties": false,
+      "description": "One way in which a procedure fails.",
+      "else": {
+        "properties": {
+          "when": {
+            "properties": {
+              "any": {
+                "items": {
+                  "required": [
+                    "msg_type"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "timeout"
+          }
+        }
+      },
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "reject",
+            "cause",
+            "timeout"
+          ],
+          "type": "string"
+        },
+        "when": {
+          "$ref": "#/$defs/FailureChoice"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "when",
+        "reason"
+      ],
+      "then": {
+        "properties": {
+          "when": {
+            "properties": {
+              "any": {
+                "items": {
+                  "required": [
+                    "request"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "title": "FailureSignature",
+      "type": "object"
+    },
+    "MissingAnswer": {
+      "additionalProperties": false,
+      "description": "Request that gets no answer in time.",
+      "properties": {
+        "request": {
+          "pattern": "^[a-z0-9-]+\\.([A-Za-z0-9_.]+|\\*)$",
+          "type": "string"
+        },
+        "response": {
+          "pattern": "^[a-z0-9-]+\\.([A-Za-z0-9_.]+|\\*)$",
+          "type": "string"
+        },
+        "timer": {
+          "type": "string"
+        },
+        "limit": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]+(ms|s|m|h)$",
+              "type": "string"
+            },
+            {
+              "const": "operator",
+              "type": "string"
+            }
+          ]
+        },
+        "attempts": {
+          "default": 1,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "request",
+        "response",
+        "limit"
+      ],
+      "title": "MissingAnswer",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One file `<family>.failures.yaml`.",
+  "properties": {
+    "family": {
+      "pattern": "^(4g|5g)/(\\*|[a-z0-9]+(-[a-z0-9]+)*)$",
+      "type": "string"
+    },
+    "failures": {
+      "items": {
+        "$ref": "#/$defs/FailureSignature"
+      },
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "family",
+    "failures"
+  ],
+  "title": "FailureSignatureFile",
+  "type": "object"
+}
