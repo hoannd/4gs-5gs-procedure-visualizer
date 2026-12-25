@@ -31,4 +31,5 @@ if [[ -z "${PSIM_TEST_DATABASE_URL:-}" ]]; then
   export PSIM_TEST_DATABASE_URL="postgresql://postgres@$address/postgres"
 fi
 
-uv run --locked pytest packages/psim_adapters/test/database "$@"
+uv run --locked pytest packages/psim_adapters/test/database \
+  packages/psim_cli/test/database "$@"

@@ -11,6 +11,7 @@ from psim_core.model.identifiers import parse_message_key
 
 MANIFEST_FILE: Final = "manifest.json"
 TOPOLOGY_FILE: Final = "topology.json"
+DECIPHER_REPORT_FILE: Final = "decipher-report.json"
 DECODE_REPORT_FILE: Final = "decode-report.json"
 RUN_FILE: Final = "run.json"
 

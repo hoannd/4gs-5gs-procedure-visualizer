@@ -99,6 +99,20 @@ class DecodeQualityCounts(Contract):
     malformed: Count
 
 
+class DecipherReport(Contract):
+    """The file `decipher-report.json`: the part of S3 in the Decode Report.
+
+    The Decode Report needs the counts of S4. So S3 writes this file, and S4
+    copies it into the Decode Report (ADR-PSIM-004).
+    """
+
+    schema_version: FirstVersion
+    manifest_id: ManifestId
+    nas: tuple[NASContextReport, ...]
+    tls: tuple[TLSConnectionReport, ...]
+    derived_trace: DerivedTrace
+
+
 class DecodeReport(Contract):
     """The file `decode-report.json`: results of S2 to S4."""
 
@@ -108,6 +122,20 @@ class DecodeReport(Contract):
     tls: tuple[TLSConnectionReport, ...]
     derived_trace: DerivedTrace
     quality: DecodeQualityCounts
+
+    @classmethod
+    def from_parts(
+        cls, deciphered: DecipherReport, quality: DecodeQualityCounts
+    ) -> Self:
+        """Join the result of S3 and the counts of S4."""
+        return cls(
+            schema_version=1,
+            manifest_id=deciphered.manifest_id,
+            nas=deciphered.nas,
+            tls=deciphered.tls,
+            derived_trace=deciphered.derived_trace,
+            quality=quality,
+        )
 
 
 class RunRecord(Contract):

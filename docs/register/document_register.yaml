@@ -115,3 +115,15 @@
   location: docs/architecture/ADR-PSIM-001_Ports_And_Storage_Of_The_Core_v0_1.md
   legacy: false
   reserved_on: 2026-12-25
+- id: ADR-PSIM-004
+  type: ADR
+  project: PSIM
+  title: Khung pipeline
+  document_class: Design
+  id_state: Reserved
+  document_status: Proposed
+  current_version: "0.1"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-004_Pipeline_Frame_v0_1.md
+  legacy: false
+  reserved_on: 2026-12-25

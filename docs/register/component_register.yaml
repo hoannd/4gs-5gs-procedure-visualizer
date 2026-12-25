@@ -11,6 +11,15 @@ components:
     owner: Platform Architect
     status: active
     since: "0.1"
+  - code: CORE-PIPE
+    name: Pipeline Frame
+    category: CORE
+    profile: psim
+    architecture: utility
+    directory: packages/psim_core/pipeline/
+    owner: Platform Architect
+    status: active
+    since: "0.1"
   - code: CORE-AUTHOR
     name: Scenario Authoring
     category: CORE
