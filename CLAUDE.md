@@ -12,6 +12,8 @@ Tên và quy ước mã: docs/standards/, file NC-PSIM-001. Chỗ không theo qu
 
 ## Lệnh
 - `make setup` cài mọi thứ. `make doctor` so bản đang có với bản pin.
+- `make image-worker-dev` build image có tshark và sharkd của bản pin, khoảng 5 phút lần đầu. `make doctor` cần image này.
+- `make field-check`: so tshark của bản pin với SAD. `ARGS="<giao thức hoặc field>"` in riêng phần đó.
 - `make check`: format, lint, kiểu, luật import, test đơn vị. Chạy trước khi báo xong.
 - Lệnh chưa có thì báo lỗi kèm mã work package sẽ tạo ra nó. `make help` liệt kê lệnh đã có.
 - `make test-component`: test adapter trong image worker. `make test-golden`: hồi quy pipeline.

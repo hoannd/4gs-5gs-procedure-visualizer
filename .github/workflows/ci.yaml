@@ -114,6 +114,51 @@ jobs:
       - *setup-uv
       - run: make test-tools
 
+  # The compilation takes minutes, so the result is kept in a cache. The key
+  # covers everything that goes into the image.
+  build-psim-worker:
+    name: build-psim-worker
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      IMAGE_ARCHIVE: /tmp/runtime-wireshark.tar.zst
+    steps:
+      - *checkout
+      - *setup-uv
+      - name: Read the Node.js version
+        id: versions
+        run: grep '^NODE_VERSION=' deploy/versions.env >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ steps.versions.outputs.NODE_VERSION }}
+      - name: Look for the image runtime-wireshark
+        id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.IMAGE_ARCHIVE }}
+          key: runtime-wireshark-${{ hashFiles('deploy/versions.env', 'deploy/images/base/runtime-wireshark/Dockerfile') }}
+      - name: Load the image
+        if: steps.cache.outputs.cache-hit == 'true'
+        run: zstd -dc "$IMAGE_ARCHIVE" | docker load
+      - name: Build the image
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          make image-wireshark
+          source deploy/versions.env
+          docker save \
+            "ghcr.io/hoannd/psim/base/runtime-wireshark:$RUNTIME_WIRESHARK_TAG" \
+            | zstd -T0 -o "$IMAGE_ARCHIVE"
+      - name: Keep the image, also when a later step fails
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.IMAGE_ARCHIVE }}
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+      - run: make image-worker-dev
+      - run: make doctor
+      - run: make field-check
+
   scan-deps:
     name: scan-deps
     runs-on: ubuntu-24.04

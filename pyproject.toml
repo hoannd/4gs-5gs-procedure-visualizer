@@ -42,7 +42,7 @@ psim-worker = { workspace = true }
 [tool.ruff]
 target-version = "py314"
 line-length = 80 # PY-FMT-02
-src = ["packages", "apps/api", "apps/worker", "tools/ci", "tools/naming"]
+src = ["packages", "apps/api", "apps/worker", "tools/ci", "tools/doctor", "tools/field-check", "tools/naming"]
 extend-exclude = ["*.md", "*_gen.py", "tools/nas-decipher"]
 force-exclude = true
 
@@ -100,9 +100,9 @@ convention = "google"
 [tool.mypy] # PY-TOL-02
 strict = true
 python_version = "3.14"
-mypy_path = ["packages", "apps/api", "apps/worker", "tools/ci", "tools/naming"]
+mypy_path = ["packages", "apps/api", "apps/worker", "tools/ci", "tools/doctor", "tools/field-check", "tools/naming"]
 explicit_package_bases = true
-files = ["packages", "apps/api", "apps/worker", "tools/ci", "tools/naming"]
+files = ["packages", "apps/api", "apps/worker", "tools/ci", "tools/doctor", "tools/field-check", "tools/naming"]
 warn_unreachable = true
 enable_error_code = [
     "exhaustive-match", # PY-ERR-06
@@ -114,7 +114,7 @@ enable_error_code = [
 
 [tool.pytest.ini_options]
 testpaths = ["packages", "apps/api", "apps/worker"]
-pythonpath = ["tools/ci", "tools/naming"]
+pythonpath = ["tools/ci", "tools/doctor", "tools/field-check", "tools/naming"]
 python_files = ["test_*.py", "it_*.py", "e2e_*.py", "bench_*.py"]
 addopts = ["-ra", "--import-mode=importlib"]
 strict = true
