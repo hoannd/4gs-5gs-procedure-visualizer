@@ -1,0 +1,21 @@
+# EXC-012 CI Job Subjects
+
+Bản ghi này nói PSIM không theo một quy tắc ở đâu, vì sao, và cách giữ an toàn khi thiếu quy tắc đó. Dạng của nó theo Common Coding Convention, Annex C. Bảng 1 là nội dung của bản ghi.
+
+**Bảng 1 - Bản ghi ngoại lệ EXC-012**
+
+| Trường | Giá trị |
+|---|---|
+| Record ID | EXC-012 |
+| Rule | SCM.CI.03 (tên việc của job theo Bảng 3 trong NC-CUDP-009 Part 3) |
+| Place | Job `lint-types`, `lint-imports`, `test-content`, `test-golden`, `test-unit-tools`, `scan-secrets` |
+| Reason | PSIM có những việc mà CUDP không có: kiểm kiểu của Python, luật import, nội dung và golden trace. Quét secret đến từ Common Coding Convention |
+| Risk | Thấp: tên vẫn theo dạng `<stage>-<subject>` |
+| Protection | Bảng 8 của NC-PSIM-001 là danh sách đóng. Thêm một tên mới thì sửa bảng đó |
+| Proposed by | Author Agent (Claude), 2026-12-25 |
+| Source | QD-8 của PLAN-PSIM-001, đã duyệt về hướng ngày 2026-12-25 |
+| Approved by | — |
+| End date | 2027-12-25, hoặc khi NC-CUDP-009 thêm các tên này |
+| Status | Proposed |
+
+Bảng 1 có hiệu lực khi Owner merge pull request chứa nó. Tới ngày ở dòng End date, Owner xem lại: hoặc bỏ ngoại lệ, hoặc gia hạn bằng một thay đổi mới.

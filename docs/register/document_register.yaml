@@ -1,0 +1,68 @@
+# Document Register of PSIM. Fields: NC-CUDP-002 Part 1, table 7.
+# A new Document ID starts with an entry here. A number is never used twice.
+- id: SAD-PSIM-001
+  type: SAD
+  project: PSIM
+  title: Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/SAD-PSIM-001/
+  parts: 50
+  legacy: false
+  reserved_on: 2026-11-28
+  issued_on: 2026-12-25
+- id: IMP-PSIM-001
+  type: IMP
+  project: PSIM
+  title: Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer
+  document_class: Plan
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/design/IMP-PSIM-001/
+  parts: 10
+  legacy: false
+  reserved_on: 2026-11-30
+  issued_on: 2026-12-25
+- id: PLAN-PSIM-001
+  type: PLAN
+  project: PSIM
+  title: Kế hoạch implement PSIM theo giai đoạn và step
+  document_class: Plan
+  id_state: Reserved
+  document_status: Draft
+  current_version: "0.1"
+  owner: Platform Architect
+  location: docs/plans/PLAN-PSIM-001_Stage_and_Step_Implementation_Plan_v0_1.md
+  legacy: false
+  reserved_on: 2026-12-25
+- id: NC-PSIM-001
+  type: NC
+  project: PSIM
+  title: PSIM profile của bộ quy ước đặt tên và viết mã
+  short_name: PSIM Profile
+  document_class: Standard
+  id_state: Reserved
+  document_status: Draft
+  current_version: "0.1"
+  owner: Platform Architect
+  location: docs/standards/NC-PSIM-001_PSIM_Profile_v0_1.md
+  legacy: false
+  reserved_on: 2026-12-25
+- id: REV-PSIM-001
+  type: REV
+  project: PSIM
+  title: Review SAD-PSIM-001 và IMP-PSIM-001 - mức sẵn sàng để implement
+  document_class: Analysis
+  id_state: Reserved
+  document_status: Draft
+  current_version: "0.1"
+  owner: Platform Architect
+  location: docs/changes/Review_SAD-PSIM-001_va_IMP-PSIM-001_v0_1.md
+  legacy: true
+  reserved_on: 2026-12-25
+  notes: TYPE REV is not in NC-CUDP-002 table 4. The ID stays because IMP-PSIM-001 names it.
