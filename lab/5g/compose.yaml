@@ -1,0 +1,140 @@
+# Lab 5GS: Open5GS 5GC, and gNB and UE of UERANSIM.
+# Start with lab/run_lab.sh 5g, or with "docker compose up -d".
+name: psim-lab-5g
+
+x-core: &core
+  image: psim-lab/open5gs:2.8.0
+  volumes: [./config:/etc/lab:ro]
+  restart: on-failure
+  depends_on:
+    capture: {condition: service_healthy}
+    db: {condition: service_healthy}
+
+services:
+  # The capture starts first: the trace must have the start of each connection.
+  capture:
+    image: psim-lab/capture:0.1.0
+    network_mode: host
+    cap_add: [NET_ADMIN, NET_RAW]
+    volumes: ["${LAB_OUT:-./out}:/out"]
+    command:
+      - dumpcap
+      - -q
+      - -i
+      - br-lab5g
+      - -f
+      - "sctp or udp port 8805 or tcp port 7777 or udp port 2152"
+      - -w
+      - /out/lab-5g.pcapng
+    healthcheck:
+      test: [CMD, test, -s, /out/lab-5g.pcapng]
+      interval: 1s
+      retries: 30
+
+  db:
+    image: mongo:8.0.40
+    volumes: [../common/subscribers.js:/docker-entrypoint-initdb.d/subscribers.js:ro]
+    networks: {core: {ipv4_address: 10.50.0.2}}
+    healthcheck:
+      # The server that runs the init script listens only on 127.0.0.1.
+      test: [CMD, mongosh, --quiet, --host, 10.50.0.2, --eval, "db.runCommand({ping: 1})"]
+      interval: 2s
+      timeout: 20s
+      retries: 60
+
+  nrf:
+    <<: *core
+    command: [open5gs-nrfd, -c, /etc/lab/nrf.yaml]
+    networks: {core: {ipv4_address: 10.50.0.10}}
+
+  ausf:
+    <<: *core
+    command: [open5gs-ausfd, -c, /etc/lab/ausf.yaml]
+    networks: {core: {ipv4_address: 10.50.0.11}}
+
+  udm:
+    <<: *core
+    command: [open5gs-udmd, -c, /etc/lab/udm.yaml]
+    networks: {core: {ipv4_address: 10.50.0.13}}
+
+  udr:
+    <<: *core
+    command: [open5gs-udrd, -c, /etc/lab/udr.yaml]
+    networks: {core: {ipv4_address: 10.50.0.20}}
+
+  pcf:
+    <<: *core
+    command: [open5gs-pcfd, -c, /etc/lab/pcf.yaml]
+    networks: {core: {ipv4_address: 10.50.0.14}}
+
+  nssf:
+    <<: *core
+    command: [open5gs-nssfd, -c, /etc/lab/nssf.yaml]
+    networks: {core: {ipv4_address: 10.50.0.15}}
+
+  bsf:
+    <<: *core
+    command: [open5gs-bsfd, -c, /etc/lab/bsf.yaml]
+    networks: {core: {ipv4_address: 10.50.0.16}}
+
+  upf:
+    <<: *core
+    command: [sh, /lab/start_upf.sh, 10.46.0.1/16, 10.46.0.0/16, 10.50.1.0/24]
+    volumes:
+      - ./config:/etc/lab:ro
+      - ../common/start_upf.sh:/lab/start_upf.sh:ro
+    cap_add: [NET_ADMIN]
+    devices: [/dev/net/tun]
+    sysctls: {net.ipv4.ip_forward: 1}
+    networks:
+      core: {ipv4_address: 10.50.0.7}
+      data: {ipv4_address: 10.50.1.7, gw_priority: 1}
+
+  # A host in the data network. The UE pings it, and it can ping the UE.
+  dn:
+    image: psim-lab/open5gs:2.8.0
+    init: true
+    command: [sh, -c, "ip route add 10.46.0.0/16 via 10.50.1.7 && exec sleep infinity"]
+    cap_add: [NET_ADMIN]
+    networks: {data: {ipv4_address: 10.50.1.100}}
+
+  smf:
+    <<: *core
+    command: [open5gs-smfd, -c, /etc/lab/smf.yaml]
+    networks: {core: {ipv4_address: 10.50.0.4}}
+
+  amf:
+    <<: *core
+    command: [open5gs-amfd, -c, /etc/lab/amf.yaml]
+    networks: {core: {ipv4_address: 10.50.0.5}}
+
+  gnb:
+    image: psim-lab/ueransim:3.4.0
+    command: [nr-gnb, -c, /etc/lab/gnb.yaml]
+    volumes: [./config:/etc/lab:ro]
+    restart: on-failure
+    depends_on: [amf]
+    networks:
+      core: {ipv4_address: 10.50.0.30}
+      radio: {ipv4_address: 10.50.2.30}
+
+  ue:
+    image: psim-lab/ueransim:3.4.0
+    profiles: [ue]
+    command: [nr-ue, -c, /etc/lab/ue.yaml]
+    volumes: [./config:/etc/lab:ro]
+    cap_add: [NET_ADMIN]
+    devices: [/dev/net/tun]
+    networks: {radio: {ipv4_address: 10.50.2.31}}
+
+networks:
+  core:
+    internal: true
+    driver_opts: {com.docker.network.bridge.name: br-lab5g}
+    ipam: {config: [{subnet: 10.50.0.0/24, gateway: 10.50.0.1}]}
+  data:
+    ipam: {config: [{subnet: 10.50.1.0/24}]}
+  # The simulated radio link. The capture does not include it.
+  radio:
+    internal: true
+    ipam: {config: [{subnet: 10.50.2.0/24}]}

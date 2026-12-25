@@ -1,0 +1,20 @@
+global:
+  max: {ue: 16}
+smf:
+  sbi:
+    server: [{address: 10.50.0.4, port: 7777}]
+    client:
+      nrf: [{uri: "http://10.50.0.10:7777"}]
+  pfcp:
+    server: [{address: 10.50.0.4}]
+    client:
+      upf: [{address: 10.50.0.7}]
+  gtpc:
+    server: [{address: 10.50.0.4}]
+  gtpu:
+    server: [{address: 10.50.0.4}]
+  session:
+    - subnet: 10.46.0.0/16
+      gateway: 10.46.0.1
+  dns: [8.8.8.8]
+  mtu: 1400

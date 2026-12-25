@@ -1,0 +1,7 @@
+global:
+  max: {ue: 16}
+udm:
+  sbi:
+    server: [{address: 10.50.0.13, port: 7777}]
+    client:
+      nrf: [{uri: "http://10.50.0.10:7777"}]

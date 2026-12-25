@@ -1,0 +1,5 @@
+db_uri: mongodb://10.40.0.2/open5gs
+global:
+  max: {ue: 16}
+hss:
+  freeDiameter: /etc/lab/hss.conf

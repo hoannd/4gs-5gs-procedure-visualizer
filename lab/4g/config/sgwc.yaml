@@ -1,0 +1,9 @@
+global:
+  max: {ue: 16}
+sgwc:
+  gtpc:
+    server: [{address: 10.40.0.3}]
+  pfcp:
+    server: [{address: 10.40.0.3}]
+    client:
+      sgwu: [{address: 10.40.0.6}]
