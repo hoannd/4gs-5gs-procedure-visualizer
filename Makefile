@@ -127,6 +127,11 @@ ifeq ($(strip $(ARGS)),)
 	  --image $(FIELD_CHECK_IMAGE)
 endif
 
+.PHONY: trace-check
+trace-check: ## Compare the lab traces with their sheets and checklists
+	$(UV_RUN) python tools/field-check/check_traces.py \
+	  --image $(WORKER_DEV_IMAGE) --golden test/golden
+
 # Each of these commands arrives with its work package. Until then it fails,
 # so that nobody takes a missing check for a passed check.
 PENDING := \

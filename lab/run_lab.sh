@@ -7,6 +7,7 @@
 # Procedures, in order: 1a (attach or registration), 3a (release to idle),
 # 4a (service request) and 2a (detach). The output directory gets the trace,
 # the logs, and actions.txt with the time of each action.
+# LAB_STOP_AFTER=3a: stop after 3a. The trace is then lab-<4g|5g>-3a.pcapng.
 # LAB_INTERNET_TARGET: also ping this address, as a report and not as a check.
 set -euo pipefail
 
@@ -15,6 +16,11 @@ if [[ $# -ne 2 || ! $1 =~ ^(4g|5g)$ ]]; then
   exit 2
 fi
 gen=$1
+stop_after=${LAB_STOP_AFTER:-2a}
+if [[ ! $stop_after =~ ^(2a|3a)$ ]]; then
+  echo "LAB_STOP_AFTER must be 2a or 3a" >&2
+  exit 2
+fi
 mkdir -p "$2"
 LAB_OUT="$(cd "$2" && pwd)"
 export LAB_OUT
@@ -93,23 +99,29 @@ else
 fi
 wait_for 240 "UE idle" has_log "$idle_log"
 
-note "4a: ping from the idle UE"
-ue_ping -c 4 "$dn" | tee "$LAB_OUT/ping_from_idle.txt"
+if [[ $stop_after == 2a ]]; then
+  note "4a: ping from the idle UE"
+  ue_ping -c 4 "$dn" | tee "$LAB_OUT/ping_from_idle.txt"
 
-note "2a: detach the UE"
-if [[ $gen == 4g ]]; then
-  "${compose[@]}" stop ue
-else
-  # After "deregister normal", the UE registers again. After "switch-off" it
-  # stops, so nr-cli can lose its connection: the log shows the result.
-  "${compose[@]}" exec -T ue \
-    nr-cli imsi-001010000000001 --exec "deregister switch-off" || true
+  note "2a: detach the UE"
+  if [[ $gen == 4g ]]; then
+    "${compose[@]}" stop ue
+  else
+    # After "deregister normal", the UE registers again. After "switch-off" it
+    # stops, so nr-cli can lose its connection: the log shows the result.
+    "${compose[@]}" exec -T ue \
+      nr-cli imsi-001010000000001 --exec "deregister switch-off" || true
+  fi
+  wait_for 60 "detach complete" has_log "$detach_log"
 fi
-wait_for 60 "detach complete" has_log "$detach_log"
 sleep 3
 
 note "stop the capture"
 "${compose[@]}" stop capture
+if [[ $stop_after == 3a ]]; then
+  mv "$LAB_OUT/$trace" "$LAB_OUT/lab-$gen-3a.pcapng"
+  trace="lab-$gen-3a.pcapng"
+fi
 chmod a+r "$LAB_OUT/$trace"
 (cd "$LAB_OUT" && sha256sum "$trace") | tee "$LAB_OUT/$trace.sha256"
 

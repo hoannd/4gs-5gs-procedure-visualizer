@@ -1,0 +1,37 @@
+# Handover sheet (IMP-PSIM-001, section 9.7). Made from the output of
+# lab/run_lab.sh: actions.txt, the SHA-256 file and lab/5g/.
+schema_version: 1
+variant: 5g/3a
+source: lab
+captured_on: "2026-12-25"
+captured_by: Claude, with lab/cloud/run_uml.sh on a cloud machine
+files:
+  - name: lab-5g-3a.pcapng
+    source_sha256: 6ae5af0d26b3c569be50b51c9ea7a8b0098fa53d96d416b83a74f32146768cd4
+    point: core network of the lab
+    interface: br-lab5g
+    filter: "sctp or udp port 8805 or tcp port 7777 or udp port 2152"
+    started_before_nf: true
+software:
+  core: Open5GS 2.8.0
+  ran: UERANSIM 3.4.0 (gNB), with one change of PSIM, see notes
+  ue: UERANSIM 3.4.0 (UE)
+topology: topology.yaml
+ports: {sbi: 7777, nonstandard: []}
+nas_algorithms: {ciphering: NEA0, integrity: NIA2}
+keys: {nas: none, tls: none}
+timers: {t3512_s: 540}
+# Times are UTC, from the same clock as the time of the packets. "ok" is the
+# moment when the script saw the result in a log, up to some seconds late.
+actions:
+  - {at: "2026-12-25T12:05:44.977Z", do: "Start the capture, then the core network and the gNB"}
+  - {at: "2026-12-25T12:06:45.281Z", do: "ok: the gNB is connected to the AMF"}
+  - {at: "2026-12-25T12:06:45.308Z", do: "Start the UE; it registers and sets up a PDU session (variants 1a and 1b)"}
+  - {at: "2026-12-25T12:07:04.746Z", do: "ok: the UE has an IP address"}
+  - {at: "2026-12-25T12:07:04.805Z", do: "Ping the data network from the UE, 4 packets"}
+  - {at: "2026-12-25T12:07:11.394Z", do: "Command ue-release at the gNB: it asks for the release of the UE context (variant 3a)"}
+  - {at: "2026-12-25T12:07:18.776Z", do: "ok: the UE is idle"}
+  - {at: "2026-12-25T12:07:21.876Z", do: "Stop the capture"}
+notes:
+  - The file also has the registration and the PDU session establishment before 3a. They give the identity of the UE and the start of each HTTP/2 connection.
+  - The gNB of UERANSIM has no inactivity timer. A command starts 3a, and lab/images/ueransim/Dockerfile changes the cause of that command from "unspecified" to "user-inactivity".

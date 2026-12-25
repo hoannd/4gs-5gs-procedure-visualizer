@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://psim.example/schemas/handover-1.json",
+  "title": "Handover sheet of a trace",
+  "type": "object",
+  "required": ["schema_version", "variant", "source", "captured_on", "captured_by", "files", "software", "topology", "ports", "nas_algorithms", "keys", "timers", "actions"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": 1},
+    "variant": {"type": "string", "pattern": "^(4g|5g)/[0-9]+[a-z]$"},
+    "source": {"enum": ["lab", "real", "synthetic"]},
+    "captured_on": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "captured_by": {"$ref": "#/$defs/text"},
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "source_sha256", "point", "interface", "filter", "started_before_nf"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*\\.pcapng$"},
+          "source_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "point": {"$ref": "#/$defs/text"},
+          "interface": {"$ref": "#/$defs/text"},
+          "filter": {"type": "string"},
+          "started_before_nf": {"type": "boolean"}
+        }
+      }
+    },
+    "software": {
+      "type": "object",
+      "required": ["core", "ran", "ue"],
+      "additionalProperties": {"$ref": "#/$defs/text"}
+    },
+    "topology": {"$ref": "#/$defs/file_name"},
+    "ports": {
+      "type": "object",
+      "required": ["sbi", "nonstandard"],
+      "additionalProperties": false,
+      "properties": {
+        "sbi": {"anyOf": [{"$ref": "#/$defs/port"}, {"type": "null"}]},
+        "nonstandard": {"type": "array", "items": {"$ref": "#/$defs/port"}}
+      }
+    },
+    "nas_algorithms": {
+      "type": "object",
+      "required": ["ciphering", "integrity"],
+      "additionalProperties": false,
+      "properties": {
+        "ciphering": {"type": "string", "pattern": "^(EEA|NEA)[0-3]$"},
+        "integrity": {"type": "string", "pattern": "^(EIA|NIA)[0-3]$"}
+      }
+    },
+    "keys": {
+      "type": "object",
+      "required": ["nas", "tls"],
+      "additionalProperties": false,
+      "properties": {
+        "nas": {"$ref": "#/$defs/file_name"},
+        "tls": {"$ref": "#/$defs/file_name"}
+      }
+    },
+    "timers": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0}},
+    "actions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["at", "do"],
+        "additionalProperties": false,
+        "properties": {
+          "at": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"},
+          "do": {"$ref": "#/$defs/text"}
+        }
+      }
+    },
+    "notes": {"type": "array", "items": {"$ref": "#/$defs/text"}}
+  },
+  "$defs": {
+    "text": {"type": "string", "minLength": 1},
+    "file_name": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"},
+    "port": {"type": "integer", "minimum": 1, "maximum": 65535}
+  }
+}
