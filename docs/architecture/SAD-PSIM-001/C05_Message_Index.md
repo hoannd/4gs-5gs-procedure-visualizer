@@ -7,8 +7,8 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Message Index |
-| Version | 1.0 |
-| Status | Approved |
+| Version | 1.1 |
+| Status | Draft |
 | Date | 2026-12-25 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
@@ -31,6 +31,7 @@
 | 0.1 | 2026-11-28 | Author Agent (Claude) | Bản nháp đầu của part | Owner instruction | — |
 | 0.2 | 2026-12-25 | Author Agent (Claude) | Định nghĩa `adapter_rev`; adapter có lược đồ | D-2: K-03, K-05 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản khi phê duyệt; nội dung part này không đổi | Owner approval 2026-12-25 | Platform Architect (Hoan) |
+| 1.1 | 2026-12-25 | Author Agent (Claude) | Tên port `ForIndexingMessages` | QD-9 | — |
 
 ---
 ## C.5 Message Index
@@ -307,7 +308,7 @@ Theo Bảng C5-7, Message Index là tập file chỉ ghi một lần. Không có
 
 Kết quả của stage Correlate được ghi ở file riêng, không ghi vào Message Index: bảng `correlate/<correlation_rev>/timeline.parquet` nối mỗi message key với một UE Context. Cách tách này cho phép chạy lại Correlate mà không ghi lại Message Index, đúng với khoá cache ở Bảng C1-2.
 
-**Truy vấn.** Port `MessageIndex` che DuckDB sau một số thao tác cố định. Ba truy vấn dưới đây là ba thao tác dùng nhiều nhất. Truy vấn đầu lấy timeline của một UE, cho Studio:
+**Truy vấn.** Port `ForIndexingMessages` che DuckDB sau một số thao tác cố định. Ba truy vấn dưới đây là ba thao tác dùng nhiều nhất. Truy vấn đầu lấy timeline của một UE, cho Studio:
 
 ```sql
 SELECT m.frame, m.sub, m.ts, m.interface, m.src_node, m.dst_node,

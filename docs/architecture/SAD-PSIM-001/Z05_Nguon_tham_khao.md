@@ -7,8 +7,8 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Nguồn tham khảo |
-| Version | 1.0 |
-| Status | Approved |
+| Version | 1.1 |
+| Status | Draft |
 | Date | 2026-12-25 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
@@ -31,6 +31,7 @@
 | 0.1 | 2026-11-28 | Author Agent (Claude) | Bản nháp đầu của part | Owner instruction | — |
 | 0.2 | 2026-12-25 | Author Agent (Claude) | Thêm công cụ đã chạy và nguồn của bản 0.2 | D-2, D-4 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản khi phê duyệt; nội dung part này không đổi | Owner approval 2026-12-25 | Platform Architect (Hoan) |
+| 1.1 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | QD-1 đến QD-13 | — |
 
 ---
 ## Z.5 Nguồn tham khảo

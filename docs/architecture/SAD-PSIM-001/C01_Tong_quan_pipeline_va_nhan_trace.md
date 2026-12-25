@@ -7,8 +7,8 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Pipeline, Decode Manifest, nhận trace |
-| Version | 1.0 |
-| Status | Approved |
+| Version | 1.1 |
+| Status | Draft |
 | Date | 2026-12-25 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
@@ -31,6 +31,7 @@
 | 0.1 | 2026-11-28 | Author Agent (Claude) | Bản nháp đầu của part | Owner instruction | — |
 | 0.2 | 2026-12-25 | Author Agent (Claude) | Decode Manifest chỉ chứa đầu vào; thêm Decode Report và Bảng C1-4; `trace_id` theo dãy gói tin; `mergecap -I none` | D-2: K-03, K-04 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản khi phê duyệt; nội dung part này không đổi | Owner approval 2026-12-25 | Platform Architect (Hoan) |
+| 1.1 | 2026-12-25 | Author Agent (Claude) | Tên port `ForPublishingEvents` | QD-9 | — |
 
 ---
 ## C.1 Tổng quan pipeline và Decode Manifest
@@ -100,7 +101,7 @@ Việc thử lại theo phân loại lỗi ở Bảng B4-5. Lỗi đầu vào kh
 
 Idempotency đến từ cách ghi kết quả, đã nêu ở mục B.4.5: ghi vào thư mục tạm, rồi đổi tên trong một thao tác. Một job bị ngắt giữa chừng không để lại kết quả dở. Job chạy lại sẽ bắt đầu sạch.
 
-Tiến độ được báo qua port `EventPublisher`. Studio hiện tên stage đang chạy, số frame đã xử lý và thời gian còn lại ước tính. Với trace dài, Index pass báo tiến độ theo số frame, vì đây là stage lâu nhất.
+Tiến độ được báo qua port `ForPublishingEvents`. Studio hiện tên stage đang chạy, số frame đã xử lý và thời gian còn lại ước tính. Với trace dài, Index pass báo tiến độ theo số frame, vì đây là stage lâu nhất.
 
 ### C.1.3 Content addressing và cache
 

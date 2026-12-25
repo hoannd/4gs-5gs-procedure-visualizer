@@ -8,8 +8,8 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Thu thập bộ trace cho 11 scenario |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.0 |
-| Status | Approved |
+| Version | 1.1 |
+| Status | Draft |
 | Date | 2026-12-25 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
@@ -25,7 +25,7 @@
 | Depends On | 1_05 |
 | Creation Order | 8 of 10 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.0 |
+| Parent Version | 1.1 |
 
 ## Revision History
 
@@ -34,6 +34,7 @@
 | 0.1 | 2026-11-30 | Author Agent (Claude) | Bản nháp đầu của part này | — | — |
 | 0.2 | 2026-12-25 | Author Agent (Claude) | Bỏ câu sai về `trace_id`; phiếu bàn giao theo Bảng Z4-9; trace lớn để đo; TLS của E7 ở R1 | P-04, P-06 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản khi phê duyệt; nội dung part này không đổi | Owner approval 2026-12-25 | Platform Architect (Hoan) |
+| 1.1 | 2026-12-25 | Author Agent (Claude) | `test/golden`; nhánh cập nhật golden | QD-4, QD-7 | — |
 
 ---
 
@@ -130,7 +131,7 @@ Bảng 24 nêu năm nguồn. Cách đọc: cột "Giới hạn" là lý do ngu�
 | Lab 5GS | Open5GS phần 5GC, hoặc free5GC; UERANSIM | P1 của case 1 đến 5; thêm 2b, 3b, 4b | Danh sách tính năng của UERANSIM không có handover |
 | Ứng viên cho handover 5GS | PacketRusher | README của dự án liệt kê Xn handover và N2 handover giữa các gNB giả lập | Chưa thử với dự án này |
 | Trace thật 5G SA | Mạng của Anh, theo Q9 | Mọi biến thể của 5GS | SBI phải được bắt từ đầu kết nối và cần key log; NAS cần NEA0 hoặc key; có dữ liệu cá nhân |
-| Trace tổng hợp | Script ở `tests/golden/synthetic` | Trường hợp biên: frame nhiều PDU, frame hỏng, tái dùng TEID | Không thay được hành vi của thiết bị thật |
+| Trace tổng hợp | Script ở `test/golden/synthetic` | Trường hợp biên: frame nhiều PDU, frame hỏng, tái dùng TEID | Không thay được hành vi của thiết bị thật |
 
 Theo Bảng 24, dòng thứ ba là điểm mới so với SAD, và mang nhãn **Đã tra cứu** cho phần "README liệt kê". SAD ghi handover của 5GS là "chưa rõ" vì UERANSIM không hỗ trợ. PacketRusher là một ứng viên đáng thử cho 6a, 6b và 8a. Có một điều tôi suy luận và chưa kiểm: công cụ giả lập cả hai gNB, nên message XnAP giữa chúng có thể không xuất hiện trên dây; khi đó các bước XnAP mang trạng thái NO_PACKET.
 
@@ -223,7 +224,7 @@ Theo Bảng 27, nhiều biến thể nối tiếp nhau tự nhiên. Chuỗi 1a, 
 Trace lab và trace tổng hợp nằm trong repo, cạnh mã, theo Bảng G3-3 của SAD. Tôi đề xuất giữ chúng thẳng trong Git khi file nhỏ hơn 5 MB; đây là điểm I-12 ở Bảng 31. Sơ đồ dưới đây là bố cục tôi đề xuất:
 
 ```text
-tests/golden/
+test/golden/
 ├── lab/
 │   ├── 4g/3a/
 │   │   ├── lab-4g-3a.pcapng
@@ -296,7 +297,7 @@ stateDiagram-v2
   GLD --> [*]
 ```
 
-Theo Hình 13, thư mục `expected/` không được viết tay. Pipeline sinh ra nó, một người xác nhận, rồi nó vào repo qua một pull request trên nhánh `golden/`. Từ đó nó được đối xử như mã nguồn: có phiên bản, có review, và có người chịu trách nhiệm. Skill `golden-trace` đi đúng vòng đời này.
+Theo Hình 13, thư mục `expected/` không được viết tay. Pipeline sinh ra nó, một người xác nhận, rồi nó vào repo qua một pull request trên nhánh `test/PSIM-<n>-update-golden-<tên>`. Từ đó nó được đối xử như mã nguồn: có phiên bản, có review, và có người chịu trách nhiệm. Skill `golden-trace` đi đúng vòng đời này.
 
 Trace thật không đi theo sơ đồ trên. Nó nằm trong Trace Vault, thuộc lớp `real`, và có hạn giữ đề xuất là sáu tháng, theo Bảng G2-4 của SAD.
 

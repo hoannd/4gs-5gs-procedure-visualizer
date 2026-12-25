@@ -9,8 +9,8 @@ Khối dưới đây theo định dạng lõi của PROP-FM-001 §6.2. File này
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Khung quản trị bộ tài liệu |
-| Version | 1.0 |
-| Status | Approved |
+| Version | 1.1 |
+| Status | Draft |
 | Date | 2026-12-25 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
@@ -31,6 +31,7 @@ Khối dưới đây theo định dạng lõi của PROP-FM-001 §6.2. File này
 | 0.1 | 2026-11-28 | Author Agent (Claude) | Bản đầu — quy ước, work plan cho 50 part, decision log, ID registry | Owner instruction | — |
 | 0.2 | 2026-12-25 | Author Agent (Claude) | Thêm D-1 đến D-7 vào decision log; thêm Bảng 0-8; chạy lại các phép kiểm; đo lại số từ; sinh lại registry | D-2 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Ghi lần phê duyệt vào decision log, Bảng 0-1 và Bảng 0-5 | Owner approval 2026-12-25 | Platform Architect (Hoan) |
+| 1.1 | 2026-12-25 | Author Agent (Claude) | Thêm dòng QD vào decision log, dòng 1.1 vào Bảng 0-5; cập nhật Bảng 0-1 và K-10 | QD-1 đến QD-13 | — |
 
 ---
 
@@ -52,8 +53,8 @@ Bảng 0-1 liệt kê các trường và giá trị dùng chung của bộ tài 
 |---|---|---|
 | Document ID | SAD-PSIM-001 | Giống nhau. Anh đã chốt ở X-7 ngày 2026-11-28 |
 | Document Class | Design | Giống nhau |
-| Version | 1.0 | Giống nhau; cả bộ có một phiên bản, theo PROP-FM-001 §7.4 |
-| Status | Approved | Giống nhau; Anh duyệt ngày 2026-12-25 |
+| Version | 1.1 | Giống nhau; cả bộ có một phiên bản, theo PROP-FM-001 §7.4 |
+| Status | Draft | Giống nhau; bản 1.0 được Anh duyệt ngày 2026-12-25, bản 1.1 đang chờ duyệt |
 | Part | Vị trí đọc, dạng n of 50 | Đổi theo file |
 | Sections In This Part | Dải mục con của file | Đổi theo file |
 | Depends On | Các part phải viết trước, ghi bằng mã file | Đổi theo file |
@@ -196,6 +197,7 @@ Bảng 0-4 liệt kê các quyết định. Cách đọc: cột "Giá trị đã
 | D-5 | Ai duyệt nội dung 3GPP và duyệt pack | Chỉ một admin duyệt nội dung 3GPP và duyệt pack | 2026-12-25 | Lời nhắn của Owner; khác với cột "Đề xuất" của Bảng RV-9 |
 | D-6 | Môi trường của R1 | Production, kèm sao lưu tối thiểu ngay trong R1 | 2026-12-25 | Duyệt cột "Đề xuất" của Bảng RV-9, REV-PSIM-001 |
 | D-7 | Thời điểm viết work package của R1 | Vào cuối R0, trước cổng G0 | 2026-12-25 | Như trên |
+| QD | Quy ước đặt tên và viết mã | Duyệt đề xuất của mười ba điểm QD-1 đến QD-13: Python 3.14, `test/`, tên port dạng `For...`, GitHub Actions, thư mục tài liệu | 2026-12-25 | Lời nhắn của Owner, duyệt Bảng 2 của PLAN-PSIM-001 |
 | APR-1 | Nội dung của SAD-PSIM-001 và IMP-PSIM-001 | Duyệt toàn bộ nội dung bản 0.2 của hai tài liệu; phát hành thành bản 1.0 theo PROP-FM-001 §7.3 | 2026-12-25 | Lời nhắn của Owner: "Duyệt toàn bộ nội dung của hai tài liệu IMP-PSIM-001 và SAD-PSIM-001" |
 
 Bảng 0-4 có một chỗ cần nói rõ cách tôi hiểu. Ở X-4, Anh duyệt quy trình "tôi đề xuất story, Anh duyệt trước khi tôi viết band F". Cùng lúc, Anh yêu cầu viết đủ 50 part rồi mới giao. Tôi hiểu như sau: story của từng miền được viết ngay trong các part của band F và mang nhãn **Đề xuất — chờ duyệt**. Khi Anh sửa story, tôi patch các part đó.
@@ -212,7 +214,7 @@ Báo cáo review còn năm phát hiện về SAD mà Anh chưa yêu cầu vá. B
 | K-07 | FR-20 đòi công thức lab cho mọi biến thể; Phụ lục Z.4 có 17 công thức cho 53 biến thể | Đầu R1 |
 | K-08 | Mọi câu **Đã kiểm** dựa trên tshark 4.2.2; giải mã NAS bằng key chưa từng chạy | Mới xong một phần: tên field, `trace_id` và TLS đã chạy lại trên 4.6.11, theo Bảng Z5-3. Phần còn lại ở R0, bằng OP-02 và OP-04 |
 | K-09 | Story nhảy trạng thái giữa case 4 và 5, 6 và 7, 8 và 9; bản đồ thiếu đường X2 giữa eNB-3 và eNB-4 | Trước khi biên soạn story ở R1 |
-| K-10 | Lỗi nhỏ: step của scenario không cấm trường lạ; mục E.4.6 đếm bốn lý do còn bảng có năm; `NasCodec` không có trong 13 port; ba tham chiếu tới bảng và hình của tài liệu ngoài bộ | Lần vá kế tiếp |
+| K-10 | Đã vá một phần ở bản 1.1: `NasCodec`. Lỗi nhỏ: step của scenario không cấm trường lạ; mục E.4.6 đếm bốn lý do còn bảng có năm; `NasCodec` không có trong 13 port; ba tham chiếu tới bảng và hình của tài liệu ngoài bộ | Lần vá kế tiếp |
 
 Theo Bảng 0-8, không phát hiện nào chặn việc bắt đầu R0. K-06 nặng nhất, và càng nặng hơn sau D-5, vì chỉ một người đọc các bảng bước đó với spec trong tay.
 
@@ -229,8 +231,9 @@ Bảng 0-5 ghi các phiên bản của cả bộ tài liệu. Cách đọc: mỗ
 | 0.1 | 2026-11-28 | Bản nháp đầu: file band-0 và 50 part, viết theo Creation Order | Owner instruction |
 | 0.2 | 2026-12-25 | Vá năm lỗi K-01 đến K-05 về định danh và lược đồ; đưa D-4 đến D-7 vào thiết kế. 33 part đổi nội dung, 17 part chỉ đồng bộ phiên bản | D-2; REV-PSIM-001 |
 | 1.0 | 2026-12-25 | Phê duyệt lần đầu. Nội dung thiết kế không đổi so với bản 0.2; chỉ sửa các câu nói về trạng thái duyệt | Owner approval 2026-12-25 |
+| 1.1 | 2026-12-25 | Đổi tên và phiên bản theo NC-PSIM-001: tên port, use case, `test/`, Python 3.14. 8 part đổi nội dung, các part khác chỉ đồng bộ phiên bản | QD-3, QD-4, QD-9; PLAN-PSIM-001 |
 
-Theo Bảng 0-5, bộ tài liệu có ba phiên bản. Bản 1.0 là đường gốc để implement; mọi thay đổi sau đó là một bản vá 1.1 trở đi. Bản 0.2 đi theo cách patch-don't-rewrite: mỗi part ghi thay đổi của riêng nó ở một dòng của Revision History, và bản ghi của cả bộ nằm ở `A01`.
+Theo Bảng 0-5, bộ tài liệu có bốn phiên bản. Bản 1.0 là đường gốc để implement; mọi thay đổi sau đó là một bản vá 1.1 trở đi. Bản 0.2 đi theo cách patch-don't-rewrite: mỗi part ghi thay đổi của riêng nó ở một dòng của Revision History, và bản ghi của cả bộ nằm ở `A01`.
 
 ## 7. Sáu phép kiểm tuân thủ
 

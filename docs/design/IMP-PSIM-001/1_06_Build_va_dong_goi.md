@@ -8,8 +8,8 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Build và đóng gói |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.0 |
-| Status | Approved |
+| Version | 1.1 |
+| Status | Draft |
 | Date | 2026-12-25 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
@@ -25,7 +25,7 @@
 | Depends On | 1_04, 1_05 |
 | Creation Order | 6 of 10 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.0 |
+| Parent Version | 1.1 |
 
 ## Revision History
 
@@ -34,6 +34,7 @@
 | 0.1 | 2026-11-30 | Author Agent (Claude) | Bản nháp đầu của part này | — | — |
 | 0.2 | 2026-12-25 | Author Agent (Claude) | Dockerfile hai stage đã chạy thử; digest của image ở `run.json`; quy tắc của `engine_rev`; cách làm gói mang đi | P-05; SAD 0.2 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản khi phê duyệt; nội dung part này không đổi | Owner approval 2026-12-25 | Platform Architect (Hoan) |
+| 1.1 | 2026-12-25 | Author Agent (Claude) | GitHub Actions và bốn pipeline; image `runtime-wireshark` và `psim-proxy`; Dockerfile ở `deploy/images/`; `uv sync --locked`, `pylock.toml`; tag trên release branch | QD-5, QD-7, QD-8, QD-10 | — |
 
 ---
 
@@ -49,18 +50,18 @@ Bảng 17 liệt kê bảy sản phẩm. Cách đọc: cột "Ghi chú" nêu đi
 
 | Sản phẩm | Build từ | Lệnh | Ghi chú |
 |---|---|---|---|
-| Image `wireshark-base` | Mã nguồn Wireshark của bản pin | `make image-wireshark` | Hai stage: stage build có trình biên dịch, stage chạy chỉ có thư viện. Chỉ build lại khi đổi bản pin; các image khác dùng lại từ cache |
-| Image `psim-worker` | `wireshark-base`, các gói Python, `nas-decipher` | `make images` | `nas-decipher` nằm ở một môi trường ảo riêng trong image |
+| Image `runtime-wireshark` | Mã nguồn Wireshark của bản pin | `make image-wireshark` | Hai stage: stage build có trình biên dịch, stage chạy chỉ có thư viện. Chỉ build lại khi đổi bản pin; các image khác dùng lại từ cache |
+| Image `psim-worker` | `runtime-wireshark`, các gói Python, `nas-decipher` | `make images` | `nas-decipher` nằm ở một môi trường ảo riêng trong image |
 | Image `psim-api` | Các gói Python | `make images` | Không có Wireshark |
-| Image `psim-agent` | `wireshark-base`, chỉ giữ `dumpcap` | `make images` | Cần từ R3 |
-| Image `proxy` | Caddy hoặc Nginx, cùng bản build của `apps/web` | `make images` | Frontend không có container riêng |
+| Image `psim-agent` | `runtime-wireshark`, chỉ giữ `dumpcap` | `make images` | Cần từ R3 |
+| Image `psim-proxy` | Caddy hoặc Nginx, cùng bản build của `apps/web` | `make images` | Frontend không có container riêng |
 | Gói nội dung | Thư mục `content/` | `make content-build` | Mang một `content_rev` |
 | Lược đồ và kiểu | `psim_core.model` | `make schemas` | CI kiểm rằng file sinh ra không lệch với file đã commit |
 
-Theo Bảng 17, image `wireshark-base` là gốc của mọi thứ nhạy với phiên bản. Tôi đề xuất build nó từ mã nguồn, không dùng gói của bản phân phối. Lý do: Ubuntu 24.04 đi kèm dòng 4.2, và một kho gói ngoài không giữ nguyên một bản vá. Đoạn dưới đây là Dockerfile của image đó:
+Theo Bảng 17, image `runtime-wireshark` là gốc của mọi thứ nhạy với phiên bản. Tôi đề xuất build nó từ mã nguồn, không dùng gói của bản phân phối. Lý do: Ubuntu 24.04 đi kèm dòng 4.2, và một kho gói ngoài không giữ nguyên một bản vá. Đoạn dưới đây là Dockerfile của image đó:
 
 ```dockerfile
-# deploy/docker/wireshark-base.Dockerfile
+# deploy/images/base/runtime-wireshark/Dockerfile
 FROM ubuntu:24.04 AS build
 ARG WIRESHARK_URL
 ARG WIRESHARK_SHA256
@@ -103,7 +104,7 @@ Hình 9 vẽ tám bước của CI. Cách đọc: đi từ trái sang phải; b�
 flowchart LR
   A["1. check<br/>format, lint, kiểu, luật import"]
   B["2. test đơn vị<br/>pytest và Vitest"]
-  C["3. image<br/>wireshark-base từ cache, rồi worker, api, proxy"]
+  C["3. image<br/>runtime-wireshark từ cache, rồi worker, api, proxy"]
   D["4. test thành phần<br/>adapter với công cụ thật"]
   E["5. golden<br/>hồi quy pipeline và bất biến"]
   F["6. nội dung<br/>validate, build, bind thử"]
@@ -133,21 +134,21 @@ Bảng 18 nêu khi nào mỗi bước chạy. Cách đọc: cột "Chặn merge"
 | 5. golden | Pull request chạm pipeline hoặc `content/` | Có |
 | 6. nội dung | Pull request chạm `content/` | Có |
 | 7. đầu cuối | Trước khi merge vào nhánh chính; và hằng đêm | Có |
-| 8. gói | Khi gắn tag phát hành | Không |
+| 8. gói | Khi gắn tag trên release branch | Không |
 
-Theo Bảng 18, CI chỉ chạy phần golden công khai trong dự án. Phần riêng, trên trace thật, chạy trên hệ thống on-prem và không thể là điều kiện chặn của CI; đây là thiết kế của SAD mục G.3.2. Plan không chọn hệ CI cụ thể, vì nó phụ thuộc kho Git của tổ chức, là giả định GD-3.
+Theo Bảng 18, CI chỉ chạy phần golden công khai trong dự án. Phần riêng, trên trace thật, chạy trên hệ thống on-prem và không thể là điều kiện chặn của CI; đây là thiết kế của SAD mục G.3.2. Hệ CI là GitHub Actions, theo QD-8. Tám bước nằm trong bốn pipeline `ci`, `nightly`, `release` và `manual`; NC-PSIM-001 Bảng 8 nêu tên từng job. Pipeline `ci` còn có hai việc mà tám bước này không có: kiểm tên nhánh cùng commit, và quét bí mật, thư viện và mã.
 
 ### 6.3 Giữ cho bản build tái lập được
 
 Năm quy tắc sau giữ cho hai lần build từ cùng một commit cho cùng một kết quả:
 
-- **Lockfile.** Repo có ba lockfile: `uv.lock` ở gốc, `uv.lock` của `tools/nas-decipher`, và `package-lock.json` của `apps/web`. CI dùng `uv sync --frozen` và `npm ci`.
+- **Lockfile.** Repo có ba lockfile: `uv.lock` ở gốc, `uv.lock` của `tools/nas-decipher`, và `package-lock.json` của `apps/web`. CI dùng `uv sync --locked` và `npm ci`. Lệnh đầu trượt khi `uv.lock` không khớp `pyproject.toml`. Gói phát hành có thêm `pylock.toml`, xuất từ `uv.lock`.
 - **Ba thành phần pin bằng tay.** Wireshark, pycrate và CryptoMobile được ghi ở `deploy/versions.env`, và đi vào Decode Manifest. Đây là theo SAD mục B.6.2. CryptoMobile không có trên PyPI, nên được build từ mã nguồn ở một commit được pin.
 - **Image theo digest.** File Compose của bản phát hành trỏ tới digest của image, không trỏ tới tag. Digest đổi ở mỗi lần build, kể cả khi mã không đổi; vì vậy nó được ghi vào `run.json` của mỗi lần chạy, và không nằm trong Decode Manifest.
 - **`engine_rev` là một số nguyên trong mã.** Có ba số: một cho S2 đến S4, một cho S5, một cho S6, theo SAD mục B.5.6. Pull request nào đổi cách tính kết quả của các stage đó thì tăng số tương ứng. CI giúp phát hiện chỗ quên: hồi quy golden cho kết quả khác mà `engine_rev` không đổi thì bước 5 trượt.
 - **Đổi bản pin là một work package riêng.** Skill `pin-upgrade` chạy hồi quy trên golden. Khác biệt ở nhãn hiển thị là khác biệt mềm và đi vào báo cáo; mọi khác biệt khác là lỗi cho tới khi Anh quyết định khác.
 
-Tóm lại, build có một gốc nhạy với phiên bản là `wireshark-base`, và tám bước mà bước nào cũng chạy được trên máy phát triển bằng cùng lệnh `make`. Mục 7 gom các sản phẩm này thành gói.
+Tóm lại, build có một gốc nhạy với phiên bản là `runtime-wireshark`, và tám bước mà bước nào cũng chạy được trên máy phát triển bằng cùng lệnh `make`. Mục 7 gom các sản phẩm này thành gói.
 
 ---
 
@@ -178,12 +179,13 @@ psim-release-<version>/
 ├── manifest.json          # version, commit, digest của image, ba bản pin, content_rev đi kèm
 ├── CHECKSUMS.sha256
 ├── RELEASE_NOTES.md
-├── images/                # psim-api, psim-worker, psim-agent, proxy, postgres, keycloak
+├── images/                # psim-api, psim-worker, psim-agent, psim-proxy, postgres, keycloak
 ├── compose/               # compose.yaml, compose.keycloak.yaml, compose.agent.yaml
 ├── env/psim.env.example   # các tham số của Bảng G2-3 trong SAD
 ├── content/               # gói nội dung mặc định
 ├── sbom/                  # danh mục thành phần của từng image
 ├── licenses/              # văn bản licence của third party
+├── pylock.toml            # danh sách thư viện Python theo PEP 751
 └── scripts/               # preflight.sh, install.sh, upgrade.sh, smoke.sh
 ```
 
@@ -193,7 +195,7 @@ Hình 10 vẽ đường đi từ một tag tới một gói đã kiểm. Cách �
 
 ```mermaid
 flowchart TB
-  TAG["Gắn tag phát hành trên nhánh chính"]
+  TAG["Gắn tag rc, rồi tag phát hành, trên release branch"]
   CI["CI chạy đủ tám bước"]
   IMG["Image mang version và digest"]
   CNT["Gói nội dung với content_rev"]
@@ -218,6 +220,8 @@ flowchart TB
   OK -->|"Không"| FIX
   FIX --> TAG
 ```
+
+Release branch có tên `release/<major>.<minor>`, ví dụ `release/0.1`. Nó được cắt từ `main` ở tag `v0.1.0-rc.1`. Tag `v0.1.0` nằm trên chính nhánh đó.
 
 Theo Hình 10, một gói chỉ được giao sau khi đã được cài thử trên một máy không có Internet. Phép thử đó bắt được loại lỗi mà CI không thấy: một image thiếu trong gói, hoặc một bước cài đặt lặng lẽ cần mạng.
 

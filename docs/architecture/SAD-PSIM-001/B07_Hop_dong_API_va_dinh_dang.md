@@ -7,8 +7,8 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Hợp đồng API và định dạng |
-| Version | 1.0 |
-| Status | Approved |
+| Version | 1.1 |
+| Status | Draft |
 | Date | 2026-12-25 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
@@ -31,6 +31,7 @@
 | 0.1 | 2026-11-28 | Author Agent (Claude) | Bản nháp đầu của part | Owner instruction | — |
 | 0.2 | 2026-12-25 | Author Agent (Claude) | Endpoint chạy lại S5, S6 và đọc Decode Report; quyền duyệt theo một admin | D-2: K-01, K-02; D-5 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản khi phê duyệt; nội dung part này không đổi | Owner approval 2026-12-25 | Platform Architect (Hoan) |
+| 1.1 | 2026-12-25 | Author Agent (Claude) | Tên port `ForPublishingEvents` | QD-9 | — |
 
 ---
 ## B.7 Hợp đồng API và định dạng trao đổi
@@ -351,6 +352,6 @@ Bốn quy tắc của kênh:
 3. **Cùng quyền với API.** Kết nối sự kiện đòi cùng token và cùng vai với endpoint tương ứng. Phiên live chỉ dành cho Trace Custodian và Reviewer.
 4. **Cùng quy tắc riêng tư.** Sự kiện `message` không mang định danh thuê bao. Nó mang mã UE Context của phiên, không mang IMSI.
 
-Về hiện thực: port `EventPublisher`, ở Bảng B4-2, nhận sự kiện từ worker. Adapter của nó dùng cơ chế thông báo của PostgreSQL để chuyển sự kiện tới tiến trình API, và tiến trình API ghi ra các kết nối đang mở. Cách này giữ đúng AD-14: PostgreSQL là dịch vụ có trạng thái duy nhất, không thêm message broker. Giới hạn của nó, về số sự kiện mỗi giây, được xét ở mục C.10.4, cùng với ngân sách độ trễ của chế độ live.
+Về hiện thực: port `ForPublishingEvents`, ở Bảng B4-2, nhận sự kiện từ worker. Adapter của nó dùng cơ chế thông báo của PostgreSQL để chuyển sự kiện tới tiến trình API, và tiến trình API ghi ra các kết nối đang mở. Cách này giữ đúng AD-14: PostgreSQL là dịch vụ có trạng thái duy nhất, không thêm message broker. Giới hạn của nó, về số sự kiện mỗi giây, được xét ở mục C.10.4, cùng với ngân sách độ trễ của chế độ live.
 
 Tóm lại, chương này đặt ba hợp đồng. Viewer đọc một cây file tĩnh, bất biến trừ hai con trỏ. Studio dùng một API theo tài nguyên, với job cho việc dài và một định dạng lỗi duy nhất. Deep link dùng các định danh ổn định của mô hình dữ liệu. Phụ lục Z.2 tiếp theo cho lược đồ chính thức của từng file đã nêu ở đây.

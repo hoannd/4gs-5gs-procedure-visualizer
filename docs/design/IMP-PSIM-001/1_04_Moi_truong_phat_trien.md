@@ -8,8 +8,8 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Môi trường phát triển |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.0 |
-| Status | Approved |
+| Version | 1.1 |
+| Status | Draft |
 | Date | 2026-12-25 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
@@ -25,7 +25,7 @@
 | Depends On | 1_02, 1_03 |
 | Creation Order | 4 of 10 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.0 |
+| Parent Version | 1.1 |
 
 ## Revision History
 
@@ -34,6 +34,7 @@
 | 0.1 | 2026-11-30 | Author Agent (Claude) | Bản nháp đầu của part này | — | — |
 | 0.2 | 2026-12-25 | Author Agent (Claude) | Ghim 4.6.11 và danh sách thư viện; `make doctor` kiểm thư viện; thêm §4.5 với Bảng 32 và Hình 14 | D-4; P-05, P-07, P-14 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản khi phê duyệt; nội dung part này không đổi | Owner approval 2026-12-25 | Platform Architect (Hoan) |
+| 1.1 | 2026-12-25 | Author Agent (Claude) | Python 3.14; `test/golden`; địa chỉ repo; tên `prod` | QD-3, QD-4, QD-10 | — |
 
 ---
 
@@ -53,7 +54,7 @@ Bảng 11 liệt kê các công cụ. Cách đọc: cột "Nhãn" cho biết dò
 | Git, make, jq | Bản của bản phân phối | Quản lý mã; một cửa lệnh; hook đọc JSON | Đề xuất |
 | Docker Engine và Docker Compose | Bản stable | PostgreSQL, image worker, cả stack | Theo SAD, Bảng B6-2 |
 | uv | Bản stable khi khởi tạo | Cài Python, quản lý workspace và lockfile | Đề xuất |
-| Python | 3.13 | Backend, pipeline, CLI | Theo SAD |
+| Python | 3.14 | Backend, pipeline, CLI | Theo SAD |
 | Node.js | 26 LTS | Build và test frontend | Theo SAD |
 | Wireshark | 4.6.11 | Chỉ dùng trong image | **Anh đã chốt**, ở D-4 |
 | Thư viện đi cùng Wireshark | libgcrypt, nghttp2, zlib, brotli, libxml2, PCRE2 | Giải mã TLS và NAS; HTTP/2; nội dung nén của SBI; từ điển Diameter | Đã kiểm khi build 4.6.11 |
@@ -84,7 +85,7 @@ flowchart TB
   subgraph HOST["Chạy thẳng trên máy"]
     CC["Claude Code<br/>sandbox cho lệnh shell"]
     MK["Makefile"]
-    UV["uv và Python 3.13<br/>lint, kiểu, test đơn vị"]
+    UV["uv và Python 3.14<br/>lint, kiểu, test đơn vị"]
     NODE["Node.js 26<br/>Vite, Vitest, Playwright"]
   end
   subgraph DC["Docker Compose, file compose.dev.yaml"]
@@ -98,7 +99,7 @@ flowchart TB
     E["evidence và packs"]
     P["publish"]
   end
-  GOLD["tests/golden<br/>trace lab và trace tổng hợp"]
+  GOLD["test/golden<br/>trace lab và trace tổng hợp"]
   CC --> MK
   MK --> UV
   MK --> NODE
@@ -115,7 +116,7 @@ flowchart TB
 
 Theo Hình 5, có hai loại phép thử. Test đơn vị chạy thẳng trên máy bằng uv: nhanh, không cần công cụ ngoài, vì lõi không biết công nghệ. Test thành phần và hồi quy golden chạy trong `worker-dev`. Image này cùng họ với image của CI và của máy chủ, và cả ba lấy bản pin từ `deploy/versions.env`. Đó là nghĩa của "một bản pin, ba nơi dùng".
 
-Thư mục `.data` của dev có cùng bố cục với `/data` của máy chủ ở Hình G2-1 của SAD: `vault`, `keys`, `evidence`, `packs`, `publish`. Nhờ vậy đường dẫn trong mã không đổi giữa dev và production.
+Thư mục `.data` của dev có cùng bố cục với `/data` của máy chủ ở Hình G2-1 của SAD: `vault`, `keys`, `evidence`, `packs`, `publish`. Nhờ vậy đường dẫn trong mã không đổi giữa `dev` và `prod`.
 
 ### 4.3 Các bước setup
 
@@ -125,13 +126,13 @@ Các lệnh dưới đây dựng môi trường từ một máy trắng. Mỗi c
 # 1. Gói hệ thống
 sudo apt-get update && sudo apt-get install -y git make jq bubblewrap socat
 # 2. Docker Engine và Compose plugin: theo hướng dẫn của Docker cho bản phân phối
-# 3. uv, rồi Python 3.13
+# 3. uv, rồi Python 3.14
 curl -LsSf https://astral.sh/uv/install.sh | sh
-uv python install 3.13
+uv python install 3.14
 # 4. Node.js 26 LTS: bằng trình quản lý phiên bản Anh quen dùng
 # 5. Claude Code: theo Mục 3.3
 # 6. Repo
-git clone <địa chỉ repo psim> && cd psim
+git clone https://github.com/hoannd/4gs-5gs-procedure-visualizer.git && cd 4gs-5gs-procedure-visualizer
 cp .env.example .env
 make setup     # uv sync, npm ci, cài pre-commit, build image worker-dev, khởi động postgres
 make doctor    # so tshark, sharkd, Python, Node.js, PostgreSQL với deploy/versions.env; so thư viện của Wireshark

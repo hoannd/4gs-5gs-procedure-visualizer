@@ -8,8 +8,8 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Triển khai ứng dụng |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.0 |
-| Status | Approved |
+| Version | 1.1 |
+| Status | Draft |
 | Date | 2026-12-25 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
@@ -25,7 +25,7 @@
 | Depends On | 1_06 |
 | Creation Order | 7 of 10 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.0 |
+| Parent Version | 1.1 |
 
 ## Revision History
 
@@ -34,6 +34,7 @@
 | 0.1 | 2026-11-30 | Author Agent (Claude) | Bản nháp đầu của part này | — | — |
 | 0.2 | 2026-12-25 | Author Agent (Claude) | R1 có sao lưu và duyệt mức tối thiểu; giới hạn của R1 về key; `psim mcp` ở container `api` | D-5, D-6; P-10, P-11, P-15 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản khi phê duyệt; nội dung part này không đổi | Owner approval 2026-12-25 | Platform Architect (Hoan) |
+| 1.1 | 2026-12-25 | Author Agent (Claude) | Tên môi trường `prod`; CI là GitHub Actions; runbook ở `docs/guides/` | QD-8, QD-10, QD-12 | — |
 
 ---
 
@@ -49,16 +50,18 @@ Hệ thống chạy ở bốn môi trường, khác nhau ở dữ liệu đượ
 
 | Môi trường | Ở đâu | Dữ liệu được phép | Đăng nhập | AI client |
 |---|---|---|---|---|
-| dev | Máy phát triển | Trace lab và trace tổng hợp | Chưa có ở R0; IdP của dev từ R1 | Claude Code |
-| CI | Kho Git của tổ chức | Phần golden công khai trong dự án | — | Không có |
-| staging | Một máy chủ nhỏ, không có Internet | Trace lab | OIDC | Model cloud dùng được, vì chỉ có trace lab |
-| production | Máy chủ on-prem | Trace thật và trace lab | OIDC | Với trace thật: chỉ model cục bộ, trừ khi Trace Custodian cho phép khác |
+| `dev` | Máy phát triển | Trace lab và trace tổng hợp | Chưa có ở R0; IdP của dev từ R1 | Claude Code |
+| CI | GitHub Actions | Phần golden công khai trong dự án | — | Không có |
+| `staging` | Một máy chủ nhỏ, không có Internet | Trace lab | OIDC | Model cloud dùng được, vì chỉ có trace lab |
+| `prod` | Máy chủ on-prem | Trace thật và trace lab | OIDC | Với trace thật: chỉ model cục bộ, trừ khi Trace Custodian cho phép khác |
+
+Tên `prod` là tên của môi trường mà quyết định D-6 gọi là production. NC-CUDP-008 còn có môi trường `test`; PSIM chưa cần nó, vì CI làm việc đó.
 
 Theo Bảng 20, staging có hai việc. Nó là nơi cài thử mọi gói phát hành trước khi giao. Và nó là nơi Claude Code được nối vào `psim mcp` để thử tính năng AI của R2 mà không chạm trace thật.
 
 ### 8.2 Điều kiện trước khi cài
 
-Trước lần cài đầu tiên trên production, bốn nhóm điều kiện sau phải có:
+Trước lần cài đầu tiên trên `prod`, bốn nhóm điều kiện sau phải có:
 
 - **Máy chủ.** Linux có Docker Engine và Docker Compose; một phân vùng dữ liệu có mã hoá, gắn ở `/srv/psim/data`. Ví dụ Compose của SAD giới hạn `worker` ở 24 GB bộ nhớ, nên tôi đề xuất máy có từ 32 GB. Số đo 9 của Bảng 33 sẽ xác nhận hoặc sửa con số này.
 - **Hạ tầng của tổ chức.** Một IdP theo OIDC, hoặc Keycloak đi kèm; tên miền nội bộ và chứng chỉ TLS; một đích sao lưu, bắt buộc từ R1 theo D-6; và, từ R2, một nơi giữ ngoại tuyến cho khoá riêng của Key Store.
@@ -129,18 +132,18 @@ docker compose -f compose/compose.yaml --env-file /srv/psim/psim.env up -d      
 
 ### 8.4 Triển khai theo release
 
-Không phải release nào cũng lên production. Bảng 21 nêu mỗi release được cài ở đâu, và điều gì mới về mặt vận hành. Cách đọc: cột cuối là thứ người vận hành phải học thêm ở release đó.
+Không phải release nào cũng lên `prod`. Bảng 21 nêu mỗi release được cài ở đâu, và điều gì mới về mặt vận hành. Cách đọc: cột cuối là thứ người vận hành phải học thêm ở release đó.
 
 **Bảng 21 – Triển khai theo release**
 
 | Release | Cài ở đâu | Điều mới về vận hành |
 |---|---|---|
 | R0 | dev và staging | Chưa có đăng nhập; chỉ có trace lab. Các số đo của Bảng 33 được lấy trên máy chủ staging |
-| R1 | production, lần đầu | OIDC và vai; một admin duyệt, kèm audit; privacy filter; static publish; gói mang đi; sao lưu hằng ngày mức tối thiểu, và cảnh báo khi quá 26 giờ không có biên bản mới. Trace thật chỉ vào sau OW-01, PD-01 và một lần phục hồi thử đạt |
-| R2 | production | Key Store và sao lưu của nó; gia cố container; phục hồi từng phần, và lịch phục hồi thử mỗi quý; giám sát; `psim mcp` cho AI client |
-| R3 | production, thêm `capture-agent` | Phiên live; agent đặt ở điểm bắt gói |
+| R1 | `prod`, lần đầu | OIDC và vai; một admin duyệt, kèm audit; privacy filter; static publish; gói mang đi; sao lưu hằng ngày mức tối thiểu, và cảnh báo khi quá 26 giờ không có biên bản mới. Trace thật chỉ vào sau OW-01, PD-01 và một lần phục hồi thử đạt |
+| R2 | `prod` | Key Store và sao lưu của nó; gia cố container; phục hồi từng phần, và lịch phục hồi thử mỗi quý; giám sát; `psim mcp` cho AI client |
+| R3 | `prod`, thêm `capture-agent` | Phiên live; agent đặt ở điểm bắt gói |
 
-Theo Bảng 21, R1 là lần đầu trace thật có thể vào hệ thống. **Anh đã chốt** điều đó ở D-6, kèm điều kiện sao lưu tối thiểu ngay trong R1. Hai phần khác vẫn chờ hạng mục N4 của R2: Key Store và việc gia cố container. Hệ quả là một giới hạn rõ ràng. Ở R1, production chỉ nhận key log của trace lab. Trace thật có SBI qua TLS, hoặc có NAS mã hoá, chờ tới R2. Trong khoảng đó, tôi đề xuất giữ lượng trace thật ở mức tối thiểu.
+Theo Bảng 21, R1 là lần đầu trace thật có thể vào hệ thống. **Anh đã chốt** điều đó ở D-6, kèm điều kiện sao lưu tối thiểu ngay trong R1. Hai phần khác vẫn chờ hạng mục N4 của R2: Key Store và việc gia cố container. Hệ quả là một giới hạn rõ ràng. Ở R1, `prod` chỉ nhận key log của trace lab. Trace thật có SBI qua TLS, hoặc có NAS mã hoá, chờ tới R2. Trong khoảng đó, tôi đề xuất giữ lượng trace thật ở mức tối thiểu.
 
 ### 8.5 Nâng cấp, lùi và sao lưu
 
@@ -150,7 +153,7 @@ Plan không thêm gì vào thiết kế của SAD ở ba việc này; nó chỉ 
 - **Lùi** là phục hồi bản sao lưu, không phải chạy migration ngược. Migration của database chỉ đi tới.
 - **Sao lưu** có mục tiêu mà SAD đề xuất: mất tối đa một ngày dữ liệu, phục hồi trong một ngày làm việc. Phần tối thiểu là N6, ở R1: sao lưu hằng ngày bốn loại dữ liệu, biên bản, `psim restore`, và cảnh báo. Phần đầy đủ là N4, ở R2, với lịch phục hồi thử mỗi quý.
 
-Ba runbook nằm ở `docs/runbooks/`. Runbook cài đặt và runbook phục hồi được viết ở R1, cùng N6, vì R1 là lần đầu cần chúng. Runbook nâng cấp được viết cùng N5, ở R2. Cả ba được chạy thử trên staging trước khi dùng.
+Ba runbook nằm ở `docs/guides/`, mỗi runbook một file `GUIDE-PSIM-<nnn>`. Runbook cài đặt và runbook phục hồi được viết ở R1, cùng N6, vì R1 là lần đầu cần chúng. Runbook nâng cấp được viết cùng N5, ở R2. Cả ba được chạy thử trên staging trước khi dùng.
 
 ### 8.6 Nối AI client ở R2
 
@@ -177,9 +180,9 @@ Ba điểm cần biết về file này:
 
 - **Container là `api`.** Bản 0.1 để trống chỗ này, vì lúc đó tôi hiểu rằng hai hình của SAD nói khác nhau. Đọc đủ SAD thì không có mâu thuẫn: Hình B4-3, Hình G2-1 và mục E.7 đều đặt `psim mcp` trong container `api`, là container không đọc được Trace Vault. Điểm I-9 của Bảng 31 vì vậy đã đóng. Tên `psim-api-1` là tên mà Docker Compose đặt khi dự án có tên `psim`.
 - **Khai đúng loại model.** Claude Code dùng model cloud, nên tham số là `--model-locality cloud`. Với tham số này, `list_traces` không liệt kê trace thật chưa được cho phép, theo SAD mục E.7. Trên staging điều đó không đổi gì, vì ở đó chỉ có trace lab.
-- **Token không nằm trong file.** File này được commit, nên nó chỉ ghi tên biến môi trường. **Đã tra cứu:** Claude Code thay `${PSIM_MCP_TOKEN}` bằng giá trị của biến trong máy của người chạy, và hỏi trước khi dùng một server khai trong `.mcp.json`. Trên production, tài khoản SSH bị giới hạn ở đúng một lệnh, theo SAD mục G.1.5.
+- **Token không nằm trong file.** File này được commit, nên nó chỉ ghi tên biến môi trường. **Đã tra cứu:** Claude Code thay `${PSIM_MCP_TOKEN}` bằng giá trị của biến trong máy của người chạy, và hỏi trước khi dùng một server khai trong `.mcp.json`. Trên `prod`, tài khoản SSH bị giới hạn ở đúng một lệnh, theo SAD mục G.1.5.
 
-Tóm lại, triển khai là một trình tự mười hai bước trên một máy chủ, với staging đứng trước production ở mọi release. Mục 9 quay về thứ mà mọi release đều chờ: trace.
+Tóm lại, triển khai là một trình tự mười hai bước trên một máy chủ, với staging đứng trước `prod` ở mọi release. Mục 9 quay về thứ mà mọi release đều chờ: trace.
 
 ---
 

@@ -8,8 +8,8 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Mục đích, phạm vi và cách đọc |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.0 |
-| Status | Approved |
+| Version | 1.1 |
+| Status | Draft |
 | Date | 2026-12-25 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
@@ -25,7 +25,7 @@
 | Depends On | — *(part nền)* |
 | Creation Order | 1 of 10 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.0 |
+| Parent Version | 1.1 |
 
 ## Revision History
 
@@ -34,6 +34,7 @@
 | 0.1 | 2026-11-30 | Author Agent (Claude) | Bản nháp đầu của part này | — | — |
 | 0.2 | 2026-12-25 | Author Agent (Claude) | Nhãn "Đã kiểm"; phân biệt duyệt việc vá với duyệt câu chữ; hai giới hạn của bản 0.1 đã xử lý; GD-1 theo D-5; Hình 1 thêm REV-PSIM-001 | D-3, D-5 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Mục 1.3: nêu cách đọc nhãn "Đề xuất — chờ duyệt" sau khi cả bộ được duyệt | Owner approval 2026-12-25 | Platform Architect (Hoan) |
+| 1.1 | 2026-12-25 | Author Agent (Claude) | Đường dẫn của SAD và plan trong repo; GD-3 nói GitHub Actions | QD-8, QD-12 | — |
 
 ---
 
@@ -72,7 +73,7 @@ flowchart LR
   SAD -->|"50 part làm nguồn thiết kế trong repo"| REPO
 ```
 
-Theo Hình 1, repo nhận hai thứ: thiết kế từ SAD và trình tự việc từ plan này. Vì vậy cả hai tài liệu nằm trong repo, ở `docs/sad/` và `docs/plan/`, để Claude Code đọc được đúng phần nó cần. Đó cũng là lý do plan được chia thành nhiều file: một work package chỉ nạp file của mục liên quan.
+Theo Hình 1, repo nhận hai thứ: thiết kế từ SAD và trình tự việc từ plan này. Vì vậy cả hai tài liệu nằm trong repo, ở `docs/architecture/SAD-PSIM-001/` và `docs/design/IMP-PSIM-001/`, để Claude Code đọc được đúng phần nó cần. Đó cũng là lý do plan được chia thành nhiều file: một work package chỉ nạp file của mục liên quan.
 
 Khối REV-PSIM-001 là mới ở bản 0.2. Đó là báo cáo review ngày 2026-12-25, và là nguồn của mọi thay đổi ở bản này. SAD được vá lên 0.2 trước, rồi plan được vá theo SAD 0.2. Bảng 35 ở `1_00_Tom_tat.md` nối từng phát hiện với chỗ đã sửa.
 
@@ -109,7 +110,7 @@ Plan dựa trên sáu giả định về hoàn cảnh làm việc. Bảng 2 li�
 |---|---|---|
 | GD-1 | Một kỹ sư, là Anh, điều khiển Claude Code và duyệt mọi pull request. Theo D-5, Anh cũng là người duy nhất duyệt nội dung 3GPP và duyệt pack | Mục 3.9 và Mục 5: thêm quy tắc chia việc giữa nhiều người |
 | GD-2 | Máy phát triển chạy Linux, hoặc Windows với WSL2 | Mục 3.3 và Mục 4: sandbox của Claude Code không chạy trên Windows gốc |
-| GD-3 | Tổ chức có một kho Git với CI chạy được container | Mục 6.2 |
+| GD-3 | Kho trên GitHub có GitHub Actions chạy được container | Mục 6.2 |
 | GD-4 | Máy phát triển không chứa trace thật và key thật | Mục 3.2: đây là điều kiện để giữ X-8 |
 | GD-5 | Có một máy lab riêng để chạy Open5GS, srsRAN 4G và UERANSIM | Mục 9 |
 | GD-6 | Máy chủ on-prem chạy Docker Compose, theo X-5 | Mục 8 |
