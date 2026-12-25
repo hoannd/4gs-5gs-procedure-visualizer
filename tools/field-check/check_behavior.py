@@ -21,6 +21,7 @@ from wireshark_image import (
     FieldCheckError,
     Finding,
     WiresharkImage,
+    write_report,
 )
 
 TOOL_NAME: Final = "check_behavior.py"
@@ -28,6 +29,7 @@ TOOL_NAME: Final = "check_behavior.py"
 AGGREGATOR: Final = "\x1f"
 PROFILE_DIR: Final = "config"
 EPS_NULL_DECIPHER: Final = "nas-eps.null_decipher"
+FGS_NULL_DECIPHER: Final = "nas-5gs.null_decipher"
 
 # Payloads that start like a NAS message, but are not one: the first two
 # bytes are those of an Attach accept, the others are random.
@@ -126,13 +128,16 @@ class Prober:
         return [line.split("\t") for line in output.splitlines()]
 
     def read_frame(self, trace: str, number: int, *options: str) -> str:
-        """Return the answer of sharkd for one frame, as JSON text."""
+        """Return the answer of sharkd for one frame, as JSON text.
+
+        Without options, sharkd needs "-" to read its standard input.
+        """
         requests = (
             ("load", {"file": f"{WORK_DIR}/{trace}.pcap"}),
             ("frame", {"frame": number, "proto": True, "bytes": True}),
         )
         output = self.image.read(
-            ["sharkd", *options, "-"],
+            ["sharkd", *(options or ("-",))],
             files=self.files,
             config_dir=f"{WORK_DIR}/{PROFILE_DIR}",
             stdin="".join(
@@ -175,39 +180,46 @@ def check_null_decipher(prober: Prober) -> list[Finding]:
 
 
 def check_container(prober: Prober) -> list[Finding]:
-    """Table C3-6: the NAS message container of 5GS."""
+    """Table C3-6: the NAS message container of 5GS.
+
+    Table C3-6 describes Wireshark 4.2.2. The pinned version reads a container
+    only when null_decipher is on (ADR-PSIM-002).
+    """
     field = "nas-5gs.mm.message_type"
-    off = {"nas-5gs.null_decipher": "FALSE"}
     cases = (
-        ("container_plain", ["0x5e", "0x41"]),
-        ("fgs_ciphered_plain", [""]),
-        ("fgs_relabelled", ["0x41"]),
+        ("container_plain", "FALSE", ["0x5e"]),
+        ("container_plain", "TRUE", ["0x5e", "0x41"]),
+        ("fgs_ciphered_plain", "FALSE", [""]),
+        ("fgs_relabelled", "FALSE", ["0x41"]),
     )
     findings = [
         Finding(
-            f"Table C3-6 {trace}, message types",
+            f"Table C3-6 {trace}, null_decipher {value}, message types",
             repr(want),
             repr(
-                prober.read_fields(trace, [field], preferences=off)[0][0].split(
-                    AGGREGATOR
-                )
+                prober.read_fields(
+                    trace, [field], preferences={FGS_NULL_DECIPHER: value}
+                )[0][0].split(AGGREGATOR)
             ),
         )
-        for trace, want in cases
+        for trace, value, want in cases
     ]
-    # The random container still gets a subtree of NAS-5GS.
-    (protocols,) = prober.read_fields(
-        "container_random", ["nas-5gs.epd"], preferences=off
-    )[0]
-    has_subtree = len(protocols.split(AGGREGATOR)) > 2  # noqa: PLR2004 - two for the message itself
-    return [
-        *findings,
-        Finding(
-            "Table C3-6 container_random gets a subtree",
-            "True",
-            str(has_subtree),
-        ),
-    ]
+    # Random bytes are no message, so each `proto` more is a wrong subtree.
+    for value, want in (("FALSE", "1"), ("TRUE", "2")):
+        (protocols,) = prober.read_fields(
+            "container_random",
+            ["nas-5gs"],
+            preferences={FGS_NULL_DECIPHER: value},
+        )[0]
+        findings.append(
+            Finding(
+                f"Table C3-6 container_random, null_decipher {value}, "
+                "NAS-5GS trees",
+                want,
+                str(len(protocols.split(AGGREGATOR))),
+            )
+        )
+    return findings
 
 
 def check_two_chunks(prober: Prober) -> list[Finding]:
@@ -330,6 +342,7 @@ def check_options(prober: Prober) -> list[Finding]:
     """Sections C.3 and C.4: options that the design uses."""
     trace = f"{WORK_DIR}/two_plain_chunks.pcap"
     tshark = ["tshark", "-n", f"-r{trace}"]
+    key = "00" * 16
     commands = {
         "C.4.6 tshark --disable-protocol": [
             *tshark,
@@ -345,9 +358,10 @@ def check_options(prober: Prober) -> list[Finding]:
         "C.3.8 ikev2_decryption_table": [
             *tshark,
             "-o",
-            'uat:ikev2_decryption_table:"0102030405060708","1112131415161718",'
-            '"","","AES-CBC-128 [RFC3602]","","",'
-            '"NONE [RFC4306]"',
+            # Bytes have no quotes, names have them.
+            "uat:ikev2_decryption_table:0102030405060708,1112131415161718,"
+            f"{key},{key},"
+            '"AES-CBC-128 [RFC3602]",,,"NONE [RFC4306]"',
         ],
         "C.3.8 esp_sa": [
             *tshark,
@@ -405,13 +419,7 @@ def run(argv: list[str]) -> int:
     except FieldCheckError as err:
         sys.stderr.write(f"{TOOL_NAME}: {err}\n")
         return 1
-    for finding in findings:
-        sys.stdout.write(f"{finding}\n")
-    failures = sum(not finding.is_ok for finding in findings)
-    sys.stdout.write(
-        f"{TOOL_NAME}: {len(findings)} checked, {failures} different\n"
-    )
-    return 1 if failures else 0
+    return write_report(TOOL_NAME, findings)
 
 
 def main() -> int:

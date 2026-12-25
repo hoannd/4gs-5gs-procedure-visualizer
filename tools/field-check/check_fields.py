@@ -22,12 +22,18 @@ from catalogue import (
     list_fields,
     list_preferences,
 )
-from wireshark_image import FieldCheckError, Finding, WiresharkImage
+from wireshark_image import (
+    FieldCheckError,
+    Finding,
+    WiresharkImage,
+    write_report,
+)
 
 TOOL_NAME: Final = "check_fields.py"
 ABSENT: Final = "absent"
 
 _MAX_SIMILAR_NAMES = 3
+_INTEGER = re.compile(r"-?\d+|0x[0-9a-fA-F]+")
 _PREFERENCE_LINE = re.compile(r"^#?(?P<name>[\w.-]+): ?(?P<value>.*)$")
 
 
@@ -50,15 +56,15 @@ def parse_fields(output: str) -> dict[str, list[Field]]:
 
 
 def parse_values(output: str) -> dict[tuple[str, int], set[str]]:
-    """Read the names of single values from `tshark -G values`."""
+    """Read the names of single integer values from `tshark -G values`."""
     values: dict[tuple[str, int], set[str]] = {}
     for line in output.splitlines():
         match line.split("\t"):
-            case ["V", field, value, label]:
+            case ["V", field, value, label] if _INTEGER.fullmatch(value):
                 key = (field, int(value, 0))
                 values.setdefault(key, set()).add(label)
             case _:
-                pass  # A range, or the two names of a boolean value.
+                pass  # A character, a range, or the names of a boolean.
     return values
 
 
@@ -72,7 +78,11 @@ def parse_preferences(output: str) -> dict[str, str]:
 
 
 def check_field(want: Field, fields: Mapping[str, Sequence[Field]]) -> Finding:
-    """Compare the type and the label of one field."""
+    """Compare the type and the label of one field.
+
+    A lost field stops the check. Another type or label is a warning
+    (SAD-PSIM-001, section Z.1.1).
+    """
     found = fields.get(want.name, [])
     if not found:
         similar = list_similar_names(want, fields)
@@ -81,7 +91,12 @@ def check_field(want: Field, fields: Mapping[str, Sequence[Field]]) -> Finding:
         got = f"{want.type}, {want.label}"
     else:
         got = " or ".join(f"{field.type}, {field.label}" for field in found)
-    return Finding(want.name, f"{want.type}, {want.label}", got)
+    return Finding(
+        want.name,
+        f"{want.type}, {want.label}",
+        got,
+        is_only_warning=bool(found),
+    )
 
 
 def list_similar_names(
@@ -187,14 +202,8 @@ def run(argv: list[str]) -> int:
     except (FieldCheckError, OSError) as err:
         sys.stderr.write(f"{TOOL_NAME}: {err}\n")
         return 1
-    failures = [finding for finding in findings if not finding.is_ok]
     # The whole list is long, so it is shown only for chosen names.
-    for finding in findings if options.names else failures:
-        sys.stdout.write(f"{finding}\n")
-    sys.stdout.write(
-        f"{TOOL_NAME}: {len(findings)} checked, {len(failures)} different\n"
-    )
-    return 1 if failures else 0
+    return write_report(TOOL_NAME, findings, is_short=not options.names)
 
 
 def main() -> int:

@@ -23,6 +23,7 @@ FIELDS_OUTPUT = (
 VALUES_OUTPUT = (
     "V\tgtpv2.cause\t16\tRequest accepted\n"
     "V\tpfcp.cause\t0x10\tOther\n"
+    "V\tq931.type\t'B'\tBasic\n"
     "R\tgtpv2.cause\t1\t9\tReserved\n"
     "T\tpfcp.s\tPresent\tNot present\n"
 )
@@ -70,14 +71,15 @@ def test_given_one_equal_definition_when_checked_then_ok() -> None:
     assert check_field(CAUSE, parse_fields(FIELDS_OUTPUT)).is_ok
 
 
-def test_given_other_type_when_checked_then_finding_shows_both() -> None:
+def test_given_other_type_when_checked_then_warning_shows_both() -> None:
     want = Field("ike.ispi", "UINT64", "Initiator SPI")
 
     finding = check_field(want, parse_fields(FIELDS_OUTPUT))
 
     assert not finding.is_ok
+    assert not finding.is_failure
     assert str(finding) == (
-        "FAIL  ike.ispi: want UINT64, Initiator SPI, got BYTES, Initiator SPI"
+        "WARN  ike.ispi: want UINT64, Initiator SPI, got BYTES, Initiator SPI"
     )
 
 
@@ -85,7 +87,9 @@ def test_given_changed_prefix_when_checked_then_new_name_is_similar() -> None:
     fields = parse_fields(FIELDS_OUTPUT)
 
     assert list_similar_names(OLD_SPI, fields)[0] == "ike.ispi"
-    assert "similar: ike.ispi" in check_field(OLD_SPI, fields).got
+    finding = check_field(OLD_SPI, fields)
+    assert finding.is_failure
+    assert "similar: ike.ispi" in finding.got
 
 
 @pytest.mark.parametrize(

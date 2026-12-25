@@ -2,6 +2,8 @@
 
 import shutil
 import subprocess
+import sys
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
@@ -23,17 +25,44 @@ class Finding:
     subject: str
     want: str
     got: str
+    # A difference that a person must see, but that breaks nothing.
+    is_only_warning: bool = False
 
     @property
     def is_ok(self) -> bool:
         """Tell if the image does what the documents say."""
         return self.want == self.got
 
+    @property
+    def is_failure(self) -> bool:
+        """Tell if the difference stops the check."""
+        return not self.is_ok and not self.is_only_warning
+
     def __str__(self) -> str:
         """Return one line of the report."""
         if self.is_ok:
             return f"ok    {self.subject}: {self.got}"
-        return f"FAIL  {self.subject}: want {self.want}, got {self.got}"
+        mark = "WARN" if self.is_only_warning else "FAIL"
+        return f"{mark}  {self.subject}: want {self.want}, got {self.got}"
+
+
+def write_report(
+    tool: str, findings: Sequence[Finding], *, is_short: bool = False
+) -> int:
+    """Print the findings, return 1 when one is a failure and 0 when not.
+
+    A short report has only the differences.
+    """
+    for finding in findings:
+        if not (is_short and finding.is_ok):
+            sys.stdout.write(f"{finding}\n")
+    failures = sum(finding.is_failure for finding in findings)
+    warnings = sum(not finding.is_ok for finding in findings) - failures
+    sys.stdout.write(
+        f"{tool}: {len(findings)} checked, {failures} failed, "
+        f"{warnings} with a warning\n"
+    )
+    return 1 if failures else 0
 
 
 @dataclass(frozen=True, slots=True)
