@@ -133,7 +133,7 @@ jobs:
           node-version: ${{ steps.versions.outputs.NODE_VERSION }}
       - name: Look for the image runtime-wireshark
         id: cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.IMAGE_ARCHIVE }}
           key: runtime-wireshark-${{ hashFiles('deploy/versions.env', 'deploy/images/base/runtime-wireshark/Dockerfile') }}
@@ -149,6 +149,12 @@ jobs:
           docker save \
             "ghcr.io/hoannd/psim/base/runtime-wireshark:$RUNTIME_WIRESHARK_TAG" \
             | zstd -T0 -o "$IMAGE_ARCHIVE"
+      - name: Keep the image, also when a later step fails
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.IMAGE_ARCHIVE }}
+          key: ${{ steps.cache.outputs.cache-primary-key }}
       - run: make image-worker-dev
       - run: make doctor
 

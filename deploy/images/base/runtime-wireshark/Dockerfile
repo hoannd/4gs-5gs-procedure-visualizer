@@ -6,15 +6,15 @@ ARG UBUNTU_IMAGE
 FROM ${UBUNTU_IMAGE} AS build
 ARG DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential cmake flex ninja-build python3 \
+    build-essential cmake flex ninja-build python3 xz-utils \
     libbrotli-dev libc-ares-dev libgcrypt20-dev libglib2.0-dev \
     libnghttp2-dev libpcap-dev libpcre2-dev libspeexdsp-dev libxml2-dev \
     zlib1g-dev
 # ADD stops the build when the hash is wrong.
 ARG WIRESHARK_URL
 ARG WIRESHARK_SHA256
-ADD --checksum=sha256:${WIRESHARK_SHA256} ${WIRESHARK_URL} /tmp/wireshark.tar
-RUN mkdir /src && tar -xf /tmp/wireshark.tar -C /src --strip-components=1
+ADD --checksum=sha256:${WIRESHARK_SHA256} ${WIRESHARK_URL} /tmp/wireshark.tar.xz
+RUN mkdir /src && tar -xf /tmp/wireshark.tar.xz -C /src --strip-components=1
 # CMake accepts a missing optional library, such as nghttp2, and the decoding
 # is then different. `make doctor` looks for the libraries in the result.
 RUN cmake -S /src -B /build -G Ninja -DCMAKE_BUILD_TYPE=Release \
