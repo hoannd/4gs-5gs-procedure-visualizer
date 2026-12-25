@@ -1,0 +1,115 @@
+"""Write files and directories in one operation (SAD B.4.5).
+
+New data goes into a staging directory on the same disk. A rename then moves
+it to its place, so a reader sees all of it or nothing.
+"""
+
+import errno
+import os
+import shutil
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from pathlib import Path, PurePosixPath
+from typing import Final
+from uuid import uuid4
+
+from psim_core.model.errors import InputDataError, TemporaryError
+
+_STAGING: Final = ".staging"
+_DISK_FULL: Final = frozenset({errno.ENOSPC, errno.EDQUOT})
+_PLACE_TAKEN: Final = frozenset({errno.ENOTEMPTY, errno.EEXIST})
+
+
+class AtomicStore:
+    """A tree of files below one root directory."""
+
+    def __init__(self, root: Path) -> None:
+        """Use a root directory. The first write creates it."""
+        self._root = root
+
+    def resolve(self, path: PurePosixPath) -> Path:
+        """Return the place of a path on the disk.
+
+        Raises:
+            InputDataError: The path is empty, leaves the root or has a
+                hidden name.
+        """
+        if (
+            not path.parts
+            or path.is_absolute()
+            or any(part.startswith(".") for part in path.parts)
+        ):
+            raise InputDataError(f"{str(path)!r} is not a path in the store")
+        return self._root.joinpath(*path.parts)
+
+    def write_file(self, path: PurePosixPath, data: bytes) -> None:
+        """Write a file, and replace an old one."""
+        self._put(path, lambda staged: staged.write_bytes(data))
+
+    def copy_file(self, path: PurePosixPath, source: Path) -> None:
+        """Copy a file from another place, and replace an old one."""
+        self._put(path, lambda staged: shutil.copyfile(source, staged))
+
+    def _put(
+        self, path: PurePosixPath, write: Callable[[Path], object]
+    ) -> None:
+        target = self.resolve(path)
+        with self._stage() as staging:
+            staged = staging / "file"
+            write(staged)
+            _sync(staged)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            staged.replace(target)
+            _sync(target.parent)
+
+    @contextmanager
+    def write_directory(self, path: PurePosixPath) -> Iterator[Path]:
+        """Give an empty directory and move it to its place at the end.
+
+        A directory that is already in this place stays.
+        """
+        target = self.resolve(path)
+        with self._stage() as staging:
+            staged = staging / "directory"
+            staged.mkdir()
+            yield staged
+            for item in (*staged.rglob("*"), staged):
+                _sync(item)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                staged.rename(target)
+            except OSError as err:
+                if err.errno not in _PLACE_TAKEN:
+                    raise
+            _sync(target.parent)
+
+    def remove(self, path: PurePosixPath) -> None:
+        """Delete a file or a directory. A missing one is not an error."""
+        target = self.resolve(path)
+        with self._stage() as staging:
+            try:
+                target.rename(staging / "removed")
+            except FileNotFoundError:
+                return
+
+    @contextmanager
+    def _stage(self) -> Iterator[Path]:
+        staging = self._root / _STAGING / uuid4().hex
+        try:
+            staging.mkdir(parents=True)
+            yield staging
+        except OSError as err:
+            if err.errno in _DISK_FULL:
+                raise TemporaryError("the disk is full") from err
+            raise
+        finally:
+            shutil.rmtree(staging, ignore_errors=True)
+
+
+def _sync(path: Path) -> None:
+    # Without this, a power failure can leave an empty file after the rename.
+    descriptor = os.open(path, os.O_RDONLY)
+    try:
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)

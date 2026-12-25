@@ -1,0 +1,304 @@
+"""Catalog in PostgreSQL (SAD B5-7)."""
+
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
+from datetime import datetime
+from typing import Final
+
+from sqlalchemy import Connection, Engine, select, update
+from sqlalchemy.exc import DBAPIError
+
+from psim_adapters.postgres import tables
+from psim_adapters.postgres.catalog_rows import (
+    check_equal,
+    check_run,
+    insert_contexts,
+    insert_instances,
+    insert_rows,
+    lock_row,
+    make_current,
+    read_bindings,
+    read_content,
+    read_contexts,
+    read_instances,
+    read_key,
+    read_row,
+    read_trace,
+    sort_contexts,
+    sort_instances,
+    store_binding,
+)
+from psim_core.model import (
+    Binding,
+    ContentRevision,
+    CorrelationRun,
+    DecodeManifest,
+    DetectionRun,
+    KeyReference,
+    MessageKey,
+    ProcedureInstance,
+    Trace,
+    UEContext,
+)
+from psim_core.model.errors import (
+    ConflictError,
+    NotFoundError,
+    TemporaryError,
+)
+from psim_core.model.identifiers import parse_message_key
+from psim_core.model.vocabulary import TraceStatus
+
+# Classes of SQLSTATE that a new try can solve: connection, transaction
+# rollback, resources and operator intervention.
+_TEMPORARY_CLASSES: Final = frozenset({"08", "40", "53", "57"})
+
+
+class PostgresCatalogEntriesAdapter:
+    """Adapter of ForStoringCatalogEntries. Each method is a transaction."""
+
+    def __init__(self, engine: Engine) -> None:
+        """Use an engine for a database that has all migrations."""
+        self._engine = engine
+
+    def store_trace(self, trace: Trace) -> None:
+        """Add a trace. The status of a trace that is there stays."""
+        with self._begin() as connection:
+            row = trace.model_dump(mode="json")
+            if insert_rows(connection, tables.trace, [row]):
+                return
+            known = read_trace(connection, trace.trace_id)
+            check_equal(
+                trace.trace_id,
+                known,
+                trace.model_copy(update={"status": known.status}),
+            )
+
+    def store_trace_status(self, trace_id: str, status: TraceStatus) -> None:
+        """Change the status of a trace."""
+        with self._begin() as connection:
+            result = connection.execute(
+                update(tables.trace)
+                .where(tables.trace.c.trace_id == trace_id)
+                .values(status=status)
+            )
+            if result.rowcount == 0:
+                raise NotFoundError(f"the catalog has no trace {trace_id}")
+
+    def retrieve_trace(self, trace_id: str) -> Trace:
+        """Return one trace."""
+        with self._begin() as connection:
+            return read_trace(connection, trace_id)
+
+    def store_key_reference(self, key: KeyReference) -> None:
+        """Add the kind and the scope of a key, never its value."""
+        with self._begin() as connection:
+            row = key.model_dump(mode="json")
+            if not insert_rows(connection, tables.key_ref, [row]):
+                check_equal(key.key_id, read_key(connection, key.key_id), key)
+
+    def store_manifest(
+        self, manifest: DecodeManifest, created_by: str, created_at: datetime
+    ) -> None:
+        """Add a Decode Manifest and its links to the keys."""
+        manifest_id = manifest.manifest_id
+        with self._begin() as connection:
+            read_row(connection, tables.trace, manifest.inputs.trace_id)
+            for key in manifest.inputs.keys:
+                check_equal(key.key_id, read_key(connection, key.key_id), key)
+            row = {
+                "manifest_id": manifest_id,
+                "trace_id": manifest.inputs.trace_id,
+                "document": manifest.model_dump(mode="json"),
+                "created_by": created_by,
+                "created_at": created_at,
+            }
+            if not insert_rows(connection, tables.decode_manifest, [row]):
+                # The ID is the hash of the inputs, so the inputs are equal.
+                return
+            key_ids = {key.key_id for key in manifest.inputs.keys}
+            insert_rows(
+                connection,
+                tables.decode_manifest_key,
+                [
+                    {"manifest_id": manifest_id, "key_id": key_id}
+                    for key_id in sorted(key_ids)
+                ],
+            )
+
+    def retrieve_manifest(self, manifest_id: str) -> DecodeManifest:
+        """Return one Decode Manifest."""
+        with self._begin() as connection:
+            row = read_row(connection, tables.decode_manifest, manifest_id)
+        return DecodeManifest.from_document(row["document"])
+
+    def retrieve_instance_manifest(self, instance_id: str) -> DecodeManifest:
+        """Return the Decode Manifest behind a Procedure Instance."""
+        query = (
+            select(tables.decode_manifest.c.document)
+            .join(
+                tables.detection_run,
+                tables.detection_run.c.manifest_id
+                == tables.decode_manifest.c.manifest_id,
+            )
+            .join(tables.procedure_instance)
+            .where(tables.procedure_instance.c.instance_id == instance_id)
+        )
+        with self._begin() as connection:
+            document = connection.scalar(query)
+        if document is None:
+            raise NotFoundError(f"the catalog has no instance {instance_id}")
+        return DecodeManifest.from_document(document)
+
+    def store_correlation(
+        self, run: CorrelationRun, contexts: Sequence[UEContext]
+    ) -> None:
+        """Add a correlation and make it the current one of its manifest."""
+        revision = run.correlation_rev
+        manifest_id = run.inputs.manifest_id
+        check_run(revision, [item.correlation_rev for item in contexts])
+        with self._begin() as connection:
+            lock_row(connection, tables.decode_manifest, manifest_id)
+            row = {
+                "correlation_rev": revision,
+                "manifest_id": manifest_id,
+                "link_rules_rev": run.inputs.link_rules_rev,
+                "document": run.model_dump(mode="json"),
+                "is_current": False,
+            }
+            if insert_rows(connection, tables.correlation_run, [row]):
+                insert_contexts(connection, contexts)
+            else:
+                known = read_row(connection, tables.correlation_run, revision)
+                check_equal(
+                    revision,
+                    CorrelationRun.from_document(known["document"]),
+                    run,
+                )
+                check_equal(
+                    revision,
+                    read_contexts(connection, revision),
+                    sort_contexts(contexts),
+                )
+            make_current(
+                connection, tables.correlation_run, manifest_id, revision
+            )
+
+    def store_detection(
+        self, run: DetectionRun, instances: Sequence[ProcedureInstance]
+    ) -> None:
+        """Add a detection and make it the current one of its manifest."""
+        revision = run.detection_rev
+        check_run(revision, [item.detection_rev for item in instances])
+        with self._begin() as connection:
+            correlation = read_row(
+                connection, tables.correlation_run, run.inputs.correlation_rev
+            )
+            manifest_id = correlation["manifest_id"]
+            lock_row(connection, tables.decode_manifest, manifest_id)
+            row = {
+                "detection_rev": revision,
+                "correlation_rev": run.inputs.correlation_rev,
+                "manifest_id": manifest_id,
+                "signature_rev": run.inputs.signature_rev,
+                "instance_count": run.quality.instances,
+                "document": run.model_dump(mode="json"),
+                "is_current": False,
+            }
+            if insert_rows(connection, tables.detection_run, [row]):
+                insert_instances(connection, instances)
+            else:
+                known = read_row(connection, tables.detection_run, revision)
+                check_equal(
+                    revision, known["document"], run.model_dump(mode="json")
+                )
+                check_equal(
+                    revision,
+                    read_instances(connection, revision),
+                    sort_instances(instances),
+                )
+            make_current(
+                connection, tables.detection_run, manifest_id, revision
+            )
+
+    def retrieve_current_detection(self, manifest_id: str) -> DetectionRun:
+        """Return the detection whose instances the Studio lists."""
+        table = tables.detection_run
+        query = select(table.c.document).where(
+            table.c.manifest_id == manifest_id, table.c.is_current
+        )
+        with self._begin() as connection:
+            document = connection.scalar(query)
+        if document is None:
+            raise NotFoundError(f"{manifest_id} has no current detection")
+        return DetectionRun.from_document(document)
+
+    def retrieve_contexts(self, correlation_rev: str) -> Sequence[UEContext]:
+        """Return the UE Contexts of a correlation in the order of their IDs."""
+        with self._begin() as connection:
+            return read_contexts(connection, correlation_rev)
+
+    def retrieve_instances(
+        self, detection_rev: str
+    ) -> Sequence[ProcedureInstance]:
+        """Return the instances of a detection in the order of their IDs."""
+        with self._begin() as connection:
+            return read_instances(connection, detection_rev)
+
+    def store_content_revision(self, revision: ContentRevision) -> None:
+        """Add a build of the content."""
+        with self._begin() as connection:
+            row = revision.model_dump()
+            if not insert_rows(connection, tables.content_revision, [row]):
+                known = read_content(connection, revision.content_rev)
+                check_equal(revision.content_rev, known, revision)
+
+    def retrieve_content_revision(self, content_rev: str) -> ContentRevision:
+        """Return one build of the content."""
+        with self._begin() as connection:
+            return read_content(connection, content_rev)
+
+    def store_bindings(self, bindings: Sequence[Binding]) -> None:
+        """Add bindings. A draft replaces the older draft of its step."""
+        with self._begin() as connection:
+            # The order of the locks is fixed, so two jobs cannot block.
+            for instance_id in sorted({item.instance_id for item in bindings}):
+                lock_row(connection, tables.procedure_instance, instance_id)
+            for content_rev in {item.content_rev for item in bindings}:
+                read_row(connection, tables.content_revision, content_rev)
+            for binding in bindings:
+                store_binding(connection, binding)
+
+    def retrieve_bindings(
+        self, instance_id: str, content_rev: str
+    ) -> Sequence[Binding]:
+        """Return the bindings of an instance in the order of the steps."""
+        with self._begin() as connection:
+            return read_bindings(connection, instance_id, content_rev)
+
+    def retrieve_bound_keys(self, instance_id: str) -> Sequence[MessageKey]:
+        """Return each message key of the bindings once, in trace order."""
+        table = tables.binding_message
+        query = (
+            select(table.c.message_key)
+            .where(table.c.instance_id == instance_id)
+            .distinct()
+        )
+        with self._begin() as connection:
+            read_row(connection, tables.procedure_instance, instance_id)
+            keys = connection.scalars(query).all()
+        return sorted(keys, key=parse_message_key)
+
+    @contextmanager
+    def _begin(self) -> Iterator[Connection]:
+        try:
+            with self._engine.begin() as connection:
+                yield connection
+        except DBAPIError as err:
+            state = getattr(err.orig, "sqlstate", None)
+            # No state means that no server answered.
+            if state is None or state[:2] in _TEMPORARY_CLASSES:
+                raise TemporaryError("the database does not answer") from None
+            # The text of the driver can hold subscriber data.
+            raise ConflictError(
+                f"the database refused the data, SQLSTATE {state}"
+            ) from None

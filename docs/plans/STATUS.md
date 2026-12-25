@@ -12,7 +12,7 @@ Bảng 1 có mười chín dòng của R0. Cột "Trạng thái" nhận một tr
 | R0-02 Bản pin và image (`PSIM-10`) | Xong | `build/PSIM-10-add-wireshark-image` | 1 | — | 0 |
 | R0-03 Kiểm lại field trên bản pin (`PSIM-11`) | Xong | `feat/PSIM-11-add-field-check` | 1 | — | 0 |
 | R0-04 Trace lab 3a (`PSIM-12`) | Chưa bắt đầu | — | — | — | — |
-| R0-05 Model và khung hexagonal (`PSIM-13`) | Chưa bắt đầu | — | — | — | — |
+| R0-05 Model và khung hexagonal (`PSIM-13`) | Xong | `feat/PSIM-13-add-domain-model` | 1 | — | 0 |
 | R0-06 Khung pipeline (`PSIM-14`) | Chưa bắt đầu | — | — | — | — |
 | R0-07 S1 Ingest và S2 Probe (`PSIM-15`) | Chưa bắt đầu | — | — | — | — |
 | R0-08 Dissection engine (`PSIM-16`) | Chưa bắt đầu | — | — | — | — |

@@ -6,7 +6,12 @@ from pathlib import Path
 import pytest
 
 CORE = Path(__file__).resolve().parents[1]
-ALLOWED = sys.stdlib_module_names | {"psim_core", "pydantic"}
+# Pydantic has two packages: pydantic and pydantic_core.
+ALLOWED = sys.stdlib_module_names | {
+    "psim_core",
+    "pydantic",
+    "pydantic_core",
+}
 MODULES = [
     path for path in sorted(CORE.rglob("*.py")) if "test" not in path.parts
 ]

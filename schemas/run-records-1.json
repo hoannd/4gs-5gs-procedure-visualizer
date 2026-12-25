@@ -1,0 +1,452 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://psim.example/schemas/run-records-1.json",
+  "$defs": {
+    "AlgorithmSource": {
+      "description": "How the NAS algorithm is known.",
+      "enum": [
+        "smc",
+        "declared",
+        "verified",
+        "inferred"
+      ],
+      "title": "AlgorithmSource",
+      "type": "string"
+    },
+    "CorrelationCounts": {
+      "additionalProperties": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "description": "Quality of a correlation.",
+      "properties": {
+        "contexts": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "orphan_messages": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "correlation_conflicts": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "contexts",
+        "orphan_messages",
+        "correlation_conflicts"
+      ],
+      "title": "CorrelationCounts",
+      "type": "object"
+    },
+    "CorrelationInputs": {
+      "additionalProperties": false,
+      "description": "Block `inputs`, the only source of `correlation_rev`.",
+      "properties": {
+        "manifest_id": {
+          "pattern": "^mf-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "link_rules_rev": {
+          "pattern": "^[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "engine_rev": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "manual_links": {
+          "items": {
+            "$ref": "#/$defs/ManualLink"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "manifest_id",
+        "link_rules_rev",
+        "engine_rev",
+        "manual_links"
+      ],
+      "title": "CorrelationInputs",
+      "type": "object"
+    },
+    "correlation_json": {
+      "additionalProperties": false,
+      "description": "The file `correlation.json`: one correlation of a Message Index.",
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "correlation_rev": {
+          "pattern": "^cr-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "inputs": {
+          "$ref": "#/$defs/CorrelationInputs"
+        },
+        "quality": {
+          "$ref": "#/$defs/CorrelationCounts"
+        }
+      },
+      "required": [
+        "schema_version",
+        "correlation_rev",
+        "inputs",
+        "quality"
+      ],
+      "title": "CorrelationRun",
+      "type": "object"
+    },
+    "DecodeQualityCounts": {
+      "additionalProperties": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "description": "Counts of the Index pass.",
+      "properties": {
+        "frames": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "messages": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "malformed": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "frames",
+        "messages",
+        "malformed"
+      ],
+      "title": "DecodeQualityCounts",
+      "type": "object"
+    },
+    "decode_report": {
+      "additionalProperties": false,
+      "description": "The file `decode-report.json`: results of S2 to S4.",
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "manifest_id": {
+          "pattern": "^mf-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "nas": {
+          "items": {
+            "$ref": "#/$defs/NASContextReport"
+          },
+          "type": "array"
+        },
+        "tls": {
+          "items": {
+            "$ref": "#/$defs/TLSConnectionReport"
+          },
+          "type": "array"
+        },
+        "derived_trace": {
+          "$ref": "#/$defs/DerivedTrace"
+        },
+        "quality": {
+          "$ref": "#/$defs/DecodeQualityCounts"
+        }
+      },
+      "required": [
+        "schema_version",
+        "manifest_id",
+        "nas",
+        "tls",
+        "derived_trace",
+        "quality"
+      ],
+      "title": "DecodeReport",
+      "type": "object"
+    },
+    "DerivedTrace": {
+      "additionalProperties": false,
+      "description": "The trace after S3. Its ID is calculated like `trace_id`.",
+      "properties": {
+        "id": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "file"
+      ],
+      "title": "DerivedTrace",
+      "type": "object"
+    },
+    "DetectionCounts": {
+      "additionalProperties": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "description": "Quality of a detection.",
+      "properties": {
+        "instances": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "incomplete": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "instances",
+        "incomplete"
+      ],
+      "title": "DetectionCounts",
+      "type": "object"
+    },
+    "DetectionInputs": {
+      "additionalProperties": false,
+      "description": "Block `inputs`, the only source of `detection_rev`.",
+      "properties": {
+        "correlation_rev": {
+          "pattern": "^cr-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "signature_rev": {
+          "pattern": "^[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "engine_rev": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "overrides": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "correlation_rev",
+        "signature_rev",
+        "engine_rev",
+        "overrides"
+      ],
+      "title": "DetectionInputs",
+      "type": "object"
+    },
+    "detection_json": {
+      "additionalProperties": false,
+      "description": "The file `detection.json`: one detection on a correlation.",
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "detection_rev": {
+          "pattern": "^dt-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "inputs": {
+          "$ref": "#/$defs/DetectionInputs"
+        },
+        "quality": {
+          "$ref": "#/$defs/DetectionCounts"
+        }
+      },
+      "required": [
+        "schema_version",
+        "detection_rev",
+        "inputs",
+        "quality"
+      ],
+      "title": "DetectionRun",
+      "type": "object"
+    },
+    "ManualLink": {
+      "additionalProperties": false,
+      "description": "A link that the Trace Custodian made by hand.",
+      "properties": {
+        "message_key": {
+          "pattern": "^[0-9]+\\.[0-9]+$",
+          "type": "string"
+        },
+        "ue": {
+          "description": "A permanent identifier, or the key of a message that belongs to the UE",
+          "type": "string"
+        }
+      },
+      "required": [
+        "message_key",
+        "ue"
+      ],
+      "title": "ManualLink",
+      "type": "object"
+    },
+    "NASContextReport": {
+      "additionalProperties": false,
+      "description": "Result of one NAS security context.",
+      "properties": {
+        "context": {
+          "type": "string"
+        },
+        "ue_ref": {
+          "type": "string"
+        },
+        "rat": {
+          "$ref": "#/$defs/RadioSystem"
+        },
+        "ciphering": {
+          "type": "string"
+        },
+        "integrity": {
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/AlgorithmSource"
+        },
+        "key_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "first_frame": {
+          "type": "integer"
+        },
+        "last_frame": {
+          "type": "integer"
+        },
+        "deciphered": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "ciphered": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "ciphered_reasons": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "context",
+        "ue_ref",
+        "rat",
+        "ciphering",
+        "source",
+        "deciphered",
+        "ciphered"
+      ],
+      "title": "NASContextReport",
+      "type": "object"
+    },
+    "RadioSystem": {
+      "description": "System of a NAS security context.",
+      "enum": [
+        "eps",
+        "5gs"
+      ],
+      "title": "RadioSystem",
+      "type": "string"
+    },
+    "run_json": {
+      "additionalProperties": false,
+      "description": "The file `run.json`. No comparison of two runs reads it.",
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "manifest_id": {
+          "pattern": "^mf-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "image": {
+          "type": "string"
+        },
+        "stage_seconds": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "schema_version",
+        "manifest_id",
+        "created_at",
+        "image"
+      ],
+      "title": "RunRecord",
+      "type": "object"
+    },
+    "TLSConnectionReport": {
+      "additionalProperties": false,
+      "description": "Result of one TLS connection.",
+      "properties": {
+        "stream": {
+          "type": "integer"
+        },
+        "client": {
+          "type": "string"
+        },
+        "server": {
+          "type": "string"
+        },
+        "sni": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/TLSState"
+        }
+      },
+      "required": [
+        "stream",
+        "client",
+        "server",
+        "state"
+      ],
+      "title": "TLSConnectionReport",
+      "type": "object"
+    },
+    "TLSState": {
+      "description": "State of a TLS connection before and after decryption.",
+      "enum": [
+        "decryptable",
+        "no_handshake",
+        "no_secret",
+        "failed",
+        "decrypted",
+        "cleartext"
+      ],
+      "title": "TLSState",
+      "type": "string"
+    }
+  }
+}

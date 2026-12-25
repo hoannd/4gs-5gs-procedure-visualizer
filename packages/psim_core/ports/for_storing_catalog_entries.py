@@ -1,0 +1,112 @@
+"""Port to the catalog (tables of SAD B5-7)."""
+
+from collections.abc import Sequence
+from datetime import datetime
+from typing import Protocol
+
+from psim_core.model import (
+    Binding,
+    ContentRevision,
+    CorrelationRun,
+    DecodeManifest,
+    DetectionRun,
+    KeyReference,
+    MessageKey,
+    ProcedureInstance,
+    Trace,
+    UEContext,
+)
+from psim_core.model.vocabulary import TraceStatus
+
+
+class ForStoringCatalogEntries(Protocol):
+    """Keep the entities that a person filters or changes in the Studio.
+
+    To store an equal immutable entity again has no effect. Each `store`
+    raises ConflictError when the catalog has the same identifier with other
+    data, and NotFoundError when an entity that it refers to is missing.
+    Each `retrieve` of one entity raises NotFoundError when it is missing.
+    """
+
+    def store_trace(self, trace: Trace) -> None:
+        """Add a trace. The status of a trace that is there stays."""
+        ...
+
+    def store_trace_status(self, trace_id: str, status: TraceStatus) -> None:
+        """Change the status of a trace."""
+        ...
+
+    def retrieve_trace(self, trace_id: str) -> Trace:
+        """Return one trace."""
+        ...
+
+    def store_key_reference(self, key: KeyReference) -> None:
+        """Add the kind and the scope of a key, never its value."""
+        ...
+
+    def store_manifest(
+        self, manifest: DecodeManifest, created_by: str, created_at: datetime
+    ) -> None:
+        """Add a Decode Manifest and its links to the keys."""
+        ...
+
+    def retrieve_manifest(self, manifest_id: str) -> DecodeManifest:
+        """Return one Decode Manifest."""
+        ...
+
+    def retrieve_instance_manifest(self, instance_id: str) -> DecodeManifest:
+        """Return the Decode Manifest behind a Procedure Instance."""
+        ...
+
+    def store_correlation(
+        self, run: CorrelationRun, contexts: Sequence[UEContext]
+    ) -> None:
+        """Add a correlation and make it the current one of its manifest."""
+        ...
+
+    def store_detection(
+        self, run: DetectionRun, instances: Sequence[ProcedureInstance]
+    ) -> None:
+        """Add a detection and make it the current one of its manifest."""
+        ...
+
+    def retrieve_current_detection(self, manifest_id: str) -> DetectionRun:
+        """Return the detection whose instances the Studio lists."""
+        ...
+
+    def retrieve_contexts(self, correlation_rev: str) -> Sequence[UEContext]:
+        """Return the UE Contexts of a correlation in the order of their IDs."""
+        ...
+
+    def retrieve_instances(
+        self, detection_rev: str
+    ) -> Sequence[ProcedureInstance]:
+        """Return the instances of a detection in the order of their IDs."""
+        ...
+
+    def store_content_revision(self, revision: ContentRevision) -> None:
+        """Add a build of the content."""
+        ...
+
+    def retrieve_content_revision(self, content_rev: str) -> ContentRevision:
+        """Return one build of the content."""
+        ...
+
+    def store_bindings(self, bindings: Sequence[Binding]) -> None:
+        """Add bindings. A draft replaces the older draft of its step.
+
+        Raises:
+            ConflictError: A binding is published or superseded, and the new
+                one changes more than its review status.
+        """
+        ...
+
+    def retrieve_bindings(
+        self, instance_id: str, content_rev: str
+    ) -> Sequence[Binding]:
+        """Return the bindings of an instance in the order of the steps."""
+        ...
+
+    def retrieve_bound_keys(self, instance_id: str) -> Sequence[MessageKey]:
+        """Return each message key of the bindings once, in trace order."""
+        ...

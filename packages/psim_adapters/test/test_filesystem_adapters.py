@@ -1,0 +1,188 @@
+"""Test the file adapters. They need a disk, but no other tool."""
+
+import errno
+from pathlib import Path, PurePosixPath
+
+import pytest
+
+from psim_adapters.filesystem.filesystem_artifacts_adapter import (
+    FilesystemArtifactsAdapter,
+)
+from psim_adapters.filesystem.filesystem_traces_adapter import (
+    FilesystemTracesAdapter,
+)
+from psim_adapters.system_time_adapter import SystemTimeAdapter
+from psim_core.model.artifact_paths import get_correlation_directory
+from psim_core.model.errors import (
+    InputDataError,
+    NotFoundError,
+    TemporaryError,
+)
+
+TRACE_ID = f"sha256:{'a' * 64}"
+FILE = PurePosixPath("evidence", TRACE_ID, "mf-1", "manifest.json")
+RUN = get_correlation_directory(TRACE_ID, "mf-1", "cr-1")
+
+
+def _list_files(root: Path) -> set[str]:
+    return {
+        path.relative_to(root).as_posix()
+        for path in root.rglob("*")
+        if path.is_file()
+    }
+
+
+@pytest.fixture
+def artifacts(tmp_path: Path) -> FilesystemArtifactsAdapter:
+    return FilesystemArtifactsAdapter(tmp_path / "data")
+
+
+@pytest.fixture
+def traces(tmp_path: Path) -> FilesystemTracesAdapter:
+    return FilesystemTracesAdapter(tmp_path / "vault")
+
+
+@pytest.fixture
+def uploads(tmp_path: Path) -> list[Path]:
+    paths = [tmp_path / "s1 mme.pcapng", tmp_path / "s11.pcap"]
+    for path in paths:
+        path.write_bytes(path.name.encode())
+    return paths
+
+
+def test_given_file_when_stored_again_then_new_content_returns(
+    artifacts: FilesystemArtifactsAdapter,
+) -> None:
+    artifacts.store(FILE, b"1")
+    artifacts.store(FILE, b"2")
+
+    assert artifacts.retrieve(FILE) == b"2"
+    assert artifacts.exists(FILE)
+
+
+def test_given_block_that_fails_when_writing_then_nothing_stays(
+    artifacts: FilesystemArtifactsAdapter, tmp_path: Path
+) -> None:
+    def run_stage() -> None:
+        with artifacts.store_directory(RUN) as directory:
+            (directory / "correlation.json").write_bytes(b"{}")
+            raise RuntimeError("the stage failed")
+
+    with pytest.raises(RuntimeError):
+        run_stage()
+
+    assert not artifacts.exists(RUN)
+    assert _list_files(tmp_path) == set()
+
+
+def test_given_finished_directory_when_written_again_then_first_stays(
+    artifacts: FilesystemArtifactsAdapter, tmp_path: Path
+) -> None:
+    for content in (b"1", b"2"):
+        with artifacts.store_directory(RUN) as directory:
+            (directory / "part").mkdir()
+            (directory / "part" / "0.parquet").write_bytes(content)
+            assert not artifacts.exists(RUN) or content == b"2"
+
+    file = artifacts.retrieve_directory(RUN) / "part" / "0.parquet"
+    assert file.read_bytes() == b"1"
+    assert len(_list_files(tmp_path)) == 1
+
+
+def test_given_result_when_removed_then_not_found(
+    artifacts: FilesystemArtifactsAdapter,
+) -> None:
+    artifacts.store(FILE, b"1")
+
+    artifacts.remove(FILE.parent)
+    artifacts.remove(FILE.parent)
+
+    with pytest.raises(NotFoundError):
+        artifacts.retrieve(FILE)
+    with pytest.raises(NotFoundError):
+        artifacts.retrieve_directory(FILE.parent)
+
+
+@pytest.mark.parametrize(
+    "path", ["", "/etc/passwd", "../x", "evidence/../../x", ".staging/x"]
+)
+def test_given_path_outside_store_when_used_then_refused(
+    artifacts: FilesystemArtifactsAdapter, path: str
+) -> None:
+    with pytest.raises(InputDataError):
+        artifacts.store(PurePosixPath(path), b"")
+    with pytest.raises(InputDataError):
+        artifacts.retrieve(PurePosixPath(path))
+
+
+def test_given_full_disk_when_stored_then_temporary_error(
+    artifacts: FilesystemArtifactsAdapter, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def fail(*_: object) -> None:
+        raise OSError(errno.ENOSPC, "no space")
+
+    monkeypatch.setattr(Path, "write_bytes", fail)
+
+    with pytest.raises(TemporaryError):
+        artifacts.store(FILE, b"1")
+    assert not artifacts.exists(FILE)
+
+
+def test_given_trace_when_stored_then_tree_equals_the_sad(
+    traces: FilesystemTracesAdapter, uploads: list[Path], tmp_path: Path
+) -> None:
+    traces.store(TRACE_ID, uploads[0], uploads)
+    traces.store_derived(TRACE_ID, "mf-1", uploads[1])
+
+    assert _list_files(tmp_path / "vault") == {
+        f"{TRACE_ID}/merged.pcapng",
+        f"{TRACE_ID}/original/s1 mme.pcapng",
+        f"{TRACE_ID}/original/s11.pcap",
+        f"{TRACE_ID}/derived/mf-1.pcapng",
+    }
+    assert traces.retrieve(TRACE_ID).read_bytes() == b"s1 mme.pcapng"
+    derived = traces.retrieve_derived(TRACE_ID, "mf-1")
+    assert derived.read_bytes() == b"s11.pcap"
+
+
+def test_given_stored_files_when_stored_again_then_first_files_stay(
+    traces: FilesystemTracesAdapter, uploads: list[Path]
+) -> None:
+    traces.store(TRACE_ID, uploads[0], uploads)
+    traces.store_derived(TRACE_ID, "mf-1", uploads[0])
+
+    traces.store(TRACE_ID, uploads[1], [])
+    traces.store_derived(TRACE_ID, "mf-1", uploads[1])
+
+    assert traces.retrieve(TRACE_ID).read_bytes() == b"s1 mme.pcapng"
+    derived = traces.retrieve_derived(TRACE_ID, "mf-1")
+    assert derived.read_bytes() == b"s1 mme.pcapng"
+
+
+def test_given_missing_trace_when_used_then_not_found(
+    traces: FilesystemTracesAdapter, uploads: list[Path]
+) -> None:
+    traces.store(TRACE_ID, uploads[0], uploads)
+    traces.remove(TRACE_ID)
+    traces.remove(TRACE_ID)
+
+    assert not traces.exists(TRACE_ID)
+    with pytest.raises(NotFoundError):
+        traces.retrieve(TRACE_ID)
+    with pytest.raises(NotFoundError):
+        traces.retrieve_derived(TRACE_ID, "mf-1")
+    with pytest.raises(NotFoundError):
+        traces.store_derived(TRACE_ID, "mf-1", uploads[0])
+
+
+def test_given_two_uploads_with_one_name_when_stored_then_refused(
+    traces: FilesystemTracesAdapter, uploads: list[Path]
+) -> None:
+    with pytest.raises(InputDataError):
+        traces.store(TRACE_ID, uploads[0], [uploads[0], uploads[0]])
+
+
+def test_given_clock_when_read_then_time_is_utc() -> None:
+    now = SystemTimeAdapter().read()
+
+    assert now.tzname() == "UTC"

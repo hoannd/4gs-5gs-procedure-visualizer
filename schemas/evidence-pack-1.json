@@ -1,0 +1,589 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://psim.example/schemas/evidence-pack-1.json",
+  "$defs": {
+    "AnnotationOrigin": {
+      "description": "Who wrote the first text of an annotation.",
+      "enum": [
+        "human",
+        "ai_draft"
+      ],
+      "title": "AnnotationOrigin",
+      "type": "string"
+    },
+    "annotations_json": {
+      "additionalProperties": false,
+      "description": "The file `annotations.json`.",
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "pack_id": {
+          "type": "string"
+        },
+        "annotations": {
+          "items": {
+            "$ref": "#/$defs/PackAnnotation"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "pack_id",
+        "annotations"
+      ],
+      "title": "AnnotationsDocument",
+      "type": "object"
+    },
+    "BindingCounts": {
+      "additionalProperties": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "description": "Number of steps in each state.",
+      "properties": {
+        "BOUND": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "BOUND_MULTI": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "CIPHERED": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "NO_PACKET": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "BOUND",
+        "BOUND_MULTI",
+        "CIPHERED",
+        "NO_PACKET"
+      ],
+      "title": "BindingCounts",
+      "type": "object"
+    },
+    "BindingMethod": {
+      "description": "How the message of a step was found (table C8-2).",
+      "enum": [
+        "anchor",
+        "typed",
+        "typed_first",
+        "typed_weak",
+        "positional",
+        "window",
+        "manual",
+        "none"
+      ],
+      "title": "BindingMethod",
+      "type": "string"
+    },
+    "BindingState": {
+      "description": "Evidence that a step has (table B5-4).",
+      "enum": [
+        "BOUND",
+        "BOUND_MULTI",
+        "CIPHERED",
+        "NO_PACKET"
+      ],
+      "title": "BindingState",
+      "type": "string"
+    },
+    "bindings_json": {
+      "additionalProperties": false,
+      "description": "The file `bindings.json`.",
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "pack_id": {
+          "type": "string"
+        },
+        "roles": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "bindings": {
+          "items": {
+            "$ref": "#/$defs/PackBinding"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "pack_id",
+        "roles",
+        "bindings"
+      ],
+      "title": "BindingsDocument",
+      "type": "object"
+    },
+    "DecodeQuality": {
+      "description": "Whether the dissector read the whole PDU (B.5.3).",
+      "enum": [
+        "full",
+        "partial"
+      ],
+      "title": "DecodeQuality",
+      "type": "string"
+    },
+    "index_json": {
+      "additionalProperties": false,
+      "description": "The file `evidence/index.json`.",
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "version": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "variants": {
+          "additionalProperties": {
+            "$ref": "#/$defs/VariantPacks"
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "schema_version",
+        "version",
+        "variants"
+      ],
+      "title": "EvidenceIndex",
+      "type": "object"
+    },
+    "pack_json": {
+      "additionalProperties": false,
+      "description": "The file `pack.json`.",
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "pack_id": {
+          "pattern": "^ep-[0-9a-f]{12}-[0-9]+$",
+          "type": "string"
+        },
+        "variant": {
+          "type": "string"
+        },
+        "instance_id": {
+          "pattern": "^pi-[0-9a-f]{12}-m?[0-9]+$",
+          "type": "string"
+        },
+        "outcome": {
+          "pattern": "^(success|failure|late|timeout|incomplete)::.+$",
+          "type": "string"
+        },
+        "content_rev": {
+          "type": "string"
+        },
+        "manifest_id": {
+          "pattern": "^mf-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "trace_id12": {
+          "pattern": "^[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "trace_class": {
+          "$ref": "#/$defs/TraceClass"
+        },
+        "privacy_profile": {
+          "$ref": "#/$defs/PrivacyProfile"
+        },
+        "status": {
+          "$ref": "#/$defs/PackStatus"
+        },
+        "supersedes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "prepared_by": {
+          "type": "string"
+        },
+        "approved_by": {
+          "type": "string"
+        },
+        "approved_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "counts": {
+          "$ref": "#/$defs/BindingCounts"
+        },
+        "files": {
+          "items": {
+            "$ref": "#/$defs/PackFile"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "pack_id",
+        "variant",
+        "instance_id",
+        "outcome",
+        "content_rev",
+        "manifest_id",
+        "trace_id12",
+        "privacy_profile",
+        "status",
+        "prepared_by",
+        "approved_by",
+        "approved_at",
+        "counts",
+        "files"
+      ],
+      "title": "EvidencePack",
+      "type": "object"
+    },
+    "IndexedPack": {
+      "additionalProperties": false,
+      "description": "Entry of a published pack in the index.",
+      "properties": {
+        "pack_id": {
+          "type": "string"
+        },
+        "outcome": {
+          "type": "string"
+        },
+        "privacy_profile": {
+          "$ref": "#/$defs/PrivacyProfile"
+        },
+        "content_rev": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "published",
+            "superseded"
+          ],
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "counts": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "pack_id",
+        "outcome",
+        "privacy_profile",
+        "content_rev",
+        "counts"
+      ],
+      "title": "IndexedPack",
+      "type": "object"
+    },
+    "PackAnnotation": {
+      "additionalProperties": false,
+      "description": "One accepted annotation of a pack.",
+      "if": {
+        "properties": {
+          "origin": {
+            "const": "ai_draft"
+          }
+        }
+      },
+      "properties": {
+        "target": {
+          "pattern": "^(pack|step:.+|message:[0-9]+\\.[0-9]+)$",
+          "type": "string"
+        },
+        "origin": {
+          "$ref": "#/$defs/AnnotationOrigin"
+        },
+        "author": {
+          "type": "string"
+        },
+        "accepted_by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "target",
+        "origin",
+        "author",
+        "text"
+      ],
+      "then": {
+        "properties": {
+          "accepted_by": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "accepted_by"
+        ]
+      },
+      "title": "PackAnnotation",
+      "type": "object"
+    },
+    "PackBinding": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "NO_PACKET"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "message_keys": {
+                "maxItems": 0
+              }
+            },
+            "required": [
+              "reason"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "BOUND"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "message_keys": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "BOUND_MULTI"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "message_keys": {
+                "minItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "CIPHERED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "method": {
+                "enum": [
+                  "positional",
+                  "window",
+                  "manual"
+                ]
+              }
+            },
+            "required": [
+              "reason"
+            ]
+          }
+        }
+      ],
+      "description": "Binding of one step in `bindings.json`.",
+      "properties": {
+        "step": {
+          "pattern": "^(4g|5g)/[0-9]+[a-d]/[a-z][a-z0-9_]*/s[0-9]+[a-z]?$",
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/BindingState"
+        },
+        "message_keys": {
+          "items": {
+            "pattern": "^[0-9]+\\.[0-9]+$",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "decode_quality": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DecodeQuality"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "method": {
+          "$ref": "#/$defs/BindingMethod"
+        },
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "alternatives": {
+          "default": [],
+          "items": {
+            "pattern": "^[0-9]+\\.[0-9]+$",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "carried": {
+          "type": "boolean"
+        },
+        "reviewed_by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "step",
+        "state",
+        "message_keys",
+        "method",
+        "confidence"
+      ],
+      "title": "PackBinding",
+      "type": "object"
+    },
+    "PackFile": {
+      "additionalProperties": false,
+      "description": "Hash of one file of the pack.",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "title": "PackFile",
+      "type": "object"
+    },
+    "PackStatus": {
+      "description": "Life cycle of a closed Evidence Pack.",
+      "enum": [
+        "approved",
+        "published",
+        "superseded",
+        "withdrawn"
+      ],
+      "title": "PackStatus",
+      "type": "string"
+    },
+    "PrivacyProfile": {
+      "description": "How an Evidence Pack shows subscriber data (table C9-3).",
+      "enum": [
+        "raw",
+        "pseudonymized"
+      ],
+      "title": "PrivacyProfile",
+      "type": "string"
+    },
+    "TraceClass": {
+      "description": "Origin of a trace. It decides which AI model may read it (AD-18).",
+      "enum": [
+        "real",
+        "lab"
+      ],
+      "title": "TraceClass",
+      "type": "string"
+    },
+    "VariantPacks": {
+      "additionalProperties": false,
+      "description": "All published packs of one variant.",
+      "properties": {
+        "default": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "packs": {
+          "items": {
+            "$ref": "#/$defs/IndexedPack"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "default",
+        "packs"
+      ],
+      "title": "VariantPacks",
+      "type": "object"
+    }
+  }
+}

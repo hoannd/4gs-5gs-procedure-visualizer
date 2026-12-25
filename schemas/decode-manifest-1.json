@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://psim.example/schemas/decode-manifest-1.json",
+  "$defs": {
+    "DeclaredNASSecurity": {
+      "additionalProperties": false,
+      "description": "Algorithms that the Trace Custodian declared by hand (C.3.2).",
+      "properties": {
+        "context": {
+          "type": "string"
+        },
+        "ciphering": {
+          "type": "string"
+        },
+        "integrity": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "context",
+        "ciphering"
+      ],
+      "title": "DeclaredNASSecurity",
+      "type": "object"
+    },
+    "DecodeInputs": {
+      "additionalProperties": false,
+      "description": "Block `inputs`, the only source of `manifest_id`.",
+      "properties": {
+        "trace_id": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "trace_class": {
+          "$ref": "#/$defs/TraceClass"
+        },
+        "tools": {
+          "$ref": "#/$defs/DecodeTools"
+        },
+        "profile": {
+          "$ref": "#/$defs/DissectionProfile"
+        },
+        "user_plane_filter": {
+          "type": "string"
+        },
+        "keys": {
+          "items": {
+            "$ref": "#/$defs/KeyReference"
+          },
+          "type": "array"
+        },
+        "nas_declared": {
+          "items": {
+            "$ref": "#/$defs/DeclaredNASSecurity"
+          },
+          "type": "array"
+        },
+        "adapter_rev": {
+          "pattern": "^[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "topology_rev": {
+          "pattern": "^[0-9a-f]{12}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "trace_id",
+        "trace_class",
+        "tools",
+        "profile",
+        "user_plane_filter",
+        "keys",
+        "nas_declared",
+        "adapter_rev",
+        "topology_rev"
+      ],
+      "title": "DecodeInputs",
+      "type": "object"
+    },
+    "DecodeTools": {
+      "additionalProperties": false,
+      "description": "Versions of all programs that change the result.",
+      "properties": {
+        "wireshark": {
+          "$ref": "#/$defs/WiresharkVersion"
+        },
+        "nas_decipher": {
+          "$ref": "#/$defs/NASDecipherVersion"
+        },
+        "engine_rev": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "wireshark",
+        "nas_decipher",
+        "engine_rev"
+      ],
+      "title": "DecodeTools",
+      "type": "object"
+    },
+    "DissectionProfile": {
+      "additionalProperties": false,
+      "description": "Profile of the dissectors, with each preference that is not default.",
+      "properties": {
+        "hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "preferences": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "decode_as": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "hash",
+        "preferences",
+        "decode_as"
+      ],
+      "title": "DissectionProfile",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "KeyKind": {
+      "description": "Kind of a key in the Key Store (table C3-12).",
+      "enum": [
+        "sim",
+        "kasme",
+        "kamf",
+        "knas",
+        "tls_keylog",
+        "ikev2",
+        "esp"
+      ],
+      "title": "KeyKind",
+      "type": "string"
+    },
+    "KeyReference": {
+      "additionalProperties": false,
+      "description": "A key that the decoding used. The value of the key is never here.",
+      "properties": {
+        "key_id": {
+          "pattern": "^k-[0-9]+$",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/KeyKind"
+        },
+        "scope": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "key_id",
+        "kind",
+        "scope"
+      ],
+      "title": "KeyReference",
+      "type": "object"
+    },
+    "NASDecipherVersion": {
+      "additionalProperties": false,
+      "description": "Pinned versions of the tool that deciphers NAS.",
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "pycrate": {
+          "type": "string"
+        },
+        "cryptomobile": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "pycrate",
+        "cryptomobile"
+      ],
+      "title": "NASDecipherVersion",
+      "type": "object"
+    },
+    "TraceClass": {
+      "description": "Origin of a trace. It decides which AI model may read it (AD-18).",
+      "enum": [
+        "real",
+        "lab"
+      ],
+      "title": "TraceClass",
+      "type": "string"
+    },
+    "WiresharkVersion": {
+      "additionalProperties": false,
+      "description": "Pinned version of the dissectors.",
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "source_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "source_sha256"
+      ],
+      "title": "WiresharkVersion",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The file `manifest.json`. It has inputs only, no result (AD-20).",
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "type": "integer"
+    },
+    "manifest_id": {
+      "pattern": "^mf-[0-9a-f]{12}$",
+      "type": "string"
+    },
+    "inputs": {
+      "$ref": "#/$defs/DecodeInputs"
+    }
+  },
+  "required": [
+    "schema_version",
+    "manifest_id",
+    "inputs"
+  ],
+  "title": "DecodeManifest",
+  "type": "object"
+}

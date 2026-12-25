@@ -60,6 +60,14 @@ test-unit:
 test-tools:
 	$(UV_RUN) pytest tools
 
+.PHONY: test-database
+test-database: ## Test the migrations, the catalog and the job queue, needs Docker
+	tools/database/run_database_tests.sh
+
+.PHONY: schemas
+schemas: ## Write the JSON Schema files from the domain model
+	$(UV_RUN) python tools/schemas/export_schemas.py schemas
+
 .PHONY: scan-deps
 scan-deps: ## Look for known faults in the locked packages
 	uv sync --quiet --locked
@@ -121,7 +129,7 @@ endif
 # Each of these commands arrives with its work package. Until then it fails,
 # so that nobody takes a missing check for a passed check.
 PENDING := \
-  schemas=R0-05 test-component=R0-08 test-golden=R0-09 spec-check=R0-10a \
+  test-component=R0-08 test-golden=R0-09 spec-check=R0-10a \
   content-build=R0-10a images=R0-16 up=R0-16 down=R0-16 e2e=R0-16 \
   bundle=R0-15
 PENDING_TARGETS := $(foreach item,$(PENDING),$(firstword $(subst =, ,$(item))))

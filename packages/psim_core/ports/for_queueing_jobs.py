@@ -1,0 +1,28 @@
+"""Port to the job queue."""
+
+from typing import Protocol
+
+from psim_core.model.jobs import Job, JobId, JobRequest
+
+
+class ForQueueingJobs(Protocol):
+    """Queue the stages of the pipeline and follow them (C.1.2).
+
+    Two jobs of the same trace never run at the same time.
+    """
+
+    def enqueue(self, request: JobRequest) -> JobId:
+        """Add a job. It runs after the older jobs of the same trace."""
+        ...
+
+    def retrieve(self, job_id: JobId) -> Job:
+        """Return a job and its state.
+
+        Raises:
+            NotFoundError: The queue does not have this job.
+        """
+        ...
+
+    def cancel(self, job_id: JobId) -> bool:
+        """Cancel a job that did not start. Return False when it started."""
+        ...

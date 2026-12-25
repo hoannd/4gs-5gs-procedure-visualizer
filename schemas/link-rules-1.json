@@ -1,0 +1,272 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://psim.example/schemas/link-rules-1.json",
+  "$defs": {
+    "LinkMatch": {
+      "description": "Part of an identifier that must be equal on both sides.",
+      "enum": [
+        "value",
+        "address",
+        "scope"
+      ],
+      "title": "LinkMatch",
+      "type": "string"
+    },
+    "LinkRule": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "same_message"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "adapters",
+              "ids",
+              "strength"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "request_response"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "adapters",
+              "ids",
+              "strength"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "addressed"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "adapters",
+              "ids",
+              "strength"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "shared_value"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "left",
+              "right",
+              "match",
+              "strength"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "adjacent"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "strength": {
+                "const": "weak"
+              }
+            },
+            "required": [
+              "adapters",
+              "within",
+              "strength"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "expire"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "on",
+              "expire"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "replace"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "on",
+              "id"
+            ]
+          }
+        }
+      ],
+      "description": "One rule. Its kind decides which fields it needs.",
+      "properties": {
+        "rule": {
+          "pattern": "^[a-z0-9-]+$",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/LinkRuleKind"
+        },
+        "adapters": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "left": {
+          "$ref": "#/$defs/LinkSide"
+        },
+        "right": {
+          "$ref": "#/$defs/LinkSide"
+        },
+        "match": {
+          "items": {
+            "$ref": "#/$defs/LinkMatch"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "on": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z0-9-]+\\.[A-Za-z0-9_.]+$",
+              "type": "string"
+            },
+            {
+              "items": {
+                "pattern": "^[a-z0-9-]+\\.[A-Za-z0-9_.]+$",
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array"
+            }
+          ]
+        },
+        "expire": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "id": {
+          "type": "string"
+        },
+        "within": {
+          "pattern": "^[0-9]+(ms|s|m|h)$",
+          "type": "string"
+        },
+        "strength": {
+          "$ref": "#/$defs/LinkStrength"
+        }
+      },
+      "required": [
+        "rule",
+        "kind"
+      ],
+      "title": "LinkRule",
+      "type": "object"
+    },
+    "LinkRuleKind": {
+      "description": "Kinds of rules (table C6-3), and the two rules that end a link.",
+      "enum": [
+        "same_message",
+        "request_response",
+        "addressed",
+        "shared_value",
+        "adjacent",
+        "expire",
+        "replace"
+      ],
+      "title": "LinkRuleKind",
+      "type": "string"
+    },
+    "LinkSide": {
+      "additionalProperties": false,
+      "description": "One side of a rule that compares two protocols.",
+      "properties": {
+        "adapter": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "in": {
+          "items": {
+            "pattern": "^[a-z0-9-]+\\.[A-Za-z0-9_.]+$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "adapter",
+        "id"
+      ],
+      "title": "LinkSide",
+      "type": "object"
+    },
+    "LinkStrength": {
+      "description": "A weak link never joins two UE Contexts.",
+      "enum": [
+        "strong",
+        "weak"
+      ],
+      "title": "LinkStrength",
+      "type": "string"
+    }
+  },
+  "description": "One file of `content/adapters/correlation/`.",
+  "items": {
+    "$ref": "#/$defs/LinkRule"
+  },
+  "minItems": 1,
+  "title": "LinkRules",
+  "type": "array"
+}

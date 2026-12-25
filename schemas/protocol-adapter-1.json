@@ -1,0 +1,378 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://psim.example/schemas/protocol-adapter-1.json",
+  "$defs": {
+    "AdapterTransport": {
+      "description": "What carries the protocol. `nested` means another protocol.",
+      "enum": [
+        "sctp",
+        "udp",
+        "tcp",
+        "nested"
+      ],
+      "title": "AdapterTransport",
+      "type": "string"
+    },
+    "CauseSource": {
+      "additionalProperties": false,
+      "description": "Fields that hold the cause, and the values that mean success.",
+      "properties": {
+        "fields": {
+          "items": {
+            "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "accept": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "fields"
+      ],
+      "title": "CauseSource",
+      "type": "object"
+    },
+    "HTTPMethod": {
+      "description": "Method of a service operation.",
+      "enum": [
+        "GET",
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE"
+      ],
+      "title": "HTTPMethod",
+      "type": "string"
+    },
+    "IdentifierSource": {
+      "additionalProperties": false,
+      "description": "Field of an identifier, with the fields that belong to it.",
+      "properties": {
+        "field": {
+          "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+          "type": "string"
+        },
+        "with": {
+          "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "role_from": {
+          "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+          "type": "string"
+        },
+        "occurrence": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "field"
+      ],
+      "title": "IdentifierSource",
+      "type": "object"
+    },
+    "MappedAttribute": {
+      "additionalProperties": false,
+      "description": "Attribute whose number gets a name.",
+      "properties": {
+        "field": {
+          "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+          "type": "string"
+        },
+        "map": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "field",
+        "map"
+      ],
+      "title": "MappedAttribute",
+      "type": "object"
+    },
+    "MessageDirection": {
+      "additionalProperties": false,
+      "description": "Message keys that say the direction of the nested PDU.",
+      "properties": {
+        "uplink": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "downlink": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "uplink",
+        "downlink"
+      ],
+      "title": "MessageDirection",
+      "type": "object"
+    },
+    "MessageKind": {
+      "description": "Role of a message in its transaction.",
+      "enum": [
+        "request",
+        "response",
+        "reject",
+        "indication"
+      ],
+      "title": "MessageKind",
+      "type": "string"
+    },
+    "MessageMapping": {
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "types"
+          ]
+        },
+        {
+          "required": [
+            "operations"
+          ]
+        }
+      ],
+      "description": "How a message gets its standard name.",
+      "properties": {
+        "key": {
+          "items": {
+            "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "types": {
+          "additionalProperties": {
+            "$ref": "#/$defs/TypedMessage"
+          },
+          "minProperties": 1,
+          "type": "object"
+        },
+        "rules": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/MessageRule"
+          },
+          "type": "array"
+        },
+        "operations": {
+          "items": {
+            "$ref": "#/$defs/ServiceOperation"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "key"
+      ],
+      "title": "MessageMapping",
+      "type": "object"
+    },
+    "MessageRule": {
+      "additionalProperties": false,
+      "description": "Rule for a message without a message type field.",
+      "properties": {
+        "when": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "minProperties": 1,
+          "type": "object"
+        },
+        "set": {
+          "$ref": "#/$defs/TypedMessage"
+        }
+      },
+      "required": [
+        "when",
+        "set"
+      ],
+      "title": "MessageRule",
+      "type": "object"
+    },
+    "NestedPDU": {
+      "additionalProperties": false,
+      "description": "Field that holds a PDU of another adapter.",
+      "properties": {
+        "field": {
+          "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+          "type": "string"
+        },
+        "adapter": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "adapter"
+      ],
+      "title": "NestedPDU",
+      "type": "object"
+    },
+    "ServiceOperation": {
+      "additionalProperties": false,
+      "description": "Method and path of a service operation.",
+      "properties": {
+        "method": {
+          "$ref": "#/$defs/HTTPMethod"
+        },
+        "path": {
+          "pattern": "^/",
+          "type": "string"
+        },
+        "operation": {
+          "pattern": "^[A-Za-z0-9_]+$",
+          "type": "string"
+        },
+        "ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "method",
+        "path",
+        "operation"
+      ],
+      "title": "ServiceOperation",
+      "type": "object"
+    },
+    "TypedMessage": {
+      "additionalProperties": false,
+      "description": "Standard name and role of a message.",
+      "properties": {
+        "type": {
+          "pattern": "^[a-z0-9-]+\\.[A-Za-z0-9_.]+$",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/MessageKind"
+        }
+      },
+      "required": [
+        "type",
+        "kind"
+      ],
+      "title": "TypedMessage",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One file of `content/adapters/`.",
+  "properties": {
+    "adapter": {
+      "pattern": "^[a-z0-9-]+$",
+      "type": "string"
+    },
+    "transport": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AdapterTransport"
+        },
+        {
+          "items": {
+            "$ref": "#/$defs/AdapterTransport"
+          },
+          "minItems": 2,
+          "type": "array",
+          "uniqueItems": true
+        }
+      ]
+    },
+    "detect": {
+      "type": "string"
+    },
+    "message": {
+      "$ref": "#/$defs/MessageMapping"
+    },
+    "ids": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+            "type": "string"
+          },
+          {
+            "$ref": "#/$defs/IdentifierSource"
+          }
+        ]
+      },
+      "type": "object"
+    },
+    "txn": {
+      "items": {
+        "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "cause": {
+      "$ref": "#/$defs/CauseSource"
+    },
+    "attrs": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+            "type": "string"
+          },
+          {
+            "$ref": "#/$defs/MappedAttribute"
+          }
+        ]
+      },
+      "type": "object"
+    },
+    "json_paths": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "nested": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/NestedPDU"
+      },
+      "type": "array"
+    },
+    "direction": {
+      "$ref": "#/$defs/MessageDirection"
+    }
+  },
+  "required": [
+    "adapter",
+    "transport",
+    "detect",
+    "message",
+    "ids"
+  ],
+  "title": "ProtocolAdapter",
+  "type": "object"
+}
