@@ -78,6 +78,18 @@
   location: docs/architecture/ADR-PSIM-003_Licence_Of_Nas_Decipher_v0_1.md
   legacy: false
   reserved_on: 2026-12-25
+- id: ADR-PSIM-005
+  type: ADR
+  project: PSIM
+  title: Công cụ của DSL cho scenario
+  document_class: ADR
+  id_state: Reserved
+  document_status: Proposed
+  current_version: "0.1"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-005_Tools_Of_The_Scenario_DSL_v0_1.md
+  legacy: false
+  reserved_on: 2026-12-25
 - id: TST-PSIM-001
   type: TST
   project: PSIM

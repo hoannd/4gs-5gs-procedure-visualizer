@@ -17,7 +17,7 @@ Bảng 1 có mười chín dòng của R0. Cột "Trạng thái" nhận một tr
 | R0-07 S1 Ingest và S2 Probe (`PSIM-15`) | Chưa bắt đầu | — | — | — | — |
 | R0-08 Dissection engine (`PSIM-16`) | Chưa bắt đầu | — | — | — | — |
 | R0-09 Adapter của 3a (`PSIM-17`) | Chưa bắt đầu | — | — | — | — |
-| R0-10a Công cụ của DSL (`PSIM-18`) | Chưa bắt đầu | — | — | — | — |
+| R0-10a Công cụ của DSL (`PSIM-18`) | Xong | `feat/PSIM-18-add-dsl-tools` | 1 | — | 0 |
 | R0-10b Nội dung của 3a (`PSIM-19`) | Chưa bắt đầu | — | — | — | — |
 | R0-11 S5, S6, bind và xuất bản (`PSIM-20`) | Chưa bắt đầu | — | — | — | — |
 | R0-12 Khung frontend (`PSIM-21`) | Chưa bắt đầu | — | — | — | — |
