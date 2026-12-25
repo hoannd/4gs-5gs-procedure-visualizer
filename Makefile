@@ -55,6 +55,7 @@ test-tools:
 
 .PHONY: scan-deps
 scan-deps: ## Look for known faults in the locked packages
+	uv sync --quiet --locked
 	uv export --quiet --locked --no-emit-workspace --output-file .venv/audit.txt
 	$(UV_RUN) pip-audit --require-hashes --disable-pip --requirement .venv/audit.txt
 
