@@ -14,8 +14,8 @@ Bản ghi này nói PSIM không theo một quy tắc ở đâu, vì sao, và cá
 | Protection | `tools/ci/get_commit_message.py` bỏ các dòng này trước khi kiểm. Dòng `Refs: PSIM-<n>` vẫn tìm được bằng `git log --grep`. Người merge có thể xoá bốn dòng trong ô nội dung commit |
 | Proposed by | Author Agent (Claude), 2026-12-25 |
 | Source | QD-7 của PLAN-PSIM-001, đã duyệt về hướng ngày 2026-12-25 |
-| Approved by | — |
+| Approved by | Platform Architect (Hoan), 2026-12-25 |
 | End date | 2027-06-30 |
-| Status | Proposed |
+| Status | Approved |
 
-Bảng 1 có hiệu lực khi Owner merge pull request chứa nó. Tới ngày ở dòng End date, Owner xem lại: hoặc bỏ ngoại lệ, hoặc gia hạn bằng một thay đổi mới.
+Bảng 1 có hiệu lực từ ngày Owner duyệt. Tới ngày ở dòng End date, Owner xem lại: hoặc bỏ ngoại lệ, hoặc gia hạn bằng một thay đổi mới.

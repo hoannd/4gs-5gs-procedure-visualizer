@@ -9,7 +9,7 @@
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Thu thập bộ trace cho 11 scenario |
 | Short Name | Kế hoạch implement PSIM |
 | Version | 1.1 |
-| Status | Draft |
+| Status | Approved |
 | Date | 2026-12-25 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
@@ -34,7 +34,7 @@
 | 0.1 | 2026-11-30 | Author Agent (Claude) | Bản nháp đầu của part này | — | — |
 | 0.2 | 2026-12-25 | Author Agent (Claude) | Bỏ câu sai về `trace_id`; phiếu bàn giao theo Bảng Z4-9; trace lớn để đo; TLS của E7 ở R1 | P-04, P-06 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản khi phê duyệt; nội dung part này không đổi | Owner approval 2026-12-25 | Platform Architect (Hoan) |
-| 1.1 | 2026-12-25 | Author Agent (Claude) | `test/golden`; nhánh cập nhật golden | QD-4, QD-7 | — |
+| 1.1 | 2026-12-25 | Author Agent (Claude) | `test/golden`; nhánh cập nhật golden | QD-4, QD-7 | Platform Architect (Hoan) |
 
 ---
 

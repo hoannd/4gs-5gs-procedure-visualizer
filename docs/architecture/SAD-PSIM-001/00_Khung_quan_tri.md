@@ -10,7 +10,7 @@ Khối dưới đây theo định dạng lõi của PROP-FM-001 §6.2. File này
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Khung quản trị bộ tài liệu |
 | Version | 1.1 |
-| Status | Draft |
+| Status | Approved |
 | Date | 2026-12-25 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
@@ -31,7 +31,7 @@ Khối dưới đây theo định dạng lõi của PROP-FM-001 §6.2. File này
 | 0.1 | 2026-11-28 | Author Agent (Claude) | Bản đầu — quy ước, work plan cho 50 part, decision log, ID registry | Owner instruction | — |
 | 0.2 | 2026-12-25 | Author Agent (Claude) | Thêm D-1 đến D-7 vào decision log; thêm Bảng 0-8; chạy lại các phép kiểm; đo lại số từ; sinh lại registry | D-2 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Ghi lần phê duyệt vào decision log, Bảng 0-1 và Bảng 0-5 | Owner approval 2026-12-25 | Platform Architect (Hoan) |
-| 1.1 | 2026-12-25 | Author Agent (Claude) | Thêm dòng QD vào decision log, dòng 1.1 vào Bảng 0-5; cập nhật Bảng 0-1 và K-10 | QD-1 đến QD-13 | — |
+| 1.1 | 2026-12-25 | Author Agent (Claude) | Thêm dòng QD vào decision log, dòng 1.1 vào Bảng 0-5; cập nhật Bảng 0-1 và K-10 | QD-1 đến QD-13 | Platform Architect (Hoan) |
 
 ---
 
@@ -54,7 +54,7 @@ Bảng 0-1 liệt kê các trường và giá trị dùng chung của bộ tài 
 | Document ID | SAD-PSIM-001 | Giống nhau. Anh đã chốt ở X-7 ngày 2026-11-28 |
 | Document Class | Design | Giống nhau |
 | Version | 1.1 | Giống nhau; cả bộ có một phiên bản, theo PROP-FM-001 §7.4 |
-| Status | Draft | Giống nhau; bản 1.0 được Anh duyệt ngày 2026-12-25, bản 1.1 đang chờ duyệt |
+| Status | Approved | Giống nhau; Anh duyệt bản 1.0 và bản 1.1 ngày 2026-12-25 |
 | Part | Vị trí đọc, dạng n of 50 | Đổi theo file |
 | Sections In This Part | Dải mục con của file | Đổi theo file |
 | Depends On | Các part phải viết trước, ghi bằng mã file | Đổi theo file |

@@ -8,7 +8,7 @@
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Kiến trúc mã nguồn |
 | Version | 1.1 |
-| Status | Draft |
+| Status | Approved |
 | Date | 2026-12-25 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
@@ -31,7 +31,7 @@
 | 0.1 | 2026-11-28 | Author Agent (Claude) | Bản nháp đầu của part | Owner instruction | — |
 | 0.2 | 2026-12-25 | Author Agent (Claude) | Bảng B4-1 thêm các lần chạy; profile Wireshark chuyển về `content/adapters/`; khoá idempotency theo mã băm; ghi năm thư mục thêm của IMP | D-1, D-2; D-3: P-16 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản khi phê duyệt; nội dung part này không đổi | Owner approval 2026-12-25 | Platform Architect (Hoan) |
-| 1.1 | 2026-12-25 | Author Agent (Claude) | Tên mười ba port và use case theo NC-PSIM-001 Bảng 5 và Bảng 6; ví dụ mã viết lại theo tên mới; `tests/` thành `test/` | QD-4, QD-9 | — |
+| 1.1 | 2026-12-25 | Author Agent (Claude) | Tên mười ba port và use case theo NC-PSIM-001 Bảng 5 và Bảng 6; ví dụ mã viết lại theo tên mới; `tests/` thành `test/` | QD-4, QD-9 | Platform Architect (Hoan) |
 
 ---
 ## B.4 Kiến trúc mã nguồn

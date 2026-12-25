@@ -9,7 +9,7 @@
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Setup và config Claude Code |
 | Short Name | Kế hoạch implement PSIM |
 | Version | 1.1 |
-| Status | Draft |
+| Status | Approved |
 | Date | 2026-12-25 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
@@ -34,7 +34,7 @@
 | 0.1 | 2026-11-30 | Author Agent (Claude) | Bản nháp đầu của part này | — | — |
 | 0.2 | 2026-12-25 | Author Agent (Claude) | Ngoại lệ cho `.env.example`; quyền chỉ đọc với kho spec; script `stop-check.sh`; sửa câu về skill; nói rõ giới hạn của sandbox | P-07, P-13 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản khi phê duyệt; nội dung part này không đổi | Owner approval 2026-12-25 | Platform Architect (Hoan) |
-| 1.1 | 2026-12-25 | Author Agent (Claude) | `CLAUDE.md` mẫu, luật quyền, hook `protect-paths` và skill `work-package` theo tên nhánh, commit, port và thư mục mới; thêm luật chặn push vào `main` | QD-1, QD-4, QD-7, QD-9, QD-12 | — |
+| 1.1 | 2026-12-25 | Author Agent (Claude) | `CLAUDE.md` mẫu, luật quyền, hook `protect-paths` và skill `work-package` theo tên nhánh, commit, port và thư mục mới; thêm luật chặn push vào `main` | QD-1, QD-4, QD-7, QD-9, QD-12 | Platform Architect (Hoan) |
 
 ---
 

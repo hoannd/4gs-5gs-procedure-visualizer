@@ -14,8 +14,8 @@ Bản ghi này nói PSIM không theo một quy tắc ở đâu, vì sao, và cá
 | Protection | Tên image, tag, digest và environment vẫn theo NC-CUDP-008. Sao lưu tối thiểu có từ R1, theo D-6 |
 | Proposed by | Author Agent (Claude), 2026-12-25 |
 | Source | QD-10 của PLAN-PSIM-001, đã duyệt về hướng ngày 2026-12-25 |
-| Approved by | — |
+| Approved by | Platform Architect (Hoan), 2026-12-25 |
 | End date | 2027-12-25, hoặc khi cần hơn một máy chủ |
-| Status | Proposed |
+| Status | Approved |
 
-Bảng 1 có hiệu lực khi Owner merge pull request chứa nó. Tới ngày ở dòng End date, Owner xem lại: hoặc bỏ ngoại lệ, hoặc gia hạn bằng một thay đổi mới.
+Bảng 1 có hiệu lực từ ngày Owner duyệt. Tới ngày ở dòng End date, Owner xem lại: hoặc bỏ ngoại lệ, hoặc gia hạn bằng một thay đổi mới.
