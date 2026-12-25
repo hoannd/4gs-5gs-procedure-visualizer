@@ -1,4 +1,4 @@
-from print_commit_message import compose_commit_message
+from get_commit_message import compose_commit_message
 
 ATTRIBUTED_BODY = """\
 <!-- claude-projects-attribution: {"github_login":"someone"} -->

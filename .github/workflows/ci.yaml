@@ -56,7 +56,7 @@ jobs:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: |
           set -euo pipefail
-          python3 tools/ci/print_commit_message.py > "$RUNNER_TEMP/message.txt"
+          python3 tools/ci/get_commit_message.py > "$RUNNER_TEMP/message.txt"
           npx --no-install commitlint --verbose < "$RUNNER_TEMP/message.txt"
 
   test-unit-tools:

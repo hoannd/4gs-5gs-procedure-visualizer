@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Print the commit message that a pull request will become.
+"""Get the commit message that a pull request will become.
 
 GitHub joins the title and the description of the pull request when it
 does a squash merge. The project tool adds attribution lines around the
@@ -11,9 +11,13 @@ PR_TITLE and PR_BODY. Text from a pull request must never be part of a
 shell command.
 """
 
+import argparse
 import os
 import re
 import sys
+from typing import Final
+
+TOOL_NAME: Final = "get_commit_message.py"
 
 _ATTRIBUTION_LINES = (
     re.compile(r"<!-- claude-projects-attribution: .*-->"),
@@ -34,8 +38,12 @@ def compose_commit_message(title: str, body: str) -> str:
     return f"{title}\n\n{text}\n" if text else f"{title}\n"
 
 
-def main() -> int:
-    """Write the message to standard output."""
+def run(argv: list[str]) -> int:
+    """Write the message to standard output and return the exit code."""
+    parser = argparse.ArgumentParser(
+        prog=TOOL_NAME, description=__doc__, allow_abbrev=False
+    )
+    parser.parse_args(argv)
     message = compose_commit_message(
         os.environ["PR_TITLE"], os.environ.get("PR_BODY", "")
     )
@@ -43,5 +51,10 @@ def main() -> int:
     return 0
 
 
+def main() -> int:
+    """Run the tool with the arguments of the command line."""
+    return run(sys.argv[1:])
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())

@@ -1,11 +1,11 @@
 // commitlint 21 configuration for NC-CUDP-009 (Part 3, section 10.2).
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 const AREA_SCOPES = ['yang', 'register', 'deploy', 'tools', 'integration', 'e2e', 'deps', 'repo'];
 const PROJECT = 'psim';
 
-// The registers arrive with PRE-04 and apps/ arrives with R0-01.
-// Until then a missing file adds no scope, so the check is stricter, not weaker.
+// The apps are components of PSIM, so their scopes come from the register too.
+// A missing register adds no scope, so the check is stricter, not weaker.
 const readIfPresent = (path) => (existsSync(path) ? readFileSync(path, 'utf8') : '');
 
 function listScopes() {
@@ -13,12 +13,7 @@ function listScopes() {
     .map((m) => m[1].toLowerCase());
   const documents = [...readIfPresent('docs/register/document_register.yaml').matchAll(/^\s*-\s*id:\s*([A-Z0-9-]+)\s*$/gm)]
     .map((m) => m[1].toLowerCase());
-  const binaries = existsSync('apps')
-    ? readdirSync('apps', { withFileTypes: true })
-      .filter((d) => d.isDirectory())
-      .map((d) => d.name.replaceAll('_', '-'))
-    : [];
-  return [...components, ...binaries, PROJECT, ...documents, ...AREA_SCOPES];
+  return [...components, PROJECT, ...documents, ...AREA_SCOPES];
 }
 
 export default {

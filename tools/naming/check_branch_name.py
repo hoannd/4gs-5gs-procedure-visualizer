@@ -4,6 +4,9 @@
 import argparse
 import re
 import sys
+from typing import Final
+
+TOOL_NAME: Final = "check_branch_name.py"
 
 MAX_LENGTH = 60
 MIN_WORDS = 2
@@ -54,16 +57,23 @@ def list_branch_name_errors(name: str) -> list[str]:
     return errors
 
 
-def main() -> int:
-    """Check the name from the command line and return the exit code."""
-    parser = argparse.ArgumentParser(description=__doc__)
+def run(argv: list[str]) -> int:
+    """Check the name and return 0 for a valid name, 1 for a wrong one."""
+    parser = argparse.ArgumentParser(
+        prog=TOOL_NAME, description=__doc__, allow_abbrev=False
+    )
     parser.add_argument("name", help="branch name to check")
-    name = parser.parse_args().name
+    name = parser.parse_args(argv).name
     errors = list_branch_name_errors(name)
     for error in errors:
         sys.stderr.write(f"{name!r}: {error}\n")
     return 1 if errors else 0
 
 
+def main() -> int:
+    """Run the tool with the arguments of the command line."""
+    return run(sys.argv[1:])
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())
