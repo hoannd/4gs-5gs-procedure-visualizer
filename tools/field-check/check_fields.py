@@ -10,6 +10,7 @@ import argparse
 import difflib
 import re
 import sys
+from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import Final
@@ -77,49 +78,78 @@ def parse_preferences(output: str) -> dict[str, str]:
     }
 
 
-def check_field(want: Field, fields: Mapping[str, Sequence[Field]]) -> Finding:
-    """Compare the type and the label of one field.
+def check_fields(
+    selected: Iterable[Field],
+    catalogue: Iterable[Field],
+    fields: Mapping[str, Sequence[Field]],
+) -> list[Finding]:
+    """Compare the type and the label of the selected fields.
 
     A lost field stops the check. Another type or label is a warning
     (SAD-PSIM-001, section Z.1.1).
     """
-    found = fields.get(want.name, [])
-    if not found:
-        similar = list_similar_names(want, fields)
-        got = f"{ABSENT}, similar: {', '.join(similar) or 'none'}"
-    elif want in found:
-        got = f"{want.type}, {want.label}"
-    else:
-        got = " or ".join(f"{field.type}, {field.label}" for field in found)
-    return Finding(
-        want.name,
-        f"{want.type}, {want.label}",
-        got,
-        is_only_warning=bool(found),
-    )
+    lost = [field for field in catalogue if field.name not in fields]
+    new_prefixes = find_new_prefixes(lost, fields)
+    findings = []
+    for want in selected:
+        found = fields.get(want.name, [])
+        if want in found:
+            got = f"{want.type}, {want.label}"
+        elif found:
+            got = " or ".join(f"{field.type}, {field.label}" for field in found)
+        else:
+            similar = list_similar_names(want.name, new_prefixes, fields)
+            got = f"{ABSENT}, similar: {', '.join(similar) or 'none'}"
+        findings.append(
+            Finding(
+                want.name,
+                f"{want.type}, {want.label}",
+                got,
+                is_only_warning=bool(found),
+            )
+        )
+    return findings
+
+
+def find_new_prefixes(
+    lost: Iterable[Field], fields: Mapping[str, Sequence[Field]]
+) -> dict[str, str]:
+    """Find the new prefix of each protocol that Wireshark renamed.
+
+    A renamed protocol keeps the rest of the field name, the type and the
+    label. Other protocols can have such a field too, so the prefix that fits
+    the most lost fields is the new one.
+    """
+    prefixes: dict[tuple[str, str, str], set[str]] = {}
+    for name, found in fields.items():
+        prefix, _, rest = name.partition(".")
+        for field in found:
+            key = (rest, field.type, field.label)
+            prefixes.setdefault(key, set()).add(prefix)
+    votes: dict[str, Counter[str]] = {}
+    for field in lost:
+        prefix, _, rest = field.name.partition(".")
+        key = (rest, field.type, field.label)
+        votes.setdefault(prefix, Counter()).update(prefixes.get(key, ()))
+    return {
+        prefix: counter.most_common(1)[0][0]
+        for prefix, counter in votes.items()
+        if counter
+    }
 
 
 def list_similar_names(
-    want: Field, fields: Mapping[str, Sequence[Field]]
+    name: str,
+    new_prefixes: Mapping[str, str],
+    fields: Mapping[str, Sequence[Field]],
 ) -> list[str]:
-    """Return the fields that can be the new name of a lost field.
-
-    A changed prefix keeps the last part of the name and the label, so these
-    fields come first.
-    """
-    _, _, last_part = want.name.partition(".")
-    moved = [
-        name
-        for name, found in fields.items()
-        if last_part
-        and name.partition(".")[2] == last_part
-        and any(
-            (field.type, field.label) == (want.type, want.label)
-            for field in found
-        )
-    ]
-    close = difflib.get_close_matches(want.name, fields, _MAX_SIMILAR_NAMES)
-    return list(dict.fromkeys(moved + close))[:_MAX_SIMILAR_NAMES]
+    """Return the fields that can be the new name of a lost field."""
+    prefix, _, rest = name.partition(".")
+    if prefix in new_prefixes:
+        renamed = f"{new_prefixes[prefix]}.{rest}"
+        if renamed in fields:
+            return [renamed]
+    return difflib.get_close_matches(name, fields, _MAX_SIMILAR_NAMES)
 
 
 def check_code(
@@ -139,31 +169,29 @@ def check_preference(
     return Finding(f"preference {want.name}", want.default, got)
 
 
-def check_names(
+def select_fields(
     names: Iterable[str],
-    wanted: Iterable[Field],
+    catalogue: Sequence[Field],
     fields: Mapping[str, Sequence[Field]],
-) -> list[Finding]:
-    """Check the catalogue fields of some protocols, and single fields."""
-    findings = []
-    catalogue = {field.name: field for field in wanted}
+) -> list[Field]:
+    """Return the catalogue fields of some protocols, and single fields."""
+    selected = []
     for name in names:
-        if name in catalogue:
-            findings.append(check_field(catalogue[name], fields))
-        elif "." in name:
+        if "." in name:
+            matches = [field for field in catalogue if field.name == name]
             # Not in the catalogue, so only its existence can be checked.
-            want = fields.get(name, [Field(name, "any type", "any label")])[0]
-            findings.append(check_field(want, fields))
+            unknown = [Field(name, "any type", "any label")]
+            selected += matches or list(fields.get(name, unknown))
         else:
-            in_protocol = [
+            matches = [
                 field
-                for field in catalogue.values()
+                for field in catalogue
                 if field.name.startswith(f"{name}.")
             ]
-            if not in_protocol:
+            if not matches:
                 raise FieldCheckError(f"no field of {name!r} is in annex Z.1")
-            findings += [check_field(field, fields) for field in in_protocol]
-    return findings
+            selected += matches
+    return selected
 
 
 def run(argv: list[str]) -> int:
@@ -181,10 +209,11 @@ def run(argv: list[str]) -> int:
     image = WiresharkImage(options.image)
     try:
         field_text = options.fields.read_text(encoding="utf-8")
-        wanted = list_fields(field_text)
+        catalogue = list_fields(field_text)
         fields = parse_fields(image.read(["tshark", "-G", "fields"]))
         if options.names:
-            findings = check_names(options.names, wanted, fields)
+            selected = select_fields(options.names, catalogue, fields)
+            findings = check_fields(selected, catalogue, fields)
         else:
             preference_text = options.preferences.read_text(encoding="utf-8")
             values = parse_values(image.read(["tshark", "-G", "values"]))
@@ -192,7 +221,7 @@ def run(argv: list[str]) -> int:
                 image.read(["tshark", "-G", "defaultprefs"])
             )
             findings = [
-                *(check_field(field, fields) for field in wanted),
+                *check_fields(catalogue, catalogue, fields),
                 *(check_code(c, values) for c in list_codes(field_text)),
                 *(
                     check_preference(p, preferences)

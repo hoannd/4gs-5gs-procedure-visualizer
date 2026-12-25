@@ -4,19 +4,20 @@ from catalogue import Code, Field, Preference
 from check_fields import (
     ABSENT,
     check_code,
-    check_field,
-    check_names,
+    check_fields,
     check_preference,
-    list_similar_names,
     parse_fields,
     parse_preferences,
     parse_values,
+    select_fields,
 )
 from wireshark_image import FieldCheckError
 
 FIELDS_OUTPUT = (
     "P\tInternet Key Exchange\tike\n"
     "F\tInitiator SPI\tike.ispi\tFT_BYTES\tike\t\t0x0\t\n"
+    "F\tFlags\tike.flags\tFT_UINT8\tike\tBASE_HEX\t0x0\t\n"
+    "F\tFlags\ta11.flags\tFT_UINT8\ta11\tBASE_HEX\t0x0\t\n"
     "F\tCause\tgtpv2.cause\tFT_UINT8\tgtpv2\tBASE_DEC\t0x0\t\n"
     "F\tCause value\tgtpv2.cause\tFT_UINT16\tgtpv2\tBASE_DEC\t0x0\t\n"
 )
@@ -28,6 +29,7 @@ VALUES_OUTPUT = (
     "T\tpfcp.s\tPresent\tNot present\n"
 )
 CAUSE = Field("gtpv2.cause", "UINT8", "Cause")
+OLD_FLAGS = Field("isakmp.flags", "UINT8", "Flags")
 OLD_SPI = Field("isakmp.ispi", "BYTES", "Initiator SPI")
 
 
@@ -68,13 +70,15 @@ def test_given_preferences_when_parsed_then_comments_are_left_out() -> None:
 
 
 def test_given_one_equal_definition_when_checked_then_ok() -> None:
-    assert check_field(CAUSE, parse_fields(FIELDS_OUTPUT)).is_ok
+    (finding,) = check_fields([CAUSE], [CAUSE], parse_fields(FIELDS_OUTPUT))
+
+    assert finding.is_ok
 
 
 def test_given_other_type_when_checked_then_warning_shows_both() -> None:
     want = Field("ike.ispi", "UINT64", "Initiator SPI")
 
-    finding = check_field(want, parse_fields(FIELDS_OUTPUT))
+    (finding,) = check_fields([want], [want], parse_fields(FIELDS_OUTPUT))
 
     assert not finding.is_ok
     assert not finding.is_failure
@@ -83,13 +87,24 @@ def test_given_other_type_when_checked_then_warning_shows_both() -> None:
     )
 
 
-def test_given_changed_prefix_when_checked_then_new_name_is_similar() -> None:
-    fields = parse_fields(FIELDS_OUTPUT)
+def test_given_renamed_protocol_when_checked_then_new_names() -> None:
+    lost = [OLD_FLAGS, OLD_SPI]
 
-    assert list_similar_names(OLD_SPI, fields)[0] == "ike.ispi"
-    finding = check_field(OLD_SPI, fields)
-    assert finding.is_failure
-    assert "similar: ike.ispi" in finding.got
+    findings = check_fields(lost, lost, parse_fields(FIELDS_OUTPUT))
+
+    assert all(finding.is_failure for finding in findings)
+    assert [finding.got for finding in findings] == [
+        "absent, similar: ike.flags",
+        "absent, similar: ike.ispi",
+    ]
+
+
+def test_given_wrong_name_when_checked_then_close_names() -> None:
+    want = Field("gtpv2.causes", "UINT8", "Cause")
+
+    (finding,) = check_fields([want], [], parse_fields(FIELDS_OUTPUT))
+
+    assert finding.got == "absent, similar: gtpv2.cause"
 
 
 @pytest.mark.parametrize(
@@ -116,20 +131,20 @@ def test_given_lost_preference_when_checked_then_absent() -> None:
     assert check_preference(Preference("a.b", "TRUE"), {}).got == ABSENT
 
 
-def test_given_names_when_checked_then_protocol_and_single_fields() -> None:
-    findings = check_names(
+def test_given_names_when_selected_then_protocol_and_single_fields() -> None:
+    selected = select_fields(
         ["gtpv2", "ike.ispi", "ike.none"],
         [CAUSE, OLD_SPI],
         parse_fields(FIELDS_OUTPUT),
     )
 
-    assert [(f.subject, f.is_ok) for f in findings] == [
-        ("gtpv2.cause", True),
-        ("ike.ispi", True),
-        ("ike.none", False),
+    assert selected == [
+        CAUSE,
+        Field("ike.ispi", "BYTES", "Initiator SPI"),
+        Field("ike.none", "any type", "any label"),
     ]
 
 
-def test_given_unknown_protocol_when_checked_then_error() -> None:
+def test_given_unknown_protocol_when_selected_then_error() -> None:
     with pytest.raises(FieldCheckError, match="nosuch"):
-        check_names(["nosuch"], [CAUSE], parse_fields(FIELDS_OUTPUT))
+        select_fields(["nosuch"], [CAUSE], parse_fields(FIELDS_OUTPUT))
