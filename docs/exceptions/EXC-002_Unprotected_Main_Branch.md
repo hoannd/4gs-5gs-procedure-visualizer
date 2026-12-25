@@ -11,7 +11,7 @@ Bản ghi này nói PSIM không theo một quy tắc ở đâu, vì sao, và cá
 | Place | Branch `main`, `release/*`, tag `v*` |
 | Reason | Gói GitHub Free không khoá được branch của repo private. API trả về lỗi 403 "Upgrade to GitHub Pro or make this repository public" ngày 2026-12-25 |
 | Risk | Trung bình: một lệnh push nhầm vào `main` không bị chặn |
-| Protection | Claude chỉ làm việc qua pull request và không merge. Pipeline `ci` chạy cả khi có push vào `main`, nên lỗi hiện ra ngay. Hook chặn push vào `main` được thêm ở R0-01 |
+| Protection | Claude chỉ làm việc qua pull request và không merge. Pipeline `ci` chạy cả khi có push vào `main`, nên lỗi hiện ra ngay. Hook chặn commit thẳng vào `main`, và luật chặn lệnh push vào `main` của Claude Code, được thêm ở R0-01 |
 | Proposed by | Author Agent (Claude), 2026-12-25 |
 | Source | QD-1 của PLAN-PSIM-001, đã duyệt về hướng ngày 2026-12-25 |
 | Approved by | — |
