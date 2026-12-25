@@ -153,7 +153,7 @@ class BindingCounts(Contract):
     """Number of steps in each state."""
 
     model_config = ConfigDict(extra="allow")
-    __pydantic_extra__: dict[str, Count]
+    __pydantic_extra__: dict[str, Count] = Field(init=False)
 
     BOUND: Count
     BOUND_MULTI: Count

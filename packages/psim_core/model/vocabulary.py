@@ -129,3 +129,42 @@ class Stage(StrEnum):
     BIND = "bind"
     DETAIL = "detail"
     PUBLISH = "publish"
+
+
+class ClosingReason(StrEnum):
+    """Why a Procedure Instance ended (figure C7-1)."""
+
+    END = "end"
+    FAILURE = "failure"
+    WINDOW = "window"
+    TRACE_END = "trace_end"
+    NEW_START = "new_start"
+
+
+class JobState(StrEnum):
+    """State of a job in the queue."""
+
+    QUEUED = "queued"
+    RUNNING = "running"
+    SUCCEEDED = "succeeded"
+    FAILED = "failed"
+    CANCELLED = "cancelled"
+
+
+class JobEventKind(StrEnum):
+    """Events that the Studio receives about a job (B.7.7)."""
+
+    PROGRESS = "job.progress"
+    STAGE = "job.stage"
+    DONE = "job.done"
+    FAILED = "job.failed"
+
+
+class Role(StrEnum):
+    """Role of a user (G.1.2)."""
+
+    VIEWER = "viewer"
+    CONTENT_AUTHOR = "content_author"
+    TRACE_CUSTODIAN = "trace_custodian"
+    REVIEWER = "reviewer"
+    ADMIN = "admin"

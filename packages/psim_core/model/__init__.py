@@ -1,6 +1,17 @@
 """Entities that all bounded contexts share (SAD B.5)."""
 
-from psim_core.model.decode_manifest import DecodeInputs, DecodeManifest
+from psim_core.model.catalog import (
+    Binding,
+    ContentRevision,
+    ProcedureInstance,
+    Trace,
+    UEContext,
+)
+from psim_core.model.decode_manifest import (
+    DecodeInputs,
+    DecodeManifest,
+    KeyReference,
+)
 from psim_core.model.evidence_pack import (
     AnnotationsDocument,
     BindingsDocument,
@@ -22,7 +33,9 @@ from psim_core.model.topology_map import TopologyMap
 
 __all__ = [
     "AnnotationsDocument",
+    "Binding",
     "BindingsDocument",
+    "ContentRevision",
     "CorrelationRun",
     "DecodeInputs",
     "DecodeManifest",
@@ -30,11 +43,15 @@ __all__ = [
     "DetectionRun",
     "EvidenceIndex",
     "EvidencePack",
+    "KeyReference",
     "LinkRules",
     "MessageDetail",
     "MessageKey",
     "MessageRecord",
+    "ProcedureInstance",
     "ProtocolAdapter",
     "RunRecord",
     "TopologyMap",
+    "Trace",
+    "UEContext",
 ]

@@ -19,11 +19,12 @@ layers =
     psim_core
 
 [importlinter:contract:contexts]
-name = Bounded contexts are independent and share only the model
+name = Bounded contexts are independent and share only ports and the model
 type = layers
 containers = psim_core
 layers =
     authoring | intake | decoding | correlation | detection | binding | publication | access | ai_access
+    ports
     model
 
 [importlinter:contract:licence]

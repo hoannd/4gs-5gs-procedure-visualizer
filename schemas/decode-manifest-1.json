@@ -45,7 +45,7 @@
         },
         "keys": {
           "items": {
-            "$ref": "#/$defs/ManifestKey"
+            "$ref": "#/$defs/KeyReference"
           },
           "type": "array"
         },
@@ -145,7 +145,7 @@
       "title": "KeyKind",
       "type": "string"
     },
-    "ManifestKey": {
+    "KeyReference": {
       "additionalProperties": false,
       "description": "A key that the decoding used. The value of the key is never here.",
       "properties": {
@@ -168,7 +168,7 @@
         "kind",
         "scope"
       ],
-      "title": "ManifestKey",
+      "title": "KeyReference",
       "type": "object"
     },
     "NASDecipherVersion": {

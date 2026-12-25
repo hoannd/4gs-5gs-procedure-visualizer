@@ -92,7 +92,7 @@ class DecodeQualityCounts(Contract):
     """Counts of the Index pass."""
 
     model_config = ConfigDict(extra="allow")
-    __pydantic_extra__: dict[str, Count]
+    __pydantic_extra__: dict[str, Count] = Field(init=False)
 
     frames: Count
     messages: Count
@@ -146,7 +146,7 @@ class CorrelationCounts(Contract):
     """Quality of a correlation."""
 
     model_config = ConfigDict(extra="allow")
-    __pydantic_extra__: dict[str, Count]
+    __pydantic_extra__: dict[str, Count] = Field(init=False)
 
     contexts: Count
     orphan_messages: Count
@@ -194,7 +194,7 @@ class DetectionCounts(Contract):
     """Quality of a detection."""
 
     model_config = ConfigDict(extra="allow")
-    __pydantic_extra__: dict[str, Count]
+    __pydantic_extra__: dict[str, Count] = Field(init=False)
 
     instances: Count
     incomplete: Count

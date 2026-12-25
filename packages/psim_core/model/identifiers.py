@@ -8,7 +8,7 @@ import hashlib
 import json
 import struct
 from collections.abc import Iterable, Mapping
-from typing import Annotated, Final, NamedTuple, NewType
+from typing import Annotated, Final, NamedTuple
 
 from pydantic import Field, JsonValue
 from pydantic_core import PydanticCustomError
@@ -39,8 +39,6 @@ StepId = Annotated[
     str,
     Field(pattern=r"^(4g|5g)/[0-9]+[a-d]/[a-z][a-z0-9_]*/s[0-9]+[a-z]?$"),
 ]
-
-JobId = NewType("JobId", int)
 
 
 class CapturedFrame(NamedTuple):
@@ -160,3 +158,18 @@ def parse_message_key(key: str) -> tuple[int, int]:
 def shorten_trace_id(trace_id: str) -> str:
     """Return the first 12 hex digits of a trace ID, for logs and pack IDs."""
     return trace_id.removeprefix("sha256:")[:_REV_LENGTH]
+
+
+def parse_run_counter(identifier: str) -> tuple[bool, int]:
+    """Return the counter of a UE or instance ID. Use it to sort the IDs.
+
+    Instances that a person made, such as `pi-4321f0659171-m1`, come last.
+
+    Raises:
+        InputDataError: The text has no counter.
+    """
+    counter = identifier.rpartition("-")[2]
+    digits = counter.removeprefix("m")
+    if not (digits.isascii() and digits.isdigit()):
+        raise InputDataError(f"{identifier!r} has no counter")
+    return digits != counter, int(digits)

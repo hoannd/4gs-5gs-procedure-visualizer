@@ -52,7 +52,7 @@ class DissectionProfile(Contract):
     decode_as: tuple[str, ...]
 
 
-class ManifestKey(Contract):
+class KeyReference(Contract):
     """A key that the decoding used. The value of the key is never here."""
 
     key_id: KeyId
@@ -76,7 +76,7 @@ class DecodeInputs(Contract):
     tools: DecodeTools
     profile: DissectionProfile
     user_plane_filter: str
-    keys: tuple[ManifestKey, ...]
+    keys: tuple[KeyReference, ...]
     nas_declared: tuple[DeclaredNASSecurity, ...]
     adapter_rev: ConfigRev
     topology_rev: ConfigRev

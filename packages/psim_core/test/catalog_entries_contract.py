@@ -1,0 +1,272 @@
+"""Tests that each adapter of ForStoringCatalogEntries must pass.
+
+A subclass gives the fixture `entries` with an empty catalog.
+"""
+
+from collections.abc import Callable
+
+import pytest
+
+from psim_core.model.errors import ConflictError, NotFoundError
+from psim_core.model.vocabulary import (
+    InstanceOrigin,
+    ReviewStatus,
+    TraceStatus,
+)
+from psim_core.ports.for_storing_catalog_entries import (
+    ForStoringCatalogEntries,
+)
+from psim_core.test.catalog_samples import (
+    CONTENT,
+    CREATED_AT,
+    MANIFEST,
+    MANIFEST_ID,
+    TRACE,
+    TRACE_ID,
+    build_binding,
+    build_context,
+    build_correlation,
+    build_detection,
+    build_instance,
+)
+
+CORRELATION = build_correlation()
+CONTEXT = build_context(CORRELATION)
+DETECTION = build_detection(CORRELATION)
+INSTANCE = build_instance(DETECTION, CONTEXT)
+INSTANCE_ID = INSTANCE.instance_id
+
+
+def store_manifest(entries: ForStoringCatalogEntries) -> None:
+    entries.store_trace(TRACE)
+    for key in MANIFEST.inputs.keys:
+        entries.store_key_reference(key)
+    entries.store_manifest(MANIFEST, "custodian01", CREATED_AT)
+
+
+def store_instance(entries: ForStoringCatalogEntries) -> None:
+    store_manifest(entries)
+    entries.store_correlation(CORRELATION, [CONTEXT])
+    entries.store_detection(DETECTION, [INSTANCE])
+    entries.store_content_revision(CONTENT)
+
+
+class CatalogEntriesContract:
+    def test_given_trace_when_stored_then_same_trace_returns(
+        self, entries: ForStoringCatalogEntries
+    ) -> None:
+        entries.store_trace(TRACE)
+
+        assert entries.retrieve_trace(TRACE_ID) == TRACE
+
+    def test_given_new_status_when_trace_stored_again_then_status_stays(
+        self, entries: ForStoringCatalogEntries
+    ) -> None:
+        entries.store_trace(TRACE)
+        entries.store_trace_status(TRACE_ID, TraceStatus.DECODED)
+
+        entries.store_trace(TRACE)
+
+        status = entries.retrieve_trace(TRACE_ID).status
+        assert status is TraceStatus.DECODED
+
+    def test_given_trace_when_other_data_stored_then_conflict(
+        self, entries: ForStoringCatalogEntries
+    ) -> None:
+        entries.store_trace(TRACE)
+
+        with pytest.raises(ConflictError):
+            entries.store_trace(TRACE.model_copy(update={"frame_count": 1}))
+
+        assert entries.retrieve_trace(TRACE_ID) == TRACE
+
+    def test_given_empty_catalog_when_read_then_not_found(
+        self, entries: ForStoringCatalogEntries
+    ) -> None:
+        reads: tuple[Callable[[], object], ...] = (
+            lambda: entries.retrieve_trace(TRACE_ID),
+            lambda: entries.store_trace_status(TRACE_ID, TraceStatus.DECODED),
+            lambda: entries.retrieve_manifest(MANIFEST_ID),
+            lambda: entries.retrieve_instance_manifest(INSTANCE_ID),
+            lambda: entries.retrieve_current_detection(MANIFEST_ID),
+            lambda: entries.retrieve_content_revision("c0ffee1"),
+            lambda: entries.retrieve_bound_keys(INSTANCE_ID),
+        )
+
+        for read in reads:
+            with pytest.raises(NotFoundError):
+                read()
+
+    def test_given_missing_parent_when_child_stored_then_not_found(
+        self, entries: ForStoringCatalogEntries
+    ) -> None:
+        writes: tuple[Callable[[], object], ...] = (
+            lambda: entries.store_manifest(MANIFEST, "a", CREATED_AT),
+            lambda: entries.store_correlation(CORRELATION, [CONTEXT]),
+            lambda: entries.store_detection(DETECTION, [INSTANCE]),
+            lambda: entries.store_bindings([build_binding(INSTANCE)]),
+        )
+
+        for write in writes:
+            with pytest.raises(NotFoundError):
+                write()
+
+    def test_given_manifest_when_stored_twice_then_one_manifest(
+        self, entries: ForStoringCatalogEntries
+    ) -> None:
+        store_manifest(entries)
+
+        entries.store_manifest(MANIFEST, "custodian02", CREATED_AT)
+
+        assert entries.retrieve_manifest(MANIFEST_ID) == MANIFEST
+
+    def test_given_key_with_other_scope_when_manifest_stored_then_conflict(
+        self, entries: ForStoringCatalogEntries
+    ) -> None:
+        entries.store_trace(TRACE)
+        for key in MANIFEST.inputs.keys:
+            other = key.model_copy(update={"scope": {"context": "other"}})
+            entries.store_key_reference(other)
+
+        with pytest.raises(ConflictError):
+            entries.store_manifest(MANIFEST, "custodian01", CREATED_AT)
+
+    def test_given_contexts_when_read_then_sorted_by_number(
+        self, entries: ForStoringCatalogEntries
+    ) -> None:
+        store_manifest(entries)
+        contexts = [build_context(CORRELATION, n) for n in (10, 2, 1)]
+
+        entries.store_correlation(CORRELATION, contexts)
+
+        read = entries.retrieve_contexts(CORRELATION.correlation_rev)
+        assert list(read) == contexts[::-1]
+
+    def test_given_related_instances_when_stored_then_same_instances_return(
+        self, entries: ForStoringCatalogEntries
+    ) -> None:
+        store_manifest(entries)
+        entries.store_correlation(CORRELATION, [CONTEXT])
+        ids = [
+            build_instance(DETECTION, CONTEXT, n).instance_id for n in (1, 2)
+        ]
+        parent = INSTANCE.model_copy(update={"children": (ids[1],)})
+        child = INSTANCE.model_copy(
+            update={"instance_id": ids[1], "parent": ids[0]}
+        )
+        manual = INSTANCE.model_copy(
+            update={
+                "instance_id": f"{ids[0][:-1]}m1",
+                "origin": InstanceOrigin.MANUAL,
+                "closed_by": None,
+            }
+        )
+
+        entries.store_detection(DETECTION, [manual, child, parent])
+
+        read = entries.retrieve_instances(DETECTION.detection_rev)
+        assert list(read) == [parent, child, manual]
+
+    def test_given_new_detection_when_stored_then_it_is_current(
+        self, entries: ForStoringCatalogEntries
+    ) -> None:
+        store_instance(entries)
+        newer = build_detection(CORRELATION, "3" * 12)
+
+        entries.store_detection(newer, [])
+
+        assert entries.retrieve_current_detection(MANIFEST_ID) == newer
+        old = entries.retrieve_instances(DETECTION.detection_rev)
+        assert list(old) == [INSTANCE]
+
+    def test_given_old_detection_when_stored_again_then_it_is_current(
+        self, entries: ForStoringCatalogEntries
+    ) -> None:
+        store_instance(entries)
+        entries.store_detection(build_detection(CORRELATION, "3" * 12), [])
+
+        entries.store_detection(DETECTION, [INSTANCE])
+
+        assert entries.retrieve_current_detection(MANIFEST_ID) == DETECTION
+
+    def test_given_run_when_other_result_stored_then_conflict(
+        self, entries: ForStoringCatalogEntries
+    ) -> None:
+        store_instance(entries)
+        counts = DETECTION.quality.model_copy(update={"instances": 7})
+        other = DETECTION.model_copy(update={"quality": counts})
+
+        with pytest.raises(ConflictError):
+            entries.store_detection(other, [])
+
+    def test_given_instance_when_manifest_read_then_it_is_found(
+        self, entries: ForStoringCatalogEntries
+    ) -> None:
+        store_instance(entries)
+
+        manifest = entries.retrieve_instance_manifest(INSTANCE_ID)
+
+        assert manifest == MANIFEST
+
+    def test_given_content_when_stored_then_same_content_returns(
+        self, entries: ForStoringCatalogEntries
+    ) -> None:
+        entries.store_content_revision(CONTENT)
+        entries.store_content_revision(CONTENT)
+
+        assert entries.retrieve_content_revision("c0ffee1") == CONTENT
+        with pytest.raises(ConflictError):
+            entries.store_content_revision(
+                CONTENT.model_copy(update={"variants": {}})
+            )
+
+    def test_given_bindings_when_read_then_order_of_messages_stays(
+        self, entries: ForStoringCatalogEntries
+    ) -> None:
+        store_instance(entries)
+        first = build_binding(INSTANCE, "4g/1a/main/s1", ("1540.0", "99.1"))
+        second = build_binding(INSTANCE, "4g/1a/main/s2", ("1540.0",))
+
+        entries.store_bindings([second, first])
+
+        read = entries.retrieve_bindings(INSTANCE_ID, "c0ffee1")
+        assert list(read) == [first, second]
+        assert list(entries.retrieve_bound_keys(INSTANCE_ID)) == [
+            "99.1",
+            "1540.0",
+        ]
+
+    def test_given_draft_when_stored_again_then_replaced(
+        self, entries: ForStoringCatalogEntries
+    ) -> None:
+        store_instance(entries)
+        entries.store_bindings([build_binding(INSTANCE)])
+        empty = build_binding(INSTANCE, message_keys=())
+
+        entries.store_bindings([empty])
+
+        read = entries.retrieve_bindings(INSTANCE_ID, "c0ffee1")
+        assert list(read) == [empty]
+        assert not entries.retrieve_bound_keys(INSTANCE_ID)
+
+    def test_given_published_binding_when_changed_then_only_status_changes(
+        self, entries: ForStoringCatalogEntries
+    ) -> None:
+        store_instance(entries)
+        published = build_binding(INSTANCE).model_copy(
+            update={
+                "review_status": ReviewStatus.PUBLISHED,
+                "reviewed_by": "reviewer02",
+            }
+        )
+        superseded = published.model_copy(
+            update={"review_status": ReviewStatus.SUPERSEDED}
+        )
+        entries.store_bindings([published])
+
+        with pytest.raises(ConflictError):
+            entries.store_bindings([build_binding(INSTANCE)])
+        entries.store_bindings([superseded])
+
+        read = entries.retrieve_bindings(INSTANCE_ID, "c0ffee1")
+        assert list(read) == [superseded]

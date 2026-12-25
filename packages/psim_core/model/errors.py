@@ -40,3 +40,7 @@ class ToolError(PsimError):
     """An external program failed or gave no answer."""
 
     retry_limit: ClassVar[int] = 1
+
+
+class IdentityError(PsimError):
+    """A token is not valid, so the user is unknown."""

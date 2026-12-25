@@ -1,0 +1,63 @@
+"""Places in the Evidence Store and the publish root (tree of B.5.5).
+
+Each place holds the hash of the inputs that made its content. So two runs
+with different inputs never write to the same place.
+"""
+
+from pathlib import PurePosixPath
+from typing import Final
+
+from psim_core.model.identifiers import parse_message_key
+
+MANIFEST_FILE: Final = "manifest.json"
+TOPOLOGY_FILE: Final = "topology.json"
+DECODE_REPORT_FILE: Final = "decode-report.json"
+RUN_FILE: Final = "run.json"
+
+
+def get_manifest_directory(trace_id: str, manifest_id: str) -> PurePosixPath:
+    """Return the directory of all results of one Decode Manifest."""
+    return PurePosixPath("evidence", trace_id, manifest_id)
+
+
+def get_index_directory(trace_id: str, manifest_id: str) -> PurePosixPath:
+    """Return the directory of the Message Index."""
+    return get_manifest_directory(trace_id, manifest_id) / "index"
+
+
+def get_correlation_directory(
+    trace_id: str, manifest_id: str, correlation_rev: str
+) -> PurePosixPath:
+    """Return the directory of one correlation."""
+    return (
+        get_manifest_directory(trace_id, manifest_id)
+        / "correlate"
+        / correlation_rev
+    )
+
+
+def get_detection_directory(
+    trace_id: str, manifest_id: str, detection_rev: str
+) -> PurePosixPath:
+    """Return the directory of one detection."""
+    return (
+        get_manifest_directory(trace_id, manifest_id) / "detect" / detection_rev
+    )
+
+
+def get_message_detail_path(
+    trace_id: str, manifest_id: str, message_key: str
+) -> PurePosixPath:
+    """Return the file of one message detail.
+
+    Raises:
+        InputDataError: The text is not a message key.
+    """
+    parse_message_key(message_key)
+    directory = get_manifest_directory(trace_id, manifest_id) / "messages"
+    return directory / f"{message_key}.json"
+
+
+def get_pack_directory(pack_id: str) -> PurePosixPath:
+    """Return the directory of one Evidence Pack."""
+    return PurePosixPath("packs", pack_id)
