@@ -1,0 +1,193 @@
+# Component Register of PSIM. Fields: NC-CUDP-003 Part 2, section 4.1.
+# Do not store a name that a tool can derive from the code.
+otel_semconv_version: "1.46.0"
+components:
+  - code: CORE-MODEL
+    name: Shared Domain Model
+    category: CORE
+    profile: psim
+    architecture: utility
+    directory: packages/psim_core/model/
+    owner: Platform Architect
+    status: active
+    since: "0.1"
+  - code: CORE-AUTHOR
+    name: Scenario Authoring
+    category: CORE
+    profile: psim
+    architecture: hexagonal
+    directory: packages/psim_core/authoring/
+    owner: Platform Architect
+    status: active
+    since: "0.1"
+  - code: CORE-INTAKE
+    name: Trace Intake
+    category: CORE
+    profile: psim
+    architecture: hexagonal
+    directory: packages/psim_core/intake/
+    owner: Platform Architect
+    status: active
+    since: "0.1"
+  - code: CORE-DECODE
+    name: Decoding
+    category: CORE
+    profile: psim
+    architecture: hexagonal
+    directory: packages/psim_core/decoding/
+    owner: Platform Architect
+    status: active
+    since: "0.1"
+  - code: CORE-CORR
+    name: Correlation
+    category: CORE
+    profile: psim
+    architecture: hexagonal
+    directory: packages/psim_core/correlation/
+    owner: Platform Architect
+    status: active
+    since: "0.1"
+  - code: CORE-DETECT
+    name: Detection
+    category: CORE
+    profile: psim
+    architecture: hexagonal
+    directory: packages/psim_core/detection/
+    owner: Platform Architect
+    status: active
+    since: "0.1"
+  - code: CORE-BIND
+    name: Binding
+    category: CORE
+    profile: psim
+    architecture: hexagonal
+    directory: packages/psim_core/binding/
+    owner: Platform Architect
+    status: active
+    since: "0.1"
+  - code: CORE-PUB
+    name: Publication
+    category: CORE
+    profile: psim
+    architecture: hexagonal
+    directory: packages/psim_core/publication/
+    owner: Platform Architect
+    status: active
+    since: "0.1"
+  - code: CORE-ACCESS
+    name: Access and Audit
+    category: CORE
+    profile: psim
+    architecture: hexagonal
+    directory: packages/psim_core/access/
+    owner: Platform Architect
+    status: active
+    since: "0.1"
+  - code: CORE-AI
+    name: AI Access
+    category: CORE
+    profile: psim
+    architecture: hexagonal
+    directory: packages/psim_core/ai_access/
+    owner: Platform Architect
+    status: active
+    since: "0.1"
+  - code: LIB-ADAPTERS
+    name: Driven Adapters
+    category: LIB
+    profile: psim
+    architecture: utility
+    directory: packages/psim_adapters/
+    owner: Platform Architect
+    status: active
+    since: "0.1"
+  - code: APP-CLI
+    name: Command Line Program psim
+    category: APP
+    profile: psim
+    architecture: utility
+    directory: packages/psim_cli/
+    owner: Platform Architect
+    status: active
+    since: "0.1"
+  - code: APP-API
+    name: REST API
+    category: APP
+    profile: psim
+    architecture: utility
+    directory: apps/api/
+    owner: Platform Architect
+    status: active
+    since: "0.1"
+  - code: APP-WORKER
+    name: Job Worker
+    category: APP
+    profile: psim
+    architecture: utility
+    directory: apps/worker/
+    owner: Platform Architect
+    status: active
+    since: "0.1"
+  - code: APP-WEB
+    name: Web Application
+    category: APP
+    profile: psim
+    architecture: utility
+    directory: apps/web/
+    owner: Platform Architect
+    status: active
+    since: "0.1"
+  - code: TOOL-NAS
+    name: NAS Decipher Tool
+    category: TOOL
+    profile: psim
+    architecture: utility
+    directory: tools/nas-decipher/
+    owner: Platform Architect
+    status: active
+    since: "0.1"
+  - code: TOOL-FIELD
+    name: Field Check Tool
+    category: TOOL
+    profile: psim
+    architecture: utility
+    directory: tools/field-check/
+    owner: Platform Architect
+    status: active
+    since: "0.1"
+  - code: DATA-SCENARIO
+    name: Scenario Packs
+    category: DATA
+    profile: psim
+    architecture: utility
+    directory: content/scenario-packs/
+    owner: Platform Architect
+    status: active
+    since: "0.1"
+  - code: DATA-SPEC
+    name: Message Spec Catalog
+    category: DATA
+    profile: psim
+    architecture: utility
+    directory: content/spec-catalog/
+    owner: Platform Architect
+    status: active
+    since: "0.1"
+  - code: DATA-SIGN
+    name: Procedure Signatures
+    category: DATA
+    profile: psim
+    architecture: utility
+    directory: content/signatures/
+    owner: Platform Architect
+    status: active
+    since: "0.1"
+  - code: DATA-ADAPTER
+    name: Protocol Adapters
+    category: DATA
+    profile: psim
+    architecture: utility
+    directory: content/adapters/
+    owner: Platform Architect
+    status: active
+    since: "0.1"
