@@ -1,0 +1,138 @@
+# Lab 4G: Open5GS EPC, srsENB and srsUE.
+# Start with lab/run_lab.sh 4g, or with "docker compose up -d".
+name: psim-lab-4g
+
+x-core: &core
+  image: psim-lab/open5gs:2.8.0
+  volumes: [./config:/etc/lab:ro]
+  restart: on-failure
+  depends_on:
+    capture: {condition: service_healthy}
+    db: {condition: service_healthy}
+
+services:
+  # The capture starts first: the trace must have the start of each connection.
+  capture:
+    image: psim-lab/capture:0.1.0
+    network_mode: host
+    cap_add: [NET_ADMIN, NET_RAW]
+    volumes: ["${LAB_OUT:-./out}:/out"]
+    command:
+      - dumpcap
+      - -q
+      - -i
+      - br-lab4g
+      - -f
+      - "sctp or udp port 2123 or udp port 8805 or port 3868 or udp port 2152"
+      - -w
+      - /out/lab-4g.pcapng
+    healthcheck:
+      test: [CMD, test, -s, /out/lab-4g.pcapng]
+      interval: 1s
+      retries: 30
+
+  db:
+    image: mongo:8.0.40
+    volumes: [../common/subscribers.js:/docker-entrypoint-initdb.d/subscribers.js:ro]
+    networks: {core: {ipv4_address: 10.40.0.2}}
+    healthcheck:
+      # The server that runs the init script listens only on 127.0.0.1.
+      test: [CMD, mongosh, --quiet, --host, 10.40.0.2, --eval, "db.runCommand({ping: 1})"]
+      interval: 2s
+      timeout: 20s
+      retries: 60
+
+  hss:
+    <<: *core
+    command: [open5gs-hssd, -c, /etc/lab/hss.yaml]
+    networks: {core: {ipv4_address: 10.40.0.8}}
+
+  pcrf:
+    <<: *core
+    command: [open5gs-pcrfd, -c, /etc/lab/pcrf.yaml]
+    networks: {core: {ipv4_address: 10.40.0.9}}
+
+  sgwu:
+    <<: *core
+    command: [open5gs-sgwud, -c, /etc/lab/sgwu.yaml]
+    networks: {core: {ipv4_address: 10.40.0.6}}
+
+  sgwc:
+    <<: *core
+    command: [open5gs-sgwcd, -c, /etc/lab/sgwc.yaml]
+    networks: {core: {ipv4_address: 10.40.0.3}}
+
+  upf:
+    <<: *core
+    command: [sh, /lab/start_upf.sh, 10.45.0.1/16, 10.45.0.0/16, 10.40.1.0/24]
+    volumes:
+      - ./config:/etc/lab:ro
+      - ../common/start_upf.sh:/lab/start_upf.sh:ro
+    cap_add: [NET_ADMIN]
+    devices: [/dev/net/tun]
+    sysctls: {net.ipv4.ip_forward: 1}
+    networks:
+      core: {ipv4_address: 10.40.0.7}
+      data: {ipv4_address: 10.40.1.7, gw_priority: 1}
+
+  # A host in the data network. The UE pings it, and it can ping the UE.
+  dn:
+    image: psim-lab/open5gs:2.8.0
+    init: true
+    command: [sh, -c, "ip route add 10.45.0.0/16 via 10.40.1.7 && exec sleep infinity"]
+    cap_add: [NET_ADMIN]
+    networks: {data: {ipv4_address: 10.40.1.100}}
+
+  smf:
+    <<: *core
+    command: [open5gs-smfd, -c, /etc/lab/smf.yaml]
+    networks: {core: {ipv4_address: 10.40.0.4}}
+
+  mme:
+    <<: *core
+    command: [open5gs-mmed, -c, /etc/lab/mme.yaml]
+    networks: {core: {ipv4_address: 10.40.0.12}}
+
+  enb:
+    image: psim-lab/srsran-4g:26.10
+    # srsENB reads commands from its terminal and stops when there is none.
+    tty: true
+    stdin_open: true
+    command:
+      - srsenb
+      - /etc/lab/enb.conf
+      # Short, so that S1 Release (variant 3a) follows soon after the last packet.
+      - --expert.rrc_inactivity_timer=${LAB_ENB_INACTIVITY_MS:-10000}
+    volumes: [./config:/etc/lab:ro]
+    depends_on: [mme]
+    networks:
+      core: {ipv4_address: 10.40.0.20}
+      radio: {ipv4_address: 10.40.2.20}
+
+  ue:
+    image: psim-lab/srsran-4g:26.10
+    profiles: [ue]
+    tty: true
+    stdin_open: true
+    command: [srsue, /etc/lab/ue.conf]
+    volumes: [./config:/etc/lab:ro]
+    cap_add: [NET_ADMIN]
+    devices: [/dev/net/tun]
+    stop_grace_period: 20s
+    # The kernel must not send IPv6 packets of its own: they wake an idle UE.
+    sysctls:
+      net.ipv6.conf.all.disable_ipv6: 1
+      net.ipv6.conf.default.disable_ipv6: 1
+    networks: {radio: {ipv4_address: 10.40.2.21}}
+
+networks:
+  core:
+    internal: true
+    driver_opts: {com.docker.network.bridge.name: br-lab4g}
+    ipam: {config: [{subnet: 10.40.0.0/24, gateway: 10.40.0.1}]}
+  data:
+    ipam: {config: [{subnet: 10.40.1.0/24}]}
+  # The simulated radio link. The capture does not include it.
+  radio:
+    internal: true
+    ipam: {config: [{subnet: 10.40.2.0/24}]}

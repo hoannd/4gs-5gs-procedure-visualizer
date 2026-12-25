@@ -1,0 +1,8 @@
+db_uri: mongodb://10.50.0.2/open5gs
+global:
+  max: {ue: 16}
+udr:
+  sbi:
+    server: [{address: 10.50.0.20, port: 7777}]
+    client:
+      nrf: [{uri: "http://10.50.0.10:7777"}]

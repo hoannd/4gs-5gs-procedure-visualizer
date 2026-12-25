@@ -13,7 +13,8 @@ RUNTIME_WIRESHARK_IMAGE := \
 # This image stays on the machine that builds it, so it has a local name.
 WORKER_DEV_IMAGE := psim/worker-dev:local
 NEXT_WIRESHARK_IMAGE := psim/wireshark-next:local
-SHELL_SCRIPTS := $(wildcard .claude/hooks/*.sh tools/*/*.sh)
+SHELL_SCRIPTS := $(wildcard .claude/hooks/*.sh tools/*/*.sh \
+  lab/*.sh lab/*/*.sh lab/images/*/*.sh)
 
 .PHONY: help
 help: ## Show the commands

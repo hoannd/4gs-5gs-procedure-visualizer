@@ -1,0 +1,17 @@
+global:
+  max: {ue: 16}
+smf:
+  pfcp:
+    server: [{address: 10.40.0.4}]
+    client:
+      upf: [{address: 10.40.0.7}]
+  gtpc:
+    server: [{address: 10.40.0.4}]
+  gtpu:
+    server: [{address: 10.40.0.4}]
+  session:
+    - subnet: 10.45.0.0/16
+      gateway: 10.45.0.1
+  dns: [8.8.8.8]
+  mtu: 1400
+  freeDiameter: /etc/lab/smf.conf

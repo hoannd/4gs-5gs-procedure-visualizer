@@ -1,0 +1,10 @@
+global:
+  max: {ue: 16}
+upf:
+  pfcp:
+    server: [{address: 10.50.0.7}]
+  gtpu:
+    server: [{address: 10.50.0.7}]
+  session:
+    - subnet: 10.46.0.0/16
+      gateway: 10.46.0.1

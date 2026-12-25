@@ -1,0 +1,7 @@
+global:
+  max: {ue: 16}
+sgwu:
+  pfcp:
+    server: [{address: 10.40.0.6}]
+  gtpu:
+    server: [{address: 10.40.0.6}]
