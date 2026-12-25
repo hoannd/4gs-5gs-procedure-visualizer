@@ -7,8 +7,8 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — TLS, HTTP/2, IPsec, quản lý key |
-| Version | 1.0 |
-| Status | Approved |
+| Version | 1.1 |
+| Status | Draft |
 | Date | 2026-12-25 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
@@ -31,6 +31,7 @@
 | 0.1 | 2026-11-28 | Author Agent (Claude) | Bản nháp đầu của part | Owner instruction | — |
 | 0.2 | 2026-12-25 | Author Agent (Claude) | Kết quả nhận diện TLS ghi vào Decode Report | D-2: K-03 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản khi phê duyệt; nội dung part này không đổi | Owner approval 2026-12-25 | Platform Architect (Hoan) |
+| 1.1 | 2026-12-25 | Author Agent (Claude) | Tên port `ForStoringKeys` | QD-9 | — |
 
 ---
 ## C.3 Giải mã bảo mật: NAS, TLS, HTTP/2 và IPsec (tiếp theo)
@@ -151,7 +152,7 @@ Sáu quy tắc của Key Store:
 
 1. **Mã hoá khi lưu.** Mỗi key nằm trong một file riêng, `/data/keys/<key_id>.enc`, được mã hoá bằng một thuật toán có xác thực. Key chủ nằm ngoài thư mục dữ liệu và được cấp cho container lúc khởi động. Chương G.1 nêu cách giữ key chủ.
 2. **Chỉ ghi, không đọc lại.** API nhận key mới và trả về `key_id`. Không endpoint nào trả lại giá trị key. Studio chỉ hiện loại, phạm vi, người nhập và ngày nhập.
-3. **Chỉ worker dùng.** Chỉ context Decoding gọi port `KeyStore` để lấy giá trị. Container `api` không có key chủ.
+3. **Chỉ worker dùng.** Chỉ context Decoding gọi port `ForStoringKeys` để lấy giá trị. Container `api` không có key chủ.
 4. **Không nằm trong đầu ra.** Decode Manifest và Decode Report chỉ ghi `key_id`. Evidence Pack, log, báo cáo của `nas-decipher` và câu trả lời của MCP server không bao giờ chứa giá trị key. Một kiểm thử tự động quét các đầu ra này để tìm giá trị của key thử.
 5. **Cấp cho tiến trình con qua kênh hẹp.** Key log và bảng key của IPsec được ghi vào một thư mục tạm trong bộ nhớ, chỉ user của worker đọc được, và bị xoá khi tiến trình con kết thúc. Key NAS được truyền cho `nas-decipher` qua một file descriptor.
 6. **Sống cùng trace.** Khi trace chuyển sang trạng thái `purged`, ở Hình C1-2, các key chỉ gán cho trace đó bị xoá theo. Key loại `sim` có thời hạn riêng, do Trace Custodian đặt.

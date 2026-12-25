@@ -8,8 +8,8 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Cấu trúc monorepo |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.0 |
-| Status | Approved |
+| Version | 1.1 |
+| Status | Draft |
 | Date | 2026-12-25 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
@@ -25,7 +25,7 @@
 | Depends On | 1_01 |
 | Creation Order | 2 of 10 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.0 |
+| Parent Version | 1.1 |
 
 ## Revision History
 
@@ -34,6 +34,7 @@
 | 0.1 | 2026-11-30 | Author Agent (Claude) | Bản nháp đầu của part này | — | — |
 | 0.2 | 2026-12-25 | Author Agent (Claude) | Ghi các điểm đã chốt; chuyển profile của Wireshark; `STATUS.md` tạo ở R0-01; `schemas/` là 13 lược đồ | D-1; P-03, P-07, P-16 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản khi phê duyệt; nội dung part này không đổi | Owner approval 2026-12-25 | Platform Architect (Hoan) |
+| 1.1 | 2026-12-25 | Author Agent (Claude) | Cây thư mục: `test/`, `deploy/images/`, các thư mục con của `docs/`, `.github/`; nhánh và commit theo NC-CUDP-009 | QD-4, QD-6, QD-7, QD-10, QD-12 | — |
 
 ---
 
@@ -49,12 +50,14 @@ Sơ đồ dưới đây là toàn bộ repo. Cách đọc: chú thích sau dấu
 
 ```text
 psim/
+├── .github/workflows/           # bốn pipeline: ci, nightly, release, manual
+├── commitlint.config.mjs        # luật của tiêu đề và footer commit
 ├── CLAUDE.md                    # chỉ dẫn chung cho Claude Code, dưới 200 dòng
 ├── Makefile                     # một cửa cho mọi lệnh: setup, check, test, build
 ├── pyproject.toml               # uv workspace của các gói Python
 ├── uv.lock
 ├── .importlinter                # hợp đồng import theo Bảng B4-3 của SAD
-├── .pre-commit-config.yaml
+├── .pre-commit-config.yaml      # gồm hook chặn commit thẳng vào main
 ├── .env.example
 ├── .mcp.json                    # từ R2: MCP server psim cho AI client
 ├── .claude/
@@ -76,7 +79,9 @@ psim/
 │   └── psim_cli/                # Typer: lệnh psim, gồm cả psim mcp
 ├── tools/
 │   ├── nas-decipher/            # CLI riêng, licence GPL, pyproject và lockfile riêng
-│   └── field-check/             # kiểm tên field của tshark trên bản pin, theo Z.1
+│   ├── field-check/             # kiểm tên field của tshark trên bản pin, theo Z.1
+│   ├── naming/                  # kiểm tên branch, có từ PRE-03
+│   └── ci/                      # script của CI, có từ PRE-03
 ├── content/
 │   ├── scenario-packs/          # YAML của story, case, biến thể
 │   ├── spec-catalog/            # sources.yaml, file ghi đè, script sinh Spec Entry; không có file spec
@@ -85,19 +90,24 @@ psim/
 │       └── wireshark-profile/   # profile của Wireshark, đi cùng bản pin
 ├── schemas/                     # 13 JSON Schema của Z.2, xuất từ psim_core.model
 ├── deploy/
-│   ├── docker/                  # Dockerfile: wireshark-base, api, worker, agent, proxy
+│   ├── images/                  # <binary>/Dockerfile: psim-api, psim-worker, psim-agent, psim-proxy
+│   │   └── base/runtime-wireshark/  # image gốc có Wireshark của bản pin
 │   ├── compose/                 # compose.dev.yaml, compose.yaml, compose.keycloak.yaml
 │   ├── versions.env             # một nơi ghi mọi bản pin
 │   └── release/                 # script đóng gói, cài đặt, nâng cấp
 ├── lab/                         # cấu hình lab và script bắt gói
-├── tests/
+├── test/
 │   ├── golden/                  # golden trace và kết quả mong đợi
 │   └── e2e/                     # Playwright
 └── docs/
-    ├── sad/                     # 50 part và file band-0 của SAD-PSIM-001
-    ├── plan/                    # thư mục IMP-PSIM-001 của plan này, và STATUS.md, tạo ở R0-01
-    ├── adr/                     # quyết định phát sinh khi implement
-    └── runbooks/                # cài đặt, nâng cấp, phục hồi
+    ├── architecture/            # SAD-PSIM-001/, và các ADR-PSIM-<nnn>
+    ├── design/                  # IMP-PSIM-001/, là plan này
+    ├── plans/                   # PLAN-PSIM-001, và STATUS.md tạo ở R0-01
+    ├── standards/               # NC-PSIM-001, PSIM profile của bộ quy ước
+    ├── register/                # ba Register: document, component, abbreviation
+    ├── exceptions/              # bản ghi EXC-<nnn>: chỗ không theo quy ước
+    ├── changes/                 # báo cáo review
+    └── guides/                  # runbook: cài đặt, nâng cấp, phục hồi
 ```
 
 Bảng 3 đặt từng thư mục cấp cao cạnh nguồn của nó. Cách đọc: cột "Nhãn" cho biết thư mục đó đã có trong SAD hay là điểm mới của plan.
@@ -115,11 +125,11 @@ Bảng 3 đặt từng thư mục cấp cao cạnh nguồn của nó. Cách đ�
 | `tools/nas-decipher` | pycrate và CryptoMobile, sau ranh giới tiến trình | B.6.4 | Theo SAD |
 | `content/` | Scenario Pack, Spec Catalog, signature, adapter, profile của Wireshark | B.4.3, band D | Theo SAD |
 | `deploy/` | Dockerfile, Compose, bản pin | B.4.3, G.2 | Theo SAD; thư mục con là đề xuất |
-| `tests/golden`, `tests/e2e` | Golden trace; test đầu cuối | B.4.3, G.3 | Theo SAD |
+| `test/golden`, `test/e2e` | Golden trace; test đầu cuối | B.4.3, G.3 | Theo SAD |
 | `tools/field-check` | Công cụ kiểm field mà Z.1 mô tả | Z.1 | Anh đã chốt, D-1 |
 | `schemas/` | JSON Schema dùng chung cho backend, frontend và file tĩnh | Z.2 | Anh đã chốt, D-1 |
 | `lab/` | Cấu hình của lab và script bắt gói. Không chứa công cụ lab | Z.4 | Anh đã chốt, D-1 |
-| `docs/` | SAD, plan, ADR, runbook | — | Anh đã chốt, D-1 |
+| `docs/` | SAD, plan, ADR, quy ước, Register, runbook | — | Anh đã chốt, D-1; thư mục con theo QD-12 |
 | `.claude/`, `CLAUDE.md` | Cấu hình Claude Code, ở Mục 3 | — | Anh đã chốt thư mục, D-1; nội dung là đề xuất |
 
 Theo Bảng 3, mười thư mục đầu giữ đúng tên của SAD. Năm thư mục cuối là điểm mới, và không thư mục nào trong số đó chứa mã của sản phẩm. Vì vậy chúng không đụng tới quy tắc phụ thuộc ở mục kế.
@@ -201,10 +211,10 @@ members = ["packages/*", "apps/api", "apps/worker"]
 
 Bốn quy ước sau giữ cho lịch sử của repo đọc được, và cho Anh thấy tiến độ mà không phải mở từng pull request:
 
-- **Một work package, một nhánh, một pull request.** Tên nhánh có dạng `wp/<mã>-<tên-ngắn>`, ví dụ `wp/R0-08-dissection`. Tiêu đề commit mở bằng tên gói, ví dụ `psim_core: thêm port DetailDecoder`.
-- **Trạng thái nằm ở một file.** `docs/plan/STATUS.md` là bảng trạng thái của mọi work package. R0-01 tạo file này, với một dòng cho mỗi dòng của Bảng 14 và sáu cột: mã, trạng thái, nhánh, số phiên, thời gian thật, số lần làm lại. Trạng thái không nằm trong tên file hay tên nhánh.
-- **Quyết định phát sinh thành ADR.** Điều SAD chưa nêu được ghi ở `docs/adr/`, ở trạng thái Proposed, cho tới khi Anh duyệt. Đây là cách propose-then-lock đi vào repo.
-- **SAD chỉ đổi bằng patch có Anh duyệt.** Claude Code không tự sửa `docs/sad/`; một luật deny chặn việc đó.
+- **Một work package, một nhánh, một pull request.** Mỗi work package là một GitHub issue; issue số 16 được viết là `PSIM-16`. Tên nhánh có dạng `<type>/PSIM-<n>-<mô tả>`, ví dụ `feat/PSIM-16-add-index-pass`. Tiêu đề commit theo Conventional Commits, bằng tiếng Anh, ví dụ `feat(core-decode): add detail decoding port`, và footer có `Refs: PSIM-16`. Một work package dài hơn hai ngày tách thành nhiều nhánh và nhiều pull request của cùng một issue. NC-PSIM-001 Bảng 3 nêu đủ các dạng tên.
+- **Trạng thái nằm ở một file.** `docs/plans/STATUS.md` là bảng trạng thái của mọi work package. R0-01 tạo file này, với một dòng cho mỗi dòng của Bảng 14 và sáu cột: mã, trạng thái, nhánh, số phiên, thời gian thật, số lần làm lại. Trạng thái không nằm trong tên file hay tên nhánh.
+- **Quyết định phát sinh thành ADR.** Điều SAD chưa nêu được ghi ở `docs/architecture/`, trong một file `ADR-PSIM-<nnn>`, ở trạng thái Proposed, cho tới khi Anh duyệt. Đây là cách propose-then-lock đi vào repo.
+- **SAD chỉ đổi bằng patch có Anh duyệt.** Claude Code không tự sửa `docs/architecture/SAD-PSIM-001/`; một luật deny chặn việc đó.
 
 Tóm lại, repo có một lõi không biết công nghệ, một lớp adapter, ba lối vào, và một công cụ GPL đứng riêng. Mọi luật giữa chúng được máy kiểm. Mục 3 cấu hình Claude Code để làm việc trong cấu trúc này.
 

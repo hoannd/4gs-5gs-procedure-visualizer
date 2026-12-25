@@ -8,8 +8,8 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Setup và config Claude Code |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.0 |
-| Status | Approved |
+| Version | 1.1 |
+| Status | Draft |
 | Date | 2026-12-25 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
@@ -25,7 +25,7 @@
 | Depends On | 1_02 |
 | Creation Order | 3 of 10 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.0 |
+| Parent Version | 1.1 |
 
 ## Revision History
 
@@ -34,6 +34,7 @@
 | 0.1 | 2026-11-30 | Author Agent (Claude) | Bản nháp đầu của part này | — | — |
 | 0.2 | 2026-12-25 | Author Agent (Claude) | Ngoại lệ cho `.env.example`; quyền chỉ đọc với kho spec; script `stop-check.sh`; sửa câu về skill; nói rõ giới hạn của sandbox | P-07, P-13 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản khi phê duyệt; nội dung part này không đổi | Owner approval 2026-12-25 | Platform Architect (Hoan) |
+| 1.1 | 2026-12-25 | Author Agent (Claude) | `CLAUDE.md` mẫu, luật quyền, hook `protect-paths` và skill `work-package` theo tên nhánh, commit, port và thư mục mới; thêm luật chặn push vào `main` | QD-1, QD-4, QD-7, QD-9, QD-12 | — |
 
 ---
 
@@ -92,7 +93,7 @@ Cả hai lớp đều không phải là ranh giới an ninh tuyệt đối. **Đ
 Ba hệ quả cho cách làm việc:
 
 - **Phần golden trên trace thật chạy ở on-prem.** Trace Custodian khởi chạy; chỉ báo cáo không chứa định danh được đưa về repo. Đây là thiết kế của SAD mục G.3.2.
-- **Lỗi chỉ thấy trên trace thật được tái hiện bằng trace tổng hợp.** Một script sinh ra trace nhỏ có cùng đặc điểm; script đó vào `tests/golden/synthetic`.
+- **Lỗi chỉ thấy trên trace thật được tái hiện bằng trace tổng hợp.** Một script sinh ra trace nhỏ có cùng đặc điểm; script đó vào `test/golden/synthetic`.
 - **Không chạy Claude Code trên máy chủ có dữ liệu thật.**
 
 ### 3.3 Cài đặt
@@ -109,7 +110,7 @@ claude doctor
 sudo apt-get install bubblewrap socat
 
 # 3. Mở phiên đầu tiên ở gốc repo và đăng nhập
-cd psim && claude
+cd 4gs-5gs-procedure-visualizer && claude
 #    trong phiên: /sandbox để bật sandbox, /permissions để xem luật, /context để xem file đã nạp
 ```
 
@@ -147,13 +148,13 @@ Bảng 6 nêu nội dung chính của bảy file `CLAUDE.md` theo thư mục. C�
 
 | File | Luật chính |
 |---|---|
-| `packages/psim_core/CLAUDE.md` | Không import framework, driver hay tên công nghệ. Port là `Protocol`. Thời gian đi qua port `Clock`. Test đơn vị không gọi công cụ ngoài |
+| `packages/psim_core/CLAUDE.md` | Không import framework, driver hay tên công nghệ. Port là `Protocol`. Thời gian đi qua port `ForReadingTime`. Test đơn vị không gọi công cụ ngoài |
 | `packages/psim_adapters/CLAUDE.md` | Mỗi adapter có test thành phần chạy trong image worker. Không bịa tên field; kiểm bằng `make field-check` |
 | `apps/web/CLAUDE.md` | TypeScript ở chế độ strict. Renderer SVG tự viết; không thêm thư viện vẽ diagram. Kiểu dữ liệu sinh từ `schemas/`. Ngân sách hiệu năng là phép thử |
 | `content/CLAUDE.md` | Dẫn clause của spec, kèm phiên bản lấy từ `sources.yaml`; không chép nguyên văn của 3GPP và Netmanias. Mọi YAML đọc theo YAML 1.2 và qua `psim scenario validate` |
 | `tools/nas-decipher/CLAUDE.md` | Không import mã dự án, và không được import. Hợp đồng là dòng lệnh và JSON |
 | `deploy/CLAUDE.md` | Không đổi `versions.env` ngoài quy trình đổi bản pin. Container chạy không root, hệ file chỉ đọc |
-| `tests/golden/CLAUDE.md` | Không sửa `expected/` để phép thử qua. Một khác biệt là lỗi cho tới khi một người quyết định khác |
+| `test/golden/CLAUDE.md` | Không sửa `expected/` để phép thử qua. Một khác biệt là lỗi cho tới khi một người quyết định khác |
 
 Theo Bảng 6, mỗi file ngắn và chỉ nói điều mà mã trong thư mục không tự nói ra được. Các luật về licence và về golden trace được lặp lại bằng luật quyền và hook ở Mục 3.6, vì chúng thuộc loại "bắt buộc".
 
@@ -165,7 +166,8 @@ Theo Bảng 6, mỗi file ngắn và chỉ nói điều mà mã trong thư mục
 # PSIM — 4G EPS and 5GS Procedures Visualizer
 
 Ứng dụng web visualize và replay procedure của 4G EPS và 5GS từ trace đã ghi. Không phải emulator.
-Thiết kế: docs/sad/. Kế hoạch: docs/plan/. Trạng thái: docs/plan/STATUS.md.
+Thiết kế: docs/architecture/SAD-PSIM-001/. Kế hoạch: docs/design/IMP-PSIM-001/ và docs/plans/. Trạng thái: docs/plans/STATUS.md.
+Tên và quy ước mã: docs/standards/, file NC-PSIM-001. Chỗ không theo quy ước: docs/exceptions/.
 
 ## Lệnh
 - `make setup` cài mọi thứ. `make doctor` so bản đang có với bản pin.
@@ -183,26 +185,29 @@ Thiết kế: docs/sad/. Kế hoạch: docs/plan/. Trạng thái: docs/plan/STAT
 - Gộp trace bằng `mergecap -I none`. Không dùng SHA-256 của file gộp làm `trace_id`.
 
 ## Luật dữ liệu
-- IMPORTANT: chỉ dùng trace ở `tests/golden/`. Không đọc, không xin trace thật.
+- IMPORTANT: chỉ dùng trace ở `test/golden/`. Không đọc, không xin trace thật.
 - Không bịa tên field của tshark. Kiểm bằng `make field-check` trên bản pin.
-- Không sửa `tests/golden/**/expected/` để phép thử qua. Báo khác biệt, rồi dừng.
+- Không sửa `test/golden/**/expected/` để phép thử qua. Báo khác biệt, rồi dừng.
 - Không ghi IMSI, SUPI, MSISDN hay key vào log, test và commit, trừ dữ liệu SIM thử của lab.
 - Spec của 3GPP ở `~/psim-specs/`, chỉ đọc. Đọc đúng clause. Không chép lời của spec vào repo.
 - Không tự nhớ số clause. Mọi clause phải được mở và ghi vào `verification.yaml` kèm phiên bản.
 
 ## Cách làm việc
-- Một work package, một nhánh `wp/<mã>-<tên>`, một pull request.
-- Cần chi tiết thiết kế: giao subagent `sad-reader` đọc đúng chương. Không nạp cả docs/sad/.
-- Điều SAD chưa nêu: viết docs/adr/ ở trạng thái Proposed và hỏi Owner. Không tự chốt.
+- Một work package là một issue `PSIM-<n>`. Nhánh `<type>/PSIM-<n>-<mô tả>`, sống tối đa hai ngày.
+- Commit và tiêu đề pull request: Conventional Commits, tiếng Anh, ASCII; footer `Refs: PSIM-<n>`.
+- Không push vào main. Không merge: Owner merge.
+- Port tên `For<Verb-ing><Noun>`, use case có đuôi `UseCase`, adapter mang tên công nghệ.
+- Cần chi tiết thiết kế: giao subagent `sad-reader` đọc đúng chương. Không nạp cả bộ SAD.
+- Điều SAD chưa nêu: viết docs/architecture/ADR-PSIM-<nnn> ở trạng thái Proposed và hỏi Owner. Không tự chốt.
 - "Xong" nghĩa là lệnh kiểm của work package đạt, và đầu ra của lệnh nằm trong pull request.
 
 ## Bản đồ SAD
 - model: B.5. Pipeline và Decode Manifest: C.1. intake: C.2. decoding: C.3, C.4, C.5.
 - correlation: C.6. detection: C.7, Z.3. binding: C.8. privacy: C.9. API và file tĩnh: B.7, Z.2.
-- content/: band D. apps/web: E.1 đến E.6. psim mcp: E.7. deploy/: G.1, G.2. tests/: G.3, Z.4.
+- content/: band D. apps/web: E.1 đến E.6. psim mcp: E.7. deploy/: G.1, G.2. test/: G.3, Z.4.
 ```
 
-Bản này có khoảng 45 dòng. Nó cố ý không chép danh sách tên chuẩn và trạng thái của SAD; hai thứ đó nằm ở một rule theo đường dẫn, chỉ nạp khi Claude Code sửa mã của lõi.
+Bản này có khoảng 50 dòng. Nó cố ý không chép danh sách tên chuẩn và trạng thái của SAD; hai thứ đó nằm ở một rule theo đường dẫn, chỉ nạp khi Claude Code sửa mã của lõi.
 
 ### 3.6 Quyền, sandbox và hook
 
@@ -238,8 +243,10 @@ File `.claude/settings.json` chứa ba khối: quyền, sandbox và hook. Đoạ
       "Read(!.env.example)",
       "Read(/deploy/secrets/**)",
       "Read(//srv/psim/**)",
-      "Edit(/docs/sad/**)",
+      "Edit(/docs/architecture/SAD-PSIM-001/**)",
       "Edit(~/psim-specs/**)",
+      "Bash(git push origin main *)",
+      "Bash(git push --force *)",
       "Bash(curl *)",
       "Bash(wget *)"
     ]
@@ -296,7 +303,7 @@ Bảng 7 nêu ba hook. Cách đọc: cột cuối giải thích vì sao việc �
 | Hook | Sự kiện | Việc | Vì sao là hook |
 |---|---|---|---|
 | `format-file.sh` | `PostToolUse`, matcher `Edit\|Write` | Format file vừa sửa: ruff cho Python, prettier cho TypeScript | Việc phải xảy ra ở mọi lần sửa |
-| `protect-paths.sh` | `PreToolUse`, matcher `Edit\|Write` | Chặn sửa `expected/` của golden, trừ khi nhánh hiện tại mang tiền tố `golden/`. Chặn sửa `deploy/secrets/` | Luật có điều kiện, mà luật quyền không diễn đạt được |
+| `protect-paths.sh` | `PreToolUse`, matcher `Edit\|Write` | Chặn sửa `expected/` của golden, trừ khi nhánh hiện tại có dạng `test/PSIM-<n>-update-golden-<tên>`. Chặn sửa `deploy/secrets/` | Luật có điều kiện, mà luật quyền không diễn đạt được |
 | `stop-check.sh` | `Stop` | Khi có file mã đã đổi: chạy `make check`; trả mã 2 nếu trượt. Thoát ngay khi `stop_hook_active` là `true` | Claude Code không được dừng khi phép kiểm còn trượt, nhưng cũng không được kẹt trong một vòng lặp |
 
 Theo Bảng 7, hook thứ hai là nơi một quy tắc của SAD thành máy móc: kết quả mong đợi của golden chỉ đổi trong một nhánh riêng, có người duyệt. Một hook trả mã 2 sẽ chặn hành động và gửi thông báo lỗi lại cho Claude Code. Đoạn dưới đây là script của hook đó:
@@ -312,8 +319,8 @@ if [[ "$FILE_PATH" == *"/deploy/secrets/"* ]]; then
   echo "Bị chặn: $FILE_PATH nằm trong deploy/secrets." >&2
   exit 2
 fi
-if [[ "$FILE_PATH" == *"/tests/golden/"*"/expected/"* && "$BRANCH" != golden/* ]]; then
-  echo "Bị chặn: expected của golden chỉ đổi trên nhánh golden/<lý do>. Báo khác biệt cho Owner." >&2
+if [[ "$FILE_PATH" == *"/test/golden/"*"/expected/"* && ! "$BRANCH" =~ ^test/PSIM-[1-9][0-9]*-update-golden- ]]; then
+  echo "Bị chặn: expected của golden chỉ đổi trên nhánh test/PSIM-<n>-update-golden-<tên>. Báo khác biệt cho Owner." >&2
   exit 2
 fi
 exit 0
@@ -384,13 +391,13 @@ argument-hint: [mã-work-package]
 ---
 Thực hiện work package $ARGUMENTS.
 
-1. Đọc dòng của $ARGUMENTS trong docs/plan/STATUS.md và mục tương ứng trong docs/plan/.
+1. Đọc dòng của $ARGUMENTS trong docs/plans/STATUS.md và mục tương ứng trong docs/design/IMP-PSIM-001/. Tìm issue PSIM-<n> có mã này ở tiêu đề.
 2. Giao subagent `sad-reader` đọc các chương SAD ở cột Nguồn. Nhận lại: hợp đồng, tên chuẩn, ràng buộc.
 3. Lập kế hoạch: file sẽ tạo, port và use case, phép thử, lệnh kiểm. Dừng và chờ Owner duyệt.
-4. Tạo nhánh wp/$ARGUMENTS-<tên>. Viết phép thử trước, rồi viết mã, theo khuôn tám bước của plan.
+4. Tạo nhánh `<type>/PSIM-<n>-<mô tả>`. Viết phép thử trước, rồi viết mã, theo khuôn tám bước của plan.
 5. Chạy `make check` và lệnh kiểm của work package. Sửa cho tới khi đạt.
 6. Giao subagent `plan-reviewer` soát diff. Chỉ sửa điểm ảnh hưởng tới đúng sai hoặc tới yêu cầu.
-7. Commit và mở pull request, kèm đầu ra của lệnh kiểm. Cập nhật STATUS.md.
+7. Commit theo Conventional Commits và mở pull request; footer có `Refs: PSIM-<n>`. Ghi đầu ra của lệnh kiểm vào một comment. Cập nhật STATUS.md.
 8. Liệt kê điều SAD chưa nêu thành ADR ở trạng thái Proposed.
 ```
 
@@ -440,7 +447,7 @@ sequenceDiagram
   SA-->>CC: Hợp đồng, tên chuẩn, ràng buộc
   CC-->>OW: Kế hoạch gồm file, port, phép thử, lệnh kiểm
   OW->>CC: Duyệt kế hoạch, hoặc sửa
-  CC->>RP: Viết phép thử, rồi viết mã trên nhánh wp
+  CC->>RP: Viết phép thử, rồi viết mã trên nhánh của issue
   RP-->>CC: Hook format file, make check trả kết quả
   CC->>SA: plan-reviewer soát diff
   SA-->>CC: Các điểm lệch về đúng sai

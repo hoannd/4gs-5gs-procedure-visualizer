@@ -8,8 +8,8 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Vòng kiểm, rủi ro và bước tiếp theo |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.0 |
-| Status | Approved |
+| Version | 1.1 |
+| Status | Draft |
 | Date | 2026-12-25 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
@@ -25,7 +25,7 @@
 | Depends On | Các part từ 1_01 đến 1_09 |
 | Creation Order | 9 of 10 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.0 |
+| Parent Version | 1.1 |
 
 ## Revision History
 
@@ -34,6 +34,7 @@
 | 0.1 | 2026-11-30 | Author Agent (Claude) | Bản nháp đầu của part này | — | — |
 | 0.2 | 2026-12-25 | Author Agent (Claude) | Bảng 31 có trạng thái, thêm I-15 và I-16; RP-10; thêm Bảng 34; cập nhật các bước tiếp theo và nguồn | D-1, D-4, D-5; P-12, P-14, P-15 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Bảng 31: đóng mười một điểm còn mở; sửa Mục 12 và câu kết theo trạng thái mới | Owner approval 2026-12-25 | Platform Architect (Hoan) |
+| 1.1 | 2026-12-25 | Author Agent (Claude) | Bảng 31: đóng phần CI của I-7; lời giao việc R0-01 và đường dẫn theo thư mục mới | QD-8, QD-10, QD-12 | — |
 
 ---
 
@@ -64,7 +65,7 @@ Một work package được coi là xong khi năm điều sau đúng:
 
 1. Lệnh kiểm ở cột "Xong khi" của work package đạt, và đầu ra của lệnh nằm trong pull request.
 2. `make check` đạt, gồm cả luật import.
-3. `docs/plan/STATUS.md` đã được cập nhật: trạng thái, số phiên, thời gian thật, số lần làm lại.
+3. `docs/plans/STATUS.md` đã được cập nhật: trạng thái, số phiên, thời gian thật, số lần làm lại.
 4. Mọi điều SAD chưa nêu đã thành ADR ở trạng thái Proposed.
 5. Anh đã merge pull request.
 
@@ -106,12 +107,12 @@ Bảng 31 gom mười sáu điểm. Năm điểm đã đóng từ trước; mư�
 | Mã | Điểm | Đề xuất | Trạng thái | Ảnh hưởng |
 |---|---|---|---|---|
 | I-1 | Document ID và Document Class của plan | `IMP-PSIM-001`, lớp `Plan` | **Anh đã chốt**, 2026-12-25 | Phần đầu tài liệu |
-| I-2 | Đưa 50 part của SAD vào repo | Có, ở `docs/sad/` | **Anh đã chốt**, D-1 | Mục 2, Mục 3 |
+| I-2 | Đưa 50 part của SAD vào repo | Có, ở `docs/architecture/SAD-PSIM-001/` | **Anh đã chốt**, D-1 | Mục 2, Mục 3 |
 | I-3 | Năm thư mục thêm so với B.4.3 | `.claude/`, `docs/`, `schemas/`, `lab/`, `tools/field-check/` | **Anh đã chốt**, D-1 | Mục 2 |
 | I-4 | Công cụ của repo ở Bảng 4 | uv workspace, npm, `Makefile`, import-linter | **Anh đã chốt**, D-1 | Mục 2, Mục 4, Mục 6 |
 | I-5 | Bản pin của Wireshark | 4.6.11 cho R0, build từ mã nguồn; xét 5.0 ở cổng G0 | **Anh đã chốt**, D-4 | Mục 4, Mục 6 |
 | I-6 | Chính sách chế độ quyền ở Bảng 8, và việc không chạy Claude Code trên máy có trace thật | Như Bảng 8 và Mục 3.2 | **Anh đã chốt**, 2026-12-25 | Mục 3 |
-| I-7 | Kho Git và hệ CI của tổ chức | Kho Git: GitHub, `hoannd/4gs-5gs-procedure-visualizer`, do Anh tạo. CI: GitHub Actions | Kho Git: **Anh đã chốt**, 2026-12-25. CI: đề xuất, vì kho nằm trên GitHub | Mục 6.2 |
+| I-7 | Kho Git và hệ CI của tổ chức | Kho Git: GitHub, `hoannd/4gs-5gs-procedure-visualizer`, do Anh tạo. CI: GitHub Actions | Kho Git: **Anh đã chốt**, 2026-12-25. CI: **Anh đã chốt**, QD-8 | Mục 6.2 |
 | I-8 | Hệ điều hành của máy phát triển | Ubuntu 24.04, hoặc WSL2 | **Anh đã chốt**, 2026-12-25 | Mục 3.3, Mục 4 |
 | I-9 | Container chạy `psim mcp` | `api` | Đóng: SAD đã nêu rõ, ở Hình B4-3, Hình G2-1 và mục E.7 | Mục 8.6 |
 | I-10 | Cách hiểu về R0: S5 và S6 ở bản một UE một instance; Spec Entry của 3a viết tay | Như Mục 5.3 | **Anh đã chốt**, 2026-12-25 | Mục 5.3 |
@@ -122,7 +123,7 @@ Bảng 31 gom mười sáu điểm. Năm điểm đã đóng từ trước; mư�
 | I-15 | Cho Claude Code, là model cloud, đọc kho spec | Có, chỉ đọc, từng clause; hỏi thêm ý kiến pháp lý cùng OW-03 | **Anh đã chốt**, 2026-12-25 | Mục 3.6, Mục 4.5 |
 | I-16 | Nội dung của mười chín work package ở Bảng 14, và chín số đo ở Bảng 33 | Như Mục 5.3 | **Anh đã chốt**, 2026-12-25 | Mục 5.3 |
 
-Theo Bảng 31, không còn điểm nào chặn R0-01. Hai điểm có việc phải làm tiếp. Ở I-7, Anh đã chọn kho trên GitHub; tôi đề xuất dùng GitHub Actions làm CI, và R0-01 xác nhận điều đó. Ở I-15, việc đọc spec bằng model cloud được phép theo từng clause, và câu hỏi về bản quyền vẫn đi cùng OW-03.
+Theo Bảng 31, không còn điểm nào chặn R0-01. Hai điểm có việc phải làm tiếp. Ở I-7, Anh đã chọn kho trên GitHub và GitHub Actions; pipeline đầu tiên có từ step PRE-03 của PLAN-PSIM-001. Ở I-15, việc đọc spec bằng model cloud được phép theo từng clause, và câu hỏi về bản quyền vẫn đi cùng OW-03.
 
 Plan không phải là nơi duy nhất có điểm mở. SAD chương G.5 còn hai danh sách: quyết định chờ duyệt, mã PD, và đầu vào mà Owner cung cấp, mã OW. Bản 0.1 của plan không nối chúng với lịch. Bảng 34 làm việc đó cho ba release đầu. Cách đọc: đi từ trên xuống theo thời gian; cột cuối là việc phải dừng nếu mốc tới mà mã chưa đóng.
 
@@ -132,9 +133,9 @@ Plan không phải là nơi duy nhất có điểm mở. SAD chương G.5 còn h
 |---|---|---|---|
 | Ngày đầu của R0 | — | OW-01 và OW-04: bắt đầu xin. OW-08: hạ tầng lab | Không dừng ngay, nhưng trễ một ngày ở đây là trễ một ngày ở R1 |
 | Giữa R0 | — | OW-08: lab chạy được | R0-04, rồi R0-07 và mọi work package sau nó |
-| Cổng G0 | PD-04 về QR-02; PD-06 về khoá riêng của Key Store; PD-12 về mục tiêu sao lưu; PD-11 cho tiêu chí của R1 | OW-07: máy chủ, IdP, kho Git, đích sao lưu | Bản cài production đầu tiên; hạng mục N6 |
+| Cổng G0 | PD-04 về QR-02; PD-06 về khoá riêng của Key Store; PD-12 về mục tiêu sao lưu; PD-11 cho tiêu chí của R1 | OW-07: máy chủ, IdP, kho Git, đích sao lưu | Bản cài `prod` đầu tiên; hạng mục N6 |
 | Trước khi soạn C3, ở đầu R1 | PD-03 về bản đồ Home | OW-09: người biên soạn; theo D-5, người duyệt là Anh | P6; phần `story` của 23 biến thể |
-| Bản cài production đầu tiên | — | OW-02: các thời hạn giữ | Việc nhận dữ liệu vào production |
+| Bản cài `prod` đầu tiên | — | OW-02: các thời hạn giữ | Việc nhận dữ liệu vào `prod` |
 | Trước trace thật đầu tiên | — | OW-01: xong đối chiếu pháp lý. Một lần phục hồi thử đạt | Nhận trace thật; C5 trên trace thật |
 | Trước khi R1 xuất bản | PD-01 về quyền xem; PD-02 về bản quyền của catalog; PD-13 về trình duyệt đích | OW-03: ý kiến pháp lý về 3GPP và Netmanias | Xuất bản pack từ trace thật; tab Spec |
 | Cổng G1 | PD-11 cho tiêu chí của R2; PD-05 về màn hình của kết cục lỗi | OW-05: key cho trace thật | E14, E15 |
@@ -153,15 +154,15 @@ Sáu việc sau đưa plan từ giấy sang repo. Bốn việc đầu là của 
 2. **Duyệt tiêu chí nghiệm thu của R0** ở Bảng G3-8 của SAD. Đã xong, vì Anh duyệt toàn bộ nội dung của SAD.
 3. **Gửi bảy yêu cầu về trace thật** ở Mục 9.5, và giao việc đối chiếu pháp lý OW-01.
 4. **Tạo kho spec.** Tải mười tài liệu văn bản mà Bảng 32 ghi cho R0-10b. Việc này xong trước R0-10b là đủ.
-5. **Chạy R0-01.** Dùng repo Anh đã tạo, chép SAD 1.0 vào `docs/sad/` và plan này vào `docs/plan/IMP-PSIM-001/`, rồi mở Claude Code ở chế độ plan với lời giao việc dưới đây.
+5. **Chạy R0-01.** SAD và plan này đã nằm trong repo, ở `docs/architecture/SAD-PSIM-001/` và `docs/design/IMP-PSIM-001/`. Mở Claude Code ở chế độ plan với lời giao việc dưới đây.
 6. **Dựng lab và bắt trace 3a,** là R0-04, song song với việc 5.
 
 ```text
-Đọc trong docs/plan/IMP-PSIM-001/ ba file: 1_02 cho Mục 2, 1_03 cho Mục 3, và 1_05 cho dòng R0-01 của Bảng 14.
+Đọc docs/standards/ file NC-PSIM-001. Rồi đọc trong docs/design/IMP-PSIM-001/ ba file: 1_02 cho Mục 2, 1_03 cho Mục 3, và 1_05 cho dòng R0-01 của Bảng 14.
 Lập kế hoạch cho work package R0-01: bố cục thư mục của Mục 2.1, Makefile với các lệnh của Bảng 12,
-pyproject.toml của uv workspace, hợp đồng import theo Hình 2, CI tối thiểu,
+pyproject.toml của uv workspace, hợp đồng import theo Hình 2, pipeline ci theo Bảng 8 của NC-PSIM-001,
 các file cấu hình Claude Code của Mục 3.4 đến Mục 3.7, gồm hai script hook của Mục 3.6,
-và docs/plan/STATUS.md với một dòng cho mỗi work package của Bảng 14:
+và docs/plans/STATUS.md với một dòng cho mỗi work package của Bảng 14:
 mã, trạng thái, nhánh, số phiên, thời gian thật, số lần làm lại.
 Chưa viết mã của sản phẩm. Điều kiện xong: make check đạt trên repo rỗng.
 Liệt kê mọi chỗ plan chưa đủ rõ thành câu hỏi, rồi dừng và chờ tôi duyệt kế hoạch.

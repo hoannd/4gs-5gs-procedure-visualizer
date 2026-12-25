@@ -7,8 +7,8 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Technology stack và third party |
-| Version | 1.0 |
-| Status | Approved |
+| Version | 1.1 |
+| Status | Draft |
 | Date | 2026-12-25 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
@@ -31,6 +31,7 @@
 | 0.1 | 2026-11-28 | Author Agent (Claude) | Bản nháp đầu của part | Owner instruction | — |
 | 0.2 | 2026-12-25 | Author Agent (Claude) | Ghim Wireshark 4.6.11, xét 5.0 ở G0; thêm `ruamel.yaml` | D-4; D-2: K-05 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản khi phê duyệt; nội dung part này không đổi | Owner approval 2026-12-25 | Platform Architect (Hoan) |
+| 1.1 | 2026-12-25 | Author Agent (Claude) | Python 3.14; cột port theo tên mới; `NasCodec` không còn, vì pycrate nằm sau port `ForDecipheringNASMessages` | QD-3, QD-9; K-10 | — |
 
 ---
 ## B.6 Technology stack và third party
@@ -102,7 +103,7 @@ Bảng B6-2 nêu dòng phiên bản của từng thành phần. Cách đọc: c�
 | Tầng | Thành phần | Dòng phiên bản | Căn cứ |
 |---|---|---|---|
 | Decode | Wireshark | 4.6.11 | **Anh đã chốt** ở D-4: ghim 4.6.11 cho R0, xét dòng 5.0 ở cổng G0. **Đã kiểm** ngày 2026-12-25: 4.6.11 ra ngày 2026-12-16; dòng 5.0 ra ngày 2026-12-02 |
-| Ngôn ngữ backend | Python | 3.13 | **Đã kiểm:** pycrate 0.8.1 cài được trên Python 3.13 trong môi trường soạn thảo; gói `mcp` cần 3.11 trở lên |
+| Ngôn ngữ backend | Python | 3.14 | **Đã kiểm** ngày 2026-12-25: pycrate 0.8.1 và CryptoMobile chạy trên Python 3.14.6, và CryptoMobile cho đúng một vector thử EEA2 của TS 33.401. Trên bản thử 3.15.0b4, phần mã hoá chưa nạp được; 3.15 vào CI khi thư viện theo kịp. Gói `mcp` cần 3.11 trở lên |
 | API | FastAPI, Pydantic 2, Uvicorn | Bản stable khi khởi tạo | Khoá bằng lockfile |
 | ORM | SQLAlchemy 2, Alembic | Bản stable khi khởi tạo | Khoá bằng lockfile |
 | CLI | Typer | Bản stable khi khởi tạo | Khoá bằng lockfile |
@@ -205,12 +206,12 @@ Bảng B6-5 liệt kê phương án thay. Cách đọc: cột "Port" là interfa
 
 | Lựa chọn | Phương án thay | Port che | Khi nào đổi |
 |---|---|---|---|
-| Procrastinate | Celery với một broker riêng | `JobQueue` | Dự án ngừng bảo trì, hoặc cần thông lượng cao |
-| Hệ thống file | Kho S3 tương thích, ví dụ SeaweedFS | `ArtifactStore` | Cần nhiều máy chủ. Không dùng MinIO: **Đã kiểm** ngày 2026-11-27, repo community đã bị archive |
-| DuckDB trên Parquet | Bảng phân vùng trong PostgreSQL | `MessageIndex` | Cần truy vấn đồng thời từ nhiều người |
-| sharkd cho Detail pass | `tshark -T json -x` | `DetailDecoder` | sharkd không xuất được data source cần thiết |
-| pycrate cho NAS | Bộ codec NAS khác, hoặc tự viết phần cần dùng | `NasCodec` | pycrate không theo kịp release |
-| Keycloak | IdP có sẵn của tổ chức | `IdentityProvider` | Tổ chức đã có OIDC |
+| Procrastinate | Celery với một broker riêng | `ForQueueingJobs` | Dự án ngừng bảo trì, hoặc cần thông lượng cao |
+| Hệ thống file | Kho S3 tương thích, ví dụ SeaweedFS | `ForStoringArtifacts` | Cần nhiều máy chủ. Không dùng MinIO: **Đã kiểm** ngày 2026-11-27, repo community đã bị archive |
+| DuckDB trên Parquet | Bảng phân vùng trong PostgreSQL | `ForIndexingMessages` | Cần truy vấn đồng thời từ nhiều người |
+| sharkd cho Detail pass | `tshark -T json -x` | `ForDecodingMessageDetails` | sharkd không xuất được data source cần thiết |
+| pycrate cho NAS | Bộ codec NAS khác, hoặc tự viết phần cần dùng | `ForDecipheringNASMessages` | pycrate không theo kịp release |
+| Keycloak | IdP có sẵn của tổ chức | `ForValidatingIdentities` | Tổ chức đã có OIDC |
 | Caddy | Nginx | — | Theo thói quen vận hành |
 | Renderer SVG tự viết | Không có phương án tương đương | — | Xem Bảng B1-3 |
 

@@ -7,8 +7,8 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Dissection engine |
-| Version | 1.0 |
-| Status | Approved |
+| Version | 1.1 |
+| Status | Draft |
 | Date | 2026-12-25 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
@@ -31,6 +31,7 @@
 | 0.1 | 2026-11-28 | Author Agent (Claude) | Bản nháp đầu của part | Owner instruction | — |
 | 0.2 | 2026-12-25 | Author Agent (Claude) | Bản pin 4.6.11; mã manifest theo định dạng mới | D-4; D-2: K-03 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản khi phê duyệt; nội dung part này không đổi | Owner approval 2026-12-25 | Platform Architect (Hoan) |
+| 1.1 | 2026-12-25 | Author Agent (Claude) | Tên hai port decode | QD-9 | — |
 
 ---
 ## C.4 Dissection engine: tshark và sharkd
@@ -133,7 +134,7 @@ Ba preference được đặt theo trace, không nằm trong profile:
 - Các luật Decode As cho cổng SBI và cổng Diameter không chuẩn, truyền bằng `-d`.
 - Bảng key của IKEv2 và ESP, cho các Extension Pack non-3GPP access và IMS. Mục C.3.8 mô tả.
 
-Hai tiến trình tshark và sharkd của cùng một Decode Manifest phải nhận cùng một bộ preference. Adapter sinh danh sách tham số từ manifest bằng một hàm duy nhất, dùng chung cho cả hai port `IndexDecoder` và `DetailDecoder`.
+Hai tiến trình tshark và sharkd của cùng một Decode Manifest phải nhận cùng một bộ preference. Adapter sinh danh sách tham số từ manifest bằng một hàm duy nhất, dùng chung cho cả hai port `ForDecodingMessageRecords` và `ForDecodingMessageDetails`.
 
 ### C.4.3 Index pass
 

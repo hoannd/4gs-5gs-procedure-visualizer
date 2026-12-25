@@ -8,8 +8,8 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Thứ tự implement các component |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.0 |
-| Status | Approved |
+| Version | 1.1 |
+| Status | Draft |
 | Date | 2026-12-25 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
@@ -25,7 +25,7 @@
 | Depends On | 1_02, 1_04 |
 | Creation Order | 5 of 10 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.0 |
+| Parent Version | 1.1 |
 
 ## Revision History
 
@@ -34,6 +34,7 @@
 | 0.1 | 2026-11-30 | Author Agent (Claude) | Bản nháp đầu của part này | — | — |
 | 0.2 | 2026-12-25 | Author Agent (Claude) | Bảng 14 và Hình 7 viết lại phần sai, thêm bốn mã mới; thêm Bảng 33; N6 và E20 vào R1; Hình 8 thêm C5 tới E10 | D-4 đến D-7; P-01 đến P-04, P-08, P-09, P-12 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Mục 5.3: Bảng 14 và Bảng 33 đã được duyệt ở I-16 | Owner approval 2026-12-25 | Platform Architect (Hoan) |
+| 1.1 | 2026-12-25 | Author Agent (Claude) | Bảng 14: đường dẫn `docs/plans/`, `test/golden/lab`; image `runtime-wireshark` | QD-4, QD-10, QD-12 | — |
 
 ---
 
@@ -97,10 +98,10 @@ Cách đọc: cột "Xong khi" là phép kiểm; cột "Chờ" là work package 
 
 | Mã | Nội dung | WBS | Nguồn SAD | Xong khi | Chờ |
 |---|---|---|---|---|---|
-| R0-01 | Khởi tạo repo: bố cục của Mục 2, `Makefile`, CI tối thiểu, cấu hình Claude Code của Mục 3, hợp đồng import, file `docs/plan/STATUS.md` với đủ mười chín dòng | N1 | B.4.3 | `make check` đạt; CI xanh; `/context` thấy `CLAUDE.md`; `STATUS.md` có một dòng cho mỗi work package của R0 | — |
-| R0-02 | Bản pin và image: `versions.env`, image `wireshark-base` hai stage và `worker-dev`, `make doctor` | N1 | B.6.2 | `make doctor` đạt: tshark và sharkd đúng bản 4.6.11, và đủ thư viện của Bảng 11 | R0-01 |
+| R0-01 | Khởi tạo repo: bố cục của Mục 2, `Makefile`, CI tối thiểu, cấu hình Claude Code của Mục 3, hợp đồng import, file `docs/plans/STATUS.md` với đủ mười chín dòng | N1 | B.4.3 | `make check` đạt; CI xanh; `/context` thấy `CLAUDE.md`; `STATUS.md` có một dòng cho mỗi work package của R0 | — |
+| R0-02 | Bản pin và image: `versions.env`, image `runtime-wireshark` hai stage và `worker-dev`, `make doctor` | N1 | B.6.2 | `make doctor` đạt: tshark và sharkd đúng bản 4.6.11, và đủ thư viện của Bảng 11 | R0-01 |
 | R0-03 | Chạy lại trên bản pin các điểm SAD ghi "Đã kiểm": công cụ `field-check`, danh mục field của Z.1. Đóng OP-02, OP-03 và OP-04 | N1 | Z.1, C.3, C.4, Bảng G5-2 | Có báo cáo field trên 4.6.11, và một báo cáo thứ hai trên 5.0: có, thiếu, đổi tên. Có bảng "dissector theo bản spec nào". CryptoMobile build được trong image, và licence của nó đã được đọc. Mỗi điểm lệch thành một ADR | R0-02 |
-| R0-04 | Trace lab của 3a cho 4G và 5GS, kèm phiếu bàn giao và bảng kiểm do người đọc trace lập | Phụ thuộc ngoài | Z.4 | Hai trace nằm ở `tests/golden/lab`; tshark của bản pin đọc được; phiếu đủ các trường của Mục 9.7 | Lab, R0-02 |
+| R0-04 | Trace lab của 3a cho 4G và 5GS, kèm phiếu bàn giao và bảng kiểm do người đọc trace lập | Phụ thuộc ngoài | Z.4 | Hai trace nằm ở `test/golden/lab`; tshark của bản pin đọc được; phiếu đủ các trường của Mục 9.7 | Lab, R0-02 |
 | R0-05 | Model và khung hexagonal: thực thể của B.5, port, kho file theo hash, lược đồ database, hàng đợi job sau một port; tám lược đồ của Z.2.2 đến Z.2.5, Z.2.7 và Z.2.8 | N2 | B.4.2, B.5, Z.2 | Test đơn vị đạt; migration chạy trên database rỗng; lược đồ xuất ra nhận và từ chối đúng các ví dụ của Bảng Z2-4 và Bảng Z2-8 | R0-01 |
 | R0-06 | Khung pipeline: chín lệnh `psim` của S1 đến S9, Decode Manifest, `run.json`, khoá cache, phép thử tái lập | N2, T1 | C.1, G.3.1 | Hai lần chạy cùng đầu vào cho cùng đầu ra, từng byte, trừ `run.json` | R0-05 |
 | R0-07 | S1 Ingest và S2 Probe, bản tối thiểu | E1 | C.2 | Trace 3a vào được Trace Vault của dev; cùng một bộ file đưa vào theo hai thứ tự cho cùng `trace_id`; báo cáo Probe nêu giao thức và cổng | R0-06, R0-04 |
