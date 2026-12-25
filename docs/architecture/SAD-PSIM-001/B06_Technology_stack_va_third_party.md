@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Technology stack và third party |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Approved |
 | Date | 2026-12-25 |
 | Classification | Internal |
@@ -32,6 +32,7 @@
 | 0.2 | 2026-12-25 | Author Agent (Claude) | Ghim Wireshark 4.6.11, xét 5.0 ở G0; thêm `ruamel.yaml` | D-4; D-2: K-05 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản khi phê duyệt; nội dung part này không đổi | Owner approval 2026-12-25 | Platform Architect (Hoan) |
 | 1.1 | 2026-12-25 | Author Agent (Claude) | Python 3.14; cột port theo tên mới; `NasCodec` không còn, vì pycrate nằm sau port `ForDecipheringNASMessages` | QD-3, QD-9; K-10 | Platform Architect (Hoan) |
+| 1.2 | 2026-12-25 | Author Agent (Claude) | Thêm psycopg vào Bảng B6-2, Bảng B6-3 và mục B.6.4; nêu cách khoá bản Procrastinate | ADR-PSIM-001 | Platform Architect (Hoan) |
 
 ---
 ## B.6 Technology stack và third party
@@ -106,8 +107,9 @@ Bảng B6-2 nêu dòng phiên bản của từng thành phần. Cách đọc: c�
 | Ngôn ngữ backend | Python | 3.14 | **Đã kiểm** ngày 2026-12-25: pycrate 0.8.1 và CryptoMobile chạy trên Python 3.14.6, và CryptoMobile cho đúng một vector thử EEA2 của TS 33.401. Trên bản thử 3.15.0b4, phần mã hoá chưa nạp được; 3.15 vào CI khi thư viện theo kịp. Gói `mcp` cần 3.11 trở lên |
 | API | FastAPI, Pydantic 2, Uvicorn | Bản stable khi khởi tạo | Khoá bằng lockfile |
 | ORM | SQLAlchemy 2, Alembic | Bản stable khi khởi tạo | Khoá bằng lockfile |
+| Driver của PostgreSQL | psycopg | 3.x | **Đã kiểm** ngày 2026-12-25: bản 3.3.11 chạy trên Python 3.14.6 với PostgreSQL 18.7. Procrastinate cũng dùng driver này |
 | CLI | Typer | Bản stable khi khởi tạo | Khoá bằng lockfile |
-| Job queue | Procrastinate | 3.x | **Đã kiểm** ngày 2026-11-27: bản 3.5.3 có trên PyPI; dự án đang tìm thêm maintainer |
+| Job queue | Procrastinate | 3.x | **Đã kiểm** ngày 2026-11-27: bản 3.5.3 có trên PyPI; dự án đang tìm thêm maintainer. **Đã kiểm** ngày 2026-12-25: bản 3.12.0, khoá đúng số này vì migration chứa lược đồ SQL của nó |
 | NAS | pycrate | 0.8.x | **Đã kiểm:** bản 0.8.1 cài được bằng pip |
 | NAS | CryptoMobile | Theo commit được pin | **Đã kiểm:** pip không tìm thấy gói này trên PyPI; phải build từ mã nguồn |
 | AI adapter | Gói `mcp` | 2.x | **Đã kiểm:** bản 2.3.0 có trong môi trường soạn thảo |
@@ -139,6 +141,7 @@ Bảng B6-3 liệt kê các third party nằm trong sản phẩm. Cách đọc: 
 | CryptoMobile | Thuật toán EEA, NEA, Milenage | GPL * | Không có trên PyPI; phải tự build và tự theo dõi |
 | Gói `mcp` | MCP server | MIT * | Giao thức còn đổi nhanh; pin cả SDK lẫn revision của spec |
 | Procrastinate | Job queue trên PostgreSQL | MIT * | Ít maintainer; nằm sau một port để thay được |
+| psycopg | Driver của PostgreSQL cho catalog và job queue | LGPL-3.0-only | Thấp; dùng như thư viện, không sửa mã |
 | PostgreSQL | Catalog, queue, audit | PostgreSQL License | Một điểm lỗi; cần sao lưu |
 | DuckDB | Truy vấn Parquet | MIT | Định dạng nội bộ đổi theo bản; chỉ dùng Parquet làm định dạng lưu |
 | FastAPI, Pydantic, SQLAlchemy, Alembic, Typer, Uvicorn | Khung ứng dụng | MIT hoặc BSD | Thấp |
@@ -172,7 +175,7 @@ Hình B6-2 vẽ ranh giới giữa các tiến trình. Cách đọc: khung trái
 flowchart LR
   subgraph OWN["Tiến trình của dự án"]
     WK["Pipeline worker"]
-    LG["pycrate dùng như thư viện - LGPL"]
+    LG["pycrate và psycopg dùng như thư viện - LGPL"]
   end
   subgraph G1["Tiến trình Wireshark - GPL"]
     TS["tshark"]
@@ -188,11 +191,14 @@ flowchart LR
   WK -->|"dòng lệnh và file PCAPNG"| ND
 ```
 
-Theo Hình B6-2, mã của dự án không link với mã GPL. Ba quy tắc giữ ranh giới này:
+Theo Hình B6-2, mã của dự án không link với mã GPL. Bốn quy tắc giữ ranh giới này:
 
 - **Wireshark** chỉ được gọi như chương trình ngoài. Dự án không dùng libwireshark, không viết plugin dissector bằng C trong lõi.
 - **`nas-decipher`** là một công cụ riêng, có repo con riêng dưới `tools/nas-decipher`. Vì nó import CryptoMobile, tôi đề xuất phát hành chính công cụ này theo GPL. Pipeline worker chỉ gọi nó qua dòng lệnh.
 - **pycrate** theo LGPL nên được dùng như thư viện, không sửa mã. Nếu cần sửa, bản sửa được công bố theo LGPL.
+- **psycopg** theo LGPL, và theo cùng quy tắc với pycrate: dùng như thư viện, không sửa mã.
+
+Một migration của `psim_adapters` chứa bản chép lược đồ SQL của Procrastinate, licence MIT. File đó giữ nguyên lời licence. Khi đổi bản Procrastinate, dự án viết một migration mới từ các file nâng cấp của nó; một phép thử báo lỗi khi bản chép lệch với gói đã cài.
 
 Các công cụ lab theo AGPL hoặc GPL, ví dụ Open5GS và UERANSIM, chạy ở môi trường riêng và không đi kèm sản phẩm. Dự án chỉ dùng file trace mà chúng sinh ra.
 

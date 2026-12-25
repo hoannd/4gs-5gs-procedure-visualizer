@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Rủi ro, điểm mở, quyết định |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Approved |
 | Date | 2026-12-25 |
 | Classification | Internal |
@@ -32,6 +32,7 @@
 | 0.2 | 2026-12-25 | Author Agent (Claude) | Thêm R-21; đóng PD-08; OP-02 chạy thêm trên dòng 5.0 | D-4, D-5 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Mở đầu chương G.5: nêu trạng thái sau khi duyệt; các mã PD, OW và OP không đổi | Owner approval 2026-12-25 | Platform Architect (Hoan) |
 | 1.1 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | QD-1 đến QD-13 | Platform Architect (Hoan) |
+| 1.2 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-001 | Platform Architect (Hoan) |
 
 ---
 ## G.5 Rủi ro, điểm mở và quyết định chờ duyệt

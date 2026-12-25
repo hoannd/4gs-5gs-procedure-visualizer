@@ -3,24 +3,25 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-001 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-25 |
 | Work package | R0-05 (`PSIM-13`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan) |
+| Approver | Platform Architect (Hoan), duyệt cả tám điểm ngày 2026-12-25 |
+| Bản vá của SAD | SAD-PSIM-001 bản 1.2 |
 
 ## 1. Bối cảnh
 
-R0-05 viết mô hình dữ liệu, mười ba port, kho file, lược đồ database và hàng đợi job theo SAD-PSIM-001 bản 1.1. Khi viết mã, có tám điểm mà SAD chưa nêu, hoặc nêu ở hai chỗ khác nhau. Tài liệu này ghi tám điểm đó, cách mã đang làm, và lý do. Người đọc là Owner; mục đích là để Owner duyệt hoặc đổi từng điểm.
+R0-05 viết mô hình dữ liệu, mười ba port, kho file, lược đồ database và hàng đợi job theo SAD-PSIM-001 bản 1.1. Khi viết mã, có tám điểm mà SAD chưa nêu, hoặc nêu ở hai chỗ khác nhau. Tài liệu này ghi tám điểm đó, cách mã đang làm, và lý do. Owner đã duyệt cả tám điểm ngày 2026-12-25.
 
-Cách tìm ra tám điểm: tôi viết mã theo đúng chữ của SAD, và ghi lại mỗi chỗ phải chọn. Mỗi lựa chọn đã có trong mã và có test. Không điểm nào được coi là chốt trước khi Owner duyệt.
+Cách tìm ra tám điểm: tôi viết mã theo đúng chữ của SAD, và ghi lại mỗi chỗ phải chọn. Mỗi lựa chọn đã có trong mã và có test. Cột "SAD nói" trích bản 1.1, trước khi được vá.
 
-## 2. Quyết định đề xuất
+## 2. Quyết định
 
-Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" là chữ hiện có; cột "Mã đang làm" là đề xuất; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" là chữ hiện có; cột "Mã đang làm" là quyết định; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Tám điểm cần duyệt**
+**Bảng 1 - Tám điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
@@ -33,7 +34,7 @@ Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" là chữ hiện có;
 | P-7 | Mục B.6 không có driver của PostgreSQL trong danh sách bên thứ ba | Dùng psycopg 3, licence LGPL-3.0. PSIM dùng nó như thư viện và không sửa mã, giống cách dùng pycrate ở mục B.6.4 | Khó, vì Procrastinate cũng cần psycopg |
 | P-8 | Không nêu cách cài bảng của Procrastinate | Chép lược đồ SQL của Procrastinate 3.12.0 (MIT) vào một migration, kèm lời licence. Bản Procrastinate được khoá đúng số đó; một test báo lỗi khi hai bên khác nhau | Dễ |
 
-Theo Bảng 1, hai điểm khó đổi là P-1 và P-7. Ba điểm P-2, P-3 và P-5 làm khác chữ của SAD, nên nếu được duyệt thì SAD cần một bản vá. Các điểm còn lại chỉ thêm chi tiết.
+Theo Bảng 1, hai điểm khó đổi là P-1 và P-7. Ba điểm P-2, P-3 và P-5 làm khác chữ của SAD, nên SAD được vá ở bản 1.2. Các điểm còn lại chỉ thêm chi tiết.
 
 Hình 1 vẽ luật import sau P-1. Cách đọc: mũi tên đi từ nơi import tới nơi được import.
 
@@ -65,10 +66,10 @@ Phần này nêu phương án đã xét cho hai điểm khó đổi, để Owner
 
 Bảng 2 cho thấy phương án nào cũng làm hệ thống lớn hơn mà không bỏ được ràng buộc ban đầu.
 
-## 4. Một đề nghị cho SAD
+## 4. Một đề nghị cho SAD, chưa được duyệt
 
-Mục Z.2.4 bắt một bước `NO_PACKET` hoặc `CIPHERED` có trường `reason`, nhưng cho phép giá trị `null`. Một lý do rỗng không giúp người xem. Mô hình hiện theo đúng Z.2.4. Tôi đề nghị bản SAD sau đòi một chuỗi có nội dung, trước khi có Evidence Pack đầu tiên ở R0-11.
+Mục Z.2.4 bắt một bước `NO_PACKET` hoặc `CIPHERED` có trường `reason`, nhưng cho phép giá trị `null`. Một lý do rỗng không giúp người xem. Mô hình hiện theo đúng Z.2.4. Tôi đề nghị bản SAD sau đòi một chuỗi có nội dung, trước khi có Evidence Pack đầu tiên ở R0-11. Đề nghị này không thuộc tám điểm đã duyệt, nên bản 1.2 chưa đổi Z.2.4.
 
 ## 5. Hệ quả
 
-Nếu Owner duyệt cả tám điểm, mã không đổi, và SAD cần vá ở B.4.2, B.4.3, B.5.5, B.6 và C.1.2. Nếu Owner chọn khác ở P-2 đến P-6 hoặc P-8, thay đổi nằm gọn trong một adapter hoặc một migration. Điểm P-1 nên được quyết trước R0-06, vì R0-06 viết use case cho nhiều context.
+Mã của R0-05 không đổi. SAD-PSIM-001 bản 1.2 vá các mục B.4.2, B.4.3, B.5.5, B.6.2 đến B.6.4 và C.1.2. R0-06 viết use case mới theo luật import ở Hình 1.
