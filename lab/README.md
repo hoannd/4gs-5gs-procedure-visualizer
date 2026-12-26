@@ -43,6 +43,8 @@ lab/run_lab.sh 4g /tmp/lab-4g       # or 5g
 
 The script starts the capture, then the core network, then the UE. It does the variants 1a, 3a, 4a and 2a in that order, and checks each one. The output directory gets the trace, its SHA-256, the logs, and `actions.txt` with the time of each action. The script returns 0 only if all the checks pass.
 
+To stop after variant 3a, set `LAB_STOP_AFTER=3a`. The trace then has the name `lab-<4g|5g>-3a.pcapng`. The traces in `test/golden/lab/` come from this command.
+
 ## Run a lab without SCTP in the kernel
 
 The cloud machine of Claude Code has a kernel without SCTP, and it cannot load modules or start a virtual machine with KVM. S1-MME and N2 need SCTP. For such a machine, `cloud/` builds a User-Mode Linux kernel with SCTP. It is a normal program, and it runs the same Compose files in a guest.
@@ -70,6 +72,7 @@ Table 2 shows that both labs work, but the simulated 4G radio is about 50 times 
 - **NAS has no ciphering.** EEA0 and NEA0 are first in the lists of the MME and the AMF. Integrity protection is on.
 - **SBI has no TLS**, and the network functions call each other directly. The default of Open5GS sends each call through an SCP, and then each message is in the trace two times.
 - **S6a and Gx use SCTP**, port 3868. This is the first choice of freeDiameter.
+- **The gNB has one change from the source.** UERANSIM has no inactivity timer, so the command `ue-release` starts variant 3a. Its cause is `user-inactivity` here, and `unspecified` in the original program. The tag of the image ends with `-psim1`.
 - **The eNB releases an idle UE after 10 seconds**, or after 1 second of radio time in User-Mode Linux (`LAB_ENB_INACTIVITY_MS`).
 
 These settings match the simple mode of `IMP-PSIM-001`, table 26. To test the decryption of NAS, put EEA2 or NEA2 first in the lists.

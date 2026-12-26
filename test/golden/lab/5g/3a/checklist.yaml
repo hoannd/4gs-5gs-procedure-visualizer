@@ -1,0 +1,147 @@
+# Checklist of the trace, for the tests of the dissection engine (R0-08).
+# A draft until a person reads the trace and confirms it. Then set status,
+# confirmed_by and confirmed_on. See docs/test/TST-PSIM-002.
+schema_version: 1
+trace: lab-5g-3a.pcapng
+status: draft
+prepared_by: Author Agent (Claude)
+confirmed_by: null
+confirmed_on: null
+frames: 867
+# "several": frames with two or more PDUs, and their number.
+protocols:
+  ngap:
+    count_field: ngap.procedureCode
+    frames: 16
+    pdus: 17
+    several: {"669": 2}
+  pfcp:
+    count_field: pfcp.msg_type
+    frames: 29
+    pdus: 29
+    several: {}
+  http2:
+    count_field: http2.type
+    frames: 471
+    pdus: 589
+    several:
+      {
+        "21": 3, "23": 2, "29": 2, "33": 2, "34": 2, "35": 2, "36": 2,
+        "75": 2, "77": 2, "88": 2, "89": 2, "117": 3, "119": 2,
+        "130": 2, "132": 2, "140": 2, "144": 2, "145": 2, "147": 2,
+        "149": 2, "150": 2, "151": 2, "152": 2, "153": 2, "194": 2,
+        "237": 2, "243": 2, "245": 2, "253": 2, "255": 2, "265": 2,
+        "267": 2, "279": 3, "281": 2, "294": 2, "297": 2, "301": 2,
+        "356": 2, "358": 4, "366": 2, "368": 2, "378": 2, "384": 3,
+        "387": 2, "394": 2, "399": 2, "403": 2, "408": 2, "411": 2,
+        "418": 3, "422": 2, "424": 2, "426": 2, "510": 2, "513": 2,
+        "516": 2, "525": 3, "527": 2, "535": 3, "538": 2, "542": 2,
+        "565": 2, "566": 2, "568": 2, "580": 2, "590": 2, "593": 2,
+        "596": 2, "608": 2, "630": 2, "637": 2, "639": 2, "643": 2,
+        "649": 2, "676": 3, "679": 2, "680": 2, "688": 2, "690": 3,
+        "708": 2, "717": 2, "719": 2, "735": 2, "737": 2, "756": 3,
+        "759": 2, "765": 2, "769": 2, "770": 2, "788": 2, "793": 2,
+        "796": 2, "801": 2, "806": 2, "809": 2, "812": 2, "815": 2,
+        "821": 2, "836": 2, "839": 2, "842": 2, "845": 2, "848": 2,
+        "853": 2, "856": 2, "859": 2
+      }
+# "step" is the step of SAD-PSIM-001, table D4-8. The list has the order of the steps.
+procedure:
+  variant: 5g/3a
+  messages:
+    - step: s2
+      frame: 820
+      from: gNB
+      to: AMF
+      message: UE Context Release Request
+      fields:
+        ngap.procedureCode: ["42"]
+        ngap.NGAP_PDU: ["0"]
+        ngap.AMF_UE_NGAP_ID: ["1"]
+        ngap.RAN_UE_NGAP_ID: ["1"]
+        ngap.pDUSessionID: ["1"]
+        ngap.radioNetwork: ["20"]
+    - step: s3
+      frame: 829
+      from: AMF
+      to: gNB
+      message: UE Context Release Command
+      fields:
+        ngap.procedureCode: ["41"]
+        ngap.NGAP_PDU: ["0"]
+        ngap.AMF_UE_NGAP_ID: ["1"]
+        ngap.RAN_UE_NGAP_ID: ["1"]
+        ngap.radioNetwork: ["20"]
+    - step: s5
+      frame: 830
+      from: gNB
+      to: AMF
+      message: UE Context Release Complete
+      fields:
+        ngap.procedureCode: ["41"]
+        ngap.NGAP_PDU: ["1"]
+        ngap.AMF_UE_NGAP_ID: ["1"]
+        ngap.RAN_UE_NGAP_ID: ["1"]
+    - step: s6
+      frame: 821
+      from: AMF
+      to: SMF
+      message: "Nsmf_PDUSession_UpdateSMContext, request (HEADERS and DATA)"
+      fields:
+        http2.type: ["1", "0"]
+        http2.streamid: ["5", "5"]
+        http2.headers.method: ["POST"]
+        http2.headers.path: ["/nsmf-pdusession/v1/sm-contexts/1/modify"]
+        json.path_with_value:
+          - "/ueLocation/nrLocation/tai/plmnId/mcc:001"
+          - "/ueLocation/nrLocation/tai/plmnId/mnc:01"
+          - "/ueLocation/nrLocation/tai/tac:000001"
+          - "/ueLocation/nrLocation/ncgi/plmnId/mcc:001"
+          - "/ueLocation/nrLocation/ncgi/plmnId/mnc:01"
+          - "/ueLocation/nrLocation/ncgi/nrCellId:000000010"
+          - "/ueLocation/nrLocation/ueLocationTimestamp:2026-12-25T12:07:00.684223Z"
+          - "/ueTimeZone:+00:00"
+          - "/upCnxState:DEACTIVATED"
+          - "/ngApCause/group:1"
+          - "/ngApCause/value:20"
+    - step: s7
+      frame: 823
+      from: SMF
+      to: UPF
+      message: PFCP Session Modification Request
+      fields:
+        pfcp.msg_type: ["52"]
+        pfcp.seid: ["0x0000000000000005"]
+        pfcp.seqno: ["7"]
+        pfcp.far_id: ["1"]
+        pfcp.apply_action.buff: ["True"]
+        pfcp.apply_action.forw: ["False"]
+        pfcp.apply_action.nocp: ["True"]
+    - step: s7
+      frame: 824
+      from: UPF
+      to: SMF
+      message: PFCP Session Modification Response
+      fields:
+        pfcp.msg_type: ["53"]
+        pfcp.seid: ["0x000000000000000e"]
+        pfcp.seqno: ["7"]
+        pfcp.cause: ["1"]
+    - step: s8
+      frame: 825
+      from: SMF
+      to: AMF
+      message: "Nsmf_PDUSession_UpdateSMContext, response (HEADERS)"
+      fields:
+        http2.type: ["1"]
+        http2.streamid: ["5"]
+        http2.headers.status: ["200"]
+    - step: s8
+      frame: 827
+      from: SMF
+      to: AMF
+      message: "Nsmf_PDUSession_UpdateSMContext, response (DATA)"
+      fields:
+        http2.type: ["0"]
+        http2.streamid: ["5"]
+        json.path_with_value: ["/upCnxState:DEACTIVATED"]

@@ -1,0 +1,87 @@
+# Checklist of the trace, for the tests of the dissection engine (R0-08).
+# A draft until a person reads the trace and confirms it. Then set status,
+# confirmed_by and confirmed_on. See docs/test/TST-PSIM-002.
+schema_version: 1
+trace: lab-4g-3a.pcapng
+status: draft
+prepared_by: Author Agent (Claude)
+confirmed_by: null
+confirmed_on: null
+frames: 410
+# "several": frames with two or more PDUs, and their number.
+protocols:
+  s1ap:
+    count_field: s1ap.procedureCode
+    frames: 18
+    pdus: 18
+    several: {}
+  gtpv2:
+    count_field: gtpv2.message_type
+    frames: 8
+    pdus: 8
+    several: {}
+  diameter:
+    count_field: diameter.cmd.code
+    frames: 30
+    pdus: 30
+    several: {}
+  pfcp:
+    count_field: pfcp.msg_type
+    frames: 119
+    pdus: 119
+    several: {}
+# "step" is the step of SAD-PSIM-001, section D.1.8. The list has the order of the steps.
+procedure:
+  variant: 4g/3a
+  messages:
+    - step: s2
+      frame: 371
+      from: eNB
+      to: MME
+      message: UE Context Release Request
+      fields:
+        s1ap.procedureCode: ["18"]
+        s1ap.S1AP_PDU: ["0"]
+        s1ap.MME_UE_S1AP_ID: ["1"]
+        s1ap.ENB_UE_S1AP_ID: ["1"]
+        s1ap.radioNetwork: ["20"]
+    - step: s3
+      frame: 372
+      from: MME
+      to: SGW-C
+      message: Release Access Bearers Request
+      fields:
+        gtpv2.message_type: ["170"]
+        gtpv2.teid: ["0x00000008"]
+        gtpv2.seq: ["0x000003"]
+    - step: s4
+      frame: 375
+      from: SGW-C
+      to: MME
+      message: Release Access Bearers Response
+      fields:
+        gtpv2.message_type: ["171"]
+        gtpv2.teid: ["0x00000008"]
+        gtpv2.seq: ["0x000003"]
+        gtpv2.cause: ["16"]
+    - step: s6
+      frame: 376
+      from: MME
+      to: eNB
+      message: UE Context Release Command
+      fields:
+        s1ap.procedureCode: ["23"]
+        s1ap.S1AP_PDU: ["0"]
+        s1ap.MME_UE_S1AP_ID: ["1", "1"]
+        s1ap.ENB_UE_S1AP_ID: ["1", "1"]
+        s1ap.radioNetwork: ["20"]
+    - step: s8
+      frame: 377
+      from: eNB
+      to: MME
+      message: UE Context Release Complete
+      fields:
+        s1ap.procedureCode: ["23"]
+        s1ap.S1AP_PDU: ["1"]
+        s1ap.MME_UE_S1AP_ID: ["1"]
+        s1ap.ENB_UE_S1AP_ID: ["1"]

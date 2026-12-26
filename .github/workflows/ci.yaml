@@ -167,6 +167,7 @@ jobs:
       - run: make image-worker-dev
       - run: make doctor
       - run: make field-check
+      - run: make trace-check
 
   scan-deps:
     name: scan-deps
