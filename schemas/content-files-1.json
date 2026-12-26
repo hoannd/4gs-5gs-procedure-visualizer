@@ -1,0 +1,973 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://psim.example/schemas/content-files-1.json",
+  "$defs": {
+    "DisplayedState": {
+      "additionalProperties": false,
+      "description": "How the UE looks in one state.",
+      "properties": {
+        "label": {
+          "oneOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "required": [
+                "vi"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "color": {
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "type": "string"
+        },
+        "shape": {
+          "$ref": "#/$defs/StateShape"
+        },
+        "when": {
+          "additionalProperties": {
+            "$ref": "#/$defs/UEState"
+          },
+          "minProperties": 1,
+          "propertyNames": {
+            "enum": [
+              "4g",
+              "5g"
+            ]
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "label",
+        "color",
+        "shape",
+        "when"
+      ],
+      "title": "DisplayedState",
+      "type": "object"
+    },
+    "Grid": {
+      "additionalProperties": false,
+      "description": "Size of the map in cells.",
+      "properties": {
+        "cols": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "rows": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "cols",
+        "rows"
+      ],
+      "title": "Grid",
+      "type": "object"
+    },
+    "Hotspot": {
+      "additionalProperties": false,
+      "description": "Place where a person opens a case.",
+      "oneOf": [
+        {
+          "required": [
+            "at"
+          ]
+        },
+        {
+          "required": [
+            "path"
+          ]
+        }
+      ],
+      "properties": {
+        "case": {
+          "maximum": 11,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "label": {
+          "oneOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "required": [
+                "vi"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "at": {
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "type": "string"
+        },
+        "path": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_-]*$",
+            "type": "string"
+          },
+          "minItems": 2,
+          "type": "array"
+        }
+      },
+      "required": [
+        "case",
+        "label"
+      ],
+      "title": "Hotspot",
+      "type": "object"
+    },
+    "InterfaceRule": {
+      "additionalProperties": false,
+      "description": "Node types that an interface joins (table C5-6).",
+      "oneOf": [
+        {
+          "required": [
+            "between"
+          ]
+        },
+        {
+          "required": [
+            "among"
+          ]
+        }
+      ],
+      "properties": {
+        "interface": {
+          "type": "string"
+        },
+        "between": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "pattern": "^[a-z][a-z0-9_-]*$",
+                "type": "string"
+              },
+              {
+                "pattern": "^[a-z][a-z0-9_-]*$",
+                "type": "string"
+              }
+            ],
+            "type": "array"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "among": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_-]*$",
+            "type": "string"
+          },
+          "minItems": 2,
+          "type": "array"
+        }
+      },
+      "required": [
+        "interface"
+      ],
+      "title": "InterfaceRule",
+      "type": "object"
+    },
+    "interfaces_yaml": {
+      "additionalProperties": false,
+      "description": "The file `content/adapters/interfaces.yaml`.",
+      "properties": {
+        "interfaces": {
+          "items": {
+            "$ref": "#/$defs/InterfaceRule"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "interfaces"
+      ],
+      "title": "InterfaceRules",
+      "type": "object"
+    },
+    "JourneyStage": {
+      "additionalProperties": false,
+      "description": "One stage of the story. A case may occur more than once.",
+      "properties": {
+        "case": {
+          "maximum": 11,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "variants": {
+          "additionalProperties": {
+            "items": {
+              "pattern": "^(4g|5g)/([1-9]|1[01])[a-d]$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "propertyNames": {
+            "enum": [
+              "4g",
+              "5g"
+            ]
+          },
+          "type": "object"
+        },
+        "note": {
+          "oneOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "required": [
+                "vi"
+              ],
+              "type": "object"
+            }
+          ]
+        }
+      },
+      "required": [
+        "case"
+      ],
+      "title": "JourneyStage",
+      "type": "object"
+    },
+    "Lifeline": {
+      "additionalProperties": false,
+      "description": "One kind of node, with the type that the Topology Map uses.",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "type": {
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "type": "string"
+        },
+        "group": {
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "type",
+        "group"
+      ],
+      "title": "Lifeline",
+      "type": "object"
+    },
+    "LifelineGroup": {
+      "additionalProperties": false,
+      "description": "Frame around several lifelines.",
+      "properties": {
+        "label": {
+          "oneOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "required": [
+                "vi"
+              ],
+              "type": "object"
+            }
+          ]
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "title": "LifelineGroup",
+      "type": "object"
+    },
+    "LifelineRole": {
+      "additionalProperties": false,
+      "description": "Lifeline that occurs twice in a screen, such as source and target.",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "base": {
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "base"
+      ],
+      "title": "LifelineRole",
+      "type": "object"
+    },
+    "lifelines_yaml": {
+      "additionalProperties": false,
+      "description": "The file `lifelines.yaml`.",
+      "properties": {
+        "lifelines": {
+          "additionalProperties": false,
+          "minProperties": 1,
+          "patternProperties": {
+            "^[a-z][a-z0-9_-]*$": {
+              "$ref": "#/$defs/Lifeline"
+            }
+          },
+          "type": "object"
+        },
+        "roles": {
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[a-z][a-z0-9_-]*$": {
+              "$ref": "#/$defs/LifelineRole"
+            }
+          },
+          "type": "object"
+        },
+        "groups": {
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[a-z][a-z0-9_-]*$": {
+              "$ref": "#/$defs/LifelineGroup"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "lifelines",
+        "groups"
+      ],
+      "title": "LifelinesFile",
+      "type": "object"
+    },
+    "MapArea": {
+      "additionalProperties": false,
+      "description": "Rectangle on the map: left, top, right and bottom.",
+      "properties": {
+        "key": {
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "type": "string"
+        },
+        "label": {
+          "oneOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "required": [
+                "vi"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "cells": {
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "minimum": 0,
+              "type": "integer"
+            }
+          ],
+          "type": "array"
+        },
+        "parent": {
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "label",
+        "cells"
+      ],
+      "title": "MapArea",
+      "type": "object"
+    },
+    "MapLink": {
+      "additionalProperties": false,
+      "description": "Line between two nodes.",
+      "properties": {
+        "from": {
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "type": "string"
+        },
+        "to": {
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "type": "string"
+        },
+        "interface": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "from",
+        "to",
+        "interface"
+      ],
+      "title": "MapLink",
+      "type": "object"
+    },
+    "MapNode": {
+      "additionalProperties": false,
+      "description": "Node on the map.",
+      "properties": {
+        "key": {
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "type": "string"
+        },
+        "lifeline": {
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "type": "string"
+        },
+        "label": {
+          "oneOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "required": [
+                "vi"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "at": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "minimum": 0,
+              "type": "integer"
+            }
+          ],
+          "type": "array"
+        },
+        "area": {
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "lifeline",
+        "label",
+        "at"
+      ],
+      "title": "MapNode",
+      "type": "object"
+    },
+    "MapPoint": {
+      "additionalProperties": false,
+      "description": "Place on a path that is not a node.",
+      "properties": {
+        "key": {
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "type": "string"
+        },
+        "at": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "minimum": 0,
+              "type": "integer"
+            }
+          ],
+          "type": "array"
+        }
+      },
+      "required": [
+        "key",
+        "at"
+      ],
+      "title": "MapPoint",
+      "type": "object"
+    },
+    "MapUE": {
+      "additionalProperties": false,
+      "description": "The UE of the story.",
+      "properties": {
+        "start": {
+          "$ref": "#/$defs/UEStart"
+        },
+        "tai_list": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_-]*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "start",
+        "tai_list"
+      ],
+      "title": "MapUE",
+      "type": "object"
+    },
+    "pack_yaml": {
+      "additionalProperties": false,
+      "description": "The file `pack.yaml` of the core pack (D.1.1).\n\n`schema_version` is the version of all files that a person writes.",
+      "properties": {
+        "pack": {
+          "pattern": "^[a-z][a-z0-9]*$",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "baseline_release": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "languages": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "pack",
+        "schema_version",
+        "baseline_release",
+        "languages"
+      ],
+      "title": "PackManifest",
+      "type": "object"
+    },
+    "StateShape": {
+      "description": "Shape of the UE symbol, so that color is not the only sign.",
+      "enum": [
+        "dashed_outline",
+        "solid_wave",
+        "solid",
+        "half_wave"
+      ],
+      "title": "StateShape",
+      "type": "string"
+    },
+    "states_yaml": {
+      "additionalProperties": false,
+      "description": "The file `states.yaml`.",
+      "properties": {
+        "states": {
+          "additionalProperties": false,
+          "minProperties": 1,
+          "patternProperties": {
+            "^[a-z][a-z0-9_-]*$": {
+              "$ref": "#/$defs/DisplayedState"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "states"
+      ],
+      "title": "StatesFile",
+      "type": "object"
+    },
+    "StoryCase": {
+      "additionalProperties": false,
+      "description": "One case of the story.",
+      "properties": {
+        "no": {
+          "maximum": 11,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "title": {
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "required": [
+                  "vi"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "required": [
+            "4g",
+            "5g"
+          ],
+          "type": "object"
+        },
+        "story": {
+          "oneOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "required": [
+                "vi"
+              ],
+              "type": "object"
+            }
+          ]
+        }
+      },
+      "required": [
+        "no",
+        "title",
+        "story"
+      ],
+      "title": "StoryCase",
+      "type": "object"
+    },
+    "StoryException": {
+      "additionalProperties": false,
+      "description": "Variant that leaves the graph of states, with the reason.",
+      "properties": {
+        "variant": {
+          "pattern": "^(4g|5g)/([1-9]|1[01])[a-d]$",
+          "type": "string"
+        },
+        "reason": {
+          "oneOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "required": [
+                "vi"
+              ],
+              "type": "object"
+            }
+          ]
+        }
+      },
+      "required": [
+        "variant",
+        "reason"
+      ],
+      "title": "StoryException",
+      "type": "object"
+    },
+    "story_yaml": {
+      "additionalProperties": false,
+      "description": "The file `story.yaml`.",
+      "properties": {
+        "cases": {
+          "items": {
+            "$ref": "#/$defs/StoryCase"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "journey": {
+          "items": {
+            "$ref": "#/$defs/JourneyStage"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "exceptions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/StoryException"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "cases",
+        "journey"
+      ],
+      "title": "StoryFile",
+      "type": "object"
+    },
+    "topology_yaml": {
+      "additionalProperties": false,
+      "description": "The file `topology-4g.yaml` or `topology-5g.yaml`.\n\nThis is the map of the story, not the Topology Map of a trace.",
+      "properties": {
+        "generation": {
+          "enum": [
+            "4g",
+            "5g"
+          ],
+          "type": "string"
+        },
+        "grid": {
+          "$ref": "#/$defs/Grid"
+        },
+        "areas": {
+          "items": {
+            "$ref": "#/$defs/MapArea"
+          },
+          "type": "array"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/MapNode"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "points": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/MapPoint"
+          },
+          "type": "array"
+        },
+        "links": {
+          "items": {
+            "$ref": "#/$defs/MapLink"
+          },
+          "type": "array"
+        },
+        "ue": {
+          "$ref": "#/$defs/MapUE"
+        },
+        "hotspots": {
+          "items": {
+            "$ref": "#/$defs/Hotspot"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "generation",
+        "grid",
+        "areas",
+        "nodes",
+        "links",
+        "ue",
+        "hotspots"
+      ],
+      "title": "TopologyFile",
+      "type": "object"
+    },
+    "UEStart": {
+      "additionalProperties": false,
+      "description": "Where the story starts.",
+      "properties": {
+        "at": {
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/UEState"
+        }
+      },
+      "required": [
+        "at",
+        "state"
+      ],
+      "title": "UEStart",
+      "type": "object"
+    },
+    "UEState": {
+      "additionalProperties": false,
+      "description": "Values of the state of a UE (table D1-6). One value or more.",
+      "minProperties": 1,
+      "properties": {
+        "emm": {
+          "enum": [
+            "EMM-DEREGISTERED",
+            "EMM-REGISTERED"
+          ],
+          "type": "string"
+        },
+        "ecm": {
+          "enum": [
+            "ECM-IDLE",
+            "ECM-CONNECTED"
+          ],
+          "type": "string"
+        },
+        "rm": {
+          "enum": [
+            "RM-DEREGISTERED",
+            "RM-REGISTERED"
+          ],
+          "type": "string"
+        },
+        "cm": {
+          "enum": [
+            "CM-IDLE",
+            "CM-CONNECTED"
+          ],
+          "type": "string"
+        },
+        "rrc": {
+          "enum": [
+            "RRC-IDLE",
+            "RRC-CONNECTED",
+            "RRC_IDLE",
+            "RRC_INACTIVE",
+            "RRC_CONNECTED"
+          ],
+          "type": "string"
+        }
+      },
+      "title": "UEState",
+      "type": "object"
+    },
+    "Verification": {
+      "additionalProperties": false,
+      "description": "Proof that a person compared one step with the spec (D.6.4).",
+      "properties": {
+        "step": {
+          "pattern": "^(4g|5g)/([1-9]|1[01])[a-d]/[a-z][a-z0-9_]*/s[0-9]+[a-z]?$",
+          "type": "string"
+        },
+        "step_hash": {
+          "pattern": "^[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "spec": {
+          "$ref": "#/$defs/VerifiedSpec"
+        },
+        "verified_by": {
+          "type": "string"
+        },
+        "verified_on": {
+          "format": "date",
+          "type": "string"
+        },
+        "note": {
+          "oneOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "required": [
+                "vi"
+              ],
+              "type": "object"
+            }
+          ]
+        }
+      },
+      "required": [
+        "step",
+        "step_hash",
+        "spec",
+        "verified_by",
+        "verified_on"
+      ],
+      "title": "Verification",
+      "type": "object"
+    },
+    "verification_yaml": {
+      "description": "The file `verification.yaml`.",
+      "items": {
+        "$ref": "#/$defs/Verification"
+      },
+      "title": "VerificationFile",
+      "type": "array"
+    },
+    "VerifiedSpec": {
+      "additionalProperties": false,
+      "description": "Exact place that a person opened.",
+      "properties": {
+        "doc": {
+          "pattern": "^TS [0-9]{2}\\.[0-9]{3}$",
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "clause": {
+          "type": "string"
+        },
+        "step": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "doc",
+        "version",
+        "clause"
+      ],
+      "title": "VerifiedSpec",
+      "type": "object"
+    }
+  }
+}

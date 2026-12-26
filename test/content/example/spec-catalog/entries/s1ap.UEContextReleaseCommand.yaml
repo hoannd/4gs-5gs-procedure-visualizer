@@ -1,0 +1,18 @@
+# Example only: a person must compare the IEs with the spec.
+schema_version: 1
+spec_key: s1ap.UEContextReleaseCommand
+protocol: s1ap
+name: UE CONTEXT RELEASE COMMAND
+release: Rel-19
+direction: MME to eNB
+source: {doc: TS 36.413, version: 19.0.0, kind: manual}
+ies:
+  - id: Cause
+    name: Cause
+    presence: M
+    attrs: {ie_id: 2}
+    field_hints: [s1ap.radioNetwork, s1ap.transport, s1ap.nas, s1ap.protocol, s1ap.misc]
+generated:
+  tool_rev: manual
+  at: '2026-12-25T00:00:00Z'
+  reviewed: false

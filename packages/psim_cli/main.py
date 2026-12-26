@@ -1,25 +1,26 @@
-"""Entry point of the command line program `psim`."""
+"""Entry point of the program `psim`."""
 
 import sys
 
 import typer
 
-from psim_cli import stage_commands
+from psim_cli import scenario_commands, spec_commands, stage_commands
 from psim_core.model.errors import PsimError
 
-# Without the option, Typer shows the local variables of a failure, and they
-# can hold subscriber data.
+# A traceback with local values can show subscriber data.
 app = typer.Typer(
-    name="psim",
-    help="Turn the trace of a 4G or 5GS network into evidence.",
+    help="Tools and pipeline stages of PSIM.",
     no_args_is_help=True,
+    add_completion=False,
     pretty_exceptions_enable=False,
 )
 stage_commands.add_commands(app)
+app.add_typer(scenario_commands.app, name="scenario")
+app.add_typer(spec_commands.app, name="spec")
 
 
 def main() -> None:
-    """Run the program. The exit code is 1 for a failure, 2 for wrong usage."""
+    """Run a command. The exit code is 1 for a fault, 2 for wrong usage."""
     try:
         app()
     except PsimError as err:

@@ -1,0 +1,6 @@
+- step: 4g/3a/main/s3
+  step_hash: 4d928d7a0516
+  spec: {doc: TS 23.401, version: 19.2.0, clause: 5.3.5, step: 2}
+  verified_by: admin
+  verified_on: "2027-01-12"
+  note: Khớp. Spec ghi thêm điều kiện về abnormal release, không áp dụng cho biến thể này.

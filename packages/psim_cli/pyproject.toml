@@ -9,12 +9,7 @@ name = "psim-cli"
 version = "0.0.0"
 description = "Command line program psim"
 requires-python = ">=3.14"
-dependencies = [
-    "psim-adapters",
-    "psim-core",
-    "ruamel-yaml>=0.19.1,<0.20",
-    "typer>=0.29.5,<0.30",
-]
+dependencies = ["psim-adapters", "psim-core", "typer==0.29.5"]
 
 [project.scripts]
 psim = "psim_cli.main:main"

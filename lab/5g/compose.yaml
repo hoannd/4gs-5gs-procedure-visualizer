@@ -109,7 +109,7 @@ services:
     networks: {core: {ipv4_address: 10.50.0.5}}
 
   gnb:
-    image: psim-lab/ueransim:3.4.0
+    image: psim-lab/ueransim:3.4.0-psim1
     command: [nr-gnb, -c, /etc/lab/gnb.yaml]
     volumes: [./config:/etc/lab:ro]
     restart: on-failure
@@ -119,7 +119,7 @@ services:
       radio: {ipv4_address: 10.50.2.30}
 
   ue:
-    image: psim-lab/ueransim:3.4.0
+    image: psim-lab/ueransim:3.4.0-psim1
     profiles: [ue]
     command: [nr-ue, -c, /etc/lab/ue.yaml]
     volumes: [./config:/etc/lab:ro]

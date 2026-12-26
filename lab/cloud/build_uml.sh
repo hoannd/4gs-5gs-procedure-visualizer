@@ -29,7 +29,7 @@ if [[ ! -x $cache/linux-uml ]]; then
 fi
 
 if [[ ! -f $cache/disk.img ]]; then
-  images=(psim-lab/open5gs:2.8.0 psim-lab/ueransim:3.4.0
+  images=(psim-lab/open5gs:2.8.0 psim-lab/ueransim:3.4.0-psim1
     psim-lab/srsran-4g:26.10 psim-lab/capture:0.1.0 mongo:8.0.40)
   missing=()
   for image in "${images[@]:0:4}"; do

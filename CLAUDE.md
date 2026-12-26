@@ -14,9 +14,11 @@ Tên và quy ước mã: docs/standards/, file NC-PSIM-001. Chỗ không theo qu
 - `make setup` cài mọi thứ. `make doctor` so bản đang có với bản pin.
 - `make image-worker-dev` build image có tshark và sharkd của bản pin, khoảng 5 phút lần đầu. `make doctor` cần image này.
 - `make field-check`: so tshark của bản pin với SAD. `ARGS="<giao thức hoặc field>"` in riêng phần đó.
+- `make trace-check`: so trace lab với phiếu và bảng kiểm, cần image như trên.
 - `make check`: format, lint, kiểu, luật import, test đơn vị. Chạy trước khi báo xong.
 - Lệnh chưa có thì báo lỗi kèm mã work package sẽ tạo ra nó. `make help` liệt kê lệnh đã có.
 - `make test-database`: migration, catalog và hàng đợi job trên PostgreSQL, cần Docker. `make schemas`: sinh lại `schemas/` từ model.
+- `make content-build`: kiểm và build `content/`. `CONTENT=test/content/example` build ví dụ của SAD. Xem thử: `uv run psim scenario preview 4g/3a`.
 - `make test-component`: test adapter trong image worker. `make test-golden`: hồi quy pipeline.
 - `uv run psim --help`: chín lệnh stage. Lệnh chưa có thì báo mã work package sẽ tạo ra nó.
 - Chạy một test: `uv run pytest <đường dẫn>::<tên test>`.

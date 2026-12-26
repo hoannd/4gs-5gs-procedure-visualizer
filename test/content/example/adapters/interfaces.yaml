@@ -1,0 +1,5 @@
+interfaces:
+  - {interface: Uu, between: [[ue, enb]]}
+  - {interface: S1-MME, between: [[enb, mme]]}
+  - {interface: S11, between: [[mme, sgw]]}
+  - {interface: X2, between: [[enb, enb]]}

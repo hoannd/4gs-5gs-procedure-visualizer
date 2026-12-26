@@ -1,0 +1,8 @@
+adapter: nas-eps
+transport: nested
+detect: nas-eps
+message:
+  key: [nas-eps.nas_msg_emm_type]
+  types:
+    "69": {type: nas-eps.DetachRequest, kind: request}
+ids: {}

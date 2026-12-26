@@ -62,3 +62,13 @@ def get_message_detail_path(
 def get_pack_directory(pack_id: str) -> PurePosixPath:
     """Return the directory of one Evidence Pack."""
     return PurePosixPath("packs", pack_id)
+
+
+def get_scenario_directory(content_rev: str) -> PurePosixPath:
+    """Return the directory of the built scenarios of one revision."""
+    return PurePosixPath("publish", "scenario", content_rev)
+
+
+def get_spec_directory(content_rev: str) -> PurePosixPath:
+    """Return the directory of the built Spec Entries of one revision."""
+    return PurePosixPath("publish", "spec", content_rev)

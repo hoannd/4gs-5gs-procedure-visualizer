@@ -1,0 +1,31 @@
+adapter: s1ap
+transport: sctp
+detect: s1ap                      # tên trong frame.protocols
+message:
+  key: [s1ap.procedureCode, s1ap.S1AP_PDU]   # S1AP_PDU: 0 initiating, 1 successful, 2 unsuccessful
+  types:
+    "12,0": {type: s1ap.InitialUEMessage,             kind: indication}
+    "11,0": {type: s1ap.DownlinkNASTransport,          kind: indication}
+    "13,0": {type: s1ap.UplinkNASTransport,            kind: indication}
+    "9,0":  {type: s1ap.InitialContextSetupRequest,    kind: request}
+    "9,1":  {type: s1ap.InitialContextSetupResponse,   kind: response}
+    "9,2":  {type: s1ap.InitialContextSetupFailure,    kind: reject}
+    "18,0": {type: s1ap.UEContextReleaseRequest,       kind: indication}
+    "23,0": {type: s1ap.UEContextReleaseCommand,       kind: request}
+    "23,1": {type: s1ap.UEContextReleaseComplete,      kind: response}
+    "2,0":  {type: s1ap.HandoverNotify,                kind: indication}
+ids:
+  mme_ue_s1ap_id: s1ap.MME_UE_S1AP_ID
+  enb_ue_s1ap_id: s1ap.ENB_UE_S1AP_ID
+  m_tmsi:         s1ap.m_TMSI
+  s1u_teid:       {field: s1ap.gTP_TEID, with: s1ap.transportLayerAddressIPv4}
+cause:
+  fields: [s1ap.radioNetwork, s1ap.transport, s1ap.nas, s1ap.protocol, s1ap.misc]
+attrs:
+  handover_type:   s1ap.HandoverType
+  rrc_est_cause:   s1ap.RRC_Establishment_Cause
+nested:
+  - {field: s1ap.NAS_PDU, adapter: nas-eps}
+direction:
+  uplink:   ["12,0", "13,0"]      # dùng cho NAS bên trong
+  downlink: ["11,0", "9,0"]

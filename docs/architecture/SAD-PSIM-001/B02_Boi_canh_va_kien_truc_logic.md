@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Bối cảnh và kiến trúc logic |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Approved |
 | Date | 2026-12-25 |
 | Classification | Internal |
@@ -32,6 +32,7 @@
 | 0.2 | 2026-12-25 | Author Agent (Claude) | Vai Reviewer là đúng một admin; đầu ra của S2 là báo cáo Probe | D-5; D-2: K-03 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản khi phê duyệt; nội dung part này không đổi | Owner approval 2026-12-25 | Platform Architect (Hoan) |
 | 1.1 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | QD-1 đến QD-13 | Platform Architect (Hoan) |
+| 1.2 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-001 | Platform Architect (Hoan) |
 
 ---
 ## B.2 Bối cảnh hệ thống

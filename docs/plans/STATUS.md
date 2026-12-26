@@ -11,13 +11,13 @@ Bảng 1 có mười chín dòng của R0. Cột "Trạng thái" nhận một tr
 | R0-01 Khởi tạo repo (`PSIM-9`) | Xong | `build/PSIM-9-add-repo-skeleton` | 1 | — | 0 |
 | R0-02 Bản pin và image (`PSIM-10`) | Xong | `build/PSIM-10-add-wireshark-image` | 1 | — | 0 |
 | R0-03 Kiểm lại field trên bản pin (`PSIM-11`) | Xong | `feat/PSIM-11-add-field-check` | 1 | — | 0 |
-| R0-04 Trace lab 3a (`PSIM-12`) | Chưa bắt đầu | — | — | — | — |
+| R0-04 Trace lab 3a (`PSIM-12`) | Xong; bảng kiểm chờ Owner xác nhận | `test/PSIM-12-add-trace-3a` | 1 | — | 0 |
 | R0-05 Model và khung hexagonal (`PSIM-13`) | Xong | `feat/PSIM-13-add-domain-model` | 1 | — | 0 |
 | R0-06 Khung pipeline (`PSIM-14`) | Xong | `feat/PSIM-14-add-pipeline-frame` | 1 | — | 0 |
 | R0-07 S1 Ingest và S2 Probe (`PSIM-15`) | Chưa bắt đầu | — | — | — | — |
 | R0-08 Dissection engine (`PSIM-16`) | Chưa bắt đầu | — | — | — | — |
 | R0-09 Adapter của 3a (`PSIM-17`) | Chưa bắt đầu | — | — | — | — |
-| R0-10a Công cụ của DSL (`PSIM-18`) | Chưa bắt đầu | — | — | — | — |
+| R0-10a Công cụ của DSL (`PSIM-18`) | Xong | `feat/PSIM-18-add-dsl-tools` | 1 | — | 0 |
 | R0-10b Nội dung của 3a (`PSIM-19`) | Chưa bắt đầu | — | — | — | — |
 | R0-11 S5, S6, bind và xuất bản (`PSIM-20`) | Chưa bắt đầu | — | — | — | — |
 | R0-12 Khung frontend (`PSIM-21`) | Chưa bắt đầu | — | — | — | — |

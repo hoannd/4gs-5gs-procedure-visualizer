@@ -2,9 +2,10 @@
 
 from pathlib import Path
 
-from ruamel.yaml import YAML
-from ruamel.yaml.error import YAMLError
-
+from psim_adapters.filesystem.filesystem_content_sources_adapter import (
+    parse_content,
+)
+from psim_core.authoring.source_document import ContentSyntaxError
 from psim_core.model.contract import Contract
 from psim_core.model.errors import InputDataError
 
@@ -17,11 +18,15 @@ def read_input_file[C: Contract](path: Path, contract: type[C]) -> C:
             contract. The message has no text of the file.
     """
     try:
-        document = YAML(typ="safe", pure=True).load(path.read_bytes())
+        document, _ = parse_content(path.read_bytes())
     except OSError as err:
         raise InputDataError(f"cannot read {path}: {err.strerror}") from err
-    except YAMLError, ValueError, RecursionError:
-        raise InputDataError(f"{path} is not a valid YAML file") from None
+    except ContentSyntaxError as err:
+        # Its text can show a value of the file, so give only the line.
+        raise InputDataError(
+            f"{path}:{err.line}: not valid YAML 1.2, or a value or an alias "
+            "that is not allowed"
+        ) from None
     try:
         return contract.from_document(document)
     except InputDataError as err:

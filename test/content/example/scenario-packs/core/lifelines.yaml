@@ -1,0 +1,18 @@
+lifelines:
+  ue:   {label: UE,    type: ue,   group: radio}
+  enb:  {label: eNB,   type: enb,  group: radio}
+  mme:  {label: MME,   type: mme,  group: epc}
+  sgw:  {label: S-GW,  type: sgw,  group: epc}
+  pgw:  {label: P-GW,  type: pgw,  group: epc}
+  hss:  {label: HSS,   type: hss,  group: subscriber}
+  pcrf: {label: PCRF,  type: pcrf, group: policy}
+roles:
+  source_enb: {label: Source eNB, base: enb}
+  target_enb: {label: Target eNB, base: enb}
+  old_mme:    {label: Old MME,    base: mme}
+  new_mme:    {label: New MME,    base: mme}
+groups:
+  radio:      {label: E-UTRAN}
+  epc:        {label: EPC}
+  subscriber: {label: Subscriber data}
+  policy:     {label: Policy}

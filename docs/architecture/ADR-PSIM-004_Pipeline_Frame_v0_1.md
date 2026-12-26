@@ -12,7 +12,7 @@
 
 ## 1. Bối cảnh
 
-R0-06 viết khung chạy chung của chín stage, theo chương C.1 của SAD-PSIM-001 bản 1.1. Khi viết mã, có sáu điểm mà SAD chưa nêu, hoặc nêu ở hai chỗ không khớp nhau. Tài liệu này ghi sáu điểm đó, để Owner duyệt hoặc đổi từng điểm.
+R0-06 viết khung chạy chung của chín stage, theo chương C.1 của SAD-PSIM-001 bản 1.2. Khi viết mã, có sáu điểm mà SAD chưa nêu, hoặc nêu ở hai chỗ không khớp nhau. Tài liệu này ghi sáu điểm đó, để Owner duyệt hoặc đổi từng điểm.
 
 Cách tìm ra sáu điểm: tôi viết mã theo đúng chữ của SAD, và ghi lại mỗi chỗ phải chọn. Mỗi lựa chọn đã có trong mã và có test. Không điểm nào được coi là chốt trước khi Owner duyệt.
 

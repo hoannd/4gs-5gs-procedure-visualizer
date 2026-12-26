@@ -1,0 +1,12 @@
+adapter: gtpv2
+transport: udp
+detect: gtpv2
+message:
+  key: [gtpv2.message_type]
+  types:
+    "170": {type: gtpv2.ReleaseAccessBearersRequest, kind: request}
+    "171": {type: gtpv2.ReleaseAccessBearersResponse, kind: response}
+ids: {}
+txn: [gtpv2.seq]
+cause:
+  fields: [gtpv2.cause]

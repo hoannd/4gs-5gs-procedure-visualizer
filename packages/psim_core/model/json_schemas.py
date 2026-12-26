@@ -1,8 +1,4 @@
-"""JSON Schema files of `schemas/`, made from the classes of the model.
-
-R0-05 covers the files that the pipeline reads and writes. R0-10a adds the
-files that a Content Author writes (Z.2.1, Z.2.6, Z.2.9 and Z.2.10).
-"""
+"""JSON Schema files of `schemas/`, made from the classes of the model."""
 
 import json
 from collections.abc import Mapping
@@ -11,11 +7,21 @@ from typing import Any, Final
 from pydantic import BaseModel
 from pydantic.json_schema import (
     GenerateJsonSchema,
+    JsonSchemaMode,
     JsonSchemaValue,
     models_json_schema,
 )
 from pydantic_core import core_schema
 
+from psim_core.model.content_files import (
+    InterfaceRules,
+    LifelinesFile,
+    PackManifest,
+    StatesFile,
+    StoryFile,
+    TopologyFile,
+    VerificationFile,
+)
 from psim_core.model.decode_manifest import DecodeManifest
 from psim_core.model.evidence_pack import (
     AnnotationsDocument,
@@ -33,6 +39,14 @@ from psim_core.model.run_records import (
     DetectionRun,
     RunRecord,
 )
+from psim_core.model.scenario import (
+    BuiltVariant,
+    ScenarioIndex,
+    ScenarioVariant,
+)
+from psim_core.model.signature import FailureSignatureFile, SignatureFile
+from psim_core.model.spec_entry import SpecEntry, SpecIndex
+from psim_core.model.spec_sources import SpecSources
 from psim_core.model.topology_map import TopologyMap
 
 _DIALECT: Final = "https://json-schema.org/draft/2020-12/schema"
@@ -45,6 +59,11 @@ _DOCUMENTS: Final[Mapping[str, type[BaseModel]]] = {
     "topology-map-1": TopologyMap,
     "protocol-adapter-1": ProtocolAdapter,
     "link-rules-1": LinkRules,
+    "scenario-variant-1": ScenarioVariant,
+    "spec-entry-1": SpecEntry,
+    "signature-family-1": SignatureFile,
+    "failure-signature-1": FailureSignatureFile,
+    "spec-sources-1": SpecSources,
 }
 
 # One schema file for several small files. Each has its own name in `$defs`.
@@ -60,6 +79,24 @@ _GROUPS: Final[Mapping[str, Mapping[str, type[BaseModel]]]] = {
         "run_json": RunRecord,
         "correlation_json": CorrelationRun,
         "detection_json": DetectionRun,
+    },
+    "content-files-1": {
+        "lifelines_yaml": LifelinesFile,
+        "topology_yaml": TopologyFile,
+        "story_yaml": StoryFile,
+        "states_yaml": StatesFile,
+        "verification_yaml": VerificationFile,
+        "pack_yaml": PackManifest,
+        "interfaces_yaml": InterfaceRules,
+    },
+}
+
+# The build writes these files, so the schema describes the written form.
+_BUILT_GROUPS: Final[Mapping[str, Mapping[str, type[BaseModel]]]] = {
+    "built-content-1": {
+        "variant_json": BuiltVariant,
+        "scenario_index_json": ScenarioIndex,
+        "spec_index_json": SpecIndex,
     },
 }
 
@@ -80,6 +117,13 @@ class _ContractJsonSchema(GenerateJsonSchema):
             del result["default"]
         return result
 
+    def dict_schema(self, schema: core_schema.DictSchema) -> JsonSchemaValue:
+        """Refuse a key that breaks the pattern of the keys."""
+        result = super().dict_schema(schema)
+        if "patternProperties" in result:
+            result["additionalProperties"] = False
+        return result
+
 
 def build_json_schemas() -> dict[str, dict[str, Any]]:
     """Return each JSON Schema by the name of its file."""
@@ -87,7 +131,14 @@ def build_json_schemas() -> dict[str, dict[str, Any]]:
         name: model.model_json_schema(schema_generator=_ContractJsonSchema)
         for name, model in _DOCUMENTS.items()
     }
-    schemas |= {name: _build_group(group) for name, group in _GROUPS.items()}
+    schemas |= {
+        name: _build_group(group, "validation")
+        for name, group in _GROUPS.items()
+    }
+    schemas |= {
+        name: _build_group(group, "serialization")
+        for name, group in _BUILT_GROUPS.items()
+    }
     return {
         f"{name}.json": {
             "$schema": _DIALECT,
@@ -98,9 +149,11 @@ def build_json_schemas() -> dict[str, dict[str, Any]]:
     }
 
 
-def _build_group(group: Mapping[str, type[BaseModel]]) -> dict[str, Any]:
+def _build_group(
+    group: Mapping[str, type[BaseModel]], mode: JsonSchemaMode
+) -> dict[str, Any]:
     _, schema = models_json_schema(
-        [(model, "validation") for model in group.values()],
+        [(model, mode) for model in group.values()],
         schema_generator=_ContractJsonSchema,
     )
     # The classes have Python names. The contract has the names of the files.

@@ -1,13 +1,12 @@
 """Run the examples of SAD-PSIM-001 on the model and on the JSON Schema.
 
-Tables Z2-4 and Z2-8 of the SAD list the examples. The rows on scenarios,
-signatures and other content files belong to R0-10a.
+Tables Z2-4 and Z2-8 of the SAD list the examples.
 """
 
 import copy
 import json
 from collections.abc import Callable, Iterator
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any, NamedTuple
 
 import jsonschema
@@ -30,11 +29,22 @@ from psim_core.model import (
     RunRecord,
     TopologyMap,
 )
+from psim_core.model.content_files import (
+    LifelinesFile,
+    StatesFile,
+    StoryFile,
+    TopologyFile,
+    VerificationFile,
+)
 from psim_core.model.json_schemas import build_json_schemas
+from psim_core.model.scenario import ScenarioVariant
+from psim_core.model.signature import FailureSignatureFile, SignatureFile
+from psim_core.model.spec_entry import SpecEntry
 from psim_core.test.sad_contract import (
     load_json_example,
     load_sad_schemas,
     load_yaml_example,
+    load_yaml_examples,
 )
 
 type Change = Callable[[Any], object]
@@ -109,6 +119,12 @@ RUN = {
     "stage_seconds": {"index": 12.5},
 }
 
+SIGNATURE_PARTS = {
+    "C07": ("signature_s1_release", "signature_composite"),
+    "Z03": ("signature_attach", "signature_pdu_session"),
+    "Z02": ("signature_detach",),
+}
+
 
 class Example(NamedTuple):
     """A valid document, its class and its schema."""
@@ -119,7 +135,87 @@ class Example(NamedTuple):
     document: Any
 
 
-EXAMPLES = {
+def _load_signatures() -> dict[str, Example]:
+    examples = {}
+    for part, names in SIGNATURE_PARTS.items():
+        documents = [
+            document
+            for document in load_yaml_examples(part, "family")
+            if "start" in document or "sequence" in document
+        ]
+        for name, document in zip(names, documents, strict=True):
+            examples[name] = Example(
+                SignatureFile, "signature-family-1.json", None, document
+            )
+    return examples
+
+
+def _load_failures() -> Any:
+    (document,) = (
+        document
+        for document in load_yaml_examples("C07", "family")
+        if "start" not in document and "sequence" not in document
+    )
+    return document
+
+
+def _load_topology() -> Any:
+    # The SAD prints the file in two pieces, in D.2.1 and D.2.4.
+    return load_yaml_example("D02", "generation") | load_yaml_example(
+        "D02", "hotspots"
+    )
+
+
+CONTENT_EXAMPLES = {
+    "scenario": Example(
+        ScenarioVariant,
+        "scenario-variant-1.json",
+        None,
+        load_yaml_example("D01", "variant"),
+    ),
+    "spec_entry": Example(
+        SpecEntry,
+        "spec-entry-1.json",
+        None,
+        load_json_example("Z02", "spec_key"),
+    ),
+    **_load_signatures(),
+    "failures": Example(
+        FailureSignatureFile,
+        "failure-signature-1.json",
+        None,
+        _load_failures(),
+    ),
+    "lifelines": Example(
+        LifelinesFile,
+        "content-files-1.json",
+        "lifelines_yaml",
+        load_yaml_example("D01", "roles"),
+    ),
+    "map": Example(
+        TopologyFile, "content-files-1.json", "topology_yaml", _load_topology()
+    ),
+    "story": Example(
+        StoryFile,
+        "content-files-1.json",
+        "story_yaml",
+        load_yaml_example("D02", "cases"),
+    ),
+    "states": Example(
+        StatesFile,
+        "content-files-1.json",
+        "states_yaml",
+        load_yaml_example("D02", "states"),
+    ),
+    "verification": Example(
+        VerificationFile,
+        "content-files-1.json",
+        "verification_yaml",
+        load_yaml_example("D06", "step_hash"),
+    ),
+}
+
+EXAMPLES = CONTENT_EXAMPLES | {
     "manifest": Example(
         DecodeManifest,
         "decode-manifest-1.json",
@@ -203,6 +299,11 @@ def _is_date_time(value: object) -> bool:
     return datetime.fromisoformat(value).tzinfo is not None
 
 
+@FORMATS.checks("date", raises=ValueError)
+def _is_date(value: object) -> bool:
+    return not isinstance(value, str) or bool(date.fromisoformat(value))
+
+
 def _make_validator(
     schema: dict[str, Any], definition: str | None
 ) -> jsonschema.Draft202012Validator:
@@ -264,6 +365,78 @@ def test_given_valid_example_when_written_then_file_is_valid(
 @pytest.mark.parametrize(
     ("name", "change"),
     [
+        pytest.param(
+            "scenario",
+            lambda d: d["screens"][0]["steps"][1].pop("match"),
+            id="z2_4_row_02_message_without_match",
+        ),
+        pytest.param(
+            "scenario",
+            lambda d: d["screens"][0]["steps"][1].update(observable=False),
+            id="z2_4_row_03_unobservable_with_match",
+        ),
+        pytest.param(
+            "scenario",
+            lambda d: d.update(variant="4g/12a"),
+            id="z2_4_row_04_wrong_variant",
+        ),
+        pytest.param(
+            "signature_s1_release",
+            lambda d: d.update(start=d["start"]["any"]),
+            id="z2_8_row_17_start_is_a_list",
+        ),
+        pytest.param(
+            "signature_s1_release",
+            lambda d: d.update(
+                sequence=[
+                    {"ref": "a", "family": "4g/tau"},
+                    {"ref": "b", "family": "4g/s1-release"},
+                ]
+            ),
+            id="z2_8_row_18_start_and_sequence",
+        ),
+        pytest.param(
+            "signature_s1_release",
+            lambda d: d["variants"][0]["when"][0].update(
+                weigth=d["variants"][0]["when"][0].pop("weight")
+            ),
+            id="z2_8_row_19_weight_misspelled",
+        ),
+        pytest.param(
+            "failures",
+            lambda d: d["failures"][2]["when"]["any"][0].pop("limit"),
+            id="z2_8_row_21_timeout_without_limit",
+        ),
+        pytest.param(
+            "map",
+            lambda d: d["hotspots"][0].update(path=["enb1", "enb2"]),
+            id="z2_8_row_24_hotspot_with_at_and_path",
+        ),
+        pytest.param(
+            "verification",
+            lambda d: d[0].pop("step_hash"),
+            id="z2_8_row_28_no_step_hash",
+        ),
+        pytest.param(
+            "verification",
+            lambda d: d[0]["spec"].update(clause=5.3),
+            id="z2_8_row_29_clause_is_a_number",
+        ),
+        pytest.param(
+            "spec_entry",
+            lambda d: d["ies"][0].update(presence="mandatory"),
+            id="spec_entry_with_unknown_presence",
+        ),
+        pytest.param(
+            "states",
+            lambda d: d["states"]["off"].update(when={}),
+            id="state_without_a_condition",
+        ),
+        pytest.param(
+            "story",
+            lambda d: d["cases"][0]["title"].pop("5g"),
+            id="case_without_a_title_for_5g",
+        ),
         pytest.param(
             "bindings",
             lambda d: d["bindings"][2]["message_keys"].append("1540.0"),
@@ -437,3 +610,23 @@ def test_given_changed_example_when_checked_then_model_agrees_with_schema(
     ]
 
     assert differences == []
+
+
+@pytest.mark.parametrize("name", CONTENT_EXAMPLES)
+def test_given_changed_content_when_checked_then_only_steps_are_stricter(
+    name: str,
+) -> None:
+    exported, contract = VALIDATORS[name]
+
+    accepted = {
+        change: (exported.is_valid(document), contract.is_valid(document))
+        for change, document in _list_changed_documents(EXAMPLES[name].document)
+    }
+
+    assert [
+        c for c, answer in accepted.items() if answer == (True, False)
+    ] == []
+    stricter = [c for c, answer in accepted.items() if answer == (False, True)]
+    # Z.2.1 leaves the fields of a step open. The model refuses a field with
+    # a wrong name or type (ADR-PSIM-005).
+    assert [change for change in stricter if "/steps/" not in change] == []

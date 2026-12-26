@@ -59,13 +59,18 @@ def load_yaml_example(part: str, field: str) -> Any:
 
     For an example that is a list, the first item must have the field.
     """
+    (example,) = load_yaml_examples(part, field)
+    return example
+
+
+def load_yaml_examples(part: str, field: str) -> list[Any]:
+    """Return all YAML examples of a part that have this field."""
     examples = []
     for document in map(_load_yaml, _list_blocks(part, "yaml")):
         head = document[0] if isinstance(document, list) else document
         if isinstance(head, dict) and field in head:
             examples.append(document)
-    (example,) = examples
-    return example
+    return examples
 
 
 def normalize_schema(schema: Any, root: dict[str, Any]) -> Any:

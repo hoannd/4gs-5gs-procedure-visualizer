@@ -10,10 +10,22 @@ from psim_core.test.sad_contract import load_sad_schemas, normalize_schema
 SCHEMA_DIRECTORY = Path(__file__).resolve().parents[3] / "schemas"
 MODEL_SCHEMAS = build_json_schemas()
 SAD_SCHEMAS = load_sad_schemas()
+# The SAD writes these with keywords that classes do not need, so the text
+# differs. test_contract_examples.py compares what they accept.
+CONTENT_SCHEMAS = {
+    "content-files-1.json",
+    "failure-signature-1.json",
+    "scenario-variant-1.json",
+    "signature-family-1.json",
+    "spec-entry-1.json",
+}
+# Z.2 of the SAD leaves these to the first work package that needs them.
+NEW_SCHEMAS = {"built-content-1.json", "spec-sources-1.json"}
 ROOTS = [
     pytest.param(name, None, id=name)
     for name, schema in MODEL_SCHEMAS.items()
-    if set(schema) != {"$schema", "$id", "$defs"}
+    if name not in CONTENT_SCHEMAS | NEW_SCHEMAS
+    and set(schema) != {"$schema", "$id", "$defs"}
 ] + [
     pytest.param(name, definition, id=f"{name}-{definition}")
     for name, definitions in {
@@ -59,10 +71,10 @@ def test_given_lost_rule_when_normalized_then_difference_visible() -> None:
     assert normalize_schema(weaker, weaker) != normalize_schema(schema, schema)
 
 
-def test_given_eight_schemas_when_exported_then_ids_match_sad() -> None:
-    assert len(MODEL_SCHEMAS) == 8
-    for name, schema in MODEL_SCHEMAS.items():
-        assert schema["$id"] == SAD_SCHEMAS[name]["$id"]
+def test_given_all_schemas_when_exported_then_ids_match_sad() -> None:
+    assert MODEL_SCHEMAS.keys() - NEW_SCHEMAS == SAD_SCHEMAS.keys()
+    for name, schema in SAD_SCHEMAS.items():
+        assert MODEL_SCHEMAS[name]["$id"] == schema["$id"]
 
 
 def test_given_committed_files_when_exported_then_no_difference() -> None:

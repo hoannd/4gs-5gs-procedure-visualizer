@@ -69,6 +69,32 @@ test-database: ## Test the migrations, the catalog and the job queue, needs Dock
 schemas: ## Write the JSON Schema files from the domain model
 	$(UV_RUN) python tools/schemas/export_schemas.py schemas
 
+# CONTENT=test/content/example builds the example of the SAD, D.1.8.
+# A build of files without a commit has the suffix -dirty, and a new one
+# replaces it. The example has its own data directory, because two contents
+# of one commit cannot share a build.
+CONTENT := content
+PSIM_DATA_DIR ?= $(if $(filter content,$(CONTENT)),.data,.data/example)
+.PHONY: content-build
+content-build: ## Check and build the content, option CONTENT=<directory>
+	rev=$$(git rev-parse --short=12 HEAD); \
+	if [[ -n $$(git status --porcelain -- $(CONTENT)) ]]; then \
+	  rev=$$rev-dirty; \
+	  rm -rf "$(PSIM_DATA_DIR)/publish/scenario/$$rev" \
+	    "$(PSIM_DATA_DIR)/publish/spec/$$rev"; \
+	fi; \
+	for part in scenario spec; do \
+	  $(UV_RUN) psim $$part build --content-dir $(CONTENT) \
+	    --data-dir "$(PSIM_DATA_DIR)" --content-rev "$$rev"; \
+	done
+
+PSIM_SPEC_DIR ?= $(HOME)/psim-specs
+.PHONY: spec-check
+spec-check: ## Compare the 3GPP files on this machine with sources.yaml
+	$(UV_RUN) python tools/spec-check/check_spec_files.py \
+	  --sources content/spec-catalog/sources.yaml \
+	  --spec-dir "$(PSIM_SPEC_DIR)"
+
 .PHONY: scan-deps
 scan-deps: ## Look for known faults in the locked packages
 	uv sync --quiet --locked
@@ -127,11 +153,15 @@ ifeq ($(strip $(ARGS)),)
 	  --image $(FIELD_CHECK_IMAGE)
 endif
 
+.PHONY: trace-check
+trace-check: ## Compare the lab traces with their sheets and checklists
+	$(UV_RUN) python tools/field-check/check_traces.py \
+	  --image $(WORKER_DEV_IMAGE) --golden test/golden
+
 # Each of these commands arrives with its work package. Until then it fails,
 # so that nobody takes a missing check for a passed check.
 PENDING := \
-  test-component=R0-08 test-golden=R0-09 spec-check=R0-10a \
-  content-build=R0-10a images=R0-16 up=R0-16 down=R0-16 e2e=R0-16 \
+  test-component=R0-08 test-golden=R0-09 images=R0-16 up=R0-16 down=R0-16 e2e=R0-16 \
   bundle=R0-15
 PENDING_TARGETS := $(foreach item,$(PENDING),$(firstword $(subst =, ,$(item))))
 

@@ -1,0 +1,39 @@
+# Handover sheet (IMP-PSIM-001, section 9.7). Made from the output of
+# lab/run_lab.sh: actions.txt, the SHA-256 file and lab/4g/.
+schema_version: 1
+variant: 4g/3a
+source: lab
+captured_on: "2026-12-25"
+captured_by: Claude, with lab/cloud/run_uml.sh on a cloud machine
+files:
+  - name: lab-4g-3a.pcapng
+    source_sha256: ee41e9f4684cc07bec13dba83fe9fb19c68053edd89250a038ac330523146ae4
+    point: core network of the lab
+    interface: br-lab4g
+    filter: "sctp or udp port 2123 or udp port 8805 or port 3868 or udp port 2152"
+    started_before_nf: true
+software:
+  core: Open5GS 2.8.0
+  ran: srsRAN 4G 26.10 (srsENB)
+  ue: srsRAN 4G 26.10 (srsUE)
+topology: topology.yaml
+ports: {sbi: null, nonstandard: []}
+nas_algorithms: {ciphering: EEA0, integrity: EIA2}
+keys: {nas: none, tls: none}
+# The radio is about 50 times slower than real time, and the eNB counts radio
+# time. Thus 1 s is about 50 s on the clock of the trace.
+timers: {enb_inactivity_s: 1, t3412_s: 540}
+# Times are UTC, from the same clock as the time of the packets. "ok" is the
+# moment when the script saw the result in a log, up to some seconds late.
+actions:
+  - {at: "2026-12-25T12:05:45.729Z", do: "Start the capture, then the core network and the eNB"}
+  - {at: "2026-12-25T12:06:48.516Z", do: "ok: the eNB is connected to the MME"}
+  - {at: "2026-12-25T12:06:48.579Z", do: "Start the UE; it attaches (variant 1a)"}
+  - {at: "2026-12-25T12:07:52.834Z", do: "ok: the UE has an IP address"}
+  - {at: "2026-12-25T12:07:52.918Z", do: "Ping the data network from the UE, 4 packets"}
+  - {at: "2026-12-25T12:08:03.479Z", do: "No more traffic; the eNB starts S1 Release after its inactivity timer (variant 3a)"}
+  - {at: "2026-12-25T12:08:49.254Z", do: "ok: the UE is idle"}
+  - {at: "2026-12-25T12:08:52.377Z", do: "Stop the capture"}
+notes:
+  - The file also has the attach before 3a. It gives the identity of the UE.
+  - The order and the content of the messages are correct. Do not use the time between radio messages as an example of a real network.

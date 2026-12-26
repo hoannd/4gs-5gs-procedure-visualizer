@@ -9,7 +9,7 @@ Khối dưới đây theo định dạng lõi của PROP-FM-001 §6.2. File này
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Khung quản trị bộ tài liệu |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Approved |
 | Date | 2026-12-25 |
 | Classification | Internal |
@@ -32,6 +32,7 @@ Khối dưới đây theo định dạng lõi của PROP-FM-001 §6.2. File này
 | 0.2 | 2026-12-25 | Author Agent (Claude) | Thêm D-1 đến D-7 vào decision log; thêm Bảng 0-8; chạy lại các phép kiểm; đo lại số từ; sinh lại registry | D-2 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Ghi lần phê duyệt vào decision log, Bảng 0-1 và Bảng 0-5 | Owner approval 2026-12-25 | Platform Architect (Hoan) |
 | 1.1 | 2026-12-25 | Author Agent (Claude) | Thêm dòng QD vào decision log, dòng 1.1 vào Bảng 0-5; cập nhật Bảng 0-1 và K-10 | QD-1 đến QD-13 | Platform Architect (Hoan) |
+| 1.2 | 2026-12-25 | Author Agent (Claude) | Thêm dòng ADR-1 vào decision log, dòng 1.2 vào Bảng 0-5; cập nhật Bảng 0-1 | ADR-PSIM-001 | Platform Architect (Hoan) |
 
 ---
 
@@ -53,8 +54,8 @@ Bảng 0-1 liệt kê các trường và giá trị dùng chung của bộ tài 
 |---|---|---|
 | Document ID | SAD-PSIM-001 | Giống nhau. Anh đã chốt ở X-7 ngày 2026-11-28 |
 | Document Class | Design | Giống nhau |
-| Version | 1.1 | Giống nhau; cả bộ có một phiên bản, theo PROP-FM-001 §7.4 |
-| Status | Approved | Giống nhau; Anh duyệt bản 1.0 và bản 1.1 ngày 2026-12-25 |
+| Version | 1.2 | Giống nhau; cả bộ có một phiên bản, theo PROP-FM-001 §7.4 |
+| Status | Approved | Giống nhau; Anh duyệt bản 1.0, bản 1.1 và các thay đổi của bản 1.2 ngày 2026-12-25 |
 | Part | Vị trí đọc, dạng n of 50 | Đổi theo file |
 | Sections In This Part | Dải mục con của file | Đổi theo file |
 | Depends On | Các part phải viết trước, ghi bằng mã file | Đổi theo file |
@@ -198,6 +199,7 @@ Bảng 0-4 liệt kê các quyết định. Cách đọc: cột "Giá trị đã
 | D-6 | Môi trường của R1 | Production, kèm sao lưu tối thiểu ngay trong R1 | 2026-12-25 | Duyệt cột "Đề xuất" của Bảng RV-9, REV-PSIM-001 |
 | D-7 | Thời điểm viết work package của R1 | Vào cuối R0, trước cổng G0 | 2026-12-25 | Như trên |
 | QD | Quy ước đặt tên và viết mã | Duyệt đề xuất của mười ba điểm QD-1 đến QD-13: Python 3.14, `test/`, tên port dạng `For...`, GitHub Actions, thư mục tài liệu | 2026-12-25 | Lời nhắn của Owner, duyệt Bảng 2 của PLAN-PSIM-001 |
+| ADR-1 | Port và nơi lưu của lõi | Duyệt cả tám điểm P-1 đến P-8 của ADR-PSIM-001 | 2026-12-25 | Lựa chọn của Owner trong project: "Duyệt cả tám điểm" |
 | APR-1 | Nội dung của SAD-PSIM-001 và IMP-PSIM-001 | Duyệt toàn bộ nội dung bản 0.2 của hai tài liệu; phát hành thành bản 1.0 theo PROP-FM-001 §7.3 | 2026-12-25 | Lời nhắn của Owner: "Duyệt toàn bộ nội dung của hai tài liệu IMP-PSIM-001 và SAD-PSIM-001" |
 
 Bảng 0-4 có một chỗ cần nói rõ cách tôi hiểu. Ở X-4, Anh duyệt quy trình "tôi đề xuất story, Anh duyệt trước khi tôi viết band F". Cùng lúc, Anh yêu cầu viết đủ 50 part rồi mới giao. Tôi hiểu như sau: story của từng miền được viết ngay trong các part của band F và mang nhãn **Đề xuất — chờ duyệt**. Khi Anh sửa story, tôi patch các part đó.
@@ -232,8 +234,9 @@ Bảng 0-5 ghi các phiên bản của cả bộ tài liệu. Cách đọc: mỗ
 | 0.2 | 2026-12-25 | Vá năm lỗi K-01 đến K-05 về định danh và lược đồ; đưa D-4 đến D-7 vào thiết kế. 33 part đổi nội dung, 17 part chỉ đồng bộ phiên bản | D-2; REV-PSIM-001 |
 | 1.0 | 2026-12-25 | Phê duyệt lần đầu. Nội dung thiết kế không đổi so với bản 0.2; chỉ sửa các câu nói về trạng thái duyệt | Owner approval 2026-12-25 |
 | 1.1 | 2026-12-25 | Đổi tên và phiên bản theo NC-PSIM-001: tên port, use case, `test/`, Python 3.14. 8 part đổi nội dung, các part khác chỉ đồng bộ phiên bản | QD-3, QD-4, QD-9; PLAN-PSIM-001 |
+| 1.2 | 2026-12-25 | Vá theo ADR-PSIM-001: port dùng chung, nơi lưu message detail, lược đồ database, khoá của job, psycopg. 4 part đổi thiết kế, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | ADR-PSIM-001 |
 
-Theo Bảng 0-5, bộ tài liệu có bốn phiên bản. Bản 1.0 là đường gốc để implement; mọi thay đổi sau đó là một bản vá 1.1 trở đi. Bản 0.2 đi theo cách patch-don't-rewrite: mỗi part ghi thay đổi của riêng nó ở một dòng của Revision History, và bản ghi của cả bộ nằm ở `A01`.
+Theo Bảng 0-5, bộ tài liệu có năm phiên bản. Bản 1.0 là đường gốc để implement; mọi thay đổi sau đó là một bản vá 1.1 trở đi. Bản 0.2 đi theo cách patch-don't-rewrite: mỗi part ghi thay đổi của riêng nó ở một dòng của Revision History, và bản ghi của cả bộ nằm ở `A01`.
 
 ## 7. Sáu phép kiểm tuân thủ
 

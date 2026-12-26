@@ -1,0 +1,19 @@
+# Example only: the version, the file and the hash are not real.
+schema_version: 1
+baseline_release: 19
+sources:
+  - doc: TS 23.401
+    version: 19.2.0
+    file: 23401-j20.docx
+    sha256: '0000000000000000000000000000000000000000000000000000000000000000'
+    fetched_on: '2026-12-25'
+  - doc: TS 29.274
+    version: 19.0.0
+    file: 29274-j00.docx
+    sha256: '1111111111111111111111111111111111111111111111111111111111111111'
+    fetched_on: '2026-12-25'
+  - doc: TS 36.413
+    version: 19.0.0
+    file: 36413-j00.docx
+    sha256: '2222222222222222222222222222222222222222222222222222222222222222'
+    fetched_on: '2026-12-25'

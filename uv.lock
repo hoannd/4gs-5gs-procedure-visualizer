@@ -977,6 +977,7 @@ dependencies = [
     { name = "procrastinate" },
     { name = "psim-core" },
     { name = "psycopg", extra = ["binary"] },
+    { name = "ruamel-yaml" },
     { name = "sqlalchemy" },
 ]
 
@@ -986,6 +987,7 @@ requires-dist = [
     { name = "procrastinate", specifier = "==3.12.0" },
     { name = "psim-core", editable = "packages/psim_core" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.11,<4" },
+    { name = "ruamel-yaml", specifier = "==0.19.1" },
     { name = "sqlalchemy", specifier = ">=2.1.10,<3" },
 ]
 
@@ -1011,7 +1013,6 @@ source = { editable = "packages/psim_cli" }
 dependencies = [
     { name = "psim-adapters" },
     { name = "psim-core" },
-    { name = "ruamel-yaml" },
     { name = "typer" },
 ]
 
@@ -1019,8 +1020,7 @@ dependencies = [
 requires-dist = [
     { name = "psim-adapters", editable = "packages/psim_adapters" },
     { name = "psim-core", editable = "packages/psim_core" },
-    { name = "ruamel-yaml", specifier = ">=0.19.1,<0.20" },
-    { name = "typer", specifier = ">=0.29.5,<0.30" },
+    { name = "typer", specifier = "==0.29.5" },
 ]
 
 [[package]]
