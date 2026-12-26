@@ -1,0 +1,117 @@
+variant: 4g/3a
+title: S1 Release do eNB khởi tạo
+summary: eNB thấy UE không truyền dữ liệu và xin MME giải phóng kết nối S1. UE về ECM-IDLE; phiên PDN được giữ.
+scope: P1
+spec_refs:
+  - {doc: TS 23.401, clause: 5.3.5, title: S1 release procedure}
+sources:
+  - {kind: netmanias, ref: "EMM Procedure, case 3"}
+signature: 4g/3a
+counterpart: 5g/3a
+before: {emm: EMM-REGISTERED, ecm: ECM-CONNECTED, rrc: RRC-CONNECTED}
+after:  {emm: EMM-REGISTERED, ecm: ECM-IDLE,      rrc: RRC-IDLE}
+tunnels:
+  before: {s1_bearer: established, s5_bearer: established}
+  after:  {s1_bearer: released,    s5_bearer: established}
+
+screens:
+  - key: main
+    title: S1 Release
+    lifelines: [ue, enb, mme, sgw, pgw]
+    phases:
+      - {key: detect,  title: eNB xin giải phóng,        from: s1, to: s2}
+      - {key: bearer,  title: Giải phóng S1 bearer,      from: s3, to: s5}
+      - {key: release, title: Giải phóng kết nối của UE, from: s6, to: s9}
+    steps:
+      - id: s1
+        kind: action
+        at: enb
+        label: Phát hiện UE không hoạt động
+        text: Timer theo dõi hoạt động của UE tại eNB hết hạn.
+        spec_ref: {doc: TS 23.401, clause: 5.3.5, step: 1}
+
+      - id: s2
+        kind: message
+        from: enb
+        to: mme
+        interface: S1-MME
+        label: UE Context Release Request
+        match:
+          msg_type: s1ap.UEContextReleaseRequest
+        spec: s1ap.UEContextReleaseRequest
+        spec_ref: {doc: TS 23.401, clause: 5.3.5, step: 1}
+        key_ies:
+          - ie: Cause
+            expect: "radioNetwork: user-inactivity"
+            why: Lý do eNB xin giải phóng. Giá trị này là dấu hiệu của biến thể 3a.
+          - ie: MME UE S1AP ID
+            why: Cùng với eNB UE S1AP ID, xác định kết nối S1 của UE.
+
+      - id: s3
+        kind: message
+        from: mme
+        to: sgw
+        interface: S11
+        label: Release Access Bearers Request
+        match: {msg_type: gtpv2.ReleaseAccessBearersRequest}
+        spec: gtpv2.ReleaseAccessBearersRequest
+        spec_ref: {doc: TS 23.401, clause: 5.3.5, step: 2}
+
+      - id: s4
+        kind: message
+        from: sgw
+        to: mme
+        interface: S11
+        label: Release Access Bearers Response
+        match: {msg_type: gtpv2.ReleaseAccessBearersResponse}
+        spec: gtpv2.ReleaseAccessBearersResponse
+        spec_ref: {doc: TS 23.401, clause: 5.3.5, step: 3}
+        key_ies:
+          - ie: Cause
+            expect: Request accepted
+
+      - id: s5
+        kind: tunnel
+        between: [enb, sgw]
+        name: s1_bearer
+        event: released
+        label: S1 bearer được giải phóng; S-GW buffer dữ liệu downlink
+        spec_ref: {doc: TS 23.401, clause: 5.3.5, step: 3}
+
+      - id: s6
+        kind: message
+        from: mme
+        to: enb
+        interface: S1-MME
+        label: UE Context Release Command
+        match: {msg_type: s1ap.UEContextReleaseCommand}
+        spec: s1ap.UEContextReleaseCommand
+        spec_ref: {doc: TS 23.401, clause: 5.3.5, step: 4}
+        key_ies:
+          - ie: Cause
+            why: MME chép lại lý do giải phóng.
+
+      - id: s7
+        kind: message
+        from: enb
+        to: ue
+        interface: Uu
+        label: RRC Connection Release
+        observable: false
+        spec_ref: {doc: TS 23.401, clause: 5.3.5, step: 5}
+
+      - id: s8
+        kind: message
+        from: enb
+        to: mme
+        interface: S1-MME
+        label: UE Context Release Complete
+        match: {msg_type: s1ap.UEContextReleaseComplete}
+        spec: s1ap.UEContextReleaseComplete
+        spec_ref: {doc: TS 23.401, clause: 5.3.5, step: 6}
+
+      - id: s9
+        kind: state
+        at: ue
+        label: UE về trạng thái idle
+        set: {ecm: ECM-IDLE, rrc: RRC-IDLE}

@@ -1,0 +1,6 @@
+cases:
+  - no: 3
+    title: {4g: S1 Release, 5g: AN Release}
+    story: UE A ngừng dùng dữ liệu một lúc. Trạm gốc xin giải phóng kết nối.
+journey:
+  - {case: 3, variants: {4g: [4g/3a]}}

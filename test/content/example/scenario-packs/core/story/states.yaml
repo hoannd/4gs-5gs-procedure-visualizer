@@ -1,0 +1,26 @@
+states:
+  off:
+    label: "Off"
+    color: state-off
+    shape: dashed_outline
+    when: {4g: {emm: EMM-DEREGISTERED}, 5g: {rm: RM-DEREGISTERED}}
+  connected:
+    label: Connected
+    color: state-connected
+    shape: solid_wave
+    when:
+      4g: {emm: EMM-REGISTERED, ecm: ECM-CONNECTED, rrc: RRC-CONNECTED}
+      5g: {rm: RM-REGISTERED, cm: CM-CONNECTED, rrc: RRC_CONNECTED}
+  idle:
+    label: Idle
+    color: state-idle
+    shape: solid
+    when:
+      4g: {emm: EMM-REGISTERED, ecm: ECM-IDLE, rrc: RRC-IDLE}
+      5g: {rm: RM-REGISTERED, cm: CM-IDLE, rrc: RRC_IDLE}
+  inactive:
+    label: Inactive
+    color: state-inactive
+    shape: half_wave
+    when:
+      5g: {rm: RM-REGISTERED, cm: CM-CONNECTED, rrc: RRC_INACTIVE}

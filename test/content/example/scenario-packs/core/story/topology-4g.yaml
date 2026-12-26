@@ -1,0 +1,17 @@
+generation: 4g
+grid: {cols: 12, rows: 6}
+areas:
+  - {key: city1, label: City 1, cells: [0, 0, 8, 6]}
+  - {key: ta1, label: TA1, cells: [0, 3, 3, 6], parent: city1}
+nodes:
+  - {key: enb1, lifeline: enb, label: eNB-1, at: [1, 4], area: ta1}
+  - {key: mme1, lifeline: mme, label: MME-1, at: [4, 1], area: city1}
+links:
+  - {from: enb1, to: mme1, interface: S1-MME}
+ue:
+  start:
+    at: enb1
+    state: {emm: EMM-DEREGISTERED, ecm: ECM-IDLE, rrc: RRC-IDLE}
+  tai_list: [ta1]
+hotspots:
+  - {case: 3, at: enb1, label: S1 Release}

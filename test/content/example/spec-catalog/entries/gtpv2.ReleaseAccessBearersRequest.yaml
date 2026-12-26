@@ -1,0 +1,13 @@
+# Example only: a person must compare the IEs with the spec.
+schema_version: 1
+spec_key: gtpv2.ReleaseAccessBearersRequest
+protocol: gtpv2
+name: Release Access Bearers Request
+release: Rel-19
+direction: MME to S-GW
+source: {doc: TS 29.274, version: 19.0.0, kind: manual}
+ies: []
+generated:
+  tool_rev: manual
+  at: '2026-12-25T00:00:00Z'
+  reviewed: false

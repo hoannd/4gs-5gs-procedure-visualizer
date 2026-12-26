@@ -1,0 +1,241 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://psim.example/schemas/spec-entry-1.json",
+  "$defs": {
+    "SpecGeneration": {
+      "additionalProperties": false,
+      "description": "Who made the entry, and whether a person compared it.",
+      "properties": {
+        "tool_rev": {
+          "type": "string"
+        },
+        "at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "reviewed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "tool_rev",
+        "at",
+        "reviewed"
+      ],
+      "title": "SpecGeneration",
+      "type": "object"
+    },
+    "SpecIE": {
+      "additionalProperties": false,
+      "description": "One IE. `presence` is mandatory, optional or conditional.",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "presence": {
+          "enum": [
+            "M",
+            "O",
+            "C"
+          ],
+          "type": "string"
+        },
+        "type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "condition": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "attrs": {
+          "$ref": "#/$defs/SpecIEAttributes"
+        },
+        "field_hints": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "children": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/SpecIE"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "presence"
+      ],
+      "title": "SpecIE",
+      "type": "object"
+    },
+    "SpecIEAttributes": {
+      "additionalProperties": true,
+      "description": "Properties that only some protocols have (table Z2-3).",
+      "properties": {
+        "iei": {
+          "type": "string"
+        },
+        "format": {
+          "type": "string"
+        },
+        "length": {
+          "type": "string"
+        },
+        "ie_id": {
+          "type": "integer"
+        },
+        "criticality": {
+          "enum": [
+            "reject",
+            "ignore",
+            "notify"
+          ],
+          "type": "string"
+        },
+        "json_type": {
+          "type": "string"
+        },
+        "instance": {
+          "type": "integer"
+        }
+      },
+      "title": "SpecIEAttributes",
+      "type": "object"
+    },
+    "SpecSource": {
+      "additionalProperties": false,
+      "description": "Document from which the entry comes.",
+      "properties": {
+        "doc": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "clause": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kind": {
+          "enum": [
+            "ie_table",
+            "asn1",
+            "openapi",
+            "manual"
+          ],
+          "type": "string"
+        },
+        "file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "doc",
+        "version",
+        "kind"
+      ],
+      "title": "SpecSource",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Structure of one type of message. It has no text of the spec.",
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "type": "integer"
+    },
+    "spec_key": {
+      "pattern": "^[a-z0-9-]+\\.[A-Za-z0-9_.]+$",
+      "type": "string"
+    },
+    "protocol": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "release": {
+      "pattern": "^Rel-[0-9]+$",
+      "type": "string"
+    },
+    "direction": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "source": {
+      "$ref": "#/$defs/SpecSource"
+    },
+    "ies": {
+      "items": {
+        "$ref": "#/$defs/SpecIE"
+      },
+      "type": "array"
+    },
+    "generated": {
+      "$ref": "#/$defs/SpecGeneration"
+    }
+  },
+  "required": [
+    "schema_version",
+    "spec_key",
+    "protocol",
+    "name",
+    "release",
+    "source",
+    "ies",
+    "generated"
+  ],
+  "title": "SpecEntry",
+  "type": "object"
+}

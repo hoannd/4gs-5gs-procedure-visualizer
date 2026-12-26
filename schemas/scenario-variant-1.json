@@ -1,0 +1,982 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://psim.example/schemas/scenario-variant-1.json",
+  "$defs": {
+    "ActionStep": {
+      "additionalProperties": false,
+      "description": "Box on one lifeline: what a node does or decides.",
+      "properties": {
+        "id": {
+          "pattern": "^s[0-9]+[a-z]?$",
+          "type": "string"
+        },
+        "label": {
+          "oneOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "required": [
+                "vi"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "text": {
+          "oneOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "required": [
+                "vi"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "spec_ref": {
+          "$ref": "#/$defs/SpecReference"
+        },
+        "counterpart": {
+          "type": "string"
+        },
+        "same_as": {
+          "type": "string"
+        },
+        "kind": {
+          "const": "action",
+          "type": "string"
+        },
+        "at": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "kind",
+        "at"
+      ],
+      "title": "ActionStep",
+      "type": "object"
+    },
+    "ContentSource": {
+      "additionalProperties": false,
+      "description": "Document other than a spec. Only its name is given (CR-04).",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "ref": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "ref"
+      ],
+      "title": "ContentSource",
+      "type": "object"
+    },
+    "KeyIE": {
+      "additionalProperties": false,
+      "description": "IE that has a meaning at this step.",
+      "properties": {
+        "ie": {
+          "type": "string"
+        },
+        "expect": {
+          "type": "string"
+        },
+        "why": {
+          "oneOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "required": [
+                "vi"
+              ],
+              "type": "object"
+            }
+          ]
+        }
+      },
+      "required": [
+        "ie"
+      ],
+      "title": "KeyIE",
+      "type": "object"
+    },
+    "MessageStep": {
+      "additionalProperties": false,
+      "description": "Arrow between two lifelines. Only this kind has evidence.",
+      "else": {
+        "required": [
+          "match",
+          "spec"
+        ]
+      },
+      "if": {
+        "properties": {
+          "observable": {
+            "const": false
+          }
+        },
+        "required": [
+          "observable"
+        ]
+      },
+      "properties": {
+        "id": {
+          "pattern": "^s[0-9]+[a-z]?$",
+          "type": "string"
+        },
+        "label": {
+          "oneOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "required": [
+                "vi"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "text": {
+          "oneOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "required": [
+                "vi"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "spec_ref": {
+          "$ref": "#/$defs/SpecReference"
+        },
+        "counterpart": {
+          "type": "string"
+        },
+        "same_as": {
+          "type": "string"
+        },
+        "kind": {
+          "const": "message",
+          "type": "string"
+        },
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "interface": {
+          "type": "string"
+        },
+        "match": {
+          "$ref": "#/$defs/StepMatch"
+        },
+        "spec": {
+          "type": "string"
+        },
+        "key_ies": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/KeyIE"
+          },
+          "type": "array"
+        },
+        "optional": {
+          "default": false,
+          "type": "boolean"
+        },
+        "observable": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "spec_ref",
+        "kind",
+        "from",
+        "to",
+        "interface"
+      ],
+      "then": {
+        "not": {
+          "required": [
+            "match"
+          ]
+        }
+      },
+      "title": "MessageStep",
+      "type": "object"
+    },
+    "NoteStep": {
+      "additionalProperties": false,
+      "description": "Note over one or more lifelines.",
+      "properties": {
+        "id": {
+          "pattern": "^s[0-9]+[a-z]?$",
+          "type": "string"
+        },
+        "label": {
+          "oneOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "required": [
+                "vi"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "text": {
+          "oneOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "required": [
+                "vi"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "spec_ref": {
+          "$ref": "#/$defs/SpecReference"
+        },
+        "counterpart": {
+          "type": "string"
+        },
+        "same_as": {
+          "type": "string"
+        },
+        "kind": {
+          "const": "note",
+          "type": "string"
+        },
+        "over": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "text",
+        "kind",
+        "over"
+      ],
+      "title": "NoteStep",
+      "type": "object"
+    },
+    "Phase": {
+      "additionalProperties": false,
+      "description": "Group of steps that follow each other.",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "title": {
+          "oneOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "required": [
+                "vi"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "from": {
+          "pattern": "^s[0-9]+[a-z]?$",
+          "type": "string"
+        },
+        "to": {
+          "pattern": "^s[0-9]+[a-z]?$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "title",
+        "from",
+        "to"
+      ],
+      "title": "Phase",
+      "type": "object"
+    },
+    "Scope": {
+      "description": "When the variant is written. P1 is the main path of the story.",
+      "enum": [
+        "P1",
+        "P2",
+        "P3"
+      ],
+      "title": "Scope",
+      "type": "string"
+    },
+    "Screen": {
+      "additionalProperties": false,
+      "description": "One sequence diagram, as the author writes it.",
+      "properties": {
+        "key": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
+        "title": {
+          "oneOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "required": [
+                "vi"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "lifelines": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/ScreenLifeline"
+              }
+            ]
+          },
+          "minItems": 2,
+          "type": "array"
+        },
+        "phases": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Phase"
+          },
+          "type": "array"
+        },
+        "steps": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "action": "#/$defs/ActionStep",
+                "message": "#/$defs/MessageStep",
+                "note": "#/$defs/NoteStep",
+                "state": "#/$defs/StateStep",
+                "timer": "#/$defs/TimerStep",
+                "tunnel": "#/$defs/TunnelStep"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/MessageStep"
+              },
+              {
+                "$ref": "#/$defs/ActionStep"
+              },
+              {
+                "$ref": "#/$defs/TimerStep"
+              },
+              {
+                "$ref": "#/$defs/StateStep"
+              },
+              {
+                "$ref": "#/$defs/NoteStep"
+              },
+              {
+                "$ref": "#/$defs/TunnelStep"
+              }
+            ]
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "key",
+        "title",
+        "lifelines",
+        "steps"
+      ],
+      "title": "Screen",
+      "type": "object"
+    },
+    "ScreenLifeline": {
+      "additionalProperties": false,
+      "description": "Lifeline of a screen. A collapsed one is hidden at the start.",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "collapsed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "key"
+      ],
+      "title": "ScreenLifeline",
+      "type": "object"
+    },
+    "SpecReference": {
+      "additionalProperties": false,
+      "description": "Place in a stage 2 spec that describes a step (table D1-7).",
+      "properties": {
+        "doc": {
+          "pattern": "^TS [0-9]{2}\\.[0-9]{3}$",
+          "type": "string"
+        },
+        "clause": {
+          "type": "string"
+        },
+        "step": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "release": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "doc",
+        "clause"
+      ],
+      "title": "SpecReference",
+      "type": "object"
+    },
+    "StateStep": {
+      "additionalProperties": false,
+      "description": "Change of the state of the UE, shown on one lifeline.",
+      "properties": {
+        "id": {
+          "pattern": "^s[0-9]+[a-z]?$",
+          "type": "string"
+        },
+        "label": {
+          "oneOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "required": [
+                "vi"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "text": {
+          "oneOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "required": [
+                "vi"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "spec_ref": {
+          "$ref": "#/$defs/SpecReference"
+        },
+        "counterpart": {
+          "type": "string"
+        },
+        "same_as": {
+          "type": "string"
+        },
+        "kind": {
+          "const": "state",
+          "type": "string"
+        },
+        "at": {
+          "type": "string"
+        },
+        "set": {
+          "$ref": "#/$defs/UEState"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "kind",
+        "at",
+        "set"
+      ],
+      "title": "StateStep",
+      "type": "object"
+    },
+    "StepMatch": {
+      "additionalProperties": false,
+      "description": "Which message of a trace is the evidence of a step (table D1-4).",
+      "oneOf": [
+        {
+          "required": [
+            "msg_type"
+          ]
+        },
+        {
+          "required": [
+            "any"
+          ]
+        }
+      ],
+      "properties": {
+        "msg_type": {
+          "pattern": "^[a-z0-9-]+\\.[A-Za-z0-9_.]+$",
+          "type": "string"
+        },
+        "where": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "any": {
+          "items": {
+            "$ref": "#/$defs/StepMatch"
+          },
+          "minItems": 2,
+          "type": "array"
+        },
+        "multi": {
+          "type": "boolean"
+        },
+        "via": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "title": "StepMatch",
+      "type": "object"
+    },
+    "TimerStep": {
+      "additionalProperties": false,
+      "description": "Event of a timer on one lifeline.",
+      "properties": {
+        "id": {
+          "pattern": "^s[0-9]+[a-z]?$",
+          "type": "string"
+        },
+        "label": {
+          "oneOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "required": [
+                "vi"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "text": {
+          "oneOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "required": [
+                "vi"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "spec_ref": {
+          "$ref": "#/$defs/SpecReference"
+        },
+        "counterpart": {
+          "type": "string"
+        },
+        "same_as": {
+          "type": "string"
+        },
+        "kind": {
+          "const": "timer",
+          "type": "string"
+        },
+        "at": {
+          "type": "string"
+        },
+        "timer": {
+          "type": "string"
+        },
+        "event": {
+          "enum": [
+            "start",
+            "stop",
+            "expire"
+          ],
+          "type": "string"
+        },
+        "carries_over": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "kind",
+        "at",
+        "timer",
+        "event"
+      ],
+      "title": "TimerStep",
+      "type": "object"
+    },
+    "TunnelState": {
+      "description": "State of a tunnel before and after a variant.",
+      "enum": [
+        "none",
+        "established",
+        "released",
+        "buffering"
+      ],
+      "title": "TunnelState",
+      "type": "string"
+    },
+    "TunnelStates": {
+      "additionalProperties": false,
+      "description": "State of each tunnel before and after the variant.",
+      "properties": {
+        "before": {
+          "additionalProperties": {
+            "$ref": "#/$defs/TunnelState"
+          },
+          "type": "object"
+        },
+        "after": {
+          "additionalProperties": {
+            "$ref": "#/$defs/TunnelState"
+          },
+          "type": "object"
+        }
+      },
+      "title": "TunnelStates",
+      "type": "object"
+    },
+    "TunnelStep": {
+      "additionalProperties": false,
+      "description": "Change of a tunnel between two lifelines.",
+      "properties": {
+        "id": {
+          "pattern": "^s[0-9]+[a-z]?$",
+          "type": "string"
+        },
+        "label": {
+          "oneOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "required": [
+                "vi"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "text": {
+          "oneOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "required": [
+                "vi"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "spec_ref": {
+          "$ref": "#/$defs/SpecReference"
+        },
+        "counterpart": {
+          "type": "string"
+        },
+        "same_as": {
+          "type": "string"
+        },
+        "kind": {
+          "const": "tunnel",
+          "type": "string"
+        },
+        "between": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "type": "array"
+        },
+        "name": {
+          "type": "string"
+        },
+        "event": {
+          "enum": [
+            "established",
+            "modified",
+            "released",
+            "buffering"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "kind",
+        "between",
+        "name",
+        "event"
+      ],
+      "title": "TunnelStep",
+      "type": "object"
+    },
+    "UEState": {
+      "additionalProperties": false,
+      "description": "Values of the state of a UE (table D1-6). One value or more.",
+      "minProperties": 1,
+      "properties": {
+        "emm": {
+          "enum": [
+            "EMM-DEREGISTERED",
+            "EMM-REGISTERED"
+          ],
+          "type": "string"
+        },
+        "ecm": {
+          "enum": [
+            "ECM-IDLE",
+            "ECM-CONNECTED"
+          ],
+          "type": "string"
+        },
+        "rm": {
+          "enum": [
+            "RM-DEREGISTERED",
+            "RM-REGISTERED"
+          ],
+          "type": "string"
+        },
+        "cm": {
+          "enum": [
+            "CM-IDLE",
+            "CM-CONNECTED"
+          ],
+          "type": "string"
+        },
+        "rrc": {
+          "enum": [
+            "RRC-IDLE",
+            "RRC-CONNECTED",
+            "RRC_IDLE",
+            "RRC_INACTIVE",
+            "RRC_CONNECTED"
+          ],
+          "type": "string"
+        }
+      },
+      "title": "UEState",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The file of one variant in a Scenario Pack.",
+  "properties": {
+    "variant": {
+      "pattern": "^(4g|5g)/([1-9]|1[01])[a-d]$",
+      "type": "string"
+    },
+    "title": {
+      "oneOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "required": [
+            "vi"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "summary": {
+      "oneOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "required": [
+            "vi"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "scope": {
+      "$ref": "#/$defs/Scope"
+    },
+    "spec_refs": {
+      "items": {
+        "$ref": "#/$defs/SpecReference"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "sources": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ContentSource"
+      },
+      "type": "array"
+    },
+    "signature": {
+      "type": "string"
+    },
+    "counterpart": {
+      "type": "string"
+    },
+    "before": {
+      "$ref": "#/$defs/UEState"
+    },
+    "after": {
+      "$ref": "#/$defs/UEState"
+    },
+    "tunnels": {
+      "$ref": "#/$defs/TunnelStates"
+    },
+    "screens": {
+      "items": {
+        "$ref": "#/$defs/Screen"
+      },
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "variant",
+    "title",
+    "summary",
+    "scope",
+    "spec_refs",
+    "signature",
+    "before",
+    "after",
+    "screens"
+  ],
+  "title": "ScenarioVariant",
+  "type": "object"
+}

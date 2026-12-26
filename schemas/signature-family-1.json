@@ -1,0 +1,602 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://psim.example/schemas/signature-family-1.json",
+  "$defs": {
+    "CompositeSignature": {
+      "additionalProperties": false,
+      "description": "Family that a chain of other families describes.",
+      "properties": {
+        "family": {
+          "pattern": "^(4g|5g)/[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "expected": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/MessageCondition"
+          },
+          "type": "array"
+        },
+        "exclude": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/MessageCondition"
+          },
+          "type": "array"
+        },
+        "window": {
+          "pattern": "^[0-9]+(ms|s|m|h)$",
+          "type": "string"
+        },
+        "failures": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "sequence": {
+          "items": {
+            "$ref": "#/$defs/SignatureComponent"
+          },
+          "minItems": 2,
+          "type": "array"
+        },
+        "variants": {
+          "items": {
+            "$ref": "#/$defs/SignedVariant"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "family",
+        "sequence",
+        "variants"
+      ],
+      "title": "CompositeSignature",
+      "type": "object"
+    },
+    "ConditionChoice": {
+      "additionalProperties": false,
+      "description": "List in which one condition is enough.",
+      "properties": {
+        "any": {
+          "items": {
+            "$ref": "#/$defs/NamedCondition"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "any"
+      ],
+      "title": "ConditionChoice",
+      "type": "object"
+    },
+    "MessageCondition": {
+      "additionalProperties": false,
+      "description": "Condition on one message, with its context (table Z2-6).",
+      "properties": {
+        "ref": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
+        "msg_type": {
+          "pattern": "^[a-z0-9-]+\\.[A-Za-z0-9_.]+$",
+          "type": "string"
+        },
+        "where": {
+          "additionalProperties": false,
+          "minProperties": 1,
+          "patternProperties": {
+            "^(cause|cause_class|kind|attrs\\.[a-z0-9_]+)$": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "interface": {
+          "type": "string"
+        },
+        "after": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
+        "count": {
+          "default": 1,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "ue_state": {
+          "enum": [
+            "idle",
+            "connected",
+            "registered",
+            "deregistered"
+          ],
+          "type": "string"
+        },
+        "without_prior": {
+          "$ref": "#/$defs/NeighbourMessage"
+        },
+        "without_next": {
+          "$ref": "#/$defs/NeighbourMessage"
+        },
+        "fallback": {
+          "default": false,
+          "type": "boolean"
+        },
+        "last": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "msg_type"
+      ],
+      "title": "MessageCondition",
+      "type": "object"
+    },
+    "NamedCondition": {
+      "additionalProperties": false,
+      "description": "Condition that other parts of the signature can name.",
+      "properties": {
+        "ref": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
+        "msg_type": {
+          "pattern": "^[a-z0-9-]+\\.[A-Za-z0-9_.]+$",
+          "type": "string"
+        },
+        "where": {
+          "additionalProperties": false,
+          "minProperties": 1,
+          "patternProperties": {
+            "^(cause|cause_class|kind|attrs\\.[a-z0-9_]+)$": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "interface": {
+          "type": "string"
+        },
+        "after": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
+        "count": {
+          "default": 1,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "ue_state": {
+          "enum": [
+            "idle",
+            "connected",
+            "registered",
+            "deregistered"
+          ],
+          "type": "string"
+        },
+        "without_prior": {
+          "$ref": "#/$defs/NeighbourMessage"
+        },
+        "without_next": {
+          "$ref": "#/$defs/NeighbourMessage"
+        },
+        "fallback": {
+          "default": false,
+          "type": "boolean"
+        },
+        "last": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "ref",
+        "msg_type"
+      ],
+      "title": "NamedCondition",
+      "type": "object"
+    },
+    "NeighbourMessage": {
+      "additionalProperties": false,
+      "description": "Message, or any message of a protocol, close to another message.",
+      "oneOf": [
+        {
+          "required": [
+            "msg_type"
+          ]
+        },
+        {
+          "required": [
+            "protocol"
+          ]
+        }
+      ],
+      "properties": {
+        "msg_type": {
+          "pattern": "^[a-z0-9-]+\\.[A-Za-z0-9_.]+$",
+          "type": "string"
+        },
+        "protocol": {
+          "type": "string"
+        },
+        "within": {
+          "pattern": "^[0-9]+(ms|s|m|h)$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "within"
+      ],
+      "title": "NeighbourMessage",
+      "type": "object"
+    },
+    "PriorMessage": {
+      "additionalProperties": false,
+      "description": "Message in the time before the instance opened.",
+      "properties": {
+        "msg_type": {
+          "pattern": "^[a-z0-9-]+\\.[A-Za-z0-9_.]+$",
+          "type": "string"
+        },
+        "where": {
+          "additionalProperties": false,
+          "minProperties": 1,
+          "patternProperties": {
+            "^(cause|cause_class|kind|attrs\\.[a-z0-9_]+)$": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "before": {
+          "pattern": "^[0-9]+(ms|s|m|h)$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "msg_type",
+        "before"
+      ],
+      "title": "PriorMessage",
+      "type": "object"
+    },
+    "SignatureComponent": {
+      "additionalProperties": false,
+      "description": "One family in a chain of families.",
+      "properties": {
+        "ref": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
+        "family": {
+          "pattern": "^(4g|5g)/[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "where": {
+          "additionalProperties": false,
+          "minProperties": 1,
+          "patternProperties": {
+            "^(cause|cause_class|kind|attrs\\.[a-z0-9_]+)$": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "ue_state": {
+          "enum": [
+            "idle",
+            "connected",
+            "registered",
+            "deregistered"
+          ],
+          "type": "string"
+        },
+        "start_ref": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
+        "within": {
+          "pattern": "^[0-9]+(ms|s|m|h)$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ref",
+        "family"
+      ],
+      "title": "SignatureComponent",
+      "type": "object"
+    },
+    "SignedVariant": {
+      "additionalProperties": false,
+      "description": "Variant of the family, and the key that its scenario uses.",
+      "properties": {
+        "variant": {
+          "pattern": "^(4g|5g)/([1-9]|1[01])[a-d]$",
+          "type": "string"
+        },
+        "signature": {
+          "type": "string"
+        },
+        "when": {
+          "items": {
+            "$ref": "#/$defs/VariantEvidence"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "variant",
+        "signature"
+      ],
+      "title": "SignedVariant",
+      "type": "object"
+    },
+    "SimpleSignature": {
+      "additionalProperties": false,
+      "description": "Family that a chain of messages describes.",
+      "properties": {
+        "family": {
+          "pattern": "^(4g|5g)/[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "expected": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/MessageCondition"
+          },
+          "type": "array"
+        },
+        "exclude": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/MessageCondition"
+          },
+          "type": "array"
+        },
+        "window": {
+          "pattern": "^[0-9]+(ms|s|m|h)$",
+          "type": "string"
+        },
+        "failures": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "start": {
+          "$ref": "#/$defs/ConditionChoice"
+        },
+        "required": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/MessageCondition"
+          },
+          "type": "array"
+        },
+        "end": {
+          "$ref": "#/$defs/ConditionChoice"
+        },
+        "variants": {
+          "items": {
+            "$ref": "#/$defs/SignedVariant"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "family",
+        "start",
+        "end"
+      ],
+      "title": "SimpleSignature",
+      "type": "object"
+    },
+    "VariantEvidence": {
+      "additionalProperties": false,
+      "description": "Test with a weight.",
+      "oneOf": [
+        {
+          "required": [
+            "present"
+          ]
+        },
+        {
+          "required": [
+            "absent"
+          ]
+        },
+        {
+          "required": [
+            "on",
+            "where"
+          ]
+        },
+        {
+          "required": [
+            "ue_state"
+          ]
+        },
+        {
+          "required": [
+            "any"
+          ]
+        }
+      ],
+      "properties": {
+        "present": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/PriorMessage"
+            }
+          ]
+        },
+        "absent": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/PriorMessage"
+            }
+          ]
+        },
+        "on": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
+        "where": {
+          "additionalProperties": false,
+          "minProperties": 1,
+          "patternProperties": {
+            "^(cause|cause_class|kind|attrs\\.[a-z0-9_]+)$": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "ue_state": {
+          "enum": [
+            "idle",
+            "connected",
+            "registered",
+            "deregistered"
+          ],
+          "type": "string"
+        },
+        "any": {
+          "items": {
+            "$ref": "#/$defs/VariantTest"
+          },
+          "minItems": 2,
+          "type": "array"
+        },
+        "weight": {
+          "maximum": 3,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "weight"
+      ],
+      "title": "VariantEvidence",
+      "type": "object"
+    },
+    "VariantTest": {
+      "additionalProperties": false,
+      "description": "One test that separates the variants of a family.",
+      "oneOf": [
+        {
+          "required": [
+            "present"
+          ]
+        },
+        {
+          "required": [
+            "absent"
+          ]
+        },
+        {
+          "required": [
+            "on",
+            "where"
+          ]
+        },
+        {
+          "required": [
+            "ue_state"
+          ]
+        },
+        {
+          "required": [
+            "any"
+          ]
+        }
+      ],
+      "properties": {
+        "present": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/PriorMessage"
+            }
+          ]
+        },
+        "absent": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/PriorMessage"
+            }
+          ]
+        },
+        "on": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
+        "where": {
+          "additionalProperties": false,
+          "minProperties": 1,
+          "patternProperties": {
+            "^(cause|cause_class|kind|attrs\\.[a-z0-9_]+)$": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "ue_state": {
+          "enum": [
+            "idle",
+            "connected",
+            "registered",
+            "deregistered"
+          ],
+          "type": "string"
+        },
+        "any": {
+          "items": {
+            "$ref": "#/$defs/VariantTest"
+          },
+          "minItems": 2,
+          "type": "array"
+        }
+      },
+      "title": "VariantTest",
+      "type": "object"
+    }
+  },
+  "description": "One signature file in `content/signatures/`.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/SimpleSignature"
+    },
+    {
+      "$ref": "#/$defs/CompositeSignature"
+    }
+  ],
+  "title": "SignatureFile"
+}
