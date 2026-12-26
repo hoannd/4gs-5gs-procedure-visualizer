@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Pipeline, Decode Manifest, nhận trace |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Approved |
 | Date | 2026-12-25 |
 | Classification | Internal |
@@ -32,6 +32,7 @@
 | 0.2 | 2026-12-25 | Author Agent (Claude) | Decode Manifest chỉ chứa đầu vào; thêm Decode Report và Bảng C1-4; `trace_id` theo dãy gói tin; `mergecap -I none` | D-2: K-03, K-04 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản khi phê duyệt; nội dung part này không đổi | Owner approval 2026-12-25 | Platform Architect (Hoan) |
 | 1.1 | 2026-12-25 | Author Agent (Claude) | Tên port `ForPublishingEvents` | QD-9 | Platform Architect (Hoan) |
+| 1.2 | 2026-12-25 | Author Agent (Claude) | Mục C.1.2: khoá theo trace dùng trường `lock` của Procrastinate | ADR-PSIM-001 | Platform Architect (Hoan) |
 
 ---
 ## C.1 Tổng quan pipeline và Decode Manifest
@@ -94,7 +95,7 @@ Bốn quy tắc điều phối:
 
 - **Một job, một stage, một phạm vi.** Phạm vi là một trace với S1 đến S6, và một Procedure Instance với S7 đến S9.
 - **Chuỗi tự nối.** Khi một job xong, handler xếp job của stage kế tiếp. Chuỗi dừng sau S6 và chờ Trace Custodian chọn instance.
-- **Khoá theo trace.** Hai job nặng trên cùng một trace không chạy đồng thời. Khoá dùng advisory lock của PostgreSQL, theo `trace_id`.
+- **Khoá theo trace.** Hai job nặng trên cùng một trace không chạy đồng thời. Khoá là trường `lock` của Procrastinate, với giá trị là `trace_id`. Một job đang chờ khoá không giữ worker, và các job của cùng một trace bắt đầu đúng thứ tự được xếp. Lựa chọn này được chốt ở ADR-PSIM-001, điểm P-5.
 - **Giới hạn song song.** Số job gọi tshark hoặc sharkd cùng lúc được giới hạn theo số nhân CPU, vì mỗi tiến trình Wireshark dùng trọn một nhân và nhiều bộ nhớ.
 
 Việc thử lại theo phân loại lỗi ở Bảng B4-5. Lỗi đầu vào không thử lại. Lỗi tạm thời thử lại tối đa ba lần, có giãn cách. Lỗi của công cụ thử lại một lần.

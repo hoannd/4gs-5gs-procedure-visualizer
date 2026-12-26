@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Kiến trúc mã nguồn |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Approved |
 | Date | 2026-12-25 |
 | Classification | Internal |
@@ -32,6 +32,7 @@
 | 0.2 | 2026-12-25 | Author Agent (Claude) | Bảng B4-1 thêm các lần chạy; profile Wireshark chuyển về `content/adapters/`; khoá idempotency theo mã băm; ghi năm thư mục thêm của IMP | D-1, D-2; D-3: P-16 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản khi phê duyệt; nội dung part này không đổi | Owner approval 2026-12-25 | Platform Architect (Hoan) |
 | 1.1 | 2026-12-25 | Author Agent (Claude) | Tên mười ba port và use case theo NC-PSIM-001 Bảng 5 và Bảng 6; ví dụ mã viết lại theo tên mới; `tests/` thành `test/` | QD-4, QD-9 | Platform Architect (Hoan) |
+| 1.2 | 2026-12-25 | Author Agent (Claude) | Port dùng chung ở `psim_core/ports/`: cột mới ở Bảng B4-2, Bảng B4-3 và cây thư mục; ví dụ mã theo hai method mới | ADR-PSIM-001 | Platform Architect (Hoan) |
 
 ---
 ## B.4 Kiến trúc mã nguồn
@@ -130,27 +131,29 @@ flowchart LR
 
 Theo Hình B4-2, bốn inbound adapter gọi cùng một bộ use case. Một việc làm được qua Studio thì cũng làm được qua CLI, và kết quả giống nhau. Điều này có ích cho kiểm thử và cho việc chạy pipeline theo lô.
 
-Bảng B4-2 liệt kê các outbound port. Cách đọc: cột "Adapter mặc định" là công nghệ ở Bảng B6-2; cột cuối là phương án thay ở Bảng B6-5.
+Bảng B4-2 liệt kê các outbound port. Cách đọc: cột "Adapter mặc định" là công nghệ ở Bảng B6-2; cột "Adapter thay" là phương án ở Bảng B6-5; cột cuối là "Chung" khi port nằm ở `psim_core/ports/`, hoặc là tên của context sở hữu port.
 
 **Bảng B4-2 – Các outbound port**
 
-| Port | Trách nhiệm | Adapter mặc định | Adapter thay |
-|---|---|---|---|
-| `ForStoringTraces` | Lưu và đọc file trace theo `trace_id` | Hệ thống file | Kho S3 tương thích |
-| `ForStoringKeys` | Lưu và cấp key cho stage Decipher | File mã hoá | Kho bí mật của tổ chức |
-| `ForStoringArtifacts` | Lưu Evidence Pack và file đã build | Hệ thống file | Kho S3 tương thích |
-| `ForDecodingMessageRecords` | Chạy Index pass | tshark | — |
-| `ForDecodingMessageDetails` | Chạy Detail pass | sharkd | `tshark -T json -x` |
-| `ForDecipheringNASMessages` | Giải mã NAS vào PCAPNG dẫn xuất | CLI `nas-decipher` | — |
-| `ForIndexingMessages` | Ghi và truy vấn Message Record | DuckDB trên Parquet | PostgreSQL |
-| `ForStoringCatalogEntries` | Đọc và ghi các bảng ở Bảng B5-7 | SQLAlchemy trên PostgreSQL | — |
-| `ForRetrievingContent` | Đọc nội dung đã build theo `content_rev` | File JSON | — |
-| `ForQueueingJobs` | Xếp và theo dõi job | Procrastinate | Celery |
-| `ForValidatingIdentities` | Xác minh token và vai trò | OIDC | — |
-| `ForPublishingEvents` | Đẩy sự kiện tiến độ và sự kiện live | LISTEN và NOTIFY của PostgreSQL | Broker riêng |
-| `ForReadingTime` | Lấy thời gian | Đồng hồ hệ thống | Đồng hồ giả trong kiểm thử |
+| Port | Trách nhiệm | Adapter mặc định | Adapter thay | Nơi khai port |
+|---|---|---|---|---|
+| `ForStoringTraces` | Lưu và đọc file trace theo `trace_id` | Hệ thống file | Kho S3 tương thích | Chung |
+| `ForStoringKeys` | Lưu và cấp key cho stage Decipher | File mã hoá | Kho bí mật của tổ chức | Chung |
+| `ForStoringArtifacts` | Lưu Evidence Pack và file đã build | Hệ thống file | Kho S3 tương thích | Chung |
+| `ForDecodingMessageRecords` | Chạy Index pass | tshark | — | `decoding` |
+| `ForDecodingMessageDetails` | Chạy Detail pass | sharkd | `tshark -T json -x` | `decoding` |
+| `ForDecipheringNASMessages` | Giải mã NAS vào PCAPNG dẫn xuất | CLI `nas-decipher` | — | `decoding` |
+| `ForIndexingMessages` | Ghi và truy vấn Message Record | DuckDB trên Parquet | PostgreSQL | Chung |
+| `ForStoringCatalogEntries` | Đọc và ghi các bảng ở Bảng B5-7 | SQLAlchemy trên PostgreSQL | — | Chung |
+| `ForRetrievingContent` | Đọc nội dung đã build theo `content_rev` | File JSON | — | Chung |
+| `ForQueueingJobs` | Xếp và theo dõi job | Procrastinate | Celery | Chung |
+| `ForValidatingIdentities` | Xác minh token và vai trò | OIDC | — | `access` |
+| `ForPublishingEvents` | Đẩy sự kiện tiến độ và sự kiện live | LISTEN và NOTIFY của PostgreSQL | Broker riêng | Chung |
+| `ForReadingTime` | Lấy thời gian | Đồng hồ hệ thống | Đồng hồ giả trong kiểm thử | Chung |
 
 Theo Bảng B4-2, mười ba port che toàn bộ công nghệ bên ngoài. Tên port có dạng `For` cộng động từ dạng V-ing cộng danh từ, theo NC-CUDP-003; Bảng 5 của NC-PSIM-001 nối tên của bản 1.0 với tên mới, và nêu tên của từng adapter. Tên khái niệm như Trace Vault, Key Store và Message Index không đổi. Port `ForReadingTime` có vẻ thừa, nhưng nó làm cho kiểm thử của các luật về timer và timeout chạy được mà không phải chờ.
+
+Chín port ở cột "Chung" được nhiều context dùng, nên chúng nằm ở `psim_core/ports/`. Nếu đặt chúng trong một context thì context khác phải import context đó, trái với Bảng B4-3. Lý do và các phương án đã xét nằm ở ADR-PSIM-001, điểm P-1.
 
 Một port là một `Protocol` của Python. Ví dụ dưới đây là port `ForDecodingMessageDetails` và một use case dùng nó. Use case không biết sharkd tồn tại.
 
@@ -184,14 +187,18 @@ class RunDetailPassUseCase:
         self._artifacts = artifacts
 
     def execute(self, instance_id: str) -> int:
-        manifest = self._entries.retrieve_manifest(instance_id)
+        manifest = self._entries.retrieve_instance_manifest(instance_id)
+        trace_id, manifest_id = manifest.inputs.trace_id, manifest.manifest_id
         keys = self._entries.retrieve_bound_keys(instance_id)  # chỉ frame đã bind
         count = 0
         for detail in self._decoder.decode(manifest, keys):
-            self._artifacts.store_message_detail(instance_id, detail)
+            path = get_message_detail_path(trace_id, manifest_id, detail.key)
+            self._artifacts.store(path, detail.to_json())
             count += 1
         return count
 ```
+
+Hai điểm của ví dụ được chốt ở ADR-PSIM-001. Port catalog có hai method: `retrieve_manifest` nhận `manifest_id`, và `retrieve_instance_manifest` nhận `instance_id`. Message detail được lưu theo `manifest_id` và message key, tại chỗ nêu ở mục B.5.5, nên hai instance dùng chung một message thì chỉ giải mã message đó một lần. Để ví dụ ngắn, nó bỏ qua bước kiểm message nào đã có kết quả.
 
 ### B.4.3 Bố cục monorepo và quy tắc phụ thuộc
 
@@ -207,6 +214,7 @@ psim/
 │   ├── psim_core/            # domain và use case, không phụ thuộc framework
 │   │   ├── authoring/  intake/  decoding/  correlation/
 │   │   ├── detection/  binding/  publication/  access/  ai_access/
+│   │   ├── ports/            # port mà nhiều context dùng
 │   │   └── model/            # thực thể dùng chung, theo chương B.5
 │   ├── psim_adapters/        # outbound adapter: tshark, sharkd, postgres, duckdb, fs
 │   └── psim_cli/             # Typer: lệnh psim, gồm cả psim mcp
@@ -233,7 +241,8 @@ Bảng B4-3 nêu quy tắc phụ thuộc. Cách đọc: mỗi dòng là một g�
 | Gói | Được import | Không được import |
 |---|---|---|
 | `psim_core.model` | Thư viện chuẩn, Pydantic | Mọi gói khác của dự án |
-| `psim_core.<context>` | `psim_core.model`, port của chính nó | Adapter, framework web, driver database |
+| `psim_core.ports` | `psim_core.model` | Context, adapter, framework web, driver database |
+| `psim_core.<context>` | `psim_core.model`, `psim_core.ports`, port của chính nó | Context khác, adapter, framework web, driver database |
 | `psim_adapters` | `psim_core`, driver và thư viện ngoài | `apps` |
 | `psim_cli`, `apps/api`, `apps/worker` | `psim_core`, `psim_adapters` | Lẫn nhau |
 | `tools/nas-decipher` | pycrate, CryptoMobile | Bất kỳ gói nào của dự án |

@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Mô hình dữ liệu miền |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Approved |
 | Date | 2026-12-25 |
 | Classification | Internal |
@@ -32,6 +32,7 @@
 | 0.2 | 2026-12-25 | Author Agent (Claude) | Hệ định danh mới; thực thể Correlation Run và Detection Run; cây thư mục theo lần chạy; thêm §B.5.6 | D-2: K-01 đến K-04 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản khi phê duyệt; nội dung part này không đổi | Owner approval 2026-12-25 | Platform Architect (Hoan) |
 | 1.1 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | QD-1 đến QD-13 | Platform Architect (Hoan) |
+| 1.2 | 2026-12-25 | Author Agent (Claude) | Cây thư mục có `messages/`; Bảng B5-7 thêm `ue_identifier`, `decode_manifest_key` và cột `manifest_id` của `detection_run` | ADR-PSIM-001 | Platform Architect (Hoan) |
 
 ---
 ## B.5 Mô hình dữ liệu miền
@@ -253,6 +254,7 @@ Bố cục thư mục của các kho file như sau. Tên thư mục chứa đị
 │   ├── decode-report.json        # kết quả của S2 đến S4: NAS, TLS, số đếm
 │   ├── run.json                  # ghi chép của lần chạy: thời điểm, image; không so tái lập
 │   ├── index/part-*.parquet      # Message Index
+│   ├── messages/<frame>.<sub>.json   # Message detail của S8; S9 chép vào pack
 │   ├── correlate/<correlation_rev>/
 │   │   ├── correlation.json      # đầu vào và số đếm của lần tương quan
 │   │   ├── contexts.parquet      # UE Context
@@ -281,11 +283,13 @@ Bảng B5-7 liệt kê các bảng chính của PostgreSQL. Cách đọc: cột 
 | Bảng | Khoá | Nội dung |
 |---|---|---|
 | `trace` | `trace_id` | Thông tin trace, `trace_class`, trạng thái; `merged_sha256`, là hash của file để kiểm file còn nguyên |
-| `decode_manifest` | `manifest_id` | Tham số giải mã; tham chiếu tới `key_ref`; người tạo và thời điểm tạo |
+| `decode_manifest` | `manifest_id` | Tham số giải mã; người tạo và thời điểm tạo |
+| `decode_manifest_key` | `manifest_id`, `key_id` | Các key mà một manifest dùng; tham chiếu tới `key_ref` |
 | `key_ref` | `key_id` | Loại key, phạm vi áp dụng; không chứa giá trị key |
 | `correlation_run` | `correlation_rev` | `manifest_id`, `link_rules_rev`, số đếm chất lượng, cờ hiện hành |
-| `detection_run` | `detection_rev` | `correlation_rev`, `signature_rev`, số instance, cờ hiện hành |
+| `detection_run` | `detection_rev` | `correlation_rev`, `manifest_id`, `signature_rev`, số instance, cờ hiện hành |
 | `ue_context` | `ue_id` | `correlation_rev`; tóm tắt một UE; định danh chi tiết ở bảng `ue_identifier` |
+| `ue_identifier` | `ue_id`, vị trí | Loại, giá trị, phạm vi, khoảng thời gian có hiệu lực và message key làm căn cứ của một định danh |
 | `procedure_instance` | `instance_id` | `detection_rev`, `ue_id`, biến thể, outcome, độ tin cậy, khoảng thời gian |
 | `binding` | `instance_id`, `step_id`, `content_rev` | Trạng thái, phương pháp, người duyệt |
 | `binding_message` | `binding`, message key | Các message của một binding |
@@ -297,6 +301,8 @@ Bảng B5-7 liệt kê các bảng chính của PostgreSQL. Cách đọc: cột 
 Theo Bảng B5-7, bảng `key_ref` chỉ giữ siêu dữ liệu. Giá trị của key không bao giờ vào PostgreSQL, không vào Decode Manifest, và không vào Evidence Pack; ba nơi này chỉ giữ `key_id`.
 
 Khoá của `ue_context`, `procedure_instance` và `binding` chỉ còn mã của chính đối tượng, vì các mã đó đã duy nhất trong cả hệ thống. Cột `manifest_id` vẫn tra được qua `detection_run` và `correlation_run`.
+
+Cột `manifest_id` của `detection_run` lặp lại giá trị ở `correlation_run`, theo ADR-PSIM-001. Nhờ cột này, một unique index của database giữ luật ở mục B.5.4: mỗi manifest có nhiều nhất một lần phát hiện hiện hành. Một khoá ngoại trên cặp `correlation_rev` và `manifest_id` giữ cho hai bảng không lệch nhau.
 
 ### B.5.6 Cách tính các định danh sinh từ nội dung
 
