@@ -1,0 +1,26 @@
+/* Colors by role (SAD-PSIM-001, E.1.5). No other file has a color code.
+   Content files name the tokens `state-*`. */
+:root {
+  color-scheme: light dark;
+  --background: light-dark(#f6f8fa, #10161d);
+  --surface: light-dark(#ffffff, #18212b);
+  --text: light-dark(#17212b, #e6edf3);
+  --text-muted: light-dark(#52606d, #9fb0c0);
+  --border: light-dark(#d3dbe3, #2f3c49);
+  --accent: light-dark(#0b5fa5, #7cc0f5);
+  --selected: light-dark(#e3f0fb, #1d3448);
+  --notice: light-dark(#fff4d6, #3d3213);
+  --notice-border: light-dark(#b37a00, #d9a520);
+  --state-off: light-dark(#6b7785, #8b99a7);
+  --state-connected: light-dark(#0f7b4f, #4cc38a);
+  --state-idle: light-dark(#a35200, #f0a04b);
+  --state-inactive: light-dark(#6a4bc4, #b09af5);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}

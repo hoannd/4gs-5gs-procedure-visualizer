@@ -1,0 +1,22 @@
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+
+import type { Language } from "./messages";
+
+export type Theme = "system" | "light" | "dark";
+export type Generation = "4g" | "5g";
+
+interface Preferences {
+  theme: Theme;
+  language: Language;
+  /** The generation whose Home was open last. */
+  generation: Generation;
+}
+
+/** Only wishes of the person are here, never data of a trace (E.1.3). */
+export const usePreferences = create<Preferences>()(
+  persist(
+    (): Preferences => ({ theme: "system", language: "vi", generation: "4g" }),
+    { name: "psim-preferences", version: 1 },
+  ),
+);
