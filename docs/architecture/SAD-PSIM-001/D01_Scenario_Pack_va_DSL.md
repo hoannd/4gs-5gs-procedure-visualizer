@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Scenario Pack và DSL |
-| Version | 1.11 |
+| Version | 1.12 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -42,6 +42,7 @@
 | 1.9 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-010 | Platform Architect (Hoan) |
 | 1.10 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-003 | Platform Architect (Hoan) |
 | 1.11 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-012 | Platform Architect (Hoan) |
+| 1.12 | 2026-12-28 | Author Agent (Claude) | Mục D.1.4: node thứ hai của `between` giữ dữ liệu khi `buffering`; `interfaces.yaml` sẽ có trường nêu loại node được đi xuyên qua | ADR-PSIM-008 | Platform Architect (Hoan) |
 
 ---
 ## D.1 Scenario Pack: mô hình nội dung và DSL
@@ -215,13 +216,13 @@ Bảng D1-3 liệt kê sáu loại. Cách đọc: cột "Bind được" cho bi�
 | `note` | Khung ghi chú, trên một hoặc nhiều lifeline | `over`, `text` | Không |
 | `tunnel` | Dải ngang giữa hai lifeline | `between`, `name`, `event`: `established`, `modified`, `released` hoặc `buffering` | Không |
 
-Theo Bảng D1-3, năm loại sau không có gói tin tương ứng. Chúng giải thích điều xảy ra giữa các message: một node quyết định gì, timer nào chạy, trạng thái nào đổi, tunnel nào được dựng. Đây là phần mà một trace thô không cho thấy, và là giá trị chính của diagram soạn sẵn.
+Theo Bảng D1-3, năm loại sau không có gói tin tương ứng. Chúng giải thích điều xảy ra giữa các message: một node quyết định gì, timer nào chạy, trạng thái nào đổi, tunnel nào được dựng. Đây là phần mà một trace thô không cho thấy, và là giá trị chính của diagram soạn sẵn. Với step `tunnel` có `event` là `buffering`, thứ tự của `between` có nghĩa: node thứ hai là node đang giữ dữ liệu, ví dụ `between: [enb, sgw]` khi S-GW giữ dữ liệu downlink. Với các sự kiện khác, thứ tự không có nghĩa.
 
 Mọi step có ba trường chung: `id`, theo quy tắc ở Bảng A5-1; `label`, là dòng chữ hiển thị; và `spec_ref`, theo mục D.1.6. Một step không nhận trường nào ngoài lược đồ ở mục Z.2.1, nên lỗi gõ tên trường được báo ngay. Một timer còn chạy khi biến thể kết thúc mang `carries_over: true` ở step `start` của nó. Phần còn lại của mục này nói về step loại `message`.
 
 **Hai đầu và giao diện.** `from` và `to` là khoá lifeline hoặc khoá vai. `interface` là tên giao diện, theo từ vựng ở Bảng C5-6. Kiểm tra tự động đối chiếu ba trường này: một message có `interface` là S11 phải đi giữa một lifeline loại `mme` và một lifeline loại `sgw`. Các cặp loại node của mỗi giao diện được khai trong `content/adapters/interfaces.yaml`, với lược đồ ở mục Z.2.10.
 
-**Message NAS.** Diagram vẽ một message NAS thành một mũi tên từ UE tới MME hoặc AMF, đi xuyên qua eNB hoặc gNB. Trong trace, message đó nằm trong một message S1AP hoặc NGAP. Step khai đúng điều người xem thấy: `from: ue`, `to: mme`. Bằng chứng là bản ghi NAS, theo mục C.5.5. Message S1AP mang nó hiện trong popup, như phần bao ngoài.
+**Message NAS.** Diagram vẽ một message NAS thành một mũi tên từ UE tới MME hoặc AMF, đi xuyên qua eNB hoặc gNB. Trong trace, message đó nằm trong một message S1AP hoặc NGAP. Step khai đúng điều người xem thấy: `from: ue`, `to: mme`. Bằng chứng là bản ghi NAS, theo mục C.5.5. Message S1AP mang nó hiện trong popup, như phần bao ngoài. Để renderer đánh dấu trạm mà message đi xuyên qua, `interfaces.yaml` sẽ có thêm một trường nêu loại node đó, theo ADR-PSIM-008. Trường và lược đồ của nó được thêm khi soạn nội dung NAS đầu tiên.
 
 **Trường `match`.** Trường này nói message nào của trace là bằng chứng cho step. Dạng đơn giản nhất chỉ có loại message:
 

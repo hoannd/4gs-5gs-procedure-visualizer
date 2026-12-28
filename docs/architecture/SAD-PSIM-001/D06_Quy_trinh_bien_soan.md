@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Quy trình biên soạn |
-| Version | 1.11 |
+| Version | 1.12 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -42,6 +42,7 @@
 | 1.9 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-010 | Platform Architect (Hoan) |
 | 1.10 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-003 | Platform Architect (Hoan) |
 | 1.11 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-012 | Platform Architect (Hoan) |
+| 1.12 | 2026-12-28 | Author Agent (Claude) | Mục D.6.3: ảnh chụp đổi có chủ ý thì được ghi lại trong cùng thay đổi | ADR-PSIM-008 | Platform Architect (Hoan) |
 
 ---
 ## D.6 Quy trình biên soạn và kiểm duyệt nội dung
@@ -184,7 +185,7 @@ Theo Hình D6-2, ba kiểm tra đầu là lỗi chặn; bốn kiểm tra sau cho
 | Thuật ngữ | Từ trong danh sách thuật ngữ được viết đúng; không có tên field của Wireshark trong lời văn | Cảnh báo |
 | Ảnh chụp | Hình của mỗi màn hình được so với bản của nhánh chính; khác biệt được đưa vào merge request | Báo cáo |
 
-Theo Bảng D6-3, kiểm tra ảnh chụp không phán đúng sai. Nó cho người duyệt thấy hình đã đổi thế nào, cạnh hình cũ. Một thay đổi ở `lifelines.yaml` có thể làm đổi hàng chục màn hình; báo cáo này cho thấy phạm vi ảnh hưởng trước khi merge.
+Theo Bảng D6-3, kiểm tra ảnh chụp không phán đúng sai. Nó cho người duyệt thấy hình đã đổi thế nào, cạnh hình cũ. Khi hình đổi có chủ ý, người sửa ghi lại ảnh trong cùng thay đổi, theo Bảng G3-6. Một thay đổi ở `lifelines.yaml` có thể làm đổi hàng chục màn hình; báo cáo này cho thấy phạm vi ảnh hưởng trước khi merge.
 
 Kiểm tra về signature đã có một dạng đầu trong bộ tài liệu này: script sinh Phụ lục Z.3 quét mọi khối YAML của tài liệu và đối chiếu tên message với sổ tên chuẩn. Cùng script đó, đưa vào CI, là kiểm tra ở dòng thứ tư.
 
