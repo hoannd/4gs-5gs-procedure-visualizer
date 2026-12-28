@@ -1,0 +1,523 @@
+{
+ "schema_version": 1,
+ "key": "815.0",
+ "parent": null,
+ "frame": {
+  "number": 815,
+  "ts": 1798200435621928304,
+  "len": 81,
+  "cap_len": 81,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "pfcp",
+  "msg_type": "pfcp.SessionModificationRequest",
+  "msg_name": "PFCP Session Modification Request",
+  "interface": "N4",
+  "src_node": "SMF",
+  "dst_node": "UPF",
+  "src": "10.50.0.4:8805",
+  "dst": "10.50.0.7:8805"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 81,
+   "bytes": "FtQDLp48cn5uPoG4CABFAABDGKlAAEARDZMKMgAECjIAByJlImUALxSvITQAIwAAAAAAAAAFAAAHAAAKABMAbAAEAAAAAQAsAAIMAABYAAEB"
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 42,
+  "length": 39
+ },
+ "carrier": [
+  {
+   "label": "Frame 815: Packet, 81 bytes on wire (648 bits), 81 bytes captured (648 bits) on interface br-lab5g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 81,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: 72:7e:6e:3e:81:b8 (72:7e:6e:3e:81:b8), Dst: 16:d4:03:2e:9e:3c (16:d4:03:2e:9e:3c)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.50.0.4, Dst: 10.50.0.7",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "User Datagram Protocol, Src Port: 8805, Dst Port: 8805",
+   "field": "udp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 8,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "Packet Forwarding Control Protocol",
+   "field": "pfcp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 42,
+   "length": 39,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "Flags: 0x21, SEID (S)",
+     "field": "pfcp.flags",
+     "kind": "field",
+     "source": 0,
+     "offset": 42,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "001. .... = Version: 1",
+       "field": "pfcp.version",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "...0 .... = Spare: 0",
+       "field": "pfcp.spare_b4",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0... = Spare: 0",
+       "field": "pfcp.spare_b3",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .0.. = Follow On (FO): False",
+       "field": "pfcp.fo_flag",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ..0. = Message Priority (MP): False",
+       "field": "pfcp.mp_flag",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ...1 = SEID (S): True",
+       "field": "pfcp.s",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "Message Type: PFCP Session Modification Request (52)",
+     "field": "pfcp.msg_type",
+     "kind": "field",
+     "source": 0,
+     "offset": 43,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Length: 35",
+     "field": "pfcp.length",
+     "kind": "field",
+     "source": 0,
+     "offset": 44,
+     "length": 2,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "SEID: 0x0000000000000005",
+     "field": "pfcp.seid",
+     "kind": "field",
+     "source": 0,
+     "offset": 46,
+     "length": 8,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Sequence Number: 7",
+     "field": "pfcp.seqno",
+     "kind": "field",
+     "source": 0,
+     "offset": 54,
+     "length": 3,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Spare: 0",
+     "field": "pfcp.spare_oct",
+     "kind": "field",
+     "source": 0,
+     "offset": 57,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Update FAR : [Grouped IE]: FAR ID: Dynamic by CP 1",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 58,
+     "length": 23,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "IE Type: Update FAR (10)",
+       "field": "pfcp.ie_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 58,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IE Length: 19",
+       "field": "pfcp.ie_len",
+       "kind": "field",
+       "source": 0,
+       "offset": 60,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "FAR ID : Dynamic by CP 1",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 62,
+       "length": 8,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "IE Type: FAR ID (108)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 62,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 4",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 64,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP",
+         "field": "pfcp.far_id_flg",
+         "kind": "field",
+         "source": 0,
+         "offset": 66,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".000 0000 0000 0000 0000 0000 0000 0001 = FAR ID: 1",
+         "field": "pfcp.far_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 66,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Apply Action : ",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 70,
+       "length": 6,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "IE Type: Apply Action (44)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 70,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 2",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 72,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0... .... = DFRT (Duplicate for Redundant Transmission): False",
+         "field": "pfcp.apply_action.dfrt",
+         "kind": "field",
+         "source": 0,
+         "offset": 74,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".0.. .... = IPMD (IP Multicast Deny): False",
+         "field": "pfcp.apply_action.ipmd",
+         "kind": "field",
+         "source": 0,
+         "offset": 74,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..0. .... = IPMA (IP Multicast Accept): False",
+         "field": "pfcp.apply_action.ipma",
+         "kind": "field",
+         "source": 0,
+         "offset": 74,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...0 .... = DUPL (Duplicate): False",
+         "field": "pfcp.apply_action.dupl",
+         "kind": "field",
+         "source": 0,
+         "offset": 74,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 1... = NOCP (Notify the CP function): True",
+         "field": "pfcp.apply_action.nocp",
+         "kind": "field",
+         "source": 0,
+         "offset": 74,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .1.. = BUFF (Buffer): True",
+         "field": "pfcp.apply_action.buff",
+         "kind": "field",
+         "source": 0,
+         "offset": 74,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = FORW (Forward): False",
+         "field": "pfcp.apply_action.forw",
+         "kind": "field",
+         "source": 0,
+         "offset": 74,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = DROP (Drop): False",
+         "field": "pfcp.apply_action.drop",
+         "kind": "field",
+         "source": 0,
+         "offset": 74,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "000. .... = Spare: 0",
+         "field": "pfcp.spare_b7_b5",
+         "kind": "field",
+         "source": 0,
+         "offset": 75,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...0 .... = MBSU (Forward and replicate MBS data using Unicast transport): False",
+         "field": "pfcp.apply_action.mbsu",
+         "kind": "field",
+         "source": 0,
+         "offset": 75,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = FSSM (Forward packets to lower layer SSM): False",
+         "field": "pfcp.apply_action.fssm",
+         "kind": "field",
+         "source": 0,
+         "offset": 75,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = DDPN (Discared Downlink Packet Notification): False",
+         "field": "pfcp.apply_action.ddpn",
+         "kind": "field",
+         "source": 0,
+         "offset": 75,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = BDPN (Buffered Downlink Packet Notification): False",
+         "field": "pfcp.apply_action.bdpn",
+         "kind": "field",
+         "source": 0,
+         "offset": 75,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = EDRT (Eliminate Duplicate Packets for Redundant Transmission): False",
+         "field": "pfcp.apply_action.edrt",
+         "kind": "field",
+         "source": 0,
+         "offset": 75,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "BAR ID : 1",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 76,
+       "length": 5,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "IE Type: BAR ID (88)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 76,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 1",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 78,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "BAR ID: 1",
+         "field": "pfcp.bar_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 80,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Response In: 816",
+     "field": "pfcp.response_in",
+     "kind": "generated",
+     "quality": "ok",
+     "spec_ie": null
+    }
+   ]
+  }
+ ]
+}
