@@ -1,0 +1,4 @@
+# Ports that every trace may use (SAD-PSIM-001, C.4.1). The last word is the
+# short name of the protocol. Wireshark ignores a name that it does not know.
+# The ports of one trace are in its Decode Manifest.
+decode_as_entry: tcp.port,7777,(none),HTTP2

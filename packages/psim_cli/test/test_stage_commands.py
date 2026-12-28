@@ -61,7 +61,6 @@ def test_given_missing_option_when_run_then_code_2() -> None:
 
 
 def _build_arguments(directory: Path) -> list[str]:
-
     (directory / "inputs.json").write_bytes(INPUTS.to_json())
     (directory / "topology.yaml").write_bytes(TOPOLOGY.to_json())
     return [
@@ -72,6 +71,21 @@ def _build_arguments(directory: Path) -> list[str]:
         f"--topology={directory / 'topology.yaml'}",
         f"--content-dir={CONTENT}",
     ]
+
+
+def test_given_inputs_and_rule_when_deciphered_then_code_2(
+    tmp_path: Path,
+) -> None:
+    rule = "--decode-as=tcp.port==8080,http2"
+
+    result = CliRunner().invoke(
+        app,
+        [*_build_arguments(tmp_path)[1:], "--created-by=custodian01", rule],
+    )
+
+    assert result.exit_code == 2
+    # With colours, the name of an option is not one piece of text.
+    assert "these rules" in result.stderr
 
 
 @pytest.mark.parametrize("text", ["trace.pcapng", "=trace.pcapng", "core="])

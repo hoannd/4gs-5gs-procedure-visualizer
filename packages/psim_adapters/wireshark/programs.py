@@ -7,13 +7,15 @@ shell, and no setting of the user who runs PSIM has an effect.
 import os
 import re
 import subprocess
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory, TemporaryFile
 from typing import Final
 
 from psim_core.model.errors import ToolError
+
+PROFILE_NAME: Final = "psim"
 
 _VERSION: Final = re.compile(r"\(Wireshark\) ([0-9]+\.[0-9]+\.[0-9]+)")
 
@@ -23,25 +25,21 @@ class ProgramError(ToolError):
 
 
 @contextmanager
-def open_program(
-    command: Sequence[str], *, directory: Path | None = None
-) -> Iterator[Iterator[str]]:
-    """Run a program and give the lines that it writes.
+def prepare_environment(
+    profile: Mapping[str, bytes] | None = None,
+) -> Iterator[dict[str, str]]:
+    """Give the environment of a program, with settings of its own.
 
     Args:
-        command: Name of the program and its arguments.
-        directory: Working directory of the program.
-
-    Raises:
-        ProgramError: The program ended with an error code.
-        ToolError: The program is not installed.
+        profile: Files of the profile `psim`. The program needs the option
+            `-C psim` to read them.
     """
-    # stderr goes to a file: a full pipe would stop the program for ever.
-    with (
-        TemporaryDirectory(prefix="psim-wireshark-") as settings,
-        TemporaryFile() as errors,
-    ):
-        environment = {
+    with TemporaryDirectory(prefix="psim-wireshark-") as settings:
+        directory = Path(settings, "profiles", PROFILE_NAME)
+        directory.mkdir(parents=True)
+        for name, content in (profile or {}).items():
+            (directory / name).write_bytes(content)
+        yield {
             "PATH": os.environ.get("PATH", os.defpath),
             "LD_LIBRARY_PATH": os.environ.get("LD_LIBRARY_PATH", ""),
             "LC_ALL": "C",
@@ -49,6 +47,31 @@ def open_program(
             "HOME": settings,
             "WIRESHARK_CONFIG_DIR": settings,
         }
+
+
+@contextmanager
+def open_program(
+    command: Sequence[str],
+    *,
+    directory: Path | None = None,
+    profile: Mapping[str, bytes] | None = None,
+) -> Iterator[Iterator[str]]:
+    """Run a program and give the lines that it writes.
+
+    Args:
+        command: Name of the program and its arguments.
+        directory: Working directory of the program.
+        profile: Files of the profile `psim`, for the option `-C psim`.
+
+    Raises:
+        ProgramError: The program ended with an error code.
+        ToolError: The program is not installed.
+    """
+    # stderr goes to a file: a full pipe would stop the program for ever.
+    with (
+        prepare_environment(profile) as environment,
+        TemporaryFile() as errors,
+    ):
         try:
             process = subprocess.Popen(  # noqa: S603 - fixed programs, no shell
                 command,

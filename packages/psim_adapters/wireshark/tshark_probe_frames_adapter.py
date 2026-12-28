@@ -4,17 +4,13 @@ from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import Final
 
-from psim_adapters.wireshark.programs import open_program
+from psim_adapters.wireshark.tshark_fields import FieldRow, read_field_rows
 from psim_core.decoding.ports.for_decoding_probe_frames import (
     Endpoint,
     ProbeFrame,
 )
-from psim_core.model.errors import ToolError
 from psim_core.model.probe_rules import ProbeRules
 from psim_core.model.trace_reports import Transport
-
-_SEPARATOR: Final = "\t"
-_AGGREGATOR: Final = "\x1f"
 
 _PROTOCOLS: Final = "frame.protocols"
 # The dissector names of the network and transport layers, not of a
@@ -39,8 +35,6 @@ _CHUNK_INIT: Final = "1"
 _TRUE: Final = "True"
 _FALSE: Final = "False"
 
-type _Row = dict[str, tuple[str, ...]]
-
 
 class TsharkProbeFramesAdapter:
     """Adapter of ForDecodingProbeFrames."""
@@ -48,38 +42,18 @@ class TsharkProbeFramesAdapter:
     def decode(self, trace: Path, rules: ProbeRules) -> Iterator[ProbeFrame]:
         """Return the frames that have a port number, in their order."""
         fields = tuple(dict.fromkeys((*_FIELDS, *rules.list_fields())))
-        with open_program(_build_command(trace, rules, fields)) as lines:
-            for line in lines:
-                frame = _parse_frame(_parse_row(line, fields), rules)
-                if frame is not None:
-                    yield frame
+        options = [
+            item
+            for name, value in rules.preferences.items()
+            for item in ("-o", f"{name}:{value}")
+        ]
+        for row in read_field_rows(trace, fields, options):
+            frame = _parse_frame(row, rules)
+            if frame is not None:
+                yield frame
 
 
-def _build_command(
-    trace: Path, rules: ProbeRules, fields: Sequence[str]
-) -> list[str]:
-    command = ["tshark", "-n", "-2", "-r", str(trace.resolve())]
-    for name, value in rules.preferences.items():
-        command += ["-o", f"{name}:{value}"]
-    command += ["-T", "fields", "-E", "occurrence=a"]
-    command += ["-E", "separator=/t", "-E", f"aggregator={_AGGREGATOR}"]
-    for field in fields:
-        command += ["-e", field]
-    return command
-
-
-def _parse_row(line: str, fields: Sequence[str]) -> _Row:
-    values = line.removesuffix("\n").split(_SEPARATOR)
-    if len(values) != len(fields):
-        raise ToolError("a line of tshark has a wrong number of fields")
-    return {
-        field: tuple(value.split(_AGGREGATOR))
-        for field, value in zip(fields, values, strict=True)
-        if value
-    }
-
-
-def _parse_frame(row: _Row, rules: ProbeRules) -> ProbeFrame | None:
+def _parse_frame(row: FieldRow, rules: ProbeRules) -> ProbeFrame | None:
     """Return the frame, or None when it has no port of its own."""
     # tshark shows the layers as one text, such as `eth:ethertype:ip:udp`.
     layers = row.get(_PROTOCOLS, ("",))[0].split(":")
@@ -107,7 +81,7 @@ def _parse_frame(row: _Row, rules: ProbeRules) -> ProbeFrame | None:
     )
 
 
-def _read_state(row: _Row, transport: Transport) -> tuple[bool, bool]:
+def _read_state(row: FieldRow, transport: Transport) -> tuple[bool, bool]:
     """Return whether the frame opens a connection and has a payload."""
     match transport:
         case Transport.TCP:
@@ -123,7 +97,7 @@ def _read_state(row: _Row, transport: Transport) -> tuple[bool, bool]:
 
 
 def _find_endpoints(
-    row: _Row, outer_layers: Sequence[str], transport: Transport
+    row: FieldRow, outer_layers: Sequence[str], transport: Transport
 ) -> tuple[Endpoint, Endpoint] | None:
     # In a tunnel, the last network layer before the ports is the right one.
     network = next(

@@ -30,6 +30,10 @@ from psim_core.model.content_files import (
     TopologyFile,
     VerificationFile,
 )
+from psim_core.model.dissection_rules import (
+    DISSECTION_RULES_FILE,
+    DissectionRules,
+)
 from psim_core.model.link_rules import LinkRules
 from psim_core.model.probe_rules import PROBE_RULES_FILE, ProbeRules
 from psim_core.model.protocol_adapter import ProtocolAdapter
@@ -58,6 +62,7 @@ _CONTRACTS: Final[tuple[tuple[str, type[BaseModel]], ...]] = (
     ("signatures/**/*.yaml", SignatureFile),
     ("adapters/interfaces.yaml", InterfaceRules),
     (PROBE_RULES_FILE, ProbeRules),
+    (DISSECTION_RULES_FILE, DissectionRules),
     ("adapters/correlation/*.yaml", LinkRules),
     ("adapters/*.yaml", ProtocolAdapter),
     ("spec-catalog/sources.yaml", SpecSources),

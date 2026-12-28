@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Pipeline, Decode Manifest, nhận trace |
-| Version | 1.8 |
+| Version | 1.9 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -39,6 +39,7 @@
 | 1.6 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-006 | Platform Architect (Hoan) |
 | 1.7 | 2026-12-28 | Author Agent (Claude) | Mục C.1.4: ví dụ manifest đặt `nas-5gs.null_decipher` là TRUE, và `manifest_id` được tính lại | ADR-PSIM-002 | Platform Architect (Hoan) |
 | 1.8 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-009 | Platform Architect (Hoan) |
+| 1.9 | 2026-12-28 | Author Agent (Claude) | Mục C.1.4: `psim decipher` tự lập khối `inputs`; giá trị `none` khi trace không có key NAS | ADR-PSIM-010 | Platform Architect (Hoan) |
 
 ---
 ## C.1 Tổng quan pipeline và Decode Manifest
@@ -148,7 +149,7 @@ Từ bản 0.2, Decode Manifest chỉ chứa đầu vào, theo AD-20. Bản 0.1 
 - **`decode-report.json`**: kết quả của S2 đến S4. Hai lần chạy cùng manifest cho cùng nội dung. S4 ghi file này một lần, khi đã có số đếm. Trước đó, phần của S3 nằm ở `decipher-report.json`.
 - **`run.json`**: ghi chép của lần chạy, gồm thời điểm, digest của image và thời gian của từng stage. File này không tham gia phép so tái lập. Trường `created_at` là lúc chạy đầu tiên; `image` là image của stage chạy gần nhất. Chỉ S3 đến S6 ghi thời gian vào đây: S1 và S2 chạy khi chưa có manifest, còn S7 đến S9 chạy theo từng instance.
 
-Lệnh `psim decipher` nhận hai file: khối `inputs` của manifest và Topology Map. Cả hai cũng là thành phần của gói golden trace ở mục G.3.2, nên một golden trace chạy lại được mà không cần đổi dạng. Cách ghi hai báo cáo, nội dung của `run.json` và đầu vào của lệnh được chốt ở ADR-PSIM-004.
+Lệnh `psim decipher` nhận Topology Map và tự lập khối `inputs` của manifest. Tuỳ chọn `--decode-as` nhận cổng riêng của trace, ví dụ `tcp.port==8080,http2`. Để lặp lại một lần chạy cũ, tuỳ chọn `--inputs` nhận khối `inputs` của manifest cũ; khi đó không dùng `--decode-as`. Khối này và Topology Map cũng là thành phần của gói golden trace ở mục G.3.2, nên một golden trace chạy lại được mà không cần đổi dạng. Cách ghi hai báo cáo và nội dung của `run.json` được chốt ở ADR-PSIM-004; cách lập khối `inputs` được chốt ở ADR-PSIM-010.
 
 Bảng C1-3 liệt kê các nhóm trường. Cách đọc: cột "Vì sao cần" cho biết kết quả sẽ lệch thế nào nếu thiếu trường đó.
 
@@ -163,7 +164,7 @@ Bảng C1-3 liệt kê các nhóm trường. Cách đọc: cột "Vì sao cần"
 | Khai báo NAS | `nas_declared`: thuật toán do Trace Custodian khai bằng tay, theo mục C.3.2 | Khai báo khác thì kết quả giải mã khác |
 | Cấu hình | `adapter_rev`; `topology_rev`; luật lọc user plane | Message Index sinh lại được |
 
-Theo Bảng C1-3, manifest không còn thông tin nào chỉ biết sau khi chạy. Digest của image `psim-worker` cũng không nằm ở đây, vì digest đổi ở mỗi lần build, kể cả khi bộ giải mã không đổi; nó nằm ở `run.json`. Bản Wireshark được nhận ra bằng số phiên bản và hash của gói mã nguồn, là hai giá trị ở `deploy/versions.env`.
+Theo Bảng C1-3, manifest không còn thông tin nào chỉ biết sau khi chạy. Digest của image `psim-worker` cũng không nằm ở đây, vì digest đổi ở mỗi lần build, kể cả khi bộ giải mã không đổi; nó nằm ở `run.json`. Bản Wireshark được nhận ra bằng số phiên bản và hash của gói mã nguồn, là hai giá trị ở `deploy/versions.env`. Khi trace không có key NAS, ba bản của nhóm giải mã NAS (`nas-decipher`, pycrate, CryptoMobile) đều ghi `none`, vì không công cụ nào trong số đó được chạy.
 
 Ví dụ dưới đây là một Decode Manifest đầy đủ. Các hash là giá trị minh hoạ; riêng `topology_rev` và `manifest_id` được tính thật bằng công thức ở mục B.5.6, nên có thể dùng ví dụ này làm phép thử đầu tiên cho mã.
 

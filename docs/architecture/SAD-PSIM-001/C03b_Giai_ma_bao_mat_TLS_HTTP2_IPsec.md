@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — TLS, HTTP/2, IPsec, quản lý key |
-| Version | 1.8 |
+| Version | 1.9 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -39,6 +39,7 @@
 | 1.6 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-006 | Platform Architect (Hoan) |
 | 1.7 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-002 | Platform Architect (Hoan) |
 | 1.8 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-009 | Platform Architect (Hoan) |
+| 1.9 | 2026-12-28 | Author Agent (Claude) | Mục C.3.6 và các mục TLS: luật Decode As đi qua profile của lần chạy | ADR-PSIM-010 | Platform Architect (Hoan) |
 
 ---
 ## C.3 Giải mã bảo mật: NAS, TLS, HTTP/2 và IPsec (tiếp theo)
@@ -81,7 +82,7 @@ Kết quả của Probe là một bảng kết nối, về sau thành nhóm `tls
 
 **Kiểm kết quả.** Sau Index pass, mỗi kết nối `decryptable` phải có ít nhất một frame HTTP/2 đọc được. Nếu không, kết nối bị chuyển sang trạng thái `failed` và mọi message của nó là `ciphered`. Hệ thống không tin rằng có key là giải mã được.
 
-**SBI không có TLS.** Khi không có TLS, vấn đề duy nhất là Wireshark phải biết cổng nào mang HTTP/2. Nếu trace có phần đầu của kết nối, Wireshark nhận ra HTTP/2 qua chuỗi mở đầu của giao thức. Nếu không, Trace Custodian khai cổng, và hệ thống truyền luật Decode As bằng tham số `-d`, như ví dụ ở mục C.4.3. Probe gợi ý các cổng có khả năng: cổng có lưu lượng TCP giữa hai địa chỉ mà Topology Map coi là network function.
+**SBI không có TLS.** Khi không có TLS, vấn đề duy nhất là Wireshark phải biết cổng nào mang HTTP/2. Nếu trace có phần đầu của kết nối, Wireshark nhận ra HTTP/2 qua chuỗi mở đầu của giao thức. Nếu không, Trace Custodian khai cổng, và hệ thống ghi luật Decode As vào profile của lần chạy, theo mục C.4.1. Probe gợi ý các cổng có khả năng: cổng có lưu lượng TCP giữa hai địa chỉ mà Topology Map coi là network function.
 
 **Secret nhúng trong file.** Một file PCAPNG có thể mang sẵn key log trong một khối riêng. Khi nhận một file như vậy, stage Ingest tách secret ra, chuyển vào Key Store, và lưu vào Trace Vault bản đã bỏ secret. **Đã kiểm**: editcap 4.2.2 có tham số `--discard-all-secrets` cho việc này. Lý do: trace và key phải nằm ở hai nơi, với hai quyền truy cập khác nhau. Cùng lý do đó, trace dẫn xuất không chứa secret; key log được cấp cho tshark và sharkd lúc chạy, qua một file tạm.
 

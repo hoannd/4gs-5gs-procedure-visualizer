@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Mô hình dữ liệu miền |
-| Version | 1.8 |
+| Version | 1.9 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -39,6 +39,7 @@
 | 1.6 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-006 | Platform Architect (Hoan) |
 | 1.7 | 2026-12-28 | Author Agent (Claude) | Ba mã băm của ví dụ được tính lại, vì ví dụ manifest ở mục C.1.4 đổi một preference; công thức không đổi | ADR-PSIM-002 | Platform Architect (Hoan) |
 | 1.8 | 2026-12-28 | Author Agent (Claude) | Thư mục chờ `vault/incoming/`; bảng `job_outcome` ở Bảng B5-7 | ADR-PSIM-009 | Platform Architect (Hoan) |
+| 1.9 | 2026-12-28 | Author Agent (Claude) | Bảng B5-8: `adapter_rev` gồm `dissection.yaml` | ADR-PSIM-010 | Platform Architect (Hoan) |
 
 ---
 ## B.5 Mô hình dữ liệu miền
@@ -337,7 +338,7 @@ Bảng B5-8 nêu công thức của từng mã. Cách đọc: cột giữa là t
 |---|---|---|
 | `trace_id` | Dãy gói của `merged.pcapng`: với mỗi gói là thời điểm theo nano giây, số interface, link type, độ dài gốc, độ dài đã bắt, và các byte | Section Header, tên hệ điều hành, tên công cụ ghi file, comment, tuỳ chọn của interface |
 | `topology_rev` | JSON chuẩn hoá của Topology Map | Comment và thứ tự khoá của file YAML |
-| `adapter_rev` | Các file của adapter trong `content/adapters/`: bảng field, ánh xạ, bảng tra path, và file luật `probe.yaml` của S1 và S2 | Profile của Wireshark, đã có `profile.hash`; luật liên kết; danh mục riêng tư |
+| `adapter_rev` | Các file của adapter trong `content/adapters/`: bảng field, ánh xạ, bảng tra path, file luật `probe.yaml` của S1 và S2, và file luật `dissection.yaml` của S4 và S8 | Profile của Wireshark, đã có `profile.hash`; luật liên kết; danh mục riêng tư |
 | `link_rules_rev` | Các file luật liên kết của chương C.6 | Mọi file khác |
 | `signature_rev` | Các file trong `content/signatures/` | Mọi file khác |
 | `manifest_id` | Khối `inputs` của `manifest.json` | Chính `manifest_id`; mọi kết quả của S2 đến S6; digest của image; thời điểm |
