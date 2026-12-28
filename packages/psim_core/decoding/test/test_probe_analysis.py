@@ -1,0 +1,194 @@
+from psim_core.decoding.ports.for_decoding_probe_frames import (
+    Endpoint,
+    ProbeFrame,
+)
+from psim_core.decoding.probe_analysis import build_probe_report
+from psim_core.model.trace_reports import ProbeReport, Transport
+from psim_core.test.pipeline_samples import PROBE_INPUTS
+from psim_core.test.probe_samples import CORE, NODE, RULES, build_frame
+
+SERVER = Endpoint("192.0.2.9", 50000)
+
+
+def _probe(*frames: ProbeFrame) -> ProbeReport:
+    return build_probe_report(PROBE_INPUTS, RULES, frames)
+
+
+def _nas(
+    number: int, header: str, ids: str = "1/1", **fields: str
+) -> ProbeFrame:
+    core_id, node_id = ids.split("/")
+    return build_frame(
+        number,
+        fields={
+            "radio.core_id": core_id,
+            "radio.node_id": node_id,
+            "nas.header": header,
+            **{name.replace("_", "."): value for name, value in fields.items()},
+        },
+    )
+
+
+def _command(number: int, ids: str = "1/1", algorithm: str = "2") -> ProbeFrame:
+    return _nas(
+        number, "3 0", ids, nas_type="0x5d", nas_enc=algorithm, nas_int="2"
+    )
+
+
+def test_given_two_directions_when_probed_then_one_port_with_all() -> None:
+    report = _probe(
+        build_frame(1, fields={"radio.code": "4"}),
+        build_frame(2, CORE, NODE, fields={"radio.code": "4 9"}),
+        build_frame(3, CORE, NODE),
+    )
+
+    (protocol,) = report.protocols
+    assert (protocol.protocol, protocol.transport) == ("radio", "sctp")
+    assert (protocol.port, protocol.frames, protocol.messages) == (38412, 2, 3)
+    assert report.unknown_ports == ()
+
+
+def test_given_first_packet_when_probed_then_its_receiver_is_server() -> None:
+    # The server has the higher port here, so a guess would be wrong.
+    report = _probe(
+        build_frame(1, NODE, SERVER, stream=0, is_opening=True),
+        build_frame(2, SERVER, NODE, stream=0, fields={"web.type": "1"}),
+    )
+
+    assert [item.port for item in report.protocols] == [SERVER.port]
+    assert (report.tls[0].client, report.tls[0].server) == (
+        "192.0.2.1:40000",
+        "192.0.2.9:50000",
+    )
+
+
+def test_given_reused_ports_when_probed_then_streams_stay_apart() -> None:
+    report = _probe(
+        build_frame(1, stream=0, fields={"web.type": "1"}),
+        build_frame(2, stream=1, is_decoded=False),
+    )
+
+    assert [item.frames for item in report.protocols] == [1]
+    assert [item.frames for item in report.unknown_ports] == [1]
+
+
+def test_given_payload_that_nobody_reads_when_probed_then_port_is_named() -> (
+    None
+):
+    unread = [build_frame(n, stream=4, is_decoded=False) for n in (1, 2)]
+    # One frame that is read explains the other frames of its connection.
+    read = [
+        build_frame(3, stream=5, is_decoded=False),
+        build_frame(4, stream=5, fields={"web.type": "1"}),
+    ]
+    empty = build_frame(5, stream=6, is_opening=True)
+
+    report = _probe(*unread, *read, empty)
+
+    (port,) = report.unknown_ports
+    assert (port.transport, port.port, port.frames) == (
+        Transport.TCP,
+        CORE.port,
+        2,
+    )
+
+
+def test_given_security_mode_command_when_probed_then_context_found() -> None:
+    report = _probe(
+        _nas(1, "0"),
+        _command(2),
+        _nas(3, "4"),
+        _nas(4, "2 2"),
+        build_frame(9, fields={"radio.code": "4"}),
+    )
+
+    (context,) = report.nas
+    assert context.context == "nas-0001"
+    assert context.ue_ref == "radio:1/1"
+    assert (context.ciphering, context.integrity) == ("NEA2", "NIA2")
+    assert (context.source, context.rat) == ("smc", "5gs")
+    assert (context.first_frame, context.last_frame) == (2, 4)
+    assert (context.ciphered, context.deciphered) == (3, 0)
+    assert report.nas_without_context == 0
+
+
+def test_given_second_command_when_probed_then_new_context_starts() -> None:
+    report = _probe(
+        _command(1),
+        _nas(2, "2"),
+        _command(3, ids="2/2", algorithm="1"),
+        _command(4, algorithm="0"),
+        _nas(5, "2"),
+        _nas(6, "2"),
+    )
+
+    assert [
+        (item.context, item.ue_ref, item.ciphering, item.ciphered)
+        for item in report.nas
+    ] == [
+        ("nas-0001", "radio:1/1", "NEA2", 1),
+        ("nas-0002", "radio:2/2", "NEA1", 0),
+        ("nas-0003", "radio:1/1", "NEA0", 2),
+    ]
+
+
+def test_given_same_ids_at_other_node_when_probed_then_not_mixed() -> None:
+    other = _nas(2, "2")
+    moved = ProbeFrame(
+        number=2,
+        transport=other.transport,
+        source=SERVER,
+        destination=CORE,
+        stream=None,
+        is_opening=False,
+        has_payload=True,
+        is_decoded=True,
+        fields=other.fields,
+    )
+
+    report = _probe(_command(1), moved)
+
+    assert report.nas[0].ciphered == 0
+    assert report.nas_without_context == 1
+
+
+def test_given_two_ues_in_one_frame_when_probed_then_no_guess() -> None:
+    mixed = build_frame(
+        2,
+        fields={
+            "radio.core_id": "1 2",
+            "radio.node_id": "1 2",
+            "nas.header": "2 2",
+        },
+    )
+
+    report = _probe(_command(1), mixed)
+
+    assert report.nas[0].ciphered == 0
+    assert report.nas_without_context == 2
+
+
+def test_given_tls_when_probed_then_handshake_decides_state() -> None:
+    hello = {
+        "secure.record": "22",
+        "secure.handshake": "1",
+        "secure.name": "smf.example",
+    }
+    report = _probe(
+        build_frame(1, stream=0, fields=hello),
+        build_frame(2, CORE, NODE, stream=0, fields={"secure.record": "23"}),
+        build_frame(3, stream=1, fields={"secure.record": "23"}),
+        build_frame(4, stream=2, fields={"web.type": "1"}),
+        build_frame(5, stream=3),
+    )
+
+    assert [(item.stream, item.state, item.sni) for item in report.tls] == [
+        (0, "no_secret", "smf.example"),
+        (1, "no_handshake", None),
+        (2, "cleartext", None),
+    ]
+    assert ProbeReport.from_json(report.to_json()) == report
+
+
+def test_given_ipv6_when_endpoint_shown_then_port_is_clear() -> None:
+    assert str(Endpoint("2001:db8::1", 7777)) == "[2001:db8::1]:7777"

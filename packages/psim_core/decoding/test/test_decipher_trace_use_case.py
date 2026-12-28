@@ -24,7 +24,14 @@ from psim_core.test.fake_catalog_entries_adapter import (
 )
 from psim_core.test.fake_time_adapter import FakeTimeAdapter
 from psim_core.test.fake_traces_adapter import FakeTracesAdapter
-from psim_core.test.pipeline_samples import INPUTS, PLAIN_MANIFEST, TOPOLOGY
+from psim_core.test.pipeline_samples import (
+    INPUTS,
+    PLAIN_MANIFEST,
+    PROBE_PATH,
+    PROBE_REPORT,
+    RULES_REV,
+    TOPOLOGY,
+)
 
 MANIFEST_ID = PLAIN_MANIFEST.manifest_id
 DIRECTORY = get_manifest_directory(TRACE_ID, MANIFEST_ID)
@@ -50,6 +57,7 @@ class _World:
     def add_trace(self) -> None:
         self.traces.store(TRACE_ID, MERGED, [])
         self.entries.store_trace(TRACE)
+        self.artifacts.store(PROBE_PATH, PROBE_REPORT.to_json())
 
 
 @pytest.fixture
@@ -62,10 +70,11 @@ def test_given_trace_without_keys_when_run_then_all_files_exist(
 ) -> None:
     world.add_trace()
 
-    result = world.use_case.execute(INPUTS, TOPOLOGY, "custodian01")
+    result = world.use_case.execute(INPUTS, TOPOLOGY, RULES_REV, "custodian01")
 
     assert result == (MANIFEST_ID, False)
     assert {path.name for path in world.artifacts.files} == {
+        "probe-report.json",
         "manifest.json",
         "topology.json",
         "decipher-report.json",
@@ -76,7 +85,10 @@ def test_given_trace_without_keys_when_run_then_all_files_exist(
     stored = world.artifacts.retrieve(DIRECTORY / "topology.json")
     assert TopologyMap.from_json(stored).compute_rev() == INPUTS.topology_rev
     stored = world.artifacts.retrieve(DIRECTORY / "decipher-report.json")
-    assert DecipherReport.from_json(stored).derived_trace.id == TRACE_ID
+    report = DecipherReport.from_json(stored)
+    assert report.derived_trace.id == TRACE_ID
+    assert report.nas == PROBE_REPORT.nas
+    assert report.tls == PROBE_REPORT.tls
     assert world.traces.retrieve_derived(TRACE_ID, MANIFEST_ID) == MERGED
     assert world.entries.retrieve_manifest(MANIFEST_ID) == PLAIN_MANIFEST
 
@@ -85,10 +97,10 @@ def test_given_complete_result_when_run_again_then_nothing_changes(
     world: _World,
 ) -> None:
     world.add_trace()
-    world.use_case.execute(INPUTS, TOPOLOGY, "custodian01")
+    world.use_case.execute(INPUTS, TOPOLOGY, RULES_REV, "custodian01")
     before = dict(world.artifacts.files)
 
-    result = world.use_case.execute(INPUTS, TOPOLOGY, "custodian02")
+    result = world.use_case.execute(INPUTS, TOPOLOGY, RULES_REV, "custodian02")
 
     assert result == (MANIFEST_ID, True)
     assert world.artifacts.files == before
@@ -97,13 +109,14 @@ def test_given_complete_result_when_run_again_then_nothing_changes(
 def test_given_run_that_stopped_when_run_again_then_result_is_complete(
     world: _World,
 ) -> None:
-    world.entries.store_trace(TRACE)
+    world.add_trace()
+    world.traces.remove(TRACE_ID)
     with pytest.raises(NotFoundError):
-        world.use_case.execute(INPUTS, TOPOLOGY, "custodian01")
+        world.use_case.execute(INPUTS, TOPOLOGY, RULES_REV, "custodian01")
     assert not world.artifacts.exists(DIRECTORY / "decipher-report.json")
 
     world.traces.store(TRACE_ID, MERGED, [])
-    result = world.use_case.execute(INPUTS, TOPOLOGY, "custodian01")
+    result = world.use_case.execute(INPUTS, TOPOLOGY, RULES_REV, "custodian01")
 
     assert result == (MANIFEST_ID, False)
     assert world.artifacts.exists(DIRECTORY / "decipher-report.json")
@@ -147,11 +160,22 @@ def test_given_inputs_that_do_not_fit_when_run_then_refused(
     world.add_trace()
 
     with pytest.raises(InputDataError):
-        world.use_case.execute(inputs, topology, "custodian01")
+        world.use_case.execute(inputs, topology, RULES_REV, "custodian01")
 
-    assert world.artifacts.files == {}
+    assert set(world.artifacts.files) == {PROBE_PATH}
+
+
+def test_given_no_probe_report_when_run_then_command_is_named(
+    world: _World,
+) -> None:
+    world.add_trace()
+
+    with pytest.raises(NotFoundError, match="psim probe"):
+        world.use_case.execute(INPUTS, TOPOLOGY, "0" * 12, "custodian01")
+
+    assert not world.artifacts.exists(DIRECTORY / "decipher-report.json")
 
 
 def test_given_unknown_trace_when_run_then_not_found(world: _World) -> None:
     with pytest.raises(NotFoundError):
-        world.use_case.execute(INPUTS, TOPOLOGY, "custodian01")
+        world.use_case.execute(INPUTS, TOPOLOGY, RULES_REV, "custodian01")

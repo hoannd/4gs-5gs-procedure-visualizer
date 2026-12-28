@@ -11,7 +11,9 @@ from psim_core.model.errors import InputDataError
 from psim_core.model.vocabulary import Stage
 from psim_core.test.pipeline_samples import INPUTS, TOPOLOGY
 
-PENDING = [stage for stage in Stage if stage is not Stage.DECIPHER]
+READY = {Stage.INGEST, Stage.PROBE, Stage.DECIPHER}
+PENDING = [stage for stage in Stage if stage not in READY]
+CONTENT = Path(__file__).resolve().parents[3] / "content"
 
 
 @pytest.mark.parametrize("stage", Stage)
@@ -68,7 +70,21 @@ def _build_arguments(directory: Path) -> list[str]:
         f"--data-dir={directory / 'data'}",
         f"--inputs={directory / 'inputs.json'}",
         f"--topology={directory / 'topology.yaml'}",
+        f"--content-dir={CONTENT}",
     ]
+
+
+@pytest.mark.parametrize("text", ["trace.pcapng", "=trace.pcapng", "core="])
+def test_given_file_without_point_when_ingested_then_code_2(
+    text: str, tmp_path: Path
+) -> None:
+    result = CliRunner().invoke(
+        app,
+        ["ingest", f"--data-dir={tmp_path}", "--trace-class=lab", text],
+    )
+
+    assert result.exit_code == 2
+    assert "POINT=FILE" in result.stderr
 
 
 @pytest.mark.parametrize(
