@@ -278,6 +278,35 @@
       "title": "ContentSource",
       "type": "object"
     },
+    "current_json": {
+      "additionalProperties": false,
+      "description": "The file `current.json`. It is the last file of each publication.",
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "content_rev": {
+          "type": "string"
+        },
+        "evidence_version": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "min_app_version": {
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "content_rev",
+        "evidence_version",
+        "min_app_version"
+      ],
+      "title": "CurrentPublication",
+      "type": "object"
+    },
     "DisplayedState": {
       "additionalProperties": false,
       "description": "How the UE looks in one state.",

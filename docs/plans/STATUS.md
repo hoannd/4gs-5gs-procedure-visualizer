@@ -20,7 +20,7 @@ Bảng 1 có mười chín dòng của R0. Cột "Trạng thái" nhận một tr
 | R0-10a Công cụ của DSL (`PSIM-18`) | Xong | `feat/PSIM-18-add-dsl-tools` | 1 | — | 0 |
 | R0-10b Nội dung của 3a (`PSIM-19`) | Chưa bắt đầu | — | — | — | — |
 | R0-11 S5, S6, bind và xuất bản (`PSIM-20`) | Chưa bắt đầu | — | — | — | — |
-| R0-12 Khung frontend (`PSIM-21`) | Chưa bắt đầu | — | — | — | — |
+| R0-12 Khung frontend (`PSIM-21`) | Xong | `feat/PSIM-21-add-web-frame` | 1 | — | 0 |
 | R0-13 Renderer cơ bản (`PSIM-22`) | Chưa bắt đầu | — | — | — | — |
 | R0-14 Popup ba tab (`PSIM-23`) | Chưa bắt đầu | — | — | — | — |
 | R0-15 Số đo và nghiệm thu (`PSIM-24`) | Chưa bắt đầu | — | — | — | — |

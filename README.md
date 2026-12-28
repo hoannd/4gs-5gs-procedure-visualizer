@@ -22,14 +22,15 @@ If two documents in Table 1 give different names, the PSIM profile in `docs/stan
 
 ## Development
 
-You need `uv`, `make` and Git. `uv` installs Python 3.14. Table 2 shows the first commands.
+You need `uv`, `make`, Git and Node.js 26. `uv` installs Python 3.14. Table 2 shows the first commands.
 
 **Table 2 - First commands**
 
 | Command | Purpose |
 |---|---|
 | `make setup` | Install the locked packages and the Git hooks |
-| `make check` | Run format, lint, types, import rules and unit tests |
+| `make check` | Run format, lint, types, import rules, unit tests and the checks of the web application |
+| `make web-preview` | Build the web application and serve it with the example 4g/3a on port 4173 |
 | `make help` | Show all commands that work today |
 | `tools/cloud/setup_cloud_environment.sh` | Rebuild the environment in a Claude Code cloud session |
 
