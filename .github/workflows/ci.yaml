@@ -114,6 +114,24 @@ jobs:
       - *setup-uv
       - run: make test-tools
 
+  test-unit-web:
+    name: test-unit-web
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - *checkout
+      - *setup-uv
+      - &node-version
+        name: Read the Node.js version
+        id: versions
+        run: grep '^NODE_VERSION=' deploy/versions.env >> "$GITHUB_OUTPUT"
+      - &setup-node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ steps.versions.outputs.NODE_VERSION }}
+      - run: make web-setup
+      - run: make web-check
+
   test-content:
     name: test-content
     runs-on: ubuntu-24.04
@@ -144,12 +162,8 @@ jobs:
     steps:
       - *checkout
       - *setup-uv
-      - name: Read the Node.js version
-        id: versions
-        run: grep '^NODE_VERSION=' deploy/versions.env >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: ${{ steps.versions.outputs.NODE_VERSION }}
+      - *node-version
+      - *setup-node
       - name: Look for the image runtime-wireshark
         id: cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
