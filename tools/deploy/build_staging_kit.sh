@@ -24,6 +24,10 @@ fi
 
 mkdir -p "$kit"
 "$root/tools/deploy/list_images.sh" "$tag" > "$kit/images.env"
+if grep --quiet '=sha256:' "$kit/images.env"; then
+  echo "the kit needs a Docker server with the image store of containerd" >&2
+  exit 1
+fi
 cp "$root/deploy/compose/compose.yaml" "$root/deploy/compose/install.sh" "$kit"
 cp --recursive "$content" "$kit/publish"
 

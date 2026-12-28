@@ -2,6 +2,8 @@
 
 This directory has the images and the Compose files. This page tells how to put PSIM on a server that has Docker but no Internet, such as staging. Until PSIM has a login (R1), use such a server only in a closed network and only with lab traces; the API refuses real traces.
 
+The Docker server must use the image store of containerd: `docker info --format '{{.DriverStatus}}'` then shows `io.containerd.snapshotter.v1`. A new installation of Docker 29 does; an older one needs `"features": {"containerd-snapshotter": true}` in `/etc/docker/daemon.json`. Without it, Docker cannot find a loaded image by its digest.
+
 Table 1 lists the steps. Do them in order; the last column tells where.
 
 **Table 1 - Installation of a server**

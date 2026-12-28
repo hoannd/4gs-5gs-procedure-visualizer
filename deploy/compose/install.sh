@@ -67,7 +67,16 @@ set_value PSIM_UID "$uid"
 set_value PSIM_GID "$gid"
 while IFS='=' read -r name value; do
   case "$name" in
-    PSIM_API_IMAGE | PSIM_WORKER_IMAGE | PSIM_PROXY_IMAGE | POSTGRES_IMAGE)
+    PSIM_API_IMAGE | PSIM_WORKER_IMAGE | PSIM_PROXY_IMAGE)
+      # Without this check, Docker looks for the image on the Internet.
+      if ! docker image inspect "$value" > /dev/null 2>&1; then
+        echo "Docker does not have $value. Load images.tar first. The server" \
+          "must use the image store of containerd." >&2
+        exit 1
+      fi
+      set_value "$name" "$value"
+      ;;
+    POSTGRES_IMAGE)
       set_value "$name" "$value"
       ;;
   esac

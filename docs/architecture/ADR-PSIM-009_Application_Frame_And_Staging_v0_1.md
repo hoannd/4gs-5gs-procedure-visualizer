@@ -109,6 +109,7 @@ Bảng 4 nêu những gì khung này chưa làm. Cách đọc: cột cuối là 
 | `api` và `worker` dùng chung một tài khoản cơ sở dữ liệu | Chưa đúng mục G.1.2 | Chưa xếp |
 | Upload bị bỏ dở không tự xoá | Tốn đĩa | Chưa xếp |
 | Chưa có `Idempotency-Key`, chưa giới hạn tần suất gọi, chưa kiểm đĩa còn dưới 10% | Gửi lại `POST /traces` tạo hai job; S1 chạy lần hai cho cùng `trace_id` | Chưa xếp |
+| Staging gọi image bằng digest, nên Docker trên máy đó phải dùng kho image của containerd | Bản Docker cũ cần đổi một dòng cấu hình; `install.sh` báo lỗi rõ khi thiếu | Đã nêu ở `deploy/README.md` |
 | `/tmp` của worker có 2 GB | Trace lớn có thể thiếu chỗ khi gộp; tăng bằng `PSIM_WORKER_TMP_SIZE` | Đo ở R0-15, R0-17 |
 | Chưa có job `deploy-staging` | GitHub Actions không tới được một máy trong mạng nội bộ, và chưa có máy đó | Chờ Owner cho biết máy staging |
 

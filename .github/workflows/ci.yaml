@@ -224,6 +224,16 @@ jobs:
       - *setup-uv
       - *node-version
       - *setup-node
+      # Staging finds its images by digest, and only this store can do that.
+      - name: Use the image store of containerd
+        run: |
+          set -euo pipefail
+          file=/etc/docker/daemon.json
+          settings="$(sudo cat "$file" 2> /dev/null || echo '{}')"
+          jq '.features["containerd-snapshotter"] = true' <<< "$settings" \
+            | sudo tee "$file"
+          sudo systemctl restart docker
+          docker info --format '{{.DriverStatus}}' | grep containerd
       - name: Get the image runtime-wireshark
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -236,7 +246,7 @@ jobs:
       - run: make e2e
       - name: Show the logs of the containers
         if: failure()
-        run: docker ps --all --quiet | xargs --max-args 1 docker logs --tail 50
+        run: docker ps --all --quiet | xargs --no-run-if-empty --max-args 1 docker logs --tail 50
       - run: make down
       - run: make test-staging
 
