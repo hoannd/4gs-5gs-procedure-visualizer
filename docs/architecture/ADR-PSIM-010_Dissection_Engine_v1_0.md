@@ -73,9 +73,9 @@ Theo Bảng 2, các lựa chọn đều nhằm một mục đích: hai lượt g
 
 ## 4. Kết quả trên trace 3a
 
-Bảng 3 so số PDU với bảng kiểm của R0-04. **Bảng kiểm vẫn là bản nháp, chờ Owner xác nhận.** Cách đọc: mỗi dòng là một giao thức có trong bảng kiểm; "khớp" nghĩa là số frame, số PDU và danh sách frame có nhiều PDU đều bằng nhau. Phép so đọc file gốc, vì S1 đổi số frame.
+Bảng 3 so số PDU với bảng kiểm của R0-04. Khi so, bảng kiểm còn là bản nháp; Owner đã xác nhận nó đúng với hai trace ngày 2026-12-28. Cách đọc: mỗi dòng là một giao thức có trong bảng kiểm; "khớp" nghĩa là số frame, số PDU và danh sách frame có nhiều PDU đều bằng nhau. Phép so đọc file gốc, vì S1 đổi số frame.
 
-**Bảng 3 - Số PDU so với bản nháp của bảng kiểm**
+**Bảng 3 - Số PDU so với bảng kiểm**
 
 | Trace | Giao thức | Frame | PDU có loại message | So với bảng kiểm |
 |---|---|---|---|---|
