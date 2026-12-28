@@ -118,4 +118,4 @@ Theo Bảng 4, giới hạn quan trọng nhất là chưa có đăng nhập. Nó
 
 ## 6. Hệ quả
 
-Mã của R0-16 không đổi. SAD-PSIM-001 bản 1.8 sửa Bảng B4-2, Hình B4-3, mục B.4.5, cây ở mục B.5.5, Bảng B5-7, Hình và Bảng về Caddy ở chương B.6, mục B.7.3, Bảng G2-2 và Bảng G2-3. IMP-PSIM-001 bản 1.2 sửa Hình 5. Mục Z.2 của SAD không cần sửa như bản 0.1 đã dự kiến, vì mục đó chỉ nêu lược đồ của file; lược đồ của REST API nằm ở `apps/api/openapi.json`, sinh từ mã.
+Mã của R0-16 không đổi. SAD-PSIM-001 bản 1.8 sửa Bảng B4-2, Hình B4-3, mục B.4.5, cây ở mục B.5.5, Bảng B5-7, Hình B6-1, Bảng B6-3, mục B.7.3, Bảng G2-2 và Bảng G2-3. IMP-PSIM-001 bản 1.2 sửa Hình 5. Mục Z.2 của SAD không cần sửa như bản 0.1 đã dự kiến, vì mục đó chỉ nêu lược đồ của file; lược đồ của REST API nằm ở `apps/api/openapi.json`, sinh từ mã.
