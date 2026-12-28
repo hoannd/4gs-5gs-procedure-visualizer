@@ -1,7 +1,6 @@
 # Protocol adapter of Diameter for S6a, Gx and the base protocol
-# (SAD-PSIM-001, C.5.2). The standard names are those of table Z3-3. The
-# messages of the base protocol, Notify and Re-Auth are not in that table yet
-# (ADR-PSIM-012). Each field name is one of annex Z.1.
+# (SAD-PSIM-001, C.5.2). The standard names are those of table Z3-3.
+# Each field name is one of annex Z.1.
 #
 # RAND and KASME are for the Probe only. Never add them here.
 adapter: diameter

@@ -47,6 +47,8 @@ def test_given_registers_of_sad_when_compared_then_names_are_known() -> None:
 
     assert len(names) > 60
     assert names - known == set()
+    # This message has no code, so the register names it only in its text.
+    assert known - names == {"nas-eps.ServiceRequest"}
 
 
 def test_given_fields_of_adapters_when_compared_then_z1_has_them() -> None:

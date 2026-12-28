@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Popup message |
-| Version | 1.10 |
+| Version | 1.11 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -41,6 +41,7 @@
 | 1.8 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-009 | Platform Architect (Hoan) |
 | 1.9 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-010 | Platform Architect (Hoan) |
 | 1.10 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-003 | Platform Architect (Hoan) |
+| 1.11 | 2026-12-28 | Author Agent (Claude) | Chuỗi message bao ngoài được tìm theo `parent_frame` và `parent_sub` | ADR-PSIM-012 | Platform Architect (Hoan) |
 
 ---
 ## E.4 Popup message
@@ -340,7 +341,7 @@ Khi bước có nhiều message, chân của popup có một bộ chọn: danh s
 
 **Message lồng nhau.** Một bước NAS trỏ tới bản ghi của NAS, ví dụ `1532.1`. Message đó nằm trong một message S1AP, là `1532.0`. Đây không phải BOUND_MULTI: bước có một message. Nhưng người xem có thể muốn thấy cái bao ngoài. Popup có một dòng "nằm trong", ghi tên của message bao ngoài, và một nút mở nó. Message bao ngoài mở trong cùng popup, với một dòng dẫn để quay lại. Chuỗi bao ngoài có thể dài hơn một tầng: một message session management nằm trong một message mobility management, nằm trong một message NGAP.
 
-Để nút đó hoạt động, Evidence Pack phải có Message Detail của message bao ngoài. Stage S8 vì vậy lấy chi tiết cho cả chuỗi cha của mỗi message được bind, theo `parent_sub`. Đây là một bổ sung cho mô tả ở mục C.8.6, nơi tôi chỉ nêu các message được bind.
+Để nút đó hoạt động, Evidence Pack phải có Message Detail của message bao ngoài. Stage S8 vì vậy lấy chi tiết cho cả chuỗi cha của mỗi message được bind, theo `parent_frame` và `parent_sub`. Đây là một bổ sung cho mô tả ở mục C.8.6, nơi tôi chỉ nêu các message được bind.
 
 ### E.4.8 Thông tin frame, chú thích và sao chép
 

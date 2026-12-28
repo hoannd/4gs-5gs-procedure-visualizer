@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Signature của 53 biến thể |
-| Version | 1.10 |
+| Version | 1.11 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -41,6 +41,7 @@
 | 1.8 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-009 | Platform Architect (Hoan) |
 | 1.9 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-010 | Platform Architect (Hoan) |
 | 1.10 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-003 | Platform Architect (Hoan) |
+| 1.11 | 2026-12-28 | Author Agent (Claude) | Bảng Z3-3 và Bảng Z3-5: thêm tên của các message mà adapter đã có; bốn tên cho trường hợp đặc biệt | ADR-PSIM-012 | Platform Architect (Hoan) |
 
 ---
 ## Z.3 Danh mục signature của 53 biến thể
@@ -51,7 +52,7 @@ Từ bản 0.2, mọi signature theo một cú pháp duy nhất, có lược đ�
 
 Phụ lục có bốn mục. Hai mục đầu liệt kê các họ của 4G và của 5GS, kèm sổ tên chuẩn của message. Mục thứ ba là bảng discriminator. Mục cuối là failure signature, theo quyết định X-9.
 
-Cần nói rõ hai mức tin cậy. Mức thứ nhất là tên message. Hai bảng tên chuẩn, Bảng Z3-3 và Bảng Z3-5, được sinh bằng script và đối chiếu với `tshark -G values` của bản 4.2.2: mỗi tên chuẩn ứng với một mã có thật. Script cũng quét mọi khối YAML của bộ tài liệu này và xác nhận rằng mọi tên message của S1AP, X2AP, NGAP, XnAP, NAS, GTPv2-C, PFCP và Diameter dùng trong đó đều có trong sổ. Đây là phần **Đã kiểm**. Mức thứ hai là cấu trúc của signature: message nào bắt buộc, khoảng thời gian bao lâu, trọng số bao nhiêu. Phần này là thiết kế, chưa chạy trên trace, và có nhãn **Đề xuất — chờ duyệt**. Nó sẽ được chỉnh ở R1, theo kết quả đo ở mục G.3.3.
+Cần nói rõ hai mức tin cậy. Mức thứ nhất là tên message. Hai bảng tên chuẩn, Bảng Z3-3 và Bảng Z3-5, được sinh bằng script và đối chiếu với `tshark -G values` của bản 4.2.2: mỗi tên chuẩn ứng với một mã có thật. Các tên thêm ở bản 1.11 được đối chiếu với bản pin 4.6.11. Script cũng quét mọi khối YAML của bộ tài liệu này và xác nhận rằng mọi tên message của S1AP, X2AP, NGAP, XnAP, NAS, GTPv2-C, PFCP và Diameter dùng trong đó đều có trong sổ. Đây là phần **Đã kiểm**. Mức thứ hai là cấu trúc của signature: message nào bắt buộc, khoảng thời gian bao lâu, trọng số bao nhiêu. Phần này là thiết kế, chưa chạy trên trace, và có nhãn **Đề xuất — chờ duyệt**. Nó sẽ được chỉnh ở R1, theo kết quả đo ở mục G.3.3.
 
 Phụ lục dùng khái niệm họ procedure của mục C.7.1. Hình Z3-1 vẽ các họ của 4G và các biến thể mà chúng cho ra. Cách đọc: ô chữ nhật là họ đơn; ô bo góc là signature ghép; mũi tên đi từ họ tới biến thể hoặc tới signature ghép dùng nó.
 
@@ -166,7 +167,7 @@ Bảng Z3-2 nêu năm signature ghép. Cách đọc: cột "Chuỗi" liệt kê 
 
 Theo Bảng Z3-2, khoảng cách của 10c khác hẳn các dòng khác. Nó bằng tổng của Mobile Reachable timer và Implicit Detach timer, là hai giá trị do nhà khai thác đặt, thường tính bằng chục phút tới hàng giờ. Một trace ngắn sẽ không chứa cả hai phần; khi đó chỉ phần đầu được phát hiện, như một instance của 3a với cause khác thường.
 
-Bảng Z3-3 là sổ tên chuẩn của các message 4G dùng trong signature và trong scenario. Cách đọc: cột "Mã" là mã procedure kèm loại PDU với S1AP và X2AP, và mã loại message với các giao thức khác; cột cuối là tên mà tshark 4.2.2 in ra cho mã đó.
+Bảng Z3-3 là sổ tên chuẩn của các message 4G dùng trong signature và trong scenario. Cách đọc: cột "Mã" là mã procedure kèm loại PDU với S1AP và X2AP, và mã loại message với các giao thức khác; cột cuối là tên mà tshark in ra cho mã đó. Sổ cũng có tên của các message mà adapter nhận ra nhưng chưa signature nào dùng, ví dụ S1 Setup và Diameter base.
 
 **Bảng Z3-3 – Sổ tên chuẩn của message 4G, đã đối chiếu với tshark**
 
@@ -198,6 +199,15 @@ Bảng Z3-3 là sổ tên chuẩn của các message 4G dùng trong signature v�
 | `s1ap.PathSwitchRequestFailure` | 3, unsuccessful | id-PathSwitchRequest |
 | `s1ap.ENBStatusTransfer` | 24, initiating | id-eNBStatusTransfer |
 | `s1ap.MMEStatusTransfer` | 25, initiating | id-MMEStatusTransfer |
+| `s1ap.HandoverCancelAcknowledge` | 4, successful | id-HandoverCancel |
+| `s1ap.ERABReleaseCommand` | 7, initiating | id-E-RABRelease |
+| `s1ap.ERABReleaseResponse` | 7, successful | id-E-RABRelease |
+| `s1ap.S1SetupRequest` | 17, initiating | id-S1Setup |
+| `s1ap.S1SetupResponse` | 17, successful | id-S1Setup |
+| `s1ap.S1SetupFailure` | 17, unsuccessful | id-S1Setup |
+| `s1ap.UEContextModificationRequest` | 21, initiating | id-UEContextModification |
+| `s1ap.UEContextModificationResponse` | 21, successful | id-UEContextModification |
+| `s1ap.UEContextModificationFailure` | 21, unsuccessful | id-UEContextModification |
 | `x2ap.HandoverRequest` | 0, initiating | id-handoverPreparation |
 | `x2ap.HandoverRequestAcknowledge` | 0, successful | id-handoverPreparation |
 | `x2ap.HandoverPreparationFailure` | 0, unsuccessful | id-handoverPreparation |
@@ -231,6 +241,12 @@ Bảng Z3-3 là sổ tên chuẩn của các message 4G dùng trong signature v�
 | `nas-eps.ActivateDefaultEPSBearerContextAccept` | 194 | Activate default EPS bearer context accept |
 | `nas-eps.ESMInformationRequest` | 217 | ESM information request |
 | `nas-eps.ESMInformationResponse` | 218 | ESM information response |
+| `nas-eps.ExtendedServiceRequest` | 76 | Extended service request |
+| `nas-eps.ActivateDedicatedEPSBearerContextRequest` | 197 | Activate dedicated EPS bearer context request |
+| `nas-eps.ActivateDedicatedEPSBearerContextAccept` | 198 | Activate dedicated EPS bearer context accept |
+| `nas-eps.DeactivateEPSBearerContextRequest` | 205 | Deactivate EPS bearer context request |
+| `nas-eps.DeactivateEPSBearerContextAccept` | 206 | Deactivate EPS bearer context accept |
+| `nas-eps.PDNDisconnectRequest` | 210 | PDN disconnect request |
 | `gtpv2.CreateSessionRequest` | 32 | Create Session Request |
 | `gtpv2.CreateSessionResponse` | 33 | Create Session Response |
 | `gtpv2.ModifyBearerRequest` | 34 | Modify Bearer Request |
@@ -248,6 +264,19 @@ Bảng Z3-3 là sổ tên chuẩn của các message 4G dùng trong signature v�
 | `gtpv2.DeleteIndirectDataForwardingTunnelResponse` | 169 | Delete Indirect Data Forwarding Tunnel Response |
 | `gtpv2.IdentificationRequest` | 128 | Identification Request |
 | `gtpv2.IdentificationResponse` | 129 | Identification Response |
+| `gtpv2.EchoRequest` | 1 | Echo Request |
+| `gtpv2.EchoResponse` | 2 | Echo Response |
+| `gtpv2.CreateBearerRequest` | 95 | Create Bearer Request |
+| `gtpv2.CreateBearerResponse` | 96 | Create Bearer Response |
+| `gtpv2.DeleteBearerRequest` | 99 | Delete Bearer Request |
+| `gtpv2.DeleteBearerResponse` | 100 | Delete Bearer Response |
+| `gtpv2.ContextRequest` | 130 | Context Request |
+| `gtpv2.ContextResponse` | 131 | Context Response |
+| `gtpv2.ContextAcknowledge` | 132 | Context Acknowledge |
+| `gtpv2.ForwardRelocationRequest` | 133 | Forward Relocation Request |
+| `gtpv2.ForwardRelocationResponse` | 134 | Forward Relocation Response |
+| `gtpv2.ForwardRelocationCompleteNotification` | 135 | Forward Relocation Complete Notification |
+| `gtpv2.ForwardRelocationCompleteAcknowledge` | 136 | Forward Relocation Complete Acknowledge |
 | `gtp.EndMarker` | 254 | End Marker |
 | `gtp.ErrorIndication` | 26 | Error indication |
 | `diameter.s6a.AuthenticationInformationRequest`, `diameter.s6a.AuthenticationInformationAnswer` | 318; application 16777251 | 3GPP-Authentication-Information; 3GPP S6a/S6d |
@@ -255,8 +284,13 @@ Bảng Z3-3 là sổ tên chuẩn của các message 4G dùng trong signature v�
 | `diameter.s6a.CancelLocationRequest`, `diameter.s6a.CancelLocationAnswer` | 317; application 16777251 | 3GPP-Cancel-Location; 3GPP S6a/S6d |
 | `diameter.s6a.PurgeUERequest`, `diameter.s6a.PurgeUEAnswer` | 321; application 16777251 | 3GPP-Purge-UE; 3GPP S6a/S6d |
 | `diameter.gx.CreditControlRequest`, `diameter.gx.CreditControlAnswer` | 272; application 16777238 | Credit-Control; 3GPP Gx |
+| `diameter.base.CapabilitiesExchangeRequest`, `diameter.base.CapabilitiesExchangeAnswer` | 257; application 0 | Capabilities-Exchange; Diameter Common Messages |
+| `diameter.base.DeviceWatchdogRequest`, `diameter.base.DeviceWatchdogAnswer` | 280; application 0 | Device-Watchdog; Diameter Common Messages |
+| `diameter.base.DisconnectPeerRequest`, `diameter.base.DisconnectPeerAnswer` | 282; application 0 | Disconnect-Peer; Diameter Common Messages |
+| `diameter.s6a.NotifyRequest`, `diameter.s6a.NotifyAnswer` | 323; application 16777251 | 3GPP-Notify; 3GPP S6a/S6d |
+| `diameter.gx.ReAuthRequest`, `diameter.gx.ReAuthAnswer` | 258; application 16777238 | Re-Auth; 3GPP Gx |
 
-Theo Bảng Z3-3, tên chuẩn của S1AP và X2AP không trùng với tên procedure của Wireshark. Wireshark gọi theo procedure, ví dụ `id-HandoverPreparation`; spec và scenario gọi theo message, ví dụ Handover Required và Handover Command. Adapter ở mục C.5.2 giữ ánh xạ này. Hai tên chuẩn không có trong bảng vì không có mã riêng: `nas-eps.ServiceRequest`, được nhận ra qua security header loại 12, và `nas.ciphered`.
+Theo Bảng Z3-3, tên chuẩn của S1AP và X2AP không trùng với tên procedure của Wireshark. Wireshark gọi theo procedure, ví dụ `id-HandoverPreparation`; spec và scenario gọi theo message, ví dụ Handover Required và Handover Command. Adapter ở mục C.5.2 giữ ánh xạ này. Hai tên chuẩn không có trong bảng vì không có mã riêng: `nas-eps.ServiceRequest`, được nhận ra qua security header loại 12, và `nas.ciphered`, tên chung của một message NAS còn mã hoá.
 
 ### Z.3.2 Signature của 5GS
 
@@ -394,6 +428,22 @@ Bảng Z3-5 là sổ tên chuẩn của các message 5GS có mã. Cách đọc: 
 | `ngap.UplinkRANStatusTransfer` | 49, initiating | id-UplinkRANStatusTransfer |
 | `ngap.DownlinkRANStatusTransfer` | 7, initiating | id-DownlinkRANStatusTransfer |
 | `ngap.RRCInactiveTransitionReport` | 37, initiating | id-RRCInactiveTransitionReport |
+| `ngap.HandoverCancelAcknowledge` | 10, successful | id-HandoverCancel |
+| `ngap.NGSetupRequest` | 21, initiating | id-NGSetup |
+| `ngap.NGSetupResponse` | 21, successful | id-NGSetup |
+| `ngap.NGSetupFailure` | 21, unsuccessful | id-NGSetup |
+| `ngap.PDUSessionResourceModifyRequest` | 26, initiating | id-PDUSessionResourceModify |
+| `ngap.PDUSessionResourceModifyResponse` | 26, successful | id-PDUSessionResourceModify |
+| `ngap.UEContextModificationRequest` | 40, initiating | id-UEContextModification |
+| `ngap.UEContextModificationResponse` | 40, successful | id-UEContextModification |
+| `ngap.UEContextModificationFailure` | 40, unsuccessful | id-UEContextModification |
+| `ngap.UERadioCapabilityInfoIndication` | 44, initiating | id-UERadioCapabilityInfoIndication |
+| `ngap.UEContextResumeRequest` | 58, initiating | id-UEContextResume |
+| `ngap.UEContextResumeResponse` | 58, successful | id-UEContextResume |
+| `ngap.UEContextResumeFailure` | 58, unsuccessful | id-UEContextResume |
+| `ngap.UEContextSuspendRequest` | 59, initiating | id-UEContextSuspend |
+| `ngap.UEContextSuspendResponse` | 59, successful | id-UEContextSuspend |
+| `ngap.UEContextSuspendFailure` | 59, unsuccessful | id-UEContextSuspend |
 | `xnap.HandoverRequest` | 0, initiating | id-handoverPreparation |
 | `xnap.HandoverRequestAcknowledge` | 0, successful | id-handoverPreparation |
 | `xnap.HandoverPreparationFailure` | 0, unsuccessful | id-handoverPreparation |
@@ -430,6 +480,12 @@ Bảng Z3-5 là sổ tên chuẩn của các message 5GS có mã. Cách đọc: 
 | `nas-5gs.PDUSessionEstablishmentReject` | 195 | PDU session establishment reject |
 | `nas-5gs.PDUSessionReleaseCommand` | 211 | PDU session release command |
 | `nas-5gs.PDUSessionReleaseComplete` | 212 | PDU session release complete |
+| `nas-5gs.ConfigurationUpdateCommand` | 84 | Configuration update command |
+| `nas-5gs.ConfigurationUpdateComplete` | 85 | Configuration update complete |
+| `nas-5gs.PDUSessionModificationRequest` | 201 | PDU session modification request |
+| `nas-5gs.PDUSessionModificationCommand` | 203 | PDU session modification command |
+| `nas-5gs.PDUSessionModificationComplete` | 204 | PDU session modification complete |
+| `nas-5gs.PDUSessionReleaseRequest` | 209 | PDU session release request |
 | `pfcp.SessionEstablishmentRequest` | 50 | PFCP Session Establishment Request |
 | `pfcp.SessionEstablishmentResponse` | 51 | PFCP Session Establishment Response |
 | `pfcp.SessionModificationRequest` | 52 | PFCP Session Modification Request |
@@ -438,8 +494,24 @@ Bảng Z3-5 là sổ tên chuẩn của các message 5GS có mã. Cách đọc: 
 | `pfcp.SessionDeletionResponse` | 55 | PFCP Session Deletion Response |
 | `pfcp.SessionReportRequest` | 56 | PFCP Session Report Request |
 | `pfcp.SessionReportResponse` | 57 | PFCP Session Report Response |
+| `pfcp.HeartbeatRequest` | 1 | PFCP Heartbeat Request |
+| `pfcp.HeartbeatResponse` | 2 | PFCP Heartbeat Response |
+| `pfcp.AssociationSetupRequest` | 5 | PFCP Association Setup Request |
+| `pfcp.AssociationSetupResponse` | 6 | PFCP Association Setup Response |
+| `pfcp.AssociationUpdateRequest` | 7 | PFCP Association Update Request |
+| `pfcp.AssociationUpdateResponse` | 8 | PFCP Association Update Response |
+| `pfcp.AssociationReleaseRequest` | 9 | PFCP Association Release Request |
+| `pfcp.AssociationReleaseResponse` | 10 | PFCP Association Release Response |
+| `pfcp.NodeReportRequest` | 12 | PFCP Node Report Request |
+| `pfcp.NodeReportResponse` | 13 | PFCP Node Report Response |
 
-Theo Bảng Z3-5, NAS-5GS có hai loại message cho mỗi chiều của Deregistration, nên tên chuẩn mang cả phần "UE originating" và "UE terminated". Message của SBI không có trong bảng này, vì chúng không có mã; chúng được nhận ra theo method và path.
+Theo Bảng Z3-5, NAS-5GS có hai loại message cho mỗi chiều của Deregistration, nên tên chuẩn mang cả phần "UE originating" và "UE terminated". Message của SBI không có trong bảng này, vì chúng không có mã; chúng được nhận ra theo method và path. Ba tên khác cũng không có mã, và dùng cho trường hợp đặc biệt:
+
+- `ngap.InformationElement`: phần NGAP trong thân của một message SBI, theo mục C.5.3.
+- `http2.request.unknown`: request của SBI mà HPACK không đọc được `:method` và `:path`, theo mục C.3.7.
+- `<adapter>.unknown`, ví dụ `s1ap.unknown`: message có mã mà adapter chưa có. Báo cáo độ phủ đếm các message này.
+
+Cùng với `nas.ciphered`, đây là bốn tên đặc biệt của Message Index. Một signature không nên bắt đầu bằng chúng, vì chúng không cho biết loại message.
 
 Bảng Z3-6 liệt kê các service operation mà signature và scenario của 5GS dùng. Cách đọc: cột "Dùng ở" là biến thể đầu tiên có operation đó. Khác với Bảng Z3-5, bảng này chưa được đối chiếu với nguồn nào; tên theo hiểu biết của tôi về TS 23.502, và sẽ được đối chiếu với OpenAPI khi bảng ở mục C.5.4 được sinh.
 

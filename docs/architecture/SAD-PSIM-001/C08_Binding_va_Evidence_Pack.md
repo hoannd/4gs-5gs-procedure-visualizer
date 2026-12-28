@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Binding và Evidence Pack |
-| Version | 1.10 |
+| Version | 1.11 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -41,6 +41,7 @@
 | 1.8 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-009 | Platform Architect (Hoan) |
 | 1.9 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-010 | Platform Architect (Hoan) |
 | 1.10 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-003 | Platform Architect (Hoan) |
+| 1.11 | 2026-12-28 | Author Agent (Claude) | Mục C.8.6: message bao ngoài được tìm theo `parent_frame` và `parent_sub` | ADR-PSIM-012 | Platform Architect (Hoan) |
 
 ---
 ## C.8 Binding bước sang frame và Evidence Pack
@@ -295,7 +296,7 @@ Theo Bảng C8-6, pack không chứa trace và không chứa key. Nó chứa cá
 Việc đóng pack gồm năm bước, theo thứ tự cố định:
 
 1. **Chốt binding.** Tập Binding đã duyệt được ghi thành `bindings.json`.
-2. **Detail pass.** Stage S8 lấy message detail cho mọi message key trong `bindings.json`, theo mục C.4.4, và cho các message bao ngoài của chúng, theo `parent_sub`. Popup cần các message bao ngoài để hiện một message NAS trong message S1AP hoặc NGAP chứa nó.
+2. **Detail pass.** Stage S8 lấy message detail cho mọi message key trong `bindings.json`, theo mục C.4.4, và cho các message bao ngoài của chúng, theo `parent_frame` và `parent_sub`. Popup cần các message bao ngoài để hiện một message NAS trong message S1AP hoặc NGAP chứa nó.
 3. **Áp privacy profile.** Với `pseudonymized`, định danh thuê bao trong cây IE, trong byte và trong chú thích được thay thế, theo chương C.9. Bước này chạy trước khi bất cứ thứ gì rời Evidence Store.
 4. **Tính hash.** Mỗi file được tính SHA-256; danh sách hash nằm trong `pack.json`.
 5. **Đặt mã.** Pack nhận mã dạng `ep-<trace12>-<n>`, theo Bảng B5-3, và trạng thái `approved`.

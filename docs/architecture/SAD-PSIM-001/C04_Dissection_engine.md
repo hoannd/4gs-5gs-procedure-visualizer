@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Dissection engine |
-| Version | 1.10 |
+| Version | 1.11 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -41,6 +41,7 @@
 | 1.8 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-009 | Platform Architect (Hoan) |
 | 1.9 | 2026-12-28 | Author Agent (Claude) | Mục C.4.1 và C.4.2: thư mục profile tạm cho tshark và sharkd; mục C.4.3 và C.4.5: đếm PDU bằng field loại message, `dissection.yaml`; Bảng C4-4: HTTP/2 và NGAP trong SBI | ADR-PSIM-010 | Platform Architect (Hoan) |
 | 1.10 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-003 | Platform Architect (Hoan) |
+| 1.11 | 2026-12-28 | Author Agent (Claude) | Hình C4-1: worker dừng khi thiếu một field hoặc không nhận một preference; mục C.4.1: S4 và S8 từ chối manifest của bản khác; mục C.4.5: `parent_frame`; Bảng C4-7: expert info mức Error đặt cờ `malformed` | ADR-PSIM-012 | Platform Architect (Hoan) |
 
 ---
 ## C.4 Dissection engine: tshark và sharkd
@@ -87,28 +88,27 @@ Theo Bảng C4-1, tshark luôn chạy với `-n` và `-2`. Tham số `-n` tắt 
 
 Ba điều kiện môi trường nữa được cố định: múi giờ là UTC, locale là `C`, và tiến trình chạy bằng một user không có quyền root. Hệ thống chỉ dùng `frame.time_epoch` làm thời gian, nên múi giờ không ảnh hưởng dữ liệu; việc cố định chỉ để nhãn trong cây IE giống nhau giữa các máy.
 
-Khi khởi động, worker tự kiểm ba điều. Hình C4-1 vẽ phép kiểm đó. Cách đọc: một nhánh "Không" bất kỳ làm worker từ chối nhận job.
+Khi khởi động, worker tự kiểm hai điều. Hình C4-1 vẽ phép kiểm đó. Cách đọc: một nhánh "Không" bất kỳ làm worker dừng.
 
 **Hình C4-1 – Tự kiểm của worker khi khởi động**
 
 ```mermaid
 flowchart TD
   A["Worker khởi động"]
-  B{"Phiên bản từ tshark -v bằng bản pin?"}
-  C{"Hash của tshark -G currentprefs bằng hash của profile?"}
-  D{"Mọi field trong adapter có trong tshark -G fields?"}
+  B{"Mọi field trong adapter có trong tshark -G fields?"}
+  C{"Mọi preference của profile có đúng giá trị trong tshark -G currentprefs?"}
   OK["Nhận job"]
-  NO["Từ chối nhận job và ghi lỗi cấu hình"]
+  NO["Dừng và ghi lỗi cấu hình"]
   A --> B
   B -->|"Có"| C
   B -->|"Không"| NO
-  C -->|"Có"| D
+  C -->|"Có"| OK
   C -->|"Không"| NO
-  D -->|"Có"| OK
-  D -->|"Không"| NO
 ```
 
-Theo Hình C4-1, phép kiểm thứ ba bắt một loại lỗi khó thấy: tên field bị đổi giữa hai bản Wireshark. Khi đó tshark vẫn chạy và chỉ trả cột rỗng. Phép kiểm này cũng chạy trong CI, mỗi khi adapter hoặc bản pin thay đổi.
+Theo Hình C4-1, phép kiểm thứ nhất bắt một loại lỗi khó thấy: tên field bị đổi giữa hai bản Wireshark. Khi đó tshark vẫn chạy và chỉ trả cột rỗng. Phép kiểm này cũng chạy trong CI, mỗi khi adapter hoặc bản pin thay đổi.
+
+Phiên bản được kiểm ở từng lần chạy, không ở lúc khởi động. S4 và S8 so Decode Manifest với những gì đang có: bản Wireshark, và `adapter_rev` của bộ adapter. Khi một trong hai khác, stage từ chối manifest. Nếu không, kết quả của bản này sẽ nằm dưới mã của bản kia.
 
 ### C.4.2 Preference theo giao thức
 
@@ -304,7 +304,7 @@ Một frame thường chứa nhiều hơn một PDU. Bảng C4-4 liệt kê các
 
 Theo Bảng C4-4, quy tắc chung là: mỗi message mà một bước của scenario có thể trỏ tới thì có bản ghi riêng. Transparent container không có bước riêng trong scenario, nên nó ở lại bên trong message chứa nó. HEADERS và DATA của một request HTTP/2 là hai PDU, và chúng có thể nằm ở hai frame khác nhau. Việc gộp chúng thành một message là việc của adapter, vì nó cần trạng thái của cả stream.
 
-**Định nghĩa.** `sub` là thứ tự của PDU trong cây giải mã của frame, đếm từ 0, theo thứ tự duyệt từ trên xuống và từ ngoài vào trong. Mỗi bản ghi có thêm trường `parent_sub`, trỏ tới PDU chứa nó. Hình C4-4 minh hoạ bằng một frame có hai DATA chunk.
+**Định nghĩa.** `sub` là thứ tự của PDU trong cây giải mã của frame, đếm từ 0, theo thứ tự duyệt từ trên xuống và từ ngoài vào trong. Mỗi bản ghi có thêm trường `parent_sub`, trỏ tới PDU chứa nó. Khi PDU đó nằm ở frame khác, bản ghi có thêm `parent_frame`; trường hợp này chỉ xảy ra với phần NAS hoặc NGAP trong thân của một message SBI. Hình C4-4 minh hoạ bằng một frame có hai DATA chunk.
 
 **Hình C4-4 – Chỉ số con trong một frame có hai DATA chunk**
 
@@ -428,7 +428,7 @@ Bảng C4-7 nêu các dạng khoảng cách. Cách đọc: cột "Xử lý" là 
 | Loại message mới | Chỉ có header, phần còn lại là byte | Adapter gán `msg_type` theo mã số; popup hiện tab Hex và tab Spec |
 | AVP mới của Diameter | AVP không có tên | Thêm vào từ điển Diameter trong profile; đây là dữ liệu, không phải mã |
 | Thuộc tính JSON mới trên SBI | Không có vấn đề: JSON được đọc tổng quát | Tab Spec dựa vào OpenAPI của Release 19 |
-| Lỗi giải mã | Node `_ws.malformed` hoặc expert info | Đặt `decode_quality` là `partial`; ghi vào báo cáo độ phủ |
+| Lỗi giải mã | Node `_ws.malformed`, hoặc expert info mức Error | Đặt `decode_quality` là `partial` và cờ `malformed`, ở cả Index pass và Detail pass; ghi vào báo cáo độ phủ |
 
 Theo Bảng C4-7, popup không bao giờ giấu phần không đọc được. Tab Decoded hiện đúng thứ Wireshark đọc được. Tab Spec, sinh từ Message Spec Catalog ở chương D.5, hiện cấu trúc theo Release 19. Người xem thấy cả hai và thấy chỗ lệch.
 
