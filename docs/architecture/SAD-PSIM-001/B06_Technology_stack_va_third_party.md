@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Technology stack và third party |
-| Version | 1.8 |
+| Version | 1.9 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -39,6 +39,7 @@
 | 1.6 | 2026-12-28 | Author Agent (Claude) | Bảng B6-2: TypeScript ở dòng 6.0.x, vì `typescript-eslint` chưa nhận bản 7 | ADR-PSIM-006 | Platform Architect (Hoan) |
 | 1.7 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-002 | Platform Architect (Hoan) |
 | 1.8 | 2026-12-28 | Author Agent (Claude) | Hình B6-1 và Bảng B6-3: proxy là Caddy | ADR-PSIM-009 | Platform Architect (Hoan) |
+| 1.9 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-010 | Platform Architect (Hoan) |
 
 ---
 ## B.6 Technology stack và third party

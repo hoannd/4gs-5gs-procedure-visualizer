@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Dissection engine |
-| Version | 1.8 |
+| Version | 1.9 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -39,6 +39,7 @@
 | 1.6 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-006 | Platform Architect (Hoan) |
 | 1.7 | 2026-12-28 | Author Agent (Claude) | Bảng C4-2: `nas-5gs.null_decipher` là TRUE, `gtp.dissect_tpdu_as` là `None`; mục C.4.3: số đo mới của `-2` | ADR-PSIM-002 | Platform Architect (Hoan) |
 | 1.8 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-009 | Platform Architect (Hoan) |
+| 1.9 | 2026-12-28 | Author Agent (Claude) | Mục C.4.1 và C.4.2: thư mục profile tạm cho tshark và sharkd; mục C.4.3 và C.4.5: đếm PDU bằng field loại message, `dissection.yaml`; Bảng C4-4: HTTP/2 và NGAP trong SBI | ADR-PSIM-010 | Platform Architect (Hoan) |
 
 ---
 ## C.4 Dissection engine: tshark và sharkd
@@ -61,9 +62,13 @@ Kết quả giải mã phụ thuộc vào ba thứ: bản Wireshark, cấu hình
 - `decode_as_entries`: các luật Decode As chung, ví dụ cổng SBI thường dùng trong lab.
 - `disabled_protos`: các dissector bị tắt vì không cần và dễ nhận nhầm payload.
 
-**Đã kiểm** trên 4.2.2: tshark và sharkd đều nhận tham số `-C <config profile>`; thư viện của Wireshark đọc biến môi trường `WIRESHARK_CONFIG_DIR`. Worker đặt biến này trỏ tới thư mục cấu hình trong image, để không phụ thuộc thư mục home của người chạy.
+**Đã kiểm** trên 4.2.2: tshark và sharkd đều nhận tham số `-C <config profile>`; thư viện của Wireshark đọc biến môi trường `WIRESHARK_CONFIG_DIR`. Ở mỗi lần chạy, adapter tạo một thư mục cấu hình tạm và đặt biến này trỏ tới đó, để không phụ thuộc thư mục home của người chạy.
 
-Cấu hình có hai lớp. Lớp nền là profile `psim`, giống nhau cho mọi trace. Lớp theo trace gồm các tham số `-o` và `-d` lấy từ Decode Manifest: đường dẫn key log, các cổng không chuẩn. Lớp theo trace không được sửa file trong profile.
+Cấu hình có hai lớp. Lớp nền là profile `psim`, giống nhau cho mọi trace. Lớp theo trace lấy từ Decode Manifest: đường dẫn key log, các cổng không chuẩn.
+
+**Đã kiểm** trên bản pin 4.6.11: sharkd không có tham số `-o` và `-d`, chỉ có `-C`. Vì vậy hệ thống không truyền lớp theo trace qua dòng lệnh. Adapter chép ba file của profile vào thư mục tạm, rồi thêm lớp theo trace vào bản chép đó. File gốc của profile không bị sửa. tshark và sharkd đọc cùng một nội dung, nên hai lượt giải mã nhìn mỗi frame theo cùng một cách.
+
+File `decode_as_entries` cần tên ngắn của giao thức, ví dụ `HTTP2`. Wireshark bỏ qua một tên sai mà không báo lỗi, nên adapter tra tên ngắn bằng `tshark -G protocols` và từ chối một giao thức không có thật.
 
 Bảng C4-1 nêu cách từng công cụ được gọi. Cách đọc: cột "Tham số cố định" là các tham số mà adapter luôn truyền.
 
@@ -140,10 +145,10 @@ Bảng C4-2 áp cho trace dẫn xuất, là trace mà S4 và S8 đọc. Stage Pr
 Ba preference được đặt theo trace, không nằm trong profile:
 
 - `tls.keylog_file`: đường dẫn tới key log, do stage Decipher cấp. Mục C.3.6 mô tả.
-- Các luật Decode As cho cổng SBI và cổng Diameter không chuẩn, truyền bằng `-d`.
+- Các luật Decode As cho cổng SBI và cổng Diameter không chuẩn, ghi vào `decode_as_entries` của lần chạy.
 - Bảng key của IKEv2 và ESP, cho các Extension Pack non-3GPP access và IMS. Mục C.3.8 mô tả.
 
-Hai tiến trình tshark và sharkd của cùng một Decode Manifest phải nhận cùng một bộ preference. Adapter sinh danh sách tham số từ manifest bằng một hàm duy nhất, dùng chung cho cả hai port `ForDecodingMessageRecords` và `ForDecodingMessageDetails`.
+Hai tiến trình tshark và sharkd của cùng một Decode Manifest phải nhận cùng một bộ preference. Adapter sinh các file của profile từ manifest bằng một hàm duy nhất, dùng chung cho cả hai port `ForDecodingMessageRecords` và `ForDecodingMessageDetails`.
 
 ### C.4.3 Index pass
 
@@ -172,8 +177,6 @@ Lệnh của lượt chính có dạng sau. Danh sách `-e` là hợp của các
 
 ```bash
 tshark -r derived.pcapng -n -2 -C psim \
-  -o tls.keylog_file:/run/psim/keys/k-0013.log \
-  -d tcp.port==7777,http2 \
   -T fields -E header=y -E separator=/t -E quote=n \
   -E occurrence=a -E aggregator=$'\x1f' \
   -e frame.number -e frame.time_epoch -e frame.interface_id \
@@ -191,7 +194,7 @@ Bốn lựa chọn trong lệnh cần giải thích.
 
 **Ký tự nối.** Các giá trị của cùng một field được nối bằng ký tự điều khiển U+001F. Dấu phẩy và dấu chấm phẩy không dùng được: Session-Id của Diameter chứa dấu chấm phẩy. **Đã kiểm** trên 4.2.2: tshark nhận ký tự này làm aggregator.
 
-**Field `frame.protocols`.** Field này liệt kê các giao thức của frame theo thứ tự. **Đã kiểm**: với một frame có hai DATA chunk, giá trị là `eth:ethertype:ip:sctp:s1ap:nas-eps:s1ap:nas-eps`. Adapter đếm số lần lặp để biết frame có bao nhiêu PDU.
+**Field `frame.protocols`.** Field này liệt kê các giao thức của frame theo thứ tự. **Đã kiểm**: với một frame có hai DATA chunk, giá trị là `eth:ethertype:ip:sctp:s1ap:nas-eps:s1ap:nas-eps`. Số lần lặp không đủ để đếm PDU. **Đã kiểm** trên bản pin 4.6.11: một PDU NGAP cho giá trị có `ngap:ngap`. Vì vậy hệ thống đếm số giá trị của field loại message, ví dụ `ngap.procedureCode`; mục C.4.5 mô tả.
 
 Worker đọc đầu ra của tshark theo dòng, không chờ tshark kết thúc. Mỗi dòng đi qua adapter và thành một hoặc nhiều Message Record. Các bản ghi được ghi vào Parquet theo từng nhóm dòng. Nếu tshark kết thúc với mã lỗi, toàn bộ kết quả của lượt đó bị bỏ, theo quy tắc ghi nguyên tử ở mục C.1.2.
 
@@ -292,12 +295,13 @@ Một frame thường chứa nhiều hơn một PDU. Bảng C4-4 liệt kê các
 | NAS nằm trong S1AP hoặc NGAP | Attach Request trong Initial UE Message | Có |
 | Session management nằm trong mobility management | PDN Connectivity Request trong Attach Request; PDU Session Establishment Request trong UL NAS Transport | Có |
 | NAS message container của 5GS | Registration Request đầy đủ nằm trong Security Mode Complete | Có |
-| Nhiều frame HTTP/2 trong một segment TCP | HEADERS và DATA của hai stream | Có, theo từng stream |
+| Nhiều frame HTTP/2 trong một segment TCP | HEADERS và DATA của một request | Có, mỗi frame HTTP/2 một PDU |
+| NGAP nằm trong thân của message SBI | N2 SM information giữa AMF và SMF | Có; không có `ngap.procedureCode` |
 | Nhiều message Diameter trong một segment | Hai answer liên tiếp | Có |
 | Message GTPv2 đi kèm message khác | Create Bearer Request đi kèm Create Session Response | Có |
 | Transparent container | RRC container trong Handover Required | Không; là IE của message ngoài |
 
-Theo Bảng C4-4, quy tắc chung là: mỗi message mà một bước của scenario có thể trỏ tới thì có bản ghi riêng. Transparent container không có bước riêng trong scenario, nên nó ở lại bên trong message chứa nó.
+Theo Bảng C4-4, quy tắc chung là: mỗi message mà một bước của scenario có thể trỏ tới thì có bản ghi riêng. Transparent container không có bước riêng trong scenario, nên nó ở lại bên trong message chứa nó. HEADERS và DATA của một request HTTP/2 là hai PDU, và chúng có thể nằm ở hai frame khác nhau. Việc gộp chúng thành một message là việc của adapter, vì nó cần trạng thái của cả stream.
 
 **Định nghĩa.** `sub` là thứ tự của PDU trong cây giải mã của frame, đếm từ 0, theo thứ tự duyệt từ trên xuống và từ ngoài vào trong. Mỗi bản ghi có thêm trường `parent_sub`, trỏ tới PDU chứa nó. Hình C4-4 minh hoạ bằng một frame có hai DATA chunk.
 
@@ -326,8 +330,10 @@ Theo Hình C4-4, bốn bước khác nhau của scenario có thể trỏ tới b
 
 Adapter xử lý theo hai mức:
 
-- **Frame đơn giản.** Mỗi giao thức xuất hiện đúng một lần trong `frame.protocols`. Adapter tự gán chỉ số con theo thứ tự lồng nhau. Phần lớn frame thuộc loại này.
-- **Frame nhiều PDU.** Một giao thức ứng dụng lặp lại. Adapter đánh dấu frame, và lượt cấu trúc xử lý.
+- **Frame đơn giản.** Mỗi giao thức có đúng một PDU: field loại message của nó có không quá một giá trị, và frame không có lỗi giải mã. Adapter tự gán chỉ số con theo thứ tự lồng nhau. Phần lớn frame thuộc loại này.
+- **Frame nhiều PDU.** Một giao thức có hai PDU trở lên, hoặc danh sách field không đủ để biết giá trị nào thuộc PDU nào. Adapter đánh dấu frame, và lượt cấu trúc xử lý.
+
+Luật tách PDU nằm ở một file, `content/adapters/dissection.yaml`. File này nêu các giao thức có chỉ số con, field loại message, field của message nằm trong message khác, và giá trị header nghĩa là ciphered. Index pass và Detail pass dùng chung file này và chung một hàm tách, nên hai lượt luôn cho cùng chỉ số con.
 
 **Lượt cấu trúc.** Lượt này gọi tshark lần hai, với `-T pdml` và một display filter chọn đúng các frame đã đánh dấu. **Đã kiểm**: PDML lặp lại phần tử `proto` cho từng PDU và ghi vị trí byte của từng phần tử, nên việc tách là chắc chắn. Lượt này phải đọc cả trace, vì trạng thái ghép mảnh cần các frame trước đó. Nó chỉ chạy khi trace có frame được đánh dấu.
 
