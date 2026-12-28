@@ -249,6 +249,10 @@ jobs:
           fail-on-cache-miss: true
       - run: zstd -dc "$IMAGE_ARCHIVE" | docker load
       - run: make web-setup
+      # The packs exist only in this job, so nobody has to approve them.
+      - run: make image-worker-dev
+      - run: make lab-evidence APPROVED_BY="CI test"
+      - run: make e2e-viewer
       - run: make up
       - run: make e2e
       - name: Show the logs of the containers

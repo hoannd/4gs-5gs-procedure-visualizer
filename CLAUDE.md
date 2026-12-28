@@ -29,6 +29,7 @@ Tên và quy ước mã: docs/standards/, file NC-PSIM-001. Chỗ không theo qu
 - `make schemas` cũng sinh `apps/api/openapi.json`. Đổi endpoint thì chạy lại.
 - `uv run psim --help`: chín lệnh stage.
 - `make lab-evidence APPROVED_BY=<tên>`: chạy chín stage trên hai trace lab, xuất bản pack vào `.data/lab/publish/`. Lần sau dùng `LAB_DATA_DIR=<thư mục mới>`. Xem: `make web-preview WEB_CONTENT=content WEB_DATA_DIR=.data/lab`.
+- `make e2e-viewer`: Playwright trên web ở chế độ static, với hai pack của `make lab-evidence`.
 - Chạy một test: `uv run pytest <đường dẫn>::<tên test>`.
 
 ## Luật kiến trúc
