@@ -183,6 +183,7 @@ image-worker-dev: ## Build the image where tshark and sharkd run
 	  || $(MAKE) image-wireshark
 	docker build --tag $(WORKER_DEV_IMAGE) --target dev \
 	  --build-arg RUNTIME_WIRESHARK_IMAGE=$(RUNTIME_WIRESHARK_IMAGE) \
+	  --build-arg UV_IMAGE=$(UV_IMAGE) \
 	  --build-arg PYTHON_URL=$(PYTHON_URL) \
 	  --build-arg PYTHON_SHA256=$(PYTHON_SHA256) \
 	  --build-arg WIRESHARK_SHA256=$(WIRESHARK_SHA256) \
