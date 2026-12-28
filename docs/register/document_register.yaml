@@ -7,7 +7,7 @@
   document_class: Design
   id_state: Issued
   document_status: Approved
-  current_version: "1.4"
+  current_version: "1.5"
   owner: Platform Architect
   location: docs/architecture/SAD-PSIM-001/
   parts: 50
@@ -170,14 +170,15 @@
   type: ADR
   project: PSIM
   title: Stage Ingest và stage Probe
-  document_class: Design
-  id_state: Reserved
-  document_status: Proposed
-  current_version: "0.1"
+  document_class: ADR
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
   owner: Platform Architect
-  location: docs/architecture/ADR-PSIM-007_Ingest_And_Probe_v0_1.md
+  location: docs/architecture/ADR-PSIM-007_Ingest_And_Probe_v1_0.md
   legacy: false
   reserved_on: 2026-12-28
+  issued_on: 2026-12-28
 - id: ADR-PSIM-008
   type: ADR
   project: PSIM
