@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Màn hình Scenario và renderer |
-| Version | 1.11 |
+| Version | 1.12 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -42,6 +42,7 @@
 | 1.9 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-010 | Platform Architect (Hoan) |
 | 1.10 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-003 | Platform Architect (Hoan) |
 | 1.11 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-012 | Platform Architect (Hoan) |
+| 1.12 | 2026-12-28 | Author Agent (Claude) | Mục E.3.1 đến E.3.4 và E.3.6: cách xuống dòng của nhãn, quy tắc ẩn cho năm loại step, hình của `modified` và `buffering`, dòng tóm tắt đếm theo màn hình, dạng mở đầu; bốn phần chuyển sang R1 | ADR-PSIM-008 | Platform Architect (Hoan) |
 
 ---
 ## E.3 Màn hình Scenario và sequence diagram renderer
@@ -52,7 +53,7 @@ Chương thực thi quyết định AD-11: diagram được vẽ bằng một re
 
 Chương có tám mục. Mục đầu nêu mô hình render và thuật toán layout. Bốn mục tiếp nêu từng thứ được vẽ: lifeline, step, trạng thái binding, phase và dải trạng thái. Ba mục cuối nêu tương tác, chế độ so sánh, và việc xuất hình.
 
-Chương này là thiết kế. Renderer sẽ được viết ở R0 cho biến thể 3a; thuật toán layout ở mục E.3.1 là thứ cần thử sớm nhất, với các màn hình dài của handover.
+Chương này là thiết kế. Renderer cơ bản đã được viết ở R0, và được thử với biến thể 3a cùng một màn hình handover dài. ADR-PSIM-008 ghi các điểm được chốt khi viết. Bốn phần của mục E.3.2 và E.3.4 làm ở R1, cùng renderer đầy đủ: gập nhóm, bộ chọn pack, dải thông báo outcome, và lớp sai lệch.
 
 ### E.3.1 Mô hình render và thuật toán layout
 
@@ -95,6 +96,8 @@ Theo Bảng E3-1, bề ngang do mũi tên quyết định, còn hộp chữ thì
 
 Thuật toán của chiều ngang chạy hai lượt. Lượt đầu xét các mũi tên nối hai cột kề nhau và đặt khoảng cách cho từng cặp. Lượt thứ hai xét các mũi tên vượt nhiều cột, theo thứ tự từ ngắn tới dài, và nới thêm khi cần. Chiều dọc chỉ cần một lượt: cộng dồn chiều cao của các hàng. Chi phí là tuyến tính theo số step.
 
+Nhãn của mũi tên xuống dòng ở bề rộng 200 điểm ảnh. Khi nhãn cần hơn hai dòng, bề rộng đó được nới từng bước cho tới khi nhãn còn hai dòng, rồi cột nới theo. Sau khi cột đã có bề ngang cuối cùng, nhãn được xếp lại theo chỗ thật có, nên một mũi tên dài thường chỉ có một dòng nhãn.
+
 **Đo chữ.** Layout cần biết bề rộng của nhãn. Module `render` không tự đo; nó nhận một hàm đo từ bên ngoài. Trong trình duyệt, hàm đó dùng phông thật. Trong kiểm thử, hàm đó dùng một bảng bề rộng cố định. Nhờ vậy layout cho cùng kết quả trên mọi máy chạy kiểm thử, và so được với kết quả mẫu.
 
 **Đầu lifeline dính.** Một diagram dài hơn màn hình. Khi người xem cuộn xuống, hàng đầu chứa tên các lifeline được giữ ở mép trên. Không có nó, người xem ở bước 40 không biết cột nào là node nào.
@@ -105,7 +108,7 @@ Thuật toán của chiều ngang chạy hai lượt. Lượt đầu xét các m
 
 Một màn hình của 5GS có thể có mười lifeline. Không phải lúc nào người xem cũng cần cả mười. Mục này nêu cách lifeline được vẽ, gom nhóm và ẩn.
 
-Mỗi lifeline có một ô đầu và một đường dọc. Ô đầu hiện biểu tượng và nhãn, theo `lifelines.yaml` ở mục D.1.3. Khi một Evidence Pack đang được xem, ô đầu hiện thêm tên node thật mà pack gán cho lifeline đó, lấy từ bảng `roles` của `bindings.json`. Người xem thấy cả hai: vai trong procedure, ví dụ "Source eNB", và node của trace, ví dụ "eNB-A".
+Mỗi lifeline có một ô đầu và một đường dọc. Ô đầu hiện nhãn, theo `lifelines.yaml` ở mục D.1.3. Ô đầu chưa có biểu tượng, vì `lifelines.yaml` chưa có trường cho nó. Khi một Evidence Pack đang được xem, ô đầu hiện thêm tên node thật mà pack gán cho lifeline đó, lấy từ bảng `roles` của `bindings.json`. Người xem thấy cả hai: vai trong procedure, ví dụ "Source eNB", và node của trace, ví dụ "eNB-A".
 
 Nhóm, theo Bảng D1-2, được vẽ thành một khung mờ phía sau các lifeline của nó, với tên nhóm ở trên. Các lifeline của một nhóm phải đứng cạnh nhau trong danh sách của màn hình; kiểm tra của Scenario Pack bảo đảm điều này.
 
@@ -122,13 +125,15 @@ Người xem ẩn được một lifeline, hoặc gập cả một nhóm. Câu h
 | Một đầu thuộc nhóm đã gập, đầu kia ở ngoài | Mũi tên tới cột của nhóm |
 | Lifeline trung gian trong `via` bị ẩn | Mũi tên đi thẳng giữa hai đầu; không có điểm dừng |
 
-Theo Bảng E3-2, ẩn một lifeline không bao giờ làm một bước biến mất không dấu vết. Người xem luôn thấy rằng có thứ bị ẩn, và bao nhiêu. Số thứ tự của các bước cũng không đổi khi ẩn; bước 7 vẫn là bước 7.
+Theo Bảng E3-2, ẩn một lifeline không bao giờ làm một bước biến mất không dấu vết. Người xem luôn thấy rằng có thứ bị ẩn, và bao nhiêu. Số thứ tự của các bước cũng không đổi khi ẩn; bước 7 vẫn là bước 7. Các bước bị ẩn đứng liền nhau dùng chung một dấu đếm.
+
+Năm loại step còn lại theo cùng tinh thần. Một step `tunnel` theo đúng các dòng của Bảng E3-2. Một step `action`, `timer` hoặc `state` trên một lifeline bị ẩn thì không được vẽ, và được tính vào dấu đếm. Một step `note` co lại theo các lifeline còn hiện của nó; khi không còn lifeline nào, nó cũng vào dấu đếm.
 
 Một lifeline có `collapsed` trong Scenario Pack được ẩn sẵn khi mở màn hình, theo mục D.1.3. Đây là cách Content Author đề xuất một cách nhìn gọn; người xem bật lại bất cứ lúc nào. Thanh công cụ có một danh sách lifeline với ô đánh dấu, và một nút "hiện tất cả".
 
 Hai trường hợp vẽ riêng:
 
-- **Message NAS.** Mũi tên đi từ UE tới MME hoặc AMF, vượt qua cột của trạm. Tại cột của trạm có một chấm nhỏ, cho biết message đi xuyên qua đó. Người xem phân biệt được nó với một message S1AP kết thúc tại trạm.
+- **Message NAS.** Mũi tên đi từ UE tới MME hoặc AMF, vượt qua cột của trạm. Tại cột của trạm có một chấm nhỏ, cho biết message đi xuyên qua đó. Người xem phân biệt được nó với một message S1AP kết thúc tại trạm. Renderer không tự biết giao diện nào đi xuyên qua trạm, vì tên giao thức chỉ nằm trong nội dung. Vì vậy `interfaces.yaml` sẽ có thêm một trường nêu loại node được đi xuyên qua, theo mục D.1.4. Trường này được thêm khi soạn nội dung NAS đầu tiên; trước lúc đó chấm chưa được vẽ. Khi mũi tên vượt hai cột cùng loại, như trạm nguồn và trạm đích của handover, một loại node chưa đủ để chọn cột; cách chọn được chốt cùng lúc với trường mới.
 - **Node trung gian.** Một message có `via` được vẽ thành một mũi tên có điểm dừng tại cột của node trung gian, khi cột đó hiện. Hai chặng của nó là hai message của trace, và bước có trạng thái BOUND_MULTI, theo mục C.5.5.
 
 ### E.3.3 Vẽ các loại step
@@ -152,11 +157,11 @@ Theo Bảng E3-3, mọi step trừ `note` đều chọn được, và mỗi step
 
 Ba chi tiết về mũi tên của `message`:
 
-- **Số bước.** Nhãn bắt đầu bằng số của bước, lấy từ step id: `s2` hiện là "2", `s22a` hiện là "22a". Đây là số mà người xem dùng khi nói với nhau, và nó trùng với số trong deep link.
+- **Số bước.** Nhãn bắt đầu bằng số của bước, lấy từ step id: `s2` hiện là "2", `s22a` hiện là "22a". Đây là số mà người xem dùng khi nói với nhau, và nó trùng với số trong deep link. Mọi step chọn được đều hiện số, không riêng `message`, để dãy số trên hình không có chỗ trống.
 - **Chiều.** Mũi tên luôn đi từ `from` tới `to`. Một cặp request và response là hai step, hai mũi tên ngược chiều.
 - **Step có `optional`.** Nhãn có thêm chữ "tuỳ chọn" ở dạng nhỏ. Nét vẽ không đổi theo `optional`; nét vẽ dành cho trạng thái binding, ở mục E.3.4.
 
-Step loại `tunnel` cần cách vẽ dễ nhận. Dải của một tunnel vừa được thiết lập là dải liền. Dải của một tunnel vừa bị giải phóng là dải có nét đứt và mờ. Sự kiện `buffering` được vẽ thành một dải có đầu bị chặn ở phía node đang giữ dữ liệu. Ví dụ 4g/3a ở mục D.1.8 dùng sự kiện `released` ở bước s5.
+Step loại `tunnel` cần cách vẽ dễ nhận. Dải của một tunnel vừa được thiết lập là dải liền. Dải của một tunnel vừa bị giải phóng là dải có nét đứt và mờ. Sự kiện `modified` là dải liền có một đường ở giữa. Sự kiện `buffering` được vẽ thành một dải có đầu bị chặn ở phía node đang giữ dữ liệu; đó là node thứ hai trong `between`, theo mục D.1.4. Tên của sự kiện hiện bằng chữ nhỏ dưới dải, để không phải nhớ các kiểu nét. Ví dụ 4g/3a ở mục D.1.8 dùng sự kiện `released` ở bước s5.
 
 Mỗi phần tử SVG của một step mang step id trong thuộc tính của nó. Kiểm thử đầu cuối và công cụ hỗ trợ tiếp cận tìm phần tử theo id đó, không theo vị trí.
 
@@ -181,7 +186,7 @@ Theo Bảng E3-4, dòng cuối là một quyết định thiết kế. Khi biế
 
 Ba phần tử khác cho biết tình trạng bằng chứng:
 
-- **Dòng tóm tắt.** Đầu màn hình có một dòng đếm số bước theo trạng thái, ví dụ "5 có gói, 1 không có gói". Nó lấy từ `counts` của `pack.json`.
+- **Dòng tóm tắt.** Đầu màn hình có một dòng đếm số bước theo trạng thái, ví dụ "Có gói: 5, Không có gói: 1". Nó đếm các bước của màn hình đang mở, từ `bindings.json`, theo mục C.8.3. Trường `counts` của `pack.json` là số của cả biến thể, nên không dùng ở đây. Mỗi số đi kèm biểu tượng của trạng thái, nên dòng này cũng là chú giải.
 - **Bộ chọn pack.** Khi biến thể có nhiều pack, thanh công cụ có một danh sách: pack mặc định, và các pack khác kèm nhãn và outcome. Chọn pack khác chỉ đổi lớp trạng thái; diagram không đổi. Một pack có outcome `failure` hoặc `timeout` làm hiện một dải thông báo ở đầu, nêu outcome ở dạng dễ đọc.
 - **Dấu chất lượng.** Một bước BOUND có `decode_quality` là `partial` có thêm một dấu cảnh báo nhỏ. Rê chuột vào dấu thì thấy lý do.
 
@@ -266,7 +271,7 @@ Theo Bảng E3-5, mọi việc làm được bằng chuột đều làm được
 
 **Rê chuột.** Rê lên một mũi tên thì hai lifeline ở hai đầu được tô, và hiện một khung nhỏ: tên đầy đủ của message, giao diện, và trạng thái binding bằng chữ. Rê cũng kích hoạt việc tải trước ở mục E.1.4.
 
-Tuỳ chỉnh của một phiên xem, gồm mức phóng, lifeline đang ẩn và phase đang gập, được giữ khi người xem chuyển giữa các màn hình của cùng một biến thể. Chúng không vào URL, vì chúng là cách nhìn của từng người, không phải thứ được xem.
+Màn hình Scenario mở bằng hình vẽ; một nút chuyển sang dạng danh sách ở Bảng E1-5. Tuỳ chỉnh của một phiên xem, gồm dạng xem, mức phóng, lifeline đang ẩn và phase đang gập, được giữ khi người xem chuyển giữa các màn hình của cùng một biến thể, và mất khi rời biến thể. Chúng không vào URL, vì chúng là cách nhìn của từng người, không phải thứ được xem.
 
 ### E.3.7 So sánh 4G và 5GS
 

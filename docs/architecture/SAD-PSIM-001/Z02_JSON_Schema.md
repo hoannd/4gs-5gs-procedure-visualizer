@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — JSON Schema |
-| Version | 1.11 |
+| Version | 1.12 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -42,6 +42,7 @@
 | 1.9 | 2026-12-28 | Author Agent (Claude) | Mục Z.2.10: hợp đồng của `dissection.yaml` | ADR-PSIM-010 | Platform Architect (Hoan) |
 | 1.10 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-003 | Platform Architect (Hoan) |
 | 1.11 | 2026-12-28 | Author Agent (Claude) | Mục Z.2.3: `parent_frame` và `body_sub`; mục Z.2.7: các trường mới của file adapter, bỏ `json_paths`; Bảng Z2-5 | ADR-PSIM-012 | Platform Architect (Hoan) |
+| 1.12 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-008 | Platform Architect (Hoan) |
 
 ---
 ## Z.2 JSON Schema
