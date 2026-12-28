@@ -61,10 +61,10 @@ start_docker() {
   return 1
 }
 
-echo "$TOOL_NAME: Python packages and Git hooks"
-make setup
 echo "$TOOL_NAME: Node.js $NODE_VERSION"
 install_node
+echo "$TOOL_NAME: Python packages, JavaScript packages and Git hooks"
+make setup
 echo "$TOOL_NAME: Docker daemon"
 start_docker
 

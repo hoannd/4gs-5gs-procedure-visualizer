@@ -22,12 +22,12 @@ help: ## Show the commands
 	  | awk -F ':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
 
 .PHONY: setup
-setup: ## Install the locked packages and the Git hooks
+setup: web-setup ## Install the locked packages and the Git hooks
 	uv sync --locked
 	$(UV_RUN) pre-commit install --hook-type pre-commit --hook-type pre-push
 
 .PHONY: check
-check: format-check lint types imports test-unit test-tools ## Run all quick checks, no Docker needed
+check: format-check lint types imports test-unit test-tools web-check ## Run all quick checks, no Docker needed
 
 .PHONY: format
 format: ## Format the Python code
@@ -88,6 +88,57 @@ content-build: ## Check and build the content, option CONTENT=<directory>
 	    --data-dir "$(PSIM_DATA_DIR)" --content-rev "$$rev"; \
 	done
 
+# The web application with the example 4g/3a, until R0-11 publishes real packs.
+WEB := npm --prefix apps/web
+WEB_CONTENT := test/content/example
+WEB_DATA_DIR := .data/example
+WEB_SITE := $(WEB_DATA_DIR)/site
+# The commands get the same name of the build as `content-build`.
+WEB_REV = $$(git rev-parse --short=12 HEAD)$$( \
+  [[ -z $$(git status --porcelain -- $(WEB_CONTENT)) ]] || echo -dirty)
+BUILD_SITE = $(UV_RUN) python tools/web/build_static_site.py \
+  --publish-dir $(WEB_DATA_DIR)/publish --content-rev "$(WEB_REV)" \
+  --site-dir $(WEB_SITE)
+
+.PHONY: web-setup
+web-setup: ## Install the locked JavaScript packages
+	$(WEB) ci --ignore-scripts --no-fund
+
+.PHONY: web-data
+web-data:
+	$(MAKE) content-build CONTENT=$(WEB_CONTENT) PSIM_DATA_DIR=$(WEB_DATA_DIR)
+	$(BUILD_SITE)
+
+.PHONY: web-types
+web-types: ## Write the TypeScript types from `schemas/`
+	$(WEB) run schema
+
+.PHONY: web-check
+web-check: web-data ## Check, test and build the web application
+	$(WEB) run schema:check
+	$(WEB) run format:check
+	$(WEB) run lint
+	$(WEB) run types
+	$(WEB) run test
+	$(WEB) run build
+	$(WEB) run size
+
+.PHONY: web-site
+web-site: ## Build the web application with the example 4g/3a
+	$(MAKE) content-build CONTENT=$(WEB_CONTENT) PSIM_DATA_DIR=$(WEB_DATA_DIR)
+	$(WEB) run build
+	$(BUILD_SITE) --app-dir apps/web/dist
+
+.PHONY: web-preview
+web-preview: web-site ## Serve the built web application on port 4173
+	$(WEB) run preview -- --outDir "$(CURDIR)/$(WEB_SITE)"
+
+.PHONY: web-dev
+web-dev: web-site ## Serve the source code on port 5173, with reload
+	trap 'kill 0' EXIT; \
+	$(WEB) run preview -- --outDir "$(CURDIR)/$(WEB_SITE)" & \
+	$(WEB) run dev
+
 PSIM_SPEC_DIR ?= $(HOME)/psim-specs
 .PHONY: spec-check
 spec-check: ## Compare the 3GPP files on this machine with sources.yaml
@@ -100,6 +151,7 @@ scan-deps: ## Look for known faults in the locked packages
 	uv sync --quiet --locked
 	uv export --quiet --locked --no-emit-workspace --output-file .venv/audit.txt
 	$(UV_RUN) pip-audit --require-hashes --disable-pip --requirement .venv/audit.txt
+	$(WEB) audit
 
 .PHONY: scan-sast
 scan-sast: ## Run only the security rules on the Python code
