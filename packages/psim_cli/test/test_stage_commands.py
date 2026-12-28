@@ -84,7 +84,8 @@ def test_given_inputs_and_rule_when_deciphered_then_code_2(
     )
 
     assert result.exit_code == 2
-    assert "--decode-as" in result.stderr
+    # With colours, the name of an option is not one piece of text.
+    assert "these rules" in result.stderr
 
 
 @pytest.mark.parametrize("text", ["trace.pcapng", "=trace.pcapng", "core="])
