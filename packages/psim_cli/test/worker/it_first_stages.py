@@ -16,9 +16,10 @@ from psim_adapters.test.worker.golden_traces import TRACE_4G, TRACE_5G
 from psim_adapters.wireshark.programs import read_wireshark_version
 from psim_core.model.artifact_paths import (
     DECIPHER_REPORT_FILE,
+    MANIFEST_FILE,
     get_manifest_directory,
 )
-from psim_core.model.decode_manifest import WiresharkVersion
+from psim_core.model.decode_manifest import DecodeManifest, WiresharkVersion
 from psim_core.model.run_records import DecipherReport
 from psim_core.model.vocabulary import TraceClass, TraceStatus
 from psim_core.test.pipeline_samples import INPUTS, TOPOLOGY
@@ -74,12 +75,17 @@ def _write_inputs(directory: Path, trace_id: str) -> list[str]:
     ]
 
 
-def test_given_two_orders_when_run_then_same_trace_and_files(
-    tmp_path: Path,
-) -> None:
+def _get_server_url() -> str:
     server_url = os.environ.get("PSIM_TEST_DATABASE_URL")
     if not server_url:
         pytest.fail("start these tests with `make test-component`")
+    return server_url
+
+
+def test_given_two_orders_when_run_then_same_trace_and_files(
+    tmp_path: Path,
+) -> None:
+    server_url = _get_server_url()
     trace_ids = []
     for name, files in (("first", FILES), ("second", FILES[::-1])):
         data_dir = tmp_path / name
@@ -133,3 +139,48 @@ def test_given_two_orders_when_run_then_same_trace_and_files(
     # Two originals, the merged and the derived trace, the manifest, the
     # Topology Map and the reports of the three stages.
     assert len(list_files(first)) == 9
+
+
+def test_given_no_inputs_when_deciphered_then_manifest_repeats_run(
+    tmp_path: Path,
+) -> None:
+    topology = tmp_path / "topology.json"
+    options = [f"--topology={topology}", "--created-by=custodian01"]
+    for url in create_database(_get_server_url()):
+        migrate_database(url)
+        ingest = _run_psim(
+            tmp_path, url, "ingest", "--trace-class=lab", FILES[0]
+        )
+        trace_id = ingest.stdout.strip()
+        topology.write_bytes(
+            TOPOLOGY.model_copy(update={"trace": trace_id}).to_json()
+        )
+        _run_psim(tmp_path, url, "probe", trace_id)
+
+        first = _run_psim(tmp_path, url, "decipher", *options)
+        ported = _run_psim(
+            tmp_path,
+            url,
+            "decipher",
+            *options,
+            "--decode-as=tcp.port==8080,http2",
+        )
+
+        assert (first.returncode, ported.returncode) == (0, 0), first.stderr
+        assert first.stdout != ported.stdout
+        manifest = DecodeManifest.from_json(
+            (
+                tmp_path
+                / get_manifest_directory(trace_id, ported.stdout.strip())
+                / MANIFEST_FILE
+            ).read_bytes()
+        )
+        assert manifest.inputs.profile.decode_as == ("tcp.port==8080,http2",)
+        assert manifest.inputs.tools.nas_decipher.version == "none"
+        # The block of the manifest is the input of an exact repetition.
+        inputs = tmp_path / "inputs.json"
+        inputs.write_bytes(manifest.inputs.to_json())
+        again = _run_psim(
+            tmp_path, url, "decipher", *options, f"--inputs={inputs}"
+        )
+        assert again.stdout == ported.stdout, again.stderr

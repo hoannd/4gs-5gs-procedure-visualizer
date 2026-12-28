@@ -1,6 +1,7 @@
 """Read the files that a person gives to a command."""
 
 from pathlib import Path
+from typing import Final
 
 from psim_adapters.filesystem.filesystem_content_sources_adapter import (
     parse_content,
@@ -8,6 +9,29 @@ from psim_adapters.filesystem.filesystem_content_sources_adapter import (
 from psim_core.authoring.source_document import ContentSyntaxError
 from psim_core.model.contract import Contract
 from psim_core.model.errors import InputDataError
+
+_ADAPTER_DIRECTORY: Final = "adapters"
+# These have a revision of their own, or no effect on S4 (table B5-8).
+_OTHER_DIRECTORIES: Final = frozenset({"correlation", "wireshark-profile"})
+_PRIVACY_FILE: Final = "privacy.yaml"
+
+
+def read_adapter_files(content_dir: Path) -> dict[str, bytes]:
+    """Return the files that `adapter_rev` covers, by their relative path.
+
+    Raises:
+        InputDataError: The content directory has no adapter files.
+    """
+    root = content_dir / _ADAPTER_DIRECTORY
+    files = {
+        path.relative_to(root).as_posix(): path.read_bytes()
+        for path in sorted(root.rglob("*.yaml"))
+        if path.name != _PRIVACY_FILE
+        and not _OTHER_DIRECTORIES.intersection(path.relative_to(root).parts)
+    }
+    if not files:
+        raise InputDataError(f"no adapter files in {root}")
+    return files
 
 
 def read_input_file[C: Contract](path: Path, contract: type[C]) -> C:

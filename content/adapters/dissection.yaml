@@ -1,0 +1,43 @@
+# How the Index pass and the Detail pass find the PDUs of a frame
+# (SAD-PSIM-001, C.4.5). The contract is
+# psim_core/model/dissection_rules.py. Each field name is one of annex Z.1.
+schema_version: 1
+
+# message_fields    A PDU has one of them once. Two values in a frame mean
+#                   that the frame can have several PDUs.
+# required_field    Without it, the layer is no message. Wireshark puts an
+#                   empty layer `gtp` around GTPv2, and the start of an
+#                   HTTP/2 connection has no HTTP/2 frame.
+# nested_fields     A message that has no layer of its own starts at the
+#                   parent of this field, for example ESM inside EMM.
+# is_nested         The protocol is always inside another one.
+# repeats_layer     `frame.protocols` can name the layer twice for one PDU.
+# ciphered          Header values that mean a ciphered payload (tables C3-3
+#                   and C3-6). `drop_content` removes what Wireshark reads
+#                   after the header, because that is a guess (ADR-PSIM-002).
+protocols:
+  - {name: s1ap, message_fields: [s1ap.procedureCode]}
+  - {name: x2ap, message_fields: [x2ap.procedureCode]}
+  - {name: ngap, message_fields: [ngap.procedureCode], repeats_layer: true}
+  - {name: xnap, message_fields: [xnap.procedureCode], repeats_layer: true}
+  - {name: gtpv2, message_fields: [gtpv2.message_type]}
+  - {name: gtp, message_fields: [gtp.message], required_field: gtp.message}
+  - {name: pfcp, message_fields: [pfcp.msg_type]}
+  - {name: diameter, message_fields: [diameter.cmd.code]}
+  - {name: http2, message_fields: [http2.type], required_field: http2.type}
+  - name: nas-eps
+    message_fields: [nas-eps.nas_msg_emm_type, nas-eps.nas_msg_esm_type]
+    nested_fields: [nas-eps.nas_msg_esm_type]
+    is_nested: true
+    ciphered:
+      header_field: nas-eps.security_header_type
+      values: ["2", "4", "5"]
+  - name: nas-5gs
+    message_fields: [nas-5gs.mm.message_type, nas-5gs.sm.message_type]
+    nested_fields: [nas-5gs.sm.message_type]
+    is_nested: true
+    repeats_layer: true
+    ciphered:
+      header_field: nas-5gs.security_header_type
+      values: ["2", "4"]
+      drop_content: true

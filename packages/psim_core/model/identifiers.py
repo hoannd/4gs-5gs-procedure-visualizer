@@ -116,12 +116,20 @@ def compute_files_rev(files: Mapping[str, bytes]) -> str:
     Args:
         files: Content of each file by its relative path with `/`.
     """
+    return _hash_files(files)[:_REV_LENGTH]
+
+
+def compute_files_sha256(files: Mapping[str, bytes]) -> str:
+    """Return the whole hash of a group of files, with its prefix."""
+    return f"sha256:{_hash_files(files)}"
+
+
+def _hash_files(files: Mapping[str, bytes]) -> str:
     lines = (
         f"{name}\t{hashlib.sha256(files[name]).hexdigest()}\n"
         for name in sorted(files)
     )
-    data = "".join(lines).encode("utf-8")
-    return hashlib.sha256(data).hexdigest()[:_REV_LENGTH]
+    return hashlib.sha256("".join(lines).encode("utf-8")).hexdigest()
 
 
 def check_content_id(identifier: str, expected: str) -> None:
