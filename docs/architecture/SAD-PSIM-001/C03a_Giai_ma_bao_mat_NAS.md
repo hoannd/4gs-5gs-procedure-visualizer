@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Giải mã NAS |
-| Version | 1.9 |
+| Version | 1.10 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -40,6 +40,7 @@
 | 1.7 | 2026-12-28 | Author Agent (Claude) | Mục C.3.2 và C.3.4, Bảng C3-6: bật `nas-5gs.null_decipher`; luật cho PDU NAS-5GS còn header loại 2 hoặc 4; thêm Hình C3-6 | ADR-PSIM-002 | Platform Architect (Hoan) |
 | 1.8 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-009 | Platform Architect (Hoan) |
 | 1.9 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-010 | Platform Architect (Hoan) |
+| 1.10 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-003 | Platform Architect (Hoan) |
 
 ---
 ## C.3 Giải mã bảo mật: NAS, TLS, HTTP/2 và IPsec
