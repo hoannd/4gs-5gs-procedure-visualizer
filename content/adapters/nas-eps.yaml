@@ -1,0 +1,86 @@
+# Protocol adapter of NAS-EPS (SAD-PSIM-001, C.5.2). The standard names are
+# those of table Z3-3, and more codes of table Z1-8 (ADR-PSIM-012). Each field
+# name is one of annex Z.1.
+adapter: nas-eps
+transport: nested
+detect: nas-eps
+message:
+  # A message is of mobility management or of session management, never both.
+  key: [nas-eps.nas_msg_emm_type, nas-eps.nas_msg_esm_type]
+  # Service Request has no type field. Security header 12 shows it.
+  rules:
+    - when: {nas-eps.security_header_type: "12"}
+      set: {type: nas-eps.ServiceRequest, kind: request}
+  ciphered: {type: nas.ciphered, kind: indication, name: Ciphered NAS message}
+  types:
+    "65": {type: nas-eps.AttachRequest, kind: request}
+    "66": {type: nas-eps.AttachAccept, kind: response}
+    "67": {type: nas-eps.AttachComplete, kind: indication}
+    "68": {type: nas-eps.AttachReject, kind: reject}
+    "69": {type: nas-eps.DetachRequest, kind: request}
+    "70": {type: nas-eps.DetachAccept, kind: response}
+    "72": {type: nas-eps.TrackingAreaUpdateRequest, kind: request}
+    "73": {type: nas-eps.TrackingAreaUpdateAccept, kind: response}
+    "74": {type: nas-eps.TrackingAreaUpdateComplete, kind: indication}
+    "75": {type: nas-eps.TrackingAreaUpdateReject, kind: reject}
+    "76": {type: nas-eps.ExtendedServiceRequest, kind: request}
+    "78": {type: nas-eps.ServiceReject, kind: reject}
+    "80": {type: nas-eps.GUTIReallocationCommand, kind: request}
+    "82": {type: nas-eps.AuthenticationRequest, kind: request}
+    "83": {type: nas-eps.AuthenticationResponse, kind: response}
+    "84": {type: nas-eps.AuthenticationReject, kind: reject}
+    "85": {type: nas-eps.IdentityRequest, kind: request}
+    "86": {type: nas-eps.IdentityResponse, kind: response}
+    "92": {type: nas-eps.AuthenticationFailure, kind: reject}
+    "93": {type: nas-eps.SecurityModeCommand, kind: request}
+    "94": {type: nas-eps.SecurityModeComplete, kind: response}
+    "95": {type: nas-eps.SecurityModeReject, kind: reject}
+    "193": {type: nas-eps.ActivateDefaultEPSBearerContextRequest, kind: request}
+    "194": {type: nas-eps.ActivateDefaultEPSBearerContextAccept, kind: response}
+    "197": {type: nas-eps.ActivateDedicatedEPSBearerContextRequest, kind: request}
+    "198": {type: nas-eps.ActivateDedicatedEPSBearerContextAccept, kind: response}
+    "205": {type: nas-eps.DeactivateEPSBearerContextRequest, kind: request}
+    "206": {type: nas-eps.DeactivateEPSBearerContextAccept, kind: response}
+    "208": {type: nas-eps.PDNConnectivityRequest, kind: request}
+    "209": {type: nas-eps.PDNConnectivityReject, kind: reject}
+    "210": {type: nas-eps.PDNDisconnectRequest, kind: request}
+    "217": {type: nas-eps.ESMInformationRequest, kind: request}
+    "218": {type: nas-eps.ESMInformationResponse, kind: response}
+ids:
+  imsi: e212.imsi
+  m_tmsi: nas-eps.emm.m_tmsi
+  mme_group_id: nas-eps.emm.mme_grp_id
+  mme_code: nas-eps.emm.mme_code
+  imeisv: gsm_a.imeisv
+  # 0 means that the network has not given a bearer.
+  bearer_id: {field: nas-eps.bearer_id, omit: ["0"]}
+  linked_bearer_id: nas-eps.esm.linked_bearer_id
+txn: [nas-eps.esm.proc_trans_id]
+cause:
+  fields: [nas-eps.emm.cause, nas-eps.esm.cause]
+attrs:
+  id_type:
+    field: nas-eps.emm.type_of_id
+    map: {"1": imsi, "3": imei, "6": guti}
+  attach_type:
+    field: nas-eps.emm.eps_att_type
+    map: {"1": eps, "2": combined, "6": emergency}
+  attach_result:
+    field: nas-eps.emm.EPS_attach_result
+    map: {"1": eps, "2": combined}
+  update_type:
+    field: nas-eps.emm.update_type_value
+    map: {"0": ta, "1": combined, "2": combined_with_imsi_attach, "3": periodic}
+  update_result: nas-eps.emm.eps_update_result_value
+  detach_type_ul: nas-eps.emm.detach_type_ul
+  detach_type_dl: nas-eps.emm.detach_type_dl
+  switch_off: nas-eps.emm.switch_off
+  service_type: nas-eps.emm.service_type
+  active_flag: nas-eps.emm.active_flg
+  pdn_type:
+    field: nas-eps.esm_pdn_type
+    map: {"1": ipv4, "2": ipv6, "3": ipv4v6}
+  request_type:
+    field: nas-eps.esm_request_type
+    map: {"1": initial, "2": handover, "4": emergency}
+  apn: gsm_a.gm.sm.apn

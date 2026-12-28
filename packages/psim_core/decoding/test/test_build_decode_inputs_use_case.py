@@ -2,7 +2,7 @@ import pytest
 
 from psim_core.decoding.usecases.build_decode_inputs_use_case import (
     BuildDecodeInputsUseCase,
-    DecodingSetup,
+    ManifestSetup,
 )
 from psim_core.model.errors import NotFoundError
 from psim_core.test.catalog_samples import TRACE
@@ -11,7 +11,7 @@ from psim_core.test.fake_catalog_entries_adapter import (
 )
 from psim_core.test.pipeline_samples import INPUTS, TOPOLOGY
 
-SETUP = DecodingSetup(
+SETUP = ManifestSetup(
     wireshark=INPUTS.tools.wireshark,
     profile=INPUTS.profile,
     user_plane_filter=INPUTS.user_plane_filter,

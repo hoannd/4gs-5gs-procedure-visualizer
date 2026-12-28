@@ -1,0 +1,75 @@
+# Protocol adapter of GTPv2-C (SAD-PSIM-001, C.5.2). The standard names are
+# those of table Z3-3, and more codes of table Z1-8 (ADR-PSIM-012). Each field
+# name is one of annex Z.1.
+adapter: gtpv2
+transport: udp
+detect: gtpv2
+message:
+  key: [gtpv2.message_type]
+  types:
+    "1": {type: gtpv2.EchoRequest, kind: request}
+    "2": {type: gtpv2.EchoResponse, kind: response}
+    "32": {type: gtpv2.CreateSessionRequest, kind: request}
+    "33": {type: gtpv2.CreateSessionResponse, kind: response}
+    "34": {type: gtpv2.ModifyBearerRequest, kind: request}
+    "35": {type: gtpv2.ModifyBearerResponse, kind: response}
+    "36": {type: gtpv2.DeleteSessionRequest, kind: request}
+    "37": {type: gtpv2.DeleteSessionResponse, kind: response}
+    "70": {type: gtpv2.DownlinkDataNotificationFailureIndication, kind: indication}
+    "95": {type: gtpv2.CreateBearerRequest, kind: request}
+    "96": {type: gtpv2.CreateBearerResponse, kind: response}
+    "99": {type: gtpv2.DeleteBearerRequest, kind: request}
+    "100": {type: gtpv2.DeleteBearerResponse, kind: response}
+    "128": {type: gtpv2.IdentificationRequest, kind: request}
+    "129": {type: gtpv2.IdentificationResponse, kind: response}
+    "130": {type: gtpv2.ContextRequest, kind: request}
+    "131": {type: gtpv2.ContextResponse, kind: response}
+    "132": {type: gtpv2.ContextAcknowledge, kind: indication}
+    "133": {type: gtpv2.ForwardRelocationRequest, kind: request}
+    "134": {type: gtpv2.ForwardRelocationResponse, kind: response}
+    "135": {type: gtpv2.ForwardRelocationCompleteNotification, kind: request}
+    "136": {type: gtpv2.ForwardRelocationCompleteAcknowledge, kind: response}
+    "166": {type: gtpv2.CreateIndirectDataForwardingTunnelRequest, kind: request}
+    "167": {type: gtpv2.CreateIndirectDataForwardingTunnelResponse, kind: response}
+    "168": {type: gtpv2.DeleteIndirectDataForwardingTunnelRequest, kind: request}
+    "169": {type: gtpv2.DeleteIndirectDataForwardingTunnelResponse, kind: response}
+    "170": {type: gtpv2.ReleaseAccessBearersRequest, kind: request}
+    "171": {type: gtpv2.ReleaseAccessBearersResponse, kind: response}
+    "176": {type: gtpv2.DownlinkDataNotification, kind: request}
+    "177": {type: gtpv2.DownlinkDataNotificationAcknowledge, kind: response}
+ids:
+  imsi: e212.imsi
+  msisdn: e164.msisdn
+  mei: gtpv2.mei
+  ebi: gtpv2.ebi
+  # The receiver gave this number earlier. 0 means that it has not yet.
+  teid: {field: gtpv2.teid, scope: receiver, omit: ["0x00000000"]}
+  fteid:
+    field: gtpv2.f_teid_gre_key
+    with: gtpv2.f_teid_ipv4
+    role_from: gtpv2.f_teid_interface_type
+    roles:
+      "0": s1u_enb
+      "1": s1u_sgw
+      "4": s5u_sgw
+      "5": s5u_pgw
+      "6": s5c_sgw
+      "7": s5c_pgw
+      "10": s11_mme
+      "11": s11_sgw
+      "12": s10_mme
+      "19": forwarding_dl_enb
+      "20": forwarding_ul_enb
+      "23": forwarding_sgw
+txn: [gtpv2.seq]
+cause:
+  fields: [gtpv2.cause]
+  # Accepted, accepted in part, and accepted with another PDN type.
+  accept: ["16", "17", "18", "19"]
+attrs:
+  apn: gtpv2.apn
+  rat_type: {field: gtpv2.rat_type, map: {"1": utran, "2": geran, "6": eutran, "10": nr}}
+  pdn_type: {field: gtpv2.pdn_type, map: {"1": ipv4, "2": ipv6, "3": ipv4v6}}
+  handover_indication: gtpv2.hi
+  operation_indication: gtpv2.oi
+  scope_indication: gtpv2.si

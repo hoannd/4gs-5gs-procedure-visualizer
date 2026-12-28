@@ -13,7 +13,12 @@ from psim_adapters.wireshark.sharkd_session import (
     REQUEST_SECONDS,
     SharkdSession,
 )
-from psim_adapters.wireshark.simple_frames import MALFORMED_FIELD
+from psim_adapters.wireshark.simple_frames import (
+    EXPERT_FIELD,
+    GROUP_FIELD,
+    MALFORMED_FIELD,
+    SEVERITY_FIELD,
+)
 from psim_core.decoding.dissection_tree import DissectionNode
 from psim_core.decoding.message_tree import DissectedFrame
 from psim_core.model.errors import ToolError
@@ -26,9 +31,6 @@ from psim_core.model.message_detail import (
 
 _ATTEMPTS: Final = 2
 _TEXT_FIELD: Final = "text"
-_EXPERT_FIELD: Final = "_ws.expert"
-_SEVERITY_FIELD: Final = "_ws.expert.severity"
-_GROUP_FIELD: Final = "_ws.expert.group"
 _ERROR: Final = "Error"
 _UNDECODED: Final = "Undecoded"
 # The first word of the name that a dissector gives to a block of bytes.
@@ -159,7 +161,7 @@ def _read_value(name: str, display_filter: str) -> str | None:
 
 def _find_kind(item: dict[str, Any]) -> NodeKind:
     # sharkd marks a remark as a protocol too, so look at the name first.
-    if item["fn"].startswith(_EXPERT_FIELD):
+    if item["fn"].startswith(EXPERT_FIELD):
         return NodeKind.EXPERT
     if item.get("t") == NodeKind.PROTO:
         return NodeKind.PROTO
@@ -174,11 +176,11 @@ def _find_quality(
     remarks = {
         (detail.field, detail.value)
         for child in children
-        if child.field == _EXPERT_FIELD
+        if child.field == EXPERT_FIELD
         for detail in child.children
     }
-    if (_SEVERITY_FIELD, _ERROR) in remarks:
+    if (SEVERITY_FIELD, _ERROR) in remarks:
         return NodeQuality.MALFORMED
-    if (_GROUP_FIELD, _UNDECODED) in remarks:
+    if (GROUP_FIELD, _UNDECODED) in remarks:
         return NodeQuality.UNKNOWN
     return NodeQuality.OK

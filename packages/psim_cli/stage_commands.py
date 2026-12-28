@@ -13,6 +13,8 @@ from psim_adapters.pipeline_factory import (
     build_probe_use_case,
     open_decipher_use_case,
     open_decode_inputs_use_case,
+    open_detail_use_case,
+    open_index_use_case,
     open_ingest_use_case,
 )
 from psim_cli.content_options import (
@@ -51,11 +53,9 @@ _SUMMARIES: Final = {
 # Work package that brings each command. Until then the command fails, so
 # that nobody takes a missing stage for a finished stage.
 _PENDING: Final = {
-    Stage.INDEX: "R0-09",
     Stage.CORRELATE: "R0-11",
     Stage.DETECT: "R0-11",
     Stage.BIND: "R0-11",
-    Stage.DETAIL: "R0-09",
     Stage.PUBLISH: "R0-11",
 }
 
@@ -66,6 +66,8 @@ def add_commands(app: typer.Typer) -> None:
         Stage.INGEST: run_ingest,
         Stage.PROBE: run_probe,
         Stage.DECIPHER: run_decipher,
+        Stage.INDEX: run_index,
+        Stage.DETAIL: run_detail,
     }
     for stage in Stage:
         summary = _SUMMARIES[stage]
@@ -224,6 +226,57 @@ def run_decipher(  # noqa: PLR0913, PLR0917 - one for each option
             decode_inputs, topology_map, rules_rev, created_by
         )
     _show_result(Stage.DECIPHER, result)
+
+
+def run_index(
+    data_dir: DataDirectory,
+    manifest_id: Annotated[
+        str, typer.Argument(help="Answer of `psim decipher`.")
+    ],
+    content_dir: ContentDirectory = DEFAULT_CONTENT_DIRECTORY,
+) -> None:
+    """Run S4 and print the `manifest_id`."""
+    with open_index_use_case(data_dir, content_dir) as use_case:
+        result = use_case.execute(manifest_id)
+    _show_result(Stage.INDEX, result)
+
+
+def run_detail(
+    data_dir: DataDirectory,
+    identifier: Annotated[
+        str,
+        typer.Argument(
+            metavar="INSTANCE_ID|MANIFEST_ID",
+            help="Procedure Instance, or a manifest together with --key.",
+        ),
+    ],
+    keys: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--key",
+            metavar="KEY",
+            help="Message of the manifest, such as 355.0. Repeat it for more.",
+        ),
+    ] = None,
+    content_dir: ContentDirectory = DEFAULT_CONTENT_DIRECTORY,
+) -> None:
+    """Run S8 and print the number of new message details."""
+    is_manifest = identifier.startswith("mf-")
+    if is_manifest and not keys:
+        raise typer.BadParameter(
+            "a manifest needs the messages to decode", param_hint="--key"
+        )
+    if keys and not is_manifest:
+        raise typer.BadParameter(
+            "an instance has its messages already", param_hint="--key"
+        )
+    with open_detail_use_case(data_dir, content_dir) as use_case:
+        count = (
+            use_case.execute_keys(identifier, keys)
+            if keys
+            else use_case.execute(identifier)
+        )
+    typer.echo(count)
 
 
 def _show_result(stage: Stage, result: StageResult) -> None:

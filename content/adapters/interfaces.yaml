@@ -1,0 +1,25 @@
+# From the types of two nodes to the interface between them (SAD-PSIM-001,
+# table C5-6). The first rule that fits counts. The types are those of the
+# Topology Map, and `ue` is the UE, which has no address.
+interfaces:
+  # NAS goes through the radio node, but its two ends are the UE and the core.
+  - {interface: NAS, between: [[ue, mme]]}
+  - {interface: N1, between: [[ue, amf]]}
+  - {interface: S1-MME, between: [[enb, mme]]}
+  - {interface: S11, between: [[mme, sgw]]}
+  - {interface: S5/S8, between: [[sgw, pgw]]}
+  - {interface: S10, between: [[mme, mme]]}
+  - {interface: S6a, between: [[mme, hss]]}
+  - {interface: Gx, between: [[pgw, pcrf]]}
+  - {interface: X2, between: [[enb, enb]]}
+  - {interface: S1-U, between: [[enb, sgw]]}
+  # A gateway with its control plane and its user plane on two nodes.
+  - {interface: Sxa, between: [[sgw, sgw]]}
+  - {interface: Sxb, between: [[pgw, pgw]]}
+  - {interface: N2, between: [[gnb, amf]]}
+  - {interface: N3, between: [[gnb, upf]]}
+  - {interface: N4, between: [[smf, upf]]}
+  - {interface: Xn, between: [[gnb, gnb]]}
+  # All functions of the core on the service-based interface.
+  - interface: SBI
+    among: [amf, ausf, bsf, chf, nef, nrf, nssf, pcf, scp, sepp, smf, udm, udr]

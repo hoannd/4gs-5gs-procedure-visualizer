@@ -1,0 +1,118 @@
+# Protocol adapter of the service-based interface: HTTP/2 with JSON
+# (SAD-PSIM-001, C.5.3 and C.5.4). Each field name is one of annex Z.1.
+#
+# Nobody has compared the names and the paths of `operations` with the OpenAPI
+# files of 3GPP yet. The work package that generates the table does that
+# (SAD, D.5.4). Until then the table has the operations of table Z3-6 and
+# those of the lab trace.
+adapter: sbi
+transport: tcp
+detect: http2
+message:
+  # The order is fixed: method, path, status.
+  key: [http2.headers.method, http2.headers.path, http2.headers.status]
+  # HEADERS starts a message, and DATA has its body. Other frames of HTTP/2,
+  # such as SETTINGS, are not messages.
+  parts:
+    field: http2.type
+    start: ["1"]
+    body: ["0"]
+    last: http2.flags.end_stream
+  # The start of the connection is not in the trace, so HPACK cannot be read.
+  keyless: {type: http2.request.unknown, kind: request, name: Unknown request}
+  # The name of a parameter in a path is the kind of the identifier. `ids`
+  # lists those that go into the record.
+  operations:
+    # AMF
+    - {method: POST, path: "/namf-comm/v1/ue-contexts/{supi}/n1-n2-messages", operation: Namf_Communication_N1N2MessageTransfer, ids: [supi]}
+    - {method: POST, path: "/namf-comm/v1/ue-contexts/{ue_context_id}/transfer", operation: Namf_Communication_UEContextTransfer, ids: [ue_context_id]}
+    - {method: POST, path: "/namf-comm/v1/ue-contexts/{ue_context_id}/transfer-update", operation: Namf_Communication_RegistrationStatusUpdate, ids: [ue_context_id]}
+    # SMF
+    - {method: POST, path: "/nsmf-pdusession/v1/sm-contexts", operation: Nsmf_PDUSession_CreateSMContext}
+    - {method: POST, path: "/nsmf-pdusession/v1/sm-contexts/{sm_context_ref}/modify", operation: Nsmf_PDUSession_UpdateSMContext, ids: [sm_context_ref]}
+    - {method: POST, path: "/nsmf-pdusession/v1/sm-contexts/{sm_context_ref}/release", operation: Nsmf_PDUSession_ReleaseSMContext, ids: [sm_context_ref]}
+    # AUSF. The confirmation is the second exchange of the same operation.
+    - {method: POST, path: "/nausf-auth/v1/ue-authentications", operation: Nausf_UEAuthentication_Authenticate}
+    - {method: PUT, path: "/nausf-auth/v1/ue-authentications/{auth_context_id}/5g-aka-confirmation", operation: Nausf_UEAuthentication_Authenticate, ids: [auth_context_id]}
+    # UDM
+    - {method: POST, path: "/nudm-ueau/v1/{supi_or_suci}/security-information/generate-auth-data", operation: Nudm_UEAuthentication_Get, ids: [supi_or_suci]}
+    - {method: POST, path: "/nudm-ueau/v1/{supi}/auth-events", operation: Nudm_UEAuthentication_ResultConfirmation, ids: [supi]}
+    - {method: PUT, path: "/nudm-uecm/v1/{supi}/registrations/amf-3gpp-access", operation: Nudm_UECM_Registration, ids: [supi]}
+    - {method: PUT, path: "/nudm-uecm/v1/{supi}/registrations/smf-registrations/{pdu_session_id}", operation: Nudm_UECM_Registration, ids: [supi, pdu_session_id]}
+    - {method: PATCH, path: "/nudm-uecm/v1/{supi}/registrations/amf-3gpp-access", operation: Nudm_UECM_Update, ids: [supi]}
+    - {method: DELETE, path: "/nudm-uecm/v1/{supi}/registrations/smf-registrations/{pdu_session_id}", operation: Nudm_UECM_Deregistration, ids: [supi, pdu_session_id]}
+    - {method: GET, path: "/nudm-sdm/v2/{supi}/am-data", operation: Nudm_SDM_Get, ids: [supi]}
+    - {method: GET, path: "/nudm-sdm/v2/{supi}/smf-select-data", operation: Nudm_SDM_Get, ids: [supi]}
+    - {method: GET, path: "/nudm-sdm/v2/{supi}/ue-context-in-smf-data", operation: Nudm_SDM_Get, ids: [supi]}
+    - {method: GET, path: "/nudm-sdm/v2/{supi}/sm-data", operation: Nudm_SDM_Get, ids: [supi]}
+    - {method: POST, path: "/nudm-sdm/v2/{supi}/sdm-subscriptions", operation: Nudm_SDM_Subscribe, ids: [supi]}
+    - {method: DELETE, path: "/nudm-sdm/v2/{supi}/sdm-subscriptions/{subscription_id}", operation: Nudm_SDM_Unsubscribe, ids: [supi]}
+    # UDR
+    - {method: GET, path: "/nudr-dr/v1/subscription-data/{supi}/authentication-data/authentication-subscription", operation: Nudr_DM_Query, ids: [supi]}
+    - {method: PUT, path: "/nudr-dr/v1/subscription-data/{supi}/authentication-data/authentication-status", operation: Nudr_DM_Update, ids: [supi]}
+    - {method: PUT, path: "/nudr-dr/v1/subscription-data/{supi}/context-data/amf-3gpp-access", operation: Nudr_DM_Update, ids: [supi]}
+    - {method: PUT, path: "/nudr-dr/v1/subscription-data/{supi}/context-data/smf-registrations/{pdu_session_id}", operation: Nudr_DM_Update, ids: [supi, pdu_session_id]}
+    - {method: GET, path: "/nudr-dr/v1/subscription-data/{supi}/{plmn_id}/provisioned-data/am-data", operation: Nudr_DM_Query, ids: [supi]}
+    - {method: GET, path: "/nudr-dr/v1/subscription-data/{supi}/{plmn_id}/provisioned-data/smf-selection-subscription-data", operation: Nudr_DM_Query, ids: [supi]}
+    - {method: GET, path: "/nudr-dr/v1/subscription-data/{supi}/{plmn_id}/provisioned-data/sm-data", operation: Nudr_DM_Query, ids: [supi]}
+    - {method: GET, path: "/nudr-dr/v1/policy-data/ues/{supi}/am-data", operation: Nudr_DM_Query, ids: [supi]}
+    - {method: GET, path: "/nudr-dr/v1/policy-data/ues/{supi}/sm-data", operation: Nudr_DM_Query, ids: [supi]}
+    # PCF
+    - {method: POST, path: "/npcf-am-policy-control/v1/policies", operation: Npcf_AMPolicyControl_Create}
+    - {method: POST, path: "/npcf-am-policy-control/v1/policies/{am_policy_id}/update", operation: Npcf_AMPolicyControl_Update, ids: [am_policy_id]}
+    - {method: DELETE, path: "/npcf-am-policy-control/v1/policies/{am_policy_id}", operation: Npcf_AMPolicyControl_Delete, ids: [am_policy_id]}
+    - {method: POST, path: "/npcf-smpolicycontrol/v1/sm-policies", operation: Npcf_SMPolicyControl_Create}
+    - {method: POST, path: "/npcf-smpolicycontrol/v1/sm-policies/{sm_policy_id}/delete", operation: Npcf_SMPolicyControl_Delete, ids: [sm_policy_id]}
+    # BSF
+    - {method: POST, path: "/nbsf-management/v1/pcfBindings", operation: Nbsf_Management_Register}
+    # NRF. The path of the notification is the choice of Open5GS.
+    - {method: PUT, path: "/nnrf-nfm/v1/nf-instances/{nf_instance_id}", operation: Nnrf_NFManagement_NFRegister}
+    - {method: PATCH, path: "/nnrf-nfm/v1/nf-instances/{nf_instance_id}", operation: Nnrf_NFManagement_NFUpdate}
+    - {method: DELETE, path: "/nnrf-nfm/v1/nf-instances/{nf_instance_id}", operation: Nnrf_NFManagement_NFDeregister}
+    - {method: GET, path: "/nnrf-nfm/v1/nf-instances", operation: Nnrf_NFManagement_NFListRetrieval}
+    - {method: GET, path: "/nnrf-nfm/v1/nf-instances/{nf_instance_id}", operation: Nnrf_NFManagement_NFProfileRetrieval}
+    - {method: POST, path: "/nnrf-nfm/v1/subscriptions", operation: Nnrf_NFManagement_NFStatusSubscribe}
+    - {method: POST, path: "/nnrf-nfm/v1/nf-status-notify", operation: Nnrf_NFManagement_NFStatusNotify}
+    - {method: GET, path: "/nnrf-disc/v1/nf-instances", operation: Nnrf_NFDiscovery}
+ids:
+  # A pattern reads one attribute of the JSON body, or a part of a URI.
+  supi: {field: json.path_with_value, pattern: "^/supi:(.+)$"}
+  supi_or_suci: {field: json.path_with_value, pattern: "^/supiOrSuci:(.+)$"}
+  pei: {field: json.path_with_value, pattern: "^/pei:(.+)$"}
+  pdu_session_id: {field: json.path_with_value, pattern: "^/pduSessionId:(.+)$"}
+  ue_ip: {field: json.path_with_value, pattern: "^/ipv4Address:(.+)$"}
+  # The node that answers gives these numbers. The first answer has them in
+  # Location, and later requests in the path.
+  sm_context_ref:
+    field: http2.headers.location
+    pattern: "/sm-contexts/([^/?]+)$"
+    scope: server
+  auth_context_id:
+    field: http2.headers.location
+    pattern: "/ue-authentications/([^/?]+)$"
+    scope: server
+  am_policy_id:
+    field: http2.headers.location
+    pattern: "/npcf-am-policy-control/v[0-9]+/policies/([^/?]+)$"
+    scope: server
+  sm_policy_id:
+    field: http2.headers.location
+    pattern: "/sm-policies/([^/?]+)$"
+    scope: server
+txn: [tcp.stream, http2.streamid]
+cause:
+  fields: [http2.headers.status]
+  # A redirection is not a refusal, so 307 and 308 are here too.
+  accept: ["200", "201", "202", "204", "206", "307", "308"]
+attrs:
+  request_type: {field: json.path_with_value, pattern: "^/requestType:(.+)$"}
+  up_cnx_state: {field: json.path_with_value, pattern: "^/upCnxState:(.+)$"}
+  ngap_cause: {field: json.path_with_value, pattern: "^/ngApCause/value:(.+)$"}
+  n2_sm_info_type: {field: json.path_with_value, pattern: "^/n2SmInfoType:(.+)$"}
+  n2_info_type: {field: json.path_with_value, pattern: "/n2InfoContent/ngapIeType:(.+)$"}
+  dnn: {field: json.path_with_value, pattern: "^/dnn:(.+)$"}
+  # The attribute `cause` of ProblemDetails, in a response with an error.
+  problem_cause: {field: json.path_with_value, pattern: "^/cause:(.+)$"}
+nested:
+  - {field: mime_multipart.header.content-id, adapter: nas-5gs}
+  - {field: mime_multipart.header.content-id, adapter: ngap}

@@ -1,0 +1,52 @@
+# Protocol adapter of PFCP (SAD-PSIM-001, C.5.3). The standard names are those
+# of table Z3-5. The messages of the node, such as Heartbeat, are not in that
+# table yet (ADR-PSIM-012). Each field name is one of annex Z.1.
+adapter: pfcp
+transport: udp
+detect: pfcp
+message:
+  key: [pfcp.msg_type]
+  types:
+    "1": {type: pfcp.HeartbeatRequest, kind: request, name: PFCP Heartbeat Request}
+    "2": {type: pfcp.HeartbeatResponse, kind: response, name: PFCP Heartbeat Response}
+    "5": {type: pfcp.AssociationSetupRequest, kind: request, name: PFCP Association Setup Request}
+    "6": {type: pfcp.AssociationSetupResponse, kind: response, name: PFCP Association Setup Response}
+    "7": {type: pfcp.AssociationUpdateRequest, kind: request, name: PFCP Association Update Request}
+    "8": {type: pfcp.AssociationUpdateResponse, kind: response, name: PFCP Association Update Response}
+    "9": {type: pfcp.AssociationReleaseRequest, kind: request, name: PFCP Association Release Request}
+    "10": {type: pfcp.AssociationReleaseResponse, kind: response, name: PFCP Association Release Response}
+    "12": {type: pfcp.NodeReportRequest, kind: request, name: PFCP Node Report Request}
+    "13": {type: pfcp.NodeReportResponse, kind: response, name: PFCP Node Report Response}
+    "50": {type: pfcp.SessionEstablishmentRequest, kind: request, name: PFCP Session Establishment Request}
+    "51": {type: pfcp.SessionEstablishmentResponse, kind: response, name: PFCP Session Establishment Response}
+    "52": {type: pfcp.SessionModificationRequest, kind: request, name: PFCP Session Modification Request}
+    "53": {type: pfcp.SessionModificationResponse, kind: response, name: PFCP Session Modification Response}
+    "54": {type: pfcp.SessionDeletionRequest, kind: request, name: PFCP Session Deletion Request}
+    "55": {type: pfcp.SessionDeletionResponse, kind: response, name: PFCP Session Deletion Response}
+    "56": {type: pfcp.SessionReportRequest, kind: request, name: PFCP Session Report Request}
+    "57": {type: pfcp.SessionReportResponse, kind: response, name: PFCP Session Report Response}
+ids:
+  # The first SEID is in the header, and the receiver gave it earlier. The
+  # second one is in F-SEID, and the sender gives it now.
+  seid:
+    field: pfcp.seid
+    occurrence: 1
+    scope: receiver
+    omit: ["0x0000000000000000"]
+  fseid: {field: pfcp.seid, with: pfcp.f_seid.ipv4, occurrence: 2}
+  fteid: {field: pfcp.f_teid.teid, with: pfcp.f_teid.ipv4_addr}
+  outer_teid:
+    field: pfcp.outer_hdr_creation.teid
+    with: pfcp.outer_hdr_creation.ipv4
+  ue_ip: pfcp.ue_ip_addr_ipv4
+txn: [pfcp.seqno]
+cause:
+  fields: [pfcp.cause]
+  accept: ["1"]
+attrs:
+  apply_buffer: pfcp.apply_action.buff
+  apply_forward: pfcp.apply_action.forw
+  apply_notify_cp: pfcp.apply_action.nocp
+  apply_drop: pfcp.apply_action.drop
+  send_end_marker: pfcp.smreq_flags.sndem
+  downlink_data_report: pfcp.report_type.dldr

@@ -16,8 +16,11 @@ from psim_adapters.json_logging import configure_logging
 from psim_adapters.pipeline_factory import (
     build_probe_use_case,
     get_variable,
+    open_detail_use_case,
+    open_index_use_case,
     open_ingest_use_case,
     read_database_url,
+    read_decoding_setup,
 )
 from psim_adapters.postgres.database import build_engine
 from psim_adapters.postgres.postgres_catalog_entries_adapter import (
@@ -28,16 +31,17 @@ from psim_core.model.artifact_paths import UPLOADS_DIRECTORY
 from psim_core.model.errors import InputDataError, PsimError
 from psim_core.model.probe_rules import PROBE_RULES_FILE, ProbeRules
 from psim_worker.queue import build_app
-from psim_worker.stage_runner import StageRunner
+from psim_worker.stage_runner import StageFactories, StageRunner
 
 PROGRAM: Final = "psim-worker"
 
 
 def _run_worker() -> None:
     data_dir = Path(get_variable("PSIM_DATA_DIR"))
-    rules = read_input_file(
-        Path(get_variable("PSIM_CONTENT_DIR")) / PROBE_RULES_FILE, ProbeRules
-    )
+    content_dir = Path(get_variable("PSIM_CONTENT_DIR"))
+    rules = read_input_file(content_dir / PROBE_RULES_FILE, ProbeRules)
+    # Without this check, a wrong field name gives an empty Message Index.
+    read_decoding_setup(content_dir).check()
     concurrency = _read_concurrency()
     url = read_database_url()
     engine = build_engine(url)
@@ -47,8 +51,16 @@ def _run_worker() -> None:
                 uploads=FilesystemUploadsAdapter(data_dir / UPLOADS_DIRECTORY),
                 jobs=jobs,
                 entries=PostgresCatalogEntriesAdapter(engine),
-                open_ingest=partial(open_ingest_use_case, data_dir, rules),
-                build_probe=partial(build_probe_use_case, data_dir, rules),
+                factories=StageFactories(
+                    open_ingest=partial(open_ingest_use_case, data_dir, rules),
+                    build_probe=partial(build_probe_use_case, data_dir, rules),
+                    open_index=partial(
+                        open_index_use_case, data_dir, content_dir
+                    ),
+                    open_detail=partial(
+                        open_detail_use_case, data_dir, content_dir
+                    ),
+                ),
             )
             app = build_app(url, runner.execute, runner.abandon)
             app.run_worker(concurrency=concurrency)

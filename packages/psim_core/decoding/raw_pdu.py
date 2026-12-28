@@ -4,6 +4,7 @@ from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, field
 
 from psim_core.decoding.dissection_tree import SplitPDU
+from psim_core.model.vocabulary import DecodeQuality
 
 type FieldValues = Mapping[str, tuple[str, ...]]
 
@@ -28,6 +29,7 @@ class RawPDU:
     protocol: str
     is_ciphered: bool
     is_malformed: bool
+    decode_quality: DecodeQuality
     # A field without a value is absent. A dissector can give a value twice.
     carrier: FieldValues
     fields: FieldValues
@@ -43,6 +45,7 @@ def build_raw_pdu(frame: int, pdu: SplitPDU, request: FieldRequest) -> RawPDU:
         protocol=pdu.protocol,
         is_ciphered=pdu.is_ciphered,
         is_malformed=pdu.is_malformed,
+        decode_quality=pdu.decode_quality,
         carrier=dict(_iterate_values(request.carrier, pdu.list_carrier_values)),
         fields=dict(_iterate_values(names, pdu.list_values)),
     )

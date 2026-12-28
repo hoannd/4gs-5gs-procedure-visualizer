@@ -1,0 +1,80 @@
+# Protocol adapter of NAS-5GS (SAD-PSIM-001, C.5.3). The standard names are
+# those of table Z3-5, and more codes of table Z1-14 (ADR-PSIM-012). Each field
+# name is one of annex Z.1.
+adapter: nas-5gs
+transport: nested
+detect: nas-5gs
+message:
+  # A message is of mobility management or of session management, never both.
+  key: [nas-5gs.mm.message_type, nas-5gs.sm.message_type]
+  ciphered: {type: nas.ciphered, kind: indication, name: Ciphered NAS message}
+  types:
+    "65": {type: nas-5gs.RegistrationRequest, kind: request}
+    "66": {type: nas-5gs.RegistrationAccept, kind: response}
+    "67": {type: nas-5gs.RegistrationComplete, kind: indication}
+    "68": {type: nas-5gs.RegistrationReject, kind: reject}
+    "69": {type: nas-5gs.DeregistrationRequestUEOriginating, kind: request, name: Deregistration Request (UE Originating)}
+    "70": {type: nas-5gs.DeregistrationAcceptUEOriginating, kind: response, name: Deregistration Accept (UE Originating)}
+    "71": {type: nas-5gs.DeregistrationRequestUETerminated, kind: request, name: Deregistration Request (UE Terminated)}
+    "72": {type: nas-5gs.DeregistrationAcceptUETerminated, kind: response, name: Deregistration Accept (UE Terminated)}
+    "76": {type: nas-5gs.ServiceRequest, kind: request}
+    "77": {type: nas-5gs.ServiceReject, kind: reject}
+    "78": {type: nas-5gs.ServiceAccept, kind: response}
+    "84": {type: nas-5gs.ConfigurationUpdateCommand, kind: request}
+    "85": {type: nas-5gs.ConfigurationUpdateComplete, kind: response}
+    "86": {type: nas-5gs.AuthenticationRequest, kind: request}
+    "87": {type: nas-5gs.AuthenticationResponse, kind: response}
+    "88": {type: nas-5gs.AuthenticationReject, kind: reject}
+    "89": {type: nas-5gs.AuthenticationFailure, kind: reject}
+    "91": {type: nas-5gs.IdentityRequest, kind: request}
+    "92": {type: nas-5gs.IdentityResponse, kind: response}
+    "93": {type: nas-5gs.SecurityModeCommand, kind: request}
+    "94": {type: nas-5gs.SecurityModeComplete, kind: response}
+    "95": {type: nas-5gs.SecurityModeReject, kind: reject}
+    "103": {type: nas-5gs.ULNASTransport, kind: indication, name: UL NAS Transport}
+    "104": {type: nas-5gs.DLNASTransport, kind: indication, name: DL NAS Transport}
+    "193": {type: nas-5gs.PDUSessionEstablishmentRequest, kind: request}
+    "194": {type: nas-5gs.PDUSessionEstablishmentAccept, kind: response}
+    "195": {type: nas-5gs.PDUSessionEstablishmentReject, kind: reject}
+    "201": {type: nas-5gs.PDUSessionModificationRequest, kind: request}
+    "203": {type: nas-5gs.PDUSessionModificationCommand, kind: request}
+    "204": {type: nas-5gs.PDUSessionModificationComplete, kind: response}
+    "209": {type: nas-5gs.PDUSessionReleaseRequest, kind: request}
+    "211": {type: nas-5gs.PDUSessionReleaseCommand, kind: request}
+    "212": {type: nas-5gs.PDUSessionReleaseComplete, kind: response}
+ids:
+  suci_msin: nas-5gs.mm.suci.msin
+  fiveg_tmsi: nas-5gs.5g_tmsi
+  amf_region_id: nas-5gs.amf_region_id
+  amf_set_id: nas-5gs.amf_set_id
+  amf_pointer: nas-5gs.amf_pointer
+  imeisv: nas-5gs.mm.imeisv
+  # 0 means that the message is not about one PDU session.
+  pdu_session_id: {field: nas-5gs.pdu_session_id, omit: ["0"]}
+txn: [nas-5gs.proc_trans_id]
+cause:
+  fields: [nas-5gs.mm.5gmm_cause, nas-5gs.sm.5gsm_cause]
+attrs:
+  id_type:
+    field: nas-5gs.mm.type_id
+    map: {"1": suci, "2": 5g_guti, "3": imei, "4": 5g_s_tmsi, "5": imeisv}
+  reg_type:
+    field: nas-5gs.mm.5gs_reg_type
+    map: {"1": initial, "2": mobility, "3": periodic, "4": emergency}
+  service_type: nas-5gs.mm.serv_type
+  switch_off: nas-5gs.mm.switch_off
+  access_type:
+    field: nas-5gs.mm.acc_type
+    map: {"1": 3gpp, "2": non_3gpp, "3": both}
+  request_type:
+    field: nas-5gs.mm.req_type
+    map: {"1": initial, "2": existing, "3": initial_emergency, "4": existing_emergency, "5": modification}
+  pdu_session_type:
+    field: nas-5gs.sm.pdu_session_type
+    map: {"1": ipv4, "2": ipv6, "3": ipv4v6, "4": unstructured, "5": ethernet}
+  sst: nas-5gs.mm.sst
+  sd: nas-5gs.mm.mm_sd
+  dnn: nas-5gs.cmn.dnn
+nested:
+  # The payload container of UL and DL NAS Transport.
+  - {field: nas-5gs.sm.message_type, adapter: nas-5gs}

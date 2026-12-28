@@ -1,0 +1,53 @@
+# Protocol adapter of Diameter for S6a, Gx and the base protocol
+# (SAD-PSIM-001, C.5.2). The standard names are those of table Z3-3. The
+# messages of the base protocol, Notify and Re-Auth are not in that table yet
+# (ADR-PSIM-012). Each field name is one of annex Z.1.
+#
+# RAND and KASME are for the Probe only. Never add them here.
+adapter: diameter
+transport: [sctp, tcp]
+detect: diameter
+message:
+  # Application 0 is the base protocol, 16777251 S6a and 16777238 Gx.
+  key: [diameter.applicationId, diameter.cmd.code, diameter.flags.request]
+  types:
+    "0,257,1": {type: diameter.base.CapabilitiesExchangeRequest, kind: request}
+    "0,257,0": {type: diameter.base.CapabilitiesExchangeAnswer, kind: response}
+    "0,280,1": {type: diameter.base.DeviceWatchdogRequest, kind: request}
+    "0,280,0": {type: diameter.base.DeviceWatchdogAnswer, kind: response}
+    "0,282,1": {type: diameter.base.DisconnectPeerRequest, kind: request}
+    "0,282,0": {type: diameter.base.DisconnectPeerAnswer, kind: response}
+    "16777251,316,1": {type: diameter.s6a.UpdateLocationRequest, kind: request}
+    "16777251,316,0": {type: diameter.s6a.UpdateLocationAnswer, kind: response}
+    "16777251,317,1": {type: diameter.s6a.CancelLocationRequest, kind: request}
+    "16777251,317,0": {type: diameter.s6a.CancelLocationAnswer, kind: response}
+    "16777251,318,1": {type: diameter.s6a.AuthenticationInformationRequest, kind: request}
+    "16777251,318,0": {type: diameter.s6a.AuthenticationInformationAnswer, kind: response}
+    "16777251,321,1": {type: diameter.s6a.PurgeUERequest, kind: request}
+    "16777251,321,0": {type: diameter.s6a.PurgeUEAnswer, kind: response}
+    "16777251,323,1": {type: diameter.s6a.NotifyRequest, kind: request}
+    "16777251,323,0": {type: diameter.s6a.NotifyAnswer, kind: response}
+    "16777238,258,1": {type: diameter.gx.ReAuthRequest, kind: request, name: Re-Auth Request}
+    "16777238,258,0": {type: diameter.gx.ReAuthAnswer, kind: response, name: Re-Auth Answer}
+    "16777238,272,1": {type: diameter.gx.CreditControlRequest, kind: request}
+    "16777238,272,0": {type: diameter.gx.CreditControlAnswer, kind: response}
+ids:
+  imsi: diameter.User-Name
+  subscription_id:
+    field: diameter.Subscription-Id-Data
+    role_from: diameter.Subscription-Id-Type
+    roles: {"0": msisdn, "1": imsi}
+  diameter_session_id: diameter.Session-Id
+txn: [diameter.hopbyhopid, diameter.endtoendid]
+cause:
+  fields: [diameter.Result-Code, diameter.Experimental-Result-Code]
+  accept: ["2001", "2002"]
+attrs:
+  cc_request_type:
+    field: diameter.CC-Request-Type
+    map: {"1": initial, "2": update, "3": termination, "4": event}
+  cc_request_number: diameter.CC-Request-Number
+  cancellation_type:
+    field: diameter.Cancellation-Type
+    map: {"0": mme_update, "1": sgsn_update, "2": subscription_withdrawal, "3": update_iwf, "4": initial_attach}
+  apn: diameter.Called-Station-Id

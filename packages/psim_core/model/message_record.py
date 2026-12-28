@@ -58,6 +58,8 @@ class MessageRecord(Contract):
     frame: Annotated[int, Field(ge=1)]
     sub: Count
     parent_sub: Count | None = None
+    # Set only when the message around this one is in another frame.
+    parent_frame: Omittable[Annotated[int, Field(ge=1)]] = None
     ts: Annotated[int, Field(description="Nanoseconds since the epoch")]
     capture_point: Omittable[Count] = None
     src_ip: str | None = None
@@ -84,10 +86,21 @@ class MessageRecord(Contract):
     flags: UniqueTuple[MessageFlag] = ()
     dup_of: MessageKey | None = None
     retrans_of: MessageKey | None = None
+    # The PDU with the joined body, when it is not the PDU of the key.
     body_frame: int | None = None
+    body_sub: Omittable[Count] = None
     len: Omittable[Count] = None
 
     @property
     def key(self) -> str:
         """Message key, such as `1532.0`."""
         return format_message_key(self.frame, self.sub)
+
+    @property
+    def parent_key(self) -> str | None:
+        """Message key of the message around this one."""
+        if self.parent_sub is None:
+            return None
+        return format_message_key(
+            self.parent_frame or self.frame, self.parent_sub
+        )

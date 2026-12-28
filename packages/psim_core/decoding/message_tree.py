@@ -63,10 +63,6 @@ def build_message_trees(
 
 def _build_message_tree(frame: DissectedFrame, pdu: SplitPDU) -> MessageTree:
     root = pdu.root
-    is_complete = not any(
-        node.quality in {NodeQuality.MALFORMED, NodeQuality.UNKNOWN}
-        for node in pdu.own_nodes
-    )
     # A remark of the dissector can stand beside the PDU.
     remarks = [
         node
@@ -79,9 +75,7 @@ def _build_message_tree(frame: DissectedFrame, pdu: SplitPDU) -> MessageTree:
         parent_sub=pdu.parent_sub,
         protocol=pdu.protocol,
         is_ciphered=pdu.is_ciphered,
-        decode_quality=(
-            DecodeQuality.FULL if is_complete else DecodeQuality.PARTIAL
-        ),
+        decode_quality=pdu.decode_quality,
         sources=frame.sources,
         pdu=PDURange(
             source=root.source,

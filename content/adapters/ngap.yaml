@@ -1,0 +1,183 @@
+# Protocol adapter of NGAP (SAD-PSIM-001, C.5.3). The standard names are those
+# of table Z3-5. NG Setup, the modification of a PDU session or of a UE
+# context, suspend, resume and the radio capability are not in that table yet
+# (ADR-PSIM-012). Each field name is one of annex Z.1.
+adapter: ngap
+transport: [sctp, nested]
+detect: ngap
+message:
+  # NGAP_PDU: 0 initiating message, 1 successful outcome, 2 unsuccessful.
+  key: [ngap.procedureCode, ngap.NGAP_PDU]
+  types:
+    "4,0": {type: ngap.DownlinkNASTransport, kind: indication}
+    "7,0": {type: ngap.DownlinkRANStatusTransfer, kind: indication}
+    "10,0": {type: ngap.HandoverCancel, kind: request}
+    "10,1": {type: ngap.HandoverCancelAcknowledge, kind: response}
+    "11,0": {type: ngap.HandoverNotify, kind: indication}
+    "12,0": {type: ngap.HandoverRequired, kind: request}
+    "12,1": {type: ngap.HandoverCommand, kind: response}
+    "12,2": {type: ngap.HandoverPreparationFailure, kind: reject}
+    "13,0": {type: ngap.HandoverRequest, kind: request}
+    "13,1": {type: ngap.HandoverRequestAcknowledge, kind: response}
+    "13,2": {type: ngap.HandoverFailure, kind: reject}
+    "14,0": {type: ngap.InitialContextSetupRequest, kind: request}
+    "14,1": {type: ngap.InitialContextSetupResponse, kind: response}
+    "14,2": {type: ngap.InitialContextSetupFailure, kind: reject}
+    "15,0": {type: ngap.InitialUEMessage, kind: indication}
+    "21,0": {type: ngap.NGSetupRequest, kind: request}
+    "21,1": {type: ngap.NGSetupResponse, kind: response}
+    "21,2": {type: ngap.NGSetupFailure, kind: reject}
+    "24,0": {type: ngap.Paging, kind: indication}
+    "25,0": {type: ngap.PathSwitchRequest, kind: request}
+    "25,1": {type: ngap.PathSwitchRequestAcknowledge, kind: response}
+    "25,2": {type: ngap.PathSwitchRequestFailure, kind: reject}
+    "26,0": {type: ngap.PDUSessionResourceModifyRequest, kind: request}
+    "26,1": {type: ngap.PDUSessionResourceModifyResponse, kind: response}
+    "28,0": {type: ngap.PDUSessionResourceReleaseCommand, kind: request}
+    "28,1": {type: ngap.PDUSessionResourceReleaseResponse, kind: response}
+    "29,0": {type: ngap.PDUSessionResourceSetupRequest, kind: request}
+    "29,1": {type: ngap.PDUSessionResourceSetupResponse, kind: response}
+    "37,0": {type: ngap.RRCInactiveTransitionReport, kind: indication}
+    "40,0": {type: ngap.UEContextModificationRequest, kind: request}
+    "40,1": {type: ngap.UEContextModificationResponse, kind: response}
+    "40,2": {type: ngap.UEContextModificationFailure, kind: reject}
+    "41,0": {type: ngap.UEContextReleaseCommand, kind: request}
+    "41,1": {type: ngap.UEContextReleaseComplete, kind: response}
+    "42,0": {type: ngap.UEContextReleaseRequest, kind: indication}
+    "44,0": {type: ngap.UERadioCapabilityInfoIndication, kind: indication}
+    "46,0": {type: ngap.UplinkNASTransport, kind: indication}
+    "49,0": {type: ngap.UplinkRANStatusTransfer, kind: indication}
+    "58,0": {type: ngap.UEContextResumeRequest, kind: request}
+    "58,1": {type: ngap.UEContextResumeResponse, kind: response}
+    "58,2": {type: ngap.UEContextResumeFailure, kind: reject}
+    "59,0": {type: ngap.UEContextSuspendRequest, kind: request}
+    "59,1": {type: ngap.UEContextSuspendResponse, kind: response}
+    "59,2": {type: ngap.UEContextSuspendFailure, kind: reject}
+  # The SMF and the AMF send single elements of N2 in the body of the SBI.
+  keyless:
+    type: ngap.InformationElement
+    kind: indication
+    name: N2 Information Element
+ids:
+  amf_ue_ngap_id: {field: ngap.AMF_UE_NGAP_ID, scope: {node: amf}}
+  ran_ue_ngap_id: {field: ngap.RAN_UE_NGAP_ID, scope: {node: gnb}}
+  fiveg_tmsi: ngap.fiveG_TMSI
+  pdu_session_id: ngap.pDUSessionID
+  n3_teid:
+    field: ngap.gTP_TEID
+    with: ngap.TransportLayerAddressIPv4
+    prefix: "0x"
+cause:
+  fields: [ngap.radioNetwork, ngap.transport, ngap.nas, ngap.protocol, ngap.misc]
+  # From `tshark -G values` of the pinned Wireshark. A test compares them.
+  names:
+    ngap.radioNetwork:
+      "0": unspecified
+      "1": txnrelocoverall-expiry
+      "2": successful-handover
+      "3": release-due-to-ngran-generated-reason
+      "4": release-due-to-5gc-generated-reason
+      "5": handover-cancelled
+      "6": partial-handover
+      "7": ho-failure-in-target-5GC-ngran-node-or-target-system
+      "8": ho-target-not-allowed
+      "9": tngrelocoverall-expiry
+      "10": tngrelocprep-expiry
+      "11": cell-not-available
+      "12": unknown-targetID
+      "13": no-radio-resources-available-in-target-cell
+      "14": unknown-local-UE-NGAP-ID
+      "15": inconsistent-remote-UE-NGAP-ID
+      "16": handover-desirable-for-radio-reason
+      "17": time-critical-handover
+      "18": resource-optimisation-handover
+      "19": reduce-load-in-serving-cell
+      "20": user-inactivity
+      "21": radio-connection-with-ue-lost
+      "22": radio-resources-not-available
+      "23": invalid-qos-combination
+      "24": failure-in-radio-interface-procedure
+      "25": interaction-with-other-procedure
+      "26": unknown-PDU-session-ID
+      "27": unkown-qos-flow-ID
+      "28": multiple-PDU-session-ID-instances
+      "29": multiple-qos-flow-ID-instances
+      "30": encryption-and-or-integrity-protection-algorithms-not-supported
+      "31": ng-intra-system-handover-triggered
+      "32": ng-inter-system-handover-triggered
+      "33": xn-handover-triggered
+      "34": not-supported-5QI-value
+      "35": ue-context-transfer
+      "36": ims-voice-eps-fallback-or-rat-fallback-triggered
+      "37": up-integrity-protection-not-possible
+      "38": up-confidentiality-protection-not-possible
+      "39": slice-not-supported
+      "40": ue-in-rrc-inactive-state-not-reachable
+      "41": redirection
+      "42": resources-not-available-for-the-slice
+      "43": ue-max-integrity-protected-data-rate-reason
+      "44": release-due-to-cn-detected-mobility
+      "45": n26-interface-not-available
+      "46": release-due-to-pre-emption
+      "47": multiple-location-reporting-reference-ID-instances
+      "48": rsn-not-available-for-the-up
+      "49": npn-access-denied
+      "50": cag-only-access-denied
+      "51": insufficient-ue-capabilities
+      "52": redcap-ue-not-supported
+      "53": unknown-MBS-Session-ID
+      "54": indicated-MBS-session-area-information-not-served-by-the-gNB
+      "55": inconsistent-slice-info-for-the-session
+      "56": misaligned-association-for-multicast-unicast
+      "57": eredcap-ue-not-supported
+      "58": two-rx-xr-ue-not-supported
+    ngap.transport:
+      "0": transport-resource-unavailable
+      "1": unspecified
+    ngap.nas:
+      "0": normal-release
+      "1": authentication-failure
+      "2": deregister
+      "3": unspecified
+      "4": uE-not-in-PLMN-serving-area
+      "5": mobile-IAB-not-authorized
+      "6": iAB-not-authorized
+    ngap.protocol:
+      "0": transfer-syntax-error
+      "1": abstract-syntax-error-reject
+      "2": abstract-syntax-error-ignore-and-notify
+      "3": message-not-compatible-with-receiver-state
+      "4": semantic-error
+      "5": abstract-syntax-error-falsely-constructed-message
+      "6": unspecified
+    ngap.misc:
+      "0": control-processing-overload
+      "1": not-enough-user-plane-processing-resources
+      "2": hardware-failure
+      "3": om-intervention
+      "4": unknown-PLMN-or-SNPN
+      "5": unspecified
+attrs:
+  rrc_est_cause:
+    field: ngap.RRCEstablishmentCause
+    map:
+      "0": emergency
+      "1": highPriorityAccess
+      "2": mt-Access
+      "3": mo-Signalling
+      "4": mo-Data
+      "5": mo-VoiceCall
+      "6": mo-VideoCall
+      "7": mo-SMS
+      "8": mps-PriorityAccess
+      "9": mcs-PriorityAccess
+      "10": notAvailable
+      "11": mo-ExceptionData
+  rrc_state: {field: ngap.RRCState, map: {"0": inactive, "1": connected}}
+  tac: ngap.tAC
+nested:
+  - {field: ngap.NAS_PDU, adapter: nas-5gs}
+# The direction of the NAS message inside.
+direction:
+  uplink: ["15,0", "46,0"]
+  downlink: ["4,0", "14,0", "26,0", "28,0", "29,0"]

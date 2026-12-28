@@ -4,11 +4,12 @@ Do not mix it up with an adapter of the hexagonal architecture. This one is
 data in `content/adapters/`, and no protocol name is in the code.
 """
 
-from collections.abc import Mapping
+import re
+from collections.abc import Iterator, Mapping
 from enum import StrEnum
 from typing import Annotated, Any, Final, Self
 
-from pydantic import ConfigDict, Field, model_validator
+from pydantic import AfterValidator, ConfigDict, Field, model_validator
 from pydantic_core import PydanticCustomError
 
 from psim_core.model.contract import (
@@ -22,6 +23,26 @@ from psim_core.model.vocabulary import MessageKind
 
 FieldName = Annotated[
     str, Field(pattern=r"^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*$")
+]
+
+
+def _check_pattern(text: str) -> str:
+    try:
+        group_count = re.compile(text).groups
+    except re.PatternError as err:
+        raise PydanticCustomError(
+            "value_pattern", "not a regular expression"
+        ) from err
+    if group_count != 1:
+        raise PydanticCustomError(
+            "value_pattern", "the pattern needs exactly one group"
+        )
+    return text
+
+
+# A regular expression with one group. The group is the wanted part of a value.
+ValuePattern = Annotated[
+    str, Field(min_length=1), AfterValidator(_check_pattern)
 ]
 
 
@@ -49,6 +70,8 @@ class TypedMessage(Contract):
 
     type: MessageType
     kind: MessageKind
+    # The words for a person. Without it, they come from the standard name.
+    name: Omittable[str] = None
 
 
 class MessageRule(Contract):
@@ -67,13 +90,31 @@ class ServiceOperation(Contract):
     ids: tuple[str, ...] = ()
 
 
+class MessageParts(Contract):
+    """How a protocol divides one message into several PDUs."""
+
+    field: FieldName
+    # Values of the field in the first part and in the other parts. A PDU with
+    # another value is not a part of a message.
+    start: NonEmptyTuple[str]
+    body: NonEmptyTuple[str]
+    # This field is true in the last part of the message.
+    last: FieldName
+
+
+_OPERATION_KEY_LENGTH: Final = 3
 _MESSAGE_RULES: Final[dict[str, Any]] = {
     "anyOf": [{"required": ["types"]}, {"required": ["operations"]}]
 }
 
 
 class MessageMapping(Contract):
-    """How a message gets its standard name."""
+    """How a message gets its standard name.
+
+    The values of the fields in `key`, joined with commas, are the key in
+    `types`. A field without a value is left out. With `operations`, the
+    three fields are the method, the path and the status, in this order.
+    """
 
     model_config = ConfigDict(json_schema_extra=_MESSAGE_RULES)
 
@@ -83,6 +124,10 @@ class MessageMapping(Contract):
     ] = None
     rules: tuple[MessageRule, ...] = ()
     operations: Omittable[tuple[ServiceOperation, ...]] = None
+    # A message whose content is ciphered, and one without any key field.
+    ciphered: Omittable[TypedMessage] = None
+    keyless: Omittable[TypedMessage] = None
+    parts: Omittable[MessageParts] = None
 
     @model_validator(mode="after")
     def _check_names(self) -> Self:
@@ -90,7 +135,31 @@ class MessageMapping(Contract):
             raise PydanticCustomError(
                 "message_mapping", "give types, operations or both"
             )
+        if (
+            self.operations is not None
+            and len(self.key) != _OPERATION_KEY_LENGTH
+        ):
+            raise PydanticCustomError(
+                "message_mapping",
+                "operations need the fields of method, path and status",
+            )
         return self
+
+
+class IdentifierScope(StrEnum):
+    """End of the message where an identifier is unique."""
+
+    # The address of the node that sends or receives the message.
+    SENDER = "sender"
+    RECEIVER = "receiver"
+    # The name of the node that answers the requests.
+    SERVER = "server"
+
+
+class NodeScope(Contract):
+    """The end of the message that has this node type."""
+
+    node: Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]*$")]
 
 
 class IdentifierSource(Contract):
@@ -100,7 +169,15 @@ class IdentifierSource(Contract):
     with_: Annotated[Omittable[FieldName], Field(alias="with")] = None
     role: Omittable[str] = None
     role_from: Omittable[FieldName] = None
+    # Names in place of the values of `role_from`.
+    roles: Omittable[Mapping[str, str]] = None
     occurrence: Omittable[Annotated[int, Field(ge=1)]] = None
+    pattern: Omittable[ValuePattern] = None
+    # Two dissectors can write one number in two ways, with `0x` or without.
+    prefix: Omittable[str] = None
+    # Values that mean "no identifier yet".
+    omit: Omittable[tuple[str, ...]] = None
+    scope: Omittable[IdentifierScope | NodeScope] = None
 
 
 class CauseSource(Contract):
@@ -108,13 +185,17 @@ class CauseSource(Contract):
 
     fields: NonEmptyTuple[FieldName]
     accept: tuple[str, ...] = ()
+    # Names of the values, by field. With a name, the cause starts with the
+    # last word of the field, such as `group:name`.
+    names: Omittable[Mapping[FieldName, Mapping[str, str]]] = None
 
 
 class MappedAttribute(Contract):
-    """Attribute whose number gets a name."""
+    """Attribute whose number gets a name, or that is a part of a value."""
 
     field: FieldName
-    map: Mapping[str, str]
+    map: Omittable[Mapping[str, str]] = None
+    pattern: Omittable[ValuePattern] = None
 
 
 class NestedPDU(Contract):
@@ -144,6 +225,28 @@ class ProtocolAdapter(Contract):
     attrs: Mapping[str, FieldName | MappedAttribute] = Field(
         default_factory=dict
     )
-    json_paths: tuple[str, ...] = ()
     nested: tuple[NestedPDU, ...] = ()
     direction: Omittable[MessageDirection] = None
+
+    def list_fields(self) -> tuple[str, ...]:
+        """Return each field that the Index pass must read."""
+        return tuple(dict.fromkeys(self._iterate_fields()))
+
+    def _iterate_fields(self) -> Iterator[str]:
+        yield from self.message.key
+        for rule in self.message.rules:
+            yield from rule.when
+        if self.message.parts is not None:
+            yield self.message.parts.field
+            yield self.message.parts.last
+        for source in self.ids.values():
+            if isinstance(source, str):
+                yield source
+                continue
+            yield source.field
+            yield from filter(None, (source.with_, source.role_from))
+        yield from self.txn or ()
+        if self.cause is not None:
+            yield from self.cause.fields
+        for attribute in self.attrs.values():
+            yield attribute if isinstance(attribute, str) else attribute.field

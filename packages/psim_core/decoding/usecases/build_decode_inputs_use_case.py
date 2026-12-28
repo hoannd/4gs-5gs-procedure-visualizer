@@ -22,7 +22,7 @@ _NO_NAS_DECIPHER: Final = NASDecipherVersion(
 
 
 @dataclass(frozen=True, slots=True)
-class DecodingSetup:
+class ManifestSetup:
     """The part of the inputs that comes from the installation."""
 
     wireshark: WiresharkVersion
@@ -35,7 +35,7 @@ class BuildDecodeInputsUseCase:
     """Join the trace, its Topology Map and the installation."""
 
     def __init__(
-        self, entries: ForStoringCatalogEntries, setup: DecodingSetup
+        self, entries: ForStoringCatalogEntries, setup: ManifestSetup
     ) -> None:
         """Take the catalog and the versions of the installation."""
         self._entries = entries
