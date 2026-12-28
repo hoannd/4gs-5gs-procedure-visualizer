@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Message Index |
-| Version | 1.6 |
+| Version | 1.7 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -37,6 +37,7 @@
 | 1.4 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-004 | Platform Architect (Hoan) |
 | 1.5 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-007 | Platform Architect (Hoan) |
 | 1.6 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-006 | Platform Architect (Hoan) |
+| 1.7 | 2026-12-28 | Author Agent (Claude) | Mã băm của ví dụ được tính lại theo mục C.1.4 | ADR-PSIM-002 | Platform Architect (Hoan) |
 
 ---
 ## C.5 Message Index
@@ -319,8 +320,8 @@ Kết quả của stage Correlate được ghi ở file riêng, không ghi vào 
 SELECT m.frame, m.sub, m.ts, m.interface, m.src_node, m.dst_node,
        m.msg_type, m.cause, m.cipher_state
 FROM read_parquet('index/part-*.parquet') AS m
-JOIN read_parquet('correlate/cr-10c488635954/timeline.parquet') AS t USING (frame, sub)
-WHERE t.ue = 'ue-10c488635954-3' AND m.dup_of IS NULL
+JOIN read_parquet('correlate/cr-88b53325b9e3/timeline.parquet') AS t USING (frame, sub)
+WHERE t.ue = 'ue-88b53325b9e3-3' AND m.dup_of IS NULL
 ORDER BY m.ts, m.frame, m.sub;
 ```
 

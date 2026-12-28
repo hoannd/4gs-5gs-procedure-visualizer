@@ -91,14 +91,14 @@ def test_given_negative_time_when_trace_id_computed_then_refused() -> None:
     ("part", "key", "field", "prefix", "expected"),
     [
         pytest.param(
-            "C01", "inputs", "inputs", "mf-", "mf-dffc48baa107", id="manifest"
+            "C01", "inputs", "inputs", "mf-", "mf-a367cd6467a8", id="manifest"
         ),
         pytest.param(
             "Z02",
             "correlation_rev",
             "inputs",
             "cr-",
-            "cr-10c488635954",
+            "cr-88b53325b9e3",
             id="correlation",
         ),
         pytest.param(
@@ -106,7 +106,7 @@ def test_given_negative_time_when_trace_id_computed_then_refused() -> None:
             "detection_rev",
             "inputs",
             "dt-",
-            "dt-4321f0659171",
+            "dt-836107c15578",
             id="detection",
         ),
     ],

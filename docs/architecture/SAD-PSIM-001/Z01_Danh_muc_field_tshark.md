@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Danh mục field tshark |
-| Version | 1.6 |
+| Version | 1.7 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -37,6 +37,7 @@
 | 1.4 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-004 | Platform Architect (Hoan) |
 | 1.5 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-007 | Platform Architect (Hoan) |
 | 1.6 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-006 | Platform Architect (Hoan) |
+| 1.7 | 2026-12-28 | Author Agent (Claude) | 325 tên field thay cho 322; hai tên hiển thị ở Bảng Z1-2; ghi chú về tiền tố `ike` của dòng 5.0 sau Bảng Z1-16; kết quả so trên bản pin | ADR-PSIM-002 | Platform Architect (Hoan) |
 
 ---
 ## Z.1 Danh mục field tshark theo giao thức
@@ -45,7 +46,7 @@ Phụ lục này liệt kê các field của Wireshark mà protocol adapter dùn
 
 Phụ lục có bốn mục. Mục đầu nêu cách danh mục được sinh và kiểm. Hai mục tiếp liệt kê field của 4G và của 5GS. Mục cuối nêu danh sách khởi đầu cho các miền mở rộng.
 
-Một điều cần nói rõ ngay: mọi bảng trong phụ lục này được sinh bằng script từ tshark 4.2.2, là bản có trong môi trường soạn thảo. Bản pin của dự án là 4.6.11. Danh mục vì vậy là bản nháp có căn cứ, không phải bản cuối. **Đã kiểm** ngày 2026-12-25 trên tshark 4.6.11 build từ mã nguồn: cả 352 tên field mà bộ tài liệu dùng, gồm 322 tên của phụ lục này, đều còn và giữ nguyên kiểu. Bảng giá trị và cách dissector đặt field vào cây thì chưa được so. Mục Z.1.1 nêu cách sinh lại trên bản pin.
+Một điều cần nói rõ ngay: mọi bảng trong phụ lục này được sinh bằng script từ tshark 4.2.2, là bản có trong môi trường soạn thảo. Bản pin của dự án là 4.6.11. Danh mục vì vậy là bản nháp có căn cứ, không phải bản cuối. **Đã kiểm** ngày 2026-12-25 trên tshark 4.6.11 build từ mã nguồn: cả 325 tên field của phụ lục này đều còn và giữ nguyên kiểu, và mọi mã ở các bảng giá trị đều khớp. Con số 322 ở các bản trước bỏ sót ba tên bắt đầu bằng `_ws`. Hai tên hiển thị ở Bảng Z1-2 được sửa theo bản pin. Kết quả đầy đủ nằm ở TST-PSIM-001. Mục Z.1.1 nêu cách sinh lại trên bản pin.
 
 ### Z.1.1 Cách sinh danh mục từ bản Wireshark được pin
 
@@ -112,8 +113,8 @@ Bảng Z1-2 liệt kê các field chung về frame và về tầng truyền tả
 |---|---|---|---|
 | `frame.number` | UINT32 | Frame Number | Khoá: số frame |
 | `frame.time_epoch` | ABSOLUTE_TIME | Epoch Arrival Time | Thời gian |
-| `frame.len` | UINT32 | Frame length on the wire | Kích thước |
-| `frame.cap_len` | UINT32 | Frame length stored into the capture file | Chất lượng: gói bị cắt |
+| `frame.len` | UINT32 | Frame Length | Kích thước |
+| `frame.cap_len` | UINT32 | Capture Length | Chất lượng: gói bị cắt |
 | `frame.protocols` | STRING | Protocols in frame | Đếm PDU trong frame |
 | `frame.interface_id` | UINT32 | Interface id | Điểm bắt |
 | `ip.src` | IPv4 | Source Address | Mạng |
@@ -707,7 +708,7 @@ Bảng Z1-16 liệt kê field cho non-3GPP access: IKEv2, ESP và EAP.
 | `eap.type` | UINT8 | Type | Khoá loại message |
 | `eap.identity` | STRING | Identity | Định danh |
 
-Theo Bảng Z1-16, tiền tố của IKEv2 trong Wireshark là `isakmp`, vì cùng một dissector xử lý cả hai phiên bản.
+Theo Bảng Z1-16, tiền tố của IKEv2 trong Wireshark là `isakmp`, vì cùng một dissector xử lý cả hai phiên bản. Điều này đúng trên bản pin 4.6.11. **Đã kiểm** trên 5.0.1: tiền tố đổi thành `ike`. Nếu cổng G0 chọn dòng 5.0, bảng này và chương F.4 phải được sửa.
 
 Bảng Z1-17 liệt kê field cho Diameter của Rx và charging, và một field của EN-DC.
 
@@ -764,4 +765,4 @@ Bảng Z1-18 liệt kê mã message cho N26, NSA và các application Diameter c
 
 Theo Bảng Z1-18, phần lớn message của các miền mở rộng dùng lại giao thức đã có adapter. Ba giao thức cần adapter mới là SIP, IKEv2 và EAP.
 
-Tóm lại, phụ lục này xác nhận một điều: mọi field mà chương C.5 dựa vào đều tồn tại trong tshark 4.2.2. Việc đầu tiên của R0 là chạy lại script sinh trên bản pin 4.6.11 và so sánh. Chương C.6 tiếp theo dùng các field có ghi "Định danh" để tương quan UE.
+Tóm lại, phụ lục này xác nhận một điều: mọi field mà chương C.5 dựa vào đều tồn tại trong tshark 4.2.2 và trong bản pin 4.6.11. Lệnh `make field-check` chạy lại phép so này trong CI. Chương C.6 tiếp theo dùng các field có ghi "Định danh" để tương quan UE.

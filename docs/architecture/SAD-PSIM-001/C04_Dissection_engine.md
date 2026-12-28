@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Dissection engine |
-| Version | 1.6 |
+| Version | 1.7 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -37,6 +37,7 @@
 | 1.4 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-004 | Platform Architect (Hoan) |
 | 1.5 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-007 | Platform Architect (Hoan) |
 | 1.6 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-006 | Platform Architect (Hoan) |
+| 1.7 | 2026-12-28 | Author Agent (Claude) | Bảng C4-2: `nas-5gs.null_decipher` là TRUE, `gtp.dissect_tpdu_as` là `None`; mục C.4.3: số đo mới của `-2` | ADR-PSIM-002 | Platform Architect (Hoan) |
 
 ---
 ## C.4 Dissection engine: tshark và sharkd
@@ -113,7 +114,7 @@ Bảng C4-2 nêu các preference đó. Cách đọc: cột "Mặc định" là g
 | Preference | Mặc định | Giá trị PSIM | Lý do |
 |---|---|---|---|
 | `nas-eps.null_decipher` | TRUE | FALSE | Không để Wireshark đoán payload có phải plain hay không; chi tiết ở mục C.3.2 |
-| `nas-5gs.null_decipher` | FALSE | FALSE | Cùng lý do; ghi tường minh để không phụ thuộc mặc định |
+| `nas-5gs.null_decipher` | FALSE | TRUE | Bản pin chỉ đọc NAS message container khi preference này bật; phải đi kèm luật ở mục C.3.4 |
 | `nas-eps.dissect_plain` | FALSE | FALSE | Giữ mặc định; ghi tường minh |
 | `sctp.association_index` | FALSE | TRUE | Cần field `sctp.assoc_index` để gom chunk theo association |
 | `sctp.reassembly` | TRUE | TRUE | Ghép message S1AP hoặc NGAP bị chia mảnh |
@@ -124,14 +125,16 @@ Bảng C4-2 nêu các preference đó. Cách đọc: cột "Mặc định" là g
 | `tls.desegment_ssl_application_data` | TRUE | TRUE | Ghép dữ liệu HTTP/2 nằm trên nhiều record |
 | `diameter.desegment` | TRUE | TRUE | Ghép message Diameter trên TCP |
 | `ip.defragment` | TRUE | TRUE | Ghép IP fragment |
-| `gtp.dissect_tpdu_as` | TPDU Heuristic | Không giải mã T-PDU | Payload của người dùng không thuộc phạm vi; giảm công giải mã và giảm dữ liệu cá nhân |
+| `gtp.dissect_tpdu_as` | TPDU Heuristic | None | Payload của người dùng không thuộc phạm vi; giảm công giải mã và giảm dữ liệu cá nhân |
 | `pfcp.track_pfcp_session` | FALSE | FALSE | Hệ thống tự tương quan ở stage S5 |
 | `gtp.track_gtp_session` | FALSE | FALSE | Như trên |
 | `s1ap.dissect_container`, `ngap.dissect_container` | TRUE | TRUE | Giải mã transparent container trong các message handover |
 
-Theo Bảng C4-2, chỉ bốn preference đổi so với mặc định: `nas-eps.null_decipher`, `sctp.association_index`, `tcp.reassemble_out_of_order` và `gtp.dissect_tpdu_as`. Các dòng còn lại được ghi tường minh. Lý do: mặc định có thể đổi giữa các bản, và một giá trị ghi tường minh thì không đổi theo.
+Theo Bảng C4-2, chỉ năm preference đổi so với mặc định: `nas-eps.null_decipher`, `nas-5gs.null_decipher`, `sctp.association_index`, `tcp.reassemble_out_of_order` và `gtp.dissect_tpdu_as`. Các dòng còn lại được ghi tường minh. Lý do: mặc định có thể đổi giữa các bản, và một giá trị ghi tường minh thì không đổi theo.
 
-Tên chính xác của giá trị "không giải mã T-PDU" cần lấy từ bản pin; trên 4.2.2 tôi mới kiểm tên preference và giá trị mặc định.
+Giá trị `None` của `gtp.dissect_tpdu_as` nghĩa là không giải mã T-PDU. **Đã kiểm** trên bản pin 4.6.11, ở R0-03: tên giá trị này đúng, và mọi giá trị ở cột "Mặc định" không đổi so với 4.2.2.
+
+Bảng C4-2 áp cho trace dẫn xuất, là trace mà S4 và S8 đọc. Stage Probe đọc trace trước khi giải mã, khi chưa có header nào được đổi nhãn. Vì vậy S2 tắt cả hai preference `null_decipher`, bằng giá trị ghi trong `probe.yaml`.
 
 Ba preference được đặt theo trace, không nằm trong profile:
 
@@ -181,7 +184,7 @@ tshark -r derived.pcapng -n -2 -C psim \
 
 Bốn lựa chọn trong lệnh cần giải thích.
 
-**Hai lượt đọc.** Tham số `-2` cho tshark đọc trace một lượt trước khi xuất. Nhờ vậy các field cần biết tương lai được điền, ví dụ số frame chứa phần ghép xong của một PDU. Lý do quan trọng hơn là tính nhất quán: sharkd nạp cả trace rồi mới giải mã từng frame, nên Detail pass luôn ở chế độ "đã đọc hết". Dùng `-2` giữ cho Index pass và Detail pass nhìn frame theo cùng một cách. **Đã kiểm** trên một trace tổng hợp 150 000 frame: `-2` chậm hơn khoảng 8 phần trăm so với một lượt.
+**Hai lượt đọc.** Tham số `-2` cho tshark đọc trace một lượt trước khi xuất. Nhờ vậy các field cần biết tương lai được điền, ví dụ số frame chứa phần ghép xong của một PDU. Lý do quan trọng hơn là tính nhất quán: sharkd nạp cả trace rồi mới giải mã từng frame, nên Detail pass luôn ở chế độ "đã đọc hết". Dùng `-2` giữ cho Index pass và Detail pass nhìn frame theo cùng một cách. **Đã kiểm** trên bản pin 4.6.11, ở máy cloud, với một trace tổng hợp gồm 150 000 frame GTPv2 giống nhau: `-2` chậm hơn khoảng 37 phần trăm so với một lượt. Hệ thống vẫn dùng `-2`, vì lý do là tính đúng. R0-15 đo lại trên trace lớn.
 
 **Mọi lần xuất hiện.** `-E occurrence=a` xuất mọi giá trị của một field trong frame, không chỉ giá trị đầu. Điều này cần cho frame có nhiều PDU.
 

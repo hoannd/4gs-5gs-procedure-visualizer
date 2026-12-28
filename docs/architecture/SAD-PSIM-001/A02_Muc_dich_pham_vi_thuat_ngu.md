@@ -7,7 +7,7 @@
 | Document ID           | SAD-PSIM-001                                                                                         |
 | Document Class        | Design                                                                                               |
 | Title                 | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Mục đích, phạm vi, thuật ngữ |
-| Version               | 1.6                                                                                                  |
+| Version               | 1.7                                                                                                  |
 | Status                | Approved                                                                                                |
 | Date                  | 2026-12-28                                                                                           |
 | Classification        | Internal                                                                                             |
@@ -37,6 +37,7 @@
 | 1.4 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-004 | Platform Architect (Hoan) |
 | 1.5 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-007 | Platform Architect (Hoan) |
 | 1.6 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-006 | Platform Architect (Hoan) |
+| 1.7 | 2026-12-28 | Author Agent (Claude) | Bảng A3-3: cách dùng `null_decipher` khác nhau giữa 4G và 5GS | ADR-PSIM-002 | Platform Architect (Hoan) |
 
 ---
 ## A.2 Mục đích, phạm vi và cách đọc
@@ -270,7 +271,7 @@ Bảng A3-3 liệt kê các thuật ngữ. Cách đọc: cột phải cho biết
 | Data source | Một vùng byte mà Wireshark tạo thêm cho một frame, ví dụ byte đã reassemble hoặc đã decrypt | Tab Hex của popup |
 | Reassembly | Việc ghép các mảnh của một PDU | Lý do Detail pass không cắt file |
 | HPACK | Cách nén header của HTTP/2, có trạng thái theo kết nối | Giới hạn khi trace bắt giữa chừng |
-| `null_decipher` | Preference cho phép dissector NAS đọc payload khi thuật toán là null | Không bật toàn cục; xem C.3 |
+| `null_decipher` | Preference cho phép dissector NAS đọc payload khi thuật toán là null | Tắt cho 4G; bật cho 5GS kèm một luật của adapter; xem C.3.2 và C.3.4 |
 | Ciphering | Mã hoá của NAS, bằng EEA hoặc NEA | Xử lý ở stage Decipher |
 
 Theo Bảng A3-3, PSIM dùng Wireshark ở hai chế độ khác nhau cho hai việc khác nhau. Sự phân chia này là quyết định AD-04 ở chương B.1.

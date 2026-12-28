@@ -182,15 +182,17 @@ def check_null_decipher(prober: Prober) -> list[Finding]:
 def check_container(prober: Prober) -> list[Finding]:
     """Table C3-6: the NAS message container of 5GS.
 
-    Table C3-6 describes Wireshark 4.2.2. The pinned version reads a container
-    only when null_decipher is on (ADR-PSIM-002).
+    The pinned version reads a container only when null_decipher is on. Then it
+    also reads each message that is still ciphered (ADR-PSIM-002).
     """
     field = "nas-5gs.mm.message_type"
     cases = (
         ("container_plain", "FALSE", ["0x5e"]),
         ("container_plain", "TRUE", ["0x5e", "0x41"]),
         ("fgs_ciphered_plain", "FALSE", [""]),
+        ("fgs_ciphered_plain", "TRUE", ["0x41"]),
         ("fgs_relabelled", "FALSE", ["0x41"]),
+        ("fgs_relabelled", "TRUE", ["0x41"]),
     )
     findings = [
         Finding(
