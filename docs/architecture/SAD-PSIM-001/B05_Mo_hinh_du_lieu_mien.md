@@ -250,7 +250,7 @@ Bố cục thư mục của các kho file như sau. Tên thư mục chứa đị
 │   └── derived/<manifest_id>.pcapng
 ├── keys/<key_id>.enc             # Key Store, mã hoá khi lưu
 ├── evidence/<trace_id>/
-│   ├── ingest-report.json        # kết quả của S1: từng file gốc, số gói bị lọc, cảnh báo
+│   ├── ingest-report.json        # kết quả của S1: từng file gốc, số gói giữ lại, số gói bị cắt
 │   └── probe/<probe_key>/
 │       └── probe-report.json     # kết quả của S2; probe_key là khoá cache của S2
 ├── evidence/<trace_id>/<manifest_id>/
