@@ -116,6 +116,18 @@
   location: docs/test/TST-PSIM-002_Lab_Trace_3a_Report_v0_1.md
   legacy: false
   reserved_on: 2026-12-25
+- id: TST-PSIM-003
+  type: TST
+  project: PSIM
+  title: Báo cáo trace lớn để đo
+  document_class: Test
+  id_state: Reserved
+  document_status: Draft
+  current_version: "0.1"
+  owner: Platform Architect
+  location: docs/test/TST-PSIM-003_Large_Trace_Report_v0_1.md
+  legacy: false
+  reserved_on: 2026-12-28
 - id: REV-PSIM-001
   type: REV
   project: PSIM
