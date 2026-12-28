@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Mô hình dữ liệu miền |
-| Version | 1.3 |
+| Version | 1.4 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -34,6 +34,7 @@
 | 1.1 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | QD-1 đến QD-13 | Platform Architect (Hoan) |
 | 1.2 | 2026-12-25 | Author Agent (Claude) | Cây thư mục có `messages/`; Bảng B5-7 thêm `ue_identifier`, `decode_manifest_key` và cột `manifest_id` của `detection_run` | ADR-PSIM-001 | Platform Architect (Hoan) |
 | 1.3 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-005 | Platform Architect (Hoan) |
+| 1.4 | 2026-12-28 | Author Agent (Claude) | Cây thư mục có `decipher-report.json` | ADR-PSIM-004 | Platform Architect (Hoan) |
 
 ---
 ## B.5 Mô hình dữ liệu miền
@@ -252,6 +253,7 @@ Bố cục thư mục của các kho file như sau. Tên thư mục chứa đị
 ├── evidence/<trace_id>/<manifest_id>/
 │   ├── manifest.json             # Decode Manifest: chỉ có đầu vào
 │   ├── topology.json             # Topology Map đã dùng; topology_rev tính từ file này
+│   ├── decipher-report.json      # phần NAS, TLS và trace dẫn xuất, do S3 ghi
 │   ├── decode-report.json        # kết quả của S2 đến S4: NAS, TLS, số đếm
 │   ├── run.json                  # ghi chép của lần chạy: thời điểm, image; không so tái lập
 │   ├── index/part-*.parquet      # Message Index

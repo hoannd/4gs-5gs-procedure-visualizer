@@ -35,6 +35,7 @@ from psim_core.model.message_record import MessageRecord
 from psim_core.model.protocol_adapter import ProtocolAdapter
 from psim_core.model.run_records import (
     CorrelationRun,
+    DecipherReport,
     DecodeReport,
     DetectionRun,
     RunRecord,
@@ -75,6 +76,7 @@ _GROUPS: Final[Mapping[str, Mapping[str, type[BaseModel]]]] = {
         "index_json": EvidenceIndex,
     },
     "run-records-1": {
+        "decipher_report": DecipherReport,
         "decode_report": DecodeReport,
         "run_json": RunRecord,
         "correlation_json": CorrelationRun,

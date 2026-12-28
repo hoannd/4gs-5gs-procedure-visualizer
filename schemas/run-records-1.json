@@ -101,6 +101,44 @@
       "title": "CorrelationRun",
       "type": "object"
     },
+    "decipher_report": {
+      "additionalProperties": false,
+      "description": "The file `decipher-report.json`: the part of S3 in the Decode Report.\n\nThe Decode Report needs the counts of S4. So S3 writes this file, and S4\ncopies it into the Decode Report (ADR-PSIM-004).",
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "manifest_id": {
+          "pattern": "^mf-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "nas": {
+          "items": {
+            "$ref": "#/$defs/NASContextReport"
+          },
+          "type": "array"
+        },
+        "tls": {
+          "items": {
+            "$ref": "#/$defs/TLSConnectionReport"
+          },
+          "type": "array"
+        },
+        "derived_trace": {
+          "$ref": "#/$defs/DerivedTrace"
+        }
+      },
+      "required": [
+        "schema_version",
+        "manifest_id",
+        "nas",
+        "tls",
+        "derived_trace"
+      ],
+      "title": "DecipherReport",
+      "type": "object"
+    },
     "DecodeQualityCounts": {
       "additionalProperties": {
         "minimum": 0,
