@@ -1,6 +1,6 @@
+import type { Step } from "../render/step";
 import type { SpecReference } from "../schema/built-content-1.gen";
 import { useTranslation } from "../ui/messages";
-import type { Step } from "./step-text";
 
 interface StepExplanationProps {
   step: Step;

@@ -1,16 +1,12 @@
 import { useEffect, useRef } from "react";
 import { Link, useSearchParams } from "react-router";
 
+import { getStepNumber, isSelectable, type Step } from "../render/step";
 import type { BuiltScreen } from "../schema/built-content-1.gen";
 import type { PackBinding } from "../schema/evidence-pack-1.gen";
 import { useTranslation } from "../ui/messages";
 import { StepExplanation } from "./StepExplanation";
-import {
-  describePlace,
-  getStepNumber,
-  isSelectable,
-  type Step,
-} from "./step-text";
+import { describePlace, describeState } from "./step-text";
 
 interface StepListProps {
   screen: BuiltScreen;
@@ -74,11 +70,9 @@ function StepRow({ step, screen, binding, isSelected }: StepRowProps) {
       {step.kind === "message" && (
         <span className="step-interface">{step.interface}</span>
       )}
-      {binding && (
-        <span className="step-binding" data-state={binding.state}>
-          {messages[`state${binding.state}`]}
-        </span>
-      )}
+      <span className="step-binding">
+        {describeState(step, binding, messages)}
+      </span>
     </>
   );
   if (!isSelectable(step)) {

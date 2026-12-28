@@ -1,6 +1,7 @@
 import type { StatesFile, UEState } from "../schema/built-content-1.gen";
 import { useTranslation } from "./messages";
 import type { Generation } from "./preferences";
+import { findDisplayedState } from "./ue-state";
 
 interface UEStateBadgeProps {
   state: UEState;
@@ -8,21 +9,10 @@ interface UEStateBadgeProps {
   generation: Generation;
 }
 
-function matchesState(state: UEState, rule: UEState | undefined): boolean {
-  return (
-    rule !== undefined &&
-    Object.entries(rule).every(
-      ([name, value]) => state[name as keyof UEState] === value,
-    )
-  );
-}
-
 /** The state of the UE: symbol, name, and the exact 3GPP values. */
 export function UEStateBadge({ state, states, generation }: UEStateBadgeProps) {
   const { pickText } = useTranslation();
-  const displayed = Object.values(states?.states ?? {}).find((item) =>
-    matchesState(state, item.when[generation]),
-  );
+  const displayed = findDisplayedState(state, states, generation);
   return (
     <span className="ue-state">
       {displayed && (
