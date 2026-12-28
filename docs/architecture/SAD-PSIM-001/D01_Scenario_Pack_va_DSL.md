@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Scenario Pack và DSL |
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Approved |
-| Date | 2026-12-25 |
+| Date | 2026-12-28 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -33,6 +33,7 @@
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản khi phê duyệt; nội dung part này không đổi | Owner approval 2026-12-25 | Platform Architect (Hoan) |
 | 1.1 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | QD-1 đến QD-13 | Platform Architect (Hoan) |
 | 1.2 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-001 | Platform Architect (Hoan) |
+| 1.3 | 2026-12-28 | Author Agent (Claude) | Cấm alias của YAML; trường `carries_over`; bảng giao diện `interfaces.yaml`; bốn quy tắc của Bảng D1-8 viết rõ hơn; `content_rev` có đuôi `-dirty` | ADR-PSIM-005 | Platform Architect (Hoan) |
 
 ---
 ## D.1 Scenario Pack: mô hình nội dung và DSL
@@ -75,7 +76,8 @@ Bốn quy tắc của bố cục:
 - **YAML 1.2.** Mọi file được đọc theo YAML bản 1.2. Bản 1.1, mặc định của một số thư viện, đọc khoá `on` và `no` thành giá trị đúng sai, và nội dung dùng cả hai khoá này. Mục Z.2 nêu cách chọn thư viện.
 - **Một file cho một biến thể.** File mang tên của biến thể, theo Bảng A5-1. Mọi màn hình và mọi bước của biến thể nằm trong file đó. Một thay đổi của một biến thể là một diff trong một file, nên việc review dễ.
 - **Phần dùng chung nằm ở gốc.** Lifeline, topology và trạng thái được khai một lần. File biến thể chỉ tham chiếu bằng tên.
-- **Không có cơ chế include.** Một đoạn lặp lại ở nhiều biến thể, ví dụ phần xác thực, được chép vào từng file. Lý do: mỗi bước cần một step id riêng, ổn định, và có thể cần ghi chú riêng theo biến thể. Để các bản chép không lệch nhau, một bước có thể mang nhãn `same_as` trỏ tới bước gốc; kiểm tra tự động báo khi hai bước khác nhau ở phần khớp message.
+- **Không có cơ chế include.** Một đoạn lặp lại ở nhiều biến thể, ví dụ phần xác thực, được chép vào từng file. Lý do: mỗi bước cần một step id riêng, ổn định, và có thể cần ghi chú riêng theo biến thể. Để các bản chép không lệch nhau, một bước có thể mang nhãn `same_as` trỏ tới bước gốc; kiểm tra tự động báo khi hai bước khác nhau ở phần khớp message. Alias và merge key của YAML cũng là một dạng include, nên bị từ chối.
+- **Dấu nháy cho ngày và số.** Ngày, và khoá có dạng số, được viết trong dấu nháy. JSON không có hai loại giá trị này, nên lệnh `validate` từ chối file nếu thiếu dấu nháy.
 
 Signature và Message Spec Catalog không nằm trong Scenario Pack. Chúng ở `content/signatures/` và `content/spec-catalog/`, và được tham chiếu bằng khoá. Cách tách này cho phép sửa signature mà không đổi diagram, và ngược lại.
 
@@ -200,16 +202,16 @@ Bảng D1-3 liệt kê sáu loại. Cách đọc: cột "Bind được" cho bi�
 |---|---|---|---|
 | `message` | Mũi tên giữa hai lifeline | `from`, `to`, `interface`, `match`, `spec`, `key_ies`, `optional`, `observable` | Có |
 | `action` | Hộp trên một lifeline | `at`, `text` | Không |
-| `timer` | Ký hiệu đồng hồ trên một lifeline | `at`, `timer`, `event`: `start`, `stop` hoặc `expire` | Không |
+| `timer` | Ký hiệu đồng hồ trên một lifeline | `at`, `timer`, `event`: `start`, `stop` hoặc `expire`; tuỳ chọn `carries_over` | Không |
 | `state` | Nhãn đổi trạng thái trên một lifeline | `at`, `set` | Không |
 | `note` | Khung ghi chú, trên một hoặc nhiều lifeline | `over`, `text` | Không |
 | `tunnel` | Dải ngang giữa hai lifeline | `between`, `name`, `event`: `established`, `modified`, `released` hoặc `buffering` | Không |
 
 Theo Bảng D1-3, năm loại sau không có gói tin tương ứng. Chúng giải thích điều xảy ra giữa các message: một node quyết định gì, timer nào chạy, trạng thái nào đổi, tunnel nào được dựng. Đây là phần mà một trace thô không cho thấy, và là giá trị chính của diagram soạn sẵn.
 
-Mọi step có ba trường chung: `id`, theo quy tắc ở Bảng A5-1; `label`, là dòng chữ hiển thị; và `spec_ref`, theo mục D.1.6. Phần còn lại của mục này nói về step loại `message`.
+Mọi step có ba trường chung: `id`, theo quy tắc ở Bảng A5-1; `label`, là dòng chữ hiển thị; và `spec_ref`, theo mục D.1.6. Một step không nhận trường nào ngoài lược đồ ở mục Z.2.1, nên lỗi gõ tên trường được báo ngay. Một timer còn chạy khi biến thể kết thúc mang `carries_over: true` ở step `start` của nó. Phần còn lại của mục này nói về step loại `message`.
 
-**Hai đầu và giao diện.** `from` và `to` là khoá lifeline hoặc khoá vai. `interface` là tên giao diện, theo từ vựng ở Bảng C5-6. Kiểm tra tự động đối chiếu ba trường này: một message có `interface` là S11 phải đi giữa một lifeline loại `mme` và một lifeline loại `sgw`.
+**Hai đầu và giao diện.** `from` và `to` là khoá lifeline hoặc khoá vai. `interface` là tên giao diện, theo từ vựng ở Bảng C5-6. Kiểm tra tự động đối chiếu ba trường này: một message có `interface` là S11 phải đi giữa một lifeline loại `mme` và một lifeline loại `sgw`. Các cặp loại node của mỗi giao diện được khai trong `content/adapters/interfaces.yaml`, với lược đồ ở mục Z.2.10.
 
 **Message NAS.** Diagram vẽ một message NAS thành một mũi tên từ UE tới MME hoặc AMF, đi xuyên qua eNB hoặc gNB. Trong trace, message đó nằm trong một message S1AP hoặc NGAP. Step khai đúng điều người xem thấy: `from: ue`, `to: mme`. Bằng chứng là bản ghi NAS, theo mục C.5.5. Message S1AP mang nó hiện trong popup, như phần bao ngoài.
 
@@ -372,7 +374,7 @@ flowchart LR
   V4 -.-> E
 ```
 
-Theo Hình D1-3, có bốn lớp kiểm. Bảng D1-8 nêu nội dung của từng lớp. Cách đọc: mỗi dòng là một quy tắc mà một file phải qua.
+Theo Hình D1-3, có bốn lớp kiểm. Bảng D1-8 nêu nội dung của từng lớp. Cách đọc: mỗi dòng là một quy tắc mà một file phải qua. Một lớp chỉ chạy khi các lớp trước không có lỗi; một cảnh báo không dừng việc build.
 
 **Bảng D1-8 – Các quy tắc kiểm của Scenario Pack**
 
@@ -382,19 +384,19 @@ Theo Hình D1-3, có bốn lớp kiểm. Bảng D1-8 nêu nội dung của từn
 | Tham chiếu | Mọi lifeline và vai có trong `lifelines.yaml`; `from`, `to`, `at` thuộc danh sách lifeline của màn hình |
 | Tham chiếu | Mọi `msg_type` trong `match` có trong danh sách loại message của các adapter |
 | Tham chiếu | Mọi `spec` có trong Message Spec Catalog; mọi `ie` trong `key_ies` có trong Spec Entry đó |
-| Tham chiếu | `signature` tồn tại; `counterpart` trỏ tới biến thể hoặc bước tồn tại |
-| Ngữ nghĩa | `interface` khớp với loại của hai lifeline, theo Bảng C5-6 |
+| Tham chiếu | `signature` tồn tại; `counterpart` và `same_as` trỏ tới biến thể hoặc bước tồn tại. Khi cả file của biến thể đích chưa có, đó là cảnh báo; khi file đã có mà không có bước đó, đó là lỗi |
+| Ngữ nghĩa | `interface` khớp với loại của hai lifeline, theo Bảng C5-6 và file `interfaces.yaml` |
 | Ngữ nghĩa | Trạng thái nhất quán, theo Hình D1-2; tunnel nhất quán theo cùng cách |
 | Ngữ nghĩa | Mọi step loại `message` có `spec_ref`; step có `observable: false` không có `match` |
-| Ngữ nghĩa | Phase không chồng nhau; mỗi `timer` có `start` thì có `stop` hoặc `expire`, trong cùng biến thể hoặc được đánh dấu là kéo dài |
-| Ngữ nghĩa | Các bước `message` bắt buộc của biến thể khớp với các message bắt buộc của signature |
+| Ngữ nghĩa | Phase không chồng nhau; mỗi `timer` có `start` thì có `stop` hoặc `expire`, trong cùng biến thể, hoặc có `carries_over: true` |
+| Ngữ nghĩa | Mỗi message bắt buộc của signature là một bước `message` bắt buộc của biến thể; có bước cho message đầu và message cuối của signature |
 | Ổn định | Không step id nào của bản đã xuất bản bị đổi nghĩa: so với `content_rev` gần nhất, một id còn tồn tại phải giữ `kind` và `msg_type` |
 
 Theo Bảng D1-8, lớp cuối bảo vệ deep link và Evidence Pack. Một Evidence Pack đã xuất bản trỏ tới step id. Nếu `s4` hôm nay là một message khác với `s4` hôm qua, bằng chứng cũ sẽ gắn vào sai bước. Quy tắc này buộc người soạn làm theo Bảng A5-1: chèn bước mới bằng hậu tố chữ, không đánh số lại.
 
-Quy tắc áp chót nối nội dung với signature. Nó bắt trường hợp diagram và signature mô tả hai luồng khác nhau cho cùng một biến thể.
+Quy tắc áp chót nối nội dung với signature. Nó bắt trường hợp diagram và signature mô tả hai luồng khác nhau cho cùng một biến thể. Quy tắc chỉ đi một chiều: một bước không cần có trong signature, vì signature ngắn có chủ ý, theo mục C.7.1.
 
-**Build.** Lệnh `build` đọc các file đã qua kiểm và ghi JSON vào `/data/publish/scenario/<content_rev>/`. Mỗi biến thể thành một file; có thêm một file chỉ mục cho Home. `content_rev` là mã commit của Git. JSON đầu ra đã được giải mọi tham chiếu nội bộ: mỗi màn hình mang sẵn nhãn và nhóm của lifeline, để frontend không phải nạp thêm file. Mục B.7.4 nêu bố cục của thư mục publish.
+**Build.** Lệnh `build` đọc các file đã qua kiểm và ghi JSON vào `/data/publish/scenario/<content_rev>/`. Mỗi biến thể thành một file; có thêm một file chỉ mục cho Home. `content_rev` là mã commit của Git; khi file nội dung có thay đổi chưa commit, nó có thêm đuôi `-dirty`. Build lại cùng một `content_rev` với nội dung khác là lỗi, và bản đã có không bị ghi đè. JSON đầu ra đã được giải mọi tham chiếu nội bộ: mỗi màn hình mang sẵn nhãn và nhóm của lifeline, để frontend không phải nạp thêm file. Mục B.7.4 nêu bố cục của thư mục publish.
 
 Build không tính layout và không sinh hình. Hai việc đó thuộc renderer, ở chương E.3. Lý do: cùng một JSON phải vẽ được ở nhiều kích thước màn hình và ở cả bản in.
 

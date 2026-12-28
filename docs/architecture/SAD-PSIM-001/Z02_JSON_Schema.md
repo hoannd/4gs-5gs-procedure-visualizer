@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — JSON Schema |
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Approved |
-| Date | 2026-12-25 |
+| Date | 2026-12-28 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -33,11 +33,12 @@
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản khi phê duyệt; nội dung part này không đổi | Owner approval 2026-12-25 | Platform Architect (Hoan) |
 | 1.1 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | QD-1 đến QD-13 | Platform Architect (Hoan) |
 | 1.2 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-001 | Platform Architect (Hoan) |
+| 1.3 | 2026-12-28 | Author Agent (Claude) | Step của Z.2.1 không nhận trường lạ, thêm `carries_over`; `pack_yaml` và `interfaces_yaml` ở Z.2.10; mục Z.2.12 với hai lược đồ thêm | ADR-PSIM-005 | Platform Architect (Hoan) |
 
 ---
 ## Z.2 JSON Schema
 
-Phụ lục này chứa mười ba lược đồ chính thức: sáu lược đồ của bản 0.1, và bảy lược đồ thêm ở bản 0.2. Chúng phủ dữ liệu mà các thành phần trao đổi với nhau, và các file YAML do người soạn. Các chương trước mô tả từng loại bằng bảng và ví dụ; phụ lục này là bản mà máy kiểm được. Khi một bảng ở chương khác và lược đồ ở đây khác nhau, lược đồ ở đây đúng, và bảng cần được sửa.
+Phụ lục này chứa mười lăm lược đồ chính thức: sáu lược đồ của bản 0.1, bảy lược đồ thêm ở bản 0.2, và hai lược đồ thêm ở bản 1.3. Chúng phủ dữ liệu mà các thành phần trao đổi với nhau, và các file YAML do người soạn. Các chương trước mô tả từng loại bằng bảng và ví dụ; phụ lục này là bản mà máy kiểm được. Khi một bảng ở chương khác và lược đồ ở đây khác nhau, lược đồ ở đây đúng, và bảng cần được sửa.
 
 Phụ lục phục vụ ba nhóm. Người viết backend viết model Pydantic theo các lược đồ này. File trong `schemas/` được xuất từ model, theo điểm I-4 đã chốt ở D-1, và CI kiểm rằng file xuất ra nhận và từ chối đúng các ví dụ của Bảng Z2-4 và Bảng Z2-8. Người viết frontend dùng nó để sinh kiểu TypeScript. Content Author gặp nó gián tiếp, qua thông báo lỗi của lệnh `psim scenario validate`.
 
@@ -49,9 +50,9 @@ Về cách trình bày: lược đồ được in ở dạng YAML, vì YAML ng�
 
 **Bản YAML.** Mọi file YAML của dự án được đọc theo YAML 1.2. **Đã kiểm** bằng Python: thư viện PyYAML theo bản 1.1, nên nó đọc khoá `on` thành `True` và khoá `no` thành `False`; nội dung dùng cả hai khoá này. Thư viện `ruamel.yaml` đọc theo bản 1.2 và giữ chúng là chuỗi. Bảng B6-2 vì vậy ghi `ruamel.yaml`. Một điểm nữa thuộc về người viết: số clause như `5.3` là một số thực trong mọi bản YAML, nên phải đặt trong dấu nháy; lược đồ bắt lỗi này, vì nó đòi kiểu chuỗi.
 
-Bảng Z2-1 liệt kê mười ba lược đồ. Cách đọc: cột "Viết bởi" và "Đọc bởi" cho biết lược đồ là hợp đồng giữa ai với ai.
+Bảng Z2-1 liệt kê mười lăm lược đồ. Cách đọc: cột "Viết bởi" và "Đọc bởi" cho biết lược đồ là hợp đồng giữa ai với ai.
 
-**Bảng Z2-1 – Mười ba lược đồ và vai trò của chúng**
+**Bảng Z2-1 – Mười lăm lược đồ và vai trò của chúng**
 
 | Mục | Lược đồ | File được kiểm | Viết bởi | Đọc bởi |
 |---|---|---|---|---|
@@ -67,9 +68,11 @@ Bảng Z2-1 liệt kê mười ba lược đồ. Cách đọc: cột "Viết b�
 | Z.2.8 | Bản ghi của các lần chạy | `decode-report.json`, `run.json`, `correlation.json`, `detection.json` | Stage S2 đến S6 | Studio; Reviewer |
 | Z.2.9 | Signature | `content/signatures/**/*.yaml` | Content Author | Stage S6; lệnh build |
 | Z.2.9 | Failure signature | `content/signatures/**/*.failures.yaml` | Content Author | Stage S6 |
-| Z.2.10 | File dùng chung của nội dung | `lifelines.yaml`, `topology-4g.yaml`, `topology-5g.yaml`, `story.yaml`, `states.yaml`, `verification.yaml` | Content Author; lệnh `psim scenario verify` với file cuối | Lệnh build; CI |
+| Z.2.10 | File dùng chung của nội dung | `lifelines.yaml`, `topology-4g.yaml`, `topology-5g.yaml`, `story.yaml`, `states.yaml`, `verification.yaml`, `pack.yaml`, `interfaces.yaml` | Content Author; lệnh `psim scenario verify` với `verification.yaml` | Lệnh build; CI |
+| Z.2.12 | Nguồn spec | `content/spec-catalog/sources.yaml` | Content Author | `make spec-check`; lệnh build |
+| Z.2.12 | Nội dung đã build | `scenario/<content_rev>/`, và `spec/<content_rev>/index.json` | Lệnh build | Frontend |
 
-Theo Bảng Z2-1, mỗi file có đúng một bên viết. Đây là hệ quả của việc pipeline chia thành stage có hợp đồng, ở Bảng C1-1. Bảy dòng cuối là phần mới: ba loại file cấu hình của pipeline, bốn bản ghi do máy viết, và các file do Content Author viết.
+Theo Bảng Z2-1, mỗi file có đúng một bên viết. Đây là hệ quả của việc pipeline chia thành stage có hợp đồng, ở Bảng C1-1. Từ dòng Topology Map đến dòng Z.2.10 là phần thêm ở bản 0.2: ba loại file cấu hình của pipeline, bốn bản ghi do máy viết, và các file do Content Author viết. Hai dòng Z.2.12 được thêm ở bản 1.3.
 
 Hình Z2-1 vẽ cách các loại dữ liệu trỏ tới nhau. Cách đọc: mũi tên đi từ dữ liệu chứa tham chiếu tới dữ liệu được tham chiếu; nhãn là trường mang tham chiếu.
 
@@ -106,7 +109,7 @@ flowchart LR
 
 Theo Hình Z2-1, `bindings.json` là điểm nối giữa nội dung và bằng chứng, đúng như Hình B5-1. Message Record không nằm trong Evidence Pack; đường nét đứt cho biết Message Detail và Message Record chỉ chung nhau message key. Nửa dưới của hình là chuỗi mã băm của Hình B5-3, nhìn từ phía dữ liệu: đi ngược từ một `instance_id` luôn tới đúng một Decode Manifest.
 
-Mọi file do máy viết, và Topology Map, có trường `schema_version`. Các file nội dung do người viết thì không: phiên bản lược đồ của chúng được ghi một lần trong `pack.yaml` của pack lõi. Quy tắc tiến hoá theo mục B.7.1: trong một phiên bản, chỉ được thêm trường tuỳ chọn.
+Mọi file do máy viết, và Topology Map, có trường `schema_version`. `sources.yaml` và Spec Entry cũng có trường này. Các file nội dung khác do người viết thì không: phiên bản lược đồ của chúng được ghi một lần trong `pack.yaml` của pack lõi. Quy tắc tiến hoá theo mục B.7.1: trong một phiên bản, chỉ được thêm trường tuỳ chọn.
 
 ### Z.2.1 Scenario
 
@@ -199,6 +202,7 @@ $defs:
   step:
     type: object
     required: [id, kind, label]
+    unevaluatedProperties: false
     properties:
       id: {$ref: "#/$defs/step_id"}
       kind: {enum: [message, action, timer, state, note, tunnel]}
@@ -225,12 +229,17 @@ $defs:
         else:
           if: {properties: {kind: {const: message}}}
           then: {required: [match, spec]}
-      - if: {properties: {kind: {enum: [action, state]}}}
-        then: {required: [at]}
+      - if: {properties: {kind: {enum: [action, state, timer]}}}
+        then: {required: [at], properties: {at: {type: string}}}
       - if: {properties: {kind: {const: state}}}
         then: {required: [set], properties: {set: {$ref: "#/$defs/ue_state"}}}
       - if: {properties: {kind: {const: timer}}}
-        then: {required: [at, timer, event], properties: {event: {enum: [start, stop, expire]}}}
+        then:
+          required: [timer, event]
+          properties:
+            timer: {type: string}
+            event: {enum: [start, stop, expire]}
+            carries_over: {type: boolean, default: false}
       - if: {properties: {kind: {const: note}}}
         then: {required: [over, text], properties: {over: {type: array, items: {type: string}}}}
       - if: {properties: {kind: {const: tunnel}}}
@@ -238,6 +247,7 @@ $defs:
           required: [between, name, event]
           properties:
             between: {type: array, minItems: 2, maxItems: 2, items: {type: string}}
+            name: {type: string}
             event: {enum: [established, modified, released, buffering]}
   match:
     type: object
@@ -261,7 +271,7 @@ $defs:
       why: {$ref: "#/$defs/text"}
 ```
 
-Ba điểm của lược đồ cần giải thích. Thứ nhất, khối `allOf` trong `step` làm cho các trường bắt buộc phụ thuộc vào `kind`: một step loại `timer` phải có `at`, `timer` và `event`; một step loại `tunnel` phải có `between`, `name` và `event`. Thứ hai, quy tắc về `observable` được diễn đạt trực tiếp: một message có `observable` là `false` không được có `match`; mọi message khác phải có `match` và `spec`. Thứ ba, `text` nhận một chuỗi hoặc một bảng theo mã ngôn ngữ, trong đó `vi` là bắt buộc.
+Bốn điểm của lược đồ cần giải thích. Thứ nhất, khối `allOf` trong `step` làm cho các trường bắt buộc phụ thuộc vào `kind`: một step loại `timer` phải có `at`, `timer` và `event`; một step loại `tunnel` phải có `between`, `name` và `event`. Thứ hai, quy tắc về `observable` được diễn đạt trực tiếp: một message có `observable` là `false` không được có `match`; mọi message khác phải có `match` và `spec`. Thứ ba, `text` nhận một chuỗi hoặc một bảng theo mã ngôn ngữ, trong đó `vi` là bắt buộc. Thứ tư, `unevaluatedProperties` làm cho một step từ chối mọi trường không thuộc `kind` của nó; `additionalProperties` không dùng được ở đây, vì nó không thấy các trường khai trong `allOf`.
 
 Lược đồ không diễn đạt được mọi quy tắc. Các quy tắc về tham chiếu, ngữ nghĩa và tính ổn định ở Bảng D1-8 cần biết nội dung của các file khác; chúng được kiểm bằng mã. Ví dụ: lược đồ chỉ kiểm `from` là một chuỗi; việc chuỗi đó có trong danh sách lifeline của màn hình là việc của lớp kiểm thứ hai.
 
@@ -1610,13 +1620,13 @@ Ba giá trị cần giải thích. `family` nhận dạng `4g/*` cho một luậ
 
 ### Z.2.10 File dùng chung của nội dung
 
-Mục này gom lược đồ của năm loại file mà mọi biến thể dùng chung. Chúng đổi ít, nhưng một lỗi trong chúng hiện ra ở hàng chục màn hình.
+Mục này gom lược đồ của bảy loại file mà mọi biến thể dùng chung. Chúng đổi ít, nhưng một lỗi trong chúng hiện ra ở hàng chục màn hình.
 
 ```yaml
 $schema: https://json-schema.org/draft/2020-12/schema
 $id: https://psim.example/schemas/content-files-1.json
 title: Content files
-description: Năm loại file dùng chung của nội dung, mỗi loại một định nghĩa trong $defs.
+description: Bảy loại file dùng chung của nội dung, mỗi loại một định nghĩa trong $defs.
 $defs:
   key: {type: string, pattern: "^[a-z][a-z0-9_-]*$"}
   text:
@@ -1819,11 +1829,42 @@ $defs:
         verified_by: {type: string}
         verified_on: {type: string, format: date}
         note: {$ref: "#/$defs/text"}
+  pack_yaml:
+    type: object
+    required: [pack, schema_version, baseline_release, languages]
+    additionalProperties: false
+    properties:
+      pack: {type: string, pattern: "^[a-z][a-z0-9]*$"}
+      schema_version: {const: 1}
+      baseline_release: {type: integer, minimum: 1}
+      languages: {type: array, minItems: 1, items: {type: string}}
+  interfaces_yaml:
+    type: object
+    required: [interfaces]
+    additionalProperties: false
+    properties:
+      interfaces:
+        type: array
+        minItems: 1
+        items:
+          type: object
+          required: [interface]
+          additionalProperties: false
+          oneOf:
+            - required: [between]
+            - required: [among]
+          properties:
+            interface: {type: string}
+            between:
+              type: array
+              minItems: 1
+              items: {type: array, minItems: 2, maxItems: 2, items: {$ref: "#/$defs/key"}}
+            among: {type: array, minItems: 2, items: {$ref: "#/$defs/key"}}
 ```
 
 Bảng Z2-7 nối từng định nghĩa với file của nó. Cách đọc: cột "Lược đồ không kiểm được" là phần của ba lớp kiểm sau ở Bảng D1-8.
 
-**Bảng Z2-7 – Năm loại file nội dung và phần lược đồ không kiểm được**
+**Bảng Z2-7 – Bảy loại file nội dung và phần lược đồ không kiểm được**
 
 | Định nghĩa | File | Ví dụ ở | Lược đồ không kiểm được |
 |---|---|---|---|
@@ -1832,8 +1873,10 @@ Bảng Z2-7 nối từng định nghĩa với file của nó. Cách đọc: cộ
 | `story_yaml` | `story/story.yaml` | D.2.4 | Đủ 11 case; `after` của một chặng khớp `before` của chặng sau |
 | `states_yaml` | `story/states.yaml` | D.2.3 | Hai trạng thái không trùng tổ hợp; tên token màu có trong theme |
 | `verification_yaml` | `verification.yaml`, cạnh các file biến thể | D.6.4 | `step_hash` còn khớp với bước hiện tại |
+| `pack_yaml` | `pack.yaml` của pack lõi | D.1.1 | — |
+| `interfaces_yaml` | `content/adapters/interfaces.yaml` | D.1.4 | Loại node có trong `lifelines.yaml` |
 
-Theo Bảng Z2-7, lược đồ chỉ là lớp kiểm đầu. Nó bắt lỗi gõ và lỗi cấu trúc; lỗi tham chiếu và lỗi nghĩa vẫn cần mã, như với file biến thể.
+Theo Bảng Z2-7, lược đồ chỉ là lớp kiểm đầu. Nó bắt lỗi gõ và lỗi cấu trúc; lỗi tham chiếu và lỗi nghĩa vẫn cần mã, như với file biến thể. Trong `interfaces_yaml`, `between` nêu các cặp loại node mà giao diện nối, không kể chiều; `among` nêu một nhóm loại node mà hai loại bất kỳ nối được với nhau, ví dụ các chức năng trên một bus dịch vụ.
 
 ### Z.2.11 Kết quả kiểm của các lược đồ thêm ở bản 0.2
 
@@ -1877,4 +1920,49 @@ Bảng Z2-8 ghi kết quả. Cách đọc: giống Bảng Z2-4.
 
 Theo Bảng Z2-8, mọi ví dụ hợp lệ và mọi phép thử âm bị từ chối. Dòng về `start` viết thành danh sách là phép thử quan trọng nhất với người soạn: cách viết cũ nay bị báo lỗi ngay. Các phép thử này là hình thức. Chúng không chứng minh rằng signature nhận ra đúng procedure; điều đó cần golden trace, ở mục G.3.3.
 
-Tóm lại, mười ba lược đồ này là hợp đồng dữ liệu của hệ thống, và đã được kiểm bằng máy với ví dụ thật của tài liệu. Chương D.2 tiếp theo, theo thứ tự tạo, quay lại nội dung: story và bản đồ Home.
+### Z.2.12 Nguồn spec và nội dung đã build
+
+Mục này thêm hai lược đồ mà R0-10a cần, theo ADR-PSIM-005. Lược đồ đầu ghi nội dung dựa trên bản nào của từng spec. Lược đồ sau là hợp đồng giữa lệnh build và frontend.
+
+**Nguồn spec.** File spec nằm ngoài repo, vì lý do bản quyền. `sources.yaml` ghi phiên bản và mã băm của từng file, để `make spec-check` biết hai máy có đúng cùng một bản hay không.
+
+```yaml
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://psim.example/schemas/spec-sources-1.json
+title: Spec sources
+type: object
+required: [schema_version, baseline_release, sources]
+additionalProperties: false
+properties:
+  schema_version: {const: 1}
+  baseline_release: {type: integer, minimum: 1}
+  sources:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      required: [doc, version, file, sha256, fetched_on]
+      additionalProperties: false
+      properties:
+        doc: {type: string, pattern: "^TS [0-9]{2}\\.[0-9]{3}$"}
+        version: {type: string, pattern: "^[0-9]+\\.[0-9]+\\.[0-9]+$"}
+        file: {type: string}
+        sha256: {type: string, pattern: "^[0-9a-f]{64}$"}
+        fetched_on: {type: string, format: date}
+```
+
+Có ba điều lược đồ này không kiểm được, và mã kiểm: một file không được liệt kê hai lần; mọi file của một tài liệu có cùng phiên bản; đường dẫn không ra ngoài thư mục spec.
+
+**Nội dung đã build.** Lược đồ này nằm ở file `schemas/built-content-1.json` của repo, do lệnh `make schemas` xuất từ mô hình. Nó không được chép vào đây, vì phần lớn trùng với mục Z.2.1. Bảng Z2-9 nêu ba định nghĩa của nó. Cách đọc: cột cuối là phần khác với file mà người soạn viết.
+
+**Bảng Z2-9 – Ba định nghĩa của lược đồ nội dung đã build**
+
+| Định nghĩa | File | Khác với file nguồn |
+|---|---|---|
+| `variant_json` | `scenario/<content_rev>/<gen>/<variant>.json` | Có `schema_version` và `content_rev`; mỗi lifeline mang sẵn nhãn, loại và nhóm; mọi `text` là một bảng theo mã ngôn ngữ |
+| `scenario_index_json` | `scenario/<content_rev>/index.json` | Gộp story, topology, trạng thái và danh sách biến thể cho Home. Phần story và trạng thái là `null` khi nội dung chưa có |
+| `spec_index_json` | `spec/<content_rev>/index.json` | Danh sách Spec Entry, kèm cờ `reviewed` |
+
+Theo Bảng Z2-9, frontend đọc một biến thể mà không phải nạp thêm file nào khác, đúng như mục D.1.7 yêu cầu.
+
+Tóm lại, mười lăm lược đồ này là hợp đồng dữ liệu của hệ thống, và đã được kiểm bằng máy với ví dụ thật của tài liệu. Chương D.2 tiếp theo, theo thứ tự tạo, quay lại nội dung: story và bản đồ Home.

@@ -7,7 +7,7 @@
   document_class: Design
   id_state: Issued
   document_status: Approved
-  current_version: "1.2"
+  current_version: "1.3"
   owner: Platform Architect
   location: docs/architecture/SAD-PSIM-001/
   parts: 50
@@ -83,13 +83,14 @@
   project: PSIM
   title: Công cụ của DSL cho scenario
   document_class: ADR
-  id_state: Reserved
-  document_status: Proposed
-  current_version: "0.1"
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
   owner: Platform Architect
-  location: docs/architecture/ADR-PSIM-005_Tools_Of_The_Scenario_DSL_v0_1.md
+  location: docs/architecture/ADR-PSIM-005_Tools_Of_The_Scenario_DSL_v1_0.md
   legacy: false
   reserved_on: 2026-12-25
+  issued_on: 2026-12-28
 - id: TST-PSIM-001
   type: TST
   project: PSIM
