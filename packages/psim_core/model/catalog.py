@@ -6,13 +6,21 @@ from typing import Final, Self
 from pydantic import AwareDatetime, Field, model_validator
 from pydantic_core import PydanticCustomError
 
-from psim_core.model.contract import Contract, Count, Fraction, UniqueTuple
+from psim_core.model.contract import (
+    Contract,
+    Count,
+    FirstVersion,
+    Fraction,
+    UniqueTuple,
+)
 from psim_core.model.evidence_pack import Outcome, check_binding_state
 from psim_core.model.identifiers import (
     CorrelationRev,
     DetectionRev,
     InstanceId,
+    ManifestId,
     MessageKey,
+    PackId,
     SHA256Hex,
     StepId,
     TraceId,
@@ -25,6 +33,8 @@ from psim_core.model.vocabulary import (
     ClosingReason,
     DecodeQuality,
     InstanceOrigin,
+    PackStatus,
+    PrivacyProfile,
     ReviewStatus,
     TraceClass,
     TraceStatus,
@@ -180,6 +190,8 @@ class Binding(Contract):
     state: BindingState
     # The first key is the message that the popup shows first.
     message_keys: UniqueTuple[MessageKey]
+    # Other messages that the step could have, for the review.
+    alternatives: UniqueTuple[MessageKey] = ()
     decode_quality: DecodeQuality | None = None
     method: BindingMethod
     confidence: Fraction
@@ -195,6 +207,22 @@ class Binding(Contract):
                 "review", "an approved binding needs its reviewer"
             )
         return self
+
+
+class CatalogedPack(Contract):
+    """Row of an Evidence Pack. `pack.json` in the store has the rest."""
+
+    pack_id: PackId
+    instance_id: InstanceId
+    content_rev: str
+    manifest_id: ManifestId
+    schema_version: FirstVersion
+    privacy_profile: PrivacyProfile
+    status: PackStatus
+    supersedes: PackId | None = None
+    prepared_by: str
+    approved_by: str
+    approved_at: AwareDatetime
 
 
 class ContentRevision(Contract):

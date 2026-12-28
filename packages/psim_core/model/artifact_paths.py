@@ -16,6 +16,16 @@ TOPOLOGY_FILE: Final = "topology.json"
 DECIPHER_REPORT_FILE: Final = "decipher-report.json"
 DECODE_REPORT_FILE: Final = "decode-report.json"
 RUN_FILE: Final = "run.json"
+CORRELATION_FILE: Final = "correlation.json"
+DETECTION_FILE: Final = "detection.json"
+PACK_FILE: Final = "pack.json"
+BINDINGS_FILE: Final = "bindings.json"
+PACK_MESSAGES_DIRECTORY: Final = "messages"
+
+# The two pointers of the publish root (B.7.4). They change with each
+# publication, and all other files of the root never change.
+EVIDENCE_INDEX_PATH: Final = PurePosixPath("publish", "evidence", "index.json")
+CURRENT_FILE_PATH: Final = PurePosixPath("publish", "current.json")
 
 # Waiting directory for uploads: the API writes, and S1 reads (B.4.4).
 UPLOADS_DIRECTORY: Final = PurePosixPath("vault", "incoming")
@@ -79,6 +89,11 @@ def get_message_detail_path(
 def get_pack_directory(pack_id: str) -> PurePosixPath:
     """Return the directory of one Evidence Pack."""
     return PurePosixPath("packs", pack_id)
+
+
+def get_published_pack_directory(pack_id: str) -> PurePosixPath:
+    """Return the directory of the copy of a pack that the web reads."""
+    return PurePosixPath("publish", "evidence", pack_id)
 
 
 def get_scenario_directory(content_rev: str) -> PurePosixPath:

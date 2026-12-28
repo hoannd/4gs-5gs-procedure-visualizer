@@ -108,7 +108,8 @@ content-build: ## Check and build the content, option CONTENT=<directory>
 	    --data-dir "$(PSIM_DATA_DIR)" --content-rev "$$rev"; \
 	done
 
-# The web application with the example 4g/3a, until R0-11 publishes real packs.
+# The web application with the example 4g/3a. `make lab-evidence` makes the
+# real content with real packs.
 WEB := npm --prefix apps/web
 WEB_CONTENT := test/content/example
 WEB_DATA_DIR := .data/example
@@ -120,6 +121,35 @@ BUILD_SITE = $(UV_RUN) python tools/web/build_static_site.py \
   --publish-dir $(WEB_DATA_DIR)/publish --content-rev "$(WEB_REV)" \
   --site-dir $(WEB_SITE)
 
+# The lab traces with the content of this commit, S1 to S9. The option
+# APPROVED_BY=<name> names the person who looked at the bindings. The database
+# is new in each run, so the target needs a new directory too.
+# To see the result:
+#   make web-preview WEB_CONTENT=content WEB_DATA_DIR=.data/lab
+LAB_DATA_DIR := .data/lab
+LAB_TRACES := test/golden/lab/4g/3a test/golden/lab/5g/3a
+APPROVED_BY ?=
+.PHONY: lab-evidence
+lab-evidence: ## Publish the packs of the lab traces, option APPROVED_BY=<name>
+	@[[ -n "$(APPROVED_BY)" ]] \
+	  || { echo "name the approver: APPROVED_BY=<name>" >&2; exit 1; }
+	@[[ ! -e "$(LAB_DATA_DIR)" ]] \
+	  || { echo "$(LAB_DATA_DIR) has an older run: delete it yourself," \
+	    "or give LAB_DATA_DIR=<new directory>" >&2; exit 1; }
+	$(MAKE) content-build CONTENT=content PSIM_DATA_DIR=$(LAB_DATA_DIR)
+	PSIM_WORKER_IMAGE=$(WORKER_DEV_IMAGE) PSIM_IMAGE=$(WORKER_DEV_IMAGE) \
+	  tools/database/run_with_database.sh bash -c \
+	  'PSIM_DATABASE_URL="$$PSIM_TEST_DATABASE_URL" exec "$$@"' bash \
+	  tools/worker/run_in_worker.sh \
+	  python3 tools/evidence/publish_lab_evidence.py $(LAB_TRACES) \
+	  --data-dir $(LAB_DATA_DIR) --approved-by "$(APPROVED_BY)" \
+	  --content-rev "$$(basename $(LAB_DATA_DIR)/publish/scenario/*)"
+	$(MAKE) web-pointers WEB_CONTENT=content WEB_DATA_DIR=$(LAB_DATA_DIR)
+
+.PHONY: web-pointers
+web-pointers:
+	$(BUILD_SITE)
+
 .PHONY: web-setup
 web-setup: ## Install the locked JavaScript packages
 	$(WEB) ci --ignore-scripts --no-fund
@@ -127,7 +157,7 @@ web-setup: ## Install the locked JavaScript packages
 .PHONY: web-data
 web-data:
 	$(MAKE) content-build CONTENT=$(WEB_CONTENT) PSIM_DATA_DIR=$(WEB_DATA_DIR)
-	$(BUILD_SITE)
+	$(MAKE) web-pointers
 
 .PHONY: web-types
 web-types: ## Write the TypeScript types from `schemas/`

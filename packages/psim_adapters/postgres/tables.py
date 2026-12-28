@@ -258,6 +258,7 @@ binding: Final = Table(
     _text("method"),
     Column("confidence", Double, nullable=False),
     _text("reason", nullable=True),
+    _json("alternatives"),
     _text("review_status"),
     _text("reviewed_by", nullable=True),
     _one_of("state", BindingState),
@@ -286,8 +287,8 @@ binding_message: Final = Table(
     ),
 )
 
-# The next three tables have no code yet. Annotations arrive with the Studio
-# in R1, and packs and the audit log with their own work packages.
+# This table and the audit log have no code yet. Annotations arrive with the
+# Studio in R1.
 annotation: Final = Table(
     "annotation",
     metadata,

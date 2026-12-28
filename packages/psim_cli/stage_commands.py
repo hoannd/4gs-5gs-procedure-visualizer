@@ -11,11 +11,16 @@ import typer
 from psim_adapters.input_files import read_input_file
 from psim_adapters.pipeline_factory import (
     build_probe_use_case,
+    open_bind_use_case,
+    open_catalog,
+    open_correlate_use_case,
     open_decipher_use_case,
     open_decode_inputs_use_case,
     open_detail_use_case,
+    open_detect_use_case,
     open_index_use_case,
     open_ingest_use_case,
+    open_publish_use_case,
 )
 from psim_cli.content_options import (
     DEFAULT_CONTENT_DIRECTORY,
@@ -24,10 +29,14 @@ from psim_cli.content_options import (
 from psim_core.intake.usecases.ingest_trace_use_case import UploadedFile
 from psim_core.model import DecodeInputs, TopologyMap
 from psim_core.model.artifact_paths import get_probe_report_path
+from psim_core.model.errors import InputDataError
 from psim_core.model.probe_rules import PROBE_RULES_FILE, ProbeRules
 from psim_core.model.trace_reports import ProbeReport
 from psim_core.model.vocabulary import Stage, TraceClass
 from psim_core.pipeline.stage_result import StageResult
+from psim_core.publication.usecases.publish_pack_use_case import (
+    PublicationRequest,
+)
 
 DataDirectory = Annotated[
     Path,
@@ -36,6 +45,14 @@ DataDirectory = Annotated[
         envvar="PSIM_DATA_DIR",
         help="Directory of the vault and of the evidence.",
     ),
+]
+
+InstanceArgument = Annotated[
+    str, typer.Argument(help="Instance that `psim detect` lists.")
+]
+BuiltContentRevision = Annotated[
+    str,
+    typer.Option("--content-rev", help="Build of the content to bind to."),
 ]
 
 _SUMMARIES: Final = {
@@ -50,54 +67,22 @@ _SUMMARIES: Final = {
     Stage.PUBLISH: "S9: close and publish the Evidence Pack.",
 }
 
-# Work package that brings each command. Until then the command fails, so
-# that nobody takes a missing stage for a finished stage.
-_PENDING: Final = {
-    Stage.CORRELATE: "R0-11",
-    Stage.DETECT: "R0-11",
-    Stage.BIND: "R0-11",
-    Stage.PUBLISH: "R0-11",
-}
-
 
 def add_commands(app: typer.Typer) -> None:
     """Add one command for each stage, in the order of the pipeline."""
-    ready: dict[Stage, Callable[..., None]] = {
+    commands: dict[Stage, Callable[..., None]] = {
         Stage.INGEST: run_ingest,
         Stage.PROBE: run_probe,
         Stage.DECIPHER: run_decipher,
         Stage.INDEX: run_index,
+        Stage.CORRELATE: run_correlate,
+        Stage.DETECT: run_detect,
+        Stage.BIND: run_bind,
         Stage.DETAIL: run_detail,
+        Stage.PUBLISH: run_publish,
     }
     for stage in Stage:
-        summary = _SUMMARIES[stage]
-        if stage in ready:
-            app.command(stage.value, help=summary)(ready[stage])
-            continue
-        work_package = _PENDING[stage]
-        app.command(
-            stage.value,
-            help=f"{summary} Arrives with {work_package}.",
-            # The arguments are not known yet, so accept all of them.
-            context_settings={
-                "allow_extra_args": True,
-                "ignore_unknown_options": True,
-            },
-        )(_build_pending_command(stage, work_package))
-
-
-def _build_pending_command(
-    stage: Stage, work_package: str
-) -> Callable[[typer.Context], None]:
-    def fail(context: typer.Context) -> None:
-        del context
-        typer.echo(
-            f"psim {stage}: not available yet, it arrives with {work_package}",
-            err=True,
-        )
-        raise typer.Exit(1)
-
-    return fail
+        app.command(stage.value, help=_SUMMARIES[stage])(commands[stage])
 
 
 def run_ingest(
@@ -239,6 +224,117 @@ def run_index(
     with open_index_use_case(data_dir, content_dir) as use_case:
         result = use_case.execute(manifest_id)
     _show_result(Stage.INDEX, result)
+
+
+def run_correlate(
+    data_dir: DataDirectory,
+    manifest_id: Annotated[
+        str, typer.Argument(help="Answer of `psim decipher`.")
+    ],
+    content_dir: ContentDirectory = DEFAULT_CONTENT_DIRECTORY,
+) -> None:
+    """Run S5 and print the `correlation_rev`."""
+    with open_correlate_use_case(data_dir, content_dir) as use_case:
+        result = use_case.execute(manifest_id)
+    _show_result(Stage.CORRELATE, result)
+
+
+def run_detect(
+    data_dir: DataDirectory,
+    correlation_rev: Annotated[
+        str, typer.Argument(help="Answer of `psim correlate`.")
+    ],
+    variant: Annotated[
+        str | None,
+        typer.Option(
+            help="Print the ID of the best instance of this variant, such as "
+            "4g/3a, in place of the `detection_rev`."
+        ),
+    ] = None,
+    content_dir: ContentDirectory = DEFAULT_CONTENT_DIRECTORY,
+) -> None:
+    """Run S6, print the `detection_rev`, and list the instances."""
+    with open_detect_use_case(data_dir, content_dir) as use_case:
+        result = use_case.execute(correlation_rev)
+    with open_catalog() as entries:
+        instances = entries.retrieve_instances(result.identifier)
+    if variant is not None:
+        matches = [i for i in instances if i.variant_key == variant]
+        if not matches:
+            raise InputDataError(f"the trace has no instance of {variant}")
+        best = max(matches, key=lambda i: i.confidence.score)
+        result = result._replace(identifier=best.instance_id)
+    _show_result(Stage.DETECT, result)
+    for item in instances:
+        typer.echo(
+            f"{item.instance_id}: {item.variant_key}, {item.outcome}, "
+            f"confidence {item.confidence.score}, "
+            f"{len(item.message_keys)} messages",
+            err=True,
+        )
+    if not instances:
+        typer.echo("psim detect: no procedure found", err=True)
+
+
+def run_bind(
+    data_dir: DataDirectory,
+    instance_id: InstanceArgument,
+    content_rev: BuiltContentRevision,
+) -> None:
+    """Run S7, print the `instance_id`, and list the bindings."""
+    with open_bind_use_case(data_dir) as use_case:
+        result = use_case.execute(instance_id, content_rev)
+    _show_result(Stage.BIND, result)
+    with open_catalog() as entries:
+        bindings = entries.retrieve_bindings(instance_id, content_rev)
+        revision = entries.retrieve_content_revision(content_rev)
+    order = [step for steps in revision.variants.values() for step in steps]
+    for item in sorted(bindings, key=lambda b: order.index(b.step_id)):
+        typer.echo(
+            f"{item.step_id}: {item.state}, {item.method}, "
+            f"{' '.join(item.message_keys) or item.reason}",
+            err=True,
+        )
+
+
+def run_publish(  # noqa: PLR0913, PLR0917 - one for each option
+    data_dir: DataDirectory,
+    instance_id: InstanceArgument,
+    content_rev: BuiltContentRevision,
+    approved_by: Annotated[
+        str,
+        typer.Option(
+            help="Person who looked at the bindings and approves the pack."
+        ),
+    ],
+    prepared_by: Annotated[
+        str,
+        typer.Option(
+            default_factory=getpass.getuser,
+            show_default="the user of the machine",
+            help="Person who made the bindings.",
+        ),
+    ],
+    confirm: Annotated[
+        list[str] | None,
+        typer.Option(
+            metavar="STEP",
+            help="Step with a weak binding that the person looked at, such "
+            "as 4g/3a/main/s2. Repeat it for more.",
+        ),
+    ] = None,
+) -> None:
+    """Run S9 and print the `pack_id`."""
+    request = PublicationRequest(
+        instance_id=instance_id,
+        content_rev=content_rev,
+        prepared_by=prepared_by,
+        approved_by=approved_by,
+        confirmed_steps=frozenset(confirm or ()),
+    )
+    with open_publish_use_case(data_dir) as use_case:
+        result = use_case.execute(request)
+    _show_result(Stage.PUBLISH, result)
 
 
 def run_detail(

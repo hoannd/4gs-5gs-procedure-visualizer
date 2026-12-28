@@ -1,10 +1,13 @@
 """Pointer to what the static root shows now (SAD-PSIM-001, B.7.2)."""
 
-from typing import Annotated
+from typing import Annotated, Final
 
 from pydantic import Field
 
 from psim_core.model.contract import Contract, FirstVersion
+
+# The first version of the web application that can read these files.
+MIN_APP_VERSION: Final = "0.1.0"
 
 
 class CurrentPublication(Contract):

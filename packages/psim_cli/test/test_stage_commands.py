@@ -11,14 +11,6 @@ from psim_core.model.errors import InputDataError
 from psim_core.model.vocabulary import Stage
 from psim_core.test.pipeline_samples import INPUTS, TOPOLOGY
 
-READY = {
-    Stage.INGEST,
-    Stage.PROBE,
-    Stage.DECIPHER,
-    Stage.INDEX,
-    Stage.DETAIL,
-}
-PENDING = [stage for stage in Stage if stage not in READY]
 CONTENT = Path(__file__).resolve().parents[3] / "content"
 
 
@@ -27,17 +19,6 @@ def test_given_stage_when_help_asked_then_command_exists(stage: Stage) -> None:
     result = CliRunner().invoke(app, [stage.value, "--help"])
 
     assert result.exit_code == 0
-
-
-@pytest.mark.parametrize("stage", PENDING)
-def test_given_pending_stage_when_run_then_work_package_named(
-    stage: Stage,
-) -> None:
-    result = CliRunner().invoke(app, [stage.value, "file", "--option", "1"])
-
-    assert result.exit_code == 1
-    assert f"psim {stage}: not available yet" in result.stderr
-    assert "R0-" in result.stderr
 
 
 @pytest.mark.parametrize("missing", ["PSIM_IMAGE", "PSIM_DATABASE_URL"])

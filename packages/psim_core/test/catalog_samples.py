@@ -13,11 +13,13 @@ from psim_core.model import (
     UEContext,
 )
 from psim_core.model.catalog import (
+    CatalogedPack,
     InstanceConfidence,
     InterfaceCoverage,
     MatchedMessage,
     UEIdentifier,
 )
+from psim_core.model.identifiers import shorten_trace_id
 from psim_core.model.run_records import (
     CorrelationCounts,
     CorrelationInputs,
@@ -29,6 +31,8 @@ from psim_core.model.vocabulary import (
     BindingState,
     ClosingReason,
     InstanceOrigin,
+    PackStatus,
+    PrivacyProfile,
     TraceClass,
     TraceStatus,
 )
@@ -167,4 +171,20 @@ def build_binding(
         method=BindingMethod.TYPED if message_keys else BindingMethod.NONE,
         confidence=0.9 if message_keys else 0,
         reason=None if message_keys else "interface not captured",
+    )
+
+
+def build_pack(instance: ProcedureInstance, number: int = 1) -> CatalogedPack:
+    """Build the row of an approved pack of an instance."""
+    return CatalogedPack(
+        pack_id=f"ep-{shorten_trace_id(TRACE_ID)}-{number}",
+        instance_id=instance.instance_id,
+        content_rev=CONTENT.content_rev,
+        manifest_id=MANIFEST_ID,
+        schema_version=1,
+        privacy_profile=PrivacyProfile.RAW,
+        status=PackStatus.APPROVED,
+        prepared_by="custodian01",
+        approved_by="reviewer02",
+        approved_at=CREATED_AT,
     )

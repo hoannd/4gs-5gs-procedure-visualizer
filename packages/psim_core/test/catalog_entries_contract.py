@@ -11,6 +11,7 @@ from psim_core.model.errors import ConflictError, NotFoundError
 from psim_core.model.jobs import JobError, JobId, JobOutcome
 from psim_core.model.vocabulary import (
     InstanceOrigin,
+    PackStatus,
     ReviewStatus,
     TraceStatus,
 )
@@ -29,6 +30,7 @@ from psim_core.test.catalog_samples import (
     build_correlation,
     build_detection,
     build_instance,
+    build_pack,
 )
 
 CORRELATION = build_correlation()
@@ -36,6 +38,7 @@ CONTEXT = build_context(CORRELATION)
 DETECTION = build_detection(CORRELATION)
 INSTANCE = build_instance(DETECTION, CONTEXT)
 INSTANCE_ID = INSTANCE.instance_id
+PACK = build_pack(INSTANCE)
 
 
 def store_manifest(entries: ForStoringCatalogEntries) -> None:
@@ -92,6 +95,12 @@ class CatalogEntriesContract:
             lambda: entries.retrieve_current_detection(MANIFEST_ID),
             lambda: entries.retrieve_content_revision("c0ffee1"),
             lambda: entries.retrieve_bound_keys(INSTANCE_ID),
+            lambda: entries.retrieve_correlation(CORRELATION.correlation_rev),
+            lambda: entries.retrieve_detection(DETECTION.detection_rev),
+            lambda: entries.retrieve_instance(INSTANCE_ID),
+            lambda: entries.store_pack_status(
+                PACK.pack_id, PackStatus.PUBLISHED
+            ),
         )
 
         for read in reads:
@@ -106,6 +115,7 @@ class CatalogEntriesContract:
             lambda: entries.store_correlation(CORRELATION, [CONTEXT]),
             lambda: entries.store_detection(DETECTION, [INSTANCE]),
             lambda: entries.store_bindings([build_binding(INSTANCE)]),
+            lambda: entries.store_pack(PACK),
         )
 
         for write in writes:
@@ -208,6 +218,43 @@ class CatalogEntriesContract:
         manifest = entries.retrieve_instance_manifest(INSTANCE_ID)
 
         assert manifest == MANIFEST
+        assert entries.retrieve_instance(INSTANCE_ID) == INSTANCE
+        detection = entries.retrieve_detection(DETECTION.detection_rev)
+        assert detection == DETECTION
+        revision = CORRELATION.correlation_rev
+        assert entries.retrieve_correlation(revision) == CORRELATION
+
+    def test_given_packs_when_stored_then_order_is_that_of_numbers(
+        self, entries: ForStoringCatalogEntries
+    ) -> None:
+        store_instance(entries)
+        newer = build_pack(INSTANCE, 10).model_copy(
+            update={"supersedes": PACK.pack_id}
+        )
+        entries.store_pack(PACK)
+        entries.store_pack(newer)
+        entries.store_pack_status(PACK.pack_id, PackStatus.SUPERSEDED)
+
+        entries.store_pack(PACK)
+
+        old = PACK.model_copy(update={"status": PackStatus.SUPERSEDED})
+        assert list(entries.retrieve_packs(TRACE_ID)) == [old, newer]
+        assert not entries.retrieve_packs(f"sha256:{'0' * 64}")
+        with pytest.raises(ConflictError):
+            entries.store_pack(PACK.model_copy(update={"prepared_by": "x"}))
+
+    def test_given_binding_with_alternatives_when_read_then_they_stay(
+        self, entries: ForStoringCatalogEntries
+    ) -> None:
+        store_instance(entries)
+        binding = build_binding(INSTANCE).model_copy(
+            update={"alternatives": ("1540.0", "99.1")}
+        )
+
+        entries.store_bindings([binding])
+
+        read = entries.retrieve_bindings(INSTANCE_ID, "c0ffee1")
+        assert list(read) == [binding]
 
     def test_given_content_when_stored_then_same_content_returns(
         self, entries: ForStoringCatalogEntries

@@ -112,3 +112,63 @@ def test_given_checklist_when_indexed_then_messages_are_those_of_the_person(
             assert record.msg_name == name
         names = list_field_names(run.details[record.key].model_dump())
         assert message["fields"].keys() <= names
+
+
+def test_given_checklist_when_correlated_then_messages_belong_to_one_ue(
+    golden: Golden,
+) -> None:
+    run = golden.run
+    owners = {item.message_key: item.ue_id for item in run.evidence.timeline}
+
+    assert owners.keys() == run.records.keys()
+    procedure = {owners[key] for key in _map_checklist(run).values()}
+    assert procedure == {owner for owner in owners.values() if owner}
+    assert len(procedure) == 1
+
+
+def test_given_checklist_when_bound_then_steps_have_messages_of_the_person(
+    golden: Golden,
+) -> None:
+    run = golden.run
+    expected = _map_checklist(run)
+    prefix = f"{run.checklist['procedure']['variant']}/main/"
+
+    bindings = {
+        item.step.removeprefix(prefix): item
+        for item in run.evidence.bindings.bindings
+    }
+
+    assert {
+        step: item.message_keys[0]
+        for step, item in bindings.items()
+        if item.message_keys
+    } == expected
+    # The only other message steps are on the radio, which has no capture.
+    others = {item.reason for s, item in bindings.items() if s not in expected}
+    assert others == {"not_observable:Uu"}
+
+
+def test_given_lab_trace_when_published_then_default_pack_of_its_variant(
+    golden: Golden,
+) -> None:
+    evidence = golden.run.evidence
+    (instance,) = (
+        item
+        for item in evidence.instances
+        if item.instance_id == evidence.instance_id
+    )
+
+    assert instance.outcome == evidence.pack.outcome == "success::normal"
+    assert evidence.pack.trace_class == "lab"
+    assert evidence.pack.counts.CIPHERED == 0
+    published = evidence.index.variants[evidence.pack.variant]
+    assert published.default == evidence.pack.pack_id
+
+
+def _map_checklist(run: GoldenRun) -> dict[str, str]:
+    """Return the message key of each step that the person confirmed."""
+    return {
+        message["step"]: record.key
+        for message in run.checklist["procedure"]["messages"]
+        for record in run.find_records(message["frame"])
+    }

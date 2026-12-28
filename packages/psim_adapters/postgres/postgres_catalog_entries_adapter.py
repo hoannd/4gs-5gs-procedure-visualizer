@@ -21,8 +21,10 @@ from psim_adapters.postgres.catalog_rows import (
     read_bindings,
     read_content,
     read_contexts,
+    read_instance,
     read_instances,
     read_key,
+    read_pack,
     read_row,
     read_trace,
     sort_contexts,
@@ -41,14 +43,15 @@ from psim_core.model import (
     Trace,
     UEContext,
 )
+from psim_core.model.catalog import CatalogedPack
 from psim_core.model.errors import (
     ConflictError,
     NotFoundError,
     TemporaryError,
 )
-from psim_core.model.identifiers import parse_message_key
+from psim_core.model.identifiers import parse_message_key, parse_run_counter
 from psim_core.model.jobs import JobError, JobId, JobOutcome
-from psim_core.model.vocabulary import TraceStatus
+from psim_core.model.vocabulary import PackStatus, TraceStatus
 
 # Classes of SQLSTATE that a new try can solve: connection, transaction
 # rollback, resources and operator intervention.
@@ -185,6 +188,12 @@ class PostgresCatalogEntriesAdapter:
                 connection, tables.correlation_run, manifest_id, revision
             )
 
+    def retrieve_correlation(self, correlation_rev: str) -> CorrelationRun:
+        """Return one correlation."""
+        with self._begin() as connection:
+            row = read_row(connection, tables.correlation_run, correlation_rev)
+        return CorrelationRun.from_document(row["document"])
+
     def store_detection(
         self, run: DetectionRun, instances: Sequence[ProcedureInstance]
     ) -> None:
@@ -222,6 +231,12 @@ class PostgresCatalogEntriesAdapter:
                 connection, tables.detection_run, manifest_id, revision
             )
 
+    def retrieve_detection(self, detection_rev: str) -> DetectionRun:
+        """Return one detection."""
+        with self._begin() as connection:
+            row = read_row(connection, tables.detection_run, detection_rev)
+        return DetectionRun.from_document(row["document"])
+
     def retrieve_current_detection(self, manifest_id: str) -> DetectionRun:
         """Return the detection whose instances the Studio lists."""
         table = tables.detection_run
@@ -245,6 +260,11 @@ class PostgresCatalogEntriesAdapter:
         """Return the instances of a detection in the order of their IDs."""
         with self._begin() as connection:
             return read_instances(connection, detection_rev)
+
+    def retrieve_instance(self, instance_id: str) -> ProcedureInstance:
+        """Return one Procedure Instance."""
+        with self._begin() as connection:
+            return read_instance(connection, instance_id)
 
     def store_content_revision(self, revision: ContentRevision) -> None:
         """Add a build of the content."""
@@ -289,6 +309,55 @@ class PostgresCatalogEntriesAdapter:
             read_row(connection, tables.procedure_instance, instance_id)
             keys = connection.scalars(query).all()
         return sorted(keys, key=parse_message_key)
+
+    def store_pack(self, pack: CatalogedPack) -> None:
+        """Add an Evidence Pack. The status of a pack that is there stays."""
+        with self._begin() as connection:
+            parents = [
+                (tables.procedure_instance, pack.instance_id),
+                (tables.content_revision, pack.content_rev),
+                (tables.decode_manifest, pack.manifest_id),
+            ]
+            if pack.supersedes is not None:
+                parents.append((tables.evidence_pack, pack.supersedes))
+            for table, key in parents:
+                read_row(connection, table, key)
+            row = pack.model_dump()
+            if insert_rows(connection, tables.evidence_pack, [row]):
+                return
+            known = read_pack(
+                read_row(connection, tables.evidence_pack, pack.pack_id)
+            )
+            check_equal(
+                pack.pack_id,
+                known,
+                pack.model_copy(update={"status": known.status}),
+            )
+
+    def store_pack_status(self, pack_id: str, status: PackStatus) -> None:
+        """Change the status of a pack."""
+        table = tables.evidence_pack
+        with self._begin() as connection:
+            result = connection.execute(
+                update(table)
+                .where(table.c.pack_id == pack_id)
+                .values(status=status)
+            )
+            if result.rowcount == 0:
+                raise NotFoundError(f"the catalog has no pack {pack_id}")
+
+    def retrieve_packs(self, trace_id: str) -> Sequence[CatalogedPack]:
+        """Return the packs of a trace in the order of their numbers."""
+        query = (
+            select(tables.evidence_pack)
+            .join(tables.decode_manifest)
+            .where(tables.decode_manifest.c.trace_id == trace_id)
+        )
+        with self._begin() as connection:
+            packs = [
+                read_pack(row) for row in connection.execute(query).mappings()
+            ]
+        return sorted(packs, key=lambda item: parse_run_counter(item.pack_id))
 
     def store_job_outcome(self, outcome: JobOutcome) -> None:
         """Keep the outcome of a job. It replaces that of an older run."""

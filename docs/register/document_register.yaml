@@ -259,3 +259,16 @@
   legacy: false
   reserved_on: 2026-12-28
   issued_on: 2026-12-28
+- id: ADR-PSIM-014
+  type: ADR
+  project: PSIM
+  title: Từ Message Index tới Evidence Pack cho một UE
+  document_class: Design
+  id_state: Issued
+  document_status: Proposed
+  current_version: "0.1"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-014_Evidence_Pack_Of_One_UE_v0_1.md
+  legacy: false
+  reserved_on: 2026-12-28
+  issued_on: 2026-12-28

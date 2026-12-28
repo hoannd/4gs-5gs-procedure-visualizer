@@ -1,0 +1,277 @@
+"""The stages S5 to S9 on the messages of one release.
+
+The test gives the stores, so the stages run on fakes or on real adapters.
+"""
+
+import json
+from collections.abc import Iterable, Iterator, Mapping, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Final
+
+from psim_core.binding.usecases.bind_instance_use_case import (
+    BindInstanceUseCase,
+)
+from psim_core.correlation.link_rule_set import LinkRuleSet
+from psim_core.correlation.usecases.correlate_messages_use_case import (
+    CorrelateMessagesUseCase,
+)
+from psim_core.decoding.usecases.run_detail_pass_use_case import (
+    RunDetailPassUseCase,
+)
+from psim_core.detection.ports.for_storing_instances import ForStoringInstances
+from psim_core.detection.signature_set import SignatureSet
+from psim_core.detection.usecases.detect_procedures_use_case import (
+    DetectProceduresUseCase,
+)
+from psim_core.model import DecodeManifest, MessageDetail, MessageKey
+from psim_core.model.artifact_paths import (
+    TOPOLOGY_FILE,
+    get_manifest_directory,
+    get_scenario_directory,
+    get_spec_directory,
+)
+from psim_core.pipeline.run_recorder import RunRecorder
+from psim_core.ports.for_indexing_messages import ForIndexingMessages
+from psim_core.ports.for_retrieving_content import ForRetrievingContent
+from psim_core.ports.for_storing_artifacts import ForStoringArtifacts
+from psim_core.ports.for_storing_catalog_entries import (
+    ForStoringCatalogEntries,
+)
+from psim_core.ports.for_storing_timelines import ForStoringTimelines
+from psim_core.publication.usecases.publish_pack_use_case import (
+    PublicationRequest,
+    PublishPackUseCase,
+)
+from psim_core.test.catalog_samples import CREATED_AT, TRACE
+from psim_core.test.fake_artifacts_adapter import FakeArtifactsAdapter
+from psim_core.test.fake_catalog_entries_adapter import (
+    FakeCatalogEntriesAdapter,
+)
+from psim_core.test.fake_content_adapter import FakeContentAdapter
+from psim_core.test.fake_instances_adapter import FakeInstancesAdapter
+from psim_core.test.fake_message_details_adapter import (
+    FakeMessageDetailsAdapter,
+)
+from psim_core.test.fake_messages_adapter import FakeMessagesAdapter
+from psim_core.test.fake_time_adapter import FakeTimeAdapter
+from psim_core.test.fake_timelines_adapter import FakeTimelinesAdapter
+from psim_core.test.pipeline_samples import INPUTS, PLAIN_MANIFEST
+from psim_core.test.signalling_samples import (
+    build_link_rules,
+    build_release,
+    build_screen,
+    build_signature,
+    build_topology,
+)
+
+CONTENT_REV: Final = "c0ffee123456"
+VARIANTS: Final = ("4g/3a", "4g/3b")
+LINK_RULES: Final = LinkRuleSet("1" * 12, (build_link_rules(),))
+SIGNATURES: Final = SignatureSet("2" * 12, (build_signature(),))
+# The number of the nested message, and of the message around it.
+NESTED: Final = "1.0"
+OUTER: Final = "1.7"
+
+
+class ReleaseDetailsAdapter(FakeMessageDetailsAdapter):
+    """Give each detail the nodes of its message. One message is nested."""
+
+    def __init__(self, index: ForIndexingMessages) -> None:
+        super().__init__()
+        self._index = index
+
+    def decode(
+        self, manifest: DecodeManifest, keys: Iterable[MessageKey]
+    ) -> Iterator[MessageDetail]:
+        records = {item.key: item for item in self._index.retrieve(manifest)}
+        for detail in super().decode(manifest, keys):
+            record = records.get(detail.key)
+            if record is None:
+                yield detail
+                continue
+            nodes = {
+                "src_node": record.src_node,
+                "dst_node": record.dst_node,
+            }
+            yield detail.model_copy(
+                update={
+                    "summary": detail.summary.model_copy(update=nodes),
+                    "parent": OUTER if detail.key == NESTED else None,
+                }
+            )
+
+
+@dataclass(slots=True)
+class EvidenceStages:
+    """The stores and the time of one run."""
+
+    index: ForIndexingMessages
+    timelines: ForStoringTimelines
+    instances: ForStoringInstances
+    content: ForRetrievingContent
+    entries: ForStoringCatalogEntries
+    artifacts: ForStoringArtifacts
+    time: FakeTimeAdapter
+    rules: LinkRuleSet = LINK_RULES
+    signatures: SignatureSet = SIGNATURES
+    image: str = "image"
+
+    @property
+    def _recorder(self) -> RunRecorder:
+        return RunRecorder(self.artifacts, self.time, self.image)
+
+    @property
+    def correlate(self) -> CorrelateMessagesUseCase:
+        """Return S5."""
+        return CorrelateMessagesUseCase(
+            self.index,
+            self.timelines,
+            self.entries,
+            self.artifacts,
+            self._recorder,
+            self.rules,
+        )
+
+    @property
+    def detect(self) -> DetectProceduresUseCase:
+        """Return S6."""
+        return DetectProceduresUseCase(
+            self.index,
+            self.timelines,
+            self.instances,
+            self.entries,
+            self.artifacts,
+            self._recorder,
+            self.signatures,
+        )
+
+    @property
+    def bind(self) -> BindInstanceUseCase:
+        """Return S7."""
+        return BindInstanceUseCase(
+            self.index,
+            self.timelines,
+            self.content,
+            self.entries,
+            self.artifacts,
+            self.time,
+        )
+
+    @property
+    def detail(self) -> RunDetailPassUseCase:
+        """Return S8."""
+        return RunDetailPassUseCase(
+            ReleaseDetailsAdapter(self.index), self.entries, self.artifacts
+        )
+
+    @property
+    def publish(self) -> PublishPackUseCase:
+        """Return S9."""
+        return PublishPackUseCase(
+            self.content, self.entries, self.artifacts, self.time
+        )
+
+    def find_instance(self, manifest_id: str) -> str:
+        """Run S5 and S6, and return the only instance."""
+        correlation_rev = self.correlate.execute(manifest_id).identifier
+        detection_rev = self.detect.execute(correlation_rev).identifier
+        (instance,) = self.entries.retrieve_instances(detection_rev)
+        return instance.instance_id
+
+    def prepare_pack(
+        self, manifest_id: str, content_rev: str = CONTENT_REV
+    ) -> str:
+        """Run S5 to S8 and return the instance."""
+        instance_id = self.find_instance(manifest_id)
+        self.bind.execute(instance_id, content_rev)
+        self.detail.execute(instance_id)
+        return instance_id
+
+
+def build_request(instance_id: str, **changes: Any) -> PublicationRequest:
+    """Build the approval of the instance."""
+    values: dict[str, Any] = {
+        "instance_id": instance_id,
+        "content_rev": CONTENT_REV,
+        "prepared_by": "custodian01",
+        "approved_by": "reviewer02",
+    }
+    return PublicationRequest(**(values | changes))
+
+
+def store_content(
+    artifacts: ForStoringArtifacts,
+    content_rev: str = CONTENT_REV,
+    steps: Sequence[Mapping[str, Any]] = (),
+) -> None:
+    """Store a build of the content with the screens of the release."""
+    screen = build_screen(*steps).model_dump(
+        mode="json", by_alias=True, exclude_none=True
+    )
+    text = {"vi": "x"}
+    common = {
+        "title": text,
+        "summary": text,
+        "scope": "P1",
+        "before": {"ecm": "ECM-CONNECTED"},
+        "after": {"ecm": "ECM-IDLE"},
+    }
+    head = {"schema_version": 1, "content_rev": content_rev}
+    files: dict[str, Any] = {
+        "index.json": head
+        | {
+            "story": None,
+            "topologies": [],
+            "states": None,
+            "variants": [
+                common
+                | {
+                    "variant": name,
+                    "path": f"{name}.json",
+                    "screens": ["main"],
+                }
+                for name in VARIANTS
+            ],
+        }
+    }
+    for name in VARIANTS:
+        files[f"{name}.json"] = (
+            head
+            | common
+            | {
+                "variant": name,
+                "spec_refs": [{"doc": "TS 23.401", "clause": "1"}],
+                "signature": name,
+                "screens": [screen],
+            }
+        )
+    specs: dict[str, Any] = {"index.json": {}}
+    for directory, documents in (
+        (get_scenario_directory(content_rev), files),
+        (get_spec_directory(content_rev), specs),
+    ):
+        for path, document in documents.items():
+            artifacts.store(directory / path, json.dumps(document).encode())
+
+
+def build_fake_stages(directory: Path) -> EvidenceStages:
+    """Build the stages on fakes, with the index and the content in place."""
+    artifacts = FakeArtifactsAdapter(directory)
+    entries = FakeCatalogEntriesAdapter()
+    entries.store_trace(TRACE)
+    entries.store_manifest(PLAIN_MANIFEST, "custodian01", CREATED_AT)
+    index = FakeMessagesAdapter(artifacts)
+    index.store(PLAIN_MANIFEST, build_release())
+    place = get_manifest_directory(INPUTS.trace_id, PLAIN_MANIFEST.manifest_id)
+    artifacts.store(place / TOPOLOGY_FILE, build_topology().to_json())
+    store_content(artifacts)
+    return EvidenceStages(
+        index=index,
+        timelines=FakeTimelinesAdapter(artifacts),
+        instances=FakeInstancesAdapter(artifacts),
+        content=FakeContentAdapter(artifacts),
+        entries=entries,
+        artifacts=artifacts,
+        time=FakeTimeAdapter(CREATED_AT),
+    )

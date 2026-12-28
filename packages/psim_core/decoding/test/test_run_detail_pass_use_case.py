@@ -36,6 +36,17 @@ class _BrokenDecoder(FakeMessageDetailsAdapter):
         raise ToolError("the decoder stopped")
 
 
+class _NestedDecoder(FakeMessageDetailsAdapter):
+    """Put 99.1 in 99.0, and 99.0 in 98.0."""
+
+    def decode(
+        self, manifest: DecodeManifest, keys: Iterable[str]
+    ) -> Iterator[MessageDetail]:
+        parents = {"99.1": "99.0", "99.0": "98.0"}
+        for detail in super().decode(manifest, keys):
+            yield detail.model_copy(update={"parent": parents.get(detail.key)})
+
+
 @pytest.fixture
 def entries() -> FakeCatalogEntriesAdapter:
     entries = FakeCatalogEntriesAdapter()
@@ -109,3 +120,19 @@ def test_given_unknown_instance_when_run_then_not_found(
 
     with pytest.raises(NotFoundError):
         use_case.execute(INSTANCE_ID)
+
+
+def test_given_nested_message_when_run_then_messages_around_it_too(
+    entries: FakeCatalogEntriesAdapter, artifacts: FakeArtifactsAdapter
+) -> None:
+    decoder = _NestedDecoder()
+    use_case = RunDetailPassUseCase(decoder, entries, artifacts)
+
+    assert use_case.execute(INSTANCE_ID) == 4
+
+    assert [keys for _, keys in decoder.calls] == [
+        ["99.1", "1540.0"],
+        ["99.0"],
+        ["98.0"],
+    ]
+    assert use_case.execute(INSTANCE_ID) == 0
