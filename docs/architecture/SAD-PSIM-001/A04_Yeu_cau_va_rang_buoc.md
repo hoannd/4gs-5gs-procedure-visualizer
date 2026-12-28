@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Yêu cầu và ràng buộc |
-| Version | 1.6 |
+| Version | 1.7 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -37,6 +37,7 @@
 | 1.4 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-004 | Platform Architect (Hoan) |
 | 1.5 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-007 | Platform Architect (Hoan) |
 | 1.6 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-006 | Platform Architect (Hoan) |
+| 1.7 | 2026-12-28 | Author Agent (Claude) | Bảng A4-2: `null_decipher` tắt cho 4G, bật cho 5GS kèm luật ở mục C.3.4 | ADR-PSIM-002 | Platform Architect (Hoan) |
 
 ---
 ## A.4 Yêu cầu và ràng buộc kiến trúc
@@ -108,7 +109,7 @@ Bảng A4-2 đặt hai nguồn cạnh nhau. Cách đọc: cột cuối là giá 
 | Popup | Cây IE, hex và cấu trúc theo spec | Cây IE kèm số frame; hex là tuỳ chọn | Ba tab luôn có; số frame hiện ở đầu popup |
 | Bước không có gói | Hiện "No packet" | Ghi "không có trong trace" hoặc "đã mã hoá" | Hai trạng thái: NO_PACKET và CIPHERED, theo X-2 |
 | Cách chia trace | Tự nhận diện cả hai kiểu | Một trace nhỏ cho mỗi case; giải mã trước | Nhận cả hai kiểu; sau khi phát hiện, mỗi Procedure Instance có một Evidence Pack nhỏ, giải mã trước |
-| NAS | Hỗ trợ null và có key | Không bật `null_decipher` mặc định; kiểm thuật toán trước | Xử lý theo từng message ở stage Decipher; không bật `null_decipher` toàn cục |
+| NAS | Hỗ trợ null và có key | Không bật `null_decipher` mặc định; kiểm thuật toán trước | Xử lý theo từng message ở stage Decipher. `null_decipher` tắt cho 4G. Cho 5GS nó được bật, chỉ để Wireshark đọc NAS message container, kèm luật ở mục C.3.4 |
 | Ẩn danh | Trace không ẩn danh | Ẩn danh trước khi trích xuất; không gửi định danh cho model bên ngoài | Trace đầu vào thô; Evidence Pack mặc định `pseudonymized`, theo X-1 |
 | Trace 5G SA | Có trace thật; thiếu thì dùng trace lab | Flow free5GC là mẫu tham chiếu cho case 1 và 2 | Trace thật là nguồn chính; trace lab bù chỗ thiếu |
 

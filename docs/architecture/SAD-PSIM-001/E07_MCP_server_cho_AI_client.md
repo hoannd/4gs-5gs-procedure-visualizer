@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — MCP server cho AI client |
-| Version | 1.6 |
+| Version | 1.7 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -37,6 +37,7 @@
 | 1.4 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-004 | Platform Architect (Hoan) |
 | 1.5 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-007 | Platform Architect (Hoan) |
 | 1.6 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-006 | Platform Architect (Hoan) |
+| 1.7 | 2026-12-28 | Author Agent (Claude) | Mã băm của ví dụ được tính lại theo mục C.1.4 | ADR-PSIM-002 | Platform Architect (Hoan) |
 
 ---
 ## E.7 MCP server cho AI client
@@ -322,7 +323,7 @@ Một giới hạn cần nói thẳng: server không kiểm được lời mà m
 ```json
 {
   "trace": "3f9a0c11d2e7",
-  "instance": "pi-4321f0659171-42",
+  "instance": "pi-836107c15578-42",
   "target": "step:4g/1a/session/s10",
   "statements": [
     {

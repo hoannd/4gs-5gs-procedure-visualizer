@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Pipeline, Decode Manifest, nhận trace |
-| Version | 1.6 |
+| Version | 1.7 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -37,6 +37,7 @@
 | 1.4 | 2026-12-28 | Author Agent (Claude) | Bảng C1-1: S3 ghi `decipher-report.json`, S4 ghi `decode-report.json`; mục C.1.4 nêu file này, nội dung của `run.json` và đầu vào của `psim decipher` | ADR-PSIM-004 | Platform Architect (Hoan) |
 | 1.5 | 2026-12-28 | Author Agent (Claude) | Bảng C1-1: báo cáo của S1 và S2, S3 đọc báo cáo Probe; Bảng C1-2: khoá của S1 và S2; Bảng C2-1: bước 4 thuộc S2; mục C.2.1 nêu `probe.yaml` và file có key | ADR-PSIM-007 | Platform Architect (Hoan) |
 | 1.6 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-006 | Platform Architect (Hoan) |
+| 1.7 | 2026-12-28 | Author Agent (Claude) | Mục C.1.4: ví dụ manifest đặt `nas-5gs.null_decipher` là TRUE, và `manifest_id` được tính lại | ADR-PSIM-002 | Platform Architect (Hoan) |
 
 ---
 ## C.1 Tổng quan pipeline và Decode Manifest
@@ -168,7 +169,7 @@ Ví dụ dưới đây là một Decode Manifest đầy đủ. Các hash là gi�
 ```json
 {
   "schema_version": 1,
-  "manifest_id": "mf-dffc48baa107",
+  "manifest_id": "mf-a367cd6467a8",
   "inputs": {
     "trace_id": "sha256:3f9a0c11d2e7c88f7210ce4e1e9294b5741c16431e30533bb5fe097ae01d0ae0",
     "trace_class": "lab",
@@ -188,7 +189,7 @@ Ví dụ dưới đây là một Decode Manifest đầy đủ. Các hash là gi�
       "hash": "sha256:9859ab1531daeff8118c7360bb7491d0baebc1dc4dfbd965541f3cc25bd762ac",
       "preferences": {
         "nas-eps.null_decipher": "FALSE",
-        "nas-5gs.null_decipher": "FALSE",
+        "nas-5gs.null_decipher": "TRUE",
         "sctp.association_index": "TRUE",
         "tcp.reassemble_out_of_order": "TRUE"
       },
@@ -236,7 +237,7 @@ Theo Bảng C1-4, Decode Report không chứa đầu vào nào, và không có m
 ```json
 {
   "schema_version": 1,
-  "manifest_id": "mf-dffc48baa107",
+  "manifest_id": "mf-a367cd6467a8",
   "nas": [
     {
       "context": "nas-0003",
@@ -260,7 +261,7 @@ Theo Bảng C1-4, Decode Report không chứa đầu vào nào, và không có m
   ],
   "derived_trace": {
     "id": "sha256:9b1e08f0be883564cbf2d0031e32d0b433425a4ca7b3bc87dbcd9b1b12571be9",
-    "file": "derived/mf-dffc48baa107.pcapng"
+    "file": "derived/mf-a367cd6467a8.pcapng"
   },
   "quality": {
     "frames": 2210,
@@ -270,7 +271,7 @@ Theo Bảng C1-4, Decode Report không chứa đầu vào nào, và không có m
 }
 ```
 
-Manifest trong ví dụ đặt tường minh bốn preference. **Đã kiểm** trên tshark 4.2.2: `nas-eps.null_decipher` mặc định là TRUE, còn `nas-5gs.null_decipher` mặc định là FALSE; `sctp.association_index` và `tcp.reassemble_out_of_order` mặc định là FALSE. Manifest ghi cả bốn giá trị một cách tường minh, để kết quả không phụ thuộc mặc định của từng bản Wireshark. Lý do tắt `null_decipher` nằm ở mục C.3.2.
+Manifest trong ví dụ đặt tường minh bốn preference. **Đã kiểm** trên tshark 4.2.2: `nas-eps.null_decipher` mặc định là TRUE, còn `nas-5gs.null_decipher` mặc định là FALSE; `sctp.association_index` và `tcp.reassemble_out_of_order` mặc định là FALSE. Manifest ghi cả bốn giá trị một cách tường minh, để kết quả không phụ thuộc mặc định của từng bản Wireshark. Lý do tắt preference này cho 4G và bật nó cho 5GS nằm ở mục C.3.2 và C.3.4.
 
 Tính tái lập có một giới hạn cần nói rõ. Manifest bảo đảm cùng công cụ, cùng cấu hình và cùng dãy gói thì cho cùng kết quả. Nó không bảo đảm hai bản Wireshark khác nhau cho cùng kết quả; việc đó do quy trình ở Hình B6-3 kiểm soát.
 

@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Mô hình dữ liệu miền |
-| Version | 1.6 |
+| Version | 1.7 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -37,6 +37,7 @@
 | 1.4 | 2026-12-28 | Author Agent (Claude) | Cây thư mục có `decipher-report.json` | ADR-PSIM-004 | Platform Architect (Hoan) |
 | 1.5 | 2026-12-28 | Author Agent (Claude) | Cây thư mục có `ingest-report.json` và `probe-report.json`; Bảng B5-8: `adapter_rev` gồm `probe.yaml` | ADR-PSIM-007 | Platform Architect (Hoan) |
 | 1.6 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-006 | Platform Architect (Hoan) |
+| 1.7 | 2026-12-28 | Author Agent (Claude) | Ba mã băm của ví dụ được tính lại, vì ví dụ manifest ở mục C.1.4 đổi một preference; công thức không đổi | ADR-PSIM-002 | Platform Architect (Hoan) |
 
 ---
 ## B.5 Mô hình dữ liệu miền
@@ -128,14 +129,14 @@ Bảng B5-3 liệt kê các định danh. Cách đọc: cột "Cách sinh" cho b
 | Định danh | Dạng | Cách sinh | Ví dụ |
 |---|---|---|---|
 | `trace_id` | `sha256:` kèm 64 ký tự hex | Hash của dãy gói tin trong trace đã gộp, không phải hash của file | `sha256:3f9a…`; dạng rút gọn là 12 ký tự đầu |
-| `manifest_id` | `mf-` kèm 12 ký tự hex | Hash của khối `inputs` trong Decode Manifest | `mf-dffc48baa107` |
+| `manifest_id` | `mf-` kèm 12 ký tự hex | Hash của khối `inputs` trong Decode Manifest | `mf-a367cd6467a8` |
 | Mã phiên bản cấu hình: `adapter_rev`, `topology_rev`, `link_rules_rev`, `signature_rev` | 12 ký tự hex | Hash của các file cấu hình tương ứng | `394fd9ea2f67` |
-| `correlation_rev` | `cr-` kèm 12 ký tự hex | Hash của đầu vào của stage Correlate | `cr-10c488635954` |
-| `detection_rev` | `dt-` kèm 12 ký tự hex | Hash của đầu vào của stage Detect | `dt-4321f0659171` |
+| `correlation_rev` | `cr-` kèm 12 ký tự hex | Hash của đầu vào của stage Correlate | `cr-88b53325b9e3` |
+| `detection_rev` | `dt-` kèm 12 ký tự hex | Hash của đầu vào của stage Detect | `dt-836107c15578` |
 | Message key | `<frame>.<sub>` | Số frame trong trace đã gộp, và chỉ số PDU trong frame, bắt đầu từ 0 | `1532.0` |
 | Message key đầy đủ | `<trace12>:<frame>.<sub>` | Ghép với `trace_id` rút gọn | `3f9a0c11d2e7:1532.0` |
-| `ue_id` | `ue-<cr12>-<n>` | 12 ký tự hex của `correlation_rev`, và bộ đếm trong lần tương quan đó | `ue-10c488635954-17` |
-| `instance_id` | `pi-<dt12>-<n>`; instance khai bằng tay là `pi-<dt12>-m<n>` | 12 ký tự hex của `detection_rev`, và bộ đếm trong lần phát hiện đó | `pi-4321f0659171-204` |
+| `ue_id` | `ue-<cr12>-<n>` | 12 ký tự hex của `correlation_rev`, và bộ đếm trong lần tương quan đó | `ue-88b53325b9e3-17` |
+| `instance_id` | `pi-<dt12>-<n>`; instance khai bằng tay là `pi-<dt12>-m<n>` | 12 ký tự hex của `detection_rev`, và bộ đếm trong lần phát hiện đó | `pi-836107c15578-204` |
 | `variant_key` | `<thế hệ>/<biến thể>` | Người soạn đặt, theo A.5.1 | `4g/6a` |
 | `step_id` | `<variant_key>/<màn hình>/<bước>` | Người soạn đặt | `4g/6a/completion/s22` |
 | `spec_key` | `<giao thức>.<message>`, cùng dạng với `msg_type` | Sinh khi build Spec Catalog | `gtpv2.ModifyBearerRequest` |
@@ -394,7 +395,7 @@ def tree_rev(root: Path) -> str:
 - Trường hợp "máy khác" được mô phỏng bằng cách sửa Section Header; tôi chưa chạy trên hai máy thật. Phép thử đó thuộc R0.
 - Chạy lại ngày 2026-12-25 trên bản pin 4.6.11, build từ mã nguồn: cùng hai file gốc cho cùng `trace_id` như trên 4.2.2, trong khi SHA-256 của hai file gộp khác nhau. Đây là một trường hợp thật của "phiên bản công cụ khác".
 
-Các giá trị `mf-dffc48baa107`, `cr-10c488635954` và `dt-4321f0659171` trong bộ tài liệu được tính thật bằng đoạn mã này, từ ví dụ ở mục C.1.4 và mục Z.2.8.
+Các giá trị `mf-a367cd6467a8`, `cr-88b53325b9e3` và `dt-836107c15578` trong bộ tài liệu được tính thật bằng đoạn mã này, từ ví dụ ở mục C.1.4 và mục Z.2.8.
 
 Có một giới hạn cần nhớ. `key_id` là số cấp trong một hệ thống, nên cùng một key có thể mang hai `key_id` trên hai hệ thống, và khi đó `manifest_id` khác nhau. Golden trace tránh điều này bằng cách khai `key_id` cố định trong gói của nó.
 

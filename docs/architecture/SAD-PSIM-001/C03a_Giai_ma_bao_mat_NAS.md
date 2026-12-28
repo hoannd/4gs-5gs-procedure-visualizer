@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Giải mã NAS |
-| Version | 1.6 |
+| Version | 1.7 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -37,6 +37,7 @@
 | 1.4 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-004 | Platform Architect (Hoan) |
 | 1.5 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-007 | Platform Architect (Hoan) |
 | 1.6 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-006 | Platform Architect (Hoan) |
+| 1.7 | 2026-12-28 | Author Agent (Claude) | Mục C.3.2 và C.3.4, Bảng C3-6: bật `nas-5gs.null_decipher`; luật cho PDU NAS-5GS còn header loại 2 hoặc 4; thêm Hình C3-6 | ADR-PSIM-002 | Platform Architect (Hoan) |
 
 ---
 ## C.3 Giải mã bảo mật: NAS, TLS, HTTP/2 và IPsec
@@ -132,13 +133,15 @@ Theo Bảng C3-2, Probe gắn mỗi Security Mode Command với một UE bằng 
 
 Kết quả được ghi vào Decode Report, ở nhóm `nas`, kèm nguồn: `smc`, `declared`, `verified` hoặc `inferred`. Riêng thuật toán do người khai là một đầu vào, nên nó còn nằm trong `nas_declared` của Decode Manifest. Reviewer thấy nguồn này khi duyệt binding. Một ngữ cảnh có nguồn `inferred` được hiện kèm cảnh báo.
 
-**Vì sao tắt `null_decipher` của Wireshark.** Wireshark có sẵn preference để thử đọc payload "ciphered" như plain. Profile `psim` tắt nó, ở Bảng C4-2, vì ba lý do:
+**Vì sao không dựa vào `null_decipher` của Wireshark.** Wireshark có sẵn preference để thử đọc payload "ciphered" như plain, một cho 4G và một cho 5GS. Pipeline không dùng nó để quyết định message nào là plain, vì ba lý do:
 
 - Preference áp cho cả trace, còn thuật toán thì khác nhau theo UE.
 - Quyết định "payload này là plain" phải có căn cứ và phải được ghi lại. Một phép đoán bên trong dissector không để lại dấu vết.
 - Phép đoán có thể sai. **Đã kiểm**: với preference bật, một payload ngẫu nhiên không được giải mã, nhưng một payload có vài byte đầu giống NAS thì được giải mã thành một cây IE sai.
 
 Thay vào đó, `nas-decipher` đổi nhãn security header của các message thuộc ngữ cảnh null, như mục C.3.5. Sau bước này Wireshark không cần đoán.
+
+Vì vậy profile `psim` tắt `nas-eps.null_decipher`, ở Bảng C4-2. Riêng `nas-5gs.null_decipher` được bật, theo ADR-PSIM-002, vì bản pin cần nó để đọc NAS message container. Mục C.3.4 nêu luật đi kèm; luật đó giữ nguyên cả ba lý do trên.
 
 **Bộ đếm NAS COUNT.** Việc giải mã cần COUNT của từng message. COUNT gồm phần overflow và 8 bit sequence number nằm trong message. `nas-decipher` theo dõi sequence number của từng chiều và tăng overflow mỗi khi sequence number quay vòng. Khi ngữ cảnh bắt đầu trong trace, COUNT bắt đầu từ 0. Khi ngữ cảnh đã có từ trước trace, overflow chưa biết; `nas-decipher` thử các giá trị nhỏ và dùng mã MAC để xác nhận.
 
@@ -235,18 +238,43 @@ Hai giới hạn của R2 cần nói rõ. Thứ nhất, mức 1 chỉ hỗ trợ
 
 Trường hợp thứ hai tạo ra một lớp mã hoá mà security header không báo. `nas-decipher` xử lý riêng: nó tìm IE này trong các message khởi đầu của một ngữ cảnh đã có, và giải mã giá trị của IE tại chỗ.
 
-**Đã kiểm** hành vi của Wireshark 4.2.2 với IE này, bằng các message tự tạo. Bảng C3-6 nêu kết quả. Cách đọc: cột cuối là hệ quả cho thiết kế.
+**Đã kiểm** hành vi của bản pin 4.6.11 với IE này, bằng các message tự tạo và bằng trace lab 5GS. Bản 4.2.2 luôn đọc container; bản pin chỉ đọc khi preference `nas-5gs.null_decipher` bật, hoặc khi message ngoài có header loại 0. Bảng C3-6 nêu kết quả. Cách đọc: hai cột giữa là hai giá trị của preference đó; cột cuối là hệ quả cho thiết kế.
 
-**Bảng C3-6 – Hành vi của Wireshark 4.2.2 với NAS message container**
+**Bảng C3-6 – Hành vi của Wireshark 4.6.11 với NAS message container**
 
-| Message thử | Kết quả | Hệ quả |
-|---|---|---|
-| Header loại 1; container chứa NAS plain | Message trong container được giải mã thành cây con; loại message xuất hiện hai lần | Sau khi `nas-decipher` ghi bản rõ vào container, Wireshark đọc được, không cần preference nào |
-| Header loại 1; container chứa byte ngẫu nhiên | Wireshark vẫn thử giải mã và tạo một cây con vô nghĩa | Adapter phải tự đánh dấu container là `ciphered`; Detail pass phải gắn cờ cây con này |
-| Header loại 2; payload là NAS plain; `null_decipher` tắt | Không giải mã | Xác nhận cần bước đổi nhãn ở mục C.3.5 |
-| Header loại 1; payload là NAS plain; `null_decipher` tắt | Giải mã bình thường | Xác nhận bước đổi nhãn đủ để Wireshark đọc |
+| Message thử | Preference tắt | Preference bật | Hệ quả |
+|---|---|---|---|
+| Header loại 1; container chứa NAS plain | Không đọc container | Message trong container được giải mã thành cây con; loại message xuất hiện hai lần | Phải bật preference, để Wireshark đọc container mà `nas-decipher` đã ghi bản rõ |
+| Header loại 1; container chứa byte ngẫu nhiên | Không có cây con | Wireshark vẫn thử giải mã và tạo một cây con vô nghĩa | Adapter phải tự đánh dấu container là `ciphered`; Detail pass phải thay cây con này |
+| Header loại 2; payload là NAS plain | Không giải mã | Giải mã như plain | Cần bước đổi nhãn ở mục C.3.5, và cần luật cho header còn loại 2 hoặc 4 |
+| Header loại 1; payload là NAS plain | Giải mã bình thường | Giải mã bình thường | Bước đổi nhãn đủ để Wireshark đọc |
 
-Theo Bảng C3-6, có một rủi ro cụ thể ở dòng thứ hai: khi không có key, Wireshark vẫn vẽ một cây con cho container, và cây đó sai. Pipeline chặn rủi ro này ở hai nơi. Message Record của message bên trong được ghi với `cipher_state` là `ciphered`, dựa trên ngữ cảnh chứ không dựa trên cây. Detail pass thay cây con của container bằng một node duy nhất, ghi "nội dung đã mã hoá".
+Theo Bảng C3-6, bật preference mang lại nội dung của container, nhưng kèm hai rủi ro.
+
+**Rủi ro thứ nhất: message chưa được giải mã.** Dòng thứ ba cho thấy Wireshark cũng thử đọc payload của mọi message còn header loại 2 hoặc 4. Payload đó có thể là bản mã, nên cây có thể sai. Luật để chặn: **sau stage Decipher, một PDU NAS-5GS còn header loại 2 hoặc 4 là chưa giải mã; adapter và Detail pass bỏ mọi thứ Wireshark đọc được sau security header của nó.** Bản ghi của PDU đó có `cipher_state` là `ciphered`. Luật này không phải là đoán: `nas-decipher` đổi nhãn mọi message mà nó đã mở và đã kiểm, theo Bảng C3-7, nên nhãn còn lại cho biết message nào chưa mở.
+
+**Rủi ro thứ hai: container chưa được giải mã.** Dòng thứ hai cho thấy, khi không có key, Wireshark vẫn vẽ một cây con cho container, và cây đó sai. Pipeline chặn rủi ro này ở hai nơi. Message Record của message bên trong được ghi với `cipher_state` là `ciphered`, dựa trên ngữ cảnh chứ không dựa trên cây. Detail pass thay cây con của container bằng một node duy nhất, ghi "nội dung đã mã hoá".
+
+Hình C3-6 vẽ cách adapter và Detail pass đọc một PDU theo hai luật trên. Cách đọc: đi từ trên xuống; chỉ nhánh cuối dùng trọn cây của Wireshark.
+
+**Hình C3-6 – Cách đọc một PDU NAS-5GS trong trace dẫn xuất**
+
+```mermaid
+flowchart TD
+  A["PDU NAS-5GS trong trace dẫn xuất"]
+  B{"Header loại 2 hoặc 4?"}
+  C["Ghi ciphered, bỏ mọi thứ sau security header"]
+  D{"Có container, và ngữ cảnh chưa được mở?"}
+  E["Thay cây con của container bằng một node: nội dung đã mã hoá"]
+  F["Dùng cây của Wireshark, gồm cả message trong container"]
+  A --> B
+  B -->|"Có"| C
+  B -->|"Không"| D
+  D -->|"Có"| E
+  D -->|"Không"| F
+```
+
+Theo Hình C3-6, không nhánh nào để phép thử của Wireshark quyết định một payload là plain. Quyết định đó vẫn thuộc `nas-decipher`, theo từng ngữ cảnh, và vẫn được ghi trong Decode Report.
 
 Message bên trong container có bản ghi riêng trong Message Index, theo Bảng C4-4. Lý do: bước của scenario trỏ tới Registration Request đầy đủ, không trỏ tới Security Mode Complete chứa nó.
 

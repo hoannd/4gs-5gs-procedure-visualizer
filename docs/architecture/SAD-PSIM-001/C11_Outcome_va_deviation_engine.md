@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Outcome và deviation engine |
-| Version | 1.6 |
+| Version | 1.7 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -37,6 +37,7 @@
 | 1.4 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-004 | Platform Architect (Hoan) |
 | 1.5 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-007 | Platform Architect (Hoan) |
 | 1.6 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-006 | Platform Architect (Hoan) |
+| 1.7 | 2026-12-28 | Author Agent (Claude) | Mã băm của ví dụ được tính lại theo mục C.1.4 | ADR-PSIM-002 | Platform Architect (Hoan) |
 
 ---
 ## C.11 Outcome và deviation engine
@@ -374,10 +375,10 @@ Ví dụ dưới đây là báo cáo của instance B ở Hình C11-4, rút gọ
 ```json
 {
   "schema_version": 1,
-  "instance_id": "pi-4321f0659171-42",
+  "instance_id": "pi-836107c15578-42",
   "variant": "4g/1a",
   "content_rev": "8c1f2ab",
-  "manifest_id": "mf-dffc48baa107",
+  "manifest_id": "mf-a367cd6467a8",
   "outcome": "failure::gtpv2.CreateSessionResponse:73",
   "summary": {
     "by_type": {"error_cause": 1, "missing_step": 1, "retransmission": 1, "latency": 1},
