@@ -1,12 +1,12 @@
 # Checklist of the trace, for the tests of the dissection engine (R0-08).
-# A draft until a person reads the trace and confirms it. Then set status,
-# confirmed_by and confirmed_on. See docs/test/TST-PSIM-002.
+# See docs/test/TST-PSIM-002. After a change, set status to draft again, until
+# a person confirms the new content.
 schema_version: 1
 trace: lab-4g-3a.pcapng
-status: draft
+status: confirmed
 prepared_by: Author Agent (Claude)
-confirmed_by: null
-confirmed_on: null
+confirmed_by: Platform Architect (Hoan)
+confirmed_on: "2026-12-28"
 frames: 410
 # "several": frames with two or more PDUs, and their number.
 protocols:
