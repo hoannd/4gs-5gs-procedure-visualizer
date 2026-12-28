@@ -8,9 +8,9 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Build và đóng gói |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Approved |
-| Date | 2026-12-25 |
+| Date | 2026-12-28 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -25,7 +25,7 @@
 | Depends On | 1_04, 1_05 |
 | Creation Order | 6 of 10 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.1 |
+| Parent Version | 1.8 |
 
 ## Revision History
 
@@ -35,6 +35,7 @@
 | 0.2 | 2026-12-25 | Author Agent (Claude) | Dockerfile hai stage đã chạy thử; digest của image ở `run.json`; quy tắc của `engine_rev`; cách làm gói mang đi | P-05; SAD 0.2 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản khi phê duyệt; nội dung part này không đổi | Owner approval 2026-12-25 | Platform Architect (Hoan) |
 | 1.1 | 2026-12-25 | Author Agent (Claude) | GitHub Actions và bốn pipeline; image `runtime-wireshark` và `psim-proxy`; Dockerfile ở `deploy/images/`; `uv sync --locked`, `pylock.toml`; tag trên release branch | QD-5, QD-7, QD-8, QD-10 | Platform Architect (Hoan) |
+| 1.2 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-009 | Platform Architect (Hoan) |
 
 ---
 

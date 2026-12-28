@@ -8,9 +8,9 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Khung quản trị |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Approved |
-| Date | 2026-12-25 |
+| Date | 2026-12-28 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -21,7 +21,7 @@
 | Naming Convention | Long Document Structuring Method v0.1; quy tắc tên file ở `0_00_Khung_quan_tri.md` |
 | Revision Method | patch-don't-rewrite |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.1 |
+| Parent Version | 1.8 |
 
 **Cách đọc bảng.** Đây là file band-0 của bộ tài liệu. Nó không phải là một part, nên không mang khối EXT-PART và không có số trong mục lục.
 
@@ -33,6 +33,7 @@
 | 0.2 | 2026-12-25 | Author Agent (Claude) | Cập nhật quy ước số hiệu, decision log với D-1 đến D-7, phép kiểm và ID registry | D-1 đến D-7 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Ghi lần phê duyệt vào decision log, Bảng 0-1, Bảng 0-3 và Bảng 0-5 | Owner approval 2026-12-25 | Platform Architect (Hoan) |
 | 1.1 | 2026-12-25 | Author Agent (Claude) | Thêm QD-1 đến QD-13 vào decision log, dòng 1.1 vào Bảng 0-5; cập nhật Bảng 0-1 và Bảng 0-3 | QD-1 đến QD-13 | Platform Architect (Hoan) |
+| 1.2 | 2026-12-28 | Author Agent (Claude) | Thêm dòng ADR-9 vào decision log, dòng 1.2 vào Bảng 0-5; cập nhật Bảng 0-1 và Bảng 0-3 | ADR-PSIM-009 | Platform Architect (Hoan) |
 
 ---
 
@@ -56,12 +57,12 @@ Bảng 0-1 liệt kê các trường front matter. Cách đọc: cột cuối ch
 |---|---|---|
 | Document ID | IMP-PSIM-001 | Giống nhau; Anh đã duyệt ở điểm I-1 |
 | Document Class | Plan | Giống nhau |
-| Version, Status | 1.1, Approved | Giống nhau; cả bộ có một phiên bản, theo PROP-FM-001 §7.4 |
+| Version, Status | 1.2, Approved | Giống nhau; cả bộ có một phiên bản, theo PROP-FM-001 §7.4 |
 | Part | Vị trí đọc, dạng n of 10 | Đổi theo file |
 | Sections In This Part | Dải mục của file | Đổi theo file |
 | Depends On | Các part phải viết trước, ghi bằng mã file | Đổi theo file |
 | Creation Order | Thứ tự viết, dạng n of 10 | Đổi theo file |
-| Parent Document, Parent Version | SAD-PSIM-001, 1.1 | Giống nhau; khối EXT-LINEAGE |
+| Parent Document, Parent Version | SAD-PSIM-001, 1.8 | Giống nhau; khối EXT-LINEAGE |
 | Revision History | Bản đầy đủ ở `1_00_Tom_tat.md`; file khác giữ dòng của riêng mình | Theo PROP-FM-001 §7.4 và §15.4 |
 
 Theo Bảng 0-1, một part chỉ khác part khác ở bốn trường EXT-PART. Khối EXT-LINEAGE là điểm mới so với SAD: nó ghi rằng bản 0.2 của plan được viết theo SAD-PSIM-001 v0.2.
@@ -98,18 +99,18 @@ Bảng 0-3 liệt kê mười part theo thứ tự đọc. Cách đọc: cột P
 
 | Part | File | Mục | Depends On | Creation Order | Trạng thái |
 |---|---|---|---|---|---|
-| 1 of 10 | `1_00_Tom_tat.md` | Tóm tắt, Mục lục, Cách đọc bộ file | Tất cả part khác | 10 of 10 | Bản 1.1, đã duyệt |
-| 2 of 10 | `1_01_Muc_dich_pham_vi.md` | §1.1 đến §1.4 | — *(part nền)* | 1 of 10 | Bản 1.1, đã duyệt |
-| 3 of 10 | `1_02_Cau_truc_monorepo.md` | §2.1 đến §2.4 | 1_01 | 2 of 10 | Bản 1.1, đã duyệt |
-| 4 of 10 | `1_03_Claude_Code.md` | §3.1 đến §3.10 | 1_02 | 3 of 10 | Bản 1.1, đã duyệt |
-| 5 of 10 | `1_04_Moi_truong_phat_trien.md` | §4.1 đến §4.5 | 1_02, 1_03 | 4 of 10 | Bản 1.1, đã duyệt |
-| 6 of 10 | `1_05_Thu_tu_implement.md` | §5.1 đến §5.6 | 1_02, 1_04 | 5 of 10 | Bản 1.1, đã duyệt |
-| 7 of 10 | `1_06_Build_va_dong_goi.md` | §6.1 đến §7.3 | 1_04, 1_05 | 6 of 10 | Bản 1.1, đã duyệt |
-| 8 of 10 | `1_08_Trien_khai.md` | §8.1 đến §8.6 | 1_06 | 7 of 10 | Bản 1.1, đã duyệt |
-| 9 of 10 | `1_09_Thu_thap_trace.md` | §9.1 đến §9.8 | 1_05 | 8 of 10 | Bản 1.1, đã duyệt |
-| 10 of 10 | `1_10_Kiem_rui_ro_buoc_tiep_theo.md` | §10 đến §12, và Phụ lục A | Các part từ 1_01 đến 1_09 | 9 of 10 | Bản 1.1, đã duyệt |
+| 1 of 10 | `1_00_Tom_tat.md` | Tóm tắt, Mục lục, Cách đọc bộ file | Tất cả part khác | 10 of 10 | Bản 1.2, đã duyệt |
+| 2 of 10 | `1_01_Muc_dich_pham_vi.md` | §1.1 đến §1.4 | — *(part nền)* | 1 of 10 | Bản 1.2, đã duyệt |
+| 3 of 10 | `1_02_Cau_truc_monorepo.md` | §2.1 đến §2.4 | 1_01 | 2 of 10 | Bản 1.2, đã duyệt |
+| 4 of 10 | `1_03_Claude_Code.md` | §3.1 đến §3.10 | 1_02 | 3 of 10 | Bản 1.2, đã duyệt |
+| 5 of 10 | `1_04_Moi_truong_phat_trien.md` | §4.1 đến §4.5 | 1_02, 1_03 | 4 of 10 | Bản 1.2, đã duyệt |
+| 6 of 10 | `1_05_Thu_tu_implement.md` | §5.1 đến §5.6 | 1_02, 1_04 | 5 of 10 | Bản 1.2, đã duyệt |
+| 7 of 10 | `1_06_Build_va_dong_goi.md` | §6.1 đến §7.3 | 1_04, 1_05 | 6 of 10 | Bản 1.2, đã duyệt |
+| 8 of 10 | `1_08_Trien_khai.md` | §8.1 đến §8.6 | 1_06 | 7 of 10 | Bản 1.2, đã duyệt |
+| 9 of 10 | `1_09_Thu_thap_trace.md` | §9.1 đến §9.8 | 1_05 | 8 of 10 | Bản 1.2, đã duyệt |
+| 10 of 10 | `1_10_Kiem_rui_ro_buoc_tiep_theo.md` | §10 đến §12, và Phụ lục A | Các part từ 1_01 đến 1_09 | 9 of 10 | Bản 1.2, đã duyệt |
 
-Theo Bảng 0-3, part đọc đầu tiên là part viết cuối cùng. Mọi part đã được duyệt ở bản 1.0 và bản 1.1; khi Anh sửa một điểm, tôi patch đúng part đó và thêm một dòng vào Revision History của nó.
+Theo Bảng 0-3, part đọc đầu tiên là part viết cuối cùng. Mọi part đã được duyệt ở bản 1.0, bản 1.1 và bản 1.2; khi Anh sửa một điểm, tôi patch đúng part đó và thêm một dòng vào Revision History của nó.
 
 ## 5. Decision log
 
@@ -141,6 +142,7 @@ Bảng 0-4 liệt kê các quyết định Anh đã chốt mà plan dựa vào t
 | D-7 | Viết work package của R1 ở cuối R0, trước cổng G0 | R0-18 ở Bảng 14 |
 | I-1 đến I-16 | Duyệt cột "Đề xuất" của Bảng 31; ở I-7, kho Git là GitHub `hoannd/4gs-5gs-procedure-visualizer` | Bảng 31 |
 | QD-1 đến QD-13 | Duyệt đề xuất cho mười ba chỗ lệch với quy ước, ở Bảng 2 của PLAN-PSIM-001 | Cả bộ, qua NC-PSIM-001 |
+| ADR-9 | Duyệt cả mười điểm H-1 đến H-10 của ADR-PSIM-009; điểm H-9 đổi cách chạy của `make up` | Mục 4.2 |
 | APR-1 | Duyệt toàn bộ nội dung bản 0.2 của SAD-PSIM-001 và IMP-PSIM-001; phát hành thành bản 1.0 | Cả bộ |
 
 Theo Bảng 0-4, quyết định có ảnh hưởng rộng nhất tới cách dùng Claude Code là X-8. Nó quyết định Claude Code được thấy dữ liệu nào. Trong nhóm mới, D-5 có ảnh hưởng dài nhất: từ đây mọi việc duyệt đều qua một người.
@@ -157,8 +159,9 @@ Bảng 0-5 ghi các phiên bản của cả bộ. Cách đọc: mỗi phiên b�
 | 0.2 | 2026-12-25 | Bản vá theo báo cáo review: mười sáu phát hiện P-01 đến P-16; đồng bộ với SAD-PSIM-001 v0.2; thêm bốn bảng và một hình | D-1 đến D-7 |
 | 1.0 | 2026-12-25 | Phê duyệt lần đầu. Nội dung plan không đổi so với bản 0.2; chỉ sửa các câu nói về trạng thái duyệt và Bảng 31 | Owner approval 2026-12-25 |
 | 1.1 | 2026-12-25 | Theo NC-PSIM-001: Python 3.14, `test/`, tên nhánh, commit và port, GitHub Actions, thư mục của `docs/` và `deploy/`. Thứ tự và nội dung của work package không đổi | QD-3 đến QD-12 |
+| 1.2 | 2026-12-28 | Theo ADR-PSIM-009: `make up` chạy image và file Compose của `staging`; Hình 5 vẽ lại. Các part khác chỉ đồng bộ phiên bản | ADR-PSIM-009 |
 
-Theo Bảng 0-5, bộ tài liệu có bốn phiên bản. Bản 1.0 là đường gốc để implement. Bản 0.2 đi theo cách patch-don't-rewrite: mọi part đều có đổi nội dung, và mỗi part ghi thay đổi của riêng nó ở Revision History. Bản kế tiếp dự kiến đến từ R0-18, với work package của R1.
+Theo Bảng 0-5, bộ tài liệu có năm phiên bản. Bản 1.0 là đường gốc để implement. Bản 0.2 đi theo cách patch-don't-rewrite: mọi part đều có đổi nội dung, và mỗi part ghi thay đổi của riêng nó ở Revision History. Bản kế tiếp dự kiến đến từ R0-18, với work package của R1.
 
 ## 7. Phép kiểm tuân thủ
 

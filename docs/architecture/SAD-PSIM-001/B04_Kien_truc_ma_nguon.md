@@ -273,7 +273,7 @@ Hình B4-3 vẽ các container và tiến trình con. Cách đọc: khung là co
 ```mermaid
 flowchart TB
   subgraph PX["proxy"]
-    P1["Caddy hoặc Nginx"]
+    P1["Caddy"]
   end
   subgraph AP["api"]
     A1["Uvicorn chạy FastAPI"]

@@ -92,7 +92,7 @@ flowchart TB
   end
   subgraph OPS["Hạ tầng"]
     O1["Docker Compose"]
-    O2["Caddy hoặc Nginx"]
+    O2["Caddy"]
     O3["OIDC với Keycloak"]
   end
   UI --> APP
@@ -151,7 +151,7 @@ Bảng B6-3 liệt kê các third party nằm trong sản phẩm. Cách đọc: 
 | FastAPI, Pydantic, SQLAlchemy, Alembic, Typer, Uvicorn | Khung ứng dụng | MIT hoặc BSD | Thấp |
 | React, Vite, React Router, TanStack, Zustand | Khung giao diện | MIT | Thấp |
 | Keycloak | IdP | Apache-2.0 | Thêm một dịch vụ có trạng thái |
-| Caddy hoặc Nginx | Reverse proxy | Apache-2.0 hoặc BSD | Thấp |
+| Caddy | Reverse proxy | Apache-2.0 | Thấp |
 
 Bảng B6-4 liệt kê các bên không nằm trong sản phẩm nhưng dự án phụ thuộc. Cách đọc: cột "Cách dùng" cho biết ranh giới.
 
