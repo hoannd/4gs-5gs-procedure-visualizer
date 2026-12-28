@@ -1,0 +1,68 @@
+# The 3GPP files that the content is based on (IMP-PSIM-001, section 4.5).
+# The files stay outside the repository, for reasons of copyright.
+# Word files: https://www.3gpp.org/ftp/Specs/archive/, from the zip of the same name.
+# OpenAPI: 3GPP Forge, all/5G_APIs, branch REL-19,
+# commit e4979d6e1d0d181b5a97cc4732855128a1772e64.
+schema_version: 1
+baseline_release: 19
+sources:
+  - doc: TS 23.401
+    version: 19.6.0
+    file: docs/23401-j60.docx
+    sha256: '3e16686f05f70490e8503306c20d9552b60207063338b9474dd742d853860a20'
+    fetched_on: '2026-12-28'
+  - doc: TS 23.502
+    version: 19.10.0
+    file: docs/23502-ja0.docx
+    sha256: '20a70657101ec3ca0a0336c906f45d572d63886e64b83534e053d69005e2c4fb'
+    fetched_on: '2026-12-28'
+  - doc: TS 24.301
+    version: 19.8.0
+    file: docs/24301-j80.docx
+    sha256: '27993ffacf2c193795be35da258fc716c92f8ce38daacf857adbe92c364dd43b'
+    fetched_on: '2026-12-28'
+  - doc: TS 24.501
+    version: 19.9.0
+    file: docs/24501-j90.docx
+    sha256: '5839e0b709ef5dc693d3a30cb8cf57bbeef5d035fc93881f0db4cc1555142406'
+    fetched_on: '2026-12-28'
+  - doc: TS 29.244
+    version: 19.6.0
+    file: docs/29244-j60.docx
+    sha256: '70d69a6bbe25472624251c0efd66a77b20c2bd22557172348f0b8d7357933e10'
+    fetched_on: '2026-12-28'
+  - doc: TS 29.274
+    version: 19.6.0
+    file: docs/29274-j60.docx
+    sha256: 'ac7d1f8345b378846f88e01686d745f8c7011daae1883548ab039dd850cd83a2'
+    fetched_on: '2026-12-28'
+  - doc: TS 29.502
+    version: 19.8.0
+    file: docs/29502-j80.docx
+    sha256: '994b35ffc879450ad40a530bfa73c64a89efb09e83bcd3dbf13449e6e5a723b7'
+    fetched_on: '2026-12-28'
+  - doc: TS 29.502
+    version: 19.8.0
+    file: openapi/TS29502_Nsmf_PDUSession.yaml
+    sha256: '1c01de5877b3d80178971a2b788473ea84a6ed6bd09f0a60cfa4fc96784bc9bf'
+    fetched_on: '2026-12-28'
+  - doc: TS 36.331
+    version: 19.5.0
+    file: docs/36331-j50.docx
+    sha256: 'c15a809f5e571076e160d25c740db4ef4eebeece8849c459c2ff1fb27a2cff65'
+    fetched_on: '2026-12-28'
+  - doc: TS 36.413
+    version: 19.2.0
+    file: docs/36413-j20.docx
+    sha256: 'a4f845161803b1a77659175795c635cf09b6711dd77f11f7f68702b551c07ae7'
+    fetched_on: '2026-12-28'
+  - doc: TS 38.331
+    version: 19.5.0
+    file: docs/38331-j50.docx
+    sha256: 'ff57b29352fa0ea9619068a4ef9b437af31ec19e68124e3a0d959fcc762e5b98'
+    fetched_on: '2026-12-28'
+  - doc: TS 38.413
+    version: 19.4.0
+    file: docs/38413-j40.docx
+    sha256: 'fb2cd9b8c2606da79aa0008faaedcc01ecd1de3ea1595242c35674215c7d66ef'
+    fetched_on: '2026-12-28'

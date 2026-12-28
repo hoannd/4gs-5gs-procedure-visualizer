@@ -8,7 +8,8 @@ Tên và quy ước mã: docs/standards/, file NC-PSIM-001. Chỗ không theo qu
 - IMPORTANT: đầu mỗi phiên cloud, chạy `tools/cloud/setup_cloud_environment.sh` ở gốc repo. Script dựng lại gói Python, hook của Git, Node.js và Docker. Chạy lại được nhiều lần.
 - Đĩa của máy cloud mất sau phiên. Commit và push lên nhánh của issue sau mỗi phần việc chạy được, và trước khi dừng.
 - Trong thread của project, luật quyền và hook ở `.claude/settings.json` KHÔNG có hiệu lực. Tự giữ các luật dưới đây (docs/exceptions/, EXC-013).
-- Không đưa trace thật, key thật hay file spec lên máy cloud.
+- Không đưa trace thật hay key thật lên máy cloud.
+- Kho spec của 3GPP: `cp -r /mnt/project-files/psim-specs/ ~/psim-specs`, rồi `make spec-check`. `README.md` của kho nêu cách đọc một clause.
 
 ## Lệnh
 - `make setup` cài mọi thứ. `make doctor` so bản đang có với bản pin.
