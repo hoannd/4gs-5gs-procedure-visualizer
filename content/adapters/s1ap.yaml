@@ -1,7 +1,6 @@
 # Protocol adapter of S1AP: how the Index pass makes a Message Record from it
-# (SAD-PSIM-001, C.5.2). The standard names are those of table Z3-3. S1 Setup,
-# the E-RAB release and the acknowledge of a cancel are not in that table yet
-# (ADR-PSIM-012). Each field name is one of annex Z.1.
+# (SAD-PSIM-001, C.5.2). The standard names are those of table Z3-3.
+# Each field name is one of annex Z.1.
 adapter: s1ap
 transport: sctp
 detect: s1ap

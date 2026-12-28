@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — JSON Schema |
-| Version | 1.10 |
+| Version | 1.11 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -41,6 +41,7 @@
 | 1.8 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-009 | Platform Architect (Hoan) |
 | 1.9 | 2026-12-28 | Author Agent (Claude) | Mục Z.2.10: hợp đồng của `dissection.yaml` | ADR-PSIM-010 | Platform Architect (Hoan) |
 | 1.10 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-003 | Platform Architect (Hoan) |
+| 1.11 | 2026-12-28 | Author Agent (Claude) | Mục Z.2.3: `parent_frame` và `body_sub`; mục Z.2.7: các trường mới của file adapter, bỏ `json_paths`; Bảng Z2-5 | ADR-PSIM-012 | Platform Architect (Hoan) |
 
 ---
 ## Z.2 JSON Schema
@@ -373,6 +374,7 @@ additionalProperties: false
 properties:
   frame: {type: integer, minimum: 1}
   sub: {type: integer, minimum: 0}
+  parent_frame: {type: integer, minimum: 1}
   parent_sub: {type: [integer, "null"], minimum: 0}
   ts: {type: integer, description: Nano giây từ epoch}
   capture_point: {type: integer, minimum: 0}
@@ -414,6 +416,7 @@ properties:
   dup_of: {type: [string, "null"], pattern: "^[0-9]+\\.[0-9]+$"}
   retrans_of: {type: [string, "null"], pattern: "^[0-9]+\\.[0-9]+$"}
   body_frame: {type: [integer, "null"]}
+  body_sub: {type: integer, minimum: 0}
   len: {type: integer, minimum: 0}
 ```
 
@@ -459,6 +462,8 @@ Ví dụ dưới đây là bản ghi của message ở bước s2 của biến t
 ```
 
 Trong ví dụ, `kind` là `indication`, vì UE Context Release Request không có message trả lời trực tiếp. `cause_class` rỗng, vì cause ở đây là lý do của một yêu cầu, không phải kết quả của một giao dịch. Trường `body_frame` chỉ có giá trị với message của SBI, theo mục C.3.7.
+
+Hai trường `parent_frame` và `body_sub` là tuỳ chọn, và ví dụ không có chúng. `parent_frame` chỉ có mặt khi message chứa bản ghi nằm ở frame khác. `body_sub` chỉ có mặt cùng `body_frame`, và cho biết PDU nào của frame đó có body.
 
 Trường `flags` nhận một tập giá trị đóng. Giá trị `multi_ue` đánh dấu message nói về nhiều UE, theo dòng cuối của Bảng C6-4. Giá trị `unknown_ie` đánh dấu message có IE mà dissector không đọc được tên, theo Bảng C4-7.
 
@@ -1083,6 +1088,17 @@ properties:
             path: {type: string, pattern: "^/"}
             operation: {type: string, pattern: "^[A-Za-z0-9_]+$"}
             ids: {type: array, items: {type: string}}
+      ciphered: {$ref: "#/$defs/typed"}
+      keyless: {$ref: "#/$defs/typed"}
+      parts:
+        type: object
+        required: [field, start, body, last]
+        additionalProperties: false
+        properties:
+          field: {$ref: "#/$defs/field"}
+          start: {type: array, minItems: 1, items: {type: string}}
+          body: {type: array, minItems: 1, items: {type: string}}
+          last: {$ref: "#/$defs/field"}
   ids: {type: object, additionalProperties: {$ref: "#/$defs/id_source"}}
   txn: {type: array, minItems: 1, items: {$ref: "#/$defs/field"}}
   cause:
@@ -1092,18 +1108,24 @@ properties:
     properties:
       fields: {type: array, minItems: 1, items: {$ref: "#/$defs/field"}}
       accept: {type: array, items: {type: string}}
+      names:
+        type: object
+        additionalProperties: false
+        patternProperties:
+          "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$":
+            {type: object, additionalProperties: {type: string}}
   attrs:
     type: object
     additionalProperties:
       oneOf:
         - {$ref: "#/$defs/field"}
         - type: object
-          required: [field, map]
+          required: [field]
           additionalProperties: false
           properties:
             field: {$ref: "#/$defs/field"}
             map: {type: object, additionalProperties: {type: string}}
-  json_paths: {type: array, items: {type: string}}
+            pattern: {type: string, minLength: 1}
   nested:
     type: array
     items:
@@ -1128,6 +1150,7 @@ $defs:
     properties:
       type: {type: string, pattern: "^[a-z0-9-]+\\.[A-Za-z0-9_.]+$"}
       kind: {enum: [request, response, reject, indication]}
+      name: {type: string}
   id_source:
     oneOf:
       - {$ref: "#/$defs/field"}
@@ -1139,7 +1162,19 @@ $defs:
           with: {$ref: "#/$defs/field"}
           role: {type: string}
           role_from: {$ref: "#/$defs/field"}
+          roles: {type: object, additionalProperties: {type: string}}
           occurrence: {type: integer, minimum: 1}
+          pattern: {type: string, minLength: 1}
+          prefix: {type: string}
+          omit: {type: array, items: {type: string}}
+          scope:
+            oneOf:
+              - {enum: [sender, receiver, server]}
+              - type: object
+                required: [node]
+                additionalProperties: false
+                properties:
+                  node: {type: string, pattern: "^[a-z][a-z0-9_]*$"}
 ```
 
 Ví dụ S1AP chỉ dùng một phần của lược đồ. Bảng Z2-5 nêu các phần còn lại và adapter cần chúng. Cách đọc: cột "Dùng ở" dẫn tới dòng của Bảng C5-3 hoặc Bảng C5-4 đã mô tả nhu cầu đó bằng lời.
@@ -1149,15 +1184,24 @@ Ví dụ S1AP chỉ dùng một phần của lược đồ. Bảng Z2-5 nêu cá
 | Phần | Ý nghĩa | Dùng ở |
 |---|---|---|
 | `message.rules` | Luật riêng cho message không có mã loại; được xét trước `types` | NAS-EPS: Service Request nhận ra qua security header loại 12 |
+| `message.types.*.name` | Tên cho người đọc, khi tên chuẩn không tách được thành từ đúng | S1AP: E-RAB; PFCP |
+| `message.ciphered` | Tên của message bị mã hoá | NAS-EPS, NAS-5GS: `nas.ciphered` |
+| `message.keyless` | Tên của message không có field khoá | NGAP trong thân SBI; SBI khi HPACK thiếu |
+| `message.parts` | Cách ghép HEADERS với DATA: field loại frame, giá trị bắt đầu, giá trị của body, và cờ kết thúc | SBI |
 | `message.operations` | Bảng method và path sang tên service operation; `ids` là các tham số trong path thành định danh | SBI, theo Bảng C5-5 |
 | `ids.*.role_from` | Field cho biết vai trò của định danh | GTPv2-C: loại giao diện của F-TEID |
 | `ids.*.occurrence` | Lần xuất hiện thứ mấy của field, khi hai ID dùng chung tên field | X2AP; PFCP: SEID ở header và ở F-SEID |
-| `txn` | Các field tạo thành khoá giao dịch; bỏ trống thì ghép theo cặp ID của UE và mã procedure | GTPv2-C, Diameter, PFCP, SBI |
+| `ids.*.roles` | Tên của các giá trị vai trò | GTPv2-C: loại giao diện 10 thành `s11_mme` |
+| `ids.*.scope` | Đầu đã cấp định danh: bên gửi, bên nhận, bên trả lời, hoặc một loại node | S1AP, NGAP, GTPv2-C, PFCP, SBI |
+| `ids.*.pattern`, `attrs.*.pattern` | Biểu thức chính quy; nhóm đầu tiên là giá trị được lấy | SBI: một thuộc tính JSON, hoặc đoạn cuối của `Location` |
+| `ids.*.prefix` | Chuỗi thêm vào trước giá trị | S1AP, NGAP: `0x` của TEID |
+| `ids.*.omit` | Các giá trị nghĩa là chưa có định danh | GTPv2-C: TEID bằng 0; PFCP: SEID bằng 0 |
+| `txn` | Các field tạo thành khoá giao dịch; bỏ trống thì S5 ghép theo cặp ID của UE và mã procedure | GTPv2-C, Diameter, PFCP, SBI |
 | `cause.accept` | Các giá trị cause được coi là chấp nhận; giá trị khác là từ chối | Mọi giao thức có cause trong response |
+| `cause.names` | Tên của mã cause, theo từng field | S1AP: `20` thành `user-inactivity`; NGAP |
 | `attrs.*.map` | Đổi giá trị số của Wireshark thành tên mà signature dùng, ví dụ `"3": periodic` | NAS-EPS, NAS-5GS |
-| `json_paths` | Các thuộc tính JSON được lấy vào `ids` hoặc `attrs` | SBI |
 
-Theo Bảng Z2-5, mọi điểm riêng mà chương C.5 nêu bằng lời đều có chỗ khai trong file. Không adapter nào cần mã riêng, trừ việc ghép HEADERS với body của SBI, là một phần của Index pass.
+Theo Bảng Z2-5, mọi điểm riêng mà chương C.5 nêu bằng lời đều có chỗ khai trong file. Không adapter nào cần mã riêng. Việc ghép HEADERS với body của SBI cũng chỉ đọc phần `message.parts`. Phần lớn trường của `ids` có chung một mục đích: hai giao thức nói về cùng một thứ thì phải ghi cùng một giá trị.
 
 **Luật liên kết.** Ba luật ở mục C.6.2 khớp với lược đồ này. Mỗi loại luật của Bảng C6-3 là một giá trị của `kind`; hai giá trị cuối là luật kết thúc và luật thay thế.
 

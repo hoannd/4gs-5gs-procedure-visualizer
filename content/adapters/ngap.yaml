@@ -1,7 +1,5 @@
 # Protocol adapter of NGAP (SAD-PSIM-001, C.5.3). The standard names are those
-# of table Z3-5. NG Setup, the modification of a PDU session or of a UE
-# context, suspend, resume and the radio capability are not in that table yet
-# (ADR-PSIM-012). Each field name is one of annex Z.1.
+# of table Z3-5. Each field name is one of annex Z.1.
 adapter: ngap
 transport: [sctp, nested]
 detect: ngap

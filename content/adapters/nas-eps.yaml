@@ -1,6 +1,5 @@
 # Protocol adapter of NAS-EPS (SAD-PSIM-001, C.5.2). The standard names are
-# those of table Z3-3, and more codes of table Z1-8 (ADR-PSIM-012). Each field
-# name is one of annex Z.1.
+# those of table Z3-3. Each field name is one of annex Z.1.
 adapter: nas-eps
 transport: nested
 detect: nas-eps
