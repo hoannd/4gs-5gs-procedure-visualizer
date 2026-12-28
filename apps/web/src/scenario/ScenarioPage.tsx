@@ -1,18 +1,22 @@
 import { useQuery } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
 import { Link, NavLink, useSearchParams } from "react-router";
 
 import { usePublication } from "../data/publication";
+import { isSelectable } from "../render/step";
 import { useTranslation } from "../ui/messages";
 import type { Generation } from "../ui/preferences";
 import { Problem } from "../ui/Problem";
 import { UEStateBadge } from "../ui/UEStateBadge";
+import { DiagramToolbar, type ViewForm } from "./DiagramToolbar";
+import { DiagramView } from "./DiagramView";
+import { EvidenceSummary } from "./EvidenceSummary";
 import {
   type LinkNotice,
   resolveScenarioLink,
   type ScenarioLink,
   type ScenarioView,
 } from "./resolve-link";
-import { isSelectable } from "./step-text";
 import { SpecReferenceText } from "./StepExplanation";
 import { StepList } from "./StepList";
 
@@ -22,10 +26,22 @@ interface ScenarioPageProps {
   screenKey: string;
 }
 
+/** How a person looks at a variant. It is not a part of the link (E.3.6). */
+interface ViewOptions {
+  form: ViewForm;
+  /** The lifelines that the person showed or hid. */
+  visibility: Readonly<Record<string, boolean>>;
+}
+
 export function ScenarioPage(props: ScenarioPageProps) {
   const { messages } = useTranslation();
   const publication = usePublication();
   const [searchParams] = useSearchParams();
+  // The options stay when the person goes to another screen of the variant.
+  const [options, setOptions] = useState<ViewOptions>({
+    form: "diagram",
+    visibility: {},
+  });
   const link: ScenarioLink = {
     variant: `${props.generation}/${props.variantId}`,
     screen: props.screenKey,
@@ -61,6 +77,8 @@ export function ScenarioPage(props: ScenarioPageProps) {
       view={view}
       generation={props.generation}
       stepId={searchParams.get("step")}
+      options={options}
+      onOptionsChange={setOptions}
     />
   );
 }
@@ -69,11 +87,24 @@ interface ScenarioProps {
   view: ScenarioView;
   generation: Generation;
   stepId: string | null;
+  options: ViewOptions;
+  onOptionsChange: (options: ViewOptions) => void;
 }
 
-function Scenario({ view, generation, stepId }: ScenarioProps) {
+function Scenario(props: ScenarioProps) {
+  const { view, generation, stepId, options, onOptionsChange } = props;
   const { messages, pickText } = useTranslation();
-  const { variant, screen, pack, scenarios } = view;
+  const { variant, screen, scenarios } = view;
+  const { form, visibility } = options;
+  const hiddenLifelines = useMemo(
+    () =>
+      new Set(
+        screen.lifelines
+          .filter((item) => !(visibility[item.key] ?? !item.collapsed))
+          .map((item) => item.key),
+      ),
+    [screen, visibility],
+  );
   const selectedStep =
     screen.steps.find((item) => item.id === stepId && isSelectable(item)) ??
     null;
@@ -82,7 +113,7 @@ function Scenario({ view, generation, stepId }: ScenarioProps) {
     notices.push("step-gone");
   }
   return (
-    <article>
+    <article className="scenario">
       <title>{`${variant.variant} ${pickText(variant.title)} · PSIM`}</title>
       <header>
         <p className="variant-key">{variant.variant}</p>
@@ -114,20 +145,40 @@ function Scenario({ view, generation, stepId }: ScenarioProps) {
         </dl>
       </header>
       <Notices notices={notices} />
-      <p className="evidence">
-        {pack
-          ? `${messages.evidence}: ${pack.label ?? pack.pack_id}`
-          : messages.noEvidence}
-      </p>
+      <EvidenceSummary view={view} />
       {variant.screens.length > 1 && <ScreenBar view={view} />}
       <h2>
         {messages.steps}: {pickText(screen.title)}
       </h2>
-      <StepList
-        screen={screen}
-        bindings={view.bindings}
-        selectedStep={selectedStep}
+      <DiagramToolbar
+        form={form}
+        onFormChange={(value) => {
+          onOptionsChange({ ...options, form: value });
+        }}
+        lifelines={screen.lifelines}
+        hiddenLifelines={hiddenLifelines}
+        onVisibilityChange={(keys, isVisible) => {
+          const changes = keys.map((key) => [key, isVisible] as const);
+          onOptionsChange({
+            ...options,
+            visibility: { ...visibility, ...Object.fromEntries(changes) },
+          });
+        }}
       />
+      {form === "diagram" ? (
+        <DiagramView
+          view={view}
+          generation={generation}
+          hiddenLifelines={hiddenLifelines}
+          selectedStep={selectedStep}
+        />
+      ) : (
+        <StepList
+          screen={screen}
+          bindings={view.bindings}
+          selectedStep={selectedStep}
+        />
+      )}
     </article>
   );
 }

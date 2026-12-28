@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Kiến trúc mã nguồn |
-| Version | 1.4 |
+| Version | 1.5 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -35,6 +35,7 @@
 | 1.2 | 2026-12-25 | Author Agent (Claude) | Port dùng chung ở `psim_core/ports/`: cột mới ở Bảng B4-2, Bảng B4-3 và cây thư mục; ví dụ mã theo hai method mới | ADR-PSIM-001 | Platform Architect (Hoan) |
 | 1.3 | 2026-12-28 | Author Agent (Claude) | Port thứ mười bốn, `ForRetrievingContentSources`, ở Bảng B4-2 | ADR-PSIM-005 | Platform Architect (Hoan) |
 | 1.4 | 2026-12-28 | Author Agent (Claude) | Lớp `psim_core.pipeline` ở cây thư mục và Bảng B4-3; file báo cáo là dấu hiệu stage đã xong, ở mục B.4.5 | ADR-PSIM-004 | Platform Architect (Hoan) |
+| 1.5 | 2026-12-28 | Author Agent (Claude) | Port thứ mười lăm và mười sáu, `ForMergingCaptures` và `ForDecodingProbeFrames`, ở Bảng B4-2 | ADR-PSIM-007 | Platform Architect (Hoan) |
 
 ---
 ## B.4 Kiến trúc mã nguồn
@@ -142,6 +143,8 @@ Bảng B4-2 liệt kê các outbound port. Cách đọc: cột "Adapter mặc đ
 | `ForStoringTraces` | Lưu và đọc file trace theo `trace_id` | Hệ thống file | Kho S3 tương thích | Chung |
 | `ForStoringKeys` | Lưu và cấp key cho stage Decipher | File mã hoá | Kho bí mật của tổ chức | Chung |
 | `ForStoringArtifacts` | Lưu Evidence Pack và file đã build | Hệ thống file | Kho S3 tương thích | Chung |
+| `ForMergingCaptures` | Kiểm file tải lên, lọc user plane, gộp file, và đọc dãy gói để tính `trace_id` | capinfos, tshark, mergecap | — | `intake` |
+| `ForDecodingProbeFrames` | Đọc các field mà Probe cần, theo từng frame | tshark | — | `decoding` |
 | `ForDecodingMessageRecords` | Chạy Index pass | tshark | — | `decoding` |
 | `ForDecodingMessageDetails` | Chạy Detail pass | sharkd | `tshark -T json -x` | `decoding` |
 | `ForDecipheringNASMessages` | Giải mã NAS vào PCAPNG dẫn xuất | CLI `nas-decipher` | — | `decoding` |
@@ -154,7 +157,7 @@ Bảng B4-2 liệt kê các outbound port. Cách đọc: cột "Adapter mặc đ
 | `ForPublishingEvents` | Đẩy sự kiện tiến độ và sự kiện live | LISTEN và NOTIFY của PostgreSQL | Broker riêng | Chung |
 | `ForReadingTime` | Lấy thời gian | Đồng hồ hệ thống | Đồng hồ giả trong kiểm thử | Chung |
 
-Theo Bảng B4-2, mười bốn port che toàn bộ công nghệ bên ngoài. Port `ForRetrievingContentSources` được thêm ở bản 1.3, theo ADR-PSIM-005; mười ba port còn lại có từ bản đầu. Tên port có dạng `For` cộng động từ dạng V-ing cộng danh từ, theo NC-CUDP-003; Bảng 5 của NC-PSIM-001 nối tên của bản 1.0 với tên mới, và nêu tên của từng adapter. Tên khái niệm như Trace Vault, Key Store và Message Index không đổi. Port `ForReadingTime` có vẻ thừa, nhưng nó làm cho kiểm thử của các luật về timer và timeout chạy được mà không phải chờ.
+Theo Bảng B4-2, mười sáu port che toàn bộ công nghệ bên ngoài. Port `ForRetrievingContentSources` được thêm ở bản 1.3, theo ADR-PSIM-005. Hai port `ForMergingCaptures` và `ForDecodingProbeFrames` được thêm ở bản 1.5, theo ADR-PSIM-007. Mười ba port còn lại có từ bản đầu. Tên port có dạng `For` cộng động từ dạng V-ing cộng danh từ, theo NC-CUDP-003; Bảng 5 của NC-PSIM-001 nối tên của bản 1.0 với tên mới, và nêu tên của từng adapter. Tên khái niệm như Trace Vault, Key Store và Message Index không đổi. Port `ForReadingTime` có vẻ thừa, nhưng nó làm cho kiểm thử của các luật về timer và timeout chạy được mà không phải chờ.
 
 Chín port ở cột "Chung" được nhiều context dùng, nên chúng nằm ở `psim_core/ports/`. Nếu đặt chúng trong một context thì context khác phải import context đó, trái với Bảng B4-3. Lý do và các phương án đã xét nằm ở ADR-PSIM-001, điểm P-1.
 

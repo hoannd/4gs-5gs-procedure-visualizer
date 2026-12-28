@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Quy trình biên soạn |
-| Version | 1.4 |
+| Version | 1.5 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -35,6 +35,7 @@
 | 1.2 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-001 | Platform Architect (Hoan) |
 | 1.3 | 2026-12-28 | Author Agent (Claude) | Mục D.6.1: xem thử bằng Mermaid cho tới khi có renderer | ADR-PSIM-005 | Platform Architect (Hoan) |
 | 1.4 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-004 | Platform Architect (Hoan) |
+| 1.5 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-007 | Platform Architect (Hoan) |
 
 ---
 ## D.6 Quy trình biên soạn và kiểm duyệt nội dung

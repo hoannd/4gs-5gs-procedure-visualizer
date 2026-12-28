@@ -28,6 +28,15 @@ main {
   padding: 1.5rem 1rem 4rem;
 }
 
+/* A diagram needs more width than text. */
+main:has(.scenario) {
+  max-width: 84rem;
+}
+
+.scenario > header {
+  max-width: 62rem;
+}
+
 main:focus {
   outline: none;
 }
@@ -188,22 +197,6 @@ article > header > .variant-key {
   border-radius: 50%;
 }
 
-.ue-state-symbol[data-color="state-off"] {
-  color: var(--state-off);
-}
-
-.ue-state-symbol[data-color="state-connected"] {
-  color: var(--state-connected);
-}
-
-.ue-state-symbol[data-color="state-idle"] {
-  color: var(--state-idle);
-}
-
-.ue-state-symbol[data-color="state-inactive"] {
-  color: var(--state-inactive);
-}
-
 .ue-state-symbol[data-shape="dashed_outline"] {
   border-style: dashed;
 }
@@ -322,4 +315,113 @@ article > header > .variant-key {
   .explanation {
     padding-left: 1rem;
   }
+}
+
+/* Diagram */
+.diagram-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.diagram-toolbar button[aria-pressed="true"] {
+  background: var(--selected);
+  font-weight: 600;
+}
+
+.diagram-toolbar button:disabled {
+  color: var(--text-muted);
+}
+
+.diagram-toolbar fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.diagram-toolbar legend {
+  float: left;
+  padding: 0;
+  color: var(--text-muted);
+}
+
+.diagram-toolbar label {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+}
+
+.diagram-layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+/* One box scrolls both ways, so that the names of the lifelines can stick. */
+.diagram {
+  flex: 0 1 auto;
+  max-width: 100%;
+  max-height: 85vh;
+  overflow: auto;
+  scroll-padding: 6rem 1rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+}
+
+.diagram-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface);
+}
+
+.step-panel {
+  flex: 1 1 18rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+}
+
+.step-panel h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+}
+
+.step-panel .explanation {
+  padding: 0;
+  margin-bottom: 0.75rem;
+  border: 0;
+}
+
+.evidence p,
+.evidence ul {
+  margin: 0;
+}
+
+.evidence ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.evidence li {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+}
+
+.evidence span {
+  color: var(--text-muted);
 }

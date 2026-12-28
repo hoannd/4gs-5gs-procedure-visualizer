@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — JSON Schema |
-| Version | 1.4 |
+| Version | 1.5 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -35,6 +35,7 @@
 | 1.2 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-001 | Platform Architect (Hoan) |
 | 1.3 | 2026-12-28 | Author Agent (Claude) | Step của Z.2.1 không nhận trường lạ, thêm `carries_over`; `pack_yaml` và `interfaces_yaml` ở Z.2.10; mục Z.2.12 với hai lược đồ thêm | ADR-PSIM-005 | Platform Architect (Hoan) |
 | 1.4 | 2026-12-28 | Author Agent (Claude) | Định nghĩa `decipher_report` ở mục Z.2.8 | ADR-PSIM-004 | Platform Architect (Hoan) |
+| 1.5 | 2026-12-28 | Author Agent (Claude) | Mục Z.2.10: hợp đồng của `probe.yaml` | ADR-PSIM-007 | Platform Architect (Hoan) |
 
 ---
 ## Z.2 JSON Schema
@@ -1920,6 +1921,8 @@ Bảng Z2-7 nối từng định nghĩa với file của nó. Cách đọc: cộ
 | `verification_yaml` | `verification.yaml`, cạnh các file biến thể | D.6.4 | `step_hash` còn khớp với bước hiện tại |
 | `pack_yaml` | `pack.yaml` của pack lõi | D.1.1 | — |
 | `interfaces_yaml` | `content/adapters/interfaces.yaml` | D.1.4 | Loại node có trong `lifelines.yaml` |
+
+File `content/adapters/probe.yaml` không có dòng ở Bảng Z2-7. Hợp đồng của nó là model `ProbeRules` trong `psim_core.model`, và lệnh build kiểm nó bằng model đó. tshark của bản pin từ chối một tên field không có thật.
 
 Theo Bảng Z2-7, lược đồ chỉ là lớp kiểm đầu. Nó bắt lỗi gõ và lỗi cấu trúc; lỗi tham chiếu và lỗi nghĩa vẫn cần mã, như với file biến thể. Trong `interfaces_yaml`, `between` nêu các cặp loại node mà giao diện nối, không kể chiều; `among` nêu một nhóm loại node mà hai loại bất kỳ nối được với nhau, ví dụ các chức năng trên một bus dịch vụ.
 
