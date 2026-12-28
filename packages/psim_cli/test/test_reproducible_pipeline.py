@@ -7,6 +7,7 @@ pipeline must give equal files for equal answers of the decoders.
 from datetime import timedelta
 from pathlib import Path
 
+from psim_adapters.duckdb_messages_adapter import DuckDBMessagesAdapter
 from psim_adapters.filesystem.filesystem_artifacts_adapter import (
     FilesystemArtifactsAdapter,
 )
@@ -51,7 +52,6 @@ from psim_core.test.fake_message_details_adapter import (
 from psim_core.test.fake_message_records_adapter import (
     FakeMessageRecordsAdapter,
 )
-from psim_core.test.fake_messages_adapter import FakeMessagesAdapter
 from psim_core.test.fake_probe_frames_adapter import FakeProbeFramesAdapter
 from psim_core.test.fake_time_adapter import FakeTimeAdapter
 from psim_core.test.pipeline_samples import INPUTS, TOPOLOGY, build_records
@@ -104,7 +104,7 @@ def _run_stages(data_dir: Path, uploads: list[Path], day: int) -> str:
     )
     RunIndexPassUseCase(
         FakeMessageRecordsAdapter(build_records()),
-        FakeMessagesAdapter(artifacts),
+        DuckDBMessagesAdapter(artifacts),
         entries,
         artifacts,
         recorder,
@@ -166,9 +166,7 @@ def test_given_same_inputs_when_run_twice_then_files_are_equal(
         f"{directory}/topology.json",
         f"{directory}/decipher-report.json",
         f"{directory}/decode-report.json",
-        f"{directory}/index/part-0000.json",
-        f"{directory}/index/part-0001.json",
-        f"{directory}/index/part-0002.json",
+        f"{directory}/index/part-0000.parquet",
         f"{directory}/messages/1532.0.json",
     }
     # The notes of the two runs are different, so the comparison is real.

@@ -1,0 +1,81 @@
+"""Compare content/adapters with the registers of SAD-PSIM-001."""
+
+import re
+import shutil
+from pathlib import Path
+
+import pytest
+
+from psim_adapters.input_files import read_adapter_files, read_decoding_rules
+from psim_core.model.errors import InputDataError
+from psim_core.model.identifiers import compute_files_rev
+from psim_core.test.sad_contract import SAD
+
+CONTENT = Path(__file__).resolve().parents[3] / "content"
+RULES = read_decoding_rules(CONTENT)
+# The work package R1-08 brings the adapters of these protocols.
+LATER = {"x2ap", "xnap"}
+_REGISTER_NAME = re.compile(
+    r"`((?:s1ap|x2ap|ngap|xnap|nas-eps|nas-5gs|gtpv2|pfcp|diameter)"
+    r"\.[A-Za-z0-9.]+)`"
+)
+
+
+def _read_part(name: str) -> str:
+    (path,) = SAD.glob(f"{name}_*.md")
+    return path.read_text(encoding="utf-8")
+
+
+def test_given_registers_of_sad_when_compared_then_names_are_known() -> None:
+    text = _read_part("Z03")
+    names = {
+        name
+        for table in ("Bảng Z3-3", "Bảng Z3-5")
+        for line in text.partition(f"**{table}")[2].splitlines()[2:]
+        if line.startswith("|")
+        for name in _REGISTER_NAME.findall(line.split("|")[1])
+        if name.partition(".")[0] not in LATER
+    }
+    known = {
+        message.type
+        for adapter in RULES.adapters
+        for message in (
+            *(adapter.message.types or {}).values(),
+            *(rule.set for rule in adapter.message.rules),
+        )
+    }
+
+    assert len(names) > 60
+    assert names - known == set()
+
+
+def test_given_fields_of_adapters_when_compared_then_z1_has_them() -> None:
+    catalogue = set(re.findall(r"`([A-Za-z0-9_.-]+)`", _read_part("Z01")))
+
+    missing = {
+        name
+        for names in RULES.list_fields().values()
+        for name in names
+        if name not in catalogue
+    }
+
+    assert missing == set()
+
+
+def test_given_content_when_read_then_revision_covers_each_rule_file() -> None:
+    assert RULES.adapter_rev == compute_files_rev(read_adapter_files(CONTENT))
+    assert {adapter.detect for adapter in RULES.adapters} <= {
+        protocol.name for protocol in RULES.dissection.protocols
+    }
+
+
+def test_given_two_adapters_for_one_protocol_when_read_then_refused(
+    tmp_path: Path,
+) -> None:
+    content = tmp_path / "content"
+    shutil.copytree(CONTENT / "adapters", content / "adapters")
+    copy = content / "adapters" / "copy.yaml"
+    shutil.copy(content / "adapters" / "sbi.yaml", copy)
+
+    with pytest.raises(InputDataError, match="two adapters"):
+        read_decoding_rules(content)

@@ -151,8 +151,8 @@ def _load_yaml(path: Path) -> Any:
 
 def _read_frame_times(trace: Path, checklist: Any) -> dict[int, int]:
     numbers = {m["frame"] for m in checklist["procedure"]["messages"]}
-    command = ("tshark", "-n", "-r", str(trace), "-T", "fields")
-    command += ("-e", "frame.number", "-e", "frame.time_epoch")
+    command = ["tshark", "-n", "-r", str(trace), "-T", "fields"]
+    command += ["-e", "frame.number", "-e", "frame.time_epoch"]
     times = {}
     with open_program(command) as lines:
         for line in lines:
