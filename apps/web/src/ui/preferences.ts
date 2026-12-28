@@ -11,12 +11,19 @@ interface Preferences {
   language: Language;
   /** The generation whose Home was open last. */
   generation: Generation;
+  /** Whether the popup shows the words of the author about the step. */
+  isExplanationOpen: boolean;
 }
 
 /** Only wishes of the person are here, never data of a trace (E.1.3). */
 export const usePreferences = create<Preferences>()(
   persist(
-    (): Preferences => ({ theme: "system", language: "vi", generation: "4g" }),
+    (): Preferences => ({
+      theme: "system",
+      language: "vi",
+      generation: "4g",
+      isExplanationOpen: true,
+    }),
     { name: "psim-preferences", version: 1 },
   ),
 );

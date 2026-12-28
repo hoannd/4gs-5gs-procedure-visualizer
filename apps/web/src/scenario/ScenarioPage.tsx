@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { Link, NavLink, useSearchParams } from "react-router";
 
 import { usePublication } from "../data/publication";
+import { makeStepSearch } from "../popup/popup-link";
 import { isSelectable } from "../render/step";
 import { useTranslation } from "../ui/messages";
 import type { Generation } from "../ui/preferences";
@@ -18,6 +19,7 @@ import {
   type ScenarioView,
 } from "./resolve-link";
 import { SpecReferenceText } from "./StepExplanation";
+import { StepLayout } from "./StepLayout";
 import { StepList } from "./StepList";
 
 interface ScenarioPageProps {
@@ -165,20 +167,22 @@ function Scenario(props: ScenarioProps) {
           });
         }}
       />
-      {form === "diagram" ? (
-        <DiagramView
-          view={view}
-          generation={generation}
-          hiddenLifelines={hiddenLifelines}
-          selectedStep={selectedStep}
-        />
-      ) : (
-        <StepList
-          screen={screen}
-          bindings={view.bindings}
-          selectedStep={selectedStep}
-        />
-      )}
+      <StepLayout view={view} selectedStep={selectedStep}>
+        {form === "diagram" ? (
+          <DiagramView
+            view={view}
+            generation={generation}
+            hiddenLifelines={hiddenLifelines}
+            selectedStep={selectedStep}
+          />
+        ) : (
+          <StepList
+            screen={screen}
+            bindings={view.bindings}
+            selectedStep={selectedStep}
+          />
+        )}
+      </StepLayout>
     </article>
   );
 }
@@ -209,8 +213,6 @@ function ScreenBar({ view }: { view: ScenarioView }) {
   const { messages, pickText } = useTranslation();
   const [searchParams] = useSearchParams();
   // A step belongs to one screen. The pack and the version stay.
-  const search = new URLSearchParams(searchParams);
-  search.delete("step");
   return (
     <nav className="screens" aria-label={messages.screens}>
       {view.variant.screens.map((item, index) => (
@@ -218,7 +220,7 @@ function ScreenBar({ view }: { view: ScenarioView }) {
           key={item.key}
           to={{
             pathname: `/s/${view.variant.variant}/${item.key}`,
-            search: search.toString(),
+            ...makeStepSearch(searchParams, null),
           }}
         >
           {index + 1} {pickText(item.title)}

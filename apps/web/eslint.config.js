@@ -23,7 +23,8 @@ const NO_HTML = [
 /** @type {Record<string, string[]>} */
 const USES = {
   home: ["data", "schema", "ui"],
-  scenario: ["data", "render", "schema", "ui"],
+  scenario: ["data", "popup", "render", "schema", "ui"],
+  popup: ["data", "schema", "ui"],
   data: ["schema"],
   render: ["schema"],
   ui: ["schema"],
@@ -87,6 +88,8 @@ export default defineConfig(
     files: ["src/**/*.{ts,tsx}"],
     extends: [reactHooks.configs.flat["recommended-latest"]],
     rules: {
+      // The build does not use the React Compiler, so TanStack Virtual is safe.
+      "react-hooks/incompatible-library": "off",
       "no-restricted-globals": [
         "error",
         ...["fetch", "XMLHttpRequest", "EventSource", "WebSocket"].map(

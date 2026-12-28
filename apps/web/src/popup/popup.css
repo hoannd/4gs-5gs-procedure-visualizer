@@ -1,0 +1,319 @@
+.popup {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: calc(var(--popup-share) * 1vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  overflow: auto;
+  border: 0;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.popup:modal {
+  width: 100vw;
+}
+
+.popup > * {
+  flex: none;
+}
+
+.popup-header {
+  display: flex;
+  gap: 1rem;
+  align-items: start;
+  justify-content: space-between;
+}
+
+.popup-header h3 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.popup-header h3:focus {
+  outline: none;
+}
+
+.popup-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0 0.75rem;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.popup-facts dt {
+  color: var(--text-muted);
+}
+
+.popup-facts dd {
+  margin: 0;
+}
+
+.popup .protocol {
+  text-transform: uppercase;
+}
+
+.popup .notice,
+.popup .muted {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.popup-explanation {
+  max-height: 11rem;
+  overflow: auto;
+  font-size: 0.875rem;
+}
+
+.popup-explanation summary {
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.popup-explanation .explanation {
+  padding: 0.25rem 0 0;
+  margin: 0;
+  border: 0;
+}
+
+.popup-tabs {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.popup-tabs button {
+  padding: 0.375rem 1rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.popup-tabs button[aria-selected="true"] {
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+
+.popup-tabs button:disabled {
+  color: var(--text-muted);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* The tab scrolls inside. On a low window the whole popup scrolls too. */
+.popup > .popup-panel {
+  display: flex;
+  flex: 1 0 20rem;
+  flex-direction: column;
+  gap: 0.5rem;
+  height: 0;
+}
+
+.popup-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  align-items: center;
+  font-size: 0.875rem;
+}
+
+.popup-tools input {
+  flex: 1;
+  min-width: 12rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+}
+
+.ie-tree,
+.hex-view,
+.hex-strip,
+.spec-tab {
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+}
+
+.ie-tree,
+.hex-view,
+.spec-tab {
+  flex: 1;
+  min-height: 0;
+}
+
+.ie-tree > div,
+.hex-view > div {
+  position: relative;
+}
+
+.ie-row,
+.hex-view .hex-row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  min-width: 100%;
+}
+
+/* Tree of IEs */
+.ie-row {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+  padding-right: 0.5rem;
+  font-size: 0.875rem;
+  white-space: pre;
+  cursor: pointer;
+}
+
+.ie-row:hover {
+  background: var(--phase);
+}
+
+.ie-row[data-match] {
+  background: var(--notice);
+}
+
+.ie-row[aria-selected="true"] {
+  background: var(--selected);
+  font-weight: 600;
+}
+
+.ie-tree:focus-visible .ie-row[data-active] {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.ie-row[data-kind="generated"] .ie-label {
+  font-style: italic;
+}
+
+.ie-toggle {
+  width: 1.25rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.ie-mark {
+  color: var(--packet-unreadable);
+}
+
+.ie-mark[data-mark="key"] {
+  margin-right: 0.25rem;
+  color: var(--accent);
+}
+
+/* Bytes */
+.hex-strip {
+  flex: none;
+  padding: 0.25rem 0;
+}
+
+.hex-row {
+  display: flex;
+  gap: 1rem;
+  padding: 0 0.5rem;
+  font-family: ui-monospace, monospace;
+  font-size: 0.75rem;
+  line-height: 1.375rem;
+  white-space: pre;
+}
+
+.hex-offset {
+  color: var(--text-muted);
+  user-select: none;
+}
+
+.hex-digits {
+  min-width: 48ch;
+}
+
+.hex-digits > span {
+  display: inline-block;
+  width: 3ch;
+  text-align: center;
+}
+
+.hex-view [data-offset] {
+  cursor: pointer;
+}
+
+/* The layers of table E4-3. A later rule covers the earlier ones. */
+[data-offset][data-pdu] {
+  background: var(--phase);
+}
+
+.hex-digits [data-key-ie] {
+  box-shadow: inset 0 -2px var(--accent);
+}
+
+[data-offset][data-masked] {
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent 0 3px,
+    var(--no-packet) 3px 4px
+  );
+}
+
+[data-offset][data-selected] {
+  background-color: var(--accent);
+  color: var(--surface);
+}
+
+.hex-view:focus-visible [data-cursor] {
+  outline: 2px solid var(--notice-border);
+  outline-offset: -1px;
+}
+
+.hex-path {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Spec */
+.spec-tab {
+  padding: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.spec-tab p {
+  margin: 0 0 0.5rem;
+}
+
+.spec-tab table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.spec-tab th,
+.spec-tab td {
+  padding: 0.25rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+  vertical-align: top;
+}
+
+.spec-tab tbody th {
+  min-width: 10rem;
+}
+
+.spec-tab thead th {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.spec-tab [data-key-ie] {
+  background: var(--selected);
+}

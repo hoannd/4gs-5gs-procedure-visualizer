@@ -74,7 +74,9 @@ describe("Viewer on the static files of 4g/3a", () => {
       "aria-current",
       "step",
     );
-    expect(screen.getByText("radioNetwork: user-inactivity")).toBeVisible();
+    expect(
+      await screen.findByText("radioNetwork: user-inactivity"),
+    ).toBeVisible();
 
     await act(() => router.navigate(-1));
     expect(router.state.location.search).toBe("");

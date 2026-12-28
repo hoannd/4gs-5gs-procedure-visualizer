@@ -358,17 +358,49 @@ article > header > .variant-key {
   align-items: center;
 }
 
-.diagram-layout {
+.step-layout {
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;
   align-items: flex-start;
 }
 
+.step-layout > .step-view {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.step-layout > .step-view:has(.steps) {
+  flex: 1 1 30rem;
+}
+
+/* The popup stands at the right of the window. The page keeps the rest. */
+body:has(.step-layout[data-popup]) {
+  padding-right: calc(var(--popup-share) * 1vw);
+}
+
+.popup-divider {
+  position: fixed;
+  top: 0;
+  right: calc(var(--popup-share) * 1vw - 0.3125rem);
+  z-index: 3;
+  width: 0.625rem;
+  height: 100vh;
+  border-inline: 0.1875rem solid transparent;
+  background-color: var(--border);
+  background-clip: padding-box;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.popup-divider:hover,
+.popup-divider:focus-visible {
+  background-color: var(--accent);
+}
+
 /* One box scrolls both ways, so that the names of the lifelines can stick. */
 .diagram {
-  flex: 0 1 auto;
-  max-width: 100%;
   max-height: 85vh;
   overflow: auto;
   scroll-padding: 6rem 1rem 1rem;
@@ -424,4 +456,15 @@ article > header > .variant-key {
 
 .evidence span {
   color: var(--text-muted);
+}
+
+/* The popup covers the page here. */
+@media (width < 60rem) {
+  body:has(.step-layout[data-popup]) {
+    padding-right: 0;
+  }
+
+  .popup-divider {
+    display: none;
+  }
 }
