@@ -16,26 +16,32 @@ from psim_adapters.filesystem.filesystem_traces_adapter import (
 from psim_core.decoding.usecases.decipher_trace_use_case import (
     DecipherTraceUseCase,
 )
+from psim_core.decoding.usecases.probe_trace_use_case import ProbeTraceUseCase
 from psim_core.decoding.usecases.run_detail_pass_use_case import (
     RunDetailPassUseCase,
 )
 from psim_core.decoding.usecases.run_index_pass_use_case import (
     RunIndexPassUseCase,
 )
+from psim_core.intake.usecases.ingest_trace_use_case import (
+    IngestTraceUseCase,
+    UploadedFile,
+)
 from psim_core.model import CorrelationRun, DecodeManifest, RunRecord
 from psim_core.model.artifact_paths import RUN_FILE, get_manifest_directory
+from psim_core.model.identifiers import CapturedFrame
 from psim_core.model.run_records import CorrelationCounts, CorrelationInputs
+from psim_core.model.vocabulary import TraceClass
 from psim_core.pipeline.run_recorder import RunRecorder
 from psim_core.test.catalog_samples import (
     CONTENT,
     CREATED_AT,
-    TRACE,
-    TRACE_ID,
     build_binding,
     build_context,
     build_detection,
     build_instance,
 )
+from psim_core.test.fake_captures_adapter import FakeCapturesAdapter
 from psim_core.test.fake_catalog_entries_adapter import (
     FakeCatalogEntriesAdapter,
 )
@@ -46,24 +52,54 @@ from psim_core.test.fake_message_records_adapter import (
     FakeMessageRecordsAdapter,
 )
 from psim_core.test.fake_messages_adapter import FakeMessagesAdapter
+from psim_core.test.fake_probe_frames_adapter import FakeProbeFramesAdapter
 from psim_core.test.fake_time_adapter import FakeTimeAdapter
 from psim_core.test.pipeline_samples import INPUTS, TOPOLOGY, build_records
+from psim_core.test.probe_samples import RULES, build_frame
 from psim_core.test.reproducibility import list_differences, list_files
 
+MERGED = CapturedFrame(1796117400123456000, 0, 1, 60, b"the packet")
 
-def _run_stages(data_dir: Path, merged: Path, day: int) -> str:
-    """Run S3, S4 and S8. The rows of S5 to S7 come from the samples."""
+
+def _run_stages(data_dir: Path, uploads: list[Path], day: int) -> str:
+    """Run S1 to S4 and S8. The rows of S5 to S7 come from the samples."""
     traces = FilesystemTracesAdapter(data_dir / "vault")
-    traces.store(TRACE_ID, merged, [merged])
     entries = FakeCatalogEntriesAdapter()
-    entries.store_trace(TRACE)
     artifacts = FilesystemArtifactsAdapter(data_dir)
     time = FakeTimeAdapter(CREATED_AT + timedelta(days=day))
     recorder = RunRecorder(artifacts, time, f"image-{day}")
 
+    trace_id = (
+        IngestTraceUseCase(
+            FakeCapturesAdapter(
+                data_dir.parent, {path.name: [MERGED] for path in uploads}
+            ),
+            traces,
+            entries,
+            artifacts,
+            RULES.user_plane,
+        )
+        .execute(
+            [UploadedFile("core", path) for path in uploads], TraceClass.LAB
+        )
+        .identifier
+    )
+    topology = TOPOLOGY.model_copy(update={"trace": trace_id})
+    inputs = INPUTS.model_copy(
+        update={"trace_id": trace_id, "topology_rev": topology.compute_rev()}
+    )
+    ProbeTraceUseCase(
+        FakeProbeFramesAdapter(
+            [build_frame(1, stream=0, fields={"web.type": "1"})]
+        ),
+        traces,
+        artifacts,
+        RULES,
+        INPUTS.tools.wireshark,
+    ).execute(trace_id)
     manifest_id = (
         DecipherTraceUseCase(traces, entries, artifacts, time, recorder)
-        .execute(INPUTS, TOPOLOGY, f"custodian{day}")
+        .execute(inputs, topology, RULES.compute_rev(), f"custodian{day}")
         .identifier
     )
     RunIndexPassUseCase(
@@ -105,19 +141,27 @@ def _store_samples(entries: FakeCatalogEntriesAdapter, manifest_id: str) -> str:
 def test_given_same_inputs_when_run_twice_then_files_are_equal(
     tmp_path: Path,
 ) -> None:
-    merged = tmp_path / "merged.pcapng"
-    merged.write_bytes(b"the packets")
+    uploads = [tmp_path / "a.pcap", tmp_path / "b.pcap"]
+    for path in uploads:
+        path.write_text(path.name)
     first, second = tmp_path / "first", tmp_path / "second"
 
-    manifest_id = _run_stages(first, merged, day=1)
-    assert _run_stages(second, merged, day=2) == manifest_id
+    manifest_id = _run_stages(first, uploads, day=1)
+    # The order in which a person gives the files does not count.
+    assert _run_stages(second, uploads[::-1], day=2) == manifest_id
 
     assert list_differences(first, second) == []
-    directory = get_manifest_directory(TRACE_ID, manifest_id)
+    (evidence,) = (first / "evidence").iterdir()
+    trace_id = evidence.name
+    (probe,) = (evidence / "probe").iterdir()
+    directory = get_manifest_directory(trace_id, manifest_id)
     assert set(list_files(first)) == {
-        f"vault/{TRACE_ID}/merged.pcapng",
-        f"vault/{TRACE_ID}/original/merged.pcapng",
-        f"vault/{TRACE_ID}/derived/{manifest_id}.pcapng",
+        f"vault/{trace_id}/merged.pcapng",
+        f"vault/{trace_id}/original/a.pcap",
+        f"vault/{trace_id}/original/b.pcap",
+        f"evidence/{trace_id}/ingest-report.json",
+        f"evidence/{trace_id}/probe/{probe.name}/probe-report.json",
+        f"vault/{trace_id}/derived/{manifest_id}.pcapng",
         f"{directory}/manifest.json",
         f"{directory}/topology.json",
         f"{directory}/decipher-report.json",

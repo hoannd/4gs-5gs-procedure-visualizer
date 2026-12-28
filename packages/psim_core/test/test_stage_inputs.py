@@ -64,10 +64,33 @@ def test_given_key_log_when_probe_key_computed_then_only_order_is_free() -> (
             trace_id=INPUTS.trace_id,
             wireshark=INPUTS.tools.wireshark,
             key_ids=key_ids,
+            rules_rev="1" * 12,
+            engine_rev=1,
         ).compute_key()
 
     assert build_key("k-1", "k-2") == build_key("k-2", "k-1")
     assert build_key("k-1") != build_key()
+
+
+def test_given_manifest_when_probe_inputs_built_then_only_key_logs_stay() -> (
+    None
+):
+    inputs = ProbeInputs.from_decode_inputs(INPUTS, "1" * 12)
+
+    # The example of the SAD has a KAMF, k-0012, and a key log, k-0013.
+    assert inputs.key_ids == ("k-0013",)
+    assert inputs.wireshark == INPUTS.tools.wireshark
+
+
+@pytest.mark.parametrize("change", [{"rules_rev": "2" * 12}, {"engine_rev": 2}])
+def test_given_other_rules_or_code_when_probe_key_computed_then_other_key(
+    change: dict[str, object],
+) -> None:
+    inputs = ProbeInputs.from_decode_inputs(INPUTS, "1" * 12)
+
+    changed = inputs.model_copy(update=change)
+
+    assert changed.compute_key() != inputs.compute_key()
 
 
 @pytest.mark.parametrize(

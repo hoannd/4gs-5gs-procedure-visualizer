@@ -14,7 +14,10 @@ RUN tar -xzf /tmp/python.tar.gz -C /opt
 # source code is not in the image: a command mounts the repository.
 FROM ${RUNTIME_WIRESHARK_IMAGE} AS dev
 COPY --from=python /opt/python /opt/python
-ENV PATH=/opt/python/bin:$PATH
+# The stage Probe writes this hash into its report (SAD-PSIM-001, Z.2.2).
+ARG WIRESHARK_SHA256
+ENV PATH=/opt/python/bin:$PATH \
+    PSIM_WIRESHARK_SHA256=${WIRESHARK_SHA256}
 RUN python3 --version && tshark --version >/dev/null \
  && useradd --uid 10001 --create-home psim
 USER psim

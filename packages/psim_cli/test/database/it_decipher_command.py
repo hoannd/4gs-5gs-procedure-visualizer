@@ -8,6 +8,9 @@ from pathlib import Path
 
 import pytest
 
+from psim_adapters.filesystem.filesystem_artifacts_adapter import (
+    FilesystemArtifactsAdapter,
+)
 from psim_adapters.filesystem.filesystem_traces_adapter import (
     FilesystemTracesAdapter,
 )
@@ -16,15 +19,28 @@ from psim_adapters.postgres.postgres_catalog_entries_adapter import (
     PostgresCatalogEntriesAdapter,
 )
 from psim_adapters.test.database.temporary_database import create_database
+from psim_cli.input_files import read_input_file
 from psim_core.model import RunRecord
-from psim_core.model.artifact_paths import RUN_FILE, get_manifest_directory
+from psim_core.model.artifact_paths import (
+    RUN_FILE,
+    get_manifest_directory,
+    get_probe_report_path,
+)
+from psim_core.model.probe_rules import PROBE_RULES_FILE, ProbeRules
+from psim_core.model.stage_inputs import ProbeInputs
 from psim_core.test.catalog_samples import TRACE, TRACE_ID
-from psim_core.test.pipeline_samples import INPUTS, PLAIN_MANIFEST, TOPOLOGY
+from psim_core.test.pipeline_samples import (
+    INPUTS,
+    PLAIN_MANIFEST,
+    PROBE_REPORT,
+    TOPOLOGY,
+)
 from psim_core.test.reproducibility import list_differences, list_files
 
 pytestmark = pytest.mark.integration
 
 PSIM = Path(sysconfig.get_path("scripts")) / "psim"
+CONTENT = Path(__file__).resolve().parents[4] / "content"
 MANIFEST_ID = PLAIN_MANIFEST.manifest_id
 
 
@@ -44,6 +60,7 @@ def _run_psim(
             "decipher",
             f"--inputs={directory / 'inputs.json'}",
             f"--topology={directory / 'topology.yaml'}",
+            f"--content-dir={CONTENT}",
         ],
         env={
             **os.environ,
@@ -66,6 +83,12 @@ def _install(directory: Path, data_dir: Path, database_url: str) -> None:
     merged = directory / "merged.pcapng"
     FilesystemTracesAdapter(data_dir / "vault").store(
         TRACE_ID, merged, [merged]
+    )
+    rules = read_input_file(CONTENT / PROBE_RULES_FILE, ProbeRules)
+    inputs = ProbeInputs.from_decode_inputs(INPUTS, rules.compute_rev())
+    report = PROBE_REPORT.model_copy(update={"inputs": inputs})
+    FilesystemArtifactsAdapter(data_dir).store(
+        get_probe_report_path(TRACE_ID, inputs.compute_key()), report.to_json()
     )
 
 
@@ -95,7 +118,7 @@ def test_given_two_installations_when_deciphered_then_files_are_equal(
 
     first, second = inputs / "first", inputs / "second"
     assert list_differences(first, second) == []
-    assert len(list_files(first)) == 6
+    assert len(list_files(first)) == 7
     run_path = first / get_manifest_directory(TRACE_ID, MANIFEST_ID) / RUN_FILE
     record = RunRecord.from_json(run_path.read_bytes())
     assert record.image == "image-first"
