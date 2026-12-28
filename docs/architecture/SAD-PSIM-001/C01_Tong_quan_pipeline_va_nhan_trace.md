@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Pipeline, Decode Manifest, nhận trace |
-| Version | 1.5 |
+| Version | 1.6 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -36,6 +36,7 @@
 | 1.3 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-005 | Platform Architect (Hoan) |
 | 1.4 | 2026-12-28 | Author Agent (Claude) | Bảng C1-1: S3 ghi `decipher-report.json`, S4 ghi `decode-report.json`; mục C.1.4 nêu file này, nội dung của `run.json` và đầu vào của `psim decipher` | ADR-PSIM-004 | Platform Architect (Hoan) |
 | 1.5 | 2026-12-28 | Author Agent (Claude) | Bảng C1-1: báo cáo của S1 và S2, S3 đọc báo cáo Probe; Bảng C1-2: khoá của S1 và S2; Bảng C2-1: bước 4 thuộc S2; mục C.2.1 nêu `probe.yaml` và file có key | ADR-PSIM-007 | Platform Architect (Hoan) |
+| 1.6 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-006 | Platform Architect (Hoan) |
 
 ---
 ## C.1 Tổng quan pipeline và Decode Manifest
