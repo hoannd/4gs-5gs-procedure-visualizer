@@ -144,12 +144,10 @@ lab-evidence: ## Publish the packs of the lab traces, option APPROVED_BY=<name>
 	  python3 tools/evidence/publish_lab_evidence.py $(LAB_TRACES) \
 	  --data-dir $(LAB_DATA_DIR) --approved-by "$(APPROVED_BY)" \
 	  --content-rev "$$(basename $(LAB_DATA_DIR)/publish/scenario/*)"
-	$(MAKE) lab-site
+	$(MAKE) web-pointers WEB_CONTENT=content WEB_DATA_DIR=$(LAB_DATA_DIR)
 
-.PHONY: lab-site
-lab-site: WEB_CONTENT := content
-lab-site: WEB_DATA_DIR := $(LAB_DATA_DIR)
-lab-site:
+.PHONY: web-pointers
+web-pointers:
 	$(BUILD_SITE)
 
 .PHONY: web-setup
@@ -159,7 +157,7 @@ web-setup: ## Install the locked JavaScript packages
 .PHONY: web-data
 web-data:
 	$(MAKE) content-build CONTENT=$(WEB_CONTENT) PSIM_DATA_DIR=$(WEB_DATA_DIR)
-	$(BUILD_SITE)
+	$(MAKE) web-pointers
 
 .PHONY: web-types
 web-types: ## Write the TypeScript types from `schemas/`

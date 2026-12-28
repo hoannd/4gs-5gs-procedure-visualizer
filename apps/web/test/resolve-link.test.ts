@@ -55,6 +55,24 @@ describe("choosePack", () => {
     );
   });
 
+  it("given only raw packs, then the published default opens", () => {
+    const raw = { privacy_profile: "raw" } as const;
+    const packs = {
+      default: NEW,
+      packs: [makePack(OLD, raw), makePack(NEW, raw)],
+    };
+
+    expect(choosePack(packs, null).pack?.pack_id).toBe(NEW);
+    expect(choosePack(packs, NEW)).toMatchObject({
+      pack: { pack_id: NEW },
+      notice: null,
+    });
+    expect(choosePack(packs, OLD)).toMatchObject({
+      pack: { pack_id: NEW },
+      notice: "pack-raw",
+    });
+  });
+
   it("given no evidence, then there is no pack", () => {
     expect(choosePack(undefined, null)).toEqual({ pack: null, notice: null });
   });
