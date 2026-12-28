@@ -27,6 +27,7 @@ class SpecIEAttributes(Contract):
     criticality: Omittable[Literal["reject", "ignore", "notify"]] = None
     json_type: Omittable[str] = None
     instance: Omittable[_Integer] = None
+    ie_type: Omittable[_Integer] = None
 
 
 class SpecIE(Contract):

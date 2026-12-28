@@ -3,10 +3,10 @@
 # a person confirms the new content.
 schema_version: 1
 trace: lab-5g-3a.pcapng
-status: draft
+status: confirmed
 prepared_by: Author Agent (Claude)
-confirmed_by: null
-confirmed_on: null
+confirmed_by: Platform Architect (Hoan)
+confirmed_on: "2026-12-28"
 frames: 867
 # "several": frames with two or more PDUs, and their number.
 protocols:

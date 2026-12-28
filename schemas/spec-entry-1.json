@@ -128,6 +128,9 @@
         },
         "instance": {
           "type": "integer"
+        },
+        "ie_type": {
+          "type": "integer"
         }
       },
       "title": "SpecIEAttributes",

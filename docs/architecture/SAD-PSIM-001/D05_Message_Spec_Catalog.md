@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Message Spec Catalog |
-| Version | 1.13 |
+| Version | 1.14 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -44,6 +44,7 @@
 | 1.11 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-012 | Platform Architect (Hoan) |
 | 1.12 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-008 | Platform Architect (Hoan) |
 | 1.13 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-013, T-1 | Platform Architect (Hoan) |
+| 1.14 | 2026-12-28 | Author Agent (Claude) | Bảng D5-6: khoá ghép `attrs.ie_type`; đầu khoá của RRC | ADR-PSIM-013 | Platform Architect (Hoan) |
 
 ---
 ## D.5 Message Spec Catalog
@@ -232,6 +233,8 @@ Theo Bảng D5-5, bước 5 nối catalog với Scenario Pack. Đây là mặt c
 
 Trong R0 chưa có bộ sinh. Người soạn viết từng Spec Entry bằng tay ở `content/spec-catalog/entries/<spec_key>.yaml`, với `source.kind` là `manual`. Lệnh `psim spec build` khi đó chỉ làm bước 5 và bước 7 của Bảng D5-5. Các bước còn lại có từ R1.
 
+Khoá của message RRC có đầu là `lte-rrc.` cho TS 36.331 và `nr-rrc.` cho TS 38.331. Một đầu chung không dùng được, vì có tên message nằm ở cả hai spec, ví dụ SecurityModeCommand.
+
 Ba quy tắc của pipeline:
 
 - **File khai nguồn là dữ liệu.** Một file ở `content/spec-catalog/` ghi, cho mỗi tài liệu, số TS, phiên bản chính xác và hash mong đợi. Đổi release là đổi file này và chạy lại.
@@ -253,8 +256,8 @@ Khó khăn là hai phía dùng hai bộ tên. Spec gọi IE là "MME UE S1AP ID"
 | Họ | Khoá ghép trong cây giải mã | Khoá tương ứng trong Spec Entry |
 |---|---|---|
 | S1AP, NGAP, X2AP, XnAP | Giá trị của field `id` trong node của từng IE, ví dụ `s1ap.id` và `ngap.id` | `attrs.ie_id` |
-| GTPv2-C | `gtpv2.ie_type` và `gtpv2.instance` | `type` và `attrs.instance` |
-| PFCP | `pfcp.ie_type` | `type` |
+| GTPv2-C | `gtpv2.ie_type` và `gtpv2.instance` | `attrs.ie_type` và `attrs.instance` |
+| PFCP | `pfcp.ie_type` | `attrs.ie_type` |
 | Diameter | `diameter.avp.code` và `diameter.avp.vendorId` | Mã AVP trong `type` |
 | NAS, IE tuỳ chọn | Giá trị của field element ID, ví dụ `nas-eps.emm.elem_id` và `nas-5gs.mm.elem_id` | `attrs.iei` |
 | NAS, IE bắt buộc | Thứ tự trong message | Thứ tự trong `ies` |

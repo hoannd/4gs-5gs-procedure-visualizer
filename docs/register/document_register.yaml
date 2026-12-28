@@ -7,7 +7,7 @@
   document_class: Design
   id_state: Issued
   document_status: Approved
-  current_version: "1.13"
+  current_version: "1.14"
   owner: Platform Architect
   location: docs/architecture/SAD-PSIM-001/
   parts: 50
@@ -251,10 +251,11 @@
   project: PSIM
   title: Nội dung của biến thể 3a
   document_class: Design
-  id_state: Reserved
-  document_status: Proposed
-  current_version: "0.1"
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
   owner: Platform Architect
-  location: docs/architecture/ADR-PSIM-013_Content_Of_Variant_3a_v0_1.md
+  location: docs/architecture/ADR-PSIM-013_Content_Of_Variant_3a_v1_0.md
   legacy: false
   reserved_on: 2026-12-28
+  issued_on: 2026-12-28

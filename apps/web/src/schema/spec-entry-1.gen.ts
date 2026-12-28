@@ -49,6 +49,7 @@ export interface SpecIEAttributes {
   criticality?: "reject" | "ignore" | "notify";
   json_type?: string;
   instance?: number;
+  ie_type?: number;
   [k: string]: unknown;
 }
 /**

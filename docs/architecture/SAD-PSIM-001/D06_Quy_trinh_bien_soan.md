@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Quy trình biên soạn |
-| Version | 1.13 |
+| Version | 1.14 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -44,6 +44,7 @@
 | 1.11 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-012 | Platform Architect (Hoan) |
 | 1.12 | 2026-12-28 | Author Agent (Claude) | Mục D.6.3: ảnh chụp đổi có chủ ý thì được ghi lại trong cùng thay đổi | ADR-PSIM-008 | Platform Architect (Hoan) |
 | 1.13 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-013, T-1 | Platform Architect (Hoan) |
+| 1.14 | 2026-12-28 | Author Agent (Claude) | Mục D.6.4: nghĩa của `verified_by` | ADR-PSIM-013 | Platform Architect (Hoan) |
 
 ---
 ## D.6 Quy trình biên soạn và kiểm duyệt nội dung
@@ -208,6 +209,8 @@ Một tham chiếu được viết ra chưa phải là một tham chiếu đư�
 ```
 
 Trường `step_hash` là 12 ký tự hex đầu của SHA-256 của phần `match` và `spec_ref` của bước, ở dạng JSON chuẩn hoá của mục B.5.6. Giá trị trong ví dụ được tính thật từ bước s3 của file ở mục D.1.8. Trường này do lệnh `psim scenario verify` ghi, không do người gõ. Ngày được viết trong dấu nháy, để thư viện YAML không tự đổi nó sang kiểu ngày. Lược đồ của file nằm ở mục Z.2.10.
+
+Trường `verified_by` ghi bên đã thật sự mở clause. Khi Claude là bên đó, giá trị là `Author Agent (Claude)`, và cờ `reviewed` của Spec Entry giữ `false`. Lời duyệt của admin, theo D-5, là một việc khác và không được ghi ở trường này.
 
 File này không nằm trong lược đồ của biến thể, có chủ ý. Nội dung của một bước và việc ai đã kiểm nó là hai sự kiện khác nhau, đổi vào hai thời điểm khác nhau. Phiên bản chính xác của tài liệu được ghi ở đây, không ở `spec_ref`.
 

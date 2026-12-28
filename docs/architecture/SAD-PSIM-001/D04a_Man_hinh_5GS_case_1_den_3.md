@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Màn hình 5GS, case 1 đến 3 |
-| Version | 1.13 |
+| Version | 1.14 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -44,6 +44,7 @@
 | 1.11 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-012 | Platform Architect (Hoan) |
 | 1.12 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-008 | Platform Architect (Hoan) |
 | 1.13 | 2026-12-28 | Author Agent (Claude) | Bảng D4-8, Hình D4-2 và Bảng D4-9: thứ tự của AN Release theo TS 23.502, clause 4.2.6 | ADR-PSIM-013, T-1 | Platform Architect (Hoan) |
+| 1.14 | 2026-12-28 | Author Agent (Claude) | Bảng D4-1: `multi: true` cho mỗi phiên PDU | ADR-PSIM-013 | Platform Architect (Hoan) |
 
 ---
 ## D.4 Đặc tả màn hình 5GS: 29 biến thể
@@ -72,7 +73,7 @@ Khác biệt lớn nhất là giao diện dịch vụ. Trong 4G, mỗi message c
 | Trạng thái | EMM, ECM, RRC | RM, CM, RRC; thêm RRC_INACTIVE | Step loại `state` dùng khoá của 5GS ở Bảng D1-6 |
 | Số màn hình | 43 | 37 | Registration có hai màn hình thay cho ba của Attach; N2 handover có hai thay cho ba |
 
-Theo Bảng D4-1, ghi chú "x2" là ký hiệu mới của chương này. Nó giữ cho bảng bước ngắn mà không mất thông tin: Content Author tách mỗi dòng "x2" thành hai step khi soạn YAML. Tên chuẩn của hai step theo mục C.5.3: `sbi.<Operation>` và `sbi.<Operation>.response`.
+Theo Bảng D4-1, ghi chú "x2" là ký hiệu mới của chương này. Nó giữ cho bảng bước ngắn mà không mất thông tin: Content Author tách mỗi dòng "x2" thành hai step khi soạn YAML. Tên chuẩn của hai step theo mục C.5.3: `sbi.<Operation>` và `sbi.<Operation>.response`. Khi một UE có nhiều phiên PDU, mỗi phiên có một lượt riêng; các step đó có `multi: true`, và diagram vẫn vẽ một lượt.
 
 Có một hệ quả cho việc giải mã cần nhắc lại ở đây. Các bước trên SBI chỉ có gói đọc được khi SBI không có TLS, hoặc có key log, theo mục C.3.6. Với một trace mạng thật không có key log, mọi dòng `SBI` trong các bảng dưới đây sẽ ở trạng thái CIPHERED hoặc NO_PACKET. Các dòng N1, N2 và N4 không bị ảnh hưởng.
 

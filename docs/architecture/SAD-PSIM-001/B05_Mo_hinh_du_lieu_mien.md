@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Mô hình dữ liệu miền |
-| Version | 1.13 |
+| Version | 1.14 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -44,6 +44,7 @@
 | 1.11 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-012 | Platform Architect (Hoan) |
 | 1.12 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-008 | Platform Architect (Hoan) |
 | 1.13 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-013, T-1 | Platform Architect (Hoan) |
+| 1.14 | 2026-12-28 | Author Agent (Claude) | Dạng của `spec_key` cho RRC | ADR-PSIM-013 | Platform Architect (Hoan) |
 
 ---
 ## B.5 Mô hình dữ liệu miền
@@ -145,7 +146,7 @@ Bảng B5-3 liệt kê các định danh. Cách đọc: cột "Cách sinh" cho b
 | `instance_id` | `pi-<dt12>-<n>`; instance khai bằng tay là `pi-<dt12>-m<n>` | 12 ký tự hex của `detection_rev`, và bộ đếm trong lần phát hiện đó | `pi-836107c15578-204` |
 | `variant_key` | `<thế hệ>/<biến thể>` | Người soạn đặt, theo A.5.1 | `4g/6a` |
 | `step_id` | `<variant_key>/<màn hình>/<bước>` | Người soạn đặt | `4g/6a/completion/s22` |
-| `spec_key` | `<giao thức>.<message>`, cùng dạng với `msg_type` | Sinh khi build Spec Catalog | `gtpv2.ModifyBearerRequest` |
+| `spec_key` | `<giao thức>.<message>`, cùng dạng với `msg_type`; RRC dùng `lte-rrc.` và `nr-rrc.` | Sinh khi build Spec Catalog | `gtpv2.ModifyBearerRequest` |
 | `content_rev` | Mã commit của Git | Từ kho nội dung | `c0ffee1` |
 | `pack_id` | `ep-<trace12>-<n>` | Bộ đếm theo trace | `ep-3f9a0c11d2e7-3` |
 
