@@ -63,7 +63,16 @@ test-tools:
 
 .PHONY: test-database
 test-database: ## Test the migrations, the catalog and the job queue, needs Docker
-	tools/database/run_database_tests.sh
+	tools/database/run_with_database.sh $(UV_RUN) pytest \
+	  packages/psim_adapters/test/database packages/psim_cli/test/database
+
+# The tests see the tshark of the image and the PostgreSQL of the script.
+.PHONY: test-component
+test-component: ## Test the adapters of Wireshark in the image of the worker
+	PSIM_WORKER_IMAGE=$(WORKER_DEV_IMAGE) \
+	  tools/database/run_with_database.sh tools/worker/run_in_worker.sh \
+	  python3 -m pytest -p no:cacheprovider \
+	  packages/psim_adapters/test/worker packages/psim_cli/test/worker
 
 .PHONY: schemas
 schemas: ## Write the JSON Schema files from the domain model
@@ -173,6 +182,7 @@ image-worker-dev: ## Build the image where tshark and sharkd run
 	  --build-arg RUNTIME_WIRESHARK_IMAGE=$(RUNTIME_WIRESHARK_IMAGE) \
 	  --build-arg PYTHON_URL=$(PYTHON_URL) \
 	  --build-arg PYTHON_SHA256=$(PYTHON_SHA256) \
+	  --build-arg WIRESHARK_SHA256=$(WIRESHARK_SHA256) \
 	  deploy/images/psim-worker
 
 # The images of the pinned version do not depend on this one.
@@ -213,7 +223,7 @@ trace-check: ## Compare the lab traces with their sheets and checklists
 # Each of these commands arrives with its work package. Until then it fails,
 # so that nobody takes a missing check for a passed check.
 PENDING := \
-  test-component=R0-08 test-golden=R0-09 images=R0-16 up=R0-16 down=R0-16 e2e=R0-16 \
+  test-golden=R0-09 images=R0-16 up=R0-16 down=R0-16 e2e=R0-16 \
   bundle=R0-15
 PENDING_TARGETS := $(foreach item,$(PENDING),$(firstword $(subst =, ,$(item))))
 

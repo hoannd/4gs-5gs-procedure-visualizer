@@ -192,6 +192,8 @@ jobs:
       - run: make doctor
       - run: make field-check
       - run: make trace-check
+      - run: uv sync --locked
+      - run: make test-component
 
   scan-deps:
     name: scan-deps

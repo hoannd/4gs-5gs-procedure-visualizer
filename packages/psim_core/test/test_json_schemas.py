@@ -36,6 +36,7 @@ ROOTS = [
             "index_json",
         ),
         "run-records-1.json": (
+            "decipher_report",
             "decode_report",
             "run_json",
             "correlation_json",

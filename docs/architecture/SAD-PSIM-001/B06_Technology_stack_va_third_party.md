@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Technology stack và third party |
-| Version | 1.3 |
+| Version | 1.4 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -34,6 +34,7 @@
 | 1.1 | 2026-12-25 | Author Agent (Claude) | Python 3.14; cột port theo tên mới; `NasCodec` không còn, vì pycrate nằm sau port `ForDecipheringNASMessages` | QD-3, QD-9; K-10 | Platform Architect (Hoan) |
 | 1.2 | 2026-12-25 | Author Agent (Claude) | Thêm psycopg vào Bảng B6-2, Bảng B6-3 và mục B.6.4; nêu cách khoá bản Procrastinate | ADR-PSIM-001 | Platform Architect (Hoan) |
 | 1.3 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-005 | Platform Architect (Hoan) |
+| 1.4 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-004 | Platform Architect (Hoan) |
 
 ---
 ## B.6 Technology stack và third party
