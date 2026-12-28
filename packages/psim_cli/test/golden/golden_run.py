@@ -1,7 +1,7 @@
 """Run the pipeline on one golden trace, and compare it with `expected/`.
 
 Table G3-4 of the SAD has the levels of the comparison. This module has the
-levels 1 and 2.
+levels 1 and 2, and `golden_evidence.py` has the others.
 """
 
 import json
