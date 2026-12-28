@@ -64,7 +64,8 @@ test-tools:
 .PHONY: test-database
 test-database: ## Test the migrations, the catalog and the job queue, needs Docker
 	tools/database/run_with_database.sh $(UV_RUN) pytest \
-	  packages/psim_adapters/test/database packages/psim_cli/test/database
+	  packages/psim_adapters/test/database packages/psim_cli/test/database \
+	  apps/worker/test/database
 
 # The tests see the tshark of the image and the PostgreSQL of the script.
 .PHONY: test-component
@@ -77,6 +78,7 @@ test-component: ## Test the adapters of Wireshark in the image of the worker
 .PHONY: schemas
 schemas: ## Write the JSON Schema files from the domain model
 	$(UV_RUN) python tools/schemas/export_schemas.py schemas
+	$(UV_RUN) python tools/schemas/export_openapi.py apps/api/openapi.json
 
 # CONTENT=test/content/example builds the example of the SAD, D.1.8.
 # A build of files without a commit has the suffix -dirty, and a new one

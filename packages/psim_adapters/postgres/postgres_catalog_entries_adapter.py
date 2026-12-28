@@ -6,6 +6,7 @@ from datetime import datetime
 from typing import Final
 
 from sqlalchemy import Connection, Engine, select, update
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import DBAPIError
 
 from psim_adapters.postgres import tables
@@ -46,6 +47,7 @@ from psim_core.model.errors import (
     TemporaryError,
 )
 from psim_core.model.identifiers import parse_message_key
+from psim_core.model.jobs import JobError, JobId, JobOutcome
 from psim_core.model.vocabulary import TraceStatus
 
 # Classes of SQLSTATE that a new try can solve: connection, transaction
@@ -287,6 +289,40 @@ class PostgresCatalogEntriesAdapter:
             read_row(connection, tables.procedure_instance, instance_id)
             keys = connection.scalars(query).all()
         return sorted(keys, key=parse_message_key)
+
+    def store_job_outcome(self, outcome: JobOutcome) -> None:
+        """Keep the outcome of a job. It replaces that of an older run."""
+        error = outcome.error
+        values = {
+            "result": outcome.result,
+            "next_job_id": outcome.next_job_id,
+            "error_code": error and error.code,
+            "error_detail": error and error.detail,
+        }
+        statement = (
+            insert(tables.job_outcome)
+            .values(job_id=outcome.job_id, **values)
+            .on_conflict_do_update(index_elements=["job_id"], set_=values)
+        )
+        with self._begin() as connection:
+            connection.execute(statement)
+
+    def retrieve_job_outcome(self, job_id: JobId) -> JobOutcome:
+        """Return the outcome of the last run of a job."""
+        table = tables.job_outcome
+        query = select(table).where(table.c.job_id == job_id)
+        with self._begin() as connection:
+            row = connection.execute(query).mappings().one_or_none()
+        if row is None:
+            raise NotFoundError(f"the catalog has no outcome of job {job_id}")
+        return JobOutcome(
+            job_id=job_id,
+            result=row["result"],
+            next_job_id=row["next_job_id"],
+            error=None
+            if row["error_code"] is None
+            else JobError(code=row["error_code"], detail=row["error_detail"]),
+        )
 
     @contextmanager
     def _begin(self) -> Iterator[Connection]:

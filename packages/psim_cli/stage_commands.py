@@ -8,15 +8,15 @@ from typing import Annotated, Final
 
 import typer
 
-from psim_cli.content_options import (
-    DEFAULT_CONTENT_DIRECTORY,
-    ContentDirectory,
-)
-from psim_cli.input_files import read_input_file
-from psim_cli.pipeline_factory import (
+from psim_adapters.input_files import read_input_file
+from psim_adapters.pipeline_factory import (
     build_probe_use_case,
     open_decipher_use_case,
     open_ingest_use_case,
+)
+from psim_cli.content_options import (
+    DEFAULT_CONTENT_DIRECTORY,
+    ContentDirectory,
 )
 from psim_core.intake.usecases.ingest_trace_use_case import UploadedFile
 from psim_core.model import DecodeInputs, TopologyMap

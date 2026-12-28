@@ -26,3 +26,7 @@ class ForQueueingJobs(Protocol):
     def cancel(self, job_id: JobId) -> bool:
         """Cancel a job that did not start. Return False when it started."""
         ...
+
+    def has_worker(self) -> bool:
+        """Tell whether a worker gave a sign of life a short time ago."""
+        ...

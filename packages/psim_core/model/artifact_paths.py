@@ -17,6 +17,9 @@ DECIPHER_REPORT_FILE: Final = "decipher-report.json"
 DECODE_REPORT_FILE: Final = "decode-report.json"
 RUN_FILE: Final = "run.json"
 
+# Waiting directory for uploads: the API writes, and S1 reads (B.4.4).
+UPLOADS_DIRECTORY: Final = PurePosixPath("vault", "incoming")
+
 
 def get_ingest_report_path(trace_id: str) -> PurePosixPath:
     """Return the file with the result of S1."""

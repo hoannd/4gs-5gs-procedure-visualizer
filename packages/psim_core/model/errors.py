@@ -12,10 +12,14 @@ class PsimError(Exception):
 
     # How often a job may try again after this error.
     retry_limit: ClassVar[int] = 0
+    # Stable name for programs. A client of the API reads it (B.7.6).
+    code: ClassVar[str] = "internal.error"
 
 
 class InputDataError(PsimError):
     """Data from outside is not valid. A new try gives the same result."""
+
+    code: ClassVar[str] = "input.invalid"
 
 
 class CanonicalJSONError(InputDataError, ValueError):
@@ -25,22 +29,30 @@ class CanonicalJSONError(InputDataError, ValueError):
 class NotFoundError(PsimError):
     """An object with this identifier does not exist."""
 
+    code: ClassVar[str] = "resource.not_found"
+
 
 class ConflictError(PsimError):
     """New data does not agree with the immutable data in a store."""
+
+    code: ClassVar[str] = "resource.conflict"
 
 
 class TemporaryError(PsimError):
     """A resource is missing for a short time, such as a connection."""
 
     retry_limit: ClassVar[int] = 3
+    code: ClassVar[str] = "storage.unavailable"
 
 
 class ToolError(PsimError):
     """An external program failed or gave no answer."""
 
     retry_limit: ClassVar[int] = 1
+    code: ClassVar[str] = "tool.failed"
 
 
 class IdentityError(PsimError):
     """A token is not valid, so the user is unknown."""
+
+    code: ClassVar[str] = "auth.required"

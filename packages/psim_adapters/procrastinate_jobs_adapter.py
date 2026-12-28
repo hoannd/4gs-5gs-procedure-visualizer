@@ -14,6 +14,13 @@ from psim_core.model.vocabulary import JobState
 
 # The worker registers its handler under this name.
 RUN_STAGE_TASK: Final = "psim.run_stage"
+# A worker writes its heartbeat each 10 seconds.
+WORKER_TIMEOUT_SECONDS: Final = 30
+
+_LIVE_WORKERS: Final = (
+    "SELECT count(*) AS count FROM procrastinate_workers "
+    "WHERE last_heartbeat > now() - make_interval(secs => %(seconds)s)"
+)
 
 _STATES: Final = {
     Status.TODO: JobState.QUEUED,
@@ -30,7 +37,8 @@ class ProcrastinateJobsAdapter:
     """Adapter of ForQueueingJobs.
 
     The lock of a job is its trace. Procrastinate never runs two jobs with
-    the same lock at the same time, and starts them in order.
+    the same lock at the same time, and starts them in order. The trace of S1
+    is not known yet, so all jobs of S1 have one lock.
     """
 
     def __init__(self, app: procrastinate.App) -> None:
@@ -40,7 +48,7 @@ class ProcrastinateJobsAdapter:
     def enqueue(self, request: JobRequest) -> JobId:
         """Add a job. It runs after the older jobs of the same trace."""
         task = self._app.configure_task(
-            RUN_STAGE_TASK, allow_unknown=True, lock=request.trace_id
+            RUN_STAGE_TASK, allow_unknown=True, lock=_get_lock(request)
         )
         with _convert_errors():
             return JobId(task.defer(request=request.model_dump(mode="json")))
@@ -62,6 +70,26 @@ class ProcrastinateJobsAdapter:
         """Cancel a job that did not start. Return False when it started."""
         with _convert_errors():
             return self._app.job_manager.cancel_job_by_id(job_id)
+
+    def has_worker(self) -> bool:
+        """Tell whether a worker gave a sign of life a short time ago."""
+        with _convert_errors():
+            row = self._app.connector.get_sync_connector().execute_query_one(
+                _LIVE_WORKERS, seconds=WORKER_TIMEOUT_SECONDS
+            )
+        return bool(row["count"])
+
+
+@contextmanager
+def open_jobs_adapter(database_url: str) -> Iterator[ProcrastinateJobsAdapter]:
+    """Give the queue, and close its connections at the end."""
+    connector = procrastinate.SyncPsycopgConnector(conninfo=database_url)
+    with procrastinate.App(connector=connector).open() as app:
+        yield ProcrastinateJobsAdapter(app)
+
+
+def _get_lock(request: JobRequest) -> str:
+    return request.trace_id or request.stage.value
 
 
 @contextmanager

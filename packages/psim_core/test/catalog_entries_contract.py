@@ -8,6 +8,7 @@ from collections.abc import Callable
 import pytest
 
 from psim_core.model.errors import ConflictError, NotFoundError
+from psim_core.model.jobs import JobError, JobId, JobOutcome
 from psim_core.model.vocabulary import (
     InstanceOrigin,
     ReviewStatus,
@@ -270,3 +271,20 @@ class CatalogEntriesContract:
 
         read = entries.retrieve_bindings(INSTANCE_ID, "c0ffee1")
         assert list(read) == [superseded]
+
+    def test_given_new_run_of_job_when_stored_then_outcome_is_replaced(
+        self, entries: ForStoringCatalogEntries
+    ) -> None:
+        job_id = JobId(7)
+        failed = JobOutcome(
+            job_id=job_id, error=JobError(code="tool.failed", detail="stopped")
+        )
+        done = JobOutcome(job_id=job_id, result=TRACE_ID, next_job_id=JobId(8))
+
+        entries.store_job_outcome(failed)
+        assert entries.retrieve_job_outcome(job_id) == failed
+        entries.store_job_outcome(done)
+
+        assert entries.retrieve_job_outcome(job_id) == done
+        with pytest.raises(NotFoundError):
+            entries.retrieve_job_outcome(JobId(9))

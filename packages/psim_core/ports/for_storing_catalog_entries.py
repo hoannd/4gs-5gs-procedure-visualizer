@@ -16,6 +16,7 @@ from psim_core.model import (
     Trace,
     UEContext,
 )
+from psim_core.model.jobs import JobId, JobOutcome
 from psim_core.model.vocabulary import TraceStatus
 
 
@@ -109,4 +110,12 @@ class ForStoringCatalogEntries(Protocol):
 
     def retrieve_bound_keys(self, instance_id: str) -> Sequence[MessageKey]:
         """Return each message key of the bindings once, in trace order."""
+        ...
+
+    def store_job_outcome(self, outcome: JobOutcome) -> None:
+        """Keep the outcome of a job. It replaces that of an older run."""
+        ...
+
+    def retrieve_job_outcome(self, job_id: JobId) -> JobOutcome:
+        """Return the outcome of the last run of a job."""
         ...

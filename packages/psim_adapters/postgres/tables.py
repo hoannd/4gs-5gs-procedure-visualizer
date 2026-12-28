@@ -358,3 +358,21 @@ audit_event: Final = Table(
     _one_of("result", ("ok", "denied", "error")),
     Index(None, "object_kind", "object_id"),
 )
+
+# What the last run of a job gave (B.7.6). Procrastinate keeps the state of a
+# job, but no result. No foreign key: its tables have their own migrations.
+job_outcome: Final = Table(
+    "job_outcome",
+    metadata,
+    Column("job_id", BigInteger, primary_key=True, autoincrement=False),
+    _text("result", nullable=True),
+    Column("next_job_id", BigInteger, nullable=True),
+    _text("error_code", nullable=True),
+    _text("error_detail", nullable=True),
+    CheckConstraint(
+        "(result IS NULL) <> (error_code IS NULL)", name="result_or_error"
+    ),
+    CheckConstraint(
+        "(error_code IS NULL) = (error_detail IS NULL)", name="error"
+    ),
+)

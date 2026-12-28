@@ -14,12 +14,12 @@ from psim_adapters.filesystem.filesystem_artifacts_adapter import (
 from psim_adapters.filesystem.filesystem_traces_adapter import (
     FilesystemTracesAdapter,
 )
+from psim_adapters.input_files import read_input_file
 from psim_adapters.postgres.database import build_engine, migrate_database
 from psim_adapters.postgres.postgres_catalog_entries_adapter import (
     PostgresCatalogEntriesAdapter,
 )
 from psim_adapters.test.database.temporary_database import create_database
-from psim_cli.input_files import read_input_file
 from psim_core.model import RunRecord
 from psim_core.model.artifact_paths import (
     RUN_FILE,

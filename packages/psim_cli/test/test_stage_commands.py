@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from psim_cli.input_files import read_input_file
+from psim_adapters.input_files import read_input_file
 from psim_cli.main import app, main
 from psim_core.model import TopologyMap
 from psim_core.model.errors import InputDataError

@@ -38,6 +38,7 @@ SAD_TABLES = {
     "evidence_pack",
     "content_revision",
     "audit_event",
+    "job_outcome",
 }
 
 
