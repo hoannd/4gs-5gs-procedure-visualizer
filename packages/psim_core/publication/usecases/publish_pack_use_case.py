@@ -186,8 +186,13 @@ class PublishPackUseCase:
             ),
         )
         directory = get_pack_directory(pack.pack_id)
-        # The catalog does not know this ID, so a directory with this name is
-        # the rest of a run that stopped.
+        # The catalog does not know this ID. A published pack with the ID
+        # means that the catalog lost its rows, and the pack must stay.
+        if self._artifacts.exists(get_published_pack_directory(pack.pack_id)):
+            raise ConflictError(
+                f"{pack.pack_id} is published, but the catalog does not know it"
+            )
+        # Without a published pack it is the rest of a run that stopped.
         self._artifacts.remove(directory)
         with self._artifacts.store_directory(directory) as staged:
             _write_files(staged, files)

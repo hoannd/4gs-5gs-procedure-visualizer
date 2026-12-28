@@ -91,3 +91,21 @@ def test_given_no_build_when_run_then_error(
 ) -> None:
     assert run([*arguments, "--content-rev=none"]) == 1
     assert "no directory" in capsys.readouterr().err
+
+
+def test_given_published_packs_when_run_then_copied_with_their_index(
+    tmp_path: Path, arguments: list[str]
+) -> None:
+    pack = tmp_path / "publish" / "evidence" / "ep-0123456789ab-1"
+    pack.mkdir(parents=True)
+    (pack / "pack.json").write_text("{}")
+    index = {"schema_version": 1, "version": 7, "variants": {}}
+    (pack.parent / "index.json").write_text(json.dumps(index))
+
+    assert run(arguments) == 0
+
+    static = tmp_path / "site" / "static"
+    assert (static / "evidence" / pack.name / "pack.json").is_file()
+    assert json.loads((static / "evidence/index.json").read_text()) == index
+    current = json.loads((static / "current.json").read_text())
+    assert current["evidence_version"] == 7

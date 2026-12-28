@@ -7,9 +7,14 @@ pipeline must give equal files for equal answers of the decoders.
 from datetime import timedelta
 from pathlib import Path
 
+from psim_adapters.duckdb_instances_adapter import DuckDBInstancesAdapter
 from psim_adapters.duckdb_messages_adapter import DuckDBMessagesAdapter
+from psim_adapters.duckdb_timelines_adapter import DuckDBTimelinesAdapter
 from psim_adapters.filesystem.filesystem_artifacts_adapter import (
     FilesystemArtifactsAdapter,
+)
+from psim_adapters.filesystem.filesystem_content_adapter import (
+    FilesystemContentAdapter,
 )
 from psim_adapters.filesystem.filesystem_traces_adapter import (
     FilesystemTracesAdapter,
@@ -18,9 +23,6 @@ from psim_core.decoding.usecases.decipher_trace_use_case import (
     DecipherTraceUseCase,
 )
 from psim_core.decoding.usecases.probe_trace_use_case import ProbeTraceUseCase
-from psim_core.decoding.usecases.run_detail_pass_use_case import (
-    RunDetailPassUseCase,
-)
 from psim_core.decoding.usecases.run_index_pass_use_case import (
     RunIndexPassUseCase,
 )
@@ -28,41 +30,40 @@ from psim_core.intake.usecases.ingest_trace_use_case import (
     IngestTraceUseCase,
     UploadedFile,
 )
-from psim_core.model import CorrelationRun, DecodeManifest, RunRecord
+from psim_core.model import DecodeManifest, EvidencePack, RunRecord
 from psim_core.model.artifact_paths import RUN_FILE, get_manifest_directory
-from psim_core.model.identifiers import CapturedFrame
-from psim_core.model.run_records import CorrelationCounts, CorrelationInputs
+from psim_core.model.identifiers import CapturedFrame, shorten_trace_id
 from psim_core.model.vocabulary import TraceClass
 from psim_core.pipeline.run_recorder import RunRecorder
-from psim_core.test.catalog_samples import (
-    CONTENT,
-    CREATED_AT,
-    build_binding,
-    build_context,
-    build_detection,
-    build_instance,
+from psim_core.test.catalog_samples import CREATED_AT
+from psim_core.test.evidence_stages import (
+    CONTENT_REV,
+    OUTER,
+    EvidenceStages,
+    build_request,
+    store_content,
 )
 from psim_core.test.fake_captures_adapter import FakeCapturesAdapter
 from psim_core.test.fake_catalog_entries_adapter import (
     FakeCatalogEntriesAdapter,
-)
-from psim_core.test.fake_message_details_adapter import (
-    FakeMessageDetailsAdapter,
 )
 from psim_core.test.fake_message_records_adapter import (
     FakeMessageRecordsAdapter,
 )
 from psim_core.test.fake_probe_frames_adapter import FakeProbeFramesAdapter
 from psim_core.test.fake_time_adapter import FakeTimeAdapter
-from psim_core.test.pipeline_samples import INPUTS, TOPOLOGY, build_records
+from psim_core.test.pipeline_samples import INPUTS
 from psim_core.test.probe_samples import RULES, build_frame
 from psim_core.test.reproducibility import list_differences, list_files
+from psim_core.test.signalling_samples import build_release, build_topology
 
+BOUND_KEYS = [f"{frame}.0" for frame in range(1, 6)]
+PACK_ROOTS = ("packs", "publish/evidence")
 MERGED = CapturedFrame(1796117400123456000, 0, 1, 60, b"the packet")
 
 
 def _run_stages(data_dir: Path, uploads: list[Path], day: int) -> str:
-    """Run S1 to S4 and S8. The rows of S5 to S7 come from the samples."""
+    """Run S1 to S9 for one release."""
     traces = FilesystemTracesAdapter(data_dir / "vault")
     entries = FakeCatalogEntriesAdapter()
     artifacts = FilesystemArtifactsAdapter(data_dir)
@@ -84,7 +85,7 @@ def _run_stages(data_dir: Path, uploads: list[Path], day: int) -> str:
         )
         .identifier
     )
-    topology = TOPOLOGY.model_copy(update={"trace": trace_id})
+    topology = build_topology().model_copy(update={"trace": trace_id})
     inputs = INPUTS.model_copy(
         update={"trace_id": trace_id, "topology_rev": topology.compute_rev()}
     )
@@ -103,39 +104,25 @@ def _run_stages(data_dir: Path, uploads: list[Path], day: int) -> str:
         .identifier
     )
     RunIndexPassUseCase(
-        FakeMessageRecordsAdapter(build_records()),
+        FakeMessageRecordsAdapter(build_release()),
         DuckDBMessagesAdapter(artifacts),
         entries,
         artifacts,
         recorder,
     ).execute(manifest_id)
-    instance_id = _store_samples(entries, manifest_id)
-    RunDetailPassUseCase(
-        FakeMessageDetailsAdapter(), entries, artifacts
-    ).execute(instance_id)
-    return manifest_id
-
-
-def _store_samples(entries: FakeCatalogEntriesAdapter, manifest_id: str) -> str:
-    correlation = CorrelationRun.from_inputs(
-        CorrelationInputs(
-            manifest_id=manifest_id,
-            link_rules_rev="1" * 12,
-            engine_rev=1,
-            manual_links=(),
-        ),
-        CorrelationCounts(
-            contexts=1, orphan_messages=0, correlation_conflicts=0
-        ),
+    store_content(artifacts)
+    stages = EvidenceStages(
+        index=DuckDBMessagesAdapter(artifacts),
+        timelines=DuckDBTimelinesAdapter(artifacts),
+        instances=DuckDBInstancesAdapter(artifacts),
+        content=FilesystemContentAdapter(data_dir),
+        entries=entries,
+        artifacts=artifacts,
+        time=time,
+        image=f"image-{day}",
     )
-    context = build_context(correlation)
-    detection = build_detection(correlation)
-    instance = build_instance(detection, context)
-    entries.store_correlation(correlation, [context])
-    entries.store_detection(detection, [instance])
-    entries.store_content_revision(CONTENT)
-    entries.store_bindings([build_binding(instance)])
-    return instance.instance_id
+    stages.publish.execute(build_request(stages.prepare_pack(manifest_id)))
+    return manifest_id
 
 
 def test_given_same_inputs_when_run_twice_then_files_are_equal(
@@ -150,11 +137,25 @@ def test_given_same_inputs_when_run_twice_then_files_are_equal(
     # The order in which a person gives the files does not count.
     assert _run_stages(second, uploads[::-1], day=2) == manifest_id
 
-    assert list_differences(first, second) == []
     (evidence,) = (first / "evidence").iterdir()
     trace_id = evidence.name
+    pack = f"ep-{shorten_trace_id(trace_id)}-1"
+    # Only the time of the approval is different. All other files are equal.
+    summaries = [f"{root}/{pack}/pack.json" for root in PACK_ROOTS]
+    assert list_differences(first, second) == summaries
+    for name in summaries:
+        left, right = (
+            EvidencePack.from_json((data_dir / name).read_bytes())
+            for data_dir in (first, second)
+        )
+        assert left.approved_at != right.approved_at
+        same_time = {"approved_at": right.approved_at}
+        assert left.model_copy(update=same_time) == right
     (probe,) = (evidence / "probe").iterdir()
     directory = get_manifest_directory(trace_id, manifest_id)
+    messages = [f"messages/{key}.json" for key in (*BOUND_KEYS, OUTER)]
+    (correlation,) = (first / directory / "correlate").iterdir()
+    (detection,) = (first / directory / "detect").iterdir()
     assert set(list_files(first)) == {
         f"vault/{trace_id}/merged.pcapng",
         f"vault/{trace_id}/original/a.pcap",
@@ -167,7 +168,23 @@ def test_given_same_inputs_when_run_twice_then_files_are_equal(
         f"{directory}/decipher-report.json",
         f"{directory}/decode-report.json",
         f"{directory}/index/part-0000.parquet",
-        f"{directory}/messages/1532.0.json",
+        f"{directory}/correlate/{correlation.name}/contexts.parquet",
+        f"{directory}/correlate/{correlation.name}/correlation.json",
+        f"{directory}/correlate/{correlation.name}/timeline.parquet",
+        f"{directory}/detect/{detection.name}/detection.json",
+        f"{directory}/detect/{detection.name}/instances.parquet",
+        *(f"{directory}/{name}" for name in messages),
+        *(
+            f"{root}/{pack}/{name}"
+            for root in PACK_ROOTS
+            for name in ("pack.json", "bindings.json", *messages)
+        ),
+        "publish/current.json",
+        "publish/evidence/index.json",
+        f"publish/scenario/{CONTENT_REV}/index.json",
+        f"publish/scenario/{CONTENT_REV}/4g/3a.json",
+        f"publish/scenario/{CONTENT_REV}/4g/3b.json",
+        f"publish/spec/{CONTENT_REV}/index.json",
     }
     # The notes of the two runs are different, so the comparison is real.
     notes = [
