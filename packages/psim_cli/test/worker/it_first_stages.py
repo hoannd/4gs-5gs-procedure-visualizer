@@ -1,4 +1,4 @@
-"""Run the stages S1 to S3 with `psim` on the lab traces of variant 3a."""
+"""Run the stages S1 to S4 with `psim` on the lab traces of variant 3a."""
 
 import os
 import subprocess
@@ -7,12 +7,14 @@ from pathlib import Path
 
 import pytest
 
+from psim_adapters.input_files import read_adapter_files
 from psim_adapters.postgres.database import build_engine, migrate_database
 from psim_adapters.postgres.postgres_catalog_entries_adapter import (
     PostgresCatalogEntriesAdapter,
 )
 from psim_adapters.test.database.temporary_database import create_database
-from psim_adapters.test.worker.golden_traces import TRACE_4G, TRACE_5G
+from psim_adapters.test.worker.golden_traces import ROOT, TRACE_4G, TRACE_5G
+from psim_adapters.wireshark.profile import WiresharkProfile
 from psim_adapters.wireshark.programs import read_wireshark_version
 from psim_core.model.artifact_paths import (
     DECIPHER_REPORT_FILE,
@@ -20,6 +22,7 @@ from psim_core.model.artifact_paths import (
     get_manifest_directory,
 )
 from psim_core.model.decode_manifest import DecodeManifest, WiresharkVersion
+from psim_core.model.identifiers import compute_files_rev
 from psim_core.model.run_records import DecipherReport
 from psim_core.model.vocabulary import TraceClass, TraceStatus
 from psim_core.test.pipeline_samples import INPUTS, TOPOLOGY
@@ -27,6 +30,7 @@ from psim_core.test.reproducibility import list_differences, list_files
 
 pytestmark = pytest.mark.integration
 
+CONTENT = ROOT / "content"
 FILES = [f"core-4g={TRACE_4G}", f"core-5g={TRACE_5G}"]
 
 
@@ -64,6 +68,8 @@ def _write_inputs(directory: Path, trace_id: str) -> list[str]:
             "trace_id": trace_id,
             "tools": tools,
             "topology_rev": topology.compute_rev(),
+            "adapter_rev": compute_files_rev(read_adapter_files(CONTENT)),
+            "profile": WiresharkProfile.load(CONTENT).describe(),
         }
     )
     (directory / "inputs.json").write_bytes(inputs.to_json())
@@ -122,6 +128,13 @@ def test_given_two_orders_when_run_then_same_trace_and_files(
                 ("s1ap:1/1", "EEA0"),
             ]
             assert len(report.tls) == 22
+            index = _run_psim(data_dir, url, "index", decipher.stdout.strip())
+            repeated = _run_psim(
+                data_dir, url, "index", decipher.stdout.strip()
+            )
+            assert index.returncode == 0, index.stderr
+            assert index.stdout == repeated.stdout == decipher.stdout
+            assert "exists already" in repeated.stderr
             engine = build_engine(url)
             trace = PostgresCatalogEntriesAdapter(engine).retrieve_trace(
                 trace_id
@@ -137,8 +150,8 @@ def test_given_two_orders_when_run_then_same_trace_and_files(
     assert trace_ids[0] == trace_ids[1]
     assert list_differences(first, second) == []
     # Two originals, the merged and the derived trace, the manifest, the
-    # Topology Map and the reports of the three stages.
-    assert len(list_files(first)) == 9
+    # Topology Map, the reports of the four stages and the Message Index.
+    assert len(list_files(first)) == 11
 
 
 def test_given_no_inputs_when_deciphered_then_manifest_repeats_run(

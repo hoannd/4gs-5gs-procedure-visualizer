@@ -13,6 +13,7 @@ from psim_core.model.dissection_rules import (
     PDUProtocol,
 )
 from psim_core.model.message_detail import NodeKind, NodeQuality
+from psim_core.model.vocabulary import DecodeQuality
 
 CIPHERED_LABEL = "Ciphered message"
 
@@ -49,6 +50,15 @@ class SplitPDU:
     carrier: tuple[DissectionNode, ...]
     # The nodes of the PDU without those of the PDUs inside it.
     own_nodes: tuple[DissectionNode, ...]
+
+    @property
+    def decode_quality(self) -> DecodeQuality:
+        """Tell whether the dissector understood each node of the PDU."""
+        is_complete = not any(
+            node.quality in {NodeQuality.MALFORMED, NodeQuality.UNKNOWN}
+            for node in self.own_nodes
+        )
+        return DecodeQuality.FULL if is_complete else DecodeQuality.PARTIAL
 
     def list_values(self, field: str) -> tuple[str, ...]:
         """Return the values of a field that belong to this PDU."""

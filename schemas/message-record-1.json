@@ -127,6 +127,10 @@
         }
       ]
     },
+    "parent_frame": {
+      "minimum": 1,
+      "type": "integer"
+    },
     "ts": {
       "description": "Nanoseconds since the epoch",
       "type": "integer"
@@ -328,6 +332,10 @@
           "type": "null"
         }
       ]
+    },
+    "body_sub": {
+      "minimum": 0,
+      "type": "integer"
     },
     "len": {
       "minimum": 0,

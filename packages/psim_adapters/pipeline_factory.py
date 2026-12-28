@@ -8,20 +8,28 @@ from pathlib import Path
 from sqlalchemy import make_url
 from sqlalchemy.exc import ArgumentError
 
+from psim_adapters.duckdb_messages_adapter import DuckDBMessagesAdapter
 from psim_adapters.filesystem.filesystem_artifacts_adapter import (
     FilesystemArtifactsAdapter,
 )
 from psim_adapters.filesystem.filesystem_traces_adapter import (
     FilesystemTracesAdapter,
 )
-from psim_adapters.input_files import read_adapter_files
+from psim_adapters.input_files import read_adapter_files, read_decoding_rules
 from psim_adapters.postgres.database import build_engine
 from psim_adapters.postgres.postgres_catalog_entries_adapter import (
     PostgresCatalogEntriesAdapter,
 )
 from psim_adapters.system_time_adapter import SystemTimeAdapter
+from psim_adapters.wireshark.decoding_setup import DecodingSetup
 from psim_adapters.wireshark.profile import WiresharkProfile
 from psim_adapters.wireshark.programs import read_wireshark_version
+from psim_adapters.wireshark.sharkd_message_details_adapter import (
+    SharkdMessageDetailsAdapter,
+)
+from psim_adapters.wireshark.tshark_message_records_adapter import (
+    TsharkMessageRecordsAdapter,
+)
 from psim_adapters.wireshark.tshark_probe_frames_adapter import (
     TsharkProbeFramesAdapter,
 )
@@ -30,12 +38,18 @@ from psim_adapters.wireshark.wireshark_captures_adapter import (
 )
 from psim_core.decoding.usecases.build_decode_inputs_use_case import (
     BuildDecodeInputsUseCase,
-    DecodingSetup,
+    ManifestSetup,
 )
 from psim_core.decoding.usecases.decipher_trace_use_case import (
     DecipherTraceUseCase,
 )
 from psim_core.decoding.usecases.probe_trace_use_case import ProbeTraceUseCase
+from psim_core.decoding.usecases.run_detail_pass_use_case import (
+    RunDetailPassUseCase,
+)
+from psim_core.decoding.usecases.run_index_pass_use_case import (
+    RunIndexPassUseCase,
+)
 from psim_core.intake.usecases.ingest_trace_use_case import IngestTraceUseCase
 from psim_core.model.decode_manifest import WiresharkVersion
 from psim_core.model.errors import InputDataError
@@ -144,7 +158,7 @@ def open_decode_inputs_use_case(
         InputDataError: A setting, a file or a rule is missing or wrong.
         ToolError: tshark is not installed.
     """
-    setup = DecodingSetup(
+    setup = ManifestSetup(
         wireshark=_read_wireshark(),
         profile=WiresharkProfile.load(content_dir).describe(decode_as),
         user_plane_filter=rules.user_plane.name,
@@ -180,6 +194,72 @@ def open_decipher_use_case(data_dir: Path) -> Iterator[DecipherTraceUseCase]:
             artifacts=artifacts,
             time=time,
             recorder=RunRecorder(artifacts, time, image),
+        )
+    finally:
+        engine.dispose()
+
+
+def read_decoding_setup(content_dir: Path) -> DecodingSetup:
+    """Return what S4 and S8 take from the content.
+
+    Raises:
+        InputDataError: A file is missing or breaks its contract.
+    """
+    return DecodingSetup(
+        read_decoding_rules(content_dir), WiresharkProfile.load(content_dir)
+    )
+
+
+@contextmanager
+def open_index_use_case(
+    data_dir: Path, content_dir: Path
+) -> Iterator[RunIndexPassUseCase]:
+    """Give the use case of S4, and close the database at the end.
+
+    Raises:
+        InputDataError: A setting or a file is missing or wrong.
+    """
+    image = get_variable("PSIM_IMAGE")
+    setup = read_decoding_setup(content_dir)
+    engine = build_engine(read_database_url())
+    try:
+        artifacts = FilesystemArtifactsAdapter(data_dir)
+        yield RunIndexPassUseCase(
+            decoder=TsharkMessageRecordsAdapter(
+                setup, FilesystemTracesAdapter(data_dir / "vault"), artifacts
+            ),
+            index=DuckDBMessagesAdapter(artifacts),
+            entries=PostgresCatalogEntriesAdapter(engine),
+            artifacts=artifacts,
+            recorder=RunRecorder(artifacts, SystemTimeAdapter(), image),
+        )
+    finally:
+        engine.dispose()
+
+
+@contextmanager
+def open_detail_use_case(
+    data_dir: Path, content_dir: Path
+) -> Iterator[RunDetailPassUseCase]:
+    """Give the use case of S8, and close the database at the end.
+
+    Raises:
+        InputDataError: A setting or a file is missing or wrong.
+    """
+    setup = read_decoding_setup(content_dir)
+    engine = build_engine(read_database_url())
+    try:
+        artifacts = FilesystemArtifactsAdapter(data_dir)
+        entries = PostgresCatalogEntriesAdapter(engine)
+        yield RunDetailPassUseCase(
+            decoder=SharkdMessageDetailsAdapter(
+                setup,
+                FilesystemTracesAdapter(data_dir / "vault"),
+                DuckDBMessagesAdapter(artifacts),
+                entries,
+            ),
+            entries=entries,
+            artifacts=artifacts,
         )
     finally:
         engine.dispose()

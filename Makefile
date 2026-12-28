@@ -75,6 +75,15 @@ test-component: ## Test the adapters of Wireshark in the image of the worker
 	  python3 -m pytest -p no:cacheprovider \
 	  packages/psim_adapters/test/worker packages/psim_cli/test/worker
 
+# ARGS="--update" writes expected/ in place of the comparison. Do it only on
+# a branch test/PSIM-<n>-update-golden-<name>, and let the Owner read it.
+.PHONY: test-golden
+test-golden: ## Compare the pipeline with the results of the golden traces
+	PSIM_WORKER_IMAGE=$(WORKER_DEV_IMAGE) \
+	  tools/database/run_with_database.sh tools/worker/run_in_worker.sh \
+	  python3 -m pytest -p no:cacheprovider \
+	  packages/psim_cli/test/golden $(ARGS)
+
 .PHONY: schemas
 schemas: ## Write the JSON Schema files from the domain model
 	$(UV_RUN) python tools/schemas/export_schemas.py schemas
@@ -328,7 +337,7 @@ endif
 # Each of these commands arrives with its work package. Until then it fails,
 # so that nobody takes a missing check for a passed check.
 PENDING := \
-  test-golden=R0-09 bundle=R0-15
+  bundle=R0-15
 PENDING_TARGETS := $(foreach item,$(PENDING),$(firstword $(subst =, ,$(item))))
 
 .PHONY: $(PENDING_TARGETS)

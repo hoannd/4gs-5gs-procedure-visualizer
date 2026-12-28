@@ -1,8 +1,11 @@
-"""Stage S8: decode the messages of one Procedure Instance in full."""
+"""Stage S8: decode some messages in full, such as those of an instance."""
+
+from collections.abc import Iterable
 
 from psim_core.decoding.ports.for_decoding_message_details import (
     ForDecodingMessageDetails,
 )
+from psim_core.model import DecodeManifest, MessageKey
 from psim_core.model.artifact_paths import get_message_detail_path
 from psim_core.ports.for_storing_artifacts import ForStoringArtifacts
 from psim_core.ports.for_storing_catalog_entries import (
@@ -35,11 +38,30 @@ class RunDetailPassUseCase:
             ToolError: The decoder failed. The details that it returned
                 before the failure stay in the store.
         """
-        manifest = self._entries.retrieve_instance_manifest(instance_id)
+        return self._decode(
+            self._entries.retrieve_instance_manifest(instance_id),
+            self._entries.retrieve_bound_keys(instance_id),
+        )
+
+    def execute_keys(self, manifest_id: str, keys: Iterable[MessageKey]) -> int:
+        """Decode the given messages that have no detail yet.
+
+        Returns:
+            The number of new message details.
+
+        Raises:
+            NotFoundError: The manifest or a message does not exist.
+            ToolError: The decoder failed.
+        """
+        return self._decode(self._entries.retrieve_manifest(manifest_id), keys)
+
+    def _decode(
+        self, manifest: DecodeManifest, keys: Iterable[MessageKey]
+    ) -> int:
         trace_id = manifest.inputs.trace_id
         paths = {
             key: get_message_detail_path(trace_id, manifest.manifest_id, key)
-            for key in self._entries.retrieve_bound_keys(instance_id)
+            for key in keys
         }
         missing = [
             key

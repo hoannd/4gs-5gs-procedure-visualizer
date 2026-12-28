@@ -19,7 +19,7 @@ class FakeMessagesAdapter:
         )
         count = 0
         with self._artifacts.store_directory(path) as directory:
-            for record in records:
+            for record in sorted(records, key=lambda r: (r.frame, r.sub)):
                 name = f"part-{count:04}.json"
                 (directory / name).write_bytes(record.to_json())
                 count += 1

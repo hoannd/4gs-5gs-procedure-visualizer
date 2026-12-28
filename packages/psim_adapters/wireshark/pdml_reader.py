@@ -6,7 +6,14 @@ from typing import Final
 from xml.etree import ElementTree
 
 from psim_adapters.wireshark.programs import PROFILE_NAME, open_program
-from psim_adapters.wireshark.simple_frames import MALFORMED_FIELD
+from psim_adapters.wireshark.simple_frames import (
+    ERROR_SEVERITY,
+    EXPERT_FIELD,
+    GROUP_FIELD,
+    MALFORMED_FIELD,
+    SEVERITY_FIELD,
+    UNDECODED_GROUP,
+)
 from psim_adapters.wireshark.tshark_fields import build_reading_command
 from psim_core.decoding.dissection_tree import DissectionNode
 from psim_core.model.errors import ToolError
@@ -112,9 +119,23 @@ def _build_node(element: ElementTree.Element) -> DissectionNode:
         kind=(
             NodeKind.PROTO if element.tag == _PROTOCOL_TAG else NodeKind.FIELD
         ),
-        quality=(
-            NodeQuality.MALFORMED if name == MALFORMED_FIELD else NodeQuality.OK
-        ),
+        quality=_find_quality(element, name),
         offset=int(element.get("pos", "0")) if size else None,
         length=size or None,
     )
+
+
+def _find_quality(element: ElementTree.Element, name: str) -> NodeQuality:
+    """Read the remarks on a node, as `sharkd_frame_reader` does."""
+    if name == MALFORMED_FIELD:
+        return NodeQuality.MALFORMED
+    remarks = {
+        (detail.get("name"), detail.get("show"))
+        for remark in element.iterfind(f"field[@name='{EXPERT_FIELD}']")
+        for detail in remark
+    }
+    if (SEVERITY_FIELD, ERROR_SEVERITY) in remarks:
+        return NodeQuality.MALFORMED
+    if (GROUP_FIELD, UNDECODED_GROUP) in remarks:
+        return NodeQuality.UNKNOWN
+    return NodeQuality.OK

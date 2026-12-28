@@ -8,9 +8,17 @@ from typing import Final
 
 from psim_core.decoding.raw_pdu import FieldRequest, FieldValues, RawPDU
 from psim_core.model.dissection_rules import DissectionRules, PDUProtocol
+from psim_core.model.vocabulary import DecodeQuality
 
 NUMBER_FIELD: Final = "frame.number"
 MALFORMED_FIELD: Final = "_ws.malformed"
+EXPERT_FIELD: Final = "_ws.expert"
+SEVERITY_FIELD: Final = "_ws.expert.severity"
+GROUP_FIELD: Final = "_ws.expert.group"
+# The numbers that tshark writes for the severity "Error" and for the group
+# "Undecoded" of a remark.
+ERROR_SEVERITY: Final = str(0x00800000)
+UNDECODED_GROUP: Final = str(0x05000000)
 _LAYERS_FIELD: Final = "frame.protocols"
 _LAYER_SEPARATOR: Final = ":"
 # A protocol inside another one makes two PDUs. With three, the names of the
@@ -22,7 +30,8 @@ def list_fields(
     rules: DissectionRules, request: FieldRequest
 ) -> tuple[str, ...]:
     """Return all fields to read, with those that the rules need."""
-    names = [NUMBER_FIELD, _LAYERS_FIELD, MALFORMED_FIELD, *request.carrier]
+    names = [NUMBER_FIELD, _LAYERS_FIELD, MALFORMED_FIELD]
+    names += [SEVERITY_FIELD, GROUP_FIELD, *request.carrier]
     for protocol in rules.protocols:
         names += protocol.list_fields()
         names += request.by_protocol.get(protocol.name, ())
@@ -50,6 +59,9 @@ def read_simple_frame(
         return ()
     if (
         MALFORMED_FIELD in row
+        # The remark can belong to any layer. Only the tree shows which one.
+        or ERROR_SEVERITY in row.get(SEVERITY_FIELD, ())
+        or UNDECODED_GROUP in row.get(GROUP_FIELD, ())
         or _has_unclear_order(protocols)
         or _repeats_carrier(layers, protocols[0].name)
         or any(_can_repeat(row, layers, protocol) for protocol in protocols)
@@ -65,6 +77,7 @@ def read_simple_frame(
             protocol=protocol.name,
             is_ciphered=_has_ciphered_header(row, protocol),
             is_malformed=False,
+            decode_quality=DecodeQuality.FULL,
             carrier=_select(row, request.carrier),
             fields=_select(row, request.by_protocol.get(protocol.name, ())),
         )

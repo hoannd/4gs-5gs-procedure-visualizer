@@ -10,7 +10,19 @@ from psim_adapters.filesystem.filesystem_uploads_adapter import (
     FilesystemUploadsAdapter,
 )
 from psim_core.decoding.usecases.probe_trace_use_case import ProbeTraceUseCase
+from psim_core.decoding.usecases.run_detail_pass_use_case import (
+    RunDetailPassUseCase,
+)
+from psim_core.decoding.usecases.run_index_pass_use_case import (
+    RunIndexPassUseCase,
+)
 from psim_core.intake.usecases.ingest_trace_use_case import IngestTraceUseCase
+from psim_core.model.artifact_paths import (
+    DECIPHER_REPORT_FILE,
+    DECODE_REPORT_FILE,
+    get_manifest_directory,
+    get_message_detail_path,
+)
 from psim_core.model.errors import TemporaryError, ToolError
 from psim_core.model.identifiers import CapturedFrame
 from psim_core.model.jobs import (
@@ -20,20 +32,50 @@ from psim_core.model.jobs import (
     JobRequest,
     UploadReference,
 )
+from psim_core.model.run_records import DecipherReport, DerivedTrace
 from psim_core.model.uploads import UploadRequest
 from psim_core.model.vocabulary import Stage, TraceClass
-from psim_core.test.catalog_samples import TRACE_ID
+from psim_core.pipeline.run_recorder import RunRecorder
+from psim_core.test.catalog_entries_contract import (
+    INSTANCE,
+    INSTANCE_ID,
+    store_instance,
+)
+from psim_core.test.catalog_samples import (
+    CREATED_AT,
+    MANIFEST_ID,
+    TRACE,
+    TRACE_ID,
+    build_binding,
+)
 from psim_core.test.fake_artifacts_adapter import FakeArtifactsAdapter
 from psim_core.test.fake_captures_adapter import FakeCapturesAdapter
 from psim_core.test.fake_catalog_entries_adapter import (
     FakeCatalogEntriesAdapter,
 )
 from psim_core.test.fake_jobs_adapter import FakeJobsAdapter
+from psim_core.test.fake_message_details_adapter import (
+    FakeMessageDetailsAdapter,
+)
+from psim_core.test.fake_message_records_adapter import (
+    FakeMessageRecordsAdapter,
+)
+from psim_core.test.fake_messages_adapter import FakeMessagesAdapter
 from psim_core.test.fake_probe_frames_adapter import FakeProbeFramesAdapter
+from psim_core.test.fake_time_adapter import FakeTimeAdapter
 from psim_core.test.fake_traces_adapter import FakeTracesAdapter
-from psim_core.test.pipeline_samples import INPUTS
+from psim_core.test.pipeline_samples import (
+    INPUTS,
+    PLAIN_MANIFEST,
+    build_records,
+)
 from psim_core.test.probe_samples import RULES
-from psim_worker.stage_runner import StageFailedError, StageRunner
+from psim_worker.stage_runner import (
+    MANIFEST_PARAMETER,
+    StageFactories,
+    StageFailedError,
+    StageRunner,
+)
 
 NAME = "a.pcap"
 DATA = b"a file"
@@ -61,7 +103,7 @@ class _World:
         file = directory / "merged.pcapng"
         file.write_bytes(b"merged")
         traces = _KeepingTraces(file)
-        artifacts = FakeArtifactsAdapter(directory)
+        self.artifacts = artifacts = FakeArtifactsAdapter(directory)
         self._ingest = IngestTraceUseCase(
             FakeCapturesAdapter(
                 directory, {NAME: [CapturedFrame(1, 0, 1, 1, b"a")]}
@@ -78,12 +120,26 @@ class _World:
             RULES,
             INPUTS.tools.wireshark,
         )
+        self._index = RunIndexPassUseCase(
+            FakeMessageRecordsAdapter(build_records()),
+            FakeMessagesAdapter(artifacts),
+            self.entries,
+            artifacts,
+            RunRecorder(artifacts, FakeTimeAdapter(CREATED_AT), "image"),
+        )
+        self._detail = RunDetailPassUseCase(
+            FakeMessageDetailsAdapter(), self.entries, artifacts
+        )
         self.runner = StageRunner(
             self.uploads,
             self.jobs,
             self.entries,
-            lambda: nullcontext(self._ingest),
-            self._build_probe,
+            StageFactories(
+                open_ingest=lambda: nullcontext(self._ingest),
+                build_probe=self._build_probe,
+                open_index=lambda: nullcontext(self._index),
+                open_detail=lambda: nullcontext(self._detail),
+            ),
         )
 
     def _build_probe(self) -> ProbeTraceUseCase:
@@ -198,11 +254,61 @@ def test_given_failure_before_when_next_run_is_good_then_result_replaces_it(
     assert world.entries.retrieve_job_outcome(JOB).result
 
 
-def test_given_later_stage_when_run_then_refused(world: _World) -> None:
+@pytest.mark.parametrize("stage", [Stage.INDEX, Stage.CORRELATE])
+def test_given_stage_that_cannot_start_when_run_then_refused(
+    world: _World, stage: Stage
+) -> None:
+    # S4 has no manifest here, and the worker does not have S5 yet.
     with pytest.raises(StageFailedError, match=r"input\.invalid"):
-        world.runner.execute(
-            JOB, JobRequest(stage=Stage.INDEX, trace_id=TRACE_ID)
-        )
+        world.runner.execute(JOB, JobRequest(stage=stage, trace_id=TRACE_ID))
+
+
+def test_given_manifest_when_index_job_runs_then_index_is_complete(
+    world: _World,
+) -> None:
+    manifest_id = PLAIN_MANIFEST.manifest_id
+    world.entries.store_trace(TRACE)
+    world.entries.store_manifest(PLAIN_MANIFEST, "custodian01", CREATED_AT)
+    directory = get_manifest_directory(TRACE_ID, manifest_id)
+    world.artifacts.store(
+        directory / DECIPHER_REPORT_FILE,
+        DecipherReport(
+            schema_version=1,
+            manifest_id=manifest_id,
+            nas=(),
+            tls=(),
+            derived_trace=DerivedTrace(id=TRACE_ID, file="a.pcapng"),
+        ).to_json(),
+    )
+    request = JobRequest(
+        stage=Stage.INDEX,
+        trace_id=TRACE_ID,
+        parameters={MANIFEST_PARAMETER: manifest_id},
+    )
+
+    world.runner.execute(JOB, request)
+
+    assert world.entries.retrieve_job_outcome(JOB).result == manifest_id
+    assert world.artifacts.exists(directory / DECODE_REPORT_FILE)
+
+
+def test_given_instance_when_detail_job_runs_then_details_are_stored(
+    world: _World,
+) -> None:
+    store_instance(world.entries)
+    world.entries.store_bindings(
+        [build_binding(INSTANCE, "4g/1a/main/s1", ("1540.0",))]
+    )
+    request = JobRequest(
+        stage=Stage.DETAIL, trace_id=TRACE_ID, instance_id=INSTANCE_ID
+    )
+
+    world.runner.execute(JOB, request)
+
+    assert world.entries.retrieve_job_outcome(JOB).result == INSTANCE_ID
+    assert world.artifacts.exists(
+        get_message_detail_path(TRACE_ID, MANIFEST_ID, "1540.0")
+    )
 
 
 def test_given_catalog_that_fails_when_run_then_error_reaches_the_queue(

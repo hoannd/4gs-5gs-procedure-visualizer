@@ -3,10 +3,17 @@
 import logging
 from collections.abc import Callable
 from contextlib import AbstractContextManager
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
 from psim_core.decoding.usecases.probe_trace_use_case import ProbeTraceUseCase
+from psim_core.decoding.usecases.run_detail_pass_use_case import (
+    RunDetailPassUseCase,
+)
+from psim_core.decoding.usecases.run_index_pass_use_case import (
+    RunIndexPassUseCase,
+)
 from psim_core.intake.ports.for_storing_uploads import ForStoringUploads
 from psim_core.intake.usecases.ingest_trace_use_case import (
     IngestTraceUseCase,
@@ -28,7 +35,24 @@ from psim_core.ports.for_storing_catalog_entries import (
 )
 
 _LOG: Final = logging.getLogger(__name__)
-_CONTEXTS: Final = {Stage.INGEST: "intake", Stage.PROBE: "decoding"}
+_CONTEXTS: Final = {
+    Stage.INGEST: "intake",
+    Stage.PROBE: "decoding",
+    Stage.INDEX: "decoding",
+    Stage.DETAIL: "decoding",
+}
+# Parameter of the job of S4: which manifest of the trace to index.
+MANIFEST_PARAMETER: Final = "manifest_id"
+
+
+@dataclass(frozen=True, slots=True)
+class StageFactories:
+    """How to get the use case of each stage that the worker runs."""
+
+    open_ingest: Callable[[], AbstractContextManager[IngestTraceUseCase]]
+    build_probe: Callable[[], ProbeTraceUseCase]
+    open_index: Callable[[], AbstractContextManager[RunIndexPassUseCase]]
+    open_detail: Callable[[], AbstractContextManager[RunDetailPassUseCase]]
 
 
 class StageFailedError(Exception):
@@ -48,15 +72,13 @@ class StageRunner:
         uploads: ForStoringUploads,
         jobs: ForQueueingJobs,
         entries: ForStoringCatalogEntries,
-        open_ingest: Callable[[], AbstractContextManager[IngestTraceUseCase]],
-        build_probe: Callable[[], ProbeTraceUseCase],
+        factories: StageFactories,
     ) -> None:
         """Take the ports, and how to get the use case of each stage."""
         self._uploads = uploads
         self._jobs = jobs
         self._entries = entries
-        self._open_ingest = open_ingest
-        self._build_probe = build_probe
+        self._factories = factories
 
     def execute(self, job_id: JobId, request: JobRequest) -> None:
         """Run one job and keep its outcome.
@@ -120,8 +142,14 @@ class StageRunner:
                 job_id=job_id, result=trace_id, next_job_id=next_job_id
             )
         if request.stage is Stage.PROBE and request.trace_id:
-            result = self._build_probe().execute(request.trace_id)
+            result = self._factories.build_probe().execute(request.trace_id)
             return JobOutcome(job_id=job_id, result=result.identifier)
+        if request.stage is Stage.INDEX:
+            return JobOutcome(job_id=job_id, result=self._run_index(request))
+        if request.stage is Stage.DETAIL and request.instance_id:
+            with self._factories.open_detail() as use_case:
+                use_case.execute(request.instance_id)
+            return JobOutcome(job_id=job_id, result=request.instance_id)
         raise InputDataError(f"the worker cannot run {request.stage} yet")
 
     def _run_ingest(self, request: IngestRequest) -> str:
@@ -129,8 +157,17 @@ class StageRunner:
             UploadedFile(file.capture_point, self._get_file(file.upload_id))
             for file in request.files
         ]
-        with self._open_ingest() as use_case:
+        with self._factories.open_ingest() as use_case:
             return use_case.execute(files, request.trace_class).identifier
+
+    def _run_index(self, request: JobRequest) -> str:
+        manifest_id = request.parameters.get(MANIFEST_PARAMETER)
+        if manifest_id is None:
+            raise InputDataError(
+                f"the job of S4 needs the parameter {MANIFEST_PARAMETER}"
+            )
+        with self._factories.open_index() as use_case:
+            return use_case.execute(manifest_id).identifier
 
     def _get_file(self, upload_id: str) -> Path:
         return self._uploads.retrieve_file(upload_id)

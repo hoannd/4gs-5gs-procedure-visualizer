@@ -31,6 +31,18 @@
             "type": "string"
           },
           "type": "array"
+        },
+        "names": {
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            }
+          },
+          "type": "object"
         }
       },
       "required": [
@@ -49,6 +61,16 @@
         "DELETE"
       ],
       "title": "HTTPMethod",
+      "type": "string"
+    },
+    "IdentifierScope": {
+      "description": "End of the message where an identifier is unique.",
+      "enum": [
+        "sender",
+        "receiver",
+        "server"
+      ],
+      "title": "IdentifierScope",
       "type": "string"
     },
     "IdentifierSource": {
@@ -70,9 +92,38 @@
           "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
           "type": "string"
         },
+        "roles": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
         "occurrence": {
           "minimum": 1,
           "type": "integer"
+        },
+        "pattern": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "prefix": {
+          "type": "string"
+        },
+        "omit": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "scope": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/IdentifierScope"
+            },
+            {
+              "$ref": "#/$defs/NodeScope"
+            }
+          ]
         }
       },
       "required": [
@@ -83,7 +134,7 @@
     },
     "MappedAttribute": {
       "additionalProperties": false,
-      "description": "Attribute whose number gets a name.",
+      "description": "Attribute whose number gets a name, or that is a part of a value.",
       "properties": {
         "field": {
           "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
@@ -94,11 +145,14 @@
             "type": "string"
           },
           "type": "object"
+        },
+        "pattern": {
+          "minLength": 1,
+          "type": "string"
         }
       },
       "required": [
-        "field",
-        "map"
+        "field"
       ],
       "title": "MappedAttribute",
       "type": "object"
@@ -152,7 +206,7 @@
           ]
         }
       ],
-      "description": "How a message gets its standard name.",
+      "description": "How a message gets its standard name.\n\nThe values of the fields in `key`, joined with commas, are the key in\n`types`. A field without a value is left out. With `operations`, the\nthree fields are the method, the path and the status, in this order.",
       "properties": {
         "key": {
           "items": {
@@ -181,12 +235,57 @@
             "$ref": "#/$defs/ServiceOperation"
           },
           "type": "array"
+        },
+        "ciphered": {
+          "$ref": "#/$defs/TypedMessage"
+        },
+        "keyless": {
+          "$ref": "#/$defs/TypedMessage"
+        },
+        "parts": {
+          "$ref": "#/$defs/MessageParts"
         }
       },
       "required": [
         "key"
       ],
       "title": "MessageMapping",
+      "type": "object"
+    },
+    "MessageParts": {
+      "additionalProperties": false,
+      "description": "How a protocol divides one message into several PDUs.",
+      "properties": {
+        "field": {
+          "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+          "type": "string"
+        },
+        "start": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "body": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "last": {
+          "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "start",
+        "body",
+        "last"
+      ],
+      "title": "MessageParts",
       "type": "object"
     },
     "MessageRule": {
@@ -230,6 +329,21 @@
       "title": "NestedPDU",
       "type": "object"
     },
+    "NodeScope": {
+      "additionalProperties": false,
+      "description": "The end of the message that has this node type.",
+      "properties": {
+        "node": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "node"
+      ],
+      "title": "NodeScope",
+      "type": "object"
+    },
     "ServiceOperation": {
       "additionalProperties": false,
       "description": "Method and path of a service operation.",
@@ -271,6 +385,9 @@
         },
         "kind": {
           "$ref": "#/$defs/MessageKind"
+        },
+        "name": {
+          "type": "string"
         }
       },
       "required": [
@@ -347,13 +464,6 @@
         ]
       },
       "type": "object"
-    },
-    "json_paths": {
-      "default": [],
-      "items": {
-        "type": "string"
-      },
-      "type": "array"
     },
     "nested": {
       "default": [],

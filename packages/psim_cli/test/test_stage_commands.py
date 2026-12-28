@@ -11,7 +11,13 @@ from psim_core.model.errors import InputDataError
 from psim_core.model.vocabulary import Stage
 from psim_core.test.pipeline_samples import INPUTS, TOPOLOGY
 
-READY = {Stage.INGEST, Stage.PROBE, Stage.DECIPHER}
+READY = {
+    Stage.INGEST,
+    Stage.PROBE,
+    Stage.DECIPHER,
+    Stage.INDEX,
+    Stage.DETAIL,
+}
 PENDING = [stage for stage in Stage if stage not in READY]
 CONTENT = Path(__file__).resolve().parents[3] / "content"
 

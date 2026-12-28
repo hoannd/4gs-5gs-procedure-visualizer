@@ -1,0 +1,153 @@
+# Protocol adapter of S1AP: how the Index pass makes a Message Record from it
+# (SAD-PSIM-001, C.5.2). The standard names are those of table Z3-3. S1 Setup,
+# the E-RAB release and the acknowledge of a cancel are not in that table yet
+# (ADR-PSIM-012). Each field name is one of annex Z.1.
+adapter: s1ap
+transport: sctp
+detect: s1ap
+message:
+  # S1AP_PDU: 0 initiating message, 1 successful outcome, 2 unsuccessful.
+  key: [s1ap.procedureCode, s1ap.S1AP_PDU]
+  types:
+    "0,0": {type: s1ap.HandoverRequired, kind: request}
+    "0,1": {type: s1ap.HandoverCommand, kind: response}
+    "0,2": {type: s1ap.HandoverPreparationFailure, kind: reject}
+    "1,0": {type: s1ap.HandoverRequest, kind: request}
+    "1,1": {type: s1ap.HandoverRequestAcknowledge, kind: response}
+    "1,2": {type: s1ap.HandoverFailure, kind: reject}
+    "2,0": {type: s1ap.HandoverNotify, kind: indication}
+    "3,0": {type: s1ap.PathSwitchRequest, kind: request}
+    "3,1": {type: s1ap.PathSwitchRequestAcknowledge, kind: response}
+    "3,2": {type: s1ap.PathSwitchRequestFailure, kind: reject}
+    "4,0": {type: s1ap.HandoverCancel, kind: request}
+    "4,1": {type: s1ap.HandoverCancelAcknowledge, kind: response}
+    "5,0": {type: s1ap.ERABSetupRequest, kind: request, name: E-RAB Setup Request}
+    "5,1": {type: s1ap.ERABSetupResponse, kind: response, name: E-RAB Setup Response}
+    "7,0": {type: s1ap.ERABReleaseCommand, kind: request, name: E-RAB Release Command}
+    "7,1": {type: s1ap.ERABReleaseResponse, kind: response, name: E-RAB Release Response}
+    "9,0": {type: s1ap.InitialContextSetupRequest, kind: request}
+    "9,1": {type: s1ap.InitialContextSetupResponse, kind: response}
+    "9,2": {type: s1ap.InitialContextSetupFailure, kind: reject}
+    "10,0": {type: s1ap.Paging, kind: indication}
+    "11,0": {type: s1ap.DownlinkNASTransport, kind: indication}
+    "12,0": {type: s1ap.InitialUEMessage, kind: indication}
+    "13,0": {type: s1ap.UplinkNASTransport, kind: indication}
+    "17,0": {type: s1ap.S1SetupRequest, kind: request}
+    "17,1": {type: s1ap.S1SetupResponse, kind: response}
+    "17,2": {type: s1ap.S1SetupFailure, kind: reject}
+    "18,0": {type: s1ap.UEContextReleaseRequest, kind: indication}
+    "21,0": {type: s1ap.UEContextModificationRequest, kind: request}
+    "21,1": {type: s1ap.UEContextModificationResponse, kind: response}
+    "21,2": {type: s1ap.UEContextModificationFailure, kind: reject}
+    "22,0": {type: s1ap.UECapabilityInfoIndication, kind: indication}
+    "23,0": {type: s1ap.UEContextReleaseCommand, kind: request}
+    "23,1": {type: s1ap.UEContextReleaseComplete, kind: response}
+    "24,0": {type: s1ap.ENBStatusTransfer, kind: indication, name: eNB Status Transfer}
+    "25,0": {type: s1ap.MMEStatusTransfer, kind: indication}
+ids:
+  mme_ue_s1ap_id: {field: s1ap.MME_UE_S1AP_ID, scope: {node: mme}}
+  enb_ue_s1ap_id: {field: s1ap.ENB_UE_S1AP_ID, scope: {node: enb}}
+  m_tmsi: s1ap.m_TMSI
+  imsi: s1ap.iMSI
+  erab_id: s1ap.e_RAB_ID
+  # Wireshark writes this TEID without 0x, and the one of GTPv2-C with it.
+  s1u_teid:
+    field: s1ap.gTP_TEID
+    with: s1ap.transportLayerAddressIPv4
+    prefix: "0x"
+cause:
+  fields: [s1ap.radioNetwork, s1ap.transport, s1ap.nas, s1ap.protocol, s1ap.misc]
+  # From `tshark -G values` of the pinned Wireshark. A test compares them.
+  names:
+    s1ap.radioNetwork:
+      "0": unspecified
+      "1": tx2relocoverall-expiry
+      "2": successful-handover
+      "3": release-due-to-eutran-generated-reason
+      "4": handover-cancelled
+      "5": partial-handover
+      "6": ho-failure-in-target-EPC-eNB-or-target-system
+      "7": ho-target-not-allowed
+      "8": tS1relocoverall-expiry
+      "9": tS1relocprep-expiry
+      "10": cell-not-available
+      "11": unknown-targetID
+      "12": no-radio-resources-available-in-target-cell
+      "13": unknown-mme-ue-s1ap-id
+      "14": unknown-enb-ue-s1ap-id
+      "15": unknown-pair-ue-s1ap-id
+      "16": handover-desirable-for-radio-reason
+      "17": time-critical-handover
+      "18": resource-optimisation-handover
+      "19": reduce-load-in-serving-cell
+      "20": user-inactivity
+      "21": radio-connection-with-ue-lost
+      "22": load-balancing-tau-required
+      "23": cs-fallback-triggered
+      "24": ue-not-available-for-ps-service
+      "25": radio-resources-not-available
+      "26": failure-in-radio-interface-procedure
+      "27": invalid-qos-combination
+      "28": interrat-redirection
+      "29": interaction-with-other-procedure
+      "30": unknown-E-RAB-ID
+      "31": multiple-E-RAB-ID-instances
+      "32": encryption-and-or-integrity-protection-algorithms-not-supported
+      "33": s1-intra-system-handover-triggered
+      "34": s1-inter-system-handover-triggered
+      "35": x2-handover-triggered
+      "36": redirection-towards-1xRTT
+      "37": not-supported-QCI-value
+      "38": invalid-CSG-Id
+      "39": release-due-to-pre-emption
+      "40": n26-interface-not-available
+      "41": insufficient-ue-capabilities
+      "42": maximum-bearer-pre-emption-rate-exceeded
+      "43": up-integrity-protection-not-possible
+      "44": release-due-to-discontinuous-coverage
+    s1ap.transport:
+      "0": transport-resource-unavailable
+      "1": unspecified
+    s1ap.nas:
+      "0": normal-release
+      "1": authentication-failure
+      "2": detach
+      "3": unspecified
+      "4": csg-subscription-expiry
+      "5": uE-not-in-PLMN-serving-area
+      "6": iab-not-authorized
+    s1ap.protocol:
+      "0": transfer-syntax-error
+      "1": abstract-syntax-error-reject
+      "2": abstract-syntax-error-ignore-and-notify
+      "3": message-not-compatible-with-receiver-state
+      "4": semantic-error
+      "5": abstract-syntax-error-falsely-constructed-message
+      "6": unspecified
+    s1ap.misc:
+      "0": control-processing-overload
+      "1": not-enough-user-plane-processing-resources
+      "2": hardware-failure
+      "3": om-intervention
+      "4": unspecified
+      "5": unknown-PLMN
+attrs:
+  handover_type: {field: s1ap.HandoverType, map: {"0": intra_lte}}
+  rrc_est_cause:
+    field: s1ap.RRC_Establishment_Cause
+    map:
+      "0": emergency
+      "1": highPriorityAccess
+      "2": mt-Access
+      "3": mo-Signalling
+      "4": mo-Data
+      "5": delay-TolerantAccess
+      "6": mo-VoiceCall
+      "7": mo-ExceptionData
+  tac: s1ap.tAC
+nested:
+  - {field: s1ap.NAS_PDU, adapter: nas-eps}
+# The direction of the NAS message inside.
+direction:
+  uplink: ["12,0", "13,0"]
+  downlink: ["11,0", "9,0", "5,0", "7,0"]
