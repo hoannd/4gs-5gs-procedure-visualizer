@@ -26,7 +26,7 @@ Bảng 1 nêu hai trace. Cách đọc: dòng "Message của 3a" đếm các fram
 | Message của 3a | 5, ở frame 371 đến 377 | 8, ở frame 820 đến 830 |
 | Cause trạm gửi | `user-inactivity` | `user-inactivity` |
 
-Theo Bảng 1, cả hai trace có đủ message của 3a trên mạng lõi. **Bảng kiểm còn là bản nháp.** Claude lập nó, và chưa có người nào xác nhận. Mục 5 nêu cách xác nhận.
+Theo Bảng 1, cả hai trace có đủ message của 3a trên mạng lõi. **Owner đã xác nhận hai bảng kiểm ngày 2026-12-28.** Claude lập chúng. Mục 5 nêu cách xác nhận lại khi có thay đổi.
 
 ## 2. Cách bắt
 
@@ -150,7 +150,7 @@ Theo Bảng 5, không điểm nào chặn R0-07 hay R0-08. Điểm đầu cần 
 
 ## 5. Việc của Owner
 
-Mục này nêu cách biến bản nháp thành bảng kiểm đã xác nhận. Bảng 6 liệt kê các file của mỗi trace.
+Owner đã xác nhận cả hai bảng kiểm ngày 2026-12-28. Mục này giữ lại cách làm, để dùng khi trace hoặc bảng kiểm thay đổi. Bảng 6 liệt kê các file của mỗi trace.
 
 **Bảng 6 - File đi kèm mỗi trace**
 
@@ -168,4 +168,4 @@ Theo Bảng 6, chỉ `checklist.yaml` cần người xác nhận. Các bước l
 
 Hai lược đồ nằm cạnh trace, không ở `schemas/`. Thư mục `schemas/` chỉ chứa file sinh từ model của `psim_core`, còn hai loại phiếu này không đi vào pipeline.
 
-Lệnh `make trace-check` so lại phiếu, mã băm và bảng kiểm với tshark của bản pin; CI cũng chạy lệnh này. Tóm lại, R0-07 và R0-08 có đủ đầu vào để bắt đầu, và việc còn lại là Owner đọc hai trace.
+Lệnh `make trace-check` so lại phiếu, mã băm và bảng kiểm với tshark của bản pin; CI cũng chạy lệnh này. Tóm lại, R0-07 và R0-08 có đủ đầu vào để bắt đầu, và bảng kiểm đã được Owner xác nhận.
