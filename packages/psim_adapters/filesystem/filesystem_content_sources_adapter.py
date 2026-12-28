@@ -116,6 +116,9 @@ def _convert(
             )
         return result
     if isinstance(value, CommentedSeq):
+        # The loader keeps no line of an item when it does not know the tag.
+        if value and value.lc.data is None:
+            raise ContentSyntaxError("a tag on a list is not allowed", line)
         return [
             _convert(
                 item,
