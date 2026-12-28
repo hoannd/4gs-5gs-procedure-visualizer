@@ -3,20 +3,21 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-007 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-28 |
 | Work package | R0-07 (`PSIM-15`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan) |
+| Approver | Platform Architect (Hoan), duyệt cả tám điểm ngày 2026-12-28 |
+| Bản vá của SAD | SAD-PSIM-001 bản 1.5 |
 
 ## 1. Bối cảnh
 
-R0-07 viết bản tối thiểu của S1 Ingest và S2 Probe, theo mục C.2, C.3.2, C.3.6 và E.5.1 của SAD-PSIM-001 bản 1.3. Khi viết mã, có tám điểm mà SAD chưa nêu, hoặc nêu ở hai chỗ không khớp nhau. Tài liệu này ghi tám điểm đó, để Owner duyệt hoặc đổi từng điểm.
+R0-07 viết bản tối thiểu của S1 Ingest và S2 Probe, theo mục C.2, C.3.2, C.3.6 và E.5.1 của SAD-PSIM-001 bản 1.3. Khi viết mã, có tám điểm mà SAD chưa nêu, hoặc nêu ở hai chỗ không khớp nhau. Tài liệu này ghi tám điểm đó. Owner đã duyệt cả tám điểm ngày 2026-12-28.
 
-Cách tìm ra các điểm: tôi viết mã theo đúng chữ của SAD, chạy trên hai trace 3a, và ghi lại mỗi chỗ phải chọn. Mỗi lựa chọn đã có trong mã và có test. Không điểm nào được coi là chốt trước khi Owner duyệt. Số ADR-PSIM-006 dành cho R0-12, đang chạy song song.
+Cách tìm ra các điểm: tôi viết mã theo đúng chữ của SAD, chạy trên hai trace 3a, và ghi lại mỗi chỗ phải chọn. Mỗi lựa chọn đã có trong mã và có test. Cột "SAD nói" ở Bảng 1 trích bản 1.3, trước khi được vá. Số ADR-PSIM-006 dành cho R0-12, đang chạy song song.
 
-## 2. Quyết định đề xuất
+## 2. Quyết định
 
 Hình 1 vẽ S1, S2 và phần nối sang S3. Cách đọc: đi từ trái sang phải; ô bo tròn là file cấu hình; ô hình trụ là kết quả được lưu.
 
@@ -34,9 +35,9 @@ flowchart LR
 
 **Hình 1 - Dữ liệu đi qua S1 và S2**
 
-Theo Hình 1, cả hai stage dùng chung một file luật, và S3 đọc báo cáo của S2. Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" là chữ hiện có; cột "Mã đang làm" là đề xuất; cột cuối cho biết đổi về sau có dễ không.
+Theo Hình 1, cả hai stage dùng chung một file luật, và S3 đọc báo cáo của S2. Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" là chữ hiện có; cột "Mã đang làm" là quyết định; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Tám điểm cần duyệt**
+**Bảng 1 - Tám điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
@@ -49,7 +50,7 @@ Theo Hình 1, cả hai stage dùng chung một file luật, và S3 đọc báo c
 | G-7 | Mục C.3.6: S1 tách key nằm trong file PCAPNG, rồi chuyển vào Key Store | Chưa có Key Store, nên S1 từ chối file có key và chỉ cách bỏ key. Key không vào Trace Vault | Dễ; làm khi có Key Store |
 | G-8 | Bảng C2-1, bước 4: S1 xem một nghìn gói đầu để tìm giao thức signalling | Bỏ bước này ở S1. S2 chạy ngay sau, đọc cả trace và cho câu trả lời đầy đủ hơn | Dễ |
 
-Theo Bảng 1, điểm đáng đọc kỹ nhất là G-6, vì công thức `trace_id` rất khó đổi khi đã có dữ liệu. Nếu Owner duyệt cả tám điểm, SAD cần sửa ở Bảng B4-2, Bảng C1-2, Bảng C2-1 và cây ở mục B.5.5. Mục C.3.6 không cần sửa, vì G-7 chỉ là tạm thời.
+Theo Bảng 1, điểm đáng đọc kỹ nhất là G-6, vì công thức `trace_id` rất khó đổi khi đã có dữ liệu. SAD bản 1.5 sửa Bảng B4-2, Bảng B5-8, Bảng C1-1, Bảng C1-2, Bảng C2-1, cây ở mục B.5.5 và mục Z.2.10. Mục C.3.6 không cần sửa, vì G-7 chỉ là tạm thời.
 
 ## 3. Các phương án khác
 
@@ -104,4 +105,4 @@ Theo Bảng 4, giới hạn quan trọng nhất là mảnh IP, vì nó chạm t�
 
 ## 6. Hệ quả
 
-Nếu Owner duyệt cả tám điểm, mã không đổi, và SAD cần một bản vá cho các chỗ nêu ở mục 2. R0-08 dùng lại phần chạy công cụ Wireshark ở `psim_adapters/wireshark/` và lệnh `make test-component`, vốn được dự kiến ở R0-08 nhưng cần có từ bước này. Image của worker có thêm biến `PSIM_WIRESHARK_SHA256`, là SHA-256 của gói mã nguồn Wireshark; Probe ghi giá trị này vào báo cáo, vì tshark chỉ cho biết số phiên bản.
+Mã của R0-07 không đổi. SAD-PSIM-001 bản 1.5 vá các chỗ nêu ở mục 2. R0-08 dùng lại phần chạy công cụ Wireshark ở `psim_adapters/wireshark/` và lệnh `make test-component`, vốn được dự kiến ở R0-08 nhưng cần có từ bước này. Image của worker có thêm biến `PSIM_WIRESHARK_SHA256`, là SHA-256 của gói mã nguồn Wireshark; Probe ghi giá trị này vào báo cáo, vì tshark chỉ cho biết số phiên bản.

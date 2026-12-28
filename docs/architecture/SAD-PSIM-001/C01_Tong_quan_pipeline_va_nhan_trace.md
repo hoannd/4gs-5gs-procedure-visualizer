@@ -76,9 +76,9 @@ Bảng C1-1 nêu hợp đồng của từng stage. Cách đọc: cột "Lệnh" 
 
 | Stage | Đọc | Ghi | Lệnh |
 |---|---|---|---|
-| S1 Ingest | File tải lên; Topology Map nếu có | `merged.pcapng`; bản ghi `trace` | `psim ingest` |
-| S2 Probe | Trace đã gộp | Báo cáo Probe: thuật toán NAS theo UE, kết nối TLS | `psim probe` |
-| S3 Decipher | Trace đã gộp; key từ Key Store; khai báo của Trace Custodian | `manifest.json`; trace dẫn xuất; phần NAS và TLS của `decode-report.json` | `psim decipher` |
+| S1 Ingest | File tải lên; Topology Map nếu có | `merged.pcapng`; `ingest-report.json`; bản ghi `trace` | `psim ingest` |
+| S2 Probe | Trace đã gộp; file luật `probe.yaml` | `probe-report.json`: giao thức và cổng, thuật toán NAS theo UE, kết nối TLS | `psim probe` |
+| S3 Decipher | Trace đã gộp; `probe-report.json`; key từ Key Store; khai báo của Trace Custodian | `manifest.json`; trace dẫn xuất; phần NAS và TLS của `decode-report.json` | `psim decipher` |
 | S4 Index pass | Trace dẫn xuất; protocol adapter; Topology Map | Message Index dạng Parquet; phần chất lượng của `decode-report.json` | `psim index` |
 | S5 Correlate | Message Index; luật liên kết | UE Context, UE Timeline, `correlation.json`, dưới một `correlation_rev` | `psim correlate` |
 | S6 Detect | UE Timeline; signature | Procedure Instance kèm outcome, `detection.json`, dưới một `detection_rev` | `psim detect` |
@@ -86,7 +86,7 @@ Bảng C1-1 nêu hợp đồng của từng stage. Cách đọc: cột "Lệnh" 
 | S8 Detail pass | Trace dẫn xuất; message key đã bind | Message detail | `psim detail` |
 | S9 Review và Publish | Binding đã duyệt; message detail | Evidence Pack | `psim publish` |
 
-Theo Bảng C1-1, mỗi stage chỉ đọc đầu ra của stage trước và cấu hình từ content plane. Không stage nào đọc ngược. Nhờ vậy một stage có thể được chạy lại mà không ảnh hưởng stage trước nó. Decode Manifest được chốt ở đầu S3, khi Trace Custodian bấm "giải mã" và mọi đầu vào đã biết. Từ lúc đó không stage nào ghi vào nó nữa; kết quả đi vào các file khác.
+Theo Bảng C1-1, mỗi stage chỉ đọc đầu ra của stage trước và cấu hình từ content plane. Không stage nào đọc ngược. S3 chép phần NAS và TLS từ báo cáo Probe vào `decode-report.json`. Khi chưa có báo cáo đó, S3 dừng và nhắc chạy `psim probe`; nó không tự chạy Probe. Nhờ vậy một stage có thể được chạy lại mà không ảnh hưởng stage trước nó. Decode Manifest được chốt ở đầu S3, khi Trace Custodian bấm "giải mã" và mọi đầu vào đã biết. Từ lúc đó không stage nào ghi vào nó nữa; kết quả đi vào các file khác.
 
 ### C.1.2 Điều phối job, retry và idempotency
 
@@ -115,8 +115,8 @@ Mỗi stage có một khoá cache, tính bằng hash của mọi thứ ảnh hư
 
 | Stage | Thành phần của khoá | Hệ quả khi đổi |
 |---|---|---|
-| S1 | Nội dung các file tải lên; tên điểm bắt; độ lệch đồng hồ đã chỉnh; luật lọc user plane | Thành trace khác, với `trace_id` khác |
-| S2 | `trace_id`; bản Wireshark; key log đã khai | Chạy lại Probe; chưa sinh manifest |
+| S1 | Nội dung các file tải lên; độ lệch đồng hồ đã chỉnh; luật lọc user plane; thứ tự gộp | Khi dãy gói đổi: thành trace khác, với `trace_id` khác |
+| S2 | `trace_id`; bản Wireshark; key log đã khai; hash của `probe.yaml`; `engine_rev` của Probe | Chạy lại Probe; chưa sinh manifest |
 | S3 | `trace_id`; danh sách `key_id`; thuật toán khai bằng tay; phiên bản `nas-decipher` | Sinh Decode Manifest mới và trace dẫn xuất mới |
 | S4 | `manifest_id`, đã gồm bản Wireshark, profile, key, `adapter_rev` và `topology_rev` | Sinh Message Index mới dưới manifest mới |
 | S5 | `correlation_rev`: `manifest_id`, `link_rules_rev`, liên kết bằng tay | Sinh UE Context mới; lần cũ còn nguyên |
@@ -125,7 +125,9 @@ Mỗi stage có một khoá cache, tính bằng hash của mọi thứ ảnh hư
 | S8 | `manifest_id`; tập message key đã bind | Chỉ giải mã thêm các key mới |
 | S9 | Binding đã duyệt; privacy profile; phiên bản lược đồ pack | Sinh Evidence Pack mới |
 
-Theo Bảng C1-2, việc đổi signature không làm chạy lại Index pass, stage tốn thời gian nhất. Người soạn signature có thể thử nhiều lần trên cùng một trace với chi phí thấp. Đây là một lý do nữa để tách Index pass khỏi các stage sau.
+Theo Bảng C1-2, tên điểm bắt không nằm trong khoá của S1, vì `trace_id` chỉ tính trên dãy gói, theo Bảng B5-8. Nếu danh mục đã có một trace với cùng dãy gói mà tên điểm bắt hoặc `trace_class` khác, S1 từ chối lần nhận mới và nêu lý do. Luật này được chốt ở ADR-PSIM-007, điểm G-6.
+
+Cũng theo Bảng C1-2, việc đổi signature không làm chạy lại Index pass, stage tốn thời gian nhất. Người soạn signature có thể thử nhiều lần trên cùng một trace với chi phí thấp. Đây là một lý do nữa để tách Index pass khỏi các stage sau.
 
 Khoá của S3 hẹp hơn `manifest_id`. Khi chỉ adapter hoặc Topology Map đổi, manifest mới dùng lại trace dẫn xuất đã có bằng một hard link, và chỉ S4 chạy lại.
 
@@ -312,7 +314,7 @@ Chương này mô tả stage S1. Stage này nhận file từ người dùng và 
 
 Hệ thống nhận file PCAP và PCAPNG, có nén hoặc không nén, theo yêu cầu FR-07. Wireshark tự đọc file nén gzip; các kiểu nén khác phụ thuộc cách build, nên được kiểm trên image pin.
 
-Mỗi file tải lên qua bốn bước kiểm. Bảng C2-1 liệt kê chúng. Cách đọc: cột "Khi không đạt" là hành động của stage.
+Mỗi file tải lên qua ba bước kiểm ở S1, và một bước ở S2. Bảng C2-1 liệt kê chúng. Cách đọc: cột "Khi không đạt" là hành động của stage.
 
 **Bảng C2-1 – Các bước kiểm một file đầu vào**
 
@@ -321,9 +323,11 @@ Mỗi file tải lên qua bốn bước kiểm. Bảng C2-1 liệt kê chúng. C
 | 1 | `capinfos -T -M` | File đọc được; loại file; link type; số gói; thời điểm đầu và cuối | Từ chối file |
 | 2 | `capinfos -H` | SHA-256 của file gốc | — chỉ ghi lại; dùng để sắp thứ tự gộp và để đối chiếu với phiếu bàn giao |
 | 3 | `capinfos -l` và field `frame.cap_len` | Gói có bị cắt bởi snaplen không | Nhận file; đặt cờ cảnh báo; các PDU bị cắt sẽ có `decode_quality` là `partial` |
-| 4 | Một lượt tshark với `-T fields -e frame.protocols` trên một nghìn gói đầu | Có giao thức signalling nào được nhận ra không | Cảnh báo; gợi ý khai Decode As cho cổng không chuẩn |
+| 4 | S2 Probe, chạy ngay sau S1, trên cả trace đã gộp | Có giao thức signalling nào được nhận ra không, và ở cổng nào | Cảnh báo; gợi ý khai Decode As cho cổng không chuẩn |
 
-Theo Bảng C2-1, chỉ bước 1 từ chối file. Các bước còn lại cảnh báo sớm, để Trace Custodian biết chất lượng trace trước khi chờ cả pipeline.
+Theo Bảng C2-1, chỉ bước 1 từ chối file. Các bước còn lại cảnh báo sớm, để Trace Custodian biết chất lượng trace trước khi chờ cả pipeline. Từ bản 1.5, bước 4 thuộc S2: Probe đọc cả trace, nên cho câu trả lời đầy đủ hơn một nghìn gói đầu.
+
+Tên giao thức signalling, luật lọc user plane và các field mà Probe đọc nằm ở một file, `content/adapters/probe.yaml`. S1 và S2 dùng chung file này. Khi chưa có Key Store, S1 từ chối file PCAPNG có key bên trong và chỉ cách bỏ key; khi có Key Store, luật ở mục C.3.6 được áp dụng.
 
 Trace Custodian khai hai thông tin khi tải: `trace_class` là `real` hay `lab`, và các file có thuộc cùng một phiên bắt hay không. Thông tin đầu quyết định model nào được dùng về sau, theo AD-18. Thông tin sau quyết định có gộp file hay không.
 

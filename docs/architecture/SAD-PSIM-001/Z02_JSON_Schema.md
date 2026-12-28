@@ -1876,6 +1876,8 @@ Bảng Z2-7 nối từng định nghĩa với file của nó. Cách đọc: cộ
 | `pack_yaml` | `pack.yaml` của pack lõi | D.1.1 | — |
 | `interfaces_yaml` | `content/adapters/interfaces.yaml` | D.1.4 | Loại node có trong `lifelines.yaml` |
 
+File `content/adapters/probe.yaml` không có dòng ở Bảng Z2-7. Hợp đồng của nó là model `ProbeRules` trong `psim_core.model`, và lệnh build kiểm nó bằng model đó. tshark của bản pin từ chối một tên field không có thật.
+
 Theo Bảng Z2-7, lược đồ chỉ là lớp kiểm đầu. Nó bắt lỗi gõ và lỗi cấu trúc; lỗi tham chiếu và lỗi nghĩa vẫn cần mã, như với file biến thể. Trong `interfaces_yaml`, `between` nêu các cặp loại node mà giao diện nối, không kể chiều; `among` nêu một nhóm loại node mà hai loại bất kỳ nối được với nhau, ví dụ các chức năng trên một bus dịch vụ.
 
 ### Z.2.11 Kết quả kiểm của các lược đồ thêm ở bản 0.2

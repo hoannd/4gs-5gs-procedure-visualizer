@@ -249,6 +249,10 @@ Bố cục thư mục của các kho file như sau. Tên thư mục chứa đị
 │   ├── merged.pcapng             # trace đã gộp; trace_id tính từ dãy gói của file này
 │   └── derived/<manifest_id>.pcapng
 ├── keys/<key_id>.enc             # Key Store, mã hoá khi lưu
+├── evidence/<trace_id>/
+│   ├── ingest-report.json        # kết quả của S1: từng file gốc, số gói bị lọc, cảnh báo
+│   └── probe/<probe_key>/
+│       └── probe-report.json     # kết quả của S2; probe_key là khoá cache của S2
 ├── evidence/<trace_id>/<manifest_id>/
 │   ├── manifest.json             # Decode Manifest: chỉ có đầu vào
 │   ├── topology.json             # Topology Map đã dùng; topology_rev tính từ file này
@@ -275,7 +279,7 @@ Bố cục thư mục của các kho file như sau. Tên thư mục chứa đị
     └── evidence/<pack_id>/       # bản sao của pack đã xuất bản
 ```
 
-Theo cây thư mục trên, mỗi file kết quả nằm dưới một thư mục mang mã băm của đầu vào đã sinh ra nó. Không lần chạy nào ghi vào thư mục của một lần chạy có đầu vào khác.
+Theo cây thư mục trên, mỗi file kết quả nằm dưới một thư mục mang mã băm của đầu vào đã sinh ra nó. Không lần chạy nào ghi vào thư mục của một lần chạy có đầu vào khác. Báo cáo của S1 và S2 nằm ngay dưới `trace_id`, vì hai stage này chạy trước khi có Decode Manifest.
 
 Bảng B5-7 liệt kê các bảng chính của PostgreSQL. Cách đọc: cột "Khoá" là khoá chính; chi tiết cột nằm ở phụ lục Z.2.
 
@@ -323,7 +327,7 @@ Bảng B5-8 nêu công thức của từng mã. Cách đọc: cột giữa là t
 |---|---|---|
 | `trace_id` | Dãy gói của `merged.pcapng`: với mỗi gói là thời điểm theo nano giây, số interface, link type, độ dài gốc, độ dài đã bắt, và các byte | Section Header, tên hệ điều hành, tên công cụ ghi file, comment, tuỳ chọn của interface |
 | `topology_rev` | JSON chuẩn hoá của Topology Map | Comment và thứ tự khoá của file YAML |
-| `adapter_rev` | Các file của adapter trong `content/adapters/`: bảng field, ánh xạ, bảng tra path | Profile của Wireshark, đã có `profile.hash`; luật liên kết; danh mục riêng tư |
+| `adapter_rev` | Các file của adapter trong `content/adapters/`: bảng field, ánh xạ, bảng tra path, và file luật `probe.yaml` của S1 và S2 | Profile của Wireshark, đã có `profile.hash`; luật liên kết; danh mục riêng tư |
 | `link_rules_rev` | Các file luật liên kết của chương C.6 | Mọi file khác |
 | `signature_rev` | Các file trong `content/signatures/` | Mọi file khác |
 | `manifest_id` | Khối `inputs` của `manifest.json` | Chính `manifest_id`; mọi kết quả của S2 đến S6; digest của image; thời điểm |
