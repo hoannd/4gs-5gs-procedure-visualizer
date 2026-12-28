@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — JSON Schema |
-| Version | 1.13 |
+| Version | 1.14 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -44,6 +44,7 @@
 | 1.11 | 2026-12-28 | Author Agent (Claude) | Mục Z.2.3: `parent_frame` và `body_sub`; mục Z.2.7: các trường mới của file adapter, bỏ `json_paths`; Bảng Z2-5 | ADR-PSIM-012 | Platform Architect (Hoan) |
 | 1.12 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-008 | Platform Architect (Hoan) |
 | 1.13 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-013, T-1 | Platform Architect (Hoan) |
+| 1.14 | 2026-12-28 | Author Agent (Claude) | `attrs.ie_type` trong lược đồ Spec Entry và Bảng Z2-3 | ADR-PSIM-013 | Platform Architect (Hoan) |
 
 ---
 ## Z.2 JSON Schema
@@ -904,6 +905,7 @@ $defs:
           criticality: {enum: [reject, ignore, notify]}
           json_type: {type: string}
           instance: {type: integer}
+          ie_type: {type: integer}
       field_hints: {type: array, items: {type: string}}
       children: {type: array, items: {$ref: "#/$defs/ie"}}
 ```
@@ -916,7 +918,7 @@ Một IE có ba trường chung cho mọi giao thức: `name`, `presence` và `t
 |---|---|---|
 | NAS | Bảng nội dung message của TS 24.301 và TS 24.501 | `iei`, `format`, `length` |
 | ASN.1: S1AP, NGAP, X2AP, XnAP | Module ASN.1 của spec | `ie_id`, `criticality` |
-| GTPv2-C, PFCP | Bảng IE của TS 29.274 và TS 29.244 | `instance`, và loại IE trong `type` |
+| GTPv2-C, PFCP | Bảng IE của TS 29.274 và TS 29.244 | `ie_type`, và `instance` với GTPv2-C. `type` giữ tên của kiểu, để người đọc |
 | Diameter | Định nghĩa command của spec | Mã AVP trong `type` |
 | SBI | File OpenAPI của 3GPP | `json_type` |
 
