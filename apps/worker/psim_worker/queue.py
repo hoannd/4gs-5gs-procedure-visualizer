@@ -22,6 +22,7 @@ _LOG: Final = logging.getLogger(__name__)
 _FIRST_WAIT_SECONDS: Final = 5
 _RECOVERY_LIMIT: Final = 3
 _RECOVER_TASK: Final = "psim.recover_jobs"
+_MAINTENANCE_QUEUE: Final = "maintenance"
 
 
 class RetryByKind(BaseRetryStrategy):
@@ -66,7 +67,11 @@ def build_app(
     # keeps the lock of the trace. The result of a stage is written in one
     # operation, so a second run is safe.
     @app.periodic(cron="* * * * *")
-    @app.task(name=_RECOVER_TASK, queueing_lock=_RECOVER_TASK)
+    @app.task(
+        name=_RECOVER_TASK,
+        queue=_MAINTENANCE_QUEUE,
+        queueing_lock=_RECOVER_TASK,
+    )
     async def recover_jobs(timestamp: int) -> None:
         del timestamp
         manager = app.job_manager
@@ -91,5 +96,7 @@ def build_app(
                 await manager.retry_job_by_id_async(
                     job.id, retry_at=datetime.now(UTC)
                 )
+        # This task runs each minute, so its old jobs must not pile up.
+        await manager.delete_old_jobs(nb_hours=1, queue=_MAINTENANCE_QUEUE)
 
     return app

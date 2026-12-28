@@ -1,0 +1,10 @@
+# Proxy of the developer machine: HTTP, because there is no certificate.
+import common.caddy
+
+{
+	import options
+}
+
+http:// {
+	import psim
+}

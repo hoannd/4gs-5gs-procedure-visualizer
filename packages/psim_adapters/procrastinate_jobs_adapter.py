@@ -56,7 +56,10 @@ class ProcrastinateJobsAdapter:
     def retrieve(self, job_id: JobId) -> Job:
         """Return a job and its state."""
         with _convert_errors():
-            jobs = self._app.job_manager.list_jobs(id=job_id)
+            # The worker has jobs of its own in the same queue.
+            jobs = self._app.job_manager.list_jobs(
+                id=job_id, task=RUN_STAGE_TASK
+            )
         if not jobs:
             raise NotFoundError(f"the queue has no job {job_id}")
         return Job(
@@ -68,6 +71,10 @@ class ProcrastinateJobsAdapter:
 
     def cancel(self, job_id: JobId) -> bool:
         """Cancel a job that did not start. Return False when it started."""
+        try:
+            self.retrieve(job_id)
+        except NotFoundError:
+            return False
         with _convert_errors():
             return self._app.job_manager.cancel_job_by_id(job_id)
 

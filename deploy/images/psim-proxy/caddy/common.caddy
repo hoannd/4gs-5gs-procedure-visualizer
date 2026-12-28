@@ -1,0 +1,70 @@
+# Parts that the proxies of all environments share.
+(options) {
+	admin off
+	persist_config off
+	auto_https off
+	http_port 8080
+	https_port 8443
+	log {
+		format json
+	}
+}
+
+(safe_headers) {
+	header {
+		# Values of a trace are text, never code (SAD-PSIM-001, G.1.5).
+		Content-Security-Policy "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+		-Server
+	}
+}
+
+(psim) {
+	log
+	encode zstd gzip
+	import safe_headers
+
+	# One part of an upload has at most 16 MiB.
+	@api path /api/*
+	handle @api {
+		request_body {
+			max_size 17MiB
+		}
+		header Cache-Control no-store
+		reverse_proxy api:8000 {
+			# Only this server tells what the API is.
+			header_down -Server
+		}
+	}
+
+	# The two pointers change, all other files never change (table B7-4).
+	handle_path /static/* {
+		root /data/publish
+		@pointer path /current.json /evidence/index.json
+		@version path /scenario/*/* /spec/*/* /evidence/*/*
+		header @version Cache-Control "public, max-age=31536000, immutable"
+		header @pointer Cache-Control no-cache
+		file_server
+	}
+
+	handle {
+		root /srv/web
+		@asset path /assets/*
+		header Cache-Control no-cache
+		header @asset Cache-Control "public, max-age=31536000, immutable"
+		# The web application knows the paths of its screens.
+		@screen {
+			not path /assets/*
+			not file
+		}
+		rewrite @screen /index.html
+		file_server
+	}
+
+	handle_errors {
+		import safe_headers
+		header Cache-Control no-store
+		respond "{err.status_code} {err.status_text}"
+	}
+}

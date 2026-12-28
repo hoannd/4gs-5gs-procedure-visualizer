@@ -14,7 +14,7 @@ RUNTIME_WIRESHARK_IMAGE := \
 WORKER_DEV_IMAGE := psim/worker-dev:local
 NEXT_WIRESHARK_IMAGE := psim/wireshark-next:local
 SHELL_SCRIPTS := $(wildcard .claude/hooks/*.sh tools/*/*.sh \
-  lab/*.sh lab/*/*.sh lab/images/*/*.sh)
+  lab/*.sh lab/*/*.sh lab/images/*/*.sh deploy/*/*.sh)
 
 .PHONY: help
 help: ## Show the commands
@@ -163,6 +163,7 @@ scan-deps: ## Look for known faults in the locked packages
 	uv export --quiet --locked --no-emit-workspace --output-file .venv/audit.txt
 	$(UV_RUN) pip-audit --require-hashes --disable-pip --requirement .venv/audit.txt
 	$(WEB) audit
+	$(E2E) audit
 
 .PHONY: scan-sast
 scan-sast: ## Run only the security rules on the Python code
@@ -186,6 +187,82 @@ image-worker-dev: ## Build the image where tshark and sharkd run
 	  --build-arg PYTHON_SHA256=$(PYTHON_SHA256) \
 	  --build-arg WIRESHARK_SHA256=$(WIRESHARK_SHA256) \
 	  deploy/images/psim-worker
+
+# Images of the product. CA_BUNDLE=<file> is for a network whose proxy has its
+# own certificate authority, and BUILD_FLAGS for other options of the build.
+IMAGE_REGISTRY := ghcr.io/hoannd/psim
+IMAGE_TAG ?= 0.0.0-dev
+CA_BUNDLE ?=
+BUILD_FLAGS ?=
+BUILD_IMAGE = docker build $(BUILD_FLAGS) \
+  $(if $(CA_BUNDLE),--secret id=ca_bundle$(,)src=$(CA_BUNDLE)) \
+  --tag $(IMAGE_REGISTRY)/$(1):$(IMAGE_TAG) \
+  --file deploy/images/$(1)/Dockerfile
+, := ,
+
+.PHONY: images
+images: image-psim-api image-psim-worker image-psim-proxy ## Build the three images of the product
+
+.PHONY: image-psim-api
+image-psim-api:
+	$(call BUILD_IMAGE,psim-api) \
+	  --build-arg UBUNTU_IMAGE=$(UBUNTU_IMAGE) \
+	  --build-arg UV_IMAGE=$(UV_IMAGE) \
+	  --build-arg PYTHON_URL=$(PYTHON_URL) \
+	  --build-arg PYTHON_SHA256=$(PYTHON_SHA256) .
+
+.PHONY: image-psim-worker
+image-psim-worker:
+	docker image inspect $(RUNTIME_WIRESHARK_IMAGE) >/dev/null 2>&1 \
+	  || $(MAKE) image-wireshark
+	$(call BUILD_IMAGE,psim-worker) --target runtime \
+	  --build-arg RUNTIME_WIRESHARK_IMAGE=$(RUNTIME_WIRESHARK_IMAGE) \
+	  --build-arg UV_IMAGE=$(UV_IMAGE) \
+	  --build-arg PYTHON_URL=$(PYTHON_URL) \
+	  --build-arg PYTHON_SHA256=$(PYTHON_SHA256) \
+	  --build-arg WIRESHARK_SHA256=$(WIRESHARK_SHA256) .
+
+.PHONY: image-psim-proxy
+image-psim-proxy:
+	$(call BUILD_IMAGE,psim-proxy) \
+	  --build-arg NODE_IMAGE=$(NODE_IMAGE) \
+	  --build-arg CADDY_IMAGE=$(CADDY_IMAGE) .
+
+# PSIM on this machine, with the images and the Compose file of staging. The
+# content is the example 4g/3a. `make web-dev` is for work on the web
+# application, with reload.
+DEV_INSTALL_DIR := .data/dev
+DEV_COMPOSE := docker compose --env-file $(DEV_INSTALL_DIR)/psim.env \
+  --file deploy/compose/compose.yaml --file deploy/compose/compose.dev.yaml
+export PSIM_HTTP_PORT ?= 8080
+
+.PHONY: up
+up: images web-data ## Start PSIM on this machine, http://localhost:8080
+	tools/deploy/list_images.sh $(IMAGE_TAG) > .data/images.env
+	deploy/compose/install.sh $(DEV_INSTALL_DIR) .data/images.env
+	cp --recursive $(WEB_SITE)/static/. $(DEV_INSTALL_DIR)/data/publish/
+	$(DEV_COMPOSE) up --detach --wait
+	@echo "PSIM runs at http://localhost:$(PSIM_HTTP_PORT)"
+
+.PHONY: down
+down: ## Stop PSIM on this machine, and keep its data
+	$(DEV_COMPOSE) down
+
+# PSIM_E2E_URL=<address> tests another machine than this one. PSIM_E2E_BROWSER
+# is the program of a browser that is there already.
+E2E := npm --prefix test/e2e
+.PHONY: e2e-setup
+e2e-setup:
+	$(E2E) ci --ignore-scripts --no-fund
+	if [[ -z "$${PSIM_E2E_BROWSER:-}" ]]; then \
+	  cd test/e2e && npx --no-install playwright install --only-shell chromium; \
+	fi
+
+.PHONY: e2e
+e2e: e2e-setup ## Run the smoke test on the PSIM that `make up` started
+	$(E2E) run format:check
+	$(E2E) run types
+	$(E2E) run test -- --trace off
 
 # The images of the pinned version do not depend on this one.
 .PHONY: image-wireshark-next
@@ -225,8 +302,7 @@ trace-check: ## Compare the lab traces with their sheets and checklists
 # Each of these commands arrives with its work package. Until then it fails,
 # so that nobody takes a missing check for a passed check.
 PENDING := \
-  test-golden=R0-09 images=R0-16 up=R0-16 down=R0-16 e2e=R0-16 \
-  bundle=R0-15
+  test-golden=R0-09 bundle=R0-15
 PENDING_TARGETS := $(foreach item,$(PENDING),$(firstword $(subst =, ,$(item))))
 
 .PHONY: $(PENDING_TARGETS)

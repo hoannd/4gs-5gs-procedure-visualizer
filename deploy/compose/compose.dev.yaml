@@ -1,0 +1,25 @@
+# Changes for the developer machine: HTTP on this machine only, and less
+# memory. `make up` uses this file after compose.yaml.
+name: psim-dev
+
+services:
+  proxy:
+    command: [caddy, run, --config, /etc/caddy/Caddyfile.dev]
+    secrets: !reset []
+    ports: !override
+      - "127.0.0.1:${PSIM_HTTP_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "8080"]
+      start_interval: 1s
+
+  api:
+    healthcheck:
+      start_interval: 1s
+
+  worker:
+    mem_limit: ${PSIM_WORKER_MEMORY:-4g}
+    memswap_limit: ${PSIM_WORKER_MEMORY:-4g}
+
+secrets:
+  tls_certificate: !reset null
+  tls_key: !reset null
