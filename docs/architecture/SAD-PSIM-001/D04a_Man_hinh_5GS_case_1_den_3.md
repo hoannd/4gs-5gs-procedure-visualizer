@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Màn hình 5GS, case 1 đến 3 |
-| Version | 1.12 |
+| Version | 1.13 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -43,6 +43,7 @@
 | 1.10 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-003 | Platform Architect (Hoan) |
 | 1.11 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-012 | Platform Architect (Hoan) |
 | 1.12 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-008 | Platform Architect (Hoan) |
+| 1.13 | 2026-12-28 | Author Agent (Claude) | Bảng D4-8, Hình D4-2 và Bảng D4-9: thứ tự của AN Release theo TS 23.502, clause 4.2.6 | ADR-PSIM-013, T-1 | Platform Architect (Hoan) |
 
 ---
 ## D.4 Đặc tả màn hình 5GS: 29 biến thể
@@ -255,16 +256,19 @@ Case 3 là việc giải phóng kết nối khi UE không dùng dữ liệu. Ở
 |---|---|---|---|---|---|
 | s1 | A | gnb | — | Phát hiện UE không hoạt động | |
 | s2 | M | gnb → amf | N2 | UE Context Release Request | Cause là user inactivity; mang danh sách phiên đang có tunnel |
-| s3 | M | amf → gnb | N2 | UE Context Release Command | |
-| s4 | M | gnb → ue | Uu | RRC Release | kq |
-| s5 | M | gnb → amf | N2 | UE Context Release Complete | |
-| s6 | M | amf → smf | SBI | Nsmf_PDUSession_UpdateSMContext, request | Báo phiên chuyển sang không hoạt động |
-| s7 | M | smf → upf | N4 | PFCP Session Modification | x2; bỏ thông tin tunnel của gNB, bật buffer |
-| s8 | M | smf → amf | SBI | Nsmf_PDUSession_UpdateSMContext, response | |
-| s9 | U | gnb, upf | — | Tunnel N3 bị giải phóng; UPF giữ dữ liệu downlink | |
-| s10 | S | ue | — | CM-IDLE, RRC_IDLE | |
+| s3 | M | amf → smf | SBI | Nsmf_PDUSession_UpdateSMContext, request | Một lượt cho mỗi phiên; yêu cầu tắt user plane |
+| s4 | M | smf → upf | N4 | PFCP Session Modification Request | Bỏ thông tin tunnel của gNB, bật buffer |
+| s5 | M | upf → smf | N4 | PFCP Session Modification Response | |
+| s6 | U | gnb, upf | — | Tunnel N3 bị giải phóng; UPF giữ dữ liệu downlink | |
+| s7 | M | smf → amf | SBI | Nsmf_PDUSession_UpdateSMContext, response | |
+| s8 | M | amf → gnb | N2 | UE Context Release Command | |
+| s9 | M | gnb → ue | Uu | RRC Release | kq |
+| s10 | M | gnb → amf | N2 | UE Context Release Complete | |
+| s11 | S | ue | — | CM-IDLE, RRC_IDLE | |
 
-Theo Bảng D4-8, 5GS làm cùng việc với 4G theo thứ tự khác. Hình D4-2 đặt hai thứ tự cạnh nhau. Cách đọc: cột trái là 4g/3a ở mục D.1.8; cột phải là 5g/3a.
+Theo Bảng D4-8, s3 đến s7 đứng trước s8. TS 23.502, clause 4.2.6, bước 5, nêu thứ tự này cho trường hợp request của gNB mang danh sách phiên PDU đang có user plane. Khi không có danh sách, AMF ra lệnh cho gNB trước, rồi mới gọi SMF.
+
+5GS vì vậy làm cùng việc với 4G, theo cùng thứ tự, nhưng qua nhiều node hơn. Hình D4-2 đặt hai luồng cạnh nhau. Cách đọc: cột trái là 4g/3a ở mục D.1.8; cột phải là 5g/3a.
 
 **Hình D4-2 – Thứ tự giải phóng ở 4g/3a và 5g/3a**
 
@@ -281,16 +285,16 @@ flowchart TD
   end
   subgraph G5["5GS: AN Release"]
     B1["gNB xin giải phóng"]
-    B2["AMF ra lệnh cho gNB giải phóng"]
-    B3["gNB xác nhận"]
-    B4["AMF báo SMF, rồi SMF báo UPF bỏ đường tới gNB"]
+    B2["AMF báo SMF, rồi SMF báo UPF bỏ đường tới gNB"]
+    B3["AMF ra lệnh cho gNB giải phóng"]
+    B4["gNB xác nhận"]
     B1 --> B2
     B2 --> B3
     B3 --> B4
   end
 ```
 
-Theo Hình D4-2, ở 4G, user plane được đóng trước khi kết nối vô tuyến được giải phóng. Ở 5GS, kết nối được giải phóng trước, và user plane được đóng sau. Lý do là sự tách giữa AMF và SMF: AMF xử lý phần kết nối của mình trước, rồi mới báo SMF. Đây là loại khác biệt mà chế độ so sánh ở mục E.3.7 làm lộ ra: các cặp `counterpart` của hai biến thể bắt chéo nhau, và Hình E3-3 nêu cách vẽ trường hợp đó.
+Theo Hình D4-2, cả hai thế hệ đóng user plane trước, rồi mới giải phóng kết nối vô tuyến. Khác biệt nằm ở số lời gọi: 4G có một cặp message giữa MME và S-GW; 5GS có hai cặp, vì việc quản lý phiên được tách khỏi AMF. Các cặp `counterpart` của hai biến thể không bắt chéo nhau, nên chế độ so sánh ở mục E.3.7 đặt mỗi cặp trên một hàng chung.
 
 **Biến thể 3b và 3c.** Bảng D4-9 nêu hai biến thể còn lại.
 
@@ -298,13 +302,13 @@ Theo Hình D4-2, ở 4G, user plane được đóng trước khi kết nối vô
 
 | Biến thể | Tình huống | Luồng |
 |---|---|---|
-| 3b, P2 | AMF khởi đầu việc giải phóng | Như 3a, với hai thay đổi: step `action` ở s1 chuyển sang `amf`; không có s2 |
+| 3b, P2 | AMF khởi đầu việc giải phóng | Như 3a, với ba thay đổi: step `action` ở s1 chuyển sang `amf`; không có s2; nhóm s8 đến s10 đứng trước nhóm s3 đến s7, vì AMF không nhận danh sách phiên từ gNB |
 | 3c, P3, RRC_INACTIVE | NG-RAN giữ context của UE và đưa UE về trạng thái tiết kiệm | Luồng riêng, bốn bước: step `action` tại `gnb`, quyết định dùng RRC_INACTIVE; RRC Release kèm cấu hình tạm ngưng, từ `gnb` tới `ue`, kq; RRC Inactive Transition Report, từ `gnb` tới `amf` trên N2, tc; step `state` tại `ue`: RRC_INACTIVE, vẫn CM-CONNECTED |
 
-Theo Bảng D4-9, 3c gần như vô hình với mạng lõi. Kết nối N2 và tunnel N3 được giữ nguyên; AMF và UPF vẫn coi UE là connected. Message duy nhất trên mạng lõi là báo cáo chuyển trạng thái, và nó chỉ được gửi khi AMF đã yêu cầu báo cáo từ trước. Màn hình của 3c nên có một step `note` phủ `amf`, `smf` và `upf`, nói rằng ba node này không thay đổi gì. So với Bảng D4-8, điều không xảy ra ở 3c chính là nội dung của bài học: không có s3 đến s9.
+Theo Bảng D4-9, 3c gần như vô hình với mạng lõi. Kết nối N2 và tunnel N3 được giữ nguyên; AMF và UPF vẫn coi UE là connected. Message duy nhất trên mạng lõi là báo cáo chuyển trạng thái, và nó chỉ được gửi khi AMF đã yêu cầu báo cáo từ trước. Màn hình của 3c nên có một step `note` phủ `amf`, `smf` và `upf`, nói rằng ba node này không thay đổi gì. So với Bảng D4-8, điều không xảy ra ở 3c chính là nội dung của bài học: không có s2 đến s8, và không có s10.
 
 Màn hình của 3c cũng cần nêu điều kiện: gNB chỉ dùng RRC_INACTIVE khi AMF đã gửi thông tin hỗ trợ trong Initial Context Setup Request, ở bước s6 của Bảng D4-3. Một step `note` ở đầu màn hình nhắc lại điều đó và trỏ về bước ấy.
 
-Nhu cầu trace của case 3: N2 cho 3a và 3b; SBI đọc được và N4 cho ba bước cuối; với 3c, N2 cùng điều kiện mạng có bật báo cáo chuyển trạng thái.
+Nhu cầu trace của case 3: N2 cho 3a và 3b; SBI đọc được và N4 cho s3 đến s7; với 3c, N2 cùng điều kiện mạng có bật báo cáo chuyển trạng thái.
 
 Tóm lại, part này nêu điểm khác của phiếu 5GS, với ký hiệu "x2" cho service operation, và đặc tả 11 biến thể của ba case đầu. So với 4G, luồng của 5GS có nhiều bước hơn giữa các node lõi, có thứ tự khác ở vài chỗ, và có hai nhánh mới: 1b và 3c. Part tiếp theo đặc tả các case 4 đến 7.

@@ -1,5 +1,5 @@
 # The order of the steps is the one of TS 23.502, clause 4.2.6, step 5, and of
-# the lab trace. Table D4-8 of the SAD has another order: see ADR-PSIM-013.
+# the lab trace, as in table D4-8 of the SAD. See ADR-PSIM-013, point T-1.
 variant: 5g/3a
 title: AN Release do NG-RAN khởi tạo
 summary: >-

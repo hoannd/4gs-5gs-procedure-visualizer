@@ -21,8 +21,8 @@
   verified_by: Author Agent (Claude)
   verified_on: '2026-12-28'
   note: >-
-    Khớp. Bước 5 đến 7 chạy trước bước 2, vì s2 mang danh sách phiên PDU. SAD
-    Bảng D4-8 xếp ngược; xem ADR-PSIM-013.
+    Khớp. Bước 5 đến 7 chạy trước bước 2, vì s2 mang danh sách phiên PDU. Xem
+    ADR-PSIM-013, T-1.
 - step: 5g/3a/main/s4
   step_hash: '3197754b0d57'
   spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.6, step: 6a}
