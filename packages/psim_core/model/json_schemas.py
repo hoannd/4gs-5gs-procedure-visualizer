@@ -33,6 +33,7 @@ from psim_core.model.link_rules import LinkRules
 from psim_core.model.message_detail import MessageDetail
 from psim_core.model.message_record import MessageRecord
 from psim_core.model.protocol_adapter import ProtocolAdapter
+from psim_core.model.publication import CurrentPublication
 from psim_core.model.run_records import (
     CorrelationRun,
     DecipherReport,
@@ -99,6 +100,7 @@ _BUILT_GROUPS: Final[Mapping[str, Mapping[str, type[BaseModel]]]] = {
         "variant_json": BuiltVariant,
         "scenario_index_json": ScenarioIndex,
         "spec_index_json": SpecIndex,
+        "current_json": CurrentPublication,
     },
 }
 

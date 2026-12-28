@@ -1,0 +1,81 @@
+import { lazy, Suspense } from "react";
+import { Navigate, Outlet, type RouteObject, useParams } from "react-router";
+
+import { useTranslation } from "../ui/messages";
+import { type Generation, usePreferences } from "../ui/preferences";
+import { App } from "./App";
+import { RouteError } from "./ErrorMessage";
+import { NotFoundPage } from "./NotFoundPage";
+
+const HomePage = lazy(async () => ({
+  default: (await import("../home/HomePage")).HomePage,
+}));
+const ScenarioPage = lazy(async () => ({
+  default: (await import("../scenario/ScenarioPage")).ScenarioPage,
+}));
+
+function isGeneration(value: string | undefined): value is Generation {
+  return value === "4g" || value === "5g";
+}
+
+function LastHome() {
+  const generation = usePreferences((state) => state.generation);
+  return <Navigate to={`/h/${generation}`} replace />;
+}
+
+function HomeRoute() {
+  const { generation } = useParams();
+  return isGeneration(generation) ? (
+    <HomePage generation={generation} />
+  ) : (
+    <NotFoundPage />
+  );
+}
+
+function ScenarioRoute() {
+  const { generation, variantId = "", screenKey = "" } = useParams();
+  return isGeneration(generation) ? (
+    <ScenarioPage
+      generation={generation}
+      variantId={variantId}
+      screenKey={screenKey}
+    />
+  ) : (
+    <NotFoundPage />
+  );
+}
+
+function PageLoader() {
+  const { messages } = useTranslation();
+  return (
+    <Suspense fallback={<p role="status">{messages.loading}</p>}>
+      <Outlet />
+    </Suspense>
+  );
+}
+
+/**
+ * The routes of table E1-2 that exist in the static mode. The comparison
+ * `/c/`, Studio and Live come with their own work packages.
+ */
+export const ROUTES: RouteObject[] = [
+  {
+    element: <App />,
+    errorElement: <RouteError />,
+    children: [
+      {
+        element: <PageLoader />,
+        errorElement: <RouteError />,
+        children: [
+          { path: "/", element: <LastHome /> },
+          { path: "/h/:generation", element: <HomeRoute /> },
+          {
+            path: "/s/:generation/:variantId/:screenKey",
+            element: <ScenarioRoute />,
+          },
+          { path: "*", element: <NotFoundPage /> },
+        ],
+      },
+    ],
+  },
+];
