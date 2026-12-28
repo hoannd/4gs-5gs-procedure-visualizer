@@ -27,7 +27,8 @@ Tên và quy ước mã: docs/standards/, file NC-PSIM-001. Chỗ không theo qu
 - `make up`, `make down`: chạy PSIM bằng container ở cổng 8080, cùng image và file Compose với staging. `make e2e`: phép thử khói trên bản đang chạy. `make test-staging`: cài bộ image lên một máy giả lập không có Internet rồi chạy cùng phép thử.
 - Trên máy cloud, build image cần `BUILD_FLAGS="--network host" CA_BUNDLE=$HOME/.ccr/ca-bundle.crt`, và e2e cần `PSIM_E2E_BROWSER=/opt/pw-browsers/chromium`.
 - `make schemas` cũng sinh `apps/api/openapi.json`. Đổi endpoint thì chạy lại.
-- `uv run psim --help`: chín lệnh stage. Lệnh chưa có thì báo mã work package sẽ tạo ra nó.
+- `uv run psim --help`: chín lệnh stage.
+- `make lab-evidence APPROVED_BY=<tên>`: chạy chín stage trên hai trace lab, xuất bản pack vào `.data/lab/publish/`. Lần sau dùng `LAB_DATA_DIR=<thư mục mới>`. Xem: `make web-preview WEB_CONTENT=content WEB_DATA_DIR=.data/lab`.
 - Chạy một test: `uv run pytest <đường dẫn>::<tên test>`.
 
 ## Luật kiến trúc

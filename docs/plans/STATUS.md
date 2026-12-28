@@ -19,7 +19,7 @@ Bảng 1 có mười chín dòng của R0. Cột "Trạng thái" nhận một tr
 | R0-09 Adapter của 3a (`PSIM-17`) | Xong | `feat/PSIM-17-add-3a-adapters`, `test/PSIM-17-update-golden-3a` | 1 | — | 0 |
 | R0-10a Công cụ của DSL (`PSIM-18`) | Xong | `feat/PSIM-18-add-dsl-tools` | 1 | — | 0 |
 | R0-10b Nội dung của 3a (`PSIM-19`) | Xong | `feat/PSIM-19-add-3a-content` | 1 | — | 0 |
-| R0-11 S5, S6, bind và xuất bản (`PSIM-20`) | Chưa bắt đầu | — | — | — | — |
+| R0-11 S5, S6, bind và xuất bản (`PSIM-20`) | Xong | `feat/PSIM-20-add-evidence-pack`, `test/PSIM-20-update-golden-3a` | 1 | — | 0 |
 | R0-12 Khung frontend (`PSIM-21`) | Xong | `feat/PSIM-21-add-web-frame` | 1 | — | 0 |
 | R0-13 Renderer cơ bản (`PSIM-22`) | Xong | `feat/PSIM-22-add-svg-renderer` | 1 | — | 0 |
 | R0-14 Popup ba tab (`PSIM-23`) | Chưa bắt đầu | — | — | — | — |
