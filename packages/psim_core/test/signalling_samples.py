@@ -11,7 +11,7 @@ from psim_core.test.pipeline_samples import INPUTS
 
 SECOND: Final = 1_000_000_000
 START: Final = 1_796_117_400 * SECOND
-RELEASE: Final[Mapping[str, Any]] = {
+RELEASE: Final[dict[str, Any]] = {
     "family": "4g/release",
     "start": {
         "any": [
@@ -159,7 +159,7 @@ def build_step(
 ) -> dict[str, Any]:
     """Build a message step. A match of None makes a step without a trace."""
     on_radio = {source, target} <= {"station", "office"}
-    step = {
+    step: dict[str, Any] = {
         "id": f"s{number}",
         "kind": "message",
         "label": {"vi": "x"},

@@ -55,13 +55,9 @@ def test_given_reused_number_when_answered_then_last_request_counts() -> None:
     other = release[1].model_copy(update={"frame": 7, "ids": ()})
     # The number 5 comes back later, for a message of no UE.
     later = [
-        record.model_copy(update={"frame": frame, "ts": record.ts + 10, **ids})
-        for record, frame, ids in (
-            (other, 7, {}),
-            (release[2], 8, {}),
-        )
+        record.model_copy(update={"frame": frame, "ts": record.ts + 10**9})
+        for record, frame in ((other, 7), (release[2], 8))
     ]
-    later = [r.model_copy(update={"ts": r.ts + 10**9}) for r in later]
 
     result = correlate_single_ue([*release, *later], RULES, REVISION)
 

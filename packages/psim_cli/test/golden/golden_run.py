@@ -1,7 +1,7 @@
 """Run the pipeline on one golden trace, and compare it with `expected/`.
 
 Table G3-4 of the SAD has the levels of the comparison. This module has the
-levels 1 and 2. The work packages of the later stages add the other levels.
+levels 1 and 2.
 """
 
 import json
@@ -14,21 +14,40 @@ from ruamel.yaml import YAML
 from typer.testing import CliRunner
 
 from psim_adapters.duckdb_messages_adapter import DuckDBMessagesAdapter
+from psim_adapters.duckdb_timelines_adapter import DuckDBTimelinesAdapter
 from psim_adapters.filesystem.filesystem_artifacts_adapter import (
     FilesystemArtifactsAdapter,
 )
-from psim_adapters.postgres.database import migrate_database
+from psim_adapters.postgres.database import build_engine, migrate_database
+from psim_adapters.postgres.postgres_catalog_entries_adapter import (
+    PostgresCatalogEntriesAdapter,
+)
 from psim_adapters.test.database.temporary_database import create_database
 from psim_adapters.wireshark.programs import open_program
 from psim_cli.main import app
-from psim_core.model import DecodeManifest, MessageDetail, MessageRecord
+from psim_core.model import (
+    BindingsDocument,
+    DecodeManifest,
+    EvidenceIndex,
+    EvidencePack,
+    MessageDetail,
+    MessageRecord,
+    ProcedureInstance,
+)
 from psim_core.model.artifact_paths import (
+    BINDINGS_FILE,
+    EVIDENCE_INDEX_PATH,
     MANIFEST_FILE,
+    PACK_FILE,
     get_manifest_directory,
     get_message_detail_path,
+    get_published_pack_directory,
 )
+from psim_core.model.timeline import TimelineEntry
 
 LAB: Final = Path(__file__).resolve().parents[4] / "test/golden/lab"
+# A fixed name, so that the pack does not depend on the commit.
+CONTENT_REV: Final = "c0ffee123456"
 INDEX_FILE: Final = "message-index.jsonl"
 DETAIL_DIRECTORY: Final = "message-detail"
 # What level 1 compares: the fields that table G3-4 names, and those that
@@ -51,6 +70,18 @@ _INDEX_FIELDS: Final = (
 
 
 @dataclass(frozen=True, slots=True)
+class Evidence:
+    """What the stages S5 to S9 made for the variant of the checklist."""
+
+    timeline: Sequence[TimelineEntry]
+    instances: Sequence[ProcedureInstance]
+    instance_id: str
+    pack: EvidencePack
+    bindings: BindingsDocument
+    index: EvidenceIndex
+
+
+@dataclass(frozen=True, slots=True)
 class GoldenRun:
     """What the pipeline made of one golden trace."""
 
@@ -59,6 +90,7 @@ class GoldenRun:
     # Time of each frame of the checklist, in nanoseconds.
     frame_times: Mapping[int, int]
     details: Mapping[str, MessageDetail]
+    evidence: Evidence
 
     def find_records(self, frame: int) -> list[MessageRecord]:
         """Return the messages of a frame of the original file.
@@ -75,7 +107,7 @@ class GoldenRun:
 def run_pipeline(
     golden: Path, data_dir: Path, server_url: str
 ) -> Iterator[GoldenRun]:
-    """Yield the result of the stages S1, S2, S3, S4 and S8."""
+    """Yield the result of the nine stages."""
     checklist = _load_yaml(golden / "checklist.yaml")
     trace = golden / checklist["trace"]
     for url in create_database(server_url):
@@ -109,24 +141,16 @@ def run_pipeline(
                 / MANIFEST_FILE
             ).read_bytes()
         )
-        index = DuckDBMessagesAdapter(FilesystemArtifactsAdapter(data_dir))
-        run = GoldenRun(
-            checklist=checklist,
-            records={r.key: r for r in index.retrieve(manifest)},
-            frame_times=_read_frame_times(trace, checklist),
-            details={},
+        records = {
+            record.key: record
+            for record in DuckDBMessagesAdapter(
+                FilesystemArtifactsAdapter(data_dir)
+            ).retrieve(manifest)
+        }
+        evidence = _run_evidence_stages(
+            environment, manifest, checklist["procedure"]["variant"]
         )
-        keys = [
-            record.key
-            for message in checklist["procedure"]["messages"]
-            for record in run.find_records(message["frame"])
-        ]
-        _run_psim(
-            environment,
-            "detail",
-            manifest_id,
-            *(f"--key={key}" for key in keys),
-        )
+        times = _read_frame_times(trace, checklist)
         details = {
             key: MessageDetail.from_json(
                 (
@@ -134,9 +158,63 @@ def run_pipeline(
                     / get_message_detail_path(trace_id, manifest_id, key)
                 ).read_bytes()
             )
-            for key in keys
+            for key, record in records.items()
+            if record.ts in times.values()
         }
-        yield GoldenRun(checklist, run.records, run.frame_times, details)
+        yield GoldenRun(checklist, records, times, details, evidence)
+
+
+def _run_evidence_stages(
+    environment: Mapping[str, str], manifest: DecodeManifest, variant: str
+) -> Evidence:
+    revision = f"--content-rev={CONTENT_REV}"
+    for part in ("scenario", "spec"):
+        _run_psim(
+            environment,
+            part,
+            "build",
+            revision,
+            f"--content-dir={LAB.parents[2] / 'content'}",
+        )
+    correlation_rev = _run_psim(environment, "correlate", manifest.manifest_id)
+    instance_id = _run_psim(
+        environment, "detect", correlation_rev, f"--variant={variant}"
+    )
+    _run_psim(environment, "bind", instance_id, revision)
+    _run_psim(environment, "detail", instance_id)
+    pack_id = _run_psim(
+        environment,
+        "publish",
+        instance_id,
+        revision,
+        "--prepared-by=custodian01",
+        "--approved-by=reviewer02",
+    )
+    data_dir = Path(environment["PSIM_DATA_DIR"])
+    pack = data_dir / get_published_pack_directory(pack_id)
+    engine = build_engine(environment["PSIM_DATABASE_URL"])
+    try:
+        entries = PostgresCatalogEntriesAdapter(engine)
+        instance = entries.retrieve_instance(instance_id)
+        instances = entries.retrieve_instances(instance.detection_rev)
+    finally:
+        engine.dispose()
+    return Evidence(
+        timeline=list(
+            DuckDBTimelinesAdapter(
+                FilesystemArtifactsAdapter(data_dir)
+            ).retrieve(manifest, correlation_rev)
+        ),
+        instances=instances,
+        instance_id=instance_id,
+        pack=EvidencePack.from_json((pack / PACK_FILE).read_bytes()),
+        bindings=BindingsDocument.from_json(
+            (pack / BINDINGS_FILE).read_bytes()
+        ),
+        index=EvidenceIndex.from_json(
+            (data_dir / EVIDENCE_INDEX_PATH).read_bytes()
+        ),
+    )
 
 
 def _run_psim(environment: Mapping[str, str], *arguments: str) -> str:

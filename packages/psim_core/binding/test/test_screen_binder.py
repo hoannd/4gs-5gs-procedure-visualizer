@@ -33,7 +33,7 @@ def _bind(
     ).bind()
 
 
-def _describe(results: Sequence[BoundStep]) -> list[tuple[str, str]]:
+def _describe(results: Sequence[BoundStep]) -> list[tuple[str, str | None]]:
     return [
         (item.method, " ".join(r.key for r in item.messages) or item.reason)
         for item in results

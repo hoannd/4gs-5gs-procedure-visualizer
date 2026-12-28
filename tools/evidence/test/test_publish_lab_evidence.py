@@ -1,11 +1,11 @@
 import json
+import subprocess
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
 import pytest
 
-import publish_lab_evidence
 from publish_lab_evidence import run
 
 HANDOVER = """\
@@ -58,7 +58,7 @@ def test_given_lab_trace_when_run_then_nine_stages_in_order(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     psim = _FakePsim()
-    monkeypatch.setattr(publish_lab_evidence.subprocess, "run", psim)
+    monkeypatch.setattr(subprocess, "run", psim)
 
     assert _run(golden) == 0
 
@@ -86,7 +86,7 @@ def test_given_stage_that_fails_when_run_then_stops(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     psim = _FakePsim(fail_at="detect")
-    monkeypatch.setattr(publish_lab_evidence.subprocess, "run", psim)
+    monkeypatch.setattr(subprocess, "run", psim)
 
     assert _run(golden) == 1
 
@@ -100,7 +100,7 @@ def test_given_real_trace_when_run_then_refused(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     psim = _FakePsim()
-    monkeypatch.setattr(publish_lab_evidence.subprocess, "run", psim)
+    monkeypatch.setattr(subprocess, "run", psim)
     (golden / "handover.yaml").write_text(HANDOVER.format(source="real"))
 
     assert _run(golden) == 1

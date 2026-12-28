@@ -191,7 +191,7 @@ class EvidenceStages:
 
 def build_request(instance_id: str, **changes: Any) -> PublicationRequest:
     """Build the approval of the instance."""
-    values = {
+    values: dict[str, Any] = {
         "instance_id": instance_id,
         "content_rev": CONTENT_REV,
         "prepared_by": "custodian01",
@@ -246,7 +246,7 @@ def store_content(
                 "screens": [screen],
             }
         )
-    specs = {"index.json": {}}
+    specs: dict[str, Any] = {"index.json": {}}
     for directory, documents in (
         (get_scenario_directory(content_rev), files),
         (get_spec_directory(content_rev), specs),
