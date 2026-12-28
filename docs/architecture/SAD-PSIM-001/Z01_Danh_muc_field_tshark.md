@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Danh mục field tshark |
-| Version | 1.9 |
+| Version | 1.10 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -40,6 +40,7 @@
 | 1.7 | 2026-12-28 | Author Agent (Claude) | 325 tên field thay cho 322; hai tên hiển thị ở Bảng Z1-2; ghi chú về tiền tố `ike` của dòng 5.0 sau Bảng Z1-16; kết quả so trên bản pin | ADR-PSIM-002 | Platform Architect (Hoan) |
 | 1.8 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-009 | Platform Architect (Hoan) |
 | 1.9 | 2026-12-28 | Author Agent (Claude) | Dòng `frame.protocols`: không dùng để đếm PDU | ADR-PSIM-010 | Platform Architect (Hoan) |
+| 1.10 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-003 | Platform Architect (Hoan) |
 
 ---
 ## Z.1 Danh mục field tshark theo giao thức

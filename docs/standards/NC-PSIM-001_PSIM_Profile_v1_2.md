@@ -8,7 +8,7 @@
 | Document Class | Standard |
 | Title | PSIM profile của bộ quy ước đặt tên và viết mã |
 | Short Name | PSIM Profile |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -29,6 +29,7 @@
 | 0.1 | 2026-12-25 | Author Agent (Claude) | Bản nháp đầu: giá trị của PSIM cho năm Naming Convention và hai Coding Convention, theo mười ba điểm QD-1 đến QD-13 | PLAN-PSIM-001 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Phê duyệt lần đầu. Quy tắc và giá trị không đổi so với bản 0.1; chỉ các câu nói về trạng thái duyệt được sửa | Owner approval 2026-12-25 | Platform Architect (Hoan) |
 | 1.1 | 2026-12-28 | Author Agent (Claude) | Thêm job `test-unit-web` vào Bảng 8; Appendix A ghi chỗ ghim phiên bản công cụ | ADR-PSIM-006 | Platform Architect (Hoan) |
+| 1.2 | 2026-12-28 | Author Agent (Claude) | Licence của `tools/nas-decipher` là GPL-2.0-only | ADR-PSIM-003 | Platform Architect (Hoan) |
 
 ---
 
@@ -161,7 +162,7 @@ Hình 2 khác SAD 1.0 ở hai chỗ. Thư mục `tests/` đổi thành `test/`. 
 
 Bảng 4 cho thấy mỗi loại chỉ có một chỗ. Một tài liệu mới bắt đầu bằng một dòng trong Document Register, rồi mới có file.
 
-**Licence.** File GPL-3.0 nằm ở `tools/nas-decipher/LICENSE` và chỉ áp dụng cho thư mục đó. Phần còn lại của repo chưa có licence. Khi không có licence, không ai ngoài chủ sở hữu có quyền dùng lại mã. Owner sẽ chọn licence cùng với điểm OW-03.
+**Licence.** File GPL-2.0 nằm ở `tools/nas-decipher/LICENSE`. Licence của công cụ này là GPL-2.0-only, theo ADR-PSIM-003, và chỉ áp dụng cho thư mục đó. Phần còn lại của repo chưa có licence. Khi không có licence, không ai ngoài chủ sở hữu có quyền dùng lại mã. Owner sẽ chọn licence cùng với điểm OW-03.
 
 **Tổng kết §2.** PSIM theo NC-CUDP-009 ở mọi tên hằng ngày (Bảng 3), và giữ tên repo cùng cây thư mục đã duyệt (Hình 2). Tài liệu mới có chỗ rõ ràng (Bảng 4). Mục 3 đi vào tên trong mã.
 

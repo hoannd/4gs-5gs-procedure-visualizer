@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Technology stack và third party |
-| Version | 1.9 |
+| Version | 1.10 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -40,6 +40,7 @@
 | 1.7 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-002 | Platform Architect (Hoan) |
 | 1.8 | 2026-12-28 | Author Agent (Claude) | Hình B6-1 và Bảng B6-3: proxy là Caddy | ADR-PSIM-009 | Platform Architect (Hoan) |
 | 1.9 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-010 | Platform Architect (Hoan) |
+| 1.10 | 2026-12-28 | Author Agent (Claude) | Bảng B6-3 và mục B.6.4: `nas-decipher` theo GPL-2.0-only; không build `pycomp128` | ADR-PSIM-003 | Platform Architect (Hoan) |
 
 ---
 ## B.6 Technology stack và third party
@@ -145,7 +146,7 @@ Bảng B6-3 liệt kê các third party nằm trong sản phẩm. Cách đọc: 
 |---|---|---|---|
 | Wireshark | Giải mã mọi giao thức | GPL-2.0-or-later * | Dissector chậm hơn Release 19; đổi bản làm đổi kết quả |
 | pycrate | Codec NAS, module ASN.1 | LGPL-2.1+ * | Độ phủ release của 3GPP có thể chậm |
-| CryptoMobile | Thuật toán EEA, NEA, Milenage | GPL * | Không có trên PyPI; phải tự build và tự theo dõi |
+| CryptoMobile | Thuật toán EEA, NEA, Milenage | GPL-2.0-only *, theo cách đọc chặt ở mục B.6.4 | Không có trên PyPI; phải tự build và tự theo dõi |
 | Gói `mcp` | MCP server | MIT * | Giao thức còn đổi nhanh; pin cả SDK lẫn revision của spec |
 | Procrastinate | Job queue trên PostgreSQL | MIT * | Ít maintainer; nằm sau một port để thay được |
 | psycopg | Driver của PostgreSQL cho catalog và job queue | LGPL-3.0-only | Thấp; dùng như thư viện, không sửa mã |
@@ -201,7 +202,7 @@ flowchart LR
 Theo Hình B6-2, mã của dự án không link với mã GPL. Bốn quy tắc giữ ranh giới này:
 
 - **Wireshark** chỉ được gọi như chương trình ngoài. Dự án không dùng libwireshark, không viết plugin dissector bằng C trong lõi.
-- **`nas-decipher`** là một công cụ riêng, có repo con riêng dưới `tools/nas-decipher`. Vì nó import CryptoMobile, tôi đề xuất phát hành chính công cụ này theo GPL. Pipeline worker chỉ gọi nó qua dòng lệnh.
+- **`nas-decipher`** là một công cụ riêng, có repo con riêng dưới `tools/nas-decipher`. Vì nó import CryptoMobile, licence của nó là GPL-2.0-only, theo ADR-PSIM-003. Phần đầu của các file CryptoMobile ghi GPL phiên bản 2 và không có câu "or any later version", nên GPL-3.0 không hợp. Bản build không gồm phần `pycomp128`, vì licence của COMP128 phiên bản 2 và 3 không rõ. Trước khi phân phối ra ngoài, Owner quyết định có hỏi tác giả CryptoMobile về ý định của lời ghi đó hay không. Pipeline worker chỉ gọi nó qua dòng lệnh.
 - **pycrate** theo LGPL nên được dùng như thư viện, không sửa mã. Nếu cần sửa, bản sửa được công bố theo LGPL.
 - **psycopg** theo LGPL, và theo cùng quy tắc với pycrate: dùng như thư viện, không sửa mã.
 

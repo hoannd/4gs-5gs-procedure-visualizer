@@ -3,16 +3,18 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-003 |
-| Version | 0.1 |
-| Status | Proposed |
-| Date | 2026-12-25 |
+| Version | 1.0 |
+| Status | Approved |
+| Date | 2026-12-28 |
 | Work package | R0-03 (`PSIM-11`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan) |
+| Approver | Platform Architect (Hoan), duyệt mọi đề xuất ngày 2026-12-28 |
+| Bản vá của SAD | SAD-PSIM-001 bản 1.10 |
+| Bản vá của quy ước | NC-PSIM-001 bản 1.2 |
 
 ## 1. Bối cảnh
 
-`tools/nas-decipher` sẽ dùng CryptoMobile để giải mã NAS. R0-01 đã đặt nó dưới GPL-3.0. R0-03 đọc licence của CryptoMobile để đóng điểm mở OP-04, và thấy GPL-3.0 có thể không hợp. Tài liệu này nêu chỗ lệch và đề xuất cách sửa. Tôi không phải luật sư; pháp chế nên xác nhận trước khi phân phối ra ngoài.
+`tools/nas-decipher` sẽ dùng CryptoMobile để giải mã NAS. R0-01 đã đặt nó dưới GPL-3.0; bản duyệt này đổi sang GPL-2.0-only. R0-03 đọc licence của CryptoMobile để đóng điểm mở OP-04, và thấy GPL-3.0 có thể không hợp. Tài liệu này nêu chỗ lệch và cách sửa. Owner đã duyệt mọi đề xuất ngày 2026-12-28. Tôi không phải luật sư; pháp chế nên xác nhận trước khi phân phối ra ngoài.
 
 ## 2. Điều đã đọc
 
@@ -32,15 +34,15 @@ Theo Bảng 1, cách đọc chặt là GPL chỉ phiên bản 2. Hai licence GPL
 
 Ranh giới tiến trình ở mục B.6.4 của SAD thì vẫn đúng: phần còn lại của PSIM chỉ gọi `nas-decipher` qua dòng lệnh.
 
-## 3. Quyết định đề xuất
+## 3. Quyết định
 
 Bảng 2 nêu ba việc. Cách đọc: cột cuối là lúc cần làm.
 
-**Bảng 2 - Việc đề xuất**
+**Bảng 2 - Ba việc đã duyệt**
 
 | Mã | Việc | Khi nào |
 |---|---|---|
-| L-1 | Đổi licence của `tools/nas-decipher` từ GPL-3.0 sang GPL-2.0-only | Ngay khi Owner duyệt; thư mục chưa có mã |
+| L-1 | Đổi licence của `tools/nas-decipher` từ GPL-3.0 sang GPL-2.0-only | Đã làm cùng bản 1.0 của ADR; thư mục chưa có mã |
 | L-2 | Không build phần `pycomp128` của CryptoMobile | Khi viết `nas-decipher`, ở R2 |
 | L-3 | Hỏi tác giả CryptoMobile xem ý định là "2" hay "2 trở lên" | Trước khi phân phối ra ngoài; Owner quyết định có hỏi hay không |
 
@@ -50,4 +52,6 @@ Phương án khác là bỏ CryptoMobile và tự viết SNOW 3G và ZUC. Tôi k
 
 ## 4. Hệ quả
 
-Nếu Owner duyệt L-1, cần thay file `tools/nas-decipher/LICENSE`, dòng licence trong `tools/nas-decipher/CLAUDE.md`, và ghi rõ phiên bản GPL ở mục B.6.4 của SAD. Tôi chưa đổi các file đó. Repo đang private và chưa phân phối gì, nên chưa có việc gì gấp.
+L-1 thay file `tools/nas-decipher/LICENSE`, dòng licence trong `tools/nas-decipher/CLAUDE.md`, trong `README.md` và trong NC-PSIM-001. SAD-PSIM-001 bản 1.10 ghi rõ phiên bản GPL ở Bảng B6-3 và mục B.6.4.
+
+L-2 là một luật trong `tools/nas-decipher/CLAUDE.md`, và được áp dụng khi viết công cụ. L-3 chưa được làm: chưa ai liên hệ với tác giả CryptoMobile. Repo đang private và chưa phân phối gì, nên việc này chưa gấp.
