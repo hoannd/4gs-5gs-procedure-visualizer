@@ -224,8 +224,8 @@ def test_given_two_messages_in_one_datagram_when_read_then_two_pdus(
     [
         # The dissector stops at an address that is not there.
         pytest.param(b"\x57\x00\x01\x00\x86", True, id="cut_address"),
-        # The dissector goes on, and says that the length is wrong.
-        pytest.param(b"\x02\x00\x40\x00\x10", False, id="wrong_length"),
+        # The dissector goes on, and says that the length is an error.
+        pytest.param(b"\x02\x00\x40\x00\x10", True, id="wrong_length"),
         pytest.param(b"\xfd\x00\x02\x00ab", False, id="unknown_element"),
     ],
 )
@@ -242,6 +242,7 @@ def test_given_wrong_element_when_read_then_partial(
     (message,) = _read_messages(trace, [1])
 
     assert pdu.is_malformed is is_malformed
+    assert pdu.decode_quality is DecodeQuality.PARTIAL
     assert message.decode_quality is DecodeQuality.PARTIAL
 
 

@@ -1,0 +1,240 @@
+"""Run the pipeline on one golden trace, and compare it with `expected/`.
+
+Table G3-4 of the SAD has the levels of the comparison. This module has the
+levels 1 and 2. The work packages of the later stages add the other levels.
+"""
+
+import json
+from collections.abc import Iterator, Mapping, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Final
+
+from ruamel.yaml import YAML
+from typer.testing import CliRunner
+
+from psim_adapters.duckdb_messages_adapter import DuckDBMessagesAdapter
+from psim_adapters.filesystem.filesystem_artifacts_adapter import (
+    FilesystemArtifactsAdapter,
+)
+from psim_adapters.postgres.database import migrate_database
+from psim_adapters.test.database.temporary_database import create_database
+from psim_adapters.wireshark.programs import open_program
+from psim_cli.main import app
+from psim_core.model import DecodeManifest, MessageDetail, MessageRecord
+from psim_core.model.artifact_paths import (
+    MANIFEST_FILE,
+    get_manifest_directory,
+    get_message_detail_path,
+)
+
+LAB: Final = Path(__file__).resolve().parents[4] / "test/golden/lab"
+INDEX_FILE: Final = "message-index.jsonl"
+DETAIL_DIRECTORY: Final = "message-detail"
+# What level 1 compares: the fields that table G3-4 names, and those that
+# the stages S5 to S7 read too.
+_INDEX_FIELDS: Final = (
+    "msg_type",
+    "src_node",
+    "dst_node",
+    "interface",
+    "kind",
+    "ids",
+    "txn",
+    "cause",
+    "cause_class",
+    "attrs",
+    "cipher_state",
+    "decode_quality",
+    "flags",
+)
+
+
+@dataclass(frozen=True, slots=True)
+class GoldenRun:
+    """What the pipeline made of one golden trace."""
+
+    checklist: Any
+    records: Mapping[str, MessageRecord]
+    # Time of each frame of the checklist, in nanoseconds.
+    frame_times: Mapping[int, int]
+    details: Mapping[str, MessageDetail]
+
+    def find_records(self, frame: int) -> list[MessageRecord]:
+        """Return the messages of a frame of the original file.
+
+        S1 drops the user plane, so a frame has another number afterwards.
+        """
+        return [
+            record
+            for record in self.records.values()
+            if record.ts == self.frame_times[frame]
+        ]
+
+
+def run_pipeline(
+    golden: Path, data_dir: Path, server_url: str
+) -> Iterator[GoldenRun]:
+    """Yield the result of the stages S1, S2, S3, S4 and S8."""
+    checklist = _load_yaml(golden / "checklist.yaml")
+    trace = golden / checklist["trace"]
+    for url in create_database(server_url):
+        migrate_database(url)
+        environment = {
+            "PSIM_DATA_DIR": str(data_dir),
+            "PSIM_DATABASE_URL": url,
+            "PSIM_IMAGE": "test",
+        }
+        trace_id = _run_psim(
+            environment, "ingest", "--trace-class=lab", f"core={trace}"
+        )
+        _run_psim(environment, "probe", trace_id)
+        topology = data_dir / "topology.json"
+        topology.write_text(
+            json.dumps(
+                _load_yaml(golden / "topology.yaml") | {"trace": trace_id}
+            )
+        )
+        manifest_id = _run_psim(
+            environment,
+            "decipher",
+            f"--topology={topology}",
+            "--created-by=custodian01",
+        )
+        _run_psim(environment, "index", manifest_id)
+        manifest = DecodeManifest.from_json(
+            (
+                data_dir
+                / get_manifest_directory(trace_id, manifest_id)
+                / MANIFEST_FILE
+            ).read_bytes()
+        )
+        index = DuckDBMessagesAdapter(FilesystemArtifactsAdapter(data_dir))
+        run = GoldenRun(
+            checklist=checklist,
+            records={r.key: r for r in index.retrieve(manifest)},
+            frame_times=_read_frame_times(trace, checklist),
+            details={},
+        )
+        keys = [
+            record.key
+            for message in checklist["procedure"]["messages"]
+            for record in run.find_records(message["frame"])
+        ]
+        _run_psim(
+            environment,
+            "detail",
+            manifest_id,
+            *(f"--key={key}" for key in keys),
+        )
+        details = {
+            key: MessageDetail.from_json(
+                (
+                    data_dir
+                    / get_message_detail_path(trace_id, manifest_id, key)
+                ).read_bytes()
+            )
+            for key in keys
+        }
+        yield GoldenRun(checklist, run.records, run.frame_times, details)
+
+
+def _run_psim(environment: Mapping[str, str], *arguments: str) -> str:
+    result = CliRunner().invoke(app, arguments, env=environment)
+    assert result.exit_code == 0, (arguments, result.output, result.exception)
+    return result.stdout.strip()
+
+
+def _load_yaml(path: Path) -> Any:
+    return YAML(typ="safe").load(path.read_text(encoding="utf-8"))
+
+
+def _read_frame_times(trace: Path, checklist: Any) -> dict[int, int]:
+    numbers = {m["frame"] for m in checklist["procedure"]["messages"]}
+    command = ("tshark", "-n", "-r", str(trace), "-T", "fields")
+    command += ("-e", "frame.number", "-e", "frame.time_epoch")
+    times = {}
+    with open_program(command) as lines:
+        for line in lines:
+            number, time = line.split()
+            if int(number) in numbers:
+                seconds, _, fraction = time.partition(".")
+                times[int(number)] = int(seconds + fraction.ljust(9, "0"))
+    return times
+
+
+def build_index_lines(records: Mapping[str, MessageRecord]) -> dict[str, Any]:
+    """Return what level 1 compares, by message key."""
+    lines = {}
+    for key, record in records.items():
+        document = record.model_dump(mode="json")
+        lines[key] = {
+            "key": key,
+            "parent": record.parent_key,
+            **{name: document[name] for name in _INDEX_FIELDS},
+        }
+    return lines
+
+
+def write_expected(run: GoldenRun, expected: Path) -> None:
+    """Write the files of this run in the place of the expected files."""
+    directory = expected / DETAIL_DIRECTORY
+    directory.mkdir(parents=True, exist_ok=True)
+    lines = build_index_lines(run.records).values()
+    (expected / INDEX_FILE).write_text(
+        "".join(
+            json.dumps(line, ensure_ascii=False, sort_keys=False) + "\n"
+            for line in lines
+        ),
+        encoding="utf-8",
+    )
+    for file in directory.glob("*.json"):
+        file.unlink()
+    for key, detail in run.details.items():
+        text = json.dumps(
+            detail.model_dump(mode="json"), ensure_ascii=False, indent=1
+        )
+        (directory / f"{key}.json").write_text(text + "\n", encoding="utf-8")
+
+
+def read_expected_index(expected: Path) -> dict[str, Any]:
+    """Return the lines of the expected Message Index, by message key."""
+    text = (expected / INDEX_FILE).read_text(encoding="utf-8")
+    return {line["key"]: line for line in map(json.loads, text.splitlines())}
+
+
+def read_expected_details(expected: Path) -> dict[str, Any]:
+    """Return the expected message details, by message key."""
+    return {
+        path.stem: json.loads(path.read_text(encoding="utf-8"))
+        for path in (expected / DETAIL_DIRECTORY).glob("*.json")
+    }
+
+
+def list_labels(detail: Any) -> list[str]:
+    """Return the words of the dissector, in the order of the tree."""
+    return [node["label"] for node in _walk(detail["carrier"] + detail["tree"])]
+
+
+def _walk(nodes: Sequence[Any]) -> Iterator[Any]:
+    for node in nodes:
+        yield node
+        yield from _walk(node.get("children", ()))
+
+
+def list_field_names(detail: Any) -> set[str]:
+    """Return the names of the fields in the tree of a message."""
+    return {node["field"] for node in _walk(detail["tree"]) if node["field"]}
+
+
+def drop_labels(value: Any) -> Any:
+    """Return a message detail without the words of the dissector.
+
+    The bytes of a node hold its value. Its label repeats that value in the
+    words of one version of the dissector (table G3-4, level 2).
+    """
+    if isinstance(value, dict):
+        return {k: drop_labels(v) for k, v in value.items() if k != "label"}
+    if isinstance(value, list):
+        return [drop_labels(item) for item in value]
+    return value
