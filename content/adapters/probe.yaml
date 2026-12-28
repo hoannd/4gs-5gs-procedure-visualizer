@@ -1,0 +1,58 @@
+# Rules of the stages Ingest and Probe (SAD-PSIM-001, C.2 and C.3.2). The
+# contract is psim_core/model/probe_rules.py. Each field name is one of
+# annex Z.1. The pinned tshark refuses a name that it does not know.
+schema_version: 1
+
+# S1 removes the packets of the users, and keeps the End Marker (C.2.2).
+user_plane:
+  name: drop-gpdu-keep-end-marker
+  drop: gtp.message == 255
+
+# The values of table C4-2 that have an effect on the report.
+preferences:
+  nas-eps.null_decipher: "FALSE"
+  nas-5gs.null_decipher: "FALSE"
+  tcp.reassemble_out_of_order: "TRUE"
+
+signalling:
+  - {name: s1ap, count_field: s1ap.procedureCode}
+  - {name: x2ap, count_field: x2ap.procedureCode}
+  - {name: ngap, count_field: ngap.procedureCode}
+  - {name: xnap, count_field: xnap.procedureCode}
+  - {name: gtpv2, count_field: gtpv2.message_type}
+  - {name: gtp, count_field: gtp.message}
+  - {name: pfcp, count_field: pfcp.msg_type}
+  - {name: diameter, count_field: diameter.cmd.code}
+  - {name: http2, count_field: http2.type}
+
+# Table C3-2. Header types 2 and 4 mean a ciphered payload, type 5 a payload
+# that is ciphered in part (table C3-3).
+nas:
+  - rat: eps
+    ue_ref_prefix: s1ap
+    ue_id_fields: [s1ap.MME_UE_S1AP_ID, s1ap.ENB_UE_S1AP_ID]
+    header_field: nas-eps.security_header_type
+    ciphered_headers: ["2", "4", "5"]
+    message_type_field: nas-eps.nas_msg_emm_type
+    security_mode_command: "0x5d"
+    ciphering_field: nas-eps.emm.toc
+    ciphering_prefix: EEA
+    integrity_field: nas-eps.emm.toi
+    integrity_prefix: EIA
+  - rat: 5gs
+    ue_ref_prefix: ngap
+    ue_id_fields: [ngap.AMF_UE_NGAP_ID, ngap.RAN_UE_NGAP_ID]
+    header_field: nas-5gs.security_header_type
+    ciphered_headers: ["2", "4"]
+    message_type_field: nas-5gs.mm.message_type
+    security_mode_command: "0x5d"
+    ciphering_field: nas-5gs.mm.nas_sec_algo_enc
+    ciphering_prefix: NEA
+    integrity_field: nas-5gs.mm.nas_sec_algo_ip
+    integrity_prefix: NIA
+
+tls:
+  record_field: tls.record.content_type
+  handshake_field: tls.handshake.type
+  client_hello: "1"
+  server_name_field: tls.handshake.extensions_server_name

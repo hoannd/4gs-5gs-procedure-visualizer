@@ -121,6 +121,7 @@ image-worker-dev: ## Build the image where tshark and sharkd run
 	  --build-arg RUNTIME_WIRESHARK_IMAGE=$(RUNTIME_WIRESHARK_IMAGE) \
 	  --build-arg PYTHON_URL=$(PYTHON_URL) \
 	  --build-arg PYTHON_SHA256=$(PYTHON_SHA256) \
+	  --build-arg WIRESHARK_SHA256=$(WIRESHARK_SHA256) \
 	  deploy/images/psim-worker
 
 # The images of the pinned version do not depend on this one.

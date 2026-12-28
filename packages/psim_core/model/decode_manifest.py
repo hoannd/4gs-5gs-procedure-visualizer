@@ -1,7 +1,7 @@
 """Decode Manifest: all inputs that change a decoding result (Z.2.2)."""
 
 from collections.abc import Mapping
-from typing import Annotated, Self
+from typing import Annotated, Final, Self
 
 from pydantic import Field, JsonValue, model_validator
 
@@ -19,6 +19,8 @@ from psim_core.model.identifiers import (
 from psim_core.model.vocabulary import KeyKind, TraceClass
 
 EngineRev = Annotated[int, Field(ge=1)]
+# Add 1 when a change of the code of S2 to S4 changes their results (B.5.6).
+DECODING_ENGINE_REV: Final = 1
 
 
 class WiresharkVersion(Contract):
