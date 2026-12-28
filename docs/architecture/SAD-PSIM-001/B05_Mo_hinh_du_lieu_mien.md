@@ -247,6 +247,7 @@ Bố cục thư mục của các kho file như sau. Tên thư mục chứa đị
 
 ```text
 /data
+├── vault/incoming/<upload_id>/   # thư mục chờ: file đang tải lên; S1 xong thì xoá
 ├── vault/<trace_id>/
 │   ├── original/                 # các file như lúc tải lên
 │   ├── merged.pcapng             # trace đã gộp; trace_id tính từ dãy gói của file này
@@ -305,9 +306,12 @@ Bảng B5-7 liệt kê các bảng chính của PostgreSQL. Cách đọc: cột 
 | `annotation` | `annotation_id` | Chú thích, nguồn gốc, trạng thái duyệt |
 | `evidence_pack` | `pack_id` | Phiên bản, privacy profile, trạng thái |
 | `content_revision` | `content_rev` | Các bản nội dung đã build; danh mục biến thể và bước |
+| `job_outcome` | `job_id` | Kết quả của lần chạy cuối của một job: định danh kết quả và job kế tiếp, hoặc mã lỗi và lời giải thích |
 | `audit_event` | `event_id` | Ai làm gì, khi nào, trên đối tượng nào |
 
 Theo Bảng B5-7, bảng `key_ref` chỉ giữ siêu dữ liệu. Giá trị của key không bao giờ vào PostgreSQL, không vào Decode Manifest, và không vào Evidence Pack; ba nơi này chỉ giữ `key_id`.
+
+Bảng `job_outcome` tồn tại vì hàng đợi Procrastinate chỉ giữ trạng thái của job, không giữ kết quả hay lỗi. Lời giải thích trong bảng này không chứa key và không chứa định danh thuê bao. Bảng được thêm theo ADR-PSIM-009, điểm H-3.
 
 Khoá của `ue_context`, `procedure_instance` và `binding` chỉ còn mã của chính đối tượng, vì các mã đó đã duy nhất trong cả hệ thống. Cột `manifest_id` vẫn tra được qua `detection_run` và `correlation_run`.
 

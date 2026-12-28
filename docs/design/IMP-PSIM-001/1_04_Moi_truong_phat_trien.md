@@ -88,10 +88,11 @@ flowchart TB
     UV["uv và Python 3.14<br/>lint, kiểu, test đơn vị"]
     NODE["Node.js 26<br/>Vite, Vitest, Playwright"]
   end
-  subgraph DC["Docker Compose, file compose.dev.yaml"]
-    WKD["worker-dev<br/>Wireshark được pin và nas-decipher"]
-    APID["api, chế độ reload"]
-    WEBD["web, Vite dev server"]
+  WKD["Image worker-dev<br/>Wireshark được pin và nas-decipher<br/>chạy test thành phần và golden"]
+  subgraph DC["Docker Compose, compose.yaml và compose.dev.yaml"]
+    PX["proxy, kèm bản build của web"]
+    APID["api"]
+    WK["worker"]
     PG["postgres 18"]
   end
   subgraph DATA["Thư mục .data, chỉ có trace lab"]
@@ -104,17 +105,20 @@ flowchart TB
   MK --> UV
   MK --> NODE
   MK --> WKD
-  WKD --> PG
-  APID --> PG
+  MK --> DC
   GOLD --> WKD
-  WKD --> V
-  WKD --> E
-  WKD --> P
-  APID --> E
-  WEBD --> P
+  PX --> APID
+  PX --> P
+  APID --> PG
+  APID --> V
+  WK --> PG
+  WK --> V
+  WK --> E
 ```
 
 Theo Hình 5, có hai loại phép thử. Test đơn vị chạy thẳng trên máy bằng uv: nhanh, không cần công cụ ngoài, vì lõi không biết công nghệ. Test thành phần và hồi quy golden chạy trong `worker-dev`. Image này cùng họ với image của CI và của máy chủ, và cả ba lấy bản pin từ `deploy/versions.env`. Đó là nghĩa của "một bản pin, ba nơi dùng".
+
+`make up` chạy đúng các image và file Compose của `staging`; `compose.dev.yaml` chỉ đổi cổng, HTTPS và bộ nhớ. Nhờ vậy lỗi của image lộ ra trên máy phát triển. Muốn trang web tự tải lại khi sửa mã thì dùng `make web-dev`, chạy Vite thẳng trên máy. Điểm này được chốt ở ADR-PSIM-009, điểm H-9.
 
 Thư mục `.data` của dev có cùng bố cục với `/data` của máy chủ ở Hình G2-1 của SAD: `vault`, `keys`, `evidence`, `packs`, `publish`. Nhờ vậy đường dẫn trong mã không đổi giữa `dev` và `prod`.
 
@@ -154,7 +158,7 @@ Bảng 12 liệt kê các lệnh `make`. Cách đọc: cột "Cần" cho biết 
 | `make spec-check` | So file trong kho spec với file khai nguồn, ở Mục 4.5 | Không cần Docker |
 | `make schemas` | Xuất JSON Schema và sinh kiểu TypeScript | Không cần Docker |
 | `make content-build` | Validate và build nội dung | Không cần Docker |
-| `make up`, `make down` | Chạy và dừng cả stack ở chế độ dev | Docker |
+| `make up`, `make down` | Chạy và dừng cả stack, với image của `staging` | Docker |
 | `make e2e` | Playwright trên stack đang chạy | Docker |
 | `make images`, `make bundle` | Build image và gói phát hành, ở Mục 6 và Mục 7 | Docker |
 

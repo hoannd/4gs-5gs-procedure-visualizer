@@ -3,21 +3,22 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-009 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-28 |
 | Work package | R0-16 (`PSIM-25`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
-| Bản vá của SAD | Chưa có; chỉ viết sau khi ADR được duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả mười điểm ngày 2026-12-28 |
+| Bản vá của SAD | SAD-PSIM-001 bản 1.8 |
+| Bản vá của kế hoạch | IMP-PSIM-001 bản 1.2 |
 
 ## 1. Bối cảnh
 
-R0-16 dựng khung chạy thật của PSIM: `apps/api`, `apps/worker`, ba image và file Compose, theo mục B.4.4, B.7.3, G.1.5 và G.2.2 của SAD-PSIM-001 bản 1.6. Khi viết mã, có mười điểm mà SAD chưa nêu, hoặc nêu nhưng R0 chưa làm được đúng như vậy. Tài liệu này ghi mười điểm đó để Owner quyết định. Chưa điểm nào được chốt.
+R0-16 dựng khung chạy thật của PSIM: `apps/api`, `apps/worker`, ba image và file Compose, theo mục B.4.4, B.7.3, G.1.5 và G.2.2 của SAD-PSIM-001 bản 1.6. Khi viết mã, có mười điểm mà SAD chưa nêu, hoặc nêu nhưng R0 chưa làm được đúng như vậy. Tài liệu này ghi mười điểm đó. Owner đã duyệt cả mười điểm ngày 2026-12-28.
 
-Cách tìm ra các điểm: tôi viết mã theo chữ của SAD, chạy đủ container với trace lab 3a, và ghi lại mỗi chỗ phải chọn. Mỗi lựa chọn đã có trong mã và có test, nên Owner xem được kết quả thật trước khi duyệt.
+Cách tìm ra các điểm: tôi viết mã theo chữ của SAD, chạy đủ container với trace lab 3a, và ghi lại mỗi chỗ phải chọn. Mỗi lựa chọn đã có trong mã và có test, nên Owner xem được kết quả thật trước khi duyệt. Cột "SAD nói" ở Bảng 1 trích bản 1.6, trước khi được vá.
 
-## 2. Quyết định đề xuất
+## 2. Quyết định
 
 Phần này nêu đường đi của một trace qua REST, rồi nêu từng điểm. Hình 1 vẽ đường đi đó. Cách đọc: đi từ trên xuống; mỗi cột là một container hoặc một nơi lưu.
 
@@ -49,9 +50,9 @@ sequenceDiagram
 
 **Hình 1 - Một trace đi từ client tới hết S2**
 
-Theo Hình 1, `api` không bao giờ đọc nội dung trace, và `worker` không nhận yêu cầu nào từ mạng. Bảng 1 nêu mười điểm. Cách đọc: cột "SAD nói" là chữ hiện có; cột "Mã đang làm" là đề xuất; cột cuối cho biết đổi về sau có dễ không.
+Theo Hình 1, `api` không bao giờ đọc nội dung trace, và `worker` không nhận yêu cầu nào từ mạng. Bảng 1 nêu mười điểm. Cách đọc: cột "SAD nói" là chữ hiện có; cột "Mã đang làm" là quyết định; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Mười điểm chờ duyệt**
+**Bảng 1 - Mười điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
@@ -117,4 +118,4 @@ Theo Bảng 4, giới hạn quan trọng nhất là chưa có đăng nhập. Nó
 
 ## 6. Hệ quả
 
-Nếu Owner duyệt, bản vá của SAD sửa Bảng B4-2, Bảng B5-7, cây ở mục B.5.5, Bảng B7-3, Bảng G2-2, Bảng G2-3 và mục Z.2, và sửa Hình 5 của IMP-PSIM-001. Nếu Owner đổi một điểm, chỉ phần mã của điểm đó thay đổi; mọi điểm trừ H-1 đều nằm sau một port hoặc trong file cấu hình.
+Mã của R0-16 không đổi. SAD-PSIM-001 bản 1.8 sửa Bảng B4-2, mục B.4.5, cây ở mục B.5.5, Bảng B5-7, mục B.7.3, Bảng G2-2 và Bảng G2-3. IMP-PSIM-001 bản 1.2 sửa Hình 5. Mục Z.2 của SAD không cần sửa như bản 0.1 đã dự kiến, vì mục đó chỉ nêu lược đồ của file; lược đồ của REST API nằm ở `apps/api/openapi.json`, sinh từ mã.
