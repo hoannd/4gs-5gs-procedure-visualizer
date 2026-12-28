@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Message Spec Catalog |
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Approved |
-| Date | 2026-12-25 |
+| Date | 2026-12-28 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -33,6 +33,7 @@
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản khi phê duyệt; nội dung part này không đổi | Owner approval 2026-12-25 | Platform Architect (Hoan) |
 | 1.1 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | QD-1 đến QD-13 | Platform Architect (Hoan) |
 | 1.2 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-001 | Platform Architect (Hoan) |
+| 1.3 | 2026-12-28 | Author Agent (Claude) | Mục D.5.6: trong R0, Spec Entry được viết bằng tay | ADR-PSIM-005 | Platform Architect (Hoan) |
 
 ---
 ## D.5 Message Spec Catalog
@@ -218,6 +219,8 @@ Bảng D5-5 nêu các bước của pipeline. Cách đọc: cột "Đầu ra" l�
 | 7. Ghi | Ghi vào `spec/<content_rev>/`, cùng một file chỉ mục | Catalog đã xuất bản |
 
 Theo Bảng D5-5, bước 5 nối catalog với Scenario Pack. Đây là mặt còn lại của quy tắc tham chiếu ở Bảng D1-8: scenario không được trỏ tới IE không có trong catalog, và catalog không được mất một IE mà scenario đang dùng.
+
+Trong R0 chưa có bộ sinh. Người soạn viết từng Spec Entry bằng tay ở `content/spec-catalog/entries/<spec_key>.yaml`, với `source.kind` là `manual`. Lệnh `psim spec build` khi đó chỉ làm bước 5 và bước 7 của Bảng D5-5. Các bước còn lại có từ R1.
 
 Ba quy tắc của pipeline:
 

@@ -3,18 +3,19 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-005 |
-| Version | 0.1 |
-| Status | Proposed |
-| Date | 2026-12-25 |
+| Version | 1.0 |
+| Status | Approved |
+| Date | 2026-12-28 |
 | Work package | R0-10a (`PSIM-18`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan) |
+| Approver | Platform Architect (Hoan), duyệt cả mười điểm ngày 2026-12-28 |
+| Bản vá của SAD | SAD-PSIM-001 bản 1.3 |
 
 ## 1. Bối cảnh
 
-R0-10a viết công cụ kiểm và build nội dung: lược đồ của các file YAML, lệnh `psim scenario`, lệnh `psim spec build` và `make spec-check`. SAD-PSIM-001 đã nêu phần lớn các luật ở chương D.1, D.5, D.6 và Phụ lục Z.2. Khi viết mã, có mười điểm mà SAD chưa nêu, hoặc nêu mà chưa đủ để viết mã. Tài liệu này ghi mười điểm đó để Owner duyệt hoặc đổi từng điểm.
+R0-10a viết công cụ kiểm và build nội dung: lược đồ của các file YAML, lệnh `psim scenario`, lệnh `psim spec build` và `make spec-check`. SAD-PSIM-001 đã nêu phần lớn các luật ở chương D.1, D.5, D.6 và Phụ lục Z.2. Khi viết mã, có mười điểm mà SAD chưa nêu, hoặc nêu mà chưa đủ để viết mã. Tài liệu này ghi mười điểm đó, cách mã đang làm, và lý do. Owner đã duyệt cả mười điểm ngày 2026-12-28.
 
-Cách tìm ra các điểm này giống ADR-PSIM-001: tôi viết mã theo chữ của SAD, và ghi lại mỗi chỗ phải chọn. Mỗi lựa chọn đã có trong mã và có test. Không điểm nào được coi là chốt trước khi Owner duyệt. Nội dung thật của 3a, ở R0-10b, sẽ được viết theo các luật này, nên quyết trước R0-10b là rẻ nhất.
+Cách tìm ra các điểm này giống ADR-PSIM-001: tôi viết mã theo chữ của SAD, và ghi lại mỗi chỗ phải chọn. Mỗi lựa chọn đã có trong mã và có test. Cột "SAD nói" ở Bảng 1 trích bản 1.2, trước khi được vá. Nội dung thật của 3a, ở R0-10b, được viết theo các luật này.
 
 Hình 1 vẽ đường đi của một file nội dung, và cho biết mỗi điểm nằm ở đâu. Cách đọc: đi từ trên xuống; mã trong ngoặc là mã của điểm ở Bảng 1.
 
@@ -35,11 +36,11 @@ flowchart TB
 
 Hình 1 cho thấy một lớp chỉ chạy khi các lớp trước không có lỗi. Một cảnh báo không dừng việc build.
 
-## 2. Quyết định đề xuất
+## 2. Quyết định
 
-Bảng 1 nêu mười điểm. Cách đọc: cột "SAD nói" là chữ hiện có; cột "Mã đang làm" là đề xuất; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu mười điểm. Cách đọc: cột "SAD nói" là chữ hiện có; cột "Mã đang làm" là quyết định; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Mười điểm cần duyệt**
+**Bảng 1 - Mười điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
@@ -78,4 +79,4 @@ Ví dụ 4g/3a của mục D.1.8 nằm ở `test/content/example/`, không ở `
 
 ## 5. Hệ quả
 
-Nếu Owner duyệt cả mười điểm, mã không đổi, và SAD cần vá ở B.4.2, D.1.4, D.1.7, Z.2.1 và Z.2.10. Nếu Owner chọn khác ở một điểm, thay đổi nằm trong một file luật hoặc một lược đồ, cùng test của nó.
+Mã của R0-10a không đổi. SAD-PSIM-001 bản 1.3 vá các mục B.4.2, D.1.1, D.1.4, D.1.7, D.5.6, D.6.1, Z.2.1 và Z.2.10, và thêm mục Z.2.12. R0-10b viết nội dung thật theo bản này.

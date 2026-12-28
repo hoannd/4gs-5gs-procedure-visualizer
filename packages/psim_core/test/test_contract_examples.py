@@ -613,7 +613,7 @@ def test_given_changed_example_when_checked_then_model_agrees_with_schema(
 
 
 @pytest.mark.parametrize("name", CONTENT_EXAMPLES)
-def test_given_changed_content_when_checked_then_only_steps_are_stricter(
+def test_given_changed_content_when_checked_then_sad_agrees(
     name: str,
 ) -> None:
     exported, contract = VALIDATORS[name]
@@ -623,10 +623,4 @@ def test_given_changed_content_when_checked_then_only_steps_are_stricter(
         for change, document in _list_changed_documents(EXAMPLES[name].document)
     }
 
-    assert [
-        c for c, answer in accepted.items() if answer == (True, False)
-    ] == []
-    stricter = [c for c, answer in accepted.items() if answer == (False, True)]
-    # Z.2.1 leaves the fields of a step open. The model refuses a field with
-    # a wrong name or type (ADR-PSIM-005).
-    assert [change for change in stricter if "/steps/" not in change] == []
+    assert [c for c, (left, right) in accepted.items() if left != right] == []

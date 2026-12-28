@@ -19,8 +19,8 @@ CONTENT_SCHEMAS = {
     "signature-family-1.json",
     "spec-entry-1.json",
 }
-# Z.2 of the SAD leaves these to the first work package that needs them.
-NEW_SCHEMAS = {"built-content-1.json", "spec-sources-1.json"}
+# Z.2.12 of the SAD names this file, but does not repeat its text.
+NEW_SCHEMAS = {"built-content-1.json"}
 ROOTS = [
     pytest.param(name, None, id=name)
     for name, schema in MODEL_SCHEMAS.items()

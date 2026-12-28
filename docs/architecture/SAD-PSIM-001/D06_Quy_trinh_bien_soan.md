@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Quy trình biên soạn |
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Approved |
-| Date | 2026-12-25 |
+| Date | 2026-12-28 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -33,6 +33,7 @@
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản khi phê duyệt; nội dung part này không đổi | Owner approval 2026-12-25 | Platform Architect (Hoan) |
 | 1.1 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | QD-1 đến QD-13 | Platform Architect (Hoan) |
 | 1.2 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-001 | Platform Architect (Hoan) |
+| 1.3 | 2026-12-28 | Author Agent (Claude) | Mục D.6.1: xem thử bằng Mermaid cho tới khi có renderer | ADR-PSIM-005 | Platform Architect (Hoan) |
 
 ---
 ## D.6 Quy trình biên soạn và kiểm duyệt nội dung
@@ -79,6 +80,8 @@ sequenceDiagram
 ```
 
 Theo Hình D6-1, người duyệt không đọc YAML là chính. Họ đọc diagram. CI dựng một bản xem thử cho mỗi merge request: một static publish tạm, mở được bằng trình duyệt, với đúng renderer của sản phẩm. Lỗi về thứ tự bước hay về lifeline thấy ngay trên hình, và khó thấy trong văn bản.
+
+Cho tới khi có renderer, ở work package R0-13, lệnh `psim scenario preview <biến thể>` in mỗi màn hình thành một hình Mermaid. Người soạn chạy lệnh này trên máy của mình. Bản xem thử của CI, với renderer của sản phẩm, làm sau đó.
 
 Bảng D6-1 nêu trạng thái của một biến thể trong vòng đời nội dung. Cách đọc: cột "Viewer thấy" nối với cách màn hình Home hiện biến thể, ở mục E.2.4.
 
