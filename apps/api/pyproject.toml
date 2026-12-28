@@ -7,7 +7,15 @@ name = "psim-api"
 version = "0.0.0"
 description = "REST API of PSIM"
 requires-python = ">=3.14"
-dependencies = ["psim-adapters", "psim-core"]
+dependencies = [
+    "fastapi==0.169.1",
+    "psim-adapters",
+    "psim-core",
+    "uvicorn==0.58.0",
+]
+
+[project.scripts]
+psim-api = "psim_api.main:main"
 
 [tool.uv.sources]
 psim-adapters = { workspace = true }

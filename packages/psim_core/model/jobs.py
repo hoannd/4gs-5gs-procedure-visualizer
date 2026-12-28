@@ -6,20 +6,48 @@ from typing import Final, NewType, Self
 from pydantic import Field, model_validator
 from pydantic_core import PydanticCustomError
 
-from psim_core.model.contract import Contract, Count, NonNegativeNumber
+from psim_core.model.contract import (
+    Contract,
+    Count,
+    NonEmptyTuple,
+    NonNegativeNumber,
+)
 from psim_core.model.identifiers import InstanceId, TraceId
-from psim_core.model.vocabulary import JobEventKind, JobState, Role, Stage
+from psim_core.model.uploads import UploadId
+from psim_core.model.vocabulary import (
+    JobEventKind,
+    JobState,
+    Role,
+    Stage,
+    TraceClass,
+)
 
 JobId = NewType("JobId", int)
 
 _INSTANCE_STAGES: Final = frozenset({Stage.BIND, Stage.DETAIL, Stage.PUBLISH})
 
 
+class UploadReference(Contract):
+    """A complete upload, and the name of its capture point."""
+
+    upload_id: UploadId
+    capture_point: str = Field(min_length=1, max_length=64)
+
+
+class IngestRequest(Contract):
+    """The files of one capture session, which S1 makes into a trace."""
+
+    trace_class: TraceClass
+    files: NonEmptyTuple[UploadReference]
+
+
 class JobRequest(Contract):
     """One stage on one trace or on one Procedure Instance (C.1.2)."""
 
     stage: Stage
-    trace_id: TraceId
+    # S1 calculates the trace ID, so its request has the uploads instead.
+    trace_id: TraceId | None = None
+    ingest: IngestRequest | None = None
     instance_id: InstanceId | None = None
     # Identifiers only. A job is stored as clear text in the database.
     parameters: Mapping[str, str] = Field(default_factory=dict)
@@ -29,6 +57,14 @@ class JobRequest(Contract):
         if (self.stage in _INSTANCE_STAGES) != (self.instance_id is not None):
             raise PydanticCustomError(
                 "scope", "S7 to S9 need an instance, S1 to S6 take none"
+            )
+        if (self.stage is Stage.INGEST) != (self.ingest is not None):
+            raise PydanticCustomError(
+                "scope", "S1 needs uploads, the other stages take none"
+            )
+        if (self.stage is Stage.INGEST) == (self.trace_id is not None):
+            raise PydanticCustomError(
+                "scope", "S2 to S9 need a trace, S1 takes none"
             )
         return self
 
@@ -40,6 +76,32 @@ class Job(Contract):
     request: JobRequest
     state: JobState
     attempts: Count
+
+
+class JobError(Contract):
+    """Why a job failed. The text has no key and no subscriber data."""
+
+    code: str
+    detail: str
+
+
+class JobOutcome(Contract):
+    """What the last run of a job gave: a result or an error."""
+
+    job_id: JobId
+    # Answer of the stage, such as the trace ID of S1.
+    result: str | None = None
+    # Job of the next stage, when the pipeline continues by itself.
+    next_job_id: JobId | None = None
+    error: JobError | None = None
+
+    @model_validator(mode="after")
+    def _check_result(self) -> Self:
+        if (self.result is None) == (self.error is None):
+            raise PydanticCustomError(
+                "outcome", "an outcome has a result or an error"
+            )
+        return self
 
 
 class JobEvent(Contract):

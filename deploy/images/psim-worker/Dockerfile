@@ -1,7 +1,9 @@
 # check=skip=InvalidDefaultArgInFrom
-# Images of the worker. Build the stage `dev` with `make image-worker-dev`.
-# R0-16 adds the stage of the product image psim-worker.
+# Images of the worker. `make image-worker-dev` builds the stage `dev`, and
+# `make images` builds the stage `runtime` from the root directory of the
+# repository.
 ARG RUNTIME_WIRESHARK_IMAGE
+ARG UV_IMAGE
 
 # The same Python build that uv installs. Ubuntu 24.04 has only Python 3.12.
 FROM ${RUNTIME_WIRESHARK_IMAGE} AS python
@@ -22,3 +24,44 @@ RUN python3 --version && tshark --version >/dev/null \
  && useradd --uid 10001 --create-home psim
 USER psim
 WORKDIR /workspace
+
+FROM ${UV_IMAGE} AS uv
+
+FROM python AS build
+COPY --from=uv /uv /usr/local/bin/uv
+ENV UV_PROJECT_ENVIRONMENT=/opt/psim \
+    UV_PYTHON=/opt/python/bin/python3 \
+    UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy
+WORKDIR /src
+COPY pyproject.toml uv.lock ./
+COPY packages packages
+COPY apps/worker apps/worker
+COPY apps/api/pyproject.toml apps/api/
+# The secret is for a network whose proxy has its own certificate authority.
+RUN --mount=type=secret,id=ca_bundle \
+    --mount=type=cache,target=/root/.cache/uv \
+    if [ -s /run/secrets/ca_bundle ]; then \
+      export SSL_CERT_FILE=/run/secrets/ca_bundle; \
+    fi; \
+    uv sync --frozen --no-dev --no-editable \
+      --package psim-worker --package psim-cli
+
+# The product image: the worker, and the program psim for the operator.
+FROM ${RUNTIME_WIRESHARK_IMAGE} AS runtime
+COPY --from=build /opt/python /opt/python
+COPY --from=build /opt/psim /opt/psim
+# The rules of the stages change the results, so they are part of the image
+# (SAD-PSIM-001, G.2.2).
+COPY content/adapters /opt/psim/content/adapters
+ARG WIRESHARK_SHA256
+ENV PATH=/opt/psim/bin:$PATH \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PSIM_CONTENT_DIR=/opt/psim/content \
+    PSIM_WIRESHARK_SHA256=${WIRESHARK_SHA256}
+RUN psim-worker --help >/dev/null && psim --help >/dev/null \
+ && useradd --uid 10001 --no-create-home psim
+USER 10001:10001
+WORKDIR /
+CMD ["psim-worker"]

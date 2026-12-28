@@ -7,7 +7,10 @@ name = "psim-worker"
 version = "0.0.0"
 description = "Job worker of PSIM"
 requires-python = ">=3.14"
-dependencies = ["psim-adapters", "psim-core"]
+dependencies = ["procrastinate==3.12.0", "psim-adapters", "psim-core"]
+
+[project.scripts]
+psim-worker = "psim_worker.main:main"
 
 [tool.uv.sources]
 psim-adapters = { workspace = true }

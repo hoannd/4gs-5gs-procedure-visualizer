@@ -1,0 +1,15 @@
+# Only these files can go into an image. A new secret or a trace in the
+# repository then stays out without a rule for it.
+*
+!pyproject.toml
+!uv.lock
+!packages
+!apps
+!content
+!deploy/images/psim-proxy
+**/__pycache__
+**/node_modules
+**/dist
+**/test
+**/.*cache
+**/.env*

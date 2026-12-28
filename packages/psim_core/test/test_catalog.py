@@ -7,18 +7,31 @@ from pydantic import BaseModel, ValidationError
 
 from psim_core.model.errors import InputDataError
 from psim_core.model.identifiers import parse_run_counter
-from psim_core.model.jobs import JobRequest
+from psim_core.model.jobs import (
+    IngestRequest,
+    JobError,
+    JobId,
+    JobOutcome,
+    JobRequest,
+    UploadReference,
+)
+from psim_core.model.uploads import UploadRequest
 from psim_core.model.vocabulary import (
     BindingState,
     ClosingReason,
     InstanceOrigin,
     ReviewStatus,
     Stage,
+    TraceClass,
 )
 from psim_core.test.catalog_entries_contract import CONTEXT, INSTANCE
 from psim_core.test.catalog_samples import TRACE, TRACE_ID, build_binding
 
 OTHER_RUN = "0" * 12
+INGEST = IngestRequest(
+    trace_class=TraceClass.LAB,
+    files=(UploadReference(upload_id=f"up-{'0' * 32}", capture_point="core"),),
+)
 
 
 @pytest.mark.parametrize(
@@ -81,7 +94,7 @@ def test_given_wrong_entity_when_built_then_refused(
         type(entity)(**values | change)
 
 
-@pytest.mark.parametrize("stage", Stage)
+@pytest.mark.parametrize("stage", [s for s in Stage if s is not Stage.INGEST])
 def test_given_stage_when_requested_then_scope_must_fit(stage: Stage) -> None:
     instance_id = INSTANCE.instance_id
     needs_instance = stage in {Stage.BIND, Stage.DETAIL, Stage.PUBLISH}
@@ -92,6 +105,41 @@ def test_given_stage_when_requested_then_scope_must_fit(stage: Stage) -> None:
     JobRequest(stage=stage, trace_id=TRACE_ID, instance_id=right)
     with pytest.raises(ValidationError):
         JobRequest(stage=stage, trace_id=TRACE_ID, instance_id=wrong)
+    with pytest.raises(ValidationError):
+        JobRequest(stage=stage, instance_id=right)
+    with pytest.raises(ValidationError):
+        JobRequest(
+            stage=stage, trace_id=TRACE_ID, instance_id=right, ingest=INGEST
+        )
+
+
+def test_given_ingest_when_requested_then_uploads_and_no_trace() -> None:
+    JobRequest(stage=Stage.INGEST, ingest=INGEST)
+    with pytest.raises(ValidationError):
+        JobRequest(stage=Stage.INGEST)
+    with pytest.raises(ValidationError):
+        JobRequest(stage=Stage.INGEST, ingest=INGEST, trace_id=TRACE_ID)
+
+
+def test_given_outcome_when_built_then_result_or_error() -> None:
+    error = JobError(code="tool.failed", detail="no answer")
+
+    JobOutcome(job_id=JobId(1), error=error)
+    with pytest.raises(ValidationError):
+        JobOutcome(job_id=JobId(1))
+    with pytest.raises(ValidationError):
+        JobOutcome(job_id=JobId(1), result="x", error=error)
+
+
+@pytest.mark.parametrize(
+    "name", ["", ".hidden", "..", "a/b", "a\\b", "a\nb", "a\0b", "x" * 256]
+)
+def test_given_name_with_path_when_upload_requested_then_refused(
+    name: str,
+) -> None:
+    UploadRequest(name="vết 1.pcapng", size=1, sha256="0" * 64)
+    with pytest.raises(ValidationError):
+        UploadRequest(name=name, size=1, sha256="0" * 64)
 
 
 def test_given_context_when_printed_then_identifier_value_is_hidden() -> None:

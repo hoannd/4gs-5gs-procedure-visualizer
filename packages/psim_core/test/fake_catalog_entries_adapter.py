@@ -15,6 +15,7 @@ from psim_core.model import (
 )
 from psim_core.model.errors import ConflictError, NotFoundError
 from psim_core.model.identifiers import parse_message_key, parse_run_counter
+from psim_core.model.jobs import JobId, JobOutcome
 from psim_core.model.vocabulary import ReviewStatus, TraceStatus
 
 _CLOSED = {ReviewStatus.PUBLISHED, ReviewStatus.SUPERSEDED}
@@ -46,6 +47,7 @@ class FakeCatalogEntriesAdapter:
         self._instances: dict[str, ProcedureInstance] = {}
         self._contents: dict[str, ContentRevision] = {}
         self._bindings: dict[tuple[str, str, str], Binding] = {}
+        self._outcomes: dict[JobId, JobOutcome] = {}
 
     def store_trace(self, trace: Trace) -> None:
         known = self._traces.get(trace.trace_id, trace)
@@ -166,3 +168,12 @@ class FakeCatalogEntriesAdapter:
             for key in binding.message_keys
         }
         return sorted(keys, key=parse_message_key)
+
+    def store_job_outcome(self, outcome: JobOutcome) -> None:
+        self._outcomes[outcome.job_id] = outcome
+
+    def retrieve_job_outcome(self, job_id: JobId) -> JobOutcome:
+        try:
+            return self._outcomes[job_id]
+        except KeyError:
+            raise NotFoundError(f"no outcome of job {job_id}") from None

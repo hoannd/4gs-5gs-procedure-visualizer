@@ -1,0 +1,16 @@
+# Proxy of an installation: HTTPS with the certificate of the organization.
+import common.caddy
+
+{
+	import options
+}
+
+http:// {
+	redir https://{host}{uri} permanent
+}
+
+https:// {
+	tls /run/secrets/tls_certificate /run/secrets/tls_key
+	header Strict-Transport-Security "max-age=31536000"
+	import psim
+}

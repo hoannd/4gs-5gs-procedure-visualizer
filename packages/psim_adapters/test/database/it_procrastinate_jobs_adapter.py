@@ -134,6 +134,20 @@ def test_given_unknown_job_when_read_then_not_found(
     assert not jobs.cancel(JobId(10**9))
 
 
+def test_given_other_job_of_worker_when_used_then_not_found(
+    jobs: ProcrastinateJobsAdapter, engine: Engine
+) -> None:
+    job_id = jobs.enqueue(INDEX)
+    with engine.begin() as connection:
+        connection.execute(
+            text("UPDATE procrastinate_jobs SET task_name = 'other'")
+        )
+
+    with pytest.raises(NotFoundError):
+        jobs.retrieve(job_id)
+    assert not jobs.cancel(job_id)
+
+
 def test_given_lost_server_when_queued_then_temporary_error(
     jobs: ProcrastinateJobsAdapter, engine: Engine
 ) -> None:

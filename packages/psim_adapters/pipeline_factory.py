@@ -5,6 +5,9 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
+from sqlalchemy import make_url
+from sqlalchemy.exc import ArgumentError
+
 from psim_adapters.filesystem.filesystem_artifacts_adapter import (
     FilesystemArtifactsAdapter,
 )
@@ -34,11 +37,41 @@ from psim_core.model.probe_rules import ProbeRules
 from psim_core.pipeline.run_recorder import RunRecorder
 
 
-def _get_variable(name: str) -> str:
+def get_variable(name: str) -> str:
+    """Return a setting from the environment.
+
+    Raises:
+        InputDataError: The variable is missing or empty.
+    """
     value = os.environ.get(name)
     if not value:
         raise InputDataError(f"set the environment variable {name}")
     return value
+
+
+def read_database_url() -> str:
+    """Return the URL of the database, with the password of the secret file.
+
+    Raises:
+        InputDataError: The URL is missing or not valid, or the file of the
+            password cannot be read.
+    """
+    text = get_variable("PSIM_DATABASE_URL")
+    try:
+        url = make_url(text)
+    except ArgumentError:
+        # The text can hold a password.
+        raise InputDataError("PSIM_DATABASE_URL is not a URL") from None
+    path = os.environ.get("PSIM_DATABASE_PASSWORD_FILE")
+    if path:
+        try:
+            password = Path(path).read_text(encoding="utf-8").strip()
+        except OSError as err:
+            raise InputDataError(
+                f"cannot read PSIM_DATABASE_PASSWORD_FILE: {err.strerror}"
+            ) from None
+        url = url.set(password=password)
+    return url.render_as_string(hide_password=False)
 
 
 @contextmanager
@@ -50,7 +83,7 @@ def open_ingest_use_case(
     Raises:
         InputDataError: A setting is missing.
     """
-    engine = build_engine(_get_variable("PSIM_DATABASE_URL"))
+    engine = build_engine(read_database_url())
     try:
         yield IngestTraceUseCase(
             captures=WiresharkCapturesAdapter(),
@@ -73,7 +106,7 @@ def build_probe_use_case(
         ToolError: tshark is not installed.
     """
     # tshark tells its version, but not the source package it comes from.
-    source_sha256 = _get_variable("PSIM_WIRESHARK_SHA256")
+    source_sha256 = get_variable("PSIM_WIRESHARK_SHA256")
     return ProbeTraceUseCase(
         decoder=TsharkProbeFramesAdapter(),
         traces=FilesystemTracesAdapter(data_dir / "vault"),
@@ -95,8 +128,8 @@ def open_decipher_use_case(data_dir: Path) -> Iterator[DecipherTraceUseCase]:
     Raises:
         InputDataError: A setting is missing.
     """
-    image = _get_variable("PSIM_IMAGE")
-    engine = build_engine(_get_variable("PSIM_DATABASE_URL"))
+    image = get_variable("PSIM_IMAGE")
+    engine = build_engine(read_database_url())
     try:
         artifacts = FilesystemArtifactsAdapter(data_dir)
         time = SystemTimeAdapter()
