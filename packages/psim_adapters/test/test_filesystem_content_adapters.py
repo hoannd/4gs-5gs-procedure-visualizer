@@ -78,6 +78,7 @@ def test_given_scalars_when_read_then_plain_values() -> None:
         pytest.param(b"a: &x [*x]\n", 1, "alias", id="endless-list"),
         pytest.param(b"a: 1\nb:\n  <<: {k: 1}\n", 2, "merge", id="merge-key"),
         pytest.param(b"a: 1\n---\nb: 1\n", 2, "document", id="two-documents"),
+        pytest.param(b"a: 1\nb: !x\n  - 1\n", 2, "tag", id="tagged-list"),
         pytest.param(b"[" * 5000, 1, "nested", id="too-deep"),
     ],
 )
@@ -100,6 +101,7 @@ def test_given_bad_file_when_read_then_error_has_line(
 @example(b"a: !x 1")
 @example(b"!!set {a, b}")
 @example(b"!!binary aGk=")
+@example(b"!!\n-")
 def test_given_any_bytes_when_read_then_data_or_syntax_error(
     data: bytes,
 ) -> None:
