@@ -1,0 +1,35 @@
+# SAD-PSIM-001, tables Z3-4 and Z3-9. The conditions have no order between
+# the SMF part and the command: TS 23.502, clause 4.2.6, step 5 permits both.
+family: 5g/an-release
+start:
+  any:
+    - {ref: rel_req, msg_type: ngap.UEContextReleaseRequest}
+    - {ref: rel_cmd, msg_type: ngap.UEContextReleaseCommand}
+required:
+  - {ref: rel_cmd, msg_type: ngap.UEContextReleaseCommand}
+expected:
+  - {ref: upd_req, msg_type: sbi.Nsmf_PDUSession_UpdateSMContext, interface: SBI}
+  - {ref: upd_rsp, msg_type: sbi.Nsmf_PDUSession_UpdateSMContext.response, interface: SBI, after: upd_req}
+  - {ref: n4_req, msg_type: pfcp.SessionModificationRequest, interface: N4}
+  - {ref: n4_rsp, msg_type: pfcp.SessionModificationResponse, interface: N4, after: n4_req}
+end:
+  any:
+    - {ref: rel_cpl, msg_type: ngap.UEContextReleaseComplete, after: rel_cmd}
+exclude:
+  # The larger family has these messages: deregistration, or the source of a
+  # handover.
+  - {msg_type: nas-5gs.DeregistrationRequestUEOriginating}
+  - {msg_type: nas-5gs.DeregistrationRequestUETerminated}
+  - {msg_type: ngap.HandoverNotify}
+window: 10s
+variants:
+  - variant: 5g/3a
+    signature: 5g/3a
+    when:
+      - {present: rel_req, weight: 3}
+      - {on: rel_req, where: {cause: "radioNetwork:user-inactivity"}, weight: 2}
+  - variant: 5g/3b
+    signature: 5g/3b
+    when:
+      - {absent: rel_req, weight: 3}
+failures: [5g/an-release/timeout]

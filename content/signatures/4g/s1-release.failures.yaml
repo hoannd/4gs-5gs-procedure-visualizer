@@ -1,0 +1,9 @@
+# SAD-PSIM-001, table Z3-11.
+family: 4g/s1-release
+failures:
+  - id: 4g/s1-release/timeout
+    kind: timeout
+    when:
+      any:
+        - {request: s1ap.UEContextReleaseCommand, response: s1ap.UEContextReleaseComplete, limit: 5s}
+    reason: "{request}:no-response"

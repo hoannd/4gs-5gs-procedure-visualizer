@@ -26,7 +26,7 @@ Bảng 1 nêu hai trace. Cách đọc: dòng "Message của 3a" đếm các fram
 | Message của 3a | 5, ở frame 371 đến 377 | 8, ở frame 820 đến 830 |
 | Cause trạm gửi | `user-inactivity` | `user-inactivity` |
 
-Theo Bảng 1, cả hai trace có đủ message của 3a trên mạng lõi. **Owner đã xác nhận hai bảng kiểm ngày 2026-12-28.** Claude lập chúng. Mục 5 nêu cách xác nhận lại khi có thay đổi.
+Theo Bảng 1, cả hai trace có đủ message của 3a trên mạng lõi. **Owner đã xác nhận hai bảng kiểm ngày 2026-12-28.** Claude lập chúng. Sau đó, mã bước trong bảng kiểm 5GS đổi theo SAD 1.13, nên bảng này về lại `draft` và chờ Owner xác nhận lại. Mục 5 nêu cách xác nhận lại khi có thay đổi.
 
 ## 2. Cách bắt
 
@@ -77,20 +77,20 @@ Theo Bảng 2, thứ tự của 4G đúng như SAD. Frame 373 và 374 là PFCP g
 
 ### 3.2 5GS
 
-Bảng 3 liệt kê tám frame, xếp theo thời gian. Cách đọc: cột "Bước" theo Bảng D4-8 của SAD, nên số bước không tăng dần là chỗ mạng lab đi khác thứ tự.
+Bảng 3 liệt kê tám frame, xếp theo thời gian. Cách đọc: cột "Bước" theo Bảng D4-8 của SAD 1.13. Số bước thiếu là bước không có gói trong trace.
 
 **Bảng 3 - Message của 5g/3a**
 
 | Bước | Frame | Từ và tới | Message | Giá trị cần thấy |
 |---|---|---|---|---|
 | s2 | 820 | gNB → AMF | UE Context Release Request | Cause 20, `user-inactivity`; PDU session 1 |
-| s6 | 821 | AMF → SMF | UpdateSMContext, request | `upCnxState` là `DEACTIVATED` |
-| s7 | 823 | SMF → UPF | PFCP Session Modification Request | BUFF và NOCP bật, FORW tắt |
-| s7 | 824 | UPF → SMF | PFCP Session Modification Response | Cause 1, accepted |
-| s8 | 825 | SMF → AMF | UpdateSMContext, response, phần HEADERS | Status 200 |
-| s8 | 827 | SMF → AMF | UpdateSMContext, response, phần DATA | `upCnxState` là `DEACTIVATED` |
-| s3 | 829 | AMF → gNB | UE Context Release Command | Cause 20 |
-| s5 | 830 | gNB → AMF | UE Context Release Complete | Cặp ID của UE là 1 và 1 |
+| s3 | 821 | AMF → SMF | UpdateSMContext, request | `upCnxState` là `DEACTIVATED` |
+| s4 | 823 | SMF → UPF | PFCP Session Modification Request | BUFF và NOCP bật, FORW tắt |
+| s5 | 824 | UPF → SMF | PFCP Session Modification Response | Cause 1, accepted |
+| s7 | 825 | SMF → AMF | UpdateSMContext, response, phần HEADERS | Status 200 |
+| s7 | 827 | SMF → AMF | UpdateSMContext, response, phần DATA | `upCnxState` là `DEACTIVATED` |
+| s8 | 829 | AMF → gNB | UE Context Release Command | Cause 20 |
+| s10 | 830 | gNB → AMF | UE Context Release Complete | Cặp ID của UE là 1 và 1 |
 
 Theo Bảng 3, AMF của Open5GS báo SMF trước, rồi mới ra lệnh cho gNB. Hình 2 vẽ thứ tự thấy trong trace.
 
@@ -101,17 +101,17 @@ sequenceDiagram
     participant S as SMF
     participant U as UPF
     G->>A: s2 - UE Context Release Request
-    A->>S: s6 - UpdateSMContext request
-    S->>U: s7 - Session Modification Request
-    U->>S: s7 - Session Modification Response
-    S->>A: s8 - UpdateSMContext response
-    A->>G: s3 - UE Context Release Command
-    G->>A: s5 - UE Context Release Complete
+    A->>S: s3 - UpdateSMContext request
+    S->>U: s4 - Session Modification Request
+    U->>S: s5 - Session Modification Response
+    S->>A: s7 - UpdateSMContext response
+    A->>G: s8 - UE Context Release Command
+    G->>A: s10 - UE Context Release Complete
 ```
 
 **Hình 2 - Thứ tự của 5g/3a trong trace lab**
 
-Theo Hình 2, s6 đến s8 đứng trước s3, còn Bảng D4-8 đặt chúng sau s5. Mục 4 nêu hệ quả.
+Theo Hình 2, trace đi đúng thứ tự của Bảng D4-8. Trước SAD 1.13, bảng đó đặt s3 đến s7 sau s10; điểm T-1 của ADR-PSIM-013 đã sửa.
 
 ## 4. Kết quả đọc và điều cần biết cho các step sau
 
@@ -139,14 +139,14 @@ Bảng 5 nêu các điểm đáng chú ý. Cách đọc: cột cuối là step c
 
 | Điểm | Chi tiết | Ảnh hưởng tới |
 |---|---|---|
-| Thứ tự của 5GS khác SAD | s6 đến s8 đứng trước s3. Hai nhóm ở hai giao diện, nên theo Bảng C11-2 của SAD chúng không sinh sai lệch `out_of_order` | R0-10b: cần mở spec để biết thứ tự nào là chuẩn |
+| Thứ tự của 5GS khác SAD 1.12 | AMF gọi SMF trước khi ra lệnh cho gNB. TS 23.502, clause 4.2.6, bước 5, cho thứ tự này là đúng, nên SAD 1.13 đã đổi theo | R0-10b: đã giải quyết |
 | Một message SBI nằm ở hai frame | Response có HEADERS ở frame 825 và DATA ở frame 827 | R0-08, R0-09 |
 | Một frame có hai PDU | Frame 669 của trace 5GS có hai Uplink NAS Transport | R0-08 |
 | Một PDU có field lặp | tshark cho hai giá trị `s1ap.MME_UE_S1AP_ID` ở frame 376; giá trị thứ hai do tshark tự thêm và ẩn. Không được đếm PDU bằng field này | R0-08, R0-09 |
 | Hai đầu S11 dùng cùng một TEID | MME và SGW-C đều cấp giá trị 8. Chỉ địa chỉ đi kèm mới phân biệt được hai TEID | R1, stage Correlate |
 | S-GW và P-GW tách đôi | Open5GS tách control plane và user plane. Topology Map ghi hai node cùng loại `sgw`, và hai node cùng loại `pgw` | R0-11 |
 
-Theo Bảng 5, không điểm nào chặn R0-07 hay R0-08. Điểm đầu cần được giải quyết khi viết nội dung của 5g/3a; tôi chưa mở TS 23.502 trong step này, nên không kết luận bên nào đúng.
+Theo Bảng 5, không điểm nào chặn R0-07 hay R0-08. Điểm đầu đã được giải quyết ở R0-10b, theo ADR-PSIM-013.
 
 ## 5. Việc của Owner
 

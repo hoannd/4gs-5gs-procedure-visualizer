@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Màn hình 5GS, case 8 đến 11 |
-| Version | 1.12 |
+| Version | 1.13 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -43,6 +43,7 @@
 | 1.10 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-003 | Platform Architect (Hoan) |
 | 1.11 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-012 | Platform Architect (Hoan) |
 | 1.12 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-008 | Platform Architect (Hoan) |
+| 1.13 | 2026-12-28 | Author Agent (Claude) | Đoạn sau Bảng D4-23 và Bảng D4-27: theo thứ tự mới của Bảng D4-8 | ADR-PSIM-013, T-1 | Platform Architect (Hoan) |
 
 ---
 ## D.4 Đặc tả màn hình 5GS: 29 biến thể (tiếp theo)
@@ -170,7 +171,7 @@ Bảng D4-23 nêu hai biến thể còn lại.
 | 10a, P1 | UE đang connected; mạng chủ động xoá đăng ký khi còn báo được | Như 2b ở Bảng D4-7: Deregistration Request do mạng gửi, giải phóng phiên, Deregistration Accept, giải phóng kết nối |
 | 10c, P3 | UE đang connected và mất sóng đột ngột | Hai phần. Phần đầu như 3a ở Bảng D4-8, với cause là mất kết nối vô tuyến, và không có RRC Release tới UE. Phần sau như s3 đến s13 của Bảng D4-22 |
 
-Theo Bảng D4-23, cách dùng lại giống hệt 4G ở Bảng D3-23. Phần đầu của 10c có một chi tiết riêng của 5GS: sau AN Release, UPF giữ dữ liệu downlink, theo bước s7 của Bảng D4-8. Nếu có dữ liệu tới trong lúc chờ timer, mạng sẽ thử paging và không có trả lời. Một step `note` nêu khả năng đó; nó là một ví dụ về kết cục `timeout` của họ Service Request, theo X-9.
+Theo Bảng D4-23, cách dùng lại giống hệt 4G ở Bảng D3-23. Phần đầu của 10c có một chi tiết riêng của 5GS: sau AN Release, UPF giữ dữ liệu downlink, theo bước s6 của Bảng D4-8. Nếu có dữ liệu tới trong lúc chờ timer, mạng sẽ thử paging và không có trả lời. Một step `note` nêu khả năng đó; nó là một ví dụ về kết cục `timeout` của họ Service Request, theo X-9.
 
 Nhu cầu trace của case 10: N2 cho 10a và phần đầu của 10c; SBI đọc được hoặc N4 là bắt buộc cho 10b và phần sau của 10c.
 
@@ -257,7 +258,7 @@ Bảng D4-27 tổng kết những khác biệt về nội dung mà chương này
 | Đăng ký và phiên | Một procedure: Attach tạo luôn phiên mặc định | Hai procedure: Registration, rồi PDU Session Establishment | Case 1 |
 | Xác thực | MME hỏi thẳng HSS | AMF hỏi AUSF, AUSF hỏi UDM; danh tính được che bằng SUCI | Case 1 |
 | Quản lý phiên | MME giữ thông tin của phiên | AMF chuyển tiếp; SMF giữ; mỗi thay đổi là một lời gọi UpdateSMContext | Case 4 và 6 |
-| Thứ tự khi giải phóng | Đóng user plane trước, rồi giải phóng kết nối | Giải phóng kết nối trước, rồi đóng user plane | Case 3 |
+| Thứ tự khi giải phóng | Luôn đóng user plane trước, rồi giải phóng kết nối | Như 4G khi gNB xin giải phóng và nêu danh sách phiên; ngược lại khi AMF khởi đầu | Case 3, 3b |
 | Báo có dữ liệu downlink | S-GW báo MME | UPF báo SMF, SMF báo AMF | Case 4 |
 | Trạng thái tiết kiệm | Chỉ có idle | Idle, và inactive do RAN quản lý | Case 3, 4 và 7 |
 | Cập nhật vùng | Procedure riêng: TAU | Cùng procedure Registration, với loại khác | Case 5, 8 và 9 |

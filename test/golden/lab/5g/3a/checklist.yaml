@@ -3,10 +3,10 @@
 # a person confirms the new content.
 schema_version: 1
 trace: lab-5g-3a.pcapng
-status: confirmed
+status: draft
 prepared_by: Author Agent (Claude)
-confirmed_by: Platform Architect (Hoan)
-confirmed_on: "2026-12-28"
+confirmed_by: null
+confirmed_on: null
 frames: 867
 # "several": frames with two or more PDUs, and their number.
 protocols:
@@ -62,27 +62,6 @@ procedure:
         ngap.pDUSessionID: ["1"]
         ngap.radioNetwork: ["20"]
     - step: s3
-      frame: 829
-      from: AMF
-      to: gNB
-      message: UE Context Release Command
-      fields:
-        ngap.procedureCode: ["41"]
-        ngap.NGAP_PDU: ["0"]
-        ngap.AMF_UE_NGAP_ID: ["1"]
-        ngap.RAN_UE_NGAP_ID: ["1"]
-        ngap.radioNetwork: ["20"]
-    - step: s5
-      frame: 830
-      from: gNB
-      to: AMF
-      message: UE Context Release Complete
-      fields:
-        ngap.procedureCode: ["41"]
-        ngap.NGAP_PDU: ["1"]
-        ngap.AMF_UE_NGAP_ID: ["1"]
-        ngap.RAN_UE_NGAP_ID: ["1"]
-    - step: s6
       frame: 821
       from: AMF
       to: SMF
@@ -104,7 +83,7 @@ procedure:
           - "/upCnxState:DEACTIVATED"
           - "/ngApCause/group:1"
           - "/ngApCause/value:20"
-    - step: s7
+    - step: s4
       frame: 823
       from: SMF
       to: UPF
@@ -117,7 +96,7 @@ procedure:
         pfcp.apply_action.buff: ["True"]
         pfcp.apply_action.forw: ["False"]
         pfcp.apply_action.nocp: ["True"]
-    - step: s7
+    - step: s5
       frame: 824
       from: UPF
       to: SMF
@@ -127,7 +106,7 @@ procedure:
         pfcp.seid: ["0x000000000000000e"]
         pfcp.seqno: ["7"]
         pfcp.cause: ["1"]
-    - step: s8
+    - step: s7
       frame: 825
       from: SMF
       to: AMF
@@ -136,7 +115,7 @@ procedure:
         http2.type: ["1"]
         http2.streamid: ["5"]
         http2.headers.status: ["200"]
-    - step: s8
+    - step: s7
       frame: 827
       from: SMF
       to: AMF
@@ -145,3 +124,24 @@ procedure:
         http2.type: ["0"]
         http2.streamid: ["5"]
         json.path_with_value: ["/upCnxState:DEACTIVATED"]
+    - step: s8
+      frame: 829
+      from: AMF
+      to: gNB
+      message: UE Context Release Command
+      fields:
+        ngap.procedureCode: ["41"]
+        ngap.NGAP_PDU: ["0"]
+        ngap.AMF_UE_NGAP_ID: ["1"]
+        ngap.RAN_UE_NGAP_ID: ["1"]
+        ngap.radioNetwork: ["20"]
+    - step: s10
+      frame: 830
+      from: gNB
+      to: AMF
+      message: UE Context Release Complete
+      fields:
+        ngap.procedureCode: ["41"]
+        ngap.NGAP_PDU: ["1"]
+        ngap.AMF_UE_NGAP_ID: ["1"]
+        ngap.RAN_UE_NGAP_ID: ["1"]

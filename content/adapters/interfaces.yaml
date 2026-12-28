@@ -20,6 +20,8 @@ interfaces:
   - {interface: N3, between: [[gnb, upf]]}
   - {interface: N4, between: [[smf, upf]]}
   - {interface: Xn, between: [[gnb, gnb]]}
+  # The radio is never in a trace of the core network, but the diagrams show it.
+  - {interface: Uu, between: [[ue, enb], [ue, gnb]]}
   # All functions of the core on the service-based interface.
   - interface: SBI
     among: [amf, ausf, bsf, chf, nef, nrf, nssf, pcf, scp, sepp, smf, udm, udr]

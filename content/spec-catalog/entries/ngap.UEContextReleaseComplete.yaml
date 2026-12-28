@@ -1,0 +1,74 @@
+# Written by hand from the clause below (SAD-PSIM-001, D.5.6). It has names,
+# codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: ngap.UEContextReleaseComplete
+protocol: ngap
+name: UE CONTEXT RELEASE COMPLETE
+release: Rel-19
+direction: NG-RAN node to AMF
+source: {doc: TS 38.413, version: 19.4.0, clause: "9.2.2.6", kind: manual}
+ies:
+  - id: AMF-UE-NGAP-ID
+    name: AMF UE NGAP ID
+    presence: M
+    type: AMF-UE-NGAP-ID
+    ref: "9.3.3.1"
+    attrs: {ie_id: 10, criticality: ignore}
+    field_hints: [ngap.AMF_UE_NGAP_ID]
+  - id: RAN-UE-NGAP-ID
+    name: RAN UE NGAP ID
+    presence: M
+    type: RAN-UE-NGAP-ID
+    ref: "9.3.3.2"
+    attrs: {ie_id: 85, criticality: ignore}
+    field_hints: [ngap.RAN_UE_NGAP_ID]
+  - id: UserLocationInformation
+    name: User Location Information
+    presence: O
+    type: UserLocationInformation
+    ref: "9.3.1.16"
+    attrs: {ie_id: 121, criticality: ignore}
+  - id: InfoOnRecommendedCellsAndRANNodesForPaging
+    name: Information on Recommended Cells and RAN Nodes for Paging
+    presence: O
+    type: InfoOnRecommendedCellsAndRANNodesForPaging
+    ref: "9.3.1.100"
+    attrs: {ie_id: 32, criticality: ignore}
+  - id: PDUSessionResourceListCxtRelCpl
+    name: PDU Session Resource List
+    presence: O
+    type: PDUSessionResourceListCxtRelCpl
+    attrs: {ie_id: 60, criticality: reject}
+    children:
+      - id: PDUSessionResourceItemCxtRelCpl
+        name: PDU Session Resource Item
+        presence: M
+        type: PDUSessionResourceItemCxtRelCpl
+        children:
+          - id: pDUSessionID
+            name: PDU Session ID
+            presence: M
+            type: PDUSessionID
+            ref: "9.3.1.50"
+            field_hints: [ngap.pDUSessionID]
+          - id: pDUSessionResourceReleaseResponseTransfer
+            name: PDU Session Resource Release Response Transfer
+            presence: O
+            type: OCTET STRING
+            ref: "9.3.4.21"
+  - id: CriticalityDiagnostics
+    name: Criticality Diagnostics
+    presence: O
+    type: CriticalityDiagnostics
+    ref: "9.3.1.3"
+    attrs: {ie_id: 19, criticality: ignore}
+  - id: PagingAssisDataforCEcapabUE
+    name: Paging Assistance Data for CE Capable UE
+    presence: O
+    type: PagingAssisDataforCEcapabUE
+    ref: "9.3.1.141"
+    attrs: {ie_id: 207, criticality: ignore}
+generated:
+  tool_rev: manual
+  at: '2026-12-28T00:00:00Z'
+  reviewed: false
