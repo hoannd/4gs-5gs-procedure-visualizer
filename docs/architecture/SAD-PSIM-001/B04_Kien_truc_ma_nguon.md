@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Kiến trúc mã nguồn |
-| Version | 1.3 |
+| Version | 1.4 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -34,6 +34,7 @@
 | 1.1 | 2026-12-25 | Author Agent (Claude) | Tên mười ba port và use case theo NC-PSIM-001 Bảng 5 và Bảng 6; ví dụ mã viết lại theo tên mới; `tests/` thành `test/` | QD-4, QD-9 | Platform Architect (Hoan) |
 | 1.2 | 2026-12-25 | Author Agent (Claude) | Port dùng chung ở `psim_core/ports/`: cột mới ở Bảng B4-2, Bảng B4-3 và cây thư mục; ví dụ mã theo hai method mới | ADR-PSIM-001 | Platform Architect (Hoan) |
 | 1.3 | 2026-12-28 | Author Agent (Claude) | Port thứ mười bốn, `ForRetrievingContentSources`, ở Bảng B4-2 | ADR-PSIM-005 | Platform Architect (Hoan) |
+| 1.4 | 2026-12-28 | Author Agent (Claude) | Lớp `psim_core.pipeline` ở cây thư mục và Bảng B4-3; file báo cáo là dấu hiệu stage đã xong, ở mục B.4.5 | ADR-PSIM-004 | Platform Architect (Hoan) |
 
 ---
 ## B.4 Kiến trúc mã nguồn
@@ -216,6 +217,7 @@ psim/
 │   ├── psim_core/            # domain và use case, không phụ thuộc framework
 │   │   ├── authoring/  intake/  decoding/  correlation/
 │   │   ├── detection/  binding/  publication/  access/  ai_access/
+│   │   ├── pipeline/         # phần chạy chung của các stage: ghi run.json
 │   │   ├── ports/            # port mà nhiều context dùng
 │   │   └── model/            # thực thể dùng chung, theo chương B.5
 │   ├── psim_adapters/        # outbound adapter: tshark, sharkd, postgres, duckdb, fs
@@ -244,13 +246,14 @@ Bảng B4-3 nêu quy tắc phụ thuộc. Cách đọc: mỗi dòng là một g�
 |---|---|---|
 | `psim_core.model` | Thư viện chuẩn, Pydantic | Mọi gói khác của dự án |
 | `psim_core.ports` | `psim_core.model` | Context, adapter, framework web, driver database |
-| `psim_core.<context>` | `psim_core.model`, `psim_core.ports`, port của chính nó | Context khác, adapter, framework web, driver database |
+| `psim_core.pipeline` | `psim_core.model`, `psim_core.ports` | Context, adapter, framework web, driver database |
+| `psim_core.<context>` | `psim_core.model`, `psim_core.ports`, `psim_core.pipeline`, port của chính nó | Context khác, adapter, framework web, driver database |
 | `psim_adapters` | `psim_core`, driver và thư viện ngoài | `apps` |
 | `psim_cli`, `apps/api`, `apps/worker` | `psim_core`, `psim_adapters` | Lẫn nhau |
 | `tools/nas-decipher` | pycrate, CryptoMobile | Bất kỳ gói nào của dự án |
 | `content/` | Không chứa mã Python của lõi | — |
 
-Theo Bảng B4-3, `psim_core` không biết tên của bất kỳ công nghệ nào. Quy tắc này được kiểm tự động trong CI bằng một công cụ kiểm import. Dòng `tools/nas-decipher` thực thi ranh giới licence ở Hình B6-2: công cụ này không import mã của dự án, và mã của dự án không import nó.
+Theo Bảng B4-3, `psim_core` không biết tên của bất kỳ công nghệ nào. Quy tắc này được kiểm tự động trong CI bằng một công cụ kiểm import. Dòng `psim_core.pipeline` có vì stage S3 đến S6 thuộc ba context mà cùng ghi `run.json`; lý do nằm ở ADR-PSIM-004, điểm F-1. Dòng `tools/nas-decipher` thực thi ranh giới licence ở Hình B6-2: công cụ này không import mã của dự án, và mã của dự án không import nó.
 
 Thư mục `content/` là nơi nguyên tắc N5 hiện ra rõ nhất. Tên giao thức, tên field và loại message chỉ xuất hiện ở đây, không xuất hiện trong `psim_core`.
 
@@ -327,6 +330,8 @@ Pipeline chạy lâu và gọi nhiều công cụ ngoài, nên lỗi là chuyệ
 Theo Bảng B4-5, lỗi của một frame không bao giờ làm hỏng cả trace. Trace thật luôn có vài frame hỏng, và kết quả của phần còn lại vẫn có giá trị.
 
 **Idempotency.** Mỗi stage nhận một khoá sinh từ đầu vào, theo Bảng C1-1: S3 và S4 dùng `manifest_id`, S5 dùng `correlation_rev`, S6 dùng `detection_rev`. Ba mã đó là hash của chính các đầu vào, theo mục B.5.6, nên cùng đầu vào thì cùng khoá. Kết quả được ghi vào một thư mục tạm, rồi đổi tên thành thư mục đích trong một thao tác. Chạy lại một stage với cùng khoá thì hoặc thấy kết quả đã có và bỏ qua, hoặc ghi lại đúng kết quả đó. Đây là cách hệ thống đạt yêu cầu QR-03.
+
+Một stage ghi nhiều kết quả thì ghi file báo cáo của nó sau cùng. S3 ghi `decipher-report.json`, và S4 ghi `decode-report.json`. Có file đó nghĩa là stage đã xong; không có thì lần chạy sau làm lại stage từ đầu. Quy tắc này được chốt ở ADR-PSIM-004, điểm F-3.
 
 **Logging.** Log ở dạng JSON, mỗi dòng một sự kiện, với các trường cố định: thời gian, mức, context, stage, `trace_id` rút gọn, `job_id` và thông điệp. Hai quy tắc không có ngoại lệ:
 

@@ -25,6 +25,7 @@ from psim_core.model.message_record import MessageRecord
 from psim_core.model.protocol_adapter import ProtocolAdapter
 from psim_core.model.run_records import (
     CorrelationRun,
+    DecipherReport,
     DecodeReport,
     DetectionRun,
     RunRecord,
@@ -37,6 +38,7 @@ __all__ = [
     "BindingsDocument",
     "ContentRevision",
     "CorrelationRun",
+    "DecipherReport",
     "DecodeInputs",
     "DecodeManifest",
     "DecodeReport",

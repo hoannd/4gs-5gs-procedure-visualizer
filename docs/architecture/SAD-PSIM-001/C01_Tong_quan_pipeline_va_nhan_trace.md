@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Pipeline, Decode Manifest, nhận trace |
-| Version | 1.3 |
+| Version | 1.4 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -34,6 +34,7 @@
 | 1.1 | 2026-12-25 | Author Agent (Claude) | Tên port `ForPublishingEvents` | QD-9 | Platform Architect (Hoan) |
 | 1.2 | 2026-12-25 | Author Agent (Claude) | Mục C.1.2: khoá theo trace dùng trường `lock` của Procrastinate | ADR-PSIM-001 | Platform Architect (Hoan) |
 | 1.3 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-005 | Platform Architect (Hoan) |
+| 1.4 | 2026-12-28 | Author Agent (Claude) | Bảng C1-1: S3 ghi `decipher-report.json`, S4 ghi `decode-report.json`; mục C.1.4 nêu file này, nội dung của `run.json` và đầu vào của `psim decipher` | ADR-PSIM-004 | Platform Architect (Hoan) |
 
 ---
 ## C.1 Tổng quan pipeline và Decode Manifest
@@ -78,8 +79,8 @@ Bảng C1-1 nêu hợp đồng của từng stage. Cách đọc: cột "Lệnh" 
 |---|---|---|---|
 | S1 Ingest | File tải lên; Topology Map nếu có | `merged.pcapng`; bản ghi `trace` | `psim ingest` |
 | S2 Probe | Trace đã gộp | Báo cáo Probe: thuật toán NAS theo UE, kết nối TLS | `psim probe` |
-| S3 Decipher | Trace đã gộp; key từ Key Store; khai báo của Trace Custodian | `manifest.json`; trace dẫn xuất; phần NAS và TLS của `decode-report.json` | `psim decipher` |
-| S4 Index pass | Trace dẫn xuất; protocol adapter; Topology Map | Message Index dạng Parquet; phần chất lượng của `decode-report.json` | `psim index` |
+| S3 Decipher | Trace đã gộp; key từ Key Store; khai báo của Trace Custodian | `manifest.json`; trace dẫn xuất; `decipher-report.json`, gồm phần NAS và TLS | `psim decipher` |
+| S4 Index pass | Trace dẫn xuất; protocol adapter; Topology Map | Message Index dạng Parquet; `decode-report.json`, gồm phần của S3 và phần chất lượng | `psim index` |
 | S5 Correlate | Message Index; luật liên kết | UE Context, UE Timeline, `correlation.json`, dưới một `correlation_rev` | `psim correlate` |
 | S6 Detect | UE Timeline; signature | Procedure Instance kèm outcome, `detection.json`, dưới một `detection_rev` | `psim detect` |
 | S7 Bind | Một instance; scenario đã build | Binding ở trạng thái `draft` | `psim bind` |
@@ -138,8 +139,10 @@ Decode Manifest là bản ghi đầy đủ của "công thức giải mã" một
 Từ bản 0.2, Decode Manifest chỉ chứa đầu vào, theo AD-20. Bản 0.1 đặt cả kết quả vào cùng một file: số message đã giải mã, trạng thái của kết nối TLS, thời điểm tạo. Khi đó mã `manifest_id` là hash của một thứ chỉ biết sau khi chạy xong, và hai lần chạy giống nhau cho hai mã khác nhau. Nay ba loại thông tin nằm ở ba file:
 
 - **`manifest.json`**: đầu vào. Mọi thứ làm đổi kết quả nằm trong khối `inputs`; `manifest_id` là hash của khối đó.
-- **`decode-report.json`**: kết quả của S2 đến S4. Hai lần chạy cùng manifest cho cùng nội dung.
-- **`run.json`**: ghi chép của lần chạy, gồm thời điểm, digest của image và thời gian của từng stage. File này không tham gia phép so tái lập.
+- **`decode-report.json`**: kết quả của S2 đến S4. Hai lần chạy cùng manifest cho cùng nội dung. S4 ghi file này một lần, khi đã có số đếm. Trước đó, phần của S3 nằm ở `decipher-report.json`.
+- **`run.json`**: ghi chép của lần chạy, gồm thời điểm, digest của image và thời gian của từng stage. File này không tham gia phép so tái lập. Trường `created_at` là lúc chạy đầu tiên; `image` là image của stage chạy gần nhất. Chỉ S3 đến S6 ghi thời gian vào đây: S1 và S2 chạy khi chưa có manifest, còn S7 đến S9 chạy theo từng instance.
+
+Lệnh `psim decipher` nhận hai file: khối `inputs` của manifest và Topology Map. Cả hai cũng là thành phần của gói golden trace ở mục G.3.2, nên một golden trace chạy lại được mà không cần đổi dạng. Cách ghi hai báo cáo, nội dung của `run.json` và đầu vào của lệnh được chốt ở ADR-PSIM-004.
 
 Bảng C1-3 liệt kê các nhóm trường. Cách đọc: cột "Vì sao cần" cho biết kết quả sẽ lệch thế nào nếu thiếu trường đó.
 
@@ -224,7 +227,7 @@ File kết quả đi kèm là `decode-report.json`. Bảng C1-4 nêu các nhóm 
 | Trace dẫn xuất | `derived_trace`: mã của dãy gói, tính như `trace_id`, và tên file | Detail pass đọc file nào? |
 | Chất lượng | Số frame, số message, số message hỏng | Trace này tốt tới đâu? |
 
-Theo Bảng C1-4, Decode Report không chứa đầu vào nào, và không có mã riêng: nó nằm trong thư mục của manifest và mang `manifest_id`. Ví dụ rút gọn:
+Theo Bảng C1-4, Decode Report không chứa đầu vào nào, và không có mã riêng: nó nằm trong thư mục của manifest và mang `manifest_id`. Ba dòng đầu của bảng đến từ `decipher-report.json`: file đó có cùng các trường, trừ `quality`. Ví dụ rút gọn:
 
 ```json
 {
