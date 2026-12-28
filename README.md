@@ -48,4 +48,4 @@ The risk profile of this project is **Exposed** (Common Coding Convention, chapt
 
 ## Licence
 
-The GNU GPL version 3 in `tools/nas-decipher/LICENSE` applies only to the directory `tools/nas-decipher/`. The other parts of the repository have no licence yet, so all rights are reserved.
+The GNU GPL version 2 (only) in `tools/nas-decipher/LICENSE` applies only to the directory `tools/nas-decipher/`. The other parts of the repository have no licence yet, so all rights are reserved.
