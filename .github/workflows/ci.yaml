@@ -23,10 +23,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Check the branch name
         env:
           BRANCH_NAME: ${{ github.head_ref }}
         run: python3 tools/naming/check_branch_name.py -- "$BRANCH_NAME"
+      - name: Check that only a golden branch changes expected results
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BRANCH_NAME: ${{ github.head_ref }}
+        run: tools/ci/check_expected_results.sh "$BASE_SHA" "$BRANCH_NAME"
 
   lint-commit-msg:
     name: lint-commit-msg

@@ -27,12 +27,12 @@ Theo Bảng 1, rủi ro đáng chú ý nhất là ba hook và các luật deny k
 | Trace thật và key thật không tới model cloud (X-8) | Chúng không được đưa lên máy cloud. Đây là lớp 1 của IMP Mục 3.2, và là lớp chính | Owner |
 | Không commit hay push vào `main` | Hook của Git, do script cài | Máy |
 | Format và `make check` trước khi xong | Hook của Git, và pipeline `ci` | Máy |
-| Không sửa SAD và `expected/` của golden | Luật trong `CLAUDE.md`; Owner xem diff khi merge | Người |
+| Không sửa SAD và `expected/` của golden | Luật trong `CLAUDE.md`; Owner xem diff khi merge. Với `expected/`: job `lint-branch-name` từ chối mọi nhánh khác `test/PSIM-<n>-update-golden-<tên>` | Người; máy với `expected/` |
 | Sandbox của lệnh shell | Máy ảo riêng của từng phiên, với danh sách host được phép | Máy |
 | Mã không mất khi máy bị thu hồi | Commit và push sau mỗi phần việc | Claude Code |
 | Môi trường giống nhau giữa các phiên | `tools/cloud/setup_cloud_environment.sh`, bản pin và lockfile | Máy |
 
-Bảng 2 cho thấy một luật chỉ còn người giữ: không sửa SAD và `expected/`. Trước khi có golden đầu tiên ở R0-09, nên thêm một phép kiểm ở CI cho `expected/`.
+Bảng 2 cho thấy một luật chỉ còn người giữ: không sửa SAD. Từ R0-09, `expected/` có phép kiểm riêng ở CI, là `tools/ci/check_expected_results.sh`.
 
 Hình 1 vẽ một phiên cloud, từ lúc bắt đầu tới lúc máy bị thu hồi.
 

@@ -19,7 +19,7 @@ Tên và quy ước mã: docs/standards/, file NC-PSIM-001. Chỗ không theo qu
 - Lệnh chưa có thì báo lỗi kèm mã work package sẽ tạo ra nó. `make help` liệt kê lệnh đã có.
 - `make test-database`: migration, catalog và hàng đợi job trên PostgreSQL, cần Docker. `make schemas`: sinh lại `schemas/` từ model.
 - `make content-build`: kiểm và build `content/`. `CONTENT=test/content/example` build ví dụ của SAD. Xem thử: `uv run psim scenario preview 4g/3a`.
-- `make test-component`: test adapter trong image worker. `make test-golden`: hồi quy pipeline.
+- `make test-component`: test adapter trong image worker. `make test-golden`: chạy pipeline trên trace golden và so với `expected/`; `ARGS="--update"` ghi lại `expected/`, chỉ trên nhánh `test/PSIM-<n>-update-golden-<tên>`.
 - `tools/worker/run_in_worker.sh <lệnh>`: chạy lệnh trong image có tshark, ví dụ `python3 -m psim_cli probe --help`. `psim ingest` và `psim probe` cần nó.
 - `make web-check`: kiểm, test và build `apps/web`. `make web-preview`: mở bản build với ví dụ 4g/3a ở cổng 4173. `make web-dev`: cổng 5173, tự tải lại. `make web-types`: sinh lại kiểu từ `schemas/`.
 - `make up`, `make down`: chạy PSIM bằng container ở cổng 8080, cùng image và file Compose với staging. `make e2e`: phép thử khói trên bản đang chạy. `make test-staging`: cài bộ image lên một máy giả lập không có Internet rồi chạy cùng phép thử.
