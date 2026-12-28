@@ -3,21 +3,21 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-012 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-28 |
 | Work package | R0-09 (`PSIM-17`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
-| Bản vá của SAD | Chưa có. Dự kiến SAD-PSIM-001 bản 1.11, sau khi ADR này được duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả chín điểm ngày 2026-12-28 |
+| Bản vá của SAD | SAD-PSIM-001 bản 1.11 |
 
 ## 1. Bối cảnh
 
-R0-09 viết protocol adapter cho biến thể 3a, stage S4 Index và stage S8 Detail, theo chương C.5 của SAD-PSIM-001. Khi viết mã, có chín điểm mà SAD chưa nêu, hoặc nêu theo cách không chạy được với trace thật. Tài liệu này ghi chín điểm đó và chờ Owner duyệt.
+R0-09 viết protocol adapter cho biến thể 3a, stage S4 Index và stage S8 Detail, theo chương C.5 của SAD-PSIM-001. Khi viết mã, có chín điểm mà SAD chưa nêu, hoặc nêu theo cách không chạy được với trace thật. Tài liệu này ghi chín điểm đó. Owner đã duyệt cả chín điểm ngày 2026-12-28.
 
-Cách tìm ra các điểm: tôi viết mã theo đúng chữ của SAD, chạy trên hai trace lab 3a bằng Wireshark 4.6.11, và ghi lại mỗi chỗ phải chọn. Mỗi lựa chọn đã có trong mã và có test. Chưa điểm nào được coi là đã chốt.
+Cách tìm ra các điểm: tôi viết mã theo đúng chữ của SAD, chạy trên hai trace lab 3a bằng Wireshark 4.6.11, và ghi lại mỗi chỗ phải chọn. Mỗi lựa chọn đã có trong mã và có test. Cột "SAD nói" ở Bảng 1 trích bản 1.10, trước khi được vá.
 
-## 2. Đề xuất
+## 2. Quyết định
 
 Hình 1 vẽ đường đi từ PDU tới Message Index và message detail. Cách đọc: đi từ trên xuống; ô bo tròn là file trong `content/adapters/`; hình thoi là chỗ một message có nhiều phần.
 
@@ -38,11 +38,11 @@ flowchart TD
 
 **Hình 1 - Từ PDU tới Message Index và message detail**
 
-Theo Hình 1, tên giao thức và tên field chỉ có trong các file của `content/adapters/`; phần mã không biết giao thức nào. Bảng 1 nêu chín điểm. Cách đọc: cột "SAD nói" là chữ hiện có; cột "Đề xuất" là điều mã đang làm; cột cuối cho biết đổi về sau có dễ không.
+Theo Hình 1, tên giao thức và tên field chỉ có trong các file của `content/adapters/`; phần mã không biết giao thức nào. Bảng 1 nêu chín điểm. Cách đọc: cột "SAD nói" là chữ của bản 1.10; cột "Mã đang làm" là quyết định; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Chín điểm cần duyệt**
+**Bảng 1 - Chín điểm đã duyệt**
 
-| Mã | SAD nói | Đề xuất | Đổi về sau |
+| Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
 | N-1 | Mục Z.2.7: lược đồ của file adapter, có `json_paths` | Thêm mười một trường tuỳ chọn, nêu ở Bảng 2. Bỏ `json_paths`: mỗi thuộc tính JSON nay là một dòng của `ids` hoặc `attrs`, có `pattern` để lấy đúng một đường dẫn, và `map` thành tuỳ chọn | Dễ |
 | N-2 | Mục Z.2.3: `parent_sub` và `body_frame` | Thêm hai trường tuỳ chọn. `parent_frame` dùng khi message chứa nó nằm ở frame khác. `body_sub` cho biết PDU nào của frame có body | Khó hơn sau R0-11, vì file Parquet đổi cột |
@@ -54,7 +54,7 @@ Theo Hình 1, tên giao thức và tên field chỉ có trong các file của `c
 | N-8 | Bảng G3-4: các trường được so ở mức 1 | So thêm `kind`, `cause_class`, `attrs`, `flags` và message chứa nó, vì S5 đến S7 đọc chúng. Message detail của các message trong bảng kiểm được so ở mức 2 | Dễ |
 | N-9 | Hình C4-1: worker tự kiểm khi khởi động | Worker dừng khi Wireshark không có một field của adapter, hoặc không nhận một preference. S4 và S8 từ chối manifest của bản Wireshark khác hoặc của bộ adapter khác | Dễ |
 
-Theo Bảng 1, ba điểm nên đọc kỹ là N-2, N-3 và N-4, vì chúng quyết định hình dạng của dữ liệu mà các stage sau đọc. Sáu điểm còn lại đổi được bằng một file nội dung hoặc một chỗ trong mã.
+Theo Bảng 1, ba điểm khó đổi nhất là N-2, N-3 và N-4, vì chúng quyết định hình dạng của dữ liệu mà các stage sau đọc. Sáu điểm còn lại đổi được bằng một file nội dung hoặc một chỗ trong mã.
 
 Bảng 2 nêu các trường mới của file adapter ở điểm N-1. Cách đọc: cột "Vì sao cần" là chỗ mà một lược đồ không có trường đó sẽ cho kết quả sai hoặc thiếu trên trace 3a.
 
@@ -127,6 +127,8 @@ Bảng 5 nêu những gì chưa làm. Cách đọc: cột cuối là nơi xử l
 
 Theo Bảng 5, R0-10b và R0-11 có đủ đầu vào để bắt đầu. Giới hạn nên theo dõi nhất là dòng đầu, vì phép thử không thấy được một tên service operation sai.
 
-## 6. Hệ quả khi được duyệt
+## 6. Hệ quả
 
-SAD-PSIM-001 bản 1.11 sẽ sửa mục C.5.1, C.5.3, C.5.5, Bảng C4-7, Bảng C5-6, Bảng G3-4, mục Z.2.3, mục Z.2.7, Bảng Z3-3 và Bảng Z3-5 theo Bảng 1 và Bảng 2. Từ nay tới đó, `test_json_schemas.py` giữ danh sách các khác biệt với lược đồ của SAD, và danh sách đó bị xoá khi bản 1.11 vào `main`. Mã của R0-09 không đổi nếu cả chín điểm được duyệt.
+Mã của R0-09 không đổi. SAD-PSIM-001 bản 1.11 sửa mục C.3.7, C.4.1, C.4.5, C.5.1, C.5.2, C.5.3, C.5.5 và C.8.6, chương E.4, Bảng C4-7, Bảng C5-6, Bảng G3-4, mục Z.2.3, mục Z.2.7, Bảng Z3-3 và Bảng Z3-5. Hai bảng cuối nhận tên của mọi loại message mà các adapter đã có, nên chúng có thêm vài nhóm ngoài ví dụ của điểm N-6, như bearer của GTPv2-C và sửa đổi PDU session. Các tên đó đã được đối chiếu với `tshark -G values` của bản 4.6.11.
+
+`test_json_schemas.py` không còn danh sách khác biệt: lược đồ của mã nay bằng lược đồ của SAD. R0-10b và R0-11 dùng `parent_frame`, `body_sub` và giao diện `SBI` theo bản 1.11.

@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Message Index |
-| Version | 1.10 |
+| Version | 1.11 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -41,6 +41,7 @@
 | 1.8 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-009 | Platform Architect (Hoan) |
 | 1.9 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-010 | Platform Architect (Hoan) |
 | 1.10 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-003 | Platform Architect (Hoan) |
+| 1.11 | 2026-12-28 | Author Agent (Claude) | Bảng C5-1: `parent_frame`, `body_sub`; mục C.5.2 và C.5.3: các trường mới của adapter, một bản ghi cho một message SBI, mã 307 và 308; mục C.5.5: hai đầu của NAS trong SBI; Bảng C5-6: giao diện `SBI` | ADR-PSIM-012 | Platform Architect (Hoan) |
 
 ---
 ## C.5 Message Index
@@ -61,7 +62,8 @@ Bảng C5-1 liệt kê các trường. Cách đọc: các trường được chi
 
 | Nhóm | Trường | Ý nghĩa | Dùng bởi |
 |---|---|---|---|
-| Khoá | `frame`, `sub`, `parent_sub` | Message key và PDU chứa nó | Mọi stage |
+| Khoá | `frame`, `sub`, `parent_frame`, `parent_sub` | Message key, và message key của message chứa nó | Mọi stage |
+| Thân | `body_frame`, `body_sub` | PDU có body đã ghép của một message SBI | S8 |
 | Thời gian | `ts` | Thời điểm, tính bằng nano giây từ epoch | S5, S6, S7 |
 | Điểm bắt | `capture_point` | Interface của file PCAPNG mà frame đến từ | S4, khi tìm bản trùng |
 | Mạng | `src_ip`, `dst_ip`, `src_port`, `dst_port`, `transport`, `conn_id` | Địa chỉ và kết nối | S5 |
@@ -78,7 +80,9 @@ Bảng C5-1 liệt kê các trường. Cách đọc: các trường được chi
 
 Theo Bảng C5-1, bản ghi không chứa cây IE. Nó chỉ chứa thứ cần để trả lời ba câu hỏi: message này là gì, thuộc về UE nào, và kết quả ra sao. Mọi thứ khác nằm ở Detail pass.
 
-Bốn trường cần giải thích thêm.
+Năm nhóm trường cần giải thích thêm.
+
+**`parent_frame` và `body_sub`.** Hai trường này là tuỳ chọn, và chỉ cần cho SBI. Một message SBI có thể nằm ở nhiều frame. Trường `parent_frame` có mặt khi message chứa bản ghi nằm ở frame khác; khi vắng, message đó ở cùng frame. Trường `body_sub` cho biết PDU nào của `body_frame` có body.
 
 **`msg_type`.** Đây là tên chuẩn của loại message, có dạng `<giao thức>.<Tên>`, ví dụ `s1ap.InitialContextSetupRequest` hoặc `nas-eps.AttachRequest`. Scenario Pack và signature dùng đúng các tên này. Tên chuẩn không phụ thuộc cách Wireshark gọi message; adapter chịu trách nhiệm ánh xạ. Trường `msg_code` giữ mã gốc, để truy lại khi cần.
 
@@ -139,6 +143,12 @@ direction:
   downlink: ["11,0", "9,0"]
 ```
 
+File thật của S1AP có thêm vài trường mà ví dụ bỏ qua. Ba nhóm trường sau dùng chung cho mọi adapter; mục Z.2.7 có lược đồ và Bảng Z2-5 có danh sách đầy đủ:
+
+- **Phạm vi của định danh.** `scope` nói đầu nào đã cấp giá trị. MME và eNB đều có thể cấp ID bằng 1, nên giá trị một mình không đủ để so.
+- **Cách viết của giá trị.** `prefix`, `pattern`, `roles` và `omit` đưa cùng một giá trị về cùng một cách viết. Ví dụ, Wireshark viết TEID của S1AP không có `0x`, còn TEID của GTPv2-C thì có. S5 so chuỗi, nên hai cách viết phải thành một.
+- **Tên của mã cause.** `cause.names` đổi `20` thành `user-inactivity`, nên `cause` của bản ghi là `radioNetwork:user-inactivity`.
+
 File adapter không tự ghi số phiên bản. Phiên bản của cả bộ adapter là `adapter_rev`, tính từ nội dung các file theo mục B.5.6, nên không ai phải nhớ tăng số. Lược đồ của file nằm ở mục Z.2.7.
 
 Ví dụ cho thấy năm phần của một adapter: nhận diện message, định danh, cause, thuộc tính, và PDU lồng bên trong. Phần `direction` chỉ có ở adapter mang NAS; nó cho biết chiều của message NAS bên trong, như mục C.3.3 đã dùng. Index pass ghi chiều đó vào `attrs.direction` của bản ghi NAS, với giá trị `uplink` hoặc `downlink`, để signature dùng được.
@@ -156,7 +166,7 @@ Bảng C5-3 tóm tắt sáu adapter của 4G. Cách đọc: cột "Khoá loại 
 | X2AP | `x2ap.procedureCode`, `x2ap.X2AP_PDU` | `x2ap.UE_X2AP_ID`, `x2ap.mME_UE_S1AP_ID`, `x2ap.gTP_TEID` | Cặp ID của UE và mã procedure | `x2ap.radioNetwork`, `x2ap.transport`, `x2ap.protocol`, `x2ap.misc` |
 | GTP-U | `gtp.message` | `gtp.teid` | — | — |
 
-Theo Bảng C5-3, mỗi giao thức có cách ghép request với response riêng. GTPv2-C và Diameter có số thứ tự giao dịch. S1AP và X2AP không có; adapter ghép theo UE và mã procedure. Sự khác nhau này được giấu sau trường `txn`, để các stage sau không cần biết.
+Theo Bảng C5-3, mỗi giao thức có cách ghép request với response riêng. GTPv2-C và Diameter có số thứ tự giao dịch. S1AP và X2AP không có, nên S4 để `txn` trống. S5 ghép chúng theo cặp ID của UE và mã procedure. NGAP và XnAP ở Bảng C5-4 cũng vậy.
 
 Năm điểm riêng của các adapter này:
 
@@ -186,6 +196,8 @@ Bảng C5-4 tóm tắt các adapter. Cách đọc: giống Bảng C5-3.
 | GTP-U | `gtp.message` | `gtp.teid` | — | — |
 
 Theo Bảng C5-4, bốn trong sáu adapter gần như là bản sao của adapter 4G tương ứng với tên field khác. Hai adapter cần thiết kế riêng là NAS-5GS và SBI.
+
+**Message bị mã hoá.** Với một PDU NAS còn mã hoá, loại message là không biết. Phần `message.ciphered` của hai adapter NAS đặt tên chung cho nó: `nas.ciphered`.
 
 **NAS-5GS.** Có ba điểm khác với NAS-EPS:
 
@@ -225,9 +237,22 @@ flowchart TD
   NEST --> REC
 ```
 
-Theo Hình C5-1, response lấy tên service operation từ request của nó. Vì vậy `msg_type` của response có dạng tên operation kèm hậu tố, ví dụ `sbi.Nsmf_PDUSession_CreateSMContext.response`. Trường `kind` là `response` khi mã trạng thái thuộc nhóm 2xx, và `reject` khi thuộc nhóm 4xx hoặc 5xx.
+Theo Hình C5-1, một message SBI có đúng một bản ghi, và message key của nó là của frame HEADERS. Các frame DATA không có bản ghi riêng; bản ghi trỏ tới chúng qua `body_frame` và `body_sub`. Phần `message.parts` của adapter khai cách ghép: field loại frame, giá trị nào bắt đầu message, giá trị nào là body, và cờ nào kết thúc.
 
-Thuộc tính JSON không được lấy hết. Adapter khai một danh sách ngắn các đường dẫn cần cho tương quan, ví dụ `supi`, `pduSessionId`, `smContextStatusUri`. Index pass lấy chúng qua field `json.path_with_value`. Cây JSON đầy đủ chỉ có ở Detail pass.
+Response lấy tên service operation từ request của nó. Vì vậy `msg_type` của response có dạng tên operation kèm hậu tố, ví dụ `sbi.Nsmf_PDUSession_CreateSMContext.response`. Trường `kind` là `response` khi mã trạng thái nằm trong `cause.accept` của adapter: 200, 201, 202, 204, 206, 307 và 308. Hai mã cuối là chuyển hướng, không phải từ chối. Với mọi mã khác, `kind` là `reject`.
+
+Khi trace thiếu phần đầu của kết nối, HPACK không đọc được `:method` và `:path`. Request khi đó có tên `http2.request.unknown`, lấy từ phần `message.keyless`, và có cờ `hpack_missing`. Mục C.3.7 mô tả nguyên nhân.
+
+Thuộc tính JSON không được lấy hết. Adapter chỉ khai các thuộc tính cần cho tương quan và phát hiện, ví dụ `supi` và `pduSessionId`. Mỗi thuộc tính là một dòng của `ids` hoặc `attrs`. Nó đọc field `json.path_with_value`, và `pattern` chọn đúng một đường dẫn:
+
+```yaml
+ids:
+  supi: {field: json.path_with_value, pattern: "^/supi:(.+)$"}
+```
+
+Cây JSON đầy đủ chỉ có ở Detail pass.
+
+**NGAP trong thân SBI.** Phần này là một IE, không phải một message NGAP, nên nó không có mã procedure. Adapter của NGAP đặt tên cho nó là `ngap.InformationElement`, cũng qua phần `message.keyless`.
 
 ### C.5.4 Đặt tên service operation của SBI
 
@@ -284,11 +309,13 @@ Diagram vẽ mũi tên giữa các lifeline. Mục này nêu cách một bản g
 | NAS-5GS | UE và AMF; UE và SMF qua AMF | N1 |
 | PFCP | SMF và UPF | N4 |
 | XnAP | gNB và gNB | Xn |
-| SBI | Hai network function | Tên service, ví dụ `Nsmf_PDUSession`; kèm tên reference point khi có, ví dụ N11 |
+| SBI | Hai network function | SBI |
 
-Theo Bảng C5-6, với GTPv2-C, loại node chưa đủ khi một node đóng hai vai. Khi đó adapter dùng thêm loại giao diện trong F-TEID, đã nêu ở mục C.5.2.
+Theo Bảng C5-6, mọi message SBI có chung một giao diện là `SBI`. Tên service đã nằm trong `msg_type`, nên giao diện không lặp lại nó. Với GTPv2-C, loại node chưa đủ khi một node đóng hai vai. Khi đó adapter dùng thêm loại giao diện trong F-TEID, đã nêu ở mục C.5.2.
 
-**NAS.** Message NAS nằm trong một frame giữa eNB và MME, nhưng hai đầu thật của nó là UE và MME. Bản ghi của NAS vì vậy có một đầu là node ảo `ue`. Chiều được lấy từ message S1AP hoặc NGAP chứa nó. Với message session management của 5GS, đầu phía mạng là AMF trên N1; việc SMF mới là bên xử lý được thể hiện ở bước SBI tương ứng, không phải ở bản ghi NAS.
+**NAS trong S1AP và NGAP.** Message NAS nằm trong một frame giữa eNB và MME, hoặc giữa gNB và AMF, nhưng hai đầu thật của nó là UE và node mạng lõi đó. Bản ghi của NAS vì vậy có một đầu là node ảo `ue`. Chiều được lấy từ message S1AP hoặc NGAP chứa nó. Với message session management của 5GS, đầu phía mạng là AMF trên N1; việc SMF mới là bên xử lý được thể hiện ở bước SBI tương ứng, không phải ở bản ghi NAS.
+
+**NAS và NGAP trong thân SBI.** Luật trên không áp dụng cho phần NAS hoặc NGAP trong thân của một message SBI. Phần đó đi giữa hai network function, ví dụ AMF và SMF. Bản ghi của nó giữ hai đầu và giao diện của message SBI, và không có `attrs.direction`. Vẽ nó như một mũi tên từ UE sẽ sai với trace.
 
 **Node đóng nhiều vai.** Một node có thể gộp nhiều chức năng, ví dụ S-GW và P-GW trên cùng một máy. Topology Map cho phép một node có nhiều loại. Khi đó message giữa hai chức năng của cùng một node không có trong trace; các bước tương ứng của scenario sẽ ở trạng thái NO_PACKET. Điều này đúng với thực tế và không phải lỗi.
 

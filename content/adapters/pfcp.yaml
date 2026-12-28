@@ -1,6 +1,5 @@
 # Protocol adapter of PFCP (SAD-PSIM-001, C.5.3). The standard names are those
-# of table Z3-5. The messages of the node, such as Heartbeat, are not in that
-# table yet (ADR-PSIM-012). Each field name is one of annex Z.1.
+# of table Z3-5. Each field name is one of annex Z.1.
 adapter: pfcp
 transport: udp
 detect: pfcp

@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — TLS, HTTP/2, IPsec, quản lý key |
-| Version | 1.10 |
+| Version | 1.11 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -41,6 +41,7 @@
 | 1.8 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-009 | Platform Architect (Hoan) |
 | 1.9 | 2026-12-28 | Author Agent (Claude) | Mục C.3.6 và các mục TLS: luật Decode As đi qua profile của lần chạy | ADR-PSIM-010 | Platform Architect (Hoan) |
 | 1.10 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-003 | Platform Architect (Hoan) |
+| 1.11 | 2026-12-28 | Author Agent (Claude) | Mục C.3.7: bản ghi của message SBI có `body_frame` và `body_sub`; phần NAS trong multipart có thêm `parent_frame` | ADR-PSIM-012 | Platform Architect (Hoan) |
 
 ---
 ## C.3 Giải mã bảo mật: NAS, TLS, HTTP/2 và IPsec (tiếp theo)
@@ -107,11 +108,11 @@ Theo Bảng C3-10, một request thiếu `:path` không bị bỏ. Nó vẫn có
 
 Response không có `:path`. Adapter ghép response với request qua `tcp.stream` và `http2.streamid`; mục C.5.4 mô tả. Vì vậy một response đọc được trọn vẹn vẫn là `partial` nếu request của nó thiếu `:path`.
 
-**Message nằm trên nhiều frame.** Một message SBI gồm một frame HEADERS và không, một hoặc nhiều frame DATA. Các frame này có thể nằm trên nhiều segment TCP, xen kẽ với stream khác. Wireshark ghép body và báo frame chứa body đã ghép qua field `http2.body.reassembled.in`. **Đã kiểm**: field này tồn tại trên 4.2.2. Message key của một message SBI là frame chứa HEADERS; frame chứa body đã ghép được ghi thêm trong bản ghi, để Detail pass lấy đúng cây JSON.
+**Message nằm trên nhiều frame.** Một message SBI gồm một frame HEADERS và không, một hoặc nhiều frame DATA. Các frame này có thể nằm trên nhiều segment TCP, xen kẽ với stream khác. Wireshark ghép body và báo frame chứa body đã ghép qua field `http2.body.reassembled.in`. **Đã kiểm**: field này tồn tại trên 4.2.2. Message key của một message SBI là frame chứa HEADERS; frame chứa body đã ghép được ghi thêm trong `body_frame`, và chỉ số con của PDU có body trong `body_sub`, để Detail pass lấy đúng cây JSON.
 
 **Multipart.** Một số message SBI mang cả JSON và dữ liệu nhị phân, trong một body kiểu `multipart/related`. Phần nhị phân thường là một message NAS hoặc một IE của NGAP. Ví dụ: SMF nhận PDU Session Establishment Request từ AMF theo cách này. Wireshark tách các phần và giải mã phần NAS bằng dissector NAS-5GS. **Đã kiểm**: các field `mime_multipart.header.content-type` và `mime_multipart.header.content-id` tồn tại trên 4.2.2; việc giải mã phần NAS bên trong cần kiểm trên trace thật ở R0.
 
-Phần NAS trong multipart có bản ghi riêng, với `parent_sub` trỏ tới message SBI, theo quy tắc ở mục C.4.5. Có một điểm lợi đáng chú ý: message NAS giữa các network function không bị mã hoá ở lớp NAS. Vì vậy, khi NAS trên N1 ở trạng thái `ciphered` nhưng SBI đọc được, người xem vẫn thấy nội dung của message session management ở bước trên N11. Popup của bước trên N1 có thể ghi chú điều này; đây là một đề xuất cho chương E.4.
+Phần NAS trong multipart có bản ghi riêng, với `parent_sub` trỏ tới message SBI, theo quy tắc ở mục C.4.5. Phần NAS nằm trong DATA, còn message key là của HEADERS; khi hai frame đó khác nhau, bản ghi của NAS có thêm `parent_frame`. Có một điểm lợi đáng chú ý: message NAS giữa các network function không bị mã hoá ở lớp NAS. Vì vậy, khi NAS trên N1 ở trạng thái `ciphered` nhưng SBI đọc được, người xem vẫn thấy nội dung của message session management ở bước trên N11. Popup của bước trên N1 có thể ghi chú điều này; đây là một đề xuất cho chương E.4.
 
 **Body nén.** Header `content-encoding` cho biết body có nén hay không. Wireshark tự giải nén khi được build với thư viện tương ứng. Image pin phải có các thư viện đó; đây là một dòng trong phép tự kiểm của Hình C4-1.
 

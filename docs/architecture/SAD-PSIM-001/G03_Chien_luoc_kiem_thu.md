@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Chiến lược kiểm thử |
-| Version | 1.10 |
+| Version | 1.11 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -41,6 +41,7 @@
 | 1.8 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-009 | Platform Architect (Hoan) |
 | 1.9 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-010 | Platform Architect (Hoan) |
 | 1.10 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-003 | Platform Architect (Hoan) |
+| 1.11 | 2026-12-28 | Author Agent (Claude) | Bảng G3-4: mức 1 so thêm `kind`, `cause_class`, `attrs`, `flags` và message chứa nó; mức 2 so message của bảng kiểm; định dạng của `expected/` | ADR-PSIM-012 | Platform Architect (Hoan) |
 
 ---
 ## G.3 Chiến lược kiểm thử và nghiệm thu
@@ -146,14 +147,16 @@ Theo Bảng G3-3, bộ golden có hai phần. Phần công khai trong nội bộ
 
 | Mức | So cái gì | Khi khác |
 |---|---|---|
-| 1. Message Index | Với từng message key: `msg_type`, hai node, giao diện, định danh, `txn`, `cause`, `cipher_state`, `decode_quality` | Lỗi cứng |
-| 2. Message detail | Với các message mẫu: tên field, giá trị, vị trí byte, IE của spec đã ghép. Nhãn hiển thị được so riêng | Khác ở tên field hoặc giá trị là lỗi cứng; khác ở nhãn là khác biệt mềm |
+| 1. Message Index | Với từng message key: `msg_type`, `kind`, message chứa nó, hai node, giao diện, định danh, `txn`, `cause`, `cause_class`, `attrs`, `cipher_state`, `decode_quality`, `flags` | Lỗi cứng |
+| 2. Message detail | Với các message trong bảng kiểm của trace: tên field, giá trị, vị trí byte, IE của spec đã ghép. Nhãn hiển thị được so riêng | Khác ở tên field hoặc giá trị là lỗi cứng; khác ở nhãn là khác biệt mềm |
 | 3. UE Context | Cách chia message vào các UE | Lỗi cứng |
 | 4. Procedure Instance | Họ, biến thể, outcome, tập message, điểm tin cậy trong một sai số nhỏ | Lỗi cứng |
 | 5. Binding | Với biến thể đích: bước nào gắn với message key nào, trạng thái, `method` | Lỗi cứng |
 | 6. Pack | Từng byte của pack, khi mọi phiên bản và mọi đầu vào giữ nguyên | Lỗi cứng: vi phạm QR-03 |
 
 Theo Bảng G3-4, chỉ có một loại khác biệt mềm: nhãn hiển thị của Wireshark. Một bản Wireshark mới có thể đổi lời của một nhãn mà không đổi nghĩa. Khác biệt mềm không làm phép thử trượt; nó đi vào báo cáo để một người đọc. Mọi khác biệt khác là lỗi, cho tới khi một người quyết định rằng kết quả mới mới là đúng.
+
+Mức 1 so mọi trường mà stage S5 đến S7 đọc, vì một khác biệt ở đó làm đổi kết quả của các mức sau. Kết quả mong đợi của hai mức đầu nằm trong thư mục `expected/` của từng trace: `message-index.jsonl` có một dòng cho mỗi message key, và `message-detail/<key>.json` có một file cho mỗi message của bảng kiểm. Lệnh `make test-golden` chạy phép so này.
 
 Mức 6 cần một điều kiện để so được từng byte. File `pack.json` ghi người duyệt và thời điểm duyệt; hai giá trị đó là đầu vào do con người tạo, không phải kết quả tính toán. Phép thử vì vậy truyền vào các giá trị cố định cho người chuẩn bị, người duyệt, thời điểm duyệt, và bộ đếm của `pack_id`. Khoá thử cũng mang `key_id` cố định, vì `key_id` nằm trong `inputs` của manifest.
 
