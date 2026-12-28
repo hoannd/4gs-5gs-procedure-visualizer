@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Message Index |
-| Version | 1.13 |
+| Version | 1.14 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -44,6 +44,7 @@
 | 1.11 | 2026-12-28 | Author Agent (Claude) | Bảng C5-1: `parent_frame`, `body_sub`; mục C.5.2 và C.5.3: các trường mới của adapter, một bản ghi cho một message SBI, mã 307 và 308; mục C.5.5: hai đầu của NAS trong SBI; Bảng C5-6: giao diện `SBI` | ADR-PSIM-012 | Platform Architect (Hoan) |
 | 1.12 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-008 | Platform Architect (Hoan) |
 | 1.13 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-013, T-1 | Platform Architect (Hoan) |
+| 1.14 | 2026-12-28 | Author Agent (Claude) | Bảng C5-6: giao diện `Uu` | ADR-PSIM-013 | Platform Architect (Hoan) |
 
 ---
 ## C.5 Message Index
@@ -312,8 +313,9 @@ Diagram vẽ mũi tên giữa các lifeline. Mục này nêu cách một bản g
 | PFCP | SMF và UPF | N4 |
 | XnAP | gNB và gNB | Xn |
 | SBI | Hai network function | SBI |
+| RRC, chỉ để vẽ | UE và eNB; UE và gNB | Uu |
 
-Theo Bảng C5-6, mọi message SBI có chung một giao diện là `SBI`. Tên service đã nằm trong `msg_type`, nên giao diện không lặp lại nó. Với GTPv2-C, loại node chưa đủ khi một node đóng hai vai. Khi đó adapter dùng thêm loại giao diện trong F-TEID, đã nêu ở mục C.5.2.
+Theo Bảng C5-6, dòng cuối không sinh bản ghi nào: trace mạng lõi không có RRC. `interfaces.yaml` vẫn khai `Uu`, để các bước vẽ RRC trong scenario qua được phép kiểm. Mọi message SBI có chung một giao diện là `SBI`. Tên service đã nằm trong `msg_type`, nên giao diện không lặp lại nó. Với GTPv2-C, loại node chưa đủ khi một node đóng hai vai. Khi đó adapter dùng thêm loại giao diện trong F-TEID, đã nêu ở mục C.5.2.
 
 **NAS trong S1AP và NGAP.** Message NAS nằm trong một frame giữa eNB và MME, hoặc giữa gNB và AMF, nhưng hai đầu thật của nó là UE và node mạng lõi đó. Bản ghi của NAS vì vậy có một đầu là node ảo `ue`. Chiều được lấy từ message S1AP hoặc NGAP chứa nó. Với message session management của 5GS, đầu phía mạng là AMF trên N1; việc SMF mới là bên xử lý được thể hiện ở bước SBI tương ứng, không phải ở bản ghi NAS.
 

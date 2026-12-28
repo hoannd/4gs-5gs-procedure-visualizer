@@ -26,7 +26,7 @@ Bảng 1 nêu hai trace. Cách đọc: dòng "Message của 3a" đếm các fram
 | Message của 3a | 5, ở frame 371 đến 377 | 8, ở frame 820 đến 830 |
 | Cause trạm gửi | `user-inactivity` | `user-inactivity` |
 
-Theo Bảng 1, cả hai trace có đủ message của 3a trên mạng lõi. **Owner đã xác nhận hai bảng kiểm ngày 2026-12-28.** Claude lập chúng. Sau đó, mã bước trong bảng kiểm 5GS đổi theo SAD 1.13, nên bảng này về lại `draft` và chờ Owner xác nhận lại. Mục 5 nêu cách xác nhận lại khi có thay đổi.
+Theo Bảng 1, cả hai trace có đủ message của 3a trên mạng lõi. **Owner đã xác nhận hai bảng kiểm ngày 2026-12-28.** Claude lập chúng. Sau đó, mã bước trong bảng kiểm 5GS đổi theo SAD 1.13, và Owner đã xác nhận lại bảng này cùng ngày. Mục 5 nêu cách xác nhận lại khi có thay đổi.
 
 ## 2. Cách bắt
 

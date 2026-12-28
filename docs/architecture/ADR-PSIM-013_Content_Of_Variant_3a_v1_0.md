@@ -3,28 +3,29 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-013 |
-| Version | 0.1 |
-| Status | Proposed; điểm T-1 đã được duyệt ngày 2026-12-28 |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-28 |
 | Work package | R0-10b (`PSIM-19`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan) |
+| Approver | Platform Architect (Hoan), duyệt cả sáu điểm ngày 2026-12-28 |
+| Bản vá của SAD | SAD-PSIM-001 bản 1.13 (T-1) và 1.14 (T-2 đến T-6) |
 
 ## 1. Bối cảnh
 
-R0-10b viết nội dung thật đầu tiên của `content/`: 4g/3a và 5g/3a. Khi đối chiếu từng bước với spec, có một chỗ SAD xếp khác spec, và năm chỗ SAD chưa nêu cách viết. Tài liệu này ghi sáu điểm đó, để Owner duyệt hoặc đổi từng điểm. Owner đã duyệt T-1 ngày 2026-12-28. Năm điểm T-2 đến T-6 chưa được chốt.
+R0-10b viết nội dung thật đầu tiên của `content/`: 4g/3a và 5g/3a. Khi đối chiếu từng bước với spec, có một chỗ SAD xếp khác spec, và năm chỗ SAD chưa nêu cách viết. Tài liệu này ghi sáu điểm đó, cách nội dung đang làm, và lý do. Owner đã duyệt cả sáu điểm ngày 2026-12-28.
 
 Cách tìm ra: mỗi bước được so với clause đang mở trong kho spec, rồi được so với message của trace lab 3a. Hai nguồn này độc lập với nhau. Clause và phiên bản của từng bước nằm ở `verification.yaml`, cạnh file biến thể.
 
-## 2. Quyết định đề xuất
+## 2. Quyết định
 
-Bảng 1 nêu sáu điểm. Cách đọc: cột "SAD nói" là chữ hiện có; cột "Nội dung đang làm" là đề xuất; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu sáu điểm. Cách đọc: cột "SAD nói" trích SAD trước khi được vá; cột "Nội dung đang làm" là điều đã duyệt; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Sáu điểm cần duyệt**
+**Bảng 1 - Sáu điểm đã duyệt**
 
 | Mã | SAD nói | Nội dung đang làm | Đổi về sau |
 |---|---|---|---|
-| T-1 (đã duyệt) | Bảng D4-8, SAD 1.12: AMF gửi UE Context Release Command trước, rồi mới gọi SMF | AMF gọi SMF trước, rồi mới gửi Command. Mục 3 nêu lý do | Khó hơn khi 5a, 9a và 10c dùng lại 3a |
+| T-1 | Bảng D4-8, SAD 1.12: AMF gửi UE Context Release Command trước, rồi mới gọi SMF | AMF gọi SMF trước, rồi mới gửi Command. Mục 3 nêu lý do | Khó hơn khi 5a, 9a và 10c dùng lại 3a |
 | T-2 | Mục D.5: khoá của Spec Entry có đầu là tên giao thức. Không nêu đầu cho RRC | `lte-rrc.` cho 4G và `nr-rrc.` cho 5GS, vì hai spec có message khác nhau | Dễ khi còn ít Spec Entry |
 | T-3 | Bảng D5-6: với GTPv2-C và PFCP, `type` là khoá ghép với mã số `gtpv2.ie_type` và `pfcp.ie_type` | Mã số nằm ở `attrs.ie_type`, và là khoá ghép. `type` giữ tên của kiểu, để popup có chữ cho người đọc | Dễ |
 | T-4 | Mục D.6.4: `verified_by` là người đã mở clause. Ví dụ ghi `admin` | Ghi `Author Agent (Claude)`, vì tôi là bên đã mở clause. Spec Entry giữ `reviewed: false`. Việc Owner duyệt là lần duyệt pull request, theo D-5 | Dễ |
@@ -96,7 +97,7 @@ Ba phần còn mở:
 
 ## 6. Hệ quả
 
-T-1 đã được đưa vào SAD 1.13. Khi Owner duyệt nốt T-2 đến T-6, ADR này lên bản 1.0, và các mục D.5, D.6.4 và Z.2 của SAD được vá theo. Bảng 4 nêu mọi chỗ đã sửa theo T-1.
+T-1 đã được đưa vào SAD 1.13. T-2 đến T-6 đã được đưa vào SAD 1.14, ở các part B05, C05, D04a, D05, D06 và Z02. Bảng 4 nêu mọi chỗ đã sửa theo T-1.
 
 **Bảng 4 - Các chỗ đã sửa theo T-1**
 
@@ -106,7 +107,7 @@ T-1 đã được đưa vào SAD 1.13. Khi Owner duyệt nốt T-2 đến T-6, A
 | SAD, Bảng D4-9, dòng 3b | Nêu rõ 3b đi theo nhánh còn lại của Hình 1, nên không còn "như 3a" |
 | SAD, Bảng D4-27, dòng "Thứ tự khi giải phóng" | Nêu cùng thứ tự ở 3a, và khác thứ tự ở 3b |
 | SAD, mục D.4.4 và đoạn sau Bảng D4-23 | Đổi các số bước trỏ tới Bảng D4-8 |
-| `test/golden/lab/5g/3a/checklist.yaml` | Đổi mã bước: s3 thành s8, s5 thành s10, s6 thành s3, s7 thành s4 và s5, s8 thành s7. File trở về `draft`, và Owner xác nhận lại |
+| `test/golden/lab/5g/3a/checklist.yaml` | Đổi mã bước: s3 thành s8, s5 thành s10, s6 thành s3, s7 thành s4 và s5, s8 thành s7. Owner đã xác nhận lại file ngày 2026-12-28 |
 | TST-PSIM-002, Bảng 3, Hình 2 và Bảng 5 | Dùng mã bước mới |
 
-Theo Bảng 4, không file `expected/` nào phải đổi. Việc còn lại của T-1 là Owner xác nhận lại bảng kiểm 5g/3a.
+Theo Bảng 4, không file `expected/` nào phải đổi.
