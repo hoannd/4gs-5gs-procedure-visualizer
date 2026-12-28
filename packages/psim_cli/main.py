@@ -4,7 +4,7 @@ import sys
 
 import typer
 
-from psim_cli import scenario_commands, spec_commands
+from psim_cli import scenario_commands, spec_commands, stage_commands
 from psim_core.model.errors import PsimError
 
 # A traceback with local values can show subscriber data.
@@ -14,6 +14,7 @@ app = typer.Typer(
     add_completion=False,
     pretty_exceptions_enable=False,
 )
+stage_commands.add_commands(app)
 app.add_typer(scenario_commands.app, name="scenario")
 app.add_typer(spec_commands.app, name="spec")
 

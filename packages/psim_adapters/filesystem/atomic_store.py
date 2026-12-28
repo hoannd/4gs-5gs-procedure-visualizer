@@ -47,8 +47,23 @@ class AtomicStore:
         self._put(path, lambda staged: staged.write_bytes(data))
 
     def copy_file(self, path: PurePosixPath, source: Path) -> None:
-        """Copy a file from another place, and replace an old one."""
-        self._put(path, lambda staged: shutil.copyfile(source, staged))
+        """Copy a file, and replace an old one.
+
+        A file of this store gets a second name and no second copy. That is
+        safe, because the store replaces files and never changes their data.
+        """
+        self._put(path, lambda staged: self._link_or_copy(source, staged))
+
+    def _link_or_copy(self, source: Path, staged: Path) -> None:
+        if source.is_relative_to(self._root):
+            try:
+                staged.hardlink_to(source)
+            except OSError:
+                # Some file systems have no hard links.
+                pass
+            else:
+                return
+        shutil.copyfile(source, staged)
 
     def _put(
         self, path: PurePosixPath, write: Callable[[Path], object]

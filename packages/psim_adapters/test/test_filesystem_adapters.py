@@ -145,6 +145,35 @@ def test_given_trace_when_stored_then_tree_equals_the_sad(
     assert derived.read_bytes() == b"s11.pcap"
 
 
+def test_given_file_of_the_vault_when_derived_then_disk_has_it_once(
+    traces: FilesystemTracesAdapter, uploads: list[Path]
+) -> None:
+    traces.store(TRACE_ID, uploads[0], uploads)
+
+    traces.store_derived(TRACE_ID, "mf-1", traces.retrieve(TRACE_ID))
+
+    derived = traces.retrieve_derived(TRACE_ID, "mf-1")
+    assert derived.samefile(traces.retrieve(TRACE_ID))
+
+
+def test_given_disk_without_hard_links_when_derived_then_file_is_copied(
+    traces: FilesystemTracesAdapter,
+    uploads: list[Path],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def fail(*_: object) -> None:
+        raise OSError(errno.EPERM, "no hard links")
+
+    monkeypatch.setattr(Path, "hardlink_to", fail)
+    traces.store(TRACE_ID, uploads[0], uploads)
+
+    traces.store_derived(TRACE_ID, "mf-1", traces.retrieve(TRACE_ID))
+
+    derived = traces.retrieve_derived(TRACE_ID, "mf-1")
+    assert derived.read_bytes() == b"s1 mme.pcapng"
+    assert not derived.samefile(traces.retrieve(TRACE_ID))
+
+
 def test_given_stored_files_when_stored_again_then_first_files_stay(
     traces: FilesystemTracesAdapter, uploads: list[Path]
 ) -> None:
