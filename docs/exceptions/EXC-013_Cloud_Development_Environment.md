@@ -7,7 +7,7 @@ IMP-PSIM-001 bản 1.1 giả định một máy phát triển riêng. Ở R0, vi
 | Trường | Giá trị |
 |---|---|
 | Record ID | EXC-013 |
-| Rule | IMP-PSIM-001 Mục 3.2 (lớp chặn 2 và 3), Mục 3.6 (quyền, sandbox, hook), Mục 4.1 và 4.3 (máy phát triển riêng); PRE-07 không còn chặn R0-01 |
+| Rule | IMP-PSIM-001 Mục 3.2 (lớp chặn 2 và 3), Mục 3.6 (quyền, sandbox, hook), Mục 4.1 và 4.3 (máy phát triển riêng), Mục 4.5 (nơi đặt kho spec, và ai tải); PRE-07 không còn chặn R0-01 |
 | Place | Mọi phiên cloud của Claude Code làm việc trên repo này |
 | Reason | Owner chọn cloud làm môi trường phát triển chính cho R0, để bắt đầu mà không phải dựng máy trước |
 | Risk | Trung bình. Đĩa của máy cloud mất sau phiên. Thread của project không áp dụng luật quyền và hook ở `.claude/settings.json` |
@@ -51,5 +51,7 @@ flowchart LR
 **Hình 1 - Vòng đời của một phiên cloud**
 
 Hình 1 cho thấy GitHub là nơi duy nhất giữ mã lâu dài. Máy cloud có bốn nhân và khoảng 15 GB bộ nhớ, thấp hơn đề xuất của IMP Mục 4.1. Vì vậy số đo hiệu năng của R0-15 cần được lấy trên máy chủ thật, hoặc phải ghi rõ là đo trên cloud.
+
+**Kho spec của 3GPP.** IMP Mục 4.5 đặt kho ở `~/psim-specs/` trên máy phát triển, và Owner là người tải. Trên cloud có hai điểm khác. Claude Code tải file, sau khi Owner cho phép hai host `www.3gpp.org` và `forge.3gpp.org` ngày 2026-12-28. Bản lâu dài của kho nằm ở thư mục file riêng tư của project, `psim-specs/`, và mỗi phiên chép nó về `~/psim-specs/`. Các luật khác giữ nguyên: không file spec nào vào repo, không xuất bản kho, và đọc từng clause. `make spec-check` so bản chép với `content/spec-catalog/sources.yaml`.
 
 Ngoại lệ này hết hiệu lực ở cổng G0. Khi đó Owner chọn: gia hạn bằng một thay đổi mới, hoặc quay về máy phát triển riêng.
