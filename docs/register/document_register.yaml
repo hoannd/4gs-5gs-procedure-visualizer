@@ -199,13 +199,14 @@
   project: PSIM
   title: Renderer cơ bản của sequence diagram
   document_class: Design
-  id_state: Reserved
-  document_status: Proposed
-  current_version: "0.1"
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
   owner: Platform Architect
-  location: docs/architecture/ADR-PSIM-008_Basic_Sequence_Diagram_Renderer_v0_1.md
+  location: docs/architecture/ADR-PSIM-008_Basic_Sequence_Diagram_Renderer_v1_0.md
   legacy: false
   reserved_on: 2026-12-28
+  issued_on: 2026-12-28
 - id: ADR-PSIM-009
   type: ADR
   project: PSIM

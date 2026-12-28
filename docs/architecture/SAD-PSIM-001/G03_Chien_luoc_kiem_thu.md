@@ -269,7 +269,7 @@ Bảng G3-6 nêu các nhóm. Cách đọc: cột "Mức" cho biết phép kiểm
 | Catalog | Mọi message được dùng có Spec Entry; mọi key IE có trong Spec Entry đó | Chặn |
 | Signature | Signature hợp lệ; mọi biến thể có signature, trừ hai biến thể 7a; discriminator của các biến thể cùng họ không trùng nhau | Chặn |
 | Trình bày | Các quy tắc do máy kiểm của Bảng D6-2: số lifeline, số bước, độ dài nhãn | Cảnh báo |
-| Vẽ | Mọi màn hình vẽ được; không có nhãn chồng nhau; ảnh chụp cấu trúc SVG không đổi ngoài ý muốn | Chặn khi không vẽ được; cảnh báo khi ảnh chụp đổi |
+| Vẽ | Mọi màn hình vẽ được; không có nhãn chồng nhau; ảnh chụp cấu trúc SVG không đổi ngoài ý muốn | Chặn. Khi ảnh chụp đổi có chủ ý, người sửa ghi lại ảnh trong cùng thay đổi |
 | Truy vết | Mọi bước loại message có `spec_ref`; trạng thái xác nhận trong `verification.yaml` | Cảnh báo ở R1; chặn từ R2 |
 | Đối xứng | `counterpart` giữa 4G và 5GS trỏ hai chiều | Chặn |
 | Bind thử | Mỗi biến thể được bind tự động với golden trace của chính nó | Chặn, theo ngưỡng bên dưới |
@@ -301,7 +301,7 @@ Bảng G3-7 nêu các nhóm. Cách đọc: cột "Trên dữ liệu nào" quan t
 | Tiếp cận | Kiểm tự động trên mọi màn hình; danh sách kiểm thủ công với bàn phím và trình đọc màn hình | Như hành trình của Viewer |
 | An toàn hiển thị | Giá trị từ trace chứa ký tự của HTML được vẽ như văn bản, ở cây IE, ở chú thích, và trong SVG xuất ra | Pack mẫu có giá trị được chế tạo |
 
-Theo Bảng G3-7, ảnh chụp của renderer so cấu trúc SVG, không so điểm ảnh. Hai trình duyệt vẽ cùng một SVG khác nhau vài điểm ảnh; so điểm ảnh sẽ báo sai liên tục. Cấu trúc SVG, tức các phần tử và toạ độ, là đầu ra xác định của hàm layout, nên so được chính xác. Khi một ảnh chụp đổi, người review thấy hình cũ và hình mới cạnh nhau.
+Theo Bảng G3-7, ảnh chụp của renderer so cấu trúc SVG, không so điểm ảnh. Hai trình duyệt vẽ cùng một SVG khác nhau vài điểm ảnh; so điểm ảnh sẽ báo sai liên tục. Cấu trúc SVG, tức các phần tử và toạ độ, là đầu ra xác định của hàm layout, nên so được chính xác. Khi một ảnh chụp đổi, phép thử trượt cho tới khi người sửa ghi lại ảnh; người review thấy hình cũ và hình mới cạnh nhau. Mỗi ảnh là một file SVG tự đứng được, có sẵn kiểu dáng của cả hai theme và theo theme của máy, nên một file đủ cho hai theme.
 
 Ba ghi chú:
 

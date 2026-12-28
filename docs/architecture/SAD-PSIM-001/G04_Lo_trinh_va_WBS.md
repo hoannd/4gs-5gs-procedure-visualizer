@@ -142,8 +142,8 @@ Bảng G4-2 liệt kê 56 hạng mục. Hai hạng mục N6 và E20 được th�
 | C5 | Golden trace, nhãn và pack bằng chứng cho P1 | Content | R1 | M | 1,5 | G.3.2, Z.4 |
 | C6 | Golden trace, nhãn và pack bằng chứng cho P2, P3 và kết cục lỗi | Content | R2 | L | 3,0 | G.3.2, G.3.3 |
 | P1 | Khung frontend: route, lớp dữ liệu, chế độ static | Presentation | R0 | M | 1,5 | E.1 |
-| P2 | Renderer cơ bản: layout, mũi tên, trạng thái binding | Presentation | R0 | M | 1,5 | E.3.1 đến E.3.4 |
-| P3 | Renderer đầy đủ: phase, tương tác, so sánh, xuất hình, tiếp cận | Presentation | R1 | L | 3,0 | E.3.5 đến E.3.8 |
+| P2 | Renderer cơ bản: layout, mũi tên, trạng thái binding, khung và tiêu đề của phase | Presentation | R0 | M | 1,5 | E.3.1 đến E.3.4 |
+| P3 | Renderer đầy đủ: gập phase, gập nhóm, bộ chọn pack, dải outcome, lớp sai lệch, tương tác, so sánh, xuất hình, tiếp cận | Presentation | R1 | L | 3,0 | E.3.2 và E.3.4, phần còn lại; E.3.5 đến E.3.8 |
 | P4 | Popup cơ bản: ba tab | Presentation | R0 | M | 1,5 | E.4.1 đến E.4.3 |
 | P5 | Popup đầy đủ: nhiều data source, No packet, Ciphered, nhiều frame | Presentation | R1 | M | 1,5 | E.4.4 đến E.4.8 |
 | P6 | Home: bản đồ, story, công tắc 4G và 5GS | Presentation | R1 | M | 1,5 | E.2, D.2 |
