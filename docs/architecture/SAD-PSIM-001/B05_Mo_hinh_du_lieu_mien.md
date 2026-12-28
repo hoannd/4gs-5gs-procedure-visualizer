@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Mô hình dữ liệu miền |
-| Version | 1.14 |
+| Version | 1.15 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -45,6 +45,7 @@
 | 1.12 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-008 | Platform Architect (Hoan) |
 | 1.13 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-013, T-1 | Platform Architect (Hoan) |
 | 1.14 | 2026-12-28 | Author Agent (Claude) | Dạng của `spec_key` cho RRC | ADR-PSIM-013 | Platform Architect (Hoan) |
+| 1.15 | 2026-12-28 | Author Agent (Claude) | Bảng B5-7: `binding` giữ các message ứng viên khác | ADR-PSIM-014 | Platform Architect (Hoan) |
 
 ---
 ## B.5 Mô hình dữ liệu miền
@@ -309,7 +310,7 @@ Bảng B5-7 liệt kê các bảng chính của PostgreSQL. Cách đọc: cột 
 | `ue_context` | `ue_id` | `correlation_rev`; tóm tắt một UE; định danh chi tiết ở bảng `ue_identifier` |
 | `ue_identifier` | `ue_id`, vị trí | Loại, giá trị, phạm vi, khoảng thời gian có hiệu lực và message key làm căn cứ của một định danh |
 | `procedure_instance` | `instance_id` | `detection_rev`, `ue_id`, biến thể, outcome, độ tin cậy, khoảng thời gian |
-| `binding` | `instance_id`, `step_id`, `content_rev` | Trạng thái, phương pháp, người duyệt |
+| `binding` | `instance_id`, `step_id`, `content_rev` | Trạng thái, phương pháp, người duyệt; `alternatives`, là các message ứng viên khác mà S7 thấy |
 | `binding_message` | `binding`, message key | Các message của một binding |
 | `annotation` | `annotation_id` | Chú thích, nguồn gốc, trạng thái duyệt |
 | `evidence_pack` | `pack_id` | Phiên bản, privacy profile, trạng thái |
@@ -318,6 +319,8 @@ Bảng B5-7 liệt kê các bảng chính của PostgreSQL. Cách đọc: cột 
 | `audit_event` | `event_id` | Ai làm gì, khi nào, trên đối tượng nào |
 
 Theo Bảng B5-7, bảng `key_ref` chỉ giữ siêu dữ liệu. Giá trị của key không bao giờ vào PostgreSQL, không vào Decode Manifest, và không vào Evidence Pack; ba nơi này chỉ giữ `key_id`.
+
+Cột `alternatives` của `binding` giữ đúng danh sách mà người duyệt đã thấy, để `bindings.json` của pack chép lại, không tính lại. Cột được thêm theo ADR-PSIM-014, điểm U-8.
 
 Bảng `job_outcome` tồn tại vì hàng đợi Procrastinate chỉ giữ trạng thái của job, không giữ kết quả hay lỗi. Lời giải thích trong bảng này không chứa key và không chứa định danh thuê bao. Bảng được thêm theo ADR-PSIM-009, điểm H-3.
 

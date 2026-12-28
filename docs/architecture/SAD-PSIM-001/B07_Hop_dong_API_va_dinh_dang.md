@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Hợp đồng API và định dạng |
-| Version | 1.14 |
+| Version | 1.15 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -45,6 +45,7 @@
 | 1.12 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-008 | Platform Architect (Hoan) |
 | 1.13 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-013, T-1 | Platform Architect (Hoan) |
 | 1.14 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-013 | Platform Architect (Hoan) |
+| 1.15 | 2026-12-28 | Author Agent (Claude) | Mục B.7.2: ngoại lệ có hạn cho pack `raw` của trace lab | ADR-PSIM-014 | Platform Architect (Hoan) |
 
 ---
 ## B.7 Hợp đồng API và định dạng trao đổi
@@ -132,7 +133,7 @@ Bảng B7-2 liệt kê các file mà Viewer đọc. Cách đọc: đường dẫ
 
 Theo Bảng B7-2, chỉ hai file thay đổi: `current.json` và `evidence/index.json`. Mọi file khác nằm dưới một thư mục mang mã phiên bản hoặc mã pack, và không bao giờ đổi nội dung. Đây là cơ sở của chính sách cache ở mục B.7.4.
 
-**Pack ở chế độ `raw`.** Anh đã duyệt X-1: pack `raw` chỉ dành cho vai được phép. Pack loại này không nằm dưới static publish root. Nó được phục vụ qua API, ở `/api/v1/evidence/<pack_id>/`, với cùng tên file và cùng lược đồ như Bảng B7-2, sau khi kiểm vai của người gọi. Frontend dùng một lớp truy cập dữ liệu duy nhất; lớp đó chỉ đổi địa chỉ gốc theo loại pack. Chỉ mục evidence ghi `privacy_profile` của từng pack, để giao diện biết phải đọc ở đâu và có cần đăng nhập không.
+**Pack ở chế độ `raw`.** Anh đã duyệt X-1: pack `raw` chỉ dành cho vai được phép. Pack loại này không nằm dưới static publish root. Nó được phục vụ qua API, ở `/api/v1/evidence/<pack_id>/`, với cùng tên file và cùng lược đồ như Bảng B7-2, sau khi kiểm vai của người gọi. Frontend dùng một lớp truy cập dữ liệu duy nhất; lớp đó chỉ đổi địa chỉ gốc theo loại pack. Chỉ mục evidence ghi `privacy_profile` của từng pack, để giao diện biết phải đọc ở đâu và có cần đăng nhập không. Một ngoại lệ có hạn cho pack của trace lab nằm ở mục C.9.3.
 
 **Tìm kiếm.** Ở chế độ static, không có server để tìm kiếm. Chỉ mục của scenario đủ nhỏ để trình duyệt tìm trong bộ nhớ: tên biến thể, tên message, tên IE trong `key_ies`. Tìm trong nội dung của message detail không thuộc phạm vi của Viewer; đó là việc của Studio và của MCP server.
 

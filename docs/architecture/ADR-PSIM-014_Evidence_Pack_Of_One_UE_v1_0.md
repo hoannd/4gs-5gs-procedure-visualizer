@@ -3,17 +3,17 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-014 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-28 |
 | Work package | R0-11 (`PSIM-20`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan). Mới có điểm U-7 được chọn, ngày 2026-12-28 |
-| Bản vá của SAD | Từ SAD-PSIM-001 bản 1.15, chỉ sau khi Owner duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả tám điểm ngày 2026-12-28 |
+| Bản vá của SAD | SAD-PSIM-001 bản 1.15 |
 
 ## 1. Bối cảnh
 
-R0-11 nối bốn stage cuối của pipeline: S5 Correlate, S6 Detect, S7 Bind và S9 Publish. IMP-PSIM-001 nói S5 và S6 của R0 là bản đơn giản, cho một UE và một instance. SAD mô tả bản đầy đủ, và để ngỏ một số chỗ. Tài liệu này ghi tám điểm mà mã đang làm, để Owner duyệt hoặc đổi.
+R0-11 nối bốn stage cuối của pipeline: S5 Correlate, S6 Detect, S7 Bind và S9 Publish. IMP-PSIM-001 nói S5 và S6 của R0 là bản đơn giản, cho một UE và một instance. SAD mô tả bản đầy đủ, và để ngỏ một số chỗ. Tài liệu này ghi tám điểm mà mã đang làm. Owner đã duyệt cả tám điểm ngày 2026-12-28.
 
 Cách tìm ra: tôi viết mã theo mục C.6, C.7, C.8 và Phụ lục Z.2.4 của SAD, rồi chạy cả chín stage trên hai trace lab 3a. Kết quả được so với bảng kiểm mà Owner đã xác nhận. Mỗi chỗ SAD không trả lời được thành một điểm ở đây.
 
@@ -35,9 +35,9 @@ Hình 1 cho thấy S8 nằm giữa S7 và S9. S8 đã có từ R0-09; R0-11 ch�
 
 ## 2. Quyết định
 
-Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" là điều đã có hoặc còn trống; cột "Mã đang làm" là điều cần duyệt; cột cuối cho biết khi nào điểm đó được thay.
+Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" là điều có ở SAD 1.14 hoặc còn trống; cột "Mã đang làm" là điều đã duyệt; cột cuối cho biết khi nào điểm đó được thay.
 
-**Bảng 1 - Tám điểm cần duyệt**
+**Bảng 1 - Tám điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm | Thay khi nào |
 |---|---|---|---|
@@ -45,7 +45,7 @@ Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" là điều đã có 
 | U-2 | Bảng C6-3 có luật `same_message` và `request_response`, và không nói chúng nằm ở `content/` hay ở mã | Hai luật này nằm trong mã, vì chúng chỉ dùng cấu trúc chung: message lồng nhau, và mã giao dịch với hai đầu đảo chiều | Giữ |
 | U-3 | Mục C.7.1 có các phần như `count`, `ue_state`, `without_prior` và chuỗi họ | S6 dừng và báo lỗi khi signature có phần mà nó chưa hiểu. Luật `exclude` nhìn lùi thêm một `window` trước message đầu | R1 thêm các phần còn thiếu |
 | U-4 | Mục C.8.2 có bảy pha, từ pha 0 đến pha 6 | S7 có pha 0, 1, 2, 3 và 6. Lề là 1 giây ở mỗi phía. Mỗi lifeline được coi là một vai. Hai giao diện khác nhau được phép lệch đồng hồ 10 ms. Lý do của bước không có gói luôn dùng mã của Bảng E4-6 | Pha 4 và 5 (gán theo vị trí và theo khoảng thời gian) ở R1 |
-| U-5 | Mục C.8.6: pack có message detail của các message đã bind | S8 giải mã thêm message bao ngoài, và pack mang theo nó. Popup cần message đó để vẽ một message lồng | Giữ |
+| U-5 | Mục C.8.6: pack có message detail của các message đã bind và của message bao ngoài | S8 làm đúng điều này: giải mã thêm message bao ngoài, và pack mang theo nó. Trước R0-11, S8 chưa làm phần đó. Popup cần message đó để vẽ một message lồng | Giữ |
 | U-6 | Mục C.8.5 mô tả luồng duyệt trên Studio, chưa có ở R0 | `psim publish` nhận tên người chuẩn bị và người duyệt. Binding yếu phải được nêu tên bằng `--confirm`. Bản build `-dirty` bị từ chối. Mục 3 nêu thứ tự ghi | Studio tối thiểu ở R1 |
 | U-7 | Mục C.9 cần bộ lọc riêng tư trước khi xuất bản. Bộ lọc tới R1-13 mới có | Pack của trace lab được ra `/static/evidence/` với `privacy_profile: raw`. Trace `real` bị từ chối. Web chỉ mở pack `raw` khi nó là pack mặc định và biến thể không có pack đã lọc. **Owner đã chọn ngày 2026-12-28** | R1-13 |
 | U-8 | Bảng B4-2 có mười bảy port. Bảng B5-7 không có cột cho các message ứng viên khác của một binding | Thêm hai port `ForStoringTimelines` (chung) và `ForStoringInstances` (`detection`), nên có mười chín port. Thêm cột `alternatives` ở bảng `bindings`, vì `bindings.json` cần nó | Giữ |
@@ -124,6 +124,6 @@ Các phần sau chưa có, và không ảnh hưởng tới 3a:
 
 ## 7. Hệ quả
 
-Khi Owner duyệt, SAD được vá từ bản 1.15 ở các part B04 (port), B05 (cột `alternatives`), C06, C07, C08 và C09. Trước lúc đó, SAD giữ nguyên.
+SAD 1.15 đã nhận tám điểm này. Các part đổi nội dung là B04 (port), B05 (cột `alternatives`), C06, C07, C08, C09, và hai chỗ dẫn tới ngoại lệ của U-7 ở B07 và G01. U-5 không cần vá, vì mục C.8.6 đã nêu nó.
 
 Luật "cấm `reason` rỗng" của Z.2.4 được quyết riêng, theo ADR-PSIM-001 mục 4. S7 luôn ghi một lý do, nên cả hai câu trả lời đều hợp với mã này.
