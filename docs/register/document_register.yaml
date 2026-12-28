@@ -192,3 +192,15 @@
   location: docs/architecture/ADR-PSIM-008_Basic_Sequence_Diagram_Renderer_v0_1.md
   legacy: false
   reserved_on: 2026-12-28
+- id: ADR-PSIM-009
+  type: ADR
+  project: PSIM
+  title: Khung ứng dụng và staging
+  document_class: Design
+  id_state: Reserved
+  document_status: Proposed
+  current_version: "0.1"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-009_Application_Frame_And_Staging_v0_1.md
+  legacy: false
+  reserved_on: 2026-12-28

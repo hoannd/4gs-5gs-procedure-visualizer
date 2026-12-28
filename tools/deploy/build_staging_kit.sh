@@ -2,11 +2,12 @@
 # Put all that a server without Internet needs into one directory: the
 # images, the Compose file, `install.sh` and the published content.
 #
-# Usage: build_staging_kit.sh <tag> <directory of the content> <new directory>
+# Usage: build_staging_kit.sh <tag> <directory of the content> <kit>
+# An older kit in the same place is replaced.
 set -euo pipefail
 
 if [[ $# -ne 3 ]]; then
-  echo "usage: $0 <tag> <directory of the content> <new directory>" >&2
+  echo "usage: $0 <tag> <directory of the content> <kit>" >&2
   exit 2
 fi
 tag="$1"
@@ -14,8 +15,11 @@ content="$2"
 kit="$3"
 root="$(dirname "${BASH_SOURCE[0]}")/../.."
 if [[ -e "$kit" ]]; then
-  echo "$kit exists already, name a new directory" >&2
-  exit 1
+  if [[ ! -f "$kit/SHA256SUMS" || ! -f "$kit/images.tar" ]]; then
+    echo "$kit is not a staging kit, keep it" >&2
+    exit 1
+  fi
+  rm --recursive --force "${kit:?}"
 fi
 
 mkdir -p "$kit"

@@ -264,6 +264,19 @@ e2e: e2e-setup ## Run the smoke test on the PSIM that `make up` started
 	$(E2E) run types
 	$(E2E) run test -- --trace off
 
+# Copy the directory of the kit to the staging server. deploy/README.md tells
+# what to do there.
+STAGING_KIT := .data/staging-kit
+.PHONY: staging-kit
+staging-kit: images web-data ## Put the images and the files for staging into .data/staging-kit
+	tools/deploy/build_staging_kit.sh $(IMAGE_TAG) $(WEB_SITE)/static \
+	  $(STAGING_KIT)
+
+.PHONY: test-staging
+test-staging: staging-kit e2e-setup ## Install the kit on a machine without Internet and test it
+	tools/deploy/test_staging.sh $(STAGING_KIT) \
+	  $(E2E) run test -- --trace off
+
 # The images of the pinned version do not depend on this one.
 .PHONY: image-wireshark-next
 image-wireshark-next: ## Build an image with the candidate for the next pin

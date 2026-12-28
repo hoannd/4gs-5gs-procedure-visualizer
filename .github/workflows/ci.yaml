@@ -195,6 +195,51 @@ jobs:
       - run: uv sync --locked
       - run: make test-component
 
+  build-psim-api:
+    name: build-psim-api
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - run: make image-psim-api
+
+  build-psim-proxy:
+    name: build-psim-proxy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - run: make image-psim-proxy
+
+  # The job build-psim-worker keeps the image with Wireshark in the cache.
+  test-e2e:
+    name: test-e2e
+    needs: build-psim-worker
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      IMAGE_ARCHIVE: /tmp/runtime-wireshark.tar.zst
+    steps:
+      - *checkout
+      - *setup-uv
+      - *node-version
+      - *setup-node
+      - name: Get the image runtime-wireshark
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.IMAGE_ARCHIVE }}
+          key: runtime-wireshark-${{ hashFiles('deploy/versions.env', 'deploy/images/base/runtime-wireshark/Dockerfile') }}
+          fail-on-cache-miss: true
+      - run: zstd -dc "$IMAGE_ARCHIVE" | docker load
+      - run: make web-setup
+      - run: make up
+      - run: make e2e
+      - name: Show the logs of the containers
+        if: failure()
+        run: docker ps --all --quiet | xargs --max-args 1 docker logs --tail 50
+      - run: make down
+      - run: make test-staging
+
   scan-deps:
     name: scan-deps
     runs-on: ubuntu-24.04

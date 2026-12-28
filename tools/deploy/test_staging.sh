@@ -43,7 +43,7 @@ address="$(docker inspect --format \
   '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$name")"
 on_staging sh -c 'cd /kit && sha256sum -c SHA256SUMS'
 on_staging docker load --quiet --input /kit/images.tar
-on_staging bash /kit/install.sh /srv/psim /kit/images.env "$address"
+on_staging sh /kit/install.sh /srv/psim /kit/images.env "$address"
 on_staging sh -c 'cp -R /kit/publish/. /srv/psim/data/publish/'
 compose=(docker compose --env-file /srv/psim/psim.env
   --file /kit/compose.yaml)
