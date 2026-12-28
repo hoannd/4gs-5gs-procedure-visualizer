@@ -1,0 +1,28 @@
+# Profile `psim` of tshark and sharkd (SAD-PSIM-001, table C4-2). Each value
+# is written out, also where it is the default, because a default can change
+# in a new version of Wireshark.
+
+# Wireshark must not guess whether a payload is ciphered. The exception for
+# 5GS is ADR-PSIM-002: without it, the NAS message container stays closed.
+# `dissection.yaml` drops what Wireshark reads after a ciphered header.
+nas-eps.null_decipher: FALSE
+nas-5gs.null_decipher: TRUE
+nas-eps.dissect_plain: FALSE
+
+sctp.association_index: TRUE
+sctp.reassembly: TRUE
+sctp.tsn_analysis: TRUE
+tcp.desegment_tcp_streams: TRUE
+tcp.reassemble_out_of_order: TRUE
+tls.desegment_ssl_records: TRUE
+tls.desegment_ssl_application_data: TRUE
+diameter.desegment: TRUE
+ip.defragment: TRUE
+
+# The payload of the users is out of scope.
+gtp.dissect_tpdu_as: None
+pfcp.track_pfcp_session: FALSE
+gtp.track_gtp_session: FALSE
+
+s1ap.dissect_container: TRUE
+ngap.dissect_container: TRUE

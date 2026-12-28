@@ -1,7 +1,7 @@
 """Build the use cases with the adapters of a normal installation."""
 
 import os
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -14,17 +14,23 @@ from psim_adapters.filesystem.filesystem_artifacts_adapter import (
 from psim_adapters.filesystem.filesystem_traces_adapter import (
     FilesystemTracesAdapter,
 )
+from psim_adapters.input_files import read_adapter_files
 from psim_adapters.postgres.database import build_engine
 from psim_adapters.postgres.postgres_catalog_entries_adapter import (
     PostgresCatalogEntriesAdapter,
 )
 from psim_adapters.system_time_adapter import SystemTimeAdapter
+from psim_adapters.wireshark.profile import WiresharkProfile
 from psim_adapters.wireshark.programs import read_wireshark_version
 from psim_adapters.wireshark.tshark_probe_frames_adapter import (
     TsharkProbeFramesAdapter,
 )
 from psim_adapters.wireshark.wireshark_captures_adapter import (
     WiresharkCapturesAdapter,
+)
+from psim_core.decoding.usecases.build_decode_inputs_use_case import (
+    BuildDecodeInputsUseCase,
+    DecodingSetup,
 )
 from psim_core.decoding.usecases.decipher_trace_use_case import (
     DecipherTraceUseCase,
@@ -33,6 +39,7 @@ from psim_core.decoding.usecases.probe_trace_use_case import ProbeTraceUseCase
 from psim_core.intake.usecases.ingest_trace_use_case import IngestTraceUseCase
 from psim_core.model.decode_manifest import WiresharkVersion
 from psim_core.model.errors import InputDataError
+from psim_core.model.identifiers import compute_files_rev
 from psim_core.model.probe_rules import ProbeRules
 from psim_core.pipeline.run_recorder import RunRecorder
 
@@ -105,17 +112,51 @@ def build_probe_use_case(
         InputDataError: A setting is missing.
         ToolError: tshark is not installed.
     """
-    # tshark tells its version, but not the source package it comes from.
-    source_sha256 = get_variable("PSIM_WIRESHARK_SHA256")
     return ProbeTraceUseCase(
         decoder=TsharkProbeFramesAdapter(),
         traces=FilesystemTracesAdapter(data_dir / "vault"),
         artifacts=FilesystemArtifactsAdapter(data_dir),
         rules=rules,
-        wireshark=WiresharkVersion(
-            version=read_wireshark_version(), source_sha256=source_sha256
-        ),
+        wireshark=_read_wireshark(),
     )
+
+
+def _read_wireshark() -> WiresharkVersion:
+    # tshark tells its version, but not the source package it comes from.
+    source_sha256 = get_variable("PSIM_WIRESHARK_SHA256")
+    return WiresharkVersion(
+        version=read_wireshark_version(), source_sha256=source_sha256
+    )
+
+
+@contextmanager
+def open_decode_inputs_use_case(
+    content_dir: Path, rules: ProbeRules, decode_as: Sequence[str]
+) -> Iterator[BuildDecodeInputsUseCase]:
+    """Give the use case that fills the inputs of S3.
+
+    Args:
+        content_dir: Directory of the adapters and the Wireshark profile.
+        rules: The Probe rules, with the name of the user plane filter.
+        decode_as: Ports of this trace, in the form of `tshark -d`.
+
+    Raises:
+        InputDataError: A setting, a file or a rule is missing or wrong.
+        ToolError: tshark is not installed.
+    """
+    setup = DecodingSetup(
+        wireshark=_read_wireshark(),
+        profile=WiresharkProfile.load(content_dir).describe(decode_as),
+        user_plane_filter=rules.user_plane.name,
+        adapter_rev=compute_files_rev(read_adapter_files(content_dir)),
+    )
+    engine = build_engine(read_database_url())
+    try:
+        yield BuildDecodeInputsUseCase(
+            PostgresCatalogEntriesAdapter(engine), setup
+        )
+    finally:
+        engine.dispose()
 
 
 @contextmanager

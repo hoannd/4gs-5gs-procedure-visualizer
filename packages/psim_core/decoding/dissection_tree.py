@@ -1,0 +1,246 @@
+"""Divide the tree of a frame into its PDUs (C.4.5).
+
+The Index pass reads the tree from tshark, and the Detail pass from sharkd.
+Both use `split_frame`, so a sub index means the same PDU in both.
+"""
+
+from collections.abc import Iterator, Sequence
+from dataclasses import dataclass, replace
+
+from psim_core.model.dissection_rules import (
+    CipheredHeader,
+    DissectionRules,
+    PDUProtocol,
+)
+from psim_core.model.message_detail import NodeKind, NodeQuality
+
+CIPHERED_LABEL = "Ciphered message"
+
+
+# Two nodes with equal content are still two places, so compare by identity.
+@dataclass(frozen=True, slots=True, eq=False)
+class DissectionNode:
+    """One node of the tree that a dissector makes."""
+
+    # The name of the field or of the protocol. A text line has none.
+    field: str
+    label: str
+    children: tuple[DissectionNode, ...] = ()
+    value: str | None = None
+    kind: NodeKind = NodeKind.FIELD
+    quality: NodeQuality = NodeQuality.OK
+    # Place in the data source. A node without bytes has none.
+    source: int = 0
+    offset: int | None = None
+    length: int | None = None
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class SplitPDU:
+    """One PDU of a frame, with its place in the tree."""
+
+    sub: int
+    parent_sub: int | None
+    protocol: str
+    root: DissectionNode
+    is_ciphered: bool
+    is_malformed: bool
+    # The layers before the PDU, such as the network and the transport.
+    carrier: tuple[DissectionNode, ...]
+    # The nodes of the PDU without those of the PDUs inside it.
+    own_nodes: tuple[DissectionNode, ...]
+
+    def list_values(self, field: str) -> tuple[str, ...]:
+        """Return the values of a field that belong to this PDU."""
+        return tuple(_iterate_values(self.own_nodes, field))
+
+    def list_carrier_values(self, field: str) -> tuple[str, ...]:
+        """Return the values of the last layer that has the field."""
+        for layer in reversed(self.carrier):
+            values = tuple(_iterate_values(_iterate_nodes(layer), field))
+            if values:
+                return values
+        return ()
+
+
+def split_frame(
+    layers: Sequence[DissectionNode], rules: DissectionRules
+) -> tuple[SplitPDU, ...]:
+    """Return the PDUs in the order of the tree, from outside to inside.
+
+    Args:
+        layers: The top nodes of the frame.
+        rules: The protocols that have PDUs.
+    """
+    splitter = _Splitter(rules)
+    for layer in layers:
+        layer = _drop_ciphered_content(layer, rules)  # noqa: PLW2901
+        count = len(splitter.pdus)
+        splitter.visit(layer, None)
+        if len(splitter.pdus) > count:
+            continue
+        if layer.quality is NodeQuality.MALFORMED and splitter.pdus:
+            # The dissector of the last PDU stopped, and this is its remark.
+            splitter.pdus[-1].own_nodes.append(layer)
+        else:
+            splitter.carrier.append(layer)
+    return tuple(
+        SplitPDU(
+            sub=sub,
+            parent_sub=pdu.parent_sub,
+            protocol=pdu.protocol.name,
+            root=pdu.root,
+            is_ciphered=_is_ciphered(pdu),
+            is_malformed=any(
+                node.quality is NodeQuality.MALFORMED for node in pdu.own_nodes
+            ),
+            carrier=pdu.carrier,
+            own_nodes=tuple(pdu.own_nodes),
+        )
+        for sub, pdu in enumerate(splitter.pdus)
+    )
+
+
+class _OpenPDU:
+    """A PDU while the splitter walks through it."""
+
+    def __init__(
+        self,
+        parent_sub: int | None,
+        protocol: PDUProtocol,
+        root: DissectionNode,
+        carrier: tuple[DissectionNode, ...],
+    ) -> None:
+        self.parent_sub = parent_sub
+        self.protocol = protocol
+        self.root = root
+        self.carrier = carrier
+        self.own_nodes: list[DissectionNode] = []
+        self.has_message = False
+
+
+class _Splitter:
+    def __init__(self, rules: DissectionRules) -> None:
+        self._rules = rules
+        self.pdus: list[_OpenPDU] = []
+        self.carrier: list[DissectionNode] = []
+
+    def visit(self, node: DissectionNode, outer_sub: int | None) -> None:
+        """Walk through a node that is inside the PDU `outer_sub`."""
+        protocol = self._find_new_pdu(node, outer_sub)
+        sub = outer_sub
+        if protocol is not None:
+            sub = len(self.pdus)
+            self.pdus.append(
+                _OpenPDU(outer_sub, protocol, node, tuple(self.carrier))
+            )
+        if sub is not None:
+            pdu = self.pdus[sub]
+            pdu.own_nodes.append(node)
+            if node.field in pdu.protocol.message_fields:
+                pdu.has_message = True
+        for child in node.children:
+            self.visit(child, sub)
+
+    def _find_new_pdu(
+        self, node: DissectionNode, outer_sub: int | None
+    ) -> PDUProtocol | None:
+        """Return the protocol if a PDU starts at the node."""
+        if node.kind is NodeKind.PROTO:
+            protocol = self._rules.find_protocol(node.field)
+            if protocol is None or not _has_required_field(node, protocol):
+                return None
+            return protocol
+        if outer_sub is None:
+            return None
+        outer = self.pdus[outer_sub]
+        # The first message belongs to the layer itself.
+        if outer.has_message and any(
+            child.field in outer.protocol.nested_fields
+            for child in node.children
+        ):
+            return outer.protocol
+        return None
+
+
+def _has_required_field(node: DissectionNode, protocol: PDUProtocol) -> bool:
+    return protocol.required_field is None or any(
+        item.field == protocol.required_field for item in _iterate_nodes(node)
+    )
+
+
+def _is_ciphered(pdu: _OpenPDU) -> bool:
+    ciphered = pdu.protocol.ciphered
+    if ciphered is None:
+        return False
+    # The outer header comes first. A second one is of the plain message.
+    header = next(_iterate_values(pdu.own_nodes, ciphered.header_field), None)
+    return header in ciphered.values
+
+
+def _drop_ciphered_content(
+    node: DissectionNode, rules: DissectionRules
+) -> DissectionNode:
+    """Put one node in the place of content that the dissector guessed."""
+    protocol = (
+        rules.find_protocol(node.field) if node.kind is NodeKind.PROTO else None
+    )
+    children = node.children
+    if (
+        protocol is not None
+        and protocol.ciphered is not None
+        and protocol.ciphered.drop_content
+    ):
+        children = _cut_after_header(node, protocol.ciphered)
+    children = tuple(_drop_ciphered_content(child, rules) for child in children)
+    # Two nodes are equal only when they are the same object.
+    return (
+        node if children == node.children else replace(node, children=children)
+    )
+
+
+def _cut_after_header(
+    node: DissectionNode, ciphered: CipheredHeader
+) -> tuple[DissectionNode, ...]:
+    for index, child in enumerate(node.children):
+        header = next(
+            _iterate_values(_iterate_nodes(child), ciphered.header_field), None
+        )
+        if header is None:
+            continue
+        rest = node.children[index + 1 :]
+        if header not in ciphered.values or not rest:
+            return node.children
+        return (*node.children[: index + 1], _build_ciphered_node(node, rest))
+    return node.children
+
+
+def _build_ciphered_node(
+    node: DissectionNode, dropped: Sequence[DissectionNode]
+) -> DissectionNode:
+    offset = dropped[0].offset
+    length = None
+    if not (offset is None or node.offset is None or node.length is None):
+        length = node.offset + node.length - offset
+    return DissectionNode(
+        field="",
+        label=CIPHERED_LABEL,
+        quality=NodeQuality.CIPHERED,
+        source=node.source,
+        offset=offset,
+        length=length,
+    )
+
+
+def _iterate_nodes(node: DissectionNode) -> Iterator[DissectionNode]:
+    yield node
+    for child in node.children:
+        yield from _iterate_nodes(child)
+
+
+def _iterate_values(
+    nodes: Sequence[DissectionNode] | Iterator[DissectionNode], field: str
+) -> Iterator[str]:
+    for node in nodes:
+        if node.field == field and node.value is not None:
+            yield node.value

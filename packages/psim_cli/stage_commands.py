@@ -12,6 +12,7 @@ from psim_adapters.input_files import read_input_file
 from psim_adapters.pipeline_factory import (
     build_probe_use_case,
     open_decipher_use_case,
+    open_decode_inputs_use_case,
     open_ingest_use_case,
 )
 from psim_cli.content_options import (
@@ -54,7 +55,7 @@ _PENDING: Final = {
     Stage.CORRELATE: "R0-11",
     Stage.DETECT: "R0-11",
     Stage.BIND: "R0-11",
-    Stage.DETAIL: "R0-08",
+    Stage.DETAIL: "R0-09",
     Stage.PUBLISH: "R0-11",
 }
 
@@ -173,12 +174,8 @@ def _read_rules(content_dir: Path) -> ProbeRules:
     return read_input_file(content_dir / PROBE_RULES_FILE, ProbeRules)
 
 
-def run_decipher(
+def run_decipher(  # noqa: PLR0913, PLR0917 - one for each option
     data_dir: DataDirectory,
-    inputs: Annotated[
-        Path,
-        typer.Option(help="Block `inputs` of the Decode Manifest, as JSON."),
-    ],
     topology: Annotated[
         Path, typer.Option(help="Topology Map of the trace, as YAML.")
     ],
@@ -190,12 +187,38 @@ def run_decipher(
             help="Person who starts the stage.",
         ),
     ],
+    inputs: Annotated[
+        Path | None,
+        typer.Option(
+            help="Block `inputs` of a Decode Manifest, as JSON, to repeat an "
+            "earlier run. Without it, the command fills the block."
+        ),
+    ] = None,
+    decode_as: Annotated[
+        list[str] | None,
+        typer.Option(
+            metavar="RULE",
+            help="Port of this trace, such as tcp.port==8080,http2.",
+        ),
+    ] = None,
     content_dir: ContentDirectory = DEFAULT_CONTENT_DIRECTORY,
 ) -> None:
     """Run S3 and print the `manifest_id`."""
-    decode_inputs = read_input_file(inputs, DecodeInputs)
+    if inputs is not None and decode_as:
+        raise typer.BadParameter(
+            "the file of --inputs has these rules already",
+            param_hint="--decode-as",
+        )
     topology_map = read_input_file(topology, TopologyMap)
-    rules_rev = _read_rules(content_dir).compute_rev()
+    rules = _read_rules(content_dir)
+    if inputs is not None:
+        decode_inputs = read_input_file(inputs, DecodeInputs)
+    else:
+        with open_decode_inputs_use_case(
+            content_dir, rules, decode_as or ()
+        ) as build:
+            decode_inputs = build.execute(topology_map)
+    rules_rev = rules.compute_rev()
     with open_decipher_use_case(data_dir) as use_case:
         result = use_case.execute(
             decode_inputs, topology_map, rules_rev, created_by
