@@ -17,6 +17,7 @@ from psim_core.model import (
     AnnotationsDocument,
     BindingsDocument,
     CorrelationRun,
+    DecipherReport,
     DecodeManifest,
     DecodeReport,
     DetectionRun,
@@ -123,6 +124,13 @@ SIGNATURE_PARTS = {
     "C07": ("signature_s1_release", "signature_composite"),
     "Z03": ("signature_attach", "signature_pdu_session"),
     "Z02": ("signature_detach",),
+}
+
+# The part of S3 has all fields of the Decode Report, except the counts.
+DECIPHER_REPORT = {
+    name: value
+    for name, value in load_json_example("C01", "nas").items()
+    if name != "quality"
 }
 
 
@@ -273,6 +281,12 @@ EXAMPLES = CONTENT_EXAMPLES | {
         "run-records-1.json",
         "decode_report",
         load_json_example("C01", "nas"),
+    ),
+    "decipher_report": Example(
+        DecipherReport,
+        "run-records-1.json",
+        "decipher_report",
+        DECIPHER_REPORT,
     ),
     "run": Example(RunRecord, "run-records-1.json", "run_json", RUN),
     "correlation": Example(

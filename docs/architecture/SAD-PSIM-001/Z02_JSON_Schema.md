@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — JSON Schema |
-| Version | 1.3 |
+| Version | 1.5 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -34,6 +34,8 @@
 | 1.1 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | QD-1 đến QD-13 | Platform Architect (Hoan) |
 | 1.2 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-001 | Platform Architect (Hoan) |
 | 1.3 | 2026-12-28 | Author Agent (Claude) | Step của Z.2.1 không nhận trường lạ, thêm `carries_over`; `pack_yaml` và `interfaces_yaml` ở Z.2.10; mục Z.2.12 với hai lược đồ thêm | ADR-PSIM-005 | Platform Architect (Hoan) |
+| 1.4 | 2026-12-28 | Author Agent (Claude) | Định nghĩa `decipher_report` ở mục Z.2.8 | ADR-PSIM-004 | Platform Architect (Hoan) |
+| 1.5 | 2026-12-28 | Author Agent (Claude) | Mục Z.2.10: hợp đồng của `probe.yaml` | ADR-PSIM-007 | Platform Architect (Hoan) |
 
 ---
 ## Z.2 JSON Schema
@@ -65,7 +67,7 @@ Bảng Z2-1 liệt kê mười lăm lược đồ. Cách đọc: cột "Viết b
 | Z.2.7 | Topology Map | Topology Map của trace, và `topology.json` | Stage S1 gợi ý; Trace Custodian sửa | Stage S4 |
 | Z.2.7 | Protocol adapter | `content/adapters/*.yaml` | Người viết adapter | Stage S4 |
 | Z.2.7 | Luật liên kết | `content/adapters/correlation/*.yaml` | Người viết adapter | Stage S5 |
-| Z.2.8 | Bản ghi của các lần chạy | `decode-report.json`, `run.json`, `correlation.json`, `detection.json` | Stage S2 đến S6 | Studio; Reviewer |
+| Z.2.8 | Bản ghi của các lần chạy | `decipher-report.json`, `decode-report.json`, `run.json`, `correlation.json`, `detection.json` | Stage S2 đến S6 | Studio; Reviewer |
 | Z.2.9 | Signature | `content/signatures/**/*.yaml` | Content Author | Stage S6; lệnh build |
 | Z.2.9 | Failure signature | `content/signatures/**/*.failures.yaml` | Content Author | Stage S6 |
 | Z.2.10 | File dùng chung của nội dung | `lifelines.yaml`, `topology-4g.yaml`, `topology-5g.yaml`, `story.yaml`, `states.yaml`, `verification.yaml`, `pack.yaml`, `interfaces.yaml` | Content Author; lệnh `psim scenario verify` với `verification.yaml` | Lệnh build; CI |
@@ -1205,19 +1207,63 @@ Khối `allOf` buộc mỗi loại luật có đúng các phần nó cần. Lu�
 
 ### Z.2.8 Bản ghi của các lần chạy
 
-Lược đồ này gom bốn file mà pipeline ghi cạnh kết quả: Decode Report, ghi chép của lần chạy, và bản ghi của một lần tương quan, một lần phát hiện. Chúng nhỏ, và chúng là nơi người đọc nhìn vào đầu tiên khi một kết quả trông lạ.
+Lược đồ này gom năm file mà pipeline ghi cạnh kết quả: báo cáo của S3, Decode Report, ghi chép của lần chạy, và bản ghi của một lần tương quan, một lần phát hiện. Chúng nhỏ, và chúng là nơi người đọc nhìn vào đầu tiên khi một kết quả trông lạ.
 
 ```yaml
 $schema: https://json-schema.org/draft/2020-12/schema
 $id: https://psim.example/schemas/run-records-1.json
 title: Run records
-description: Bốn file ghi kết quả và ghi chép của các lần chạy, mỗi file một định nghĩa trong $defs.
+description: Năm file ghi kết quả và ghi chép của các lần chạy, mỗi file một định nghĩa trong $defs.
 $defs:
   rev: {type: string, pattern: "^[0-9a-f]{12}$"}
   manifest_id: {type: string, pattern: "^mf-[0-9a-f]{12}$"}
   correlation_rev: {type: string, pattern: "^cr-[0-9a-f]{12}$"}
   detection_rev: {type: string, pattern: "^dt-[0-9a-f]{12}$"}
   count: {type: integer, minimum: 0}
+  decipher_report:
+    type: object
+    required: [schema_version, manifest_id, nas, tls, derived_trace]
+    additionalProperties: false
+    properties:
+      schema_version: {const: 1}
+      manifest_id: {$ref: "#/$defs/manifest_id"}
+      nas:
+        type: array
+        items:
+          type: object
+          required: [context, ue_ref, rat, ciphering, source, deciphered, ciphered]
+          additionalProperties: false
+          properties:
+            context: {type: string}
+            ue_ref: {type: string}
+            rat: {enum: [eps, 5gs]}
+            ciphering: {type: string}
+            integrity: {type: string}
+            source: {enum: [smc, declared, verified, inferred]}
+            key_id: {type: [string, "null"]}
+            first_frame: {type: integer}
+            last_frame: {type: integer}
+            deciphered: {$ref: "#/$defs/count"}
+            ciphered: {$ref: "#/$defs/count"}
+            ciphered_reasons: {type: object, additionalProperties: {type: integer}}
+      tls:
+        type: array
+        items:
+          type: object
+          required: [stream, client, server, state]
+          additionalProperties: false
+          properties:
+            stream: {type: integer}
+            client: {type: string}
+            server: {type: string}
+            sni: {type: string}
+            version: {type: string}
+            state: {enum: [decryptable, no_handshake, no_secret, failed, decrypted, cleartext]}
+      derived_trace:
+        type: object
+        required: [id, file]
+        additionalProperties: false
+        properties: {id: {type: string, pattern: "^sha256:[0-9a-f]{64}$"}, file: {type: string}}
   decode_report:
     type: object
     required: [schema_version, manifest_id, nas, tls, derived_trace, quality]
@@ -1326,7 +1372,7 @@ $defs:
         additionalProperties: {$ref: "#/$defs/count"}
 ```
 
-Hai file đầu nằm ở thư mục của manifest. Ví dụ của `decode-report.json` nằm ở mục C.1.4. Trường `ue_ref` trong nhóm `nas` là liên kết tạm của stage Probe, ví dụ cặp ID của NGAP; nó không phải mã của UE Context, vì stage Correlate chạy sau. Trường `source` nhận bốn giá trị: `smc`, `declared`, `verified` và `inferred`. Trạng thái của mỗi kết nối TLS gồm ba giá trị trước khi giải mã, theo mục C.3.6, và ba giá trị sau: `decrypted`, `failed`, hoặc `cleartext` cho kết nối không có TLS.
+Ba file đầu nằm ở thư mục của manifest. Định nghĩa `decipher_report` giống `decode_report`, trừ `quality`: S3 chưa biết các số đếm đó, nên chúng chỉ có trong file mà S4 ghi. Ví dụ của `decode-report.json` nằm ở mục C.1.4. Trường `ue_ref` trong nhóm `nas` là liên kết tạm của stage Probe, ví dụ cặp ID của NGAP; nó không phải mã của UE Context, vì stage Correlate chạy sau. Trường `source` nhận bốn giá trị: `smc`, `declared`, `verified` và `inferred`. Trạng thái của mỗi kết nối TLS gồm ba giá trị trước khi giải mã, theo mục C.3.6, và ba giá trị sau: `decrypted`, `failed`, hoặc `cleartext` cho kết nối không có TLS.
 
 Ví dụ của `correlation.json`, cho manifest ở mục C.1.4:
 

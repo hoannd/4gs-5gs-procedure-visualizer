@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Triển khai và vận hành |
-| Version | 1.3 |
+| Version | 1.5 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -34,6 +34,8 @@
 | 1.1 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | QD-1 đến QD-13 | Platform Architect (Hoan) |
 | 1.2 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-001 | Platform Architect (Hoan) |
 | 1.3 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-005 | Platform Architect (Hoan) |
+| 1.4 | 2026-12-28 | Author Agent (Claude) | Bảng G2-3 thêm `PSIM_IMAGE` và `PSIM_DATABASE_URL` | ADR-PSIM-004 | Platform Architect (Hoan) |
+| 1.5 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-007 | Platform Architect (Hoan) |
 
 ---
 ## G.2 Triển khai và vận hành
@@ -185,6 +187,8 @@ Bảng G2-3 nêu các tham số chính của file môi trường. Cách đọc: 
 | `PSIM_VIEWER_LOGIN` | `required` | Lựa chọn A hoặc B của Bảng G1-3 |
 | `PSIM_FOUR_EYES` | `off` | Luật hai người của mục G.1.2. Tắt theo quyết định D-5: chỉ một admin duyệt |
 | `PSIM_UPLOAD_MAX_GB` | 50 | Kích thước tối đa của một lần tải trace; giả định AS-07 coi một trace dài có thể tới vài chục gigabyte |
+| `PSIM_DATABASE_URL` | — | Địa chỉ của PostgreSQL. Lệnh `psim` không có option cho giá trị này, vì option hiện trong danh sách tiến trình |
+| `PSIM_IMAGE` | — | Digest của image đang chạy; được ghi vào `run.json` |
 | `PSIM_WORKER_CONCURRENCY` | Số nhân trừ 2 | Số tiến trình giải mã chạy song song |
 | `PSIM_LIVE_ENABLED` | `off` | Bật chế độ live |
 | `PSIM_MCP_ENABLED` | `off` | Cho phép cấp token MCP |
