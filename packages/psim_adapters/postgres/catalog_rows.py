@@ -25,6 +25,7 @@ from psim_core.model import (
     Trace,
     UEContext,
 )
+from psim_core.model.catalog import CatalogedPack
 from psim_core.model.errors import (
     ConflictError,
     InputDataError,
@@ -213,15 +214,33 @@ def read_instances(
     """Return the instances of a detection in the order of their IDs."""
     table = tables.procedure_instance
     query = select(table).where(table.c.detection_rev == detection_rev)
-    instances = []
-    for row in connection.execute(query).mappings():
-        values = dict(row)
-        values["confidence"] = {
-            "score": values["confidence"],
-            **values.pop("confidence_parts"),
-        }
-        instances.append(ProcedureInstance.from_document(values))
-    return sort_instances(instances)
+    rows = connection.execute(query).mappings()
+    return sort_instances([_build_instance(row) for row in rows])
+
+
+def read_instance(
+    connection: Connection, instance_id: str
+) -> ProcedureInstance:
+    """Return one Procedure Instance."""
+    return _build_instance(
+        read_row(connection, tables.procedure_instance, instance_id)
+    )
+
+
+def _build_instance(row: RowMapping) -> ProcedureInstance:
+    values = dict(row)
+    values["confidence"] = {
+        "score": values["confidence"],
+        **values.pop("confidence_parts"),
+    }
+    return ProcedureInstance.from_document(values)
+
+
+def read_pack(row: RowMapping) -> CatalogedPack:
+    """Return the pack of a row."""
+    return CatalogedPack.from_document(
+        dict(row) | {"approved_at": row["approved_at"].isoformat()}
+    )
 
 
 def store_binding(connection: Connection, binding: Binding) -> None:

@@ -104,3 +104,25 @@ class MessageRecord(Contract):
         return format_message_key(
             self.parent_frame or self.frame, self.parent_sub
         )
+
+    def meets(self, where: Mapping[str, str]) -> bool:
+        """Tell whether the record has each of the given values.
+
+        Args:
+            where: Values by their name in the content: `cause`,
+                `cause_class`, `kind`, or `attrs.<name>`.
+        """
+        return all(
+            self._read_value(name) == value for name, value in where.items()
+        )
+
+    def _read_value(self, name: str) -> str | None:
+        group, dot, key = name.partition(".")
+        if dot and group == "attrs":
+            return self.attrs.get(key)
+        values = {
+            "cause": self.cause,
+            "cause_class": self.cause_class,
+            "kind": self.kind,
+        }
+        return values.get(name)

@@ -16,8 +16,9 @@ from psim_core.model import (
     Trace,
     UEContext,
 )
+from psim_core.model.catalog import CatalogedPack
 from psim_core.model.jobs import JobId, JobOutcome
-from psim_core.model.vocabulary import TraceStatus
+from psim_core.model.vocabulary import PackStatus, TraceStatus
 
 
 class ForStoringCatalogEntries(Protocol):
@@ -65,10 +66,18 @@ class ForStoringCatalogEntries(Protocol):
         """Add a correlation and make it the current one of its manifest."""
         ...
 
+    def retrieve_correlation(self, correlation_rev: str) -> CorrelationRun:
+        """Return one correlation."""
+        ...
+
     def store_detection(
         self, run: DetectionRun, instances: Sequence[ProcedureInstance]
     ) -> None:
         """Add a detection and make it the current one of its manifest."""
+        ...
+
+    def retrieve_detection(self, detection_rev: str) -> DetectionRun:
+        """Return one detection."""
         ...
 
     def retrieve_current_detection(self, manifest_id: str) -> DetectionRun:
@@ -83,6 +92,10 @@ class ForStoringCatalogEntries(Protocol):
         self, detection_rev: str
     ) -> Sequence[ProcedureInstance]:
         """Return the instances of a detection in the order of their IDs."""
+        ...
+
+    def retrieve_instance(self, instance_id: str) -> ProcedureInstance:
+        """Return one Procedure Instance."""
         ...
 
     def store_content_revision(self, revision: ContentRevision) -> None:
@@ -110,6 +123,18 @@ class ForStoringCatalogEntries(Protocol):
 
     def retrieve_bound_keys(self, instance_id: str) -> Sequence[MessageKey]:
         """Return each message key of the bindings once, in trace order."""
+        ...
+
+    def store_pack(self, pack: CatalogedPack) -> None:
+        """Add an Evidence Pack. The status of a pack that is there stays."""
+        ...
+
+    def store_pack_status(self, pack_id: str, status: PackStatus) -> None:
+        """Change the status of a pack."""
+        ...
+
+    def retrieve_packs(self, trace_id: str) -> Sequence[CatalogedPack]:
+        """Return the packs of a trace in the order of their numbers."""
         ...
 
     def store_job_outcome(self, outcome: JobOutcome) -> None:

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Put the built content and the built web application into one directory.
 
-Any web server can serve the result (SAD-PSIM-001, B.7.4). The tool writes the
-two pointer files for content without evidence. The publication of Evidence
-Packs in R0-11 writes them for real packs.
+Any web server can serve the result (SAD-PSIM-001, B.7.4). The Evidence Packs
+come from `psim publish`. A publish directory without packs gets an index that
+has all variants and no pack.
 """
 
 import argparse
@@ -14,13 +14,13 @@ from typing import Final
 
 from psim_core.model.errors import PsimError
 from psim_core.model.evidence_pack import EvidenceIndex, VariantPacks
-from psim_core.model.publication import CurrentPublication
+from psim_core.model.publication import MIN_APP_VERSION, CurrentPublication
 from psim_core.model.scenario import ScenarioIndex
 
 TOOL_NAME: Final = "build_static_site.py"
 
 _MARKER: Final = ".psim-static-site"
-_MIN_APP_VERSION: Final = "0.1.0"
+_INDEX_FILE: Final = "index.json"
 
 
 class SiteError(PsimError):
@@ -55,7 +55,27 @@ def build_static_site(
         shutil.copytree(source, static / source.parent.name / content_rev)
     (site / _MARKER).touch()
 
-    evidence = EvidenceIndex(
+    published = publish / "evidence"
+    if (published / _INDEX_FILE).is_file():
+        shutil.copytree(published, static / "evidence")
+        evidence = EvidenceIndex.from_json(
+            (published / _INDEX_FILE).read_bytes()
+        )
+    else:
+        evidence = _build_empty_index(index)
+        (static / "evidence").mkdir()
+        (static / "evidence" / _INDEX_FILE).write_bytes(evidence.to_json())
+    current = CurrentPublication(
+        schema_version=1,
+        content_rev=content_rev,
+        evidence_version=evidence.version,
+        min_app_version=MIN_APP_VERSION,
+    )
+    (static / "current.json").write_bytes(current.to_json())
+
+
+def _build_empty_index(index: ScenarioIndex) -> EvidenceIndex:
+    return EvidenceIndex(
         schema_version=1,
         version=1,
         variants={
@@ -63,15 +83,6 @@ def build_static_site(
             for item in index.variants
         },
     )
-    (static / "evidence").mkdir()
-    (static / "evidence" / "index.json").write_bytes(evidence.to_json())
-    current = CurrentPublication(
-        schema_version=1,
-        content_rev=content_rev,
-        evidence_version=evidence.version,
-        min_app_version=_MIN_APP_VERSION,
-    )
-    (static / "current.json").write_bytes(current.to_json())
 
 
 def run(argv: list[str]) -> int:

@@ -1,13 +1,18 @@
 """Read the files that a person gives to a command."""
 
+import json
 from pathlib import Path
 from typing import Final
+
+from pydantic import BaseModel, JsonValue, ValidationError
 
 from psim_adapters.filesystem.filesystem_content_sources_adapter import (
     parse_content,
 )
 from psim_core.authoring.source_document import ContentSyntaxError
+from psim_core.correlation.link_rule_set import LinkRuleSet
 from psim_core.decoding.decoding_rules import DecodingRules
+from psim_core.detection.signature_set import SignatureSet
 from psim_core.model.content_files import InterfaceRules
 from psim_core.model.contract import Contract
 from psim_core.model.dissection_rules import (
@@ -16,12 +21,17 @@ from psim_core.model.dissection_rules import (
 )
 from psim_core.model.errors import InputDataError
 from psim_core.model.identifiers import compute_files_rev
+from psim_core.model.link_rules import LinkRules
 from psim_core.model.probe_rules import PROBE_RULES_FILE
 from psim_core.model.protocol_adapter import ProtocolAdapter
+from psim_core.model.signature import SignatureFile
 
 _ADAPTER_DIRECTORY: Final = "adapters"
 # These have a revision of their own, or no effect on S4 (table B5-8).
 _OTHER_DIRECTORIES: Final = frozenset({"correlation", "wireshark-profile"})
+_LINK_RULES_DIRECTORY: Final = f"{_ADAPTER_DIRECTORY}/correlation"
+_SIGNATURE_DIRECTORY: Final = "signatures"
+_FAILURES_SUFFIX: Final = ".failures.yaml"
 _PRIVACY_FILE: Final = "privacy.yaml"
 _INTERFACES_FILE: Final = "interfaces.yaml"
 # The other files of the directory are protocol adapters.
@@ -80,6 +90,51 @@ def read_decoding_rules(content_dir: Path) -> DecodingRules:
     )
 
 
+def read_link_rules(content_dir: Path) -> LinkRuleSet:
+    """Read the files of `content/adapters/correlation/` for S5.
+
+    Raises:
+        InputDataError: A file breaks its contract, or there is none.
+    """
+    root = content_dir / _LINK_RULES_DIRECTORY
+    files = _read_yaml_files(root)
+    return LinkRuleSet(
+        link_rules_rev=compute_files_rev(files),
+        files=tuple(_read_root_file(root / name, LinkRules) for name in files),
+    )
+
+
+def read_signatures(content_dir: Path) -> SignatureSet:
+    """Read the files of `content/signatures/` for S6.
+
+    The revision covers the failure signatures too (table B5-8), although S6
+    does not use them before R2.
+
+    Raises:
+        InputDataError: A file breaks its contract, or there is none.
+    """
+    root = content_dir / _SIGNATURE_DIRECTORY
+    files = _read_yaml_files(root)
+    return SignatureSet(
+        signature_rev=compute_files_rev(files),
+        signatures=tuple(
+            _read_root_file(root / name, SignatureFile).root
+            for name in files
+            if not name.endswith(_FAILURES_SUFFIX)
+        ),
+    )
+
+
+def _read_yaml_files(root: Path) -> dict[str, bytes]:
+    files = {
+        path.relative_to(root).as_posix(): path.read_bytes()
+        for path in sorted(root.rglob("*.yaml"))
+    }
+    if not files:
+        raise InputDataError(f"no YAML files in {root}")
+    return files
+
+
 def read_input_file[C: Contract](path: Path, contract: type[C]) -> C:
     """Read a YAML 1.2 or JSON file into an object of the domain model.
 
@@ -87,6 +142,26 @@ def read_input_file[C: Contract](path: Path, contract: type[C]) -> C:
         InputDataError: The file is missing, is not YAML or breaks the
             contract. The message has no text of the file.
     """
+    document = _read_document(path)
+    try:
+        return contract.from_document(document)
+    except InputDataError as err:
+        raise InputDataError(f"{path}: {err}") from None
+
+
+def _read_root_file[M: BaseModel](path: Path, model: type[M]) -> M:
+    # These files are a list or a choice, so their class is no Contract.
+    try:
+        return model.model_validate_json(json.dumps(_read_document(path)))
+    except ValidationError as err:
+        places = {".".join(map(str, item["loc"])) for item in err.errors()}
+        raise InputDataError(
+            f"{path}: not valid at {', '.join(sorted(places))}, "
+            "run `psim scenario validate`"
+        ) from None
+
+
+def _read_document(path: Path) -> JsonValue:
     try:
         document, _ = parse_content(path.read_bytes())
     except OSError as err:
@@ -97,7 +172,4 @@ def read_input_file[C: Contract](path: Path, contract: type[C]) -> C:
             f"{path}:{err.line}: not valid YAML 1.2, or a value or an alias "
             "that is not allowed"
         ) from None
-    try:
-        return contract.from_document(document)
-    except InputDataError as err:
-        raise InputDataError(f"{path}: {err}") from None
+    return document

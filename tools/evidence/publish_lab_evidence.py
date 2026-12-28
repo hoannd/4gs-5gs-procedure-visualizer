@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""Run the nine stages on the lab traces and publish their Evidence Packs.
+
+`make lab-evidence` starts the tool in the image of the worker, with an empty
+database and an empty evidence store. The tool only calls `psim`, so it shows
+the commands that a person gives by hand.
+"""
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+from collections.abc import Mapping, Sequence
+from pathlib import Path
+from typing import Any, Final
+
+from ruamel.yaml import YAML
+
+TOOL_NAME: Final = "publish_lab_evidence.py"
+
+_CAPTURE_POINT: Final = "core"
+
+
+class EvidenceError(Exception):
+    """A stage failed, or a lab trace has no usable files."""
+
+
+def publish_trace(
+    golden: Path, data_dir: Path, content_rev: str, approved_by: str
+) -> str:
+    """Publish the pack of one lab trace and return its `pack_id`.
+
+    Args:
+        golden: Directory of the trace, such as `test/golden/lab/4g/3a`.
+        data_dir: Evidence store with the built content in `publish/`.
+        content_rev: Build of the content whose steps get the messages.
+        approved_by: Person who approves the pack.
+
+    Raises:
+        EvidenceError: A stage failed.
+    """
+    sheet = _load_yaml(golden / "handover.yaml")
+    if sheet["source"] != "lab":
+        raise EvidenceError(f"{golden} is not a lab trace")
+    files = [
+        f"{_CAPTURE_POINT}={golden / file['name']}" for file in sheet["files"]
+    ]
+    environment = os.environ | {"PSIM_DATA_DIR": str(data_dir)}
+    trace_id = _run_psim(environment, "ingest", "--trace-class=lab", *files)
+    _run_psim(environment, "probe", trace_id)
+    # The map in the repository cannot know the ID of the trace.
+    topology = data_dir / "topology" / f"{'-'.join(golden.parts[-2:])}.json"
+    topology.parent.mkdir(parents=True, exist_ok=True)
+    topology.write_text(
+        json.dumps(_load_yaml(golden / "topology.yaml") | {"trace": trace_id})
+    )
+    manifest_id = _run_psim(
+        environment,
+        "decipher",
+        f"--topology={topology}",
+        f"--created-by={TOOL_NAME}",
+    )
+    _run_psim(environment, "index", manifest_id)
+    correlation_rev = _run_psim(environment, "correlate", manifest_id)
+    instance_id = _run_psim(
+        environment, "detect", correlation_rev, f"--variant={sheet['variant']}"
+    )
+    revision = f"--content-rev={content_rev}"
+    _run_psim(environment, "bind", instance_id, revision)
+    _run_psim(environment, "detail", instance_id)
+    return _run_psim(
+        environment,
+        "publish",
+        instance_id,
+        revision,
+        f"--prepared-by={TOOL_NAME}",
+        f"--approved-by={approved_by}",
+    )
+
+
+def _run_psim(environment: Mapping[str, str], *arguments: str) -> str:
+    """Run one command, show its notes, and return its answer."""
+    result = subprocess.run(  # noqa: S603 - fixed program, no shell
+        [sys.executable, "-m", "psim_cli", *arguments],
+        env=environment,
+        stdout=subprocess.PIPE,
+        text=True,
+        check=False,
+    )
+    answer = result.stdout.strip()
+    sys.stderr.write(f"psim {arguments[0]}: {answer}\n")
+    if result.returncode != 0:
+        raise EvidenceError(f"psim {arguments[0]} failed")
+    return answer
+
+
+def _load_yaml(path: Path) -> Any:
+    return YAML(typ="safe").load(path.read_text(encoding="utf-8"))
+
+
+def run(argv: Sequence[str]) -> int:
+    """Publish one pack for each trace. Return 0, or 1 on an error."""
+    parser = argparse.ArgumentParser(
+        prog=TOOL_NAME, description=__doc__, allow_abbrev=False
+    )
+    parser.add_argument("traces", type=Path, nargs="+", metavar="DIRECTORY")
+    parser.add_argument("--data-dir", type=Path, required=True)
+    parser.add_argument("--content-rev", required=True)
+    parser.add_argument("--approved-by", required=True)
+    args = parser.parse_args(argv)
+    try:
+        _run_psim(os.environ, "database", "migrate")
+        for golden in args.traces:
+            pack_id = publish_trace(
+                golden, args.data_dir, args.content_rev, args.approved_by
+            )
+            sys.stdout.write(f"{pack_id}\n")
+    except (EvidenceError, OSError, KeyError) as err:
+        sys.stderr.write(f"{TOOL_NAME}: {err}\n")
+        return 1
+    return 0
+
+
+def main() -> int:
+    """Run the tool with the arguments of the command line."""
+    return run(sys.argv[1:])
+
+
+if __name__ == "__main__":
+    sys.exit(main())

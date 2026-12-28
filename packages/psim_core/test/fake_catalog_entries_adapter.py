@@ -13,10 +13,11 @@ from psim_core.model import (
     Trace,
     UEContext,
 )
+from psim_core.model.catalog import CatalogedPack
 from psim_core.model.errors import ConflictError, NotFoundError
 from psim_core.model.identifiers import parse_message_key, parse_run_counter
 from psim_core.model.jobs import JobId, JobOutcome
-from psim_core.model.vocabulary import ReviewStatus, TraceStatus
+from psim_core.model.vocabulary import PackStatus, ReviewStatus, TraceStatus
 
 _CLOSED = {ReviewStatus.PUBLISHED, ReviewStatus.SUPERSEDED}
 
@@ -47,6 +48,7 @@ class FakeCatalogEntriesAdapter:
         self._instances: dict[str, ProcedureInstance] = {}
         self._contents: dict[str, ContentRevision] = {}
         self._bindings: dict[tuple[str, str, str], Binding] = {}
+        self._packs: dict[str, CatalogedPack] = {}
         self._outcomes: dict[JobId, JobOutcome] = {}
 
     def store_trace(self, trace: Trace) -> None:
@@ -96,6 +98,9 @@ class FakeCatalogEntriesAdapter:
         for context in contexts:
             _add(self._contexts, context.ue_id, context)
 
+    def retrieve_correlation(self, correlation_rev: str) -> CorrelationRun:
+        return _get(self._correlations, correlation_rev)
+
     def store_detection(
         self, run: DetectionRun, instances: Sequence[ProcedureInstance]
     ) -> None:
@@ -106,6 +111,9 @@ class FakeCatalogEntriesAdapter:
         for instance in instances:
             _add(self._instances, instance.instance_id, instance)
         self._current_detections[correlation.inputs.manifest_id] = run
+
+    def retrieve_detection(self, detection_rev: str) -> DetectionRun:
+        return _get(self._detections, detection_rev)
 
     def retrieve_current_detection(self, manifest_id: str) -> DetectionRun:
         return _get(self._current_detections, manifest_id)
@@ -129,6 +137,9 @@ class FakeCatalogEntriesAdapter:
         return sorted(
             instances, key=lambda item: parse_run_counter(item.instance_id)
         )
+
+    def retrieve_instance(self, instance_id: str) -> ProcedureInstance:
+        return _get(self._instances, instance_id)
 
     def store_content_revision(self, revision: ContentRevision) -> None:
         _add(self._contents, revision.content_rev, revision)
@@ -168,6 +179,31 @@ class FakeCatalogEntriesAdapter:
             for key in binding.message_keys
         }
         return sorted(keys, key=parse_message_key)
+
+    def store_pack(self, pack: CatalogedPack) -> None:
+        _get(self._instances, pack.instance_id)
+        _get(self._contents, pack.content_rev)
+        _get(self._manifests, pack.manifest_id)
+        if pack.supersedes is not None:
+            _get(self._packs, pack.supersedes)
+        known = self._packs.get(pack.pack_id, pack)
+        _add(
+            self._packs,
+            pack.pack_id,
+            pack.model_copy(update={"status": known.status}),
+        )
+
+    def store_pack_status(self, pack_id: str, status: PackStatus) -> None:
+        pack = _get(self._packs, pack_id)
+        self._packs[pack_id] = pack.model_copy(update={"status": status})
+
+    def retrieve_packs(self, trace_id: str) -> Sequence[CatalogedPack]:
+        packs = (
+            pack
+            for pack in self._packs.values()
+            if self._manifests[pack.manifest_id].inputs.trace_id == trace_id
+        )
+        return sorted(packs, key=lambda item: parse_run_counter(item.pack_id))
 
     def store_job_outcome(self, outcome: JobOutcome) -> None:
         self._outcomes[outcome.job_id] = outcome

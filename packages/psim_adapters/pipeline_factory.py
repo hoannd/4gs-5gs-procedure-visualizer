@@ -8,14 +8,24 @@ from pathlib import Path
 from sqlalchemy import make_url
 from sqlalchemy.exc import ArgumentError
 
+from psim_adapters.duckdb_instances_adapter import DuckDBInstancesAdapter
 from psim_adapters.duckdb_messages_adapter import DuckDBMessagesAdapter
+from psim_adapters.duckdb_timelines_adapter import DuckDBTimelinesAdapter
 from psim_adapters.filesystem.filesystem_artifacts_adapter import (
     FilesystemArtifactsAdapter,
+)
+from psim_adapters.filesystem.filesystem_content_adapter import (
+    FilesystemContentAdapter,
 )
 from psim_adapters.filesystem.filesystem_traces_adapter import (
     FilesystemTracesAdapter,
 )
-from psim_adapters.input_files import read_adapter_files, read_decoding_rules
+from psim_adapters.input_files import (
+    read_adapter_files,
+    read_decoding_rules,
+    read_link_rules,
+    read_signatures,
+)
 from psim_adapters.postgres.database import build_engine
 from psim_adapters.postgres.postgres_catalog_entries_adapter import (
     PostgresCatalogEntriesAdapter,
@@ -36,6 +46,12 @@ from psim_adapters.wireshark.tshark_probe_frames_adapter import (
 from psim_adapters.wireshark.wireshark_captures_adapter import (
     WiresharkCapturesAdapter,
 )
+from psim_core.binding.usecases.bind_instance_use_case import (
+    BindInstanceUseCase,
+)
+from psim_core.correlation.usecases.correlate_messages_use_case import (
+    CorrelateMessagesUseCase,
+)
 from psim_core.decoding.usecases.build_decode_inputs_use_case import (
     BuildDecodeInputsUseCase,
     ManifestSetup,
@@ -50,12 +66,21 @@ from psim_core.decoding.usecases.run_detail_pass_use_case import (
 from psim_core.decoding.usecases.run_index_pass_use_case import (
     RunIndexPassUseCase,
 )
+from psim_core.detection.usecases.detect_procedures_use_case import (
+    DetectProceduresUseCase,
+)
 from psim_core.intake.usecases.ingest_trace_use_case import IngestTraceUseCase
 from psim_core.model.decode_manifest import WiresharkVersion
 from psim_core.model.errors import InputDataError
 from psim_core.model.identifiers import compute_files_rev
 from psim_core.model.probe_rules import ProbeRules
 from psim_core.pipeline.run_recorder import RunRecorder
+from psim_core.ports.for_storing_catalog_entries import (
+    ForStoringCatalogEntries,
+)
+from psim_core.publication.usecases.publish_pack_use_case import (
+    PublishPackUseCase,
+)
 
 
 def get_variable(name: str) -> str:
@@ -261,5 +286,113 @@ def open_detail_use_case(
             entries=entries,
             artifacts=artifacts,
         )
+    finally:
+        engine.dispose()
+
+
+@contextmanager
+def open_correlate_use_case(
+    data_dir: Path, content_dir: Path
+) -> Iterator[CorrelateMessagesUseCase]:
+    """Give the use case of S5, and close the database at the end.
+
+    Raises:
+        InputDataError: A setting or a file is missing or wrong.
+    """
+    image = get_variable("PSIM_IMAGE")
+    rules = read_link_rules(content_dir)
+    engine = build_engine(read_database_url())
+    try:
+        artifacts = FilesystemArtifactsAdapter(data_dir)
+        yield CorrelateMessagesUseCase(
+            index=DuckDBMessagesAdapter(artifacts),
+            timelines=DuckDBTimelinesAdapter(artifacts),
+            entries=PostgresCatalogEntriesAdapter(engine),
+            artifacts=artifacts,
+            recorder=RunRecorder(artifacts, SystemTimeAdapter(), image),
+            rules=rules,
+        )
+    finally:
+        engine.dispose()
+
+
+@contextmanager
+def open_detect_use_case(
+    data_dir: Path, content_dir: Path
+) -> Iterator[DetectProceduresUseCase]:
+    """Give the use case of S6, and close the database at the end.
+
+    Raises:
+        InputDataError: A setting or a file is missing or wrong.
+    """
+    image = get_variable("PSIM_IMAGE")
+    signatures = read_signatures(content_dir)
+    engine = build_engine(read_database_url())
+    try:
+        artifacts = FilesystemArtifactsAdapter(data_dir)
+        yield DetectProceduresUseCase(
+            index=DuckDBMessagesAdapter(artifacts),
+            timelines=DuckDBTimelinesAdapter(artifacts),
+            instances=DuckDBInstancesAdapter(artifacts),
+            entries=PostgresCatalogEntriesAdapter(engine),
+            artifacts=artifacts,
+            recorder=RunRecorder(artifacts, SystemTimeAdapter(), image),
+            signatures=signatures,
+        )
+    finally:
+        engine.dispose()
+
+
+@contextmanager
+def open_bind_use_case(data_dir: Path) -> Iterator[BindInstanceUseCase]:
+    """Give the use case of S7, and close the database at the end.
+
+    Raises:
+        InputDataError: A setting is missing.
+    """
+    engine = build_engine(read_database_url())
+    try:
+        artifacts = FilesystemArtifactsAdapter(data_dir)
+        yield BindInstanceUseCase(
+            index=DuckDBMessagesAdapter(artifacts),
+            timelines=DuckDBTimelinesAdapter(artifacts),
+            content=FilesystemContentAdapter(data_dir),
+            entries=PostgresCatalogEntriesAdapter(engine),
+            artifacts=artifacts,
+            time=SystemTimeAdapter(),
+        )
+    finally:
+        engine.dispose()
+
+
+@contextmanager
+def open_publish_use_case(data_dir: Path) -> Iterator[PublishPackUseCase]:
+    """Give the use case of S9, and close the database at the end.
+
+    Raises:
+        InputDataError: A setting is missing.
+    """
+    engine = build_engine(read_database_url())
+    try:
+        yield PublishPackUseCase(
+            content=FilesystemContentAdapter(data_dir),
+            entries=PostgresCatalogEntriesAdapter(engine),
+            artifacts=FilesystemArtifactsAdapter(data_dir),
+            time=SystemTimeAdapter(),
+        )
+    finally:
+        engine.dispose()
+
+
+@contextmanager
+def open_catalog() -> Iterator[ForStoringCatalogEntries]:
+    """Give the catalog to a command that only shows it.
+
+    Raises:
+        InputDataError: A setting is missing.
+    """
+    engine = build_engine(read_database_url())
+    try:
+        yield PostgresCatalogEntriesAdapter(engine)
     finally:
         engine.dispose()
