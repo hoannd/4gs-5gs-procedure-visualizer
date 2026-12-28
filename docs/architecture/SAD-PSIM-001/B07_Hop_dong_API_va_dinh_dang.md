@@ -108,7 +108,7 @@ Bảng B7-2 liệt kê các file mà Viewer đọc. Cách đọc: đường dẫ
 
 | Đường dẫn | Nội dung | Đổi khi | Lược đồ |
 |---|---|---|---|
-| `current.json` | `content_rev` hiện hành; phiên bản của chỉ mục evidence; phiên bản ứng dụng tối thiểu | Mỗi lần xuất bản | — |
+| `current.json` | `content_rev` hiện hành; phiên bản của chỉ mục evidence; phiên bản ứng dụng tối thiểu | Mỗi lần xuất bản | Z.2.12 |
 | `scenario/REV/index.json` | Story, case, danh sách biến thể, topology, trạng thái và màu | Không bao giờ | Z.2.1 |
 | `scenario/REV/<gen>/<id>.json` | Một biến thể: màn hình, lifeline, bước | Không bao giờ | Z.2.1 |
 | `spec/REV/<spec_key>.json` | Một Spec Entry | Không bao giờ | Z.2.6 |

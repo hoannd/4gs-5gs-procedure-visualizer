@@ -8,9 +8,9 @@
 | Document Class | Standard |
 | Title | PSIM profile của bộ quy ước đặt tên và viết mã |
 | Short Name | PSIM Profile |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Approved |
-| Date | 2026-12-25 |
+| Date | 2026-12-28 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -28,6 +28,7 @@
 |---|---|---|---|---|---|
 | 0.1 | 2026-12-25 | Author Agent (Claude) | Bản nháp đầu: giá trị của PSIM cho năm Naming Convention và hai Coding Convention, theo mười ba điểm QD-1 đến QD-13 | PLAN-PSIM-001 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Phê duyệt lần đầu. Quy tắc và giá trị không đổi so với bản 0.1; chỉ các câu nói về trạng thái duyệt được sửa | Owner approval 2026-12-25 | Platform Architect (Hoan) |
+| 1.1 | 2026-12-28 | Author Agent (Claude) | Thêm job `test-unit-web` vào Bảng 8; Appendix A ghi chỗ ghim phiên bản công cụ | ADR-PSIM-006 | Platform Architect (Hoan) |
 
 ---
 
@@ -279,6 +280,7 @@ Hình 4 cho thấy `prod` không có pipeline nào. Máy `prod` không có Inter
 | `lint` | `lint-format`, `lint-names`, `lint-types`, `lint-imports` | 1 | R0-01 |
 | `build` | `build-psim-api`, `build-psim-worker`, `build-psim-proxy` | 3 | R0-02, R0-16 |
 | `test` | `test-unit`, `test-unit-tools` | 2 | R0-01; PRE-03 cho tool |
+| `test` | `test-unit-web` | 2 | R0-12 |
 | `test` | `test-integration` | 4 | R0-08 |
 | `test` | `test-golden` | 5 | R0-09 |
 | `test` | `test-content` | 6 | R0-10a |
@@ -289,7 +291,7 @@ Hình 4 cho thấy `prod` không có pipeline nào. Máy `prod` không có Inter
 | `publish` | `publish-artifacts`, `publish-images` | 8 | Cuối R0 |
 | `deploy` | `deploy-staging` | Mới | R0-16 |
 
-Bảng 8 cho thấy mọi bước cũ còn đủ. Sáu tên việc `types`, `imports`, `content`, `golden`, `secrets` và `unit-tools` chưa có trong danh sách của NC-CUDP-009; EXC-012 ghi điều đó. Các action của bên ngoài được ghim bằng SHA của commit, không bằng tag.
+Bảng 8 cho thấy mọi bước cũ còn đủ. Bảy tên việc `types`, `imports`, `content`, `golden`, `secrets`, `unit-tools` và `unit-web` chưa có trong danh sách của NC-CUDP-009; EXC-012 ghi điều đó. Các action của bên ngoài được ghim bằng SHA của commit, không bằng tag.
 
 **Tổng kết §5.** Có bốn pipeline (Hình 4) và mỗi job có một step tạo ra nó (Bảng 8). Mục 6 nói về nơi các image chạy.
 
@@ -403,6 +405,6 @@ Bảng 12 nêu các quy tắc và cách kiểm chúng.
 
 Bảng 12 cho thấy mọi quy tắc trừ TS-5 có máy kiểm. TS-10 là quy tắc bảo mật, nên không có ngoại lệ: nội dung của một trace do người ngoài tạo ra được, và nó hiện thẳng trên trang.
 
-Bản của từng công cụ được ghim khi step R0-12 tạo `apps/web`.
+Bản của từng công cụ được ghim trong `apps/web/package.json` và `package-lock.json`. TypeScript ở dòng 6.0, cho tới khi `typescript-eslint` nhận bản 7 (ADR-PSIM-006, điểm W-5).
 
 **Tổng kết Appendix A.** TypeScript trong PSIM theo cùng tinh thần với Python: kiểu chặt, công cụ quyết định cách trình bày, và dữ liệu từ ngoài không bao giờ thành mã.

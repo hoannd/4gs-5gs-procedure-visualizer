@@ -767,7 +767,7 @@ Bảng 0-7 là registry. Cách đọc: tìm theo ID; cột cuối là file cần
 | Bảng Z2-6 | Từ khoá ngữ cảnh của signature | `Z02_JSON_Schema.md` |
 | Bảng Z2-7 | Bảy loại file nội dung và phần lược đồ không kiểm được | `Z02_JSON_Schema.md` |
 | Bảng Z2-8 | Kết quả kiểm bảy lược đồ mới | `Z02_JSON_Schema.md` |
-| Bảng Z2-9 | Ba định nghĩa của lược đồ nội dung đã build | `Z02_JSON_Schema.md` |
+| Bảng Z2-9 | Bốn định nghĩa của lược đồ nội dung đã build | `Z02_JSON_Schema.md` |
 | Hình Z3-1 | Họ procedure và biến thể của 4G | `Z03_Signature_cua_53_bien_the.md` |
 | Bảng Z3-1 | Bảy họ procedure của 4G | `Z03_Signature_cua_53_bien_the.md` |
 | Bảng Z3-2 | Năm signature ghép của 4G | `Z03_Signature_cua_53_bien_the.md` |

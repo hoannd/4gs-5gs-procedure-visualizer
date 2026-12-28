@@ -262,7 +262,7 @@ Tên message, tên IE, tên giao diện và tên node không được dịch. Ch
 
 Cùng một bản build chạy ở hai chế độ đầu của Bảng B3-3. Mục này nêu cách ứng dụng biết mình đang ở chế độ nào, và mỗi chế độ có gì.
 
-Ứng dụng đọc một file cấu hình nhỏ khi khởi động, đặt cạnh trang gốc. File này ghi địa chỉ của static root, địa chỉ của API nếu có, và địa chỉ của dịch vụ đăng nhập nếu có. Đổi chế độ là đổi file này; không cần build lại. Hình E1-3 vẽ việc khởi động. Cách đọc: đi từ trên xuống.
+Ứng dụng đọc một file cấu hình nhỏ khi khởi động, đặt cạnh trang gốc. File này ghi địa chỉ của static root, địa chỉ của API nếu có, và địa chỉ của dịch vụ đăng nhập nếu có. Đổi chế độ là đổi file này; không cần build lại. Tên file là `config.json`. Trường `static_root` là địa chỉ của static root; một địa chỉ tương đối được tính từ trang gốc. Hai trường cho API và đăng nhập được thêm khi có API, theo ADR-PSIM-006. Hình E1-3 vẽ việc khởi động. Cách đọc: đi từ trên xuống.
 
 **Hình E1-3 – Khởi động và chọn chế độ**
 

@@ -116,7 +116,7 @@ Bảng B6-2 nêu dòng phiên bản của từng thành phần. Cách đọc: c�
 | AI adapter | Gói `mcp` | 2.x | **Đã kiểm:** bản 2.3.0 có trong môi trường soạn thảo |
 | Phân tích | DuckDB | Bản stable khi khởi tạo | Khoá bằng lockfile |
 | Database | PostgreSQL | 18 | **Đã kiểm** ngày 2026-11-27: bản 19 phát hành ngày 2026-11-19; chờ bản vá đầu rồi nâng |
-| Frontend | TypeScript, React, Vite và các thư viện ở Hình B6-1 | Bản stable khi khởi tạo | Khoá bằng lockfile |
+| Frontend | TypeScript, React, Vite và các thư viện ở Hình B6-1 | Bản stable khi khởi tạo; riêng TypeScript là 6.0.x | Khoá bằng lockfile. **Đã kiểm** ngày 2026-12-28: `typescript-eslint` 8.77.0 chỉ nhận TypeScript dưới 6.1.0, nên bản 7.1.2 chưa dùng được, theo ADR-PSIM-006 |
 | Build frontend | Node.js | 26 LTS | **Đã kiểm** ngày 2026-11-27: v26 là dòng LTS mới nhất |
 | Xác thực | Keycloak | Bản stable khi khởi tạo | Chỉ cần khi tổ chức chưa có IdP |
 | Đọc YAML của `content/` | `ruamel.yaml`, ở chế độ YAML 1.2 | 0.19.x | **Đã kiểm** với 0.19.1: PyYAML theo YAML 1.1 đổi khoá `on` và `no` không có dấu nháy thành giá trị đúng, sai; `ruamel.yaml` thì không |
