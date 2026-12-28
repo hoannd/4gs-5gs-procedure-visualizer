@@ -1,16 +1,29 @@
 """The nine commands of the stages S1 to S9 (table C1-1)."""
 
 import getpass
-from collections.abc import Callable
+from collections import Counter
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Annotated, Final
 
 import typer
 
+from psim_cli.content_options import (
+    DEFAULT_CONTENT_DIRECTORY,
+    ContentDirectory,
+)
 from psim_cli.input_files import read_input_file
-from psim_cli.pipeline_factory import open_decipher_use_case
+from psim_cli.pipeline_factory import (
+    build_probe_use_case,
+    open_decipher_use_case,
+    open_ingest_use_case,
+)
+from psim_core.intake.usecases.ingest_trace_use_case import UploadedFile
 from psim_core.model import DecodeInputs, TopologyMap
-from psim_core.model.vocabulary import Stage
+from psim_core.model.artifact_paths import get_probe_report_path
+from psim_core.model.probe_rules import PROBE_RULES_FILE, ProbeRules
+from psim_core.model.trace_reports import ProbeReport
+from psim_core.model.vocabulary import Stage, TraceClass
 from psim_core.pipeline.stage_result import StageResult
 
 DataDirectory = Annotated[
@@ -37,8 +50,6 @@ _SUMMARIES: Final = {
 # Work package that brings each command. Until then the command fails, so
 # that nobody takes a missing stage for a finished stage.
 _PENDING: Final = {
-    Stage.INGEST: "R0-07",
-    Stage.PROBE: "R0-07",
     Stage.INDEX: "R0-09",
     Stage.CORRELATE: "R0-11",
     Stage.DETECT: "R0-11",
@@ -50,7 +61,11 @@ _PENDING: Final = {
 
 def add_commands(app: typer.Typer) -> None:
     """Add one command for each stage, in the order of the pipeline."""
-    ready = {Stage.DECIPHER: run_decipher}
+    ready: dict[Stage, Callable[..., None]] = {
+        Stage.INGEST: run_ingest,
+        Stage.PROBE: run_probe,
+        Stage.DECIPHER: run_decipher,
+    }
     for stage in Stage:
         summary = _SUMMARIES[stage]
         if stage in ready:
@@ -82,6 +97,82 @@ def _build_pending_command(
     return fail
 
 
+def run_ingest(
+    data_dir: DataDirectory,
+    trace_class: Annotated[
+        TraceClass,
+        typer.Option(help="Origin of the trace. It cannot change later."),
+    ],
+    files: Annotated[
+        list[str],
+        typer.Argument(
+            metavar="POINT=FILE...",
+            help="Capture point and file, such as core=trace.pcapng.",
+        ),
+    ],
+    content_dir: ContentDirectory = DEFAULT_CONTENT_DIRECTORY,
+) -> None:
+    """Run S1 and print the `trace_id`."""
+    uploads = [_parse_upload(text) for text in files]
+    with open_ingest_use_case(data_dir, _read_rules(content_dir)) as use_case:
+        result = use_case.execute(uploads, trace_class)
+    _show_result(Stage.INGEST, result)
+
+
+def _parse_upload(text: str) -> UploadedFile:
+    point, separator, path = text.partition("=")
+    if not (separator and point.strip() and path):
+        raise typer.BadParameter(
+            f"{text!r} is not POINT=FILE", param_hint="POINT=FILE..."
+        )
+    return UploadedFile(point.strip(), Path(path))
+
+
+def run_probe(
+    data_dir: DataDirectory,
+    trace_id: Annotated[str, typer.Argument(help="Answer of `psim ingest`.")],
+    content_dir: ContentDirectory = DEFAULT_CONTENT_DIRECTORY,
+) -> None:
+    """Run S2, print the key of the report, and show a summary."""
+    use_case = build_probe_use_case(data_dir, _read_rules(content_dir))
+    result = use_case.execute(trace_id)
+    _show_result(Stage.PROBE, result)
+    path = data_dir / get_probe_report_path(trace_id, result.identifier)
+    report = ProbeReport.from_json(path.read_bytes())
+    for line in _describe_probe(report):
+        typer.echo(line, err=True)
+    typer.echo(f"psim {Stage.PROBE}: {path}", err=True)
+
+
+def _describe_probe(report: ProbeReport) -> Iterator[str]:
+    for item in report.protocols:
+        yield (
+            f"{item.protocol}: {item.transport} port {item.port}, "
+            f"{item.messages} messages in {item.frames} frames"
+        )
+    for unknown in report.unknown_ports:
+        yield (
+            f"unknown protocol: {unknown.transport} port {unknown.port}, "
+            f"{unknown.frames} frames"
+        )
+    for context in report.nas:
+        yield (
+            f"{context.context}: {context.ue_ref}, {context.ciphering} and "
+            f"{context.integrity}, {context.ciphered} ciphered messages"
+        )
+    if report.nas_without_context:
+        yield (
+            f"no algorithm known: {report.nas_without_context} ciphered "
+            "NAS messages"
+        )
+    for state, count in sorted(Counter(c.state for c in report.tls).items()):
+        yield f"TCP connections, {state}: {count}"
+
+
+def _read_rules(content_dir: Path) -> ProbeRules:
+    return read_input_file(content_dir / PROBE_RULES_FILE, ProbeRules)
+
+
 def run_decipher(
     data_dir: DataDirectory,
     inputs: Annotated[
@@ -99,12 +190,16 @@ def run_decipher(
             help="Person who starts the stage.",
         ),
     ],
+    content_dir: ContentDirectory = DEFAULT_CONTENT_DIRECTORY,
 ) -> None:
     """Run S3 and print the `manifest_id`."""
     decode_inputs = read_input_file(inputs, DecodeInputs)
     topology_map = read_input_file(topology, TopologyMap)
+    rules_rev = _read_rules(content_dir).compute_rev()
     with open_decipher_use_case(data_dir) as use_case:
-        result = use_case.execute(decode_inputs, topology_map, created_by)
+        result = use_case.execute(
+            decode_inputs, topology_map, rules_rev, created_by
+        )
     _show_result(Stage.DECIPHER, result)
 
 

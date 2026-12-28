@@ -1,0 +1,92 @@
+"""Rules of S1 and S2: what they look for in a trace.
+
+The names of protocols and fields are data in `content/adapters/probe.yaml`,
+so no code of the core has them (SAD-PSIM-001, principle N5).
+"""
+
+from collections.abc import Iterator, Mapping
+from typing import Annotated, Final
+
+from pydantic import Field
+
+from psim_core.model.contract import Contract, FirstVersion, NonEmptyTuple
+from psim_core.model.identifiers import compute_json_rev
+from psim_core.model.protocol_adapter import FieldName
+from psim_core.model.run_records import RadioSystem
+
+PROBE_RULES_FILE: Final = "adapters/probe.yaml"
+
+NonEmptyText = Annotated[str, Field(min_length=1)]
+
+
+class UserPlaneRule(Contract):
+    """Packets that S1 leaves out of the merged trace (C.2.2)."""
+
+    # The Decode Manifest has this name as `user_plane_filter`.
+    name: Annotated[str, Field(pattern=r"^[a-z0-9-]+$")]
+    drop: NonEmptyText
+
+
+class SignallingProtocol(Contract):
+    """A protocol of the report, and the field that each message has once."""
+
+    name: Annotated[str, Field(pattern=r"^[a-z0-9-]+$")]
+    count_field: FieldName
+
+
+class NASRules(Contract):
+    """How to find the NAS security contexts of one system (table C3-2)."""
+
+    rat: RadioSystem
+    # The two IDs of a UE on the signalling connection, network side first.
+    ue_ref_prefix: NonEmptyText
+    ue_id_fields: tuple[FieldName, FieldName]
+    header_field: FieldName
+    ciphered_headers: NonEmptyTuple[str]
+    message_type_field: FieldName
+    security_mode_command: str
+    ciphering_field: FieldName
+    ciphering_prefix: str
+    integrity_field: FieldName
+    integrity_prefix: str
+
+
+class TLSRules(Contract):
+    """How to find the TLS connections (table C3-9)."""
+
+    record_field: FieldName
+    handshake_field: FieldName
+    client_hello: str
+    server_name_field: FieldName
+
+
+class ProbeRules(Contract):
+    """The file `content/adapters/probe.yaml`."""
+
+    schema_version: FirstVersion
+    user_plane: UserPlaneRule
+    preferences: Mapping[str, str]
+    signalling: NonEmptyTuple[SignallingProtocol]
+    nas: tuple[NASRules, ...]
+    tls: TLSRules
+
+    def compute_rev(self) -> str:
+        """Return the hash of the rules. Comments do not change it."""
+        return compute_json_rev(self.model_dump(mode="json"))
+
+    def list_fields(self) -> tuple[str, ...]:
+        """Return each field that S2 reads, once and in a fixed order."""
+        return tuple(dict.fromkeys(self._iterate_fields()))
+
+    def _iterate_fields(self) -> Iterator[str]:
+        for protocol in self.signalling:
+            yield protocol.count_field
+        for nas in self.nas:
+            yield from nas.ue_id_fields
+            yield nas.header_field
+            yield nas.message_type_field
+            yield nas.ciphering_field
+            yield nas.integrity_field
+        yield self.tls.record_field
+        yield self.tls.handshake_field
+        yield self.tls.server_name_field

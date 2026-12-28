@@ -11,15 +11,18 @@ from psim_core.model.contract import Contract, NonEmptyTuple
 from psim_core.model.decode_manifest import (
     DeclaredNASSecurity,
     DecodeInputs,
+    EngineRev,
     NASDecipherVersion,
     WiresharkVersion,
 )
 from psim_core.model.identifiers import (
+    ConfigRev,
     KeyId,
     SHA256Hex,
     TraceId,
     compute_json_rev,
 )
+from psim_core.model.vocabulary import KeyKind
 
 
 class CapturedFile(Contract):
@@ -62,10 +65,27 @@ class ProbeInputs(Contract):
     wireshark: WiresharkVersion
     # Key logs only. The other keys have no effect on S2.
     key_ids: tuple[KeyId, ...]
+    rules_rev: ConfigRev
+    engine_rev: EngineRev
 
     def compute_key(self) -> str:
         """Return the key of S2."""
         return _compute_key(self)
+
+    @classmethod
+    def from_decode_inputs(cls, inputs: DecodeInputs, rules_rev: str) -> Self:
+        """Return the inputs of the report that belongs to a manifest."""
+        return cls(
+            trace_id=inputs.trace_id,
+            wireshark=inputs.tools.wireshark,
+            key_ids=tuple(
+                key.key_id
+                for key in inputs.keys
+                if key.kind is KeyKind.TLS_KEYLOG
+            ),
+            rules_rev=rules_rev,
+            engine_rev=inputs.tools.engine_rev,
+        )
 
 
 class DecipherInputs(Contract):

@@ -9,11 +9,25 @@ from typing import Final
 
 from psim_core.model.identifiers import parse_message_key
 
+INGEST_REPORT_FILE: Final = "ingest-report.json"
+PROBE_REPORT_FILE: Final = "probe-report.json"
 MANIFEST_FILE: Final = "manifest.json"
 TOPOLOGY_FILE: Final = "topology.json"
 DECIPHER_REPORT_FILE: Final = "decipher-report.json"
 DECODE_REPORT_FILE: Final = "decode-report.json"
 RUN_FILE: Final = "run.json"
+
+
+def get_ingest_report_path(trace_id: str) -> PurePosixPath:
+    """Return the file with the result of S1."""
+    return PurePosixPath("evidence", trace_id, INGEST_REPORT_FILE)
+
+
+def get_probe_report_path(trace_id: str, probe_key: str) -> PurePosixPath:
+    """Return the file with one result of S2."""
+    return PurePosixPath(
+        "evidence", trace_id, "probe", probe_key, PROBE_REPORT_FILE
+    )
 
 
 def get_manifest_directory(trace_id: str, manifest_id: str) -> PurePosixPath:
