@@ -1,0 +1,31 @@
+# SAD-PSIM-001, C.7.1, tables Z3-1 and Z3-8.
+family: 4g/s1-release
+start:
+  any:
+    - {ref: rel_req, msg_type: s1ap.UEContextReleaseRequest}
+    - {ref: rab_req, msg_type: gtpv2.ReleaseAccessBearersRequest}
+    - {ref: rel_cmd, msg_type: s1ap.UEContextReleaseCommand}
+required:
+  - {ref: rel_cmd, msg_type: s1ap.UEContextReleaseCommand}
+expected:
+  - {ref: rab_req, msg_type: gtpv2.ReleaseAccessBearersRequest, interface: S11}
+  - {ref: rab_rsp, msg_type: gtpv2.ReleaseAccessBearersResponse, interface: S11, after: rab_req}
+end:
+  any:
+    - {ref: rel_cpl, msg_type: s1ap.UEContextReleaseComplete, after: rel_cmd}
+exclude:
+  # The larger family has these messages: detach, or the source of a handover.
+  - {msg_type: nas-eps.DetachRequest}
+  - {msg_type: s1ap.HandoverNotify}
+window: 10s
+variants:
+  - variant: 4g/3a
+    signature: 4g/3a
+    when:
+      - {present: rel_req, weight: 3}
+      - {on: rel_req, where: {cause: "radioNetwork:user-inactivity"}, weight: 2}
+  - variant: 4g/3b
+    signature: 4g/3b
+    when:
+      - {absent: rel_req, weight: 3}
+failures: [4g/s1-release/timeout]

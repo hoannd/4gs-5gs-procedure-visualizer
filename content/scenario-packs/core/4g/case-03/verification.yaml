@@ -1,0 +1,69 @@
+# The clause that was open when each step was written (SAD-PSIM-001, D.6.4).
+# The Author Agent compared the steps. The Owner approves the content (D-5).
+- step: 4g/3a/main/s1
+  step_hash: 'fcf407bfffcb'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.5, step: 1b}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-28'
+  note: >-
+    Khớp. Bước 1b nêu việc eNB thấy cần giải phóng; cách đo thời gian im lặng
+    thuộc về eNB.
+- step: 4g/3a/main/s2
+  step_hash: 'fad74add163e'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.5, step: 1b}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-28'
+  note: >-
+    Khớp. Bước 1a là trường hợp eNB đã giải phóng kết nối vô tuyến từ trước,
+    không áp dụng cho biến thể này.
+- step: 4g/3a/main/s3
+  step_hash: '4d928d7a0516'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.5, step: 2}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-28'
+  note: >-
+    Khớp. Chỉ dẫn về mất kết nối vô tuyến bất thường không áp dụng khi lý do
+    là user inactivity.
+- step: 4g/3a/main/s4
+  step_hash: 'ba33e9a3d307'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.5, step: 3}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-28'
+  note: >-
+    Khớp.
+- step: 4g/3a/main/s5
+  step_hash: '132cdc45a8af'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.5, step: 3}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-28'
+  note: >-
+    Khớp. S-GW giữ phần S1-U của chính nó và bắt đầu giữ gói downlink.
+- step: 4g/3a/main/s6
+  step_hash: 'dd091d84a99d'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.5, step: 4}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-28'
+  note: >-
+    Khớp.
+- step: 4g/3a/main/s7
+  step_hash: 'af7a9dac9a8a'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.5, step: 5}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-28'
+  note: >-
+    Khớp. Bước có điều kiện, khi kết nối RRC chưa được giải phóng.
+- step: 4g/3a/main/s8
+  step_hash: '7fa3b27f463b'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.5, step: 6}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-28'
+  note: >-
+    Khớp. eNB gửi ngay sau bước 4, không chờ UE xác nhận.
+- step: 4g/3a/main/s9
+  step_hash: '01dbccd7b5e4'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.5}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-28'
+  note: >-
+    Khớp. Phần mở đầu của clause nêu UE và MME cùng về ECM-IDLE. Trạng thái
+    RRC-IDLE là hệ quả của bước 5.

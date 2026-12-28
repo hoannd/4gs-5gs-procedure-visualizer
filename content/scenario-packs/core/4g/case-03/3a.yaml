@@ -1,0 +1,159 @@
+variant: 4g/3a
+title: S1 Release do eNB khởi tạo
+summary: >-
+  eNB thấy UE không truyền dữ liệu và xin MME giải phóng kết nối S1. UE về
+  ECM-IDLE. Đăng ký và phiên PDN được giữ.
+scope: P1
+spec_refs:
+  - {doc: TS 23.401, clause: 5.3.5, title: S1 release procedure}
+sources:
+  - {kind: netmanias, ref: "EMM Procedure, case 3"}
+signature: 4g/3a
+counterpart: 5g/3a
+before: {emm: EMM-REGISTERED, ecm: ECM-CONNECTED, rrc: RRC-CONNECTED}
+after: {emm: EMM-REGISTERED, ecm: ECM-IDLE, rrc: RRC-IDLE}
+tunnels:
+  before: {s1_bearer: established, s5_bearer: established}
+  after: {s1_bearer: released, s5_bearer: established}
+
+screens:
+  - key: main
+    title: S1 Release
+    lifelines: [ue, enb, mme, sgw, pgw]
+    phases:
+      - {key: detect, title: eNB xin giải phóng, from: s1, to: s2}
+      - {key: bearer, title: Giải phóng S1 bearer, from: s3, to: s5}
+      - {key: release, title: Giải phóng kết nối của UE, from: s6, to: s9}
+    steps:
+      - id: s1
+        kind: action
+        at: enb
+        label: Phát hiện UE không hoạt động
+        text: >-
+          eNB theo dõi dữ liệu của UE. Khi UE im lặng đủ lâu, eNB quyết định xin
+          giải phóng kết nối. Thời gian chờ do nhà khai thác đặt.
+        spec_ref: {doc: TS 23.401, clause: 5.3.5, step: 1b}
+        counterpart: 5g/3a/main/s1
+
+      - id: s2
+        kind: message
+        from: enb
+        to: mme
+        interface: S1-MME
+        label: UE Context Release Request
+        text: >-
+          eNB chỉ xin, không tự giải phóng. MME là bên quyết định, vì MME có
+          thể biết còn dữ liệu hoặc báo hiệu sắp gửi tới UE.
+        match: {msg_type: s1ap.UEContextReleaseRequest}
+        spec: s1ap.UEContextReleaseRequest
+        spec_ref: {doc: TS 23.401, clause: 5.3.5, step: 1b}
+        counterpart: 5g/3a/main/s2
+        key_ies:
+          - ie: Cause
+            expect: "radioNetwork: user-inactivity"
+            why: Lý do eNB xin giải phóng. Giá trị này là dấu hiệu của biến thể 3a.
+          - ie: MME UE S1AP ID
+            why: Cùng với eNB UE S1AP ID, xác định kết nối S1 của UE.
+
+      - id: s3
+        kind: message
+        from: mme
+        to: sgw
+        interface: S11
+        label: Release Access Bearers Request
+        text: >-
+          MME báo S-GW rằng đường dữ liệu tới eNB sắp mất. Một message là đủ
+          cho mọi S1 bearer của UE.
+        match: {msg_type: gtpv2.ReleaseAccessBearersRequest}
+        spec: gtpv2.ReleaseAccessBearersRequest
+        spec_ref: {doc: TS 23.401, clause: 5.3.5, step: 2}
+        counterpart: 5g/3a/main/s3
+
+      - id: s4
+        kind: message
+        from: sgw
+        to: mme
+        interface: S11
+        label: Release Access Bearers Response
+        text: >-
+          S-GW đã xoá địa chỉ và TEID của eNB. Phần còn lại của context của UE
+          tại S-GW không đổi.
+        match: {msg_type: gtpv2.ReleaseAccessBearersResponse}
+        spec: gtpv2.ReleaseAccessBearersResponse
+        spec_ref: {doc: TS 23.401, clause: 5.3.5, step: 3}
+        counterpart: 5g/3a/main/s7
+        key_ies:
+          - ie: Cause
+            expect: Request accepted
+            why: Cho MME biết S-GW đã làm xong, nên MME có thể ra lệnh cho eNB.
+
+      - id: s5
+        kind: tunnel
+        # The second node holds the downlink data (ADR-PSIM-008, V-4).
+        between: [enb, sgw]
+        name: s1_bearer
+        event: released
+        label: S1 bearer được giải phóng; S-GW giữ dữ liệu downlink
+        text: >-
+          Từ lúc này, dữ liệu downlink dừng ở S-GW. Khi có gói mới, S-GW báo
+          MME để gọi UE; đó là case 4. S5 bearer tới P-GW vẫn còn.
+        spec_ref: {doc: TS 23.401, clause: 5.3.5, step: 3}
+        counterpart: 5g/3a/main/s6
+
+      - id: s6
+        kind: message
+        from: mme
+        to: enb
+        interface: S1-MME
+        label: UE Context Release Command
+        text: >-
+          MME ra lệnh giải phóng. Khi kết nối S1 còn hoạt động, lệnh này luôn có,
+          dù eNB hay MME khởi tạo.
+        match: {msg_type: s1ap.UEContextReleaseCommand}
+        spec: s1ap.UEContextReleaseCommand
+        spec_ref: {doc: TS 23.401, clause: 5.3.5, step: 4}
+        counterpart: 5g/3a/main/s8
+        key_ies:
+          - ie: Cause
+            why: Lý do của lệnh. Trong trace lab, nó là lý do mà eNB đã gửi.
+          - ie: UE S1AP IDs
+            why: Cho eNB biết phải giải phóng kết nối của UE nào.
+
+      - id: s7
+        kind: message
+        from: enb
+        to: ue
+        interface: Uu
+        label: RRC Connection Release
+        text: >-
+          eNB báo UE bỏ kết nối vô tuyến. Bước này không có khi kết nối RRC đã
+          được giải phóng từ trước.
+        observable: false
+        spec: lte-rrc.RRCConnectionRelease
+        spec_ref: {doc: TS 23.401, clause: 5.3.5, step: 5}
+        counterpart: 5g/3a/main/s9
+
+      - id: s8
+        kind: message
+        from: enb
+        to: mme
+        interface: S1-MME
+        label: UE Context Release Complete
+        text: >-
+          eNB xác nhận ngay, không chờ UE trả lời. Sau message này, kết nối S1
+          của UE không còn, và MME xoá thông tin về eNB.
+        match: {msg_type: s1ap.UEContextReleaseComplete}
+        spec: s1ap.UEContextReleaseComplete
+        spec_ref: {doc: TS 23.401, clause: 5.3.5, step: 6}
+        counterpart: 5g/3a/main/s10
+
+      - id: s9
+        kind: state
+        at: ue
+        label: UE về trạng thái idle
+        text: >-
+          UE vẫn đăng ký với mạng và vẫn có địa chỉ IP. Chỉ kết nối báo hiệu và
+          đường dữ liệu vô tuyến là không còn.
+        set: {ecm: ECM-IDLE, rrc: RRC-IDLE}
+        spec_ref: {doc: TS 23.401, clause: 5.3.5}
+        counterpart: 5g/3a/main/s11

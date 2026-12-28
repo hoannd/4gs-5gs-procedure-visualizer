@@ -1,0 +1,9 @@
+# SAD-PSIM-001, table Z3-11.
+family: 5g/an-release
+failures:
+  - id: 5g/an-release/timeout
+    kind: timeout
+    when:
+      any:
+        - {request: ngap.UEContextReleaseCommand, response: ngap.UEContextReleaseComplete, limit: 5s}
+    reason: "{request}:no-response"

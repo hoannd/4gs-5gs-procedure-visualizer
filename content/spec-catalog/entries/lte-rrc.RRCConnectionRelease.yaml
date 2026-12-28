@@ -1,0 +1,51 @@
+# Written by hand from the clause below (SAD-PSIM-001, D.5.6). It has names,
+# codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: lte-rrc.RRCConnectionRelease
+protocol: lte-rrc
+name: RRCConnectionRelease
+release: Rel-19
+direction: E-UTRAN to UE
+source: {doc: TS 36.331, version: 19.5.0, clause: "6.2.2", kind: manual}
+ies:
+  - id: rrc-TransactionIdentifier
+    name: rrc-TransactionIdentifier
+    presence: M
+    type: RRC-TransactionIdentifier
+  - id: criticalExtensions
+    name: criticalExtensions
+    presence: M
+    type: CHOICE
+    children:
+      - id: c1
+        name: c1
+        presence: C
+        type: CHOICE
+        condition: CHOICE in 6.2.2
+        children:
+          - id: rrcConnectionRelease-r8
+            name: rrcConnectionRelease-r8
+            presence: C
+            type: RRCConnectionRelease-r8-IEs
+            condition: CHOICE in 6.2.2
+            children:
+              - id: releaseCause
+                name: releaseCause
+                presence: M
+                type: ReleaseCause
+              - id: redirectedCarrierInfo
+                name: redirectedCarrierInfo
+                presence: O
+                type: RedirectedCarrierInfo
+              - id: idleModeMobilityControlInfo
+                name: idleModeMobilityControlInfo
+                presence: O
+                type: IdleModeMobilityControlInfo
+              - id: nonCriticalExtension
+                name: nonCriticalExtension
+                presence: O
+                type: RRCConnectionRelease-v890-IEs
+generated:
+  tool_rev: manual
+  at: '2026-12-28T00:00:00Z'
+  reviewed: false

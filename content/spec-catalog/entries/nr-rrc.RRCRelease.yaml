@@ -1,0 +1,53 @@
+# Written by hand from the clause below (SAD-PSIM-001, D.5.6). It has names,
+# codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: nr-rrc.RRCRelease
+protocol: nr-rrc
+name: RRCRelease
+release: Rel-19
+direction: NG-RAN to UE
+source: {doc: TS 38.331, version: 19.5.0, clause: "6.2.2", kind: manual}
+ies:
+  - id: rrc-TransactionIdentifier
+    name: rrc-TransactionIdentifier
+    presence: M
+    type: RRC-TransactionIdentifier
+  - id: criticalExtensions
+    name: criticalExtensions
+    presence: M
+    type: CHOICE
+    children:
+      - id: rrcRelease
+        name: rrcRelease
+        presence: C
+        type: RRCRelease-IEs
+        condition: CHOICE in 6.2.2
+        children:
+          - id: redirectedCarrierInfo
+            name: redirectedCarrierInfo
+            presence: O
+            type: RedirectedCarrierInfo
+          - id: cellReselectionPriorities
+            name: cellReselectionPriorities
+            presence: O
+            type: CellReselectionPriorities
+          - id: suspendConfig
+            name: suspendConfig
+            presence: O
+            type: SuspendConfig
+          - id: deprioritisationReq
+            name: deprioritisationReq
+            presence: O
+            type: SEQUENCE
+          - id: lateNonCriticalExtension
+            name: lateNonCriticalExtension
+            presence: O
+            type: OCTET STRING
+          - id: nonCriticalExtension
+            name: nonCriticalExtension
+            presence: O
+            type: RRCRelease-v1540-IEs
+generated:
+  tool_rev: manual
+  at: '2026-12-28T00:00:00Z'
+  reviewed: false

@@ -1,0 +1,361 @@
+# Written by hand from the clause below (SAD-PSIM-001, D.5.6). It has names,
+# codes and presence only, and no text of the spec.
+# Update FAR has only the IEs inside it that a user plane release can use.
+# The spec gives no presence for RAT Type; its condition makes it C.
+schema_version: 1
+spec_key: pfcp.SessionModificationRequest
+protocol: pfcp
+name: PFCP Session Modification Request
+release: Rel-19
+direction: CP function to UP function
+source: {doc: TS 29.244, version: 19.6.0, clause: "7.5.4", kind: manual}
+ies:
+  - id: CP-F-SEID
+    name: CP F-SEID
+    presence: C
+    type: F-SEID
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 57}
+  - id: Remove-PDR
+    name: Remove PDR
+    presence: C
+    type: Remove PDR
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 15}
+  - id: Remove-FAR
+    name: Remove FAR
+    presence: C
+    type: Remove FAR
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 16}
+  - id: Remove-URR
+    name: Remove URR
+    presence: C
+    type: Remove URR
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 17}
+  - id: Remove-QER
+    name: Remove QER
+    presence: C
+    type: Remove QER
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 18}
+  - id: Remove-BAR
+    name: Remove BAR
+    presence: C
+    type: Remove BAR
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 87}
+  - id: Remove-Traffic-Endpoint
+    name: Remove Traffic Endpoint
+    presence: C
+    type: Remove Traffic Endpoint
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 130}
+  - id: Create-PDR
+    name: Create PDR
+    presence: C
+    type: Create PDR
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 1}
+  - id: Create-FAR
+    name: Create FAR
+    presence: C
+    type: Create FAR
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 3}
+  - id: Create-URR
+    name: Create URR
+    presence: C
+    type: Create URR
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 6}
+  - id: Create-QER
+    name: Create QER
+    presence: C
+    type: Create QER
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 7}
+  - id: Create-BAR
+    name: Create BAR
+    presence: C
+    type: Create BAR
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 85}
+  - id: Create-Traffic-Endpoint
+    name: Create Traffic Endpoint
+    presence: C
+    type: Create Traffic Endpoint
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 127}
+  - id: Update-PDR
+    name: Update PDR
+    presence: C
+    type: Update PDR
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 9}
+  - id: Update-FAR
+    name: Update FAR
+    presence: C
+    type: Update FAR
+    ref: "7.5.4.3"
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 10}
+    children:
+      - id: FAR-ID
+        name: FAR ID
+        presence: M
+        type: FAR ID
+        attrs: {ie_type: 108}
+        field_hints: [pfcp.far_id]
+      - id: Apply-Action
+        name: Apply Action
+        presence: C
+        type: Apply Action
+        condition: Table 7.5.4.3-1
+        attrs: {ie_type: 44}
+        field_hints: [pfcp.apply_action.drop, pfcp.apply_action.forw, pfcp.apply_action.buff, pfcp.apply_action.nocp]
+      - id: Update-Forwarding-Parameters
+        name: Update Forwarding Parameters
+        presence: C
+        type: Update Forwarding Parameters
+        condition: Table 7.5.4.3-1
+        attrs: {ie_type: 11}
+      - id: Redundant-Transmission-Forwarding-Parameters
+        name: Redundant Transmission Forwarding Parameters
+        presence: C
+        type: Redundant Transmission Forwarding Parameters
+        condition: Table 7.5.4.3-1
+        attrs: {ie_type: 270}
+      - id: BAR-ID
+        name: BAR ID
+        presence: C
+        type: BAR ID
+        condition: Table 7.5.4.3-1
+        attrs: {ie_type: 88}
+        field_hints: [pfcp.bar_id]
+  - id: Update-URR
+    name: Update URR
+    presence: C
+    type: Update URR
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 13}
+  - id: Update-QER
+    name: Update QER
+    presence: C
+    type: Update QER
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 14}
+  - id: Update-BAR
+    name: Update BAR
+    presence: C
+    type: Update BAR
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 86}
+  - id: Update-Traffic-Endpoint
+    name: Update Traffic Endpoint
+    presence: C
+    type: Update Traffic Endpoint
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 129}
+  - id: PFCPSMReq-Flags
+    name: PFCPSMReq-Flags
+    presence: C
+    type: PFCPSMReq-Flags
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 49}
+  - id: Query-URR
+    name: Query URR
+    presence: C
+    type: Query URR
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 77}
+  - id: PGW-C-SMF-FQ-CSID
+    name: PGW-C/SMF FQ-CSID
+    presence: C
+    type: FQ-CSID
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 65}
+  - id: SGW-C-FQ-CSID
+    name: SGW-C FQ-CSID
+    presence: C
+    type: FQ-CSID
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 65}
+  - id: MME-FQ-CSID
+    name: MME FQ-CSID
+    presence: C
+    type: FQ-CSID
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 65}
+  - id: ePDG-FQ-CSID
+    name: ePDG FQ-CSID
+    presence: C
+    type: FQ-CSID
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 65}
+  - id: TWAN-FQ-CSID
+    name: TWAN FQ-CSID
+    presence: C
+    type: FQ-CSID
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 65}
+  - id: User-Plane-Inactivity-Timer
+    name: User Plane Inactivity Timer
+    presence: C
+    type: User Plane Inactivity Timer
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 117}
+  - id: Query-URR-Reference
+    name: Query URR Reference
+    presence: O
+    type: Query URR Reference
+    attrs: {ie_type: 125}
+  - id: Trace-Information
+    name: Trace Information
+    presence: O
+    type: Trace Information
+    attrs: {ie_type: 152}
+  - id: Remove-MAR
+    name: Remove MAR
+    presence: C
+    type: Remove MAR
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 168}
+  - id: Update-MAR
+    name: Update MAR
+    presence: C
+    type: Update MAR
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 169}
+  - id: Create-MAR
+    name: Create MAR
+    presence: C
+    type: Create MAR
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 165}
+  - id: Node-ID
+    name: Node ID
+    presence: C
+    type: Node ID
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 60}
+  - id: TSC-Management-Information
+    name: TSC Management Information
+    presence: C
+    type: TSC Management Information
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 199}
+  - id: Remove-SRR
+    name: Remove SRR
+    presence: C
+    type: Remove SRR
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 211}
+  - id: Create-SRR
+    name: Create SRR
+    presence: C
+    type: Create SRR
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 212}
+  - id: Update-SRR
+    name: Update SRR
+    presence: C
+    type: Update SRR
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 213}
+  - id: Provide-ATSSS-Control-Information
+    name: Provide ATSSS Control Information
+    presence: C
+    type: Provide ATSSS Control Information
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 220}
+  - id: Ethernet-Context-Information
+    name: Ethernet Context Information
+    presence: C
+    type: Ethernet Context Information
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 254}
+  - id: Access-Availability-Information
+    name: Access Availability Information
+    presence: O
+    type: Access Availability Information
+    attrs: {ie_type: 219}
+  - id: Query-Packet-Rate-Status
+    name: Query Packet Rate Status
+    presence: C
+    type: Query Packet Rate Status
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 263}
+  - id: S-NSSAI
+    name: S-NSSAI
+    presence: O
+    type: S-NSSAI
+    attrs: {ie_type: 257}
+  - id: HPLMN-S-NSSAI
+    name: HPLMN S-NSSAI
+    presence: C
+    type: HPLMN S-NSSAI
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 338}
+  - id: DNN
+    name: DNN
+    presence: C
+    type: DNN
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 159}
+  - id: RAT-Type
+    name: RAT Type
+    presence: C
+    type: RAT Type
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 275}
+  - id: Group-Id
+    name: Group Id
+    presence: C
+    type: Group Id
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 291}
+  - id: MBS-Session-N4-Control-Information
+    name: MBS Session N4 Control Information
+    presence: C
+    type: MBS Session N4 Control Information
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 310}
+  - id: DSCP-to-PPI-Control-Information
+    name: DSCP to PPI Control Information
+    presence: C
+    type: DSCP to PPI Control Information
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 316}
+  - id: TL-Container
+    name: TL-Container
+    presence: C
+    type: TL-Container
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 336}
+  - id: Trace-Collection-Entity-URI
+    name: Trace Collection Entity URI
+    presence: O
+    type: URI
+    attrs: {ie_type: 352}
+  - id: UE-Level-Measurements-Configuration
+    name: UE Level Measurements Configuration
+    presence: O
+    type: UE Level Measurements Configuration
+    attrs: {ie_type: 353}
+  - id: Alternative-SMF-IP-Address
+    name: Alternative SMF IP Address
+    presence: O
+    type: Alternative SMF IP Address
+    attrs: {ie_type: 178}
+  - id: MoQ-Control-Information
+    name: MoQ Control Information
+    presence: C
+    type: MoQ Control Information
+    condition: Table 7.5.4.1-1
+    attrs: {ie_type: 385}
+generated:
+  tool_rev: manual
+  at: '2026-12-28T00:00:00Z'
+  reviewed: false

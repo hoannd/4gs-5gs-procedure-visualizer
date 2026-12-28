@@ -1,0 +1,82 @@
+# The clause that was open when each step was written (SAD-PSIM-001, D.6.4).
+# The Author Agent compared the steps. The Owner approves the content (D-5).
+- step: 5g/3a/main/s1
+  step_hash: '918a86c3a2e0'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.6, step: 1}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-28'
+  note: >-
+    Khớp. Spec nêu lý do nội bộ của (R)AN; cách đo thời gian im lặng thuộc về
+    gNB.
+- step: 5g/3a/main/s2
+  step_hash: '7310b4ee3447'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.6, step: 1}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-28'
+  note: >-
+    Khớp. Message mang danh sách phiên PDU đang có user plane trên N3.
+- step: 5g/3a/main/s3
+  step_hash: '647721f03f20'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.6, step: 5}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-28'
+  note: >-
+    Khớp. Bước 5 đến 7 chạy trước bước 2, vì s2 mang danh sách phiên PDU. SAD
+    Bảng D4-8 xếp ngược; xem ADR-PSIM-013.
+- step: 5g/3a/main/s4
+  step_hash: '3197754b0d57'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.6, step: 6a}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-28'
+  note: >-
+    Khớp.
+- step: 5g/3a/main/s5
+  step_hash: 'c61c25918d4e'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.6, step: 6b}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-28'
+  note: >-
+    Khớp.
+- step: 5g/3a/main/s6
+  step_hash: '4c28590c47d2'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.6, step: 6a}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-28'
+  note: >-
+    Khớp. Việc UPF giữ gói hay không do SMF quyết định ở bước 6a.
+- step: 5g/3a/main/s7
+  step_hash: 'ad7becc2925a'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.6, step: 7}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-28'
+  note: >-
+    Khớp.
+- step: 5g/3a/main/s8
+  step_hash: 'eca269800113'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.6, step: 2}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-28'
+  note: >-
+    Khớp. Khi s2 không có danh sách phiên PDU, bước 2 đến trước bước 5.
+- step: 5g/3a/main/s9
+  step_hash: '95f6b707d612'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.6, step: 3}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-28'
+  note: >-
+    Khớp. Bước có điều kiện, khi kết nối RRC chưa được giải phóng.
+- step: 5g/3a/main/s10
+  step_hash: 'd85e08fa97e9'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.6, step: 4}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-28'
+  note: >-
+    Khớp. gNB gửi ngay sau bước 2, không chờ UE xác nhận.
+- step: 5g/3a/main/s11
+  step_hash: '15ce80cc07fa'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.6}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-28'
+  note: >-
+    Khớp. Clause nêu AMF về CM-IDLE khi thủ tục hoàn tất. Trạng thái RRC_IDLE
+    của UE là hệ quả của bước 3.

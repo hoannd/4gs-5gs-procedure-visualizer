@@ -1,0 +1,49 @@
+# Written by hand from the clause below (SAD-PSIM-001, D.5.6). It has names,
+# codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: gtpv2.ReleaseAccessBearersRequest
+protocol: gtpv2
+name: Release Access Bearers Request
+release: Rel-19
+direction: MME to S-GW
+source: {doc: TS 29.274, version: 19.6.0, clause: "7.2.21", kind: manual}
+ies:
+  - id: List-of-RABs
+    name: List of RABs
+    presence: C
+    type: EBI
+    condition: Table 7.2.21-1
+    attrs: {ie_type: 73, instance: 0}
+  - id: Originating-Node
+    name: Originating Node
+    presence: C
+    type: Node Type
+    condition: Table 7.2.21-1
+    attrs: {ie_type: 135, instance: 0}
+  - id: Indication-Flags
+    name: Indication Flags
+    presence: C
+    type: Indication
+    condition: Table 7.2.21-1
+    attrs: {ie_type: 77, instance: 0}
+  - id: Secondary-RAT-Usage-Data-Report
+    name: Secondary RAT Usage Data Report
+    presence: C
+    type: Secondary RAT Usage Data Report
+    condition: Table 7.2.21-1
+    attrs: {ie_type: 201, instance: 0}
+  - id: PSCell-ID
+    name: PSCell ID
+    presence: C
+    type: PSCell ID
+    condition: Table 7.2.21-1
+    attrs: {ie_type: 217, instance: 0}
+  - id: Private-Extension
+    name: Private Extension
+    presence: O
+    type: Private Extension
+    attrs: {ie_type: 255}
+generated:
+  tool_rev: manual
+  at: '2026-12-28T00:00:00Z'
+  reviewed: false
