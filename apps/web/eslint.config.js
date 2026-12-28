@@ -23,8 +23,9 @@ const NO_HTML = [
 /** @type {Record<string, string[]>} */
 const USES = {
   home: ["data", "schema", "ui"],
-  scenario: ["data", "schema", "ui"],
+  scenario: ["data", "render", "schema", "ui"],
   data: ["schema"],
+  render: ["schema"],
   ui: ["schema"],
   schema: [],
 };
@@ -100,6 +101,13 @@ export default defineConfig(
   {
     files: ["src/data/**/*.ts"],
     rules: { "no-restricted-globals": "off" },
+  },
+  {
+    // The layout is the same on each machine, so it does not ask the page.
+    files: ["src/render/**/*.ts"],
+    rules: {
+      "no-restricted-globals": ["error", "document", "window", "navigator"],
+    },
   },
   ...moduleRules,
   {

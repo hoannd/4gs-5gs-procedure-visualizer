@@ -5,7 +5,10 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ROUTES } from "../src/app/routes";
-import type { ScenarioIndex } from "../src/schema/built-content-1.gen";
+import type {
+  BuiltVariant,
+  ScenarioIndex,
+} from "../src/schema/built-content-1.gen";
 import { usePreferences } from "../src/ui/preferences";
 import { makeBindings, makeEvidenceIndex, makePack } from "./evidence";
 import { readBuiltFile, readContentRev, serveStaticRoot } from "./static-root";
@@ -115,6 +118,8 @@ describe("Viewer on the static files of 4g/3a", () => {
       "Có gói, không đọc được",
     );
     expect(screen.getByText("Bằng chứng: Lab 1")).toBeVisible();
+    expect(screen.getByText("Có gói: 1")).toBeVisible();
+    expect(screen.getByText("eNB-A")).toBeVisible();
   });
 
   it("given text with HTML, when it is shown, then it stays text", async () => {
@@ -133,6 +138,54 @@ describe("Viewer on the static files of 4g/3a", () => {
       await screen.findByRole("heading", { level: 1, name: title }),
     ).toBeVisible();
     expect(document.querySelector("img")).toBeNull();
+  });
+});
+
+describe("Diagram", () => {
+  it("given a lifeline is hidden, then its steps still leave a trace", async () => {
+    serveStaticRoot();
+    openPage("/s/4g/3a/main");
+
+    await userEvent.click(await screen.findByRole("checkbox", { name: "eNB" }));
+
+    expect(screen.getByText(/MME đang ẩn|1 bước đang ẩn/)).toBeVisible();
+    expect(screen.getByRole("link", { name: /^2, eNB → MME/ })).toBeVisible();
+
+    await userEvent.click(screen.getByRole("button", { name: "Hiện tất cả" }));
+    expect(screen.queryByText(/bước đang ẩn/)).toBeNull();
+  });
+
+  it("given a chosen step, when the list opens, then it is still chosen", async () => {
+    serveStaticRoot();
+    openPage("/s/4g/3a/main?step=s2");
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Danh sách" }),
+    );
+
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    expect(screen.getByRole("link", { name: /^2/ })).toHaveAttribute(
+      "aria-current",
+      "step",
+    );
+    expect(await findSteps()).toHaveLength(9);
+  });
+
+  it("given a collapsed lifeline, when the screen opens, then it is hidden", async () => {
+    const rev = await readContentRev();
+    const path = `scenario/${rev}/4g/3a.json`;
+    const variant = (await readBuiltFile(path)) as BuiltVariant;
+    for (const item of variant.screens[0]?.lifelines ?? []) {
+      item.collapsed = item.key === "pgw";
+    }
+    serveStaticRoot({ [path]: variant });
+    openPage("/s/4g/3a/main");
+
+    expect(
+      await screen.findByRole("checkbox", { name: "P-GW" }),
+    ).not.toBeChecked();
+    expect(document.querySelector("[data-lifeline=pgw]")).toBeNull();
+    expect(document.querySelector("[data-lifeline=mme]")).not.toBeNull();
   });
 });
 

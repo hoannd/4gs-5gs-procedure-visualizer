@@ -1,16 +1,7 @@
 import type { BuiltScreen } from "../schema/built-content-1.gen";
-
-export type Step = BuiltScreen["steps"][number];
-
-/** The number that people say: `s2` is 2 and `s22a` is 22a (E.3.3). */
-export function getStepNumber(step: Step): string {
-  return step.id.slice(1);
-}
-
-/** A note has no link of its own; every other step has one (E.3.3). */
-export function isSelectable(step: Step): boolean {
-  return step.kind !== "note";
-}
+import type { PackBinding } from "../schema/evidence-pack-1.gen";
+import { getStepNumber, type Step } from "../render/step";
+import type { Translation } from "../ui/messages";
 
 /** Where the step happens, with the labels of the lifelines. */
 export function describePlace(step: Step, screen: BuiltScreen): string {
@@ -28,4 +19,49 @@ export function describePlace(step: Step, screen: BuiltScreen): string {
     case "state":
       return getLabel(step.at);
   }
+}
+
+/** The state of a message in words, or `null` without evidence. */
+export function describeState(
+  step: Step,
+  binding: PackBinding | undefined,
+  messages: Translation["messages"],
+): string | null {
+  if (step.kind !== "message" || !binding) {
+    return null;
+  }
+  const state = messages[`state${binding.state}`];
+  const parts = [state];
+  if (binding.state === "NO_PACKET" && step.observable === false) {
+    parts.push(messages.notObservable);
+  }
+  if (binding.decode_quality === "partial") {
+    parts.push(messages.partlyDecoded);
+  }
+  return parts.join(". ");
+}
+
+/** A step as one sentence, also for people who do not see the diagram. */
+export function describeStep(
+  step: Step,
+  screen: BuiltScreen,
+  binding: PackBinding | undefined,
+  { messages, pickText }: Translation,
+): string {
+  const parts = [
+    getStepNumber(step),
+    describePlace(step, screen),
+    pickText(step.label),
+  ];
+  if (step.kind === "message") {
+    parts.push(step.interface);
+    if (step.optional) {
+      parts.push(messages.optional);
+    }
+  }
+  const state = describeState(step, binding, messages);
+  if (state !== null) {
+    parts.push(state);
+  }
+  return parts.join(", ");
 }

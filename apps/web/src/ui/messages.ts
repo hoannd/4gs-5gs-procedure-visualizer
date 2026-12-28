@@ -33,6 +33,23 @@ const VI = {
   stateBOUND_MULTI: "Có nhiều gói",
   stateCIPHERED: "Có gói, không đọc được",
   stateNO_PACKET: "Không có gói",
+  notObservable: "Giao diện này không nằm trong trace",
+  partlyDecoded: "Chỉ giải mã được một phần",
+  viewForm: "Cách xem",
+  viewDiagram: "Hình vẽ",
+  viewList: "Danh sách",
+  lifelines: "Lifeline",
+  showAll: "Hiện tất cả",
+  hiddenNode: "{} đang ẩn",
+  hiddenSteps: "{} bước đang ẩn",
+  timerStart: "bắt đầu",
+  timerStop: "dừng",
+  timerExpire: "hết hạn",
+  tunnelEstablished: "đã thiết lập",
+  tunnelModified: "đã sửa đổi",
+  tunnelReleased: "đã giải phóng",
+  tunnelBuffering: "đang giữ dữ liệu",
+  closeStep: "Bỏ chọn bước",
   noticeStepGone: "Bước trong link không còn trong màn hình này.",
   noticeRevGone:
     "Bản nội dung trong link không mở được. Trang đang hiện bản hiện hành.",
@@ -86,6 +103,23 @@ const EN: Messages = {
   stateBOUND_MULTI: "Several packets found",
   stateCIPHERED: "Packet found, not readable",
   stateNO_PACKET: "No packet",
+  notObservable: "This interface is not in the trace",
+  partlyDecoded: "Only a part was decoded",
+  viewForm: "View",
+  viewDiagram: "Diagram",
+  viewList: "List",
+  lifelines: "Lifelines",
+  showAll: "Show all",
+  hiddenNode: "{} is hidden",
+  hiddenSteps: "{} hidden step(s)",
+  timerStart: "start",
+  timerStop: "stop",
+  timerExpire: "expired",
+  tunnelEstablished: "established",
+  tunnelModified: "modified",
+  tunnelReleased: "released",
+  tunnelBuffering: "data is buffered",
+  closeStep: "Clear the chosen step",
   noticeStepGone: "The step in the link is no longer on this screen.",
   noticeRevGone:
     "The content version in the link cannot be opened. This page shows the current version.",
@@ -120,10 +154,19 @@ export interface Translation {
   pickText: (text: ContentText) => string;
 }
 
-export function useTranslation(): Translation {
-  const language = usePreferences((state) => state.language);
+function createTranslation(language: Language): Translation {
   return {
     messages: MESSAGES[language],
     pickText: (text) => text[language] ?? text.vi,
   };
+}
+
+/** Each language has one object, so a component can keep what it computed. */
+const TRANSLATIONS: Record<Language, Translation> = {
+  vi: createTranslation("vi"),
+  en: createTranslation("en"),
+};
+
+export function useTranslation(): Translation {
+  return TRANSLATIONS[usePreferences((state) => state.language)];
 }

@@ -1,0 +1,195 @@
+/* Colors and lines of the diagram. The layout gives all places and sizes. */
+.diagram-header,
+.diagram-body {
+  display: block;
+  font-family: system-ui, sans-serif;
+  text-rendering: geometricprecision;
+}
+
+.diagram-header text,
+.diagram-body text {
+  fill: var(--text);
+}
+
+/* An edge in the color of the ground keeps text clear of the lifelines. */
+.diagram-body text {
+  stroke: var(--surface);
+  stroke-linejoin: round;
+  stroke-width: 4px;
+  paint-order: stroke;
+}
+
+.diagram-body .phase ~ text,
+.phase ~ g text {
+  stroke: var(--phase);
+}
+
+.diagram-header .text-group,
+.diagram-header .text-node,
+.diagram-body .text-phase,
+.diagram-body .text-detail {
+  fill: var(--text-muted);
+}
+
+.group {
+  fill: none;
+  stroke: var(--border);
+  stroke-dasharray: 2 3;
+}
+
+.lifeline-box {
+  fill: var(--surface);
+  stroke: var(--neutral);
+  stroke-width: 1.5;
+}
+
+.lifeline {
+  stroke: var(--no-packet);
+  stroke-width: 1;
+}
+
+.phase {
+  fill: var(--phase);
+}
+
+/* The color of a step. Its line, its arrow head and its symbol use it. */
+.diagram-step {
+  color: var(--neutral);
+}
+
+.diagram-step a {
+  color: inherit;
+}
+
+[data-state="BOUND"],
+[data-state="BOUND_MULTI"] {
+  color: var(--packet);
+}
+
+[data-state="CIPHERED"] {
+  color: var(--packet-unreadable);
+}
+
+[data-state="NO_PACKET"] {
+  color: var(--no-packet);
+}
+
+.step-area {
+  fill: transparent;
+}
+
+.diagram-step[data-selected] .step-area {
+  fill: var(--selected);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.diagram-step[data-selected] text {
+  stroke: var(--selected);
+}
+
+.diagram-step a:focus-visible {
+  outline: none;
+}
+
+.diagram-step a:focus-visible .step-area {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.diagram-step a:hover .text-message,
+.diagram-step a:hover .text-box {
+  text-decoration: underline;
+}
+
+.arrow {
+  stroke: currentcolor;
+  stroke-width: 1.5;
+}
+
+.diagram-step[data-state^="BOUND"] .arrow,
+.diagram-step[data-state="CIPHERED"] .arrow {
+  stroke-width: 2.5;
+}
+
+.diagram-step[data-state="NO_PACKET"] .arrow {
+  stroke-dasharray: 6 4;
+}
+
+.arrow-head,
+.arrow-stop,
+.symbol-fill {
+  fill: currentcolor;
+}
+
+.symbol-line {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+}
+
+.symbol-count,
+.diagram-body .symbol-count {
+  fill: var(--surface);
+  stroke: none;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.partial-mark {
+  fill: var(--notice);
+  stroke: var(--notice-border);
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.action,
+.state {
+  fill: var(--surface);
+  stroke: var(--neutral);
+}
+
+.note {
+  fill: var(--notice);
+  stroke: var(--notice-border);
+}
+
+.diagram-body .action ~ text,
+.diagram-body .state ~ text,
+.diagram-body .note ~ text {
+  stroke: none;
+}
+
+.timer {
+  fill: var(--surface);
+  stroke: currentcolor;
+  stroke-width: 1.5;
+}
+
+.timer path {
+  fill: none;
+}
+
+.timer[data-event="expire"] circle {
+  fill: currentcolor;
+}
+
+.timer[data-event="expire"] path {
+  stroke: var(--surface);
+}
+
+.tunnel {
+  fill: var(--selected);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.tunnel[data-event="released"] {
+  fill: none;
+  stroke: var(--no-packet);
+  stroke-dasharray: 6 4;
+}
+
+.tunnel .tunnel-end {
+  stroke-width: 5;
+}

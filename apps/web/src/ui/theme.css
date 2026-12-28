@@ -11,6 +11,11 @@
   --selected: light-dark(#e3f0fb, #1d3448);
   --notice: light-dark(#fff4d6, #3d3213);
   --notice-border: light-dark(#b37a00, #d9a520);
+  --packet: light-dark(#0b5fa5, #7cc0f5);
+  --packet-unreadable: light-dark(#8a4600, #f0a04b);
+  --no-packet: light-dark(#6b7785, #8b99a7);
+  --neutral: light-dark(#3b4753, #c3ced9);
+  --phase: light-dark(#eaf0f6, #1a2530);
   --state-off: light-dark(#6b7785, #8b99a7);
   --state-connected: light-dark(#0f7b4f, #4cc38a);
   --state-idle: light-dark(#a35200, #f0a04b);
@@ -23,4 +28,20 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
+}
+
+[data-color="state-off"] {
+  color: var(--state-off);
+}
+
+[data-color="state-connected"] {
+  color: var(--state-connected);
+}
+
+[data-color="state-idle"] {
+  color: var(--state-idle);
+}
+
+[data-color="state-inactive"] {
+  color: var(--state-inactive);
 }
