@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Kiến trúc mã nguồn |
-| Version | 1.7 |
+| Version | 1.8 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -38,6 +38,7 @@
 | 1.5 | 2026-12-28 | Author Agent (Claude) | Port thứ mười lăm và mười sáu, `ForMergingCaptures` và `ForDecodingProbeFrames`, ở Bảng B4-2 | ADR-PSIM-007 | Platform Architect (Hoan) |
 | 1.6 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-006 | Platform Architect (Hoan) |
 | 1.7 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-002 | Platform Architect (Hoan) |
+| 1.8 | 2026-12-28 | Author Agent (Claude) | Port thứ mười bảy, `ForStoringUploads`, ở Bảng B4-2; Hình B4-3 dùng Caddy; mục B.4.5 thêm cách xử lý worker dừng giữa chừng | ADR-PSIM-009 | Platform Architect (Hoan) |
 
 ---
 ## B.4 Kiến trúc mã nguồn
@@ -145,6 +146,7 @@ Bảng B4-2 liệt kê các outbound port. Cách đọc: cột "Adapter mặc đ
 | `ForStoringTraces` | Lưu và đọc file trace theo `trace_id` | Hệ thống file | Kho S3 tương thích | Chung |
 | `ForStoringKeys` | Lưu và cấp key cho stage Decipher | File mã hoá | Kho bí mật của tổ chức | Chung |
 | `ForStoringArtifacts` | Lưu Evidence Pack và file đã build | Hệ thống file | Kho S3 tương thích | Chung |
+| `ForStoringUploads` | Giữ các phần của một file đang tải lên trong thư mục chờ, và kiểm SHA-256 khi đủ | Hệ thống file | — | `intake` |
 | `ForMergingCaptures` | Kiểm file tải lên, lọc user plane, gộp file, và đọc dãy gói để tính `trace_id` | capinfos, tshark, mergecap | — | `intake` |
 | `ForDecodingProbeFrames` | Đọc các field mà Probe cần, theo từng frame | tshark | — | `decoding` |
 | `ForDecodingMessageRecords` | Chạy Index pass | tshark | — | `decoding` |
@@ -159,7 +161,7 @@ Bảng B4-2 liệt kê các outbound port. Cách đọc: cột "Adapter mặc đ
 | `ForPublishingEvents` | Đẩy sự kiện tiến độ và sự kiện live | LISTEN và NOTIFY của PostgreSQL | Broker riêng | Chung |
 | `ForReadingTime` | Lấy thời gian | Đồng hồ hệ thống | Đồng hồ giả trong kiểm thử | Chung |
 
-Theo Bảng B4-2, mười sáu port che toàn bộ công nghệ bên ngoài. Port `ForRetrievingContentSources` được thêm ở bản 1.3, theo ADR-PSIM-005. Hai port `ForMergingCaptures` và `ForDecodingProbeFrames` được thêm ở bản 1.5, theo ADR-PSIM-007. Mười ba port còn lại có từ bản đầu. Tên port có dạng `For` cộng động từ dạng V-ing cộng danh từ, theo NC-CUDP-003; Bảng 5 của NC-PSIM-001 nối tên của bản 1.0 với tên mới, và nêu tên của từng adapter. Tên khái niệm như Trace Vault, Key Store và Message Index không đổi. Port `ForReadingTime` có vẻ thừa, nhưng nó làm cho kiểm thử của các luật về timer và timeout chạy được mà không phải chờ.
+Theo Bảng B4-2, mười bảy port che toàn bộ công nghệ bên ngoài. Port `ForRetrievingContentSources` được thêm ở bản 1.3, theo ADR-PSIM-005. Hai port `ForMergingCaptures` và `ForDecodingProbeFrames` được thêm ở bản 1.5, theo ADR-PSIM-007. Port `ForStoringUploads` được thêm ở bản 1.8, theo ADR-PSIM-009. Mười ba port còn lại có từ bản đầu. Tên port có dạng `For` cộng động từ dạng V-ing cộng danh từ, theo NC-CUDP-003; Bảng 5 của NC-PSIM-001 nối tên của bản 1.0 với tên mới, và nêu tên của từng adapter. Tên khái niệm như Trace Vault, Key Store và Message Index không đổi. Port `ForReadingTime` có vẻ thừa, nhưng nó làm cho kiểm thử của các luật về timer và timeout chạy được mà không phải chờ.
 
 Chín port ở cột "Chung" được nhiều context dùng, nên chúng nằm ở `psim_core/ports/`. Nếu đặt chúng trong một context thì context khác phải import context đó, trái với Bảng B4-3. Lý do và các phương án đã xét nằm ở ADR-PSIM-001, điểm P-1.
 
@@ -273,7 +275,7 @@ Hình B4-3 vẽ các container và tiến trình con. Cách đọc: khung là co
 ```mermaid
 flowchart TB
   subgraph PX["proxy"]
-    P1["Caddy hoặc Nginx"]
+    P1["Caddy"]
   end
   subgraph AP["api"]
     A1["Uvicorn chạy FastAPI"]
@@ -333,6 +335,8 @@ Pipeline chạy lâu và gọi nhiều công cụ ngoài, nên lỗi là chuyệ
 | Lỗi dữ liệu cục bộ | Một frame hỏng; một message không giải mã được | Không dừng job; đánh dấu record đó và đi tiếp |
 
 Theo Bảng B4-5, lỗi của một frame không bao giờ làm hỏng cả trace. Trace thật luôn có vài frame hỏng, và kết quả của phần còn lại vẫn có giá trị.
+
+**Worker dừng giữa chừng.** Bảng B4-5 không gồm trường hợp tiến trình `worker` chết khi đang chạy một job. Mỗi phút, worker tìm các job của worker đã mất dấu nhịp và chạy lại từ đầu; làm vậy an toàn nhờ quy tắc idempotency dưới đây. Sau ba lần như thế, job dừng với mã lỗi `worker.stopped`, vì nhiều khả năng chính job làm worker chết. Các job S1 dùng chung một khoá và chạy lần lượt, vì lúc xếp job chưa có `trace_id` để khoá riêng từng trace. Hai điều này được chốt ở ADR-PSIM-009, điểm H-4 và H-6.
 
 **Idempotency.** Mỗi stage nhận một khoá sinh từ đầu vào, theo Bảng C1-1: S3 và S4 dùng `manifest_id`, S5 dùng `correlation_rev`, S6 dùng `detection_rev`. Ba mã đó là hash của chính các đầu vào, theo mục B.5.6, nên cùng đầu vào thì cùng khoá. Kết quả được ghi vào một thư mục tạm, rồi đổi tên thành thư mục đích trong một thao tác. Chạy lại một stage với cùng khoá thì hoặc thấy kết quả đã có và bỏ qua, hoặc ghi lại đúng kết quả đó. Đây là cách hệ thống đạt yêu cầu QR-03.
 

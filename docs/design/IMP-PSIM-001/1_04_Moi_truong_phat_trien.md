@@ -8,9 +8,9 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Môi trường phát triển |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Approved |
-| Date | 2026-12-25 |
+| Date | 2026-12-28 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -25,7 +25,7 @@
 | Depends On | 1_02, 1_03 |
 | Creation Order | 4 of 10 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.1 |
+| Parent Version | 1.8 |
 
 ## Revision History
 
@@ -35,6 +35,7 @@
 | 0.2 | 2026-12-25 | Author Agent (Claude) | Ghim 4.6.11 và danh sách thư viện; `make doctor` kiểm thư viện; thêm §4.5 với Bảng 32 và Hình 14 | D-4; P-05, P-07, P-14 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản khi phê duyệt; nội dung part này không đổi | Owner approval 2026-12-25 | Platform Architect (Hoan) |
 | 1.1 | 2026-12-25 | Author Agent (Claude) | Python 3.14; `test/golden`; địa chỉ repo; tên `prod` | QD-3, QD-4, QD-10 | Platform Architect (Hoan) |
+| 1.2 | 2026-12-28 | Author Agent (Claude) | Hình 5, lời giải thích của nó và dòng `make up`: máy phát triển chạy image và file Compose của `staging` | ADR-PSIM-009 | Platform Architect (Hoan) |
 
 ---
 
@@ -88,10 +89,11 @@ flowchart TB
     UV["uv và Python 3.14<br/>lint, kiểu, test đơn vị"]
     NODE["Node.js 26<br/>Vite, Vitest, Playwright"]
   end
-  subgraph DC["Docker Compose, file compose.dev.yaml"]
-    WKD["worker-dev<br/>Wireshark được pin và nas-decipher"]
-    APID["api, chế độ reload"]
-    WEBD["web, Vite dev server"]
+  WKD["Image worker-dev<br/>Wireshark được pin và nas-decipher<br/>chạy test thành phần và golden"]
+  subgraph DC["Docker Compose, compose.yaml và compose.dev.yaml"]
+    PX["proxy, kèm bản build của web"]
+    APID["api"]
+    WK["worker"]
     PG["postgres 18"]
   end
   subgraph DATA["Thư mục .data, chỉ có trace lab"]
@@ -104,17 +106,20 @@ flowchart TB
   MK --> UV
   MK --> NODE
   MK --> WKD
-  WKD --> PG
-  APID --> PG
+  MK --> DC
   GOLD --> WKD
-  WKD --> V
-  WKD --> E
-  WKD --> P
-  APID --> E
-  WEBD --> P
+  PX --> APID
+  PX --> P
+  APID --> PG
+  APID --> V
+  WK --> PG
+  WK --> V
+  WK --> E
 ```
 
 Theo Hình 5, có hai loại phép thử. Test đơn vị chạy thẳng trên máy bằng uv: nhanh, không cần công cụ ngoài, vì lõi không biết công nghệ. Test thành phần và hồi quy golden chạy trong `worker-dev`. Image này cùng họ với image của CI và của máy chủ, và cả ba lấy bản pin từ `deploy/versions.env`. Đó là nghĩa của "một bản pin, ba nơi dùng".
+
+`make up` chạy đúng các image và file Compose của `staging`; `compose.dev.yaml` chỉ đổi cổng, HTTPS và bộ nhớ. Nhờ vậy lỗi của image lộ ra trên máy phát triển. Muốn trang web tự tải lại khi sửa mã thì dùng `make web-dev`, chạy Vite thẳng trên máy. Điểm này được chốt ở ADR-PSIM-009, điểm H-9.
 
 Thư mục `.data` của dev có cùng bố cục với `/data` của máy chủ ở Hình G2-1 của SAD: `vault`, `keys`, `evidence`, `packs`, `publish`. Nhờ vậy đường dẫn trong mã không đổi giữa `dev` và `prod`.
 
@@ -154,7 +159,7 @@ Bảng 12 liệt kê các lệnh `make`. Cách đọc: cột "Cần" cho biết 
 | `make spec-check` | So file trong kho spec với file khai nguồn, ở Mục 4.5 | Không cần Docker |
 | `make schemas` | Xuất JSON Schema và sinh kiểu TypeScript | Không cần Docker |
 | `make content-build` | Validate và build nội dung | Không cần Docker |
-| `make up`, `make down` | Chạy và dừng cả stack ở chế độ dev | Docker |
+| `make up`, `make down` | Chạy và dừng cả stack, với image của `staging` | Docker |
 | `make e2e` | Playwright trên stack đang chạy | Docker |
 | `make images`, `make bundle` | Build image và gói phát hành, ở Mục 6 và Mục 7 | Docker |
 

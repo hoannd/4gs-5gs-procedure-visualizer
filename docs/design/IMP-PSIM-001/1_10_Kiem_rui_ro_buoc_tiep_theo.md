@@ -8,9 +8,9 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Vòng kiểm, rủi ro và bước tiếp theo |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Approved |
-| Date | 2026-12-25 |
+| Date | 2026-12-28 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -25,7 +25,7 @@
 | Depends On | Các part từ 1_01 đến 1_09 |
 | Creation Order | 9 of 10 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.1 |
+| Parent Version | 1.8 |
 
 ## Revision History
 
@@ -35,6 +35,7 @@
 | 0.2 | 2026-12-25 | Author Agent (Claude) | Bảng 31 có trạng thái, thêm I-15 và I-16; RP-10; thêm Bảng 34; cập nhật các bước tiếp theo và nguồn | D-1, D-4, D-5; P-12, P-14, P-15 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Bảng 31: đóng mười một điểm còn mở; sửa Mục 12 và câu kết theo trạng thái mới | Owner approval 2026-12-25 | Platform Architect (Hoan) |
 | 1.1 | 2026-12-25 | Author Agent (Claude) | Bảng 31: đóng phần CI của I-7; lời giao việc R0-01 và đường dẫn theo thư mục mới | QD-8, QD-10, QD-12 | Platform Architect (Hoan) |
+| 1.2 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-009 | Platform Architect (Hoan) |
 
 ---
 
