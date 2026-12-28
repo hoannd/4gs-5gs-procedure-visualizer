@@ -200,6 +200,7 @@ jobs:
       - run: make trace-check
       - run: uv sync --locked
       - run: make test-component
+      - run: make test-golden
 
   build-psim-api:
     name: build-psim-api
