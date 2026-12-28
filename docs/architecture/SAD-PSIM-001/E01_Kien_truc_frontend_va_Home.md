@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Kiến trúc frontend và Home |
-| Version | 1.5 |
+| Version | 1.6 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -36,6 +36,7 @@
 | 1.3 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-005 | Platform Architect (Hoan) |
 | 1.4 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-004 | Platform Architect (Hoan) |
 | 1.5 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-007 | Platform Architect (Hoan) |
+| 1.6 | 2026-12-28 | Author Agent (Claude) | Mục E.1.6: tên file cấu hình là `config.json`, và trường `static_root` | ADR-PSIM-006 | Platform Architect (Hoan) |
 
 ---
 ## E.1 Kiến trúc frontend
@@ -264,7 +265,7 @@ Tên message, tên IE, tên giao diện và tên node không được dịch. Ch
 
 Cùng một bản build chạy ở hai chế độ đầu của Bảng B3-3. Mục này nêu cách ứng dụng biết mình đang ở chế độ nào, và mỗi chế độ có gì.
 
-Ứng dụng đọc một file cấu hình nhỏ khi khởi động, đặt cạnh trang gốc. File này ghi địa chỉ của static root, địa chỉ của API nếu có, và địa chỉ của dịch vụ đăng nhập nếu có. Đổi chế độ là đổi file này; không cần build lại. Hình E1-3 vẽ việc khởi động. Cách đọc: đi từ trên xuống.
+Ứng dụng đọc một file cấu hình nhỏ khi khởi động, đặt cạnh trang gốc. File này ghi địa chỉ của static root, địa chỉ của API nếu có, và địa chỉ của dịch vụ đăng nhập nếu có. Đổi chế độ là đổi file này; không cần build lại. Tên file là `config.json`. Trường `static_root` là địa chỉ của static root; một địa chỉ tương đối được tính từ trang gốc. Hai trường cho API và đăng nhập được thêm khi có API, theo ADR-PSIM-006. Hình E1-3 vẽ việc khởi động. Cách đọc: đi từ trên xuống.
 
 **Hình E1-3 – Khởi động và chọn chế độ**
 

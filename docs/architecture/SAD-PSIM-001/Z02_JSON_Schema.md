@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — JSON Schema |
-| Version | 1.5 |
+| Version | 1.6 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -36,6 +36,7 @@
 | 1.3 | 2026-12-28 | Author Agent (Claude) | Step của Z.2.1 không nhận trường lạ, thêm `carries_over`; `pack_yaml` và `interfaces_yaml` ở Z.2.10; mục Z.2.12 với hai lược đồ thêm | ADR-PSIM-005 | Platform Architect (Hoan) |
 | 1.4 | 2026-12-28 | Author Agent (Claude) | Định nghĩa `decipher_report` ở mục Z.2.8 | ADR-PSIM-004 | Platform Architect (Hoan) |
 | 1.5 | 2026-12-28 | Author Agent (Claude) | Mục Z.2.10: hợp đồng của `probe.yaml` | ADR-PSIM-007 | Platform Architect (Hoan) |
+| 1.6 | 2026-12-28 | Author Agent (Claude) | Bảng Z2-1 và Bảng Z2-9: định nghĩa `current_json` của file `current.json` | ADR-PSIM-006 | Platform Architect (Hoan) |
 
 ---
 ## Z.2 JSON Schema
@@ -72,7 +73,7 @@ Bảng Z2-1 liệt kê mười lăm lược đồ. Cách đọc: cột "Viết b
 | Z.2.9 | Failure signature | `content/signatures/**/*.failures.yaml` | Content Author | Stage S6 |
 | Z.2.10 | File dùng chung của nội dung | `lifelines.yaml`, `topology-4g.yaml`, `topology-5g.yaml`, `story.yaml`, `states.yaml`, `verification.yaml`, `pack.yaml`, `interfaces.yaml` | Content Author; lệnh `psim scenario verify` với `verification.yaml` | Lệnh build; CI |
 | Z.2.12 | Nguồn spec | `content/spec-catalog/sources.yaml` | Content Author | `make spec-check`; lệnh build |
-| Z.2.12 | Nội dung đã build | `scenario/<content_rev>/`, và `spec/<content_rev>/index.json` | Lệnh build | Frontend |
+| Z.2.12 | Nội dung đã build | `scenario/<content_rev>/`, `spec/<content_rev>/index.json`, và `current.json` | Lệnh build; bước xuất bản với `current.json` | Frontend |
 
 Theo Bảng Z2-1, mỗi file có đúng một bên viết. Đây là hệ quả của việc pipeline chia thành stage có hợp đồng, ở Bảng C1-1. Từ dòng Topology Map đến dòng Z.2.10 là phần thêm ở bản 0.2: ba loại file cấu hình của pipeline, bốn bản ghi do máy viết, và các file do Content Author viết. Hai dòng Z.2.12 được thêm ở bản 1.3.
 
@@ -2001,15 +2002,16 @@ properties:
 
 Có ba điều lược đồ này không kiểm được, và mã kiểm: một file không được liệt kê hai lần; mọi file của một tài liệu có cùng phiên bản; đường dẫn không ra ngoài thư mục spec.
 
-**Nội dung đã build.** Lược đồ này nằm ở file `schemas/built-content-1.json` của repo, do lệnh `make schemas` xuất từ mô hình. Nó không được chép vào đây, vì phần lớn trùng với mục Z.2.1. Bảng Z2-9 nêu ba định nghĩa của nó. Cách đọc: cột cuối là phần khác với file mà người soạn viết.
+**Nội dung đã build.** Lược đồ này nằm ở file `schemas/built-content-1.json` của repo, do lệnh `make schemas` xuất từ mô hình. Nó không được chép vào đây, vì phần lớn trùng với mục Z.2.1. Bảng Z2-9 nêu bốn định nghĩa của nó. Cách đọc: cột cuối là phần khác với file mà người soạn viết.
 
-**Bảng Z2-9 – Ba định nghĩa của lược đồ nội dung đã build**
+**Bảng Z2-9 – Bốn định nghĩa của lược đồ nội dung đã build**
 
 | Định nghĩa | File | Khác với file nguồn |
 |---|---|---|
 | `variant_json` | `scenario/<content_rev>/<gen>/<variant>.json` | Có `schema_version` và `content_rev`; mỗi lifeline mang sẵn nhãn, loại và nhóm; mọi `text` là một bảng theo mã ngôn ngữ |
 | `scenario_index_json` | `scenario/<content_rev>/index.json` | Gộp story, topology, trạng thái và danh sách biến thể cho Home. Phần story và trạng thái là `null` khi nội dung chưa có |
 | `spec_index_json` | `spec/<content_rev>/index.json` | Danh sách Spec Entry, kèm cờ `reviewed` |
+| `current_json` | `current.json` | Không có file nguồn; bước xuất bản ghi nó sau cùng, theo Hình B7-2. Bốn trường: `schema_version`; `content_rev`; `evidence_version`, chép từ `version` của `evidence/index.json`; `min_app_version`, dạng `x.y.z` |
 
 Theo Bảng Z2-9, frontend đọc một biến thể mà không phải nạp thêm file nào khác, đúng như mục D.1.7 yêu cầu.
 

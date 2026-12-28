@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Hợp đồng API và định dạng |
-| Version | 1.5 |
+| Version | 1.6 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -36,6 +36,7 @@
 | 1.3 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-005 | Platform Architect (Hoan) |
 | 1.4 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-004 | Platform Architect (Hoan) |
 | 1.5 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-007 | Platform Architect (Hoan) |
+| 1.6 | 2026-12-28 | Author Agent (Claude) | Bảng B7-2: `current.json` có lược đồ ở mục Z.2.12 | ADR-PSIM-006 | Platform Architect (Hoan) |
 
 ---
 ## B.7 Hợp đồng API và định dạng trao đổi
@@ -110,7 +111,7 @@ Bảng B7-2 liệt kê các file mà Viewer đọc. Cách đọc: đường dẫ
 
 | Đường dẫn | Nội dung | Đổi khi | Lược đồ |
 |---|---|---|---|
-| `current.json` | `content_rev` hiện hành; phiên bản của chỉ mục evidence; phiên bản ứng dụng tối thiểu | Mỗi lần xuất bản | — |
+| `current.json` | `content_rev` hiện hành; phiên bản của chỉ mục evidence; phiên bản ứng dụng tối thiểu | Mỗi lần xuất bản | Z.2.12 |
 | `scenario/REV/index.json` | Story, case, danh sách biến thể, topology, trạng thái và màu | Không bao giờ | Z.2.1 |
 | `scenario/REV/<gen>/<id>.json` | Một biến thể: màn hình, lifeline, bước | Không bao giờ | Z.2.1 |
 | `spec/REV/<spec_key>.json` | Một Spec Entry | Không bao giờ | Z.2.6 |

@@ -3,18 +3,20 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-006 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-28 |
 | Work package | R0-12 (`PSIM-21`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan) |
+| Approver | Platform Architect (Hoan), duyệt cả sáu điểm ngày 2026-12-28 |
+| Bản vá của SAD | SAD-PSIM-001 bản 1.6 |
+| Bản vá của quy ước | NC-PSIM-001 bản 1.1; EXC-012 |
 
 ## 1. Bối cảnh
 
-R0-12 viết khung của `apps/web` theo chương E.1 và mục B.7 của SAD-PSIM-001 bản 1.3. Khi viết mã, có sáu điểm mà SAD hoặc NC-PSIM-001 chưa nêu. Tài liệu này ghi sáu điểm đó, để Owner duyệt hoặc đổi từng điểm.
+R0-12 viết khung của `apps/web` theo chương E.1 và mục B.7 của SAD-PSIM-001 bản 1.3. Khi viết mã, có sáu điểm mà SAD hoặc NC-PSIM-001 chưa nêu. Tài liệu này ghi sáu điểm đó, cách mã đang làm, và lý do. Owner đã duyệt cả sáu điểm ngày 2026-12-28.
 
-Cách tìm ra sáu điểm: tôi viết mã theo đúng chữ của SAD, và ghi lại mỗi chỗ phải chọn. Quy ước TypeScript không nằm trong số đó: NC-PSIM-001 bản 1.0 đã có Appendix A với quy tắc TS-1 đến TS-12, và Owner đã duyệt.
+Cách tìm ra sáu điểm: tôi viết mã theo đúng chữ của SAD, và ghi lại mỗi chỗ phải chọn. Cột "Tài liệu nói" ở Bảng 1 trích các bản trước khi được vá. Quy ước TypeScript không nằm trong số đó: NC-PSIM-001 bản 1.0 đã có Appendix A với quy tắc TS-1 đến TS-12, và Owner đã duyệt.
 
 Hình 1 vẽ đường đi của dữ liệu trong khung này. Cách đọc: đi từ trái sang phải; mã trên mũi tên là điểm ở Bảng 1.
 
@@ -34,11 +36,11 @@ flowchart LR
 
 Hình 1 cho thấy trang chỉ đọc file tĩnh. Không có API nào trong đường đi này.
 
-## 2. Quyết định đề xuất
+## 2. Quyết định
 
-Bảng 1 nêu sáu điểm. Cách đọc: cột "Tài liệu nói" là chữ hiện có; cột "Mã đang làm" là đề xuất; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu sáu điểm. Cách đọc: cột "Tài liệu nói" là chữ hiện có; cột "Mã đang làm" là quyết định; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Sáu điểm cần duyệt**
+**Bảng 1 - Sáu điểm đã duyệt**
 
 | Mã | Tài liệu nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
@@ -49,7 +51,7 @@ Bảng 1 nêu sáu điểm. Cách đọc: cột "Tài liệu nói" là chữ hi�
 | W-5 | Bảng B6-2: TypeScript lấy bản stable khi khởi tạo. Bản đó là 7.1.2 | Ghim TypeScript 6.0.3. `typescript-eslint` 8.77.0 chỉ nhận bản dưới 6.1.0, và TS-2, TS-8, TS-9 cần công cụ này | Dễ; nâng khi `typescript-eslint` nhận bản 7 |
 | W-6 | Bảng 8 của NC-PSIM-001 là danh sách đóng của tên job CI, theo EXC-012. Chưa có job cho Vitest | Thêm job `test-unit-web`, cùng dạng với `test-unit-tools`. Job chạy `make web-check` | Dễ |
 
-Theo Bảng 1, không điểm nào khó đổi. W-1 đáng đọc kỹ nhất, vì R0-11 sẽ ghi file theo lược đồ đó. Nếu được duyệt, W-1 sửa Bảng B7-2 và mục Z.2.12 của SAD, W-4 sửa mục E.1.6, W-5 sửa Bảng B6-2, còn W-6 sửa Bảng 8 của NC-PSIM-001 và dòng Place của EXC-012.
+Theo Bảng 1, không điểm nào khó đổi. W-1 đáng đọc kỹ nhất, vì R0-11 sẽ ghi file theo lược đồ đó. Các bản vá nằm ở bốn chỗ: W-1 sửa Bảng B7-2 và mục Z.2.12 của SAD, W-4 sửa mục E.1.6, W-5 sửa Bảng B6-2, còn W-6 sửa Bảng 8 của NC-PSIM-001 và dòng Place của EXC-012.
 
 ## 3. Các phương án khác
 
@@ -73,4 +75,4 @@ Dữ liệu đang hiện là ví dụ 4g/3a ở `test/content/example/`. Số cl
 
 ## 5. Hệ quả
 
-Khi Owner duyệt, ADR này lên bản 1.0, và các bảng nêu ở mục 2 được vá. Khi Owner đổi một điểm, mã của điểm đó được sửa trước khi R0-11 và R0-13 dùng nó.
+Mã của R0-12 không đổi. SAD-PSIM-001 bản 1.6 vá các mục B.6.2, B.7.2, E.1.6 và Z.2.12. NC-PSIM-001 bản 1.1 vá Bảng 8 và Appendix A. R0-11 ghi `current.json` theo lược đồ của W-1.
