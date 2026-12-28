@@ -36,6 +36,7 @@ function ScenarioRoute() {
   const { generation, variantId = "", screenKey = "" } = useParams();
   return isGeneration(generation) ? (
     <ScenarioPage
+      key={`${generation}/${variantId}`}
       generation={generation}
       variantId={variantId}
       screenKey={screenKey}

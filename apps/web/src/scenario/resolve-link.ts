@@ -32,6 +32,8 @@ export interface ScenarioView {
   pack: IndexedPack | null;
   /** The bindings of this screen, by the id of the step, such as `s2`. */
   bindings: ReadonlyMap<string, PackBinding>;
+  /** The node of the trace for each lifeline, such as `enb`: `eNB-A`. */
+  roles: Readonly<Record<string, string>>;
   notices: LinkNotice[];
 }
 
@@ -77,15 +79,18 @@ export async function resolveScenarioLink(
     notices.push(notice);
   }
   const bindings = new Map<string, PackBinding>();
+  let roles: ScenarioView["roles"] = {};
   if (pack) {
+    const document = await source.readBindings(pack.pack_id);
+    roles = document.roles;
     const prefix = `${link.variant}/${screen.key}/`;
-    for (const item of (await source.readBindings(pack.pack_id)).bindings) {
+    for (const item of document.bindings) {
       if (item.step.startsWith(prefix)) {
         bindings.set(item.step.slice(prefix.length), item);
       }
     }
   }
-  return { scenarios, variant, screen, pack, bindings, notices };
+  return { scenarios, variant, screen, pack, bindings, roles, notices };
 }
 
 function findVariant(
