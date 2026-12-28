@@ -15,6 +15,7 @@ Tên và quy ước mã: docs/standards/, file NC-PSIM-001. Chỗ không theo qu
 - `make image-worker-dev` build image có tshark và sharkd của bản pin, khoảng 5 phút lần đầu. `make doctor` cần image này.
 - `make field-check`: so tshark của bản pin với SAD. `ARGS="<giao thức hoặc field>"` in riêng phần đó.
 - `make trace-check`: so trace lab với phiếu và bảng kiểm, cần image như trên.
+- `make large-trace`: tạo trace 1 GB để đo ở `.data/large-trace/`, ngoài Git, và so mã băm. `SIZE_MB=20` cho file nhỏ hơn.
 - `make check`: format, lint, kiểu, luật import, test đơn vị. Chạy trước khi báo xong.
 - Lệnh chưa có thì báo lỗi kèm mã work package sẽ tạo ra nó. `make help` liệt kê lệnh đã có.
 - `make test-database`: migration, catalog và hàng đợi job trên PostgreSQL, cần Docker. `make schemas`: sinh lại `schemas/` từ model.
