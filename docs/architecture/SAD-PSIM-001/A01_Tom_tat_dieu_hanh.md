@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Tóm tắt điều hành |
-| Version | 1.6 |
+| Version | 1.7 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -39,13 +39,14 @@ Bảng dưới đây là bản ghi của cả bộ tài liệu SAD-PSIM-001, vì
 | 1.4 | 2026-12-28 | Author Agent (Claude) | **Bản vá theo ADR-PSIM-004.** Lớp `psim_core.pipeline` và dấu hiệu stage đã xong (B04); `decipher-report.json` (B05, C01, Z02); nội dung của `run.json` và đầu vào của `psim decipher` (C01); hai biến môi trường (G02) | ADR-PSIM-004 | Platform Architect (Hoan) |
 | 1.5 | 2026-12-28 | Author Agent (Claude) | **Bản vá theo ADR-PSIM-007.** Hai port cho S1 và S2 (B04); nơi lưu báo cáo của S1 và S2, và `probe.yaml` trong `adapter_rev` (B05); khoá cache của S1 và S2, S3 đọc báo cáo Probe, bước kiểm 4 chuyển sang S2 (C01); hợp đồng của `probe.yaml` (Z02) | ADR-PSIM-007 | Platform Architect (Hoan) |
 | 1.6 | 2026-12-28 | Author Agent (Claude) | **Bản vá theo ADR-PSIM-006.** TypeScript ở dòng 6.0.x (B06); lược đồ của `current.json` (B07, Z02); file cấu hình `config.json` của ứng dụng web (E01) | ADR-PSIM-006 | Platform Architect (Hoan) |
+| 1.7 | 2026-12-28 | Author Agent (Claude) | **Bản vá theo ADR-PSIM-002.** Bật `nas-5gs.null_decipher` kèm một luật cho adapter và Detail pass (A04, C01, C03a, C04); giá trị của `gtp.dissect_tpdu_as` và số đo của `-2` (C04); 325 tên field và hai tên hiển thị (Z01); ba mã băm của ví dụ được tính lại (B05, C01, C05, C11, E07, Z02) | ADR-PSIM-002 | Platform Architect (Hoan) |
 
 ---
 ## A.1 Tóm tắt điều hành
 
 Chương này tóm tắt cả bộ tài liệu SAD-PSIM-001 trong vài trang. Nó được viết sau cùng, khi 49 part kia đã có, nên mọi con số ở đây được lấy từ chính các part đó. Người chỉ đọc một chương thì đọc chương này; người sắp đọc cả bộ thì dùng mục A.1.5 để chọn đường đọc.
 
-Về trạng thái: **Anh đã duyệt toàn bộ nội dung của bộ tài liệu ngày 2026-12-25**, nên bản 1.0 ở trạng thái Approved. Bản 1.1 chỉ đổi tên và phiên bản theo NC-PSIM-001, không đổi thiết kế; Anh đã duyệt bản này cùng ngày. Bản 1.2 đưa tám điểm của ADR-PSIM-001, mà Anh đã duyệt ngày 2026-12-25, vào bốn part B04, B05, B06 và C01. Bản 1.3 đưa mười điểm của ADR-PSIM-005, mà Anh đã duyệt ngày 2026-12-28, vào năm part B04, D01, D05, D06 và Z02. Bản 1.4 đưa sáu điểm của ADR-PSIM-004, mà Anh đã duyệt cùng ngày, vào năm part B04, B05, C01, G02 và Z02. Bản 1.5 đưa tám điểm của ADR-PSIM-007, mà Anh đã duyệt cùng ngày, vào bốn part B04, B05, C01 và Z02. Bản 1.6 đưa sáu điểm của ADR-PSIM-006, mà Anh đã duyệt cùng ngày, vào bốn part B06, B07, E01 và Z02. Trước đó Anh đã chốt mười hai câu trả lời Q1 đến Q12, mười điểm X-1 đến X-10, mục lục, kế hoạch 50 part, và bảy quyết định D-1 đến D-7 của báo cáo review REV-PSIM-001. Lần duyệt này không đóng ba danh sách của chương G.5: điểm mở OP, quyết định PD và đầu vào OW. Mục A.2.4 nêu cách đọc nhãn **Đề xuất — chờ duyệt** còn lại trong thân tài liệu.
+Về trạng thái: **Anh đã duyệt toàn bộ nội dung của bộ tài liệu ngày 2026-12-25**, nên bản 1.0 ở trạng thái Approved. Bản 1.1 chỉ đổi tên và phiên bản theo NC-PSIM-001, không đổi thiết kế; Anh đã duyệt bản này cùng ngày. Bản 1.2 đưa tám điểm của ADR-PSIM-001, mà Anh đã duyệt ngày 2026-12-25, vào bốn part B04, B05, B06 và C01. Bản 1.3 đưa mười điểm của ADR-PSIM-005, mà Anh đã duyệt ngày 2026-12-28, vào năm part B04, D01, D05, D06 và Z02. Bản 1.4 đưa sáu điểm của ADR-PSIM-004, mà Anh đã duyệt cùng ngày, vào năm part B04, B05, C01, G02 và Z02. Bản 1.5 đưa tám điểm của ADR-PSIM-007, mà Anh đã duyệt cùng ngày, vào bốn part B04, B05, C01 và Z02. Bản 1.6 đưa sáu điểm của ADR-PSIM-006, mà Anh đã duyệt cùng ngày, vào bốn part B06, B07, E01 và Z02. Bản 1.7 đưa các đề xuất của ADR-PSIM-002, mà Anh đã duyệt cùng ngày, vào năm part A04, C01, C03a, C04 và Z01; sáu part khác chỉ đổi theo: một dòng thuật ngữ ở A02 và mã băm của ví dụ. Trước đó Anh đã chốt mười hai câu trả lời Q1 đến Q12, mười điểm X-1 đến X-10, mục lục, kế hoạch 50 part, và bảy quyết định D-1 đến D-7 của báo cáo review REV-PSIM-001. Lần duyệt này không đóng ba danh sách của chương G.5: điểm mở OP, quyết định PD và đầu vào OW. Mục A.2.4 nêu cách đọc nhãn **Đề xuất — chờ duyệt** còn lại trong thân tài liệu.
 
 **Bản 0.2 đổi gì.** Bản này vá năm lỗi mà báo cáo review tìm thấy trong hợp đồng dữ liệu, theo quyết định D-2. Nó không đổi kiến trúc, phạm vi hay mục lục. Bảng A1-5 tóm tắt. Cách đọc: cột "Lỗi" dùng mã của báo cáo review; cột cuối là nơi đọc chi tiết.
 

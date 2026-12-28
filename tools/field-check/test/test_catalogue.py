@@ -67,7 +67,6 @@ def test_given_the_sad_when_read_then_whole_catalogue() -> None:
         encoding="utf-8"
     )
 
-    # The SAD says 322: it does not count the three names that start with "_ws".
     assert len({field.name for field in list_fields(fields_part)}) == 325
     assert Code("s1ap.procedureCode", 9, "id-InitialContextSetup") in (
         list_codes(fields_part)

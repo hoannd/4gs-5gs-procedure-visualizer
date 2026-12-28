@@ -8,7 +8,8 @@ user_plane:
   name: drop-gpdu-keep-end-marker
   drop: gtp.message == 255
 
-# The values of table C4-2 that have an effect on the report.
+# The preferences that have an effect on the report. S2 reads the trace before
+# the stage Decipher, so both null_decipher values are off (C.4.2).
 preferences:
   nas-eps.null_decipher: "FALSE"
   nas-5gs.null_decipher: "FALSE"

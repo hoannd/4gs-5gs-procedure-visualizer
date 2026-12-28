@@ -57,10 +57,10 @@ PACK = {
     "schema_version": 1,
     "pack_id": "ep-3f9a0c11d2e7-1",
     "variant": "4g/3a",
-    "instance_id": "pi-4321f0659171-3",
+    "instance_id": "pi-836107c15578-3",
     "outcome": "success::normal",
     "content_rev": "c0ffee1",
-    "manifest_id": "mf-dffc48baa107",
+    "manifest_id": "mf-a367cd6467a8",
     "trace_id12": "3f9a0c11d2e7",
     "trace_class": "lab",
     "privacy_profile": "pseudonymized",
@@ -114,7 +114,7 @@ INDEX = {
 }
 RUN = {
     "schema_version": 1,
-    "manifest_id": "mf-dffc48baa107",
+    "manifest_id": "mf-a367cd6467a8",
     "created_at": "2026-12-01T08:00:00.5+07:00",
     "image": f"psim-worker@sha256:{HASH}",
     "stage_seconds": {"index": 12.5},

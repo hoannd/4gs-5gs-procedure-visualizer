@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — JSON Schema |
-| Version | 1.6 |
+| Version | 1.7 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -37,6 +37,7 @@
 | 1.4 | 2026-12-28 | Author Agent (Claude) | Định nghĩa `decipher_report` ở mục Z.2.8 | ADR-PSIM-004 | Platform Architect (Hoan) |
 | 1.5 | 2026-12-28 | Author Agent (Claude) | Mục Z.2.10: hợp đồng của `probe.yaml` | ADR-PSIM-007 | Platform Architect (Hoan) |
 | 1.6 | 2026-12-28 | Author Agent (Claude) | Bảng Z2-1 và Bảng Z2-9: định nghĩa `current_json` của file `current.json` | ADR-PSIM-006 | Platform Architect (Hoan) |
+| 1.7 | 2026-12-28 | Author Agent (Claude) | Ba mã băm của ví dụ được tính lại theo mục C.1.4 | ADR-PSIM-002 | Platform Architect (Hoan) |
 
 ---
 ## Z.2 JSON Schema
@@ -1380,9 +1381,9 @@ Ví dụ của `correlation.json`, cho manifest ở mục C.1.4:
 ```json
 {
   "schema_version": 1,
-  "correlation_rev": "cr-10c488635954",
+  "correlation_rev": "cr-88b53325b9e3",
   "inputs": {
-    "manifest_id": "mf-dffc48baa107",
+    "manifest_id": "mf-a367cd6467a8",
     "link_rules_rev": "34008f5ecc0e",
     "engine_rev": 1,
     "manual_links": []
@@ -1400,9 +1401,9 @@ Và `detection.json` của lần phát hiện chạy trên kết quả đó:
 ```json
 {
   "schema_version": 1,
-  "detection_rev": "dt-4321f0659171",
+  "detection_rev": "dt-836107c15578",
   "inputs": {
-    "correlation_rev": "cr-10c488635954",
+    "correlation_rev": "cr-88b53325b9e3",
     "signature_rev": "86e6b1399f29",
     "engine_rev": 1,
     "overrides": {}
