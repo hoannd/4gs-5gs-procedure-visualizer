@@ -8,9 +8,9 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Cấu trúc monorepo |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Approved |
-| Date | 2026-12-25 |
+| Date | 2026-12-28 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -25,7 +25,7 @@
 | Depends On | 1_01 |
 | Creation Order | 2 of 10 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.1 |
+| Parent Version | 1.8 |
 
 ## Revision History
 
@@ -35,6 +35,7 @@
 | 0.2 | 2026-12-25 | Author Agent (Claude) | Ghi các điểm đã chốt; chuyển profile của Wireshark; `STATUS.md` tạo ở R0-01; `schemas/` là 13 lược đồ | D-1; P-03, P-07, P-16 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản khi phê duyệt; nội dung part này không đổi | Owner approval 2026-12-25 | Platform Architect (Hoan) |
 | 1.1 | 2026-12-25 | Author Agent (Claude) | Cây thư mục: `test/`, `deploy/images/`, các thư mục con của `docs/`, `.github/`; nhánh và commit theo NC-CUDP-009 | QD-4, QD-6, QD-7, QD-10, QD-12 | Platform Architect (Hoan) |
+| 1.2 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-009 | Platform Architect (Hoan) |
 
 ---
 

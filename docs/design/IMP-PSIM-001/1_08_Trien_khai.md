@@ -8,9 +8,9 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Triển khai ứng dụng |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Approved |
-| Date | 2026-12-25 |
+| Date | 2026-12-28 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -25,7 +25,7 @@
 | Depends On | 1_06 |
 | Creation Order | 7 of 10 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.1 |
+| Parent Version | 1.8 |
 
 ## Revision History
 
@@ -35,6 +35,7 @@
 | 0.2 | 2026-12-25 | Author Agent (Claude) | R1 có sao lưu và duyệt mức tối thiểu; giới hạn của R1 về key; `psim mcp` ở container `api` | D-5, D-6; P-10, P-11, P-15 | — |
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản khi phê duyệt; nội dung part này không đổi | Owner approval 2026-12-25 | Platform Architect (Hoan) |
 | 1.1 | 2026-12-25 | Author Agent (Claude) | Tên môi trường `prod`; CI là GitHub Actions; runbook ở `docs/guides/` | QD-8, QD-10, QD-12 | Platform Architect (Hoan) |
+| 1.2 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-009 | Platform Architect (Hoan) |
 
 ---
 

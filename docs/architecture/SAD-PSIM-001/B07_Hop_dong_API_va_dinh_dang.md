@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Hợp đồng API và định dạng |
-| Version | 1.7 |
+| Version | 1.8 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -38,6 +38,7 @@
 | 1.5 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-007 | Platform Architect (Hoan) |
 | 1.6 | 2026-12-28 | Author Agent (Claude) | Bảng B7-2: `current.json` có lược đồ ở mục Z.2.12 | ADR-PSIM-006 | Platform Architect (Hoan) |
 | 1.7 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-002 | Platform Architect (Hoan) |
+| 1.8 | 2026-12-28 | Author Agent (Claude) | Bảng B7-3 thêm `GET /uploads/{id}` và `GET /ready`; năm điểm về thiết kế của các endpoint | ADR-PSIM-009 | Platform Architect (Hoan) |
 
 ---
 ## B.7 Hợp đồng API và định dạng trao đổi
@@ -139,13 +140,14 @@ Bảng B7-3 liệt kê các nhóm endpoint. Cách đọc: đường dẫn tính 
 
 | Nhóm | Endpoint chính | Vai | Ghi chú |
 |---|---|---|---|
-| Tải trace | `POST /uploads`, `PATCH /uploads/{id}`, `POST /traces` | TC | Tải theo từng phần, tiếp tục được sau khi đứt; `POST /traces` gộp các file đã tải và chạy S1 |
+| Tải trace | `POST /uploads`, `PATCH /uploads/{id}`, `GET /uploads/{id}`, `POST /traces` | TC | Tải theo từng phần, tiếp tục được sau khi đứt; `POST /traces` gộp các file đã tải và chạy S1, rồi S2 |
 | Trace | `GET /traces`, `GET /traces/{id}`, `DELETE /traces/{id}` | TC | Xoá là chuyển sang `purged`, theo Hình C1-2 |
 | Topology | `GET` và `PUT /traces/{id}/topology` | TC | Bản nháp do S1 gợi ý, theo Bảng C2-2 |
 | Key | `POST /keys`, `GET /keys`, `DELETE /keys/{id}` | TC | `GET` không bao giờ trả giá trị key |
 | Giải mã | `GET /traces/{id}/probe`, `POST /traces/{id}/manifests`, `GET /manifests/{id}`, `GET /manifests/{id}/report` | TC | `POST` chạy S3 đến S6 và trả một job; `/report` trả Decode Report của mục C.1.4 |
 | Chạy lại | `POST /manifests/{id}/correlations`, `POST /manifests/{id}/detections` | TC | Chạy lại từ S5, hoặc chỉ S6, với luật và signature hiện tại; tạo một lần chạy mới, không ghi đè lần cũ |
-| Job | `GET /jobs/{id}`, `POST /jobs/{id}/cancel` | TC | Trạng thái, stage, tiến độ, lỗi |
+| Job | `GET /jobs/{id}`, `POST /jobs/{id}/cancel` | TC | Trạng thái, stage, tiến độ, kết quả, job kế tiếp, lỗi |
+| Sẵn sàng | `GET /ready` | — | Cho Docker: cơ sở dữ liệu trả lời, thư mục chờ ghi được, có worker còn sống |
 | UE | `GET /manifests/{id}/ues`, `GET /ues/{id}/timeline` | TC, RV | Lọc theo định danh, giao diện, khoảng thời gian |
 | Instance | `GET /manifests/{id}/instances`, `GET /instances/{id}`, `POST /instances` | TC, RV | Lọc theo biến thể, outcome, điểm tin cậy; mặc định là lần phát hiện hiện hành, tham số `detection` chọn lần khác; `POST` tạo instance thủ công |
 | Message | `GET /manifests/{id}/messages/{key}` | TC, RV | Message detail lấy trực tiếp từ sharkd, cho frame chưa bind |
@@ -158,9 +160,11 @@ Bảng B7-3 liệt kê các nhóm endpoint. Cách đọc: đường dẫn tính 
 
 Theo Bảng B7-3, một tập Binding đang được soạn là một tài nguyên riêng, tên `bindingset`. Nó tồn tại từ lúc stage S7 chạy tới lúc thành Evidence Pack. Cách tách này giữ cho pack luôn bất biến: mọi chỉnh sửa diễn ra trên `bindingset`, và pack chỉ được sinh một lần, khi duyệt.
 
-Ba điểm về thiết kế của các endpoint này:
+Năm điểm về thiết kế của các endpoint này:
 
-- **Tải file lớn.** Trace có thể tới hàng gigabyte. Trình duyệt tải theo từng phần; mỗi phần là một `PATCH` với vị trí bắt đầu. Server kiểm hash của cả file khi xong. Nếu kết nối đứt, việc tải tiếp tục từ phần cuối đã nhận.
+- **Tải file lớn.** Trace có thể tới hàng gigabyte. Trình duyệt tải theo từng phần; mỗi phần là một `PATCH` có tối đa 16 MiB, với vị trí bắt đầu ở header `Upload-Offset`. Server kiểm hash của cả file khi xong. Nếu kết nối đứt, trình duyệt hỏi `GET /uploads/{id}` để biết số byte đã nhận, rồi tải tiếp từ đó (ADR-PSIM-009, điểm H-1).
+- **S1 kéo theo S2.** S1 xong thì worker tự xếp S2, và mã của job S2 nằm trong kết quả của job S1. Chuỗi dừng sau S2, vì người dùng phải chọn key và Topology Map cho S3, theo mục E.5.1 (điểm H-5).
+- **Chưa có đăng nhập thì chưa nhận trace thật.** Cho tới khi có đăng nhập của mục G.1.2, `POST /traces` từ chối `trace_class` là `real` với mã 422 (điểm H-7).
 - **Sửa binding bằng thao tác.** `PATCH /bindingsets/{id}` không nhận cả tập binding mới. Nó nhận một danh sách thao tác, ví dụ "gán message 1532.0 cho bước s2". Server áp thao tác, chạy lại thuật toán cho các bước xung quanh như mục C.8.4 đã nêu, và trả về tập binding mới. Cách này cho audit log có nghĩa: mỗi dòng là một việc người dùng đã làm.
 - **Cùng use case với CLI.** Mỗi endpoint tạo job gọi đúng use case mà lệnh `psim` tương ứng gọi, theo Bảng C1-1. Không có logic nào chỉ có ở API hoặc chỉ có ở CLI.
 

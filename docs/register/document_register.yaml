@@ -7,7 +7,7 @@
   document_class: Design
   id_state: Issued
   document_status: Approved
-  current_version: "1.7"
+  current_version: "1.8"
   owner: Platform Architect
   location: docs/architecture/SAD-PSIM-001/
   parts: 50
@@ -21,7 +21,7 @@
   document_class: Plan
   id_state: Issued
   document_status: Approved
-  current_version: "1.1"
+  current_version: "1.2"
   owner: Platform Architect
   location: docs/design/IMP-PSIM-001/
   parts: 10
@@ -198,13 +198,14 @@
   project: PSIM
   title: Khung ứng dụng và staging
   document_class: Design
-  id_state: Reserved
-  document_status: Proposed
-  current_version: "0.1"
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
   owner: Platform Architect
-  location: docs/architecture/ADR-PSIM-009_Application_Frame_And_Staging_v0_1.md
+  location: docs/architecture/ADR-PSIM-009_Application_Frame_And_Staging_v1_0.md
   legacy: false
   reserved_on: 2026-12-28
+  issued_on: 2026-12-28
 - id: ADR-PSIM-010
   type: ADR
   project: PSIM

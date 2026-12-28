@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Triển khai và vận hành |
-| Version | 1.7 |
+| Version | 1.8 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -38,6 +38,7 @@
 | 1.5 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-007 | Platform Architect (Hoan) |
 | 1.6 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-006 | Platform Architect (Hoan) |
 | 1.7 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-002 | Platform Architect (Hoan) |
+| 1.8 | 2026-12-28 | Author Agent (Claude) | Bảng G2-2: image `psim-proxy` và bước `migrate`; Bảng G2-3 thêm sáu tham số | ADR-PSIM-009 | Platform Architect (Hoan) |
 
 ---
 ## G.2 Triển khai và vận hành
@@ -126,14 +127,14 @@ Bảng G2-2 nêu các container. Cách đọc: cột "Gắn" là các thư mục
 
 | Container | Image | Gắn | Kiểm sống | Số bản |
 |---|---|---|---|---|
-| `proxy` | Caddy hoặc Nginx, kèm bản build của frontend | `publish`, chỉ đọc | Yêu cầu HTTP tới trang gốc | 1 |
-| `api` | `psim-api` | `evidence` và `packs`, chỉ đọc; thư mục chờ của `vault`, chỉ ghi; `keys`, chỉ ghi | Endpoint sẵn sàng | 1 |
+| `proxy` | `psim-proxy`: Caddy, kèm bản build của frontend | `publish`, chỉ đọc; chứng chỉ TLS | Cổng của proxy trả lời | 1 |
+| `api` | `psim-api` | `evidence` và `packs`, chỉ đọc; thư mục chờ `vault/incoming`; `keys`, chỉ ghi | Endpoint sẵn sàng | 1 |
 | `worker` | `psim-worker`, có Wireshark được pin | Toàn bộ `/data`; secret của Key Store | Dấu nhịp trong PostgreSQL | 1 trở lên |
 | `postgres` | PostgreSQL 18 | Thư mục dữ liệu của nó | Lệnh kiểm của PostgreSQL | 1 |
 | `keycloak` | Keycloak | Cơ sở dữ liệu riêng trong `postgres` | Endpoint sức khoẻ | 0 hoặc 1 |
 | `capture-agent` | `psim-agent`, chỉ có `dumpcap` | Vùng đệm segment | Báo trạng thái về `api` | 0 trở lên |
 
-Theo Bảng G2-2, có ba image do dự án build: `psim-api`, `psim-worker` và `psim-agent`. Frontend không có container riêng; bản build của nó nằm trong image của `proxy`. Mọi container dùng các biện pháp gia cố của Bảng G1-7.
+Theo Bảng G2-2, có bốn image do dự án build: `psim-api`, `psim-worker`, `psim-proxy` và `psim-agent`. Frontend không có container riêng; bản build của nó nằm trong image của `proxy`. Trước mỗi lần khởi động, một container chạy một lần tên `migrate` dùng image `psim-worker` để chạy lệnh `psim database migrate`; `api` và `worker` chờ nó xong. Máy phát triển dùng đúng các image và file Compose này, với một file phụ chỉ đổi cổng, HTTPS và bộ nhớ (ADR-PSIM-009, điểm H-8 và H-9). Mọi container dùng các biện pháp gia cố của Bảng G1-7.
 
 Đoạn dưới đây minh hoạ phần của `worker` trong file Compose, với các biện pháp đó. Nó là minh hoạ của thiết kế, chưa được chạy; tên của image và của secret là ví dụ.
 
@@ -190,8 +191,13 @@ Bảng G2-3 nêu các tham số chính của file môi trường. Cách đọc: 
 | `PSIM_FOUR_EYES` | `off` | Luật hai người của mục G.1.2. Tắt theo quyết định D-5: chỉ một admin duyệt |
 | `PSIM_UPLOAD_MAX_GB` | 50 | Kích thước tối đa của một lần tải trace; giả định AS-07 coi một trace dài có thể tới vài chục gigabyte |
 | `PSIM_DATABASE_URL` | — | Địa chỉ của PostgreSQL. Lệnh `psim` không có option cho giá trị này, vì option hiện trong danh sách tiến trình |
+| `PSIM_DATABASE_PASSWORD_FILE` | — | Đường dẫn của file secret chứa mật khẩu cơ sở dữ liệu. Mật khẩu không nằm trong `PSIM_DATABASE_URL` |
+| `PSIM_CONTENT_DIR` | Thư mục nội dung trong image | Nơi `worker` đọc luật của các stage |
 | `PSIM_IMAGE` | — | Digest của image đang chạy; được ghi vào `run.json` |
 | `PSIM_WORKER_CONCURRENCY` | Số nhân trừ 2 | Số tiến trình giải mã chạy song song |
+| `PSIM_WORKER_MEMORY` | `24g` | Giới hạn bộ nhớ của `worker` |
+| `PSIM_WORKER_TMP_SIZE` | `2g` | Cỡ của `/tmp` trong `worker`, nơi gộp trace; nằm trong bộ nhớ |
+| `PSIM_UID`, `PSIM_GID` | `10001` | Tài khoản chạy `proxy`, `api`, `worker` và sở hữu thư mục dữ liệu |
 | `PSIM_LIVE_ENABLED` | `off` | Bật chế độ live |
 | `PSIM_MCP_ENABLED` | `off` | Cho phép cấp token MCP |
 | `PSIM_RETENTION_*` | Theo Bảng G2-4 | Các thời hạn giữ |

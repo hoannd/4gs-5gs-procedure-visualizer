@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Technology stack và third party |
-| Version | 1.7 |
+| Version | 1.8 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -38,6 +38,7 @@
 | 1.5 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-007 | Platform Architect (Hoan) |
 | 1.6 | 2026-12-28 | Author Agent (Claude) | Bảng B6-2: TypeScript ở dòng 6.0.x, vì `typescript-eslint` chưa nhận bản 7 | ADR-PSIM-006 | Platform Architect (Hoan) |
 | 1.7 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-002 | Platform Architect (Hoan) |
+| 1.8 | 2026-12-28 | Author Agent (Claude) | Hình B6-1 và Bảng B6-3: proxy là Caddy | ADR-PSIM-009 | Platform Architect (Hoan) |
 
 ---
 ## B.6 Technology stack và third party
@@ -93,7 +94,7 @@ flowchart TB
   end
   subgraph OPS["Hạ tầng"]
     O1["Docker Compose"]
-    O2["Caddy hoặc Nginx"]
+    O2["Caddy"]
     O3["OIDC với Keycloak"]
   end
   UI --> APP
@@ -152,7 +153,7 @@ Bảng B6-3 liệt kê các third party nằm trong sản phẩm. Cách đọc: 
 | FastAPI, Pydantic, SQLAlchemy, Alembic, Typer, Uvicorn | Khung ứng dụng | MIT hoặc BSD | Thấp |
 | React, Vite, React Router, TanStack, Zustand | Khung giao diện | MIT | Thấp |
 | Keycloak | IdP | Apache-2.0 | Thêm một dịch vụ có trạng thái |
-| Caddy hoặc Nginx | Reverse proxy | Apache-2.0 hoặc BSD | Thấp |
+| Caddy | Reverse proxy | Apache-2.0 | Thấp |
 
 Bảng B6-4 liệt kê các bên không nằm trong sản phẩm nhưng dự án phụ thuộc. Cách đọc: cột "Cách dùng" cho biết ranh giới.
 
