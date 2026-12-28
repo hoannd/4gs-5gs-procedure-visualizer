@@ -3,21 +3,21 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-010 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-28 |
 | Work package | R0-08 (`PSIM-16`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
-| Bản vá của SAD | Chưa có. Dự kiến SAD-PSIM-001 bản 1.9, sau khi ADR này được duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả tám điểm ngày 2026-12-28 |
+| Bản vá của SAD | SAD-PSIM-001 bản 1.9 |
 
 ## 1. Bối cảnh
 
-R0-08 viết phần gọi Wireshark của Index pass và Detail pass, theo chương C.4 của SAD-PSIM-001 bản 1.7. Khi viết mã, có tám điểm mà SAD chưa nêu, hoặc nêu theo kết quả của Wireshark 4.2.2 và không đúng trên bản pin 4.6.11. Tài liệu này ghi tám điểm đó và chờ Owner duyệt.
+R0-08 viết phần gọi Wireshark của Index pass và Detail pass, theo chương C.4 của SAD-PSIM-001 bản 1.7. Khi viết mã, có tám điểm mà SAD chưa nêu, hoặc nêu theo kết quả của Wireshark 4.2.2 và không đúng trên bản pin 4.6.11. Tài liệu này ghi tám điểm đó. Owner đã duyệt cả tám điểm ngày 2026-12-28.
 
-Cách tìm ra các điểm: tôi viết mã theo đúng chữ của SAD, chạy trên hai trace 3a bằng tshark và sharkd 4.6.11, và ghi lại mỗi chỗ phải chọn. Mỗi lựa chọn đã có trong mã và có test. Chưa điểm nào được coi là đã chốt.
+Cách tìm ra các điểm: tôi viết mã theo đúng chữ của SAD, chạy trên hai trace 3a bằng tshark và sharkd 4.6.11, và ghi lại mỗi chỗ phải chọn. Mỗi lựa chọn đã có trong mã và có test. Cột "SAD nói" ở Bảng 1 trích bản 1.7, trước khi được vá.
 
-## 2. Đề xuất
+## 2. Quyết định
 
 Hình 1 vẽ hai lượt giải mã. Cách đọc: đi từ trái sang phải; ô bo tròn là file cấu hình trong `content/adapters/`; nhánh "Không" là lượt cấu trúc của mục C.4.5.
 
@@ -40,11 +40,11 @@ flowchart LR
 
 **Hình 1 - Index pass và Detail pass**
 
-Theo Hình 1, hai lượt dùng chung một profile, một file luật và một hàm tách PDU. Nhờ vậy, chỉ số con của Index pass và của Detail pass luôn giống nhau. Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" là chữ hiện có; cột "Đề xuất" là điều mã đang làm; cột cuối cho biết đổi về sau có dễ không.
+Theo Hình 1, hai lượt dùng chung một profile, một file luật và một hàm tách PDU. Nhờ vậy, chỉ số con của Index pass và của Detail pass luôn giống nhau. Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" là chữ hiện có; cột "Mã đang làm" là quyết định; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Tám điểm cần duyệt**
+**Bảng 1 - Tám điểm đã duyệt**
 
-| Mã | SAD nói | Đề xuất | Đổi về sau |
+| Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
 | K-1 | Mục C.4.5: đếm số lần lặp của giao thức trong `frame.protocols` để biết frame có nhiều PDU | Đếm giá trị của field loại message, ví dụ `ngap.procedureCode`. Trên 4.6.11, `frame.protocols` ghi `ngap:ngap` cho một PDU NGAP, nên đếm tên cho kết quả sai | Dễ |
 | K-2 | Tên giao thức và tên field chỉ ở `content/`. Không nêu file nào giữ luật tách PDU | Một file mới, `content/adapters/dissection.yaml`: các giao thức có chỉ số con, field loại message, field của message nằm trong message khác, giá trị header nghĩa là ciphered. `adapter_rev` bao gồm file này | Dễ |
@@ -55,7 +55,7 @@ Theo Hình 1, hai lượt dùng chung một profile, một file luật và một
 | K-7 | ADR-PSIM-004: `psim decipher` đọc khối `inputs` từ file `--inputs` | Lệnh tự lập khối này. `--inputs` chỉ còn dùng để lặp lại một lần chạy cũ. Tuỳ chọn mới `--decode-as` nhận cổng riêng của trace | Dễ |
 | K-8 | PLAN-PSIM-001: Detail pass thuộc R0-08 | R0-08 giao cây field của từng PDU. Lệnh `psim detail` và file message detail chuyển sang R0-09, vì phần đầu của popup lấy từ Message Index | Dễ |
 
-Theo Bảng 1, hai điểm nên đọc kỹ là K-4 và K-5, vì chúng quyết định `sub`, và `sub` là một phần của message key. Sáu điểm còn lại không chạm tới dữ liệu được lưu lâu dài.
+Theo Bảng 1, hai điểm khó đổi nhất là K-4 và K-5, vì chúng quyết định `sub`, và `sub` là một phần của message key. Sáu điểm còn lại không chạm tới dữ liệu được lưu lâu dài.
 
 ## 3. Các phương án khác
 
@@ -73,9 +73,9 @@ Theo Bảng 2, các lựa chọn đều nhằm một mục đích: hai lượt g
 
 ## 4. Kết quả trên trace 3a
 
-Bảng 3 so số PDU với bảng kiểm của R0-04. **Bảng kiểm vẫn là bản nháp, chờ Owner xác nhận.** Cách đọc: mỗi dòng là một giao thức có trong bảng kiểm; "khớp" nghĩa là số frame, số PDU và danh sách frame có nhiều PDU đều bằng nhau. Phép so đọc file gốc, vì S1 đổi số frame.
+Bảng 3 so số PDU với bảng kiểm của R0-04. Khi so, bảng kiểm còn là bản nháp; Owner đã xác nhận nó đúng với hai trace ngày 2026-12-28. Cách đọc: mỗi dòng là một giao thức có trong bảng kiểm; "khớp" nghĩa là số frame, số PDU và danh sách frame có nhiều PDU đều bằng nhau. Phép so đọc file gốc, vì S1 đổi số frame.
 
-**Bảng 3 - Số PDU so với bản nháp của bảng kiểm**
+**Bảng 3 - Số PDU so với bảng kiểm**
 
 | Trace | Giao thức | Frame | PDU có loại message | So với bảng kiểm |
 |---|---|---|---|---|
@@ -109,6 +109,8 @@ Bảng 4 nêu những gì chưa làm. Cách đọc: cột cuối là nơi xử l
 
 Theo Bảng 4, R0-09 có đủ đầu vào để bắt đầu. Giới hạn về container không ảnh hưởng trace lab, nhưng phải xong trước khi giải mã trace có key.
 
-## 6. Hệ quả khi được duyệt
+## 6. Hệ quả
 
-SAD-PSIM-001 bản 1.9 sẽ sửa mục C.4.1, C.4.3, C.4.5, Bảng C4-4 và Bảng C1-3 theo Bảng 1. Mã của R0-08 không đổi nếu cả tám điểm được duyệt. Nếu K-4 hoặc K-5 bị đổi, chỉ file `dissection.yaml` và hàm tách PDU cần sửa, nên cần quyết định trước khi R0-09 ghi kết quả golden.
+Mã của R0-08 không đổi. SAD-PSIM-001 bản 1.9 sửa Bảng B5-8, mục C.1.4, chương C.3b, các mục C.4.1, C.4.2, C.4.3 và C.4.5, Bảng C4-4, Phụ lục Z.1 và mục Z.2.10. K-8 không cần bản vá, vì Bảng 14 của IMP-PSIM-001 đã xếp message detail vào R0-09.
+
+R0-09 có thể ghi kết quả golden theo chỉ số con của K-4 và K-5.

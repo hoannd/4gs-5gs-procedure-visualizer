@@ -9,7 +9,7 @@ Khối dưới đây theo định dạng lõi của PROP-FM-001 §6.2. File này
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Khung quản trị bộ tài liệu |
-| Version | 1.8 |
+| Version | 1.9 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -39,6 +39,7 @@ Khối dưới đây theo định dạng lõi của PROP-FM-001 §6.2. File này
 | 1.6 | 2026-12-28 | Author Agent (Claude) | Thêm dòng ADR-6 vào decision log, dòng 1.6 vào Bảng 0-5; cập nhật Bảng 0-1 và danh mục bảng | ADR-PSIM-006 | Platform Architect (Hoan) |
 | 1.7 | 2026-12-28 | Author Agent (Claude) | Thêm dòng ADR-2 vào decision log, dòng 1.7 vào Bảng 0-5; cập nhật Bảng 0-1 và danh mục bảng | ADR-PSIM-002 | Platform Architect (Hoan) |
 | 1.8 | 2026-12-28 | Author Agent (Claude) | Thêm dòng ADR-9 vào decision log, dòng 1.8 vào Bảng 0-5; cập nhật Bảng 0-1 | ADR-PSIM-009 | Platform Architect (Hoan) |
+| 1.9 | 2026-12-28 | Author Agent (Claude) | Thêm dòng ADR-10 vào decision log, dòng 1.9 vào Bảng 0-5; cập nhật Bảng 0-1 | ADR-PSIM-010 | Platform Architect (Hoan) |
 
 ---
 
@@ -60,8 +61,8 @@ Bảng 0-1 liệt kê các trường và giá trị dùng chung của bộ tài 
 |---|---|---|
 | Document ID | SAD-PSIM-001 | Giống nhau. Anh đã chốt ở X-7 ngày 2026-11-28 |
 | Document Class | Design | Giống nhau |
-| Version | 1.8 | Giống nhau; cả bộ có một phiên bản, theo PROP-FM-001 §7.4 |
-| Status | Approved | Giống nhau; Anh duyệt bản 1.0, bản 1.1 và các thay đổi của bản 1.2 ngày 2026-12-25; các thay đổi của bản 1.3, bản 1.4, bản 1.5, bản 1.6, bản 1.7 và bản 1.8 ngày 2026-12-28 |
+| Version | 1.9 | Giống nhau; cả bộ có một phiên bản, theo PROP-FM-001 §7.4 |
+| Status | Approved | Giống nhau; Anh duyệt bản 1.0, bản 1.1 và các thay đổi của bản 1.2 ngày 2026-12-25; các thay đổi của bản 1.3, bản 1.4, bản 1.5, bản 1.6, bản 1.7, bản 1.8 và bản 1.9 ngày 2026-12-28 |
 | Part | Vị trí đọc, dạng n of 50 | Đổi theo file |
 | Sections In This Part | Dải mục con của file | Đổi theo file |
 | Depends On | Các part phải viết trước, ghi bằng mã file | Đổi theo file |
@@ -212,6 +213,7 @@ Bảng 0-4 liệt kê các quyết định. Cách đọc: cột "Giá trị đã
 | ADR-6 | Khung giao diện web | Duyệt cả sáu điểm W-1 đến W-6 của ADR-PSIM-006 | 2026-12-28 | Lựa chọn của Owner trong project: "Duyệt cả sáu điểm" |
 | ADR-2 | NAS message container trên bản Wireshark được pin | Duyệt mọi đề xuất của ADR-PSIM-002: bật `nas-5gs.null_decipher` kèm luật cho adapter, và bốn điểm W-1 đến W-4 | 2026-12-28 | Lời nhắn của Owner: "Duyệt tất cả các "Đề xuất" trong ADR-PSIM-002" |
 | ADR-9 | Khung ứng dụng và staging | Duyệt cả mười điểm H-1 đến H-10 của ADR-PSIM-009 | 2026-12-28 | Lời nhắn của Owner: "Duyệt tất cả các "Đề xuất" trong ADR-PSIM-009" |
+| ADR-10 | Dissection engine | Duyệt cả tám điểm K-1 đến K-8 của ADR-PSIM-010 | 2026-12-28 | Lời nhắn của Owner: "Duyệt tất cả các "Đề xuất" trong ADR-PSIM-010" |
 | APR-1 | Nội dung của SAD-PSIM-001 và IMP-PSIM-001 | Duyệt toàn bộ nội dung bản 0.2 của hai tài liệu; phát hành thành bản 1.0 theo PROP-FM-001 §7.3 | 2026-12-25 | Lời nhắn của Owner: "Duyệt toàn bộ nội dung của hai tài liệu IMP-PSIM-001 và SAD-PSIM-001" |
 
 Bảng 0-4 có một chỗ cần nói rõ cách tôi hiểu. Ở X-4, Anh duyệt quy trình "tôi đề xuất story, Anh duyệt trước khi tôi viết band F". Cùng lúc, Anh yêu cầu viết đủ 50 part rồi mới giao. Tôi hiểu như sau: story của từng miền được viết ngay trong các part của band F và mang nhãn **Đề xuất — chờ duyệt**. Khi Anh sửa story, tôi patch các part đó.
@@ -253,8 +255,9 @@ Bảng 0-5 ghi các phiên bản của cả bộ tài liệu. Cách đọc: mỗ
 | 1.6 | 2026-12-28 | Vá theo ADR-PSIM-006: dòng phiên bản của TypeScript, lược đồ của `current.json`, file cấu hình của ứng dụng web. 4 part đổi thiết kế, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | ADR-PSIM-006 |
 | 1.7 | 2026-12-28 | Vá theo ADR-PSIM-002: bật `nas-5gs.null_decipher` kèm luật cho PDU còn header loại 2 hoặc 4, giá trị của `gtp.dissect_tpdu_as`, số đo của `-2`, danh mục field trên bản pin; mã băm của ví dụ được tính lại. 11 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | ADR-PSIM-002 |
 | 1.8 | 2026-12-28 | Vá theo ADR-PSIM-009: port và thư mục chờ cho file tải lên, bảng `job_outcome`, các endpoint tải trace, worker dừng giữa chừng, Caddy, image `psim-proxy`, tham số cấu hình. 5 part đổi thiết kế, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | ADR-PSIM-009 |
+| 1.9 | 2026-12-28 | Vá theo ADR-PSIM-010: file luật `dissection.yaml`, cách đếm PDU, chỉ số con của HTTP/2 và của NGAP trong SBI, thư mục profile tạm, `psim decipher` tự lập khối `inputs`. 6 part đổi thiết kế, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | ADR-PSIM-010 |
 
-Theo Bảng 0-5, bộ tài liệu có mười một phiên bản. Bản 1.0 là đường gốc để implement; mọi thay đổi sau đó là một bản vá 1.1 trở đi. Bản 0.2 đi theo cách patch-don't-rewrite: mỗi part ghi thay đổi của riêng nó ở một dòng của Revision History, và bản ghi của cả bộ nằm ở `A01`.
+Theo Bảng 0-5, bộ tài liệu có mười hai phiên bản. Bản 1.0 là đường gốc để implement; mọi thay đổi sau đó là một bản vá 1.1 trở đi. Bản 0.2 đi theo cách patch-don't-rewrite: mỗi part ghi thay đổi của riêng nó ở một dòng của Revision History, và bản ghi của cả bộ nằm ở `A01`.
 
 ## 7. Sáu phép kiểm tuân thủ
 

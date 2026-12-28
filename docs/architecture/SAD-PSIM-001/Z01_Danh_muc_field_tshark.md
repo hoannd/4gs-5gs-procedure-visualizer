@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Danh mục field tshark |
-| Version | 1.8 |
+| Version | 1.9 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -39,6 +39,7 @@
 | 1.6 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-006 | Platform Architect (Hoan) |
 | 1.7 | 2026-12-28 | Author Agent (Claude) | 325 tên field thay cho 322; hai tên hiển thị ở Bảng Z1-2; ghi chú về tiền tố `ike` của dòng 5.0 sau Bảng Z1-16; kết quả so trên bản pin | ADR-PSIM-002 | Platform Architect (Hoan) |
 | 1.8 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-009 | Platform Architect (Hoan) |
+| 1.9 | 2026-12-28 | Author Agent (Claude) | Dòng `frame.protocols`: không dùng để đếm PDU | ADR-PSIM-010 | Platform Architect (Hoan) |
 
 ---
 ## Z.1 Danh mục field tshark theo giao thức
@@ -116,7 +117,7 @@ Bảng Z1-2 liệt kê các field chung về frame và về tầng truyền tả
 | `frame.time_epoch` | ABSOLUTE_TIME | Epoch Arrival Time | Thời gian |
 | `frame.len` | UINT32 | Frame Length | Kích thước |
 | `frame.cap_len` | UINT32 | Capture Length | Chất lượng: gói bị cắt |
-| `frame.protocols` | STRING | Protocols in frame | Đếm PDU trong frame |
+| `frame.protocols` | STRING | Protocols in frame | Biết giao thức nào có trong frame; không dùng để đếm PDU |
 | `frame.interface_id` | UINT32 | Interface id | Điểm bắt |
 | `ip.src` | IPv4 | Source Address | Mạng |
 | `ip.dst` | IPv4 | Destination Address | Mạng |
