@@ -322,6 +322,18 @@ trace-check: ## Compare the lab traces with their sheets and checklists
 	$(UV_RUN) python tools/field-check/check_traces.py \
 	  --image $(WORKER_DEV_IMAGE) --golden test/golden
 
+# The file for the measurements of R0-15. It is not for Git. SIZE_MB=<number>
+# makes another size, which has no known hash.
+LARGE_TRACE := .data/large-trace/large-trace.pcapng
+SIZE_MB := 1000
+.PHONY: large-trace
+large-trace: ## Build the large trace from the lab traces, option SIZE_MB=<number>
+	$(UV_RUN) python tools/large-trace/build_large_trace.py \
+	  --golden test/golden --output $(LARGE_TRACE) --size-mb $(SIZE_MB)
+ifeq ($(SIZE_MB),1000)
+	sha256sum --check tools/large-trace/large-trace.sha256
+endif
+
 # Each of these commands arrives with its work package. Until then it fails,
 # so that nobody takes a missing check for a passed check.
 PENDING := \
