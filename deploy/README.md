@@ -1,24 +1,60 @@
 # Deployment of PSIM
 
-This directory has the images and the Compose files. This page tells how to put PSIM on a server that has Docker but no Internet, such as staging. Until PSIM has a login (R1), use such a server only in a closed network and only with lab traces; the API refuses real traces.
+This page tells how to put a release of PSIM on a server that has Docker but no Internet, such as staging. Until PSIM has a login (R1), use such a server only in a closed network and only with lab traces; the API refuses real traces.
+
+## The release bundle
+
+`make bundle RELEASE=<version>` builds the bundle on a developer machine. `make staging-kit` builds a draft with the same layout in `.data/staging-kit`, for tests. Table 1 lists what is in the bundle. Read `manifest.json` first: it names the commit, the pinned versions, the digest of each image and the hash of each file.
+
+**Table 1 - Content of the release bundle**
+
+| Path | Content |
+|---|---|
+| `manifest.json`, `CHECKSUMS.sha256` | What the bundle holds, and the file for `sha256sum -c` |
+| `images/` | One archive for each image: `psim-api`, `psim-worker`, `psim-proxy`, `postgres`, and the optional `psim-keycloak` |
+| `compose/` | `compose.yaml`, and `compose.keycloak.yaml` for the optional OIDC server |
+| `env/` | `psim.env.example` with the settings, and `images.env` with the names of the images |
+| `content/` | The content for a new installation |
+| `sbom/` | The components of each image and of the web application, in the format SPDX 2.3 |
+| `licenses/` | The licence texts and one table of all licences, see `licenses/README.md` |
+| `pylock.toml` | The Python libraries (PEP 751) |
+| `scripts/` | `preflight.sh`, `install.sh`, `upgrade.sh`, `smoke.sh` |
+
+Table 1 shows that the server needs nothing else but Docker. `psim-agent` joins the images in R3.
+
+## First installation
 
 The Docker server must use the image store of containerd: `docker info --format '{{.DriverStatus}}'` then shows `io.containerd.snapshotter.v1`. A new installation of Docker 29 does; an older one needs `"features": {"containerd-snapshotter": true}` in `/etc/docker/daemon.json`. Without it, Docker cannot find a loaded image by its digest.
 
-Table 1 lists the steps. Do them in order; the last column tells where.
+Table 2 lists the steps. Do them in order, on the server, in the directory of the bundle.
 
-**Table 1 - Installation of a server**
+**Table 2 - First installation of a server**
 
-| Step | Command | Where |
-|---|---|---|
-| 1. Build the kit | `make staging-kit` | Developer machine |
-| 2. Copy the directory `.data/staging-kit` | For example `scp -r` | Developer machine |
-| 3. Check the copy | `sha256sum -c SHA256SUMS` | Server, in the kit |
-| 4. Load the images | `docker load --input images.tar` | Server, in the kit |
-| 5. Make the installation | `sudo ./install.sh /srv/psim images.env <host name>` | Server, in the kit |
-| 6. Copy the content | `sudo cp -R publish/. /srv/psim/data/publish/` | Server, in the kit |
-| 7. Start | `sudo docker compose --env-file /srv/psim/psim.env up --detach --wait` | Server, in the kit |
-| 8. Test | `PSIM_E2E_URL=https://<host name> make e2e` | Developer machine |
+| Step | Command |
+|---|---|
+| 1. Check the copy | `sha256sum -c CHECKSUMS.sha256` |
+| 2. Check the server | `sudo ./scripts/preflight.sh /srv/psim` |
+| 3. Load the images | `for file in images/*.tar; do sudo docker load --input "$file"; done` |
+| 4. Make the installation | `sudo ./scripts/install.sh /srv/psim <host name>` |
+| 5. Change the settings | Edit `/srv/psim/psim.env`, for example `PSIM_WORKER_MEMORY` on a server with less than 24 GB |
+| 6. Start | `sudo docker compose --env-file /srv/psim/psim.env up --detach --wait` |
+| 7. Test on the server | `sudo ./scripts/smoke.sh /srv/psim` |
+| 8. Test with a browser and a trace | `PSIM_E2E_URL=https://<host name> make e2e`, on a developer machine |
 
-Table 1 also works for an update: `install.sh` keeps the data, the secrets and the settings, and changes only the names of the images. The certificate from step 5 is signed by itself and ends after 90 days. Replace `secrets/tls_certificate` and `secrets/tls_key` in `/srv/psim` by those of the organization.
+After step 4 of Table 2, `/srv/psim` has its own copy of the Compose files, so the daily commands need only `psim.env`. The certificate from step 4 is signed by itself and ends after 90 days. Replace `secrets/tls_certificate` and `secrets/tls_key` in `/srv/psim` by those of the organization.
 
-The settings of an installation are in `psim.env`. Each variable with a default in `compose/compose.yaml` can be set there, for example `PSIM_WORKER_MEMORY` on a server with less than 24 GB. `make test-staging` runs steps 3 to 8 on a simulated server.
+## Keycloak
+
+Keycloak is for an organization that has no OIDC server. Add `--keycloak` to step 4 of Table 2, or run `install.sh --keycloak /srv/psim` later and start again. Keycloak then has its own database in `postgres` and answers below `https://<host name>/auth/`.
+
+The user `psim-admin` has the password in `/srv/psim/secrets/keycloak_admin_password`. Nobody can open the administration until `PSIM_ADMIN_NETWORK` in `psim.env` names the network of the administrators. This release has no realm for PSIM yet, because PSIM does not ask for a login yet (work package R1-03c).
+
+## Upgrade and the way back
+
+In the directory of the new bundle, do step 1 of Table 2, then run `sudo ./scripts/upgrade.sh /srv/psim`. The script lets the worker end its job, saves the databases and the settings in `/srv/psim/backup/`, then changes the images, migrates the database and runs `smoke.sh`. Traces, packs, secrets, settings and the published content stay. This copy is not the daily backup: it does not hold the files in `data/`.
+
+When the upgrade fails, the script writes the command that goes back, `upgrade.sh --back <saved state> /srv/psim`. It needs the old images, so keep them on the server until the new version is accepted. All changes in the databases after the upgrade are lost.
+
+To publish the content of a bundle on a server that has content already, run `sudo ./scripts/install.sh --content content /srv/psim`. It replaces the list of the packs, so do not use it on a server that published packs itself.
+
+`make test-staging` does all of this page on a simulated server without Internet. `make test-staging BUNDLE=<directory>` takes a bundle that is there already.

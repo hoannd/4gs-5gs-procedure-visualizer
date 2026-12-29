@@ -89,6 +89,28 @@ def test_given_file_without_point_when_ingested_then_code_2(
 
 
 @pytest.mark.parametrize(
+    "text",
+    ["core", "=1", "core=", "core=fast", "core=nan", "core=0.0000000001"],
+)
+def test_given_wrong_clock_offset_when_ingested_then_code_2(
+    text: str, tmp_path: Path
+) -> None:
+    result = CliRunner().invoke(
+        app,
+        [
+            "ingest",
+            f"--data-dir={tmp_path}",
+            "--trace-class=lab",
+            f"--clock-offset={text}",
+            "core=trace.pcap",
+        ],
+    )
+
+    assert result.exit_code == 2
+    assert "POINT=SECONDS" in result.stderr
+
+
+@pytest.mark.parametrize(
     "data",
     [
         pytest.param(b"nodes: [", id="not_yaml"),

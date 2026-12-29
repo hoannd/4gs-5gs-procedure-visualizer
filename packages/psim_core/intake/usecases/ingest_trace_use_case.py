@@ -2,11 +2,15 @@
 
 import hashlib
 from collections import Counter
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from pathlib import Path
-from typing import NamedTuple
+from typing import Final, NamedTuple
 
-from psim_core.intake.ports.for_merging_captures import ForMergingCaptures
+from psim_core.intake.clock_alignment import PointClock, align_clocks
+from psim_core.intake.ports.for_merging_captures import (
+    ForMergingCaptures,
+    PacketMark,
+)
 from psim_core.model import Trace
 from psim_core.model.artifact_paths import get_ingest_report_path
 from psim_core.model.errors import (
@@ -26,6 +30,9 @@ from psim_core.ports.for_storing_catalog_entries import (
 )
 from psim_core.ports.for_storing_traces import ForStoringTraces
 
+# The numbers of a cache key are exact up to 2**53, which is 104 days.
+_OFFSET_MAX_NS: Final = 100 * 24 * 3600 * 10**9
+
 
 class UploadedFile(NamedTuple):
     """A file of a capture session, and the name of its capture point."""
@@ -34,55 +41,99 @@ class UploadedFile(NamedTuple):
     path: Path
 
 
+class _OrderedFile(NamedTuple):
+    """A file at its place in the merge. The fields have the order of C.2.2."""
+
+    capture_point: str
+    sha256: str
+    path: Path
+
+
 class IngestTraceUseCase:
     """Put one capture session into the Trace Vault and the catalog.
 
-    This version does not correct the clocks of the capture points, and it
-    proposes no Topology Map.
+    This version proposes no Topology Map.
     """
 
-    def __init__(
+    def __init__(  # noqa: PLR0913, PLR0917 - four ports and two rules
         self,
         captures: ForMergingCaptures,
         traces: ForStoringTraces,
         entries: ForStoringCatalogEntries,
         artifacts: ForStoringArtifacts,
         user_plane: UserPlaneRule,
+        message_fields: Sequence[str],
     ) -> None:
-        """Take the ports and the rule for the packets of the users."""
+        """Take the ports and the rules for the packets.
+
+        Args:
+            captures: Programs that read and merge capture files.
+            traces: The Trace Vault.
+            entries: The catalog.
+            artifacts: Place of the report.
+            user_plane: Packets that S1 leaves out.
+            message_fields: Fields with the number of a message in UDP. They
+                tell S1 which packets two capture points have in common.
+        """
         self._captures = captures
         self._traces = traces
         self._entries = entries
         self._artifacts = artifacts
         self._user_plane = user_plane
+        self._message_fields = tuple(message_fields)
 
     def execute(
-        self, uploads: Sequence[UploadedFile], trace_class: TraceClass
+        self,
+        uploads: Sequence[UploadedFile],
+        trace_class: TraceClass,
+        clock_offsets_ns: Mapping[str, int] | None = None,
     ) -> StageResult:
         """Merge the files. The order of the uploads does not count.
+
+        Args:
+            uploads: Files of one capture session.
+            trace_class: Origin of the trace.
+            clock_offsets_ns: How far the clock of a capture point is ahead,
+                as a person knows it. S1 estimates the other offsets.
 
         Returns:
             The `trace_id`.
 
         Raises:
             InputDataError: A file is not a capture file, holds keys or
-                occurs twice, or the files have no packet to keep.
+                occurs twice, or the files have no packet to keep. Or a
+                clock offset has no file or is too large.
             ConflictError: The catalog has the same packets with another
                 class or with other capture points.
             ToolError: A program failed.
         """
-        inputs, paths = self._read_inputs(uploads)
-        packets = [self._captures.count_packets(path) for path in paths]
-        with self._captures.merge(paths, self._user_plane.drop) as merged:
+        files = _order_files(uploads)
+        packets = [self._captures.count_packets(file.path) for file in files]
+        clocks = self._align_clocks(files, clock_offsets_ns or {})
+        inputs = IngestInputs(
+            files=tuple(
+                CapturedFile(
+                    capture_point=file.capture_point,
+                    sha256=file.sha256,
+                    clock_offset_ns=clocks[file.capture_point].offset_ns,
+                )
+                for file in files
+            ),
+            user_plane_filter=self._user_plane.name,
+        )
+        paths = [file.path for file in files]
+        with self._captures.merge(
+            paths,
+            [file.clock_offset_ns for file in inputs.files],
+            self._user_plane.drop,
+        ) as merged:
             totals = _FrameTotals()
             trace_id = compute_trace_id(
                 totals.watch(self._captures.read_frames(merged.path))
             )
             if totals.count == 0:
                 raise InputDataError("the files have no packet to keep")
-            capture_points = tuple(
-                dict.fromkeys(file.capture_point for file in inputs.files)
-            )
+            capture_points = tuple(clocks)
             if self._is_complete(trace_id, trace_class, capture_points):
                 return StageResult(trace_id, was_cached=True)
             report = IngestReport(
@@ -92,7 +143,7 @@ class IngestTraceUseCase:
                 user_plane_filter=self._user_plane.name,
                 files=tuple(
                     _list_files(
-                        inputs, paths, packets, merged.interface_counts, totals
+                        files, clocks, packets, merged.interface_counts, totals
                     )
                 ),
             )
@@ -116,34 +167,40 @@ class IngestTraceUseCase:
         )
         return StageResult(trace_id, was_cached=False)
 
-    def _read_inputs(
-        self, uploads: Sequence[UploadedFile]
-    ) -> tuple[IngestInputs, list[Path]]:
-        """Return the files in the order of the merge, with their paths."""
-        if not uploads:
-            raise InputDataError("give one capture file or more")
-        paths: dict[tuple[str, str], Path] = {}
-        for upload in uploads:
-            key = (upload.capture_point, _hash_file(upload.path))
-            if key in paths:
+    def _align_clocks(
+        self,
+        files: Sequence[_OrderedFile],
+        declared: Mapping[str, int],
+    ) -> dict[str, PointClock]:
+        """Return the clock of each capture point, in the order of the merge."""
+        points = dict.fromkeys(file.capture_point for file in files)
+        unknown = sorted(set(declared).difference(points))
+        if unknown:
+            raise InputDataError(
+                f"the clock offset of {unknown[0]!r} has no file"
+            )
+        # With one clock, or with all clocks known, there is no question.
+        if len(points) == 1 or len(declared) == len(points):
+            marks: dict[str, Iterable[PacketMark]] = dict.fromkeys(points, ())
+        else:
+            marks = {point: self._read_marks(files, point) for point in points}
+        clocks = align_clocks(marks, declared)
+        for point, clock in clocks.items():
+            if abs(clock.offset_ns) > _OFFSET_MAX_NS:
                 raise InputDataError(
-                    f"{upload.path.name} and {paths[key].name} are the same "
-                    f"file of the point {upload.capture_point!r}"
+                    f"the clock of {point!r} is more than 100 days away from "
+                    "the others"
                 )
-            paths[key] = upload.path
-        unordered = IngestInputs(
-            files=tuple(
-                CapturedFile(
-                    capture_point=point, sha256=sha256, clock_offset_ns=0
+        return clocks
+
+    def _read_marks(
+        self, files: Sequence[_OrderedFile], point: str
+    ) -> Iterator[PacketMark]:
+        for file in files:
+            if file.capture_point == point:
+                yield from self._captures.read_marks(
+                    file.path, self._message_fields
                 )
-                for point, sha256 in paths
-            ),
-            user_plane_filter=self._user_plane.name,
-        )
-        files = unordered.list_files()
-        return unordered.model_copy(update={"files": files}), [
-            paths[file.capture_point, file.sha256] for file in files
-        ]
 
     def _is_complete(
         self,
@@ -196,24 +253,46 @@ class _FrameTotals:
             yield frame
 
 
+def _order_files(uploads: Sequence[UploadedFile]) -> list[_OrderedFile]:
+    """Return the files in the order of the merge (C.2.2)."""
+    if not uploads:
+        raise InputDataError("give one capture file or more")
+    files: dict[tuple[str, str], _OrderedFile] = {}
+    for upload in uploads:
+        file = _OrderedFile(
+            upload.capture_point, _hash_file(upload.path), upload.path
+        )
+        known = files.setdefault((file.capture_point, file.sha256), file)
+        if known is not file:
+            raise InputDataError(
+                f"{upload.path.name} and {known.path.name} are the same "
+                f"file of the point {upload.capture_point!r}"
+            )
+    return [files[key] for key in sorted(files)]
+
+
 def _list_files(
-    inputs: IngestInputs,
-    paths: Sequence[Path],
+    files: Sequence[_OrderedFile],
+    clocks: Mapping[str, PointClock],
     packets: Sequence[int],
     interface_counts: Sequence[int],
     totals: _FrameTotals,
 ) -> Iterator[IngestedFile]:
     first_id = 0
-    for file, path, packet_count, interface_count in zip(
-        inputs.files, paths, packets, interface_counts, strict=True
+    for file, packet_count, interface_count in zip(
+        files, packets, interface_counts, strict=True
     ):
         interface_ids = tuple(range(first_id, first_id + interface_count))
         first_id += interface_count
+        clock = clocks[file.capture_point]
         yield IngestedFile(
-            name=path.name,
+            name=file.path.name,
             capture_point=file.capture_point,
             sha256=file.sha256,
-            clock_offset_ns=file.clock_offset_ns,
+            clock_offset_ns=clock.offset_ns,
+            clock_source=clock.source,
+            clock_compared_with=clock.compared_with,
+            common_packets=clock.common_packets,
             interface_ids=interface_ids,
             packets=packet_count,
             kept_packets=sum(totals.kept[number] for number in interface_ids),

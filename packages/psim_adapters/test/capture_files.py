@@ -7,17 +7,27 @@ from ipaddress import ip_address
 # Link type of packets that start with their IP header.
 RAW_IP = 101
 UDP = 17
+TCP = 6
 IP_IN_IP = 4
 ICMP = 1
 
 
-def build_pcap(packets: Sequence[bytes], *, cut_at: int = 65535) -> bytes:
-    """Build a PCAP file with one packet each second."""
+def build_pcap(
+    packets: Sequence[bytes],
+    *,
+    cut_at: int = 65535,
+    times_us: Sequence[int] | None = None,
+) -> bytes:
+    """Build a PCAP file, normally with one packet each second."""
+    if times_us is None:
+        times_us = [second * 10**6 for second in range(1, len(packets) + 1)]
     head = struct.pack("<IHHiIII", 0xA1B2C3D4, 2, 4, 0, 0, cut_at, RAW_IP)
     records = [
-        struct.pack("<IIII", second, 0, len(packet[:cut_at]), len(packet))
+        struct.pack(
+            "<IIII", *divmod(time, 10**6), len(packet[:cut_at]), len(packet)
+        )
         + packet[:cut_at]
-        for second, packet in enumerate(packets, start=1)
+        for time, packet in zip(times_us, packets, strict=True)
     ]
     return head + b"".join(records)
 
@@ -28,8 +38,33 @@ def build_udp(source_port: int, destination_port: int, data: bytes) -> bytes:
     return struct.pack(">HHHH", source_port, destination_port, length, 0) + data
 
 
-def build_ipv4(
-    source: str, destination: str, payload: bytes, protocol: int = UDP
+def build_tcp(
+    source_port: int, destination_port: int, sequence: int, data: bytes
+) -> bytes:
+    """Build a TCP packet without a checksum."""
+    flags = 0x5018  # Header of 20 bytes, PSH and ACK.
+    head = struct.pack(
+        ">HHIIHHHH",
+        source_port,
+        destination_port,
+        sequence,
+        1,
+        flags,
+        1024,
+        0,
+        0,
+    )
+    return head + data
+
+
+def build_ipv4(  # noqa: PLR0913 - each has a normal value
+    source: str,
+    destination: str,
+    payload: bytes,
+    protocol: int = UDP,
+    *,
+    identification: int = 1,
+    hop_limit: int = 64,
 ) -> bytes:
     """Build an IPv4 packet with a correct checksum."""
     head = struct.pack(
@@ -37,9 +72,9 @@ def build_ipv4(
         0x45,
         0,
         20 + len(payload),
-        1,
+        identification,
         0,
-        64,
+        hop_limit,
         protocol,
         0,
         ip_address(source).packed,

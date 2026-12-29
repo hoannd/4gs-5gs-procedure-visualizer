@@ -12,7 +12,7 @@ tag="${1:?usage: list_images.sh <tag>}"
 # shellcheck source=deploy/versions.env
 source "$(dirname "${BASH_SOURCE[0]}")/../../deploy/versions.env"
 
-for name in api worker proxy; do
+for name in api worker proxy keycloak; do
   image="ghcr.io/hoannd/psim/psim-$name:$tag"
   digest="$(docker image inspect --format '{{.Id}}' "$image")"
   if docker image inspect "$image@$digest" > /dev/null 2>&1; then

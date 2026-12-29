@@ -1,32 +1,62 @@
 import gzip
+from collections.abc import Sequence
 from pathlib import Path
 
 import pytest
 
+from psim_adapters.filesystem.filesystem_artifacts_adapter import (
+    FilesystemArtifactsAdapter,
+)
+from psim_adapters.filesystem.filesystem_traces_adapter import (
+    FilesystemTracesAdapter,
+)
+from psim_adapters.input_files import read_decoding_rules
 from psim_adapters.test.capture_files import (
+    TCP,
     build_ipv4,
     build_pcap,
+    build_tcp,
     build_udp,
 )
-from psim_adapters.test.worker.golden_traces import RULES, TRACE_4G, TRACE_5G
+from psim_adapters.test.worker.golden_traces import (
+    ROOT,
+    RULES,
+    TRACE_4G,
+    TRACE_5G,
+)
+from psim_adapters.wireshark.pcapng_reader import read_frames
 from psim_adapters.wireshark.programs import run_program
 from psim_adapters.wireshark.wireshark_captures_adapter import (
     WiresharkCapturesAdapter,
 )
+from psim_core.intake.clock_alignment import PointClock, align_clocks
+from psim_core.intake.usecases.ingest_trace_use_case import (
+    IngestTraceUseCase,
+    UploadedFile,
+)
+from psim_core.model.artifact_paths import get_ingest_report_path
 from psim_core.model.errors import InputDataError
 from psim_core.model.identifiers import CapturedFrame, compute_trace_id
+from psim_core.model.trace_reports import IngestReport
+from psim_core.model.vocabulary import TraceClass
+from psim_core.test.fake_catalog_entries_adapter import (
+    FakeCatalogEntriesAdapter,
+)
 
 pytestmark = pytest.mark.integration
 
 DROP = RULES.user_plane.drop
+MESSAGE_FIELDS = read_decoding_rules(ROOT / "content").list_udp_numbers()
 GTP_PORT = 2152
 G_PDU = 255
 END_MARKER = 254
 
 
-def _merge(*files: Path) -> tuple[list[CapturedFrame], tuple[int, ...], bytes]:
+def _merge(
+    *files: Path, offsets_ns: Sequence[int] = ()
+) -> tuple[list[CapturedFrame], tuple[int, ...], bytes]:
     adapter = WiresharkCapturesAdapter()
-    with adapter.merge(files, DROP) as merged:
+    with adapter.merge(files, offsets_ns or [0] * len(files), DROP) as merged:
         return (
             list(adapter.read_frames(merged.path)),
             merged.interface_counts,
@@ -141,3 +171,142 @@ def test_given_file_with_keys_when_merged_then_refused(tmp_path: Path) -> None:
 
     with pytest.raises(InputDataError, match="decryption keys"):
         _merge(path)
+
+
+OFFSET_US = 750_000
+TRAVEL_US = 300
+
+
+def _build_packets(hop_limit: int) -> list[bytes]:
+    """Build TCP and GTPv2-C packets, as one of two points sees them."""
+    packets = []
+    for number in range(20):
+        # Many systems send UDP packets with the number 0 in their IP header.
+        echo = bytes([0x40, 1, 0, 9]) + number.to_bytes(3) + bytes([0, 3, 0, 1])
+        echo += bytes([0, number])
+        packets += [
+            build_ipv4(
+                "192.0.2.1",
+                "192.0.2.2",
+                build_tcp(40000, 7777, 1000 + number * 4, b"data"),
+                TCP,
+                identification=number,
+                hop_limit=hop_limit,
+            ),
+            build_ipv4(
+                "192.0.2.2",
+                "192.0.2.1",
+                build_udp(2123, 2123, echo),
+                identification=0,
+                hop_limit=hop_limit,
+            ),
+        ]
+    return packets
+
+
+@pytest.fixture
+def two_points(tmp_path: Path) -> tuple[Path, Path]:
+    """Return captures of the same packets. The second clock is ahead."""
+    times = [10**12 + number * 5_000 for number in range(40)]
+    first, second = tmp_path / "first.pcap", tmp_path / "second.pcap"
+    first.write_bytes(build_pcap(_build_packets(64), times_us=times))
+    second.write_bytes(
+        build_pcap(
+            # The second point lost some packets.
+            _build_packets(63)[6:],
+            times_us=[
+                time + OFFSET_US + TRAVEL_US + (number % 3) * 10
+                for number, time in enumerate(times)
+            ][6:],
+        )
+    )
+    return first, second
+
+
+def _estimate_clock(first: Path, second: Path) -> PointClock:
+    adapter = WiresharkCapturesAdapter()
+    marks = {
+        name: adapter.read_marks(path, MESSAGE_FIELDS)
+        for name, path in (("first", first), ("second", second))
+    }
+    return align_clocks(marks, {})["second"]
+
+
+def test_given_content_when_read_then_numbers_of_udp_messages() -> None:
+    assert MESSAGE_FIELDS == ("gtpv2.seq", "pfcp.seqno")
+
+
+def test_given_clock_750_ms_ahead_when_estimated_then_error_below_1_ms(
+    two_points: tuple[Path, Path],
+) -> None:
+    clock = _estimate_clock(*two_points)
+
+    assert clock.common_packets == 34
+    assert abs(clock.offset_ns - OFFSET_US * 1000) < 10**6
+
+
+def test_given_two_orders_when_ingested_then_one_trace_with_true_times(
+    two_points: tuple[Path, Path], tmp_path: Path
+) -> None:
+    uploads = [
+        UploadedFile(point, path)
+        for point, path in zip(("ran", "core"), two_points, strict=True)
+    ]
+    trace_ids = []
+    for name, files in (("a", uploads), ("b", uploads[::-1])):
+        traces = FilesystemTracesAdapter(tmp_path / name)
+        artifacts = FilesystemArtifactsAdapter(tmp_path / name)
+        use_case = IngestTraceUseCase(
+            WiresharkCapturesAdapter(),
+            traces,
+            FakeCatalogEntriesAdapter(),
+            artifacts,
+            RULES.user_plane,
+            MESSAGE_FIELDS,
+        )
+        trace_id = use_case.execute(files, TraceClass.LAB).identifier
+        trace_ids.append(trace_id)
+        report = IngestReport.from_json(
+            artifacts.retrieve(get_ingest_report_path(trace_id))
+        )
+        # The point "core" comes first, so its fast clock is the reference.
+        core, ran = report.files
+        assert (core.capture_point, core.clock_offset_ns) == ("core", 0)
+        assert abs(ran.clock_offset_ns + OFFSET_US * 1000) < 10**6
+        # Each packet stands beside its copy, not 750 ms away from it.
+        frames = list(read_frames(traces.retrieve(trace_id)))
+        assert len(frames) == 74
+        assert frames[-1].ts_ns - frames[-2].ts_ns < 10**6
+
+    assert trace_ids[0] == trace_ids[1]
+
+
+def test_given_clock_offset_when_merged_then_times_are_exact(
+    two_points: tuple[Path, Path],
+) -> None:
+    before = _merge(two_points[1])[0]
+
+    after = _merge(two_points[1], offsets_ns=[750_310_000])[0]
+
+    assert [f.ts_ns - 750_310_000 for f in before] == [f.ts_ns for f in after]
+    assert [f.data for f in before] == [f.data for f in after]
+
+
+@pytest.mark.parametrize("offset_ns", [1, -1_500_000_001])
+def test_given_nanoseconds_when_clock_corrected_then_none_is_lost(
+    offset_ns: int,
+) -> None:
+    frames, _, _ = _merge(TRACE_4G, offsets_ns=[offset_ns])
+
+    assert frames[0].ts_ns == 1798200402346427793 - offset_ns
+
+
+def test_given_lab_trace_when_compared_with_itself_then_no_offset() -> None:
+    clock = _estimate_clock(TRACE_5G, TRACE_5G)
+
+    assert clock.offset_ns == 0
+    assert clock.common_packets > 100
+
+
+def test_given_two_labs_when_compared_then_no_common_packet() -> None:
+    assert _estimate_clock(TRACE_4G, TRACE_5G).common_packets == 0

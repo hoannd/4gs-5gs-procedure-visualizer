@@ -16,6 +16,12 @@ from psim_adapters.filesystem.filesystem_uploads_adapter import (
 from psim_api import main, routes
 from psim_api.application import build_application
 from psim_api.services import Services
+from psim_core.model import Trace
+from psim_core.model.errors import (
+    AccessDeniedError,
+    HiddenTraceError,
+    PsimError,
+)
 from psim_core.model.jobs import JobError, JobId, JobOutcome, JobRequest
 from psim_core.model.vocabulary import JobState, Stage
 from psim_core.test.catalog_samples import TRACE, TRACE_ID
@@ -101,7 +107,8 @@ def test_given_file_in_parts_when_trace_created_then_job_of_s1(
 ) -> None:
     upload_id = _send_file(client)
 
-    response = client.post("traces", json=_build_trace(upload_id))
+    clocks = {"clock_offsets_ns": {"core": -750_000_000}}
+    response = client.post("traces", json=_build_trace(upload_id) | clocks)
 
     assert response.status_code == 202
     job = response.json()
@@ -110,6 +117,7 @@ def test_given_file_in_parts_when_trace_created_then_job_of_s1(
     request = world.jobs.retrieve(JobId(job["job_id"])).request
     assert request.ingest
     assert request.ingest.files[0].upload_id == upload_id
+    assert request.ingest.clock_offsets_ns == clocks["clock_offsets_ns"]
 
 
 def test_given_real_trace_when_created_then_refused_without_login(
@@ -136,6 +144,10 @@ def test_given_wrong_upload_when_sent_then_problem(
     _check_problem(client.get(f"uploads/{unknown}"), 404, "resource.not_found")
     _check_problem(
         client.post("traces", json=_build_trace("../x")), 422, "input.invalid"
+    )
+    other_clock = _build_trace(unknown) | {"clock_offsets_ns": {"ran": 5}}
+    _check_problem(
+        client.post("traces", json=other_clock), 422, "input.invalid"
     )
     no_file = {"trace_class": "lab", "files": []}
     _check_problem(client.post("traces", json=no_file), 422, "input.invalid")
@@ -279,3 +291,24 @@ def test_given_wrong_setting_when_started_then_code_1(
     monkeypatch.setenv(name, value)
 
     assert main.run([]) == 1
+
+
+@pytest.mark.parametrize(
+    ("error", "expected"),
+    [
+        (AccessDeniedError("not allowed"), (403, "auth.forbidden")),
+        (HiddenTraceError("no such trace"), (404, "resource.not_found")),
+    ],
+)
+def test_given_refusal_when_answered_then_403_or_404(
+    world: _World,
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+    error: PsimError,
+    expected: tuple[int, str],
+) -> None:
+    def refuse(_: str) -> Trace:
+        raise error
+
+    monkeypatch.setattr(world.entries, "retrieve_trace", refuse)
+    _check_problem(client.get(f"traces/{TRACE_ID}"), *expected)

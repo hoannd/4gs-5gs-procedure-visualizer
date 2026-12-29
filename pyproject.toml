@@ -47,7 +47,7 @@ psim-worker = { workspace = true }
 [tool.ruff]
 target-version = "py314"
 line-length = 80 # PY-FMT-02
-src = ["packages", "apps/api", "apps/worker", "tools/ci", "tools/doctor", "tools/evidence", "tools/field-check", "tools/large-trace", "tools/naming", "tools/schemas", "tools/spec-check", "tools/web"]
+src = ["packages", "apps/api", "apps/worker", "tools/ci", "tools/deploy", "tools/doctor", "tools/evidence", "tools/field-check", "tools/large-trace", "tools/naming", "tools/plan", "tools/schemas", "tools/spec-check", "tools/web"]
 extend-exclude = ["*.md", "*_gen.py", "tools/nas-decipher"]
 force-exclude = true
 
@@ -112,9 +112,9 @@ convention = "google"
 [tool.mypy] # PY-TOL-02
 strict = true
 python_version = "3.14"
-mypy_path = ["packages", "apps/api", "apps/worker", "tools/ci", "tools/doctor", "tools/evidence", "tools/field-check", "tools/large-trace", "tools/naming", "tools/schemas", "tools/spec-check", "tools/web"]
+mypy_path = ["packages", "apps/api", "apps/worker", "tools/ci", "tools/deploy", "tools/doctor", "tools/evidence", "tools/field-check", "tools/large-trace", "tools/naming", "tools/plan", "tools/schemas", "tools/spec-check", "tools/web"]
 explicit_package_bases = true
-files = ["packages", "apps/api", "apps/worker", "tools/ci", "tools/doctor", "tools/evidence", "tools/field-check", "tools/large-trace", "tools/naming", "tools/schemas", "tools/spec-check", "tools/web"]
+files = ["packages", "apps/api", "apps/worker", "tools/ci", "tools/deploy", "tools/doctor", "tools/evidence", "tools/field-check", "tools/large-trace", "tools/naming", "tools/plan", "tools/schemas", "tools/spec-check", "tools/web"]
 warn_unreachable = true
 enable_error_code = [
     "exhaustive-match", # PY-ERR-06
@@ -126,7 +126,7 @@ enable_error_code = [
 
 [tool.pytest.ini_options]
 testpaths = ["packages", "apps/api", "apps/worker"]
-pythonpath = ["tools/ci", "tools/doctor", "tools/evidence", "tools/field-check", "tools/large-trace", "tools/naming", "tools/schemas", "tools/spec-check", "tools/web"]
+pythonpath = ["tools/ci", "tools/deploy", "tools/doctor", "tools/evidence", "tools/field-check", "tools/large-trace", "tools/naming", "tools/plan", "tools/schemas", "tools/spec-check", "tools/web"]
 python_files = ["test_*.py", "it_*.py", "e2e_*.py", "bench_*.py"]
 addopts = ["-ra", "--import-mode=importlib"]
 strict = true
