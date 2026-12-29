@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Kiến trúc frontend và Home |
-| Version | 1.18 |
+| Version | 1.19 |
 | Status | Approved |
 | Date | 2026-12-29 |
 | Classification | Internal |
@@ -49,6 +49,7 @@
 | 1.16 | 2026-12-29 | Author Agent (Claude) | Mục E.1.2: popup mở khi có `step` của một message; mục E.1.4: cách mở cây; Bảng E1-5: tiêu điểm theo bề rộng cửa sổ | ADR-PSIM-015 | Platform Architect (Hoan) |
 | 1.17 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-001 | Platform Architect (Hoan) |
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
+| 1.19 | 2026-12-29 | Author Agent (Claude) | Mục E.2.3: cách diễn chặng nối | K-07, K-09, K-10 | Platform Architect (Hoan) |
 
 ---
 ## E.1 Kiến trúc frontend
@@ -437,13 +438,14 @@ Bảng E2-3 nêu cách các loại chặng được diễn. Cách đọc: mỗi 
 | Di chuyển, giữ trạng thái | Case 6, 7 | Biểu tượng đi dọc đường của hotspot; đường nối đổi trạm |
 | Di chuyển, có cập nhật vùng | Case 8, 9 | Như trên; thêm việc vùng đã đăng ký được vẽ lại quanh vị trí mới |
 | Rời mạng | Case 2, 10 | Biểu tượng về trạng thái off; với case 10, nó đi ra mép của City 1 |
+| Chặng nối | Case 3 lặp lại giữa case 4 và 5 | Như loại "Đổi trạng thái tại chỗ", ở vị trí hiện tại của UE; bảng của case hiện `note` của chặng |
 | Vào mạng ở nơi khác | Case 11 | Biểu tượng xuất hiện ở City 2; đường nối đi tới node lõi của City 2; đường giữa hai thành phố sáng lên trong chốc lát |
 
 Theo Bảng E2-3, vùng đã đăng ký, tức TAI list hoặc Registration Area, là một phần tử được vẽ và thay đổi theo story. Nó giải thích bằng hình vì sao case 7 không có cập nhật vùng mà case 9 thì có.
 
 Hoạt cảnh chỉ minh hoạ. Nó không chứa nội dung nào mà bảng của case không có ở dạng chữ. Người dùng trình đọc màn hình, hoặc người đã tắt chuyển động, nhận đủ thông tin từ bảng.
 
-Người xem không bắt buộc phải đi theo thứ tự. Thanh tiến độ có mười một mốc bấm được, và hotspot nào trên bản đồ cũng bấm được. Khi nhảy tới một case, biểu tượng UE được đặt vào vị trí và trạng thái trước case đó, tính từ danh sách chặng.
+Người xem không bắt buộc phải đi theo thứ tự. Thanh tiến độ có mười một mốc bấm được, mỗi case một mốc. Chặng nối của Bảng D2-7 không có mốc riêng: nó nằm giữa hai mốc và chạy khi người xem bấm tới. Ngoài ra, hotspot nào trên bản đồ cũng bấm được. Khi nhảy tới một case, biểu tượng UE được đặt vào vị trí và trạng thái trước case đó, tính từ danh sách chặng.
 
 ### E.2.4 Chọn case và chọn biến thể
 
