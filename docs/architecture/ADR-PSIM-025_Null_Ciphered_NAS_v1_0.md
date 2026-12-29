@@ -3,19 +3,20 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-025 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-29 |
 | Work package | R1-06a (`PSIM-96`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả sáu điểm ngày 2026-12-29 |
+| Bản vá của SAD | SAD-PSIM-001 bản 1.20, bản chung của đợt 1, chưa làm |
 | Nguồn | SAD-PSIM-001 bản 1.18, mục C.3.2 đến C.3.5; IMP-PSIM-001 bản 1.4, Bảng 43 |
 
 ## 1. Bối cảnh
 
 Thuật toán EEA0 của 4G và NEA0 của 5GS không mã hoá gì. Nội dung NAS đọc được, nhưng security header vẫn ghi "đã mã hoá". Vì vậy, trước R1-06a, Message Index ghi các message này là `nas.ciphered`. R1-06a làm bước đổi nhãn của mục C.3.5: S3 đổi loại header trong trace dẫn xuất, rồi Wireshark đọc message như thường.
 
-Khi viết mã, có sáu điểm mà SAD để ngỏ, hoặc nêu theo cách không đủ cho trace thật. Tài liệu này ghi sáu điểm đó để Owner duyệt. Cách tìm ra: tôi viết theo đúng chữ của SAD, chạy trên hai trace lab 3a bằng Wireshark 4.6.11, và ghi lại mỗi chỗ phải chọn.
+Khi viết mã, có sáu điểm mà SAD để ngỏ, hoặc nêu theo cách không đủ cho trace thật. Tài liệu này ghi sáu điểm đó. Owner đã duyệt cả sáu điểm ngày 2026-12-29. Cách tìm ra: tôi viết theo đúng chữ của SAD, chạy trên hai trace lab 3a bằng Wireshark 4.6.11, và ghi lại mỗi chỗ phải chọn.
 
 Hình 1 vẽ đường đi của một message NAS qua S3. Cách đọc: đi từ trên xuống; mã N là điểm ở Bảng 1.
 
@@ -37,11 +38,11 @@ flowchart TD
 
 Hình 1 cho thấy S3 chỉ đổi một message khi trace có căn cứ là Security Mode Command. Không nhánh nào đoán nội dung.
 
-## 2. Quyết định cần duyệt
+## 2. Quyết định đã duyệt
 
-Bảng 1 nêu sáu điểm. Cách đọc: cột "Mã đang làm" là đề xuất, và là điều pull request này chứa; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu sáu điểm. Cách đọc: cột "Mã đang làm" là điều đã duyệt; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Sáu điểm chờ duyệt**
+**Bảng 1 - Sáu điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
@@ -50,7 +51,7 @@ Bảng 1 nêu sáu điểm. Cách đọc: cột "Mã đang làm" là đề xuấ
 | N-3 | Bảng Z3-3 không có EMM Information | Thêm tên `nas-eps.EMMInformation`, mã 97 | Dễ |
 | N-4 | Bảng C3-1: message của ngữ cảnh null là `plain`. Không nêu cách đếm trong báo cáo | `cipher_state` là `plain`. Trong báo cáo, `deciphered` đếm message mà S3 đã mở, gồm cả message chỉ đổi nhãn; `ciphered` đếm phần còn lại | Dễ |
 | N-5 | Mục C.3.5: Probe xuất byte của PDU cho S3 | Probe không lưu byte. S3 đọc trace lần nữa, và chỉ khi có ngữ cảnh null. S2 và S3 dùng chung một lớp theo dõi ngữ cảnh, `NASContexts` | Dễ |
-| N-6 | Mục C.3.2: ba cách khi trace không có Security Mode Command | Chưa làm cách nào. Message đó ở lại `ciphered`, và báo cáo Probe đếm nó. Đề xuất làm cả ba ở R2-03, cùng `nas-decipher` | Dễ |
+| N-6 | Mục C.3.2: ba cách khi trace không có Security Mode Command | Chưa làm cách nào. Message đó ở lại `ciphered`, và báo cáo Probe đếm nó. Cả ba được làm ở R2-03, cùng `nas-decipher` | Dễ |
 
 Theo Bảng 1, N-2 là điểm quan trọng nhất. Với đúng hai field của SAD, mỗi trace lab còn một message không được mở: Attach Accept trong danh sách bearer ở 4G, và DL NAS Transport mang PDU Session Establishment Accept ở 5GS. N-6 là giới hạn mà người dùng thấy được, khi trace bắt đầu sau lúc UE đã attach.
 
@@ -70,7 +71,7 @@ Theo Bảng 2, các lựa chọn đều giữ phần dữ liệu nhạy cảm v�
 
 ## 4. Kết quả đo
 
-Mục này cho biết đề xuất chạy đúng tới đâu. Bảng 3 nêu ba trace, đều đo trên Wireshark 4.6.11. Trace thứ ba là file 20 MB của `make large-trace`, ghép từ hai trace lab. Cách đọc: "Đã mở" là số message NAS được đổi nhãn.
+Mục này cho biết mã chạy đúng tới đâu. Bảng 3 nêu ba trace, đều đo trên Wireshark 4.6.11. Trace thứ ba là file 20 MB của `make large-trace`, ghép từ hai trace lab. Cách đọc: "Đã mở" là số message NAS được đổi nhãn.
 
 **Bảng 3 - Kết quả trên ba trace**
 
@@ -88,13 +89,13 @@ Về thời gian, trên file 20 MB, S3 mất 3,3 giây, bằng S2. Nếu thời 
 
 - `manifest_id` của mọi trace đổi, vì `engine_rev` và `probe.yaml` đổi. Kết quả cũ vẫn đọc được, và lần chạy sau tạo kết quả mới.
 - File `expected/` của hai trace golden đổi, ở một pull request riêng.
-- Bản vá SAD, sau khi duyệt, theo đúng văn bản ở mục 6.
+- Bản vá SAD theo đúng văn bản ở mục 6.
 - R1-06b nối tiếp từ đây: lý do cho message của ngữ cảnh có mã hoá, và luật cho NAS message container.
 - Popup của message đã đổi nhãn hiện byte sau khi đổi. Cây field có comment của S3. Khối byte gốc thuộc R1-19d.
 
 ## 6. Văn bản cần đổi trong SAD
 
-Mục này dành cho người viết bản vá SAD 1.20, là bản vá chung của đợt 1. Văn bản dưới đây đối chiếu với SAD 1.18, và chỉ áp dụng cho điểm đã được Owner duyệt. Bảng 4 nêu các câu cần đổi. Cách đọc: tìm câu ở cột "Hiện có", rồi thay bằng câu ở cột "Đổi thành"; "Thêm" nghĩa là giữ câu cũ và viết câu mới ngay sau nó.
+Mục này dành cho người viết bản vá SAD 1.20, là bản vá chung của đợt 1. Văn bản dưới đây đối chiếu với SAD 1.18, và được viết sau khi Owner nhận thẻ duyệt sáu điểm. Vì vậy, câu chữ cụ thể được duyệt cùng pull request của bản vá. Bảng 4 nêu các câu cần đổi. Cách đọc: tìm câu ở cột "Hiện có", rồi thay bằng câu ở cột "Đổi thành"; "Thêm" nghĩa là giữ câu cũ và viết câu mới ngay sau nó.
 
 **Bảng 4 - Câu cần đổi trong SAD**
 
