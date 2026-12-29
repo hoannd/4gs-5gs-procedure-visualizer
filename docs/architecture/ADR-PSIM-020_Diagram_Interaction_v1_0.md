@@ -3,17 +3,17 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-020 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-29 |
 | Work package | R1-18a (`PSIM-149`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
-| Bản vá của SAD | SAD-PSIM-001 bản 1.20, bản vá chung của đợt 1, chỉ sau khi Owner duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả tám điểm ngày 2026-12-29 |
+| Bản vá của SAD | SAD-PSIM-001 bản 1.20, bản vá chung của đợt 1 |
 
 ## 1. Bối cảnh
 
-R1-18a thêm phím tắt, zoom, kéo, chọn bước và tải trước, theo mục E.3.6 và E.1.4 của SAD-PSIM-001 bản 1.18. Khi viết mã, có tám điểm mà SAD để ngỏ, hoặc hai chỗ của SAD nói khác nhau. Tài liệu này ghi tám điểm đó để Owner duyệt hoặc đổi. Chưa điểm nào được coi là đã chốt.
+R1-18a thêm phím tắt, zoom, kéo, chọn bước và tải trước, theo mục E.3.6 và E.1.4 của SAD-PSIM-001 bản 1.18. Khi viết mã, có tám điểm mà SAD để ngỏ, hoặc hai chỗ của SAD nói khác nhau. Tài liệu này ghi tám điểm đó. Owner đã duyệt cả tám điểm ngày 2026-12-29.
 
 Cách tìm ra: tôi viết mã theo chữ của SAD, rồi đi hết `4g/3a` và `5g/3a` chỉ bằng bàn phím, trên cửa sổ rộng và cửa sổ hẹp. Mỗi chỗ phải chọn thành một điểm ở đây.
 
@@ -35,11 +35,11 @@ flowchart LR
 
 Theo Hình 1, mũi tên lên và xuống luôn đi tiếp được, dù tiêu điểm ở diagram hay ở tiêu đề popup. Vì vậy người xem giữ popup mở và đọc từng message, đúng ý của mục E.3.6.
 
-## 2. Đề xuất
+## 2. Quyết định
 
-Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" là chữ của bản 1.18; cột "Mã đang làm" là đề xuất; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" là chữ của bản 1.18; cột "Mã đang làm" là điều đã duyệt; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Tám điểm chờ duyệt**
+**Bảng 1 - Tám điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
@@ -50,13 +50,13 @@ Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" là chữ của bản
 | KB-5 | Mục E.3.6: ba nút của mức phóng. Không nói mức lúc mở và giới hạn | Mở ở kích thước thật, như trước. Hai mức "vừa" tự theo khung khi popup mở hoặc cửa sổ đổi. Giới hạn từ 10 đến 400 phần trăm. Khung của diagram luôn rộng hết chỗ có, để không đổi cỡ khi zoom | Dễ |
 | KB-6 | Mục E.1.4: tải trước khi con trỏ dừng trên một bước | "Dừng" là 100 ms. Bước nhận tiêu điểm thì tải ngay. Con trỏ lướt qua thì không tải | Dễ |
 | KB-7 | Bảng E3-5: phím L chuyển sang danh sách. Không nói phím nào chạy trong danh sách | Các phím chọn bước, đổi màn hình, Enter, Escape và L cũng chạy trong danh sách. Nếu không, L chỉ đi được một chiều | Dễ |
-| KB-8 | Mục E.3.6 còn có ô tìm, ba bộ lọc, và khung nhỏ khi rê chuột. IMP-PSIM-001 bản 1.4 không gán chúng cho work package nào | Chưa làm. Đề xuất thêm chúng vào R1-18b, cùng phím dấu gạch chéo | Phải sửa Bảng 47 của IMP |
+| KB-8 | Mục E.3.6 còn có ô tìm, ba bộ lọc, và khung nhỏ khi rê chuột. IMP-PSIM-001 bản 1.4 không gán chúng cho work package nào | Chưa làm trong R1-18a. Thêm chúng vào R1-18b, cùng phím dấu gạch chéo | Phải sửa Bảng 47 của IMP |
 
-Theo Bảng 1, hai điểm đáng đọc kỹ là KB-2 và KB-8. KB-2 nới một câu của SAD. KB-8 là một phần của E.3.6 chưa có chủ, nên nó sẽ bị sót nếu không có quyết định.
+Theo Bảng 1, hai điểm đáng đọc kỹ là KB-2 và KB-8. KB-2 nới một câu của SAD. KB-8 là một phần của E.3.6 chưa có chủ, và nay thuộc R1-18b.
 
 ## 3. Các phương án khác
 
-Bảng 2 so phương án của các điểm có lựa chọn thật. Cách đọc: cột cuối nêu lý do tôi không đề xuất phương án đó.
+Bảng 2 so phương án của các điểm có lựa chọn thật. Cách đọc: cột cuối nêu lý do không chọn phương án đó.
 
 **Bảng 2 - Phương án khác**
 
@@ -77,7 +77,7 @@ Phím P thuộc R1-18b, vì gập phase nằm ở đó. Phím mũi tên trái v�
 
 ## 5. Hệ quả
 
-Khi Owner duyệt, SAD được vá ở hai part, E01 và E03, trong bản 1.20 chung của đợt 1. Trước lúc đó, SAD và IMP giữ nguyên. Bảng 3 cho văn bản cần đổi. Cách đọc: tìm câu ở cột "Chữ hiện nay" trong bản 1.18, rồi làm theo cột cuối.
+SAD được vá ở hai part, E01 và E03, trong bản 1.20 chung của đợt 1. Bảng 3 cho văn bản cần đổi. Cách đọc: tìm câu ở cột "Chữ hiện nay" trong bản 1.18, rồi làm theo cột cuối.
 
 **Bảng 3 - Văn bản cần đổi trong SAD**
 
@@ -91,6 +91,6 @@ Khi Owner duyệt, SAD được vá ở hai part, E01 và E03, trong bản 1.20 
 | KB-2, KB-7 | E03, mục E.3.6, đoạn "Bàn phím" | "Cách đọc: các phím chỉ có tác dụng khi tiêu điểm nằm trên diagram." | "Cách đọc: các phím có tác dụng khi tiêu điểm nằm trên diagram. Các phím chọn bước, đổi màn hình, Enter, Escape và L cũng có tác dụng trong dạng danh sách. Mũi tên lên và xuống còn có tác dụng ở tiêu đề của popup, để người xem đi tiếp khi popup phủ trang." |
 | KB-1 | E03, Bảng E3-5, dòng "Enter" | "Chọn bước đang có tiêu điểm; nếu bước là một message thì popup mở" | "Chọn bước đang có tiêu điểm; nếu bước là một message thì popup mở. Nếu popup của bước đó đã mở thì tiêu điểm vào popup" |
 
-Theo Bảng 3, KB-8 không đổi chữ nào của SAD, vì mục E.3.6 đã mô tả ô tìm, bộ lọc và khung khi rê chuột. Nếu KB-8 được duyệt, chỉ IMP-PSIM-001 đổi: ở Bảng 47, dòng R1-18b, cột nội dung có thêm "ô tìm và phím dấu gạch chéo, ba bộ lọc, khung khi rê chuột", và cột nguồn SAD có thêm "E.3.6".
+Theo Bảng 3, KB-8 không đổi chữ nào của SAD, vì mục E.3.6 đã mô tả ô tìm, bộ lọc và khung khi rê chuột. KB-8 chỉ đổi IMP-PSIM-001: ở Bảng 47, dòng R1-18b, cột nội dung có thêm "ô tìm và phím dấu gạch chéo, ba bộ lọc, khung khi rê chuột", và cột nguồn SAD có thêm "E.3.6".
 
 Không có thư viện mới. Mã JavaScript của Viewer là 147 KB sau nén, trên ngân sách 250 KB.
