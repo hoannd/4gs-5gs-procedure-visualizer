@@ -1,0 +1,264 @@
+# Checklist of the trace, for the tests of the pipeline. See docs/test/TST-PSIM-005.
+# After a change, set status to draft again, until a person confirms the new
+# content.
+schema_version: 1
+trace: lab-4g-1a.pcapng
+status: draft
+prepared_by: Author Agent (Claude)
+confirmed_by: null
+confirmed_on: null
+frames: 235
+# "several": frames with two or more PDUs, and their number.
+protocols:
+  s1ap:
+    count_field: s1ap.procedureCode
+    frames: 14
+    pdus: 14
+    several: {}
+  gtpv2:
+    count_field: gtpv2.message_type
+    frames: 6
+    pdus: 6
+    several: {}
+  diameter:
+    count_field: diameter.cmd.code
+    frames: 18
+    pdus: 18
+    several: {}
+  pfcp:
+    count_field: pfcp.msg_type
+    frames: 70
+    pdus: 70
+    several: {}
+# "step" is the step in SAD-PSIM-001, chapter D.3. A name before the step is the
+# name of the screen. The list has the order of the steps.
+procedure:
+  variant: 4g/1a
+  messages:
+    - step: security/s2
+      frame: 157
+      from: UE
+      to: MME
+      message: "Attach Request, with PDN Connectivity Request"
+      fields:
+        nas-eps.nas_msg_emm_type: ["0x41"]
+        nas-eps.emm.type_of_id: ["1"]
+        nas-eps.emm.eps_att_type: ["1"]
+    - step: security/s3
+      frame: 157
+      from: eNB
+      to: MME
+      message: Initial UE Message
+      fields:
+        s1ap.procedureCode: ["12"]
+        s1ap.S1AP_PDU: ["0"]
+        s1ap.ENB_UE_S1AP_ID: ["1"]
+        s1ap.tAC: ["7"]
+        s1ap.RRC_Establishment_Cause: ["4"]
+    - step: security/s4
+      frame: 158
+      from: MME
+      to: HSS
+      message: Authentication Information Request
+      fields:
+        diameter.cmd.code: ["318"]
+        diameter.flags.request: ["True"]
+        diameter.hopbyhopid: ["0x23467b0a"]
+    - step: security/s5
+      frame: 161
+      from: HSS
+      to: MME
+      message: Authentication Information Answer
+      fields:
+        diameter.cmd.code: ["318"]
+        diameter.flags.request: ["False"]
+        diameter.hopbyhopid: ["0x23467b0a"]
+        diameter.Result-Code: ["2001"]
+    - step: security/s6
+      frame: 162
+      from: MME
+      to: UE
+      message: Authentication Request
+      fields:
+        nas-eps.nas_msg_emm_type: ["0x52"]
+    - step: security/s7
+      frame: 165
+      from: UE
+      to: MME
+      message: Authentication Response
+      fields:
+        nas-eps.nas_msg_emm_type: ["0x53"]
+    - step: security/s8
+      frame: 166
+      from: MME
+      to: UE
+      message: Security Mode Command
+      fields:
+        nas-eps.nas_msg_emm_type: ["0x5d"]
+        nas-eps.emm.toc: ["0"]
+        nas-eps.emm.toi: ["2"]
+    - step: security/s9
+      frame: 168
+      from: UE
+      to: MME
+      message: Security Mode Complete
+      fields:
+        nas-eps.nas_msg_emm_type: ["0x5e"]
+    - step: security/s10
+      frame: 171
+      from: MME
+      to: UE
+      message: ESM Information Request
+      fields:
+        nas-eps.nas_msg_esm_type: ["0xd9"]
+    - step: security/s11
+      frame: 182
+      from: UE
+      to: MME
+      message: ESM Information Response
+      fields:
+        nas-eps.nas_msg_esm_type: ["0xda"]
+    - step: session/s1
+      frame: 169
+      from: MME
+      to: HSS
+      message: Update Location Request
+      fields:
+        diameter.cmd.code: ["316"]
+        diameter.flags.request: ["True"]
+        diameter.hopbyhopid: ["0x23467b0b"]
+    - step: session/s2
+      frame: 170
+      from: HSS
+      to: MME
+      message: Update Location Answer
+      fields:
+        diameter.cmd.code: ["316"]
+        diameter.flags.request: ["False"]
+        diameter.hopbyhopid: ["0x23467b0b"]
+        diameter.Result-Code: ["2001"]
+    - step: session/s3
+      frame: 183
+      from: MME
+      to: SGW-C
+      message: Create Session Request
+      fields:
+        gtpv2.message_type: ["32"]
+        gtpv2.teid: ["0x00000000"]
+        gtpv2.seq: ["0x000001"]
+    - step: session/s4
+      frame: 186
+      from: SGW-C
+      to: PGW-C
+      message: Create Session Request
+      fields:
+        gtpv2.message_type: ["32"]
+        gtpv2.teid: ["0x00000000"]
+        gtpv2.seq: ["0x000001"]
+    - step: session/s5
+      frame: 187
+      from: PGW-C
+      to: PCRF
+      message: "Credit Control Request, initial"
+      fields:
+        diameter.cmd.code: ["272"]
+        diameter.flags.request: ["True"]
+        diameter.hopbyhopid: ["0x491675d5"]
+        diameter.CC-Request-Type: ["1"]
+    - step: session/s6
+      frame: 188
+      from: PCRF
+      to: PGW-C
+      message: Credit Control Answer
+      fields:
+        diameter.cmd.code: ["272"]
+        diameter.flags.request: ["False"]
+        diameter.hopbyhopid: ["0x491675d5"]
+        diameter.CC-Request-Type: ["1"]
+        diameter.Result-Code: ["2001"]
+    - step: session/s8
+      frame: 191
+      from: PGW-C
+      to: SGW-C
+      message: Create Session Response
+      fields:
+        gtpv2.message_type: ["33"]
+        gtpv2.teid: ["0x0000001e"]
+        gtpv2.seq: ["0x000001"]
+        gtpv2.cause: ["16", "16"]
+    - step: session/s10
+      frame: 195
+      from: SGW-C
+      to: MME
+      message: Create Session Response
+      fields:
+        gtpv2.message_type: ["33"]
+        gtpv2.teid: ["0x00000010"]
+        gtpv2.seq: ["0x000001"]
+        gtpv2.cause: ["16", "16"]
+    - step: completion/s1
+      frame: 196
+      from: MME
+      to: eNB
+      message: Initial Context Setup Request
+      fields:
+        s1ap.procedureCode: ["9"]
+        s1ap.S1AP_PDU: ["0"]
+        s1ap.MME_UE_S1AP_ID: ["1"]
+        s1ap.ENB_UE_S1AP_ID: ["1"]
+        s1ap.gTP_TEID: ["000001d8"]
+    - step: completion/s2
+      frame: 196
+      from: MME
+      to: UE
+      message: "Attach Accept, with Activate Default EPS Bearer Context Request"
+      fields:
+        nas-eps.nas_msg_emm_type: ["0x42"]
+        nas-eps.emm.EPS_attach_result: ["1"]
+    - step: completion/s4
+      frame: 199
+      from: eNB
+      to: MME
+      message: UE Capability Info Indication
+      fields:
+        s1ap.procedureCode: ["22"]
+        s1ap.S1AP_PDU: ["0"]
+        s1ap.MME_UE_S1AP_ID: ["1"]
+        s1ap.ENB_UE_S1AP_ID: ["1"]
+    - step: completion/s5
+      frame: 205
+      from: eNB
+      to: MME
+      message: Initial Context Setup Response
+      fields:
+        s1ap.procedureCode: ["9"]
+        s1ap.S1AP_PDU: ["1"]
+        s1ap.MME_UE_S1AP_ID: ["1"]
+        s1ap.ENB_UE_S1AP_ID: ["1"]
+        s1ap.gTP_TEID: ["00000001"]
+    - step: completion/s6
+      frame: 207
+      from: UE
+      to: MME
+      message: "Attach Complete, with Activate Default EPS Bearer Context Accept"
+      fields:
+        nas-eps.nas_msg_emm_type: ["0x43"]
+    - step: completion/s7
+      frame: 208
+      from: MME
+      to: SGW-C
+      message: Modify Bearer Request
+      fields:
+        gtpv2.message_type: ["34"]
+        gtpv2.teid: ["0x00000008"]
+        gtpv2.seq: ["0x000002"]
+    - step: completion/s8
+      frame: 212
+      from: SGW-C
+      to: MME
+      message: Modify Bearer Response
+      fields:
+        gtpv2.message_type: ["35"]
+        gtpv2.teid: ["0x00000010"]
+        gtpv2.seq: ["0x000002"]
+        gtpv2.cause: ["16", "16"]

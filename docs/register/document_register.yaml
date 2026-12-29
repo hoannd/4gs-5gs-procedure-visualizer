@@ -7,7 +7,7 @@
   document_class: Design
   id_state: Issued
   document_status: Approved
-  current_version: "1.18"
+  current_version: "1.19"
   owner: Platform Architect
   location: docs/architecture/SAD-PSIM-001/
   parts: 50
@@ -93,6 +93,19 @@
   legacy: false
   reserved_on: 2026-12-25
   issued_on: 2026-12-28
+- id: ADR-PSIM-025
+  type: ADR
+  project: PSIM
+  title: Đọc NAS dùng thuật toán null
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-025_Null_Ciphered_NAS_v1_0.md
+  legacy: false
+  reserved_on: 2026-12-29
+  issued_on: 2026-12-29
 - id: TST-PSIM-001
   type: TST
   project: PSIM
@@ -105,6 +118,19 @@
   location: docs/test/TST-PSIM-001_Field_Check_Report_v0_1.md
   legacy: false
   reserved_on: 2026-12-25
+- id: ADR-PSIM-016
+  type: ADR
+  project: PSIM
+  title: Gói phát hành và Keycloak tuỳ chọn
+  document_class: Design
+  id_state: Issued
+  document_status: Proposed
+  current_version: "0.1"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-016_Release_Bundle_And_Keycloak_v0_1.md
+  legacy: false
+  reserved_on: 2026-12-29
+  issued_on: 2026-12-29
 - id: TST-PSIM-002
   type: TST
   project: PSIM
@@ -117,6 +143,19 @@
   location: docs/test/TST-PSIM-002_Lab_Trace_3a_Report_v0_1.md
   legacy: false
   reserved_on: 2026-12-25
+- id: ADR-PSIM-019
+  type: ADR
+  project: PSIM
+  title: Cách tính số đo độ chính xác
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-019_Accuracy_Measurement_v1_0.md
+  legacy: false
+  reserved_on: 2026-12-29
+  issued_on: 2026-12-29
 - id: TST-PSIM-003
   type: TST
   project: PSIM
@@ -129,6 +168,19 @@
   location: docs/test/TST-PSIM-003_Large_Trace_Report_v0_1.md
   legacy: false
   reserved_on: 2026-12-28
+- id: ADR-PSIM-024
+  type: ADR
+  project: PSIM
+  title: Gộp nhiều điểm bắt, chỉnh lệch đồng hồ và làm sạch trace
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-024_Capture_Merge_And_Clock_Offset_v1_0.md
+  legacy: false
+  reserved_on: 2026-12-29
+  issued_on: 2026-12-29
 - id: TST-PSIM-004
   type: TST
   project: PSIM
@@ -142,6 +194,18 @@
   legacy: false
   reserved_on: 2026-12-29
   issued_on: 2026-12-29
+- id: TST-PSIM-005
+  type: TST
+  project: PSIM
+  title: Báo cáo đọc trace lab của R1
+  document_class: Test
+  id_state: Reserved
+  document_status: Draft
+  current_version: "0.1"
+  owner: Platform Architect
+  location: docs/test/TST-PSIM-005_R1_Lab_Traces_Report_v0_1.md
+  legacy: false
+  reserved_on: 2026-12-29
 - id: REV-PSIM-001
   type: REV
   project: PSIM
@@ -246,6 +310,19 @@
   legacy: false
   reserved_on: 2026-12-28
   issued_on: 2026-12-28
+- id: ADR-PSIM-020
+  type: ADR
+  project: PSIM
+  title: Tương tác trên sequence diagram
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-020_Diagram_Interaction_v1_0.md
+  legacy: false
+  reserved_on: 2026-12-29
+  issued_on: 2026-12-29
 - id: ADR-PSIM-012
   type: ADR
   project: PSIM
