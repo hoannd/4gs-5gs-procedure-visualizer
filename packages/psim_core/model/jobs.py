@@ -15,6 +15,7 @@ from psim_core.model.contract import (
 from psim_core.model.identifiers import InstanceId, TraceId
 from psim_core.model.uploads import UploadId
 from psim_core.model.vocabulary import (
+    ActorMethod,
     JobEventKind,
     JobState,
     Role,
@@ -133,3 +134,16 @@ class Identity(Contract):
     roles: frozenset[Role]
     # A separate permission of a person, not a part of a role (G.1.2).
     raw_permission: bool = False
+    # The login, as the identity provider names it.
+    session_id: str | None = None
+
+
+class Requester(Contract):
+    """Who may do an operation, for the audit log (table G1-6)."""
+
+    subject: str = Field(min_length=1)
+    # The role that allows it. None for a person whom the policy refused.
+    role: Role | None = None
+    method: ActorMethod
+    origin_address: str | None = None
+    session_id: str | None = None

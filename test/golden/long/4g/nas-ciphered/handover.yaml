@@ -1,0 +1,44 @@
+# Handover sheet (IMP-PSIM-001, section 9.7). Made from the output of
+# lab/run_lab.sh: actions.txt, the SHA-256 file and lab/4g/.
+schema_version: 1
+variants: [4g/1a, 4g/3a, 4g/4a, 4g/2a]
+source: lab
+captured_on: "2026-12-29"
+captured_by: Claude, with lab/cloud/run_uml.sh on a cloud machine
+files:
+  - name: lab-4g-nas-ciphered.pcapng
+    source_sha256: 81890cce06571d23be1046b339bc5da30452394e4de5a14e7481d6c9a53cff2f
+    point: core network of the lab
+    interface: br-lab4g
+    filter: "sctp or udp port 2123 or udp port 8805 or port 3868 or udp port 2152"
+    started_before_nf: true
+software:
+  core: Open5GS 2.8.0
+  ran: "srsRAN 4G 26.10 (srsENB), with one change of PSIM, see notes"
+  ue: "srsRAN 4G 26.10 (srsUE), with one change of PSIM, see notes"
+topology: topology.yaml
+ports: {sbi: null, nonstandard: []}
+nas_algorithms: {ciphering: EEA2, integrity: EIA2}
+keys: {nas: sim.yaml, tls: none}
+# The radio is about 50 times slower than real time, and the eNB and the UE count
+# radio time. Thus 1 s is about 50 s on the clock of the trace.
+timers: {enb_inactivity_s: 1, t3412_s: 540}
+# Times are UTC, from the same clock as the time of the packets. "ok" is the
+# moment when the script saw the result in a log, up to some seconds late.
+actions:
+  - {at: "2026-12-29T10:28:04.623Z", do: "Start the capture, then the core network and the eNB"}
+  - {at: "2026-12-29T10:29:03.466Z", do: "ok: the eNB is connected to the MME"}
+  - {at: "2026-12-29T10:29:03.536Z", do: "Start the UE; it attaches (variant 1a)"}
+  - {at: "2026-12-29T10:29:54.964Z", do: "ok: the UE has an IP address"}
+  - {at: "2026-12-29T10:29:55.002Z", do: "Ping the data network from the UE, 4 packets"}
+  - {at: "2026-12-29T10:30:05.089Z", do: "No more traffic; the eNB starts S1 Release after its inactivity timer (variant 3a)"}
+  - {at: "2026-12-29T10:30:41.814Z", do: "ok: the UE is idle"}
+  - {at: "2026-12-29T10:30:44.918Z", do: "Ping from the idle UE, 4 packets; the UE sends a Service Request (variant 4a)"}
+  - {at: "2026-12-29T10:31:08.812Z", do: "Stop the UE; it sends a Detach Request with switch-off (variant 2a)"}
+  - {at: "2026-12-29T10:31:24.372Z", do: "ok: the core network got the request"}
+  - {at: "2026-12-29T10:31:27.443Z", do: "Stop the capture"}
+notes:
+  - The core network puts EEA2 first, so the NAS is ciphered after Security Mode Command. keys/sim.yaml has the key of the test SIM. The checklist names a ciphered message from a separate decipher run, because tshark cannot read it.
+  - srsUE has no Tracking Area Update. The patch lab/images/srsran-4g/tracking-area-update.patch adds it. No other procedure changes.
+  - The original srsENB drops a NAS message that comes just before the release of the UE. The same patch keeps the message.
+  - The order and the content of the messages are correct. Do not use the time between radio messages as an example of a real network.

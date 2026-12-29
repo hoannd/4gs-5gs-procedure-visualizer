@@ -6,13 +6,13 @@
 | Version | 0.1 |
 | Status | Draft |
 | Date | 2026-12-29 |
-| Work package | R1-02a (`PSIM-81`) |
+| Work package | R1-02a (`PSIM-81`), R1-02b (`PSIM-82`), R1-02c (`PSIM-83`), R1-02d (`PSIM-84`) |
 | Prepared By | Author Agent (Claude) |
 | Approver | Platform Architect (Hoan) |
 
 ## 1. Tóm tắt
 
-R1 cần trace cho mọi biến thể cơ bản, không chỉ 3a. Báo cáo này nêu mười một trace mới của R1-02a: chín trace, mỗi trace một biến thể, và hai trace dài, mỗi trace một UE đi qua nhiều biến thể. Người đọc sẽ biết trace được tạo ra thế nào, chỗ nào lab làm khác SAD, và cần xác nhận điều gì.
+R1 cần trace cho mọi biến thể cơ bản, không chỉ 3a. Báo cáo này nêu mười một trace mới của R1-02a: chín trace, mỗi trace một biến thể, và hai trace dài, mỗi trace một UE đi qua nhiều biến thể. Người đọc sẽ biết trace được tạo ra thế nào, chỗ nào lab làm khác SAD, và cần xác nhận điều gì. Từ Mục 6, báo cáo thêm trace của các work package sau trong R1-02.
 
 Bảng 1 liệt kê mười một trace. Cách đọc: cột "Message" đếm các dòng trong bảng kiểm, và cột "Frame" là khoảng frame có các message đó.
 
@@ -129,3 +129,100 @@ Mục này nêu cách xác nhận mười một bảng kiểm. Claude không t�
 3. Nếu đúng, báo trong pull request hoặc trong thread. Khi đó `status` đổi thành `confirmed`, kèm tên và ngày.
 
 Tóm lại, R1-06 tới R1-08 đã có trace để viết adapter cho case 1 đến 5. Bảng kiểm còn chờ Owner xác nhận.
+
+## 6. Trace di động của R1-02b
+
+Mục này nêu ba trace mà UE đổi sang một eNB khác. Chúng cần hai eNB, nên lab có thêm một cấu hình riêng.
+
+Hình 2 vẽ lab với hai eNB. Cách đọc: hai cell cùng một tần số; `mix_cells` cộng sóng của chúng cho UE, và đưa sóng của UE cho cả hai eNB.
+
+```mermaid
+flowchart LR
+    UE["UE"] ---|"một tần số"| MIX["mix_cells"]
+    MIX ---|"cell 1, TAC 7"| E1["eNB 1"]
+    MIX ---|"cell 2, TAC 7 hoặc 8"| E2["eNB 2"]
+    E1 ---|"S1-MME"| MME["MME"]
+    E2 ---|"S1-MME"| MME
+    MME ---|"S11"| SGW["SGW-C"]
+```
+
+**Hình 2 - Lab 4G với hai eNB**
+
+Theo Hình 2, hai eNB không có liên kết X2, nên mọi handover đi qua MME. Script làm yếu một cell và làm mạnh cell kia bằng lệnh `cell_gain` của eNB. Ở `4g/6a` hai cell cùng tracking area. Ở `4g/8a` và `4g/9a`, cell 2 ở tracking area 8, nên UE gửi Tracking Area Update. Chương trình `mix_cells` là mã của PSIM, vì sóng ZeroMQ của srsRAN chỉ nối một máy phát với một máy thu. Nó chỉ chạm phần sóng, không chạm message ở S1-MME.
+
+Bảng 5 nêu ba trace. Cách đọc giống Bảng 1.
+
+**Bảng 5 - Ba trace của R1-02b**
+
+| Thư mục trong `test/golden/` | Độ lớn | Số frame | Biến thể | Message | Frame |
+|---|---|---|---|---|---|
+| `lab/4g/6a/` | 229 KB | 1485 | 6a | 16 | 1259 đến 1303 |
+| `lab/4g/8a/` | 345 KB | 2217 | 8a | 18 | 1925 đến 2065 |
+| `lab/4g/9a/` | 122 KB | 905 | 9a | 5 | 861 đến 869 |
+
+Theo Bảng 5, mỗi trace có đúng một biến thể để kiểm, và file lớn nhất chỉ 345 KB. Bảng 6 so mỗi trace với message bắt đầu và message kết thúc của họ procedure trong Bảng Z3-1 của SAD. Cách đọc: số trong ngoặc là số frame.
+
+**Bảng 6 - Message bắt đầu và kết thúc**
+
+| Trace | Họ | Bắt đầu | Kết thúc |
+|---|---|---|---|
+| `4g/6a` | `handover-s1` | Handover Required (1259) | Handover Notify (1289) |
+| `4g/8a` | `handover-s1` | Handover Required (1925) | Handover Notify (1968) |
+| `4g/8a` | `tau` | Tracking Area Update Request (2063) | Tracking Area Update Accept (2065) |
+| `4g/9a` | `tau` | Tracking Area Update Request (861) | Tracking Area Update Accept (863) |
+
+Theo Bảng 6, cả ba trace có đủ hai đầu mà kế hoạch yêu cầu. Họ `tau` kết thúc ở Accept, vì Open5GS không cấp GUTI mới và do đó không có Tracking Area Update Complete. Ở `4g/9a` cũng không có Modify Bearer, vì UE không xin giữ kết nối. Ở `4g/6a` và `4g/8a`, End Marker đến trước Modify Bearer Response. Bộ giải mã thứ hai cho cùng số PDU và cùng message ở cả ba trace. Ba bảng kiểm đang là `draft`, và Owner xác nhận chúng theo Mục 5.
+
+## 7. Trace nhiều UE của R1-02c
+
+Mục này nêu hai trace có ba UE xen kẽ. Chúng kiểm việc stage Correlate không trộn message của hai UE.
+
+Bảng 7 nêu UE nào có số thử nào và làm gì. Cách đọc: số thử là IMSI ở 4G, và là phần số của SUPI ở 5GS; cả ba dùng key mẫu công khai của lab.
+
+**Bảng 7 - Ba UE trong mỗi trace**
+
+| UE | Số thử | Việc trong trace | RAN ở 4G | RAN ở 5GS |
+|---|---|---|---|---|
+| UE 1 | `001010000000001` | Vào mạng, có dữ liệu suốt trace | eNB 1 | gNB chung |
+| UE 2 | `001010000000002` | Vào mạng, về idle, rồi quay lại | eNB 2 | gNB chung |
+| UE 3 | `001010000000003` | Vào mạng, có dữ liệu, rồi rời mạng | eNB 3 | gNB chung |
+
+Theo Bảng 7, UE 2 là UE về idle và quay lại mà kế hoạch yêu cầu. Phiếu bàn giao có cùng bảng này ở trường `subscribers`, và mỗi procedure trong bảng kiểm ghi UE của nó ở trường `ue`. Ở 4G mỗi UE có eNB riêng, vì sóng giả lập của srsRAN chỉ nối một eNB với một UE. Hệ quả là trace 4G không có hai UE trên cùng một liên kết S1; trace 5GS thì có ba UE trên cùng một liên kết N2.
+
+Bảng 8 nêu độ lớn của hai trace. Cách đọc giống Bảng 1.
+
+**Bảng 8 - Hai trace nhiều UE**
+
+| Thư mục trong `test/golden/` | Độ lớn | Số frame | Biến thể | Message | Frame |
+|---|---|---|---|---|---|
+| `long/4g/three-ues/` | 282 KB | 1882 | 1a, 1a, 1a, 3a, 4a, 2a | 49 | 388 đến 1741 |
+| `long/5g/three-ues/` | 321 KB | 1525 | 1a, 1a, 1a, 1b, 1b, 1b, 3a, 4a, 2a | 54 | 575 đến 1468 |
+
+Theo Bảng 8, mỗi trace có ba lần vào mạng chồng lên nhau trong vài chục đến vài trăm frame. Mọi procedure của ba UE nằm trong bảng kiểm. Bộ giải mã thứ hai cho cùng số PDU và cùng message. Hai bảng kiểm đang là `draft`, và Owner xác nhận chúng theo Mục 5.
+
+Bảng kiểm của hai trace này chỉ ghi message ở S1-MME hoặc N2, vì đó là nơi cần tách ba UE. Message ở các giao diện khác có trong trace và trong bảng đếm, nhưng chưa có dòng riêng cho từng UE.
+
+## 8. Trace để thử giải mã của R1-02d
+
+Mục này nêu ba trace có phần được mã hoá, và key đi kèm. R1-13 dùng chúng để thử mức 1 của giải mã NAS và việc mở TLS.
+
+Bảng 9 nêu mỗi trace có gì bị mã hoá và key nào mở được. Cách đọc: "Key" là file trong thư mục `keys/` cạnh trace.
+
+**Bảng 9 - Ba trace có mã hoá**
+
+| Thư mục trong `test/golden/` | Phần bị mã hoá | Key | Số frame | Message |
+|---|---|---|---|---|
+| `long/4g/nas-ciphered/` | NAS, bằng EEA2 | `keys/sim.yaml` | 501 | 45 |
+| `long/5g/nas-ciphered/` | NAS, bằng NEA2 | `keys/sim.yaml` | 1010 | 83 |
+| `long/5g/sbi-tls/` | SBI, bằng TLS 1.2 và TLS 1.3 | `keys/sslkeylog.txt` | 1271 | 83 |
+
+Theo Bảng 9, mỗi trace chỉ có một phần bị mã hoá, nên lỗi giải mã dễ khoanh vùng. Key NAS là K và OPc mẫu công khai của lab, không phải key của mạng thật. Key log TLS chứa secret của một lần chạy, với chứng chỉ sinh ra cho lần đó.
+
+Bốn điều đã được kiểm:
+
+1. Một script viết riêng tính key từ K và OPc và RAND trong trace, rồi mở mọi message NAS bị mã hoá của hai trace NAS. Tên message trong bảng kiểm lấy từ kết quả đó. tshark của bản pin không mở được chúng, vì nó chỉ đọc EEA0 và NEA0.
+2. tshark trong image mở HTTP/2 của trace TLS khi có key log. Không có key log thì nó không thấy frame HTTP/2 nào.
+3. Trace TLS có cả hai bản TLS: SMF nhận kết nối bằng TLS 1.2, và các network function khác bằng TLS 1.3.
+4. `make trace-check` đọc trace TLS với key log đó. Bộ giải mã thứ hai không mở TLS, nên các dòng SBI của trace này chỉ được kiểm bằng tshark. Các dòng N2 và N4 thì được kiểm bằng cả hai.
+
+Kết quả này trả lời điểm mở OP-05 của SAD: Open5GS 2.8.0 ghi được key log của TLS, bằng tuỳ chọn `sslkeylogfile`. Bản vá SAD kế tiếp nên ghi câu trả lời này. Ba bảng kiểm đang là `draft`, và Owner xác nhận chúng theo Mục 5.

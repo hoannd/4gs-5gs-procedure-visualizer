@@ -121,7 +121,8 @@ services:
   ue:
     image: psim-lab/ueransim:3.4.0-psim1
     profiles: [ue]
-    command: [nr-ue, -c, /etc/lab/ue.yaml]
+    # With several UEs, the IMSIs follow the one in ue.yaml.
+    command: [nr-ue, -c, /etc/lab/ue.yaml, -n, "${LAB_UES:-1}"]
     volumes: ["${LAB_CONFIG:-./config}:/etc/lab:ro"]
     cap_add: [NET_ADMIN]
     devices: [/dev/net/tun]

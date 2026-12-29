@@ -1,0 +1,42 @@
+# Handover sheet (IMP-PSIM-001, section 9.7). Made from the output of
+# lab/run_lab.sh: actions.txt, the SHA-256 file and lab/4g/.
+schema_version: 1
+variant: 4g/6a
+source: lab
+captured_on: "2026-12-29"
+captured_by: Claude, with lab/cloud/run_uml.sh on a cloud machine
+files:
+  - name: lab-4g-6a.pcapng
+    source_sha256: fd72b66b4fc1ec3cf0360e270522bedb75744f45ab89f01d895fb78dfebb866b
+    point: core network of the lab
+    interface: br-lab4g
+    filter: "sctp or udp port 2123 or udp port 8805 or port 3868 or udp port 2152"
+    started_before_nf: true
+software:
+  core: Open5GS 2.8.0
+  ran: "srsRAN 4G 26.10 (srsENB), with one change of PSIM, see notes"
+  ue: "srsRAN 4G 26.10 (srsUE), with one change of PSIM, see notes"
+topology: topology.yaml
+ports: {sbi: null, nonstandard: []}
+nas_algorithms: {ciphering: EEA0, integrity: EIA2}
+keys: {nas: none, tls: none}
+# The radio is about 50 times slower than real time, and the eNB and the UE count
+# radio time. Thus 1 s is about 50 s on the clock of the trace.
+timers: {enb_inactivity_s: 1, t3412_s: 540}
+# Times are UTC, from the same clock as the time of the packets. "ok" is the
+# moment when the script saw the result in a log, up to some seconds late.
+actions:
+  - {at: "2026-12-29T12:05:25.723Z", do: "Start the capture, then the core network and the eNB"}
+  - {at: "2026-12-29T12:06:16.470Z", do: "ok: the eNB is connected to the MME"}
+  - {at: "2026-12-29T12:06:19.994Z", do: "Start the UE; it attaches (variant 1a)"}
+  - {at: "2026-12-29T12:07:25.706Z", do: "ok: the UE has an IP address"}
+  - {at: "2026-12-29T12:07:25.741Z", do: "Ping the data network from the UE, 4 packets"}
+  - {at: "2026-12-29T12:07:39.259Z", do: "Cell 1 gets 5 dB weaker and cell 2 stronger; the UE is connected (variant 6a)"}
+  - {at: "2026-12-29T12:09:31.650Z", do: "ok: the UE is in cell 2"}
+  - {at: "2026-12-29T12:09:34.632Z", do: "ok: eNB 1 released the UE"}
+  - {at: "2026-12-29T12:09:37.728Z", do: "Stop the capture"}
+notes:
+  - The two eNBs have no X2 interface, thus the handover goes through the MME. Both cells are in tracking area 7 and on one frequency; the program mix_cells of the lab adds their signals.
+  - srsUE has no Tracking Area Update. The patch lab/images/srsran-4g/tracking-area-update.patch adds it. No other procedure changes.
+  - The original srsENB drops a NAS message that comes just before the release of the UE. The same patch keeps the message.
+  - The order and the content of the messages are correct. Do not use the time between radio messages as an example of a real network.
