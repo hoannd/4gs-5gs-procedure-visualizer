@@ -15,19 +15,34 @@ from psim_adapters.filesystem.filesystem_uploads_adapter import (
     FilesystemUploadsAdapter,
 )
 from psim_adapters.json_logging import configure_logging
+from psim_adapters.oidc_identities_adapter import (
+    ClosedIdentitiesAdapter,
+    OIDCIdentitiesAdapter,
+    OIDCSettings,
+)
 from psim_adapters.pipeline_factory import get_variable, read_database_url
 from psim_adapters.postgres.database import build_engine
+from psim_adapters.postgres.postgres_audit_events_adapter import (
+    PostgresAuditEventsAdapter,
+)
 from psim_adapters.postgres.postgres_catalog_entries_adapter import (
     PostgresCatalogEntriesAdapter,
 )
 from psim_adapters.procrastinate_jobs_adapter import open_jobs_adapter
+from psim_adapters.system_time_adapter import SystemTimeAdapter
 from psim_api.application import build_application
 from psim_api.services import Services
+from psim_core.access.ports.for_validating_identities import (
+    ForValidatingIdentities,
+)
 from psim_core.model.artifact_paths import UPLOADS_DIRECTORY
 from psim_core.model.errors import InputDataError, PsimError
+from psim_core.policy.access_guard import AccessGuard
 
 PROGRAM: Final = "psim-api"
 _DEFAULT_LIMIT_GB: Final = "50"
+_DEFAULT_AUDIENCE: Final = "psim-api"
+_DEFAULT_ROLES_CLAIM: Final = "psim_roles"
 
 
 @contextmanager
@@ -40,13 +55,18 @@ def open_services() -> Iterator[Services]:
     data_dir = Path(get_variable("PSIM_DATA_DIR"))
     limit = _read_upload_limit()
     url = read_database_url()
+    identities = _build_identities()
     engine = build_engine(url)
     try:
+        events = PostgresAuditEventsAdapter(engine)
         with open_jobs_adapter(url) as jobs:
             yield Services(
                 uploads=FilesystemUploadsAdapter(data_dir / UPLOADS_DIRECTORY),
                 jobs=jobs,
                 entries=PostgresCatalogEntriesAdapter(engine),
+                identities=identities,
+                events=events,
+                guard=AccessGuard(events, SystemTimeAdapter()),
                 upload_limit=limit,
             )
     finally:
@@ -59,6 +79,29 @@ def _read_upload_limit() -> int:
     if not (text.isascii() and text.isdigit() and int(text) > 0):
         raise InputDataError("PSIM_UPLOAD_MAX_GB is not a number above 0")
     return int(text) * 1024**3
+
+
+def _build_identities() -> ForValidatingIdentities:
+    """Return the check of the tokens, from the settings of the installation.
+
+    An installation can start before it has an OIDC server. Nobody can use
+    its API then, but people see the published packs.
+    """
+    issuer = os.environ.get("PSIM_OIDC_ISSUER")
+    if not issuer:
+        logging.getLogger(__name__).warning(
+            "PSIM_OIDC_ISSUER is not set, so the API refuses each user"
+        )
+        return ClosedIdentitiesAdapter()
+    return OIDCIdentitiesAdapter(
+        OIDCSettings(
+            issuer=issuer,
+            audience=os.environ.get("PSIM_OIDC_AUDIENCE") or _DEFAULT_AUDIENCE,
+            jwks_url=get_variable("PSIM_OIDC_JWKS_URL"),
+            roles_claim=os.environ.get("PSIM_OIDC_ROLES_CLAIM")
+            or _DEFAULT_ROLES_CLAIM,
+        )
+    )
 
 
 def run(argv: list[str]) -> int:
@@ -75,6 +118,7 @@ def run(argv: list[str]) -> int:
         _read_upload_limit()
         read_database_url()
         get_variable("PSIM_DATA_DIR")
+        _build_identities()
     except PsimError as err:
         logging.getLogger(__name__).critical("%s stops: %s", PROGRAM, err)
         return 1

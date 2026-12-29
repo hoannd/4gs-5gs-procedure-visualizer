@@ -23,13 +23,21 @@ from psim_adapters.pipeline_factory import (
     read_decoding_setup,
 )
 from psim_adapters.postgres.database import build_engine
+from psim_adapters.postgres.postgres_audit_events_adapter import (
+    PostgresAuditEventsAdapter,
+)
 from psim_adapters.postgres.postgres_catalog_entries_adapter import (
     PostgresCatalogEntriesAdapter,
 )
 from psim_adapters.procrastinate_jobs_adapter import open_jobs_adapter
+from psim_adapters.system_time_adapter import SystemTimeAdapter
+from psim_core.intake.usecases.record_uploader_use_case import (
+    RecordUploaderUseCase,
+)
 from psim_core.model.artifact_paths import UPLOADS_DIRECTORY
 from psim_core.model.errors import InputDataError, PsimError
 from psim_core.model.probe_rules import PROBE_RULES_FILE, ProbeRules
+from psim_core.policy.access_guard import AccessGuard
 from psim_worker.queue import build_app
 from psim_worker.stage_runner import StageFactories, StageRunner
 
@@ -46,11 +54,17 @@ def _run_worker() -> None:
     url = read_database_url()
     engine = build_engine(url)
     try:
+        entries, time = (
+            PostgresCatalogEntriesAdapter(engine),
+            SystemTimeAdapter(),
+        )
+        guard = AccessGuard(PostgresAuditEventsAdapter(engine), time)
         with open_jobs_adapter(url) as jobs:
             runner = StageRunner(
                 uploads=FilesystemUploadsAdapter(data_dir / UPLOADS_DIRECTORY),
                 jobs=jobs,
-                entries=PostgresCatalogEntriesAdapter(engine),
+                entries=entries,
+                uploaders=RecordUploaderUseCase(entries, guard, time),
                 factories=StageFactories(
                     open_ingest=partial(open_ingest_use_case, data_dir, rules),
                     build_probe=partial(build_probe_use_case, data_dir, rules),

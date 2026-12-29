@@ -19,6 +19,9 @@ from psim_core.intake.usecases.ingest_trace_use_case import (
     IngestTraceUseCase,
     UploadedFile,
 )
+from psim_core.intake.usecases.record_uploader_use_case import (
+    RecordUploaderUseCase,
+)
 from psim_core.model.errors import InputDataError, NotFoundError, PsimError
 from psim_core.model.identifiers import shorten_trace_id
 from psim_core.model.jobs import (
@@ -72,9 +75,11 @@ class StageRunner:
         uploads: ForStoringUploads,
         jobs: ForQueueingJobs,
         entries: ForStoringCatalogEntries,
+        uploaders: RecordUploaderUseCase,
         factories: StageFactories,
     ) -> None:
         """Take the ports, and how to get the use case of each stage."""
+        self._uploaders = uploaders
         self._uploads = uploads
         self._jobs = jobs
         self._entries = entries
@@ -133,6 +138,12 @@ class StageRunner:
     def _run(self, job_id: JobId, request: JobRequest) -> JobOutcome:
         if request.ingest:
             trace_id = self._run_ingest(request.ingest)
+            if request.ingest.requester:
+                self._uploaders.execute(
+                    trace_id,
+                    request.ingest.requester,
+                    len(request.ingest.files),
+                )
             # The pipeline stops after S2: a person chooses the keys and the
             # Topology Map for S3 (SAD E.5.1).
             next_job_id = self._jobs.enqueue(

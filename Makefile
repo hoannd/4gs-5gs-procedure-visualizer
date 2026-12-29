@@ -285,16 +285,23 @@ image-psim-keycloak:
 # application, with reload.
 DEV_INSTALL_DIR := .data/dev
 DEV_COMPOSE := docker compose --env-file $(DEV_INSTALL_DIR)/psim.env \
-  --file deploy/compose/compose.yaml --file deploy/compose/compose.dev.yaml
+  --file deploy/compose/compose.yaml \
+  --file deploy/compose/compose.keycloak.yaml \
+  --file deploy/compose/compose.dev.yaml
+DEV_PASSWORD := $(DEV_INSTALL_DIR)/secrets/test_password
 export PSIM_HTTP_PORT ?= 8080
 
 .PHONY: up
 up: images web-data ## Start PSIM on this machine, http://localhost:8080
 	tools/deploy/list_images.sh $(IMAGE_TAG) > .data/images.env
 	deploy/release/install.sh --images .data/images.env \
+	  --keycloak --url http://localhost:$(PSIM_HTTP_PORT) \
 	  --content $(WEB_SITE)/static $(DEV_INSTALL_DIR)
 	$(DEV_COMPOSE) up --detach --wait
+	tools/deploy/add_test_identities.sh $(DEV_PASSWORD) \
+	  $(DEV_COMPOSE) exec -T keycloak
 	@echo "PSIM runs at http://localhost:$(PSIM_HTTP_PORT)"
+	@echo "Log in as test-<role>, the password is in $(DEV_PASSWORD)"
 
 .PHONY: down
 down: ## Stop PSIM on this machine, and keep its data
@@ -314,7 +321,8 @@ e2e-setup:
 e2e: e2e-setup ## Run the smoke test on the PSIM that `make up` started
 	$(E2E) run format:check
 	$(E2E) run types
-	$(E2E) run test -- --trace off
+	PSIM_E2E_PASSWORD_FILE="$${PSIM_E2E_PASSWORD_FILE-$(abspath $(DEV_PASSWORD))}" \
+	  $(E2E) run test -- --trace off
 
 # The Viewer in the static mode, on the packs that `make lab-evidence` made.
 .PHONY: e2e-viewer

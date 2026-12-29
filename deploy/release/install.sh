@@ -4,11 +4,13 @@
 # the secrets and the settings, so it is safe before each update. The script
 # needs no bash, because a small server may not have it.
 #
-# Usage: install.sh [--keycloak] [--images <file>] [--content <directory>]
-#          <directory> [host]
+# Usage: install.sh [--keycloak] [--url <address>] [--images <file>]
+#          [--content <directory>] <directory> [host]
 #
 #   --keycloak  Also run Keycloak, for an organization that has no OIDC server.
 #               Later runs keep this choice.
+#   --url       The address that the users open, when it is not
+#               https://<host>.
 #   --images    File with the names of the images. The default is
 #               env/images.env of the release.
 #   --content   Publish this content. Without the option, only a new
@@ -26,18 +28,19 @@ usage() {
 }
 
 keycloak=false
+url=
 images="$release/env/images.env"
 content=
 while [ $# -gt 0 ]; do
   case "$1" in
     --keycloak) keycloak=true ;;
-    --images | --content)
+    --images | --content | --url)
       [ $# -ge 2 ] || usage
-      if [ "$1" = --images ]; then
-        images="$(realpath "$2")"
-      else
-        content="$(realpath "$2")"
-      fi
+      case "$1" in
+        --images) images="$(realpath "$2")" ;;
+        --content) content="$(realpath "$2")" ;;
+        --url) url="$2" ;;
+      esac
       shift
       ;;
     -*) usage ;;
@@ -121,7 +124,9 @@ set_value() { # <name> <value>
   sed -i "/^$1=/d" "$settings"
   echo "$1=$2" >> "$settings"
 }
-if [ -n "$host" ] && ! grep -q '^PSIM_PUBLIC_URL=' "$settings"; then
+if [ -n "$url" ]; then
+  set_value PSIM_PUBLIC_URL "$url"
+elif [ -n "$host" ] && ! grep -q '^PSIM_PUBLIC_URL=' "$settings"; then
   case "$host" in
     *:*) set_value PSIM_PUBLIC_URL "https://[$host]" ;;
     *) set_value PSIM_PUBLIC_URL "https://$host" ;;

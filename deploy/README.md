@@ -1,6 +1,6 @@
 # Deployment of PSIM
 
-This page tells how to put a release of PSIM on a server that has Docker but no Internet, such as staging. Until PSIM has a login (R1), use such a server only in a closed network and only with lab traces; the API refuses real traces.
+This page tells how to put a release of PSIM on a server that has Docker but no Internet, such as staging. Use it only with lab traces: the API refuses real traces until work package R1-24a.
 
 ## The release bundle
 
@@ -39,15 +39,25 @@ Table 2 lists the steps. Do them in order, on the server, in the directory of th
 | 5. Change the settings | Edit `/srv/psim/psim.env`, for example `PSIM_WORKER_MEMORY` on a server with less than 24 GB |
 | 6. Start | `sudo docker compose --env-file /srv/psim/psim.env up --detach --wait` |
 | 7. Test on the server | `sudo ./scripts/smoke.sh /srv/psim` |
-| 8. Test with a browser and a trace | `PSIM_E2E_URL=https://<host name> make e2e`, on a developer machine |
+| 8. Test with a browser | `PSIM_E2E_URL=https://<host name> PSIM_E2E_PASSWORD_FILE= make e2e`, on a developer machine |
+
+The tests of step 8 that send a trace need the test users of `tools/deploy/add_test_identities.sh`, so they skip on a real server. `make test-staging` runs all of them.
 
 After step 4 of Table 2, `/srv/psim` has its own copy of the Compose files, so the daily commands need only `psim.env`. The certificate from step 4 is signed by itself and ends after 90 days. Replace `secrets/tls_certificate` and `secrets/tls_key` in `/srv/psim` by those of the organization.
+
+## Login
+
+The API answers only a person with a token of an OIDC server. Without such a server it refuses everybody, but the published packs stay open to read.
+
+Use the Keycloak of the release for now. An OIDC server of the organization has its settings in `psim.env`, `PSIM_OIDC_ISSUER` and the three after it, but the container of the API has no way out of the server and cannot get its public keys yet (ADR-PSIM-027, table 4).
 
 ## Keycloak
 
 Keycloak is for an organization that has no OIDC server. Add `--keycloak` to step 4 of Table 2, or run `install.sh --keycloak /srv/psim` later and start again. Keycloak then has its own database in `postgres` and answers below `https://<host name>/auth/`.
 
-The user `psim-admin` has the password in `/srv/psim/secrets/keycloak_admin_password`. Nobody can open the administration until `PSIM_ADMIN_NETWORK` in `psim.env` names the network of the administrators. This release has no realm for PSIM yet, because PSIM does not ask for a login yet (work package R1-03c).
+The user `psim-admin` has the password in `/srv/psim/secrets/keycloak_admin_password`. Nobody can open the administration until `PSIM_ADMIN_NETWORK` in `psim.env` names the network of the administrators.
+
+The realm `psim` is there after the first start, without users. Make them in the administration, and give each one the roles it needs: open the user, then `Role mapping`, and take the client roles of `psim-api`. The value `raw` is not a role but the separate permission for raw packs. Keycloak loads this realm only once, so your changes stay after an upgrade; the release notes tell when a new version needs a change by hand.
 
 ## Upgrade and the way back
 

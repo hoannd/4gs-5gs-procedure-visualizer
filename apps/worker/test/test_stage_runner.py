@@ -17,6 +17,9 @@ from psim_core.decoding.usecases.run_index_pass_use_case import (
     RunIndexPassUseCase,
 )
 from psim_core.intake.usecases.ingest_trace_use_case import IngestTraceUseCase
+from psim_core.intake.usecases.record_uploader_use_case import (
+    RecordUploaderUseCase,
+)
 from psim_core.model.artifact_paths import (
     DECIPHER_REPORT_FILE,
     DECODE_REPORT_FILE,
@@ -30,12 +33,14 @@ from psim_core.model.jobs import (
     JobId,
     JobOutcome,
     JobRequest,
+    Requester,
     UploadReference,
 )
 from psim_core.model.run_records import DecipherReport, DerivedTrace
 from psim_core.model.uploads import UploadRequest
-from psim_core.model.vocabulary import Stage, TraceClass
+from psim_core.model.vocabulary import ActorMethod, Role, Stage, TraceClass
 from psim_core.pipeline.run_recorder import RunRecorder
+from psim_core.policy.access_guard import AccessGuard
 from psim_core.test.catalog_entries_contract import (
     INSTANCE,
     INSTANCE_ID,
@@ -49,6 +54,7 @@ from psim_core.test.catalog_samples import (
     build_binding,
 )
 from psim_core.test.fake_artifacts_adapter import FakeArtifactsAdapter
+from psim_core.test.fake_audit_events_adapter import FakeAuditEventsAdapter
 from psim_core.test.fake_captures_adapter import FakeCapturesAdapter
 from psim_core.test.fake_catalog_entries_adapter import (
     FakeCatalogEntriesAdapter,
@@ -98,6 +104,8 @@ class _World:
     def __init__(self, directory: Path) -> None:
         self.uploads = FilesystemUploadsAdapter(directory / "incoming")
         self.jobs = FakeJobsAdapter()
+        self.events = FakeAuditEventsAdapter()
+        time = FakeTimeAdapter(CREATED_AT)
         self.entries = FakeCatalogEntriesAdapter()
         self.failure: Exception | None = None
         file = directory / "merged.pcapng"
@@ -134,6 +142,9 @@ class _World:
             self.uploads,
             self.jobs,
             self.entries,
+            RecordUploaderUseCase(
+                self.entries, AccessGuard(self.events, time), time
+            ),
             StageFactories(
                 open_ingest=lambda: nullcontext(self._ingest),
                 build_probe=self._build_probe,
@@ -183,6 +194,48 @@ def test_given_uploads_when_run_then_s2_is_next_and_uploads_are_gone(
     last = world.entries.retrieve_job_outcome(outcome.next_job_id)
     assert last.result
     assert last.next_job_id is None
+
+
+def test_given_person_behind_upload_when_run_then_custodian_and_event(
+    world: _World,
+) -> None:
+    request = world.upload()
+    assert request.ingest
+    requester = Requester(
+        subject="custodian01",
+        name="lan",
+        role=Role.TRACE_CUSTODIAN,
+        method=ActorMethod.OIDC,
+        origin_address="192.0.2.7",
+        session_id="s-1",
+    )
+    ingest = request.ingest.model_copy(update={"requester": requester})
+
+    world.runner.execute(JOB, request.model_copy(update={"ingest": ingest}))
+
+    trace_id = world.entries.retrieve_job_outcome(JOB).result
+    assert trace_id
+    (person,) = world.entries.retrieve_trace_people(trace_id)
+    assert (person.subject, person.name, person.role, person.since) == (
+        "custodian01",
+        "lan",
+        Role.TRACE_CUSTODIAN,
+        CREATED_AT,
+    )
+    (event,) = world.events.events
+    assert event.content == {
+        "at": "2026-12-01T08:00:00.000000Z",
+        "actor": "custodian01",
+        "actor_role": "trace_custodian",
+        "actor_method": "oidc",
+        "action": "upload_trace",
+        "object_kind": "trace",
+        "object_id": trace_id,
+        "result": "ok",
+        "origin_address": "192.0.2.7",
+        "session_id": "s-1",
+        "details": {"files": 1},
+    }
 
 
 def test_given_job_with_result_when_run_again_then_nothing_happens(

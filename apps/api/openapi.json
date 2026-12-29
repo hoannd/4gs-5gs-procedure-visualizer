@@ -74,7 +74,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/api/v1/uploads/{upload_id}": {
@@ -82,6 +87,11 @@
         "summary": "Get Upload",
         "description": "Tell how much of a file is there, to continue after a break.",
         "operationId": "get_upload_api_v1_uploads__upload_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "upload_id",
@@ -89,6 +99,7 @@
             "required": true,
             "schema": {
               "type": "string",
+              "pattern": "^up-[0-9a-f]{32}$",
               "title": "Upload Id"
             }
           }
@@ -120,6 +131,11 @@
         "summary": "Append Part",
         "description": "Add a part. The header `Upload-Offset` is the place of its start.",
         "operationId": "append_part_api_v1_uploads__upload_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "upload_id",
@@ -127,6 +143,7 @@
             "required": true,
             "schema": {
               "type": "string",
+              "pattern": "^up-[0-9a-f]{32}$",
               "title": "Upload Id"
             }
           },
@@ -201,14 +218,24 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/api/v1/traces/{trace_id}": {
       "get": {
         "summary": "Get Trace",
-        "description": "Return the catalog entry of a trace.",
+        "description": "Return the catalog entry of a trace, and its people.",
         "operationId": "get_trace_api_v1_traces__trace_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "trace_id",
@@ -226,7 +253,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Trace"
+                  "$ref": "#/components/schemas/TraceView"
                 }
               }
             }
@@ -249,6 +276,11 @@
         "summary": "Get Job",
         "description": "Return the state of a job, and its result or its error.",
         "operationId": "get_job_api_v1_jobs__job_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "job_id",
@@ -289,6 +321,11 @@
         "summary": "Cancel Job",
         "description": "Cancel a job that did not start.",
         "operationId": "cancel_job_api_v1_jobs__job_id__cancel_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "job_id",
@@ -323,10 +360,314 @@
           }
         }
       }
+    },
+    "/api/v1/audit": {
+      "get": {
+        "summary": "Get Audit Events",
+        "description": "Return events of the audit log, the newest one first.",
+        "operationId": "get_audit_events_api_v1_audit_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "actor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Actor"
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Action"
+            }
+          },
+          {
+            "name": "object_kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/AuditObjectKind"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Object Kind"
+            }
+          },
+          {
+            "name": "object_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Object Id"
+            }
+          },
+          {
+            "name": "result",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/AuditResult"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Result"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AuditEventView"
+                  },
+                  "title": "Response Get Audit Events Api V1 Audit Get"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AuditEventView": {
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "title": "Seq"
+          },
+          "at": {
+            "type": "string",
+            "title": "At"
+          },
+          "actor": {
+            "type": "string",
+            "title": "Actor"
+          },
+          "actor_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Role"
+          },
+          "actor_method": {
+            "type": "string",
+            "title": "Actor Method"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "object_kind": {
+            "type": "string",
+            "title": "Object Kind"
+          },
+          "object_id": {
+            "type": "string",
+            "title": "Object Id"
+          },
+          "result": {
+            "type": "string",
+            "title": "Result"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "origin_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin Address"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "details": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Details"
+          },
+          "prev_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prev Hash"
+          },
+          "hash": {
+            "type": "string",
+            "title": "Hash"
+          }
+        },
+        "type": "object",
+        "required": [
+          "seq",
+          "at",
+          "actor",
+          "actor_method",
+          "action",
+          "object_kind",
+          "object_id",
+          "result",
+          "details",
+          "prev_hash",
+          "hash"
+        ],
+        "title": "AuditEventView",
+        "description": "One event of the audit log (table G1-6), as the log holds it."
+      },
+      "AuditObjectKind": {
+        "type": "string",
+        "enum": [
+          "trace",
+          "upload",
+          "job",
+          "key",
+          "manifest",
+          "instance",
+          "binding_set",
+          "pack",
+          "token",
+          "system"
+        ],
+        "title": "AuditObjectKind",
+        "description": "What an audit event is about (tables E5-6 and G1-6)."
+      },
+      "AuditResult": {
+        "type": "string",
+        "enum": [
+          "ok",
+          "denied",
+          "error"
+        ],
+        "title": "AuditResult",
+        "description": "How an operation in the audit log ended (table G1-6)."
+      },
       "FieldProblem": {
         "properties": {
           "field": {
@@ -534,6 +875,18 @@
         "title": "Problem",
         "description": "Body of each answer with an error."
       },
+      "Role": {
+        "type": "string",
+        "enum": [
+          "viewer",
+          "content_author",
+          "trace_custodian",
+          "reviewer",
+          "admin"
+        ],
+        "title": "Role",
+        "description": "Role of a user (G.1.2)."
+      },
       "Stage": {
         "type": "string",
         "enum": [
@@ -550,7 +903,64 @@
         "title": "Stage",
         "description": "Stages S1 to S9 of the pipeline. The value is the `psim` command."
       },
-      "Trace": {
+      "TraceClass": {
+        "type": "string",
+        "enum": [
+          "real",
+          "lab"
+        ],
+        "title": "TraceClass",
+        "description": "Origin of a trace. It decides which AI model may read it (AD-18)."
+      },
+      "TracePersonView": {
+        "properties": {
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Since"
+          }
+        },
+        "type": "object",
+        "required": [
+          "subject",
+          "name",
+          "role",
+          "since"
+        ],
+        "title": "TracePersonView",
+        "description": "A person on the list of a trace."
+      },
+      "TraceStatus": {
+        "type": "string",
+        "enum": [
+          "uploaded",
+          "ingested",
+          "decoded",
+          "archived",
+          "purged"
+        ],
+        "title": "TraceStatus",
+        "description": "Life cycle of a trace in the Trace Vault (figure C1-2)."
+      },
+      "TraceView": {
         "properties": {
           "trace_id": {
             "type": "string",
@@ -590,6 +1000,13 @@
             "type": "string",
             "pattern": "^[0-9a-f]{64}$",
             "title": "Merged Sha256"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/TracePersonView"
+            },
+            "type": "array",
+            "title": "People"
           }
         },
         "additionalProperties": false,
@@ -602,31 +1019,11 @@
           "first_ts",
           "last_ts",
           "frame_count",
-          "merged_sha256"
+          "merged_sha256",
+          "people"
         ],
-        "title": "Trace",
-        "description": "One merged capture. Times are nanoseconds since 1970 in UTC."
-      },
-      "TraceClass": {
-        "type": "string",
-        "enum": [
-          "real",
-          "lab"
-        ],
-        "title": "TraceClass",
-        "description": "Origin of a trace. It decides which AI model may read it (AD-18)."
-      },
-      "TraceStatus": {
-        "type": "string",
-        "enum": [
-          "uploaded",
-          "ingested",
-          "decoded",
-          "archived",
-          "purged"
-        ],
-        "title": "TraceStatus",
-        "description": "Life cycle of a trace in the Trace Vault (figure C1-2)."
+        "title": "TraceView",
+        "description": "A trace and its people. The first custodian sent the trace first."
       },
       "Upload": {
         "properties": {
@@ -692,6 +1089,13 @@
         ],
         "title": "UploadRequest",
         "description": "What the client says about a file before it sends the data."
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "description": "Access token of the OIDC server",
+        "scheme": "bearer"
       }
     }
   }

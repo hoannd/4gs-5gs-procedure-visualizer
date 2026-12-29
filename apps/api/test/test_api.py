@@ -16,19 +16,26 @@ from psim_adapters.filesystem.filesystem_uploads_adapter import (
 from psim_api import main, routes
 from psim_api.application import build_application
 from psim_api.services import Services
-from psim_core.model import Trace
-from psim_core.model.errors import (
-    AccessDeniedError,
-    HiddenTraceError,
-    PsimError,
+from psim_core.model.access import TracePerson
+from psim_core.model.errors import TemporaryError
+from psim_core.model.jobs import (
+    Identity,
+    JobError,
+    JobId,
+    JobOutcome,
+    JobRequest,
 )
-from psim_core.model.jobs import JobError, JobId, JobOutcome, JobRequest
-from psim_core.model.vocabulary import JobState, Stage
+from psim_core.model.vocabulary import JobState, Role, Stage, TraceClass
+from psim_core.policy.access_guard import AccessGuard
+from psim_core.test.audit_samples import NOW
 from psim_core.test.catalog_samples import TRACE, TRACE_ID
+from psim_core.test.fake_audit_events_adapter import FakeAuditEventsAdapter
 from psim_core.test.fake_catalog_entries_adapter import (
     FakeCatalogEntriesAdapter,
 )
+from psim_core.test.fake_identities_adapter import FakeIdentitiesAdapter
 from psim_core.test.fake_jobs_adapter import FakeJobsAdapter
+from psim_core.test.fake_time_adapter import FakeTimeAdapter
 
 DATA = b"the packets"
 UPLOAD = {
@@ -37,6 +44,16 @@ UPLOAD = {
     "sha256": hashlib.sha256(DATA).hexdigest(),
 }
 PROBE = JobRequest(stage=Stage.PROBE, trace_id=TRACE_ID)
+PERSON = TracePerson(
+    subject="custodian01",
+    name="lan",
+    role=Role.TRACE_CUSTODIAN,
+    since=NOW,
+)
+
+
+def _login(token: str) -> dict[str, str]:
+    return {"Authorization": f"Bearer {token}"}
 
 
 class _World:
@@ -45,7 +62,21 @@ class _World:
         self.jobs = FakeJobsAdapter()
         self.entries = FakeCatalogEntriesAdapter()
         self.uploads = FilesystemUploadsAdapter(directory)
+        self.events = FakeAuditEventsAdapter()
+        # The token of a person is the name of the role.
+        self.identities = FakeIdentitiesAdapter(
+            {
+                role.value: Identity(
+                    subject=f"{role.value.removeprefix('trace_')}01",
+                    roles=frozenset({role}),
+                )
+                for role in Role
+            }
+        )
         services = Services(
+            identities=self.identities,
+            events=self.events,
+            guard=AccessGuard(self.events, FakeTimeAdapter(NOW)),
             uploads=self.uploads,
             jobs=self.jobs,
             entries=self.entries,
@@ -64,6 +95,7 @@ def client(world: _World) -> Iterator[TestClient]:
     with TestClient(
         world.app,
         base_url="http://test/api/v1/",
+        headers=_login("trace_custodian"),
         raise_server_exceptions=False,
     ) as client:
         yield client
@@ -116,9 +148,12 @@ def test_given_file_in_parts_when_trace_created_then_job_of_s1(
     request = world.jobs.retrieve(JobId(job["job_id"])).request
     assert request.ingest
     assert request.ingest.files[0].upload_id == upload_id
+    assert request.ingest.requester
+    assert request.ingest.requester.subject == "custodian01"
+    assert request.ingest.requester.origin_address == "testclient"
 
 
-def test_given_real_trace_when_created_then_refused_without_login(
+def test_given_real_trace_when_created_then_refused(
     client: TestClient, world: _World
 ) -> None:
     upload_id = _send_file(client)
@@ -174,6 +209,7 @@ def test_given_text_that_is_not_json_when_sent_then_malformed(
 def test_given_finished_jobs_when_read_then_result_or_error(
     client: TestClient, world: _World
 ) -> None:
+    world.entries.store_trace(TRACE)
     done, failed = world.jobs.enqueue(PROBE), world.jobs.enqueue(PROBE)
     world.jobs.set_state(done, JobState.SUCCEEDED)
     world.jobs.set_state(failed, JobState.FAILED)
@@ -198,6 +234,7 @@ def test_given_finished_jobs_when_read_then_result_or_error(
 def test_given_job_that_tries_again_when_read_then_old_error_is_hidden(
     client: TestClient, world: _World
 ) -> None:
+    world.entries.store_trace(TRACE)
     job_id = world.jobs.enqueue(PROBE)
     error = JobError(code="storage.unavailable", detail="the disk is full")
     world.entries.store_job_outcome(JobOutcome(job_id=job_id, error=error))
@@ -208,6 +245,7 @@ def test_given_job_that_tries_again_when_read_then_old_error_is_hidden(
 def test_given_job_when_cancelled_twice_then_conflict(
     client: TestClient, world: _World
 ) -> None:
+    world.entries.store_trace(TRACE)
     job_id = world.jobs.enqueue(PROBE)
 
     first = client.post(f"jobs/{job_id}/cancel")
@@ -216,16 +254,28 @@ def test_given_job_when_cancelled_twice_then_conflict(
     assert first.json()["state"] == "cancelled"
     _check_problem(second, 409, "resource.conflict")
     _check_problem(client.post("jobs/9/cancel"), 404, "resource.not_found")
+    assert [event.content["action"] for event in world.events.events] == [
+        "cancel_job"
+    ]
 
 
-def test_given_trace_when_read_then_catalog_entry(
+def test_given_trace_when_read_then_entry_and_uploader(
     client: TestClient, world: _World
 ) -> None:
     world.entries.store_trace(TRACE)
+    world.entries.store_trace_person(TRACE_ID, PERSON)
 
-    assert client.get(f"traces/{TRACE_ID}").json() == TRACE.model_dump(
-        mode="json"
-    )
+    trace = client.get(f"traces/{TRACE_ID}").json()
+
+    assert trace.pop("people") == [
+        {
+            "subject": "custodian01",
+            "name": "lan",
+            "role": "trace_custodian",
+            "since": "2026-12-29T12:00:00.120000Z",
+        }
+    ]
+    assert trace == TRACE.model_dump(mode="json")
     _check_problem(client.get("traces/none"), 404, "resource.not_found")
 
 
@@ -272,6 +322,7 @@ def test_given_file_openapi_when_compared_then_up_to_date(
         ("PSIM_DATABASE_URL", ""),
         ("PSIM_UPLOAD_MAX_GB", "0"),
         ("PSIM_UPLOAD_MAX_GB", "many"),
+        ("PSIM_OIDC_JWKS_URL", ""),
     ],
 )
 def test_given_wrong_setting_when_started_then_code_1(
@@ -282,27 +333,156 @@ def test_given_wrong_setting_when_started_then_code_1(
     monkeypatch.setattr(main, "configure_logging", lambda: None)
     monkeypatch.setenv("PSIM_DATA_DIR", "/data")
     monkeypatch.setenv("PSIM_DATABASE_URL", "postgresql://x/y")
+    monkeypatch.setenv("PSIM_OIDC_ISSUER", "https://idp/realms/psim")
+    monkeypatch.setenv("PSIM_OIDC_JWKS_URL", "https://idp/certs")
     monkeypatch.setenv(name, value)
 
     assert main.run([]) == 1
 
 
+ENDPOINTS = [
+    ("POST", "uploads"),
+    ("GET", f"uploads/up-{'0' * 32}"),
+    ("PATCH", f"uploads/up-{'0' * 32}"),
+    ("POST", "traces"),
+    ("GET", f"traces/{TRACE_ID}"),
+    ("GET", "jobs/1"),
+    ("POST", "jobs/1/cancel"),
+    ("GET", "audit"),
+]
+
+
+def test_given_openapi_when_read_then_each_other_endpoint_needs_token(
+    world: _World,
+) -> None:
+    paths = world.app.openapi()["paths"]
+    is_open = [
+        (method, path)
+        for path, methods in paths.items()
+        for method, operation in methods.items()
+        if not operation.get("security")
+    ]
+
+    assert is_open == [("get", "/api/v1/ready")]
+    assert sum(len(methods) for methods in paths.values()) == (
+        len(ENDPOINTS) + 1
+    )
+
+
+@pytest.mark.parametrize(("method", "url"), ENDPOINTS)
 @pytest.mark.parametrize(
-    ("error", "expected"),
+    "header", ["", "Bearer", "Bearer wrong", "Basic trace_custodian"]
+)
+def test_given_no_valid_token_when_called_then_401(
+    client: TestClient, world: _World, method: str, url: str, header: str
+) -> None:
+    # The body is wrong too, but a stranger gets no word about it.
+    response = client.request(
+        method, url, headers={"Authorization": header}, content=b"x"
+    )
+
+    _check_problem(response, 401, "auth.required")
+    assert response.headers["www-authenticate"] == "Bearer"
+    assert not world.events.events
+
+
+def test_given_no_answer_of_oidc_server_when_called_then_503(
+    client: TestClient, world: _World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def fail(_: str) -> Identity:
+        raise TemporaryError("the OIDC server gives no answer")
+
+    monkeypatch.setattr(world.identities, "validate", fail)
+
+    problem = _check_problem(client.get("jobs/1"), 503, "storage.unavailable")
+    assert problem["retryable"]
+
+
+@pytest.mark.parametrize(
+    ("method", "url", "kind", "action"),
     [
-        (AccessDeniedError("not allowed"), (403, "auth.forbidden")),
-        (HiddenTraceError("no such trace"), (404, "resource.not_found")),
+        ("POST", "uploads", "upload", "upload_trace"),
+        ("GET", f"uploads/up-{'0' * 32}", "upload", "upload_trace"),
+        ("PATCH", f"uploads/up-{'0' * 32}", "upload", "upload_trace"),
+        ("POST", "traces", "upload", "upload_trace"),
+        ("GET", f"traces/{TRACE_ID}", "trace", "view_trace"),
+        ("GET", "jobs/1", "job", "view_trace"),
+        ("POST", "jobs/1/cancel", "job", "run_pipeline"),
+        ("GET", "audit", "system", "read_audit_log"),
     ],
 )
-def test_given_refusal_when_answered_then_403_or_404(
-    world: _World,
+def test_given_role_without_right_when_called_then_403_and_one_event(  # noqa: PLR0913, PLR0917
     client: TestClient,
-    monkeypatch: pytest.MonkeyPatch,
-    error: PsimError,
-    expected: tuple[int, str],
+    world: _World,
+    method: str,
+    url: str,
+    kind: str,
+    action: str,
 ) -> None:
-    def refuse(_: str) -> Trace:
-        raise error
+    world.entries.store_trace(TRACE)
+    world.jobs.enqueue(PROBE)
+    body = {
+        "uploads": UPLOAD,
+        "traces": _build_trace(f"up-{'0' * 32}"),
+    }.get(url)
 
-    monkeypatch.setattr(world.entries, "retrieve_trace", refuse)
-    _check_problem(client.get(f"traces/{TRACE_ID}"), *expected)
+    response = client.request(
+        method,
+        url,
+        json=body,
+        headers=_login("viewer") | {"Upload-Offset": "0"},
+    )
+
+    _check_problem(response, 403, "auth.forbidden")
+    (event,) = world.events.events
+    assert (
+        event.content["actor"],
+        event.content["result"],
+        event.content["object_kind"],
+        event.content["action"],
+    ) == ("viewer01", "denied", kind, action)
+
+
+def test_given_hidden_trace_when_read_then_same_answer_as_missing(
+    client: TestClient, world: _World
+) -> None:
+    missing = client.get(f"traces/{TRACE_ID}").json()
+    world.entries.store_trace(
+        TRACE.model_copy(update={"trace_class": TraceClass.REAL})
+    )
+    job_id = world.jobs.enqueue(PROBE)
+
+    hidden = client.get(f"traces/{TRACE_ID}")
+    job = client.get(f"jobs/{job_id}")
+
+    problem = _check_problem(hidden, 404, "resource.not_found")
+    # The fake catalog has shorter words than the real one.
+    assert problem == missing | {"detail": problem["detail"]}
+    problem = _check_problem(job, 404, "resource.not_found")
+    assert problem["detail"] == f"the queue has no job {job_id}"
+    assert len(world.events.events) == 2
+    world.entries.store_trace_person(TRACE_ID, PERSON)
+    assert client.get(f"traces/{TRACE_ID}").status_code == 200
+
+
+def test_given_events_when_admin_asks_then_newest_that_fit(
+    client: TestClient,
+) -> None:
+    for token in ("viewer", "reviewer", "viewer"):
+        client.post("uploads", json=UPLOAD, headers=_login(token))
+    admin = _login("admin")
+
+    viewer = client.get(
+        "audit",
+        params={"actor": "viewer01", "result": "denied"},
+        headers=admin,
+    ).json()
+    page = client.get(
+        "audit", params={"before": 3, "limit": 1}, headers=admin
+    ).json()
+
+    assert [event["seq"] for event in viewer] == [3, 1]
+    assert [event["actor"] for event in page] == ["reviewer01"]
+    assert viewer[1]["prev_hash"] is None
+    wrong = client.get("audit", params={"limit": 0}, headers=admin)
+    _check_problem(wrong, 422, "request.invalid")

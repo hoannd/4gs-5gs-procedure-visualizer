@@ -50,6 +50,9 @@ ask / '<div id="root"'
 ask /static/current.json content_rev
 ask /static/evidence/index.json variants
 ask /api/v1/ready '"ready"'
+if compose config --services | grep -qx keycloak; then
+  ask /auth/realms/psim/.well-known/openid-configuration '/auth/realms/psim"'
+fi
 
 if [ "$faults" -gt 0 ]; then
   echo "$faults parts do not work" >&2
