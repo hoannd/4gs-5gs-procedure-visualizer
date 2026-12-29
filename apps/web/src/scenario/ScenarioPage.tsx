@@ -21,6 +21,7 @@ import {
 import { SpecReferenceText } from "./StepExplanation";
 import { StepLayout } from "./StepLayout";
 import { StepList } from "./StepList";
+import type { Zoom } from "./use-zoom";
 
 interface ScenarioPageProps {
   generation: Generation;
@@ -33,6 +34,7 @@ interface ViewOptions {
   form: ViewForm;
   /** The lifelines that the person showed or hid. */
   visibility: Readonly<Record<string, boolean>>;
+  zoom: Zoom;
 }
 
 export function ScenarioPage(props: ScenarioPageProps) {
@@ -43,6 +45,7 @@ export function ScenarioPage(props: ScenarioPageProps) {
   const [options, setOptions] = useState<ViewOptions>({
     form: "diagram",
     visibility: {},
+    zoom: 1,
   });
   const link: ScenarioLink = {
     variant: `${props.generation}/${props.variantId}`,
@@ -97,7 +100,7 @@ function Scenario(props: ScenarioProps) {
   const { view, generation, stepId, options, onOptionsChange } = props;
   const { messages, pickText } = useTranslation();
   const { variant, screen, scenarios } = view;
-  const { form, visibility } = options;
+  const { form, visibility, zoom } = options;
   const hiddenLifelines = useMemo(
     () =>
       new Set(
@@ -114,6 +117,9 @@ function Scenario(props: ScenarioProps) {
   if (stepId !== null && selectedStep === null) {
     notices.push("step-gone");
   }
+  const setZoom = (value: Zoom) => {
+    onOptionsChange({ ...options, zoom: value });
+  };
   return (
     <article className="scenario">
       <title>{`${variant.variant} ${pickText(variant.title)} · PSIM`}</title>
@@ -157,6 +163,8 @@ function Scenario(props: ScenarioProps) {
         onFormChange={(value) => {
           onOptionsChange({ ...options, form: value });
         }}
+        zoom={zoom}
+        onZoomChange={setZoom}
         lifelines={screen.lifelines}
         hiddenLifelines={hiddenLifelines}
         onVisibilityChange={(keys, isVisible) => {
@@ -167,13 +175,24 @@ function Scenario(props: ScenarioProps) {
           });
         }}
       />
-      <StepLayout view={view} selectedStep={selectedStep}>
+      <StepLayout
+        view={view}
+        selectedStep={selectedStep}
+        onFormToggle={() => {
+          onOptionsChange({
+            ...options,
+            form: form === "diagram" ? "list" : "diagram",
+          });
+        }}
+      >
         {form === "diagram" ? (
           <DiagramView
             view={view}
             generation={generation}
             hiddenLifelines={hiddenLifelines}
             selectedStep={selectedStep}
+            zoom={zoom}
+            onZoomChange={setZoom}
           />
         ) : (
           <StepList

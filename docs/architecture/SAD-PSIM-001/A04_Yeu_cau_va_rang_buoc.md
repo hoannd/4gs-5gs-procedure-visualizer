@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Yêu cầu và ràng buộc |
-| Version | 1.18 |
+| Version | 1.19 |
 | Status | Approved |
 | Date | 2026-12-29 |
 | Classification | Internal |
@@ -49,6 +49,7 @@
 | 1.16 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-015 | Platform Architect (Hoan) |
 | 1.17 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-001 | Platform Architect (Hoan) |
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
+| 1.19 | 2026-12-29 | Author Agent (Claude) | FR-20: công thức cho biến thể mà lab làm được | K-07, K-09, K-10 | Platform Architect (Hoan) |
 
 ---
 ## A.4 Yêu cầu và ràng buộc kiến trúc
@@ -155,7 +156,7 @@ Bảng A4-3 liệt kê hai mươi yêu cầu chức năng. Cách đọc: cột "
 | FR-17 | Hệ thống bắt gói trực tiếp và hiện timeline gần thời gian thực | Q10 | Message mới hiện sau vài giây |
 | FR-18 | AI client phân tích issue qua MCP server `psim mcp` | X-6, X-8, X-10 | Một phiên chẩn đoán chạy trọn bằng tool |
 | FR-19 | Mọi màn hình và mọi bước có deep link ổn định | RTA-T4 | Dán link vào trình duyệt thì mở đúng bước |
-| FR-20 | Có công thức tạo trace lab cho biến thể thiếu trace thật | Q9 | Mỗi biến thể có một công thức ở Z.4 |
+| FR-20 | Có công thức tạo trace lab cho biến thể mà lab làm được | Q9 | Mỗi biến thể có một công thức ở Z.4, hoặc có lý do vì sao chưa có ở Bảng Z4-10 |
 
 Theo Bảng A4-3, sáu yêu cầu FR-07 đến FR-12 thuộc về pipeline. Chúng không nhìn thấy trên giao diện, nhưng quyết định việc popup có dữ liệu hay không.
 
