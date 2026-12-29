@@ -99,7 +99,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-13d Bật bộ lọc riêng tư ở S9 và ở log (`PSIM-126`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-14a Trạng thái duyệt của pack (`PSIM-127`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-14b Một tài khoản Reviewer, quyền raw, gỡ pack (`PSIM-128`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-15a Bổ sung kho spec (`PSIM-129`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-15a Bổ sung kho spec (`PSIM-129`) | Xong | `docs/PSIM-129-extend-spec-sources` | #178 | 2026-12-29 16:05 | 2026-12-29 19:18 | 1 | 0 |
 | R1-15b Bộ sinh spec cho ASN.1 (`PSIM-130`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-15c Bộ sinh spec cho OpenAPI (`PSIM-131`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-15d Bộ đọc bảng NAS (`PSIM-132`) | Chưa bắt đầu | — | — | — | — | — | — |
