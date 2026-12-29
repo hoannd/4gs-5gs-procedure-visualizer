@@ -18,6 +18,7 @@ from psim_core.authoring.content_set import (
     list_steps,
 )
 from psim_core.authoring.map_rules import list_map_issues
+from psim_core.authoring.story_rules import list_story_reference_issues
 from psim_core.model.content_files import LifelinesFile, TopologyFile
 from psim_core.model.scenario import (
     ActionStep,
@@ -51,6 +52,7 @@ def list_reference_issues(content: ContentSet) -> Iterator[ContentIssue]:
     yield from _check_file_names(content)
     yield from _check_lifelines_file(content)
     yield from list_map_issues(content)
+    yield from list_story_reference_issues(content)
     yield from _check_signature_types(content)
     for file in content.list_files(ScenarioVariant):
         yield from _check_screens(file, content)
