@@ -1,0 +1,149 @@
+"""Follow the journey of D.2.4 with the states of table D2-2."""
+
+import json
+from pathlib import PurePosixPath
+from typing import Any
+
+import pytest
+
+from psim_core.authoring.content_set import ContentFile, ContentSet
+from psim_core.authoring.source_document import SourceDocument
+from psim_core.authoring.story_rules import (
+    list_story_reference_issues,
+    list_story_state_issues,
+)
+from psim_core.model.content_files import StoryFile
+from psim_core.model.scenario import ScenarioVariant
+from psim_core.test.fake_content_sources_adapter import load_example_content
+from psim_core.test.sad_contract import load_yaml_example
+
+STATES = {
+    "4g": {
+        "off": {"emm": "EMM-DEREGISTERED"},
+        "connected": {"emm": "EMM-REGISTERED", "ecm": "ECM-CONNECTED"},
+        "idle": {"emm": "EMM-REGISTERED", "ecm": "ECM-IDLE"},
+    },
+    "5g": {
+        "off": {"rm": "RM-DEREGISTERED"},
+        "connected": {"rm": "RM-REGISTERED", "cm": "CM-CONNECTED"},
+        "idle": {"rm": "RM-REGISTERED", "cm": "CM-IDLE"},
+    },
+}
+# State before and after the variant `a` of each case (D.3 and D.4).
+CASES = {
+    1: ("off", "connected"),
+    2: ("connected", "off"),
+    3: ("connected", "idle"),
+    4: ("idle", "connected"),
+    5: ("idle", "idle"),
+    6: ("connected", "connected"),
+    7: ("idle", "idle"),
+    8: ("connected", "connected"),
+    9: ("idle", "idle"),
+    10: ("connected", "off"),
+    11: ("off", "connected"),
+}
+
+
+def _make_file[M: (StoryFile, ScenarioVariant)](
+    model: type[M], name: str, value: Any
+) -> ContentFile[M]:
+    document = SourceDocument(PurePosixPath(name), value)
+    return ContentFile(document, model.model_validate_json(json.dumps(value)))
+
+
+def _make_content(journey: list[Any]) -> ContentSet:
+    """Return variants that have only the states of the UE."""
+    example = load_example_content()["scenario-packs/core/4g/case-03/3a.yaml"]
+    states = {
+        f"{generation}/{case}a": (names[before], names[after])
+        for generation, names in STATES.items()
+        for case, (before, after) in CASES.items()
+    }
+    connected = STATES["5g"]["connected"]
+    states["5g/1b"] = (connected, connected)
+    variants = [
+        _make_file(
+            ScenarioVariant,
+            f"{name}.yaml",
+            example | {"variant": name, "before": before, "after": after},
+        )
+        for name, (before, after) in states.items()
+    ]
+    story = load_yaml_example("D02", "journey") | {"journey": journey}
+    return ContentSet([_make_file(StoryFile, "story.yaml", story), *variants])
+
+
+def _load_journey() -> list[Any]:
+    journey: list[Any] = load_yaml_example("D02", "journey")["journey"]
+    return journey
+
+
+def test_given_journey_of_sad_when_followed_then_no_jump() -> None:
+    content = _make_content(_load_journey())
+
+    assert list(list_story_reference_issues(content)) == []
+    assert list(list_story_state_issues(content)) == []
+
+
+def test_given_journey_of_sad_when_read_then_all_cases_in_order() -> None:
+    first = dict.fromkeys(stage["case"] for stage in _load_journey())
+
+    assert list(first) == list(CASES)
+
+
+@pytest.mark.parametrize(
+    "index",
+    [
+        pytest.param(index, id=f"stage-{index}")
+        for index, stage in enumerate(_load_journey())
+        if "note" in stage
+    ],
+)
+def test_given_no_joining_stage_when_followed_then_jump_in_both(
+    index: int,
+) -> None:
+    journey = _load_journey()
+    del journey[index]
+
+    issues = list(list_story_state_issues(_make_content(journey)))
+
+    assert [issue.message.split()[4][:2] for issue in issues] == ["4g", "5g"]
+
+
+def test_given_stage_of_one_generation_when_followed_then_other_skips() -> None:
+    journey = [
+        {"case": 1, "variants": {"4g": ["4g/1a"], "5g": ["5g/1a"]}},
+        {"case": 3, "variants": {"4g": ["4g/3a"]}},
+        {"case": 5, "variants": {"4g": ["4g/5a"], "5g": ["5g/5a"]}},
+    ]
+
+    (issue,) = list_story_state_issues(_make_content(journey))
+
+    assert issue.message == (
+        "the story jumps between 5g/1a and 5g/5a: "
+        "cm from CM-CONNECTED to CM-IDLE"
+    )
+
+
+@pytest.mark.parametrize(
+    ("variants", "want"),
+    [
+        pytest.param(
+            {"4g": ["5g/1a"]}, "5g/1a is not a variant of 4g", id="generation"
+        ),
+        pytest.param(
+            {"4g": ["4g/11a"]},
+            "the first variant of case 1 is 4g/11a",
+            id="case",
+        ),
+    ],
+)
+def test_given_wrong_variant_in_stage_when_checked_then_error(
+    variants: Any, want: str
+) -> None:
+    content = _make_content([{"case": 1, "variants": variants}])
+
+    issues = list(list_story_reference_issues(content))
+
+    assert want in [issue.message for issue in issues]

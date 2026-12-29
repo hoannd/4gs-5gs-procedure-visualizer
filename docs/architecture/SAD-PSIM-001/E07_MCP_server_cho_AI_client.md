@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — MCP server cho AI client |
-| Version | 1.18 |
+| Version | 1.19 |
 | Status | Approved |
 | Date | 2026-12-29 |
 | Classification | Internal |
@@ -49,6 +49,7 @@
 | 1.16 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-015 | Platform Architect (Hoan) |
 | 1.17 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-001 | Platform Architect (Hoan) |
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
+| 1.19 | 2026-12-29 | Author Agent (Claude) | Nêu rõ Bảng M-1 thuộc ASB-PSIM-001 | K-07, K-09, K-10 | Platform Architect (Hoan) |
 
 ---
 ## E.7 MCP server cho AI client
@@ -119,7 +120,7 @@ Theo Hình E7-1, danh tính của phiên được xác định một lần, ở 
 
 ### E.7.2 Bộ tool: triage, chẩn đoán, tham chiếu, ghi nhận
 
-Mục này định nghĩa mười một tool của Bảng M-1, ở mức đủ để implement. Nguyên tắc thiết kế là: tóm tắt trước, chi tiết theo yêu cầu. Một model đọc ít mà đủ thì trả lời tốt hơn một model bị đổ cả trace vào ngữ cảnh.
+Mục này định nghĩa mười một tool của Bảng M-1 trong ASB-PSIM-001, ở mức đủ để implement. Nguyên tắc thiết kế là: tóm tắt trước, chi tiết theo yêu cầu. Một model đọc ít mà đủ thì trả lời tốt hơn một model bị đổ cả trace vào ngữ cảnh.
 
 Hình E7-2 vẽ bốn nhóm tool như một cái phễu. Cách đọc: đi từ trái sang phải, mỗi nhóm thu hẹp phạm vi mà nhóm sau nhìn vào.
 
