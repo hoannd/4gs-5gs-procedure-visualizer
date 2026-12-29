@@ -1,0 +1,36 @@
+# Handover sheet (IMP-PSIM-001, section 9.7). Made from the output of
+# lab/run_lab.sh: actions.txt, the SHA-256 file and lab/5g/.
+schema_version: 1
+variant: 5g/1b
+source: lab
+captured_on: "2026-12-29"
+captured_by: Claude, with lab/cloud/run_uml.sh on a cloud machine
+files:
+  - name: lab-5g-1b.pcapng
+    source_sha256: 149e369c6d33d829e832f25e6f54a5709dba5a13bcd35d213949bfec3c5c5d8e
+    point: core network of the lab
+    interface: br-lab5g
+    filter: "sctp or udp port 8805 or tcp port 7777 or udp port 2152"
+    started_before_nf: true
+software:
+  core: Open5GS 2.8.0
+  ran: "UERANSIM 3.4.0 (gNB), with one change of PSIM, see notes"
+  ue: UERANSIM 3.4.0 (UE)
+topology: topology.yaml
+ports: {sbi: 7777, nonstandard: []}
+nas_algorithms: {ciphering: NEA0, integrity: NIA2}
+keys: {nas: none, tls: none}
+timers: {t3512_s: 540}
+# Times are UTC, from the same clock as the time of the packets. "ok" is the
+# moment when the script saw the result in a log, up to some seconds late.
+actions:
+  - {at: "2026-12-29T09:31:51.655Z", do: "Start the capture, then the core network and the gNB"}
+  - {at: "2026-12-29T09:32:59.111Z", do: "ok: the gNB is connected to the AMF"}
+  - {at: "2026-12-29T09:32:59.238Z", do: "Start the UE; it registers, without a PDU session (variant 1a)"}
+  - {at: "2026-12-29T09:33:20.500Z", do: "ok: the UE is registered"}
+  - {at: "2026-12-29T09:33:20.556Z", do: "Command ps-establish at the UE: it asks for a PDU session (variant 1b)"}
+  - {at: "2026-12-29T09:33:43.602Z", do: "ok: the UE has an IP address"}
+  - {at: "2026-12-29T09:33:46.641Z", do: "Stop the capture"}
+notes:
+  - The file also has the registration before 1b. It gives the identity of the UE.
+  - The gNB of UERANSIM has no inactivity timer. A command starts 3a, and lab/images/ueransim/Dockerfile changes the cause of that command from "unspecified" to "user-inactivity".

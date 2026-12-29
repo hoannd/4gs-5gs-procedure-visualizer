@@ -1,0 +1,260 @@
+# Checklist of the trace, for the tests of the pipeline. See docs/test/TST-PSIM-005.
+# After a change, set status to draft again, until a person confirms the new
+# content.
+schema_version: 1
+trace: lab-5g-1b.pcapng
+status: draft
+prepared_by: Author Agent (Claude)
+confirmed_by: null
+confirmed_on: null
+frames: 888
+# "several": frames with two or more PDUs, and their number.
+protocols:
+  ngap:
+    count_field: ngap.procedureCode
+    frames: 14
+    pdus: 14
+    several: {}
+  pfcp:
+    count_field: pfcp.msg_type
+    frames: 27
+    pdus: 27
+    several: {}
+  http2:
+    count_field: http2.type
+    frames: 499
+    pdus: 621
+    several:
+      {
+        "9": 2, "11": 2, "16": 3, "18": 2, "23": 2, "25": 2, "46": 2,
+        "50": 2, "52": 2, "80": 2, "130": 2, "132": 2, "143": 2, "144": 2,
+        "179": 3, "181": 2, "188": 2, "190": 2, "196": 2, "235": 2, "237": 2,
+        "248": 2, "249": 2, "250": 2, "251": 2, "252": 2, "265": 2, "298": 2,
+        "300": 2, "311": 2, "313": 2, "324": 2, "325": 2, "326": 2, "334": 2,
+        "335": 2, "341": 2, "344": 2, "397": 2, "399": 2, "405": 2, "411": 2,
+        "414": 2, "425": 2, "426": 2, "427": 2, "493": 2, "494": 2, "497": 2,
+        "502": 2, "505": 2, "508": 2, "511": 2, "514": 2, "525": 2, "526": 2,
+        "531": 2, "534": 2, "537": 2, "540": 2, "543": 2, "546": 2, "553": 2,
+        "555": 2, "564": 2, "566": 2, "578": 3, "598": 2, "599": 2, "601": 2,
+        "622": 3, "625": 2, "626": 2, "653": 2, "662": 3, "664": 2, "672": 3,
+        "697": 2, "700": 2, "703": 2, "706": 2, "709": 2, "712": 2, "715": 2,
+        "718": 2, "727": 2, "728": 2, "733": 2, "737": 2, "740": 2, "744": 2,
+        "748": 2, "751": 2, "760": 2, "762": 2, "771": 2, "786": 2, "796": 2,
+        "798": 2, "813": 3, "815": 2, "832": 3, "835": 2, "841": 2, "844": 2,
+        "846": 2, "860": 2, "863": 2, "866": 2, "870": 2, "873": 2, "877": 2,
+        "881": 2, "884": 2
+      }
+# "step" is the step in SAD-PSIM-001, chapter D.4. A name before the step is the
+# name of the screen. The list has the order of the steps.
+procedure:
+  variant: 5g/1b
+  messages:
+    - step: s1
+      frame: 756
+      from: UE
+      to: AMF
+      message: PDU Session Establishment Request
+      fields:
+        nas-5gs.sm.message_type: ["0xc1"]
+        nas-5gs.pdu_session_id: ["1", "1"]
+    - step: s3
+      frame: 762
+      from: AMF
+      to: SMF
+      message: "Nsmf_PDUSession_CreateSMContext, request"
+      fields:
+        http2.type: ["1", "0"]
+        http2.streamid: ["1", "1"]
+        http2.headers.method: ["POST"]
+        http2.headers.path: ["/nsmf-pdusession/v1/sm-contexts"]
+    - step: s4
+      frame: 844
+      from: SMF
+      to: UDM
+      message: "Nudm_UECM_Registration (smf-registrations), request"
+      fields:
+        http2.type: ["1", "0"]
+        http2.streamid: ["5", "5"]
+        http2.headers.method: ["PUT"]
+        http2.headers.path: ["/nudm-uecm/v1/imsi-001010000000001/registrations/smf-registrations/1"]
+    - step: s4
+      frame: 848
+      from: UDM
+      to: SMF
+      message: "Nudm_UECM_Registration (smf-registrations), response"
+      fields:
+        http2.type: ["1"]
+        http2.streamid: ["5"]
+        http2.headers.status: ["201"]
+    - step: s4
+      frame: 773
+      from: SMF
+      to: UDM
+      message: "Nudm_SDM_Get (sm-data), request"
+      fields:
+        http2.type: ["1"]
+        http2.streamid: ["1"]
+        http2.headers.method: ["GET"]
+        http2.headers.path: ["/nudm-sdm/v2/imsi-001010000000001/sm-data?single-nssai=%7B%22sst%22%3A1%7D&dnn=internet&plmn-id=%7B%22mcc%22%3A%22001%22%2C%22mnc%22%3A%2201%22%7D"]
+    - step: s4
+      frame: 783
+      from: UDM
+      to: SMF
+      message: "Nudm_SDM_Get (sm-data), response"
+      fields:
+        http2.type: ["1"]
+        http2.streamid: ["1"]
+        http2.headers.status: ["200"]
+    - step: s4
+      frame: 786
+      from: SMF
+      to: UDM
+      message: "Nudm_SDM_Subscribe, request"
+      fields:
+        http2.type: ["1", "0"]
+        http2.streamid: ["3", "3"]
+        http2.headers.method: ["POST"]
+        http2.headers.path: ["/nudm-sdm/v2/imsi-001010000000001/sdm-subscriptions"]
+    - step: s4
+      frame: 787
+      from: UDM
+      to: SMF
+      message: "Nudm_SDM_Subscribe, response"
+      fields:
+        http2.type: ["1"]
+        http2.streamid: ["3"]
+        http2.headers.status: ["201"]
+    - step: s5
+      frame: 790
+      from: SMF
+      to: AMF
+      message: "Nsmf_PDUSession_CreateSMContext, response"
+      fields:
+        http2.type: ["1"]
+        http2.streamid: ["1"]
+        http2.headers.status: ["201"]
+    - step: s6
+      frame: 798
+      from: SMF
+      to: PCF
+      message: "Npcf_SMPolicyControl_Create, request"
+      fields:
+        http2.type: ["1", "0"]
+        http2.streamid: ["1", "1"]
+        http2.headers.method: ["POST"]
+        http2.headers.path: ["/npcf-smpolicycontrol/v1/sm-policies"]
+    - step: s6
+      frame: 821
+      from: PCF
+      to: SMF
+      message: "Npcf_SMPolicyControl_Create, response"
+      fields:
+        http2.type: ["1"]
+        http2.streamid: ["1"]
+        http2.headers.status: ["201"]
+    - step: s8
+      frame: 824
+      from: SMF
+      to: UPF
+      message: PFCP Session Establishment Request
+      fields:
+        pfcp.msg_type: ["50"]
+        pfcp.seid: ["0x0000000000000000", "0x000000000000002d"]
+        pfcp.seqno: ["6"]
+    - step: s9
+      frame: 825
+      from: UPF
+      to: SMF
+      message: PFCP Session Establishment Response
+      fields:
+        pfcp.msg_type: ["51"]
+        pfcp.seid: ["0x000000000000002d", "0x000000000000000e"]
+        pfcp.seqno: ["6"]
+        pfcp.cause: ["1"]
+    - step: s10
+      frame: 835
+      from: SMF
+      to: AMF
+      message: "Namf_Communication_N1N2MessageTransfer, request"
+      fields:
+        http2.type: ["1", "0"]
+        http2.streamid: ["1", "1"]
+        http2.headers.method: ["POST"]
+        http2.headers.path: ["/namf-comm/v1/ue-contexts/imsi-001010000000001/n1-n2-messages"]
+    - step: s10
+      frame: 836
+      from: AMF
+      to: SMF
+      message: "Namf_Communication_N1N2MessageTransfer, response"
+      fields:
+        http2.type: ["1"]
+        http2.streamid: ["1"]
+        http2.headers.status: ["200"]
+    - step: s11
+      frame: 837
+      from: AMF
+      to: gNB
+      message: PDU Session Resource Setup Request
+      fields:
+        ngap.procedureCode: ["29"]
+        ngap.NGAP_PDU: ["0"]
+        ngap.AMF_UE_NGAP_ID: ["1"]
+        ngap.RAN_UE_NGAP_ID: ["1"]
+        ngap.pDUSessionID: ["1"]
+    - step: s12
+      frame: 837
+      from: AMF
+      to: UE
+      message: PDU Session Establishment Accept
+      fields:
+        nas-5gs.sm.message_type: ["0xc2"]
+        nas-5gs.pdu_session_id: ["1", "1"]
+    - step: s14
+      frame: 840
+      from: gNB
+      to: AMF
+      message: PDU Session Resource Setup Response
+      fields:
+        ngap.procedureCode: ["29"]
+        ngap.NGAP_PDU: ["1"]
+        ngap.AMF_UE_NGAP_ID: ["1"]
+        ngap.RAN_UE_NGAP_ID: ["1"]
+        ngap.pDUSessionID: ["1"]
+    - step: s15
+      frame: 841
+      from: AMF
+      to: SMF
+      message: "Nsmf_PDUSession_UpdateSMContext, request"
+      fields:
+        http2.type: ["1", "0"]
+        http2.streamid: ["3", "3"]
+        http2.headers.method: ["POST"]
+        http2.headers.path: ["/nsmf-pdusession/v1/sm-contexts/1/modify"]
+    - step: s16
+      frame: 842
+      from: SMF
+      to: UPF
+      message: PFCP Session Modification Request
+      fields:
+        pfcp.msg_type: ["52"]
+        pfcp.seid: ["0x000000000000000e"]
+        pfcp.seqno: ["7"]
+    - step: s16
+      frame: 843
+      from: UPF
+      to: SMF
+      message: PFCP Session Modification Response
+      fields:
+        pfcp.msg_type: ["53"]
+        pfcp.seid: ["0x000000000000002d"]
+        pfcp.seqno: ["7"]
+        pfcp.cause: ["1"]
+    - step: s17
+      frame: 851
+      from: SMF
+      to: AMF
+      message: "Nsmf_PDUSession_UpdateSMContext, response"
+      fields:
+        http2.type: ["1"]
+        http2.streamid: ["3"]
+        http2.headers.status: ["204"]
