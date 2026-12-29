@@ -1,0 +1,30 @@
+{
+ "contexts": {
+  "5.0": "c4", "6.0": null,
+  "10.0": "c1", "11.0": "c1", "12.0": "c1", "13.0": "c1", "13.1": "c1",
+  "20.0": "c1", "21.0": "c1", "22.0": "c1", "23.0": "c1",
+  "30.0": "c2", "31.0": "c2", "32.0": "c3", "33.0": "c3",
+  "40.0": "c4", "41.0": "c4", "42.0": "c4", "43.0": "c4",
+  "50.0": "c4", "51.0": "c4", "52.0": "c4", "53.0": null
+ },
+ "weak_links": ["50.0", "51.0"],
+ "instances": [
+  {"name": "i1", "variant": "4g/3a", "outcome": "success::normal", "score": 0.95,
+   "messages": ["10.0", "11.0", "12.0", "13.0", "13.1"],
+   "bindings": [
+    {"step": "main/s2", "method": "anchor", "messages": ["10.0"]},
+    {"step": "main/s3", "method": "typed", "messages": ["11.0"]},
+    {"step": "main/s4", "method": "typed", "messages": ["11.0"]},
+    {"step": "main/s6", "method": "anchor", "messages": ["13.0"]},
+    {"step": "main/s8", "method": "none", "messages": []}
+   ]},
+  {"name": "i2", "variant": "4g/1c", "outcome": "success::normal", "score": 0.85,
+   "messages": ["20.0", "21.0", "22.0"], "bindings": []},
+  {"name": "i3", "variant": "4g/4a", "outcome": "success::normal", "score": 0.6,
+   "messages": ["32.0", "33.0"], "bindings": []},
+  {"name": "i4", "variant": "4g/3a", "outcome": "timeout::no-response", "score": 0.9,
+   "messages": ["40.0", "41.0", "42.0"], "bindings": []},
+  {"name": "i5", "variant": "4g/3b", "outcome": "incomplete::trace-end", "score": 0.5,
+   "messages": ["5.0", "50.0"], "bindings": []}
+ ]
+}

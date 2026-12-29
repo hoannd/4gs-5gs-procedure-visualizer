@@ -1,0 +1,98 @@
+# Độ phủ của bộ golden
+
+File này cho biết mỗi biến thể trong 53 biến thể đã có nội dung, trace và nhãn chưa. Owner đọc nó để thấy R1 còn thiếu gì. Pull request nào thêm nội dung, trace hoặc nhãn của một biến thể thì sửa dòng của biến thể đó. Danh sách và phạm vi lấy từ SAD-PSIM-001, Bảng A5-2 và Bảng A5-3.
+
+Bảng 1 nêu các giá trị của ba cột trạng thái. Cách đọc: một ô nhận đúng một giá trị của cột mình.
+
+**Bảng 1 - Giá trị của ba cột trạng thái**
+
+| Cột | Giá trị | Nghĩa |
+|---|---|---|
+| Nội dung | Chưa có; Nháp; Đã duyệt | Scenario ở `content/scenario-packs/`. "Đã duyệt" khi Owner đã duyệt |
+| Trace | Chưa có; đường dẫn và nguồn; Chờ trace; Không cần | "Chờ trace" khi đã thử bắt mà không được; Bảng 4 ghi lệnh đã thử và lỗi |
+| Nhãn | Chưa có; Nháp; Đã xác nhận; Không cần | File `labels.yaml`. "Đã xác nhận" khi `status` là `confirmed` |
+
+Theo Bảng 1, chỉ một người mới đưa được một ô tới "Đã duyệt" hoặc "Đã xác nhận". Biến thể 7a không có message trên mạng lõi, nên không cần trace và nhãn.
+
+Bảng 2 liệt kê 24 biến thể của 4G EPS. Cách đọc: cột "Phạm vi" là P1, P2 hoặc P3; R1 cần mọi dòng P1.
+
+**Bảng 2 - Độ phủ của 4G EPS**
+
+| Biến thể | Phạm vi | Nội dung | Trace | Nhãn | Người duyệt |
+|---|---|---|---|---|---|
+| 4g/1a | P1 | Chưa có | Chưa có | Chưa có | — |
+| 4g/1c | P3 | Chưa có | Chưa có | Chưa có | — |
+| 4g/1d | P3 | Chưa có | Chưa có | Chưa có | — |
+| 4g/2a | P1 | Chưa có | Chưa có | Chưa có | — |
+| 4g/2b | P2 | Chưa có | Chưa có | Chưa có | — |
+| 4g/2c | P2 | Chưa có | Chưa có | Chưa có | — |
+| 4g/2d | P2 | Chưa có | Chưa có | Chưa có | — |
+| 4g/3a | P1 | Đã duyệt | `lab/4g/3a`, lab | Nháp | Hoan: nội dung, bảng kiểm |
+| 4g/3b | P2 | Chưa có | Chưa có | Chưa có | — |
+| 4g/4a | P1 | Chưa có | Chưa có | Chưa có | — |
+| 4g/4b | P2 | Chưa có | Chưa có | Chưa có | — |
+| 4g/5a | P1 | Chưa có | Chưa có | Chưa có | — |
+| 4g/5b | P3 | Chưa có | Chưa có | Chưa có | — |
+| 4g/6a | P1 | Chưa có | Chưa có | Chưa có | — |
+| 4g/6b | P2 | Chưa có | Chưa có | Chưa có | — |
+| 4g/7a | P1 | Chưa có | Không cần | Không cần | — |
+| 4g/8a | P1 | Chưa có | Chưa có | Chưa có | — |
+| 4g/8b | P2 | Chưa có | Chưa có | Chưa có | — |
+| 4g/9a | P1 | Chưa có | Chưa có | Chưa có | — |
+| 4g/10a | P1 | Chưa có | Chưa có | Chưa có | — |
+| 4g/10b | P2 | Chưa có | Chưa có | Chưa có | — |
+| 4g/10c | P3 | Chưa có | Chưa có | Chưa có | — |
+| 4g/11a | P1 | Chưa có | Chưa có | Chưa có | — |
+| 4g/11b | P3 | Chưa có | Chưa có | Chưa có | — |
+
+Theo Bảng 2, chỉ 4g/3a có trace. Trace đó có cả phần 1a ở trước, và `labels.yaml` của nó có nhãn cho phần này. Dòng 4g/1a vẫn là "Chưa có", vì 1a chưa có trace riêng.
+
+Bảng 3 liệt kê 29 biến thể của 5GS, với cùng cách đọc.
+
+**Bảng 3 - Độ phủ của 5GS**
+
+| Biến thể | Phạm vi | Nội dung | Trace | Nhãn | Người duyệt |
+|---|---|---|---|---|---|
+| 5g/1a | P1 | Chưa có | Chưa có | Chưa có | — |
+| 5g/1b | P1 | Chưa có | Chưa có | Chưa có | — |
+| 5g/1c | P3 | Chưa có | Chưa có | Chưa có | — |
+| 5g/1d | P3 | Chưa có | Chưa có | Chưa có | — |
+| 5g/2a | P1 | Chưa có | Chưa có | Chưa có | — |
+| 5g/2b | P2 | Chưa có | Chưa có | Chưa có | — |
+| 5g/2c | P2 | Chưa có | Chưa có | Chưa có | — |
+| 5g/2d | P2 | Chưa có | Chưa có | Chưa có | — |
+| 5g/3a | P1 | Đã duyệt | `lab/5g/3a`, lab | Nháp | Hoan: nội dung, bảng kiểm |
+| 5g/3b | P2 | Chưa có | Chưa có | Chưa có | — |
+| 5g/3c | P3 | Chưa có | Chưa có | Chưa có | — |
+| 5g/4a | P1 | Chưa có | Chưa có | Chưa có | — |
+| 5g/4b | P2 | Chưa có | Chưa có | Chưa có | — |
+| 5g/4c | P3 | Chưa có | Chưa có | Chưa có | — |
+| 5g/4d | P3 | Chưa có | Chưa có | Chưa có | — |
+| 5g/5a | P1 | Chưa có | Chưa có | Chưa có | — |
+| 5g/5b | P3 | Chưa có | Chưa có | Chưa có | — |
+| 5g/6a | P1 | Chưa có | Chưa có | Chưa có | — |
+| 5g/6b | P2 | Chưa có | Chưa có | Chưa có | — |
+| 5g/7a | P1 | Chưa có | Không cần | Không cần | — |
+| 5g/7b | P3 | Chưa có | Chưa có | Chưa có | — |
+| 5g/8a | P1 | Chưa có | Chưa có | Chưa có | — |
+| 5g/8b | P2 | Chưa có | Chưa có | Chưa có | — |
+| 5g/9a | P1 | Chưa có | Chưa có | Chưa có | — |
+| 5g/10a | P1 | Chưa có | Chưa có | Chưa có | — |
+| 5g/10b | P2 | Chưa có | Chưa có | Chưa có | — |
+| 5g/10c | P3 | Chưa có | Chưa có | Chưa có | — |
+| 5g/11a | P1 | Chưa có | Chưa có | Chưa có | — |
+| 5g/11b | P3 | Chưa có | Chưa có | Chưa có | — |
+
+Theo Bảng 3, 5GS ở cùng mức với 4G. Trace 5g/3a có thêm phần 1a và 1b ở trước, và hai phần đó cũng có nhãn.
+
+Bảng 4 ghi các biến thể đã thử bắt trace mà không được. Cách đọc: mỗi dòng có lệnh đã thử và lỗi nhận được. Tối đa bảy biến thể của P1 được ở đây, theo W-10 của IMP-PSIM-001.
+
+**Bảng 4 - Biến thể chờ trace**
+
+| Biến thể | Lệnh đã thử | Lỗi nhận được | Ngày |
+|---|---|---|---|
+| Chưa có dòng nào | — | — | — |
+
+Theo Bảng 4, chưa biến thể nào mang trạng thái "Chờ trace". R1-02e là việc đầu tiên điền bảng này.
+
+Tóm lại, hai trong 23 biến thể P1 có đủ nội dung và trace, và nhãn của chúng chờ Owner xác nhận.

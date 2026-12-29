@@ -1,0 +1,41 @@
+# Labels of the trace, for `make accuracy` (SAD-PSIM-001, section G.3.3).
+# Frames have the numbers of the original file. "669.2" is one message of a
+# frame: the place that the Message Index gives it, from 0.
+# After a change, set status to draft again, until a person confirms it.
+schema_version: 1
+trace: lab-4g-3a.pcapng
+status: draft
+labelled_by: Author Agent (Claude)
+# Not blind: the results of the pipeline were known when the labels were made.
+blind: false
+confirmed_by: null
+confirmed_on: null
+# The lab has one UE. Its messages were read with tshark alone, by this rule:
+# S1AP with an ID of a UE, GTPv2 without echo, PFCP of a session, and
+# Diameter without the messages of a connection (257, 280, 282).
+ues:
+  ue1:
+    [
+      163, 164, 166, 167, 178, 179, 181, 182, 183, 184, 189, 190, 191,
+      192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 205, 213,
+      214, 215, 216, 217, 218, 219, 220, 371, 372, 373, 374, 375, 376,
+      377,
+    ]
+procedures:
+  # From Initial UE Message to Modify Bearer Response (tables D3-3 to D3-5).
+  # "late", because frame 214 repeats the Attach Accept of frame 202: the
+  # radio of the lab is slower than timer T3450 (table C7-9).
+  - {id: p1, ue: ue1, variant: 4g/1a, start: 163, end: 220, outcome: late}
+  - id: p2
+    ue: ue1
+    variant: 4g/3a
+    start: 371
+    end: 377
+    outcome: success
+    # The steps and frames of checklist.yaml.
+    steps:
+      main/s2: [371]
+      main/s3: [372]
+      main/s4: [375]
+      main/s6: [376]
+      main/s8: [377]

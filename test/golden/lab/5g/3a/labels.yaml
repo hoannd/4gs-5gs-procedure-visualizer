@@ -1,0 +1,46 @@
+# Labels of the trace, for `make accuracy` (SAD-PSIM-001, section G.3.3).
+# Frames have the numbers of the original file. "669.2" is one message of a
+# frame: the place that the Message Index gives it, from 0.
+# After a change, set status to draft again, until a person confirms it.
+schema_version: 1
+trace: lab-5g-3a.pcapng
+status: draft
+labelled_by: Author Agent (Claude)
+# Not blind: the results of the pipeline were known when the labels were made.
+blind: false
+confirmed_by: null
+confirmed_on: null
+# The lab has one UE. Its messages were read with tshark alone, by this rule:
+# NGAP with an ID of a UE, PFCP of a session, and each HTTP/2 request and
+# response on the TCP connections 18 to 28. All others go to or from the NRF.
+# A frame that has only the body of an HTTP/2 message is not in the list.
+ues:
+  ue1:
+    [
+      519, 527, 538, 544, 553, 556, 559, 563, 564, 565, 566, 568, 571,
+      572, 575, 579, 584, 593, 596, 598, 600, 603, 604, 606, 610, 613,
+      614, 616, 622, 625, 627, 630, 631, 639, 651, 659, 662, 665, 666,
+      669, 670, 679, 692, 696, 701, 704, 708, 709, 712, 719, 726, 728,
+      737, 743, 746, 749, 750, 759, 760, 761, 764, 765, 767, 768, 769,
+      770, 772, 773, 777, 820, 821, 823, 824, 825, 829, 830,
+    ]
+procedures:
+  # Frame 669 has the end of 1a, Registration Complete, and the start of 1b,
+  # PDU Session Establishment Request.
+  - {id: p1, ue: ue1, variant: 5g/1a, start: 519, end: "669.1", outcome: success}
+  - {id: p2, ue: ue1, variant: 5g/1b, start: "669.2", end: 777, outcome: success}
+  - id: p3
+    ue: ue1
+    variant: 5g/3a
+    start: 820
+    end: 830
+    outcome: success
+    # The steps and frames of checklist.yaml.
+    steps:
+      main/s2: [820]
+      main/s3: [821]
+      main/s4: [823]
+      main/s5: [824]
+      main/s7: [825]
+      main/s8: [829]
+      main/s10: [830]
