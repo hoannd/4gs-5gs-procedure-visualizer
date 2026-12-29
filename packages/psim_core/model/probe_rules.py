@@ -47,6 +47,7 @@ class NASRules(Contract):
     ciphered_headers: NonEmptyTuple[str]
     message_type_field: FieldName
     security_mode_command: str
+    key_set_field: FieldName
     ciphering_field: FieldName
     ciphering_prefix: str
     # Value of the algorithm that leaves the payload in clear text.
@@ -124,6 +125,7 @@ class ProbeRules(Contract):
             yield from nas.ue_id_fields
             yield nas.header_field
             yield nas.message_type_field
+            yield nas.key_set_field
             yield nas.ciphering_field
             yield nas.integrity_field
             yield from nas.pdu_fields

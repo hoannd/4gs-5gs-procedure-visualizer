@@ -6,7 +6,10 @@ from sqlalchemy import Engine, text
 
 from psim_adapters.postgres.database import build_engine, migrate_database
 from psim_adapters.postgres.tables import metadata
-from psim_adapters.test.database.temporary_database import create_database
+from psim_adapters.test.database.temporary_database import (
+    allow_audit_changes,
+    create_database,
+)
 
 
 @pytest.fixture(scope="session")
@@ -36,5 +39,13 @@ def engine(database_url: str) -> Iterator[Engine]:
     yield engine
     names = ", ".join(metadata.tables)
     with engine.begin() as connection:
+        # Only the owner of the table can stop the guard of the audit log.
+        allow_audit_changes(connection)
         connection.execute(text(f"TRUNCATE {names}"))
+        connection.execute(
+            text(
+                "ALTER TABLE audit_event "
+                "ENABLE ALWAYS TRIGGER audit_event_append_only"
+            )
+        )
     engine.dispose()

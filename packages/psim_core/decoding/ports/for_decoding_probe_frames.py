@@ -39,6 +39,9 @@ class ProbeFrame:
     is_decoded: bool
     # Values of the fields of the rules. A field without a value is absent.
     fields: Mapping[str, tuple[str, ...]]
+    # The same values by signalling message, when the frame has NAS messages
+    # and names more than one UE. Otherwise there is nothing to divide.
+    messages: tuple[Mapping[str, tuple[str, ...]], ...] = ()
 
 
 class ForDecodingProbeFrames(Protocol):
