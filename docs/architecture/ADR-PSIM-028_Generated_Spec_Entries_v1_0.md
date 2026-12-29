@@ -3,20 +3,20 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-028 |
-| Version | 0.2 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-29 |
 | Work package | R1-15b (`PSIM-130`), R1-15c (`PSIM-131`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả mười lăm điểm ngày 2026-12-29 |
 | Bản vá của SAD | Văn bản ở Bảng 5 và Bảng 8; gom vào một bản vá chung, không sửa SAD ở pull request này |
 | Nguồn | SAD-PSIM-001 bản 1.18, chương D.5; IMP-PSIM-001 bản 1.4, Bảng 46 |
 
 ## 1. Bối cảnh
 
-Chương D.5 của SAD mô tả bốn bộ sinh cho Message Spec Catalog. R1-15b viết khung chung và bộ sinh đầu tiên, cho các giao thức ASN.1. Khi viết, có chín điểm mà SAD để ngỏ, hoặc nói khác với luật đang có trong repo. Tài liệu này ghi chín điểm đó, để Owner duyệt.
+Chương D.5 của SAD mô tả bốn bộ sinh cho Message Spec Catalog. R1-15b viết khung chung và bộ sinh đầu tiên, cho các giao thức ASN.1. Khi viết, có chín điểm mà SAD để ngỏ, hoặc nói khác với luật đang có trong repo. Tài liệu này ghi chín điểm đó.
 
-R1-15c viết bộ sinh thứ hai, cho OpenAPI, và thêm sáu điểm. Chúng nằm ở mục 7, vì chúng chỉ chạm giao thức SBI. Mục 1 đến mục 6 nói về khung chung và ASN.1.
+R1-15c viết bộ sinh thứ hai, cho OpenAPI, và thêm sáu điểm. Chúng nằm ở mục 7, vì chúng chỉ chạm giao thức SBI. Owner đã duyệt cả mười lăm điểm ngày 2026-12-29. Mục 1 đến mục 6 nói về khung chung và ASN.1.
 
 Cách tìm ra: tôi viết mã theo chữ của SAD, chạy nó trên file thật của 3GPP, rồi ghi lại mỗi chỗ phải chọn. Mọi con số dưới đây là kết quả của `make spec-generate` và `make content-build` ngày 2026-12-29.
 
@@ -40,11 +40,11 @@ flowchart TB
 
 Hình 1 cho thấy pipeline có hai lệnh, không phải một. Lý do là CI không có file của 3GPP, nên CI chỉ kiểm và xuất bản kết quả đã có trong Git.
 
-## 2. Quyết định đề xuất
+## 2. Quyết định
 
-Bảng 1 nêu chín điểm. Cách đọc: cột "Mã đang làm" là đề xuất; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu chín điểm. Cách đọc: cột "Mã đang làm" là quyết định đã duyệt; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Chín điểm chờ duyệt**
+**Bảng 1 - Chín điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
@@ -167,7 +167,7 @@ Hình 2 cho thấy tên chỉ được gán ở một chỗ, là bảng operatio
 
 Bảng 6 nêu sáu điểm. Cách đọc như Bảng 1.
 
-**Bảng 6 - Sáu điểm chờ duyệt của bộ sinh OpenAPI**
+**Bảng 6 - Sáu điểm đã duyệt của bộ sinh OpenAPI**
 
 | Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
