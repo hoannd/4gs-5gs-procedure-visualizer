@@ -3,7 +3,7 @@
 from collections.abc import Iterator
 from uuid import uuid4
 
-from sqlalchemy import make_url, text
+from sqlalchemy import Connection, make_url, text
 
 from psim_adapters.postgres.database import build_engine
 
@@ -21,3 +21,10 @@ def create_database(server_url: str) -> Iterator[str]:
     with server.connect() as connection:
         connection.execute(text(f"DROP DATABASE {name} WITH (FORCE)"))
     server.dispose()
+
+
+def allow_audit_changes(connection: Connection) -> None:
+    """Do what an attacker with the rights of the owner can do."""
+    connection.execute(
+        text("ALTER TABLE audit_event DISABLE TRIGGER audit_event_append_only")
+    )

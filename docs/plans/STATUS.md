@@ -56,8 +56,8 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-02c Trace nhiều thuê bao, hai thế hệ (`PSIM-83`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-02d Trace thử giải mã: NAS mã hoá, SBI qua TLS (`PSIM-84`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-02e Khảo sát bảy biến thể lab chưa chắc (`PSIM-85`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-03a Vai và hàm chính sách (`PSIM-86`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-03b Audit log chỉ cho thêm, có chuỗi hash (`PSIM-87`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-03a Vai và hàm chính sách (`PSIM-86`) | Xong | `feat/PSIM-86-add-role-policy` | #175 | 2026-12-29 15:13 | 2026-12-29 19:17 | 1 | 0 |
+| R1-03b Audit log chỉ cho thêm, có chuỗi hash (`PSIM-87`) | Xong | `feat/PSIM-87-add-audit-log` | #191 | 2026-12-29 19:27 | — | 1 | 0 |
 | R1-03c API kiểm token OIDC, Keycloak cho dev (`PSIM-88`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-03d Web đăng nhập bằng PKCE (`PSIM-89`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-03e Phần API còn lại của ADR-PSIM-009 (`PSIM-90`) | Chưa bắt đầu | — | — | — | — | — | — |
