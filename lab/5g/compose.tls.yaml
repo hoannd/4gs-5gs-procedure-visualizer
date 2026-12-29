@@ -1,0 +1,19 @@
+# Second file for the lab 5GS with TLS on the SBI, for the scenario "sbi-tls":
+#   docker compose -f compose.yaml -f compose.tls.yaml up -d
+# Each network function writes the secrets of its server connections to a key
+# log. The SMF does not use TLS 1.3, so the trace has TLS 1.2 and TLS 1.3.
+x-keylog: &keylog
+  volumes: ["${LAB_OUT:-./out}/keylog:/keylog"]
+
+services:
+  nrf: *keylog
+  amf: *keylog
+  ausf: *keylog
+  udm: *keylog
+  udr: *keylog
+  pcf: *keylog
+  nssf: *keylog
+  bsf: *keylog
+  smf:
+    <<: *keylog
+    environment: {OPENSSL_CONF: /etc/lab/no_tls13.cnf}
