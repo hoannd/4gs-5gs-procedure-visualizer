@@ -244,6 +244,17 @@ is_idle() {
     --exec status)" == *CM-IDLE* ]]
 }
 
+# find_gnb_id <UE>: the number that the gNB gives to this UE. The AMF writes
+# the identifiers of the N2 connection on the line before the SUCI.
+find_gnb_id() {
+  local ran_id
+  ran_id="$("${compose[@]}" logs --no-color amf 2>&1 \
+    | grep -B 1 "\[suci-.*-000000000$1\] Unknown UE by SUCI" \
+    | sed -n 's/.*RAN_UE_NGAP_ID\[\([0-9]*\)\].*/\1/p' | tail -n 1)"
+  gnb_command ue-list | grep -B 1 "ran-ngap-id: $ran_id\$" \
+    | sed -n 's/.*ue-id: \([0-9]*\).*/\1/p'
+}
+
 run_three_ues() {
   local ue before pings=()
   note "1a: start UE 1, UE 2 and UE 3 together"
@@ -261,8 +272,7 @@ run_three_ues() {
     wait_for 600 "UE 2 idle" has_log "$other_idle_log" "$before"
   else
     note "3a: the gNB asks for the release of the context of UE 2"
-    # The gNB numbers its UEs in the order of their start.
-    gnb_command "ue-release 2"
+    gnb_command "ue-release $(find_gnb_id 2)"
     wait_for 60 "UE 2 idle" is_idle 2
   fi
   sleep 3
