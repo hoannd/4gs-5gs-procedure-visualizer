@@ -1,0 +1,57 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: x2ap.SNStatusTransfer
+protocol: x2ap
+name: SN STATUS TRANSFER
+release: Rel-19
+direction:
+source: {doc: TS 36.423, version: 19.1.0, clause: 9.1.1.4, kind: asn1, file: asn1/36423-j10.asn}
+ies:
+  - {id: Old-eNB-UE-X2AP-ID, name: Old-eNB-UE-X2AP-ID, presence: M, type: UE-X2AP-ID, attrs: {ie_id: 10, criticality: reject}}
+  - {id: New-eNB-UE-X2AP-ID, name: New-eNB-UE-X2AP-ID, presence: M, type: UE-X2AP-ID, attrs: {ie_id: 9, criticality: reject}}
+  - id: E-RABs-SubjectToStatusTransfer-List
+    name: E-RABs-SubjectToStatusTransfer-List
+    presence: M
+    type: E-RABs-SubjectToStatusTransfer-List
+    attrs: {ie_id: 18, criticality: ignore}
+    children:
+      - id: E-RABs-SubjectToStatusTransfer-Item
+        name: E-RABs-SubjectToStatusTransfer-Item
+        presence: M
+        type: E-RABs-SubjectToStatusTransfer-Item
+        attrs: {ie_id: 19, criticality: ignore}
+        children:
+          - {id: e-RAB-ID, name: E-RAB ID, presence: M, type: E-RAB-ID, ref: 9.2.23}
+          - {id: receiveStatusofULPDCPSDUs, name: receiveStatusofULPDCPSDUs, presence: O, type: ReceiveStatusofULPDCPSDUs}
+          - id: uL-COUNTvalue
+            name: uL-COUNTvalue
+            presence: M
+            type: COUNTvalue
+            ref: 9.2.15
+            children:
+              - {id: pDCP-SN, name: pDCP-SN, presence: M, type: PDCP-SN}
+              - {id: hFN, name: hFN, presence: M, type: HFN}
+          - id: dL-COUNTvalue
+            name: dL-COUNTvalue
+            presence: M
+            type: COUNTvalue
+            ref: 9.2.15
+            children:
+              - {id: pDCP-SN, name: pDCP-SN, presence: M, type: PDCP-SN}
+              - {id: hFN, name: hFN, presence: M, type: HFN}
+          - id: iE-Extensions
+            name: iE-Extensions
+            presence: O
+            type: ProtocolExtensionContainer
+            children:
+              - {id: ReceiveStatusOfULPDCPSDUsExtended, name: ReceiveStatusOfULPDCPSDUsExtended, presence: O, type: ReceiveStatusOfULPDCPSDUsExtended, attrs: {ie_id: 91, criticality: ignore}}
+              - {id: ULCOUNTValueExtended, name: ULCOUNTValueExtended, presence: O, type: COUNTValueExtended, ref: 9.2.66, attrs: {ie_id: 92, criticality: ignore}}
+              - {id: DLCOUNTValueExtended, name: DLCOUNTValueExtended, presence: O, type: COUNTValueExtended, ref: 9.2.66, attrs: {ie_id: 93, criticality: ignore}}
+              - {id: ReceiveStatusOfULPDCPSDUsPDCP-SNlength18, name: ReceiveStatusOfULPDCPSDUsPDCP-SNlength18, presence: O, type: ReceiveStatusOfULPDCPSDUsPDCP-SNlength18, attrs: {ie_id: 150, criticality: ignore}}
+              - {id: ULCOUNTValuePDCP-SNlength18, name: ULCOUNTValuePDCP-SNlength18, presence: O, type: COUNTvaluePDCP-SNlength18, attrs: {ie_id: 151, criticality: ignore}}
+              - {id: DLCOUNTValuePDCP-SNlength18, name: DLCOUNTValuePDCP-SNlength18, presence: O, type: COUNTvaluePDCP-SNlength18, attrs: {ie_id: 152, criticality: ignore}}
+  - {id: Old-eNB-UE-X2AP-ID-Extension, name: Old-eNB-UE-X2AP-ID-Extension, presence: O, type: UE-X2AP-ID-Extension, attrs: {ie_id: 156, criticality: reject}}
+  - {id: New-eNB-UE-X2AP-ID-Extension, name: New-eNB-UE-X2AP-ID-Extension, presence: O, type: UE-X2AP-ID-Extension, attrs: {ie_id: 155, criticality: reject}}
+  - {id: SgNB-UE-X2AP-ID, name: SgNB-UE-X2AP-ID, presence: O, type: SgNB-UE-X2AP-ID, attrs: {ie_id: 207, criticality: ignore}}
+generated: {tool_rev: asn1-1 pycrate-0.8.1, at: '2026-12-29T00:00:00Z', reviewed: false}

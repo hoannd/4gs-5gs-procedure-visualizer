@@ -1,0 +1,178 @@
+# The messages that `make spec-generate` takes from the ASN.1 modules of 3GPP
+# (SAD-PSIM-001, D.5.3): those of tables Z3-3 and Z3-5, and the RRC messages
+# of the scenarios. A message has its name in the module.
+schema_version: 1
+documents:
+  - doc: TS 36.413
+    file: asn1/36413-j20.asn
+    text: docs/36413-j20.docx
+    protocol: s1ap
+    module: S1AP-PDU-Contents
+    codes: S1AP-Constants
+    reference: S1AP
+    message_clause: "9.1"
+    ie_clause: "9.2"
+    messages:
+      - InitialUEMessage
+      - DownlinkNASTransport
+      - UplinkNASTransport
+      - InitialContextSetupRequest
+      - InitialContextSetupResponse
+      - InitialContextSetupFailure
+      - UEContextReleaseRequest
+      - UEContextReleaseCommand
+      - UEContextReleaseComplete
+      - Paging
+      - UECapabilityInfoIndication
+      - E-RABSetupRequest
+      - E-RABSetupResponse
+      - HandoverRequired
+      - HandoverCommand
+      - HandoverPreparationFailure
+      - HandoverRequest
+      - HandoverRequestAcknowledge
+      - HandoverFailure
+      - HandoverNotify
+      - HandoverCancel
+      - PathSwitchRequest
+      - PathSwitchRequestAcknowledge
+      - PathSwitchRequestFailure
+      - ENBStatusTransfer
+      - MMEStatusTransfer
+      - HandoverCancelAcknowledge
+      - E-RABReleaseCommand
+      - E-RABReleaseResponse
+      - S1SetupRequest
+      - S1SetupResponse
+      - S1SetupFailure
+      - UEContextModificationRequest
+      - UEContextModificationResponse
+      - UEContextModificationFailure
+  - doc: TS 36.423
+    file: asn1/36423-j10.asn
+    text: docs/36423-j10.docx
+    protocol: x2ap
+    module: X2AP-PDU-Contents
+    codes: X2AP-Constants
+    reference: X2AP
+    message_clause: "9.1"
+    ie_clause: "9.2"
+    messages:
+      - HandoverRequest
+      - HandoverRequestAcknowledge
+      - HandoverPreparationFailure
+      - SNStatusTransfer
+      - UEContextRelease
+      - HandoverCancel
+  - doc: TS 38.413
+    file: asn1/38413-j40.asn
+    text: docs/38413-j40.docx
+    protocol: ngap
+    module: NGAP-PDU-Contents
+    codes: NGAP-Constants
+    reference: NGAP
+    message_clause: "9.2"
+    ie_clause: "9.3"
+    messages:
+      - InitialUEMessage
+      - DownlinkNASTransport
+      - UplinkNASTransport
+      - InitialContextSetupRequest
+      - InitialContextSetupResponse
+      - InitialContextSetupFailure
+      - UEContextReleaseRequest
+      - UEContextReleaseCommand
+      - UEContextReleaseComplete
+      - Paging
+      - PDUSessionResourceSetupRequest
+      - PDUSessionResourceSetupResponse
+      - PDUSessionResourceReleaseCommand
+      - PDUSessionResourceReleaseResponse
+      - HandoverRequired
+      - HandoverCommand
+      - HandoverPreparationFailure
+      - HandoverRequest
+      - HandoverRequestAcknowledge
+      - HandoverFailure
+      - HandoverNotify
+      - HandoverCancel
+      - PathSwitchRequest
+      - PathSwitchRequestAcknowledge
+      - PathSwitchRequestFailure
+      - UplinkRANStatusTransfer
+      - DownlinkRANStatusTransfer
+      - RRCInactiveTransitionReport
+      - HandoverCancelAcknowledge
+      - NGSetupRequest
+      - NGSetupResponse
+      - NGSetupFailure
+      - PDUSessionResourceModifyRequest
+      - PDUSessionResourceModifyResponse
+      - UEContextModificationRequest
+      - UEContextModificationResponse
+      - UEContextModificationFailure
+      - UERadioCapabilityInfoIndication
+      - UEContextResumeRequest
+      - UEContextResumeResponse
+      - UEContextResumeFailure
+      - UEContextSuspendRequest
+      - UEContextSuspendResponse
+      - UEContextSuspendFailure
+  - doc: TS 38.423
+    file: asn1/38423-j50.asn
+    text: docs/38423-j50.docx
+    protocol: xnap
+    module: XnAP-PDU-Contents
+    codes: XnAP-Constants
+    reference: XnAP
+    message_clause: "9.1"
+    ie_clause: "9.2"
+    messages:
+      - HandoverRequest
+      - HandoverRequestAcknowledge
+      - HandoverPreparationFailure
+      - SNStatusTransfer
+      - RetrieveUEContextRequest
+      - RetrieveUEContextResponse
+      - RetrieveUEContextFailure
+      - RANPaging
+      - UEContextRelease
+  - doc: TS 36.331
+    file: asn1/36331-j50.asn
+    text: docs/36331-j50.docx
+    protocol: lte-rrc
+    module: EUTRA-RRC-Definitions
+    reference: RRCLTE
+    message_clause: "6.2.2"
+    ie_clause: "6.3"
+    messages:
+      - Paging
+      - RRCConnectionRequest
+      - RRCConnectionSetup
+      - RRCConnectionSetupComplete
+      - SecurityModeCommand
+      - SecurityModeComplete
+      - RRCConnectionReconfiguration
+      - RRCConnectionReconfigurationComplete
+      - RRCConnectionRelease
+  - doc: TS 38.331
+    file: asn1/38331-j50.asn
+    text: docs/38331-j50.docx
+    protocol: nr-rrc
+    module: NR-RRC-Definitions
+    reference: RRCNR
+    message_clause: "6.2.2"
+    ie_clause: "6.3"
+    messages:
+      - Paging
+      - RRCSetupRequest
+      - RRCSetup
+      - RRCSetupComplete
+      - SecurityModeCommand
+      - SecurityModeComplete
+      - RRCReconfiguration
+      - RRCReconfigurationComplete
+      - RRCRelease
+      - RRCResumeRequest
+      - RRCResume
+      - RRCResumeComplete

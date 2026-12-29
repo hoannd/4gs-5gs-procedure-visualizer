@@ -1,0 +1,35 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: lte-rrc.RRCConnectionReconfiguration
+protocol: lte-rrc
+name: RRCConnectionReconfiguration
+release: Rel-19
+direction: E-UTRAN to UE
+source: {doc: TS 36.331, version: 19.5.0, clause: 6.2.2, kind: asn1, file: asn1/36331-j50.asn}
+ies:
+  - {id: rrc-TransactionIdentifier, name: rrc-TransactionIdentifier, presence: M, type: RRC-TransactionIdentifier, ref: 6.3.6}
+  - id: criticalExtensions
+    name: criticalExtensions
+    presence: M
+    type: CHOICE
+    children:
+      - id: c1
+        name: c1
+        presence: C
+        type: CHOICE
+        condition: CHOICE in criticalExtensions
+        children:
+          - id: rrcConnectionReconfiguration-r8
+            name: rrcConnectionReconfiguration-r8
+            presence: C
+            type: RRCConnectionReconfiguration-r8-IEs
+            condition: CHOICE in c1
+            children:
+              - {id: measConfig, name: measConfig, presence: O, type: MeasConfig, ref: 6.3.5}
+              - {id: mobilityControlInfo, name: mobilityControlInfo, presence: O, type: MobilityControlInfo, ref: 6.3.4}
+              - {id: dedicatedInfoNASList, name: dedicatedInfoNASList, presence: O, type: SEQUENCE OF}
+              - {id: radioResourceConfigDedicated, name: radioResourceConfigDedicated, presence: O, type: RadioResourceConfigDedicated, ref: 6.3.2}
+              - {id: securityConfigHO, name: securityConfigHO, presence: O, type: SecurityConfigHO}
+              - {id: nonCriticalExtension, name: nonCriticalExtension, presence: O, type: RRCConnectionReconfiguration-v890-IEs}
+generated: {tool_rev: asn1-1 pycrate-0.8.1, at: '2026-12-29T00:00:00Z', reviewed: false}

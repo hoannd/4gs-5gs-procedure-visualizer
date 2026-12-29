@@ -1,0 +1,82 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: s1ap.S1SetupRequest
+protocol: s1ap
+name: S1 SETUP REQUEST
+release: Rel-19
+direction: eNB to MME
+source: {doc: TS 36.413, version: 19.2.0, clause: 9.1.8.4, kind: asn1, file: asn1/36413-j20.asn}
+ies:
+  - id: Global-ENB-ID
+    name: Global eNB ID
+    presence: M
+    type: Global-ENB-ID
+    ref: 9.2.1.37
+    attrs: {ie_id: 59, criticality: reject}
+    children:
+      - {id: pLMNidentity, name: PLMN Identity, presence: M, type: PLMNidentity, ref: 9.2.3.8}
+      - id: eNB-ID
+        name: eNB-ID
+        presence: M
+        type: ENB-ID
+        children:
+          - {id: macroENB-ID, name: macroENB-ID, presence: C, type: BIT STRING, condition: CHOICE in ENB-ID}
+          - {id: homeENB-ID, name: homeENB-ID, presence: C, type: BIT STRING, condition: CHOICE in ENB-ID}
+          - {id: short-macroENB-ID, name: short-macroENB-ID, presence: C, type: BIT STRING, condition: CHOICE in ENB-ID}
+          - {id: long-macroENB-ID, name: long-macroENB-ID, presence: C, type: BIT STRING, condition: CHOICE in ENB-ID}
+  - {id: eNBname, name: eNBname, presence: O, type: ENBname, attrs: {ie_id: 60, criticality: ignore}}
+  - id: SupportedTAs
+    name: SupportedTAs
+    presence: M
+    type: SupportedTAs
+    attrs: {ie_id: 64, criticality: reject}
+    children:
+      - id: SupportedTAs-Item
+        name: SupportedTAs-Item
+        presence: M
+        type: SupportedTAs-Item
+        children:
+          - {id: tAC, name: TAC, presence: M, type: TAC, ref: 9.2.3.7}
+          - {id: broadcastPLMNs, name: broadcastPLMNs, presence: M, type: BPLMNs}
+          - id: iE-Extensions
+            name: iE-Extensions
+            presence: O
+            type: ProtocolExtensionContainer
+            children:
+              - {id: RAT-Type, name: RAT Type, presence: O, type: RAT-Type, ref: 9.2.1.117, attrs: {ie_id: 232, criticality: reject}}
+  - {id: DefaultPagingDRX, name: DefaultPagingDRX, presence: M, type: PagingDRX, ref: 9.2.1.16, attrs: {ie_id: 137, criticality: ignore}}
+  - id: CSG-IdList
+    name: CSG Id List
+    presence: O
+    type: CSG-IdList
+    ref: 9.2.1.63
+    attrs: {ie_id: 128, criticality: reject}
+    children:
+      - id: CSG-IdList-Item
+        name: CSG-IdList-Item
+        presence: M
+        type: CSG-IdList-Item
+        children:
+          - {id: cSG-Id, name: CSG Id, presence: M, type: CSG-Id, ref: 9.2.1.62}
+  - {id: UE-RetentionInformation, name: UE Retention Information, presence: O, type: UE-RetentionInformation, ref: 9.2.1.112, attrs: {ie_id: 228, criticality: ignore}}
+  - {id: NB-IoT-DefaultPagingDRX, name: NB-IoT Default Paging DRX, presence: O, type: NB-IoT-DefaultPagingDRX, ref: 9.2.1.114, attrs: {ie_id: 234, criticality: ignore}}
+  - id: ConnectedengNBList
+    name: ConnectedengNBList
+    presence: O
+    type: ConnectedengNBList
+    attrs: {ie_id: 291, criticality: ignore}
+    children:
+      - id: ConnectedengNBItem
+        name: ConnectedengNBItem
+        presence: M
+        type: ConnectedengNBItem
+        children:
+          - {id: en-gNB-ID, name: en-gNB-ID, presence: M, type: En-gNB-ID}
+          - id: supportedTAs
+            name: supportedTAs
+            presence: M
+            type: SupportedTAs
+            children:
+              - {id: SupportedTAs-Item, name: SupportedTAs-Item, presence: M, type: SupportedTAs-Item}
+generated: {tool_rev: asn1-1 pycrate-0.8.1, at: '2026-12-29T00:00:00Z', reviewed: false}

@@ -19,8 +19,9 @@ CONTENT_SCHEMAS = {
     "signature-family-1.json",
     "spec-entry-1.json",
 }
-# Z.2.12 of the SAD names this file, but does not repeat its text.
-NEW_SCHEMAS = {"built-content-1.json"}
+# Z.2.12 of the SAD names the first file, but does not repeat its text.
+# ADR-PSIM-028 adds the second one.
+NEW_SCHEMAS = {"built-content-1.json", "spec-generation-1.json"}
 ROOTS = [
     pytest.param(name, None, id=name)
     for name, schema in MODEL_SCHEMAS.items()

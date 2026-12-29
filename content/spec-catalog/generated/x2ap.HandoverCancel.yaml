@@ -1,0 +1,40 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: x2ap.HandoverCancel
+protocol: x2ap
+name: HANDOVER CANCEL
+release: Rel-19
+direction: source eNB to target eNB
+source: {doc: TS 36.423, version: 19.1.0, clause: 9.1.1.6, kind: asn1, file: asn1/36423-j10.asn}
+ies:
+  - {id: Old-eNB-UE-X2AP-ID, name: Old-eNB-UE-X2AP-ID, presence: M, type: UE-X2AP-ID, attrs: {ie_id: 10, criticality: reject}}
+  - {id: New-eNB-UE-X2AP-ID, name: New-eNB-UE-X2AP-ID, presence: O, type: UE-X2AP-ID, attrs: {ie_id: 9, criticality: ignore}}
+  - id: Cause
+    name: Cause
+    presence: M
+    type: Cause
+    ref: 9.2.6
+    attrs: {ie_id: 5, criticality: ignore}
+    children:
+      - {id: radioNetwork, name: radioNetwork, presence: C, type: CauseRadioNetwork, condition: CHOICE in Cause}
+      - {id: transport, name: transport, presence: C, type: CauseTransport, condition: CHOICE in Cause}
+      - {id: protocol, name: protocol, presence: C, type: CauseProtocol, condition: CHOICE in Cause}
+      - {id: misc, name: misc, presence: C, type: CauseMisc, condition: CHOICE in Cause}
+  - {id: Old-eNB-UE-X2AP-ID-Extension, name: Old-eNB-UE-X2AP-ID-Extension, presence: O, type: UE-X2AP-ID-Extension, attrs: {ie_id: 156, criticality: reject}}
+  - {id: New-eNB-UE-X2AP-ID-Extension, name: New-eNB-UE-X2AP-ID-Extension, presence: O, type: UE-X2AP-ID-Extension, attrs: {ie_id: 155, criticality: ignore}}
+  - id: CandidateCellsToBeCancelledList
+    name: CandidateCellsToBeCancelledList
+    presence: O
+    type: CandidateCellsToBeCancelledList
+    attrs: {ie_id: 365, criticality: reject}
+    children:
+      - id: ECGI
+        name: ECGI
+        presence: M
+        type: ECGI
+        ref: 9.2.14
+        children:
+          - {id: pLMN-Identity, name: PLMN Identity, presence: M, type: PLMN-Identity, ref: 9.2.4}
+          - {id: eUTRANcellIdentifier, name: eUTRANcellIdentifier, presence: M, type: EUTRANCellIdentifier}
+generated: {tool_rev: asn1-1 pycrate-0.8.1, at: '2026-12-29T00:00:00Z', reviewed: false}

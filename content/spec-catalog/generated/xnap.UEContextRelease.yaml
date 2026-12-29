@@ -1,0 +1,13 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: xnap.UEContextRelease
+protocol: xnap
+name: UE CONTEXT RELEASE
+release: Rel-19
+direction:
+source: {doc: TS 38.423, version: 19.5.0, clause: 9.1.1.5, kind: asn1, file: asn1/38423-j50.asn}
+ies:
+  - {id: sourceNG-RANnodeUEXnAPID, name: sourceNG-RANnodeUEXnAPID, presence: M, type: NG-RANnodeUEXnAPID, ref: 9.2.3.16, attrs: {ie_id: 73, criticality: reject}}
+  - {id: targetNG-RANnodeUEXnAPID, name: targetNG-RANnodeUEXnAPID, presence: M, type: NG-RANnodeUEXnAPID, ref: 9.2.3.16, attrs: {ie_id: 79, criticality: reject}}
+generated: {tool_rev: asn1-1 pycrate-0.8.1, at: '2026-12-29T00:00:00Z', reviewed: false}

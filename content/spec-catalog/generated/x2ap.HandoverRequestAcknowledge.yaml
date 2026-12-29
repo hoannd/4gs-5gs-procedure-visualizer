@@ -1,0 +1,137 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: x2ap.HandoverRequestAcknowledge
+protocol: x2ap
+name: HANDOVER REQUEST ACKNOWLEDGE
+release: Rel-19
+direction: target eNB to source eNB
+source: {doc: TS 36.423, version: 19.1.0, clause: 9.1.1.2, kind: asn1, file: asn1/36423-j10.asn}
+ies:
+  - {id: Old-eNB-UE-X2AP-ID, name: Old-eNB-UE-X2AP-ID, presence: M, type: UE-X2AP-ID, attrs: {ie_id: 10, criticality: ignore}}
+  - {id: New-eNB-UE-X2AP-ID, name: New-eNB-UE-X2AP-ID, presence: M, type: UE-X2AP-ID, attrs: {ie_id: 9, criticality: ignore}}
+  - id: E-RABs-Admitted-List
+    name: E-RABs-Admitted-List
+    presence: M
+    type: E-RABs-Admitted-List
+    attrs: {ie_id: 1, criticality: ignore}
+    children:
+      - id: E-RABs-Admitted-Item
+        name: E-RABs-Admitted-Item
+        presence: M
+        type: E-RABs-Admitted-Item
+        attrs: {ie_id: 0, criticality: ignore}
+        children:
+          - {id: e-RAB-ID, name: E-RAB ID, presence: M, type: E-RAB-ID, ref: 9.2.23}
+          - id: uL-GTP-TunnelEndpoint
+            name: uL-GTP-TunnelEndpoint
+            presence: O
+            type: GTPtunnelEndpoint
+            ref: 9.2.1
+            children:
+              - {id: transportLayerAddress, name: transportLayerAddress, presence: M, type: TransportLayerAddress}
+              - {id: gTP-TEID, name: gTP-TEID, presence: M, type: GTP-TEI}
+              - {id: iE-Extensions, name: iE-Extensions, presence: O, type: ProtocolExtensionContainer}
+          - id: dL-GTP-TunnelEndpoint
+            name: dL-GTP-TunnelEndpoint
+            presence: O
+            type: GTPtunnelEndpoint
+            ref: 9.2.1
+            children:
+              - {id: transportLayerAddress, name: transportLayerAddress, presence: M, type: TransportLayerAddress}
+              - {id: gTP-TEID, name: gTP-TEID, presence: M, type: GTP-TEI}
+              - {id: iE-Extensions, name: iE-Extensions, presence: O, type: ProtocolExtensionContainer}
+          - id: iE-Extensions
+            name: iE-Extensions
+            presence: O
+            type: ProtocolExtensionContainer
+            children:
+              - {id: DAPSResponseInfo, name: DAPSResponseInfo, presence: O, type: DAPSResponseInfo, attrs: {ie_id: 366, criticality: reject}}
+  - id: E-RABs-NotAdmitted-List
+    name: E-RABs-NotAdmitted-List
+    presence: O
+    type: E-RAB-List
+    ref: 9.2.28
+    attrs: {ie_id: 3, criticality: ignore}
+    children:
+      - id: E-RAB-Item
+        name: E-RAB-Item
+        presence: M
+        type: E-RAB-Item
+        attrs: {ie_id: 2, criticality: ignore}
+        children:
+          - {id: e-RAB-ID, name: E-RAB ID, presence: M, type: E-RAB-ID, ref: 9.2.23}
+          - id: cause
+            name: Cause
+            presence: M
+            type: Cause
+            ref: 9.2.6
+            children:
+              - {id: radioNetwork, name: radioNetwork, presence: C, type: CauseRadioNetwork, condition: CHOICE in Cause}
+              - {id: transport, name: transport, presence: C, type: CauseTransport, condition: CHOICE in Cause}
+              - {id: protocol, name: protocol, presence: C, type: CauseProtocol, condition: CHOICE in Cause}
+              - {id: misc, name: misc, presence: C, type: CauseMisc, condition: CHOICE in Cause}
+  - {id: TargeteNBtoSource-eNBTransparentContainer, name: TargeteNBtoSource-eNBTransparentContainer, presence: M, type: TargeteNBtoSource-eNBTransparentContainer, attrs: {ie_id: 12, criticality: ignore}}
+  - id: CriticalityDiagnostics
+    name: Criticality Diagnostics
+    presence: O
+    type: CriticalityDiagnostics
+    ref: 9.2.7
+    attrs: {ie_id: 17, criticality: ignore}
+    children:
+      - {id: procedureCode, name: procedureCode, presence: O, type: ProcedureCode}
+      - {id: triggeringMessage, name: triggeringMessage, presence: O, type: TriggeringMessage}
+      - {id: procedureCriticality, name: procedureCriticality, presence: O, type: Criticality}
+      - id: iEsCriticalityDiagnostics
+        name: iEsCriticalityDiagnostics
+        presence: O
+        type: CriticalityDiagnostics-IE-List
+        children:
+          - {id: iECriticality, name: iECriticality, presence: M, type: Criticality}
+          - {id: iE-ID, name: iE-ID, presence: M, type: ProtocolIE-ID}
+          - {id: typeOfError, name: typeOfError, presence: M, type: TypeOfError}
+  - {id: UE-ContextKeptIndicator, name: UE Context Kept Indicator, presence: O, type: UE-ContextKeptIndicator, ref: 9.2.85, attrs: {ie_id: 154, criticality: ignore}}
+  - {id: SeNB-UE-X2AP-ID-Extension, name: SeNB-UE-X2AP-ID-Extension, presence: O, type: UE-X2AP-ID-Extension, attrs: {ie_id: 158, criticality: ignore}}
+  - {id: Old-eNB-UE-X2AP-ID-Extension, name: Old-eNB-UE-X2AP-ID-Extension, presence: O, type: UE-X2AP-ID-Extension, attrs: {ie_id: 156, criticality: ignore}}
+  - {id: New-eNB-UE-X2AP-ID-Extension, name: New-eNB-UE-X2AP-ID-Extension, presence: O, type: UE-X2AP-ID-Extension, attrs: {ie_id: 155, criticality: reject}}
+  - {id: WT-UE-ContextKeptIndicator, name: WT-UE-ContextKeptIndicator, presence: O, type: UE-ContextKeptIndicator, ref: 9.2.85, attrs: {ie_id: 183, criticality: ignore}}
+  - id: ERABs-transferred-to-MeNB
+    name: ERABs-transferred-to-MeNB
+    presence: O
+    type: E-RAB-List
+    ref: 9.2.28
+    attrs: {ie_id: 339, criticality: ignore}
+    children:
+      - id: E-RAB-Item
+        name: E-RAB-Item
+        presence: M
+        type: E-RAB-Item
+        attrs: {ie_id: 2, criticality: ignore}
+        children:
+          - {id: e-RAB-ID, name: E-RAB ID, presence: M, type: E-RAB-ID, ref: 9.2.23}
+          - id: cause
+            name: Cause
+            presence: M
+            type: Cause
+            ref: 9.2.6
+            children:
+              - {id: radioNetwork, name: radioNetwork, presence: C, type: CauseRadioNetwork, condition: CHOICE in Cause}
+              - {id: transport, name: transport, presence: C, type: CauseTransport, condition: CHOICE in Cause}
+              - {id: protocol, name: protocol, presence: C, type: CauseProtocol, condition: CHOICE in Cause}
+              - {id: misc, name: misc, presence: C, type: CauseMisc, condition: CHOICE in Cause}
+  - id: CHOinformation-ACK
+    name: CHOinformation-ACK
+    presence: O
+    type: CHOinformation-ACK
+    attrs: {ie_id: 362, criticality: ignore}
+    children:
+      - id: requestedTargetCellID
+        name: requestedTargetCellID
+        presence: M
+        type: ECGI
+        ref: 9.2.14
+        children:
+          - {id: pLMN-Identity, name: PLMN Identity, presence: M, type: PLMN-Identity, ref: 9.2.4}
+          - {id: eUTRANcellIdentifier, name: eUTRANcellIdentifier, presence: M, type: EUTRANCellIdentifier}
+      - {id: maxCHOpreparations, name: maxCHOpreparations, presence: O, type: MaxCHOpreparations}
+generated: {tool_rev: asn1-1 pycrate-0.8.1, at: '2026-12-29T00:00:00Z', reviewed: false}
