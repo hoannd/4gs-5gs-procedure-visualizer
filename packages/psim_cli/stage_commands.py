@@ -205,11 +205,8 @@ def run_decipher(  # noqa: PLR0913, PLR0917 - one for each option
             content_dir, rules, decode_as or ()
         ) as build:
             decode_inputs = build.execute(topology_map)
-    rules_rev = rules.compute_rev()
-    with open_decipher_use_case(data_dir) as use_case:
-        result = use_case.execute(
-            decode_inputs, topology_map, rules_rev, created_by
-        )
+    with open_decipher_use_case(data_dir, rules) as use_case:
+        result = use_case.execute(decode_inputs, topology_map, created_by)
     _show_result(Stage.DECIPHER, result)
 
 
