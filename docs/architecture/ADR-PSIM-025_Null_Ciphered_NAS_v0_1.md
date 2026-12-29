@@ -88,6 +88,49 @@ Về thời gian, trên file 20 MB, S3 mất 3,3 giây, bằng S2. Nếu thời 
 
 - `manifest_id` của mọi trace đổi, vì `engine_rev` và `probe.yaml` đổi. Kết quả cũ vẫn đọc được, và lần chạy sau tạo kết quả mới.
 - File `expected/` của hai trace golden đổi, ở một pull request riêng.
-- Bản vá SAD, sau khi duyệt, sửa Bảng B4-2, Bảng C1-2, các mục C.3.2, C.3.5, Z.1 và Bảng Z3-3.
+- Bản vá SAD, sau khi duyệt, theo đúng văn bản ở mục 6.
 - R1-06b nối tiếp từ đây: lý do cho message của ngữ cảnh có mã hoá, và luật cho NAS message container.
 - Popup của message đã đổi nhãn hiện byte sau khi đổi. Cây field có comment của S3. Khối byte gốc thuộc R1-19d.
+
+## 6. Văn bản cần đổi trong SAD
+
+Mục này dành cho người viết bản vá SAD 1.20, là bản vá chung của đợt 1. Văn bản dưới đây đối chiếu với SAD 1.18, và chỉ áp dụng cho điểm đã được Owner duyệt. Bảng 4 nêu các câu cần đổi. Cách đọc: tìm câu ở cột "Hiện có", rồi thay bằng câu ở cột "Đổi thành"; "Thêm" nghĩa là giữ câu cũ và viết câu mới ngay sau nó.
+
+**Bảng 4 - Câu cần đổi trong SAD**
+
+| Điểm | Vị trí | Hiện có | Đổi thành |
+|---|---|---|---|
+| N-1 | Mục B.4.2, câu sau Bảng B4-2 | "mười chín port che toàn bộ công nghệ bên ngoài" | "hai mươi port che toàn bộ công nghệ bên ngoài". Thêm: "Port `ForWritingDerivedTraces` được thêm ở bản 1.20, theo ADR-PSIM-025." Nếu ADR khác cũng thêm port, cộng dồn số port |
+| N-1 | Bảng C1-2, dòng S3 | "phiên bản `nas-decipher`" | "phiên bản `nas-decipher`; `engine_rev`" |
+| N-1 | Mục C.3.2 | "Thay vào đó, `nas-decipher` đổi nhãn security header của các message thuộc ngữ cảnh null, như mục C.3.5." | "Thay vào đó, stage Decipher đổi nhãn security header của các message thuộc ngữ cảnh null, như mục C.3.5. Mã của S3 tự làm việc này, và không cần `nas-decipher`." |
+| N-6 | Mục C.3.2, sau danh sách ba cách | Không có | Thêm: "Ba cách này được làm ở R2, cùng `nas-decipher`. Trước đó, message của ngữ cảnh không rõ thuật toán ở lại `ciphered`, và báo cáo Probe đếm chúng." |
+| N-4 | Mục C.3.2, sau câu "Kết quả được ghi vào Decode Report, ở nhóm `nas`, ..." | Không có | Thêm: "Số `deciphered` của một ngữ cảnh đếm mọi message mà S3 đã mở, gồm cả message chỉ đổi nhãn. Số `ciphered` đếm phần còn lại. Message chỉ đổi nhãn có `cipher_state` là `plain`, theo Bảng C3-1." |
+| N-1 | Mục C.3.4, rủi ro thứ nhất | "`nas-decipher` đổi nhãn mọi message mà nó đã mở và đã kiểm" | "stage Decipher đổi nhãn mọi message mà nó đã mở và có căn cứ" |
+| N-1 | Mục C.3.5, sau câu bắt đầu bằng "Theo Hình C3-3" | Không có | Thêm: "Hình này áp dụng cho ngữ cảnh có key. Với ngữ cảnh null, S3 tự đổi nhãn qua port `ForWritingDerivedTraces`, và Decode Manifest ghi `nas_decipher` là `none` khi công cụ đó không chạy." |
+| N-2, N-5 | Mục C.3.5, đoạn "Tìm byte của PDU NAS" | "Probe xuất giá trị của `s1ap.NAS_PDU` hoặc `ngap.NAS_PDU` cho từng frame, ở dạng hex. `nas-decipher` tìm đúng dãy byte đó trong frame và làm việc tại chỗ." | "Khi có ngữ cảnh cần xử lý, S3 đọc lại trace đã gộp để lấy byte của từng PDU, ở dạng hex. Byte nằm ở `s1ap.NAS_PDU` hoặc `ngap.NAS_PDU`. Với NAS trong danh sách bearer hoặc PDU session, byte nằm ở `s1ap.nAS_PDU`, `ngap.nAS_PDU` hoặc `ngap.pDUSessionNAS_PDU`. Báo cáo Probe không lưu các byte này, vì chúng có định danh thuê bao. S3 tìm đúng dãy byte đó trong frame và làm việc tại chỗ." |
+| N-2 | Mục C.3.5, cùng đoạn | "với lý do `fragmented`" | "với lý do `nas_fragmented`", là mã mà chương E.4 đã dùng |
+| N-1 | Mục C.3.5, câu trước Bảng C3-7, và tên bảng | "những gì `nas-decipher` sửa"; "Quy tắc sửa frame của nas-decipher" | "những gì stage Decipher sửa"; "Quy tắc sửa frame của stage Decipher". Sửa cả tên bảng trong danh mục ở part 00 |
+
+Theo Bảng 4, phần lớn thay đổi chỉ rõ việc nào do mã của S3 làm và việc nào do `nas-decipher` làm. Không câu nào đổi luật "không đoán nội dung".
+
+Ngoài các câu trên, ba bảng của SAD có dòng mới. Dòng đầu vào Bảng B4-2, sau `ForDecipheringNASMessages` (N-1):
+
+```text
+| `ForWritingDerivedTraces` | Ghi trace dẫn xuất: đổi một số byte của frame, giữ số frame, thời điểm và độ dài | Bộ ghi PCAPNG của dự án | — | `decoding` |
+```
+
+Ba dòng sau vào mục Z.1 (N-2). Dòng thứ nhất đứng sau `s1ap.NAS_PDU` ở Z.1.2; hai dòng còn lại đứng sau `ngap.NAS_PDU` ở Z.1.3. Kiểu và nhãn lấy từ `tshark -G fields` của bản 4.6.11:
+
+```text
+| `s1ap.nAS_PDU` | BYTES | nAS-PDU | PDU lồng trong danh sách bearer; đầu vào của Decipher |
+| `ngap.nAS_PDU` | BYTES | nAS-PDU | PDU lồng trong danh sách PDU session; đầu vào của Decipher |
+| `ngap.pDUSessionNAS_PDU` | BYTES | pDUSessionNAS-PDU | PDU lồng trong danh sách PDU session; đầu vào của Decipher |
+```
+
+Dòng cuối vào Bảng Z3-3, trong nhóm `nas-eps` (N-3). Mã và tên lấy từ `tshark -G values` của bản 4.6.11:
+
+```text
+| `nas-eps.EMMInformation` | 97 | EMM information |
+```
+
+Khi thêm dòng của Bảng Z3-3, pull request của bản vá phải bỏ ngoại lệ `nas-eps.EMMInformation` trong `packages/psim_adapters/test/test_protocol_adapters.py`. Nếu không, `make check` báo lỗi. Sau bản vá, `make field-check` cũng kiểm ba field mới của Z.1.
