@@ -1,6 +1,6 @@
 # Trạng thái các work package
 
-File này cho biết mỗi work package đang ở đâu, để Owner không phải mở từng pull request. Nội dung và điều kiện xong của mỗi dòng nằm ở IMP-PSIM-001, Bảng 14. Pull request của một work package sửa dòng của chính nó.
+File này cho biết mỗi work package đang ở đâu, để Owner không phải mở từng pull request. Nội dung và điều kiện xong của mỗi dòng nằm ở IMP-PSIM-001: Bảng 14 cho R0, và Mục 13 cho R1. Pull request của một work package sửa dòng của chính nó.
 
 Bảng 1 có mười chín dòng của R0. Cột "Trạng thái" nhận một trong bốn giá trị: Chưa bắt đầu, Đang làm, Bị chặn, Xong. "Xong" có hiệu lực khi pull request được merge. Ba cột cuối là số thật, dùng để ước lượng R1 ở R0-18; dấu "—" nghĩa là chưa có số.
 
@@ -30,4 +30,120 @@ Bảng 1 có mười chín dòng của R0. Cột "Trạng thái" nhận một tr
 
 Theo Bảng 1, R0-01 mở đường cho R0-02 và R0-05. Hai step đó chạy song song được, theo Hình 7 của IMP-PSIM-001.
 
-**Cổng G0.** Owner đóng cổng G0 ngày 2026-12-29, và R0 đạt. Các câu trả lời nằm ở decision log của SAD, G0-1 đến G0-5. R1 chưa bắt đầu; Owner sẽ cho phép riêng.
+**Cổng G0.** Owner đóng cổng G0 ngày 2026-12-29, và R0 đạt. Các câu trả lời nằm ở decision log của SAD, G0-1 đến G0-5. Owner cho phép bắt đầu R1 cùng ngày.
+
+## Work package của R1
+
+R1 bắt đầu ngày 2026-12-29. Mục này theo dõi 97 work package của IMP-PSIM-001 Mục 13, để ước lượng R2 bằng thời gian thật. R0 không ghi thời gian, nên R1 có thêm ba cột.
+
+Bảng 2 có một dòng cho mỗi work package. Cách đọc:
+
+- Cột "Trạng thái" nhận bốn giá trị như ở Bảng 1.
+- "PR" là số của pull request chính. Pull request phụ, ví dụ để cập nhật golden, không có trong bảng.
+- "Giờ mở" và "Giờ merge" là giờ Bangkok, dạng `2026-12-29 15:30`.
+- Một pull request không biết giờ merge của chính nó. Vì vậy pull request kế tiếp của bất kỳ work package nào điền giờ merge còn thiếu.
+- Dấu "—" nghĩa là chưa có số.
+
+**Bảng 2 - Trạng thái work package của R1**
+
+| Mã | Trạng thái | Nhánh | PR | Giờ mở | Giờ merge | Số phiên | Số lần làm lại |
+|---|---|---|---|---|---|---|---|
+| R1-01a Khởi động R1: issue, milestone, STATUS.md (`PSIM-78`) | Xong | `chore/PSIM-78-start-r1` | #176 | 2026-12-29 16:02 | 2026-12-29 19:17 | 1 | 0 |
+| R1-01b Áp bản pin Wireshark 4.6.11 (`PSIM-79`) | Xong | `chore/PSIM-78-start-r1` | #176 | 2026-12-29 16:02 | 2026-12-29 19:17 | 1 | 0 |
+| R1-01c Vá SAD cho K-07, K-09, K-10 (`PSIM-80`) | Xong | `docs/PSIM-80-close-review-findings` | #180 | 2026-12-29 16:09 | — | 1 | 0 |
+| R1-02a Trace lab của 1a, 2a, 4a, 5a và 5g/1b (`PSIM-81`) | Xong; bảng kiểm chờ Owner xác nhận | `test/PSIM-81-add-basic-lab-traces` | #188 | 2026-12-29 17:24 | 2026-12-29 20:50 | 1 | 0 |
+| R1-02b Lab 4G hai eNB: 6a, 8a, 9a (`PSIM-82`) | Xong; bảng kiểm chờ Owner xác nhận | `test/PSIM-82-add-mobility-traces` | #192 | 2026-12-29 19:30 | — | 1 | 0 |
+| R1-02c Trace nhiều thuê bao, hai thế hệ (`PSIM-83`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-02d Trace thử giải mã: NAS mã hoá, SBI qua TLS (`PSIM-84`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-02e Khảo sát bảy biến thể lab chưa chắc (`PSIM-85`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-03a Vai và hàm chính sách (`PSIM-86`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-03b Audit log chỉ cho thêm, có chuỗi hash (`PSIM-87`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-03c API kiểm token OIDC, Keycloak cho dev (`PSIM-88`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-03d Web đăng nhập bằng PKCE (`PSIM-89`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-03e Phần API còn lại của ADR-PSIM-009 (`PSIM-90`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-04a Lệnh psim backup (`PSIM-91`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-04b Lệnh psim restore, cảnh báo và runbook (`PSIM-92`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-05a Gộp nhiều điểm bắt, chỉnh lệch đồng hồ (`PSIM-93`) | Xong | `feat/PSIM-93-align-capture-clocks` | #185 | 2026-12-29 16:23 | — | 1 | 0 |
+| R1-05b Bỏ mảnh IP của user plane, Probe gán đúng NAS (`PSIM-94`) | Đang làm | `test/PSIM-94-update-golden-3a` | #189 | 2026-12-29 19:10 | — | 1 | 0 |
+| R1-05c Bản nháp Topology Map (`PSIM-95`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-06a S3 đọc NAS dùng EEA0 và NEA0 (`PSIM-96`) | Xong | `test/PSIM-96-update-golden-null-nas` | #184 | 2026-12-29 16:23 | — | 1 | 0 |
+| R1-06b Trạng thái CIPHERED và Security Context (`PSIM-97`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-07a TLS với key log (`PSIM-98`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-07b HTTP/2: HPACK thiếu và multipart (`PSIM-99`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-08a Adapter 4G cho case 1 đến 5 (`PSIM-100`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-08b Adapter 5GS cho case 1 đến 5: N2, N1, N4 (`PSIM-101`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-08c SBI: bảng operation và notification (`PSIM-102`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-08d Message của di động (`PSIM-103`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-08e Các trường còn thiếu của Message Record (`PSIM-104`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-08f Adapter của X2AP và XnAP (`PSIM-105`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-09a Sửa M-2: bỏ bộ lọc dài (`PSIM-106`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-09b Sửa M-1: tách HTTP/2 không đọc PDML (`PSIM-107`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-09c Sửa M-3: hai làn và chia làn TCP (`PSIM-108`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-09d Sửa M-4: file tạm và giới hạn bộ nhớ (`PSIM-109`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-09e Đo QR-02 trên file 1 GB (`PSIM-110`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-10a Identity graph (`PSIM-111`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-10b Luật kết thúc và luật thay thế (`PSIM-112`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-10c Tương quan 5GS qua SBI và PFCP (`PSIM-113`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-10d Tương quan khi di động, và đo tương quan (`PSIM-114`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-11a Ngôn ngữ signature đầy đủ (`PSIM-115`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-11b Discriminator và điểm tin cậy (`PSIM-116`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-11c Tự nhận kiểu đầu vào, xếp hạng instance (`PSIM-117`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-11d Đo Detect và chỉnh trọng số (`PSIM-118`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-12a Bind đầy đủ (`PSIM-119`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-12b Cổng bind thử của nội dung, đo Bind (`PSIM-120`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-12c Xuất bản nhiều pack (`PSIM-121`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-12d Gói mang đi (`PSIM-122`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-13a Danh mục định danh và ánh xạ xác định (`PSIM-123`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-13b Lớp một: thay giá trị ở nhãn và ở byte (`PSIM-124`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-13c Lớp hai: quét mọi cách mã hoá, dịch thời gian (`PSIM-125`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-13d Bật bộ lọc riêng tư ở S9 và ở log (`PSIM-126`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-14a Trạng thái duyệt của pack (`PSIM-127`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-14b Một tài khoản Reviewer, quyền raw, gỡ pack (`PSIM-128`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-15a Bổ sung kho spec (`PSIM-129`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-15b Bộ sinh spec cho ASN.1 (`PSIM-130`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-15c Bộ sinh spec cho OpenAPI (`PSIM-131`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-15d Bộ đọc bảng NAS (`PSIM-132`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-15e Bộ đọc bảng GTPv2-C, PFCP và Diameter (`PSIM-133`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-15f File ghi đè, cờ reviewed, báo cáo thay đổi (`PSIM-134`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-15g S8 ghép IE của spec với cây (`PSIM-135`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-16a Nội dung 4g/4a, 4g/1a, 5g/4a, đo công thật (`PSIM-136`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-16b Nội dung 5g/1a, 5g/1b (`PSIM-137`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-16c Nội dung 4g/2a, 5g/2a (`PSIM-138`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-16d Nội dung 5a và 9a, hai thế hệ (`PSIM-139`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-16e Nội dung 6a, hai thế hệ (`PSIM-140`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-16f Nội dung 8a, hai thế hệ (`PSIM-141`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-16g Nội dung 7a và 10a, hai thế hệ (`PSIM-142`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-16h Nội dung 11a, hai thế hệ (`PSIM-143`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-16i Story và lời kể nối giữa các case (`PSIM-144`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-17a Lược đồ nhãn, COVERAGE.md, make accuracy (`PSIM-145`) | Xong | `feat/PSIM-145-add-accuracy-labels` | #179 | 2026-12-29 16:07 | — | 1 | 0 |
+| R1-17b Nhãn của case 1 đến 5 (`PSIM-146`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-17c Nhãn của case 6 đến 11 (`PSIM-147`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-17d Golden mức 3 đến 6 (`PSIM-148`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-18a Phím tắt, zoom, kéo, tải trước (`PSIM-149`) | Xong | `feat/PSIM-149-add-diagram-keyboard` | #181 | 2026-12-29 16:13 | — | 1 | 0 |
+| R1-18b Gập phase, gập lifeline, nhiều màn hình (`PSIM-150`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-18c Bộ chọn pack và dải outcome (`PSIM-151`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-18d So sánh 4G và 5GS (`PSIM-152`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-18e Xuất SVG, in, tiếp cận, hiệu năng (`PSIM-153`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-19a Sửa lần mở popup đầu tiên (`PSIM-154`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-19b Câu lý do của No packet và Ciphered (`PSIM-155`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-19c Bước nhiều message, message bao ngoài (`PSIM-156`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-19d Nhiều data source, so với byte gốc (`PSIM-157`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-19e Tab Spec đầy đủ, thông tin frame, sao chép (`PSIM-158`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-20a Bản đồ của hai thế hệ (`PSIM-159`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-20b Hoạt cảnh của story, bảng case (`PSIM-160`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-21a Worker và API cho S3 đến S6 (`PSIM-161`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-21b Worker và API cho S7 đến S9 (`PSIM-162`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-21c Studio: tải trace, Probe, Topology Map (`PSIM-163`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-21d Studio: chọn instance, duyệt, xuất bản (`PSIM-164`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-22a Phép thử bất biến, pipeline nightly (`PSIM-165`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-22b Đầu cuối cho Viewer (`PSIM-166`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-22c Đầu cuối cho Studio, đo lại QR-02 (`PSIM-167`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-23a Gói phát hành, SBOM, licence (`PSIM-168`) | Xong | `build/PSIM-168-complete-release-bundle` | #182 | 2026-12-29 16:22 | — | 1 | 0 |
+| R1-23b Máy staging thật (`PSIM-169`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-23c Cài prod lần đầu (`PSIM-170`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-24a Nhận trace thật đầu tiên (`PSIM-171`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-24b Số đo 4 trên trace thật (`PSIM-172`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-25a Báo cáo nghiệm thu R1 (`PSIM-173`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-25b Work package của R2, bản 0.2.0-rc.1 (`PSIM-174`) | Chưa bắt đầu | — | — | — | — | — | — |
+
+Theo Bảng 2, mã và số issue đi cùng thứ tự. `make check` so các mã này với Mục 13 của IMP-PSIM-001: thiếu một mã hoặc thừa một mã thì phép thử trượt. Việc nào phải chờ việc nào nằm ở cột "Chờ" của Mục 13, không ở đây.

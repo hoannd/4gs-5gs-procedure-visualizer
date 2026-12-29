@@ -3,7 +3,6 @@ from pathlib import Path
 import pytest
 
 from psim_adapters.input_files import read_adapter_files
-from psim_adapters.wireshark.pdml_reader import build_frame_filter
 from psim_adapters.wireshark.profile import WiresharkProfile
 from psim_core.model.errors import ConflictError, InputDataError
 
@@ -56,9 +55,3 @@ def test_given_adapters_when_read_then_only_files_of_adapter_rev(
     assert set(read_adapter_files(tmp_path)) == {"s1.yaml", "sbi/paths.yaml"}
     with pytest.raises(InputDataError, match="no adapter files"):
         read_adapter_files(tmp_path / "adapters")
-
-
-def test_given_frames_when_filter_built_then_ranges() -> None:
-    assert build_frame_filter({9, 3, 1, 2, 11}) == (
-        "frame.number in {1..3, 9, 11}"
-    )

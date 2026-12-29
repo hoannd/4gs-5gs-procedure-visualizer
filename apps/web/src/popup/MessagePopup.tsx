@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   type KeyboardEvent,
   type ReactNode,
+  useEffectEvent,
   useId,
   useLayoutEffect,
   useMemo,
@@ -32,6 +33,7 @@ import {
   type TreeItem,
 } from "./ie-tree";
 import { mapKeyIEs } from "./key-ies";
+import { makeDetailQuery, makeSpecEntryQuery } from "./message-queries";
 import { chooseTab, type Tab, type TabAvailability, TABS } from "./popup-link";
 import { SpecTab } from "./SpecTab";
 
@@ -63,6 +65,8 @@ interface MessagePopupProps {
   binding: PackBinding | undefined;
   /** The words of the Content Author. */
   explanation: ReactNode;
+  /** Whether the focus stays on the diagram when the popup opens. */
+  leavesFocus: boolean;
   onClose: () => void;
 }
 
@@ -77,16 +81,12 @@ export function MessagePopup(props: MessagePopupProps) {
   const messageKey = binding?.message_keys[0] ?? null;
 
   const detail = useQuery({
-    queryKey: ["message-detail", packId, messageKey],
-    queryFn: () => source.readMessageDetail(packId ?? "", messageKey ?? ""),
+    ...makeDetailQuery(source, packId ?? "", messageKey ?? ""),
     enabled: packId !== null && messageKey !== null,
-    staleTime: Infinity,
   });
   const entry = useQuery({
-    queryKey: ["spec-entry", contentRev, specKey],
-    queryFn: () => source.readSpecEntry(contentRev, specKey ?? ""),
+    ...makeSpecEntryQuery(source, contentRev, specKey ?? ""),
     enabled: specKey !== null,
-    staleTime: Infinity,
   });
 
   const available: TabAvailability = {
@@ -97,7 +97,12 @@ export function MessagePopup(props: MessagePopupProps) {
   const tab = chooseTab(searchParams.get("tab"), available);
 
   return (
-    <PopupDialog titleId={titleId} title={props.title} onClose={onClose}>
+    <PopupDialog
+      titleId={titleId}
+      title={props.title}
+      leavesFocus={props.leavesFocus}
+      onClose={onClose}
+    >
       <PopupFacts {...props} detail={detail.data} />
       <Explanation>{props.explanation}</Explanation>
       <TabBar tab={tab} available={available} />
@@ -139,6 +144,7 @@ export function MessagePopup(props: MessagePopupProps) {
 interface PopupDialogProps {
   titleId: string;
   title: string;
+  leavesFocus: boolean;
   onClose: () => void;
   children: ReactNode;
 }
@@ -147,20 +153,32 @@ interface PopupDialogProps {
  * On a wide window the diagram stays in use beside the popup. On a narrow
  * one the popup is modal, and the browser keeps the focus inside.
  */
-function PopupDialog({ titleId, title, onClose, children }: PopupDialogProps) {
+function PopupDialog(props: PopupDialogProps) {
+  const { titleId, title, leavesFocus, onClose, children } = props;
   const { messages } = useTranslation();
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const isNarrow = useMediaQuery(NARROW_WINDOW);
 
-  useLayoutEffect(() => {
-    const element = dialog.current;
+  const open = useEffectEvent((element: HTMLDialogElement | null) => {
+    const before = document.activeElement;
     if (isNarrow) {
       element?.showModal();
     } else {
       element?.show();
     }
-    heading.current?.focus({ preventScroll: true });
+    // The browser moves the focus into a dialog that opens.
+    const target =
+      leavesFocus &&
+      !isNarrow &&
+      (before instanceof HTMLElement || before instanceof SVGElement)
+        ? before
+        : heading.current;
+    target?.focus({ preventScroll: true });
+  });
+  useLayoutEffect(() => {
+    const element = dialog.current;
+    open(element);
     return () => {
       element?.close();
     };

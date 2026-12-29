@@ -231,6 +231,12 @@ jobs:
       - *setup-uv
       - *node-version
       - *setup-node
+      # The simulated server holds all images a second time, and preflight.sh
+      # wants 10 GB. PSIM does not use these programs of the runner.
+      - name: Make room on the disk
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+          df --human-readable /
       # Staging finds its images by digest, and only this store can do that.
       - name: Use the image store of containerd
         run: |

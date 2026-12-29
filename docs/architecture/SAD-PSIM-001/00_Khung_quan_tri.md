@@ -9,7 +9,7 @@ Khối dưới đây theo định dạng lõi của PROP-FM-001 §6.2. File này
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Khung quản trị bộ tài liệu |
-| Version | 1.18 |
+| Version | 1.19 |
 | Status | Approved |
 | Date | 2026-12-29 |
 | Classification | Internal |
@@ -49,6 +49,7 @@ Khối dưới đây theo định dạng lõi của PROP-FM-001 §6.2. File này
 | 1.16 | 2026-12-29 | Author Agent (Claude) | Thêm dòng ADR-15 vào decision log, dòng 1.16 vào Bảng 0-5; cập nhật Bảng 0-1 | ADR-PSIM-015 | Platform Architect (Hoan) |
 | 1.17 | 2026-12-29 | Author Agent (Claude) | Thêm dòng ADR-1b vào decision log, dòng 1.17 vào Bảng 0-5; cập nhật Bảng 0-1 và số phép thử của lược đồ | ADR-PSIM-001 | Platform Architect (Hoan) |
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Thêm dòng G0-1 đến G0-5 vào decision log, dòng 1.18 vào Bảng 0-5; cập nhật Bảng 0-1 | Cổng G0 | Platform Architect (Hoan) |
+| 1.19 | 2026-12-29 | Author Agent (Claude) | Thêm dòng REV-1 vào decision log, dòng 1.19 vào Bảng 0-5; cập nhật Bảng 0-1, Bảng 0-8, phép kiểm C6 và registry | K-07, K-09, K-10 | Platform Architect (Hoan) |
 
 ---
 
@@ -70,8 +71,8 @@ Bảng 0-1 liệt kê các trường và giá trị dùng chung của bộ tài 
 |---|---|---|
 | Document ID | SAD-PSIM-001 | Giống nhau. Anh đã chốt ở X-7 ngày 2026-11-28 |
 | Document Class | Design | Giống nhau |
-| Version | 1.18 | Giống nhau; cả bộ có một phiên bản, theo PROP-FM-001 §7.4 |
-| Status | Approved | Giống nhau; Anh duyệt bản 1.0, bản 1.1 và các thay đổi của bản 1.2 ngày 2026-12-25; các thay đổi của bản 1.3, bản 1.4, bản 1.5, bản 1.6, bản 1.7, bản 1.8, bản 1.9, bản 1.10, bản 1.11, bản 1.12, bản 1.13, bản 1.14 và bản 1.15 ngày 2026-12-28; các thay đổi của bản 1.16, bản 1.17 và bản 1.18 ngày 2026-12-29 |
+| Version | 1.19 | Giống nhau; cả bộ có một phiên bản, theo PROP-FM-001 §7.4 |
+| Status | Approved | Giống nhau; Anh duyệt bản 1.0, bản 1.1 và các thay đổi của bản 1.2 ngày 2026-12-25; các thay đổi của bản 1.3, bản 1.4, bản 1.5, bản 1.6, bản 1.7, bản 1.8, bản 1.9, bản 1.10, bản 1.11, bản 1.12, bản 1.13, bản 1.14 và bản 1.15 ngày 2026-12-28; các thay đổi của bản 1.16, bản 1.17, bản 1.18 và bản 1.19 ngày 2026-12-29 |
 | Part | Vị trí đọc, dạng n of 50 | Đổi theo file |
 | Sections In This Part | Dải mục con của file | Đổi theo file |
 | Depends On | Các part phải viết trước, ghi bằng mã file | Đổi theo file |
@@ -235,25 +236,26 @@ Bảng 0-4 liệt kê các quyết định. Cách đọc: cột "Giá trị đã
 | G0-3 | Bản Wireshark của R1 (D-4) | Giữ 4.6.11 | 2026-12-29 | Owner viết "giữ Wireshark 4.6.11" trong project chat |
 | G0-4 | Khoá của Key Store, sao lưu, tiêu chí R1 (PD-06, PD-12, PD-11) | Theo cột "Đề xuất" của Bảng G5-3. Với PD-11, chỉ phần của R1 | 2026-12-29 | Owner viết "ba câu còn lại: theo đề xuất trong SAD" trong project chat |
 | G0-5 | Môi trường phát triển của R1 | Gia hạn EXC-013, dùng máy cloud, tới cổng G1 | 2026-12-29 | Owner chọn "Gia hạn tới cổng G1" trên thẻ quyết định |
+| REV-1 | Ba phát hiện K-07, K-09, K-10 | FR-20 đổi thành "biến thể mà lab làm được"; story có bảy chặng nối và hai luật kiểm; các lỗi nhỏ được sửa | 2026-12-29 | Work package R1-01c, Owner duyệt cùng Mục 13 của IMP-PSIM-001; nội dung bản vá được duyệt khi merge, theo PF-6 |
 | APR-1 | Nội dung của SAD-PSIM-001 và IMP-PSIM-001 | Duyệt toàn bộ nội dung bản 0.2 của hai tài liệu; phát hành thành bản 1.0 theo PROP-FM-001 §7.3 | 2026-12-25 | Lời nhắn của Owner: "Duyệt toàn bộ nội dung của hai tài liệu IMP-PSIM-001 và SAD-PSIM-001" |
 
 Bảng 0-4 có một chỗ cần nói rõ cách tôi hiểu. Ở X-4, Anh duyệt quy trình "tôi đề xuất story, Anh duyệt trước khi tôi viết band F". Cùng lúc, Anh yêu cầu viết đủ 50 part rồi mới giao. Tôi hiểu như sau: story của từng miền được viết ngay trong các part của band F và mang nhãn **Đề xuất — chờ duyệt**. Khi Anh sửa story, tôi patch các part đó.
 
 D-2 cũng cần nói rõ. Anh duyệt việc vá năm lỗi K-01 đến K-05. Cách vá cụ thể, tức AD-19 đến AD-22, công thức băm ở mục B.5.6, và nội dung của từng lược đồ mới, là thiết kế của tôi. Chúng được duyệt cùng cả bộ, ở dòng APR-1. Dòng APR-1 không đóng mười chín quyết định PD còn lại: mục G.5.3 đã cố ý tách chúng ra khỏi việc duyệt từng part. D-5 đóng quyết định PD-08; hệ quả của nó được ghi thành rủi ro R-21 ở mục G.5.1.
 
-Báo cáo review còn năm phát hiện về SAD mà Anh chưa yêu cầu vá. Bảng 0-8 giữ chúng ở đây để không bị quên. Cách đọc: cột cuối là thời điểm muộn nhất nên xử lý, theo đề xuất của tôi.
+Báo cáo review có năm phát hiện về SAD không được vá ở bản 0.2. Bảng 0-8 giữ chúng ở đây để không bị quên. Cách đọc: cột cuối là bản đã vá, hoặc thời điểm muộn nhất nên xử lý, theo đề xuất của tôi.
 
 **Bảng 0-8 – Phát hiện của REV-PSIM-001 chưa vá ở bản 0.2**
 
-| Mã | Phát hiện | Nên xử lý trước |
+| Mã | Phát hiện | Đã vá, hoặc nên xử lý trước |
 |---|---|---|
 | K-06 | Các bảng bước ở D.3 và D.4 chưa được đối chiếu với TS 23.401 và TS 23.502 | Trước khi admin duyệt từng biến thể ở R1 |
-| K-07 | FR-20 đòi công thức lab cho mọi biến thể; Phụ lục Z.4 có 17 công thức cho 53 biến thể | Đầu R1 |
+| K-07 | FR-20 đòi công thức lab cho mọi biến thể; Phụ lục Z.4 có 17 công thức cho 53 biến thể | Đã vá ở bản 1.19: FR-20 theo khả năng của lab, và Bảng Z4-10 |
 | K-08 | Mọi câu **Đã kiểm** dựa trên tshark 4.2.2; giải mã NAS bằng key chưa từng chạy | Mới xong một phần: tên field, `trace_id` và TLS đã chạy lại trên 4.6.11, theo Bảng Z5-3. Phần còn lại ở R0, bằng OP-02 và OP-04 |
-| K-09 | Story nhảy trạng thái giữa case 4 và 5, 6 và 7, 8 và 9; bản đồ thiếu đường X2 giữa eNB-3 và eNB-4 | Trước khi biên soạn story ở R1 |
-| K-10 | Đã vá một phần ở bản 1.1: `NasCodec`. Lỗi nhỏ: step của scenario không cấm trường lạ; mục E.4.6 đếm bốn lý do còn bảng có năm; `NasCodec` không có trong 13 port; ba tham chiếu tới bảng và hình của tài liệu ngoài bộ | Lần vá kế tiếp |
+| K-09 | Story nhảy trạng thái giữa case 4 và 5, 6 và 7, 8 và 9; bản đồ thiếu đường X2 giữa eNB-3 và eNB-4 | Đã vá ở bản 1.19: bảy chặng nối ở Bảng D2-7, luật kiểm khi build, và đường X2, Xn thứ hai |
+| K-10 | Lỗi nhỏ: step của scenario không cấm trường lạ; mục E.4.6 đếm bốn lý do còn bảng có năm; `NasCodec` không có trong 13 port; ba tham chiếu tới bảng và hình của tài liệu ngoài bộ | Đã vá: `NasCodec` ở bản 1.1, step ở bản 1.3, phần còn lại ở bản 1.19 |
 
-Theo Bảng 0-8, không phát hiện nào chặn việc bắt đầu R0. K-06 nặng nhất, và càng nặng hơn sau D-5, vì chỉ một người đọc các bảng bước đó với spec trong tay.
+Theo Bảng 0-8, còn hai phát hiện mở là K-06 và K-08; không phát hiện nào chặn việc bắt đầu R0. K-06 nặng nhất, và càng nặng hơn sau D-5, vì chỉ một người đọc các bảng bước đó với spec trong tay.
 
 Mọi nội dung khác trong 50 part là thiết kế chi tiết của tôi dựa trên các quyết định trên. Chúng ở trạng thái Approved từ ngày 2026-12-25, theo dòng APR-1.
 
@@ -286,8 +288,9 @@ Bảng 0-5 ghi các phiên bản của cả bộ tài liệu. Cách đọc: mỗ
 | 1.16 | 2026-12-29 | Vá theo ADR-PSIM-015: popup ba tab, gồm lúc mở, tiêu điểm, cách mở cây, cách tìm node từ byte và cách ghi `ie`. 5 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | ADR-PSIM-015 |
 | 1.17 | 2026-12-29 | Vá theo mục 4 của ADR-PSIM-001: cấm `reason` rỗng của binding. 1 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | ADR-PSIM-001, mục 4 |
 | 1.18 | 2026-12-29 | Ghi các quyết định của cổng G0. Thiết kế không đổi. 5 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | Cổng G0 |
+| 1.19 | 2026-12-29 | Vá ba phát hiện K-07, K-09 và K-10 của REV-PSIM-001: chặng nối của story, FR-20 theo khả năng của lab, các lỗi nhỏ. 7 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | K-07, K-09, K-10 |
 
-Theo Bảng 0-5, bộ tài liệu có hai mươi mốt phiên bản. Bản 1.0 là đường gốc để implement; mọi thay đổi sau đó là một bản vá 1.1 trở đi. Bản 0.2 đi theo cách patch-don't-rewrite: mỗi part ghi thay đổi của riêng nó ở một dòng của Revision History, và bản ghi của cả bộ nằm ở `A01`.
+Theo Bảng 0-5, bộ tài liệu có hai mươi hai phiên bản. Bản 1.0 là đường gốc để implement; mọi thay đổi sau đó là một bản vá 1.1 trở đi. Bản 0.2 đi theo cách patch-don't-rewrite: mỗi part ghi thay đổi của riêng nó ở một dòng của Revision History, và bản ghi của cả bộ nằm ở `A01`.
 
 ## 7. Sáu phép kiểm tuân thủ
 
@@ -306,7 +309,7 @@ Bảng 0-6 ghi kết quả. Cách đọc: cột "Cách kiểm" là thao tác đ�
 | C3 | Mỗi file chứa các chương liền nhau | Với mỗi part, kiểm các chương của nó đứng liền nhau trong mục lục | Đạt: không file nào chứa một tập chương bị hở. 7 part là phần chia của một chương, cắt ở ranh giới mục con |
 | C4 | Không file nào vượt trần | Trần của kế hoạch là "một part viết trọn trong một lượt"; đo số từ của từng part | Đạt: cả 50 part được viết trọn trong một lượt ở bản 0.1, và không part nào phải chia lại sau khi vá. Part dài nhất là `E07_MCP_server_cho_AI_client.md`, 5.821 từ; ngắn nhất là `B04_Kien_truc_ma_nguon.md`, 1.657 từ |
 | C5 | File band-0 giữ nội dung quản trị | Đối chiếu bảy mục của Bảng 5 trong Long Document Structuring Method | Đạt: sáu mục có mặt, ở Mục 2 đến Mục 6 và Mục 8. Mục thứ bảy, chỉ mục thứ tự đọc, không cần: ID được cấp theo chương, tức theo đúng thứ tự đọc |
-| C6 | Mọi ID của bảng và hình được định nghĩa và duy nhất | So registry ở Mục 8 với các dòng chú thích trong file; tìm mọi chỗ dẫn tới một ID | Đạt: 379 bảng và 135 hình, không ID nào trùng. Ba chỗ dẫn trỏ ra ngoài bộ: Bảng B-2, Bảng M-1 và Hình M-2 thuộc SOU-PSIM-001 và ASB-PSIM-001 |
+| C6 | Mọi ID của bảng và hình được định nghĩa và duy nhất | So registry ở Mục 8 với các dòng chú thích trong file; tìm mọi chỗ dẫn tới một ID | Đạt: 382 bảng và 135 hình, không ID nào trùng. Ba chỗ dẫn trỏ ra ngoài bộ: Bảng B-2, Bảng M-1 và Hình M-2 thuộc SOU-PSIM-001 và ASB-PSIM-001 |
 
 Theo Bảng 0-6, cả sáu phép kiểm đạt. Hai con số của C4 đáng được nói thêm, vì phương pháp cảnh báo đúng về chúng. Ở bản 0.1, tổng số từ đo được là 174.390, so với 185.500 từ ước lượng ở kế hoạch: tổng thì gần, nhưng từng part thì lệch. Có 8 part dài hơn ước lượng của mình trên một phần tư, nhiều nhất là `A01_Tom_tat_dieu_hanh.md`, và 10 part ngắn hơn trên một phần tư. Bản 0.2 thêm 8.129 từ. Số từ là thước đo thô; ràng buộc thật, viết trọn trong một lượt, được giữ ở mọi part.
 
@@ -547,6 +550,7 @@ Bảng 0-7 là registry. Cách đọc: tìm theo ID; cột cuối là file cần
 | Bảng D2-5 | Thông tin của một biến thể trong bảng của case | `D02_Story_va_ban_do_Home.md` |
 | Hình D2-5 | Trạng thái của UE ở 5GS, có RRC_INACTIVE | `D02_Story_va_ban_do_Home.md` |
 | Bảng D2-6 | RRC_INACTIVE trên bản đồ Home của 5GS | `D02_Story_va_ban_do_Home.md` |
+| Bảng D2-7 | Bảy chặng nối của story | `D02_Story_va_ban_do_Home.md` |
 | Bảng D3-1 | Các phần của phiếu đặc tả biến thể | `D03a_Man_hinh_4G_case_1_den_5.md` |
 | Bảng D3-2 | Ký hiệu trong bảng bước | `D03a_Man_hinh_4G_case_1_den_5.md` |
 | Hình D3-1 | Câu hỏi phân biệt các biến thể của case 1 đến 5 | `D03a_Man_hinh_4G_case_1_den_5.md` |
@@ -842,6 +846,7 @@ Bảng 0-7 là registry. Cách đọc: tìm theo ID; cột cuối là file cần
 | Bảng Z4-7 | Công thức gợi ý cho các biến thể P1 của 5GS | `Z04_Tao_trace_lab.md` |
 | Bảng Z4-8 | Hai chế độ bảo mật khi tạo trace lab | `Z04_Tao_trace_lab.md` |
 | Bảng Z4-9 | Phiếu bàn giao của một trace lab | `Z04_Tao_trace_lab.md` |
+| Bảng Z4-10 | Công thức lab của 53 biến thể | `Z04_Tao_trace_lab.md` |
 | Hình Z5-1 | Bốn loại nguồn và mức tin cậy | `Z05_Nguon_tham_khao.md` |
 | Bảng Z5-1 | Spec của 3GPP được dẫn trong bộ tài liệu | `Z05_Nguon_tham_khao.md` |
 | Bảng Z5-2 | Tài liệu của Netmanias | `Z05_Nguon_tham_khao.md` |
