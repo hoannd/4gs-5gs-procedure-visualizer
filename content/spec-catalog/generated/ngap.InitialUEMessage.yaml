@@ -1,0 +1,264 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: ngap.InitialUEMessage
+protocol: ngap
+name: INITIAL UE MESSAGE
+release: Rel-19
+direction: NG-RAN node to AMF
+source: {doc: TS 38.413, version: 19.4.0, clause: 9.2.5.1, kind: asn1, file: asn1/38413-j40.asn}
+ies:
+  - {id: RAN-UE-NGAP-ID, name: RAN UE NGAP ID, presence: M, type: RAN-UE-NGAP-ID, ref: 9.3.3.2, attrs: {ie_id: 85, criticality: reject}}
+  - {id: NAS-PDU, name: NAS-PDU, presence: M, type: NAS-PDU, ref: 9.3.3.4, attrs: {ie_id: 38, criticality: reject}}
+  - id: UserLocationInformation
+    name: User Location Information
+    presence: M
+    type: UserLocationInformation
+    ref: 9.3.1.16
+    attrs: {ie_id: 121, criticality: reject}
+    children:
+      - id: userLocationInformationEUTRA
+        name: userLocationInformationEUTRA
+        presence: C
+        type: UserLocationInformationEUTRA
+        condition: CHOICE in UserLocationInformation
+        children:
+          - id: eUTRA-CGI
+            name: E-UTRA CGI
+            presence: M
+            type: EUTRA-CGI
+            ref: 9.3.1.9
+            children:
+              - {id: pLMNIdentity, name: PLMN Identity, presence: M, type: PLMNIdentity, ref: 9.3.3.5}
+              - {id: eUTRACellIdentity, name: eUTRACellIdentity, presence: M, type: EUTRACellIdentity}
+          - id: tAI
+            name: TAI
+            presence: M
+            type: TAI
+            ref: 9.3.3.11
+            children:
+              - {id: pLMNIdentity, name: PLMN Identity, presence: M, type: PLMNIdentity, ref: 9.3.3.5}
+              - {id: tAC, name: TAC, presence: M, type: TAC, ref: 9.3.3.10}
+          - {id: timeStamp, name: Time Stamp, presence: O, type: TimeStamp, ref: 9.3.1.75}
+          - id: iE-Extensions
+            name: iE-Extensions
+            presence: O
+            type: ProtocolExtensionContainer
+            children:
+              - {id: PSCellInformation, name: PSCellInformation, presence: O, type: NGRAN-CGI, ref: 9.3.1.73, attrs: {ie_id: 149, criticality: ignore}}
+      - id: userLocationInformationNR
+        name: userLocationInformationNR
+        presence: C
+        type: UserLocationInformationNR
+        condition: CHOICE in UserLocationInformation
+        children:
+          - id: nR-CGI
+            name: NR CGI
+            presence: M
+            type: NR-CGI
+            ref: 9.3.1.7
+            children:
+              - {id: pLMNIdentity, name: PLMN Identity, presence: M, type: PLMNIdentity, ref: 9.3.3.5}
+              - {id: nRCellIdentity, name: nRCellIdentity, presence: M, type: NRCellIdentity}
+          - id: tAI
+            name: TAI
+            presence: M
+            type: TAI
+            ref: 9.3.3.11
+            children:
+              - {id: pLMNIdentity, name: PLMN Identity, presence: M, type: PLMNIdentity, ref: 9.3.3.5}
+              - {id: tAC, name: TAC, presence: M, type: TAC, ref: 9.3.3.10}
+          - {id: timeStamp, name: Time Stamp, presence: O, type: TimeStamp, ref: 9.3.1.75}
+          - id: iE-Extensions
+            name: iE-Extensions
+            presence: O
+            type: ProtocolExtensionContainer
+            children:
+              - {id: PSCellInformation, name: PSCellInformation, presence: O, type: NGRAN-CGI, ref: 9.3.1.73, attrs: {ie_id: 149, criticality: ignore}}
+              - {id: NID, name: NID, presence: O, type: NID, ref: 9.3.3.42, attrs: {ie_id: 263, criticality: reject}}
+              - {id: NRNTNTAIInformation, name: NR NTN TAI Information, presence: O, type: NRNTNTAIInformation, ref: 9.3.3.53, attrs: {ie_id: 287, criticality: ignore}}
+              - {id: MobileIAB-MTUserLocationInformation, name: Mobile IAB-MT User Location Information, presence: O, type: MobileIAB-MTUserLocationInformation, ref: 9.3.1.260, attrs: {ie_id: 401, criticality: ignore}}
+              - {id: AdditionalULI, name: Additional ULI, presence: O, type: AdditionalULI, ref: 9.3.1.280, attrs: {ie_id: 483, criticality: ignore}}
+              - {id: Aerial-UE-FlightInformationReporting, name: Aerial UE Flight information Reporting, presence: O, type: Aerial-UE-FlightInformationReporting, ref: 9.3.1.282, attrs: {ie_id: 493, criticality: ignore}}
+      - id: userLocationInformationN3IWF-with-PortNumber
+        name: userLocationInformationN3IWF-with-PortNumber
+        presence: C
+        type: UserLocationInformationN3IWF-with-PortNumber
+        condition: CHOICE in UserLocationInformation
+        children:
+          - {id: iPAddress, name: iPAddress, presence: M, type: TransportLayerAddress, ref: 9.3.2.4}
+          - {id: portNumber, name: portNumber, presence: M, type: PortNumber}
+          - id: iE-Extensions
+            name: iE-Extensions
+            presence: O
+            type: ProtocolExtensionContainer
+            children:
+              - {id: TAI, name: TAI, presence: O, type: TAI, ref: 9.3.3.11, attrs: {ie_id: 213, criticality: ignore}}
+      - id: choice-Extensions
+        name: choice-Extensions
+        presence: C
+        type: ProtocolIE-SingleContainer
+        condition: CHOICE in UserLocationInformation
+        children:
+          - id: UserLocationInformationTNGF
+            name: UserLocationInformationTNGF
+            presence: C
+            type: UserLocationInformationTNGF
+            condition: one IE of choice-Extensions
+            attrs: {ie_id: 244, criticality: ignore}
+            children:
+              - {id: tNAP-ID, name: tNAP-ID, presence: M, type: TNAP-ID}
+              - {id: iPAddress, name: iPAddress, presence: M, type: TransportLayerAddress, ref: 9.3.2.4}
+              - {id: portNumber, name: portNumber, presence: O, type: PortNumber}
+              - {id: iE-Extensions, name: iE-Extensions, presence: O, type: ProtocolExtensionContainer}
+          - id: UserLocationInformationTWIF
+            name: UserLocationInformationTWIF
+            presence: C
+            type: UserLocationInformationTWIF
+            condition: one IE of choice-Extensions
+            attrs: {ie_id: 248, criticality: ignore}
+            children:
+              - {id: tWAP-ID, name: tWAP-ID, presence: M, type: TWAP-ID}
+              - {id: iPAddress, name: iPAddress, presence: M, type: TransportLayerAddress, ref: 9.3.2.4}
+              - {id: portNumber, name: portNumber, presence: O, type: PortNumber}
+              - {id: iE-Extensions, name: iE-Extensions, presence: O, type: ProtocolExtensionContainer}
+          - id: UserLocationInformationW-AGF
+            name: UserLocationInformationW-AGF
+            presence: C
+            type: UserLocationInformationW-AGF
+            condition: one IE of choice-Extensions
+            attrs: {ie_id: 243, criticality: ignore}
+            children:
+              - {id: globalLine-ID, name: globalLine-ID, presence: C, type: GlobalLine-ID, condition: CHOICE in UserLocationInformationW-AGF}
+              - {id: hFCNode-ID, name: hFCNode-ID, presence: C, type: HFCNode-ID, condition: CHOICE in UserLocationInformationW-AGF}
+              - {id: choice-Extensions, name: choice-Extensions, presence: C, type: ProtocolIE-SingleContainer, condition: CHOICE in UserLocationInformationW-AGF}
+          - id: UserLocationInformationN3IWF-without-PortNumber
+            name: UserLocationInformationN3IWF-without-PortNumber
+            presence: C
+            type: UserLocationInformationN3IWF-without-PortNumber
+            condition: one IE of choice-Extensions
+            attrs: {ie_id: 439, criticality: ignore}
+            children:
+              - {id: iPAddress, name: iPAddress, presence: M, type: TransportLayerAddress, ref: 9.3.2.4}
+              - {id: tAI, name: TAI, presence: O, type: TAI, ref: 9.3.3.11}
+  - {id: RRCEstablishmentCause, name: RRC Establishment Cause, presence: M, type: RRCEstablishmentCause, ref: 9.3.1.111, attrs: {ie_id: 90, criticality: ignore}}
+  - id: FiveG-S-TMSI
+    name: FiveG-S-TMSI
+    presence: O
+    type: FiveG-S-TMSI
+    attrs: {ie_id: 26, criticality: reject}
+    children:
+      - {id: aMFSetID, name: AMF Set ID, presence: M, type: AMFSetID, ref: 9.3.3.12}
+      - {id: aMFPointer, name: AMF Pointer, presence: M, type: AMFPointer, ref: 9.3.3.19}
+      - {id: fiveG-TMSI, name: fiveG-TMSI, presence: M, type: FiveG-TMSI}
+  - {id: AMFSetID, name: AMF Set ID, presence: O, type: AMFSetID, ref: 9.3.3.12, attrs: {ie_id: 3, criticality: ignore}}
+  - {id: UEContextRequest, name: UEContextRequest, presence: O, type: UEContextRequest, attrs: {ie_id: 112, criticality: ignore}}
+  - id: AllowedNSSAI
+    name: Allowed NSSAI
+    presence: O
+    type: AllowedNSSAI
+    ref: 9.3.1.31
+    attrs: {ie_id: 0, criticality: reject}
+    children:
+      - id: AllowedNSSAI-Item
+        name: AllowedNSSAI-Item
+        presence: M
+        type: AllowedNSSAI-Item
+        children:
+          - id: s-NSSAI
+            name: S-NSSAI
+            presence: M
+            type: S-NSSAI
+            ref: 9.3.1.24
+            children:
+              - {id: sST, name: sST, presence: M, type: SST}
+              - {id: sD, name: sD, presence: O, type: SD}
+  - id: SourceToTarget-AMFInformationReroute
+    name: Source to Target AMF Information Reroute
+    presence: O
+    type: SourceToTarget-AMFInformationReroute
+    ref: 9.3.3.27
+    attrs: {ie_id: 171, criticality: ignore}
+    children:
+      - {id: configuredNSSAI, name: configuredNSSAI, presence: O, type: ConfiguredNSSAI}
+      - {id: rejectedNSSAIinPLMN, name: rejectedNSSAIinPLMN, presence: O, type: RejectedNSSAIinPLMN}
+      - {id: rejectedNSSAIinTA, name: rejectedNSSAIinTA, presence: O, type: RejectedNSSAIinTA}
+  - {id: SelectedPLMNIdentity, name: SelectedPLMNIdentity, presence: O, type: PLMNIdentity, ref: 9.3.3.5, attrs: {ie_id: 174, criticality: ignore}}
+  - {id: IABNodeIndication, name: IABNodeIndication, presence: O, type: IABNodeIndication, attrs: {ie_id: 201, criticality: reject}}
+  - {id: CEmodeBSupport-Indicator, name: CE-mode-B Support Indicator, presence: O, type: CEmodeBSupport-Indicator, ref: 9.3.1.156, attrs: {ie_id: 224, criticality: reject}}
+  - {id: LTEM-Indication, name: LTE-M Indication, presence: O, type: LTEM-Indication, ref: 9.3.1.157, attrs: {ie_id: 225, criticality: ignore}}
+  - {id: EDT-Session, name: EDT-Session, presence: O, type: EDT-Session, attrs: {ie_id: 227, criticality: ignore}}
+  - {id: AuthenticatedIndication, name: AuthenticatedIndication, presence: O, type: AuthenticatedIndication, attrs: {ie_id: 245, criticality: ignore}}
+  - id: NPN-AccessInformation
+    name: NPN Access Information
+    presence: O
+    type: NPN-AccessInformation
+    ref: 9.3.3.46
+    attrs: {ie_id: 259, criticality: reject}
+    children:
+      - {id: pNI-NPN-Access-Information, name: pNI-NPN-Access-Information, presence: C, type: CellCAGList, ref: 9.3.3.47, condition: CHOICE in NPN-AccessInformation}
+  - {id: RedCapIndication, name: RedCap Indication, presence: O, type: RedCapIndication, ref: 9.3.1.228, attrs: {ie_id: 333, criticality: ignore}}
+  - {id: SelectedNID, name: SelectedNID, presence: O, type: NID, ref: 9.3.3.42, attrs: {ie_id: 371, criticality: ignore}}
+  - {id: MobileIABNodeIndication, name: MobileIABNodeIndication, presence: O, type: MobileIABNodeIndication, attrs: {ie_id: 402, criticality: reject}}
+  - id: Partially-Allowed-NSSAI
+    name: Partially Allowed NSSAI
+    presence: O
+    type: Partially-Allowed-NSSAI
+    ref: 9.3.1.261
+    attrs: {ie_id: 414, criticality: ignore}
+    children:
+      - id: PartiallyAllowedNSSAI-Item
+        name: PartiallyAllowedNSSAI-Item
+        presence: M
+        type: PartiallyAllowedNSSAI-Item
+        children:
+          - id: s-NSSAI
+            name: S-NSSAI
+            presence: M
+            type: S-NSSAI
+            ref: 9.3.1.24
+            children:
+              - {id: sST, name: sST, presence: M, type: SST}
+              - {id: sD, name: sD, presence: O, type: SD}
+  - {id: ERedCapIndication, name: ERedCapIndication, presence: O, type: ERedCapIndication, attrs: {ie_id: 427, criticality: ignore}}
+  - id: AUN3DeviceAccessInfo
+    name: AUN3DeviceAccessInfo
+    presence: O
+    type: AUN3DeviceAccessInfo
+    attrs: {ie_id: 440, criticality: ignore}
+    children:
+      - {id: aUN3DeviceAccess, name: aUN3DeviceAccess, presence: M, type: ENUMERATED}
+      - {id: existingNGConnectionwithSameLocation, name: existingNGConnectionwithSameLocation, presence: M, type: ENUMERATED}
+  - id: GUAMI
+    name: GUAMI
+    presence: O
+    type: GUAMI
+    ref: 9.3.3.3
+    attrs: {ie_id: 28, criticality: ignore}
+    children:
+      - {id: pLMNIdentity, name: PLMN Identity, presence: M, type: PLMNIdentity, ref: 9.3.3.5}
+      - {id: aMFRegionID, name: aMFRegionID, presence: M, type: AMFRegionID}
+      - {id: aMFSetID, name: AMF Set ID, presence: M, type: AMFSetID, ref: 9.3.3.12}
+      - {id: aMFPointer, name: AMF Pointer, presence: M, type: AMFPointer, ref: 9.3.3.19}
+  - {id: GUAMIType, name: GUAMIType, presence: O, type: GUAMIType, attrs: {ie_id: 176, criticality: ignore}}
+  - id: RequestedNSSAI
+    name: Requested NSSAI
+    presence: O
+    type: RequestedNSSAI
+    ref: 9.3.1.275
+    attrs: {ie_id: 454, criticality: ignore}
+    children:
+      - id: RequestedNSSAIItem
+        name: RequestedNSSAIItem
+        presence: M
+        type: RequestedNSSAIItem
+        children:
+          - id: s-NSSAI
+            name: S-NSSAI
+            presence: M
+            type: S-NSSAI
+            ref: 9.3.1.24
+            children:
+              - {id: sST, name: sST, presence: M, type: SST}
+              - {id: sD, name: sD, presence: O, type: SD}
+generated: {tool_rev: asn1-1 pycrate-0.8.1, at: '2026-12-29T00:00:00Z', reviewed: false}

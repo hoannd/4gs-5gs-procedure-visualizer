@@ -1,0 +1,76 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: s1ap.InitialContextSetupResponse
+protocol: s1ap
+name: INITIAL CONTEXT SETUP RESPONSE
+release: Rel-19
+direction: eNB to MME
+source: {doc: TS 36.413, version: 19.2.0, clause: 9.1.4.3, kind: asn1, file: asn1/36413-j20.asn}
+ies:
+  - {id: MME-UE-S1AP-ID, name: MME UE S1AP ID, presence: M, type: MME-UE-S1AP-ID, ref: 9.2.3.3, attrs: {ie_id: 0, criticality: ignore}}
+  - {id: eNB-UE-S1AP-ID, name: eNB UE S1AP ID, presence: M, type: ENB-UE-S1AP-ID, ref: 9.2.3.4, attrs: {ie_id: 8, criticality: ignore}}
+  - id: E-RABSetupListCtxtSURes
+    name: E-RABSetupListCtxtSURes
+    presence: M
+    type: E-RABSetupListCtxtSURes
+    attrs: {ie_id: 51, criticality: ignore}
+    children:
+      - id: E-RABSetupItemCtxtSURes
+        name: E-RABSetupItemCtxtSURes
+        presence: M
+        type: E-RABSetupItemCtxtSURes
+        attrs: {ie_id: 50, criticality: ignore}
+        children:
+          - {id: e-RAB-ID, name: E-RAB ID, presence: M, type: E-RAB-ID, ref: 9.2.1.2}
+          - {id: transportLayerAddress, name: Transport Layer Address, presence: M, type: TransportLayerAddress, ref: 9.2.2.1}
+          - {id: gTP-TEID, name: GTP-TEID, presence: M, type: GTP-TEID, ref: 9.2.2.2}
+  - id: E-RABFailedToSetupListCtxtSURes
+    name: E-RABFailedToSetupListCtxtSURes
+    presence: O
+    type: E-RABList
+    ref: 9.2.1.36
+    attrs: {ie_id: 48, criticality: ignore}
+    children:
+      - id: E-RABItem
+        name: E-RABItem
+        presence: M
+        type: E-RABItem
+        attrs: {ie_id: 35, criticality: ignore}
+        children:
+          - {id: e-RAB-ID, name: E-RAB ID, presence: M, type: E-RAB-ID, ref: 9.2.1.2}
+          - id: cause
+            name: Cause
+            presence: M
+            type: Cause
+            ref: 9.2.1.3
+            children:
+              - {id: radioNetwork, name: radioNetwork, presence: C, type: CauseRadioNetwork, condition: CHOICE in Cause}
+              - {id: transport, name: transport, presence: C, type: CauseTransport, condition: CHOICE in Cause}
+              - {id: nas, name: nas, presence: C, type: CauseNas, condition: CHOICE in Cause}
+              - {id: protocol, name: protocol, presence: C, type: CauseProtocol, condition: CHOICE in Cause}
+              - {id: misc, name: misc, presence: C, type: CauseMisc, condition: CHOICE in Cause}
+  - id: CriticalityDiagnostics
+    name: Criticality Diagnostics
+    presence: O
+    type: CriticalityDiagnostics
+    ref: 9.2.1.21
+    attrs: {ie_id: 58, criticality: ignore}
+    children:
+      - {id: procedureCode, name: procedureCode, presence: O, type: ProcedureCode}
+      - {id: triggeringMessage, name: triggeringMessage, presence: O, type: TriggeringMessage}
+      - {id: procedureCriticality, name: procedureCriticality, presence: O, type: Criticality}
+      - id: iEsCriticalityDiagnostics
+        name: iEsCriticalityDiagnostics
+        presence: O
+        type: CriticalityDiagnostics-IE-List
+        children:
+          - id: CriticalityDiagnostics-IE-Item
+            name: CriticalityDiagnostics-IE-Item
+            presence: M
+            type: CriticalityDiagnostics-IE-Item
+            children:
+              - {id: iECriticality, name: iECriticality, presence: M, type: Criticality}
+              - {id: iE-ID, name: iE-ID, presence: M, type: ProtocolIE-ID}
+              - {id: typeOfError, name: typeOfError, presence: M, type: TypeOfError}
+generated: {tool_rev: asn1-1 pycrate-0.8.1, at: '2026-12-29T00:00:00Z', reviewed: false}

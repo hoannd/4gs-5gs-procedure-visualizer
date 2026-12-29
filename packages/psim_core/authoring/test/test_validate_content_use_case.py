@@ -1,5 +1,6 @@
 """Break one thing of the example at a time, and look for its rule."""
 
+import copy
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -458,3 +459,50 @@ def test_given_no_lifelines_file_when_checked_then_error_not_crash() -> None:
 
 def test_given_no_files_when_checked_then_nothing_found() -> None:
     assert _validate({}).issues == ()
+
+
+def _add_generated(files: Files) -> Any:
+    """Add a generated entry that is the same as the written one."""
+    path = ENTRY.replace("/entries/", "/generated/")
+    files[path] = copy.deepcopy(files[ENTRY])
+    return files[path]["ies"]
+
+
+def test_given_generated_entry_with_more_when_checked_then_no_error() -> None:
+    files = load_example_content()
+    ies = _add_generated(files)
+    ies[0]["attrs"]["contains"] = "Part"
+    ies.append({"id": "New", "name": "New", "presence": "O"})
+
+    report = _validate(files)
+
+    assert not report.has_errors
+    key = files[ENTRY]["spec_key"]
+    entry = report.content.map_spec_entries()[key]
+    assert "New" not in entry.list_ie_names()
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        (lambda ies: ies.pop(0), "has no IE"),
+        (lambda ies: ies[0].update(presence="O"), "presence of"),
+        (lambda ies: ies[0].update(type="Other"), "type of"),
+        (lambda ies: ies[0]["attrs"].update(ie_id=99), "attrs of"),
+        (lambda ies: ies[0].pop("attrs"), "attrs of MME-UE-S1AP-ID"),
+    ],
+)
+def test_given_other_generated_entry_when_checked_then_error(
+    change: Callable[[Any], object], message: str
+) -> None:
+    files = load_example_content()
+    change(_add_generated(files))
+
+    issues = [
+        issue
+        for issue in _validate(files).issues
+        if issue.severity is Severity.ERROR
+    ]
+
+    assert [issue.rule for issue in issues] == [ContentRule.MEANING_SPEC]
+    assert message in issues[0].message

@@ -1,0 +1,160 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: ngap.NGSetupRequest
+protocol: ngap
+name: NG SETUP REQUEST
+release: Rel-19
+direction: NG-RAN node to AMF
+source: {doc: TS 38.413, version: 19.4.0, clause: 9.2.6.1, kind: asn1, file: asn1/38413-j40.asn}
+ies:
+  - id: GlobalRANNodeID
+    name: Global RAN Node ID
+    presence: M
+    type: GlobalRANNodeID
+    ref: 9.3.1.5
+    attrs: {ie_id: 27, criticality: reject}
+    children:
+      - id: globalGNB-ID
+        name: Global gNB ID
+        presence: C
+        type: GlobalGNB-ID
+        ref: 9.3.1.6
+        condition: CHOICE in GlobalRANNodeID
+        children:
+          - {id: pLMNIdentity, name: PLMN Identity, presence: M, type: PLMNIdentity, ref: 9.3.3.5}
+          - id: gNB-ID
+            name: gNB-ID
+            presence: M
+            type: GNB-ID
+            children:
+              - {id: gNB-ID, name: gNB-ID, presence: C, type: BIT STRING, condition: CHOICE in GNB-ID}
+      - id: globalNgENB-ID
+        name: Global ng-eNB ID
+        presence: C
+        type: GlobalNgENB-ID
+        ref: 9.3.1.8
+        condition: CHOICE in GlobalRANNodeID
+        children:
+          - {id: pLMNIdentity, name: PLMN Identity, presence: M, type: PLMNIdentity, ref: 9.3.3.5}
+          - id: ngENB-ID
+            name: ngENB-ID
+            presence: M
+            type: NgENB-ID
+            children:
+              - {id: macroNgENB-ID, name: macroNgENB-ID, presence: C, type: BIT STRING, condition: CHOICE in NgENB-ID}
+              - {id: shortMacroNgENB-ID, name: shortMacroNgENB-ID, presence: C, type: BIT STRING, condition: CHOICE in NgENB-ID}
+              - {id: longMacroNgENB-ID, name: longMacroNgENB-ID, presence: C, type: BIT STRING, condition: CHOICE in NgENB-ID}
+      - id: globalN3IWF-ID
+        name: Global N3IWF ID
+        presence: C
+        type: GlobalN3IWF-ID
+        ref: 9.3.1.57
+        condition: CHOICE in GlobalRANNodeID
+        children:
+          - {id: pLMNIdentity, name: PLMN Identity, presence: M, type: PLMNIdentity, ref: 9.3.3.5}
+          - id: n3IWF-ID
+            name: n3IWF-ID
+            presence: M
+            type: N3IWF-ID
+            children:
+              - {id: n3IWF-ID, name: n3IWF-ID, presence: C, type: BIT STRING, condition: CHOICE in N3IWF-ID}
+      - id: choice-Extensions
+        name: choice-Extensions
+        presence: C
+        type: ProtocolIE-SingleContainer
+        condition: CHOICE in GlobalRANNodeID
+        children:
+          - id: GlobalTNGF-ID
+            name: Global TNGF ID
+            presence: C
+            type: GlobalTNGF-ID
+            ref: 9.3.1.161
+            condition: one IE of choice-Extensions
+            attrs: {ie_id: 240, criticality: reject}
+            children:
+              - {id: pLMNIdentity, name: PLMN Identity, presence: M, type: PLMNIdentity, ref: 9.3.3.5}
+              - {id: tNGF-ID, name: tNGF-ID, presence: M, type: TNGF-ID}
+          - id: GlobalTWIF-ID
+            name: Global TWIF ID
+            presence: C
+            type: GlobalTWIF-ID
+            ref: 9.3.1.163
+            condition: one IE of choice-Extensions
+            attrs: {ie_id: 241, criticality: reject}
+            children:
+              - {id: pLMNIdentity, name: PLMN Identity, presence: M, type: PLMNIdentity, ref: 9.3.3.5}
+              - {id: tWIF-ID, name: tWIF-ID, presence: M, type: TWIF-ID}
+          - id: GlobalW-AGF-ID
+            name: Global W-AGF ID
+            presence: C
+            type: GlobalW-AGF-ID
+            ref: 9.3.1.162
+            condition: one IE of choice-Extensions
+            attrs: {ie_id: 242, criticality: reject}
+            children:
+              - {id: pLMNIdentity, name: PLMN Identity, presence: M, type: PLMNIdentity, ref: 9.3.3.5}
+              - {id: w-AGF-ID, name: w-AGF-ID, presence: M, type: W-AGF-ID}
+  - {id: RANNodeName, name: RANNodeName, presence: O, type: RANNodeName, attrs: {ie_id: 82, criticality: ignore}}
+  - id: SupportedTAList
+    name: SupportedTAList
+    presence: M
+    type: SupportedTAList
+    attrs: {ie_id: 102, criticality: reject}
+    children:
+      - id: SupportedTAItem
+        name: SupportedTAItem
+        presence: M
+        type: SupportedTAItem
+        children:
+          - {id: tAC, name: TAC, presence: M, type: TAC, ref: 9.3.3.10}
+          - id: broadcastPLMNList
+            name: broadcastPLMNList
+            presence: M
+            type: BroadcastPLMNList
+            children:
+              - {id: BroadcastPLMNItem, name: BroadcastPLMNItem, presence: M, type: BroadcastPLMNItem}
+          - id: iE-Extensions
+            name: iE-Extensions
+            presence: O
+            type: ProtocolExtensionContainer
+            children:
+              - {id: ConfiguredTACIndication, name: Configured TAC Indication, presence: O, type: ConfiguredTACIndication, ref: 9.3.3.50, attrs: {ie_id: 272, criticality: ignore}}
+              - {id: RAT-Information, name: RAT Information, presence: O, type: RAT-Information, ref: 9.3.1.125, attrs: {ie_id: 179, criticality: reject}}
+  - {id: DefaultPagingDRX, name: DefaultPagingDRX, presence: M, type: PagingDRX, ref: 9.3.1.90, attrs: {ie_id: 21, criticality: ignore}}
+  - {id: UERetentionInformation, name: UE Retention Information, presence: O, type: UERetentionInformation, ref: 9.3.1.117, attrs: {ie_id: 147, criticality: ignore}}
+  - {id: NB-IoT-DefaultPagingDRX, name: NB-IoT Default Paging DRX, presence: O, type: NB-IoT-DefaultPagingDRX, ref: 9.3.1.137, attrs: {ie_id: 204, criticality: ignore}}
+  - id: Extended-RANNodeName
+    name: Extended RAN Node Name
+    presence: O
+    type: Extended-RANNodeName
+    ref: 9.3.1.193
+    attrs: {ie_id: 273, criticality: ignore}
+    children:
+      - {id: rANNodeNameVisibleString, name: rANNodeNameVisibleString, presence: O, type: RANNodeNameVisibleString}
+      - {id: rANNodeNameUTF8String, name: rANNodeNameUTF8String, presence: O, type: RANNodeNameUTF8String}
+  - {id: AIoT-Support, name: A-IoT Support, presence: O, type: AIoT-Support, ref: 9.3.1.278, attrs: {ie_id: 475, criticality: reject}}
+  - id: AdditionalULI
+    name: Additional ULI
+    presence: O
+    type: AdditionalULI
+    ref: 9.3.1.280
+    attrs: {ie_id: 483, criticality: ignore}
+    children:
+      - id: nRCGI
+        name: NR CGI
+        presence: M
+        type: NR-CGI
+        ref: 9.3.1.7
+        children:
+          - {id: pLMNIdentity, name: PLMN Identity, presence: M, type: PLMNIdentity, ref: 9.3.3.5}
+          - {id: nRCellIdentity, name: nRCellIdentity, presence: M, type: NRCellIdentity}
+      - id: tAI
+        name: TAI
+        presence: M
+        type: TAI
+        ref: 9.3.3.11
+        children:
+          - {id: pLMNIdentity, name: PLMN Identity, presence: M, type: PLMNIdentity, ref: 9.3.3.5}
+          - {id: tAC, name: TAC, presence: M, type: TAC, ref: 9.3.3.10}
+generated: {tool_rev: asn1-1 pycrate-0.8.1, at: '2026-12-29T00:00:00Z', reviewed: false}

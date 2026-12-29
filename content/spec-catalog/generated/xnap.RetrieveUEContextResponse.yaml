@@ -1,0 +1,545 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: xnap.RetrieveUEContextResponse
+protocol: xnap
+name: RETRIEVE UE CONTEXT RESPONSE
+release: Rel-19
+direction: old NG-RAN node to new NG-RAN node
+source: {doc: TS 38.423, version: 19.5.0, clause: 9.1.1.9, kind: asn1, file: asn1/38423-j50.asn}
+ies:
+  - {id: newNG-RANnodeUEXnAPID, name: newNG-RANnodeUEXnAPID, presence: M, type: NG-RANnodeUEXnAPID, ref: 9.2.3.16, attrs: {ie_id: 27, criticality: ignore}}
+  - {id: oldNG-RANnodeUEXnAPID, name: oldNG-RANnodeUEXnAPID, presence: M, type: NG-RANnodeUEXnAPID, ref: 9.2.3.16, attrs: {ie_id: 29, criticality: ignore}}
+  - id: GUAMI
+    name: GUAMI
+    presence: M
+    type: GUAMI
+    ref: 9.2.3.24
+    attrs: {ie_id: 15, criticality: reject}
+    children:
+      - {id: plmn-ID, name: plmn-ID, presence: M, type: PLMN-Identity, ref: 9.2.2.4}
+      - {id: amf-region-id, name: amf-region-id, presence: M, type: BIT STRING}
+      - {id: amf-set-id, name: amf-set-id, presence: M, type: BIT STRING}
+      - {id: amf-pointer, name: amf-pointer, presence: M, type: BIT STRING}
+  - id: UEContextInfoRetrUECtxtResp
+    name: UEContextInfoRetrUECtxtResp
+    presence: M
+    type: UEContextInfoRetrUECtxtResp
+    attrs: {ie_id: 84, criticality: reject}
+    children:
+      - {id: ng-c-UE-signalling-ref, name: ng-c-UE-signalling-ref, presence: M, type: AMF-UE-NGAP-ID, ref: 9.2.3.26}
+      - id: signalling-TNL-at-source
+        name: signalling-TNL-at-source
+        presence: M
+        type: CPTransportLayerInformation
+        ref: 9.2.3.31
+        children:
+          - {id: endpointIPAddress, name: endpointIPAddress, presence: C, type: TransportLayerAddress, ref: 9.2.3.29, condition: CHOICE in CPTransportLayerInformation}
+          - id: choice-extension
+            name: choice-extension
+            presence: C
+            type: ProtocolIE-Single-Container
+            condition: CHOICE in CPTransportLayerInformation
+            children:
+              - {id: EndpointIPAddressAndPort, name: EndpointIPAddressAndPort, presence: M, type: EndpointIPAddressAndPort, attrs: {ie_id: 139, criticality: reject}}
+      - id: ueSecurityCapabilities
+        name: UE Security Capabilities
+        presence: M
+        type: UESecurityCapabilities
+        ref: 9.2.3.49
+        children:
+          - {id: nr-EncyptionAlgorithms, name: nr-EncyptionAlgorithms, presence: M, type: BIT STRING}
+          - {id: nr-IntegrityProtectionAlgorithms, name: nr-IntegrityProtectionAlgorithms, presence: M, type: BIT STRING}
+          - {id: e-utra-EncyptionAlgorithms, name: e-utra-EncyptionAlgorithms, presence: M, type: BIT STRING}
+          - {id: e-utra-IntegrityProtectionAlgorithms, name: e-utra-IntegrityProtectionAlgorithms, presence: M, type: BIT STRING}
+      - id: securityInformation
+        name: securityInformation
+        presence: M
+        type: AS-SecurityInformation
+        ref: 9.2.3.50
+        children:
+          - {id: key-NG-RAN-Star, name: key-NG-RAN-Star, presence: M, type: BIT STRING}
+          - {id: ncc, name: ncc, presence: M, type: INTEGER}
+      - id: ue-AMBR
+        name: ue-AMBR
+        presence: M
+        type: UEAggregateMaximumBitRate
+        ref: 9.2.3.17
+        children:
+          - {id: dl-UE-AMBR, name: dl-UE-AMBR, presence: M, type: BitRate, ref: 9.2.3.4}
+          - {id: ul-UE-AMBR, name: ul-UE-AMBR, presence: M, type: BitRate, ref: 9.2.3.4}
+      - id: pduSessionResourcesToBeSetup-List
+        name: PDU Session Resources To Be Setup List
+        presence: M
+        type: PDUSessionResourcesToBeSetup-List
+        ref: 9.2.1.1
+        children:
+          - id: PDUSessionResourcesToBeSetup-Item
+            name: PDUSessionResourcesToBeSetup-Item
+            presence: M
+            type: PDUSessionResourcesToBeSetup-Item
+            children:
+              - {id: pduSessionId, name: PDU Session ID, presence: M, type: PDUSession-ID, ref: 9.2.3.18}
+              - {id: s-NSSAI, name: S-NSSAI, presence: M, type: S-NSSAI, ref: 9.2.3.21}
+              - {id: pduSessionAMBR, name: pduSessionAMBR, presence: O, type: PDUSessionAggregateMaximumBitRate, ref: 9.2.3.69}
+              - {id: uL-NG-U-TNLatUPF, name: uL-NG-U-TNLatUPF, presence: M, type: UPTransportLayerInformation, ref: 9.2.3.30}
+              - {id: source-DL-NG-U-TNL-Information, name: source-DL-NG-U-TNL-Information, presence: O, type: UPTransportLayerInformation, ref: 9.2.3.30}
+              - {id: securityIndication, name: Security Indication, presence: O, type: SecurityIndication, ref: 9.2.3.52}
+              - {id: pduSessionType, name: PDU Session Type, presence: M, type: PDUSessionType, ref: 9.2.3.19}
+              - {id: pduSessionNetworkInstance, name: pduSessionNetworkInstance, presence: O, type: PDUSessionNetworkInstance}
+              - {id: qosFlowsToBeSetup-List, name: qosFlowsToBeSetup-List, presence: M, type: QoSFlowsToBeSetup-List}
+              - {id: dataforwardinginfofromSource, name: dataforwardinginfofromSource, presence: O, type: DataforwardingandOffloadingInfofromSource}
+              - {id: iE-Extensions, name: iE-Extensions, presence: O, type: ProtocolExtensionContainer}
+      - {id: rrc-Context, name: rrc-Context, presence: M, type: OCTET STRING}
+      - id: mobilityRestrictionList
+        name: Mobility Restriction List
+        presence: O
+        type: MobilityRestrictionList
+        ref: 9.2.3.53
+        children:
+          - {id: serving-PLMN, name: serving-PLMN, presence: M, type: PLMN-Identity, ref: 9.2.2.4}
+          - {id: equivalent-PLMNs, name: equivalent-PLMNs, presence: O, type: SEQUENCE OF}
+          - id: rat-Restrictions
+            name: rat-Restrictions
+            presence: O
+            type: RAT-RestrictionsList
+            children:
+              - {id: RAT-RestrictionsItem, name: RAT-RestrictionsItem, presence: M, type: RAT-RestrictionsItem}
+          - id: forbiddenAreaInformation
+            name: forbiddenAreaInformation
+            presence: O
+            type: ForbiddenAreaList
+            children:
+              - {id: ForbiddenAreaItem, name: ForbiddenAreaItem, presence: M, type: ForbiddenAreaItem}
+          - id: serviceAreaInformation
+            name: serviceAreaInformation
+            presence: O
+            type: ServiceAreaList
+            children:
+              - {id: ServiceAreaItem, name: ServiceAreaItem, presence: M, type: ServiceAreaItem}
+          - id: iE-Extensions
+            name: iE-Extensions
+            presence: O
+            type: ProtocolExtensionContainer
+            children:
+              - {id: LastE-UTRANPLMNIdentity, name: LastE-UTRANPLMNIdentity, presence: O, type: PLMN-Identity, ref: 9.2.2.4, attrs: {ie_id: 112, criticality: ignore}}
+              - {id: CNTypeRestrictionsForServing, name: CNTypeRestrictionsForServing, presence: O, type: CNTypeRestrictionsForServing, attrs: {ie_id: 136, criticality: ignore}}
+              - {id: CNTypeRestrictionsForEquivalent, name: CNTypeRestrictionsForEquivalent, presence: O, type: CNTypeRestrictionsForEquivalent, attrs: {ie_id: 135, criticality: ignore}}
+              - {id: NPNMobilityInformation, name: NPN Mobility Information, presence: O, type: NPNMobilityInformation, ref: 9.2.3.119, attrs: {ie_id: 222, criticality: reject}}
+      - {id: indexToRatFrequencySelectionPriority, name: Index to RAT/Frequency Selection Priority, presence: O, type: RFSP-Index, ref: 9.2.3.23}
+      - id: iE-Extension
+        name: iE-Extension
+        presence: O
+        type: ProtocolExtensionContainer
+        children:
+          - {id: FiveGCMobilityRestrictionListContainer, name: FiveGCMobilityRestrictionListContainer, presence: O, type: FiveGCMobilityRestrictionListContainer, attrs: {ie_id: 155, criticality: ignore}}
+          - id: NRUESidelinkAggregateMaximumBitRate
+            name: NR UE Sidelink Aggregate Maximum Bit Rate
+            presence: O
+            type: NRUESidelinkAggregateMaximumBitRate
+            ref: 9.2.3.107
+            attrs: {ie_id: 172, criticality: ignore}
+            children:
+              - {id: uESidelinkAggregateMaximumBitRate, name: uESidelinkAggregateMaximumBitRate, presence: M, type: BitRate, ref: 9.2.3.4}
+          - id: LTEUESidelinkAggregateMaximumBitRate
+            name: LTE UE Sidelink Aggregate Maximum Bit Rate
+            presence: O
+            type: LTEUESidelinkAggregateMaximumBitRate
+            ref: 9.2.3.108
+            attrs: {ie_id: 171, criticality: ignore}
+            children:
+              - {id: uESidelinkAggregateMaximumBitRate, name: uESidelinkAggregateMaximumBitRate, presence: M, type: BitRate, ref: 9.2.3.4}
+          - {id: UERadioCapabilityID, name: UE Radio Capability ID, presence: O, type: UERadioCapabilityID, ref: 9.2.3.138, attrs: {ie_id: 227, criticality: reject}}
+          - id: MBS-SessionInformation-List
+            name: MBS Session Information List
+            presence: O
+            type: MBS-SessionInformation-List
+            ref: 9.2.1.36
+            attrs: {ie_id: 273, criticality: ignore}
+            children:
+              - {id: MBS-SessionInformation-Item, name: MBS-SessionInformation-Item, presence: M, type: MBS-SessionInformation-Item}
+          - {id: NoPDUSessionIndication, name: NoPDUSessionIndication, presence: O, type: NoPDUSessionIndication, attrs: {ie_id: 298, criticality: ignore}}
+          - id: FiveGProSeUEPC5AggregateMaximumBitRate
+            name: FiveGProSeUEPC5AggregateMaximumBitRate
+            presence: O
+            type: NRUESidelinkAggregateMaximumBitRate
+            ref: 9.2.3.107
+            attrs: {ie_id: 346, criticality: ignore}
+            children:
+              - {id: uESidelinkAggregateMaximumBitRate, name: uESidelinkAggregateMaximumBitRate, presence: M, type: BitRate, ref: 9.2.3.4}
+          - id: UESliceMaximumBitRateList
+            name: UE Slice Maximum Bit Rate List
+            presence: O
+            type: UESliceMaximumBitRateList
+            ref: 9.2.3.167
+            attrs: {ie_id: 358, criticality: ignore}
+            children:
+              - {id: UESliceMaximumBitRate-Item, name: UESliceMaximumBitRate-Item, presence: M, type: UESliceMaximumBitRate-Item}
+          - id: PositioningInformation
+            name: Positioning Information
+            presence: O
+            type: PositioningInformation
+            ref: 9.2.3.168
+            attrs: {ie_id: 360, criticality: ignore}
+            children:
+              - {id: requestedSRSTransmissionCharacteristics, name: requestedSRSTransmissionCharacteristics, presence: M, type: RequestedSRSTransmissionCharacteristics}
+              - {id: routingID, name: routingID, presence: M, type: RoutingID}
+              - {id: nRPPaTransactionID, name: nRPPaTransactionID, presence: M, type: INTEGER}
+          - id: NRA2XUEPC5AggregateMaximumBitRate
+            name: NRA2XUEPC5AggregateMaximumBitRate
+            presence: O
+            type: NRUESidelinkAggregateMaximumBitRate
+            ref: 9.2.3.107
+            attrs: {ie_id: 399, criticality: ignore}
+            children:
+              - {id: uESidelinkAggregateMaximumBitRate, name: uESidelinkAggregateMaximumBitRate, presence: M, type: BitRate, ref: 9.2.3.4}
+          - id: LTEA2XUEPC5AggregateMaximumBitRate
+            name: LTEA2XUEPC5AggregateMaximumBitRate
+            presence: O
+            type: LTEUESidelinkAggregateMaximumBitRate
+            ref: 9.2.3.108
+            attrs: {ie_id: 398, criticality: ignore}
+            children:
+              - {id: uESidelinkAggregateMaximumBitRate, name: uESidelinkAggregateMaximumBitRate, presence: M, type: BitRate, ref: 9.2.3.4}
+          - id: NRPPaPositioningInformation
+            name: NRPPa Positioning Information
+            presence: O
+            type: NRPPaPositioningInformation
+            ref: 9.2.3.211
+            attrs: {ie_id: 474, criticality: ignore}
+            children:
+              - {id: routingID, name: routingID, presence: M, type: RoutingID}
+              - {id: nRPPaTransactionID, name: nRPPaTransactionID, presence: M, type: INTEGER}
+          - id: SemipersistentPositioningInformation
+            name: Semi-persistent Positioning Information
+            presence: O
+            type: SemipersistentPositioningInformation
+            ref: 9.2.3.246
+            attrs: {ie_id: 545, criticality: ignore}
+            children:
+              - {id: sRSTransmissionType, name: sRSTransmissionType, presence: M, type: ENUMERATED}
+              - {id: sRSResourceSetID, name: sRSResourceSetID, presence: M, type: OCTET STRING}
+              - {id: sRSSpatialRelation, name: sRSSpatialRelation, presence: O, type: OCTET STRING}
+              - {id: spatialRelationInforperSRSResource, name: spatialRelationInforperSRSResource, presence: O, type: OCTET STRING}
+  - id: TraceActivation
+    name: Trace Activation
+    presence: O
+    type: TraceActivation
+    ref: 9.2.3.55
+    attrs: {ie_id: 81, criticality: ignore}
+    children:
+      - {id: ng-ran-TraceID, name: NG-RAN Trace ID, presence: M, type: NG-RANTraceID, ref: 9.2.3.97}
+      - {id: interfaces-to-trace, name: interfaces-to-trace, presence: M, type: BIT STRING}
+      - {id: trace-depth, name: trace-depth, presence: M, type: Trace-Depth}
+      - {id: trace-coll-address, name: trace-coll-address, presence: M, type: TransportLayerAddress, ref: 9.2.3.29}
+      - id: ie-Extension
+        name: ie-Extension
+        presence: O
+        type: ProtocolExtensionContainer
+        children:
+          - {id: TraceCollectionEntityURI, name: TraceCollectionEntityURI, presence: O, type: URIaddress, attrs: {ie_id: 226, criticality: ignore}}
+          - id: MDT-Configuration
+            name: MDT Configuration
+            presence: O
+            type: MDT-Configuration
+            ref: 9.2.3.125
+            attrs: {ie_id: 224, criticality: ignore}
+            children:
+              - {id: mDT-Configuration-NR, name: MDT Configuration-NR, presence: O, type: MDT-Configuration-NR, ref: 9.2.3.126}
+              - {id: mDT-Configuration-EUTRA, name: MDT Configuration-EUTRA, presence: O, type: MDT-Configuration-EUTRA, ref: 9.2.3.127}
+              - {id: iE-Extensions, name: iE-Extensions, presence: O, type: ProtocolExtensionContainer}
+  - {id: MaskedIMEISV, name: Masked IMEISV, presence: O, type: MaskedIMEISV, ref: 9.2.3.32, attrs: {ie_id: 22, criticality: ignore}}
+  - id: LocationReportingInformation
+    name: Location Reporting Information
+    presence: O
+    type: LocationReportingInformation
+    ref: 9.2.3.47
+    attrs: {ie_id: 20, criticality: ignore}
+    children:
+      - {id: eventType, name: eventType, presence: M, type: EventType}
+      - {id: reportArea, name: reportArea, presence: M, type: ReportArea}
+      - id: areaOfInterest
+        name: areaOfInterest
+        presence: O
+        type: AreaOfInterestInformation
+        ref: 9.2.3.48
+        children:
+          - id: AreaOfInterest-Item
+            name: AreaOfInterest-Item
+            presence: M
+            type: AreaOfInterest-Item
+            children:
+              - {id: listOfTAIsinAoI, name: listOfTAIsinAoI, presence: O, type: ListOfTAIsinAoI}
+              - {id: listOfCellsinAoI, name: listOfCellsinAoI, presence: O, type: ListOfCells}
+              - {id: listOfRANNodesinAoI, name: listOfRANNodesinAoI, presence: O, type: ListOfRANNodesinAoI}
+              - {id: requestReferenceID, name: requestReferenceID, presence: M, type: RequestReferenceID}
+      - id: iE-Extensions
+        name: iE-Extensions
+        presence: O
+        type: ProtocolExtensionContainer
+        children:
+          - {id: AdditionLocationInformation, name: AdditionLocationInformation, presence: O, type: AdditionLocationInformation, attrs: {ie_id: 251, criticality: ignore}}
+          - id: AerialUEFlightInformationReportingControl-List
+            name: AerialUEFlightInformationReportingControl-List
+            presence: O
+            type: AerialUEFlightInformationReportingControl-List
+            attrs: {ie_id: 475, criticality: ignore}
+            children:
+              - {id: AerialUEFlightInformationReportingControl-Item, name: AerialUEFlightInformationReportingControl-Item, presence: M, type: AerialUEFlightInformationReportingControl-Item}
+  - id: CriticalityDiagnostics
+    name: Criticality Diagnostics
+    presence: O
+    type: CriticalityDiagnostics
+    ref: 9.2.3.3
+    attrs: {ie_id: 10, criticality: ignore}
+    children:
+      - {id: procedureCode, name: procedureCode, presence: O, type: ProcedureCode}
+      - {id: triggeringMessage, name: triggeringMessage, presence: O, type: TriggeringMessage}
+      - {id: procedureCriticality, name: procedureCriticality, presence: O, type: Criticality}
+      - id: iEsCriticalityDiagnostics
+        name: iEsCriticalityDiagnostics
+        presence: O
+        type: CriticalityDiagnostics-IE-List
+        children:
+          - {id: iECriticality, name: iECriticality, presence: M, type: Criticality}
+          - {id: iE-ID, name: iE-ID, presence: M, type: ProtocolIE-ID}
+          - {id: typeOfError, name: typeOfError, presence: M, type: TypeOfError}
+  - id: NRV2XServicesAuthorized
+    name: NR V2X Services Authorized
+    presence: O
+    type: NRV2XServicesAuthorized
+    ref: 9.2.3.105
+    attrs: {ie_id: 170, criticality: ignore}
+    children:
+      - {id: vehicleUE, name: vehicleUE, presence: O, type: VehicleUE}
+      - {id: pedestrianUE, name: pedestrianUE, presence: O, type: PedestrianUE}
+  - id: LTEV2XServicesAuthorized
+    name: LTE V2X Services Authorized
+    presence: O
+    type: LTEV2XServicesAuthorized
+    ref: 9.2.3.106
+    attrs: {ie_id: 169, criticality: ignore}
+    children:
+      - {id: vehicleUE, name: vehicleUE, presence: O, type: VehicleUE}
+      - {id: pedestrianUE, name: pedestrianUE, presence: O, type: PedestrianUE}
+  - id: PC5QoSParameters
+    name: PC5 QoS Parameters
+    presence: O
+    type: PC5QoSParameters
+    ref: 9.2.3.109
+    attrs: {ie_id: 173, criticality: ignore}
+    children:
+      - id: pc5QoSFlowList
+        name: pc5QoSFlowList
+        presence: M
+        type: PC5QoSFlowList
+        children:
+          - id: PC5QoSFlowItem
+            name: PC5QoSFlowItem
+            presence: M
+            type: PC5QoSFlowItem
+            children:
+              - {id: pQI, name: pQI, presence: M, type: FiveQI}
+              - {id: pc5FlowBitRates, name: pc5FlowBitRates, presence: O, type: PC5FlowBitRates}
+              - {id: range, name: range, presence: O, type: Range}
+      - {id: pc5LinkAggregateBitRates, name: pc5LinkAggregateBitRates, presence: O, type: BitRate, ref: 9.2.3.4}
+  - id: UEHistoryInformation
+    name: UE History Information
+    presence: O
+    type: UEHistoryInformation
+    ref: 9.2.3.64
+    attrs: {ie_id: 88, criticality: ignore}
+    children:
+      - id: LastVisitedCell-Item
+        name: LastVisitedCell-Item
+        presence: M
+        type: LastVisitedCell-Item
+        children:
+          - {id: nG-RAN-Cell, name: nG-RAN-Cell, presence: C, type: LastVisitedNGRANCellInformation, condition: CHOICE in LastVisitedCell-Item}
+          - {id: e-UTRAN-Cell, name: e-UTRAN-Cell, presence: C, type: LastVisitedEUTRANCellInformation, condition: CHOICE in LastVisitedCell-Item}
+          - {id: uTRAN-Cell, name: uTRAN-Cell, presence: C, type: LastVisitedUTRANCellInformation, condition: CHOICE in LastVisitedCell-Item}
+          - {id: gERAN-Cell, name: gERAN-Cell, presence: C, type: LastVisitedGERANCellInformation, condition: CHOICE in LastVisitedCell-Item}
+  - id: UEHistoryInformationFromTheUE
+    name: UE History Information from the UE
+    presence: O
+    type: UEHistoryInformationFromTheUE
+    ref: 9.2.3.110
+    attrs: {ie_id: 178, criticality: ignore}
+    children:
+      - {id: nR, name: nR, presence: C, type: NRMobilityHistoryReport, condition: CHOICE in UEHistoryInformationFromTheUE}
+  - {id: MDTPLMNList, name: MDT PLMN List, presence: O, type: MDTPLMNList, ref: 9.2.3.133, attrs: {ie_id: 225, criticality: ignore}}
+  - {id: IABNodeIndication, name: IABNodeIndication, presence: O, type: IABNodeIndication, attrs: {ie_id: 206, criticality: reject}}
+  - id: UEContextRefAtSN-HORequest
+    name: UEContextRefAtSN-HORequest
+    presence: O
+    type: UEContextRefAtSN-HORequest
+    attrs: {ie_id: 87, criticality: ignore}
+    children:
+      - id: globalNG-RANNode-ID
+        name: Global NG-RAN Node ID
+        presence: M
+        type: GlobalNG-RANNode-ID
+        ref: 9.2.2.3
+        children:
+          - id: gNB
+            name: gNB
+            presence: C
+            type: GlobalgNB-ID
+            ref: 9.2.2.1
+            condition: CHOICE in GlobalNG-RANNode-ID
+            children:
+              - {id: plmn-id, name: plmn-id, presence: M, type: PLMN-Identity, ref: 9.2.2.4}
+              - {id: gnb-id, name: gnb-id, presence: M, type: GNB-ID-Choice}
+          - id: ng-eNB
+            name: ng-eNB
+            presence: C
+            type: GlobalngeNB-ID
+            ref: 9.2.2.2
+            condition: CHOICE in GlobalNG-RANNode-ID
+            children:
+              - {id: plmn-id, name: plmn-id, presence: M, type: PLMN-Identity, ref: 9.2.2.4}
+              - {id: enb-id, name: enb-id, presence: M, type: ENB-ID-Choice}
+      - {id: sN-NG-RANnodeUEXnAPID, name: sN-NG-RANnodeUEXnAPID, presence: M, type: NG-RANnodeUEXnAPID, ref: 9.2.3.16}
+  - id: TimeSynchronizationAssistanceInformation
+    name: TimeSynchronizationAssistanceInformation
+    presence: O
+    type: TimeSynchronizationAssistanceInformation
+    attrs: {ie_id: 325, criticality: ignore}
+    children:
+      - {id: timeDistributionIndication, name: timeDistributionIndication, presence: M, type: ENUMERATED}
+      - {id: uuTimeSynchronizationErrorBudget, name: uuTimeSynchronizationErrorBudget, presence: O, type: INTEGER}
+      - id: ie-Extension
+        name: ie-Extension
+        presence: O
+        type: ProtocolExtensionContainer
+        children:
+          - id: ClockQualityReportingControlInfo
+            name: ClockQualityReportingControlInfo
+            presence: O
+            type: ClockQualityReportingControlInfo
+            attrs: {ie_id: 418, criticality: ignore}
+            children:
+              - {id: clockQualityDetailLevel, name: clockQualityDetailLevel, presence: M, type: ClockQualityDetailLevel}
+  - id: QMCConfigInfo
+    name: QMCConfigInfo
+    presence: O
+    type: QMCConfigInfo
+    attrs: {ie_id: 337, criticality: ignore}
+    children:
+      - id: uEAppLayerMeasInfoList
+        name: uEAppLayerMeasInfoList
+        presence: M
+        type: UEAppLayerMeasInfoList
+        children:
+          - id: UEAppLayerMeasInfo-Item
+            name: UEAppLayerMeasInfo-Item
+            presence: M
+            type: UEAppLayerMeasInfo-Item
+            children:
+              - {id: uEAppLayerMeasConfigInfo, name: uEAppLayerMeasConfigInfo, presence: M, type: UEAppLayerMeasConfigInfo}
+  - id: FiveGProSeAuthorized
+    name: FiveGProSeAuthorized
+    presence: O
+    type: FiveGProSeAuthorized
+    attrs: {ie_id: 344, criticality: ignore}
+    children:
+      - {id: fiveGproSeDirectDiscovery, name: fiveGproSeDirectDiscovery, presence: O, type: FiveGProSeDirectDiscovery}
+      - {id: fiveGproSeDirectCommunication, name: fiveGproSeDirectCommunication, presence: O, type: FiveGProSeDirectCommunication}
+      - {id: fiveGnrProSeLayer2UEtoNetworkRelay, name: fiveGnrProSeLayer2UEtoNetworkRelay, presence: O, type: FiveGProSeLayer2UEtoNetworkRelay}
+      - {id: fiveGnrProSeLayer3UEtoNetworkRelay, name: fiveGnrProSeLayer3UEtoNetworkRelay, presence: O, type: FiveGProSeLayer3UEtoNetworkRelay}
+      - {id: fiveGnrProSeLayer2RemoteUE, name: fiveGnrProSeLayer2RemoteUE, presence: O, type: FiveGProSeLayer2RemoteUE}
+      - id: iE-Extensions
+        name: iE-Extensions
+        presence: O
+        type: ProtocolExtensionContainer
+        children:
+          - {id: FiveGProSeLayer2Multipath, name: FiveGProSeLayer2Multipath, presence: O, type: FiveGProSeLayer2Multipath, attrs: {ie_id: 412, criticality: ignore}}
+          - {id: FiveGProSeLayer2UEtoUERelay, name: FiveGProSeLayer2UEtoUERelay, presence: O, type: FiveGProSeLayer2UEtoUERelay, attrs: {ie_id: 413, criticality: ignore}}
+          - {id: FiveGProSeLayer2UEtoUERemote, name: FiveGProSeLayer2UEtoUERemote, presence: O, type: FiveGProSeLayer2UEtoUERemote, attrs: {ie_id: 414, criticality: ignore}}
+          - {id: FiveGProSeLayer3MHUEtoNetworkRelay, name: FiveGProSeLayer3MHUEtoNetworkRelay, presence: O, type: FiveGProSeLayer3MHUEtoNetworkRelay, attrs: {ie_id: 528, criticality: ignore}}
+          - {id: FiveGProSeLayer2MHUEtoNetworkRelay, name: FiveGProSeLayer2MHUEtoNetworkRelay, presence: O, type: FiveGProSeLayer2MHUEtoNetworkRelay, attrs: {ie_id: 529, criticality: ignore}}
+          - {id: FiveGProSeLayer2MHIntermediateUEtoNetworkRelay, name: FiveGProSeLayer2MHIntermediateUEtoNetworkRelay, presence: O, type: FiveGProSeLayer2MHIntermediateUEtoNetworkRelay, attrs: {ie_id: 530, criticality: ignore}}
+          - {id: FiveGProSeLayer2MHRemote, name: FiveGProSeLayer2MHRemote, presence: O, type: FiveGProSeLayer2MHRemote, attrs: {ie_id: 531, criticality: ignore}}
+  - id: FiveGProSePC5QoSParameters
+    name: FiveGProSePC5QoSParameters
+    presence: O
+    type: FiveGProSePC5QoSParameters
+    attrs: {ie_id: 345, criticality: ignore}
+    children:
+      - id: fiveGProSepc5QoSFlowList
+        name: fiveGProSepc5QoSFlowList
+        presence: M
+        type: FiveGProSePC5QoSFlowList
+        children:
+          - id: FiveGProSePC5QoSFlowItem
+            name: FiveGProSePC5QoSFlowItem
+            presence: M
+            type: FiveGProSePC5QoSFlowItem
+            children:
+              - {id: fiveGproSepQI, name: fiveGproSepQI, presence: M, type: FiveQI}
+              - {id: fiveGproSepc5FlowBitRates, name: fiveGproSepc5FlowBitRates, presence: O, type: FiveGProSePC5FlowBitRates}
+              - {id: fiveGproSerange, name: fiveGproSerange, presence: O, type: Range}
+      - {id: fiveGproSepc5LinkAggregateBitRates, name: fiveGproSepc5LinkAggregateBitRates, presence: O, type: BitRate, ref: 9.2.3.4}
+  - {id: AerialUESubscriptionInformation, name: Aerial UE Subscription Information, presence: O, type: AerialUESubscriptionInformation, ref: 9.2.3.175, attrs: {ie_id: 395, criticality: ignore}}
+  - id: NRA2XServicesAuthorized
+    name: NR A2X Services Authorized
+    presence: O
+    type: NRA2XServicesAuthorized
+    ref: 9.2.3.176
+    attrs: {ie_id: 397, criticality: ignore}
+    children:
+      - {id: aerialUE, name: aerialUE, presence: O, type: AerialUE}
+      - {id: aerialControllerUE, name: aerialControllerUE, presence: O, type: AerialControllerUE}
+  - id: LTEA2XServicesAuthorized
+    name: LTE A2X Services Authorized
+    presence: O
+    type: LTEA2XServicesAuthorized
+    ref: 9.2.3.177
+    attrs: {ie_id: 396, criticality: ignore}
+    children:
+      - {id: aerialUE, name: aerialUE, presence: O, type: AerialUE}
+      - {id: aerialControllerUE, name: aerialControllerUE, presence: O, type: AerialControllerUE}
+  - id: A2XPC5QoSParameters
+    name: A2X PC5 QoS Parameters
+    presence: O
+    type: A2XPC5QoSParameters
+    ref: 9.2.3.178
+    attrs: {ie_id: 400, criticality: ignore}
+    children:
+      - id: a2XPC5QoSFlowList
+        name: a2XPC5QoSFlowList
+        presence: M
+        type: A2XPC5QoSFlowList
+        children:
+          - id: A2XPC5QoSFlowItem
+            name: A2XPC5QoSFlowItem
+            presence: M
+            type: A2XPC5QoSFlowItem
+            children:
+              - {id: a2XpQI, name: a2XpQI, presence: M, type: FiveQI}
+              - {id: a2Xpc5FlowBitRates, name: a2Xpc5FlowBitRates, presence: O, type: A2XPC5FlowBitRates}
+              - {id: a2Xrange, name: a2Xrange, presence: O, type: Range}
+      - {id: aA2XPC5LinkAggregateBitRates, name: aA2XPC5LinkAggregateBitRates, presence: O, type: BitRate, ref: 9.2.3.4}
+  - {id: MobileIAB-AuthorizationStatus, name: Mobile IAB Authorization Status, presence: O, type: MobileIAB-AuthorizationStatus, ref: 9.2.2.105, attrs: {ie_id: 453, criticality: reject}}
+  - id: SLPositioning-Ranging-Services-Info
+    name: SLPositioning-Ranging-Services-Info
+    presence: O
+    type: SLPositioning-Ranging-Services-Info
+    attrs: {ie_id: 464, criticality: ignore}
+    children:
+      - {id: sLPositioning-Ranging-Authorized, name: sLPositioning-Ranging-Authorized, presence: M, type: SLPositioning-Ranging-Authorized}
+      - id: rSPP-transport-QoS-parameters
+        name: RSPP Transport QoS Parameters
+        presence: O
+        type: RSPP-transport-QoS-parameters
+        ref: 9.2.3.209
+        children:
+          - id: rSPPQoSFlowList
+            name: rSPPQoSFlowList
+            presence: M
+            type: RSPPQoSFlowList
+            children:
+              - {id: RSPPQoSFlowItem, name: RSPPQoSFlowItem, presence: M, type: RSPPQoSFlowItem}
+          - {id: rSPPLinkAggregateBitRates, name: rSPPLinkAggregateBitRates, presence: O, type: BitRate, ref: 9.2.3.4}
+  - {id: ContinuousMDT, name: ContinuousMDT, presence: O, type: NG-RANTraceID, ref: 9.2.3.97, attrs: {ie_id: 548, criticality: ignore}}
+generated: {tool_rev: asn1-1 pycrate-0.8.1, at: '2026-12-29T00:00:00Z', reviewed: false}

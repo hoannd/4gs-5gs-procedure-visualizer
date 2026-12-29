@@ -1,0 +1,134 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: nr-rrc.RRCReconfiguration
+protocol: nr-rrc
+name: RRCReconfiguration
+release: Rel-19
+direction: Network to UE
+source: {doc: TS 38.331, version: 19.5.0, clause: 6.2.2, kind: asn1, file: asn1/38331-j50.asn}
+ies:
+  - {id: rrc-TransactionIdentifier, name: rrc-TransactionIdentifier, presence: M, type: RRC-TransactionIdentifier, ref: 6.3.4}
+  - id: criticalExtensions
+    name: criticalExtensions
+    presence: M
+    type: CHOICE
+    children:
+      - id: rrcReconfiguration
+        name: rrcReconfiguration
+        presence: C
+        type: RRCReconfiguration-IEs
+        condition: CHOICE in criticalExtensions
+        children:
+          - id: radioBearerConfig
+            name: radioBearerConfig
+            presence: O
+            type: RadioBearerConfig
+            ref: 6.3.2
+            children:
+              - {id: srb-ToAddModList, name: srb-ToAddModList, presence: O, type: SRB-ToAddModList}
+              - {id: srb3-ToRelease, name: srb3-ToRelease, presence: O, type: ENUMERATED}
+              - {id: drb-ToAddModList, name: drb-ToAddModList, presence: O, type: DRB-ToAddModList}
+              - {id: drb-ToReleaseList, name: drb-ToReleaseList, presence: O, type: DRB-ToReleaseList}
+              - {id: securityConfig, name: securityConfig, presence: O, type: SecurityConfig}
+              - {id: mrb-ToAddModList-r17, name: mrb-ToAddModList-r17, presence: O, type: MRB-ToAddModList-r17}
+              - {id: mrb-ToReleaseList-r17, name: mrb-ToReleaseList-r17, presence: O, type: MRB-ToReleaseList-r17}
+              - {id: srb4-ToAddMod-r17, name: srb4-ToAddMod-r17, presence: O, type: SRB-ToAddMod}
+              - {id: srb4-ToRelease-r17, name: srb4-ToRelease-r17, presence: O, type: ENUMERATED}
+              - {id: srb5-ToAddMod-r18, name: srb5-ToAddMod-r18, presence: O, type: SRB-ToAddMod}
+              - {id: srb5-ToRelease-r18, name: srb5-ToRelease-r18, presence: O, type: ENUMERATED}
+              - {id: srb6-ToAddMod-r19, name: srb6-ToAddMod-r19, presence: O, type: SRB-ToAddMod}
+              - {id: srb6-ToRelease-r19, name: srb6-ToRelease-r19, presence: O, type: ENUMERATED}
+          - id: secondaryCellGroup
+            name: secondaryCellGroup
+            presence: O
+            type: OCTET STRING
+            attrs: {contains: CellGroupConfig}
+            children:
+              - {id: cellGroupId, name: cellGroupId, presence: M, type: CellGroupId, ref: 6.3.2}
+              - {id: rlc-BearerToAddModList, name: rlc-BearerToAddModList, presence: O, type: SEQUENCE OF}
+              - {id: rlc-BearerToReleaseList, name: rlc-BearerToReleaseList, presence: O, type: SEQUENCE OF}
+              - {id: mac-CellGroupConfig, name: mac-CellGroupConfig, presence: O, type: MAC-CellGroupConfig, ref: 6.3.2}
+              - {id: physicalCellGroupConfig, name: physicalCellGroupConfig, presence: O, type: PhysicalCellGroupConfig, ref: 6.3.2}
+              - {id: spCellConfig, name: spCellConfig, presence: O, type: SpCellConfig}
+              - {id: sCellToAddModList, name: sCellToAddModList, presence: O, type: SEQUENCE OF}
+              - {id: sCellToReleaseList, name: sCellToReleaseList, presence: O, type: SEQUENCE OF}
+              - {id: reportUplinkTxDirectCurrent, name: reportUplinkTxDirectCurrent, presence: O, type: ENUMERATED}
+              - {id: bap-Address-r16, name: bap-Address-r16, presence: O, type: BIT STRING}
+              - {id: bh-RLC-ChannelToAddModList-r16, name: bh-RLC-ChannelToAddModList-r16, presence: O, type: SEQUENCE OF}
+              - {id: bh-RLC-ChannelToReleaseList-r16, name: bh-RLC-ChannelToReleaseList-r16, presence: O, type: SEQUENCE OF}
+              - {id: f1c-TransferPath-r16, name: f1c-TransferPath-r16, presence: O, type: ENUMERATED}
+              - {id: simultaneousTCI-UpdateList1-r16, name: simultaneousTCI-UpdateList1-r16, presence: O, type: SEQUENCE OF}
+              - {id: simultaneousTCI-UpdateList2-r16, name: simultaneousTCI-UpdateList2-r16, presence: O, type: SEQUENCE OF}
+              - {id: simultaneousSpatial-UpdatedList1-r16, name: simultaneousSpatial-UpdatedList1-r16, presence: O, type: SEQUENCE OF}
+              - {id: simultaneousSpatial-UpdatedList2-r16, name: simultaneousSpatial-UpdatedList2-r16, presence: O, type: SEQUENCE OF}
+              - {id: uplinkTxSwitchingOption-r16, name: uplinkTxSwitchingOption-r16, presence: O, type: ENUMERATED}
+              - {id: uplinkTxSwitchingPowerBoosting-r16, name: uplinkTxSwitchingPowerBoosting-r16, presence: O, type: ENUMERATED}
+              - {id: reportUplinkTxDirectCurrentTwoCarrier-r16, name: reportUplinkTxDirectCurrentTwoCarrier-r16, presence: O, type: ENUMERATED}
+              - {id: f1c-TransferPathNRDC-r17, name: f1c-TransferPathNRDC-r17, presence: O, type: ENUMERATED}
+              - {id: uplinkTxSwitching-2T-Mode-r17, name: uplinkTxSwitching-2T-Mode-r17, presence: O, type: ENUMERATED}
+              - {id: uplinkTxSwitching-DualUL-TxState-r17, name: uplinkTxSwitching-DualUL-TxState-r17, presence: O, type: ENUMERATED}
+              - {id: uu-RelayRLC-ChannelToAddModList-r17, name: uu-RelayRLC-ChannelToAddModList-r17, presence: O, type: SEQUENCE OF}
+              - {id: uu-RelayRLC-ChannelToReleaseList-r17, name: uu-RelayRLC-ChannelToReleaseList-r17, presence: O, type: SEQUENCE OF}
+              - {id: simultaneousU-TCI-UpdateList1-r17, name: simultaneousU-TCI-UpdateList1-r17, presence: O, type: SEQUENCE OF}
+              - {id: simultaneousU-TCI-UpdateList2-r17, name: simultaneousU-TCI-UpdateList2-r17, presence: O, type: SEQUENCE OF}
+              - {id: simultaneousU-TCI-UpdateList3-r17, name: simultaneousU-TCI-UpdateList3-r17, presence: O, type: SEQUENCE OF}
+              - {id: simultaneousU-TCI-UpdateList4-r17, name: simultaneousU-TCI-UpdateList4-r17, presence: O, type: SEQUENCE OF}
+              - {id: rlc-BearerToReleaseListExt-r17, name: rlc-BearerToReleaseListExt-r17, presence: O, type: SEQUENCE OF}
+              - {id: iab-ResourceConfigToAddModList-r17, name: iab-ResourceConfigToAddModList-r17, presence: O, type: SEQUENCE OF}
+              - {id: iab-ResourceConfigToReleaseList-r17, name: iab-ResourceConfigToReleaseList-r17, presence: O, type: SEQUENCE OF}
+              - {id: reportUplinkTxDirectCurrentMoreCarrier-r17, name: reportUplinkTxDirectCurrentMoreCarrier-r17, presence: O, type: ReportUplinkTxDirectCurrentMoreCarrier-r17}
+              - {id: prioSCellPRACH-OverSP-PeriodicSRS-r17, name: prioSCellPRACH-OverSP-PeriodicSRS-r17, presence: O, type: ENUMERATED}
+              - {id: ncr-FwdConfig-r18, name: ncr-FwdConfig-r18, presence: O, type: SetupRelease, ref: 6.3.0}
+              - {id: autonomousDenialParameters-r18, name: autonomousDenialParameters-r18, presence: O, type: SetupRelease, ref: 6.3.0}
+              - {id: nonCollocatedTypeMRDC-r18, name: nonCollocatedTypeMRDC-r18, presence: O, type: ENUMERATED}
+              - {id: nonCollocatedTypeNR-CA-r18, name: nonCollocatedTypeNR-CA-r18, presence: O, type: ENUMERATED}
+              - {id: uplinkTxSwitchingMoreBands-r18, name: uplinkTxSwitchingMoreBands-r18, presence: O, type: SetupRelease, ref: 6.3.0}
+              - {id: uplinkTxSwitching3Tx-r19, name: uplinkTxSwitching3Tx-r19, presence: O, type: ENUMERATED}
+              - {id: lowBandCA-Switching-r19, name: lowBandCA-Switching-r19, presence: O, type: SetupRelease, ref: 6.3.0}
+              - {id: nonCollocatedTypeMRDC-v1900, name: nonCollocatedTypeMRDC-v1900, presence: O, type: ENUMERATED}
+              - {id: nonCollocatedTypeNR-CA-v1900, name: nonCollocatedTypeNR-CA-v1900, presence: O, type: ENUMERATED}
+              - {id: mprReductionExtensionRatio-r19, name: mprReductionExtensionRatio-r19, presence: O, type: ENUMERATED}
+          - id: measConfig
+            name: measConfig
+            presence: O
+            type: MeasConfig
+            ref: 6.3.2
+            children:
+              - {id: measObjectToRemoveList, name: measObjectToRemoveList, presence: O, type: MeasObjectToRemoveList}
+              - {id: measObjectToAddModList, name: measObjectToAddModList, presence: O, type: MeasObjectToAddModList, ref: 6.3.2}
+              - {id: reportConfigToRemoveList, name: reportConfigToRemoveList, presence: O, type: ReportConfigToRemoveList}
+              - {id: reportConfigToAddModList, name: reportConfigToAddModList, presence: O, type: ReportConfigToAddModList, ref: 6.3.2}
+              - {id: measIdToRemoveList, name: measIdToRemoveList, presence: O, type: MeasIdToRemoveList}
+              - {id: measIdToAddModList, name: measIdToAddModList, presence: O, type: MeasIdToAddModList, ref: 6.3.2}
+              - {id: s-MeasureConfig, name: s-MeasureConfig, presence: O, type: CHOICE}
+              - {id: quantityConfig, name: quantityConfig, presence: O, type: QuantityConfig, ref: 6.3.2}
+              - {id: measGapConfig, name: measGapConfig, presence: O, type: MeasGapConfig, ref: 6.3.2}
+              - {id: measGapSharingConfig, name: measGapSharingConfig, presence: O, type: MeasGapSharingConfig, ref: 6.3.2}
+              - {id: interFrequencyConfig-NoGap-r16, name: interFrequencyConfig-NoGap-r16, presence: O, type: ENUMERATED}
+              - {id: effectiveMeasWindowConfig-r18, name: effectiveMeasWindowConfig-r18, presence: O, type: SetupRelease, ref: 6.3.0}
+              - {id: cssf-Config-r19, name: cssf-Config-r19, presence: O, type: SEQUENCE}
+              - {id: fbs-Config-r19, name: fbs-Config-r19, presence: O, type: SetupRelease, ref: 6.3.0}
+              - {id: speedStatePars-r19, name: speedStatePars-r19, presence: O, type: SetupRelease, ref: 6.3.0}
+          - id: lateNonCriticalExtension
+            name: lateNonCriticalExtension
+            presence: O
+            type: OCTET STRING
+            attrs: {contains: RRCReconfiguration-v15t0-IEs}
+            children:
+              - {id: lateNonCriticalExtension, name: lateNonCriticalExtension, presence: O, type: OCTET STRING}
+              - {id: nonCriticalExtension, name: nonCriticalExtension, presence: O, type: RRCReconfiguration-v16k0-IEs}
+          - id: nonCriticalExtension
+            name: nonCriticalExtension
+            presence: O
+            type: RRCReconfiguration-v1530-IEs
+            children:
+              - {id: masterCellGroup, name: masterCellGroup, presence: O, type: OCTET STRING, attrs: {contains: CellGroupConfig}}
+              - {id: fullConfig, name: fullConfig, presence: O, type: ENUMERATED}
+              - {id: dedicatedNAS-MessageList, name: dedicatedNAS-MessageList, presence: O, type: SEQUENCE OF}
+              - {id: masterKeyUpdate, name: masterKeyUpdate, presence: O, type: MasterKeyUpdate}
+              - {id: dedicatedSIB1-Delivery, name: dedicatedSIB1-Delivery, presence: O, type: OCTET STRING, attrs: {contains: SIB1}}
+              - {id: dedicatedSystemInformationDelivery, name: dedicatedSystemInformationDelivery, presence: O, type: OCTET STRING, attrs: {contains: SystemInformation}}
+              - {id: otherConfig, name: otherConfig, presence: O, type: OtherConfig, ref: 6.3.4}
+              - {id: nonCriticalExtension, name: nonCriticalExtension, presence: O, type: RRCReconfiguration-v1540-IEs}
+generated: {tool_rev: asn1-1 pycrate-0.8.1, at: '2026-12-29T00:00:00Z', reviewed: false}
