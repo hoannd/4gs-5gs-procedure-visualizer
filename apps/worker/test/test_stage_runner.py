@@ -120,6 +120,7 @@ class _World:
             self.entries,
             artifacts,
             RULES.user_plane,
+            message_fields=("tunnel.number",),
         )
         self._probe = ProbeTraceUseCase(
             FakeProbeFramesAdapter([]),
@@ -236,6 +237,22 @@ def test_given_person_behind_upload_when_run_then_custodian_and_event(
         "session_id": "s-1",
         "details": {"files": 1},
     }
+
+
+def test_given_declared_clock_when_run_then_times_are_corrected(
+    world: _World,
+) -> None:
+    request = world.upload()
+    assert request.ingest
+    ingest = request.ingest.model_copy(
+        update={"clock_offsets_ns": {"core": -9}}
+    )
+
+    world.runner.execute(JOB, request.model_copy(update={"ingest": ingest}))
+
+    outcome = world.entries.retrieve_job_outcome(JOB)
+    assert outcome.result
+    assert world.entries.retrieve_trace(outcome.result).first_ts == 10
 
 
 def test_given_job_with_result_when_run_again_then_nothing_happens(

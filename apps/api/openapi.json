@@ -781,6 +781,13 @@
             },
             "type": "array",
             "title": "Files"
+          },
+          "clock_offsets_ns": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Clock Offsets Ns"
           }
         },
         "additionalProperties": false,

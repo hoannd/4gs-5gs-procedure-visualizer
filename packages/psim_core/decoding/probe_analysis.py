@@ -2,19 +2,14 @@
 
 from collections import Counter
 from collections.abc import Iterable, Iterator, Mapping
-from dataclasses import dataclass
 
+from psim_core.decoding.nas_contexts import NASContexts
 from psim_core.decoding.ports.for_decoding_probe_frames import (
     Endpoint,
     ProbeFrame,
 )
-from psim_core.model.probe_rules import NASRules, ProbeRules, TLSRules
-from psim_core.model.run_records import (
-    AlgorithmSource,
-    NASContextReport,
-    TLSConnectionReport,
-    TLSState,
-)
+from psim_core.model.probe_rules import ProbeRules, TLSRules
+from psim_core.model.run_records import TLSConnectionReport, TLSState
 from psim_core.model.stage_inputs import ProbeInputs
 from psim_core.model.trace_reports import (
     ProbeReport,
@@ -32,7 +27,7 @@ def build_probe_report(
 ) -> ProbeReport:
     """Read all frames once and return the report."""
     connections: dict[_ConnectionKey, _Connection] = {}
-    nas = _NASContexts(rules.nas)
+    nas = NASContexts(rules.nas)
     for frame in frames:
         key = (
             frame.transport,
@@ -170,106 +165,3 @@ def _list_tls(
         )
         name = connection.server_name
         yield report.model_copy(update={"sni": name}) if name else report
-
-
-@dataclass(slots=True)
-class _NASContext:
-    """A context starts at a Security Mode Command (C.3.2)."""
-
-    rules: NASRules
-    ue_ref: str
-    ciphering: str
-    integrity: str
-    first_frame: int
-    last_frame: int
-    ciphered: int = 0
-
-
-class _NASContexts:
-    """Follow the NAS messages of each UE on its signalling connection.
-
-    The IDs of a UE are the temporary link of C.3.2. The stage Correlate
-    makes the real one later.
-    """
-
-    def __init__(self, rules: tuple[NASRules, ...]) -> None:
-        self._rules = rules
-        self._contexts: list[_NASContext] = []
-        self._current: dict[tuple[str, frozenset[str]], _NASContext] = {}
-        self.without_context = 0
-
-    def add(self, frame: ProbeFrame) -> None:
-        for rules in self._rules:
-            headers = frame.fields.get(rules.header_field)
-            if headers:
-                self._add_messages(frame, rules, headers)
-
-    def _add_messages(
-        self, frame: ProbeFrame, rules: NASRules, headers: tuple[str, ...]
-    ) -> None:
-        context = None
-        ue_ref = _find_ue(frame.fields, rules)
-        if ue_ref is not None:
-            # Two network functions can give the same IDs to two UEs.
-            nodes = frozenset((frame.source.address, frame.destination.address))
-            key = (ue_ref, nodes)
-            opened = _open_context(frame, rules, ue_ref)
-            if opened is not None:
-                self._contexts.append(opened)
-                self._current[key] = opened
-            context = self._current.get(key)
-        ciphered = sum(header in rules.ciphered_headers for header in headers)
-        if context is None:
-            self.without_context += ciphered
-            return
-        context.last_frame = frame.number
-        context.ciphered += ciphered
-
-    def build_reports(self) -> tuple[NASContextReport, ...]:
-        return tuple(
-            NASContextReport(
-                context=f"nas-{number:04d}",
-                ue_ref=context.ue_ref,
-                rat=context.rules.rat,
-                ciphering=context.ciphering,
-                integrity=context.integrity,
-                source=AlgorithmSource.SMC,
-                first_frame=context.first_frame,
-                last_frame=context.last_frame,
-                deciphered=0,
-                ciphered=context.ciphered,
-            )
-            for number, context in enumerate(self._contexts, start=1)
-        )
-
-
-def _find_ue(fields: _Values, rules: NASRules) -> str | None:
-    """Return the IDs of the UE, or None when the frame is not clear.
-
-    A frame can hold messages of two UEs. The fields do not say which value
-    belongs to which message, so this version does not guess.
-    """
-    ids = [set(fields.get(name, ())) for name in rules.ue_id_fields]
-    if any(len(values) != 1 for values in ids):
-        return None
-    return f"{rules.ue_ref_prefix}:{'/'.join(values.pop() for values in ids)}"
-
-
-def _open_context(
-    frame: ProbeFrame, rules: NASRules, ue_ref: str
-) -> _NASContext | None:
-    types = frame.fields.get(rules.message_type_field, ())
-    ciphering = frame.fields.get(rules.ciphering_field, ())
-    integrity = frame.fields.get(rules.integrity_field, ())
-    if rules.security_mode_command not in types or not (
-        ciphering and integrity
-    ):
-        return None
-    return _NASContext(
-        rules=rules,
-        ue_ref=ue_ref,
-        ciphering=f"{rules.ciphering_prefix}{ciphering[0]}",
-        integrity=f"{rules.integrity_prefix}{integrity[0]}",
-        first_frame=frame.number,
-        last_frame=frame.number,
-    )

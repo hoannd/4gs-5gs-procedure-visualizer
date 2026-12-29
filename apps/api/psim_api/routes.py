@@ -8,7 +8,7 @@ from http import HTTPStatus
 from typing import Annotated, Final
 
 from fastapi import APIRouter, Depends, Header, Query, Request, Response
-from pydantic import AwareDatetime, BaseModel, ConfigDict
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from psim_api.problems import Problem, build_problem
 from psim_api.services import CallerParameter, ServicesParameter
@@ -57,6 +57,9 @@ class NewTrace(BaseModel):
 
     trace_class: TraceClass
     files: list[NewTraceFile]
+    # How far the clock of a capture point is ahead, in nanoseconds. S1
+    # estimates the offset of each point that is not here.
+    clock_offsets_ns: dict[str, int] = Field(default_factory=dict)
 
 
 class JobView(BaseModel):

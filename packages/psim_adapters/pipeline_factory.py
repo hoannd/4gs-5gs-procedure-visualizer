@@ -35,6 +35,9 @@ from psim_adapters.postgres.postgres_catalog_entries_adapter import (
 )
 from psim_adapters.system_time_adapter import SystemTimeAdapter
 from psim_adapters.wireshark.decoding_setup import DecodingSetup
+from psim_adapters.wireshark.pcapng_derived_traces_adapter import (
+    PcapngDerivedTracesAdapter,
+)
 from psim_adapters.wireshark.profile import WiresharkProfile
 from psim_adapters.wireshark.programs import read_wireshark_version
 from psim_adapters.wireshark.sharkd_message_details_adapter import (
@@ -128,13 +131,14 @@ def read_database_url() -> str:
 
 @contextmanager
 def open_ingest_use_case(
-    data_dir: Path, rules: ProbeRules
+    data_dir: Path, content_dir: Path, rules: ProbeRules
 ) -> Iterator[IngestTraceUseCase]:
     """Give the use case of S1, and close the database at the end.
 
     Raises:
-        InputDataError: A setting is missing.
+        InputDataError: A setting is missing, or an adapter has a fault.
     """
+    decoding_rules = read_decoding_rules(content_dir)
     engine = build_engine(read_database_url())
     try:
         yield IngestTraceUseCase(
@@ -143,6 +147,7 @@ def open_ingest_use_case(
             entries=PostgresCatalogEntriesAdapter(engine),
             artifacts=FilesystemArtifactsAdapter(data_dir),
             user_plane=rules.user_plane,
+            message_fields=decoding_rules.list_udp_numbers(),
         )
     finally:
         engine.dispose()
@@ -205,7 +210,9 @@ def open_decode_inputs_use_case(
 
 
 @contextmanager
-def open_decipher_use_case(data_dir: Path) -> Iterator[DecipherTraceUseCase]:
+def open_decipher_use_case(
+    data_dir: Path, rules: ProbeRules
+) -> Iterator[DecipherTraceUseCase]:
     """Give the use case of S3, and close the database at the end.
 
     The URL of the database can hold a password, so it is not an option of
@@ -220,11 +227,14 @@ def open_decipher_use_case(data_dir: Path) -> Iterator[DecipherTraceUseCase]:
         artifacts = FilesystemArtifactsAdapter(data_dir)
         time = SystemTimeAdapter()
         yield DecipherTraceUseCase(
+            decoder=TsharkProbeFramesAdapter(),
+            writer=PcapngDerivedTracesAdapter(),
             traces=FilesystemTracesAdapter(data_dir / "vault"),
             entries=PostgresCatalogEntriesAdapter(engine),
             artifacts=artifacts,
             time=time,
             recorder=RunRecorder(artifacts, time, image),
+            rules=rules,
         )
     finally:
         engine.dispose()

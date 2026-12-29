@@ -32,7 +32,7 @@ Theo Bảng 1, cả hai trace có đủ message của 3a trên mạng lõi. **Ow
 
 Mục này nêu trace được tạo ra thế nào, để người đọc biết nó đáng tin tới đâu.
 
-Lab chạy trên máy cloud, trong User-Mode Linux, vì kernel của máy đó không có SCTP. Lệnh là `LAB_STOP_AFTER=3a lab/cloud/run_uml.sh 4g <thư mục>`, và tương tự với `5g`. Hình 1 vẽ trình tự. Cách đọc: đi từ trái sang phải; việc bắt gói bao trùm mọi bước.
+Lab chạy trên máy cloud, trong User-Mode Linux, vì kernel của máy đó không có SCTP. Lệnh là `LAB_SCENARIO=3a lab/cloud/run_uml.sh 4g <thư mục>`, và tương tự với `5g`. Hình 1 vẽ trình tự. Cách đọc: đi từ trái sang phải; việc bắt gói bao trùm mọi bước.
 
 ```mermaid
 flowchart LR

@@ -66,7 +66,9 @@ def _run_worker() -> None:
                 entries=entries,
                 uploaders=RecordUploaderUseCase(entries, guard, time),
                 factories=StageFactories(
-                    open_ingest=partial(open_ingest_use_case, data_dir, rules),
+                    open_ingest=partial(
+                        open_ingest_use_case, data_dir, content_dir, rules
+                    ),
                     build_probe=partial(build_probe_use_case, data_dir, rules),
                     open_index=partial(
                         open_index_use_case, data_dir, content_dir

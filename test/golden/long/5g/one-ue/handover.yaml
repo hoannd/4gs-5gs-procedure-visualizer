@@ -1,0 +1,46 @@
+# Handover sheet (IMP-PSIM-001, section 9.7). Made from the output of
+# lab/run_lab.sh: actions.txt, the SHA-256 file and lab/5g/.
+schema_version: 1
+variants: [5g/1a, 5g/1b, 5g/3a, 5g/4a, 5g/3a, 5g/5a, 5g/4a, 5g/2a]
+source: lab
+captured_on: "2026-12-29"
+captured_by: Claude, with lab/cloud/run_uml.sh on a cloud machine
+files:
+  - name: lab-5g-long.pcapng
+    source_sha256: bc45dca50d819c61b9b4dfe6435a3c4a1e1ee8bff1e9738a669779f808a9cab7
+    point: core network of the lab
+    interface: br-lab5g
+    filter: "sctp or udp port 8805 or tcp port 7777 or udp port 2152"
+    started_before_nf: true
+software:
+  core: Open5GS 2.8.0
+  ran: "UERANSIM 3.4.0 (gNB), with one change of PSIM, see notes"
+  ue: UERANSIM 3.4.0 (UE)
+topology: topology.yaml
+ports: {sbi: 7777, nonstandard: []}
+nas_algorithms: {ciphering: NEA0, integrity: NIA2}
+keys: {nas: none, tls: none}
+timers: {t3512_s: 30}
+# Times are UTC, from the same clock as the time of the packets. "ok" is the
+# moment when the script saw the result in a log, up to some seconds late.
+actions:
+  - {at: "2026-12-29T09:45:19.604Z", do: "Start the capture, then the core network and the gNB"}
+  - {at: "2026-12-29T09:46:13.088Z", do: "ok: the gNB is connected to the AMF"}
+  - {at: "2026-12-29T09:46:13.123Z", do: "Start the UE; it registers and sets up a PDU session (variants 1a and 1b)"}
+  - {at: "2026-12-29T09:46:25.367Z", do: "ok: the UE has an IP address"}
+  - {at: "2026-12-29T09:46:25.402Z", do: "Ping the data network from the UE, 4 packets"}
+  - {at: "2026-12-29T09:46:33.220Z", do: "Command ue-release at the gNB: it asks for the release of the UE context (variant 3a)"}
+  - {at: "2026-12-29T09:46:41.312Z", do: "ok: the UE is idle"}
+  - {at: "2026-12-29T09:46:41.349Z", do: "Ping from the idle UE, 4 packets; the UE sends a Service Request (variant 4a)"}
+  - {at: "2026-12-29T09:46:49.441Z", do: "Command ue-release at the gNB: it asks for the release of the UE context (variant 3a)"}
+  - {at: "2026-12-29T09:46:56.250Z", do: "ok: the UE is idle"}
+  - {at: "2026-12-29T09:47:00.526Z", do: "No traffic; T3512 of the UE expires (variant 5a)"}
+  - {at: "2026-12-29T09:47:27.453Z", do: "ok: the UE sent the periodic update"}
+  - {at: "2026-12-29T09:47:27.481Z", do: "Command ue-release at the gNB: it asks for the release, because the AMF does not start it (end of variant 5a)"}
+  - {at: "2026-12-29T09:47:34.609Z", do: "ok: the UE is idle again"}
+  - {at: "2026-12-29T09:47:34.645Z", do: "Ping from the idle UE, 4 packets; the UE sends a Service Request (variant 4a)"}
+  - {at: "2026-12-29T09:47:41.938Z", do: "Command \"deregister switch-off\" at the UE (variant 2a)"}
+  - {at: "2026-12-29T09:47:46.983Z", do: "ok: the core network got the request"}
+  - {at: "2026-12-29T09:47:50.039Z", do: "Stop the capture"}
+notes:
+  - The gNB of UERANSIM has no inactivity timer. A command starts 3a, and lab/images/ueransim/Dockerfile changes the cause of that command from "unspecified" to "user-inactivity".
