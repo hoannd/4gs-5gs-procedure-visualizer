@@ -227,9 +227,9 @@
   document_class: Design
   id_state: Issued
   document_status: Proposed
-  current_version: "0.1"
+  current_version: "0.2"
   owner: Platform Architect
-  location: docs/architecture/ADR-PSIM-028_Generated_Spec_Entries_v0_1.md
+  location: docs/architecture/ADR-PSIM-028_Generated_Spec_Entries_v0_2.md
   legacy: false
   reserved_on: 2026-12-29
   issued_on: 2026-12-29
