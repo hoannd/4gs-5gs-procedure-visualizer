@@ -3,12 +3,12 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-032 |
-| Version | 0.1 |
-| Status | Proposed |
-| Date | 2026-12-29 |
+| Version | 1.0 |
+| Status | Approved |
+| Date | 2026-12-30 |
 | Work package | R1-05c (`PSIM-95`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan): duyệt cả tám điểm ngày 2026-12-30 |
 | Bản vá của SAD | Bản SAD kế tiếp sau 1.20; văn bản ở Mục 6 |
 | Nguồn | SAD-PSIM-001 bản 1.19, mục C.2.3, Bảng C2-2; IMP-PSIM-001 bản 1.4, Bảng 43 |
 
@@ -16,7 +16,7 @@
 
 Trace chỉ có địa chỉ, còn diagram vẽ tên node. Topology Map nối hai thứ đó, và hiện nay Trace Custodian phải tự viết file này. R1-05c làm bản nháp: hệ thống đọc vai trò của mỗi địa chỉ trong giao thức rồi gợi ý loại node. Người dùng xác nhận hoặc sửa.
 
-Mục C.2.3 của SAD nêu tám luật ở Bảng C2-2. Khi thử các luật đó trên trace lab, có tám điểm mà SAD để ngỏ, hoặc luật cho kết quả sai nếu làm đúng từng chữ. Tài liệu này ghi tám điểm để Owner quyết định. Chưa điểm nào được coi là đã chốt.
+Mục C.2.3 của SAD nêu tám luật ở Bảng C2-2. Khi thử các luật đó trên trace lab, có tám điểm mà SAD để ngỏ, hoặc luật cho kết quả sai nếu làm đúng từng chữ. Tài liệu này ghi tám điểm đó. Owner đã duyệt cả tám điểm ngày 2026-12-30.
 
 Cách tìm ra: tôi đọc vai trò của từng địa chỉ trên 21 trace lab, so với `topology.yaml` do người viết, rồi viết luật. Trong số đó, 13 trace đã ở `main` và 8 trace ở các PR 192, 193 và 194. Hình 1 vẽ cách một địa chỉ nhận loại. Cách đọc: đi từ trên xuống; mã T là điểm ở Bảng 1.
 
@@ -36,11 +36,11 @@ flowchart TD
 
 Theo Hình 1, hệ thống có hai câu trả lời: một loại kèm lý do, hoặc "chưa biết" kèm lý do. Nó không có câu trả lời thứ ba là đoán. Mục 2 nêu từng điểm.
 
-## 2. Quyết định đề xuất
+## 2. Quyết định
 
-Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" là chữ hiện có; cột "Mã đang làm" là đề xuất, và mã đã chạy theo đó; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" là chữ hiện có; cột "Mã đang làm" là quyết định; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Tám điểm chờ duyệt**
+**Bảng 1 - Tám điểm đã duyệt ngày 2026-12-30**
 
 | Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
@@ -120,7 +120,7 @@ Không giới hạn nào tạo ra gợi ý sai. Chúng chỉ làm người dùng
 
 ## 6. Văn bản cần đổi trong SAD
 
-Mục này dành cho người viết bản vá SAD, sau khi Owner duyệt. Các đoạn gốc được đối chiếu với SAD bản 1.19. Bảng 5 liệt kê các chỗ. Cách đọc: cột "Điểm" là quyết định mà chỗ đó ghi lại.
+Mục này dành cho người viết bản vá SAD. Các đoạn gốc được đối chiếu với SAD bản 1.19. Bảng 5 liệt kê các chỗ. Cách đọc: cột "Điểm" là quyết định mà chỗ đó ghi lại.
 
 **Bảng 5 - Các chỗ của SAD cần sửa**
 

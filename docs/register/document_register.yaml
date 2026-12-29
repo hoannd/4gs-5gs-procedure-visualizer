@@ -187,13 +187,13 @@
   title: Bản nháp Topology Map
   document_class: Design
   id_state: Issued
-  document_status: Proposed
-  current_version: "0.1"
+  document_status: Approved
+  current_version: "1.0"
   owner: Platform Architect
-  location: docs/architecture/ADR-PSIM-032_Topology_Map_Draft_v0_1.md
+  location: docs/architecture/ADR-PSIM-032_Topology_Map_Draft_v1_0.md
   legacy: false
   reserved_on: 2026-12-29
-  issued_on: 2026-12-29
+  issued_on: 2026-12-30
 - id: TST-PSIM-004
   type: TST
   project: PSIM
