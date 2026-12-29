@@ -142,6 +142,18 @@
   legacy: false
   reserved_on: 2026-12-29
   issued_on: 2026-12-29
+- id: TST-PSIM-005
+  type: TST
+  project: PSIM
+  title: Báo cáo đọc trace lab của R1
+  document_class: Test
+  id_state: Reserved
+  document_status: Draft
+  current_version: "0.1"
+  owner: Platform Architect
+  location: docs/test/TST-PSIM-005_R1_Lab_Traces_Report_v0_1.md
+  legacy: false
+  reserved_on: 2026-12-29
 - id: REV-PSIM-001
   type: REV
   project: PSIM

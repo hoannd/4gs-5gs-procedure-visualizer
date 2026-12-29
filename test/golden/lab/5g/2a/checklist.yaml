@@ -1,0 +1,198 @@
+# Checklist of the trace, for the tests of the pipeline. See docs/test/TST-PSIM-005.
+# After a change, set status to draft again, until a person confirms the new
+# content.
+schema_version: 1
+trace: lab-5g-2a.pcapng
+status: draft
+prepared_by: Author Agent (Claude)
+confirmed_by: null
+confirmed_on: null
+frames: 936
+# "several": frames with two or more PDUs, and their number.
+protocols:
+  ngap:
+    count_field: ngap.procedureCode
+    frames: 17
+    pdus: 18
+    several: {"731": 2}
+  pfcp:
+    count_field: pfcp.msg_type
+    frames: 21
+    pdus: 21
+    several: {}
+  http2:
+    count_field: http2.type
+    frames: 476
+    pdus: 575
+    several:
+      {
+        "37": 2, "39": 2, "52": 2, "54": 2, "64": 2, "65": 2, "67": 2,
+        "69": 2, "70": 2, "121": 2, "123": 2, "134": 2, "135": 2, "137": 2,
+        "138": 2, "139": 2, "153": 2, "174": 2, "176": 2, "188": 2, "190": 2,
+        "199": 2, "206": 2, "209": 2, "248": 2, "290": 3, "300": 2, "302": 2,
+        "319": 2, "321": 2, "323": 2, "325": 2, "327": 2, "329": 2, "343": 2,
+        "353": 2, "355": 2, "363": 2, "372": 3, "374": 2, "378": 2, "398": 2,
+        "406": 2, "408": 2, "413": 2, "419": 2, "421": 2, "430": 2, "490": 2,
+        "491": 2, "496": 2, "537": 3, "546": 2, "547": 2, "548": 2, "549": 2,
+        "598": 2, "629": 2, "631": 2, "651": 3, "655": 2, "656": 2, "692": 2,
+        "701": 3, "703": 2, "710": 2, "736": 2, "738": 2, "750": 3, "767": 2,
+        "780": 3, "782": 2, "794": 2, "796": 2, "815": 2, "817": 2, "829": 2,
+        "833": 2, "834": 2, "857": 2, "859": 2, "863": 2, "867": 2, "868": 2,
+        "872": 2, "891": 2, "892": 2, "894": 2, "900": 2, "920": 2, "924": 2,
+        "926": 2
+      }
+# "step" is the step in SAD-PSIM-001, chapter D.4. A name before the step is the
+# name of the screen. The list has the order of the steps.
+procedure:
+  variant: 5g/2a
+  messages:
+    - step: s1
+      frame: 866
+      from: UE
+      to: AMF
+      message: Deregistration Request
+      fields:
+        nas-5gs.mm.message_type: ["0x45"]
+        nas-5gs.mm.switch_off: ["False"]
+    - step: s2
+      frame: 867
+      from: AMF
+      to: SMF
+      message: "Nsmf_PDUSession_ReleaseSMContext, request"
+      fields:
+        http2.type: ["1", "0"]
+        http2.streamid: ["5", "5"]
+        http2.headers.method: ["POST"]
+        http2.headers.path: ["/nsmf-pdusession/v1/sm-contexts/1/release"]
+    - step: s3
+      frame: 870
+      from: SMF
+      to: UPF
+      message: PFCP Session Deletion Request
+      fields:
+        pfcp.msg_type: ["54"]
+        pfcp.seid: ["0x0000000000000013"]
+        pfcp.seqno: ["6"]
+    - step: s3
+      frame: 871
+      from: UPF
+      to: SMF
+      message: PFCP Session Deletion Response
+      fields:
+        pfcp.msg_type: ["55"]
+        pfcp.seid: ["0x0000000000000040"]
+        pfcp.seqno: ["6"]
+        pfcp.cause: ["1"]
+    - step: s4
+      frame: 887
+      from: SMF
+      to: AMF
+      message: "Nsmf_PDUSession_ReleaseSMContext, response"
+      fields:
+        http2.type: ["1"]
+        http2.streamid: ["5"]
+        http2.headers.status: ["204"]
+    - step: s5
+      frame: 872
+      from: SMF
+      to: PCF
+      message: "Npcf_SMPolicyControl_Delete, request"
+      fields:
+        http2.type: ["1", "0"]
+        http2.streamid: ["3", "3"]
+        http2.headers.method: ["POST"]
+        http2.headers.path: ["/npcf-smpolicycontrol/v1/sm-policies/1/delete"]
+    - step: s5
+      frame: 877
+      from: PCF
+      to: SMF
+      message: "Npcf_SMPolicyControl_Delete, response"
+      fields:
+        http2.type: ["1"]
+        http2.streamid: ["3"]
+        http2.headers.status: ["204"]
+    - step: s6
+      frame: 879
+      from: SMF
+      to: UDM
+      message: "Nudm_SDM_Unsubscribe, request"
+      fields:
+        http2.type: ["1"]
+        http2.streamid: ["7"]
+        http2.headers.method: ["DELETE"]
+        http2.headers.path: ["/nudm-sdm/v2/imsi-001010000000001/sdm-subscriptions/3f5eaa1e-036b-41f2-bd6f-a3ad5c8ab760"]
+    - step: s6
+      frame: 880
+      from: UDM
+      to: SMF
+      message: "Nudm_SDM_Unsubscribe, response"
+      fields:
+        http2.type: ["1"]
+        http2.streamid: ["7"]
+        http2.headers.status: ["204"]
+    - step: s6
+      frame: 881
+      from: SMF
+      to: UDM
+      message: "Nudm_UECM_Deregistration, request"
+      fields:
+        http2.type: ["1"]
+        http2.streamid: ["9"]
+        http2.headers.method: ["DELETE"]
+        http2.headers.path: ["/nudm-uecm/v1/imsi-001010000000001/registrations/smf-registrations/1"]
+    - step: s6
+      frame: 886
+      from: UDM
+      to: SMF
+      message: "Nudm_UECM_Deregistration, response"
+      fields:
+        http2.type: ["1"]
+        http2.streamid: ["9"]
+        http2.headers.status: ["204"]
+    - step: s7
+      frame: 912
+      from: AMF
+      to: PCF
+      message: "Npcf_AMPolicyControl_Delete, request"
+      fields:
+        http2.type: ["1"]
+        http2.streamid: ["3"]
+        http2.headers.method: ["DELETE"]
+        http2.headers.path: ["/npcf-am-policy-control/v1/policies/1"]
+    - step: s7
+      frame: 913
+      from: PCF
+      to: AMF
+      message: "Npcf_AMPolicyControl_Delete, response"
+      fields:
+        http2.type: ["1"]
+        http2.streamid: ["3"]
+        http2.headers.status: ["204"]
+    - step: s8
+      frame: 915
+      from: AMF
+      to: UE
+      message: Deregistration Accept
+      fields:
+        nas-5gs.mm.message_type: ["0x46"]
+    - step: s9
+      frame: 916
+      from: AMF
+      to: gNB
+      message: UE Context Release Command
+      fields:
+        ngap.procedureCode: ["41"]
+        ngap.NGAP_PDU: ["0"]
+        ngap.AMF_UE_NGAP_ID: ["1"]
+        ngap.RAN_UE_NGAP_ID: ["1"]
+        ngap.nas: ["2"]
+    - step: s11
+      frame: 918
+      from: gNB
+      to: AMF
+      message: UE Context Release Complete
+      fields:
+        ngap.procedureCode: ["41"]
+        ngap.NGAP_PDU: ["1"]
+        ngap.AMF_UE_NGAP_ID: ["1"]
+        ngap.RAN_UE_NGAP_ID: ["1"]
