@@ -85,7 +85,7 @@ count_log() { "${compose[@]}" logs --no-color "${1%%:*}" 2>&1 | grep -c -- "${1#
 # has_log <service>:<pattern> [<number>]: more lines than this number.
 has_log() { (($(count_log "$1") > ${2:-0})); }
 has_address() { [[ "$("${compose[@]}" exec -T ue ip -4 addr show "$tun")" == *inet* ]]; }
-ue_ping() { "${compose[@]}" exec -T ue ping -I "$tun" -W 5 "$@"; }
+ue_ping() { "${compose[@]}" exec -T ue ping -W 5 -I "$tun" "$@"; }
 ue_command() { "${compose[@]}" exec -T ue nr-cli "$supi" --exec "$1"; }
 gnb_command() {
   # shellcheck disable=SC2016  # the shell in the container expands it
@@ -138,8 +138,15 @@ go_idle() {
 }
 
 request_service() {
+  # srsUE drops the packets that come while it connects. With the simulated
+  # radio of 4G that takes some seconds, so the packets come more slowly.
+  local options=(-c 4)
+  if [[ $gen == 4g ]]; then
+    sleep 3
+    options=(-c 6 -i 4 -W 30)
+  fi
   note "4a: ping from the idle UE"
-  ue_ping -c 4 "$dn" | tee -a "$LAB_OUT/ping_from_idle.txt"
+  ue_ping "${options[@]}" "$dn" | tee -a "$LAB_OUT/ping_from_idle.txt"
 }
 
 update_periodically() {
