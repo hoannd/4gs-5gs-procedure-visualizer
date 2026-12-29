@@ -96,7 +96,7 @@ Không giới hạn nào làm mất gói hay đổi nội dung gói. Chúng ch�
 
 ## 6. Hệ quả
 
-Khi được duyệt, bản vá SAD kế tiếp sửa mục C.2.2 theo Bảng 1 và Bảng 4, Bảng B4-2 (port `ForMergingCaptures` có thêm phép đọc dấu của gói), mục B.7.3 (`clock_offsets_ns`), và mục C.3.2 theo Bảng 4. Tóm lại, S1 nay gộp được nhiều điểm bắt với đồng hồ khác nhau. Mục 7 nêu phần còn lại của R1-05.
+Khi được duyệt, bản vá SAD chung của đợt 1 (dự kiến là 1.20) nhận các thay đổi ở Mục 8. R1-05 không mở pull request SAD riêng. Tóm lại, S1 nay gộp được nhiều điểm bắt với đồng hồ khác nhau. Mục 7 nêu phần còn lại của R1-05.
 
 ## 7. Bổ sung của R1-05b: mảnh IP và ngữ cảnh NAS
 
@@ -138,3 +138,55 @@ Theo Hình 2, mảnh đầu quyết định cho cả gói. Bảng 5 nêu kết q
 | Command gửi lại một lần, và một bản sao đến sau câu trả lời | Một ngữ cảnh |
 
 Theo Bảng 5, phép kiểm của R1-05b đạt. Còn hai giới hạn. Khi một message đã nêu hai định danh của cùng loại, ví dụ định danh cũ trong handover, Probe vẫn không đoán. Khi mạng gửi lại command với số thứ tự mới ngay sau khi UE đã trả lời, báo cáo vẫn có thể thừa một dòng; việc này hiếm.
+
+## 8. Văn bản cần đổi trong SAD
+
+Mục này dành cho người viết bản vá SAD. Nó nêu đúng chỗ và đúng chữ, để không phải suy ra từ Bảng 1 và Bảng 4. Tôi đã đối chiếu các đoạn gốc với SAD bản 1.18. Nếu bản vá xuất phát từ bản mới hơn, hãy tìm theo tên đoạn. Bảng 6 liệt kê các chỗ. Cách đọc: cột "Điểm" cho biết điểm nào phải được duyệt trước khi sửa chỗ đó.
+
+**Bảng 6 - Các chỗ của SAD cần sửa**
+
+| Mã | File của SAD | Chỗ sửa | Điểm |
+|---|---|---|---|
+| V-1 | `C01_Tong_quan_pipeline_va_nhan_trace.md` | C.2.2, đoạn "Lệch đồng hồ" | N-1 đến N-6 |
+| V-2 | `C01_Tong_quan_pipeline_va_nhan_trace.md` | C.2.2, đoạn "Lọc user plane" | N-7 |
+| V-3 | `C03a_Giai_ma_bao_mat_NAS.md` | C.3.2, đoạn sau Bảng C3-2 | N-8 |
+| V-4 | `C03a_Giai_ma_bao_mat_NAS.md` | C.3.2, đoạn "Ngữ cảnh bảo mật NAS" | N-9 |
+| V-5 | `B04_Kien_truc_ma_nguon.md` | Bảng B4-2, dòng `ForMergingCaptures` | N-1, N-3 |
+| V-6 | `B05_Mo_hinh_du_lieu_mien.md` | Cây thư mục, dòng `ingest-report.json` | N-5 |
+| V-7 | `B07_Hop_dong_API_va_dinh_dang.md` | Bảng B7-3, dòng "Tải trace" | N-6 |
+
+Theo Bảng 6, có bảy chỗ trong năm file. Hình C2-1, Bảng C1-2 và Bảng C3-2 giữ nguyên. Văn bản của từng chỗ như sau.
+
+**V-1.** Giữ ba câu đầu của đoạn, tới hết "...sau khi gộp." Thay phần còn lại của đoạn bằng:
+
+> Stage ước lượng độ lệch bằng các gói xuất hiện ở cả hai điểm: cùng địa chỉ, cùng `ip.id`, cùng số thứ tự của giao thức truyền tải. UDP không có số thứ tự, nên với UDP, stage dùng mã giao dịch của GTPv2-C và PFCP, đọc từ trường `txn` của adapter. Chỉ gói có đúng một lần ở mỗi điểm được dùng. Độ lệch thuộc về một điểm bắt, tính bằng nano giây; số dương nghĩa là đồng hồ chạy nhanh, và stage trừ số đó khỏi thời gian của mỗi gói. Giá trị ước lượng là trung vị của các hiệu thời gian; khi số gói là số chẵn, stage lấy trung vị thấp. Mốc là điểm bắt có tên đứng đầu theo thứ tự gộp, hoặc là các điểm mà Trace Custodian đã khai độ lệch. Hai điểm không có gói chung vẫn nối được qua điểm thứ ba. Giả định AS-08 coi độ lệch là hằng số trong một trace.
+>
+> **Khi không ước lượng được.** Stage không dừng. Nó giữ thời gian gốc và ghi nguồn `unknown` vào `ingest-report.json`. Trace Custodian nhập độ lệch bằng tay, qua `--clock-offset` của CLI, tính bằng giây, hoặc `clock_offsets_ns` của API. Giá trị khai luôn thắng giá trị ước lượng. Stage từ chối tên điểm bắt không có file và độ lệch trên 100 ngày. Các điểm này được chốt ở ADR-PSIM-024, điểm N-1 đến N-6.
+
+**V-2.** Thêm vào cuối đoạn "Lọc user plane":
+
+> Gói bị chia mảnh IP cần thêm một luật, vì chỉ mảnh đầu có header GTP-U. Bộ lọc chạy khi tshark không ghép mảnh, nên nó bỏ mảnh đầu của G-PDU. Sau đó stage bỏ mọi mảnh IPv4 hoặc IPv6 không nối liền được với một mảnh đầu đã giữ. Hệ quả: khi mảnh đầu của một gói signalling bị mất lúc bắt, các mảnh còn lại của gói đó cũng bị bỏ. Luật này được chốt ở ADR-PSIM-024, điểm N-7.
+
+**V-3.** Thêm vào cuối đoạn bắt đầu bằng "Theo Bảng C3-2, Probe gắn mỗi Security Mode Command":
+
+> Khi một frame có message của hai UE, Probe đọc cây của riêng frame đó và chia field theo từng message S1AP hoặc NGAP. Mỗi NAS thuộc về UE của message chứa nó. Luật này được chốt ở ADR-PSIM-024, điểm N-8.
+
+**V-4.** Thêm vào sau câu "Một ngữ cảnh bắt đầu ở một Security Mode Command và kéo dài tới Security Mode Command kế tiếp của cùng UE, hoặc tới cuối trace.":
+
+> Command gửi lại không mở ngữ cảnh mới. Một command là gửi lại khi nó có cùng thuật toán và cùng định danh bộ key với command trước, và chưa có message mã hoá nào sau command trước. Bản sao từ điểm bắt thứ hai cũng không mở ngữ cảnh mới; Probe nhận ra nó vì PDU giống từng byte. Luật này được chốt ở ADR-PSIM-024, điểm N-9.
+
+**V-5.** Thay cột mô tả của dòng `ForMergingCaptures` bằng:
+
+> Kiểm file tải lên, đọc dấu của từng gói để so đồng hồ, chỉnh thời gian, lọc user plane, gộp file, và đọc dãy gói để tính `trace_id`
+
+Cột công nghệ của dòng này thành "capinfos, tshark, editcap, mergecap". Số port ở Bảng B4-2 không đổi.
+
+**V-6.** Thay chú thích của dòng `ingest-report.json` bằng:
+
+> kết quả của S1: từng file gốc, số gói giữ lại, số gói bị cắt, độ lệch đồng hồ, nguồn của độ lệch và số gói chung
+
+**V-7.** Thêm vào cuối cột ghi chú của dòng "Tải trace":
+
+> ; `clock_offsets_ns` là trường tuỳ chọn, khai độ lệch đồng hồ của từng điểm bắt
+
+Tóm lại, bảy chỗ này chỉ ghi lại điều mã đang làm. Khi Owner đổi một điểm, văn bản của chỗ tương ứng ở Bảng 6 phải đổi theo trước khi vào SAD.
