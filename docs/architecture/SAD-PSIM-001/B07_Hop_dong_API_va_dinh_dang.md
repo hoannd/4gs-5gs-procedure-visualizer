@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Hợp đồng API và định dạng |
-| Version | 1.15 |
+| Version | 1.16 |
 | Status | Approved |
-| Date | 2026-12-28 |
+| Date | 2026-12-29 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -46,6 +46,7 @@
 | 1.13 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-013, T-1 | Platform Architect (Hoan) |
 | 1.14 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-013 | Platform Architect (Hoan) |
 | 1.15 | 2026-12-28 | Author Agent (Claude) | Mục B.7.2: ngoại lệ có hạn cho pack `raw` của trace lab | ADR-PSIM-014 | Platform Architect (Hoan) |
+| 1.16 | 2026-12-29 | Author Agent (Claude) | Bảng B7-5 và đoạn sau nó: giá trị khi vắng của `tab`, cách ghi `ie` | ADR-PSIM-015 | Platform Architect (Hoan) |
 
 ---
 ## B.7 Hợp đồng API và định dạng trao đổi
@@ -256,11 +257,18 @@ Bảng B7-5 nêu từng phần. Cách đọc: chỉ ba phần đầu trong đư�
 | `step` | Bước được chọn và cuộn tới, ví dụ `s2` | Không chọn bước nào |
 | `pack` | Evidence Pack đang xem | Pack mặc định của biến thể |
 | `msg` | Message đang mở trong popup, khi bước có nhiều message | Message chính của bước |
-| `tab` | Tab của popup: `decoded`, `hex` hoặc `spec` | `decoded` |
-| `ie` | Node của cây IE được chọn, ghi bằng đường đi trong cây | Không chọn node nào |
+| `tab` | Tab của popup: `decoded`, `hex` hoặc `spec` | Tab theo trạng thái của bước, ở Hình E4-4 |
+| `ie` | Node của cây IE được chọn, ghi bằng chỉ số của từng tầng, ví dụ `0.3.1` | Không chọn node nào |
 | `rev` | `content_rev` của scenario | Bản hiện hành |
 
 Theo Bảng B7-5, một link ngắn như `/s/4g/3a/main?step=s2` luôn mở bản mới nhất. Một link đầy đủ, có `pack` và `rev`, mở đúng thứ người gửi đã thấy. Giao diện cho người dùng chọn chép loại nào.
+
+Hai tham số của popup có thêm quy tắc, theo ADR-PSIM-015, điểm Y-1 và Y-8:
+
+- **`step`.** Khi bước là một message, chỉ `step` là đủ để popup mở. Tham số `tab` chỉ chọn tab.
+- **`ie`.** Mỗi số là thứ tự của node trong tầng của nó, tính từ 0. Nhóm "Tầng dưới" của mục E.4.2 được ghi là `c`. Đường này bền trong một pack, vì pack không bao giờ đổi. Khi người xem đổi sang bước khác, `ie` bị bỏ.
+
+Vì vậy, một link có `ie` nên có cả `pack`: khi pack mặc định đổi, cùng một đường có thể chỉ tới một node khác.
 
 Deep link chỉ bền khi các định danh bên trong bền. Bảng B7-6 nêu điều gì bảo đảm từng định danh, và giao diện làm gì khi một định danh không còn. Cách đọc: cột cuối là hành vi mà mục E.1.2 phải hiện thực.
 

@@ -3,17 +3,17 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-015 |
-| Version | 0.1 |
-| Status | Proposed |
-| Date | 2026-12-28 |
+| Version | 1.0 |
+| Status | Approved |
+| Date | 2026-12-29 |
 | Work package | R0-14 (`PSIM-23`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
-| Bản vá của SAD | Bản kế tiếp sau SAD-PSIM-001 bản 1.15, chỉ sau khi Owner duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả tám điểm ngày 2026-12-29 |
+| Bản vá của SAD | SAD-PSIM-001 bản 1.16 |
 
 ## 1. Bối cảnh
 
-R0-14 làm popup cơ bản theo mục E.4.1 đến E.4.3 của SAD-PSIM-001 bản 1.14: tab Decoded có cây IE, tab Hex có byte, tab Spec có cấu trúc theo spec. Khi viết mã, có tám điểm mà SAD để ngỏ, hoặc hai chỗ của SAD nói khác nhau. Tài liệu này ghi tám điểm đó để Owner duyệt hoặc đổi. Chưa điểm nào được coi là đã chốt.
+R0-14 làm popup cơ bản theo mục E.4.1 đến E.4.3 của SAD-PSIM-001 bản 1.14: tab Decoded có cây IE, tab Hex có byte, tab Spec có cấu trúc theo spec. Khi viết mã, có tám điểm mà SAD để ngỏ, hoặc hai chỗ của SAD nói khác nhau. Tài liệu này ghi tám điểm đó. Owner đã duyệt cả tám điểm ngày 2026-12-29.
 
 Cách tìm ra: tôi viết mã theo chữ của SAD, rồi mở popup cho cả mười hai message có gói của hai Evidence Pack 3a, năm của 4G và bảy của 5GS. Mỗi chỗ phải chọn thành một điểm ở đây.
 
@@ -38,9 +38,9 @@ Hình 1 cho thấy Message Detail và Spec Entry đi hai đường riêng. Vì v
 
 ## 2. Quyết định
 
-Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" là chữ của bản 1.14; cột "Mã đang làm" là điều cần duyệt; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" là chữ của bản 1.14; cột "Mã đang làm" là điều đã duyệt; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Tám điểm cần duyệt**
+**Bảng 1 - Tám điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
@@ -53,7 +53,7 @@ Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" là chữ của bản
 | Y-7 | Mục E.4.2: body JSON có thêm dạng văn bản | Chưa làm. Web không được chứa tên giao thức, và Message Detail chưa cho biết khối byte nào là JSON. Đề xuất thêm dấu này vào lược đồ khi làm R1-19 | Phải đổi lược đồ |
 | Y-8 | Bảng B7-5: `ie` là đường đi trong cây. Không nói cách ghi | Ghi chỉ số của từng tầng, ví dụ `0.3.1`. Nhóm "Tầng dưới" là `c`. Đường này bền, vì pack không bao giờ đổi. Đổi bước thì `ie` bị bỏ | Khó hơn khi link đã được gửi đi |
 
-Theo Bảng 1, hai điểm đáng đọc kỹ là Y-1 và Y-3. Y-1 chọn một trong hai câu trái nhau của SAD. Y-3 nói phần nào của popup chưa có dữ liệu. Y-8 nên được chốt sớm, vì link đã gửi đi thì khó đổi.
+Theo Bảng 1, hai điểm đáng đọc kỹ là Y-1 và Y-3. Y-1 chọn một trong hai câu trái nhau của SAD. Y-3 nói phần nào của popup chưa có dữ liệu. Y-8 cần giữ ổn định, vì link đã gửi đi thì khó đổi.
 
 ## 3. Y-4 và Y-5 trên trace thật
 
@@ -99,6 +99,6 @@ Hiện nay, người xem chép byte bằng cách bôi chọn chữ. Vì chỉ c�
 
 ## 6. Hệ quả
 
-Khi Owner duyệt, SAD được vá ở năm part: B07 (tham số `ie` và `tab`), E01 (khi nào popup mở, tiêu điểm), E03 (phím Escape), E04 (Y-3 đến Y-7) và G04 (phạm vi của P5, vì Y-7). Trước lúc đó, SAD giữ nguyên.
+SAD 1.16 đã nhận tám điểm này ở năm part: B07 (tham số `ie` và `tab`), E01 (khi nào popup mở, tiêu điểm), E03 (phím Escape), E04 (Y-3 đến Y-7) và G04 (phạm vi của P5, vì Y-7).
 
 Popup thêm một thư viện: TanStack Virtual, đã có tên trong Hình B6-1 của SAD. Mã JavaScript của Viewer là 144 KB sau nén, trên ngân sách 250 KB.

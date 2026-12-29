@@ -7,7 +7,7 @@
   document_class: Design
   id_state: Issued
   document_status: Approved
-  current_version: "1.15"
+  current_version: "1.16"
   owner: Platform Architect
   location: docs/architecture/SAD-PSIM-001/
   parts: 50
@@ -278,10 +278,10 @@
   title: Popup ba tab của một message
   document_class: Design
   id_state: Issued
-  document_status: Proposed
-  current_version: "0.1"
+  document_status: Approved
+  current_version: "1.0"
   owner: Platform Architect
-  location: docs/architecture/ADR-PSIM-015_Message_Popup_v0_1.md
+  location: docs/architecture/ADR-PSIM-015_Message_Popup_v1_0.md
   legacy: false
   reserved_on: 2026-12-28
   issued_on: 2026-12-28
