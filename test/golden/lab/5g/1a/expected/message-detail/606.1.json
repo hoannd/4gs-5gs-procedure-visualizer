@@ -1,0 +1,328 @@
+{
+ "schema_version": 1,
+ "key": "606.1",
+ "parent": "606.0",
+ "frame": {
+  "number": 606,
+  "ts": 1798536638781615317,
+  "len": 130,
+  "cap_len": 130,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "nas-5gs",
+  "msg_type": "nas-5gs.AuthenticationRequest",
+  "msg_name": "Authentication Request",
+  "interface": "N1",
+  "src_node": "AMF",
+  "dst_node": "ue",
+  "src": "10.50.0.5:38412",
+  "dst": "10.50.0.30:53530"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 130,
+   "bytes": "lkUblx46DnzNoBUoCABFAgB0+GVAAECELRgKMgAFCjIAHpYM0RrZB/S8AAAAAAADAFI8Div9AAEAAAAAADwABEA+AAADAAoAAgABAFUAAgABACYAKyp+AFYAAgAAIcWL1t+FHsRjtP1F7pzJOrsgEB9UaFR7P4AAF7TRSeUhMz0AAA=="
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 86,
+  "length": 42
+ },
+ "carrier": [
+  {
+   "label": "Frame 606: Packet, 130 bytes on wire (1040 bits), 130 bytes captured (1040 bits) on interface br-lab5g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 130,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: 0e:7c:cd:a0:15:28 (0e:7c:cd:a0:15:28), Dst: 96:45:1b:97:1e:3a (96:45:1b:97:1e:3a)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.50.0.5, Dst: 10.50.0.30",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Stream Control Transmission Protocol, Src Port: 38412 (38412), Dst Port: 53530 (53530)",
+   "field": "sctp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 28,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "Non-Access-Stratum 5GS (NAS)PDU",
+   "field": "nas-5gs",
+   "kind": "proto",
+   "source": 0,
+   "offset": 86,
+   "length": 42,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "Plain NAS 5GS Message",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 86,
+     "length": 42,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Extended protocol discriminator: 5G mobility management messages (126)",
+       "field": "nas-5gs.epd",
+       "kind": "field",
+       "source": 0,
+       "offset": 86,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0000 .... = Spare Half Octet: 0",
+       "field": "nas-5gs.spare_half_octet",
+       "kind": "field",
+       "source": 0,
+       "offset": 87,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0000 = Security header type: Plain NAS message, not security protected (0)",
+       "field": "nas-5gs.security_header_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 87,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Message type: Authentication request (0x56)",
+       "field": "nas-5gs.mm.message_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 88,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0000 .... = Spare Half Octet: 0",
+       "field": "nas-5gs.spare_half_octet",
+       "kind": "field",
+       "source": 0,
+       "offset": 89,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "NAS key set identifier - ngKSI",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 89,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": ".... 0... = Type of security context flag (TSC): Native security context (for KSIAMF)",
+         "field": "nas-5gs.mm.tsc",
+         "kind": "field",
+         "source": 0,
+         "offset": 89,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .000 = NAS key set identifier: 0",
+         "field": "nas-5gs.mm.nas_key_set_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 89,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "ABBA",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 90,
+       "length": 3,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Length: 2",
+         "field": "gsm_a.len",
+         "kind": "field",
+         "source": 0,
+         "offset": 90,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "ABBA Contents: 0000",
+         "field": "nas-5gs.mm.abba_contents",
+         "kind": "field",
+         "source": 0,
+         "offset": 91,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Authentication Parameter RAND - 5G authentication challenge",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 93,
+       "length": 17,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Element ID: 0x21",
+         "field": "gsm_a.dtap.elem_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 93,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "RAND value: c58bd6df851ec463b4fd45ee9cc93abb",
+         "field": "gsm_a.dtap.rand",
+         "kind": "field",
+         "source": 0,
+         "offset": 94,
+         "length": 16,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Authentication Parameter AUTN (UMTS and EPS authentication challenge) - 5G authentication challenge",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 110,
+       "length": 18,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Element ID: 0x20",
+         "field": "gsm_a.dtap.elem_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 110,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Length: 16",
+         "field": "gsm_a.len",
+         "kind": "field",
+         "source": 0,
+         "offset": 111,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "AUTN value: 1f5468547b3f800017b4d149e521333d",
+         "field": "gsm_a.dtap.autn",
+         "kind": "field",
+         "source": 0,
+         "offset": 112,
+         "length": 16,
+         "quality": "ok",
+         "spec_ie": null,
+         "children": [
+          {
+           "label": "SQN xor AK: 1f5468547b3f",
+           "field": "gsm_a.dtap.autn.sqn_xor_ak",
+           "kind": "field",
+           "source": 0,
+           "offset": 112,
+           "length": 6,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "AMF: 8000",
+           "field": "gsm_a.dtap.autn.amf",
+           "kind": "field",
+           "source": 0,
+           "offset": 118,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "MAC: 17b4d149e521333d",
+           "field": "gsm_a.dtap.autn.mac",
+           "kind": "field",
+           "source": 0,
+           "offset": 120,
+           "length": 8,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

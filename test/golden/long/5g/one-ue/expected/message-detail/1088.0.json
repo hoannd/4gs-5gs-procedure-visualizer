@@ -1,0 +1,225 @@
+{
+ "schema_version": 1,
+ "key": "1088.0",
+ "parent": null,
+ "frame": {
+  "number": 1088,
+  "ts": 1798537664649259757,
+  "len": 58,
+  "cap_len": 58,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "pfcp",
+  "msg_type": "pfcp.SessionDeletionRequest",
+  "msg_name": "PFCP Session Deletion Request",
+  "interface": "N4",
+  "src_node": "SMF",
+  "dst_node": "UPF",
+  "src": "10.50.0.4:8805",
+  "dst": "10.50.0.7:8805"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 58,
+   "bytes": "grcgVrGRdmH27ajkCABFAAAs1a5AAEARUKQKMgAECjIAByJlImUAGBSYITYADAAAAAAAAAAtAAASAA=="
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 42,
+  "length": 16
+ },
+ "carrier": [
+  {
+   "label": "Frame 1088: Packet, 58 bytes on wire (464 bits), 58 bytes captured (464 bits) on interface br-lab5g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 58,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: 76:61:f6:ed:a8:e4 (76:61:f6:ed:a8:e4), Dst: 82:b7:20:56:b1:91 (82:b7:20:56:b1:91)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.50.0.4, Dst: 10.50.0.7",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "User Datagram Protocol, Src Port: 8805, Dst Port: 8805",
+   "field": "udp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 8,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "Packet Forwarding Control Protocol",
+   "field": "pfcp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 42,
+   "length": 16,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "Flags: 0x21, SEID (S)",
+     "field": "pfcp.flags",
+     "kind": "field",
+     "source": 0,
+     "offset": 42,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "001. .... = Version: 1",
+       "field": "pfcp.version",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "...0 .... = Spare: 0",
+       "field": "pfcp.spare_b4",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0... = Spare: 0",
+       "field": "pfcp.spare_b3",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .0.. = Follow On (FO): False",
+       "field": "pfcp.fo_flag",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ..0. = Message Priority (MP): False",
+       "field": "pfcp.mp_flag",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ...1 = SEID (S): True",
+       "field": "pfcp.s",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "Message Type: PFCP Session Deletion Request (54)",
+     "field": "pfcp.msg_type",
+     "kind": "field",
+     "source": 0,
+     "offset": 43,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Length: 12",
+     "field": "pfcp.length",
+     "kind": "field",
+     "source": 0,
+     "offset": 44,
+     "length": 2,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "SEID: 0x000000000000002d",
+     "field": "pfcp.seid",
+     "kind": "field",
+     "source": 0,
+     "offset": 46,
+     "length": 8,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Sequence Number: 18",
+     "field": "pfcp.seqno",
+     "kind": "field",
+     "source": 0,
+     "offset": 54,
+     "length": 3,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Spare: 0",
+     "field": "pfcp.spare_oct",
+     "kind": "field",
+     "source": 0,
+     "offset": 57,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Response In: 1089",
+     "field": "pfcp.response_in",
+     "kind": "generated",
+     "quality": "ok",
+     "spec_ie": null
+    }
+   ]
+  }
+ ]
+}
