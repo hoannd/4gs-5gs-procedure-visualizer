@@ -1,10 +1,10 @@
 # Protocol adapter of the service-based interface: HTTP/2 with JSON
 # (SAD-PSIM-001, C.5.3 and C.5.4). Each field name is one of annex Z.1.
 #
-# `make spec-generate` finds the method and the path of each operation in the
-# OpenAPI files of 3GPP, and makes its Spec Entries (SAD, D.5.4). The names
-# are those of a person. The table has the operations of table Z3-6 and those
-# of the lab trace; the work package R1-08c completes it.
+# Nobody has compared the names and the paths of `operations` with the OpenAPI
+# files of 3GPP yet. The work package that generates the table does that
+# (SAD, D.5.4). Until then the table has the operations of table Z3-6 and
+# those of the lab trace.
 adapter: sbi
 transport: tcp
 detect: http2
