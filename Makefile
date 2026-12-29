@@ -146,6 +146,29 @@ lab-evidence: ## Publish the packs of the lab traces, option APPROVED_BY=<name>
 	  --content-rev "$$(basename $(LAB_DATA_DIR)/publish/scenario/*)"
 	$(MAKE) web-pointers WEB_CONTENT=content WEB_DATA_DIR=$(LAB_DATA_DIR)
 
+# The labels say what each trace really has, and the report compares it with
+# the stages S1 to S7 (SAD-PSIM-001, table G3-5). The results stay in
+# .data/accuracy/, one directory for each run.
+#   ARGS="--require detection"  fails when a target of the group is missed.
+#   RESULTS=<directory>         compares results that exist, without Docker.
+RESULTS ?=
+ACCURACY := tools/evidence/measure_accuracy.py
+.PHONY: accuracy
+accuracy: ## Compare the pipeline with the labels of the traces, option RESULTS=<directory>
+ifneq ($(RESULTS),)
+	@$(UV_RUN) python $(ACCURACY) --results "$(RESULTS)" $(ARGS)
+else
+	mkdir -p .data/accuracy; \
+	data_dir=$$(mktemp -d .data/accuracy/XXXXXX); \
+	$(MAKE) content-build CONTENT=content PSIM_DATA_DIR="$$data_dir"; \
+	PSIM_WORKER_IMAGE=$(WORKER_DEV_IMAGE) PSIM_IMAGE=$(WORKER_DEV_IMAGE) \
+	  tools/database/run_with_database.sh bash -c \
+	  'PSIM_DATABASE_URL="$$PSIM_TEST_DATABASE_URL" exec "$$@"' bash \
+	  tools/worker/run_in_worker.sh \
+	  python3 $(ACCURACY) --data-dir "$$data_dir" \
+	  --content-rev "$$(basename "$$data_dir"/publish/scenario/*)" $(ARGS)
+endif
+
 .PHONY: web-pointers
 web-pointers:
 	$(BUILD_SITE)
