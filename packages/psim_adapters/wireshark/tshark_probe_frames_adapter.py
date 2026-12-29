@@ -44,9 +44,12 @@ _FALSE: Final = "False"
 class TsharkProbeFramesAdapter:
     """Adapter of ForDecodingProbeFrames."""
 
-    def decode(self, trace: Path, rules: ProbeRules) -> Iterator[ProbeFrame]:
+    def decode(
+        self, trace: Path, rules: ProbeRules, more_fields: Sequence[str] = ()
+    ) -> Iterator[ProbeFrame]:
         """Return the frames that have a port number, in their order."""
-        fields = tuple(dict.fromkeys((*_FIELDS, *rules.list_fields())))
+        wanted = tuple(dict.fromkeys((*rules.list_fields(), *more_fields)))
+        fields = tuple(dict.fromkeys((*_FIELDS, *wanted)))
         options = [
             item
             for name, value in rules.preferences.items()
@@ -57,7 +60,7 @@ class TsharkProbeFramesAdapter:
         # when the first one has found all frames for it.
         with TemporaryFile("w+", encoding="utf-8") as rows:
             for row in read_field_rows(trace, fields, options):
-                frame = _parse_frame(row, rules)
+                frame = _parse_frame(row, wanted)
                 if frame is None:
                     continue
                 if _needs_messages(row, rules):
@@ -71,7 +74,7 @@ class TsharkProbeFramesAdapter:
             )
             for line in rows:
                 row = {k: tuple(v) for k, v in json.loads(line).items()}
-                frame = _parse_frame(row, rules)
+                frame = _parse_frame(row, wanted)
                 if frame is not None:
                     yield replace(frame, messages=trees.get(frame.number, ()))
 
@@ -126,7 +129,7 @@ def _collect_values(
     return values
 
 
-def _parse_frame(row: FieldRow, rules: ProbeRules) -> ProbeFrame | None:
+def _parse_frame(row: FieldRow, wanted: Sequence[str]) -> ProbeFrame | None:
     """Return the frame, or None when it has no port of its own."""
     # tshark shows the layers as one text, such as `eth:ethertype:ip:udp`.
     layers = row.get(_PROTOCOLS, ("",))[0].split(":")
@@ -150,7 +153,7 @@ def _parse_frame(row: FieldRow, rules: ProbeRules) -> ProbeFrame | None:
         is_opening=is_opening,
         has_payload=has_payload,
         is_decoded=bool(set(layers[position + 1 :]) - {_UNKNOWN_DATA}),
-        fields={name: row[name] for name in rules.list_fields() if name in row},
+        fields={name: row[name] for name in wanted if name in row},
     )
 
 

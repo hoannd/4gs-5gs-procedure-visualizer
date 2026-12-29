@@ -5,6 +5,7 @@ import pytest
 from psim_core.decoding.usecases.probe_trace_use_case import ProbeTraceUseCase
 from psim_core.model.artifact_paths import get_probe_report_path
 from psim_core.model.errors import NotFoundError
+from psim_core.model.node_type_rules import NodeTypeRules
 from psim_core.model.probe_rules import ProbeRules
 from psim_core.model.stage_inputs import ProbeInputs
 from psim_core.model.trace_reports import ProbeReport
@@ -13,7 +14,7 @@ from psim_core.test.fake_artifacts_adapter import FakeArtifactsAdapter
 from psim_core.test.fake_probe_frames_adapter import FakeProbeFramesAdapter
 from psim_core.test.fake_traces_adapter import FakeTracesAdapter
 from psim_core.test.pipeline_samples import INPUTS
-from psim_core.test.probe_samples import RULES, build_frame
+from psim_core.test.probe_samples import NODE_RULES, RULES, build_frame
 
 MERGED = Path("merged.pcapng")
 
@@ -28,12 +29,17 @@ class _World:
         self.traces = FakeTracesAdapter()
         self.artifacts = FakeArtifactsAdapter(directory)
 
-    def build(self, rules: ProbeRules = RULES) -> ProbeTraceUseCase:
+    def build(
+        self,
+        rules: ProbeRules = RULES,
+        node_rules: NodeTypeRules = NODE_RULES,
+    ) -> ProbeTraceUseCase:
         return ProbeTraceUseCase(
             self.decoder,
             self.traces,
             self.artifacts,
             rules,
+            node_rules,
             INPUTS.tools.wireshark,
         )
 
@@ -76,7 +82,28 @@ def test_given_other_rules_when_probed_then_second_report(
     second = world.build(rules).execute(TRACE_ID)
 
     assert second.identifier != first.identifier
-    assert len(world.artifacts.files) == 2
+    assert len(world.artifacts.files) == 4
+
+
+def test_given_other_node_rules_when_probed_then_only_second_draft(
+    world: _World,
+) -> None:
+    first = world.build().execute(TRACE_ID)
+    rules = NODE_RULES.model_copy(update={"messages": ()})
+    use_case = world.build(node_rules=rules)
+
+    second = use_case.execute(TRACE_ID)
+
+    assert second == (first.identifier, False)
+    assert len(world.artifacts.files) == 3
+    draft = use_case.retrieve_draft(TRACE_ID, second.identifier)
+    assert draft.inputs.rules_rev == rules.compute_rev()
+    assert [node.address for node in draft.nodes] == ["192.0.2.1", "192.0.2.2"]
+
+
+def test_given_no_run_when_draft_is_asked_then_not_found(world: _World) -> None:
+    with pytest.raises(NotFoundError):
+        world.build().retrieve_draft(TRACE_ID, "0123456789ab")
 
 
 def test_given_unknown_trace_when_probed_then_not_found(

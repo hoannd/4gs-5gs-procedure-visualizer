@@ -1,0 +1,133 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: ngap.HandoverRequired
+protocol: ngap
+name: HANDOVER REQUIRED
+release: Rel-19
+direction: NG-RAN node to AMF
+source: {doc: TS 38.413, version: 19.4.0, clause: 9.2.3.1, kind: asn1, file: asn1/38413-j40.asn}
+ies:
+  - {id: AMF-UE-NGAP-ID, name: AMF UE NGAP ID, presence: M, type: AMF-UE-NGAP-ID, ref: 9.3.3.1, attrs: {ie_id: 10, criticality: reject}}
+  - {id: RAN-UE-NGAP-ID, name: RAN UE NGAP ID, presence: M, type: RAN-UE-NGAP-ID, ref: 9.3.3.2, attrs: {ie_id: 85, criticality: reject}}
+  - {id: HandoverType, name: Handover Type, presence: M, type: HandoverType, ref: 9.3.1.22, attrs: {ie_id: 29, criticality: reject}}
+  - id: Cause
+    name: Cause
+    presence: M
+    type: Cause
+    ref: 9.3.1.2
+    attrs: {ie_id: 15, criticality: ignore}
+    children:
+      - {id: radioNetwork, name: radioNetwork, presence: C, type: CauseRadioNetwork, condition: CHOICE in Cause}
+      - {id: transport, name: transport, presence: C, type: CauseTransport, condition: CHOICE in Cause}
+      - {id: nas, name: nas, presence: C, type: CauseNas, condition: CHOICE in Cause}
+      - {id: protocol, name: protocol, presence: C, type: CauseProtocol, condition: CHOICE in Cause}
+      - {id: misc, name: misc, presence: C, type: CauseMisc, condition: CHOICE in Cause}
+  - id: TargetID
+    name: Target ID
+    presence: M
+    type: TargetID
+    ref: 9.3.1.25
+    attrs: {ie_id: 105, criticality: reject}
+    children:
+      - id: targetRANNodeID
+        name: targetRANNodeID
+        presence: C
+        type: TargetRANNodeID
+        condition: CHOICE in TargetID
+        children:
+          - id: globalRANNodeID
+            name: Global RAN Node ID
+            presence: M
+            type: GlobalRANNodeID
+            ref: 9.3.1.5
+            children:
+              - {id: globalGNB-ID, name: Global gNB ID, presence: C, type: GlobalGNB-ID, ref: 9.3.1.6, condition: CHOICE in GlobalRANNodeID}
+              - {id: globalNgENB-ID, name: Global ng-eNB ID, presence: C, type: GlobalNgENB-ID, ref: 9.3.1.8, condition: CHOICE in GlobalRANNodeID}
+              - {id: globalN3IWF-ID, name: Global N3IWF ID, presence: C, type: GlobalN3IWF-ID, ref: 9.3.1.57, condition: CHOICE in GlobalRANNodeID}
+              - {id: choice-Extensions, name: choice-Extensions, presence: C, type: ProtocolIE-SingleContainer, condition: CHOICE in GlobalRANNodeID}
+          - id: selectedTAI
+            name: selectedTAI
+            presence: M
+            type: TAI
+            ref: 9.3.3.11
+            children:
+              - {id: pLMNIdentity, name: PLMN Identity, presence: M, type: PLMNIdentity, ref: 9.3.3.5}
+              - {id: tAC, name: TAC, presence: M, type: TAC, ref: 9.3.3.10}
+          - id: iE-Extensions
+            name: iE-Extensions
+            presence: O
+            type: ProtocolExtensionContainer
+            children:
+              - {id: Selected-Target-SNPN-Identity, name: Selected-Target-SNPN-Identity, presence: O, type: NID, ref: 9.3.3.42, attrs: {ie_id: 369, criticality: reject}}
+      - id: targeteNB-ID
+        name: targeteNB-ID
+        presence: C
+        type: TargeteNB-ID
+        condition: CHOICE in TargetID
+        children:
+          - id: globalENB-ID
+            name: Global eNB ID
+            presence: M
+            type: GlobalNgENB-ID
+            ref: 9.3.1.8
+            children:
+              - {id: pLMNIdentity, name: PLMN Identity, presence: M, type: PLMNIdentity, ref: 9.3.3.5}
+              - {id: ngENB-ID, name: ngENB-ID, presence: M, type: NgENB-ID}
+          - id: selected-EPS-TAI
+            name: selected-EPS-TAI
+            presence: M
+            type: EPS-TAI
+            ref: 9.3.3.17
+            children:
+              - {id: pLMNIdentity, name: PLMN Identity, presence: M, type: PLMNIdentity, ref: 9.3.3.5}
+              - {id: ePS-TAC, name: EPS TAC, presence: M, type: EPS-TAC, ref: 9.3.3.16}
+      - id: choice-Extensions
+        name: choice-Extensions
+        presence: C
+        type: ProtocolIE-SingleContainer
+        condition: CHOICE in TargetID
+        children:
+          - id: TargetRNC-ID
+            name: TargetRNC-ID
+            presence: C
+            type: TargetRNC-ID
+            condition: one IE of choice-Extensions
+            attrs: {ie_id: 178, criticality: reject}
+            children:
+              - {id: lAI, name: LAI, presence: M, type: LAI, ref: 9.3.3.30}
+              - {id: rNC-ID, name: RNC-ID, presence: M, type: RNC-ID, ref: 9.3.1.123}
+              - {id: extendedRNC-ID, name: Extended RNC-ID, presence: O, type: ExtendedRNC-ID, ref: 9.3.1.124}
+          - id: TargetHomeENB-ID
+            name: TargetHomeENB-ID
+            presence: C
+            type: TargetHomeENB-ID
+            condition: one IE of choice-Extensions
+            attrs: {ie_id: 364, criticality: reject}
+            children:
+              - {id: pLMNidentity, name: PLMN Identity, presence: M, type: PLMNIdentity, ref: 9.3.3.5}
+              - {id: homeENB-ID, name: homeENB-ID, presence: M, type: BIT STRING}
+              - {id: selected-EPS-TAI, name: selected-EPS-TAI, presence: M, type: EPS-TAI, ref: 9.3.3.17}
+  - {id: DirectForwardingPathAvailability, name: Direct Forwarding Path Availability, presence: O, type: DirectForwardingPathAvailability, ref: 9.3.1.64, attrs: {ie_id: 22, criticality: ignore}}
+  - id: PDUSessionResourceListHORqd
+    name: PDUSessionResourceListHORqd
+    presence: M
+    type: PDUSessionResourceListHORqd
+    attrs: {ie_id: 61, criticality: reject}
+    children:
+      - id: PDUSessionResourceItemHORqd
+        name: PDUSessionResourceItemHORqd
+        presence: M
+        type: PDUSessionResourceItemHORqd
+        children:
+          - {id: pDUSessionID, name: PDU Session ID, presence: M, type: PDUSessionID, ref: 9.3.1.50}
+          - id: handoverRequiredTransfer
+            name: Handover Required Transfer
+            presence: M
+            type: OCTET STRING
+            ref: 9.3.4.14
+            attrs: {contains: HandoverRequiredTransfer}
+            children:
+              - {id: directForwardingPathAvailability, name: Direct Forwarding Path Availability, presence: O, type: DirectForwardingPathAvailability, ref: 9.3.1.64}
+  - {id: SourceToTarget-TransparentContainer, name: Source to Target Transparent Container, presence: M, type: SourceToTarget-TransparentContainer, ref: 9.3.1.20, attrs: {ie_id: 101, criticality: reject}}
+generated: {tool_rev: asn1-1 pycrate-0.8.1, at: '2026-12-29T00:00:00Z', reviewed: false}

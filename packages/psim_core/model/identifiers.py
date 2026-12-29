@@ -78,7 +78,17 @@ def compute_trace_id(frames: Iterable[CapturedFrame]) -> str:
 
 
 def compute_json_rev(value: JsonValue) -> str:
-    """Return 12 hex digits of the canonical JSON of a value (RFC 8785).
+    """Return 12 hex digits of the canonical JSON of a value.
+
+    Raises:
+        CanonicalJSONError: The value has no canonical form.
+    """
+    data = encode_canonical_json(value)
+    return hashlib.sha256(data).hexdigest()[:_REV_LENGTH]
+
+
+def encode_canonical_json(value: JsonValue) -> bytes:
+    """Return the canonical JSON of a value (RFC 8785).
 
     Raises:
         CanonicalJSONError: The value has a float, a large integer or a key
@@ -89,10 +99,9 @@ def compute_json_rev(value: JsonValue) -> str:
         value, sort_keys=True, separators=(",", ":"), ensure_ascii=False
     )
     try:
-        data = text.encode("utf-8")
+        return text.encode("utf-8")
     except UnicodeEncodeError as err:
         raise CanonicalJSONError("a text is not valid Unicode") from err
-    return hashlib.sha256(data).hexdigest()[:_REV_LENGTH]
 
 
 def _check_canonical(value: JsonValue) -> None:

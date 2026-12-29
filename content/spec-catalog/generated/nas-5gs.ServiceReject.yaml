@@ -1,0 +1,27 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: nas-5gs.ServiceReject
+protocol: nas-5gs
+name: Service reject
+release: Rel-19
+direction: network to UE
+source: {doc: TS 24.501, version: 19.9.0, clause: 8.2.18, kind: ie_table, file: docs/24501-j90.docx}
+ies:
+  - {id: Extended-protocol-discriminator, name: Extended protocol discriminator, presence: M, type: Extended protocol discriminator, ref: '9.2', attrs: {format: V, length: '1'}}
+  - {id: Security-header-type, name: Security header type, presence: M, type: Security header type, ref: '9.3', attrs: {format: V, length: 1/2}}
+  - {id: Spare-half-octet, name: Spare half octet, presence: M, type: Spare half octet, ref: '9.5', attrs: {format: V, length: 1/2}}
+  - {id: Service-reject-message-identity, name: Service reject message identity, presence: M, type: Message type, ref: '9.7', attrs: {format: V, length: '1'}}
+  - {id: 5GMM-cause, name: 5GMM cause, presence: M, type: 5GMM cause, ref: 9.11.3.2, attrs: {format: V, length: '1'}}
+  - {id: PDU-session-status, name: PDU session status, presence: O, type: PDU session status, ref: 9.11.3.44, attrs: {iei: '50', format: TLV, length: 4-34}}
+  - {id: T3346-value, name: T3346 value, presence: O, type: GPRS timer 2, ref: 9.11.2.4, attrs: {iei: 5F, format: TLV, length: '3'}}
+  - {id: EAP-message, name: EAP message, presence: O, type: EAP message, ref: 9.11.2.2, attrs: {iei: '78', format: TLV-E, length: 7-1503}}
+  - {id: T3448-value, name: T3448 value, presence: O, type: GPRS timer 2, ref: 9.11.2.4, attrs: {iei: 6B, format: TLV, length: '3'}}
+  - {id: CAG-information-list, name: CAG information list, presence: O, type: CAG information list, ref: 9.11.3.18A, attrs: {iei: '75', format: TLV-E, length: 3-n}}
+  - {id: Disaster-return-wait-range, name: Disaster return wait range, presence: O, type: Registration wait range, ref: 9.11.3.84, attrs: {iei: 2C, format: TLV, length: '4'}}
+  - {id: Extended-CAG-information-list, name: Extended CAG information list, presence: O, type: Extended CAG information list, ref: 9.11.3.86, attrs: {iei: '71', format: TLV-E, length: 3-n}}
+  - {id: Lower-bound-timer-value, name: Lower bound timer value, presence: O, type: GPRS timer 3, ref: 9.11.2.5, attrs: {iei: 3A, format: TLV, length: '3'}}
+  - {id: Forbidden-TAI-s-for-the-list-of-5GS-forbidden-tracking-areas-for-roaming, name: Forbidden TAI(s) for the list of "5GS forbidden tracking areas for roaming", presence: O, type: 5GS tracking area identity list, ref: 9.11.3.9, attrs: {iei: 1D, format: TLV, length: 9-114}}
+  - {id: Forbidden-TAI-s-for-the-list-of-5GS-forbidden-tracking-areas-for-regional-provision-of-service, name: Forbidden TAI(s) for the list of "5GS forbidden tracking areas for regional provision of service", presence: O, type: 5GS tracking area identity list, ref: 9.11.3.9, attrs: {iei: 1E, format: TLV, length: 9-114}}
+  - {id: Access-technology-utilization-control, name: Access technology utilization control, presence: O, type: Access technology utilization control, ref: 9.11.3.110, attrs: {iei: '63', format: TLV, length: 4-5}}
+generated: {tool_rev: nas-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

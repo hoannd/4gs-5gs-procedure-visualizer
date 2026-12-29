@@ -1,0 +1,29 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: nas-5gs.ULNASTransport
+protocol: nas-5gs
+name: UL NAS transport
+release: Rel-19
+direction: UE to network
+source: {doc: TS 24.501, version: 19.9.0, clause: 8.2.10, kind: ie_table, file: docs/24501-j90.docx}
+ies:
+  - {id: Extended-protocol-discriminator, name: Extended protocol discriminator, presence: M, type: Extended protocol discriminator, ref: '9.2', attrs: {format: V, length: '1'}}
+  - {id: Security-header-type, name: Security header type, presence: M, type: Security header type, ref: '9.3', attrs: {format: V, length: 1/2}}
+  - {id: Spare-half-octet, name: Spare half octet, presence: M, type: Spare half octet, ref: '9.5', attrs: {format: V, length: 1/2}}
+  - {id: UL-NAS-TRANSPORT-message-identity, name: UL NAS TRANSPORT message identity, presence: M, type: Message type, ref: '9.7', attrs: {format: V, length: '1'}}
+  - {id: Payload-container-type, name: Payload container type, presence: M, type: Payload container type, ref: 9.11.3.40, attrs: {format: V, length: 1/2}}
+  - {id: Spare-half-octet-2, name: Spare half octet, presence: M, type: Spare half octet, ref: '9.5', attrs: {format: V, length: 1/2}}
+  - {id: Payload-container, name: Payload container, presence: M, type: Payload container, ref: 9.11.3.39, attrs: {format: LV-E, length: 3-65537}}
+  - {id: PDU-session-ID, name: PDU session ID, presence: C, type: PDU session identity 2, ref: 9.11.3.41, condition: clause 8.2.10.2, attrs: {iei: '12', format: TV, length: '2'}}
+  - {id: Old-PDU-session-ID, name: Old PDU session ID, presence: O, type: PDU session identity 2, ref: 9.11.3.41, attrs: {iei: '59', format: TV, length: '2'}}
+  - {id: Request-type, name: Request type, presence: O, type: Request type, ref: 9.11.3.47, attrs: {iei: 8-, format: TV, length: '1'}}
+  - {id: S-NSSAI, name: S-NSSAI, presence: O, type: S-NSSAI, ref: 9.11.2.8, attrs: {iei: '22', format: TLV, length: 3-10}}
+  - {id: DNN, name: DNN, presence: O, type: DNN, ref: 9.11.2.1B, attrs: {iei: '25', format: TLV, length: 3-102}}
+  - {id: Additional-information, name: Additional information, presence: O, type: Additional information, ref: 9.11.2.1, attrs: {iei: '24', format: TLV, length: 3-n}}
+  - {id: MA-PDU-session-information, name: MA PDU session information, presence: O, type: MA PDU session information, ref: 9.11.3.31A, attrs: {iei: A-, format: TV, length: '1'}}
+  - {id: Release-assistance-indication, name: Release assistance indication, presence: O, type: Release assistance indication, ref: 9.11.3.46A, attrs: {iei: F-, format: TV, length: '1'}}
+  - {id: Non-3GPP-access-path-switching-indication, name: Non-3GPP access path switching indication, presence: O, type: Non-3GPP access path switching indication, ref: 9.11.3.99, attrs: {iei: 4E, format: TLV, length: '3'}}
+  - {id: Alternative-S-NSSAI, name: Alternative S-NSSAI, presence: O, type: S-NSSAI, ref: 9.11.2.8, attrs: {iei: 5A, format: TLV, length: 3-10}}
+  - {id: Payload-container-information, name: Payload container information, presence: O, type: Payload container information, ref: 9.11.3.106, attrs: {iei: 9-, format: TV, length: '1'}}
+generated: {tool_rev: nas-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

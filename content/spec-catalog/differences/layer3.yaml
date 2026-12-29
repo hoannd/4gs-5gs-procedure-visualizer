@@ -1,0 +1,191 @@
+# Where the entries from the NAS tables differ from the message classes of
+# pycrate, and why (SAD-PSIM-001, D.5.2 and table D5-5, step 3).
+# `make spec-generate` stops if a difference is not here, or if one here is
+# not there any more. The release of an IE comes from the last version of the
+# document in each release. An `ie` such as "IEI 5C" is one that only pycrate
+# has.
+schema_version: 1
+reference: pycrate 0.8.1
+explained:
+  - reason: >-
+      New in Release 19: the last versions of TS 24.301 and TS 24.501 for
+      Release 18 do not have it. pycrate is older.
+    differences:
+      - {spec_key: nas-eps.AttachAccept, ie: Access-technology-utilization-control, kind: added}
+      - {spec_key: nas-eps.AttachAccept, ie: S-F-satellite-operation-parameters, kind: added}
+      - {spec_key: nas-eps.AttachAccept, ie: Disaster-roaming-wait-range, kind: added}
+      - {spec_key: nas-eps.AttachAccept, ie: Disaster-return-wait-range, kind: added}
+      - {spec_key: nas-eps.AttachAccept, ie: List-of-PLMNs-to-be-used-in-disaster-condition, kind: added}
+      - {spec_key: nas-eps.AttachReject, ie: Access-technology-utilization-control, kind: added}
+      - {spec_key: nas-eps.AttachReject, ie: S-F-satellite-operation-parameters, kind: added}
+      - {spec_key: nas-eps.AttachRequest, ie: UE-determined-PLMN-with-disaster-condition, kind: added}
+      - {spec_key: nas-eps.DetachRequest.UETerminated, ie: Access-technology-utilization-control, kind: added}
+      - {spec_key: nas-eps.DetachRequest.UETerminated, ie: S-F-satellite-operation-parameters, kind: added}
+      - {spec_key: nas-eps.DetachRequest.UETerminated, ie: Disaster-return-wait-range, kind: added}
+      - {spec_key: nas-eps.GUTIReallocationCommand, ie: Access-technology-utilization-control, kind: added}
+      - {spec_key: nas-eps.ServiceReject, ie: Access-technology-utilization-control, kind: added}
+      - {spec_key: nas-eps.ServiceReject, ie: S-F-satellite-operation-parameters, kind: added}
+      - {spec_key: nas-eps.ServiceReject, ie: Disaster-return-wait-range, kind: added}
+      - {spec_key: nas-eps.TrackingAreaUpdateAccept, ie: Access-technology-utilization-control, kind: added}
+      - {spec_key: nas-eps.TrackingAreaUpdateAccept, ie: S-F-satellite-operation-parameters, kind: added}
+      - {spec_key: nas-eps.TrackingAreaUpdateAccept, ie: Disaster-roaming-wait-range, kind: added}
+      - {spec_key: nas-eps.TrackingAreaUpdateAccept, ie: Disaster-return-wait-range, kind: added}
+      - {spec_key: nas-eps.TrackingAreaUpdateAccept, ie: List-of-PLMNs-to-be-used-in-disaster-condition, kind: added}
+      - {spec_key: nas-eps.TrackingAreaUpdateReject, ie: Access-technology-utilization-control, kind: added}
+      - {spec_key: nas-eps.TrackingAreaUpdateReject, ie: S-F-satellite-operation-parameters, kind: added}
+      - {spec_key: nas-eps.TrackingAreaUpdateReject, ie: Disaster-return-wait-range, kind: added}
+      - {spec_key: nas-eps.TrackingAreaUpdateRequest, ie: UE-determined-PLMN-with-disaster-condition, kind: added}
+      - {spec_key: nas-5gs.RegistrationRequest, ie: Requested-LP-WUSPS-assistance-information, kind: added}
+      - {spec_key: nas-5gs.RegistrationAccept, ie: Access-technology-utilization-control, kind: added}
+      - {spec_key: nas-5gs.RegistrationAccept, ie: Negotiated-LP-WUSPS-assistance-information, kind: added}
+      - {spec_key: nas-5gs.RegistrationAccept, ie: LP-WUS-status, kind: added}
+      - {spec_key: nas-5gs.RegistrationReject, ie: Access-technology-utilization-control, kind: added}
+      - {spec_key: nas-5gs.DeregistrationRequestUETerminated, ie: Access-technology-utilization-control, kind: added}
+      - {spec_key: nas-5gs.ServiceReject, ie: Access-technology-utilization-control, kind: added}
+      - {spec_key: nas-5gs.ConfigurationUpdateCommand, ie: Access-technology-utilization-control, kind: added}
+      - {spec_key: nas-5gs.ConfigurationUpdateCommand, ie: Updated-LP-WUSPS-assistance-information, kind: added}
+      - {spec_key: nas-5gs.ConfigurationUpdateCommand, ie: LP-WUS-status, kind: added}
+      - {spec_key: nas-5gs.PDUSessionEstablishmentAccept, ie: ECN-marking-for-L4S-indication, kind: added}
+      - {spec_key: nas-5gs.PDUSessionEstablishmentReject, ie: ATSSS-container, kind: added}
+      - {spec_key: nas-5gs.PDUSessionModificationRequest, ie: Non-3GPP-device-information, kind: added}
+      - {spec_key: nas-5gs.PDUSessionModificationCommand, ie: ECN-marking-for-L4S-indication, kind: added}
+  - reason: >-
+      New in Release 18: the last versions for Release 17 do not have it, and
+      the last versions for Release 18 do. pycrate is older.
+    differences:
+      - {spec_key: nas-eps.AttachAccept, ie: Unavailability-configuration, kind: added}
+      - {spec_key: nas-eps.SecurityModeComplete, ie: UE-coarse-location-information, kind: added}
+      - {spec_key: nas-eps.TrackingAreaUpdateAccept, ie: Maximum-time-offset, kind: added}
+      - {spec_key: nas-eps.TrackingAreaUpdateAccept, ie: Unavailability-configuration, kind: added}
+      - {spec_key: nas-eps.TrackingAreaUpdateRequest, ie: Unavailability-information, kind: added}
+      - {spec_key: nas-5gs.RegistrationRequest, ie: Unavailability-information, kind: added}
+      - {spec_key: nas-5gs.RegistrationRequest, ie: Non-3GPP-path-switching-information, kind: added}
+      - {spec_key: nas-5gs.RegistrationRequest, ie: AUN3-indication, kind: added}
+      - {spec_key: nas-5gs.RegistrationAccept, ie: Equivalent-SNPNs, kind: added}
+      - {spec_key: nas-5gs.RegistrationAccept, ie: NID, kind: added}
+      - {spec_key: nas-5gs.RegistrationAccept, ie: Registration-accept-type-6-IE-container, kind: added}
+      - {spec_key: nas-5gs.RegistrationAccept, ie: RAN-timing-synchronization, kind: added}
+      - {spec_key: nas-5gs.RegistrationAccept, ie: Alternative-NSSAI, kind: added}
+      - {spec_key: nas-5gs.RegistrationAccept, ie: Discontinuous-coverage-maximum-time-offset, kind: added}
+      - {spec_key: nas-5gs.RegistrationAccept, ie: S-NSSAI-time-validity-information, kind: added}
+      - {spec_key: nas-5gs.RegistrationAccept, ie: Unavailability-configuration, kind: added}
+      - {spec_key: nas-5gs.RegistrationAccept, ie: Feature-authorization-indication, kind: added}
+      - {spec_key: nas-5gs.RegistrationAccept, ie: On-demand-NSSAI, kind: added}
+      - {spec_key: nas-5gs.RegistrationReject, ie: N3IWF-identifier, kind: added}
+      - {spec_key: nas-5gs.RegistrationReject, ie: TNAN-information, kind: added}
+      - {spec_key: nas-5gs.RegistrationReject, ie: Extended-5GMM-cause, kind: added}
+      - {spec_key: nas-5gs.ULNASTransport, ie: Non-3GPP-access-path-switching-indication, kind: added}
+      - {spec_key: nas-5gs.ULNASTransport, ie: Alternative-S-NSSAI, kind: added}
+      - {spec_key: nas-5gs.ULNASTransport, ie: Payload-container-information, kind: added}
+      - {spec_key: nas-5gs.DeregistrationRequestUEOriginating, ie: Unavailability-information, kind: added}
+      - {spec_key: nas-5gs.DeregistrationRequestUEOriginating, ie: NAS-message-container, kind: added}
+      - {spec_key: nas-5gs.ConfigurationUpdateCommand, ie: RAN-timing-synchronization, kind: added}
+      - {spec_key: nas-5gs.ConfigurationUpdateCommand, ie: Extended-LADN-information, kind: added}
+      - {spec_key: nas-5gs.ConfigurationUpdateCommand, ie: Alternative-NSSAI, kind: added}
+      - {spec_key: nas-5gs.ConfigurationUpdateCommand, ie: S-NSSAI-location-validity-information, kind: added}
+      - {spec_key: nas-5gs.ConfigurationUpdateCommand, ie: S-NSSAI-time-validity-information, kind: added}
+      - {spec_key: nas-5gs.ConfigurationUpdateCommand, ie: Discontinuous-coverage-maximum-time-offset, kind: added}
+      - {spec_key: nas-5gs.ConfigurationUpdateCommand, ie: Partially-allowed-NSSAI, kind: added}
+      - {spec_key: nas-5gs.ConfigurationUpdateCommand, ie: Partially-rejected-NSSAI, kind: added}
+      - {spec_key: nas-5gs.ConfigurationUpdateCommand, ie: Feature-authorization-indication, kind: added}
+      - {spec_key: nas-5gs.ConfigurationUpdateCommand, ie: On-demand-NSSAI, kind: added}
+      - {spec_key: nas-5gs.SecurityModeCommand, ie: AUN3-device-security-key, kind: added}
+      - {spec_key: nas-5gs.PDUSessionEstablishmentRequest, ie: URSP-rule-enforcement-reports, kind: added}
+      - {spec_key: nas-5gs.PDUSessionEstablishmentAccept, ie: N3QAI, kind: added}
+      - {spec_key: nas-5gs.PDUSessionEstablishmentAccept, ie: Protocol-description, kind: added}
+      - {spec_key: nas-5gs.PDUSessionModificationRequest, ie: Non-3GPP-delay-budget, kind: added}
+      - {spec_key: nas-5gs.PDUSessionModificationRequest, ie: URSP-rule-enforcement-reports, kind: added}
+      - {spec_key: nas-5gs.PDUSessionModificationCommand, ie: Alternative-S-NSSAI, kind: added}
+      - {spec_key: nas-5gs.PDUSessionModificationCommand, ie: N3QAI, kind: added}
+      - {spec_key: nas-5gs.PDUSessionModificationCommand, ie: Protocol-description, kind: added}
+      - {spec_key: nas-5gs.PDUSessionReleaseCommand, ie: Alternative-S-NSSAI, kind: added}
+  - reason: >-
+      New in Release 17: the last versions for Release 16 do not have it, and
+      the last versions for Release 17 do. pycrate does not have it.
+    differences:
+      - {spec_key: nas-eps.AttachAccept, ie: Negotiated-IMSI-offset, kind: added}
+      - {spec_key: nas-eps.AttachAccept, ie: Forbidden-TAI-s-for-the-list-of-forbidden-tracking-areas-for-roaming, kind: added}
+      - {spec_key: nas-eps.AttachAccept, ie: Forbidden-TAI-s-for-the-list-of-forbidden-tracking-areas-for-regional-provision-of-service, kind: added}
+      - {spec_key: nas-eps.AttachReject, ie: Lower-bound-timer-value, kind: added}
+      - {spec_key: nas-eps.AttachReject, ie: Forbidden-TAI-s-for-the-list-of-forbidden-tracking-areas-for-roaming, kind: added}
+      - {spec_key: nas-eps.AttachReject, ie: Forbidden-TAI-s-for-the-list-of-forbidden-tracking-areas-for-regional-provision-of-service, kind: added}
+      - {spec_key: nas-eps.AttachRequest, ie: Requested-IMSI-offset, kind: added}
+      - {spec_key: nas-eps.DetachRequest.UETerminated, ie: Lower-bound-timer-value, kind: added}
+      - {spec_key: nas-eps.DetachRequest.UETerminated, ie: Forbidden-TAI-s-for-the-list-of-forbidden-tracking-areas-for-roaming, kind: added}
+      - {spec_key: nas-eps.DetachRequest.UETerminated, ie: Forbidden-TAI-s-for-the-list-of-forbidden-tracking-areas-for-regional-provision-of-service, kind: added}
+      - {spec_key: nas-eps.ExtendedServiceRequest, ie: UE-request-type, kind: added}
+      - {spec_key: nas-eps.ExtendedServiceRequest, ie: Paging-restriction, kind: added}
+      - {spec_key: nas-eps.ServiceReject, ie: Lower-bound-timer-value, kind: added}
+      - {spec_key: nas-eps.ServiceReject, ie: Forbidden-TAI-s-for-the-list-of-forbidden-tracking-areas-for-roaming, kind: added}
+      - {spec_key: nas-eps.ServiceReject, ie: Forbidden-TAI-s-for-the-list-of-forbidden-tracking-areas-for-regional-provision-of-service, kind: added}
+      - {spec_key: nas-eps.TrackingAreaUpdateAccept, ie: Negotiated-IMSI-offset, kind: added}
+      - {spec_key: nas-eps.TrackingAreaUpdateAccept, ie: EPS-additional-request-result, kind: added}
+      - {spec_key: nas-eps.TrackingAreaUpdateAccept, ie: Forbidden-TAI-s-for-the-list-of-forbidden-tracking-areas-for-roaming, kind: added}
+      - {spec_key: nas-eps.TrackingAreaUpdateAccept, ie: Forbidden-TAI-s-for-the-list-of-forbidden-tracking-areas-for-regional-provision-of-service, kind: added}
+      - {spec_key: nas-eps.TrackingAreaUpdateReject, ie: Lower-bound-timer-value, kind: added}
+      - {spec_key: nas-eps.TrackingAreaUpdateReject, ie: Forbidden-TAI-s-for-the-list-of-forbidden-tracking-areas-for-roaming, kind: added}
+      - {spec_key: nas-eps.TrackingAreaUpdateReject, ie: Forbidden-TAI-s-for-the-list-of-forbidden-tracking-areas-for-regional-provision-of-service, kind: added}
+      - {spec_key: nas-eps.TrackingAreaUpdateRequest, ie: Requested-IMSI-offset, kind: added}
+      - {spec_key: nas-eps.TrackingAreaUpdateRequest, ie: UE-request-type, kind: added}
+      - {spec_key: nas-eps.TrackingAreaUpdateRequest, ie: Paging-restriction, kind: added}
+      - {spec_key: nas-5gs.RegistrationAccept, ie: Negotiated-PEIPS-assistance-information, kind: added}
+      - {spec_key: nas-5gs.RegistrationAccept, ie: 5GS-additional-request-result, kind: added}
+  - reason: >-
+      New in Release 16: the last versions for Release 15 do not have it, and
+      the last versions for Release 16 do. pycrate does not have it.
+    differences:
+      - {spec_key: nas-eps.AttachAccept, ie: Negotiated-WUS-assistance-information, kind: added}
+      - {spec_key: nas-eps.AttachAccept, ie: Negotiated-DRX-parameter-in-NB-S1-mode, kind: added}
+      - {spec_key: nas-eps.AttachRequest, ie: UE-radio-capability-ID-availability, kind: added}
+      - {spec_key: nas-eps.AttachRequest, ie: Requested-WUS-assistance-information, kind: added}
+      - {spec_key: nas-eps.AttachRequest, ie: DRX-parameter-in-NB-S1-mode, kind: added}
+      - {spec_key: nas-eps.SecurityModeCommand, ie: UE-radio-capability-ID-request, kind: added}
+      - {spec_key: nas-eps.TrackingAreaUpdateAccept, ie: Negotiated-WUS-assistance-information, kind: added}
+      - {spec_key: nas-eps.TrackingAreaUpdateAccept, ie: Negotiated-DRX-parameter-in-NB-S1-mode, kind: added}
+      - {spec_key: nas-eps.TrackingAreaUpdateRequest, ie: UE-radio-capability-ID-availability, kind: added}
+      - {spec_key: nas-eps.TrackingAreaUpdateRequest, ie: Requested-WUS-assistance-information, kind: added}
+      - {spec_key: nas-eps.TrackingAreaUpdateRequest, ie: DRX-parameter-in-NB-S1-mode, kind: added}
+      - {spec_key: nas-5gs.RegistrationRequest, ie: N5GC-indication, kind: added}
+      - {spec_key: nas-5gs.RegistrationAccept, ie: Negotiated-WUS-assistance-information, kind: added}
+      - {spec_key: nas-5gs.PDUSessionEstablishmentReject, ie: Re-attempt-indicator, kind: added}
+  - reason: >-
+      The IE is in the last version for Release 15 too. pycrate does not have
+      it.
+    differences:
+      - {spec_key: nas-eps.AttachAccept, ie: DCN-ID, kind: added}
+      - {spec_key: nas-eps.ServiceReject, ie: T3346-value, kind: added}
+  - reason: >-
+      pycrate has the UE radio capability ID availability with the IEI B-. Its
+      IEI is 34 in the last version of each release that has it.
+    differences:
+      - {spec_key: nas-eps.AttachRequest, ie: IEI B-, kind: removed}
+  - reason: >-
+      pycrate has T3346 value with the IEI 5C. Its IEI is 5F in the last version
+      of each release from 15 to 19.
+    differences:
+      - {spec_key: nas-eps.ServiceReject, ie: IEI 5C, kind: removed}
+  - reason: >-
+      The same octets. pycrate has the two parts of the first octet, KSI and
+      sequence number, as two fields. The table has them as one IE.
+    differences:
+      - {spec_key: nas-eps.ServiceRequest, ie: "", kind: type, spec: "V 1, V 2", reference: "V 3 bits, V 5 bits, V 2"}
+  - reason: >-
+      pycrate has the N5GC indication as an IE of type 2 with the IEI 0A. The
+      table has an IE of type 1 with the IEI A-.
+    differences:
+      - {spec_key: nas-5gs.RegistrationRequest, ie: IEI 0A, kind: removed}
+  - reason: >-
+      pycrate has the PEIPS assistance information with the IEI 2A, which it
+      has in the registration request. In this message the IEI is 33.
+    differences:
+      - {spec_key: nas-5gs.RegistrationAccept, ie: IEI 2A, kind: removed}
+  - reason: >-
+      pycrate has the WUS assistance information with the IEI 1A, which it has
+      in the registration request. In this message the IEI is 1C.
+    differences:
+      - {spec_key: nas-5gs.RegistrationAccept, ie: IEI 1A, kind: removed}
+  - reason: >-
+      pycrate has the Re-attempt indicator with the IEI 00. Its IEI
+      is 1D in the last version of each release that has it.
+    differences:
+      - {spec_key: nas-5gs.PDUSessionEstablishmentReject, ie: IEI 00, kind: removed}

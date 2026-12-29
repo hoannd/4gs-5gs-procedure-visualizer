@@ -1,0 +1,15 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: nas-eps.SecurityModeReject
+protocol: nas-eps
+name: Security mode reject
+release: Rel-19
+direction: UE to network
+source: {doc: TS 24.301, version: 19.8.0, clause: 8.2.22, kind: ie_table, file: docs/24301-j80.docx}
+ies:
+  - {id: Protocol-discriminator, name: Protocol discriminator, presence: M, type: Protocol discriminator, ref: '9.2', attrs: {format: V, length: 1/2}}
+  - {id: Security-header-type, name: Security header type, presence: M, type: Security header type, ref: 9.3.1, attrs: {format: V, length: 1/2}}
+  - {id: Security-mode-reject-message-identity, name: Security mode reject message identity, presence: M, type: Message type, ref: '9.8', attrs: {format: V, length: '1'}}
+  - {id: EMM-cause, name: EMM cause, presence: M, type: EMM cause, ref: 9.9.3.9, attrs: {format: V, length: '1'}}
+generated: {tool_rev: nas-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

@@ -19,12 +19,12 @@ layers =
     psim_core
 
 [importlinter:contract:contexts]
-name = Bounded contexts are independent and share only the pipeline frame, ports and the model
+name = Bounded contexts are independent and share only the pipeline frame, the policy, ports and the model
 type = layers
 containers = psim_core
 layers =
     authoring | intake | decoding | correlation | detection | binding | publication | access | ai_access
-    pipeline
+    pipeline | policy
     ports
     model
 
@@ -40,6 +40,8 @@ source_modules =
 forbidden_modules =
     nas_decipher
     pycrate
+    pycrate_asn1c
+    pycrate_asn1dir
     pycrate_asn1rt
     pycrate_core
     pycrate_mobile

@@ -1,5 +1,6 @@
 """Break one thing of the example at a time, and look for its rule."""
 
+import copy
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -488,3 +489,86 @@ def test_given_no_lifelines_file_when_checked_then_error_not_crash() -> None:
 
 def test_given_no_files_when_checked_then_nothing_found() -> None:
     assert _validate({}).issues == ()
+
+
+def _add_generated(files: Files) -> Any:
+    """Add a generated entry for each message of the adapter.
+
+    Return the IEs of the one that is the same as the written one.
+    """
+    written = files[ENTRY]
+    adapter = files[f"adapters/{written['protocol']}.yaml"]
+    for item in adapter["message"]["types"].values():
+        entry = copy.deepcopy(written) | {"spec_key": item["type"]}
+        files[_get_generated_path(item["type"])] = entry
+    return files[_get_generated_path(written["spec_key"])]["ies"]
+
+
+def _get_generated_path(spec_key: str) -> str:
+    return f"spec-catalog/generated/{spec_key}.yaml"
+
+
+def test_given_generated_entry_with_more_when_checked_then_no_error() -> None:
+    files = load_example_content()
+    ies = _add_generated(files)
+    ies[0]["attrs"]["contains"] = "Part"
+    ies.append({"id": "New", "name": "New", "presence": "O"})
+
+    report = _validate(files)
+
+    assert not report.has_errors
+    key = files[ENTRY]["spec_key"]
+    entry = report.content.map_spec_entries()[key]
+    assert "New" not in entry.list_ie_names()
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        (lambda ies: ies.pop(0), "has no IE"),
+        (lambda ies: ies[0].update(presence="O"), "presence of"),
+        (lambda ies: ies[0].update(type="Other"), "type of"),
+        (lambda ies: ies[0]["attrs"].update(ie_id=99), "attrs of"),
+        (lambda ies: ies[0].pop("attrs"), "attrs of MME-UE-S1AP-ID"),
+    ],
+)
+def test_given_other_generated_entry_when_checked_then_error(
+    change: Callable[[Any], object], message: str
+) -> None:
+    files = load_example_content()
+    change(_add_generated(files))
+
+    issues = [
+        issue
+        for issue in _validate(files).issues
+        if issue.severity is Severity.ERROR
+    ]
+
+    assert [issue.rule for issue in issues] == [ContentRule.MEANING_SPEC]
+    assert message in issues[0].message
+
+
+def test_given_message_without_entry_when_checked_then_error() -> None:
+    files = load_example_content()
+    _add_generated(files)
+    del files[_get_generated_path("s1ap.HandoverNotify")]
+
+    (issue,) = [
+        issue
+        for issue in _validate(files).issues
+        if issue.severity is Severity.ERROR
+    ]
+
+    assert issue.rule is ContentRule.MEANING_SPEC
+    assert issue.message == "s1ap.HandoverNotify has no Spec Entry"
+
+
+def test_given_entry_for_each_direction_when_checked_then_no_error() -> None:
+    files = load_example_content()
+    _add_generated(files)
+    name = "s1ap.HandoverNotify"
+    entry = files.pop(_get_generated_path(name))
+    for key in (f"{name}.Uplink", f"{name}.Downlink"):
+        files[_get_generated_path(key)] = entry | {"spec_key": key}
+
+    assert not _validate(files).has_errors

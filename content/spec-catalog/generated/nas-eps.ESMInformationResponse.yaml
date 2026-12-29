@@ -1,0 +1,18 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: nas-eps.ESMInformationResponse
+protocol: nas-eps
+name: ESM information response
+release: Rel-19
+direction: UE to network
+source: {doc: TS 24.301, version: 19.8.0, clause: 8.3.14, kind: ie_table, file: docs/24301-j80.docx}
+ies:
+  - {id: Protocol-discriminator, name: Protocol discriminator, presence: M, type: Protocol discriminator, ref: '9.2', attrs: {format: V, length: 1/2}}
+  - {id: EPS-bearer-identity, name: EPS bearer identity, presence: M, type: EPS bearer identity, ref: 9.3.2, attrs: {format: V, length: 1/2}}
+  - {id: Procedure-transaction-identity, name: Procedure transaction identity, presence: M, type: Procedure transaction identity, ref: '9.4', attrs: {format: V, length: '1'}}
+  - {id: ESM-information-response-message-identity, name: ESM information response message identity, presence: M, type: Message type, ref: '9.8', attrs: {format: V, length: '1'}}
+  - {id: Access-point-name, name: Access point name, presence: O, type: Access point name, ref: 9.9.4.1, attrs: {iei: '28', format: TLV, length: 3-102}}
+  - {id: Protocol-configuration-options, name: Protocol configuration options, presence: O, type: Protocol configuration options, ref: 9.9.4.11, attrs: {iei: '27', format: TLV, length: 3-253}}
+  - {id: Extended-protocol-configuration-options, name: Extended protocol configuration options, presence: O, type: Extended protocol configuration options, ref: 9.9.4.26, attrs: {iei: 7B, format: TLV-E, length: 4-65538}}
+generated: {tool_rev: nas-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

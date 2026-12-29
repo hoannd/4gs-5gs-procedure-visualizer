@@ -1,0 +1,67 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: xnap.SNStatusTransfer
+protocol: xnap
+name: SN STATUS TRANSFER
+release: Rel-19
+direction:
+source: {doc: TS 38.423, version: 19.5.0, clause: 9.1.1.4, kind: asn1, file: asn1/38423-j50.asn}
+ies:
+  - {id: sourceNG-RANnodeUEXnAPID, name: sourceNG-RANnodeUEXnAPID, presence: M, type: NG-RANnodeUEXnAPID, ref: 9.2.3.16, attrs: {ie_id: 73, criticality: reject}}
+  - {id: targetNG-RANnodeUEXnAPID, name: targetNG-RANnodeUEXnAPID, presence: M, type: NG-RANnodeUEXnAPID, ref: 9.2.3.16, attrs: {ie_id: 79, criticality: reject}}
+  - id: DRBsSubjectToStatusTransfer-List
+    name: DRBs Subject To Status Transfer List
+    presence: M
+    type: DRBsSubjectToStatusTransfer-List
+    ref: 9.2.1.14
+    attrs: {ie_id: 12, criticality: ignore}
+    children:
+      - id: DRBsSubjectToStatusTransfer-Item
+        name: DRBsSubjectToStatusTransfer-Item
+        presence: M
+        type: DRBsSubjectToStatusTransfer-Item
+        children:
+          - {id: drbID, name: DRB ID, presence: M, type: DRB-ID, ref: 9.2.3.33}
+          - id: pdcpStatusTransfer-UL
+            name: pdcpStatusTransfer-UL
+            presence: M
+            type: DRBBStatusTransferChoice
+            children:
+              - {id: pdcp-sn-12bits, name: pdcp-sn-12bits, presence: C, type: DRBBStatusTransfer12bitsSN, condition: CHOICE in DRBBStatusTransferChoice}
+              - {id: pdcp-sn-18bits, name: pdcp-sn-18bits, presence: C, type: DRBBStatusTransfer18bitsSN, condition: CHOICE in DRBBStatusTransferChoice}
+          - id: pdcpStatusTransfer-DL
+            name: pdcpStatusTransfer-DL
+            presence: M
+            type: DRBBStatusTransferChoice
+            children:
+              - {id: pdcp-sn-12bits, name: pdcp-sn-12bits, presence: C, type: DRBBStatusTransfer12bitsSN, condition: CHOICE in DRBBStatusTransferChoice}
+              - {id: pdcp-sn-18bits, name: pdcp-sn-18bits, presence: C, type: DRBBStatusTransfer18bitsSN, condition: CHOICE in DRBBStatusTransferChoice}
+          - id: iE-Extension
+            name: iE-Extension
+            presence: O
+            type: ProtocolExtensionContainer
+            children:
+              - {id: OldQoSFlowMap-ULendmarkerexpected, name: OldQoSFlowMap-ULendmarkerexpected, presence: O, type: QoSFlows-List, attrs: {ie_id: 120, criticality: reject}}
+              - {id: PDCPSNGapTransfer-UL, name: PDCPSNGapTransfer-UL, presence: O, type: PDCPSNGapTransfer-UL, attrs: {ie_id: 476, criticality: ignore}}
+  - id: CHOConfiguration
+    name: CHO Configuration
+    presence: O
+    type: CHOConfiguration
+    ref: 9.2.2.76
+    attrs: {ie_id: 291, criticality: ignore}
+    children:
+      - id: choCandidateCell-List
+        name: choCandidateCell-List
+        presence: M
+        type: CHOCandidateCell-List
+        children:
+          - id: CHOCandidateCell-Item
+            name: CHOCandidateCell-Item
+            presence: M
+            type: CHOCandidateCell-Item
+            children:
+              - {id: choCandidateCellID, name: choCandidateCellID, presence: M, type: GlobalNG-RANCell-ID}
+              - {id: choExecutionCondition-List, name: choExecutionCondition-List, presence: M, type: CHOExecutionCondition-List}
+  - {id: MobilityInformation, name: MobilityInformation, presence: O, type: MobilityInformation, attrs: {ie_id: 176, criticality: ignore}}
+generated: {tool_rev: asn1-1 pycrate-0.8.1, at: '2026-12-29T00:00:00Z', reviewed: false}

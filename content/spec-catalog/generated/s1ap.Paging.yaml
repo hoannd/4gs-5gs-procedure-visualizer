@@ -1,0 +1,140 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: s1ap.Paging
+protocol: s1ap
+name: PAGING
+release: Rel-19
+direction: MME to eNB
+source: {doc: TS 36.413, version: 19.2.0, clause: 9.1.6, kind: asn1, file: asn1/36413-j20.asn}
+ies:
+  - {id: UEIdentityIndexValue, name: UE Identity Index value, presence: M, type: UEIdentityIndexValue, ref: 9.2.3.10, attrs: {ie_id: 80, criticality: ignore}}
+  - id: UEPagingID
+    name: UEPagingID
+    presence: M
+    type: UEPagingID
+    attrs: {ie_id: 43, criticality: ignore}
+    children:
+      - id: s-TMSI
+        name: S-TMSI
+        presence: C
+        type: S-TMSI
+        ref: 9.2.3.6
+        condition: CHOICE in UEPagingID
+        children:
+          - {id: mMEC, name: MMEC, presence: M, type: MME-Code, ref: 9.2.3.12}
+          - {id: m-TMSI, name: m-TMSI, presence: M, type: M-TMSI}
+      - {id: iMSI, name: IMSI, presence: C, type: IMSI, ref: 9.2.3.11, condition: CHOICE in UEPagingID}
+  - {id: pagingDRX, name: Paging DRX, presence: O, type: PagingDRX, ref: 9.2.1.16, attrs: {ie_id: 44, criticality: ignore}}
+  - {id: CNDomain, name: CN Domain, presence: M, type: CNDomain, ref: 9.2.3.22, attrs: {ie_id: 109, criticality: ignore}}
+  - id: TAIList
+    name: TAIList
+    presence: M
+    type: TAIList
+    attrs: {ie_id: 46, criticality: ignore}
+    children:
+      - id: TAIItem
+        name: TAIItem
+        presence: M
+        type: TAIItem
+        attrs: {ie_id: 47, criticality: ignore}
+        children:
+          - id: tAI
+            name: TAI
+            presence: M
+            type: TAI
+            ref: 9.2.3.16
+            children:
+              - {id: pLMNidentity, name: PLMN Identity, presence: M, type: PLMNidentity, ref: 9.2.3.8}
+              - {id: tAC, name: TAC, presence: M, type: TAC, ref: 9.2.3.7}
+  - id: CSG-IdList
+    name: CSG Id List
+    presence: O
+    type: CSG-IdList
+    ref: 9.2.1.63
+    attrs: {ie_id: 128, criticality: ignore}
+    children:
+      - id: CSG-IdList-Item
+        name: CSG-IdList-Item
+        presence: M
+        type: CSG-IdList-Item
+        children:
+          - {id: cSG-Id, name: CSG Id, presence: M, type: CSG-Id, ref: 9.2.1.62}
+  - {id: PagingPriority, name: Paging Priority, presence: O, type: PagingPriority, ref: 9.2.1.78, attrs: {ie_id: 151, criticality: ignore}}
+  - {id: UERadioCapabilityForPaging, name: UE Radio Capability for Paging, presence: O, type: UERadioCapabilityForPaging, ref: 9.2.1.98, attrs: {ie_id: 198, criticality: ignore}}
+  - id: AssistanceDataForPaging
+    name: Assistance Data for Paging
+    presence: O
+    type: AssistanceDataForPaging
+    ref: 9.2.1.103
+    attrs: {ie_id: 211, criticality: ignore}
+    children:
+      - id: assistanceDataForRecommendedCells
+        name: Assistance Data for Recommended Cells
+        presence: O
+        type: AssistanceDataForRecommendedCells
+        ref: 9.2.1.104
+        children:
+          - id: recommendedCellsForPaging
+            name: Recommended Cells for Paging
+            presence: M
+            type: RecommendedCellsForPaging
+            ref: 9.2.1.106
+            children:
+              - {id: recommendedCellList, name: recommendedCellList, presence: M, type: RecommendedCellList}
+      - id: assistanceDataForCECapableUEs
+        name: Assistance Data for CE capable UEs
+        presence: O
+        type: AssistanceDataForCECapableUEs
+        ref: 9.2.1.108
+        children:
+          - id: cellIdentifierAndCELevelForCECapableUEs
+            name: cellIdentifierAndCELevelForCECapableUEs
+            presence: M
+            type: CellIdentifierAndCELevelForCECapableUEs
+            children:
+              - {id: global-Cell-ID, name: global-Cell-ID, presence: M, type: EUTRAN-CGI, ref: 9.2.1.38}
+              - {id: cELevel, name: cELevel, presence: M, type: CELevel}
+      - id: pagingAttemptInformation
+        name: Paging Attempt Information
+        presence: O
+        type: PagingAttemptInformation
+        ref: 9.2.1.110
+        children:
+          - {id: pagingAttemptCount, name: pagingAttemptCount, presence: M, type: PagingAttemptCount}
+          - {id: intendedNumberOfPagingAttempts, name: intendedNumberOfPagingAttempts, presence: M, type: IntendedNumberOfPagingAttempts}
+          - {id: nextPagingAreaScope, name: nextPagingAreaScope, presence: O, type: NextPagingAreaScope}
+  - id: Paging-eDRXInformation
+    name: Paging eDRX Information
+    presence: O
+    type: Paging-eDRXInformation
+    ref: 9.2.1.111
+    attrs: {ie_id: 227, criticality: ignore}
+    children:
+      - {id: paging-eDRX-Cycle, name: paging-eDRX-Cycle, presence: M, type: Paging-eDRX-Cycle}
+      - {id: pagingTimeWindow, name: pagingTimeWindow, presence: O, type: PagingTimeWindow}
+  - {id: extended-UEIdentityIndexValue, name: Extended UE Identity Index Value, presence: O, type: Extended-UEIdentityIndexValue, ref: 9.2.3.46, attrs: {ie_id: 231, criticality: ignore}}
+  - id: NB-IoT-Paging-eDRXInformation
+    name: NB-IoT Paging eDRX Information
+    presence: O
+    type: NB-IoT-Paging-eDRXInformation
+    ref: 9.2.1.115
+    attrs: {ie_id: 239, criticality: ignore}
+    children:
+      - {id: nB-IoT-paging-eDRX-Cycle, name: nB-IoT-paging-eDRX-Cycle, presence: M, type: NB-IoT-Paging-eDRX-Cycle}
+      - {id: nB-IoT-pagingTimeWindow, name: nB-IoT-pagingTimeWindow, presence: O, type: NB-IoT-PagingTimeWindow}
+  - {id: NB-IoT-UEIdentityIndexValue, name: NB-IoT UE Identity Index Value, presence: O, type: NB-IoT-UEIdentityIndexValue, ref: 9.2.3.47, attrs: {ie_id: 244, criticality: ignore}}
+  - {id: EnhancedCoverageRestricted, name: Enhanced Coverage Restricted, presence: O, type: EnhancedCoverageRestricted, ref: 9.2.1.123, attrs: {ie_id: 251, criticality: ignore}}
+  - {id: CE-ModeBRestricted, name: CE-mode-B Restricted, presence: O, type: CE-ModeBRestricted, ref: 9.2.1.129, attrs: {ie_id: 271, criticality: ignore}}
+  - {id: DataSize, name: DataSize, presence: O, type: DataSize, attrs: {ie_id: 304, criticality: ignore}}
+  - id: WUS-Assistance-Information
+    name: WUS Assistance Information
+    presence: O
+    type: WUS-Assistance-Information
+    ref: 9.2.1.158
+    attrs: {ie_id: 323, criticality: ignore}
+    children:
+      - {id: pagingProbabilityInformation, name: pagingProbabilityInformation, presence: M, type: PagingProbabilityInformation}
+  - {id: NB-IoT-PagingDRX, name: NB-IoT Paging DRX, presence: O, type: NB-IoT-PagingDRX, ref: 9.2.1.159, attrs: {ie_id: 324, criticality: ignore}}
+  - {id: PagingCause, name: Paging Cause, presence: O, type: PagingCause, ref: 9.2.1.17, attrs: {ie_id: 331, criticality: ignore}}
+generated: {tool_rev: asn1-1 pycrate-0.8.1, at: '2026-12-29T00:00:00Z', reviewed: false}

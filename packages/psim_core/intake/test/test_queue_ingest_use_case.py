@@ -3,11 +3,22 @@ from pathlib import Path
 import pytest
 
 from psim_core.intake.usecases.queue_ingest_use_case import QueueIngestUseCase
-from psim_core.model.errors import ConflictError, InputDataError, NotFoundError
+from psim_core.model.errors import (
+    AccessDeniedError,
+    ConflictError,
+    InputDataError,
+    NotFoundError,
+)
 from psim_core.model.jobs import IngestRequest, UploadReference
 from psim_core.model.uploads import Upload, UploadRequest
-from psim_core.model.vocabulary import Stage, TraceClass
+from psim_core.model.vocabulary import Role, Stage, TraceClass
+from psim_core.policy.access_guard import AccessGuard
+from psim_core.test.audit_samples import NOW, build_caller
+from psim_core.test.fake_audit_events_adapter import FakeAuditEventsAdapter
 from psim_core.test.fake_jobs_adapter import FakeJobsAdapter
+from psim_core.test.fake_time_adapter import FakeTimeAdapter
+
+CUSTODIAN = build_caller(Role.TRACE_CUSTODIAN)
 
 
 class _StubUploads:
@@ -58,15 +69,25 @@ def _build_request(*numbers: int) -> IngestRequest:
     )
 
 
+def _build_guard() -> AccessGuard:
+    return AccessGuard(FakeAuditEventsAdapter(), FakeTimeAdapter(NOW))
+
+
 def test_given_complete_uploads_when_queued_then_s1_gets_them() -> None:
     uploads = _StubUploads(_build_upload(1, "a.pcap"), _build_upload(2, "b"))
     jobs = FakeJobsAdapter()
     request = _build_request(1, 2)
 
-    job_id = QueueIngestUseCase(uploads, jobs).execute(request)
+    use_case = QueueIngestUseCase(uploads, jobs, _build_guard())
+    job_id = use_case.execute(request, CUSTODIAN)
 
     queued = jobs.retrieve(job_id).request
-    assert (queued.stage, queued.ingest) == (Stage.INGEST, request)
+    assert queued.stage is Stage.INGEST
+    assert queued.ingest
+    assert queued.ingest.files == request.files
+    assert queued.ingest.requester
+    assert queued.ingest.requester.subject == "custodian01"
+    assert queued.ingest.requester.role is Role.TRACE_CUSTODIAN
 
 
 @pytest.mark.parametrize(
@@ -88,7 +109,28 @@ def test_given_wrong_uploads_when_queued_then_refused(
     )
     jobs = FakeJobsAdapter()
 
+    use_case = QueueIngestUseCase(uploads, jobs, _build_guard())
     with pytest.raises(error):
-        QueueIngestUseCase(uploads, jobs).execute(_build_request(*numbers))
+        use_case.execute(_build_request(*numbers), CUSTODIAN)
+
+    assert not jobs.jobs
+
+
+@pytest.mark.parametrize(
+    ("role", "trace_class", "error"),
+    [
+        (Role.TRACE_CUSTODIAN, TraceClass.REAL, InputDataError),
+        (Role.REVIEWER, TraceClass.LAB, AccessDeniedError),
+    ],
+)
+def test_given_real_trace_or_wrong_role_when_queued_then_refused(
+    role: Role, trace_class: TraceClass, error: type[Exception]
+) -> None:
+    uploads, jobs = _StubUploads(_build_upload(1, "a.pcap")), FakeJobsAdapter()
+    request = _build_request(1).model_copy(update={"trace_class": trace_class})
+
+    use_case = QueueIngestUseCase(uploads, jobs, _build_guard())
+    with pytest.raises(error):
+        use_case.execute(request, build_caller(role))
 
     assert not jobs.jobs

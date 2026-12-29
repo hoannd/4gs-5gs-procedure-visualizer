@@ -1,0 +1,23 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: nas-5gs.ServiceAccept
+protocol: nas-5gs
+name: Service accept
+release: Rel-19
+direction: network to UE
+source: {doc: TS 24.501, version: 19.9.0, clause: 8.2.17, kind: ie_table, file: docs/24501-j90.docx}
+ies:
+  - {id: Extended-protocol-discriminator, name: Extended protocol discriminator, presence: M, type: Extended protocol discriminator, ref: '9.2', attrs: {format: V, length: '1'}}
+  - {id: Security-header-type, name: Security header type, presence: M, type: Security header type, ref: '9.3', attrs: {format: V, length: 1/2}}
+  - {id: Spare-half-octet, name: Spare half octet, presence: M, type: Spare half octet, ref: '9.5', attrs: {format: V, length: 1/2}}
+  - {id: Service-accept-message-identity, name: Service accept message identity, presence: M, type: Message type, ref: '9.7', attrs: {format: V, length: '1'}}
+  - {id: PDU-session-status, name: PDU session status, presence: O, type: PDU session status, ref: 9.11.3.44, attrs: {iei: '50', format: TLV, length: 4-34}}
+  - {id: PDU-session-reactivation-result, name: PDU session reactivation result, presence: O, type: PDU session reactivation result, ref: 9.11.3.42, attrs: {iei: '26', format: TLV, length: 4-34}}
+  - {id: PDU-session-reactivation-result-error-cause, name: PDU session reactivation result error cause, presence: O, type: PDU session reactivation result error cause, ref: 9.11.3.43, attrs: {iei: '72', format: TLV-E, length: 5-515}}
+  - {id: EAP-message, name: EAP message, presence: O, type: EAP message, ref: 9.11.2.2, attrs: {iei: '78', format: TLV-E, length: 7-1503}}
+  - {id: T3448-value, name: T3448 value, presence: O, type: GPRS timer 2, ref: 9.11.2.4, attrs: {iei: 6B, format: TLV, length: '3'}}
+  - {id: 5GS-additional-request-result, name: 5GS additional request result, presence: O, type: 5GS additional request result, ref: 9.11.3.81, attrs: {iei: '34', format: TLV, length: '3'}}
+  - {id: Forbidden-TAI-s-for-the-list-of-5GS-forbidden-tracking-areas-for-roaming, name: Forbidden TAI(s) for the list of "5GS forbidden tracking areas for roaming", presence: O, type: 5GS tracking area identity list, ref: 9.11.3.9, attrs: {iei: 1D, format: TLV, length: 9-114}}
+  - {id: Forbidden-TAI-s-for-the-list-of-5GS-forbidden-tracking-areas-for-regional-provision-of-service, name: Forbidden TAI(s) for the list of "5GS forbidden tracking areas for regional provision of service", presence: O, type: 5GS tracking area identity list, ref: 9.11.3.9, attrs: {iei: 1E, format: TLV, length: 9-114}}
+generated: {tool_rev: nas-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

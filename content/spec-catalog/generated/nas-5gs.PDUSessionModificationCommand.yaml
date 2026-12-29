@@ -1,0 +1,34 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: nas-5gs.PDUSessionModificationCommand
+protocol: nas-5gs
+name: PDU session modification command
+release: Rel-19
+direction: network to UE
+source: {doc: TS 24.501, version: 19.9.0, clause: 8.3.9, kind: ie_table, file: docs/24501-j90.docx}
+ies:
+  - {id: Extended-protocol-discriminator, name: Extended protocol discriminator, presence: M, type: Extended protocol discriminator, ref: '9.2', attrs: {format: V, length: '1'}}
+  - {id: PDU-session-ID, name: PDU session ID, presence: M, type: PDU session identity, ref: '9.4', attrs: {format: V, length: '1'}}
+  - {id: PTI, name: PTI, presence: M, type: Procedure transaction identity, ref: '9.6', attrs: {format: V, length: '1'}}
+  - {id: PDU-SESSION-MODIFICATION-COMMAND-message-identity, name: PDU SESSION MODIFICATION COMMAND message identity, presence: M, type: Message type, ref: '9.7', attrs: {format: V, length: '1'}}
+  - {id: 5GSM-cause, name: 5GSM cause, presence: O, type: 5GSM cause, ref: 9.11.4.2, attrs: {iei: '59', format: TV, length: '2'}}
+  - {id: Session-AMBR, name: Session AMBR, presence: O, type: Session-AMBR, ref: 9.11.4.14, attrs: {iei: 2A, format: TLV, length: '8'}}
+  - {id: RQ-timer-value, name: RQ timer value, presence: O, type: GPRS timer, ref: 9.11.2.3, attrs: {iei: '56', format: TV, length: '2'}}
+  - {id: Always-on-PDU-session-indication, name: Always-on PDU session indication, presence: O, type: Always-on PDU session indication, ref: 9.11.4.3, attrs: {iei: 8-, format: TV, length: '1'}}
+  - {id: Authorized-QoS-rules, name: Authorized QoS rules, presence: O, type: QoS rules, ref: 9.11.4.13, attrs: {iei: 7A, format: TLV-E, length: 7-65538}}
+  - {id: Mapped-EPS-bearer-contexts, name: Mapped EPS bearer contexts, presence: O, type: Mapped EPS bearer contexts, ref: 9.11.4.8, attrs: {iei: '75', format: TLV-E, length: 7-65538}}
+  - {id: Authorized-QoS-flow-descriptions, name: Authorized QoS flow descriptions, presence: O, type: QoS flow descriptions, ref: 9.11.4.12, attrs: {iei: '79', format: TLV-E, length: 6-65538}}
+  - {id: Extended-protocol-configuration-options, name: Extended protocol configuration options, presence: O, type: Extended protocol configuration options, ref: 9.11.4.6, attrs: {iei: 7B, format: TLV-E, length: 4-65538}}
+  - {id: ATSSS-container, name: ATSSS container, presence: O, type: ATSSS container, ref: 9.11.4.22, attrs: {iei: '77', format: TLV-E, length: 3-65538}}
+  - {id: IP-header-compression-configuration, name: IP header compression configuration, presence: O, type: IP header compression configuration, ref: 9.11.4.24, attrs: {iei: '66', format: TLV, length: 5-257}}
+  - {id: Port-management-information-container, name: Port management information container, presence: O, type: Port management information container, ref: 9.11.4.27, attrs: {iei: '74', format: TLV-E, length: 4-65538}}
+  - {id: Serving-PLMN-rate-control, name: Serving PLMN rate control, presence: O, type: Serving PLMN rate control, ref: 9.11.4.20, attrs: {iei: 1E, format: TLV, length: '4'}}
+  - {id: Ethernet-header-compression-configuration, name: Ethernet header compression configuration, presence: O, type: Ethernet header compression configuration, ref: 9.11.4.28, attrs: {iei: 1F, format: TLV, length: '3'}}
+  - {id: Received-MBS-container, name: Received MBS container, presence: O, type: Received MBS container, ref: 9.11.4.31, attrs: {iei: '71', format: TLV-E, length: 9-65538}}
+  - {id: Service-level-AA-container, name: Service-level-AA container, presence: O, type: Service-level-AA container, ref: 9.11.2.10, attrs: {iei: '72', format: TLV-E, length: 4-65538}}
+  - {id: Alternative-S-NSSAI, name: Alternative S-NSSAI, presence: O, type: S-NSSAI, ref: 9.11.2.8, attrs: {iei: 5A, format: TLV, length: 3-10}}
+  - {id: N3QAI, name: N3QAI, presence: O, type: N3QAI, ref: 9.11.4.36, attrs: {iei: '70', format: TLV-E, length: 9-n}}
+  - {id: Protocol-description, name: Protocol description, presence: O, type: Protocol description, ref: 9.11.4.39, attrs: {iei: '73', format: TLV-E, length: 6-n}}
+  - {id: ECN-marking-for-L4S-indication, name: ECN marking for L4S indication, presence: O, type: ECN marking for L4S indication, ref: 9.11.4.40, attrs: {iei: '38', format: TLV, length: 2-257}}
+generated: {tool_rev: nas-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

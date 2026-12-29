@@ -15,6 +15,7 @@ from psim_core.model.contract import (
 from psim_core.model.identifiers import InstanceId, TraceId
 from psim_core.model.uploads import UploadId
 from psim_core.model.vocabulary import (
+    ActorMethod,
     JobEventKind,
     JobState,
     Role,
@@ -34,11 +35,38 @@ class UploadReference(Contract):
     capture_point: str = Field(min_length=1, max_length=64)
 
 
+class Identity(Contract):
+    """A person or a program that PSIM knows, with its roles."""
+
+    subject: str = Field(min_length=1)
+    # The login name, for people. It can change, and the subject cannot.
+    name: str | None = None
+    roles: frozenset[Role]
+    # A separate permission of a person, not a part of a role (G.1.2).
+    raw_permission: bool = False
+    # The login, as the identity provider names it.
+    session_id: str | None = None
+
+
+class Requester(Contract):
+    """Who may do an operation, for the audit log (table G1-6)."""
+
+    subject: str = Field(min_length=1)
+    name: str | None = None
+    # The role that allows it. None for a person whom the policy refused.
+    role: Role | None = None
+    method: ActorMethod
+    origin_address: str | None = None
+    session_id: str | None = None
+
+
 class IngestRequest(Contract):
     """The files of one capture session, which S1 makes into a trace."""
 
     trace_class: TraceClass
     files: NonEmptyTuple[UploadReference]
+    # Who sent the files, when a person did it through the API.
+    requester: Requester | None = None
     # Offset by capture point, for the clocks that a person knows.
     clock_offsets_ns: Mapping[str, int] = Field(default_factory=dict)
 
@@ -124,12 +152,3 @@ class JobEvent(Contract):
     frames_done: Count | None = None
     seconds_left: NonNegativeNumber | None = None
     error_code: str | None = None
-
-
-class Identity(Contract):
-    """A person or a program that PSIM knows, with its roles."""
-
-    subject: str
-    roles: frozenset[Role]
-    # A separate permission of a person, not a part of a role (G.1.2).
-    raw_permission: bool = False

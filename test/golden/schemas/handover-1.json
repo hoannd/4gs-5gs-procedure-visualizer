@@ -67,6 +67,21 @@
         "tls": {"$ref": "#/$defs/file_name"}
       }
     },
+    "subscribers": {
+      "description": "Only for a trace with several UEs: the name and the test identity of each one",
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["name", "imsi", "ran"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"$ref": "#/$defs/ue_name"},
+          "imsi": {"type": "string", "pattern": "^00101[0-9]{10}$"},
+          "ran": {"type": "string", "minLength": 1}
+        }
+      }
+    },
     "timers": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0}},
     "actions": {
       "type": "array",
@@ -91,6 +106,7 @@
     }
   ],
   "$defs": {
+    "ue_name": {"type": "string", "pattern": "^UE [1-9][0-9]*$"},
     "variant": {"type": "string", "pattern": "^(4g|5g)/[0-9]+[a-z]$"},
     "text": {"type": "string", "minLength": 1},
     "file_name": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"},
