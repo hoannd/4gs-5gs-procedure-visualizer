@@ -12,6 +12,7 @@ from pydantic import BaseModel
 from starlette.exceptions import HTTPException
 
 from psim_core.model.errors import (
+    AccessDeniedError,
     ConflictError,
     IdentityError,
     InputDataError,
@@ -28,6 +29,8 @@ _STATUS: Final[Mapping[type[PsimError], HTTPStatus]] = {
     ConflictError: HTTPStatus.CONFLICT,
     TemporaryError: HTTPStatus.SERVICE_UNAVAILABLE,
     IdentityError: HTTPStatus.UNAUTHORIZED,
+    # After NotFoundError: a hidden trace is both, and its answer is 404.
+    AccessDeniedError: HTTPStatus.FORBIDDEN,
 }
 
 
