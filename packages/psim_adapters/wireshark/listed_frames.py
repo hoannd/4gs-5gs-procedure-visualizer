@@ -1,0 +1,227 @@
+"""Divide the values of a frame among its PDUs, without its tree (C.4.5).
+
+`tshark -T fields` writes the values of a field in the order of the frame, but
+not the PDU of each value. The rules `lists` of a protocol say which PDUs have
+a field. When the numbers do not fit these rules, the frame needs its tree.
+"""
+
+from collections.abc import Sequence
+from itertools import accumulate
+from typing import Final
+
+from psim_core.decoding.raw_pdu import FieldRequest, FieldValues, RawPDU
+from psim_core.model.dissection_rules import DissectionRules, PDUProtocol
+from psim_core.model.frame_lists import (
+    FrameLists,
+    ListedBody,
+    ListedNames,
+    ProtocolLists,
+)
+from psim_core.model.vocabulary import DecodeQuality
+
+NUMBER_FIELD: Final = "frame.number"
+# tshark counts the values in the first body, so the rest is the second one.
+_BODIES_MAX: Final = 2
+
+# The fields of one PDU.
+type _Values = dict[str, tuple[str, ...]]
+
+
+def list_helper_fields(
+    rules: DissectionRules, frame_lists: FrameLists
+) -> tuple[str, ...]:
+    """Return all fields that `read_listed_frame` needs.
+
+    For the name of a protocol, tshark writes one value for each of its nodes
+    in the tree.
+    """
+    if not frame_lists.protocols:
+        return ()
+    return (
+        *frame_lists.list_fields(),
+        *(_build_body_count(lists.body) for lists in frame_lists.protocols),
+        *(protocol.name for protocol in rules.protocols),
+    )
+
+
+def read_listed_frame(  # noqa: PLR0913 - all that is known of a frame
+    row: FieldValues,
+    layers: Sequence[str],
+    protocols: Sequence[PDUProtocol],
+    request: FieldRequest,
+    lists: ProtocolLists,
+    *,
+    undecoded_count: int,
+) -> tuple[RawPDU, ...] | None:
+    """Return the PDUs of a frame, or None when they need its tree.
+
+    Args:
+        row: The values of the frame.
+        layers: The names of all its layers, from outside to inside.
+        protocols: The protocols of its PDUs, in the order of the layers.
+        request: The fields that the caller wants.
+        lists: The rules of the first protocol.
+        undecoded_count: The number of remarks about a part that is not
+            decoded.
+    """
+    outer, *inner = protocols
+    body = lists.body
+    pdus = _divide_fields(row, outer, lists, request)
+    if pdus is None:
+        return None
+    ends = [
+        sub
+        for sub, values in enumerate(pdus)
+        if values.get(body.end_field) == (body.end_value,)
+    ]
+    if (
+        not _add_bodies(row, layers, body, pdus, ends)
+        # The remarks must be about the body, and there must be one body.
+        or undecoded_count != len(row.get(body.remark_field, ()))
+        or (undecoded_count and len(ends) != 1)
+        # A PDU in a body gets the next sub index, so the body must be last.
+        or (inner and ends != [len(pdus) - 1])
+        or not _are_single_pdus(row, inner, request)
+    ):
+        return None
+
+    def build(
+        sub: int, parent: int | None, name: str, values: FieldValues
+    ) -> RawPDU:
+        is_partial = undecoded_count > 0 and sub in ends
+        return RawPDU(
+            frame=int(row[NUMBER_FIELD][0]),
+            sub=sub,
+            parent_sub=parent,
+            protocol=name,
+            is_ciphered=False,
+            is_malformed=False,
+            decode_quality=(
+                DecodeQuality.PARTIAL if is_partial else DecodeQuality.FULL
+            ),
+            carrier={n: row[n] for n in request.carrier if n in row},
+            fields={
+                n: values[n]
+                for n in request.by_protocol.get(name, ())
+                if n in values
+            },
+        )
+
+    return (
+        *(build(sub, None, outer.name, v) for sub, v in enumerate(pdus)),
+        *(
+            build(len(pdus) + index, ends[0], protocol.name, row)
+            for index, protocol in enumerate(inner)
+        ),
+    )
+
+
+def _build_body_count(body: ListedBody) -> str:
+    """Return an expression that tshark takes in the place of a field."""
+    return f"count({body.field}#1)"
+
+
+def _divide_fields(
+    row: FieldValues,
+    protocol: PDUProtocol,
+    lists: ProtocolLists,
+    request: FieldRequest,
+) -> list[_Values] | None:
+    """Return the values of each PDU without its body."""
+    kind_field = protocol.message_fields[0]
+    kinds = row[kind_field]
+    pdus: list[_Values] = [{kind_field: (kind,)} for kind in kinds]
+    for field in lists.fields:
+        values = row.get(field.name, ())
+        if not values:
+            continue
+        owners = [
+            pdu
+            for pdu, kind in zip(pdus, kinds, strict=True)
+            if not field.kinds or kind in field.kinds
+        ]
+        if len(owners) == 1:
+            owners[0][field.name] = values
+            continue
+        if field.label is not None:
+            labels = _divide_names(row, lists.names, len(owners))
+            owners = [
+                pdu
+                for pdu, names in zip(owners, labels, strict=True)
+                for _ in range(names.count(field.label))
+            ]
+        if len(owners) != len(values):
+            return None
+        for pdu, value in zip(owners, values, strict=True):
+            pdu[field.name] = (*pdu.get(field.name, ()), value)
+    known = {kind_field, lists.body.field, *(f.name for f in lists.fields)}
+    names = request.by_protocol.get(protocol.name, ())
+    if any(name in row and name not in known for name in names):
+        return None
+    return pdus
+
+
+def _divide_names(
+    row: FieldValues, names: ListedNames, owner_count: int
+) -> list[tuple[str, ...]]:
+    """Return the names in each PDU, or none when the numbers do not fit."""
+    found = row.get(names.name_field, ())
+    counts = [int(count) for count in row.get(names.count_field, ())]
+    if len(counts) != owner_count or sum(counts) != len(found):
+        return [()] * owner_count
+    ends = list(accumulate(counts))
+    return [
+        found[end - count : end]
+        for end, count in zip(ends, counts, strict=True)
+    ]
+
+
+def _add_bodies(
+    row: FieldValues,
+    layers: Sequence[str],
+    body: ListedBody,
+    pdus: Sequence[_Values],
+    ends: Sequence[int],
+) -> bool:
+    """Give each body to its PDU, or return False when that is not clear."""
+    values = row.get(body.field, ())
+    if not values:
+        return True
+    if len(ends) == 1:
+        pdus[ends[0]][body.field] = values
+        return True
+    # Each PDU that can have a body must have one, and nothing else.
+    bodies = layers[layers.index(body.layer) :]
+    if len(ends) != _BODIES_MAX or list(bodies) != [body.layer] * _BODIES_MAX:
+        return False
+    first = int(row[_build_body_count(body)][0])
+    for sub, part in zip(ends, (values[:first], values[first:]), strict=True):
+        if part:
+            pdus[sub][body.field] = part
+    return True
+
+
+def _are_single_pdus(
+    row: FieldValues, protocols: Sequence[PDUProtocol], request: FieldRequest
+) -> bool:
+    """Tell whether each protocol in a body has one plain PDU."""
+    for index, protocol in enumerate(protocols):
+        ciphered = protocol.ciphered
+        messages = sum(len(row.get(n, ())) for n in protocol.message_fields)
+        if (
+            len(row.get(protocol.name, ())) != 1
+            or messages > 1
+            # It can be inside the PDU before it, and not in the body.
+            or (index > 0 and protocol.is_nested)
+            or (
+                ciphered is not None
+                and set(row.get(ciphered.header_field, ()))
+                & set(ciphered.values)
+            )
+            or any(
+                name in row and not name.startswith(f"{protocol.name}.")
+                for name in request.by_protocol.get(protocol.name, ())
+            )
+        ):
+            return False
+    return True

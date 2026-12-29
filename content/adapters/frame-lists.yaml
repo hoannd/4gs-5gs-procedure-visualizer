@@ -1,0 +1,39 @@
+# How S4 divides the values of a frame with several PDUs, without its tree
+# (SAD-PSIM-001, C.4.5, and ADR-PSIM-030). The contract is
+# psim_core/model/frame_lists.py.
+#
+# The rules only make S4 faster. A frame that does not fit them is read from
+# its tree, so this file is not a part of `adapter_rev`. After a change, run
+# `make test-component` and `make test-golden`: both must give equal results.
+schema_version: 1
+
+# fields    `kinds` are values of the message field. A PDU of these kinds has
+#           the field once. A field with a `label` can be absent: its label is
+#           then not in the list of `names`. A field that an adapter reads and
+#           that is not here needs the tree.
+# names     The list of names, and the number of names in each PDU.
+# body      What another dissector reads. Only a PDU whose `end_field` is
+#           `end_value` has a body.
+protocols:
+  - name: http2
+    # 0 DATA, 1 HEADERS, 5 PUSH_PROMISE, 9 CONTINUATION. When a block of
+    # headers has several HTTP/2 frames, only one of them has the values. The
+    # numbers then do not fit, and the tree is read.
+    fields:
+      - {name: http2.streamid}
+      - {name: http2.flags.end_stream, kinds: ["0", "1"]}
+      - {name: http2.headers.method, kinds: ["1", "5", "9"]}
+      - {name: http2.headers.path, kinds: ["1", "5", "9"]}
+      - {name: http2.headers.status, kinds: ["1", "5", "9"]}
+      - {name: http2.headers.location, kinds: ["1", "5", "9"], label: location}
+    names:
+      name_field: http2.header.name
+      count_field: http2.header.count
+    # Wireshark reads a body in the frame that ends the stream. That can be
+    # HEADERS with trailers.
+    body:
+      end_field: http2.flags.end_stream
+      end_value: "True"
+      field: json.path_with_value
+      layer: json
+      remark_field: json.3gpp.data_not_decoded

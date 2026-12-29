@@ -65,7 +65,9 @@ class TsharkMessageRecordsAdapter:
         rules = self._setup.rules
         trace_id = manifest.inputs.trace_id
         reader = TsharkPDUReader(
-            rules.dissection, self._setup.build_profile(manifest)
+            rules.dissection,
+            rules.frame_lists,
+            self._setup.build_profile(manifest),
         )
         directory = get_manifest_directory(trace_id, manifest.manifest_id)
         topology = TopologyMap.from_json(

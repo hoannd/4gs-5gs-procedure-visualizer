@@ -7,6 +7,10 @@ from pathlib import Path
 import pytest
 
 from psim_adapters.input_files import read_adapter_files, read_decoding_rules
+from psim_adapters.pipeline_factory import read_decoding_setup
+from psim_adapters.wireshark.tshark_message_records_adapter import (
+    build_field_request,
+)
 from psim_core.model.errors import InputDataError
 from psim_core.model.identifiers import compute_files_rev
 from psim_core.test.sad_contract import SAD
@@ -73,6 +77,20 @@ def test_given_content_when_read_then_revision_covers_each_rule_file() -> None:
     assert {adapter.detect for adapter in RULES.adapters} <= {
         protocol.name for protocol in RULES.dissection.protocols
     }
+
+
+def test_given_lists_when_compared_then_each_adapter_field_has_a_rule() -> None:
+    # A field without a rule is right, but its frames need the slow tree.
+    wanted = build_field_request(read_decoding_setup(CONTENT)).by_protocol
+
+    assert RULES.frame_lists.protocols
+    for lists in RULES.frame_lists.protocols:
+        protocol = RULES.dissection.find_protocol(lists.name)
+        assert protocol is not None
+        # The value of this field is the kind of the PDU.
+        assert len(protocol.message_fields) == 1
+        known = {*protocol.message_fields, *lists.list_fields()}
+        assert set(wanted[lists.name]) <= known
 
 
 def test_given_two_adapters_for_one_protocol_when_read_then_refused(
