@@ -3,18 +3,18 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-029 |
-| Version | 0.2 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-29 |
 | Work package | R1-15d (`PSIM-132`): các điểm N. R1-15e (`PSIM-133`): các điểm T, thêm ở bản 0.2 |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả mười bốn điểm ngày 2026-12-29 |
 | Bản vá của SAD | Văn bản ở Bảng 5 và Bảng 10; gom vào một bản vá chung, không sửa SAD ở pull request này |
 | Nguồn | SAD-PSIM-001 bản 1.18, mục D.5.2, D.5.5, D.5.6 và D.5.7; ADR-PSIM-028; TS 24.301 V19.8.0; TS 24.501 V19.9.0; TS 29.274 V19.6.0; TS 29.244 V19.6.0; TS 29.272 V19.6.0; TS 29.212 V19.1.0; TS 29.214 V19.3.0 |
 
 ## 1. Bối cảnh
 
-Spec của NAS không có dạng máy đọc. Mỗi message có một bảng trong file Word, và mỗi dòng của bảng là một IE. R1-15d viết bộ đọc các bảng đó và ghép nó vào khung của ADR-PSIM-028. Mục 2 đến Mục 5 nêu sáu điểm mà SAD để ngỏ, để Owner duyệt. Mục 6 làm việc tương tự cho GTPv2-C, PFCP và Diameter, ba họ của R1-15e.
+Spec của NAS không có dạng máy đọc. Mỗi message có một bảng trong file Word, và mỗi dòng của bảng là một IE. R1-15d viết bộ đọc các bảng đó và ghép nó vào khung của ADR-PSIM-028. Mục 2 đến Mục 5 nêu sáu điểm mà SAD để ngỏ. Mục 6 làm việc tương tự cho GTPv2-C, PFCP và Diameter, ba họ của R1-15e, với tám điểm. Owner đã duyệt cả mười bốn điểm ngày 2026-12-29.
 
 Cách tìm ra: tôi chạy bộ đọc trên hai file Word trong kho spec, rồi so từng message với pycrate 0.8.1. Để biết một IE có từ release nào, tôi đọc thêm bản cuối của mỗi release từ 15 tới 18. Mọi con số dưới đây là kết quả của các lần chạy ngày 2026-12-29.
 
@@ -39,11 +39,11 @@ flowchart TB
 
 Hình 1 có hai chỗ dừng. Chỗ thứ nhất bắt lỗi đọc bảng. Chỗ thứ hai bắt message bị quên.
 
-## 2. Quyết định đề xuất
+## 2. Quyết định
 
-Bảng 1 nêu sáu điểm. Cách đọc: cột "Mã đang làm" là đề xuất; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu sáu điểm. Cách đọc: cột "Mã đang làm" là điều đã duyệt; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Sáu điểm chờ duyệt**
+**Bảng 1 - Sáu điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
@@ -122,11 +122,11 @@ Theo Bảng 5, bản vá chạm hai part: D05 và Z02. Điểm N-2 là chi tiế
 
 R1-15e đọc hai dạng bảng nữa. GTPv2-C và PFCP có một bảng IE cho mỗi message, một bảng cho mỗi IE nhóm, và một bảng chung ghi mã của mọi loại IE. Diameter ghi mỗi command là một danh sách AVP theo cú pháp riêng, và có một bảng ghi mã AVP. Mục này nêu tám điểm phải chọn khi đọc chúng, theo cùng cách làm của Mục 1.
 
-### 6.1 Quyết định đề xuất
+### 6.1 Quyết định
 
 Bảng 6 nêu tám điểm. Cách đọc: như Bảng 1.
 
-**Bảng 6 - Tám điểm của R1-15e chờ duyệt**
+**Bảng 6 - Tám điểm của R1-15e đã duyệt**
 
 | Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
