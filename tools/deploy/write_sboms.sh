@@ -23,15 +23,19 @@ mkdir -p "$bundle/sbom"
 logs="$(mktemp --directory)"
 trap 'rm --recursive --force "$logs"' EXIT
 declare -A jobs
-describe() { # <name> <source>
-  "$syft" scan "$2" --source-name "$1" --source-version "$version" \
+describe() { # <name> <file> [option of Syft ...]
+  "$syft" scan "$2" "${@:3}" --source-name "$1" --source-version "$version" \
     --output "spdx-json=$bundle/sbom/$1.spdx.json" > "$logs/$1" 2>&1 &
   jobs[$1]="$!"
 }
+# An archive has the layout of Docker and of OCI. Only OCI tells for each
+# layer whether it is compressed, and one image can have both kinds. But Syft
+# cannot read as OCI an image that names platforms which are not there.
 for archive in "$bundle"/images/*.tar; do
-  describe "$(basename "$archive" .tar)" "docker-archive:$archive"
+  describe "$(basename "$archive" .tar)" "$archive" \
+    --from oci-archive --from docker-archive
 done
-describe psim-web "file:$root/apps/web/package-lock.json"
+describe psim-web "$root/apps/web/package-lock.json" --from file
 failed=false
 for name in "${!jobs[@]}"; do
   status=0
