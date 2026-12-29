@@ -74,6 +74,7 @@ def test_given_key_log_when_run_then_sbi_is_open_and_no_secret_leaves(
         psim.run("probe", trace_id, f"--key={key}")
         manifest_id = psim.run(
             "decipher",
+            "--created-by=tester",
             f"--topology={psim.write_topology(trace_id)}",
             f"--key={key}",
         )
