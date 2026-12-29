@@ -4,19 +4,20 @@ import {
   type PointerEvent,
   type ReactNode,
   Suspense,
-  useEffect,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
-import { useNavigate, useSearchParams } from "react-router";
+import { useLocation } from "react-router";
 
-import { makeStepSearch } from "../popup/popup-link";
 import { getStepNumber, type Step } from "../render/step";
 import { useTranslation } from "../ui/messages";
 import type { ScenarioView } from "./resolve-link";
+import { readStepFocus } from "./step-focus";
 import { describePlace, describeState, describeStep } from "./step-text";
 import { StepExplanation } from "./StepExplanation";
+import { usePreload } from "./use-preload";
+import { useStepKeys } from "./use-step-keys";
 
 // The first message that a person opens loads this module (table E1-1).
 const MessagePopup = lazy(async () => ({
@@ -31,25 +32,26 @@ const SHARE_PER_KEY = 5;
 interface StepLayoutProps {
   view: ScenarioView;
   selectedStep: Step | null;
+  /** Change between the diagram and the list. */
+  onFormToggle: () => void;
   /** The diagram or the list. */
   children: ReactNode;
 }
 
 /** The steps, and beside them what there is to read about the chosen one. */
-export function StepLayout({ view, selectedStep, children }: StepLayoutProps) {
+export function StepLayout(props: StepLayoutProps) {
+  const { view, selectedStep, onFormToggle, children } = props;
   const { messages } = useTranslation();
-  const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
-  const layout = useRef<HTMLDivElement>(null);
-  const closedStepId = useRef<string | null>(null);
+  const stepView = useRef<HTMLDivElement>(null);
   const [popupShare, setPopupShare] = useState(FIRST_SHARE);
 
-  const close = () => {
-    closedStepId.current = selectedStep?.id ?? null;
-    void navigate(makeStepSearch(searchParams, null), {
-      preventScrollReset: true,
-    });
-  };
+  const { handleKey: handleStepKey, close } = useStepKeys({
+    view,
+    selectedStep,
+    stepView,
+    onFormToggle,
+  });
+  const preload = usePreload(view);
   // The page and the popup divide the window, so both read this value.
   useLayoutEffect(() => {
     document.documentElement.style.setProperty(
@@ -57,17 +59,6 @@ export function StepLayout({ view, selectedStep, children }: StepLayoutProps) {
       String(popupShare),
     );
   }, [popupShare]);
-  // The focus goes back to the step (table E1-5), also when the person went
-  // to another step while the popup was open.
-  useEffect(() => {
-    if (selectedStep === null && closedStepId.current !== null) {
-      const step = `[data-step="${CSS.escape(closedStepId.current)}"]`;
-      closedStepId.current = null;
-      layout.current
-        ?.querySelector<HTMLAnchorElement>(`${step} a, a${step}`)
-        ?.focus();
-    }
-  }, [selectedStep]);
 
   const handleKey = (event: KeyboardEvent) => {
     // In a search field, the first Escape clears the text.
@@ -76,18 +67,21 @@ export function StepLayout({ view, selectedStep, children }: StepLayoutProps) {
     if (event.key === "Escape" && selectedStep && !isSearching) {
       event.preventDefault();
       close();
+      return;
     }
+    handleStepKey(event);
   };
 
   const message = selectedStep?.kind === "message" ? selectedStep : null;
   return (
     <div
-      ref={layout}
       className="step-layout"
       data-popup={message !== null || undefined}
       onKeyDown={handleKey}
     >
-      <div className="step-view">{children}</div>
+      <div ref={stepView} className="step-view" {...preload}>
+        {children}
+      </div>
       {message && (
         <>
           <PopupDivider share={popupShare} onShareChange={setPopupShare} />
@@ -111,6 +105,7 @@ interface StepMessageProps {
 
 function StepMessage({ view, step, onClose }: StepMessageProps) {
   const { messages, pickText } = useTranslation();
+  const location = useLocation();
   const { roles, pack } = view;
   const binding = view.bindings.get(step.id);
   const from = roles[step.from];
@@ -130,6 +125,7 @@ function StepMessage({ view, step, onClose }: StepMessageProps) {
       packId={pack?.pack_id ?? null}
       binding={binding}
       explanation={<StepExplanation step={step} />}
+      leavesFocus={readStepFocus(location)?.focusedStepId === step.id}
       onClose={onClose}
     />
   );
