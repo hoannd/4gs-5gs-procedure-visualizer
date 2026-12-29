@@ -8,7 +8,7 @@
 | Date | 2026-12-29 |
 | Work package | R1-05a (`PSIM-93`), mục 1 đến 6; R1-05b (`PSIM-94`), mục 7 |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan): đã duyệt N-1 đến N-6 ngày 2026-12-29; chưa duyệt N-7 đến N-9 |
 | Nguồn | SAD-PSIM-001 bản 1.18, mục C.2.2; IMP-PSIM-001 bản 1.4, Bảng 43 |
 
 ## 1. Bối cảnh
@@ -38,7 +38,7 @@ Theo Hình 1, thứ tự các bước giữ đúng Hình C2-1 của SAD: ước 
 
 Bảng 1 nêu sáu điểm. Cách đọc: cột "SAD nói" là chữ hiện có; cột "Mã đang làm" là đề xuất; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Sáu điểm chờ duyệt**
+**Bảng 1 - Sáu điểm đã duyệt ngày 2026-12-29**
 
 | Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
