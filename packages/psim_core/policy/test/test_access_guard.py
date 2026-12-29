@@ -37,9 +37,9 @@ def test_given_permission_when_checked_then_role_and_no_event(
 ) -> None:
     caller = build_caller(Role.TRACE_CUSTODIAN)
 
-    role = guard.check(caller, Action.VIEW_TRACE, TRACE_OBJECT, LAB)
+    requester = guard.check(caller, Action.VIEW_TRACE, TRACE_OBJECT, LAB)
 
-    assert role is Role.TRACE_CUSTODIAN
+    assert requester.role is Role.TRACE_CUSTODIAN
     assert not events.events
 
 
@@ -75,9 +75,11 @@ def test_given_refusal_when_checked_then_one_denied_event(
 def test_given_operation_when_recorded_then_event_has_all_fields(
     guard: AccessGuard, events: FakeAuditEventsAdapter
 ) -> None:
+    requester = guard.check(
+        build_caller(Role.TRACE_CUSTODIAN), Action.UPLOAD_TRACE, TRACE_OBJECT
+    )
     guard.record(
-        build_caller(Role.TRACE_CUSTODIAN),
-        Role.TRACE_CUSTODIAN,
+        requester,
         ENTRY.action,
         TRACE_OBJECT,
         result=AuditResult.OK,

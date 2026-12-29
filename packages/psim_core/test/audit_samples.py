@@ -37,8 +37,9 @@ def build_entry(**changes: Any) -> AuditEntry:
 
 def build_caller(*roles: Role) -> Caller:
     return Caller(
-        identity=Identity(subject="custodian01", roles=frozenset(roles)),
+        identity=Identity(
+            subject="custodian01", roles=frozenset(roles), session_id="s-1"
+        ),
         method=ActorMethod.OIDC,
         origin_address="192.0.2.7",
-        session_id="s-1",
     )

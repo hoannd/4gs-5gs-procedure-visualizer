@@ -57,7 +57,6 @@ class Caller(Contract):
     identity: Identity
     method: ActorMethod
     origin_address: str | None = None
-    session_id: str | None = None
 
 
 class AuditObject(Contract):

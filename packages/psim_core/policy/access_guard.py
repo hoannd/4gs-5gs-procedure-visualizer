@@ -5,6 +5,7 @@ from collections.abc import Mapping
 from psim_core.model.access import Action, TraceAccess, authorize
 from psim_core.model.audit import AuditEntry, AuditObject, Caller
 from psim_core.model.errors import AccessDeniedError
+from psim_core.model.jobs import Requester
 from psim_core.model.vocabulary import AuditResult, Role
 from psim_core.ports.for_reading_time import ForReadingTime
 from psim_core.ports.for_storing_audit_events import ForStoringAuditEvents
@@ -26,8 +27,8 @@ class AccessGuard:
         action: Action,
         target: AuditObject,
         trace: TraceAccess | None = None,
-    ) -> Role:
-        """Return the role that allows the action, or record the refusal.
+    ) -> Requester:
+        """Return the caller with the role that counts, or record the refusal.
 
         A permission alone makes no event: the use case records what it did.
 
@@ -37,15 +38,16 @@ class AccessGuard:
             TemporaryError: The caller is refused, but the log is not there.
         """
         try:
-            return authorize(caller.identity, action, trace)
+            role = authorize(caller.identity, action, trace)
         except AccessDeniedError:
-            self.record(caller, None, action, target, result=AuditResult.DENIED)
+            refused = _build_requester(caller, None)
+            self.record(refused, action, target, result=AuditResult.DENIED)
             raise
+        return _build_requester(caller, role)
 
     def record(  # noqa: PLR0913 - the fields of table G1-6
         self,
-        caller: Caller,
-        role: Role | None,
+        requester: Requester,
         action: str,
         target: AuditObject,
         *,
@@ -61,17 +63,27 @@ class AccessGuard:
         self._events.store(
             AuditEntry(
                 at=self._time.read(),
-                actor=caller.identity.subject,
-                actor_role=role,
-                actor_method=caller.method,
+                actor=requester.subject,
+                actor_role=requester.role,
+                actor_method=requester.method,
                 # The exact type refuses an enumeration.
                 action=str(action),
                 object_kind=target.kind,
                 object_id=target.object_id,
                 result=result,
                 reason=reason,
-                origin_address=caller.origin_address,
-                session_id=caller.session_id,
+                origin_address=requester.origin_address,
+                session_id=requester.session_id,
                 details=details or {},
             )
         )
+
+
+def _build_requester(caller: Caller, role: Role | None) -> Requester:
+    return Requester(
+        subject=caller.identity.subject,
+        role=role,
+        method=caller.method,
+        origin_address=caller.origin_address,
+        session_id=caller.identity.session_id,
+    )
