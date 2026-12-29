@@ -1,0 +1,14 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: pfcp.SessionDeletionRequest
+protocol: pfcp
+name: PFCP Session Deletion Request
+release: Rel-19
+direction:
+source: {doc: TS 29.244, version: 19.6.0, clause: 7.5.6, kind: ie_table, file: docs/29244-j60.docx}
+ies:
+  - {id: TL-Container, name: TL-Container, presence: C, type: TL-Container, ref: 8.2.230, condition: Table 7.5.6-1, attrs: {ie_type: 336}}
+  - {id: Node-ID, name: Node ID, presence: C, type: Node ID, ref: 8.2.38, condition: Table 7.5.6-1, attrs: {ie_type: 60}}
+  - {id: CP-F-SEID, name: CP F-SEID, presence: C, type: F-SEID, condition: Table 7.5.6-1, attrs: {ie_type: 57}}
+generated: {tool_rev: tlv-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

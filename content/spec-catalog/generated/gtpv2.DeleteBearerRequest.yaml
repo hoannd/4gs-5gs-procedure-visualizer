@@ -1,0 +1,105 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: gtpv2.DeleteBearerRequest
+protocol: gtpv2
+name: Delete Bearer Request
+release: Rel-19
+direction:
+source: {doc: TS 29.274, version: 19.6.0, clause: 7.2.9.2, kind: ie_table, file: docs/29274-j60.docx}
+ies:
+  - {id: Linked-EPS-Bearer-ID-LBI, name: Linked EPS Bearer ID (LBI), presence: C, type: EBI, ref: '8.8', condition: Table 7.2.9.2-1, attrs: {instance: 0, ie_type: 73}}
+  - {id: EPS-Bearer-IDs, name: EPS Bearer IDs, presence: C, type: EBI, ref: '8.8', condition: Table 7.2.9.2-1, attrs: {instance: 1, ie_type: 73}}
+  - id: Failed-Bearer-Contexts
+    name: Failed Bearer Contexts
+    presence: O
+    type: Bearer Context
+    ref: 7.2.9.2
+    attrs: {instance: 0, ie_type: 93}
+    children:
+      - {id: EPS-Bearer-ID, name: EPS Bearer ID, presence: M, type: EBI, ref: '8.8', attrs: {instance: 0, ie_type: 73}}
+      - {id: Cause, name: Cause, presence: M, type: Cause, ref: '8.4', attrs: {instance: 0, ie_type: 2}}
+  - {id: Procedure-Transaction-Id-PTI, name: Procedure Transaction Id (PTI), presence: C, type: PTI, ref: '8.35', condition: Table 7.2.9.2-1, attrs: {instance: 0, ie_type: 100}}
+  - {id: Protocol-Configuration-Options-PCO, name: Protocol Configuration Options (PCO), presence: C, type: PCO, ref: '8.13', condition: Table 7.2.9.2-1, attrs: {instance: 0, ie_type: 78}}
+  - {id: PGW-FQ-CSID, name: PGW-FQ-CSID, presence: C, type: FQ-CSID, ref: '8.62', condition: Table 7.2.9.2-1, attrs: {instance: 0, ie_type: 132}}
+  - {id: SGW-FQ-CSID, name: SGW-FQ-CSID, presence: C, type: FQ-CSID, ref: '8.62', condition: Table 7.2.9.2-1, attrs: {instance: 1, ie_type: 132}}
+  - {id: Cause, name: Cause, presence: C, type: Cause, ref: '8.4', condition: Table 7.2.9.2-1, attrs: {instance: 0, ie_type: 2}}
+  - {id: Indication-Flags, name: Indication Flags, presence: C, type: Indication, ref: '8.12', condition: Table 7.2.9.2-1, attrs: {instance: 0, ie_type: 77}}
+  - id: PGWs-node-level-Load-Control-Information
+    name: PGW's node level Load Control Information
+    presence: C
+    type: Load Control Information
+    ref: 7.2.9.2
+    condition: Table 7.2.9.2-1
+    attrs: {instance: 0, ie_type: 181}
+    children:
+      - {id: Load-Control-Sequence-Number, name: Load Control Sequence Number, presence: M, type: Sequence Number, ref: '8.114', attrs: {instance: 0, ie_type: 183}}
+      - {id: Load-Metric, name: Load Metric, presence: M, type: Metric, ref: '8.113', attrs: {instance: 0, ie_type: 182}}
+      - {id: List-of-APN-and-Relative-Capacity, name: List of APN and Relative Capacity, presence: C, type: APN and Relative Capacity, ref: '8.115', condition: Table 7.2.9.2-3, attrs: {instance: 0, ie_type: 184}}
+  - id: PGWs-APN-level-Load-Control-Information
+    name: PGW's APN level Load Control Information
+    presence: C
+    type: Load Control Information
+    ref: 7.2.9.2
+    condition: Table 7.2.9.2-1
+    attrs: {instance: 1, ie_type: 181}
+    children:
+      - {id: Load-Control-Sequence-Number, name: Load Control Sequence Number, presence: M, type: Sequence Number, ref: '8.114', attrs: {instance: 0, ie_type: 183}}
+      - {id: Load-Metric, name: Load Metric, presence: M, type: Metric, ref: '8.113', attrs: {instance: 0, ie_type: 182}}
+      - {id: List-of-APN-and-Relative-Capacity, name: List of APN and Relative Capacity, presence: C, type: APN and Relative Capacity, ref: '8.115', condition: Table 7.2.9.2-3, attrs: {instance: 0, ie_type: 184}}
+  - id: SGWs-node-level-Load-Control-Information
+    name: SGW's node level Load Control Information
+    presence: O
+    type: Load Control Information
+    ref: 7.2.9.2
+    attrs: {instance: 2, ie_type: 181}
+    children:
+      - {id: Load-Control-Sequence-Number, name: Load Control Sequence Number, presence: M, type: Sequence Number, ref: '8.114', attrs: {instance: 0, ie_type: 183}}
+      - {id: Load-Metric, name: Load Metric, presence: M, type: Metric, ref: '8.113', attrs: {instance: 0, ie_type: 182}}
+      - {id: List-of-APN-and-Relative-Capacity, name: List of APN and Relative Capacity, presence: C, type: APN and Relative Capacity, ref: '8.115', condition: Table 7.2.9.2-3, attrs: {instance: 0, ie_type: 184}}
+  - id: PGWs-Overload-Control-Information
+    name: PGW's Overload Control Information
+    presence: C
+    type: Overload Control Information
+    ref: 7.2.9.2
+    condition: Table 7.2.9.2-1
+    attrs: {instance: 0, ie_type: 180}
+    children:
+      - {id: Overload-Control-Sequence-Number, name: Overload Control Sequence Number, presence: M, type: Sequence Number, ref: '8.114', attrs: {instance: 0, ie_type: 183}}
+      - {id: Overload-Reduction-Metric, name: Overload Reduction Metric, presence: M, type: Metric, ref: '8.113', attrs: {instance: 0, ie_type: 182}}
+      - {id: Period-of-Validity, name: Period of Validity, presence: M, type: EPC Timer, ref: '8.87', attrs: {instance: 0, ie_type: 156}}
+      - {id: List-of-Access-Point-Name-APN, name: List of Access Point Name (APN), presence: C, type: APN, ref: '8.6', condition: Table 7.2.9.2-4, attrs: {instance: 0, ie_type: 71}}
+  - id: SGWs-Overload-Control-Information
+    name: SGW's Overload Control Information
+    presence: O
+    type: Overload Control Information
+    ref: 7.2.9.2
+    attrs: {instance: 1, ie_type: 180}
+    children:
+      - {id: Overload-Control-Sequence-Number, name: Overload Control Sequence Number, presence: M, type: Sequence Number, ref: '8.114', attrs: {instance: 0, ie_type: 183}}
+      - {id: Overload-Reduction-Metric, name: Overload Reduction Metric, presence: M, type: Metric, ref: '8.113', attrs: {instance: 0, ie_type: 182}}
+      - {id: Period-of-Validity, name: Period of Validity, presence: M, type: EPC Timer, ref: '8.87', attrs: {instance: 0, ie_type: 156}}
+      - {id: List-of-Access-Point-Name-APN, name: List of Access Point Name (APN), presence: C, type: APN, ref: '8.6', condition: Table 7.2.9.2-4, attrs: {instance: 0, ie_type: 71}}
+  - {id: NBIFOM-Container, name: NBIFOM Container, presence: C, type: F-Container, ref: '8.48', condition: Table 7.2.9.2-1, attrs: {instance: 0, ie_type: 118}}
+  - {id: APN-RATE-Control-Status, name: APN RATE Control Status, presence: C, type: APN RATE Control Status, ref: '8.135', condition: Table 7.2.9.2-1, attrs: {instance: 0, ie_type: 204}}
+  - {id: Extended-Protocol-Configuration-Options-ePCO, name: Extended Protocol Configuration Options (ePCO), presence: C, type: ePCO, ref: '8.128', condition: Table 7.2.9.2-1, attrs: {instance: 0, ie_type: 197}}
+  - id: PGW-Change-Info
+    name: PGW Change Info
+    presence: C
+    type: PGW Change Info
+    ref: 7.2.9.2
+    condition: Table 7.2.9.2-1
+    attrs: {instance: 0, ie_type: 214}
+    children:
+      - {id: PGW-Set-FQDN, name: PGW Set FQDN, presence: O, type: PGW FQDN, ref: '8.146', attrs: {instance: 0, ie_type: 215}}
+      - {id: Alternative-PGW-C-SMF-IP-Address, name: Alternative PGW-C/SMF IP Address, presence: O, type: IP Address, ref: '8.9', attrs: {instance: 0, ie_type: 74}}
+      - {id: Alternative-PGW-C-SMF-FQDN, name: Alternative PGW-C/SMF FQDN, presence: O, type: PGW FQDN, ref: '8.146', attrs: {instance: 1, ie_type: 215}}
+      - {id: New-PGW-C-SMF-IP-Address, name: New PGW-C/SMF IP Address, presence: C, type: IP Address, ref: '8.9', condition: Table 7.2.9.2-5, attrs: {instance: 1, ie_type: 74}}
+      - {id: New-SGW-C-IP-Address, name: New SGW-C IP Address, presence: O, type: IP Address, ref: '8.9', attrs: {instance: 3, ie_type: 74}}
+      - {id: PGW-C-SMF-FQ-CSID, name: PGW-C/SMF FQ-CSID, presence: C, type: FQ-CSID, ref: '8.62', condition: Table 7.2.9.2-5, attrs: {instance: 0, ie_type: 132}}
+      - {id: Group-Id, name: Group Id, presence: C, type: Group Id, ref: '8.147', condition: Table 7.2.9.2-5, attrs: {instance: 0, ie_type: 216}}
+      - {id: PGW-Control-Plane-IP-Address, name: PGW Control Plane IP Address, presence: C, type: IP Address, ref: '8.9', condition: Table 7.2.9.2-5, attrs: {instance: 2, ie_type: 74}}
+      - {id: New-Group-Id, name: New Group Id, presence: O, type: Group Id, ref: '8.147', attrs: {instance: 1, ie_type: 216}}
+  - {id: Sender-F-TEID-for-Control-Plane, name: Sender F-TEID for Control Plane, presence: C, type: F-TEID, ref: '8.22', condition: Table 7.2.9.2-1, attrs: {instance: 0, ie_type: 87}}
+  - {id: Private-Extension, name: Private Extension, presence: O, type: Private Extension, ref: '8.67', attrs: {ie_type: 255}}
+generated: {tool_rev: tlv-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

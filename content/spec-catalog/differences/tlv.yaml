@@ -1,0 +1,352 @@
+# Where the entries of GTPv2-C and PFCP differ from the message classes of
+# pycrate, and why (SAD-PSIM-001, D.5.5 and table D5-5, step 3).
+# `make spec-generate` stops if a difference is not here, or if one here is
+# not there any more. The release of an IE comes from the last version of the
+# document in each release. An `ie` such as "type 252" is one that only
+# pycrate has.
+schema_version: 1
+reference: pycrate 0.8.1
+explained:
+  - reason: >-
+      New in Release 19: the last version of the document for Release 18
+      does not have it here. pycrate is older.
+    differences:
+      - {spec_key: gtpv2.ContextResponse, ie: MME-SGSN-AMF-UE-EPS-PDN-Connections/New-PGW-C-SMF-IP-Address, kind: added}
+      - {spec_key: gtpv2.ContextResponse, ie: MME-SGSN-AMF-UE-EPS-PDN-Connections/New-PGW-Node-Name, kind: added}
+      - {spec_key: gtpv2.ContextResponse, ie: Disaster-PLMN, kind: added}
+      - {spec_key: gtpv2.ForwardRelocationRequest, ie: MME-SGSN-AMF-UE-EPS-PDN-Connections/New-PGW-C-SMF-IP-Address, kind: added}
+      - {spec_key: gtpv2.ForwardRelocationRequest, ie: MME-SGSN-AMF-UE-EPS-PDN-Connections/New-PGW-Node-Name, kind: added}
+      - {spec_key: gtpv2.ForwardRelocationRequest, ie: Disaster-PLMN, kind: added}
+      - {spec_key: pfcp.AssociationSetupRequest, ie: N6-Delay-Measurement-Control-Information, kind: added}
+      - {spec_key: pfcp.AssociationSetupRequest, ie: N6-Delay-Measurement-Protocols, kind: added}
+      - {spec_key: pfcp.AssociationSetupRequest, ie: Operator-Configurable-UPF-Capability, kind: added}
+      - {spec_key: pfcp.AssociationSetupRequest, ie: Packet-Inspection-functionality, kind: added}
+      - {spec_key: pfcp.AssociationSetupResponse, ie: N6-Delay-Measurement-Control-Information, kind: added}
+      - {spec_key: pfcp.AssociationSetupResponse, ie: N6-Delay-Measurement-Protocols, kind: added}
+      - {spec_key: pfcp.AssociationSetupResponse, ie: Operator-Configurable-UPF-Capability, kind: added}
+      - {spec_key: pfcp.AssociationSetupResponse, ie: Packet-Inspection-functionality, kind: added}
+      - {spec_key: pfcp.AssociationUpdateRequest, ie: N6-Delay-Measurement-Control-Information, kind: added}
+      - {spec_key: pfcp.AssociationUpdateRequest, ie: N6-Delay-Measurement-Protocols, kind: added}
+      - {spec_key: pfcp.AssociationUpdateRequest, ie: Operator-Configurable-UPF-Capability, kind: added}
+      - {spec_key: pfcp.AssociationUpdateRequest, ie: Packet-Inspection-functionality, kind: added}
+      - {spec_key: pfcp.AssociationUpdateResponse, ie: N6-Delay-Measurement-Protocols, kind: added}
+      - {spec_key: pfcp.AssociationUpdateResponse, ie: Operator-Configurable-UPF-Capability, kind: added}
+      - {spec_key: pfcp.AssociationUpdateResponse, ie: Packet-Inspection-functionality, kind: added}
+      - {spec_key: pfcp.NodeReportRequest, ie: N6-Delay-Measurement-Report, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-PDR/PDI/Expedited-Transfer-Indication, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-FAR/Forwarding-Parameters/Extended-Transport-Level-Marking, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-FAR/Forwarding-Parameters/Transport-Level-Marking-Indications, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-FAR/Forwarding-Parameters/Header-Handling-Control-Rule, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-FAR/Forwarding-Parameters/On-path-N6-Connection-Information, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-QER/PDU-Set-Importance-for-N6-unmarked-PDUs, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-SRR/QoS-Monitoring-per-QoS-flow-Control-Information/Remaining-Data-Reporting-Indication, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Alternative-SMF-IP-Address, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: MoQ-Control-Information, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentResponse, ie: MoQ-Information, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-PDR/PDI/Expedited-Transfer-Indication, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-FAR/Forwarding-Parameters/Extended-Transport-Level-Marking, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-FAR/Forwarding-Parameters/Transport-Level-Marking-Indications, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-FAR/Forwarding-Parameters/Header-Handling-Control-Rule, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-FAR/Forwarding-Parameters/On-path-N6-Connection-Information, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-QER/PDU-Set-Importance-for-N6-unmarked-PDUs, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-PDR/PDI/Expedited-Transfer-Indication, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-FAR/Update-Forwarding-Parameters/Extended-Transport-Level-Marking, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-FAR/Update-Forwarding-Parameters/Transport-Level-Marking-Indications, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-FAR/Update-Forwarding-Parameters/Header-Handling-Control-Rule, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-QER/PDU-Set-Importance-for-N6-unmarked-PDUs, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-SRR/QoS-Monitoring-per-QoS-flow-Control-Information/Remaining-Data-Reporting-Indication, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-SRR/QoS-Monitoring-per-QoS-flow-Control-Information/Remaining-Data-Reporting-Indication, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Alternative-SMF-IP-Address, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: MoQ-Control-Information, kind: added}
+      - {spec_key: pfcp.SessionModificationResponse, ie: MoQ-Information, kind: added}
+      - {spec_key: pfcp.SessionDeletionResponse, ie: Session-Report/QoS-Monitoring-Report/Redundant-N3-N9-Transmission-Information, kind: added}
+      - {spec_key: pfcp.SessionReportRequest, ie: SMF-Change-Reason, kind: added}
+      - {spec_key: pfcp.SessionReportRequest, ie: Session-Report/QoS-Monitoring-Report/Redundant-N3-N9-Transmission-Information, kind: added}
+  - reason: >-
+      New in Release 18: the last version of the document for Release 17
+      does not have it here, and the last version for Release 18 does.
+      pycrate does not have it.
+    differences:
+      - {spec_key: gtpv2.CreateSessionRequest, ie: Trace-Collection-Entity-URI, kind: added}
+      - {spec_key: gtpv2.IdentificationResponse, ie: Trace-Collection-Entity-URI, kind: added}
+      - {spec_key: gtpv2.ContextResponse, ie: RFSP-Index-in-Use-Validity-Time, kind: added}
+      - {spec_key: gtpv2.ContextResponse, ie: MSISDN, kind: added}
+      - {spec_key: gtpv2.ContextResponse, ie: MDT-Configuration-NR, kind: added}
+      - {spec_key: gtpv2.ContextResponse, ie: Trace-Collection-Entity-URI, kind: added}
+      - {spec_key: gtpv2.ForwardRelocationRequest, ie: RFSP-Index-in-Use-Validity-Time, kind: added}
+      - {spec_key: gtpv2.ForwardRelocationRequest, ie: MDT-Configuration-NR, kind: added}
+      - {spec_key: gtpv2.ForwardRelocationRequest, ie: Trace-Collection-Entity-URI, kind: added}
+      - {spec_key: gtpv2.ForwardRelocationResponse, ie: AMF-Identifier, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-PDR/PDI/Mapped-N6-IP-Address, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-PDR/PDI/N6-Routing-Information, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-PDR/PDI/Protocol-Description, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-FAR/Forwarding-Parameters/Metadata, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-FAR/Forwarding-Parameters/N6-Routing-Information, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-BAR/MT-SDT-Control-Information, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-Traffic-Endpoint/Mapped-N6-IP-Address, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-Traffic-Endpoint/N6-Routing-Information, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-MAR/Transport-Mode, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-SRR/QoS-Monitoring-per-QoS-flow-Control-Information/Reporting-Suggestion-Info, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-SRR/QoS-Monitoring-per-QoS-flow-Control-Information/Measurement-Indication, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-SRR/QoS-Monitoring-per-QoS-flow-Control-Information/Reporting-Thresholds, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-SRR/Traffic-Parameter-Measurement-Control-Information, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-SRR/Reporting-Control-Information, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Provide-ATSSS-Control-Information/MPQUIC-Control-Information, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: HPLMN-S-NSSAI, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: TL-Container, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Trace-Collection-Entity-URI, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: UE-Level-Measurements-Configuration, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentResponse, ie: Created-PDR/Mapped-N6-IP-Address, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentResponse, ie: Created-Traffic-Endpoint/Mapped-N6-IP-Address, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentResponse, ie: ATSSS-Control-Parameters/MPQUIC-Parameters, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentResponse, ie: TL-Container, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-PDR/PDI/Mapped-N6-IP-Address, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-PDR/PDI/N6-Routing-Information, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-PDR/PDI/Protocol-Description, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-FAR/Forwarding-Parameters/Metadata, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-FAR/Forwarding-Parameters/N6-Routing-Information, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-BAR/MT-SDT-Control-Information, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-Traffic-Endpoint/Mapped-N6-IP-Address, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-Traffic-Endpoint/N6-Routing-Information, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-PDR/PDI/Mapped-N6-IP-Address, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-PDR/PDI/N6-Routing-Information, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-PDR/PDI/Protocol-Description, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-FAR/Update-Forwarding-Parameters/Metadata, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-QER/QER-Indications, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-BAR/MT-SDT-Control-Information, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-BAR/Extended-DL-Buffering-Notification-Policy, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-MAR/Transport-Mode, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-MAR/Transport-Mode, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: TSC-Management-Information/Direct-Reporting-Information, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-SRR/QoS-Monitoring-per-QoS-flow-Control-Information/Reporting-Suggestion-Info, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-SRR/QoS-Monitoring-per-QoS-flow-Control-Information/Measurement-Indication, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-SRR/QoS-Monitoring-per-QoS-flow-Control-Information/Reporting-Thresholds, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-SRR/Traffic-Parameter-Measurement-Control-Information, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-SRR/Reporting-Control-Information, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-SRR/QoS-Monitoring-per-QoS-flow-Control-Information/Reporting-Suggestion-Info, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-SRR/QoS-Monitoring-per-QoS-flow-Control-Information/Measurement-Indication, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-SRR/QoS-Monitoring-per-QoS-flow-Control-Information/Reporting-Thresholds, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-SRR/Traffic-Parameter-Measurement-Control-Information, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Provide-ATSSS-Control-Information/MPQUIC-Control-Information, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: HPLMN-S-NSSAI, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: DNN, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: TL-Container, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Trace-Collection-Entity-URI, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: UE-Level-Measurements-Configuration, kind: added}
+      - {spec_key: pfcp.SessionModificationResponse, ie: Created-PDR/Mapped-N6-IP-Address, kind: added}
+      - {spec_key: pfcp.SessionModificationResponse, ie: Created-Updated-Traffic-Endpoint/Mapped-N6-IP-Address, kind: added}
+      - {spec_key: pfcp.SessionModificationResponse, ie: ATSSS-Control-Parameters/MPQUIC-Parameters, kind: added}
+      - {spec_key: pfcp.SessionModificationResponse, ie: TL-Container, kind: added}
+      - {spec_key: pfcp.SessionDeletionRequest, ie: TL-Container, kind: added}
+      - {spec_key: pfcp.SessionDeletionRequest, ie: Node-ID, kind: added}
+      - {spec_key: pfcp.SessionDeletionRequest, ie: CP-F-SEID, kind: added}
+      - {spec_key: pfcp.SessionDeletionResponse, ie: TL-Container, kind: added}
+      - {spec_key: pfcp.SessionReportRequest, ie: Session-Report/Traffic-Parameter-Measurement-Report, kind: added}
+      - {spec_key: pfcp.SessionReportResponse, ie: Update-BAR/Extended-DL-Buffering-Notification-Policy, kind: added}
+  - reason: >-
+      New in Release 17: the last version of the document for Release 16
+      does not have it here, and the last version for Release 17 does.
+      pycrate does not have it.
+    differences:
+      - {spec_key: gtpv2.CreateSessionRequest, ie: PSCell-ID, kind: added}
+      - {spec_key: gtpv2.CreateSessionResponse, ie: PGW-Change-Info/Alternative-PGW-C-SMF-FQDN, kind: added}
+      - {spec_key: gtpv2.CreateSessionResponse, ie: PGW-Change-Info/Group-Id, kind: added}
+      - {spec_key: gtpv2.CreateSessionResponse, ie: UP-Security-Policy, kind: added}
+      - {spec_key: gtpv2.ModifyBearerRequest, ie: PSCell-ID, kind: added}
+      - {spec_key: gtpv2.ModifyBearerResponse, ie: PGW-Change-Info/Alternative-PGW-C-SMF-FQDN, kind: added}
+      - {spec_key: gtpv2.ModifyBearerResponse, ie: PGW-Change-Info/Group-Id, kind: added}
+      - {spec_key: gtpv2.DeleteSessionRequest, ie: PSCell-ID, kind: added}
+      - {spec_key: gtpv2.CreateBearerRequest, ie: PGW-Change-Info/Alternative-PGW-C-SMF-FQDN, kind: added}
+      - {spec_key: gtpv2.CreateBearerRequest, ie: PGW-Change-Info/New-SGW-C-IP-Address, kind: added}
+      - {spec_key: gtpv2.CreateBearerRequest, ie: PGW-Change-Info/PGW-C-SMF-FQ-CSID, kind: added}
+      - {spec_key: gtpv2.CreateBearerRequest, ie: PGW-Change-Info/Group-Id, kind: added}
+      - {spec_key: gtpv2.CreateBearerRequest, ie: PGW-Change-Info/PGW-Control-Plane-IP-Address, kind: added}
+      - {spec_key: gtpv2.CreateBearerRequest, ie: PGW-Change-Info/New-Group-Id, kind: added}
+      - {spec_key: gtpv2.CreateBearerRequest, ie: Sender-F-TEID-for-Control-Plane, kind: added}
+      - {spec_key: gtpv2.CreateBearerResponse, ie: PSCell-ID, kind: added}
+      - {spec_key: gtpv2.DeleteBearerRequest, ie: PGW-Change-Info/Alternative-PGW-C-SMF-FQDN, kind: added}
+      - {spec_key: gtpv2.DeleteBearerRequest, ie: PGW-Change-Info/New-SGW-C-IP-Address, kind: added}
+      - {spec_key: gtpv2.DeleteBearerRequest, ie: PGW-Change-Info/PGW-C-SMF-FQ-CSID, kind: added}
+      - {spec_key: gtpv2.DeleteBearerRequest, ie: PGW-Change-Info/Group-Id, kind: added}
+      - {spec_key: gtpv2.DeleteBearerRequest, ie: PGW-Change-Info/PGW-Control-Plane-IP-Address, kind: added}
+      - {spec_key: gtpv2.DeleteBearerRequest, ie: PGW-Change-Info/New-Group-Id, kind: added}
+      - {spec_key: gtpv2.DeleteBearerRequest, ie: Sender-F-TEID-for-Control-Plane, kind: added}
+      - {spec_key: gtpv2.DeleteBearerResponse, ie: PSCell-ID, kind: added}
+      - {spec_key: gtpv2.ContextResponse, ie: MME-SGSN-AMF-UE-EPS-PDN-Connections/PGW-Change-Info, kind: added}
+      - {spec_key: gtpv2.ContextResponse, ie: MME-SGSN-AMF-UE-EPS-PDN-Connections/UP-Security-Policy, kind: added}
+      - {spec_key: gtpv2.ContextResponse, ie: Alternative-IMSI, kind: added}
+      - {spec_key: gtpv2.ForwardRelocationRequest, ie: MME-SGSN-AMF-UE-EPS-PDN-Connections/PGW-Change-Info/Alternative-PGW-C-SMF-FQDN, kind: added}
+      - {spec_key: gtpv2.ForwardRelocationRequest, ie: MME-SGSN-AMF-UE-EPS-PDN-Connections/PGW-Change-Info/Group-Id, kind: added}
+      - {spec_key: gtpv2.ForwardRelocationRequest, ie: MME-SGSN-AMF-UE-EPS-PDN-Connections/UP-Security-Policy, kind: added}
+      - {spec_key: gtpv2.ForwardRelocationRequest, ie: Alternative-IMSI, kind: added}
+      - {spec_key: gtpv2.ForwardRelocationResponse, ie: v-SRVCC-rejected-Cause, kind: added}
+      - {spec_key: gtpv2.ForwardRelocationCompleteAcknowledge, ie: Secondary-RAT-Usage-Data-Report-from-NG-RAN, kind: added}
+      - {spec_key: gtpv2.ReleaseAccessBearersRequest, ie: PSCell-ID, kind: added}
+      - {spec_key: pfcp.AssociationUpdateRequest, ie: UE-IP-Address-Usage-Information/S-NSSAI, kind: added}
+      - {spec_key: pfcp.AssociationUpdateResponse, ie: UE-IP-Address-Usage-Information/S-NSSAI, kind: added}
+      - {spec_key: pfcp.NodeReportRequest, ie: Vendor-Specific-Node-Report-Type, kind: added}
+      - {spec_key: pfcp.NodeReportRequest, ie: Peer-UP-Restart-Report, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-PDR/PDI/Local-Ingress-Tunnel, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-PDR/PDI/DNS-Query-Filter, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-PDR/PDI/MBS-Session-Identifier, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-PDR/PDI/Area-Session-ID, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-PDR/PDI/DNS-Response-Filter, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-PDR/RAT-Type, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-FAR/Forwarding-Parameters/IP-Address-and-Port-Number-Replacement, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-FAR/MBS-Multicast-Parameters, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-FAR/Add-MBS-Unicast-Parameters, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-URR/User-Plane-Inactivity-Timer, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-QER/QER-Indications, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-Traffic-Endpoint/Local-Ingress-Tunnel, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-Traffic-Endpoint/IP-Multicast-Addressing-Info, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-Traffic-Endpoint/MBS-Session-Identifier, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-Traffic-Endpoint/Area-Session-ID, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-Traffic-Endpoint/RAT-Type, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-MAR/3GPP-Access-Forwarding-Action-Information/RAT-Type, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-MAR/Non-3GPP-Access-Forwarding-Action-Information/RAT-Type, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-MAR/Threshold-Values, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-MAR/Steering-Mode-Indicator, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-SRR/Direct-Reporting-Information, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: L2TP-Tunnel-Information, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: L2TP-Session-Information, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Group-Id, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: MBS-Session-N4mb-Control-Information, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: MBS-Session-N4-Control-Information, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: DSCP-to-PPI-Control-Information, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentResponse, ie: Created-PDR/Local-Ingress-Tunnel, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentResponse, ie: Created-Traffic-Endpoint/Local-Ingress-Tunnel, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentResponse, ie: ATSSS-Control-Parameters/PMF-Parameters/QoS-flow-identifier, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentResponse, ie: Created-L2TP-Session, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentResponse, ie: MBS-Session-N4mb-Information, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentResponse, ie: MBS-Session-N4-Information, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-PDR/PDI/Local-Ingress-Tunnel, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-PDR/PDI/DNS-Query-Filter, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-PDR/PDI/MBS-Session-Identifier, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-PDR/PDI/Area-Session-ID, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-PDR/PDI/DNS-Response-Filter, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-PDR/RAT-Type, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-FAR/Forwarding-Parameters/IP-Address-and-Port-Number-Replacement, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-FAR/MBS-Multicast-Parameters, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-FAR/Add-MBS-Unicast-Parameters, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-URR/User-Plane-Inactivity-Timer, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-QER/QER-Indications, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-Traffic-Endpoint/Local-Ingress-Tunnel, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-Traffic-Endpoint/IP-Multicast-Addressing-Info, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-Traffic-Endpoint/MBS-Session-Identifier, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-Traffic-Endpoint/Area-Session-ID, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-Traffic-Endpoint/RAT-Type, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-PDR/PDI/Local-Ingress-Tunnel, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-PDR/PDI/DNS-Query-Filter, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-PDR/PDI/MBS-Session-Identifier, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-PDR/PDI/Area-Session-ID, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-PDR/PDI/DNS-Response-Filter, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-PDR/RAT-Type, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-FAR/Update-Forwarding-Parameters/IP-Address-and-Port-Number-Replacement, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-FAR/Add-MBS-Unicast-Parameters, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-FAR/Remove-MBS-Unicast-Parameters, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-URR/User-Plane-Inactivity-Timer, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-Traffic-Endpoint/RAT-Type, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-MAR/Update-3GPP-Access-Forwarding-Action-Information/RAT-Type, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-MAR/Update-Non-3GPP-Access-Forwarding-Action-Information/RAT-Type, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-MAR/3GPP-Access-Forwarding-Action-Information/RAT-Type, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-MAR/Non-3GPP-Access-Forwarding-Action-Information/RAT-Type, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-MAR/Threshold-values, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-MAR/Steering-Mode-Indicator, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-MAR/3GPP-Access-Forwarding-Action-Information/RAT-Type, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-MAR/Non-3GPP-Access-Forwarding-Action-Information/RAT-Type, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-MAR/Threshold-Values, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-MAR/Steering-Mode-Indicator, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-SRR/Direct-Reporting-Information, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-SRR/Direct-Reporting-Information, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Group-Id, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: MBS-Session-N4-Control-Information, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: DSCP-to-PPI-Control-Information, kind: added}
+      - {spec_key: pfcp.SessionModificationResponse, ie: Created-PDR/Local-Ingress-Tunnel, kind: added}
+      - {spec_key: pfcp.SessionModificationResponse, ie: Created-Updated-Traffic-Endpoint/Local-Ingress-Tunnel, kind: added}
+      - {spec_key: pfcp.SessionModificationResponse, ie: ATSSS-Control-Parameters/PMF-Parameters/QoS-flow-identifier, kind: added}
+      - {spec_key: pfcp.SessionModificationResponse, ie: Partial-Failure-Information, kind: added}
+      - {spec_key: pfcp.SessionModificationResponse, ie: MBS-Session-N4-Information, kind: added}
+      - {spec_key: pfcp.SessionDeletionResponse, ie: MBS-Session-N4-Information, kind: added}
+      - {spec_key: pfcp.SessionDeletionResponse, ie: PFCPSDRsp-Flags, kind: added}
+      - {spec_key: pfcp.SessionReportRequest, ie: Usage-Report/Predefined-Rules-Name, kind: added}
+      - {spec_key: pfcp.SessionReportRequest, ie: Cause, kind: added}
+      - {spec_key: pfcp.SessionReportResponse, ie: PGW-C-SMF-FQ-CSID, kind: added}
+      - {spec_key: pfcp.SessionReportResponse, ie: Group-Id, kind: added}
+      - {spec_key: pfcp.SessionReportResponse, ie: Node-ID, kind: added}
+  - reason: >-
+      New in Release 16: the last version of the document for Release 15
+      does not have it here, and the last version for Release 16 does.
+      pycrate does not have it.
+    differences:
+      - {spec_key: gtpv2.ForwardRelocationResponse, ie: MSC-Number, kind: added}
+      - {spec_key: pfcp.AssociationSetupRequest, ie: Clock-Drift-Control-Information/Configured-Time-Domain, kind: added}
+      - {spec_key: pfcp.AssociationSetupResponse, ie: Clock-Drift-Control-Information/Configured-Time-Domain, kind: added}
+      - {spec_key: pfcp.AssociationUpdateRequest, ie: Clock-Drift-Control-Information/Configured-Time-Domain, kind: added}
+      - {spec_key: pfcp.NodeReportRequest, ie: Clock-Drift-Report/Network-Instance, kind: added}
+      - {spec_key: pfcp.NodeReportRequest, ie: Clock-Drift-Report/APN-DNN, kind: added}
+      - {spec_key: pfcp.NodeReportRequest, ie: Clock-Drift-Report/S-NSSAI, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-BAR/DL-Buffering-Duration, kind: added}
+      - {spec_key: pfcp.SessionEstablishmentRequest, ie: Create-BAR/DL-Buffering-Suggested-Packet-Count, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-BAR/DL-Buffering-Duration, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Create-BAR/DL-Buffering-Suggested-Packet-Count, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-BAR/DL-Buffering-Duration, kind: added}
+      - {spec_key: pfcp.SessionModificationRequest, ie: Update-BAR/DL-Buffering-Suggested-Packet-Count, kind: added}
+      - {spec_key: pfcp.SessionModificationResponse, ie: Packet-Rate-Status-Report, kind: added}
+  - reason: >-
+      pycrate has type 103, the first of the six types of MM Context, 103 to
+      108. The entry has type 107 (ADR-PSIM-029).
+    differences:
+      - {spec_key: gtpv2.IdentificationResponse, ie: MME-SGSN-UE-MM-Context, kind: added}
+      - {spec_key: gtpv2.IdentificationResponse, ie: type 103 instance 0, kind: removed}
+      - {spec_key: gtpv2.ContextResponse, ie: MME-SGSN-AMF-UE-MM-Context, kind: added}
+      - {spec_key: gtpv2.ContextResponse, ie: type 103 instance 0, kind: removed}
+      - {spec_key: gtpv2.ForwardRelocationRequest, ie: MME-SGSN-AMF-UE-MM-Context, kind: added}
+      - {spec_key: gtpv2.ForwardRelocationRequest, ie: type 103 instance 0, kind: removed}
+  - reason: >-
+      pycrate has a wrong type in the message: it gives the overload control
+      IEs the type of load control, 181. Table 8.1-1 has 180, and pycrate
+      has 180 in the other messages.
+    differences:
+      - {spec_key: gtpv2.CreateBearerRequest, ie: PGWs-Overload-Control-Information, kind: added}
+      - {spec_key: gtpv2.CreateBearerRequest, ie: SGWs-Overload-Control-Information, kind: added}
+  - reason: >-
+      The same error of pycrate: because of the wrong type it reads the load
+      control IEs with the content of overload control.
+    differences:
+      - {spec_key: gtpv2.CreateBearerRequest, ie: PGWs-node-level-Load-Control-Information/List-of-APN-and-Relative-Capacity, kind: added}
+      - {spec_key: gtpv2.CreateBearerRequest, ie: PGWs-node-level-Load-Control-Information/type 156 instance 0, kind: removed}
+      - {spec_key: gtpv2.CreateBearerRequest, ie: PGWs-node-level-Load-Control-Information/type 71 instance 0, kind: removed}
+      - {spec_key: gtpv2.CreateBearerRequest, ie: PGWs-APN-level-Load-Control-Information/List-of-APN-and-Relative-Capacity, kind: added}
+      - {spec_key: gtpv2.CreateBearerRequest, ie: PGWs-APN-level-Load-Control-Information/type 156 instance 0, kind: removed}
+      - {spec_key: gtpv2.CreateBearerRequest, ie: PGWs-APN-level-Load-Control-Information/type 71 instance 0, kind: removed}
+  - reason: >-
+      pycrate has type 215 for the PGW Change Info in the PDN connections.
+      Table 8.1-1 has 214, and pycrate has 214 in the other messages.
+    differences:
+      - {spec_key: gtpv2.ContextResponse, ie: MME-SGSN-AMF-UE-EPS-PDN-Connections/type 215 instance 0, kind: removed}
+  - reason: >-
+      pycrate has the content of a different group in the usage report of
+      this message. The document has URR ID, UR-SEQN and the trigger as
+      mandatory since Release 15.
+    differences:
+      - {spec_key: pfcp.SessionReportRequest, ie: Usage-Report/URR-ID, kind: added}
+      - {spec_key: pfcp.SessionReportRequest, ie: Usage-Report/UR-SEQN, kind: added}
+      - {spec_key: pfcp.SessionReportRequest, ie: Usage-Report/Usage-Report-Trigger, kind: added}
+      - {spec_key: pfcp.SessionReportRequest, ie: Usage-Report/type 260, kind: removed}
+      - {spec_key: pfcp.SessionReportRequest, ie: Usage-Report/type 250, kind: removed}
+      - {spec_key: pfcp.SessionReportRequest, ie: Usage-Report/type 45, kind: removed}
+  - reason: >-
+      pycrate has type 252, which is the one of the session report messages.
+      In this message the type is 264.
+    differences:
+      - {spec_key: pfcp.SessionModificationResponse, ie: type 252, kind: removed}
+  - reason: >-
+      pycrate has type 273. The document has 272 in this message, and 273 is
+      a spare value since the last version for Release 17.
+    differences:
+      - {spec_key: pfcp.SessionModificationResponse, ie: type 273, kind: removed}
+  - reason: >-
+      pycrate has one content for the two Session Report IEs. The table for
+      the deletion response has no access availability report.
+    differences:
+      - {spec_key: pfcp.SessionDeletionResponse, ie: Session-Report/type 218, kind: removed}

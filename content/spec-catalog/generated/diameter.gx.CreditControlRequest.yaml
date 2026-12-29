@@ -1,0 +1,430 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: diameter.gx.CreditControlRequest
+protocol: diameter
+name: CC-Request (CCR)
+release: Rel-19
+direction:
+source: {doc: TS 29.212, version: 19.1.0, clause: 5.6.2, kind: ie_table, file: docs/29212-j10.docx}
+ies:
+  - {id: Session-Id, name: Session-Id, presence: M, type: UTF8String, attrs: {avp_code: 263}}
+  - {id: DRMP, name: DRMP, presence: O, type: Enumerated, attrs: {avp_code: 301}}
+  - {id: Auth-Application-Id, name: Auth-Application-Id, presence: M, type: Unsigned32, attrs: {avp_code: 258}}
+  - {id: Origin-Host, name: Origin-Host, presence: M, type: DiameterIdentity, attrs: {avp_code: 264}}
+  - {id: Origin-Realm, name: Origin-Realm, presence: M, type: DiameterIdentity, attrs: {avp_code: 296}}
+  - {id: Destination-Realm, name: Destination-Realm, presence: M, type: DiameterIdentity, attrs: {avp_code: 283}}
+  - {id: CC-Request-Type, name: CC-Request-Type, presence: M, type: Enumerated, attrs: {avp_code: 416}}
+  - {id: CC-Request-Number, name: CC-Request-Number, presence: M, type: Unsigned32, attrs: {avp_code: 415}}
+  - {id: Credit-Management-Status, name: Credit-Management-Status, presence: O, type: Unsigned32, ref: 5.3.102, attrs: {avp_code: 1082, vendor_id: 10415}}
+  - {id: Destination-Host, name: Destination-Host, presence: O, type: DiameterIdentity, attrs: {avp_code: 293}}
+  - {id: Origin-State-Id, name: Origin-State-Id, presence: O, type: Unsigned32, attrs: {avp_code: 278}}
+  - {id: Subscription-Id, name: Subscription-Id, presence: O, type: Grouped, attrs: {avp_code: 443, repeat: '*'}}
+  - {id: OC-Supported-Features, name: OC-Supported-Features, presence: O, type: Grouped, attrs: {avp_code: 621}}
+  - {id: Supported-Features, name: Supported-Features, presence: O, type: Grouped, attrs: {avp_code: 628, vendor_id: 10415, repeat: '*'}}
+  - id: TDF-Information
+    name: TDF-Information
+    presence: O
+    type: Grouped
+    ref: 5.3.78
+    attrs: {avp_code: 1087, vendor_id: 10415}
+    children:
+      - {id: TDF-Destination-Realm, name: TDF-Destination-Realm, presence: O, type: DiameterIdentity, ref: 5.3.79, attrs: {avp_code: 1090, vendor_id: 10415}}
+      - {id: TDF-Destination-Host, name: TDF-Destination-Host, presence: O, type: DiameterIdentity, ref: 5.3.80, attrs: {avp_code: 1089, vendor_id: 10415}}
+      - {id: TDF-IP-Address, name: TDF-IP-Address, presence: O, type: Address, ref: 5.3.81, attrs: {avp_code: 1091, vendor_id: 10415}}
+  - {id: Network-Request-Support, name: Network-Request-Support, presence: O, type: Enumerated, ref: 5.3.24, attrs: {avp_code: 1024, vendor_id: 10415}}
+  - id: Packet-Filter-Information
+    name: Packet-Filter-Information
+    presence: O
+    type: Grouped
+    ref: 5.3.56
+    attrs: {avp_code: 1061, vendor_id: 10415, repeat: '*'}
+    children:
+      - {id: Packet-Filter-Identifier, name: Packet-Filter-Identifier, presence: O, type: OctetString, ref: 5.3.55, attrs: {avp_code: 1060, vendor_id: 10415}}
+      - {id: Precedence, name: Precedence, presence: O, type: Unsigned32, ref: 5.3.11, attrs: {avp_code: 1010, vendor_id: 10415}}
+      - {id: Packet-Filter-Content, name: Packet-Filter-Content, presence: O, type: IPFilterRule, ref: 5.3.54, attrs: {avp_code: 1059, vendor_id: 10415}}
+      - {id: ToS-Traffic-Class, name: ToS-Traffic-Class, presence: O, type: OctetString, ref: 5.3.15, attrs: {avp_code: 1014, vendor_id: 10415}}
+      - {id: Security-Parameter-Index, name: Security-Parameter-Index, presence: O, type: OctetString, ref: 5.3.51, attrs: {avp_code: 1056, vendor_id: 10415}}
+      - {id: Flow-Label, name: Flow-Label, presence: O, type: OctetString, ref: 5.3.52, attrs: {avp_code: 1057, vendor_id: 10415}}
+      - {id: Flow-Direction, name: Flow-Direction, presence: O, type: Enumerated, ref: 5.3.65, attrs: {avp_code: 1080, vendor_id: 10415}}
+  - {id: Packet-Filter-Operation, name: Packet-Filter-Operation, presence: O, type: Enumerated, ref: 5.3.57, attrs: {avp_code: 1062, vendor_id: 10415}}
+  - {id: Bearer-Identifier, name: Bearer-Identifier, presence: O, type: OctetString, ref: 5.3.20, attrs: {avp_code: 1020, vendor_id: 10415}}
+  - {id: Bearer-Operation, name: Bearer-Operation, presence: O, type: Enumerated, ref: 5.3.21, attrs: {avp_code: 1021, vendor_id: 10415}}
+  - {id: Dynamic-Address-Flag, name: Dynamic-Address-Flag, presence: O, type: Enumerated, attrs: {avp_code: 2051, vendor_id: 10415}}
+  - {id: Dynamic-Address-Flag-Extension, name: Dynamic-Address-Flag-Extension, presence: O, type: Enumerated, attrs: {avp_code: 2068, vendor_id: 10415}}
+  - {id: PDN-Connection-Charging-ID, name: PDN-Connection-Charging-ID, presence: O, type: Unsigned32, attrs: {avp_code: 2050, vendor_id: 10415}}
+  - {id: Framed-IP-Address, name: Framed-IP-Address, presence: O, type: OctetString, attrs: {avp_code: 8}}
+  - {id: Framed-Ipv6-Prefix, name: Framed-Ipv6-Prefix, presence: O, type: OctetString, attrs: {avp_code: 97}}
+  - {id: IP-CAN-Type, name: IP-CAN-Type, presence: O, type: Enumerated, ref: 5.3.27, attrs: {avp_code: 1027, vendor_id: 10415}}
+  - {id: 3GPP-RAT-Type, name: 3GPP-RAT-Type, presence: O}
+  - {id: AN-Trusted, name: AN-Trusted, presence: O, type: Enumerated, attrs: {avp_code: 1503, vendor_id: 10415}}
+  - {id: RAT-Type, name: RAT-Type, presence: O, type: Enumerated, ref: 5.3.31, attrs: {avp_code: 1032, vendor_id: 10415}}
+  - {id: Termination-Cause, name: Termination-Cause, presence: O, type: Enumerated, attrs: {avp_code: 295}}
+  - {id: User-Equipment-Info, name: User-Equipment-Info, presence: O, type: Grouped, attrs: {avp_code: 458}}
+  - {id: User-Equipment-Info-Extension, name: User-Equipment-Info-Extension, presence: O, attrs: {avp_code: 653}}
+  - id: QoS-Information
+    name: QoS-Information
+    presence: O
+    type: Grouped
+    ref: 5.3.16
+    attrs: {avp_code: 1016, vendor_id: 10415}
+    children:
+      - {id: QoS-Class-Identifier, name: QoS-Class-Identifier, presence: O, type: Enumerated, ref: 5.3.17, attrs: {avp_code: 1028, vendor_id: 10415}}
+      - {id: Max-Requested-Bandwidth-UL, name: Max-Requested-Bandwidth-UL, presence: O, type: Unsigned32, attrs: {avp_code: 516, vendor_id: 10415}}
+      - {id: Max-Requested-Bandwidth-DL, name: Max-Requested-Bandwidth-DL, presence: O, type: Unsigned32, attrs: {avp_code: 515, vendor_id: 10415}}
+      - {id: Extended-Max-Requested-BW-UL, name: Extended-Max-Requested-BW-UL, presence: O, type: Unsigned32, attrs: {avp_code: 555, vendor_id: 10415}}
+      - {id: Extended-Max-Requested-BW-DL, name: Extended-Max-Requested-BW-DL, presence: O, type: Unsigned32, attrs: {avp_code: 554, vendor_id: 10415}}
+      - {id: Guaranteed-Bitrate-UL, name: Guaranteed-Bitrate-UL, presence: O, type: Unsigned32, ref: 5.3.26, attrs: {avp_code: 1026, vendor_id: 10415}}
+      - {id: Guaranteed-Bitrate-DL, name: Guaranteed-Bitrate-DL, presence: O, type: Unsigned32, ref: 5.3.25, attrs: {avp_code: 1025, vendor_id: 10415}}
+      - {id: Extended-GBR-UL, name: Extended-GBR-UL, presence: O, type: Unsigned32, ref: 5.3.137, attrs: {avp_code: 2851, vendor_id: 10415}}
+      - {id: Extended-GBR-DL, name: Extended-GBR-DL, presence: O, type: Unsigned32, ref: 5.3.136, attrs: {avp_code: 2850, vendor_id: 10415}}
+      - {id: Bearer-Identifier, name: Bearer-Identifier, presence: O, type: OctetString, ref: 5.3.20, attrs: {avp_code: 1020, vendor_id: 10415}}
+      - id: Allocation-Retention-Priority
+        name: Allocation-Retention-Priority
+        presence: O
+        type: Grouped
+        ref: 5.3.32
+        attrs: {avp_code: 1034, vendor_id: 10415}
+        children:
+          - {id: Priority-Level, name: Priority-Level, presence: M, type: Unsigned32, ref: 5.3.45, attrs: {avp_code: 1046, vendor_id: 10415}}
+          - {id: Pre-emption-Capability, name: Pre-emption-Capability, presence: O, type: Enumerated, ref: 5.3.46, attrs: {avp_code: 1047, vendor_id: 10415}}
+          - {id: Pre-emption-Vulnerability, name: Pre-emption-Vulnerability, presence: O, type: Enumerated, ref: 5.3.47, attrs: {avp_code: 1048, vendor_id: 10415}}
+      - {id: APN-Aggregate-Max-Bitrate-UL, name: APN-Aggregate-Max-Bitrate-UL, presence: O, type: Unsigned32, ref: 5.3.40, attrs: {avp_code: 1041, vendor_id: 10415}}
+      - {id: APN-Aggregate-Max-Bitrate-DL, name: APN-Aggregate-Max-Bitrate-DL, presence: O, type: Unsigned32, ref: 5.3.39, attrs: {avp_code: 1040, vendor_id: 10415}}
+      - {id: Extended-APN-AMBR-UL, name: Extended-APN-AMBR-UL, presence: O, type: Unsigned32, ref: 5.3.135, attrs: {avp_code: 2849, vendor_id: 10415}}
+      - {id: Extended-APN-AMBR-DL, name: Extended-APN-AMBR-DL, presence: O, type: Unsigned32, ref: 5.3.134, attrs: {avp_code: 2848, vendor_id: 10415}}
+      - id: Conditional-APN-Aggregate-Max-Bitrate
+        name: Conditional-APN-Aggregate-Max-Bitrate
+        presence: O
+        type: Grouped
+        ref: 5.3.105
+        attrs: {avp_code: 2818, vendor_id: 10415, repeat: '*'}
+        children:
+          - {id: APN-Aggregate-Max-Bitrate-UL, name: APN-Aggregate-Max-Bitrate-UL, presence: O, type: Unsigned32, ref: 5.3.40, attrs: {avp_code: 1041, vendor_id: 10415}}
+          - {id: APN-Aggregate-Max-Bitrate-DL, name: APN-Aggregate-Max-Bitrate-DL, presence: O, type: Unsigned32, ref: 5.3.39, attrs: {avp_code: 1040, vendor_id: 10415}}
+          - {id: Extended-APN-AMBR-UL, name: Extended-APN-AMBR-UL, presence: O, type: Unsigned32, ref: 5.3.135, attrs: {avp_code: 2849, vendor_id: 10415}}
+          - {id: Extended-APN-AMBR-DL, name: Extended-APN-AMBR-DL, presence: O, type: Unsigned32, ref: 5.3.134, attrs: {avp_code: 2848, vendor_id: 10415}}
+          - {id: IP-CAN-Type, name: IP-CAN-Type, presence: O, type: Enumerated, ref: 5.3.27, attrs: {avp_code: 1027, vendor_id: 10415, repeat: '*'}}
+          - {id: RAT-Type, name: RAT-Type, presence: O, type: Enumerated, ref: 5.3.31, attrs: {avp_code: 1032, vendor_id: 10415, repeat: '*'}}
+  - {id: QoS-Negotiation, name: QoS-Negotiation, presence: O, type: Enumerated, ref: 5.3.28, attrs: {avp_code: 1029, vendor_id: 10415}}
+  - {id: QoS-Upgrade, name: QoS-Upgrade, presence: O, type: Enumerated, ref: 5.3.29, attrs: {avp_code: 1030, vendor_id: 10415}}
+  - id: Default-EPS-Bearer-QoS
+    name: Default-EPS-Bearer-QoS
+    presence: O
+    type: Grouped
+    ref: 5.3.48
+    attrs: {avp_code: 1049, vendor_id: 10415}
+    children:
+      - {id: QoS-Class-Identifier, name: QoS-Class-Identifier, presence: O, type: Enumerated, ref: 5.3.17, attrs: {avp_code: 1028, vendor_id: 10415}}
+      - id: Allocation-Retention-Priority
+        name: Allocation-Retention-Priority
+        presence: O
+        type: Grouped
+        ref: 5.3.32
+        attrs: {avp_code: 1034, vendor_id: 10415}
+        children:
+          - {id: Priority-Level, name: Priority-Level, presence: M, type: Unsigned32, ref: 5.3.45, attrs: {avp_code: 1046, vendor_id: 10415}}
+          - {id: Pre-emption-Capability, name: Pre-emption-Capability, presence: O, type: Enumerated, ref: 5.3.46, attrs: {avp_code: 1047, vendor_id: 10415}}
+          - {id: Pre-emption-Vulnerability, name: Pre-emption-Vulnerability, presence: O, type: Enumerated, ref: 5.3.47, attrs: {avp_code: 1048, vendor_id: 10415}}
+  - id: Default-QoS-Information
+    name: Default-QoS-Information
+    presence: O
+    type: Grouped
+    ref: 5.3.103
+    attrs: {avp_code: 2816, vendor_id: 10415}
+    children:
+      - {id: QoS-Class-Identifier, name: QoS-Class-Identifier, presence: O, type: Enumerated, ref: 5.3.17, attrs: {avp_code: 1028, vendor_id: 10415}}
+      - {id: Max-Requested-Bandwidth-UL, name: Max-Requested-Bandwidth-UL, presence: O, type: Unsigned32, attrs: {avp_code: 516, vendor_id: 10415}}
+      - {id: Max-Requested-Bandwidth-DL, name: Max-Requested-Bandwidth-DL, presence: O, type: Unsigned32, attrs: {avp_code: 515, vendor_id: 10415}}
+      - {id: Default-QoS-Name, name: Default-QoS-Name, presence: O, type: UTF8String, ref: 5.3.104, attrs: {avp_code: 2817, vendor_id: 10415}}
+  - {id: AN-GW-Address, name: AN-GW-Address, presence: O, type: Address, ref: 5.3.49, attrs: {avp_code: 1050, vendor_id: 10415, repeat: 0*2}}
+  - {id: AN-GW-Status, name: AN-GW-Status, presence: O, type: Enumerated, ref: 5.3.100, attrs: {avp_code: 2811, vendor_id: 10415}}
+  - {id: 3GPP-SGSN-MCC-MNC, name: 3GPP-SGSN-MCC-MNC, presence: O}
+  - {id: 3GPP-SGSN-Address, name: 3GPP-SGSN-Address, presence: O}
+  - {id: 3GPP-SGSN-Ipv6-Address, name: 3GPP-SGSN-Ipv6-Address, presence: O}
+  - {id: 3GPP-GGSN-Address, name: 3GPP-GGSN-Address, presence: O}
+  - {id: 3GPP-GGSN-Ipv6-Address, name: 3GPP-GGSN-Ipv6-Address, presence: O}
+  - {id: 3GPP-Selection-Mode, name: 3GPP-Selection-Mode, presence: O}
+  - {id: RAI, name: RAI, presence: O, type: UTF8String, attrs: {avp_code: 909, vendor_id: 10415}}
+  - {id: 3GPP-User-Location-Info, name: 3GPP-User-Location-Info, presence: O}
+  - id: Fixed-User-Location-Info
+    name: Fixed-User-Location-Info
+    presence: O
+    type: Grouped
+    ref: 5.3.112
+    attrs: {avp_code: 2825, vendor_id: 10415}
+    children:
+      - {id: SSID, name: SSID, presence: O, type: UTF8String, attrs: {avp_code: 1524, vendor_id: 10415}}
+      - {id: BSSID, name: BSSID, presence: O, type: UTF8String, attrs: {avp_code: 2716, vendor_id: 10415}}
+      - {id: Logical-Access-ID, name: Logical-Access-ID, presence: O}
+      - {id: Physical-Access-ID, name: Physical-Access-ID, presence: O}
+  - {id: User-Location-Info-Time, name: User-Location-Info-Time, presence: O, type: Time, ref: 5.3.101, attrs: {avp_code: 2812, vendor_id: 10415}}
+  - {id: User-CSG-Information, name: User-CSG-Information, presence: O, type: Grouped, attrs: {avp_code: 2319, vendor_id: 10415}}
+  - {id: TWAN-Identifier, name: TWAN-Identifier, presence: O}
+  - {id: 3GPP-MS-TimeZone, name: 3GPP-MS-TimeZone, presence: O}
+  - {id: RAN-NAS-Release-Cause, name: RAN-NAS-Release-Cause, presence: O, type: OctetString, ref: 5.3.106, attrs: {avp_code: 2819, vendor_id: 10415, repeat: '*'}}
+  - {id: 3GPP-Charging-Characteristics, name: 3GPP-Charging-Characteristics, presence: O}
+  - {id: Called-Station-Id, name: Called-Station-Id, presence: O, type: UTF8String, attrs: {avp_code: 30}}
+  - {id: PDN-Connection-ID, name: PDN-Connection-ID, presence: O, type: OctetString, ref: 5.3.58, attrs: {avp_code: 1065, vendor_id: 10415}}
+  - {id: Bearer-Usage, name: Bearer-Usage, presence: O, type: Enumerated, ref: 5.3.1, attrs: {avp_code: 1000, vendor_id: 10415}}
+  - {id: Online, name: Online, presence: O, type: Enumerated, ref: 5.3.10, attrs: {avp_code: 1009, vendor_id: 10415}}
+  - {id: Offline, name: Offline, presence: O, type: Enumerated, ref: 5.3.9, attrs: {avp_code: 1008, vendor_id: 10415}}
+  - id: TFT-Packet-Filter-Information
+    name: TFT-Packet-Filter-Information
+    presence: O
+    type: Grouped
+    ref: 5.3.14
+    attrs: {avp_code: 1013, vendor_id: 10415, repeat: '*'}
+    children:
+      - {id: Precedence, name: Precedence, presence: O, type: Unsigned32, ref: 5.3.11, attrs: {avp_code: 1010, vendor_id: 10415}}
+      - {id: TFT-Filter, name: TFT-Filter, presence: O, type: IPFilterRule, ref: 5.3.13, attrs: {avp_code: 1012, vendor_id: 10415}}
+      - {id: ToS-Traffic-Class, name: ToS-Traffic-Class, presence: O, type: OctetString, ref: 5.3.15, attrs: {avp_code: 1014, vendor_id: 10415}}
+      - {id: Security-Parameter-Index, name: Security-Parameter-Index, presence: O, type: OctetString, ref: 5.3.51, attrs: {avp_code: 1056, vendor_id: 10415}}
+      - {id: Flow-Label, name: Flow-Label, presence: O, type: OctetString, ref: 5.3.52, attrs: {avp_code: 1057, vendor_id: 10415}}
+      - {id: Flow-Direction, name: Flow-Direction, presence: O, type: Enumerated, ref: 5.3.65, attrs: {avp_code: 1080, vendor_id: 10415}}
+  - id: Charging-Rule-Report
+    name: Charging-Rule-Report
+    presence: O
+    type: Grouped
+    ref: 5.3.18
+    attrs: {avp_code: 1018, vendor_id: 10415, repeat: '*'}
+    children:
+      - {id: Charging-Rule-Name, name: Charging-Rule-Name, presence: O, type: OctetString, ref: 5.3.6, attrs: {avp_code: 1005, vendor_id: 10415, repeat: '*'}}
+      - {id: Charging-Rule-Base-Name, name: Charging-Rule-Base-Name, presence: O, type: UTF8String, ref: 5.3.5, attrs: {avp_code: 1004, vendor_id: 10415, repeat: '*'}}
+      - {id: Bearer-Identifier, name: Bearer-Identifier, presence: O, type: OctetString, ref: 5.3.20, attrs: {avp_code: 1020, vendor_id: 10415}}
+      - {id: PCC-Rule-Status, name: PCC-Rule-Status, presence: O, type: Enumerated, ref: 5.3.19, attrs: {avp_code: 1019, vendor_id: 10415}}
+      - {id: Rule-Failure-Code, name: Rule-Failure-Code, presence: O, type: Enumerated, ref: 5.3.38, attrs: {avp_code: 1031, vendor_id: 10415}}
+      - {id: Final-Unit-Indication, name: Final-Unit-Indication, presence: O, type: Grouped, attrs: {avp_code: 430}}
+      - {id: RAN-NAS-Release-Cause, name: RAN-NAS-Release-Cause, presence: O, type: OctetString, ref: 5.3.106, attrs: {avp_code: 2819, vendor_id: 10415, repeat: '*'}}
+      - {id: Content-Version, name: Content-Version, presence: O, type: Unsigned64, attrs: {avp_code: 552, vendor_id: 10415, repeat: '*'}}
+  - id: Application-Detection-Information
+    name: Application-Detection-Information
+    presence: O
+    type: Grouped
+    ref: 5.3.91
+    attrs: {avp_code: 1098, vendor_id: 10415, repeat: '*'}
+    children:
+      - {id: TDF-Application-Identifier, name: TDF-Application-Identifier, presence: M, type: OctetString, ref: 5.3.77, attrs: {avp_code: 1088, vendor_id: 10415}}
+      - {id: TDF-Application-Instance-Identifier, name: TDF-Application-Instance-Identifier, presence: O, type: OctetString, ref: 5.3.92, attrs: {avp_code: 2802, vendor_id: 10415}}
+      - id: Flow-Information
+        name: Flow-Information
+        presence: O
+        type: Grouped
+        ref: 5.3.53
+        attrs: {avp_code: 1058, vendor_id: 10415, repeat: '*'}
+        children:
+          - {id: Flow-Description, name: Flow-Description, presence: O, type: IPFilterRule, attrs: {avp_code: 507, vendor_id: 10415}}
+          - {id: Packet-Filter-Identifier, name: Packet-Filter-Identifier, presence: O, type: OctetString, ref: 5.3.55, attrs: {avp_code: 1060, vendor_id: 10415}}
+          - {id: Packet-Filter-Usage, name: Packet-Filter-Usage, presence: O, type: Enumerated, ref: 5.3.66, attrs: {avp_code: 1072, vendor_id: 10415}}
+          - {id: ToS-Traffic-Class, name: ToS-Traffic-Class, presence: O, type: OctetString, ref: 5.3.15, attrs: {avp_code: 1014, vendor_id: 10415}}
+          - {id: Security-Parameter-Index, name: Security-Parameter-Index, presence: O, type: OctetString, ref: 5.3.51, attrs: {avp_code: 1056, vendor_id: 10415}}
+          - {id: Flow-Label, name: Flow-Label, presence: O, type: OctetString, ref: 5.3.52, attrs: {avp_code: 1057, vendor_id: 10415}}
+          - {id: Flow-Direction, name: Flow-Direction, presence: O, type: Enumerated, ref: 5.3.65, attrs: {avp_code: 1080, vendor_id: 10415}}
+          - {id: Routing-Rule-Identifier, name: Routing-Rule-Identifier, presence: O, type: OctetString, ref: 5.3.71, attrs: {avp_code: 1077, vendor_id: 10415}}
+  - {id: Event-Trigger, name: Event-Trigger, presence: O, type: Enumerated, ref: 5.3.7, attrs: {avp_code: 1006, vendor_id: 10415, repeat: '*'}}
+  - id: Event-Report-Indication
+    name: Event-Report-Indication
+    presence: O
+    type: Grouped
+    ref: 5.3.30
+    attrs: {avp_code: 1033, vendor_id: 10415}
+    children:
+      - {id: AN-Trusted, name: AN-Trusted, presence: O, type: Enumerated, attrs: {avp_code: 1503, vendor_id: 10415}}
+      - {id: Event-Trigger, name: Event-Trigger, presence: O, type: Enumerated, ref: 5.3.7, attrs: {avp_code: 1006, vendor_id: 10415, repeat: '*'}}
+      - {id: User-CSG-Information, name: User-CSG-Information, presence: O, type: Grouped, attrs: {avp_code: 2319, vendor_id: 10415}}
+      - {id: IP-CAN-Type, name: IP-CAN-Type, presence: O, type: Enumerated, ref: 5.3.27, attrs: {avp_code: 1027, vendor_id: 10415}}
+      - {id: AN-GW-Address, name: AN-GW-Address, presence: O, type: Address, ref: 5.3.49, attrs: {avp_code: 1050, vendor_id: 10415, repeat: 0*2}}
+      - {id: 3GPP-SGSN-Address, name: 3GPP-SGSN-Address, presence: O}
+      - {id: 3GPP-SGSN-Ipv6-Address, name: 3GPP-SGSN-Ipv6-Address, presence: O}
+      - {id: 3GPP-SGSN-MCC-MNC, name: 3GPP-SGSN-MCC-MNC, presence: O}
+      - {id: Framed-IP-Address, name: Framed-IP-Address, presence: O, type: OctetString, attrs: {avp_code: 8}}
+      - {id: RAT-Type, name: RAT-Type, presence: O, type: Enumerated, ref: 5.3.31, attrs: {avp_code: 1032, vendor_id: 10415}}
+      - {id: RAI, name: RAI, presence: O, type: UTF8String, attrs: {avp_code: 909, vendor_id: 10415}}
+      - {id: 3GPP-User-Location-Info, name: 3GPP-User-Location-Info, presence: O}
+      - id: Trace-Data
+        name: Trace-Data
+        presence: O
+        type: Grouped
+        attrs: {avp_code: 1458, vendor_id: 10415}
+        children:
+          - {id: Trace-Reference, name: Trace-Reference, presence: M, type: OctetString, attrs: {avp_code: 1459, vendor_id: 10415}}
+          - {id: Trace-Depth, name: Trace-Depth, presence: M, type: Enumerated, attrs: {avp_code: 1462, vendor_id: 10415}}
+          - {id: Trace-NE-Type-List, name: Trace-NE-Type-List, presence: M, type: OctetString, attrs: {avp_code: 1463, vendor_id: 10415}}
+          - {id: Trace-Interface-List, name: Trace-Interface-List, presence: O, type: OctetString, attrs: {avp_code: 1464, vendor_id: 10415}}
+          - {id: Trace-Event-List, name: Trace-Event-List, presence: M, type: OctetString, attrs: {avp_code: 1465, vendor_id: 10415}}
+          - {id: OMC-Id, name: OMC-Id, presence: O, type: OctetString, attrs: {avp_code: 1466, vendor_id: 10415}}
+          - {id: Trace-Collection-Entity, name: Trace-Collection-Entity, presence: M, type: Address, attrs: {avp_code: 1452, vendor_id: 10415}}
+          - id: MDT-Configuration
+            name: MDT-Configuration
+            presence: O
+            type: Grouped
+            attrs: {avp_code: 1622, vendor_id: 10415}
+            children:
+              - {id: Job-Type, name: Job-Type, presence: M, type: Enumerated, attrs: {avp_code: 1623, vendor_id: 10415}}
+              - {id: Area-Scope, name: Area-Scope, presence: O, type: Grouped, attrs: {avp_code: 1624, vendor_id: 10415}}
+              - {id: List-Of-Measurements, name: List-Of-Measurements, presence: O, type: Unsigned32, attrs: {avp_code: 1625, vendor_id: 10415}}
+              - {id: Reporting-Trigger, name: Reporting-Trigger, presence: O, type: Unsigned32, attrs: {avp_code: 1626, vendor_id: 10415}}
+              - {id: Report-Interval, name: Report-Interval, presence: O, type: Enumerated, attrs: {avp_code: 1627, vendor_id: 10415}}
+              - {id: Report-Amount, name: Report-Amount, presence: O, type: Enumerated, attrs: {avp_code: 1628, vendor_id: 10415}}
+              - {id: Event-Threshold-RSRP, name: Event-Threshold-RSRP, presence: O, type: Unsigned32, attrs: {avp_code: 1629, vendor_id: 10415}}
+              - {id: Event-Threshold-RSRQ, name: Event-Threshold-RSRQ, presence: O, type: Unsigned32, attrs: {avp_code: 1630, vendor_id: 10415}}
+              - {id: Logging-Interval, name: Logging-Interval, presence: O, type: Enumerated, attrs: {avp_code: 1631, vendor_id: 10415}}
+              - {id: Logging-Duration, name: Logging-Duration, presence: O, type: Enumerated, attrs: {avp_code: 1632, vendor_id: 10415}}
+              - {id: Measurement-Period-LTE, name: Measurement-Period-LTE, presence: O, type: Enumerated, attrs: {avp_code: 1655, vendor_id: 10415}}
+              - {id: Measurement-Period-UMTS, name: Measurement-Period-UMTS, presence: O, type: Enumerated, attrs: {avp_code: 1656, vendor_id: 10415}}
+              - {id: Collection-Period-RRM-LTE, name: Collection-Period-RRM-LTE, presence: O, type: Enumerated, attrs: {avp_code: 1657, vendor_id: 10415}}
+              - {id: Collection-Period-RRM-UMTS, name: Collection-Period-RRM-UMTS, presence: O, type: Enumerated, attrs: {avp_code: 1658, vendor_id: 10415}}
+              - {id: Positioning-Method, name: Positioning-Method, presence: O, type: OctetString, attrs: {avp_code: 1659, vendor_id: 10415}}
+              - {id: Measurement-Quantity, name: Measurement-Quantity, presence: O, type: OctetString, attrs: {avp_code: 1660, vendor_id: 10415}}
+              - {id: Event-Threshold-Event-1F, name: Event-Threshold-Event-1F, presence: O, type: Integer32, attrs: {avp_code: 1661, vendor_id: 10415}}
+              - {id: Event-Threshold-Event-1I, name: Event-Threshold-Event-1I, presence: O, type: Integer32, attrs: {avp_code: 1662, vendor_id: 10415}}
+              - {id: MDT-Allowed-PLMN-Id, name: MDT-Allowed-PLMN-Id, presence: O, type: OctetString, attrs: {avp_code: 1671, vendor_id: 10415, repeat: '*'}}
+              - {id: MBSFN-Area, name: MBSFN-Area, presence: O, type: Grouped, attrs: {avp_code: 1694, vendor_id: 10415, repeat: '*'}}
+          - id: MDT-Configuration-NR
+            name: MDT-Configuration-NR
+            presence: O
+            type: Grouped
+            attrs: {avp_code: 1720, vendor_id: 10415}
+            children:
+              - {id: Job-Type, name: Job-Type, presence: M, type: Enumerated, attrs: {avp_code: 1623, vendor_id: 10415}}
+              - {id: Area-Scope, name: Area-Scope, presence: O, type: Grouped, attrs: {avp_code: 1624, vendor_id: 10415}}
+              - {id: List-Of-Measurements, name: List-Of-Measurements, presence: O, type: Unsigned32, attrs: {avp_code: 1625, vendor_id: 10415}}
+              - {id: Reporting-Trigger, name: Reporting-Trigger, presence: O, type: Unsigned32, attrs: {avp_code: 1626, vendor_id: 10415}}
+              - {id: Report-Interval, name: Report-Interval, presence: O, type: Enumerated, attrs: {avp_code: 1627, vendor_id: 10415}}
+              - {id: Report-Amount, name: Report-Amount, presence: O, type: Enumerated, attrs: {avp_code: 1628, vendor_id: 10415}}
+              - {id: Event-Threshold-RSRP, name: Event-Threshold-RSRP, presence: O, type: Unsigned32, attrs: {avp_code: 1629, vendor_id: 10415}}
+              - {id: Event-Threshold-RSRQ, name: Event-Threshold-RSRQ, presence: O, type: Unsigned32, attrs: {avp_code: 1630, vendor_id: 10415}}
+              - {id: Event-Threshold-SINR, name: Event-Threshold-SINR, presence: O, type: Unsigned32, attrs: {avp_code: 1721, vendor_id: 10415}}
+              - {id: Collection-Period-RRM-NR, name: Collection-Period-RRM-NR, presence: O, type: Enumerated, attrs: {avp_code: 1722, vendor_id: 10415}}
+              - {id: Collection-Period-M6-NR, name: Collection-Period-M6-NR, presence: O, type: Enumerated, attrs: {avp_code: 1723, vendor_id: 10415}}
+              - {id: Collection-Period-M7-NR, name: Collection-Period-M7-NR, presence: O, type: Unsigned32, attrs: {avp_code: 1724, vendor_id: 10415}}
+              - {id: Positioning-Method, name: Positioning-Method, presence: O, type: OctetString, attrs: {avp_code: 1659, vendor_id: 10415}}
+              - {id: Sensor-Measurement, name: Sensor-Measurement, presence: O, type: Enumerated, attrs: {avp_code: 1725, vendor_id: 10415, repeat: '*'}}
+              - {id: MDT-Allowed-PLMN-Id, name: MDT-Allowed-PLMN-Id, presence: O, type: OctetString, attrs: {avp_code: 1671, vendor_id: 10415, repeat: '*'}}
+          - {id: Trace-Reporting-Consumer-Uri, name: Trace-Reporting-Consumer-Uri, presence: O, type: DiameterURI, attrs: {avp_code: 1727, vendor_id: 10415}}
+      - {id: Trace-Reference, name: Trace-Reference, presence: O, type: OctetString, attrs: {avp_code: 1459, vendor_id: 10415}}
+      - {id: 3GPP2-BSID, name: 3GPP2-BSID, presence: O}
+      - {id: 3GPP-MS-TimeZone, name: 3GPP-MS-TimeZone, presence: O}
+      - {id: Routing-IP-Address, name: Routing-IP-Address, presence: O, type: Address, ref: 5.3.73, attrs: {avp_code: 1079, vendor_id: 10415}}
+      - {id: UE-Local-IP-Address, name: UE-Local-IP-Address, presence: O, type: Address, ref: 5.3.96, attrs: {avp_code: 2805, vendor_id: 10415}}
+      - {id: HeNB-Local-IP-Address, name: HeNB-Local-IP-Address, presence: O, type: Address, ref: 5.3.95, attrs: {avp_code: 2804, vendor_id: 10415}}
+      - {id: UDP-Source-Port, name: UDP-Source-Port, presence: O, type: Unsigned32, ref: 5.3.97, attrs: {avp_code: 2806, vendor_id: 10415}}
+      - id: Presence-Reporting-Area-Information
+        name: Presence-Reporting-Area-Information
+        presence: O
+        type: Grouped
+        ref: 5.3.109
+        attrs: {avp_code: 2822, vendor_id: 10415}
+        children:
+          - {id: Presence-Reporting-Area-Identifier, name: Presence-Reporting-Area-Identifier, presence: O, type: OctetString, ref: 5.3.108, attrs: {avp_code: 2821, vendor_id: 10415}}
+          - {id: Presence-Reporting-Area-Status, name: Presence-Reporting-Area-Status, presence: O, type: Unsigned32, ref: 5.3.110, attrs: {avp_code: 2823, vendor_id: 10415}}
+          - {id: Presence-Reporting-Area-Elements-List, name: Presence-Reporting-Area-Elements-List, presence: O, type: OctetString, ref: 5.3.107, attrs: {avp_code: 2820, vendor_id: 10415}}
+          - {id: Presence-Reporting-Area-Node, name: Presence-Reporting-Area-Node, presence: O, type: Unsigned32, ref: 5.3.141, attrs: {avp_code: 2855, vendor_id: 10415}}
+  - {id: Access-Network-Charging-Address, name: Access-Network-Charging-Address, presence: O, type: Address, attrs: {avp_code: 501, vendor_id: 10415}}
+  - id: Access-Network-Charging-Identifier-Gx
+    name: Access-Network-Charging-Identifier-Gx
+    presence: O
+    type: Grouped
+    ref: 5.3.22
+    attrs: {avp_code: 1022, vendor_id: 10415, repeat: '*'}
+    children:
+      - {id: Access-Network-Charging-Identifier-Value, name: Access-Network-Charging-Identifier-Value, presence: M, type: OctetString, attrs: {avp_code: 503, vendor_id: 10415}}
+      - {id: Charging-Rule-Base-Name, name: Charging-Rule-Base-Name, presence: O, type: UTF8String, ref: 5.3.5, attrs: {avp_code: 1004, vendor_id: 10415, repeat: '*'}}
+      - {id: Charging-Rule-Name, name: Charging-Rule-Name, presence: O, type: OctetString, ref: 5.3.6, attrs: {avp_code: 1005, vendor_id: 10415, repeat: '*'}}
+      - {id: IP-CAN-Session-Charging-Scope, name: IP-CAN-Session-Charging-Scope, presence: O, type: Enumerated, ref: 5.3.114, attrs: {avp_code: 2827, vendor_id: 10415}}
+  - id: CoA-Information
+    name: CoA-Information
+    presence: O
+    type: Grouped
+    ref: 5.3.37
+    attrs: {avp_code: 1039, vendor_id: 10415, repeat: '*'}
+    children:
+      - id: Tunnel-Information
+        name: Tunnel-Information
+        presence: M
+        type: Grouped
+        ref: 5.3.36
+        attrs: {avp_code: 1038, vendor_id: 10415}
+        children:
+          - {id: Tunnel-Header-Length, name: Tunnel-Header-Length, presence: O, type: Unsigned32, ref: 5.3.35, attrs: {avp_code: 1037, vendor_id: 10415}}
+          - {id: Tunnel-Header-Filter, name: Tunnel-Header-Filter, presence: O, type: IPFilterRule, ref: 5.3.34, attrs: {avp_code: 1036, vendor_id: 10415, repeat: '2'}}
+      - {id: CoA-IP-Address, name: CoA-IP-Address, presence: M, type: Address, ref: 5.3.33, attrs: {avp_code: 1035, vendor_id: 10415}}
+  - id: Usage-Monitoring-Information
+    name: Usage-Monitoring-Information
+    presence: O
+    type: Grouped
+    ref: 5.3.60
+    attrs: {avp_code: 1067, vendor_id: 10415, repeat: '*'}
+    children:
+      - {id: Monitoring-Key, name: Monitoring-Key, presence: O, type: OctetString, ref: 5.3.59, attrs: {avp_code: 1066, vendor_id: 10415}}
+      - {id: Granted-Service-Unit, name: Granted-Service-Unit, presence: O, type: Grouped, attrs: {avp_code: 431, repeat: 0*2}}
+      - {id: Used-Service-Unit, name: Used-Service-Unit, presence: O, type: Grouped, attrs: {avp_code: 446, repeat: 0*2}}
+      - {id: Quota-Consumption-Time, name: Quota-Consumption-Time, presence: O, type: Unsigned32, attrs: {avp_code: 881, vendor_id: 10415}}
+      - {id: Usage-Monitoring-Level, name: Usage-Monitoring-Level, presence: O, type: Enumerated, ref: 5.3.61, attrs: {avp_code: 1068, vendor_id: 10415}}
+      - {id: Usage-Monitoring-Report, name: Usage-Monitoring-Report, presence: O, type: Enumerated, ref: 5.3.62, attrs: {avp_code: 1069, vendor_id: 10415}}
+      - {id: Usage-Monitoring-Support, name: Usage-Monitoring-Support, presence: O, type: Enumerated, ref: 5.3.63, attrs: {avp_code: 1070, vendor_id: 10415}}
+  - {id: NBIFOM-Support, name: NBIFOM-Support, presence: O, type: Enumerated, ref: 5.3.116, attrs: {avp_code: 2831, vendor_id: 10415}}
+  - {id: NBIFOM-Mode, name: NBIFOM-Mode, presence: O, type: Enumerated, ref: 5.3.117, attrs: {avp_code: 2830, vendor_id: 10415}}
+  - {id: Default-Access, name: Default-Access, presence: O, type: Enumerated, ref: 5.3.120, attrs: {avp_code: 2829, vendor_id: 10415}}
+  - {id: Origination-Time-Stamp, name: Origination-Time-Stamp, presence: O, type: Unsigned64, attrs: {avp_code: 1536, vendor_id: 10415}}
+  - {id: Maximum-Wait-Time, name: Maximum-Wait-Time, presence: O, type: Unsigned32, attrs: {avp_code: 1537, vendor_id: 10415}}
+  - {id: Access-Availability-Change-Reason, name: Access-Availability-Change-Reason, presence: O, type: Unsigned32, ref: 5.3.121, attrs: {avp_code: 2833, vendor_id: 10415}}
+  - id: Routing-Rule-Install
+    name: Routing-Rule-Install
+    presence: O
+    type: Grouped
+    ref: 5.3.68
+    attrs: {avp_code: 1081, vendor_id: 10415}
+    children:
+      - id: Routing-Rule-Definition
+        name: Routing-Rule-Definition
+        presence: O
+        type: Grouped
+        ref: 5.3.70
+        attrs: {avp_code: 1076, vendor_id: 10415, repeat: '*'}
+        children:
+          - {id: Routing-Rule-Identifier, name: Routing-Rule-Identifier, presence: M, type: OctetString, ref: 5.3.71, attrs: {avp_code: 1077, vendor_id: 10415}}
+          - id: Routing-Filter
+            name: Routing-Filter
+            presence: O
+            type: Grouped
+            ref: 5.3.72
+            attrs: {avp_code: 1078, vendor_id: 10415, repeat: '*'}
+            children:
+              - {id: Flow-Description, name: Flow-Description, presence: M, type: IPFilterRule, attrs: {avp_code: 507, vendor_id: 10415}}
+              - {id: Flow-Direction, name: Flow-Direction, presence: M, type: Enumerated, ref: 5.3.65, attrs: {avp_code: 1080, vendor_id: 10415}}
+              - {id: ToS-Traffic-Class, name: ToS-Traffic-Class, presence: O, type: OctetString, ref: 5.3.15, attrs: {avp_code: 1014, vendor_id: 10415}}
+              - {id: Security-Parameter-Index, name: Security-Parameter-Index, presence: O, type: OctetString, ref: 5.3.51, attrs: {avp_code: 1056, vendor_id: 10415}}
+              - {id: Flow-Label, name: Flow-Label, presence: O, type: OctetString, ref: 5.3.52, attrs: {avp_code: 1057, vendor_id: 10415}}
+          - {id: Precedence, name: Precedence, presence: O, type: Unsigned32, ref: 5.3.11, attrs: {avp_code: 1010, vendor_id: 10415}}
+          - {id: Routing-IP-Address, name: Routing-IP-Address, presence: O, type: Address, ref: 5.3.73, attrs: {avp_code: 1079, vendor_id: 10415}}
+          - {id: IP-CAN-Type, name: IP-CAN-Type, presence: O, type: Enumerated, ref: 5.3.27, attrs: {avp_code: 1027, vendor_id: 10415}}
+  - id: Routing-Rule-Remove
+    name: Routing-Rule-Remove
+    presence: O
+    type: Grouped
+    ref: 5.3.69
+    attrs: {avp_code: 1075, vendor_id: 10415}
+    children:
+      - {id: Routing-Rule-Identifier, name: Routing-Rule-Identifier, presence: O, type: OctetString, ref: 5.3.71, attrs: {avp_code: 1077, vendor_id: 10415, repeat: '*'}}
+  - {id: HeNB-Local-IP-Address, name: HeNB-Local-IP-Address, presence: O, type: Address, ref: 5.3.95, attrs: {avp_code: 2804, vendor_id: 10415}}
+  - {id: UE-Local-IP-Address, name: UE-Local-IP-Address, presence: O, type: Address, ref: 5.3.96, attrs: {avp_code: 2805, vendor_id: 10415}}
+  - {id: UDP-Source-Port, name: UDP-Source-Port, presence: O, type: Unsigned32, ref: 5.3.97, attrs: {avp_code: 2806, vendor_id: 10415}}
+  - {id: TCP-Source-Port, name: TCP-Source-Port, presence: O, type: Unsigned32, ref: 5.3.129, attrs: {avp_code: 2843, vendor_id: 10415}}
+  - id: Presence-Reporting-Area-Information
+    name: Presence-Reporting-Area-Information
+    presence: O
+    type: Grouped
+    ref: 5.3.109
+    attrs: {avp_code: 2822, vendor_id: 10415, repeat: '*'}
+    children:
+      - {id: Presence-Reporting-Area-Identifier, name: Presence-Reporting-Area-Identifier, presence: O, type: OctetString, ref: 5.3.108, attrs: {avp_code: 2821, vendor_id: 10415}}
+      - {id: Presence-Reporting-Area-Status, name: Presence-Reporting-Area-Status, presence: O, type: Unsigned32, ref: 5.3.110, attrs: {avp_code: 2823, vendor_id: 10415}}
+      - {id: Presence-Reporting-Area-Elements-List, name: Presence-Reporting-Area-Elements-List, presence: O, type: OctetString, ref: 5.3.107, attrs: {avp_code: 2820, vendor_id: 10415}}
+      - {id: Presence-Reporting-Area-Node, name: Presence-Reporting-Area-Node, presence: O, type: Unsigned32, ref: 5.3.141, attrs: {avp_code: 2855, vendor_id: 10415}}
+  - {id: Logical-Access-ID, name: Logical-Access-ID, presence: O}
+  - {id: Physical-Access-ID, name: Physical-Access-ID, presence: O}
+  - {id: Proxy-Info, name: Proxy-Info, presence: O, type: Grouped, attrs: {avp_code: 284, repeat: '*'}}
+  - {id: Route-Record, name: Route-Record, presence: O, type: DiameterIdentity, attrs: {avp_code: 282, repeat: '*'}}
+  - {id: 3GPP-PS-Data-Off-Status, name: 3GPP-PS-Data-Off-Status, presence: O, type: Enumerated, ref: 5.3.133, attrs: {avp_code: 2847, vendor_id: 10415}}
+generated: {tool_rev: avp-tables-1, at: '2026-12-29T00:00:00Z', reviewed: false}

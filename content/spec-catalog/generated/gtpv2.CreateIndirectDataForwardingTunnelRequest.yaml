@@ -1,0 +1,32 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: gtpv2.CreateIndirectDataForwardingTunnelRequest
+protocol: gtpv2
+name: Create Indirect Data Forwarding Tunnel Request
+release: Rel-19
+direction:
+source: {doc: TS 29.274, version: 19.6.0, clause: 7.2.18, kind: ie_table, file: docs/29274-j60.docx}
+ies:
+  - {id: IMSI, name: IMSI, presence: C, type: IMSI, ref: '8.3', condition: Table 7.2.18-1, attrs: {instance: 0, ie_type: 1}}
+  - {id: ME-Identity-MEI, name: ME Identity (MEI), presence: C, type: MEI, ref: '8.10', condition: Table 7.2.18-1, attrs: {instance: 0, ie_type: 75}}
+  - {id: Indication-Flags, name: Indication Flags, presence: C, type: Indication, ref: '8.12', condition: Table 7.2.18-1, attrs: {instance: 0, ie_type: 77}}
+  - {id: Sender-F-TEID-for-Control-Plane, name: Sender F-TEID for Control Plane, presence: C, type: F-TEID, ref: '8.22', condition: Table 7.2.18-1, attrs: {instance: 0, ie_type: 87}}
+  - id: Bearer-Contexts
+    name: Bearer Contexts
+    presence: M
+    type: Bearer Context
+    ref: 7.2.18
+    attrs: {instance: 0, ie_type: 93}
+    children:
+      - {id: EPS-Bearer-ID, name: EPS Bearer ID, presence: M, type: EBI, ref: '8.8', attrs: {instance: 0, ie_type: 73}}
+      - {id: eNodeB-F-TEID-for-DL-data-forwarding, name: eNodeB F-TEID for DL data forwarding, presence: C, type: F-TEID, ref: '8.22', condition: Table 7.2.18-2, attrs: {instance: 0, ie_type: 87}}
+      - {id: SGW-UPF-F-TEID-for-DL-data-forwarding, name: SGW/UPF F-TEID for DL data forwarding, presence: C, type: F-TEID, ref: '8.22', condition: Table 7.2.18-2, attrs: {instance: 1, ie_type: 87}}
+      - {id: SGSN-F-TEID-for-DL-data-forwarding, name: SGSN F-TEID for DL data forwarding, presence: C, type: F-TEID, ref: '8.22', condition: Table 7.2.18-2, attrs: {instance: 2, ie_type: 87}}
+      - {id: RNC-F-TEID-for-DL-data-forwarding, name: RNC F-TEID for DL data forwarding, presence: C, type: F-TEID, ref: '8.22', condition: Table 7.2.18-2, attrs: {instance: 3, ie_type: 87}}
+      - {id: eNodeB-F-TEID-for-UL-data-forwarding, name: eNodeB F-TEID for UL data forwarding, presence: O, type: F-TEID, ref: '8.22', attrs: {instance: 4, ie_type: 87}}
+      - {id: SGW-F-TEID-for-UL-data-forwarding, name: SGW F-TEID for UL data forwarding, presence: O, type: F-TEID, ref: '8.22', attrs: {instance: 5, ie_type: 87}}
+      - {id: MME-F-TEID-for-DL-data-forwarding, name: MME F-TEID for DL data forwarding, presence: C, type: F-TEID, ref: '8.22', condition: Table 7.2.18-2, attrs: {instance: 6, ie_type: 87}}
+  - {id: Recovery, name: Recovery, presence: C, type: Recovery, ref: '8.5', condition: Table 7.2.18-1, attrs: {instance: 0, ie_type: 3}}
+  - {id: Private-Extension, name: Private Extension, presence: O, type: Private Extension, ref: '8.67', attrs: {ie_type: 255}}
+generated: {tool_rev: tlv-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

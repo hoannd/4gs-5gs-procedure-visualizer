@@ -1,0 +1,73 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: gtpv2.DeleteSessionResponse
+protocol: gtpv2
+name: Delete Session Response
+release: Rel-19
+direction:
+source: {doc: TS 29.274, version: 19.6.0, clause: 7.2.10.1, kind: ie_table, file: docs/29274-j60.docx}
+ies:
+  - {id: Cause, name: Cause, presence: M, type: Cause, ref: '8.4', attrs: {instance: 0, ie_type: 2}}
+  - {id: Recovery, name: Recovery, presence: C, type: Recovery, ref: '8.5', condition: Table 7.2.10.1-1, attrs: {instance: 0, ie_type: 3}}
+  - {id: Protocol-Configuration-Options-PCO, name: Protocol Configuration Options (PCO), presence: C, type: PCO, ref: '8.13', condition: Table 7.2.10.1-1, attrs: {instance: 0, ie_type: 78}}
+  - {id: Indication-Flags, name: Indication Flags, presence: C, type: Indication, ref: '8.12', condition: Table 7.2.10.1-1, attrs: {instance: 0, ie_type: 77}}
+  - id: PGWs-node-level-Load-Control-Information
+    name: PGW's node level Load Control Information
+    presence: C
+    type: Load Control Information
+    ref: 7.2.10.1
+    condition: Table 7.2.10.1-1
+    attrs: {instance: 0, ie_type: 181}
+    children:
+      - {id: Load-Control-Sequence-Number, name: Load Control Sequence Number, presence: M, type: Sequence Number, ref: '8.114', attrs: {instance: 0, ie_type: 183}}
+      - {id: Load-Metric, name: Load Metric, presence: M, type: Metric, ref: '8.113', attrs: {instance: 0, ie_type: 182}}
+      - {id: List-of-APN-and-Relative-Capacity, name: List of APN and Relative Capacity, presence: C, type: APN and Relative Capacity, ref: '8.115', condition: Table 7.2.10.1-2, attrs: {instance: 0, ie_type: 184}}
+  - id: PGWs-APN-level-Load-Control-Information
+    name: PGW's APN level Load Control Information
+    presence: C
+    type: Load Control Information
+    ref: 7.2.10.1
+    condition: Table 7.2.10.1-1
+    attrs: {instance: 1, ie_type: 181}
+    children:
+      - {id: Load-Control-Sequence-Number, name: Load Control Sequence Number, presence: M, type: Sequence Number, ref: '8.114', attrs: {instance: 0, ie_type: 183}}
+      - {id: Load-Metric, name: Load Metric, presence: M, type: Metric, ref: '8.113', attrs: {instance: 0, ie_type: 182}}
+      - {id: List-of-APN-and-Relative-Capacity, name: List of APN and Relative Capacity, presence: C, type: APN and Relative Capacity, ref: '8.115', condition: Table 7.2.10.1-2, attrs: {instance: 0, ie_type: 184}}
+  - id: SGWs-node-level-Load-Control-Information
+    name: SGW's node level Load Control Information
+    presence: O
+    type: Load Control Information
+    ref: 7.2.10.1
+    attrs: {instance: 2, ie_type: 181}
+    children:
+      - {id: Load-Control-Sequence-Number, name: Load Control Sequence Number, presence: M, type: Sequence Number, ref: '8.114', attrs: {instance: 0, ie_type: 183}}
+      - {id: Load-Metric, name: Load Metric, presence: M, type: Metric, ref: '8.113', attrs: {instance: 0, ie_type: 182}}
+      - {id: List-of-APN-and-Relative-Capacity, name: List of APN and Relative Capacity, presence: C, type: APN and Relative Capacity, ref: '8.115', condition: Table 7.2.10.1-2, attrs: {instance: 0, ie_type: 184}}
+  - id: PGWs-Overload-Control-Information
+    name: PGW's Overload Control Information
+    presence: C
+    type: Overload Control Information
+    ref: 7.2.10.1
+    condition: Table 7.2.10.1-1
+    attrs: {instance: 0, ie_type: 180}
+    children:
+      - {id: Overload-Control-Sequence-Number, name: Overload Control Sequence Number, presence: M, type: Sequence Number, ref: '8.114', attrs: {instance: 0, ie_type: 183}}
+      - {id: Overload-Reduction-Metric, name: Overload Reduction Metric, presence: M, type: Metric, ref: '8.113', attrs: {instance: 0, ie_type: 182}}
+      - {id: Period-of-Validity, name: Period of Validity, presence: M, type: EPC Timer, ref: '8.87', attrs: {instance: 0, ie_type: 156}}
+      - {id: List-of-Access-Point-Name-APN, name: List of Access Point Name (APN), presence: C, type: APN, ref: '8.6', condition: Table 7.2.10.1-3, attrs: {instance: 0, ie_type: 71}}
+  - id: SGWs-Overload-Control-Information
+    name: SGW's Overload Control Information
+    presence: O
+    type: Overload Control Information
+    ref: 7.2.10.1
+    attrs: {instance: 1, ie_type: 180}
+    children:
+      - {id: Overload-Control-Sequence-Number, name: Overload Control Sequence Number, presence: M, type: Sequence Number, ref: '8.114', attrs: {instance: 0, ie_type: 183}}
+      - {id: Overload-Reduction-Metric, name: Overload Reduction Metric, presence: M, type: Metric, ref: '8.113', attrs: {instance: 0, ie_type: 182}}
+      - {id: Period-of-Validity, name: Period of Validity, presence: M, type: EPC Timer, ref: '8.87', attrs: {instance: 0, ie_type: 156}}
+      - {id: List-of-Access-Point-Name-APN, name: List of Access Point Name (APN), presence: C, type: APN, ref: '8.6', condition: Table 7.2.10.1-3, attrs: {instance: 0, ie_type: 71}}
+  - {id: Extended-Protocol-Configuration-Options-ePCO, name: Extended Protocol Configuration Options (ePCO), presence: C, type: ePCO, ref: '8.128', condition: Table 7.2.10.1-1, attrs: {instance: 0, ie_type: 197}}
+  - {id: APN-RATE-Control-Status, name: APN RATE Control Status, presence: C, type: APN RATE Control Status, ref: '8.135', condition: Table 7.2.10.1-1, attrs: {instance: 0, ie_type: 204}}
+  - {id: Private-Extension, name: Private Extension, presence: O, type: Private Extension, ref: '8.67', attrs: {ie_type: 255}}
+generated: {tool_rev: tlv-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

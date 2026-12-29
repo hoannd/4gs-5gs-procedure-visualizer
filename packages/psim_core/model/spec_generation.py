@@ -4,6 +4,7 @@ A generator reads a 3GPP file that stays outside the repository. These files
 say which messages it makes, and why a result differs from a second source.
 """
 
+from collections.abc import Mapping
 from enum import StrEnum
 from typing import Annotated, Self
 
@@ -12,6 +13,7 @@ from pydantic_core import PydanticCustomError
 
 from psim_core.model.content_values import SpecDocument
 from psim_core.model.contract import (
+    REFUSE_BOOL,
     Contract,
     FirstVersion,
     NonEmptyTuple,
@@ -72,6 +74,65 @@ class Layer3Catalog(Contract):
 
     schema_version: FirstVersion
     documents: NonEmptyTuple[Layer3Document]
+
+
+# The name in a table of a message, and the name of its type. The document
+# has a different spelling in the table of all types.
+TypeAliases = Mapping[str, str]
+
+
+class TLVMessage(TableMessage):
+    """One message with a table of IEs that have a type code."""
+
+    # These win over the aliases of the document.
+    aliases: TypeAliases = Field(default_factory=dict)
+
+
+class TLVDocument(Contract):
+    """One document with a table of all IE types and a table per message."""
+
+    doc: SpecDocument
+    file: str
+    protocol: str
+    type_clause: ClausePrefix
+    aliases: TypeAliases = Field(default_factory=dict)
+    messages: NonEmptyTuple[TLVMessage]
+
+
+class TLVCatalog(Contract):
+    """The file `content/spec-catalog/generators/tlv.yaml`."""
+
+    schema_version: FirstVersion
+    documents: NonEmptyTuple[TLVDocument]
+
+
+class AVPCommand(Contract):
+    """One command, and the clause that defines it."""
+
+    spec_key: MessageType
+    clause: ClausePrefix
+
+
+class AVPDocument(Contract):
+    """One document that defines commands as lists of AVPs."""
+
+    doc: SpecDocument
+    file: str
+    protocol: str
+    # Files that define AVPs which this document uses, best first.
+    more: tuple[str, ...] = ()
+    # Number of the vendor in the table of AVPs of these files.
+    vendor_id: Annotated[int, REFUSE_BOOL]
+    # Names of value types that the document has with a wrong spelling.
+    value_types: TypeAliases = Field(default_factory=dict)
+    messages: NonEmptyTuple[AVPCommand]
+
+
+class AVPCatalog(Contract):
+    """The file `content/spec-catalog/generators/avp.yaml`."""
+
+    schema_version: FirstVersion
+    documents: NonEmptyTuple[AVPDocument]
 
 
 class DifferenceKind(StrEnum):

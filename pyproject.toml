@@ -130,7 +130,7 @@ enable_error_code = [
 ]
 
 [[tool.mypy.overrides]]
-module = ["pycrate_asn1c.*", "pycrate_asn1dir.*", "pycrate_mobile.*"] # no types
+module = ["pycrate_asn1c.*", "pycrate_asn1dir.*", "pycrate_diameter.*", "pycrate_mobile.*"] # no types
 ignore_missing_imports = true
 follow_imports = "skip"
 

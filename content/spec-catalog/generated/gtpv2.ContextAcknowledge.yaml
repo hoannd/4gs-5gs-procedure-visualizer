@@ -1,0 +1,29 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: gtpv2.ContextAcknowledge
+protocol: gtpv2
+name: Context Acknowledge
+release: Rel-19
+direction:
+source: {doc: TS 29.274, version: 19.6.0, clause: 7.3.7, kind: ie_table, file: docs/29274-j60.docx}
+ies:
+  - {id: Cause, name: Cause, presence: M, type: Cause, ref: '8.4', attrs: {instance: 0, ie_type: 2}}
+  - {id: Indication-flags, name: Indication flags, presence: C, type: Indication, ref: '8.12', condition: Table 7.3.7-1, attrs: {instance: 0, ie_type: 77}}
+  - {id: Forwarding-F-TEID, name: Forwarding F-TEID, presence: C, type: F-TEID, ref: '8.22', condition: Table 7.3.7-1, attrs: {instance: 0, ie_type: 87}}
+  - id: Bearer-Contexts
+    name: Bearer Contexts
+    presence: C
+    type: Bearer Context
+    ref: 7.3.7
+    condition: Table 7.3.7-1
+    attrs: {instance: 0, ie_type: 93}
+    children:
+      - {id: EPS-Bearer-ID, name: EPS Bearer ID, presence: M, type: EBI, ref: '8.8', attrs: {instance: 0, ie_type: 73}}
+      - {id: Forwarding-F-TEID, name: Forwarding F-TEID, presence: M, type: F-TEID, ref: '8.22', attrs: {instance: 0, ie_type: 87}}
+  - {id: SGSN-Number, name: SGSN Number, presence: C, type: Node Number, ref: '8.106', condition: Table 7.3.7-1, attrs: {instance: 0, ie_type: 175}}
+  - {id: MME-number-for-MT-SMS, name: MME number for MT SMS, presence: C, type: Node Number, ref: '8.106', condition: Table 7.3.7-1, attrs: {instance: 1, ie_type: 175}}
+  - {id: SGSN-Identifier-for-MT-SMS, name: SGSN Identifier for MT SMS, presence: C, type: Node Identifier, ref: '8.107', condition: Table 7.3.7-1, attrs: {instance: 0, ie_type: 176}}
+  - {id: MME-Identifier-for-MT-SMS, name: MME Identifier for MT SMS, presence: C, type: Node Identifier, ref: '8.107', condition: Table 7.3.7-1, attrs: {instance: 1, ie_type: 176}}
+  - {id: Private-Extension, name: Private Extension, presence: O, type: Private Extension, ref: '8.67', attrs: {ie_type: 255}}
+generated: {tool_rev: tlv-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

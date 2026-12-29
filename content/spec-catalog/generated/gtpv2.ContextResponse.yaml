@@ -1,0 +1,127 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: gtpv2.ContextResponse
+protocol: gtpv2
+name: Context Response
+release: Rel-19
+direction:
+source: {doc: TS 29.274, version: 19.6.0, clause: 7.3.6, kind: ie_table, file: docs/29274-j60.docx}
+ies:
+  - {id: Cause, name: Cause, presence: M, type: Cause, ref: '8.4', attrs: {instance: 0, ie_type: 2}}
+  - {id: IMSI, name: IMSI, presence: C, type: IMSI, ref: '8.3', condition: Table 7.3.6-1, attrs: {instance: 0, ie_type: 1}}
+  - {id: MME-SGSN-AMF-UE-MM-Context, name: MME/SGSN/AMF UE MM Context, presence: C, type: MM Context, ref: '8.38', condition: Table 7.3.6-1, attrs: {instance: 0, ie_type: 107}}
+  - id: MME-SGSN-AMF-UE-EPS-PDN-Connections
+    name: MME/SGSN/AMF UE EPS PDN Connections
+    presence: C
+    type: PDN Connection
+    ref: 7.3.6
+    condition: Table 7.3.6-1
+    attrs: {instance: 0, ie_type: 109}
+    children:
+      - {id: APN, name: APN, presence: M, type: APN, ref: '8.6', attrs: {instance: 0, ie_type: 71}}
+      - {id: APN-Restriction, name: APN Restriction, presence: C, type: APN Restriction, ref: '8.57', condition: Table 7.3.6-2, attrs: {instance: 0, ie_type: 127}}
+      - {id: Selection-Mode, name: Selection Mode, presence: C, type: Selection Mode, ref: '8.58', condition: Table 7.3.6-2, attrs: {instance: 0, ie_type: 128}}
+      - {id: IPv4-Address, name: IPv4 Address, presence: C, type: IP Address, ref: '8.9', condition: Table 7.3.6-2, attrs: {instance: 0, ie_type: 74}}
+      - {id: IPv6-Address, name: IPv6 Address, presence: C, type: IP Address, ref: '8.9', condition: Table 7.3.6-2, attrs: {instance: 1, ie_type: 74}}
+      - {id: Linked-EPS-Bearer-ID, name: Linked EPS Bearer ID, presence: M, type: EBI, ref: '8.8', attrs: {instance: 0, ie_type: 73}}
+      - {id: PGW-S5-S8-IP-Address-for-Control-Plane-or-PMIP, name: PGW S5/S8 IP Address for Control Plane or PMIP, presence: M, type: F-TEID, ref: '8.22', attrs: {instance: 0, ie_type: 87}}
+      - {id: PGW-node-name, name: PGW node name, presence: C, type: FQDN, ref: '8.66', condition: Table 7.3.6-2, attrs: {instance: 0, ie_type: 136}}
+      - id: Bearer-Contexts
+        name: Bearer Contexts
+        presence: M
+        type: Bearer Context
+        ref: 7.3.6
+        attrs: {instance: 0, ie_type: 93}
+        children:
+          - {id: EPS-Bearer-ID, name: EPS Bearer ID, presence: M, type: EBI, ref: '8.8', attrs: {instance: 0, ie_type: 73}}
+          - {id: TFT, name: TFT, presence: C, type: Bearer TFT, ref: '8.19', condition: Table 7.3.6-3, attrs: {instance: 0, ie_type: 84}}
+          - {id: SGW-S1-S4-S12-S11-IP-Address-and-TEID-for-user-plane, name: SGW S1/S4/S12/S11 IP Address and TEID for user plane, presence: C, type: F-TEID, ref: '8.22', condition: Table 7.3.6-3, attrs: {instance: 0, ie_type: 87}}
+          - {id: PGW-S5-S8-IP-Address-and-TEID-for-user-plane, name: PGW S5/S8 IP Address and TEID for user plane, presence: C, type: F-TEID, ref: '8.22', condition: Table 7.3.6-3, attrs: {instance: 1, ie_type: 87}}
+          - {id: Bearer-Level-QoS, name: Bearer Level QoS, presence: M, type: Bearer QoS, ref: '8.15', attrs: {instance: 0, ie_type: 80}}
+          - {id: BSS-Container, name: BSS Container, presence: C, type: F-Container, ref: '8.48', condition: Table 7.3.6-3, attrs: {instance: 0, ie_type: 118}}
+          - {id: Transaction-Identifier, name: Transaction Identifier, presence: C, type: TI, ref: '8.68', condition: Table 7.3.6-3, attrs: {instance: 0, ie_type: 137}}
+          - {id: SGW-S11-IP-Address-and-TEID-for-user-plane, name: SGW S11 IP Address and TEID for user plane, presence: C, type: F-TEID, ref: '8.22', condition: Table 7.3.6-3, attrs: {instance: 2, ie_type: 87}}
+      - {id: Aggregate-Maximum-Bit-Rate-APN-AMBR, name: Aggregate Maximum Bit Rate (APN-AMBR), presence: M, type: AMBR, ref: '8.7', attrs: {instance: 0, ie_type: 72}}
+      - {id: Charging-characteristics, name: Charging characteristics, presence: C, type: Charging characteristics, ref: '8.30', condition: Table 7.3.6-2, attrs: {instance: 0, ie_type: 95}}
+      - {id: Change-Reporting-Action, name: Change Reporting Action, presence: C, type: Change Reporting Action, ref: '8.61', condition: Table 7.3.6-2, attrs: {instance: 0, ie_type: 131}}
+      - {id: CSG-Information-Reporting-Action, name: CSG Information Reporting Action, presence: C, type: CSG Information Reporting Action, ref: '8.76', condition: Table 7.3.6-2, attrs: {instance: 0, ie_type: 146}}
+      - {id: H-e-NB-Information-Reporting, name: H(e)NB Information Reporting, presence: C, type: H(e)NB Information Reporting, ref: '8.96', condition: Table 7.3.6-2, attrs: {instance: 0, ie_type: 165}}
+      - {id: Indication-flags, name: Indication flags, presence: C, type: Indication, ref: '8.12', condition: Table 7.3.6-2, attrs: {instance: 0, ie_type: 77}}
+      - {id: Signalling-Priority-Indication, name: Signalling Priority Indication, presence: C, type: Signalling Priority Indication, ref: '8.88', condition: Table 7.3.6-2, attrs: {instance: 0, ie_type: 157}}
+      - {id: Change-To-Report-Flags, name: Change To Report Flags, presence: C, type: Change To Report Flags, ref: '8.98', condition: Table 7.3.6-2, attrs: {instance: 0, ie_type: 167}}
+      - {id: Local-Home-Network-ID, name: Local Home Network ID, presence: C, type: FQDN, ref: '8.66', condition: Table 7.3.6-2, attrs: {instance: 1, ie_type: 136}}
+      - {id: Presence-Reporting-Area-Action, name: Presence Reporting Area Action, presence: C, type: Presence Reporting Area Action, ref: '8.108', condition: Table 7.3.6-2, attrs: {instance: 0, ie_type: 177}}
+      - {id: WLAN-Offloadability-Indication, name: WLAN Offloadability Indication, presence: C, type: WLAN Offloadability Indication, ref: '8.116', condition: Table 7.3.6-2, attrs: {instance: 0, ie_type: 185}}
+      - id: Remote-UE-Context-Connected
+        name: Remote UE Context Connected
+        presence: C
+        type: Remote UE Context
+        ref: 7.3.6
+        condition: Table 7.3.6-2
+        attrs: {instance: 0, ie_type: 191}
+        children:
+          - {id: Remote-User-ID, name: Remote User ID, presence: M, type: Remote User ID, ref: '8.123', attrs: {instance: 0, ie_type: 192}}
+          - {id: Remote-UE-IP-Information, name: Remote UE IP Information, presence: M, type: Remote UE IP Information, ref: '8.124', attrs: {instance: 0, ie_type: 193}}
+      - {id: PDN-Type, name: PDN Type, presence: C, type: PDN Type, ref: '8.34', condition: Table 7.3.6-2, attrs: {instance: 0, ie_type: 99}}
+      - {id: Header-Compression-Configuration, name: Header Compression Configuration, presence: C, type: Header Compression Configuration, ref: '8.127', condition: Table 7.3.6-2, attrs: {instance: 0, ie_type: 196}}
+      - id: PGW-Change-Info
+        name: PGW Change Info
+        presence: C
+        type: PGW Change Info
+        ref: 7.3.6
+        condition: Table 7.3.6-2
+        attrs: {instance: 0, ie_type: 214}
+        children:
+          - {id: PGW-Set-FQDN, name: PGW Set FQDN, presence: C, type: PGW FQDN, ref: '8.146', condition: Table 7.3.6-6, attrs: {instance: 0, ie_type: 215}}
+          - {id: Alternative-PGW-C-SMF-IP-Address, name: Alternative PGW-C/SMF IP Address, presence: C, type: IP Address, ref: '8.9', condition: Table 7.3.6-6, attrs: {instance: 0, ie_type: 74}}
+          - {id: Alternative-PGW-C-SMF-FQDN, name: Alternative PGW-C/SMF FQDN, presence: C, type: PGW FQDN, ref: '8.146', condition: Table 7.3.6-6, attrs: {instance: 1, ie_type: 215}}
+          - {id: Group-Id, name: Group Id, presence: C, type: Group Id, ref: '8.147', condition: Table 7.3.6-6, attrs: {instance: 0, ie_type: 216}}
+      - {id: New-PGW-C-SMF-IP-Address, name: New PGW-C/SMF IP Address, presence: C, type: IP Address, ref: '8.9', condition: Table 7.3.6-2, attrs: {instance: 2, ie_type: 74}}
+      - {id: New-PGW-Node-Name, name: New PGW Node Name, presence: C, type: FQDN, ref: '8.66', condition: Table 7.3.6-2, attrs: {instance: 2, ie_type: 136}}
+      - {id: UP-Security-Policy, name: UP Security Policy, presence: C, type: UP Security Policy, ref: '8.149', condition: Table 7.3.6-2, attrs: {instance: 0, ie_type: 218}}
+  - {id: Sender-F-TEID-for-Control-Plane, name: Sender F-TEID for Control Plane, presence: C, type: F-TEID, ref: '8.22', condition: Table 7.3.6-1, attrs: {instance: 0, ie_type: 87}}
+  - {id: SGW-S11-S4-IP-Address-and-TEID-for-Control-Plane, name: SGW S11/S4 IP Address and TEID for Control Plane, presence: C, type: F-TEID, ref: '8.22', condition: Table 7.3.6-1, attrs: {instance: 1, ie_type: 87}}
+  - {id: SGW-node-name, name: SGW node name, presence: C, type: FQDN, ref: '8.66', condition: Table 7.3.6-1, attrs: {instance: 0, ie_type: 136}}
+  - {id: Indication-Flags, name: Indication Flags, presence: C, type: Indication, ref: '8.12', condition: Table 7.3.6-1, attrs: {instance: 0, ie_type: 77}}
+  - {id: Trace-Information, name: Trace Information, presence: C, type: Trace Information, ref: '8.31', condition: Table 7.3.6-1, attrs: {instance: 0, ie_type: 96}}
+  - {id: HRPD-access-node-S101-IP-address, name: HRPD access node S101 IP address, presence: C, type: IP-Address, ref: '8.9', condition: Table 7.3.6-1, attrs: {instance: 0, ie_type: 74}}
+  - {id: 1xIWS-S102-IP-address, name: 1xIWS S102 IP address, presence: C, type: IP-Address, ref: '8.9', condition: Table 7.3.6-1, attrs: {instance: 1, ie_type: 74}}
+  - {id: Subscribed-RFSP-Index, name: Subscribed RFSP Index, presence: C, type: RFSP Index, ref: '8.77', condition: Table 7.3.6-1, attrs: {instance: 0, ie_type: 144}}
+  - {id: RFSP-Index-in-Use, name: RFSP Index in Use, presence: C, type: RFSP Index, ref: '8.77', condition: Table 7.3.6-1, attrs: {instance: 1, ie_type: 144}}
+  - {id: RFSP-Index-in-Use-Validity-Time, name: RFSP Index in Use Validity Time, presence: O, type: Timer in seconds, ref: '8.152', attrs: {instance: 0, ie_type: 221}}
+  - {id: UE-Time-Zone, name: UE Time Zone, presence: C, type: UE Time Zone, ref: '8.44', condition: Table 7.3.6-1, attrs: {instance: 0, ie_type: 114}}
+  - {id: MME-S4-SGSN-LDN, name: MME/S4-SGSN LDN, presence: O, type: Local Distinguished Name (LDN), ref: '8.82', attrs: {instance: 0, ie_type: 151}}
+  - {id: MDT-Configuration, name: MDT Configuration, presence: C, type: MDT Configuration, ref: '8.93', condition: Table 7.3.6-1, attrs: {instance: 0, ie_type: 162}}
+  - {id: SGSN-node-name, name: SGSN node name, presence: C, type: FQDN, ref: '8.66', condition: Table 7.3.6-1, attrs: {instance: 1, ie_type: 136}}
+  - {id: MME-node-name, name: MME node name, presence: C, type: FQDN, ref: '8.66', condition: Table 7.3.6-1, attrs: {instance: 2, ie_type: 136}}
+  - {id: User-CSG-Information-UCI, name: User CSG Information (UCI), presence: C, type: UCI, ref: '8.75', condition: Table 7.3.6-1, attrs: {instance: 0, ie_type: 145}}
+  - {id: Monitoring-Event-Information, name: Monitoring Event Information, presence: C, type: Monitoring Event Information, ref: '8.120', condition: Table 7.3.6-1, attrs: {instance: 0, ie_type: 189}}
+  - {id: Monitoring-Event-Extension-Information, name: Monitoring Event Extension Information, presence: C, type: Monitoring Event Extension Information, ref: '8.137', condition: Table 7.3.6-1, attrs: {instance: 0, ie_type: 206}}
+  - {id: UE-Usage-Type, name: UE Usage Type, presence: C, type: Integer Number, ref: '8.118', condition: Table 7.3.6-1, attrs: {instance: 0, ie_type: 187}}
+  - id: MME-SGSN-UE-SCEF-PDN-Connections
+    name: MME/SGSN UE SCEF PDN Connections
+    presence: C
+    type: SCEF PDN Connection
+    ref: 7.3.6
+    condition: Table 7.3.6-1
+    attrs: {instance: 0, ie_type: 195}
+    children:
+      - {id: APN, name: APN, presence: M, type: APN, ref: '8.6', attrs: {instance: 0, ie_type: 71}}
+      - {id: Default-EPS-Bearer-ID, name: Default EPS Bearer ID, presence: M, type: EBI, ref: '8.8', attrs: {instance: 0, ie_type: 73}}
+      - {id: SCEF-ID, name: SCEF ID, presence: M, type: Node Identifier, ref: '8.107', attrs: {instance: 0, ie_type: 176}}
+  - {id: RAT-Type, name: RAT Type, presence: C, type: RAT Type, ref: '8.17', condition: Table 7.3.6-1, attrs: {instance: 0, ie_type: 82}}
+  - {id: Serving-PLMN-Rate-Control, name: Serving PLMN Rate Control, presence: C, type: Serving PLMN Rate Control, ref: '8.129', condition: Table 7.3.6-1, attrs: {instance: 0, ie_type: 198}}
+  - {id: MO-Exception-Data-Counter, name: MO Exception Data Counter, presence: C, type: Counter, ref: '8.130', condition: Table 7.3.6-1, attrs: {instance: 0, ie_type: 199}}
+  - {id: Remaining-Running-Service-Gap-Timer, name: Remaining Running Service Gap Timer, presence: C, type: Integer Number, ref: '8.118', condition: Table 7.3.6-1, attrs: {instance: 1, ie_type: 187}}
+  - {id: Extended-Trace-Information, name: Extended Trace Information, presence: C, type: Extended Trace Information, ref: '8.136', condition: Table 7.3.6-1, attrs: {instance: 0, ie_type: 205}}
+  - {id: Subscribed-Additional-RRM-Policy-Index, name: Subscribed Additional RRM Policy Index, presence: C, type: Additional RRM Policy Index, ref: '8.138', condition: Table 7.3.6-1, attrs: {instance: 0, ie_type: 207}}
+  - {id: Additional-RRM-Policy-Index-in-Use, name: Additional RRM Policy Index in Use, presence: C, type: Additional RRM Policy Index, ref: '8.138', condition: Table 7.3.6-1, attrs: {instance: 1, ie_type: 207}}
+  - {id: IWK-SCEF-ID-for-Monitoring-Event, name: IWK SCEF ID for Monitoring Event, presence: C, type: Node Identifier, ref: '8.107', condition: Table 7.3.6-1, attrs: {instance: 0, ie_type: 176}}
+  - {id: Alternative-IMSI, name: Alternative IMSI, presence: C, type: Alternative IMSI, ref: '8.150', condition: Table 7.3.6-1, attrs: {instance: 0, ie_type: 219}}
+  - {id: MSISDN, name: MSISDN, presence: C, type: MSISDN, ref: '8.11', condition: Table 7.3.6-1, attrs: {instance: 0, ie_type: 76}}
+  - {id: MDT-Configuration-NR, name: MDT Configuration NR, presence: C, type: MDT Configuration NR, ref: '8.153', condition: Table 7.3.6-1, attrs: {instance: 0, ie_type: 222}}
+  - {id: Trace-Collection-Entity-URI, name: Trace Collection Entity URI, presence: O, type: URI, ref: '8.154', attrs: {instance: 0, ie_type: 223}}
+  - {id: Disaster-PLMN, name: Disaster PLMN, presence: C, type: PLMN ID, ref: '8.50', condition: Table 7.3.6-1, attrs: {instance: 0, ie_type: 120}}
+  - {id: Private-Extension, name: Private Extension, presence: O, type: Private Extension, ref: '8.67', attrs: {ie_type: 255}}
+generated: {tool_rev: tlv-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}
