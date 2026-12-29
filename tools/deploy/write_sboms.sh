@@ -20,21 +20,32 @@ export SYFT_CHECK_FOR_APP_UPDATE=false
 syft="$("$root/tools/deploy/get_syft.sh" "$root/.data/tools")"
 
 mkdir -p "$bundle/sbom"
-jobs=()
+logs="$(mktemp --directory)"
+trap 'rm --recursive --force "$logs"' EXIT
+declare -A jobs
+describe() { # <name> <source>
+  "$syft" scan "$2" --source-name "$1" --source-version "$version" \
+    --output "spdx-json=$bundle/sbom/$1.spdx.json" > "$logs/$1" 2>&1 &
+  jobs[$1]="$!"
+}
 for archive in "$bundle"/images/*.tar; do
-  name="$(basename "$archive" .tar)"
-  "$syft" scan "docker-archive:$archive" --quiet --source-name "$name" \
-    --source-version "$version" \
-    --output "spdx-json=$bundle/sbom/$name.spdx.json" &
-  jobs+=("$!")
+  describe "$(basename "$archive" .tar)" "docker-archive:$archive"
 done
-"$syft" scan "file:$root/apps/web/package-lock.json" --quiet \
-  --source-name psim-web --source-version "$version" \
-  --output "spdx-json=$bundle/sbom/psim-web.spdx.json" &
-jobs+=("$!")
-for job in "${jobs[@]}"; do
-  wait "$job"
+describe psim-web "file:$root/apps/web/package-lock.json"
+failed=false
+for name in "${!jobs[@]}"; do
+  status=0
+  wait "${jobs[$name]}" || status="$?"
+  if [[ "$status" != 0 ]]; then
+    echo "Syft gave status $status for $name:" >&2
+    cat "$logs/$name" >&2
+    df --human-readable "$logs" >&2
+    failed=true
+  fi
 done
+if [[ "$failed" == true ]]; then
+  exit 1
+fi
 
 # The project compiles Wireshark itself, so no package manager knows it.
 worker="$bundle/sbom/psim-worker.spdx.json"
