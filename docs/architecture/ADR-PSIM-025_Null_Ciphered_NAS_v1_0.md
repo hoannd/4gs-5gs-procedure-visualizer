@@ -88,7 +88,7 @@ Về thời gian, trên file 20 MB, S3 mất 3,3 giây, bằng S2. Nếu thời 
 ## 5. Hệ quả
 
 - `manifest_id` của mọi trace đổi, vì `engine_rev` và `probe.yaml` đổi. Kết quả cũ vẫn đọc được, và lần chạy sau tạo kết quả mới.
-- File `expected/` của hai trace golden đổi, ở một pull request riêng.
+- File `expected/` của hai trace golden đổi. Owner cho phép, chỉ lần này, để thay đổi đó đi cùng mã trong một pull request, ở một commit riêng.
 - Bản vá SAD theo đúng văn bản ở mục 6.
 - R1-06b nối tiếp từ đây: lý do cho message của ngữ cảnh có mã hoá, và luật cho NAS message container.
 - Popup của message đã đổi nhãn hiện byte sau khi đổi. Cây field có comment của S3. Khối byte gốc thuộc R1-19d.
