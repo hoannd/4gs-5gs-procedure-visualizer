@@ -312,10 +312,25 @@ def run_correlate(
     ],
     content_dir: ContentDirectory = DEFAULT_CONTENT_DIRECTORY,
 ) -> None:
-    """Run S5 and print the `correlation_rev`."""
+    """Run S5, print the `correlation_rev`, and list the UEs."""
     with open_correlate_use_case(data_dir, content_dir) as use_case:
         result = use_case.execute(manifest_id)
     _show_result(Stage.CORRELATE, result)
+    with open_catalog() as entries:
+        contexts = entries.retrieve_contexts(result.identifier)
+        quality = entries.retrieve_correlation(result.identifier).quality
+    for item in contexts:
+        interfaces = (f"{k} {n}" for k, n in item.interfaces.items())
+        typer.echo(f"{item.ue_id}: {', '.join(interfaces)}", err=True)
+        # The text has message keys and the name of the rule, and no value.
+        for conflict in item.conflicts:
+            typer.echo(f"{item.ue_id}: conflict with {conflict}", err=True)
+    typer.echo(
+        f"psim correlate: {quality.contexts} UEs, "
+        f"{quality.orphan_messages} messages without a subscriber, "
+        f"{quality.correlation_conflicts} conflicts",
+        err=True,
+    )
 
 
 def run_detect(

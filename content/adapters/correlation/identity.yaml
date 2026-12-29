@@ -1,22 +1,39 @@
 # Identifiers that name a subscriber for as long as the subscription lasts
 # (SAD-PSIM-001, C.6.1). Two messages with the same value belong to one UE,
-# with no regard to the address or the connection. In R0, S5 reads only
-# rules of this kind, and it refuses a trace with two values (ADR-PSIM-014).
+# with no regard to the address or the connection. Two UE Contexts with two
+# values are two subscribers, so S5 never joins them.
 - rule: imsi-nas-to-gtpv2
   kind: shared_value
   left: {adapter: nas-eps, id: imsi}
   right: {adapter: gtpv2, id: imsi}
   match: [value]
   strength: strong
-- rule: imsi-gtpv2-to-diameter
+  permanent: true
+- rule: imsi-gtpv2-to-s6a
   kind: shared_value
   left: {adapter: gtpv2, id: imsi}
   right: {adapter: diameter, id: imsi}
   match: [value]
   strength: strong
+  permanent: true
+- rule: imsi-gtpv2-to-gx
+  kind: shared_value
+  left: {adapter: gtpv2, id: imsi}
+  right: {adapter: diameter, id: subscription_id, role: imsi}
+  match: [value]
+  strength: strong
+  permanent: true
+- rule: imsi-nas-to-s1ap
+  kind: shared_value
+  left: {adapter: nas-eps, id: imsi}
+  right: {adapter: s1ap, id: imsi}
+  match: [value]
+  strength: strong
+  permanent: true
 - rule: supi-in-sbi
   kind: shared_value
   left: {adapter: sbi, id: supi}
   right: {adapter: sbi, id: supi}
   match: [value]
   strength: strong
+  permanent: true

@@ -22,6 +22,9 @@ CONTENT_SCHEMAS = {
 # Z.2.12 of the SAD names the first file, but does not repeat its text.
 # ADR-PSIM-028 adds the second one.
 NEW_SCHEMAS = {"built-content-1.json", "spec-generation-1.json"}
+# ADR-PSIM-036 adds these fields. Section Z.2.7 gets them in the next version
+# of the SAD, and that version must empty this table.
+NEW_LINK_RULE_FIELDS = {"permanent", "roles"}
 ROOTS = [
     pytest.param(name, None, id=name)
     for name, schema in MODEL_SCHEMAS.items()
@@ -52,7 +55,12 @@ ROOTS = [
 def test_given_sad_contract_when_schema_exported_then_same_rules(
     name: str, definition: str | None
 ) -> None:
-    actual, expected = MODEL_SCHEMAS[name], SAD_SCHEMAS[name]
+    actual, expected = copy.deepcopy(MODEL_SCHEMAS[name]), SAD_SCHEMAS[name]
+    if name == "link-rules-1.json":
+        fields = actual["$defs"]["LinkRule"]["properties"]
+        assert fields.keys() >= NEW_LINK_RULE_FIELDS
+        for field in NEW_LINK_RULE_FIELDS:
+            del fields[field]
 
     if definition is None:
         actual_root, expected_root = actual, expected

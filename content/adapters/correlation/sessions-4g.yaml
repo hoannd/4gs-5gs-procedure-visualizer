@@ -1,0 +1,78 @@
+# Links between the interfaces of the EPS (SAD-PSIM-001, C.6.2 and C.6.4).
+# A rule of kind `shared_value` joins only when the trace has both sides. Its
+# two sides can be the same, for an identifier that stays on one interface.
+
+# One S1 connection of a UE.
+- rule: s1-connection-of-mme
+  kind: shared_value
+  left: {adapter: s1ap, id: mme_ue_s1ap_id}
+  right: {adapter: s1ap, id: mme_ue_s1ap_id}
+  match: [value, scope]
+  strength: strong
+- rule: s1-connection-of-enb
+  kind: shared_value
+  left: {adapter: s1ap, id: enb_ue_s1ap_id}
+  right: {adapter: s1ap, id: enb_ue_s1ap_id}
+  match: [value, scope]
+  strength: strong
+
+# The UE comes back from idle. The MME gave the number in NAS, and the eNB
+# sends it in the first message of the new connection. The old GUTI in a NAS
+# request can come from another MME, so no rule reads it.
+- rule: s-tmsi-from-nas-to-s1ap
+  kind: shared_value
+  left:
+    adapter: nas-eps
+    id: m_tmsi
+    in: [nas-eps.AttachAccept, nas-eps.TrackingAreaUpdateAccept, nas-eps.GUTIReallocationCommand]
+  right: {adapter: s1ap, id: m_tmsi}
+  match: [value, scope]
+  strength: strong
+- rule: s-tmsi-in-s1ap
+  kind: shared_value
+  left: {adapter: s1ap, id: m_tmsi}
+  right: {adapter: s1ap, id: m_tmsi}
+  match: [value, scope]
+  strength: strong
+
+# The control plane of GTPv2-C: the TEID in the header is one that the
+# receiver gave earlier. A TEID of the user plane can have the same value at
+# the same address, so the rule names the roles.
+- rule: gtp-control-teid
+  kind: addressed
+  adapters: [gtpv2]
+  ids: [teid, fteid]
+  roles: [s11_mme, s11_sgw, s5c_sgw, s5c_pgw, s10_mme]
+  strength: strong
+
+# The user plane: S1AP, GTPv2-C and PFCP name the same tunnel.
+- rule: s1u-teid-of-enb
+  kind: shared_value
+  left: {adapter: s1ap, id: s1u_teid}
+  right: {adapter: gtpv2, id: fteid, role: s1u_enb}
+  match: [value, address]
+  strength: strong
+- rule: s1u-teid-of-sgw
+  kind: shared_value
+  left: {adapter: s1ap, id: s1u_teid}
+  right: {adapter: gtpv2, id: fteid, role: s1u_sgw}
+  match: [value, address]
+  strength: strong
+- rule: s1u-teid-of-sgw-in-pfcp
+  kind: shared_value
+  left: {adapter: gtpv2, id: fteid, role: s1u_sgw}
+  right: {adapter: pfcp, id: fteid}
+  match: [value, address]
+  strength: strong
+- rule: s5u-teid-of-sgw-in-pfcp
+  kind: shared_value
+  left: {adapter: gtpv2, id: fteid, role: s5u_sgw}
+  right: {adapter: pfcp, id: fteid}
+  match: [value, address]
+  strength: strong
+- rule: s5u-teid-of-pgw-in-pfcp
+  kind: shared_value
+  left: {adapter: gtpv2, id: fteid, role: s5u_pgw}
+  right: {adapter: pfcp, id: fteid}
+  match: [value, address]
+  strength: strong

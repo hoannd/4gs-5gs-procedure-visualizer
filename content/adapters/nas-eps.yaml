@@ -48,7 +48,8 @@ message:
     "218": {type: nas-eps.ESMInformationResponse, kind: response}
 ids:
   imsi: e212.imsi
-  m_tmsi: nas-eps.emm.m_tmsi
+  # Each MME gives its own numbers, so two MMEs can give the same one.
+  m_tmsi: {field: nas-eps.emm.m_tmsi, scope: {node: mme}}
   mme_group_id: nas-eps.emm.mme_grp_id
   mme_code: nas-eps.emm.mme_code
   imeisv: gsm_a.imeisv
