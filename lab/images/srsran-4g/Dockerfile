@@ -2,7 +2,8 @@
 # Build context: lab/images
 # One change from the source, thus the tag "-psim1": srsUE sends Tracking Area
 # Update Request when T3412 expires, and when its tracking area is not in the
-# TAI list. The original has no such procedure, and 5a, 8a and 9a need it.
+# TAI list. The original has no such procedure, and 5a, 8a and 9a need it. The
+# srsENB does not drop a NAS message that comes just before a release.
 FROM ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09 AS build
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive \
     apt-get install -y --no-install-recommends \
@@ -20,7 +21,7 @@ RUN --mount=type=secret,id=ca sh /usr/local/bin/fetch_source.sh \
  && ninja -C /src/build srsenb srsue
 COPY srsran-4g/tracking-area-update.patch /tmp/
 RUN git -C /src apply /tmp/tracking-area-update.patch \
- && ninja -C /src/build srsue
+ && ninja -C /src/build srsenb srsue
 
 FROM ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive \
