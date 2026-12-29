@@ -5,6 +5,7 @@ levels 1 and 2, and `golden_evidence.py` has the others.
 """
 
 import json
+import re
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -56,6 +57,7 @@ GOLDEN: Final = Path(__file__).resolve().parents[4] / "test/golden"
 CONTENT_REV: Final = "c0ffee123456"
 INDEX_FILE: Final = "message-index.jsonl"
 DETAIL_DIRECTORY: Final = "message-detail"
+_KEY_LABEL: Final = re.compile(r"^(SecurityKey): [0-9a-f]+")
 _NAME_SEPARATOR: Final = ","
 # A checklist writes the name of the UE for a person.
 _NODE_NAMES: Final = {"UE": UE_NODE}
@@ -352,10 +354,8 @@ def write_expected(run: GoldenRun, expected: Path) -> None:
     )
     for file in directory.glob("*.json"):
         file.unlink()
-    for key, detail in run.details.items():
-        text = json.dumps(
-            detail.model_dump(mode="json"), ensure_ascii=False, indent=1
-        )
+    for key, detail in build_details(run).items():
+        text = json.dumps(detail, ensure_ascii=False, indent=1)
         (directory / f"{key}.json").write_text(text + "\n", encoding="utf-8")
 
 
@@ -363,6 +363,33 @@ def read_expected_index(expected: Path) -> dict[str, Any]:
     """Return the lines of the expected Message Index, by message key."""
     text = (expected / INDEX_FILE).read_text(encoding="utf-8")
     return {line["key"]: line for line in map(json.loads, text.splitlines())}
+
+
+def build_details(run: GoldenRun) -> dict[str, Any]:
+    """Return the details of a run as the expected files keep them."""
+    return {
+        key: mask_key_labels(detail.model_dump(mode="json"))
+        for key, detail in run.details.items()
+    }
+
+
+def mask_key_labels(value: Any) -> Any:
+    """Replace the value of a security key in the words of the dissector.
+
+    The key comes from a test SIM of the lab, and the bytes of the message
+    still hold it. The text of a key looks like a real secret to the secret
+    scan, so the repository does not keep it as text.
+    """
+    if isinstance(value, dict):
+        return {
+            k: _KEY_LABEL.sub(r"\1: <masked>", v)
+            if k == "label" and isinstance(v, str)
+            else mask_key_labels(v)
+            for k, v in value.items()
+        }
+    if isinstance(value, list):
+        return [mask_key_labels(item) for item in value]
+    return value
 
 
 def read_expected_details(expected: Path) -> dict[str, Any]:

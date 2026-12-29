@@ -19,6 +19,7 @@ from psim_cli.test.golden.golden_run import (
     GOLDEN,
     Evidence,
     GoldenRun,
+    build_details,
     build_index_lines,
     drop_labels,
     list_field_names,
@@ -101,10 +102,7 @@ def test_given_golden_trace_when_indexed_then_level_1_is_equal(
 def test_given_golden_trace_when_decoded_in_full_then_level_2_is_equal(
     golden: Golden,
 ) -> None:
-    actual = {
-        key: detail.model_dump(mode="json")
-        for key, detail in golden.run.details.items()
-    }
+    actual = build_details(golden.run)
     expected = read_expected_details(golden.expected)
 
     assert drop_labels(actual) == drop_labels(expected)
