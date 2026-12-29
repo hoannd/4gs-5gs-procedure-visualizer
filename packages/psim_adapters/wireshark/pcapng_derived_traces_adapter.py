@@ -17,6 +17,7 @@ from psim_adapters.wireshark.pcapng_reader import (
     iterate_options,
     read_blocks_and_frames,
 )
+from psim_adapters.wireshark.pcapng_writer import write_block
 from psim_core.decoding.ports.for_writing_derived_traces import (
     DerivedCapture,
     FrameChange,
@@ -63,18 +64,18 @@ def _copy_frames(
     number = 0
     for block, frame in read_blocks_and_frames(source):
         if frame is None:
-            _write_block(target, block)
+            write_block(target, block)
             continue
         number += 1
         if wanted is None or wanted[0] != number:
-            _write_block(target, block)
+            write_block(target, block)
             yield frame
             continue
         data, done = _change_data(frame.data, wanted[1], missed)
         wanted = next(waiting, None)
         if done:
             block = _change_block(block, data, done)  # noqa: PLW2901
-        _write_block(target, block)
+        write_block(target, block)
         yield frame._replace(data=data)
     if wanted is not None:
         raise ToolError(f"no frame {wanted[0]} at its place in {source.name}")
@@ -119,9 +120,3 @@ def _change_block(
 
 def _pad(data: bytes) -> bytes:
     return data + bytes(-len(data) % 4)
-
-
-def _write_block(target: BinaryIO, block: Block) -> None:
-    length = struct.pack(f"{block.order}I", len(block.body) + 12)
-    kind = struct.pack(f"{block.order}I", block.kind)
-    target.write(kind + length + block.body + length)

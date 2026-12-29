@@ -57,16 +57,16 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-02d Trace thử giải mã: NAS mã hoá, SBI qua TLS (`PSIM-84`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-02e Khảo sát bảy biến thể lab chưa chắc (`PSIM-85`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-03a Vai và hàm chính sách (`PSIM-86`) | Xong | `feat/PSIM-86-add-role-policy` | #175 | 2026-12-29 15:13 | 2026-12-29 19:17 | 1 | 0 |
-| R1-03b Audit log chỉ cho thêm, có chuỗi hash (`PSIM-87`) | Xong | `feat/PSIM-87-add-audit-log` | #191 | 2026-12-29 19:27 | — | 1 | 0 |
+| R1-03b Audit log chỉ cho thêm, có chuỗi hash (`PSIM-87`) | Xong | `feat/PSIM-87-add-audit-log` | #191 | 2026-12-29 19:27 | 2026-12-30 00:23 | 1 | 0 |
 | R1-03c API kiểm token OIDC, Keycloak cho dev (`PSIM-88`) | Xong | `feat/PSIM-88-validate-oidc-tokens` | #197 | 2026-12-29 19:46 | — | 1 | 0 |
 | R1-03d Web đăng nhập bằng PKCE (`PSIM-89`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-03e Phần API còn lại của ADR-PSIM-009 (`PSIM-90`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-04a Lệnh psim backup (`PSIM-91`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-04b Lệnh psim restore, cảnh báo và runbook (`PSIM-92`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-05a Gộp nhiều điểm bắt, chỉnh lệch đồng hồ (`PSIM-93`) | Xong | `feat/PSIM-93-align-capture-clocks` | #185 | 2026-12-29 16:23 | — | 1 | 0 |
-| R1-05b Bỏ mảnh IP của user plane, Probe gán đúng NAS (`PSIM-94`) | Đang làm | `test/PSIM-94-update-golden-3a` | #189 | 2026-12-29 19:10 | — | 1 | 0 |
+| R1-05a Gộp nhiều điểm bắt, chỉnh lệch đồng hồ (`PSIM-93`) | Xong | `feat/PSIM-93-align-capture-clocks` | #185 | 2026-12-29 16:23 | 2026-12-29 20:50 | 1 | 0 |
+| R1-05b Bỏ mảnh IP của user plane, Probe gán đúng NAS (`PSIM-94`) | Xong | `test/PSIM-94-update-golden-3a` | #189 | 2026-12-29 19:10 | — | 1 | 0 |
 | R1-05c Bản nháp Topology Map (`PSIM-95`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-06a S3 đọc NAS dùng EEA0 và NEA0 (`PSIM-96`) | Xong | `test/PSIM-96-update-golden-null-nas` | #184 | 2026-12-29 16:23 | — | 1 | 0 |
+| R1-06a S3 đọc NAS dùng EEA0 và NEA0 (`PSIM-96`) | Xong | `test/PSIM-96-update-golden-null-nas` | #184 | 2026-12-29 16:23 | 2026-12-29 20:49 | 1 | 0 |
 | R1-06b Trạng thái CIPHERED và Security Context (`PSIM-97`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-07a TLS với key log (`PSIM-98`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-07b HTTP/2: HPACK thiếu và multipart (`PSIM-99`) | Chưa bắt đầu | — | — | — | — | — | — |
@@ -99,7 +99,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-13d Bật bộ lọc riêng tư ở S9 và ở log (`PSIM-126`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-14a Trạng thái duyệt của pack (`PSIM-127`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-14b Một tài khoản Reviewer, quyền raw, gỡ pack (`PSIM-128`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-15a Bổ sung kho spec (`PSIM-129`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-15a Bổ sung kho spec (`PSIM-129`) | Xong | `docs/PSIM-129-extend-spec-sources` | #178 | 2026-12-29 16:05 | 2026-12-29 19:18 | 1 | 0 |
 | R1-15b Bộ sinh spec cho ASN.1 (`PSIM-130`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-15c Bộ sinh spec cho OpenAPI (`PSIM-131`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-15d Bộ đọc bảng NAS (`PSIM-132`) | Chưa bắt đầu | — | — | — | — | — | — |

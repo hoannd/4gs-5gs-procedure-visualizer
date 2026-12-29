@@ -8,7 +8,12 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Final
 
+from psim_adapters.wireshark.ip_fragments import (
+    FRAGMENT_FIELDS,
+    find_orphans,
+)
 from psim_adapters.wireshark.pcapng_reader import read_content, read_frames
+from psim_adapters.wireshark.pcapng_writer import copy_without_frames
 from psim_adapters.wireshark.programs import ProgramError, run_program
 from psim_adapters.wireshark.tshark_fields import FieldRow, read_field_rows
 from psim_core.intake.ports.for_merging_captures import (
@@ -102,20 +107,7 @@ class WiresharkCapturesAdapter:
                 if offset_ns:
                     source = directory / f"adjusted-{kept}"
                     _shift_times(file.resolve(), source, -offset_ns)
-                run_program(
-                    [
-                        "tshark",
-                        "-n",
-                        "-2",
-                        "-r",
-                        str(source),
-                        "-Y",
-                        f"not ({drop_filter})",
-                        "-w",
-                        kept,
-                    ],
-                    directory=directory,
-                )
+                _drop_packets(source, directory / kept, drop_filter)
                 content = read_content(directory / kept)
                 if content.has_secrets:
                     raise InputDataError(
@@ -146,6 +138,29 @@ def _build_mark(row: FieldRow) -> PacketMark:
         ts_ns=int(Decimal(time).scaleb(9)),
         identity=blake2b(text.encode(), digest_size=16).digest(),
     )
+
+
+def _drop_packets(source: Path, target: Path, drop_filter: str) -> None:
+    """Drop the packets that fit the filter, with all their fragments."""
+    # Without reassembly, the filter sees the first fragment, which has the
+    # headers. With it, the filter would see the last fragment only.
+    options = [
+        "-o",
+        "ip.defragment:FALSE",
+        "-o",
+        "ipv6.defragment:FALSE",
+        "-Y",
+        f"not ({drop_filter})",
+        "-w",
+        str(target),
+        # Write the fields too, one row for each frame of the new file.
+        "-P",
+    ]
+    orphans = find_orphans(read_field_rows(source, FRAGMENT_FIELDS, options))
+    if orphans:
+        whole = target.with_suffix(".whole")
+        target.rename(whole)
+        copy_without_frames(whole, target, orphans)
 
 
 def _shift_times(source: Path, target: Path, shift_ns: int) -> None:
