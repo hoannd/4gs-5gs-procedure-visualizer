@@ -283,7 +283,7 @@ run_three_ues() {
   fi
   sleep 3
   note "4a: ping from the idle UE 2"
-  one_ue_ping 2 -c 4 | tee "$LAB_OUT/ping_ue2.txt"
+  one_ue_ping 2 -c 6 -i 4 -W 30 | tee "$LAB_OUT/ping_ue2.txt"
   kill "${pings[3]}" 2> /dev/null || true
   before=$(count_log "$detach_log")
   note "2a: detach UE 3"
