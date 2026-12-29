@@ -137,16 +137,23 @@ ping_out() {
   ue_ping -c 4 "$dn" | tee -a "$LAB_OUT/ping.txt"
 }
 
+# release_at_gnb: the gNB asks the AMF to release the UE. UERANSIM has no
+# inactivity timer. The gNB numbers its UEs from 1, and a UE that comes back is
+# a new one.
+release_at_gnb() {
+  local id
+  id="$(gnb_command ue-list | grep -o 'ue-id: [0-9]*' | tail -n 1)"
+  gnb_command "ue-release ${id##* }"
+}
+
 go_idle() {
-  local before id
+  local before
   before=$(count_log "$idle_log")
   if [[ $gen == 4g ]]; then
     note "3a: no traffic; the eNB starts S1 Release after its inactivity timer"
   else
     note "3a: the gNB asks for the release of the UE context"
-    # The gNB numbers its UEs from 1, and a UE that comes back is a new one.
-    id="$(gnb_command ue-list | grep -o 'ue-id: [0-9]*' | tail -n 1)"
-    gnb_command "ue-release ${id##* }"
+    release_at_gnb
   fi
   wait_for 240 "UE idle" has_log "$idle_log" "$before"
 }
@@ -162,6 +169,12 @@ update_periodically() {
   releases=$(count_log "$idle_log")
   note "5a: no traffic; the periodic timer of the UE expires"
   wait_for 600 "UE sent the periodic update" has_log "$periodic_log" "$requests"
+  if [[ $gen == 5g ]]; then
+    # The UE of UERANSIM always sets "follow-on request pending", so the AMF
+    # keeps the connection.
+    note "the gNB asks for the release of the UE context, the end of 5a"
+    release_at_gnb
+  fi
   wait_for 240 "UE idle again" has_log "$idle_log" "$releases"
 }
 
