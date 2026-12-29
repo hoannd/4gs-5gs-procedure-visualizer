@@ -233,7 +233,7 @@ Tóm lại, dữ liệu và cây IE đủ nhanh. QR-01 cần một sửa nhỏ �
 
 ## 7. Bản 0.1.0-rc.1
 
-Mục này nêu gói phát hành và việc còn lại để có bản `0.1.0`. `make bundle RELEASE=0.1.0-rc.1` tạo gói từ bộ cài của staging, và thêm `manifest.json`, ghi chú phát hành, danh sách thư viện và licence.
+Mục này nêu gói phát hành và việc còn lại để có bản `0.1.0`. `make bundle RELEASE=0.1.0-rc.1` tạo gói từ bộ cài của staging, và thêm `manifest.json`, ghi chú phát hành, danh sách thư viện và licence. Một gói thử từ nhánh của pull request này đã được cài lên một máy giả lập không có Internet: bốn container chạy, ba phép thử khói đạt, và popup mở với cùng thời gian như Bảng 11.
 
 Hình 2 vẽ đường tới bản `0.1.0`. Cách đọc: từ trái sang phải; hình thoi là quyết định của Owner.
 

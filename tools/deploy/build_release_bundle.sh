@@ -36,7 +36,7 @@ cp "$notes" "$bundle/RELEASE_NOTES.md"
 cp "$root/deploy/README.md" "$bundle/README.md"
 mkdir "$bundle/libraries" "$bundle/licenses"
 uv export --quiet --locked --project "$root" --no-dev --all-packages \
-  --no-emit-workspace --format pylock.toml \
+  --no-emit-workspace --no-header --format pylock.toml \
   --output-file "$bundle/libraries/pylock.toml"
 cp "$root/apps/web/package-lock.json" "$bundle/libraries/"
 # Wireshark in the image of the worker has the same licence, version 2.
