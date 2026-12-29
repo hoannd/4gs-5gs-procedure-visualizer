@@ -107,7 +107,9 @@ def test_given_two_orders_when_run_then_same_trace_and_files(
             trace_id = ingest.stdout.strip()
             probe = _run_psim(data_dir, url, "probe", trace_id)
 
-            assert (ingest.returncode, ingest.stderr) == (0, "")
+            assert ingest.returncode == 0, ingest.stderr
+            assert "clock of core-4g: reference" in ingest.stderr
+            assert "clock of core-5g: not corrected" in ingest.stderr
             assert (again.returncode, again.stdout) == (0, ingest.stdout)
             assert "exists already" in again.stderr
             assert probe.returncode == 0, probe.stderr

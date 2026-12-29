@@ -79,6 +79,7 @@ def _run_stages(data_dir: Path, uploads: list[Path], day: int) -> str:
             entries,
             artifacts,
             RULES.user_plane,
+            message_fields=("tunnel.number",),
         )
         .execute(
             [UploadedFile("core", path) for path in uploads], TraceClass.LAB
