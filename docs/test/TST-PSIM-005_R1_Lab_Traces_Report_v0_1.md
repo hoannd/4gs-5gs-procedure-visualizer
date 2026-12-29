@@ -12,7 +12,7 @@
 
 ## 1. Tóm tắt
 
-R1 cần trace cho mọi biến thể cơ bản, không chỉ 3a. Báo cáo này nêu mười một trace mới của R1-02a: chín trace, mỗi trace một biến thể, và hai trace dài, mỗi trace một UE đi qua nhiều biến thể. Người đọc sẽ biết trace được tạo ra thế nào, chỗ nào lab làm khác SAD, và cần xác nhận điều gì.
+R1 cần trace cho mọi biến thể cơ bản, không chỉ 3a. Báo cáo này nêu mười một trace mới của R1-02a: chín trace, mỗi trace một biến thể, và hai trace dài, mỗi trace một UE đi qua nhiều biến thể. Người đọc sẽ biết trace được tạo ra thế nào, chỗ nào lab làm khác SAD, và cần xác nhận điều gì. Từ Mục 6, báo cáo thêm trace của các work package sau trong R1-02.
 
 Bảng 1 liệt kê mười một trace. Cách đọc: cột "Message" đếm các dòng trong bảng kiểm, và cột "Frame" là khoảng frame có các message đó.
 
