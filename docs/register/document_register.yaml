@@ -129,6 +129,19 @@
   location: docs/test/TST-PSIM-003_Large_Trace_Report_v0_1.md
   legacy: false
   reserved_on: 2026-12-28
+- id: ADR-PSIM-024
+  type: ADR
+  project: PSIM
+  title: Gộp nhiều điểm bắt, chỉnh lệch đồng hồ và làm sạch trace
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-024_Capture_Merge_And_Clock_Offset_v1_0.md
+  legacy: false
+  reserved_on: 2026-12-29
+  issued_on: 2026-12-29
 - id: TST-PSIM-004
   type: TST
   project: PSIM
@@ -298,16 +311,16 @@
   legacy: false
   reserved_on: 2026-12-28
   issued_on: 2026-12-28
-- id: ADR-PSIM-024
+- id: ADR-PSIM-017
   type: ADR
   project: PSIM
-  title: Gộp nhiều điểm bắt và chỉnh lệch đồng hồ
+  title: Vai và hàm chính sách về quyền
   document_class: Design
   id_state: Issued
-  document_status: Proposed
-  current_version: "0.1"
+  document_status: Approved
+  current_version: "1.0"
   owner: Platform Architect
-  location: docs/architecture/ADR-PSIM-024_Capture_Merge_And_Clock_Offset_v0_1.md
+  location: docs/architecture/ADR-PSIM-017_Role_Policy_v1_0.md
   legacy: false
   reserved_on: 2026-12-29
   issued_on: 2026-12-29
