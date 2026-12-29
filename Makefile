@@ -196,6 +196,12 @@ spec-check: ## Compare the 3GPP files on this machine with sources.yaml
 	  --sources content/spec-catalog/sources.yaml \
 	  --spec-dir "$(PSIM_SPEC_DIR)"
 
+.PHONY: spec-asn1
+spec-asn1: ## Write the ASN.1 modules from the 3GPP documents on this machine
+	$(UV_RUN) python tools/spec-check/extract_asn1_modules.py \
+	  --sources content/spec-catalog/sources.yaml \
+	  --spec-dir "$(PSIM_SPEC_DIR)"
+
 .PHONY: scan-deps
 scan-deps: ## Look for known faults in the locked packages
 	uv sync --quiet --locked
