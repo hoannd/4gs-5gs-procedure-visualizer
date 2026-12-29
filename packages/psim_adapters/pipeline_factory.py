@@ -27,6 +27,9 @@ from psim_adapters.input_files import (
     read_signatures,
 )
 from psim_adapters.postgres.database import build_engine
+from psim_adapters.postgres.postgres_audit_events_adapter import (
+    PostgresAuditEventsAdapter,
+)
 from psim_adapters.postgres.postgres_catalog_entries_adapter import (
     PostgresCatalogEntriesAdapter,
 )
@@ -45,6 +48,9 @@ from psim_adapters.wireshark.tshark_probe_frames_adapter import (
 )
 from psim_adapters.wireshark.wireshark_captures_adapter import (
     WiresharkCapturesAdapter,
+)
+from psim_core.access.usecases.verify_audit_log_use_case import (
+    VerifyAuditLogUseCase,
 )
 from psim_core.binding.usecases.bind_instance_use_case import (
     BindInstanceUseCase,
@@ -394,5 +400,19 @@ def open_catalog() -> Iterator[ForStoringCatalogEntries]:
     engine = build_engine(read_database_url())
     try:
         yield PostgresCatalogEntriesAdapter(engine)
+    finally:
+        engine.dispose()
+
+
+@contextmanager
+def open_verify_audit_use_case() -> Iterator[VerifyAuditLogUseCase]:
+    """Give the use case that checks the audit log.
+
+    Raises:
+        InputDataError: A setting is missing.
+    """
+    engine = build_engine(read_database_url())
+    try:
+        yield VerifyAuditLogUseCase(PostgresAuditEventsAdapter(engine))
     finally:
         engine.dispose()

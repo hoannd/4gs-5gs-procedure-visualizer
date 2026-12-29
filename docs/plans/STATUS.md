@@ -48,16 +48,16 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 
 | Mã | Trạng thái | Nhánh | PR | Giờ mở | Giờ merge | Số phiên | Số lần làm lại |
 |---|---|---|---|---|---|---|---|
-| R1-01a Khởi động R1: issue, milestone, STATUS.md (`PSIM-78`) | Xong | `chore/PSIM-78-start-r1` | #176 | 2026-12-29 16:02 | — | 1 | 0 |
-| R1-01b Áp bản pin Wireshark 4.6.11 (`PSIM-79`) | Xong | `chore/PSIM-78-start-r1` | #176 | 2026-12-29 16:02 | — | 1 | 0 |
+| R1-01a Khởi động R1: issue, milestone, STATUS.md (`PSIM-78`) | Xong | `chore/PSIM-78-start-r1` | #176 | 2026-12-29 16:02 | 2026-12-29 19:17 | 1 | 0 |
+| R1-01b Áp bản pin Wireshark 4.6.11 (`PSIM-79`) | Xong | `chore/PSIM-78-start-r1` | #176 | 2026-12-29 16:02 | 2026-12-29 19:17 | 1 | 0 |
 | R1-01c Vá SAD cho K-07, K-09, K-10 (`PSIM-80`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-02a Trace lab của 1a, 2a, 4a, 5a và 5g/1b (`PSIM-81`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-02b Lab 4G hai eNB: 6a, 8a, 9a (`PSIM-82`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-02c Trace nhiều thuê bao, hai thế hệ (`PSIM-83`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-02d Trace thử giải mã: NAS mã hoá, SBI qua TLS (`PSIM-84`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-02e Khảo sát bảy biến thể lab chưa chắc (`PSIM-85`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-03a Vai và hàm chính sách (`PSIM-86`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-03b Audit log chỉ cho thêm, có chuỗi hash (`PSIM-87`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-03a Vai và hàm chính sách (`PSIM-86`) | Xong | `feat/PSIM-86-add-role-policy` | #175 | 2026-12-29 15:13 | 2026-12-29 19:17 | 1 | 0 |
+| R1-03b Audit log chỉ cho thêm, có chuỗi hash (`PSIM-87`) | Đang làm | `feat/PSIM-87-add-audit-log` | — | — | — | 1 | 0 |
 | R1-03c API kiểm token OIDC, Keycloak cho dev (`PSIM-88`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-03d Web đăng nhập bằng PKCE (`PSIM-89`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-03e Phần API còn lại của ADR-PSIM-009 (`PSIM-90`) | Chưa bắt đầu | — | — | — | — | — | — |
