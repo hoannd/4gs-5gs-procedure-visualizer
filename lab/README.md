@@ -55,6 +55,9 @@ Table 2 lists the scenarios. Each trace starts before the core network does, so 
 | `3a` | Registers, pings, and goes idle | `lab/<4g\|5g>/3a/` |
 | `4a` | The same as `3a`, then a ping from the idle UE | `lab/<4g\|5g>/4a/` |
 | `5a` | The same as `3a`, then the periodic timer expires | `lab/<4g\|5g>/5a/` |
+| `6a` | Registers, pings, and moves to a second eNB while it is connected (4G only) | `lab/4g/6a/` |
+| `8a` | The same as `6a`, but the second cell is in another tracking area (4G only) | `lab/4g/8a/` |
+| `9a` | Registers, pings, goes idle, and moves to a cell in another tracking area (4G only) | `lab/4g/9a/` |
 | `long` | 1a, 3a, 4a, 3a, 5a, 4a and 2a with one UE | `long/<4g\|5g>/one-ue/` |
 | `all` (default) | 1a, 3a, 4a and 2a, as a test of the lab | None |
 
@@ -94,5 +97,6 @@ Table 3 shows that both labs work, but the simulated 4G radio is about 50 times 
 - **The gNB has one change from the source.** UERANSIM has no inactivity timer, so the command `ue-release` starts variant 3a. Its cause is `user-inactivity` here, and `unspecified` in the original program. The tag of the image ends with `-psim1`.
 - **srsUE has one change from the source.** The original has no Tracking Area Update. The patch `images/srsran-4g/tracking-area-update.patch` adds it: when T3412 expires, and when the tracking area of the cell is not in the TAI list. The tag of the image ends with `-psim1`.
 - **The eNB releases an idle UE after 10 seconds**, or after 1 second of radio time in User-Mode Linux (`LAB_ENB_INACTIVITY_MS`).
+- **The scenarios `6a`, `8a` and `9a` have two eNBs**, from `4g/compose.two-enb.yaml`. The cells use two frequencies, and srsUE has one carrier for each. The script moves the UE with the eNB command `cell_gain`: it makes one cell weaker and the other stronger. The eNBs have no X2 connection, so each handover goes through the MME. For `8a` and `9a`, the second cell is in tracking area 8.
 
 These settings match the simple mode of `IMP-PSIM-001`, table 26. To test the decryption of NAS, put EEA2 or NEA2 first in the lists.
