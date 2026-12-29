@@ -25,6 +25,7 @@ RULES = ProbeRules.from_document(
                 "ciphered_headers": ["2", "4"],
                 "message_type_field": "nas.type",
                 "security_mode_command": "0x5d",
+                "key_set_field": "nas.key_set",
                 "ciphering_field": "nas.enc",
                 "ciphering_prefix": "NEA",
                 "null_ciphering": "0",
