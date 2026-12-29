@@ -1,0 +1,692 @@
+{
+ "schema_version": 1,
+ "key": "562.1",
+ "parent": "562.0",
+ "frame": {
+  "number": 562,
+  "ts": 1798536638442870741,
+  "len": 138,
+  "cap_len": 138,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "nas-5gs",
+  "msg_type": "nas-5gs.RegistrationRequest",
+  "msg_name": "Registration Request",
+  "interface": "N1",
+  "src_node": "ue",
+  "dst_node": "AMF",
+  "src": "10.50.0.30:53530",
+  "dst": "10.50.0.5:38412"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 138,
+   "bytes": "DnzNoBUolkUblx46CABFAgB8AAVAAECEJXEKMgAeCjIABdEalgyXCTZkAAAAAAADAFzXWiknAAEAAAAAADwAD0BIAAAFAFUAAgABACYAGhl+AEF5AA0BAPEQAAAAAAAAAAAQLgTw8PDwAHkAE1AA8RAAAAABAADxEAAAAe7d/D4AWkABGABwQAEA"
+  },
+  {
+   "id": 1,
+   "name": "Bitstring tvb (5 bytes)",
+   "length": 5,
+   "bytes": "AAAAAQA="
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 80,
+  "length": 25
+ },
+ "carrier": [
+  {
+   "label": "Frame 562: Packet, 138 bytes on wire (1104 bits), 138 bytes captured (1104 bits) on interface br-lab5g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 138,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: 96:45:1b:97:1e:3a (96:45:1b:97:1e:3a), Dst: 0e:7c:cd:a0:15:28 (0e:7c:cd:a0:15:28)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.50.0.30, Dst: 10.50.0.5",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Stream Control Transmission Protocol, Src Port: 53530 (53530), Dst Port: 38412 (38412)",
+   "field": "sctp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 28,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "Non-Access-Stratum 5GS (NAS)PDU",
+   "field": "nas-5gs",
+   "kind": "proto",
+   "source": 0,
+   "offset": 80,
+   "length": 25,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "Plain NAS 5GS Message",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 80,
+     "length": 25,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Extended protocol discriminator: 5G mobility management messages (126)",
+       "field": "nas-5gs.epd",
+       "kind": "field",
+       "source": 0,
+       "offset": 80,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0000 .... = Spare Half Octet: 0",
+       "field": "nas-5gs.spare_half_octet",
+       "kind": "field",
+       "source": 0,
+       "offset": 81,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0000 = Security header type: Plain NAS message, not security protected (0)",
+       "field": "nas-5gs.security_header_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 81,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Message type: Registration request (0x41)",
+       "field": "nas-5gs.mm.message_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 82,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "5GS registration type",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 83,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": ".... 1... = Follow-On Request bit (FOR): Follow-on request pending",
+         "field": "nas-5gs.mm.for",
+         "kind": "field",
+         "source": 0,
+         "offset": 83,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .001 = 5GS registration type: initial registration (1)",
+         "field": "nas-5gs.mm.5gs_reg_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 83,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "NAS key set identifier",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 83,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "0... .... = Type of security context flag (TSC): Native security context (for KSIAMF)",
+         "field": "nas-5gs.mm.tsc.h1",
+         "kind": "field",
+         "source": 0,
+         "offset": 83,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".111 .... = NAS key set identifier: 7",
+         "field": "nas-5gs.mm.nas_key_set_id.h1",
+         "kind": "field",
+         "source": 0,
+         "offset": 83,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "5GS mobile identity",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 84,
+       "length": 15,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Length: 13",
+         "field": "gsm_a.len",
+         "kind": "field",
+         "source": 0,
+         "offset": 84,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0... .... = Spare: 0",
+         "field": "nas-5gs.spare_b7",
+         "kind": "field",
+         "source": 0,
+         "offset": 86,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".000 .... = SUPI format: IMSI (0)",
+         "field": "nas-5gs.mm.suci.supi_fmt",
+         "kind": "field",
+         "source": 0,
+         "offset": 86,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = Spare: 0",
+         "field": "nas-5gs.spare_b3",
+         "kind": "field",
+         "source": 0,
+         "offset": 86,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .001 = Type of identity: SUCI (1)",
+         "field": "nas-5gs.mm.type_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 86,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Mobile Country Code (MCC): Test network (001)",
+         "field": "e212.mcc",
+         "kind": "field",
+         "source": 0,
+         "offset": 87,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Mobile Network Code (MNC): Test network (01)",
+         "field": "e212.mnc",
+         "kind": "field",
+         "source": 0,
+         "offset": 88,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Routing indicator: 0000",
+         "field": "nas-5gs.mm.suci.routing_indicator",
+         "kind": "field",
+         "source": 0,
+         "offset": 90,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0000 = Protection scheme Id: NULL scheme (0)",
+         "field": "nas-5gs.mm.suci.scheme_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 92,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Home network public key identifier: 0",
+         "field": "nas-5gs.mm.suci.pki",
+         "kind": "field",
+         "source": 0,
+         "offset": 93,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "MSIN: 0000000001",
+         "field": "nas-5gs.mm.suci.msin",
+         "kind": "field",
+         "source": 0,
+         "offset": 94,
+         "length": 5,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "UE security capability",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 99,
+       "length": 6,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Element ID: 0x2e",
+         "field": "nas-5gs.mm.elem_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 99,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Length: 4",
+         "field": "gsm_a.len",
+         "kind": "field",
+         "source": 0,
+         "offset": 100,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "1... .... = 5G-EA0: Supported",
+         "field": "nas-5gs.mm.5g_ea0",
+         "kind": "field",
+         "source": 0,
+         "offset": 101,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".1.. .... = 128-5G-EA1: Supported",
+         "field": "nas-5gs.mm.128_5g_ea1",
+         "kind": "field",
+         "source": 0,
+         "offset": 101,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..1. .... = 128-5G-EA2: Supported",
+         "field": "nas-5gs.mm.128_5g_ea2",
+         "kind": "field",
+         "source": 0,
+         "offset": 101,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...1 .... = 128-5G-EA3: Supported",
+         "field": "nas-5gs.mm.128_5g_ea3",
+         "kind": "field",
+         "source": 0,
+         "offset": 101,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = 5G-EA4: Not supported",
+         "field": "nas-5gs.mm.5g_ea4",
+         "kind": "field",
+         "source": 0,
+         "offset": 101,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = 5G-EA5: Not supported",
+         "field": "nas-5gs.mm.5g_ea5",
+         "kind": "field",
+         "source": 0,
+         "offset": 101,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = 5G-EA6: Not supported",
+         "field": "nas-5gs.mm.5g_ea6",
+         "kind": "field",
+         "source": 0,
+         "offset": 101,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = 5G-EA7: Not supported",
+         "field": "nas-5gs.mm.5g_ea7",
+         "kind": "field",
+         "source": 0,
+         "offset": 101,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "1... .... = 5G-IA0: Supported",
+         "field": "nas-5gs.mm.ia0",
+         "kind": "field",
+         "source": 0,
+         "offset": 102,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".1.. .... = 128-5G-IA1: Supported",
+         "field": "nas-5gs.mm.5g_128_ia1",
+         "kind": "field",
+         "source": 0,
+         "offset": 102,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..1. .... = 128-5G-IA2: Supported",
+         "field": "nas-5gs.mm.5g_128_ia2",
+         "kind": "field",
+         "source": 0,
+         "offset": 102,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...1 .... = 128-5G-IA3: Supported",
+         "field": "nas-5gs.mm.5g_128_ia3",
+         "kind": "field",
+         "source": 0,
+         "offset": 102,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = 5G-IA4: Not supported",
+         "field": "nas-5gs.mm.5g_128_ia4",
+         "kind": "field",
+         "source": 0,
+         "offset": 102,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = 5G-IA5: Not supported",
+         "field": "nas-5gs.mm.5g_ia5",
+         "kind": "field",
+         "source": 0,
+         "offset": 102,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = 5G-IA6: Not supported",
+         "field": "nas-5gs.mm.5g_ia6",
+         "kind": "field",
+         "source": 0,
+         "offset": 102,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = 5G-IA7: Not supported",
+         "field": "nas-5gs.mm.5g_ia7",
+         "kind": "field",
+         "source": 0,
+         "offset": 102,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "1... .... = EEA0: Supported",
+         "field": "nas-5gs.mm.eea0",
+         "kind": "field",
+         "source": 0,
+         "offset": 103,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".1.. .... = 128-EEA1: Supported",
+         "field": "nas-5gs.mm.128eea1",
+         "kind": "field",
+         "source": 0,
+         "offset": 103,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..1. .... = 128-EEA2: Supported",
+         "field": "nas-5gs.mm.128eea2",
+         "kind": "field",
+         "source": 0,
+         "offset": 103,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...1 .... = 128-EEA3: Supported",
+         "field": "nas-5gs.mm.eea3",
+         "kind": "field",
+         "source": 0,
+         "offset": 103,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = EEA4: Not supported",
+         "field": "nas-5gs.mm.eea4",
+         "kind": "field",
+         "source": 0,
+         "offset": 103,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = EEA5: Not supported",
+         "field": "nas-5gs.mm.eea5",
+         "kind": "field",
+         "source": 0,
+         "offset": 103,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = EEA6: Not supported",
+         "field": "nas-5gs.mm.eea6",
+         "kind": "field",
+         "source": 0,
+         "offset": 103,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = EEA7: Not supported",
+         "field": "nas-5gs.mm.eea7",
+         "kind": "field",
+         "source": 0,
+         "offset": 103,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "1... .... = EIA0: Supported",
+         "field": "nas-5gs.mm.eia0",
+         "kind": "field",
+         "source": 0,
+         "offset": 104,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".1.. .... = 128-EIA1: Supported",
+         "field": "nas-5gs.mm.128eia1",
+         "kind": "field",
+         "source": 0,
+         "offset": 104,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..1. .... = 128-EIA2: Supported",
+         "field": "nas-5gs.mm.128eia2",
+         "kind": "field",
+         "source": 0,
+         "offset": 104,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...1 .... = 128-EIA3: Supported",
+         "field": "nas-5gs.mm.eia3",
+         "kind": "field",
+         "source": 0,
+         "offset": 104,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = EIA4: Not supported",
+         "field": "nas-5gs.mm.eia4",
+         "kind": "field",
+         "source": 0,
+         "offset": 104,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = EIA5: Not supported",
+         "field": "nas-5gs.mm.eia5",
+         "kind": "field",
+         "source": 0,
+         "offset": 104,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = EIA6: Not supported",
+         "field": "nas-5gs.mm.eia6",
+         "kind": "field",
+         "source": 0,
+         "offset": 104,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = EIA7: Not supported",
+         "field": "nas-5gs.mm.eia7",
+         "kind": "field",
+         "source": 0,
+         "offset": 104,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

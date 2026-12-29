@@ -1,0 +1,1210 @@
+{
+ "schema_version": 1,
+ "key": "992.0",
+ "parent": null,
+ "frame": {
+  "number": 992,
+  "ts": 1798537645340068845,
+  "len": 238,
+  "cap_len": 238,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "ngap",
+  "msg_type": "ngap.InitialContextSetupRequest",
+  "msg_name": "Initial Context Setup Request",
+  "interface": "N2",
+  "src_node": "AMF",
+  "dst_node": "gNB",
+  "src": "10.50.0.5:38412",
+  "dst": "10.50.0.30:56579"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 238,
+   "bytes": "Vv5BX5YgZpipB/syCABFAgDgXX1AAECEx5QKMgAFCjIAHpYM3QMRduNQAAAAAAMAABDhPpDVAAGgAAAAAAAAAwCtX2hS+gADAAAAAAA8AA4AgJgAAAgACgACAAMAVQACAAMAHAAHAADxEAIAQAAAAAQgAQAIAHcACRwADgAHAAOAAABeACBS0eZLKbKauFpv1U1e3ingJwmXBTdCcrpcmpkhek7NawAiQAhDcIFhJf//UQAmQDU0fgK9umr1BX4AQgEBdwAL8gDxEAIAQMAAABFUB0AA8RAAAAEVBAEBAQEhAgEAUAICAF4BbwAAAA=="
+  },
+  {
+   "id": 1,
+   "name": "Bitstring tvb (2 bytes)",
+   "length": 2,
+   "bytes": "AEA="
+  },
+  {
+   "id": 2,
+   "name": "Bitstring tvb (1 byte)",
+   "length": 1,
+   "bytes": "AA=="
+  },
+  {
+   "id": 3,
+   "name": "Unaligned OCTET STRING (1 byte)",
+   "length": 1,
+   "bytes": "AQ=="
+  },
+  {
+   "id": 4,
+   "name": "Bitstring tvb (2 bytes)",
+   "length": 2,
+   "bytes": "4AA="
+  },
+  {
+   "id": 5,
+   "name": "Bitstring tvb (2 bytes)",
+   "length": 2,
+   "bytes": "4AA="
+  },
+  {
+   "id": 6,
+   "name": "Bitstring tvb (2 bytes)",
+   "length": 2,
+   "bytes": "4AA="
+  },
+  {
+   "id": 7,
+   "name": "Bitstring tvb (2 bytes)",
+   "length": 2,
+   "bytes": "4AA="
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 78,
+  "length": 157
+ },
+ "carrier": [
+  {
+   "label": "Frame 992: Packet, 238 bytes on wire (1904 bits), 238 bytes captured (1904 bits) on interface br-lab5g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 238,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: 66:98:a9:07:fb:32 (66:98:a9:07:fb:32), Dst: 56:fe:41:5f:96:20 (56:fe:41:5f:96:20)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.50.0.5, Dst: 10.50.0.30",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Stream Control Transmission Protocol, Src Port: 38412 (38412), Dst Port: 56579 (56579)",
+   "field": "sctp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 44,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "NG Application Protocol (InitialContextSetupRequest)",
+   "field": "ngap",
+   "kind": "proto",
+   "source": 0,
+   "offset": 78,
+   "length": 157,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "NGAP-PDU: initiatingMessage (0)",
+     "field": "ngap.NGAP_PDU",
+     "kind": "field",
+     "source": 0,
+     "offset": 78,
+     "length": 157,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "initiatingMessage",
+       "field": "ngap.initiatingMessage_element",
+       "kind": "field",
+       "source": 0,
+       "offset": 78,
+       "length": 157,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "procedureCode: id-InitialContextSetup (14)",
+         "field": "ngap.procedureCode",
+         "kind": "field",
+         "source": 0,
+         "offset": 79,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "criticality: reject (0)",
+         "field": "ngap.criticality",
+         "kind": "field",
+         "source": 0,
+         "offset": 80,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "value",
+         "field": "ngap.initiatingMessagevalue_element",
+         "kind": "field",
+         "source": 0,
+         "offset": 83,
+         "length": 152,
+         "quality": "ok",
+         "spec_ie": null,
+         "children": [
+          {
+           "label": "InitialContextSetupRequest",
+           "field": "ngap.InitialContextSetupRequest_element",
+           "kind": "field",
+           "source": 0,
+           "offset": 83,
+           "length": 152,
+           "quality": "ok",
+           "spec_ie": null,
+           "children": [
+            {
+             "label": "protocolIEs: 8 items",
+             "field": "ngap.protocolIEs",
+             "kind": "field",
+             "source": 0,
+             "offset": 86,
+             "length": 149,
+             "quality": "ok",
+             "spec_ie": null,
+             "children": [
+              {
+               "label": "Item 0: id-AMF-UE-NGAP-ID",
+               "field": null,
+               "kind": "field",
+               "source": 0,
+               "offset": 86,
+               "length": 6,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "ProtocolIE-Field",
+                 "field": "ngap.ProtocolIE_Field_element",
+                 "kind": "field",
+                 "source": 0,
+                 "offset": 86,
+                 "length": 6,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "id: id-AMF-UE-NGAP-ID (10)",
+                   "field": "ngap.id",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 86,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "criticality: reject (0)",
+                   "field": "ngap.criticality",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 88,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "value",
+                   "field": "ngap.ie_field_value_element",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 90,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "AMF-UE-NGAP-ID: 3",
+                     "field": "ngap.AMF_UE_NGAP_ID",
+                     "kind": "field",
+                     "source": 0,
+                     "offset": 90,
+                     "length": 2,
+                     "quality": "ok",
+                     "spec_ie": null
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "label": "Item 1: id-RAN-UE-NGAP-ID",
+               "field": null,
+               "kind": "field",
+               "source": 0,
+               "offset": 92,
+               "length": 6,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "ProtocolIE-Field",
+                 "field": "ngap.ProtocolIE_Field_element",
+                 "kind": "field",
+                 "source": 0,
+                 "offset": 92,
+                 "length": 6,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "id: id-RAN-UE-NGAP-ID (85)",
+                   "field": "ngap.id",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 92,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "criticality: reject (0)",
+                   "field": "ngap.criticality",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 94,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "value",
+                   "field": "ngap.ie_field_value_element",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 96,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "RAN-UE-NGAP-ID: 3",
+                     "field": "ngap.RAN_UE_NGAP_ID",
+                     "kind": "field",
+                     "source": 0,
+                     "offset": 96,
+                     "length": 2,
+                     "quality": "ok",
+                     "spec_ie": null
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "label": "Item 2: id-GUAMI",
+               "field": null,
+               "kind": "field",
+               "source": 0,
+               "offset": 98,
+               "length": 11,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "ProtocolIE-Field",
+                 "field": "ngap.ProtocolIE_Field_element",
+                 "kind": "field",
+                 "source": 0,
+                 "offset": 98,
+                 "length": 11,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "id: id-GUAMI (28)",
+                   "field": "ngap.id",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 98,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "criticality: reject (0)",
+                   "field": "ngap.criticality",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 100,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "value",
+                   "field": "ngap.ie_field_value_element",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 102,
+                   "length": 7,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "GUAMI",
+                     "field": "ngap.GUAMI_element",
+                     "kind": "field",
+                     "source": 0,
+                     "offset": 102,
+                     "length": 7,
+                     "quality": "ok",
+                     "spec_ie": null,
+                     "children": [
+                      {
+                       "label": "pLMNIdentity: 00f110",
+                       "field": "ngap.pLMNIdentity",
+                       "kind": "field",
+                       "source": 0,
+                       "offset": 103,
+                       "length": 3,
+                       "quality": "ok",
+                       "spec_ie": null,
+                       "children": [
+                        {
+                         "label": "Mobile Country Code (MCC): Test network (001)",
+                         "field": "e212.guami.mcc",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 103,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "Mobile Network Code (MNC): Test network (01)",
+                         "field": "e212.guami.mnc",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 104,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        }
+                       ]
+                      },
+                      {
+                       "label": "aMFRegionID: 02 [bit length 8, 0000 0010 decimal value 2]",
+                       "field": "ngap.aMFRegionID",
+                       "kind": "field",
+                       "source": 0,
+                       "offset": 106,
+                       "length": 1,
+                       "quality": "ok",
+                       "spec_ie": null
+                      },
+                      {
+                       "label": "aMFSetID: 0040 [bit length 10, 6 LSB pad bits, 0000 0000  01.. .... decimal value 1]",
+                       "field": "ngap.aMFSetID",
+                       "kind": "field",
+                       "source": 1,
+                       "offset": 0,
+                       "length": 2,
+                       "quality": "ok",
+                       "spec_ie": null
+                      },
+                      {
+                       "label": "aMFPointer: 00 [bit length 6, 2 LSB pad bits, 0000 00.. decimal value 0]",
+                       "field": "ngap.aMFPointer",
+                       "kind": "field",
+                       "source": 2,
+                       "offset": 0,
+                       "length": 1,
+                       "quality": "ok",
+                       "spec_ie": null
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "label": "Item 3: id-AllowedNSSAI",
+               "field": null,
+               "kind": "field",
+               "source": 0,
+               "offset": 109,
+               "length": 8,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "ProtocolIE-Field",
+                 "field": "ngap.ProtocolIE_Field_element",
+                 "kind": "field",
+                 "source": 0,
+                 "offset": 109,
+                 "length": 8,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "id: id-AllowedNSSAI (0)",
+                   "field": "ngap.id",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 109,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "criticality: reject (0)",
+                   "field": "ngap.criticality",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 111,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "value",
+                   "field": "ngap.ie_field_value_element",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 113,
+                   "length": 4,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "AllowedNSSAI: 2 items",
+                     "field": "ngap.AllowedNSSAI",
+                     "kind": "field",
+                     "source": 0,
+                     "offset": 113,
+                     "length": 3,
+                     "quality": "ok",
+                     "spec_ie": null,
+                     "children": [
+                      {
+                       "label": "Item 0",
+                       "field": null,
+                       "kind": "field",
+                       "source": 0,
+                       "offset": 113,
+                       "length": 2,
+                       "quality": "ok",
+                       "spec_ie": null,
+                       "children": [
+                        {
+                         "label": "AllowedNSSAI-Item",
+                         "field": "ngap.AllowedNSSAI_Item_element",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 113,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null,
+                         "children": [
+                          {
+                           "label": "s-NSSAI",
+                           "field": "ngap.s_NSSAI_element",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 113,
+                           "length": 2,
+                           "quality": "ok",
+                           "spec_ie": null,
+                           "children": [
+                            {
+                             "label": "sST: 01",
+                             "field": "ngap.sST",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 114,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      {
+                       "label": "Item 1",
+                       "field": null,
+                       "kind": "field",
+                       "source": 0,
+                       "offset": 115,
+                       "length": 1,
+                       "quality": "ok",
+                       "spec_ie": null,
+                       "children": [
+                        {
+                         "label": "AllowedNSSAI-Item",
+                         "field": "ngap.AllowedNSSAI_Item_element",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 115,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null,
+                         "children": [
+                          {
+                           "label": "s-NSSAI",
+                           "field": "ngap.s_NSSAI_element",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 115,
+                           "length": 1,
+                           "quality": "ok",
+                           "spec_ie": null,
+                           "children": [
+                            {
+                             "label": "sST: 01",
+                             "field": "ngap.sST",
+                             "kind": "field",
+                             "source": 3,
+                             "offset": 0,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "label": "Item 4: id-UESecurityCapabilities",
+               "field": null,
+               "kind": "field",
+               "source": 0,
+               "offset": 117,
+               "length": 13,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "ProtocolIE-Field",
+                 "field": "ngap.ProtocolIE_Field_element",
+                 "kind": "field",
+                 "source": 0,
+                 "offset": 117,
+                 "length": 13,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "id: id-UESecurityCapabilities (119)",
+                   "field": "ngap.id",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 117,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "criticality: reject (0)",
+                   "field": "ngap.criticality",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 119,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "value",
+                   "field": "ngap.ie_field_value_element",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 121,
+                   "length": 9,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "UESecurityCapabilities",
+                     "field": "ngap.UESecurityCapabilities_element",
+                     "kind": "field",
+                     "source": 0,
+                     "offset": 121,
+                     "length": 8,
+                     "quality": "ok",
+                     "spec_ie": null,
+                     "children": [
+                      {
+                       "label": "nRencryptionAlgorithms: e000 [bit length 16, 1110 0000  0000 0000 decimal value 57344]",
+                       "field": "ngap.nRencryptionAlgorithms",
+                       "kind": "field",
+                       "source": 4,
+                       "offset": 0,
+                       "length": 2,
+                       "quality": "ok",
+                       "spec_ie": null,
+                       "children": [
+                        {
+                         "label": "1... .... .... .... = 128-NEA1: Supported",
+                         "field": "ngap.NrencryptionAlgorithms.nea1",
+                         "kind": "field",
+                         "source": 4,
+                         "offset": 0,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": ".1.. .... .... .... = 128-NEA2: Supported",
+                         "field": "ngap.NrencryptionAlgorithms.nea2",
+                         "kind": "field",
+                         "source": 4,
+                         "offset": 0,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "..1. .... .... .... = 128-NEA3: Supported",
+                         "field": "ngap.NrencryptionAlgorithms.nea3",
+                         "kind": "field",
+                         "source": 4,
+                         "offset": 0,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "...0 0000 0000 0000 = Reserved: 0x0000",
+                         "field": "ngap.NrencryptionAlgorithms.reserved",
+                         "kind": "field",
+                         "source": 4,
+                         "offset": 0,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        }
+                       ]
+                      },
+                      {
+                       "label": "nRintegrityProtectionAlgorithms: e000 [bit length 16, 1110 0000  0000 0000 decimal value 57344]",
+                       "field": "ngap.nRintegrityProtectionAlgorithms",
+                       "kind": "field",
+                       "source": 5,
+                       "offset": 0,
+                       "length": 2,
+                       "quality": "ok",
+                       "spec_ie": null,
+                       "children": [
+                        {
+                         "label": "1... .... .... .... = 128-NIA1: Supported",
+                         "field": "ngap.NrintegrityProtectionAlgorithms.nia1",
+                         "kind": "field",
+                         "source": 5,
+                         "offset": 0,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": ".1.. .... .... .... = 128-NIA2: Supported",
+                         "field": "ngap.NrintegrityProtectionAlgorithms.nia2",
+                         "kind": "field",
+                         "source": 5,
+                         "offset": 0,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "..1. .... .... .... = 128-NIA3: Supported",
+                         "field": "ngap.NrintegrityProtectionAlgorithms.nia3",
+                         "kind": "field",
+                         "source": 5,
+                         "offset": 0,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "...0 0000 0000 0000 = Reserved: 0x0000",
+                         "field": "ngap.NrintegrityProtectionAlgorithms.reserved",
+                         "kind": "field",
+                         "source": 5,
+                         "offset": 0,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        }
+                       ]
+                      },
+                      {
+                       "label": "eUTRAencryptionAlgorithms: e000 [bit length 16, 1110 0000  0000 0000 decimal value 57344]",
+                       "field": "ngap.eUTRAencryptionAlgorithms",
+                       "kind": "field",
+                       "source": 6,
+                       "offset": 0,
+                       "length": 2,
+                       "quality": "ok",
+                       "spec_ie": null,
+                       "children": [
+                        {
+                         "label": "1... .... .... .... = 128-EEA1: Supported",
+                         "field": "ngap.EUTRAencryptionAlgorithms.eea1",
+                         "kind": "field",
+                         "source": 6,
+                         "offset": 0,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": ".1.. .... .... .... = 128-EEA2: Supported",
+                         "field": "ngap.EUTRAencryptionAlgorithms.eea2",
+                         "kind": "field",
+                         "source": 6,
+                         "offset": 0,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "..1. .... .... .... = 128-EEA3: Supported",
+                         "field": "ngap.EUTRAencryptionAlgorithms.eea3",
+                         "kind": "field",
+                         "source": 6,
+                         "offset": 0,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "...0 0000 0000 0000 = Reserved: 0x0000",
+                         "field": "ngap.EUTRAencryptionAlgorithms.reserved",
+                         "kind": "field",
+                         "source": 6,
+                         "offset": 0,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        }
+                       ]
+                      },
+                      {
+                       "label": "eUTRAintegrityProtectionAlgorithms: e000 [bit length 16, 1110 0000  0000 0000 decimal value 57344]",
+                       "field": "ngap.eUTRAintegrityProtectionAlgorithms",
+                       "kind": "field",
+                       "source": 7,
+                       "offset": 0,
+                       "length": 2,
+                       "quality": "ok",
+                       "spec_ie": null,
+                       "children": [
+                        {
+                         "label": "1... .... .... .... = 128-EIA1: Supported",
+                         "field": "ngap.EUTRAintegrityProtectionAlgorithms.eia1",
+                         "kind": "field",
+                         "source": 7,
+                         "offset": 0,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": ".1.. .... .... .... = 128-EIA2: Supported",
+                         "field": "ngap.EUTRAintegrityProtectionAlgorithms.eia2",
+                         "kind": "field",
+                         "source": 7,
+                         "offset": 0,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "..1. .... .... .... = 128-EIA3: Supported",
+                         "field": "ngap.EUTRAintegrityProtectionAlgorithms.eia3",
+                         "kind": "field",
+                         "source": 7,
+                         "offset": 0,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": ".... ..0. .... .... = EIA7: Not supported",
+                         "field": "ngap.EUTRAintegrityProtectionAlgorithms.eia7",
+                         "kind": "field",
+                         "source": 7,
+                         "offset": 0,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "...0 00.0 0000 0000 = Reserved: 0x0000",
+                         "field": "ngap.EUTRAintegrityProtectionAlgorithms.reserved",
+                         "kind": "field",
+                         "source": 7,
+                         "offset": 0,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "label": "Item 5: id-SecurityKey",
+               "field": null,
+               "kind": "field",
+               "source": 0,
+               "offset": 130,
+               "length": 36,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "ProtocolIE-Field",
+                 "field": "ngap.ProtocolIE_Field_element",
+                 "kind": "field",
+                 "source": 0,
+                 "offset": 130,
+                 "length": 36,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "id: id-SecurityKey (94)",
+                   "field": "ngap.id",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 130,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "criticality: reject (0)",
+                   "field": "ngap.criticality",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 132,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "value",
+                   "field": "ngap.ie_field_value_element",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 134,
+                   "length": 32,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "SecurityKey: 52d1e64b29b29ab85a6fd54d5ede29e027099705374272ba5c9a99217a4ecd6b [bit length 256]",
+                     "field": "ngap.SecurityKey",
+                     "kind": "field",
+                     "source": 0,
+                     "offset": 134,
+                     "length": 32,
+                     "quality": "ok",
+                     "spec_ie": null
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "label": "Item 6: id-MaskedIMEISV",
+               "field": null,
+               "kind": "field",
+               "source": 0,
+               "offset": 166,
+               "length": 12,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "ProtocolIE-Field",
+                 "field": "ngap.ProtocolIE_Field_element",
+                 "kind": "field",
+                 "source": 0,
+                 "offset": 166,
+                 "length": 12,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "id: id-MaskedIMEISV (34)",
+                   "field": "ngap.id",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 166,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "criticality: ignore (1)",
+                   "field": "ngap.criticality",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 168,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "value",
+                   "field": "ngap.ie_field_value_element",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 170,
+                   "length": 8,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "MaskedIMEISV: 4370816125ffff51 [bit length 64, 0100 0011  0111 0000  1000 0001  0110 0001  0010 0101  1111 1111  1111 1111  0101 0001 decimal value 4859526252182110033]",
+                     "field": "ngap.MaskedIMEISV",
+                     "kind": "field",
+                     "source": 0,
+                     "offset": 170,
+                     "length": 8,
+                     "quality": "ok",
+                     "spec_ie": null
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "label": "Item 7: id-NAS-PDU",
+               "field": null,
+               "kind": "field",
+               "source": 0,
+               "offset": 178,
+               "length": 57,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "ProtocolIE-Field",
+                 "field": "ngap.ProtocolIE_Field_element",
+                 "kind": "field",
+                 "source": 0,
+                 "offset": 178,
+                 "length": 57,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "id: id-NAS-PDU (38)",
+                   "field": "ngap.id",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 178,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "criticality: ignore (1)",
+                   "field": "ngap.criticality",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 180,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "value",
+                   "field": "ngap.ie_field_value_element",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 182,
+                   "length": 53,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "NAS-PDU: 7e02bdba6af5057e0042010177000bf200f110020040c000001154074000f11000000115040101010121020100500202005e016f",
+                     "field": "ngap.NAS_PDU",
+                     "kind": "field",
+                     "source": 0,
+                     "offset": 183,
+                     "length": 52,
+                     "quality": "ok",
+                     "spec_ie": null,
+                     "children": [
+                      {
+                       "label": "Non-Access-Stratum 5GS (NAS)PDU",
+                       "field": "nas-5gs",
+                       "kind": "proto",
+                       "source": 0,
+                       "offset": 183,
+                       "length": 52,
+                       "quality": "ok",
+                       "spec_ie": null,
+                       "children": [
+                        {
+                         "label": "Security protected NAS 5GS message",
+                         "field": null,
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 183,
+                         "length": 7,
+                         "quality": "ok",
+                         "spec_ie": null,
+                         "children": [
+                          {
+                           "label": "Extended protocol discriminator: 5G mobility management messages (126)",
+                           "field": "nas-5gs.epd",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 183,
+                           "length": 1,
+                           "quality": "ok",
+                           "spec_ie": null
+                          },
+                          {
+                           "label": "0000 .... = Spare Half Octet: 0",
+                           "field": "nas-5gs.spare_half_octet",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 184,
+                           "length": 1,
+                           "quality": "ok",
+                           "spec_ie": null
+                          },
+                          {
+                           "label": ".... 0010 = Security header type: Integrity protected and ciphered (2)",
+                           "field": "nas-5gs.security_header_type",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 184,
+                           "length": 1,
+                           "quality": "ok",
+                           "spec_ie": null
+                          },
+                          {
+                           "label": "Message authentication code: 0xbdba6af5",
+                           "field": "nas-5gs.msg_auth_code",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 185,
+                           "length": 4,
+                           "quality": "ok",
+                           "spec_ie": null
+                          },
+                          {
+                           "label": "Sequence number: 5",
+                           "field": "nas-5gs.seq_no",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 189,
+                           "length": 1,
+                           "quality": "ok",
+                           "spec_ie": null
+                          }
+                         ]
+                        },
+                        {
+                         "label": "Ciphered message",
+                         "field": null,
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 190,
+                         "length": 45,
+                         "quality": "ciphered",
+                         "spec_ie": null
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
