@@ -40,6 +40,8 @@ source_modules =
 forbidden_modules =
     nas_decipher
     pycrate
+    pycrate_asn1c
+    pycrate_asn1dir
     pycrate_asn1rt
     pycrate_core
     pycrate_mobile
