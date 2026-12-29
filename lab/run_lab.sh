@@ -8,6 +8,7 @@
 #   1a, 2a, 3a, 4a, 5a, and 1b for 5GS: the UE does the steps before the
 #   variant, then the variant, and the capture stops.
 #   all (default): 1a, 3a, 4a and 2a, as a test of the lab.
+#   6a, 8a, 9a (4g only): the lab has two eNBs, and the UE moves to the second.
 #   long: one UE that does 1a, 3a, 4a, 3a, 5a, 4a and 2a.
 # The output directory gets the trace lab-<4g|5g>-<scenario>.pcapng, the logs,
 # the configuration, and actions.txt with the time of each action.
@@ -23,7 +24,7 @@ usage() {
 gen=$1
 scenario=${LAB_SCENARIO:-all}
 case "$gen/$scenario" in
-  ?g/1a | ?g/2a | ?g/3a | ?g/4a | ?g/5a | ?g/all | ?g/long | 5g/1b) ;;
+  ?g/1a | ?g/2a | ?g/3a | ?g/4a | ?g/5a | ?g/all | ?g/long | 5g/1b | 4g/[689]a) ;;
   *)
     echo "run_lab.sh: no scenario $scenario for $gen" >&2
     usage
@@ -36,13 +37,22 @@ export LAB_OUT LAB_CONFIG
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 capture="lab-$gen.pcapng"
 trace="lab-$gen-$scenario.pcapng"
-compose=(docker compose -f "$here/$gen/compose.yaml" --profile ue)
+files=(-f "$here/$gen/compose.yaml")
+# The number of eNBs that connect to the MME, minus 1.
+other_enbs=0
+if [[ $scenario == [689]a ]]; then
+  files+=(-f "$here/$gen/compose.two-enb.yaml")
+  other_enbs=1
+fi
+compose=(docker compose "${files[@]}" --profile ue)
 supi=imsi-001010000000001
 
 if [[ $gen == 4g ]]; then
   dn=10.40.1.100 tun=tun_srsue
   ran_ready='mme:eNB-S1 accepted' idle_log='mme:Number of eNB-UEs is now 0'
   detach_log='mme:Detach request'
+  # Two contexts during the handover, then one.
+  release_log='mme:Number of eNB-UEs is now 1'
   periodic_log='mme:Tracking area update request' timer_file=mme.yaml
   protocols='s1ap gtpv2 diameter pfcp'
 else
@@ -144,6 +154,42 @@ update_periodically() {
   wait_for 240 "UE idle again" has_log "$idle_log" "$releases"
 }
 
+# set_cell_gain <1|2> <dB>: the strength of the cell of one eNB.
+set_cell_gain() {
+  local services=(enb enb2)
+  # shellcheck disable=SC2016  # the shell in the container expands it
+  "${compose[@]}" exec -T "${services[$1 - 1]}" \
+    sh -c 'echo "$1" > /tmp/commands' sh "cell_gain $1 $2"
+}
+
+move_connected() {
+  local released ping_id
+  released=$(count_log "$release_log")
+  # With traffic, the eNB does not release the UE.
+  ue_ping -i 0.5 "$dn" > "$LAB_OUT/ping_handover.txt" 2>&1 &
+  ping_id=$!
+  sleep 2
+  note "$scenario: cell 1 gets weaker and cell 2 stronger; the UE is connected"
+  set_cell_gain 2 0
+  set_cell_gain 1 -12
+  wait_for 600 "the UE is in cell 2" has_log 'ue:HO successful'
+  wait_for 60 "eNB 1 released the UE" has_log "$release_log" "$released"
+  if [[ $scenario == 8a ]]; then
+    wait_for 300 "UE sent the update" has_log "$periodic_log"
+  fi
+  kill "$ping_id" 2> /dev/null || true
+}
+
+move_idle() {
+  local releases
+  releases=$(count_log "$idle_log")
+  note "9a: cell 1 goes away and cell 2 gets stronger; the UE is idle"
+  set_cell_gain 2 0
+  set_cell_gain 1 -80
+  wait_for 600 "UE sent the update" has_log "$periodic_log"
+  wait_for 240 "UE idle again" has_log "$idle_log" "$releases"
+}
+
 # detach <cause for UERANSIM>
 detach() {
   note "2a: detach the UE"
@@ -173,11 +219,20 @@ if [[ $gen == 5g && $scenario =~ ^1[ab]$ ]]; then
   grep -q '^sessions: \[\]$' "$LAB_CONFIG/ue.yaml"
 fi
 
+if [[ $scenario == [89]a ]]; then
+  # Cell 2 is in another tracking area. Each entry of "tai" in mme.yaml is a
+  # TAI list of its own, so the UE must send an update.
+  sed -i 's/tac = 0x0007;/tac = 0x0008;/' "$LAB_CONFIG/two-enb/cell2.conf"
+  sed -i -E '/^      tac: 7 /a\    - plmn_id: {mcc: "001", mnc: "01"}\n      tac: 8' "$LAB_CONFIG/mme.yaml"
+  grep -q '^      tac: 8$' "$LAB_CONFIG/mme.yaml"
+fi
+
 trap finish EXIT
 note "start the capture, then the core network and the RAN"
-docker compose -f "$here/$gen/compose.yaml" up -d
-wait_for 120 "RAN connected to the core" has_log "$ran_ready"
+docker compose "${files[@]}" up -d
+wait_for 120 "RAN connected to the core" has_log "$ran_ready" "$other_enbs"
 
+if ((other_enbs)); then set_cell_gain 2 -12; fi
 register
 case $scenario in
   1a) ;;
@@ -201,6 +256,15 @@ case $scenario in
     ping_out
     go_idle
     update_periodically
+    ;;
+  6a | 8a)
+    ping_out
+    move_connected
+    ;;
+  9a)
+    ping_out
+    go_idle
+    move_idle
     ;;
   all)
     ping_out
