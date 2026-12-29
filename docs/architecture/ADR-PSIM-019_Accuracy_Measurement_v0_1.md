@@ -68,7 +68,7 @@ Theo Bảng 2, phương án ngang sức nhất là đòi cùng họ ở A-3. Cá
 
 ## 4. Số đo đầu tiên trên trace thật của lab
 
-Mục này nêu số đo của hai trace 3a, để thấy phép đo cho ra điều gì ở thời điểm này. Các nhãn còn là bản nháp và không mù, nên số chỉ có giá trị tham khảo. Bảng 3 lấy từ `make accuracy`.
+Mục này nêu số đo của hai trace 3a, để thấy phép đo cho ra điều gì ở thời điểm này. Owner đã xác nhận các nhãn ngày 2026-12-29. Nhãn không mù và chỉ có hai trace, nên số chỉ có giá trị tham khảo. Bảng 3 lấy từ `make accuracy`.
 
 **Bảng 3 - Số đo trên hai trace 3a**
 

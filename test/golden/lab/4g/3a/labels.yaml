@@ -4,12 +4,12 @@
 # After a change, set status to draft again, until a person confirms it.
 schema_version: 1
 trace: lab-4g-3a.pcapng
-status: draft
+status: confirmed
 labelled_by: Author Agent (Claude)
 # Not blind: the results of the pipeline were known when the labels were made.
 blind: false
-confirmed_by: null
-confirmed_on: null
+confirmed_by: Platform Architect (Hoan)
+confirmed_on: "2026-12-29"
 # The lab has one UE. Its messages were read with tshark alone, by this rule:
 # S1AP with an ID of a UE, GTPv2 without echo, PFCP of a session, and
 # Diameter without the messages of a connection (257, 280, 282).

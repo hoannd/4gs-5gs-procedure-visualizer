@@ -27,7 +27,7 @@ Bảng 2 liệt kê 24 biến thể của 4G EPS. Cách đọc: cột "Phạm vi
 | 4g/2b | P2 | Chưa có | Chưa có | Chưa có | — |
 | 4g/2c | P2 | Chưa có | Chưa có | Chưa có | — |
 | 4g/2d | P2 | Chưa có | Chưa có | Chưa có | — |
-| 4g/3a | P1 | Đã duyệt | `lab/4g/3a`, lab | Nháp | Hoan: nội dung, bảng kiểm |
+| 4g/3a | P1 | Đã duyệt | `lab/4g/3a`, lab | Đã xác nhận | Hoan: nội dung, bảng kiểm, nhãn |
 | 4g/3b | P2 | Chưa có | Chưa có | Chưa có | — |
 | 4g/4a | P1 | Chưa có | Chưa có | Chưa có | — |
 | 4g/4b | P2 | Chưa có | Chưa có | Chưa có | — |
@@ -61,7 +61,7 @@ Bảng 3 liệt kê 29 biến thể của 5GS, với cùng cách đọc.
 | 5g/2b | P2 | Chưa có | Chưa có | Chưa có | — |
 | 5g/2c | P2 | Chưa có | Chưa có | Chưa có | — |
 | 5g/2d | P2 | Chưa có | Chưa có | Chưa có | — |
-| 5g/3a | P1 | Đã duyệt | `lab/5g/3a`, lab | Nháp | Hoan: nội dung, bảng kiểm |
+| 5g/3a | P1 | Đã duyệt | `lab/5g/3a`, lab | Đã xác nhận | Hoan: nội dung, bảng kiểm, nhãn |
 | 5g/3b | P2 | Chưa có | Chưa có | Chưa có | — |
 | 5g/3c | P3 | Chưa có | Chưa có | Chưa có | — |
 | 5g/4a | P1 | Chưa có | Chưa có | Chưa có | — |
@@ -95,4 +95,4 @@ Bảng 4 ghi các biến thể đã thử bắt trace mà không được. Cách
 
 Theo Bảng 4, chưa biến thể nào mang trạng thái "Chờ trace". R1-02e là việc đầu tiên điền bảng này.
 
-Tóm lại, hai trong 23 biến thể P1 có đủ nội dung và trace, và nhãn của chúng chờ Owner xác nhận.
+Tóm lại, hai trong 23 biến thể P1 có đủ nội dung, trace và nhãn. Owner đã xác nhận nhãn của chúng ngày 2026-12-29.
