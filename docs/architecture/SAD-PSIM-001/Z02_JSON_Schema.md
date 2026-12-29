@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — JSON Schema |
-| Version | 1.15 |
+| Version | 1.17 |
 | Status | Approved |
-| Date | 2026-12-28 |
+| Date | 2026-12-29 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -46,6 +46,8 @@
 | 1.13 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-013, T-1 | Platform Architect (Hoan) |
 | 1.14 | 2026-12-28 | Author Agent (Claude) | `attrs.ie_type` trong lược đồ Spec Entry và Bảng Z2-3 | ADR-PSIM-013 | Platform Architect (Hoan) |
 | 1.15 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-014 | Platform Architect (Hoan) |
+| 1.16 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-015 | Platform Architect (Hoan) |
+| 1.17 | 2026-12-29 | Author Agent (Claude) | Mục Z.2.4: cấm `reason` rỗng ở NO_PACKET và CIPHERED; ba phép thử mới ở Bảng Z2-4 | ADR-PSIM-001 | Platform Architect (Hoan) |
 
 ---
 ## Z.2 JSON Schema
@@ -536,19 +538,19 @@ $defs:
             decode_quality: {enum: [full, partial, null]}
             method: {enum: [anchor, typed, typed_first, typed_weak, positional, window, manual, none]}
             confidence: {type: number, minimum: 0, maximum: 1}
-            reason: {type: [string, "null"]}
+            reason: {type: [string, "null"], pattern: "\\S"}
             alternatives: {type: array, items: {$ref: "#/$defs/message_key"}}
             carried: {type: boolean}
             reviewed_by: {type: [string, "null"]}
           allOf:
             - if: {properties: {state: {const: NO_PACKET}}}
-              then: {properties: {message_keys: {maxItems: 0}}, required: [reason]}
+              then: {required: [reason], properties: {message_keys: {maxItems: 0}, reason: {type: string}}}
             - if: {properties: {state: {const: BOUND}}}
               then: {properties: {message_keys: {minItems: 1}}}
             - if: {properties: {state: {const: BOUND_MULTI}}}
               then: {properties: {message_keys: {minItems: 2}}}
             - if: {properties: {state: {const: CIPHERED}}}
-              then: {required: [reason], properties: {method: {enum: [positional, window, manual]}}}
+              then: {required: [reason], properties: {method: {enum: [positional, window, manual]}, reason: {type: string}}}
   annotations_json:
     type: object
     required: [schema_version, pack_id, annotations]
@@ -602,6 +604,8 @@ $defs:
 ```
 
 Bốn quy tắc về trạng thái được diễn đạt ngay trong lược đồ, ở khối `allOf` của một binding. Một bước NO_PACKET không có message key và phải có lý do. Một bước BOUND có ít nhất một message key. Một bước BOUND_MULTI có ít nhất hai. Một bước CIPHERED phải có lý do, và `method` của nó chỉ có thể là `positional`, `window` hoặc `manual`. Các quy tắc này lặp lại Bảng B5-4 ở dạng máy kiểm được.
+
+Lý do phải đọc được. Ở hai trạng thái NO_PACKET và CIPHERED, `reason` là một chuỗi có ít nhất một ký tự khác khoảng trắng; lược đồ từ chối `null`, chuỗi rỗng và chuỗi chỉ có khoảng trắng. Ở hai trạng thái BOUND và BOUND_MULTI, bước đã có message, nên `reason` được vắng hoặc là `null`; khi có một chuỗi, chuỗi đó cũng không được rỗng. Mô hình `Binding` của catalog giữ cùng luật, nên một binding thiếu lý do bị chặn ở S7, trước khi đóng pack.
 
 Ví dụ dưới đây là `bindings.json` rút gọn của biến thể 4g/3a, với ba trong sáu bước bind được.
 
@@ -977,7 +981,7 @@ Ví dụ dưới đây là Spec Entry của UE Context Release Request. Mã IE t
 
 Trường `field_hints` là cầu nối tới Wireshark: nó liệt kê các field mà IE này thường thành. Stage Detail pass dùng nó để điền `spec_ie` của node, theo mục D.5.7. Trường `reviewed` trong `generated` cho biết một người đã đối chiếu entry với spec hay chưa; tab Spec hiện một dấu cho entry chưa được đối chiếu.
 
-**Kết quả kiểm của sáu lược đồ đầu.** Bảng Z2-4 ghi các phép thử đã chạy trên các lược đồ từ Z.2.1 tới Z.2.6. Cả bảng được chạy lại ở bản 0.2, với lược đồ mới của Decode Manifest và mẫu mới của `instance_id`. Cách đọc: phép thử có chữ "thiếu", "sai" hoặc mô tả một vi phạm là phép thử âm, tức ví dụ cố ý sai.
+**Kết quả kiểm của sáu lược đồ đầu.** Bảng Z2-4 ghi các phép thử đã chạy trên các lược đồ từ Z.2.1 tới Z.2.6. Cả bảng được chạy lại ở bản 0.2, với lược đồ mới của Decode Manifest và mẫu mới của `instance_id`. Ba dòng cuối được thêm ở bản 1.17, và chạy tự động trong repo. Cách đọc: phép thử có chữ "thiếu", "sai" hoặc mô tả một vi phạm là phép thử âm, tức ví dụ cố ý sai.
 
 **Bảng Z2-4 – Kết quả kiểm sáu lược đồ**
 
@@ -1001,6 +1005,9 @@ Trường `field_hints` là cầu nối tới Wireshark: nó liệt kê các fie
 | 16 | manifest: có `created_at` ở gốc | Bị từ chối, đúng như mong đợi |
 | 17 | manifest: mục `keys` có thêm giá trị key | Bị từ chối, đúng như mong đợi |
 | 18 | pack.json: `instance_id` theo dạng cũ `pi-42` | Bị từ chối, đúng như mong đợi |
+| 19 | bindings: NO_PACKET có `reason` là `null` | Bị từ chối, đúng như mong đợi |
+| 20 | bindings: CIPHERED có `reason` là `null` | Bị từ chối, đúng như mong đợi |
+| 21 | bindings: `reason` rỗng hoặc chỉ có khoảng trắng | Bị từ chối, đúng như mong đợi |
 
 Theo Bảng Z2-4, ví dụ 4g/3a ở mục D.1.8 hợp lệ theo lược đồ Scenario, và mọi phép thử âm đều bị từ chối. Điều này xác nhận hai việc: lược đồ tự nó đúng cú pháp, và các ví dụ rải ở các chương khác nhất quán với nó. Nó không xác nhận rằng lược đồ đủ cho mọi biến thể; việc đó chỉ biết được khi soạn xong các biến thể P1.
 

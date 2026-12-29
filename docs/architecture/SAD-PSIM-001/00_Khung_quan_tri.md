@@ -9,9 +9,9 @@ Khối dưới đây theo định dạng lõi của PROP-FM-001 §6.2. File này
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Khung quản trị bộ tài liệu |
-| Version | 1.15 |
+| Version | 1.17 |
 | Status | Approved |
-| Date | 2026-12-28 |
+| Date | 2026-12-29 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(không áp dụng; file quản trị của bộ tài liệu)* |
@@ -46,6 +46,8 @@ Khối dưới đây theo định dạng lõi của PROP-FM-001 §6.2. File này
 | 1.13 | 2026-12-28 | Author Agent (Claude) | Thêm dòng ADR-13 vào decision log, dòng 1.13 vào Bảng 0-5; cập nhật Bảng 0-1 | ADR-PSIM-013, T-1 | Platform Architect (Hoan) |
 | 1.14 | 2026-12-28 | Author Agent (Claude) | Cập nhật dòng ADR-13 ở decision log, dòng 1.14 vào Bảng 0-5; cập nhật Bảng 0-1 | ADR-PSIM-013 | Platform Architect (Hoan) |
 | 1.15 | 2026-12-28 | Author Agent (Claude) | Thêm dòng ADR-14 vào decision log, dòng 1.15 vào Bảng 0-5; cập nhật Bảng 0-1 | ADR-PSIM-014 | Platform Architect (Hoan) |
+| 1.16 | 2026-12-29 | Author Agent (Claude) | Thêm dòng ADR-15 vào decision log, dòng 1.16 vào Bảng 0-5; cập nhật Bảng 0-1 | ADR-PSIM-015 | Platform Architect (Hoan) |
+| 1.17 | 2026-12-29 | Author Agent (Claude) | Thêm dòng ADR-1b vào decision log, dòng 1.17 vào Bảng 0-5; cập nhật Bảng 0-1 và số phép thử của lược đồ | ADR-PSIM-001 | Platform Architect (Hoan) |
 
 ---
 
@@ -67,8 +69,8 @@ Bảng 0-1 liệt kê các trường và giá trị dùng chung của bộ tài 
 |---|---|---|
 | Document ID | SAD-PSIM-001 | Giống nhau. Anh đã chốt ở X-7 ngày 2026-11-28 |
 | Document Class | Design | Giống nhau |
-| Version | 1.15 | Giống nhau; cả bộ có một phiên bản, theo PROP-FM-001 §7.4 |
-| Status | Approved | Giống nhau; Anh duyệt bản 1.0, bản 1.1 và các thay đổi của bản 1.2 ngày 2026-12-25; các thay đổi của bản 1.3, bản 1.4, bản 1.5, bản 1.6, bản 1.7, bản 1.8, bản 1.9, bản 1.10, bản 1.11, bản 1.12, bản 1.13, bản 1.14 và bản 1.15 ngày 2026-12-28 |
+| Version | 1.17 | Giống nhau; cả bộ có một phiên bản, theo PROP-FM-001 §7.4 |
+| Status | Approved | Giống nhau; Anh duyệt bản 1.0, bản 1.1 và các thay đổi của bản 1.2 ngày 2026-12-25; các thay đổi của bản 1.3, bản 1.4, bản 1.5, bản 1.6, bản 1.7, bản 1.8, bản 1.9, bản 1.10, bản 1.11, bản 1.12, bản 1.13, bản 1.14 và bản 1.15 ngày 2026-12-28; các thay đổi của bản 1.16 và bản 1.17 ngày 2026-12-29 |
 | Part | Vị trí đọc, dạng n of 50 | Đổi theo file |
 | Sections In This Part | Dải mục con của file | Đổi theo file |
 | Depends On | Các part phải viết trước, ghi bằng mã file | Đổi theo file |
@@ -225,6 +227,8 @@ Bảng 0-4 liệt kê các quyết định. Cách đọc: cột "Giá trị đã
 | ADR-8 | Renderer cơ bản của sequence diagram | Duyệt cả tám điểm V-1 đến V-8 của ADR-PSIM-008 | 2026-12-28 | Lời nhắn của Owner: "Duyệt tất cả các "Đề xuất" trong ADR-PSIM-008" |
 | ADR-13 | Nội dung của biến thể 3a | Duyệt cả sáu điểm T-1 đến T-6 của ADR-PSIM-013, và nội dung 3GPP của 4g/3a và 5g/3a | 2026-12-28 | Owner chọn "Theo TS 23.502" rồi "Duyệt cả ba" trên hai thẻ quyết định |
 | ADR-14 | Từ Message Index tới Evidence Pack cho một UE | Duyệt cả tám điểm U-1 đến U-8 của ADR-PSIM-014 | 2026-12-28 | Owner chọn "Cho phép, chỉ trace lab" (U-7) rồi "Duyệt cả bảy điểm" trên hai thẻ quyết định |
+| ADR-15 | Popup ba tab của một message | Duyệt cả tám điểm Y-1 đến Y-8 của ADR-PSIM-015 | 2026-12-29 | Owner viết "Duyệt tất cả các "Đề xuất" trong ADR-PSIM-015" trong project chat |
+| ADR-1b | Trường `reason` của binding | Cấm `reason` rỗng ở NO_PACKET và CIPHERED, theo mục 4 của ADR-PSIM-001 | 2026-12-29 | Owner viết "lược đồ cấm để trống trường `reason` để chỗ nào cần lý do cũng có lý do đọc được" trong project chat |
 | APR-1 | Nội dung của SAD-PSIM-001 và IMP-PSIM-001 | Duyệt toàn bộ nội dung bản 0.2 của hai tài liệu; phát hành thành bản 1.0 theo PROP-FM-001 §7.3 | 2026-12-25 | Lời nhắn của Owner: "Duyệt toàn bộ nội dung của hai tài liệu IMP-PSIM-001 và SAD-PSIM-001" |
 
 Bảng 0-4 có một chỗ cần nói rõ cách tôi hiểu. Ở X-4, Anh duyệt quy trình "tôi đề xuất story, Anh duyệt trước khi tôi viết band F". Cùng lúc, Anh yêu cầu viết đủ 50 part rồi mới giao. Tôi hiểu như sau: story của từng miền được viết ngay trong các part của band F và mang nhãn **Đề xuất — chờ duyệt**. Khi Anh sửa story, tôi patch các part đó.
@@ -273,8 +277,10 @@ Bảng 0-5 ghi các phiên bản của cả bộ tài liệu. Cách đọc: mỗ
 | 1.13 | 2026-12-28 | Vá theo điểm T-1 của ADR-PSIM-013: thứ tự của 5g/3a. 2 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | ADR-PSIM-013, T-1 |
 | 1.14 | 2026-12-28 | Vá theo điểm T-2 đến T-6 của ADR-PSIM-013: cách viết nội dung. 6 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | ADR-PSIM-013 |
 | 1.15 | 2026-12-28 | Vá theo ADR-PSIM-014: phạm vi của S5, S6, S7 và S9 ở R0, hai port mới, ngoại lệ có hạn cho pack của trace lab. 8 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | ADR-PSIM-014 |
+| 1.16 | 2026-12-29 | Vá theo ADR-PSIM-015: popup ba tab, gồm lúc mở, tiêu điểm, cách mở cây, cách tìm node từ byte và cách ghi `ie`. 5 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | ADR-PSIM-015 |
+| 1.17 | 2026-12-29 | Vá theo mục 4 của ADR-PSIM-001: cấm `reason` rỗng của binding. 1 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | ADR-PSIM-001, mục 4 |
 
-Theo Bảng 0-5, bộ tài liệu có mười tám phiên bản. Bản 1.0 là đường gốc để implement; mọi thay đổi sau đó là một bản vá 1.1 trở đi. Bản 0.2 đi theo cách patch-don't-rewrite: mỗi part ghi thay đổi của riêng nó ở một dòng của Revision History, và bản ghi của cả bộ nằm ở `A01`.
+Theo Bảng 0-5, bộ tài liệu có hai mươi phiên bản. Bản 1.0 là đường gốc để implement; mọi thay đổi sau đó là một bản vá 1.1 trở đi. Bản 0.2 đi theo cách patch-don't-rewrite: mỗi part ghi thay đổi của riêng nó ở một dòng của Revision History, và bản ghi của cả bộ nằm ở `A01`.
 
 ## 7. Sáu phép kiểm tuân thủ
 
@@ -303,7 +309,7 @@ Ngoài sáu phép kiểm của phương pháp, sáu phép kiểm riêng của b�
 - **Chỗ dẫn.** Mọi chỗ dẫn tới một mục, một chương, một bảng hoặc một hình trỏ tới thứ có thật. Mỗi bảng và mỗi hình được dẫn ít nhất hai lần: một lần trước nó, một lần sau nó.
 - **Mã.** Mọi mã yêu cầu, quyết định, rủi ro, điểm mở và quyết định chờ duyệt được dùng trong văn bản nằm trong dải đã định nghĩa.
 - **Mermaid.** Mọi khối Mermaid qua được trình phân tích cú pháp; nhãn nằm trong ngoặc kép và không chứa ký tự bị cấm.
-- **Lược đồ.** Mười ba JSON Schema hợp lệ theo bản 2020-12. Các ví dụ YAML và JSON của SAD được trích thẳng từ file và kiểm với lược đồ: 47 phép thử ở Bảng Z2-4 và Bảng Z2-8, gồm cả các file cố ý sai.
+- **Lược đồ.** Mười ba JSON Schema hợp lệ theo bản 2020-12. Các ví dụ YAML và JSON của SAD được trích thẳng từ file và kiểm với lược đồ: 50 phép thử ở Bảng Z2-4 và Bảng Z2-8, gồm cả các file cố ý sai.
 - **Mã băm.** Các mã trong ví dụ được tính lại bằng đoạn mã ở mục B.5.6, và khớp với giá trị in trong tài liệu.
 
 Sáu phép kiểm này đều đạt. Chúng kiểm hình thức, không kiểm nội dung: chúng không thay được việc Anh đọc và duyệt từng part.

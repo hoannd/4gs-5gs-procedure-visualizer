@@ -13,7 +13,11 @@ from psim_core.model.contract import (
     Fraction,
     UniqueTuple,
 )
-from psim_core.model.evidence_pack import Outcome, check_binding_state
+from psim_core.model.evidence_pack import (
+    BindingReason,
+    Outcome,
+    check_binding_state,
+)
 from psim_core.model.identifiers import (
     CorrelationRev,
     DetectionRev,
@@ -195,13 +199,15 @@ class Binding(Contract):
     decode_quality: DecodeQuality | None = None
     method: BindingMethod
     confidence: Fraction
-    reason: str | None = None
+    reason: BindingReason | None = None
     review_status: ReviewStatus = ReviewStatus.DRAFT
     reviewed_by: str | None = None
 
     @model_validator(mode="after")
     def _check_consistency(self) -> Self:
-        check_binding_state(self.state, self.message_keys, self.method)
+        check_binding_state(
+            self.state, self.message_keys, self.method, self.reason
+        )
         if self.review_status in _REVIEWED and self.reviewed_by is None:
             raise PydanticCustomError(
                 "review", "an approved binding needs its reviewer"

@@ -3,13 +3,13 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-001 |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Approved |
-| Date | 2026-12-25 |
+| Date | 2026-12-25; mục 4 được quyết ngày 2026-12-29 |
 | Work package | R0-05 (`PSIM-13`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), duyệt cả tám điểm ngày 2026-12-25 |
-| Bản vá của SAD | SAD-PSIM-001 bản 1.2 |
+| Approver | Platform Architect (Hoan), duyệt cả tám điểm ngày 2026-12-25; quyết mục 4 ngày 2026-12-29 |
+| Bản vá của SAD | SAD-PSIM-001 bản 1.2; bản 1.17 cho mục 4 |
 
 ## 1. Bối cảnh
 
@@ -66,10 +66,27 @@ Phần này nêu phương án đã xét cho hai điểm khó đổi, để Owner
 
 Bảng 2 cho thấy phương án nào cũng làm hệ thống lớn hơn mà không bỏ được ràng buộc ban đầu.
 
-## 4. Một đề nghị cho SAD, chưa được duyệt
+## 4. Luật của trường `reason`, duyệt ngày 2026-12-29
 
-Mục Z.2.4 bắt một bước `NO_PACKET` hoặc `CIPHERED` có trường `reason`, nhưng cho phép giá trị `null`. Một lý do rỗng không giúp người xem. Mô hình hiện theo đúng Z.2.4. Tôi đề nghị bản SAD sau đòi một chuỗi có nội dung, trước khi có Evidence Pack đầu tiên ở R0-11. Đề nghị này không thuộc tám điểm đã duyệt, nên bản 1.2 chưa đổi Z.2.4.
+Mục này trả lời câu hỏi mà bản 1.0 để ngỏ: một binding có được mang lý do rỗng không. Mục Z.2.4 của SAD bắt một bước `NO_PACKET` hoặc `CIPHERED` có trường `reason`, nhưng cho phép giá trị `null`. Một lý do rỗng không giúp người xem.
+
+Owner quyết ngày 2026-12-29: "lược đồ cấm để trống trường `reason` để chỗ nào cần lý do cũng có lý do đọc được."
+
+Bảng 3 nêu luật mới. Cách đọc: mỗi dòng là một nhóm trạng thái của binding; hai cột sau cho biết giá trị nào được nhận và giá trị nào bị từ chối.
+
+**Bảng 3 - Giá trị của `reason` theo trạng thái**
+
+| Trạng thái | Được nhận | Bị từ chối |
+|---|---|---|
+| `NO_PACKET`, `CIPHERED` | Chuỗi có ít nhất một ký tự khác khoảng trắng | Thiếu trường, `null`, chuỗi rỗng, chuỗi chỉ có khoảng trắng |
+| `BOUND`, `BOUND_MULTI` | Thiếu trường, `null`, hoặc một chuỗi như trên | Chuỗi rỗng, chuỗi chỉ có khoảng trắng |
+
+Theo Bảng 3, lý do chỉ bắt buộc ở hai trạng thái mà người xem không có message đọc được. Một bước đã có message không cần lý do, nên `null` vẫn hợp lệ ở đó.
+
+Luật nằm ở hai nơi: lược đồ `evidence-pack-1.json` và mô hình `Binding` của catalog. Nhờ nơi thứ hai, một binding thiếu lý do bị chặn ngay ở S7, không đợi tới lúc đóng pack. Trường `reason` của failure signature và của một biến thể bị bỏ khỏi đồ thị trạng thái không thuộc câu hỏi này, nên không đổi.
 
 ## 5. Hệ quả
 
 Mã của R0-05 không đổi. SAD-PSIM-001 bản 1.2 vá các mục B.4.2, B.4.3, B.5.5, B.6.2 đến B.6.4 và C.1.2. R0-06 viết use case mới theo luật import ở Hình 1.
+
+Luật ở mục 4 đổi mục Z.2.4 của SAD ở bản 1.17. S7 vốn luôn ghi một lý do, nên các Evidence Pack và trace golden đã có không đổi. `schema_version` giữ là 1: không ví dụ hợp lệ nào của SAD thành không hợp lệ, và chưa có pack nào mang lý do rỗng.

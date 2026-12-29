@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Kiến trúc frontend và Home |
-| Version | 1.15 |
+| Version | 1.17 |
 | Status | Approved |
-| Date | 2026-12-28 |
+| Date | 2026-12-29 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -46,6 +46,8 @@
 | 1.13 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-013, T-1 | Platform Architect (Hoan) |
 | 1.14 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-013 | Platform Architect (Hoan) |
 | 1.15 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-014 | Platform Architect (Hoan) |
+| 1.16 | 2026-12-29 | Author Agent (Claude) | Mục E.1.2: popup mở khi có `step` của một message; mục E.1.4: cách mở cây; Bảng E1-5: tiêu điểm theo bề rộng cửa sổ | ADR-PSIM-015 | Platform Architect (Hoan) |
+| 1.17 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-001 | Platform Architect (Hoan) |
 
 ---
 ## E.1 Kiến trúc frontend
@@ -156,7 +158,7 @@ Bảng E1-2 liệt kê các route. Cách đọc: cột "Cần đăng nhập" áp
 | `/studio/review` | Danh sách việc của Reviewer | — | Có |
 | `/live/<session_id>` | Màn hình Live | — | Có |
 
-Theo Bảng E1-2, popup không có route riêng. Nó là một trạng thái của route Scenario: có tham số `step` kèm `tab` thì popup mở. Cách này giữ cho diagram vẫn hiện phía sau popup, và việc đóng popup chỉ là bỏ tham số.
+Theo Bảng E1-2, popup không có route riêng. Nó là một trạng thái của route Scenario: có tham số `step` của một message thì popup mở, không cần `tab`. Khi không có `tab`, Hình E4-4 chọn tab mở sẵn. Cách này giữ cho diagram vẫn hiện cạnh popup, và việc đóng popup chỉ là bỏ tham số. Một lần đóng cũng bỏ chọn bước. Điều này theo ADR-PSIM-015, điểm Y-1.
 
 Việc đổi tham số có hai kiểu. Chọn một bước thêm một mục vào lịch sử của trình duyệt, để nút quay lại hoạt động. Đổi tab hoặc chọn một node trong cây IE thay mục hiện tại, không thêm mục mới; nếu không, người dùng phải bấm quay lại hàng chục lần để ra khỏi một popup.
 
@@ -238,7 +240,7 @@ Theo Bảng E1-4, mục tiêu khó nhất là popup. Ba kỹ thuật phục vụ
 
 - **Tải trước.** Khi con trỏ dừng trên một bước, hoặc khi bước được chọn bằng bàn phím, lớp `data` tải trước message detail và Spec Entry của bước đó. Khi người xem bấm, dữ liệu thường đã có.
 - **File nhỏ.** Message detail chỉ chứa một PDU, theo mục C.4.4, không chứa cả frame với mọi tầng. Proxy phục vụ bản nén sẵn.
-- **Vẽ dần.** Popup hiện khung và thông tin frame ngay; cây IE và hex được điền khi dữ liệu về. Cây mở sẵn hai tầng đầu; các tầng sâu hơn chỉ được vẽ khi mở.
+- **Vẽ dần.** Popup hiện khung và thông tin frame ngay; cây IE và hex được điền khi dữ liệu về. Cây mở sẵn các tầng đầu theo mục E.4.2; các tầng còn gập chỉ được vẽ khi mở.
 
 Với diagram, tôi chọn không ảo hoá. Một màn hình có tối đa khoảng một trăm bước; SVG với vài trăm phần tử vẽ nhanh trên mọi trình duyệt hiện nay. Ảo hoá diagram sẽ làm khó việc tìm kiếm trong trang, việc in và việc xuất SVG. Nếu số đo ở R1 cho thấy màn hình dài bị chậm, biện pháp đầu tiên là chia màn hình trong nội dung, theo mục A.5.4, không phải thêm kỹ thuật vào renderer.
 
@@ -258,7 +260,7 @@ Một sequence diagram là hình vẽ, và hình vẽ khó tiếp cận với ng
 | Điều hướng bằng bàn phím | Phím mũi tên đi qua các bước; Enter mở popup; Escape đóng; Tab đi qua thanh công cụ. Bước đang chọn có viền rõ |
 | Không dựa riêng vào màu | Trạng thái binding có nét vẽ và biểu tượng riêng, theo Bảng C8-3. Trạng thái của UE có hình dạng và nhãn, theo Bảng D2-4 |
 | Tương phản | Màu chữ và nền đạt tỉ lệ tương phản của mức AA ở cả hai theme |
-| Hộp thoại | Popup là một hộp thoại đúng chuẩn: giữ tiêu điểm bên trong khi mở, trả tiêu điểm về bước khi đóng |
+| Hộp thoại | Popup là một hộp thoại đúng chuẩn, và luôn trả tiêu điểm về bước khi đóng. Trên cửa sổ hẹp hơn 60 rem, nó phủ trang và giữ tiêu điểm bên trong. Trên cửa sổ rộng hơn, nó đứng cạnh diagram và không giữ tiêu điểm, để người xem chọn được bước khác |
 | Chuyển động | Hoạt cảnh của story tắt khi hệ điều hành báo người dùng muốn giảm chuyển động; khi đó biểu tượng nhảy thẳng tới vị trí mới |
 | Phóng to | Giao diện dùng được ở mức phóng 200 phần trăm; cỡ chữ của diagram chỉnh được |
 
