@@ -2,18 +2,46 @@
 
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
+from decimal import Decimal
+from hashlib import blake2b
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Final
 
 from psim_adapters.wireshark.pcapng_reader import read_content, read_frames
 from psim_adapters.wireshark.programs import ProgramError, run_program
-from psim_core.intake.ports.for_merging_captures import MergedCapture
+from psim_adapters.wireshark.tshark_fields import FieldRow, read_field_rows
+from psim_core.intake.ports.for_merging_captures import (
+    MergedCapture,
+    PacketMark,
+)
 from psim_core.model.errors import InputDataError, ToolError
 from psim_core.model.identifiers import CapturedFrame
 
 # FR-07 wants PCAP and PCAPNG. Wireshark also opens other files, even films.
 _FILE_TYPES: Final = frozenset({"pcap", "nsecpcap", "pcapng"})
+
+_TIME: Final = "frame.time_epoch"
+# A packet has these values at each point that it goes through. The bytes of
+# layer 2, the hop limit and the checksums can be different.
+_PACKET_FIELDS: Final = (
+    "ip.src",
+    "ip.dst",
+    "ip.id",
+    "ipv6.src",
+    "ipv6.dst",
+    "tcp.srcport",
+    "tcp.dstport",
+    "tcp.ack_raw",
+    "tcp.len",
+    "sctp.srcport",
+    "sctp.dstport",
+    "sctp.verification_tag",
+    "udp.srcport",
+    "udp.dstport",
+)
+# Numbers that make a packet different from the others of its connection.
+_SEQUENCE_FIELDS: Final = ("tcp.seq_raw", "sctp.data_tsn_raw")
 
 
 class WiresharkCapturesAdapter:
@@ -38,25 +66,49 @@ class WiresharkCapturesAdapter:
             raise InputDataError(f"{file.name} is not a PCAP or PCAPNG file")
         return packets
 
+    def read_marks(
+        self, file: Path, message_fields: Sequence[str]
+    ) -> Iterator[PacketMark]:
+        """Return a mark for each packet that has a sequence number."""
+        fields = (_TIME, *_PACKET_FIELDS, *_SEQUENCE_FIELDS, *message_fields)
+        for row in read_field_rows(file, fields):
+            if any(name in row for name in _SEQUENCE_FIELDS):
+                # A dissector can fail at one point only, for example when
+                # the capture started late. So use no field above TCP here.
+                for name in message_fields:
+                    row.pop(name, None)
+            elif not any(name in row for name in message_fields):
+                continue
+            yield _build_mark(row)
+
     @contextmanager
     def merge(
-        self, files: Sequence[Path], drop_filter: str
+        self,
+        files: Sequence[Path],
+        clock_offsets_ns: Sequence[int],
+        drop_filter: str,
     ) -> Iterator[MergedCapture]:
-        """Drop packets from each file and merge the files in this order."""
+        """Correct the clocks, drop packets and merge in this order."""
         with TemporaryDirectory(prefix="psim-merge-") as name:
             directory = Path(name)
             # mergecap writes the names into the merged file. So they are
             # the same in each run, and they show nothing about the uploads.
             names = [f"{number:04d}.pcapng" for number in range(len(files))]
             counts = []
-            for file, kept in zip(files, names, strict=True):
+            for file, offset_ns, kept in zip(
+                files, clock_offsets_ns, names, strict=True
+            ):
+                source = file.resolve()
+                if offset_ns:
+                    source = directory / f"adjusted-{kept}"
+                    _shift_times(file.resolve(), source, -offset_ns)
                 run_program(
                     [
                         "tshark",
                         "-n",
                         "-2",
                         "-r",
-                        str(file.resolve()),
+                        str(source),
                         "-Y",
                         f"not ({drop_filter})",
                         "-w",
@@ -84,3 +136,19 @@ class WiresharkCapturesAdapter:
     def read_frames(self, merged: Path) -> Iterator[CapturedFrame]:
         """Return the frames of the merged file in their order."""
         return read_frames(merged)
+
+
+def _build_mark(row: FieldRow) -> PacketMark:
+    time = row.pop(_TIME)[0]
+    # The fields have a fixed order, so equal packets give equal texts.
+    text = repr(tuple(row.items()))
+    return PacketMark(
+        ts_ns=int(Decimal(time).scaleb(9)),
+        identity=blake2b(text.encode(), digest_size=16).digest(),
+    )
+
+
+def _shift_times(source: Path, target: Path, shift_ns: int) -> None:
+    # editcap reads a decimal number of seconds. A float is not exact here.
+    seconds = f"{Decimal(shift_ns).scaleb(-9):f}"
+    run_program(["editcap", "-t", seconds, str(source), str(target)])

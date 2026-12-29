@@ -26,6 +26,42 @@ class EvidenceError(Exception):
     """A stage failed, or a lab trace has no usable files."""
 
 
+def build_environment(data_dir: Path) -> dict[str, str]:
+    """Return the environment of the commands, with their data directory."""
+    return os.environ | {"PSIM_DATA_DIR": str(data_dir)}
+
+
+def index_trace(golden: Path, data_dir: Path) -> str:
+    """Run S1 to S4 on one lab trace and return its `manifest_id`.
+
+    Raises:
+        EvidenceError: The trace is not from the lab, or a stage failed.
+    """
+    sheet = load_yaml(golden / "handover.yaml")
+    if sheet["source"] != "lab":
+        raise EvidenceError(f"{golden} is not a lab trace")
+    files = [
+        f"{_CAPTURE_POINT}={golden / file['name']}" for file in sheet["files"]
+    ]
+    environment = build_environment(data_dir)
+    trace_id = run_psim(environment, "ingest", "--trace-class=lab", *files)
+    run_psim(environment, "probe", trace_id)
+    # The map in the repository cannot know the ID of the trace.
+    topology = data_dir / "topology" / f"{'-'.join(golden.parts[-2:])}.json"
+    topology.parent.mkdir(parents=True, exist_ok=True)
+    topology.write_text(
+        json.dumps(load_yaml(golden / "topology.yaml") | {"trace": trace_id})
+    )
+    manifest_id = run_psim(
+        environment,
+        "decipher",
+        f"--topology={topology}",
+        f"--created-by={TOOL_NAME}",
+    )
+    run_psim(environment, "index", manifest_id)
+    return manifest_id
+
+
 def publish_trace(
     golden: Path, data_dir: Path, content_rev: str, approved_by: str
 ) -> str:
@@ -40,36 +76,17 @@ def publish_trace(
     Raises:
         EvidenceError: A stage failed.
     """
-    sheet = _load_yaml(golden / "handover.yaml")
-    if sheet["source"] != "lab":
-        raise EvidenceError(f"{golden} is not a lab trace")
-    files = [
-        f"{_CAPTURE_POINT}={golden / file['name']}" for file in sheet["files"]
-    ]
-    environment = os.environ | {"PSIM_DATA_DIR": str(data_dir)}
-    trace_id = _run_psim(environment, "ingest", "--trace-class=lab", *files)
-    _run_psim(environment, "probe", trace_id)
-    # The map in the repository cannot know the ID of the trace.
-    topology = data_dir / "topology" / f"{'-'.join(golden.parts[-2:])}.json"
-    topology.parent.mkdir(parents=True, exist_ok=True)
-    topology.write_text(
-        json.dumps(_load_yaml(golden / "topology.yaml") | {"trace": trace_id})
-    )
-    manifest_id = _run_psim(
-        environment,
-        "decipher",
-        f"--topology={topology}",
-        f"--created-by={TOOL_NAME}",
-    )
-    _run_psim(environment, "index", manifest_id)
-    correlation_rev = _run_psim(environment, "correlate", manifest_id)
-    instance_id = _run_psim(
+    sheet = load_yaml(golden / "handover.yaml")
+    environment = build_environment(data_dir)
+    manifest_id = index_trace(golden, data_dir)
+    correlation_rev = run_psim(environment, "correlate", manifest_id)
+    instance_id = run_psim(
         environment, "detect", correlation_rev, f"--variant={sheet['variant']}"
     )
     revision = f"--content-rev={content_rev}"
-    _run_psim(environment, "bind", instance_id, revision)
-    _run_psim(environment, "detail", instance_id)
-    return _run_psim(
+    run_psim(environment, "bind", instance_id, revision)
+    run_psim(environment, "detail", instance_id)
+    return run_psim(
         environment,
         "publish",
         instance_id,
@@ -79,8 +96,12 @@ def publish_trace(
     )
 
 
-def _run_psim(environment: Mapping[str, str], *arguments: str) -> str:
-    """Run one command, show its notes, and return its answer."""
+def run_psim(environment: Mapping[str, str], *arguments: str) -> str:
+    """Run one command, show its notes, and return its answer.
+
+    Raises:
+        EvidenceError: The command failed.
+    """
     result = subprocess.run(  # noqa: S603 - fixed program, no shell
         [sys.executable, "-m", "psim_cli", *arguments],
         env=environment,
@@ -95,7 +116,8 @@ def _run_psim(environment: Mapping[str, str], *arguments: str) -> str:
     return answer
 
 
-def _load_yaml(path: Path) -> Any:
+def load_yaml(path: Path) -> Any:
+    """Read a YAML file."""
     return YAML(typ="safe").load(path.read_text(encoding="utf-8"))
 
 
@@ -110,7 +132,7 @@ def run(argv: Sequence[str]) -> int:
     parser.add_argument("--approved-by", required=True)
     args = parser.parse_args(argv)
     try:
-        _run_psim(os.environ, "database", "migrate")
+        run_psim(os.environ, "database", "migrate")
         for golden in args.traces:
             pack_id = publish_trace(
                 golden, args.data_dir, args.content_rev, args.approved_by

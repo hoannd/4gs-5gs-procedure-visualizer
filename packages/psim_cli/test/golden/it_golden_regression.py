@@ -8,6 +8,7 @@ from typing import NamedTuple
 
 import pytest
 
+from psim_adapters.wireshark.pcapng_reader import read_frames
 from psim_cli.test.golden.golden_evidence import (
     build_evidence,
     read_expected_evidence,
@@ -26,12 +27,14 @@ from psim_cli.test.golden.golden_run import (
     run_pipeline,
     write_expected,
 )
+from psim_core.model.identifiers import compute_trace_id
 
 pytestmark = pytest.mark.integration
 
 # A checklist names both parts of a message in two frames.
 SERVICE_SEPARATOR = ","
 DATA_PART = "(DATA)"
+CIPHERED_TYPE = "nas.ciphered"
 LEVELS = ("ue_contexts", "instances", "bindings", "pack")
 SCORE_TOLERANCE = 0.01
 
@@ -109,6 +112,39 @@ def test_given_every_message_when_indexed_then_type_and_ends_are_known(
 
     assert golden.run.records
     assert unknown == []
+
+
+def test_given_null_algorithm_when_deciphered_then_each_nas_is_open(
+    golden: Golden,
+) -> None:
+    (context,) = golden.run.decode_report.nas
+
+    assert context.ciphering in {"EEA0", "NEA0"}
+    assert (context.deciphered > 0, context.ciphered) == (True, 0)
+    assert CIPHERED_TYPE not in {
+        record.msg_type for record in golden.run.records.values()
+    }
+
+
+def test_given_null_algorithm_when_deciphered_then_frames_keep_their_shape(
+    golden: Golden,
+) -> None:
+    merged = list(read_frames(golden.run.merged))
+    derived = list(read_frames(golden.run.derived))
+
+    # Everything but the data: the number, the time and both lengths.
+    assert [
+        (len(frame.data), frame._replace(data=b"")) for frame in derived
+    ] == [(len(frame.data), frame._replace(data=b"")) for frame in merged]
+    assert golden.run.decode_report.derived_trace.id == compute_trace_id(
+        derived
+    )
+    # The header type of a NAS message has 4 bits, so few bytes change.
+    changed = [
+        sum(a != b for a, b in zip(old.data, new.data, strict=True))
+        for old, new in zip(merged, derived, strict=True)
+    ]
+    assert sum(changed) == golden.run.decode_report.nas[0].deciphered
 
 
 def test_given_checklist_when_indexed_then_messages_are_those_of_the_person(

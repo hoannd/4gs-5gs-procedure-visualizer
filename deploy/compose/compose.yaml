@@ -1,5 +1,5 @@
-# PSIM on one server (SAD-PSIM-001, G.2.2). `deploy/compose/install.sh` makes
-# the directory of an installation and its file psim.env. Then:
+# PSIM on one server (SAD-PSIM-001, G.2.2). `deploy/release/install.sh` makes
+# the directory of an installation, with a copy of this file and psim.env. Then:
 #   docker compose --env-file <directory>/psim.env up --detach --wait
 name: psim
 

@@ -18,6 +18,9 @@ from psim_adapters.duckdb_timelines_adapter import DuckDBTimelinesAdapter
 from psim_adapters.filesystem.filesystem_artifacts_adapter import (
     FilesystemArtifactsAdapter,
 )
+from psim_adapters.filesystem.filesystem_traces_adapter import (
+    FilesystemTracesAdapter,
+)
 from psim_adapters.postgres.database import build_engine, migrate_database
 from psim_adapters.postgres.postgres_catalog_entries_adapter import (
     PostgresCatalogEntriesAdapter,
@@ -36,6 +39,7 @@ from psim_core.model import (
 )
 from psim_core.model.artifact_paths import (
     BINDINGS_FILE,
+    DECODE_REPORT_FILE,
     EVIDENCE_INDEX_PATH,
     MANIFEST_FILE,
     PACK_FILE,
@@ -43,6 +47,7 @@ from psim_core.model.artifact_paths import (
     get_message_detail_path,
     get_published_pack_directory,
 )
+from psim_core.model.run_records import DecodeReport
 from psim_core.model.timeline import TimelineEntry
 
 LAB: Final = Path(__file__).resolve().parents[4] / "test/golden/lab"
@@ -91,6 +96,10 @@ class GoldenRun:
     frame_times: Mapping[int, int]
     details: Mapping[str, MessageDetail]
     evidence: Evidence
+    decode_report: DecodeReport
+    # Files of the vault: the input and the output of S3.
+    merged: Path
+    derived: Path
 
     def find_records(self, frame: int) -> list[MessageRecord]:
         """Return the messages of a frame of the original file.
@@ -161,7 +170,20 @@ def run_pipeline(
             for key, record in records.items()
             if record.ts in times.values()
         }
-        yield GoldenRun(checklist, records, times, details, evidence)
+        directory = data_dir / get_manifest_directory(trace_id, manifest_id)
+        vault = FilesystemTracesAdapter(data_dir / "vault")
+        yield GoldenRun(
+            checklist,
+            records,
+            times,
+            details,
+            evidence,
+            DecodeReport.from_json(
+                (directory / DECODE_REPORT_FILE).read_bytes()
+            ),
+            vault.retrieve(trace_id),
+            vault.retrieve_derived(trace_id, manifest_id),
+        )
 
 
 def _run_evidence_stages(

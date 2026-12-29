@@ -13,6 +13,17 @@ Object.defineProperties(Element.prototype, {
   clientHeight: { value: 600 },
 });
 Element.prototype.scrollTo = vi.fn();
+window.ResizeObserver = class {
+  readonly #callback: ResizeObserverCallback;
+  constructor(callback: ResizeObserverCallback) {
+    this.#callback = callback;
+  }
+  observe() {
+    this.#callback([], this);
+  }
+  unobserve = vi.fn();
+  disconnect = vi.fn();
+};
 // Playwright tests the real dialog, with its focus.
 function openDialog(this: HTMLDialogElement) {
   this.open = true;

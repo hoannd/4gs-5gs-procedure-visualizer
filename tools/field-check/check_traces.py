@@ -31,7 +31,16 @@ TOOL_NAME: Final = "check_traces.py"
 
 HANDOVER_FILE: Final = "handover.yaml"
 CHECKLIST_FILE: Final = "checklist.yaml"
+# One directory for each variant, and one for each trace with several of them.
+LAB_DIRECTORY: Final = "lab"
+LONG_DIRECTORY: Final = "long"
 NO_KEY: Final = "none"
+# The sheet says that the lab does not cipher the NAS. Only then may tshark
+# read the NAS behind a header that says "ciphered".
+NULL_CIPHER_PREFERENCES: Final[Mapping[str, Sequence[str]]] = {
+    "EEA0": ("nas-eps.null_decipher:TRUE",),
+    "NEA0": ("nas-5gs.null_decipher:TRUE",),
+}
 # A larger trace does not go into Git (IMP-PSIM-001, section 9.7).
 MAX_TRACE_BYTES: Final = 5_000_000
 
@@ -64,11 +73,24 @@ def load_document(path: Path, schema_path: Path) -> Document:
     return result
 
 
-def check_handover(directory: Path, handover: Document) -> list[Finding]:
-    """Compare the handover sheet with the files beside it."""
+def check_handover(
+    directory: Path, handover: Document, variants: Sequence[str]
+) -> list[Finding]:
+    """Compare the handover sheet with the files beside it.
+
+    Args:
+        directory: Directory of the trace. In `lab/`, its name is a variant.
+        handover: The sheet.
+        variants: The variants of the checklist, in the order of time.
+    """
     variant = "/".join(directory.parts[-2:])
+    is_long = directory.parts[-3] == LONG_DIRECTORY
     findings = [
-        Finding(f"{variant} variant", variant, handover["variant"]),
+        Finding(
+            f"{variant} variant",
+            _join(variants if is_long else [variant]),
+            _join(handover.get("variants") or [handover["variant"]]),
+        ),
         # A real trace never goes into the repository.
         Finding(f"{variant} source", "lab", handover["source"]),
     ]
@@ -119,6 +141,8 @@ class TraceReader:
     directory: Path
     trace: str
     sbi_port: int | None
+    # Preferences of tshark, such as "nas-eps.null_decipher:TRUE".
+    preferences: Sequence[str] = ()
 
     def read_fields(self, fields: Sequence[str], display_filter: str) -> Rows:
         """Return the values of the fields, by frame number.
@@ -129,6 +153,8 @@ class TraceReader:
         command = ["tshark", "-n", "-r", f"{WORK_DIR}/{self.trace}"]
         if self.sbi_port is not None:
             command += ["-d", f"tcp.port=={self.sbi_port},http2"]
+        for preference in self.preferences:
+            command += ["-o", preference]
         if display_filter:
             command += ["-Y", display_filter]
         command += ["-T", "fields", "-E", "occurrence=a"]
@@ -175,9 +201,19 @@ def check_checklist(checklist: Document, reader: TraceReader) -> list[Finding]:
                 ),
             )
         )
-    for message in checklist["procedure"]["messages"]:
-        findings += _check_message(trace, message, reader)
-    return findings
+    messages = [
+        message
+        for procedure in _list_procedures(checklist)
+        for message in procedure["messages"]
+    ]
+    return findings + _check_messages(trace, messages, reader)
+
+
+def _list_procedures(checklist: Document) -> list[Document]:
+    procedures: list[Document] = checklist.get("procedures") or [
+        checklist["procedure"]
+    ]
+    return procedures
 
 
 def _describe_counts(frames: int, pdus: int, several: Mapping[int, int]) -> str:
@@ -185,21 +221,28 @@ def _describe_counts(frames: int, pdus: int, several: Mapping[int, int]) -> str:
     return f"{frames} frames, {pdus} PDUs, several in {details}"
 
 
-def _check_message(
-    trace: str, message: Document, reader: TraceReader
+def _check_messages(
+    trace: str, messages: Sequence[Document], reader: TraceReader
 ) -> list[Finding]:
-    fields: dict[str, list[str]] = message["fields"]
-    number = message["frame"]
-    rows = reader.read_fields(list(fields), f"frame.number=={number}")
-    values = rows.get(number, tuple([] for _ in fields))
-    return [
-        Finding(
-            f"{trace} {message['step']} frame {number} {name}",
-            _join(want),
-            _join(got),
-        )
-        for (name, want), got in zip(fields.items(), values, strict=True)
-    ]
+    # One run of tshark for all messages: each run reads the whole trace.
+    fields = sorted({name for item in messages for name in item["fields"]})
+    numbers = sorted({item["frame"] for item in messages})
+    rows = reader.read_fields(
+        fields, f"frame.number in {{{', '.join(map(str, numbers))}}}"
+    )
+    findings = []
+    for message in messages:
+        number = message["frame"]
+        values = dict(zip(fields, rows.get(number, ()), strict=False))
+        findings += [
+            Finding(
+                f"{trace} {message['step']} frame {number} {name}",
+                _join(want),
+                _join(values.get(name, [])),
+            )
+            for name, want in message["fields"].items()
+        ]
+    return findings
 
 
 def check_directory(
@@ -216,13 +259,20 @@ def check_directory(
     checklist = load_document(
         directory / CHECKLIST_FILE, schemas / "checklist-1.json"
     )
-    findings = check_handover(directory, handover)
+    variants = [item["variant"] for item in _list_procedures(checklist)]
+    findings = check_handover(directory, handover, variants)
     names = [file["name"] for file in handover["files"]]
     is_listed = "listed" if checklist["trace"] in names else "unknown"
     findings.append(Finding(f"{checklist['trace']} name", "listed", is_listed))
     if image is not None and all(finding.is_ok for finding in findings):
         reader = TraceReader(
-            image, directory, checklist["trace"], handover["ports"]["sbi"]
+            image,
+            directory,
+            checklist["trace"],
+            handover["ports"]["sbi"],
+            NULL_CIPHER_PREFERENCES.get(
+                handover["nas_algorithms"]["ciphering"], ()
+            ),
         )
         findings += check_checklist(checklist, reader)
     return findings
@@ -234,11 +284,13 @@ def check_golden(golden: Path, image: WiresharkImage | None) -> list[Finding]:
     Raises:
         FieldCheckError: There is no trace, or a check cannot run.
     """
-    directories = sorted(
-        path.parent for path in golden.glob(f"lab/*/*/{HANDOVER_FILE}")
-    )
+    directories = [
+        path.parent
+        for name in (LAB_DIRECTORY, LONG_DIRECTORY)
+        for path in sorted(golden.glob(f"{name}/*/*/{HANDOVER_FILE}"))
+    ]
     if not directories:
-        raise FieldCheckError(f"no trace in {golden / 'lab'}")
+        raise FieldCheckError(f"no trace in {golden}")
     return [
         finding
         for directory in directories

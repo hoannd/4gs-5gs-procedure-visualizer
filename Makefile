@@ -14,7 +14,7 @@ RUNTIME_WIRESHARK_IMAGE := \
 WORKER_DEV_IMAGE := psim/worker-dev:local
 NEXT_WIRESHARK_IMAGE := psim/wireshark-next:local
 SHELL_SCRIPTS := $(wildcard .claude/hooks/*.sh tools/*/*.sh \
-  lab/*.sh lab/*/*.sh lab/images/*/*.sh deploy/*/*.sh)
+  lab/*.sh lab/*/*.sh lab/images/*/*.sh deploy/*/*.sh deploy/images/*/*.sh)
 
 .PHONY: help
 help: ## Show the commands
@@ -146,6 +146,29 @@ lab-evidence: ## Publish the packs of the lab traces, option APPROVED_BY=<name>
 	  --content-rev "$$(basename $(LAB_DATA_DIR)/publish/scenario/*)"
 	$(MAKE) web-pointers WEB_CONTENT=content WEB_DATA_DIR=$(LAB_DATA_DIR)
 
+# The labels say what each trace really has, and the report compares it with
+# the stages S1 to S7 (SAD-PSIM-001, table G3-5). The results stay in
+# .data/accuracy/, one directory for each run.
+#   ARGS="--require detection"  fails when a target of the group is missed.
+#   RESULTS=<directory>         compares results that exist, without Docker.
+RESULTS ?=
+ACCURACY := tools/evidence/measure_accuracy.py
+.PHONY: accuracy
+accuracy: ## Compare the pipeline with the labels of the traces, option RESULTS=<directory>
+ifneq ($(RESULTS),)
+	@$(UV_RUN) python $(ACCURACY) --results "$(RESULTS)" $(ARGS)
+else
+	mkdir -p .data/accuracy; \
+	data_dir=$$(mktemp -d .data/accuracy/XXXXXX); \
+	$(MAKE) content-build CONTENT=content PSIM_DATA_DIR="$$data_dir"; \
+	PSIM_WORKER_IMAGE=$(WORKER_DEV_IMAGE) PSIM_IMAGE=$(WORKER_DEV_IMAGE) \
+	  tools/database/run_with_database.sh bash -c \
+	  'PSIM_DATABASE_URL="$$PSIM_TEST_DATABASE_URL" exec "$$@"' bash \
+	  tools/worker/run_in_worker.sh \
+	  python3 $(ACCURACY) --data-dir "$$data_dir" \
+	  --content-rev "$$(basename "$$data_dir"/publish/scenario/*)" $(ARGS)
+endif
+
 .PHONY: web-pointers
 web-pointers:
 	$(BUILD_SITE)
@@ -254,7 +277,7 @@ BUILD_IMAGE = docker build $(BUILD_FLAGS) \
 , := ,
 
 .PHONY: images
-images: image-psim-api image-psim-worker image-psim-proxy ## Build the three images of the product
+images: image-psim-api image-psim-worker image-psim-proxy image-psim-keycloak ## Build the images of the product
 
 .PHONY: image-psim-api
 image-psim-api:
@@ -281,6 +304,12 @@ image-psim-proxy:
 	  --build-arg NODE_IMAGE=$(NODE_IMAGE) \
 	  --build-arg CADDY_IMAGE=$(CADDY_IMAGE) .
 
+.PHONY: image-psim-keycloak
+image-psim-keycloak:
+	$(call BUILD_IMAGE,psim-keycloak) \
+	  --build-arg KEYCLOAK_IMAGE=$(KEYCLOAK_IMAGE) \
+	  deploy/images/psim-keycloak
+
 # PSIM on this machine, with the images and the Compose file of staging. The
 # content is the example 4g/3a. `make web-dev` is for work on the web
 # application, with reload.
@@ -292,8 +321,8 @@ export PSIM_HTTP_PORT ?= 8080
 .PHONY: up
 up: images web-data ## Start PSIM on this machine, http://localhost:8080
 	tools/deploy/list_images.sh $(IMAGE_TAG) > .data/images.env
-	deploy/compose/install.sh $(DEV_INSTALL_DIR) .data/images.env
-	cp --recursive $(WEB_SITE)/static/. $(DEV_INSTALL_DIR)/data/publish/
+	deploy/release/install.sh --images .data/images.env \
+	  --content $(WEB_SITE)/static $(DEV_INSTALL_DIR)
 	$(DEV_COMPOSE) up --detach --wait
 	@echo "PSIM runs at http://localhost:$(PSIM_HTTP_PORT)"
 
@@ -326,13 +355,13 @@ e2e-viewer: e2e-setup ## Test the web application on the packs of the lab traces
 	PSIM_VIEWER_SITE="$(CURDIR)/$(LAB_DATA_DIR)/site" \
 	  $(E2E) run test:viewer -- --trace off
 
-# Copy the directory of the kit to the staging server. deploy/README.md tells
-# what to do there.
+# A bundle for tests, with the layout of a release. deploy/README.md tells
+# what to do with it on a server.
 STAGING_KIT := .data/staging-kit
 .PHONY: staging-kit
-staging-kit: images web-data ## Put the images and the files for staging into .data/staging-kit
-	tools/deploy/build_staging_kit.sh $(IMAGE_TAG) $(WEB_SITE)/static \
-	  $(STAGING_KIT)
+staging-kit: images web-data web-setup ## Build a draft of the release bundle in .data/staging-kit
+	tools/deploy/build_release_bundle.sh --draft $(IMAGE_TAG) \
+	  $(WEB_SITE)/static $(STAGING_KIT)
 
 # RELEASE=<version> names the release, and deploy/release-notes/ has its notes.
 # With LAB_DATA_DIR, `make lab-evidence` ran before, so the packs go along.
@@ -342,14 +371,16 @@ RELEASE_BUNDLE = .data/releases/psim-release-$(RELEASE)
 bundle: ## Build the release bundle, option RELEASE=<version>
 	@[[ -n "$(RELEASE)" ]] \
 	  || { echo "name the version: RELEASE=0.1.0-rc.1" >&2; exit 1; }
-	$(MAKE) staging-kit IMAGE_TAG=$(RELEASE) WEB_CONTENT=content \
-	  WEB_DATA_DIR=$(LAB_DATA_DIR)
-	tools/deploy/build_release_bundle.sh $(RELEASE) $(STAGING_KIT) \
-	  $(RELEASE_BUNDLE)
+	$(MAKE) images web-data web-setup IMAGE_TAG=$(RELEASE) \
+	  WEB_CONTENT=content WEB_DATA_DIR=$(LAB_DATA_DIR)
+	tools/deploy/build_release_bundle.sh $(RELEASE) \
+	  $(LAB_DATA_DIR)/site/static $(RELEASE_BUNDLE)
 
+# BUNDLE=<directory> tests a bundle that is there already, such as a release.
+BUNDLE ?=
 .PHONY: test-staging
-test-staging: staging-kit e2e-setup ## Install the kit on a machine without Internet and test it
-	tools/deploy/test_staging.sh $(STAGING_KIT) \
+test-staging: $(if $(BUNDLE),,staging-kit) e2e-setup ## Install a bundle on a machine without Internet and test it, option BUNDLE=<directory>
+	tools/deploy/test_staging.sh $(or $(BUNDLE),$(STAGING_KIT)) \
 	  $(E2E) run test -- --trace off
 
 # The images of the pinned version do not depend on this one.

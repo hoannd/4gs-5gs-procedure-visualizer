@@ -28,6 +28,14 @@ signalling:
 
 # Table C3-2. Header types 2 and 4 mean a ciphered payload, type 5 a payload
 # that is ciphered in part (table C3-3).
+#
+# pdu_fields        An IE of the message has the first field. An item of a
+#                   list, such as a bearer or a PDU session, has the others.
+# plain_starts      First bytes of a message with header type 2 or 4, and the
+#                   same bytes with type 1 or 3. S3 writes the second form
+#                   when the algorithm is null (table C3-7). In NAS-EPS, one
+#                   byte has the header type and the protocol discriminator 7.
+#                   In NAS-5GS, the second byte has the header type.
 nas:
   - rat: eps
     ue_ref_prefix: s1ap
@@ -38,8 +46,11 @@ nas:
     security_mode_command: "0x5d"
     ciphering_field: nas-eps.emm.toc
     ciphering_prefix: EEA
+    null_ciphering: "0"
     integrity_field: nas-eps.emm.toi
     integrity_prefix: EIA
+    pdu_fields: [s1ap.NAS_PDU, s1ap.nAS_PDU]
+    plain_starts: {"27": "17", "47": "37"}
   - rat: 5gs
     ue_ref_prefix: ngap
     ue_id_fields: [ngap.AMF_UE_NGAP_ID, ngap.RAN_UE_NGAP_ID]
@@ -49,8 +60,11 @@ nas:
     security_mode_command: "0x5d"
     ciphering_field: nas-5gs.mm.nas_sec_algo_enc
     ciphering_prefix: NEA
+    null_ciphering: "0"
     integrity_field: nas-5gs.mm.nas_sec_algo_ip
     integrity_prefix: NIA
+    pdu_fields: [ngap.NAS_PDU, ngap.nAS_PDU, ngap.pDUSessionNAS_PDU]
+    plain_starts: {"7e02": "7e01", "7e04": "7e03"}
 
 tls:
   record_field: tls.record.content_type

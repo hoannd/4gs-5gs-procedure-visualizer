@@ -27,8 +27,11 @@ RULES = ProbeRules.from_document(
                 "security_mode_command": "0x5d",
                 "ciphering_field": "nas.enc",
                 "ciphering_prefix": "NEA",
+                "null_ciphering": "0",
                 "integrity_field": "nas.int",
                 "integrity_prefix": "NIA",
+                "pdu_fields": ["nas.pdu", "nas.item_pdu"],
+                "plain_starts": {"a2": "a1", "a4": "a3"},
             }
         ],
         "tls": {

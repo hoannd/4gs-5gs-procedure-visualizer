@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run one lab in the User-Mode Linux guest, for a host whose kernel has no
 # SCTP. Usage: run_uml.sh <4g|5g> <output directory>
-# LAB_STOP_AFTER goes to run_lab.sh in the guest.
+# LAB_SCENARIO goes to run_lab.sh in the guest.
 # The guest writes to a copy-on-write file, so each run starts from the same
 # disk.
 set -euo pipefail
@@ -21,7 +21,7 @@ TMPDIR=/dev/shm timeout --foreground --kill-after=10 "${LAB_TIMEOUT:-900}" "$cac
   mem="${LAB_MEM:-8G}" ncpus="${LAB_CPUS:-$(nproc)}" seccomp=auto \
   ubd0="$cow,$cache/disk.img" root=/dev/ubda rw init=/sbin/lab-init \
   con=null con0=fd:0,fd:1 "lab_job=$1" \
-  "lab_repo=$repo" "lab_out=$out" "lab_stop_after=${LAB_STOP_AFTER:-2a}" < /dev/null
+  "lab_repo=$repo" "lab_out=$out" "lab_scenario=${LAB_SCENARIO:-all}" < /dev/null
 status="$(cat "$out/status" 2> /dev/null || echo 1)"
 echo "$1: exit status $status"
 exit "$status"
