@@ -8,7 +8,7 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Môi trường phát triển |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.3 |
+| Version | 1.4 |
 | Status | Approved |
 | Date | 2026-12-29 |
 | Classification | Internal |
@@ -25,7 +25,7 @@
 | Depends On | 1_02, 1_03 |
 | Creation Order | 4 of 13 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.17 |
+| Parent Version | 1.18 |
 
 ## Revision History
 
@@ -37,6 +37,7 @@
 | 1.1 | 2026-12-25 | Author Agent (Claude) | Python 3.14; `test/golden`; địa chỉ repo; tên `prod` | QD-3, QD-4, QD-10 | Platform Architect (Hoan) |
 | 1.2 | 2026-12-28 | Author Agent (Claude) | Hình 5, lời giải thích của nó và dòng `make up`: máy phát triển chạy image và file Compose của `staging` | ADR-PSIM-009 | Platform Architect (Hoan) |
 | 1.3 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | R0-18; Owner approval 2026-12-29 | Platform Architect (Hoan) |
+| 1.4 | 2026-12-29 | Author Agent (Claude) | Mục 4.1: Wireshark giữ 4.6.11 cho R1 | Cổng G0 | Platform Architect (Hoan) |
 
 ---
 
@@ -69,7 +70,7 @@ Bảng 11 liệt kê các công cụ. Cách đọc: cột "Nhãn" cho biết dò
 Theo Bảng 11, bản pin là một con số chính xác, không còn là một mức sàn. Có ba điều nên biết về con số đó.
 
 - **Vì sao 4.6.11.** **Đã tra cứu** ngày 2026-12-25: đây là bản vá mới nhất của dòng 4.6, ra ngày 2026-12-16. Nó gồm cả ba bản sửa của 4.6.8 cho NAS 5G, ở các IE UE security capability, Registration wait range và Service level AA container.
-- **Vì sao chưa phải 5.0.** Dòng 5.0 ra ngày 2026-12-02, và dòng 4.6 hết giai đoạn hỗ trợ chính cùng ngày. R0 không đổi dòng giữa chừng. Thay vào đó, R0-03 chạy `field-check` thêm một lần trên 5.0, và cổng G0 dùng kết quả đó để chọn dòng cho R1.
+- **Vì sao chưa phải 5.0.** Dòng 5.0 ra ngày 2026-12-02, và dòng 4.6 hết giai đoạn hỗ trợ chính cùng ngày. R0 không đổi dòng giữa chừng. Thay vào đó, R0-03 chạy `field-check` thêm một lần trên 5.0, và cổng G0 dùng kết quả đó để chọn dòng cho R1. Ngày 2026-12-29 Owner chọn giữ 4.6.11.
 - **Thư viện quan trọng như phiên bản.** Hai bản build của cùng 4.6.11 có thể giải mã khác nhau, nếu một bản thiếu nghttp2 hoặc libgcrypt. Vì vậy `make doctor` đọc cả phần "Compile-time info" của `tshark --version`, và báo lỗi khi một thư viện của Bảng 11 đứng ở phần "Without".
 
 **Đã kiểm** ngày 2026-12-25, với 4.6.11 build từ mã nguồn trên Ubuntu 24.04: cả 352 tên field mà SAD dùng đều còn, với cùng kiểu; TLS 1.2 và TLS 1.3 mở được bằng key log; và `trace_id` của hai file gộp giống kết quả trên 4.2.2. Bản build này không có GnuTLS. Việc giải mã bằng key log không cần nó; chỉ việc giải mã bằng khoá riêng RSA cần, và dự án không dùng cách đó. Preference mặc định và bảng giá trị thì chưa được so; đó là phần việc còn lại của R0-03.

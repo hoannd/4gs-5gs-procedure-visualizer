@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Lộ trình và WBS |
-| Version | 1.17 |
+| Version | 1.18 |
 | Status | Approved |
 | Date | 2026-12-29 |
 | Classification | Internal |
@@ -48,6 +48,7 @@
 | 1.15 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-014 | Platform Architect (Hoan) |
 | 1.16 | 2026-12-29 | Author Agent (Claude) | Bảng WBS: P5 nhận dạng văn bản của body JSON | ADR-PSIM-015 | Platform Architect (Hoan) |
 | 1.17 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-001 | Platform Architect (Hoan) |
+| 1.18 | 2026-12-29 | Author Agent (Claude) | Mục G.4.1: kết quả của cổng G0 | Cổng G0 | Platform Architect (Hoan) |
 
 ---
 ## G.4 Lộ trình và work breakdown
@@ -105,6 +106,8 @@ flowchart LR
 ```
 
 Theo Hình G4-1, có ba cổng. Cổng sau R0 xét các số đo của Bảng C4-6: nếu mục tiêu QR-02 không đạt, cách chia dải hoặc chính mục tiêu được sửa trước khi R1 đầu tư vào nó. Cổng này còn hai việc, theo hai quyết định Anh đã chốt. Theo D-4, nó xét việc đổi từ Wireshark 4.6.11 sang dòng 5.0. Theo D-7, bộ work package của R1 trong IMP-PSIM-001 phải được viết xong, bằng số đo thật của R0, để Anh duyệt ở chính cổng này. Cổng sau R1 xét hai con số thật đầu tiên của dự án: công để soạn một biến thể, và độ chính xác của phát hiện và bind; cả hai chỉnh lại kế hoạch của R2. Cổng sau R2 là nơi X-4 được thực hiện: Anh duyệt story của từng pack, và chỉ pack có story đã duyệt mới được biên soạn.
+
+**Kết quả của cổng G0.** Anh đóng cổng này ngày 2026-12-29. R0 đạt; QR-02 giữ mức 10 phút cho 1 GB và phải đạt trong R1; Wireshark giữ 4.6.11; 97 work package của R1 đã được duyệt. R1 chỉ bắt đầu khi Anh cho phép riêng.
 
 ### G.4.2 WBS theo mặt phẳng
 

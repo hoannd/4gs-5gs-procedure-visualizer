@@ -3,12 +3,12 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | TST-PSIM-004 |
-| Version | 0.1 |
-| Status | Draft |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-29 |
 | Work package | R0-15 (`PSIM-24`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt ở cổng G0 ngày 2026-12-29 |
 
 ## 1. Tóm tắt
 
@@ -26,7 +26,7 @@ Bảng 1 nêu kết luận. Cách đọc: mỗi dòng là một câu hỏi của
 | Quyết định cho QR-02 (Owner, 2026-12-29) | Giữ mục tiêu, và đặt nó thành điều kiện xong của hạng mục E4 ở R1 | 4.3 |
 | QR-01 có đạt không? | Chưa, với lần mở popup đầu tiên. QR-01 là tiêu chí của R1 | 6 |
 
-Theo Bảng 1, kiến trúc của R0 chạy đúng, nhưng S4 chậm với lưu lượng SBI. Nguyên nhân đã rõ và nằm trong mã của S4. Owner đã chốt mục tiêu QR-02. Mọi đề xuất khác trong báo cáo này còn chờ Owner duyệt.
+Theo Bảng 1, kiến trúc của R0 chạy đúng, nhưng S4 chậm với lưu lượng SBI. Nguyên nhân đã rõ và nằm trong mã của S4. Owner đã chốt mục tiêu QR-02, và đã coi R0 là đạt ở cổng G0. Các đề xuất khác trong báo cáo này đã được xếp vào work package của R1.
 
 ## 2. Cách đo
 
@@ -257,12 +257,11 @@ Mục này gom những gì cần Owner quyết, và những gì R0-18 phải x�
 
 | Điểm | Ai | Khi nào |
 |---|---|---|
-| R0 đạt, với số đo 4 để lại | Owner | Cổng G0 |
 | M-1 đến M-4 của Bảng 7, và vá SAD C.4.6 | R0-18 xếp vào E4 | R1 |
 | Lần mở popup đầu tiên, mục 6 | R0-18 xếp vào R1-19 | R1 |
 | `PSIM_WORKER_CONCURRENCY` mặc định, và ngưỡng 1 triệu frame cho file cắt của Detail pass | Owner duyệt, rồi vá SAD G.2 và C.4.6 | R1 |
 | Số đo 4, và chạy lại Bảng 5 trên trace thật và máy 8 nhân | Trace Custodian, ở on-prem | Khi có trace thật |
 
-Theo Bảng 12, dòng đầu là đủ để R0 đóng được. PD-04 không còn trong bảng, vì Owner đã quyết (mục 4.3). Wireshark giữ 4.6.11 hay sang 5.0 cũng là câu hỏi của G0; căn cứ của nó ở TST-PSIM-001, và báo cáo này chỉ đo trên 4.6.11.
+Theo Bảng 12, không điểm nào chặn cổng G0. Owner đóng cổng ngày 2026-12-29: R0 đạt với số đo 4 để lại, QR-02 giữ nguyên (mục 4.3), và Wireshark giữ 4.6.11 cho R1. Báo cáo này chỉ đo trên 4.6.11, nên các con số còn dùng được cho R1.
 
 Tóm lại, R0 chứng minh rằng đường đi từ trace tới popup chạy đúng và lặp lại được. Nó cũng cho thấy một chỗ phải sửa trước khi nhận trace lớn: cách S4 đọc SBI.

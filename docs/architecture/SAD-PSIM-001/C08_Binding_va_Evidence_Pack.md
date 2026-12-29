@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Binding và Evidence Pack |
-| Version | 1.17 |
+| Version | 1.18 |
 | Status | Approved |
 | Date | 2026-12-29 |
 | Classification | Internal |
@@ -48,6 +48,7 @@
 | 1.15 | 2026-12-28 | Author Agent (Claude) | Mục C.8.2: lề, sai số đồng hồ, vai và các pha của R0; mục C.8.6: cách `psim publish` ghi và đi tiếp | ADR-PSIM-014 | Platform Architect (Hoan) |
 | 1.16 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-015 | Platform Architect (Hoan) |
 | 1.17 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-001 | Platform Architect (Hoan) |
+| 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
 
 ---
 ## C.8 Binding bước sang frame và Evidence Pack

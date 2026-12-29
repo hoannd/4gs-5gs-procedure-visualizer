@@ -8,7 +8,7 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Thứ tự implement các component |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.3 |
+| Version | 1.4 |
 | Status | Approved |
 | Date | 2026-12-29 |
 | Classification | Internal |
@@ -25,7 +25,7 @@
 | Depends On | 1_02, 1_04 |
 | Creation Order | 5 of 13 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.17 |
+| Parent Version | 1.18 |
 
 ## Revision History
 
@@ -37,6 +37,7 @@
 | 1.1 | 2026-12-25 | Author Agent (Claude) | Bảng 14: đường dẫn `docs/plans/`, `test/golden/lab`; image `runtime-wireshark` | QD-4, QD-10, QD-12 | Platform Architect (Hoan) |
 | 1.2 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-009 | Platform Architect (Hoan) |
 | 1.3 | 2026-12-29 | Author Agent (Claude) | Mục 5.4 trỏ tới Mục 13 và nêu các chỗ Mục 13 thay Hình 8 | R0-18; Owner approval 2026-12-29 | Platform Architect (Hoan) |
+| 1.4 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
 
 ---
 

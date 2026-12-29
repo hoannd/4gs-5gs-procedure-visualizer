@@ -9,7 +9,7 @@ Khối dưới đây theo định dạng lõi của PROP-FM-001 §6.2. File này
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Khung quản trị bộ tài liệu |
-| Version | 1.17 |
+| Version | 1.18 |
 | Status | Approved |
 | Date | 2026-12-29 |
 | Classification | Internal |
@@ -48,6 +48,7 @@ Khối dưới đây theo định dạng lõi của PROP-FM-001 §6.2. File này
 | 1.15 | 2026-12-28 | Author Agent (Claude) | Thêm dòng ADR-14 vào decision log, dòng 1.15 vào Bảng 0-5; cập nhật Bảng 0-1 | ADR-PSIM-014 | Platform Architect (Hoan) |
 | 1.16 | 2026-12-29 | Author Agent (Claude) | Thêm dòng ADR-15 vào decision log, dòng 1.16 vào Bảng 0-5; cập nhật Bảng 0-1 | ADR-PSIM-015 | Platform Architect (Hoan) |
 | 1.17 | 2026-12-29 | Author Agent (Claude) | Thêm dòng ADR-1b vào decision log, dòng 1.17 vào Bảng 0-5; cập nhật Bảng 0-1 và số phép thử của lược đồ | ADR-PSIM-001 | Platform Architect (Hoan) |
+| 1.18 | 2026-12-29 | Author Agent (Claude) | Thêm dòng G0-1 đến G0-5 vào decision log, dòng 1.18 vào Bảng 0-5; cập nhật Bảng 0-1 | Cổng G0 | Platform Architect (Hoan) |
 
 ---
 
@@ -69,8 +70,8 @@ Bảng 0-1 liệt kê các trường và giá trị dùng chung của bộ tài 
 |---|---|---|
 | Document ID | SAD-PSIM-001 | Giống nhau. Anh đã chốt ở X-7 ngày 2026-11-28 |
 | Document Class | Design | Giống nhau |
-| Version | 1.17 | Giống nhau; cả bộ có một phiên bản, theo PROP-FM-001 §7.4 |
-| Status | Approved | Giống nhau; Anh duyệt bản 1.0, bản 1.1 và các thay đổi của bản 1.2 ngày 2026-12-25; các thay đổi của bản 1.3, bản 1.4, bản 1.5, bản 1.6, bản 1.7, bản 1.8, bản 1.9, bản 1.10, bản 1.11, bản 1.12, bản 1.13, bản 1.14 và bản 1.15 ngày 2026-12-28; các thay đổi của bản 1.16 và bản 1.17 ngày 2026-12-29 |
+| Version | 1.18 | Giống nhau; cả bộ có một phiên bản, theo PROP-FM-001 §7.4 |
+| Status | Approved | Giống nhau; Anh duyệt bản 1.0, bản 1.1 và các thay đổi của bản 1.2 ngày 2026-12-25; các thay đổi của bản 1.3, bản 1.4, bản 1.5, bản 1.6, bản 1.7, bản 1.8, bản 1.9, bản 1.10, bản 1.11, bản 1.12, bản 1.13, bản 1.14 và bản 1.15 ngày 2026-12-28; các thay đổi của bản 1.16, bản 1.17 và bản 1.18 ngày 2026-12-29 |
 | Part | Vị trí đọc, dạng n of 50 | Đổi theo file |
 | Sections In This Part | Dải mục con của file | Đổi theo file |
 | Depends On | Các part phải viết trước, ghi bằng mã file | Đổi theo file |
@@ -229,6 +230,11 @@ Bảng 0-4 liệt kê các quyết định. Cách đọc: cột "Giá trị đã
 | ADR-14 | Từ Message Index tới Evidence Pack cho một UE | Duyệt cả tám điểm U-1 đến U-8 của ADR-PSIM-014 | 2026-12-28 | Owner chọn "Cho phép, chỉ trace lab" (U-7) rồi "Duyệt cả bảy điểm" trên hai thẻ quyết định |
 | ADR-15 | Popup ba tab của một message | Duyệt cả tám điểm Y-1 đến Y-8 của ADR-PSIM-015 | 2026-12-29 | Owner viết "Duyệt tất cả các "Đề xuất" trong ADR-PSIM-015" trong project chat |
 | ADR-1b | Trường `reason` của binding | Cấm `reason` rỗng ở NO_PACKET và CIPHERED, theo mục 4 của ADR-PSIM-001 | 2026-12-29 | Owner viết "lược đồ cấm để trống trường `reason` để chỗ nào cần lý do cũng có lý do đọc được" trong project chat |
+| G0-1 | Nghiệm thu R0 | R0 đạt. Số đo 4 còn thiếu, chờ trace thật. Owner đồng ý đóng cổng G0 | 2026-12-29 | Owner viết "giai đoạn R0 đạt", rồi "Đồng ý đóng G0" trong project chat |
+| G0-2 | Mục tiêu QR-02 (PD-04) | Giữ 10 phút cho 1 GB; đạt mức này trong R1 | 2026-12-29 | Owner chọn "Giữ 10 phút cho 1 GB ở R1" trên thẻ quyết định |
+| G0-3 | Bản Wireshark của R1 (D-4) | Giữ 4.6.11 | 2026-12-29 | Owner viết "giữ Wireshark 4.6.11" trong project chat |
+| G0-4 | Khoá của Key Store, sao lưu, tiêu chí R1 (PD-06, PD-12, PD-11) | Theo cột "Đề xuất" của Bảng G5-3. Với PD-11, chỉ phần của R1 | 2026-12-29 | Owner viết "ba câu còn lại: theo đề xuất trong SAD" trong project chat |
+| G0-5 | Môi trường phát triển của R1 | Gia hạn EXC-013, dùng máy cloud, tới cổng G1 | 2026-12-29 | Owner chọn "Gia hạn tới cổng G1" trên thẻ quyết định |
 | APR-1 | Nội dung của SAD-PSIM-001 và IMP-PSIM-001 | Duyệt toàn bộ nội dung bản 0.2 của hai tài liệu; phát hành thành bản 1.0 theo PROP-FM-001 §7.3 | 2026-12-25 | Lời nhắn của Owner: "Duyệt toàn bộ nội dung của hai tài liệu IMP-PSIM-001 và SAD-PSIM-001" |
 
 Bảng 0-4 có một chỗ cần nói rõ cách tôi hiểu. Ở X-4, Anh duyệt quy trình "tôi đề xuất story, Anh duyệt trước khi tôi viết band F". Cùng lúc, Anh yêu cầu viết đủ 50 part rồi mới giao. Tôi hiểu như sau: story của từng miền được viết ngay trong các part của band F và mang nhãn **Đề xuất — chờ duyệt**. Khi Anh sửa story, tôi patch các part đó.
@@ -279,8 +285,9 @@ Bảng 0-5 ghi các phiên bản của cả bộ tài liệu. Cách đọc: mỗ
 | 1.15 | 2026-12-28 | Vá theo ADR-PSIM-014: phạm vi của S5, S6, S7 và S9 ở R0, hai port mới, ngoại lệ có hạn cho pack của trace lab. 8 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | ADR-PSIM-014 |
 | 1.16 | 2026-12-29 | Vá theo ADR-PSIM-015: popup ba tab, gồm lúc mở, tiêu điểm, cách mở cây, cách tìm node từ byte và cách ghi `ie`. 5 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | ADR-PSIM-015 |
 | 1.17 | 2026-12-29 | Vá theo mục 4 của ADR-PSIM-001: cấm `reason` rỗng của binding. 1 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | ADR-PSIM-001, mục 4 |
+| 1.18 | 2026-12-29 | Ghi các quyết định của cổng G0. Thiết kế không đổi. 5 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | Cổng G0 |
 
-Theo Bảng 0-5, bộ tài liệu có hai mươi phiên bản. Bản 1.0 là đường gốc để implement; mọi thay đổi sau đó là một bản vá 1.1 trở đi. Bản 0.2 đi theo cách patch-don't-rewrite: mỗi part ghi thay đổi của riêng nó ở một dòng của Revision History, và bản ghi của cả bộ nằm ở `A01`.
+Theo Bảng 0-5, bộ tài liệu có hai mươi mốt phiên bản. Bản 1.0 là đường gốc để implement; mọi thay đổi sau đó là một bản vá 1.1 trở đi. Bản 0.2 đi theo cách patch-don't-rewrite: mỗi part ghi thay đổi của riêng nó ở một dòng của Revision History, và bản ghi của cả bộ nằm ở `A01`.
 
 ## 7. Sáu phép kiểm tuân thủ
 

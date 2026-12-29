@@ -8,7 +8,7 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Vòng kiểm, rủi ro và bước tiếp theo |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.3 |
+| Version | 1.4 |
 | Status | Approved |
 | Date | 2026-12-29 |
 | Classification | Internal |
@@ -25,7 +25,7 @@
 | Depends On | Các part từ 1_01 đến 1_09 |
 | Creation Order | 9 of 13 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.17 |
+| Parent Version | 1.18 |
 
 ## Revision History
 
@@ -37,6 +37,7 @@
 | 1.1 | 2026-12-25 | Author Agent (Claude) | Bảng 31: đóng phần CI của I-7; lời giao việc R0-01 và đường dẫn theo thư mục mới | QD-8, QD-10, QD-12 | Platform Architect (Hoan) |
 | 1.2 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-009 | Platform Architect (Hoan) |
 | 1.3 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | R0-18; Owner approval 2026-12-29 | Platform Architect (Hoan) |
+| 1.4 | 2026-12-29 | Author Agent (Claude) | Bảng 31 và Bảng 34: các quyết định của cổng G0 | Cổng G0 | Platform Architect (Hoan) |
 
 ---
 
@@ -112,7 +113,7 @@ Bảng 31 gom mười sáu điểm. Năm điểm đã đóng từ trước; mư�
 | I-2 | Đưa 50 part của SAD vào repo | Có, ở `docs/architecture/SAD-PSIM-001/` | **Anh đã chốt**, D-1 | Mục 2, Mục 3 |
 | I-3 | Năm thư mục thêm so với B.4.3 | `.claude/`, `docs/`, `schemas/`, `lab/`, `tools/field-check/` | **Anh đã chốt**, D-1 | Mục 2 |
 | I-4 | Công cụ của repo ở Bảng 4 | uv workspace, npm, `Makefile`, import-linter | **Anh đã chốt**, D-1 | Mục 2, Mục 4, Mục 6 |
-| I-5 | Bản pin của Wireshark | 4.6.11 cho R0, build từ mã nguồn; xét 5.0 ở cổng G0 | **Anh đã chốt**, D-4 | Mục 4, Mục 6 |
+| I-5 | Bản pin của Wireshark | 4.6.11 cho R0, build từ mã nguồn; xét 5.0 ở cổng G0. Kết quả ở G0: giữ 4.6.11 cho R1 | **Anh đã chốt**, D-4 và cổng G0 | Mục 4, Mục 6 |
 | I-6 | Chính sách chế độ quyền ở Bảng 8, và việc không chạy Claude Code trên máy có trace thật | Như Bảng 8 và Mục 3.2 | **Anh đã chốt**, 2026-12-25 | Mục 3 |
 | I-7 | Kho Git và hệ CI của tổ chức | Kho Git: GitHub, `hoannd/4gs-5gs-procedure-visualizer`, do Anh tạo. CI: GitHub Actions | Kho Git: **Anh đã chốt**, 2026-12-25. CI: **Anh đã chốt**, QD-8 | Mục 6.2 |
 | I-8 | Hệ điều hành của máy phát triển | Ubuntu 24.04, hoặc WSL2 | **Anh đã chốt**, 2026-12-25 | Mục 3.3, Mục 4 |
@@ -135,7 +136,7 @@ Plan không phải là nơi duy nhất có điểm mở. SAD chương G.5 còn h
 |---|---|---|---|
 | Ngày đầu của R0 | — | OW-01 và OW-04: bắt đầu xin. OW-08: hạ tầng lab | Không dừng ngay, nhưng trễ một ngày ở đây là trễ một ngày ở R1 |
 | Giữa R0 | — | OW-08: lab chạy được | R0-04, rồi R0-07 và mọi work package sau nó |
-| Cổng G0 | PD-04 về QR-02; PD-06 về khoá riêng của Key Store; PD-12 về mục tiêu sao lưu; PD-11 cho tiêu chí của R1 | OW-07: máy chủ, IdP, kho Git, đích sao lưu | Bản cài `prod` đầu tiên; hạng mục N6 |
+| Cổng G0 | PD-04 về QR-02; PD-06 về khoá riêng của Key Store; PD-12 về mục tiêu sao lưu; PD-11 cho tiêu chí của R1. Cả bốn đã đóng ngày 2026-12-29 | OW-07: máy chủ, IdP, kho Git, đích sao lưu | Bản cài `prod` đầu tiên và hạng mục N6, vì OW-07 còn mở |
 | Trước khi soạn C3, ở đầu R1 | PD-03 về bản đồ Home | OW-09: người biên soạn; theo D-5, người duyệt là Anh | P6; phần `story` của 23 biến thể |
 | Bản cài `prod` đầu tiên | — | OW-02: các thời hạn giữ | Việc nhận dữ liệu vào `prod` |
 | Trước trace thật đầu tiên | — | OW-01: xong đối chiếu pháp lý. Một lần phục hồi thử đạt | Nhận trace thật; C5 trên trace thật |
