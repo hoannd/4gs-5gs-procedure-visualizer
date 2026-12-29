@@ -28,6 +28,8 @@ from psim_core.model.vocabulary import KeyKind
 pytestmark = pytest.mark.integration
 
 SBI = re.compile(r"(sbi|http2)\.")
+# The user of a container can have no name, so the command needs one.
+ADD_KEY = ("key", "add-tls", "--key-id=k-1", "--added-by=tester")
 SECRETS = {
     line.split()[2].lower()
     for line in KEY_LOG.read_text(encoding="ascii").splitlines()
@@ -68,7 +70,7 @@ def test_given_key_log_when_run_then_sbi_is_open_and_no_secret_leaves(
         migrate_database(url)
         psim = _Pipeline(tmp_path, url)
         trace_id = psim.run("ingest", "--trace-class=lab", f"core={TRACE_TLS}")
-        key = psim.run("key", "add-tls", trace_id, str(KEY_LOG), "--key-id=k-1")
+        key = psim.run(*ADD_KEY, trace_id, str(KEY_LOG))
         psim.run("probe", trace_id, f"--key={key}")
         manifest_id = psim.run(
             "decipher",
@@ -125,9 +127,7 @@ def test_given_wrong_key_when_run_then_refused_without_its_value(
         psim = _Pipeline(tmp_path / "data", url)
         trace_id = psim.run("ingest", "--trace-class=lab", f"core={TRACE_TLS}")
 
-        wrong = psim.try_run(
-            "key", "add-tls", trace_id, str(broken), "--key-id=k-1"
-        )
+        wrong = psim.try_run(*ADD_KEY, trace_id, str(broken))
         unknown = psim.try_run("probe", trace_id, "--key=k-1")
 
         assert (wrong.returncode, unknown.returncode) == (1, 1)
