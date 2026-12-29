@@ -346,9 +346,11 @@ if [[ $scenario == sbi-tls ]]; then
   mkdir -p "$LAB_CONFIG/tls" "$LAB_OUT/keylog"
   rm -f "$LAB_OUT"/keylog/*
   docker run --rm --entrypoint sh -v "$LAB_CONFIG:/etc/lab" -v "$here/5g:/lab:ro" \
-    mongo:8.0.40 /lab/make_certificates.sh /etc/lab /etc/lab/tls
+    mongo:8.0.40 /lab/make_certificates.sh /etc/lab/tls
   for nf in amf ausf bsf nrf nssf pcf smf udm udr; do
-    sed -i -E -e 's,http://10\.,https://10.,' \
+    # The server line of the SBI is the one with port 7777.
+    sed -i -E -e 's,http://10\.50\.0\.10:,https://nrf.psim.test:,' \
+      -e "s/address: [0-9.]+, port: 7777/address: $nf.psim.test, port: 7777/" \
       -e "0,/^  sbi:\$/s||  default:\n    tls:\n      server: {scheme: https, private_key: /etc/lab/tls/$nf.key, cert: /etc/lab/tls/$nf.crt, sslkeylogfile: /keylog/$nf.keys}\n      client: {scheme: https, cacert: /etc/lab/tls/ca.crt}\n  sbi:|" \
       "$LAB_CONFIG/$nf.yaml"
     grep -q 'sslkeylogfile' "$LAB_CONFIG/$nf.yaml"

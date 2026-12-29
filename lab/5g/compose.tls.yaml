@@ -2,18 +2,34 @@
 #   docker compose -f compose.yaml -f compose.tls.yaml up -d
 # Each network function writes the secrets of its server connections to a key
 # log. The SMF does not use TLS 1.3, so the trace has TLS 1.2 and TLS 1.3.
-x-keylog: &keylog
-  volumes: ["${LAB_OUT:-./out}/keylog:/keylog"]
+# Open5GS accepts TLS only with a domain name, so each one has a name here.
 
 services:
-  nrf: *keylog
-  amf: *keylog
-  ausf: *keylog
-  udm: *keylog
-  udr: *keylog
-  pcf: *keylog
-  nssf: *keylog
-  bsf: *keylog
+  nrf:
+    volumes: ["${LAB_OUT:-./out}/keylog:/keylog"]
+    networks: {core: {aliases: [nrf.psim.test]}}
+  amf:
+    volumes: ["${LAB_OUT:-./out}/keylog:/keylog"]
+    networks: {core: {aliases: [amf.psim.test]}}
+  ausf:
+    volumes: ["${LAB_OUT:-./out}/keylog:/keylog"]
+    networks: {core: {aliases: [ausf.psim.test]}}
+  udm:
+    volumes: ["${LAB_OUT:-./out}/keylog:/keylog"]
+    networks: {core: {aliases: [udm.psim.test]}}
+  udr:
+    volumes: ["${LAB_OUT:-./out}/keylog:/keylog"]
+    networks: {core: {aliases: [udr.psim.test]}}
+  pcf:
+    volumes: ["${LAB_OUT:-./out}/keylog:/keylog"]
+    networks: {core: {aliases: [pcf.psim.test]}}
+  nssf:
+    volumes: ["${LAB_OUT:-./out}/keylog:/keylog"]
+    networks: {core: {aliases: [nssf.psim.test]}}
+  bsf:
+    volumes: ["${LAB_OUT:-./out}/keylog:/keylog"]
+    networks: {core: {aliases: [bsf.psim.test]}}
   smf:
-    <<: *keylog
+    volumes: ["${LAB_OUT:-./out}/keylog:/keylog"]
+    networks: {core: {aliases: [smf.psim.test]}}
     environment: {OPENSSL_CONF: /etc/lab/no_tls13.cnf}
