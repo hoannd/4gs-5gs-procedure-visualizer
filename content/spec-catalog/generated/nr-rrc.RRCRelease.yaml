@@ -1,0 +1,75 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: nr-rrc.RRCRelease
+protocol: nr-rrc
+name: RRCRelease
+release: Rel-19
+direction: Network to UE
+source: {doc: TS 38.331, version: 19.5.0, clause: 6.2.2, kind: asn1, file: asn1/38331-j50.asn}
+ies:
+  - {id: rrc-TransactionIdentifier, name: rrc-TransactionIdentifier, presence: M, type: RRC-TransactionIdentifier, ref: 6.3.4}
+  - id: criticalExtensions
+    name: criticalExtensions
+    presence: M
+    type: CHOICE
+    children:
+      - id: rrcRelease
+        name: rrcRelease
+        presence: C
+        type: RRCRelease-IEs
+        condition: CHOICE in criticalExtensions
+        children:
+          - id: redirectedCarrierInfo
+            name: redirectedCarrierInfo
+            presence: O
+            type: RedirectedCarrierInfo
+            children:
+              - {id: nr, name: nr, presence: C, type: CarrierInfoNR, condition: CHOICE in RedirectedCarrierInfo}
+              - {id: eutra, name: eutra, presence: C, type: RedirectedCarrierInfo-EUTRA, condition: CHOICE in RedirectedCarrierInfo}
+              - {id: nr-v1900, name: nr-v1900, presence: C, type: CarrierInfoNR-v1900, condition: CHOICE in RedirectedCarrierInfo}
+          - id: cellReselectionPriorities
+            name: cellReselectionPriorities
+            presence: O
+            type: CellReselectionPriorities
+            children:
+              - {id: freqPriorityListEUTRA, name: freqPriorityListEUTRA, presence: O, type: FreqPriorityListEUTRA}
+              - {id: freqPriorityListNR, name: freqPriorityListNR, presence: O, type: FreqPriorityListNR}
+              - {id: t320, name: t320, presence: O, type: ENUMERATED}
+              - {id: freqPriorityListDedicatedSlicing-r17, name: freqPriorityListDedicatedSlicing-r17, presence: O, type: FreqPriorityListDedicatedSlicing-r17}
+          - id: suspendConfig
+            name: suspendConfig
+            presence: O
+            type: SuspendConfig
+            children:
+              - {id: fullI-RNTI, name: fullI-RNTI, presence: M, type: I-RNTI-Value, ref: 6.3.2}
+              - {id: shortI-RNTI, name: shortI-RNTI, presence: M, type: ShortI-RNTI-Value, ref: 6.3.2}
+              - {id: ran-PagingCycle, name: ran-PagingCycle, presence: M, type: PagingCycle}
+              - {id: ran-NotificationAreaInfo, name: ran-NotificationAreaInfo, presence: O, type: RAN-NotificationAreaInfo}
+              - {id: t380, name: t380, presence: O, type: PeriodicRNAU-TimerValue}
+              - {id: nextHopChainingCount, name: nextHopChainingCount, presence: M, type: NextHopChainingCount, ref: 6.3.2}
+              - {id: sl-UEIdentityRemote-r17, name: sl-UEIdentityRemote-r17, presence: O, type: RNTI-Value, ref: 6.3.2}
+              - {id: sdt-Config-r17, name: sdt-Config-r17, presence: O, type: SetupRelease, ref: 6.3.0}
+              - {id: srs-PosRRC-Inactive-r17, name: srs-PosRRC-Inactive-r17, presence: O, type: SetupRelease, ref: 6.3.0}
+              - {id: ran-ExtendedPagingCycle-r17, name: ran-ExtendedPagingCycle-r17, presence: O, type: ExtendedPagingCycle-r17}
+              - {id: ncd-SSB-RedCapInitialBWP-SDT-r17, name: ncd-SSB-RedCapInitialBWP-SDT-r17, presence: O, type: SetupRelease, ref: 6.3.0}
+              - {id: resumeIndication-r18, name: resumeIndication-r18, presence: O, type: ENUMERATED}
+              - {id: srs-PosRRC-InactiveEnhanced-r18, name: srs-PosRRC-InactiveEnhanced-r18, presence: O, type: SetupRelease, ref: 6.3.0}
+              - {id: ran-ExtendedPagingCycleConfig-r18, name: ran-ExtendedPagingCycleConfig-r18, presence: O, type: ExtendedPagingCycleConfig-r18}
+              - {id: multicastConfigInactive-r18, name: multicastConfigInactive-r18, presence: O, type: SetupRelease, ref: 6.3.0}
+          - id: deprioritisationReq
+            name: deprioritisationReq
+            presence: O
+            type: SEQUENCE
+            children:
+              - {id: deprioritisationType, name: deprioritisationType, presence: M, type: ENUMERATED}
+              - {id: deprioritisationTimer, name: deprioritisationTimer, presence: M, type: ENUMERATED}
+          - {id: lateNonCriticalExtension, name: lateNonCriticalExtension, presence: O, type: OCTET STRING}
+          - id: nonCriticalExtension
+            name: nonCriticalExtension
+            presence: O
+            type: RRCRelease-v1540-IEs
+            children:
+              - {id: waitTime, name: waitTime, presence: O, type: RejectWaitTime, ref: 6.3.2}
+              - {id: nonCriticalExtension, name: nonCriticalExtension, presence: O, type: RRCRelease-v1610-IEs}
+generated: {tool_rev: asn1-1 pycrate-0.8.1, at: '2026-12-29T00:00:00Z', reviewed: false}

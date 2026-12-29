@@ -1,0 +1,17 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: x2ap.UEContextRelease
+protocol: x2ap
+name: UE CONTEXT RELEASE
+release: Rel-19
+direction:
+source: {doc: TS 36.423, version: 19.1.0, clause: 9.1.1.5, kind: asn1, file: asn1/36423-j10.asn}
+ies:
+  - {id: Old-eNB-UE-X2AP-ID, name: Old-eNB-UE-X2AP-ID, presence: M, type: UE-X2AP-ID, attrs: {ie_id: 10, criticality: reject}}
+  - {id: New-eNB-UE-X2AP-ID, name: New-eNB-UE-X2AP-ID, presence: M, type: UE-X2AP-ID, attrs: {ie_id: 9, criticality: reject}}
+  - {id: Old-eNB-UE-X2AP-ID-Extension, name: Old-eNB-UE-X2AP-ID-Extension, presence: O, type: UE-X2AP-ID-Extension, attrs: {ie_id: 156, criticality: reject}}
+  - {id: New-eNB-UE-X2AP-ID-Extension, name: New-eNB-UE-X2AP-ID-Extension, presence: O, type: UE-X2AP-ID-Extension, attrs: {ie_id: 155, criticality: reject}}
+  - {id: SIPTO-BearerDeactivationIndication, name: SIPTO-BearerDeactivationIndication, presence: O, type: SIPTOBearerDeactivationIndication, attrs: {ie_id: 164, criticality: ignore}}
+  - {id: SgNB-UE-X2AP-ID, name: SgNB-UE-X2AP-ID, presence: O, type: SgNB-UE-X2AP-ID, attrs: {ie_id: 207, criticality: ignore}}
+generated: {tool_rev: asn1-1 pycrate-0.8.1, at: '2026-12-29T00:00:00Z', reviewed: false}

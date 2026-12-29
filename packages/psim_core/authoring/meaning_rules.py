@@ -14,6 +14,7 @@ from psim_core.authoring.content_set import (
     list_message_steps,
     list_steps,
 )
+from psim_core.authoring.source_document import Location
 from psim_core.authoring.story_rules import list_story_state_issues
 from psim_core.model.content_files import (
     InterfaceRules,
@@ -23,6 +24,7 @@ from psim_core.model.content_files import (
 )
 from psim_core.model.content_values import TunnelState
 from psim_core.model.identifiers import compute_json_rev
+from psim_core.model.protocol_adapter import ProtocolAdapter
 from psim_core.model.scenario import (
     MessageStep,
     ScenarioVariant,
@@ -35,7 +37,7 @@ from psim_core.model.signature import (
     CompositeSignature,
     SimpleSignature,
 )
-from psim_core.model.spec_entry import SpecEntry
+from psim_core.model.spec_entry import SpecEntry, SpecIE
 from psim_core.model.spec_sources import SpecSources
 
 
@@ -44,6 +46,8 @@ def list_meaning_issues(content: ContentSet) -> Iterator[ContentIssue]:
     yield from _check_displayed_states(content)
     yield from _check_verifications(content)
     yield from _check_entry_versions(content)
+    yield from _check_written_entries(content)
+    yield from _check_message_entries(content)
     yield from list_story_state_issues(content)
     for file in content.list_files(ScenarioVariant):
         yield from _check_interfaces(file, content)
@@ -320,3 +324,93 @@ def _check_entry_versions(content: ContentSet) -> Iterator[ContentIssue]:
             yield file.report(
                 ContentRule.REFERENCE_SPEC, ("source", "version"), message
             )
+
+
+def _check_written_entries(content: ContentSet) -> Iterator[ContentIssue]:
+    """Compare each entry that a person wrote with the generated one (D.5.6)."""
+    written, generated = content.split_spec_entries()
+    entries = {file.model.spec_key: file.model for file in generated}
+    for file in written:
+        entry = entries.get(file.model.spec_key)
+        if entry is not None:
+            yield from _compare_ies(file, ("ies",), file.model.ies, entry.ies)
+
+
+def _check_message_entries(content: ContentSet) -> Iterator[ContentIssue]:
+    """Report a message type that has no entry in a family of entries.
+
+    A family is the part of the name before the last point. It has no
+    generated entry as long as nobody wrote its generator.
+    """
+    _, generated = content.split_spec_entries()
+    families = {_get_family(file.model.spec_key) for file in generated}
+    # A message with one table for each direction has two entries, and the
+    # message type is the family of both.
+    known = {
+        name
+        for key in content.map_spec_entries()
+        for name in (key, _get_family(key))
+    }
+    for file in content.list_files(ProtocolAdapter):
+        for location, name in _iterate_message_types(file.model):
+            if _get_family(name) in families and name not in known:
+                message = f"{name} has no Spec Entry"
+                yield file.report(ContentRule.MEANING_SPEC, location, message)
+
+
+def _get_family(name: str) -> str:
+    return name.rpartition(".")[0]
+
+
+def _iterate_message_types(
+    adapter: ProtocolAdapter,
+) -> Iterator[tuple[Location, str]]:
+    for key, item in (adapter.message.types or {}).items():
+        yield ("message", "types", key), item.type
+    for index, rule in enumerate(adapter.message.rules):
+        yield ("message", "rules", index), rule.set.type
+
+
+def _compare_ies(
+    file: ContentFile[SpecEntry],
+    location: Location,
+    written: Sequence[SpecIE],
+    generated: Sequence[SpecIE],
+) -> Iterator[ContentIssue]:
+    """Return the IEs that differ in presence, type or attributes.
+
+    The generated entry can have more IEs, because a person stops earlier.
+    """
+    known = {ie.id: ie for ie in generated}
+    for index, ie in enumerate(written):
+        place = (*location, index)
+        other = known.get(ie.id)
+        if other is None:
+            message = f"the generated entry has no IE {ie.id} here"
+            yield file.report(ContentRule.MEANING_SPEC, place, message)
+            continue
+        for name, value, expected in (
+            ("presence", ie.presence, other.presence),
+            ("type", ie.type, other.type),
+            ("attrs", *_list_shared_attributes(ie, other)),
+        ):
+            if value != expected:
+                message = (
+                    f"{name} of {ie.id} is {value} here "
+                    f"and {expected} in the generated entry"
+                )
+                yield file.report(
+                    ContentRule.MEANING_SPEC, (*place, name), message
+                )
+        yield from _compare_ies(
+            file, (*place, "children"), ie.children, other.children
+        )
+
+
+def _list_shared_attributes(
+    written: SpecIE, generated: SpecIE
+) -> tuple[dict[str, object], dict[str, object]]:
+    """Return the attributes that the person wrote, with both values."""
+    left = {} if written.attrs is None else written.attrs.model_dump()
+    right = {} if generated.attrs is None else generated.attrs.model_dump()
+    return left, {name: right.get(name) for name in left}

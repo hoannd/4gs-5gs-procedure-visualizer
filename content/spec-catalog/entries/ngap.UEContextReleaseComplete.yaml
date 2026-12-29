@@ -51,11 +51,17 @@ ies:
             type: PDUSessionID
             ref: "9.3.1.50"
             field_hints: [ngap.pDUSessionID]
-          - id: pDUSessionResourceReleaseResponseTransfer
-            name: PDU Session Resource Release Response Transfer
+          - id: iE-Extensions
+            name: iE-Extensions
             presence: O
-            type: OCTET STRING
-            ref: "9.3.4.21"
+            type: ProtocolExtensionContainer
+            children:
+              - id: PDUSessionResourceReleaseResponseTransfer
+                name: PDU Session Resource Release Response Transfer
+                presence: O
+                type: OCTET STRING
+                ref: "9.3.4.21"
+                attrs: {ie_id: 145, criticality: ignore}
   - id: CriticalityDiagnostics
     name: Criticality Diagnostics
     presence: O

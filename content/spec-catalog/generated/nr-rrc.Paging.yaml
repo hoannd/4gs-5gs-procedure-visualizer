@@ -1,0 +1,75 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: nr-rrc.Paging
+protocol: nr-rrc
+name: Paging
+release: Rel-19
+direction: Network to UE
+source: {doc: TS 38.331, version: 19.5.0, clause: 6.2.2, kind: asn1, file: asn1/38331-j50.asn}
+ies:
+  - id: pagingRecordList
+    name: pagingRecordList
+    presence: O
+    type: PagingRecordList
+    children:
+      - id: PagingRecord
+        name: PagingRecord
+        presence: M
+        type: PagingRecord
+        children:
+          - id: ue-Identity
+            name: ue-Identity
+            presence: M
+            type: PagingUE-Identity
+            children:
+              - {id: ng-5G-S-TMSI, name: ng-5G-S-TMSI, presence: C, type: NG-5G-S-TMSI, ref: 6.3.2, condition: CHOICE in PagingUE-Identity}
+              - {id: fullI-RNTI, name: fullI-RNTI, presence: C, type: I-RNTI-Value, ref: 6.3.2, condition: CHOICE in PagingUE-Identity}
+          - {id: accessType, name: accessType, presence: O, type: ENUMERATED}
+  - {id: lateNonCriticalExtension, name: lateNonCriticalExtension, presence: O, type: OCTET STRING}
+  - id: nonCriticalExtension
+    name: nonCriticalExtension
+    presence: O
+    type: Paging-v1700-IEs
+    children:
+      - id: pagingRecordList-v1700
+        name: pagingRecordList-v1700
+        presence: O
+        type: PagingRecordList-v1700
+        children:
+          - id: PagingRecord-v1700
+            name: PagingRecord-v1700
+            presence: M
+            type: PagingRecord-v1700
+            children:
+              - {id: pagingCause-r17, name: pagingCause-r17, presence: O, type: ENUMERATED}
+      - id: pagingGroupList-r17
+        name: pagingGroupList-r17
+        presence: O
+        type: PagingGroupList-r17
+        children:
+          - id: TMGI-r17
+            name: TMGI-r17
+            presence: M
+            type: TMGI-r17
+            children:
+              - {id: plmn-Id-r17, name: plmn-Id-r17, presence: M, type: CHOICE}
+              - {id: serviceId-r17, name: serviceId-r17, presence: M, type: OCTET STRING}
+      - id: nonCriticalExtension
+        name: nonCriticalExtension
+        presence: O
+        type: Paging-v1800-IEs
+        children:
+          - id: pagingRecordList-v1800
+            name: pagingRecordList-v1800
+            presence: O
+            type: PagingRecordList-v1800
+            children:
+              - {id: PagingRecord-v1800, name: PagingRecord-v1800, presence: M, type: PagingRecord-v1800}
+          - id: pagingGroupList-v1800
+            name: pagingGroupList-v1800
+            presence: O
+            type: PagingGroupList-v1800
+            children:
+              - {id: GroupPaging-r18, name: GroupPaging-r18, presence: M, type: GroupPaging-r18}
+generated: {tool_rev: asn1-1 pycrate-0.8.1, at: '2026-12-29T00:00:00Z', reviewed: false}

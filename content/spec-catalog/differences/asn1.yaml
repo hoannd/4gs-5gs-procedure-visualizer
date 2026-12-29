@@ -1,0 +1,143 @@
+# Where the entries from the ASN.1 modules differ from the modules inside
+# pycrate, and why (SAD-PSIM-001, table D5-5, step 3). `make spec-generate`
+# stops if a difference is not here, or if one here is not there any more.
+schema_version: 1
+reference: pycrate 0.8.1
+explained:
+  - reason: >-
+      pycrate has an older version of the module. The code of this IE is in
+      the constants of the 3GPP file, and not in those of pycrate.
+    differences:
+      - {spec_key: s1ap.InitialContextSetupRequest, ie: TimeRefDistribution, kind: added}
+      - {spec_key: s1ap.HandoverRequest, ie: TimeRefDistribution, kind: added}
+      - {spec_key: s1ap.PathSwitchRequestAcknowledge, ie: TimeRefDistribution, kind: added}
+      - {spec_key: s1ap.UEContextModificationRequest, ie: TimeRefDistribution, kind: added}
+      - {spec_key: ngap.InitialUEMessage, ie: UserLocationInformation/userLocationInformationNR/iE-Extensions/AdditionalULI, kind: added}
+      - {spec_key: ngap.InitialUEMessage, ie: UserLocationInformation/userLocationInformationNR/iE-Extensions/Aerial-UE-FlightInformationReporting, kind: added}
+      - {spec_key: ngap.InitialUEMessage, ie: RequestedNSSAI, kind: added}
+      - {spec_key: ngap.UplinkNASTransport, ie: UserLocationInformation/userLocationInformationNR/iE-Extensions/AdditionalULI, kind: added}
+      - {spec_key: ngap.UplinkNASTransport, ie: UserLocationInformation/userLocationInformationNR/iE-Extensions/Aerial-UE-FlightInformationReporting, kind: added}
+      - {spec_key: ngap.InitialContextSetupRequest, ie: CoreNetworkAssistanceInformationForInactive/iE-Extensions/LPWUSPSAssistanceInformation, kind: added}
+      - {spec_key: ngap.InitialContextSetupRequest, ie: CoreNetworkAssistanceInformationForInactive/iE-Extensions/FurtherExtendedUEIdentityIndexValue, kind: added}
+      - {spec_key: ngap.InitialContextSetupRequest, ie: CoreNetworkAssistanceInformationForInactive/iE-Extensions/LPWUSDisableIndication, kind: added}
+      - {spec_key: ngap.InitialContextSetupRequest, ie: LocationReportingRequestType/iE-Extensions/Aerial-UE-FlightInformationReportingControlList, kind: added}
+      - {spec_key: ngap.InitialContextSetupRequest, ie: FiveG-ProSeAuthorized/iE-Extensions/FiveGProSeLayer2MHUEtoNetworkRelay, kind: added}
+      - {spec_key: ngap.InitialContextSetupRequest, ie: FiveG-ProSeAuthorized/iE-Extensions/FiveGProSeLayer2MHIntermediateUEtoNetworkRelay, kind: added}
+      - {spec_key: ngap.InitialContextSetupRequest, ie: FiveG-ProSeAuthorized/iE-Extensions/FiveGProSeLayer2MHRemote, kind: added}
+      - {spec_key: ngap.InitialContextSetupRequest, ie: FiveG-ProSeAuthorized/iE-Extensions/FiveGProSeLayer3MHUEtoNetworkRelay, kind: added}
+      - {spec_key: ngap.InitialContextSetupRequest, ie: AMF-UE-NGAP-ID2, kind: added}
+      - {spec_key: ngap.UEContextReleaseRequest, ie: GW-Context-Release-Indication, kind: added}
+      - {spec_key: ngap.UEContextReleaseComplete, ie: UserLocationInformation/userLocationInformationNR/iE-Extensions/AdditionalULI, kind: added}
+      - {spec_key: ngap.UEContextReleaseComplete, ie: UserLocationInformation/userLocationInformationNR/iE-Extensions/Aerial-UE-FlightInformationReporting, kind: added}
+      - {spec_key: ngap.Paging, ie: LPWUSPSAssistanceInformation, kind: added}
+      - {spec_key: ngap.Paging, ie: LPWUSDisableIndication, kind: added}
+      - {spec_key: ngap.PDUSessionResourceSetupResponse, ie: UserLocationInformation/userLocationInformationNR/iE-Extensions/AdditionalULI, kind: added}
+      - {spec_key: ngap.PDUSessionResourceSetupResponse, ie: UserLocationInformation/userLocationInformationNR/iE-Extensions/Aerial-UE-FlightInformationReporting, kind: added}
+      - {spec_key: ngap.PDUSessionResourceReleaseResponse, ie: UserLocationInformation/userLocationInformationNR/iE-Extensions/AdditionalULI, kind: added}
+      - {spec_key: ngap.PDUSessionResourceReleaseResponse, ie: UserLocationInformation/userLocationInformationNR/iE-Extensions/Aerial-UE-FlightInformationReporting, kind: added}
+      - {spec_key: ngap.HandoverRequest, ie: CoreNetworkAssistanceInformationForInactive/iE-Extensions/LPWUSPSAssistanceInformation, kind: added}
+      - {spec_key: ngap.HandoverRequest, ie: CoreNetworkAssistanceInformationForInactive/iE-Extensions/FurtherExtendedUEIdentityIndexValue, kind: added}
+      - {spec_key: ngap.HandoverRequest, ie: CoreNetworkAssistanceInformationForInactive/iE-Extensions/LPWUSDisableIndication, kind: added}
+      - {spec_key: ngap.HandoverRequest, ie: LocationReportingRequestType/iE-Extensions/Aerial-UE-FlightInformationReportingControlList, kind: added}
+      - {spec_key: ngap.HandoverRequest, ie: FiveG-ProSeAuthorized/iE-Extensions/FiveGProSeLayer2MHUEtoNetworkRelay, kind: added}
+      - {spec_key: ngap.HandoverRequest, ie: FiveG-ProSeAuthorized/iE-Extensions/FiveGProSeLayer2MHIntermediateUEtoNetworkRelay, kind: added}
+      - {spec_key: ngap.HandoverRequest, ie: FiveG-ProSeAuthorized/iE-Extensions/FiveGProSeLayer2MHRemote, kind: added}
+      - {spec_key: ngap.HandoverRequest, ie: FiveG-ProSeAuthorized/iE-Extensions/FiveGProSeLayer3MHUEtoNetworkRelay, kind: added}
+      - {spec_key: ngap.HandoverRequest, ie: AMF-UE-NGAP-ID2, kind: added}
+      - {spec_key: ngap.HandoverRequest, ie: Target-RAN-Node-ID, kind: added}
+      - {spec_key: ngap.HandoverNotify, ie: UserLocationInformation/userLocationInformationNR/iE-Extensions/AdditionalULI, kind: added}
+      - {spec_key: ngap.HandoverNotify, ie: UserLocationInformation/userLocationInformationNR/iE-Extensions/Aerial-UE-FlightInformationReporting, kind: added}
+      - {spec_key: ngap.PathSwitchRequest, ie: UserLocationInformation/userLocationInformationNR/iE-Extensions/AdditionalULI, kind: added}
+      - {spec_key: ngap.PathSwitchRequest, ie: UserLocationInformation/userLocationInformationNR/iE-Extensions/Aerial-UE-FlightInformationReporting, kind: added}
+      - {spec_key: ngap.PathSwitchRequest, ie: SourceAMF-GUAMI, kind: added}
+      - {spec_key: ngap.PathSwitchRequestAcknowledge, ie: CoreNetworkAssistanceInformationForInactive/iE-Extensions/LPWUSPSAssistanceInformation, kind: added}
+      - {spec_key: ngap.PathSwitchRequestAcknowledge, ie: CoreNetworkAssistanceInformationForInactive/iE-Extensions/FurtherExtendedUEIdentityIndexValue, kind: added}
+      - {spec_key: ngap.PathSwitchRequestAcknowledge, ie: CoreNetworkAssistanceInformationForInactive/iE-Extensions/LPWUSDisableIndication, kind: added}
+      - {spec_key: ngap.PathSwitchRequestAcknowledge, ie: FiveG-ProSeAuthorized/iE-Extensions/FiveGProSeLayer2MHUEtoNetworkRelay, kind: added}
+      - {spec_key: ngap.PathSwitchRequestAcknowledge, ie: FiveG-ProSeAuthorized/iE-Extensions/FiveGProSeLayer2MHIntermediateUEtoNetworkRelay, kind: added}
+      - {spec_key: ngap.PathSwitchRequestAcknowledge, ie: FiveG-ProSeAuthorized/iE-Extensions/FiveGProSeLayer2MHRemote, kind: added}
+      - {spec_key: ngap.PathSwitchRequestAcknowledge, ie: FiveG-ProSeAuthorized/iE-Extensions/FiveGProSeLayer3MHUEtoNetworkRelay, kind: added}
+      - {spec_key: ngap.PathSwitchRequestAcknowledge, ie: AMF-UE-NGAP-ID2, kind: added}
+      - {spec_key: ngap.RRCInactiveTransitionReport, ie: UserLocationInformation/userLocationInformationNR/iE-Extensions/AdditionalULI, kind: added}
+      - {spec_key: ngap.RRCInactiveTransitionReport, ie: UserLocationInformation/userLocationInformationNR/iE-Extensions/Aerial-UE-FlightInformationReporting, kind: added}
+      - {spec_key: ngap.NGSetupRequest, ie: AIoT-Support, kind: added}
+      - {spec_key: ngap.NGSetupRequest, ie: AdditionalULI, kind: added}
+      - {spec_key: ngap.NGSetupResponse, ie: AIOTFIdentifier, kind: added}
+      - {spec_key: ngap.NGSetupResponse, ie: AIOTFName, kind: added}
+      - {spec_key: ngap.PDUSessionResourceModifyResponse, ie: UserLocationInformation/userLocationInformationNR/iE-Extensions/AdditionalULI, kind: added}
+      - {spec_key: ngap.PDUSessionResourceModifyResponse, ie: UserLocationInformation/userLocationInformationNR/iE-Extensions/Aerial-UE-FlightInformationReporting, kind: added}
+      - {spec_key: ngap.UEContextModificationRequest, ie: CoreNetworkAssistanceInformationForInactive/iE-Extensions/LPWUSPSAssistanceInformation, kind: added}
+      - {spec_key: ngap.UEContextModificationRequest, ie: CoreNetworkAssistanceInformationForInactive/iE-Extensions/FurtherExtendedUEIdentityIndexValue, kind: added}
+      - {spec_key: ngap.UEContextModificationRequest, ie: CoreNetworkAssistanceInformationForInactive/iE-Extensions/LPWUSDisableIndication, kind: added}
+      - {spec_key: ngap.UEContextModificationRequest, ie: FiveG-ProSeAuthorized/iE-Extensions/FiveGProSeLayer2MHUEtoNetworkRelay, kind: added}
+      - {spec_key: ngap.UEContextModificationRequest, ie: FiveG-ProSeAuthorized/iE-Extensions/FiveGProSeLayer2MHIntermediateUEtoNetworkRelay, kind: added}
+      - {spec_key: ngap.UEContextModificationRequest, ie: FiveG-ProSeAuthorized/iE-Extensions/FiveGProSeLayer2MHRemote, kind: added}
+      - {spec_key: ngap.UEContextModificationRequest, ie: FiveG-ProSeAuthorized/iE-Extensions/FiveGProSeLayer3MHUEtoNetworkRelay, kind: added}
+      - {spec_key: ngap.UEContextModificationResponse, ie: UserLocationInformation/userLocationInformationNR/iE-Extensions/AdditionalULI, kind: added}
+      - {spec_key: ngap.UEContextModificationResponse, ie: UserLocationInformation/userLocationInformationNR/iE-Extensions/Aerial-UE-FlightInformationReporting, kind: added}
+      - {spec_key: ngap.UEContextResumeRequest, ie: UserLocationInformation/userLocationInformationNR/iE-Extensions/AdditionalULI, kind: added}
+      - {spec_key: ngap.UEContextResumeRequest, ie: UserLocationInformation/userLocationInformationNR/iE-Extensions/Aerial-UE-FlightInformationReporting, kind: added}
+      - {spec_key: ngap.UEContextSuspendRequest, ie: UserLocationInformation/userLocationInformationNR/iE-Extensions/AdditionalULI, kind: added}
+      - {spec_key: ngap.UEContextSuspendRequest, ie: UserLocationInformation/userLocationInformationNR/iE-Extensions/Aerial-UE-FlightInformationReporting, kind: added}
+      - {spec_key: xnap.HandoverRequest, ie: UEContextInfoHORequest/locationReportingInformation/iE-Extensions/AerialUEFlightInformationReportingControl-List, kind: added}
+      - {spec_key: xnap.HandoverRequest, ie: FiveGProSeAuthorized/iE-Extensions/FiveGProSeLayer3MHUEtoNetworkRelay, kind: added}
+      - {spec_key: xnap.HandoverRequest, ie: FiveGProSeAuthorized/iE-Extensions/FiveGProSeLayer2MHUEtoNetworkRelay, kind: added}
+      - {spec_key: xnap.HandoverRequest, ie: FiveGProSeAuthorized/iE-Extensions/FiveGProSeLayer2MHIntermediateUEtoNetworkRelay, kind: added}
+      - {spec_key: xnap.HandoverRequest, ie: FiveGProSeAuthorized/iE-Extensions/FiveGProSeLayer2MHRemote, kind: added}
+      - {spec_key: xnap.HandoverRequest, ie: LTMHandoverInformationRequest, kind: added}
+      - {spec_key: xnap.HandoverRequest, ie: EarlySyncInformationRequest, kind: added}
+      - {spec_key: xnap.HandoverRequest, ie: ContinuousMDT, kind: added}
+      - {spec_key: xnap.HandoverRequest, ie: L3HOLTMInformation, kind: added}
+      - {spec_key: xnap.HandoverRequestAcknowledge, ie: LTMHandoverInformationRequestAcknowledge, kind: added}
+      - {spec_key: xnap.HandoverRequestAcknowledge, ie: EarlySyncInformationResponse, kind: added}
+      - {spec_key: xnap.HandoverRequestAcknowledge, ie: LTMKeptCandidateCellList, kind: added}
+      - {spec_key: xnap.SNStatusTransfer, ie: DRBsSubjectToStatusTransfer-List/DRBsSubjectToStatusTransfer-Item/iE-Extension/PDCPSNGapTransfer-UL, kind: added}
+      - {spec_key: xnap.RetrieveUEContextResponse, ie: UEContextInfoRetrUECtxtResp/iE-Extension/SemipersistentPositioningInformation, kind: added}
+      - {spec_key: xnap.RetrieveUEContextResponse, ie: LocationReportingInformation/iE-Extensions/AerialUEFlightInformationReportingControl-List, kind: added}
+      - {spec_key: xnap.RetrieveUEContextResponse, ie: FiveGProSeAuthorized/iE-Extensions/FiveGProSeLayer3MHUEtoNetworkRelay, kind: added}
+      - {spec_key: xnap.RetrieveUEContextResponse, ie: FiveGProSeAuthorized/iE-Extensions/FiveGProSeLayer2MHUEtoNetworkRelay, kind: added}
+      - {spec_key: xnap.RetrieveUEContextResponse, ie: FiveGProSeAuthorized/iE-Extensions/FiveGProSeLayer2MHIntermediateUEtoNetworkRelay, kind: added}
+      - {spec_key: xnap.RetrieveUEContextResponse, ie: FiveGProSeAuthorized/iE-Extensions/FiveGProSeLayer2MHRemote, kind: added}
+      - {spec_key: xnap.RetrieveUEContextResponse, ie: ContinuousMDT, kind: added}
+      - {spec_key: xnap.RetrieveUEContextFailure, ie: SemipersistentPositioningInformation, kind: added}
+      - {spec_key: xnap.RANPaging, ie: LPWUSPSassistanceInformation, kind: added}
+      - {spec_key: xnap.RANPaging, ie: FurtherExtended-UEIdentityIndexValue, kind: added}
+      - {spec_key: xnap.RANPaging, ie: LP-WUS-Disable-Indication, kind: added}
+  - reason: >-
+      pycrate has an older version of the module. The code of this IE is in
+      both, but only the newer version has the IE in this message.
+    differences:
+      - {spec_key: ngap.InitialUEMessage, ie: GUAMI, kind: added}
+      - {spec_key: ngap.InitialUEMessage, ie: GUAMIType, kind: added}
+  - reason: >-
+      pycrate has an older version of the module. The suffix of the name says
+      that Release 19 added the field.
+    differences:
+      - {spec_key: nr-rrc.RRCSetup, ie: criticalExtensions/rrcSetup/radioBearerConfig/srb6-ToAddMod-r19, kind: added}
+      - {spec_key: nr-rrc.RRCSetup, ie: criticalExtensions/rrcSetup/radioBearerConfig/srb6-ToRelease-r19, kind: added}
+      - {spec_key: nr-rrc.RRCSetup, ie: criticalExtensions/rrcSetup/masterCellGroup/uplinkTxSwitching3Tx-r19, kind: added}
+      - {spec_key: nr-rrc.RRCSetup, ie: criticalExtensions/rrcSetup/masterCellGroup/lowBandCA-Switching-r19, kind: added}
+      - {spec_key: nr-rrc.RRCSetup, ie: criticalExtensions/rrcSetup/masterCellGroup/nonCollocatedTypeMRDC-v1900, kind: added}
+      - {spec_key: nr-rrc.RRCSetup, ie: criticalExtensions/rrcSetup/masterCellGroup/nonCollocatedTypeNR-CA-v1900, kind: added}
+      - {spec_key: nr-rrc.RRCSetup, ie: criticalExtensions/rrcSetup/masterCellGroup/mprReductionExtensionRatio-r19, kind: added}
+      - {spec_key: nr-rrc.RRCReconfiguration, ie: criticalExtensions/rrcReconfiguration/radioBearerConfig/srb6-ToAddMod-r19, kind: added}
+      - {spec_key: nr-rrc.RRCReconfiguration, ie: criticalExtensions/rrcReconfiguration/radioBearerConfig/srb6-ToRelease-r19, kind: added}
+      - {spec_key: nr-rrc.RRCReconfiguration, ie: criticalExtensions/rrcReconfiguration/secondaryCellGroup/uplinkTxSwitching3Tx-r19, kind: added}
+      - {spec_key: nr-rrc.RRCReconfiguration, ie: criticalExtensions/rrcReconfiguration/secondaryCellGroup/lowBandCA-Switching-r19, kind: added}
+      - {spec_key: nr-rrc.RRCReconfiguration, ie: criticalExtensions/rrcReconfiguration/secondaryCellGroup/nonCollocatedTypeMRDC-v1900, kind: added}
+      - {spec_key: nr-rrc.RRCReconfiguration, ie: criticalExtensions/rrcReconfiguration/secondaryCellGroup/nonCollocatedTypeNR-CA-v1900, kind: added}
+      - {spec_key: nr-rrc.RRCReconfiguration, ie: criticalExtensions/rrcReconfiguration/secondaryCellGroup/mprReductionExtensionRatio-r19, kind: added}
+      - {spec_key: nr-rrc.RRCReconfiguration, ie: criticalExtensions/rrcReconfiguration/measConfig/cssf-Config-r19, kind: added}
+      - {spec_key: nr-rrc.RRCReconfiguration, ie: criticalExtensions/rrcReconfiguration/measConfig/fbs-Config-r19, kind: added}
+      - {spec_key: nr-rrc.RRCReconfiguration, ie: criticalExtensions/rrcReconfiguration/measConfig/speedStatePars-r19, kind: added}
+      - {spec_key: nr-rrc.RRCRelease, ie: criticalExtensions/rrcRelease/redirectedCarrierInfo/nr-v1900, kind: added}
+      - {spec_key: nr-rrc.RRCResume, ie: criticalExtensions/rrcResume/radioBearerConfig/srb6-ToAddMod-r19, kind: added}
+      - {spec_key: nr-rrc.RRCResume, ie: criticalExtensions/rrcResume/radioBearerConfig/srb6-ToRelease-r19, kind: added}
+      - {spec_key: nr-rrc.RRCResume, ie: criticalExtensions/rrcResume/masterCellGroup/uplinkTxSwitching3Tx-r19, kind: added}
+      - {spec_key: nr-rrc.RRCResume, ie: criticalExtensions/rrcResume/masterCellGroup/lowBandCA-Switching-r19, kind: added}
+      - {spec_key: nr-rrc.RRCResume, ie: criticalExtensions/rrcResume/masterCellGroup/nonCollocatedTypeMRDC-v1900, kind: added}
+      - {spec_key: nr-rrc.RRCResume, ie: criticalExtensions/rrcResume/masterCellGroup/nonCollocatedTypeNR-CA-v1900, kind: added}
+      - {spec_key: nr-rrc.RRCResume, ie: criticalExtensions/rrcResume/masterCellGroup/mprReductionExtensionRatio-r19, kind: added}
+      - {spec_key: nr-rrc.RRCResume, ie: criticalExtensions/rrcResume/measConfig/cssf-Config-r19, kind: added}
+      - {spec_key: nr-rrc.RRCResume, ie: criticalExtensions/rrcResume/measConfig/fbs-Config-r19, kind: added}
+      - {spec_key: nr-rrc.RRCResume, ie: criticalExtensions/rrcResume/measConfig/speedStatePars-r19, kind: added}

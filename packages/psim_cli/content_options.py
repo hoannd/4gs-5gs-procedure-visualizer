@@ -16,7 +16,6 @@ from psim_core.authoring.usecases.validate_content_use_case import (
     ValidateContentUseCase,
 )
 from psim_core.model.scenario import ScenarioVariant
-from psim_core.model.spec_entry import SpecEntry
 
 ContentDirectory = Annotated[
     Path, typer.Option("--content-dir", help="Directory of the content files.")
@@ -65,5 +64,5 @@ def show_report(report: ContentReport) -> None:
 def describe_content(report: ContentReport) -> str:
     """Return how much content the check covered."""
     variants = len(report.content.list_files(ScenarioVariant))
-    entries = len(report.content.list_files(SpecEntry))
+    entries = len(report.content.map_spec_entries())
     return f"{variants} variants and {entries} Spec Entries"

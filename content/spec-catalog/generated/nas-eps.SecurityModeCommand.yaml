@@ -1,0 +1,25 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: nas-eps.SecurityModeCommand
+protocol: nas-eps
+name: Security mode command
+release: Rel-19
+direction: network to UE
+source: {doc: TS 24.301, version: 19.8.0, clause: 8.2.20, kind: ie_table, file: docs/24301-j80.docx}
+ies:
+  - {id: Protocol-discriminator, name: Protocol discriminator, presence: M, type: Protocol discriminator, ref: '9.2', attrs: {format: V, length: 1/2}}
+  - {id: Security-header-type, name: Security header type, presence: M, type: Security header type, ref: 9.3.1, attrs: {format: V, length: 1/2}}
+  - {id: Security-mode-command-message-identity, name: Security mode command message identity, presence: M, type: Message type, ref: '9.8', attrs: {format: V, length: '1'}}
+  - {id: Selected-NAS-security-algorithms, name: Selected NAS security algorithms, presence: M, type: NAS security algorithms, ref: 9.9.3.23, attrs: {format: V, length: '1'}}
+  - {id: NAS-key-set-identifier, name: NAS key set identifier, presence: M, type: NAS key set identifier, ref: 9.9.3.21, attrs: {format: V, length: 1/2}}
+  - {id: Spare-half-octet, name: Spare half octet, presence: M, type: Spare half octet, ref: 9.9.2.9, attrs: {format: V, length: 1/2}}
+  - {id: Replayed-UE-security-capabilities, name: Replayed UE security capabilities, presence: M, type: UE security capability, ref: 9.9.3.36, attrs: {format: LV, length: 3-6}}
+  - {id: IMEISV-request, name: IMEISV request, presence: O, type: IMEISV request, ref: 9.9.3.18, attrs: {iei: C-, format: TV, length: '1'}}
+  - {id: Replayed-nonceUE, name: Replayed nonceUE, presence: O, type: Nonce, ref: 9.9.3.25, attrs: {iei: '55', format: TV, length: '5'}}
+  - {id: NonceMME, name: NonceMME, presence: O, type: Nonce, ref: 9.9.3.25, attrs: {iei: '56', format: TV, length: '5'}}
+  - {id: HashMME, name: HashMME, presence: O, type: HashMME, ref: 9.9.3.50, attrs: {iei: 4F, format: TLV, length: '10'}}
+  - {id: Replayed-UE-additional-security-capability, name: Replayed UE additional security capability, presence: O, type: UE additional security capability, ref: 9.9.3.53, attrs: {iei: 6F, format: TLV, length: '6'}}
+  - {id: UE-radio-capability-ID-request, name: UE radio capability ID request, presence: O, type: UE radio capability ID request, ref: 9.9.3.59, attrs: {iei: '37', format: TLV, length: '3'}}
+  - {id: UE-coarse-location-information-request, name: UE coarse location information request, presence: O, type: UE information request, ref: 9.9.3.71, attrs: {iei: D-, format: TV, length: '1'}}
+generated: {tool_rev: nas-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

@@ -1,0 +1,268 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://psim.example/schemas/spec-generation-1.json",
+  "$defs": {
+    "asn1_yaml": {
+      "additionalProperties": false,
+      "description": "The file `content/spec-catalog/generators/asn1.yaml`.",
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "documents": {
+          "items": {
+            "$ref": "#/$defs/ASN1Document"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "documents"
+      ],
+      "title": "ASN1Catalog",
+      "type": "object"
+    },
+    "ASN1Document": {
+      "additionalProperties": false,
+      "description": "One document with ASN.1 modules, and the messages to take from it.",
+      "properties": {
+        "doc": {
+          "pattern": "^TS [0-9]{2}\\.[0-9]{3}$",
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "protocol": {
+          "type": "string"
+        },
+        "module": {
+          "type": "string"
+        },
+        "codes": {
+          "type": "string"
+        },
+        "reference": {
+          "type": "string"
+        },
+        "message_clause": {
+          "pattern": "^[0-9A-Z]+(\\.[0-9]+)*$",
+          "type": "string"
+        },
+        "ie_clause": {
+          "pattern": "^[0-9A-Z]+(\\.[0-9]+)*$",
+          "type": "string"
+        },
+        "messages": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "doc",
+        "file",
+        "text",
+        "protocol",
+        "module",
+        "reference",
+        "message_clause",
+        "ie_clause",
+        "messages"
+      ],
+      "title": "ASN1Document",
+      "type": "object"
+    },
+    "DifferenceKind": {
+      "description": "What differs between the spec and the second source.",
+      "enum": [
+        "added",
+        "removed",
+        "presence",
+        "type",
+        "code"
+      ],
+      "title": "DifferenceKind",
+      "type": "string"
+    },
+    "ExplainedDifferences": {
+      "additionalProperties": false,
+      "description": "One reason, and all the differences that have it.",
+      "properties": {
+        "reason": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "differences": {
+          "items": {
+            "$ref": "#/$defs/SpecDifference"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "reason",
+        "differences"
+      ],
+      "title": "ExplainedDifferences",
+      "type": "object"
+    },
+    "layer3_yaml": {
+      "additionalProperties": false,
+      "description": "The file `content/spec-catalog/generators/layer3.yaml`.",
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "documents": {
+          "items": {
+            "$ref": "#/$defs/Layer3Document"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "documents"
+      ],
+      "title": "Layer3Catalog",
+      "type": "object"
+    },
+    "Layer3Document": {
+      "additionalProperties": false,
+      "description": "One document with the message content tables of layer 3 (TS 24.007).",
+      "properties": {
+        "doc": {
+          "pattern": "^TS [0-9]{2}\\.[0-9]{3}$",
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        },
+        "protocol": {
+          "type": "string"
+        },
+        "messages": {
+          "items": {
+            "$ref": "#/$defs/TableMessage"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "doc",
+        "file",
+        "protocol",
+        "messages"
+      ],
+      "title": "Layer3Document",
+      "type": "object"
+    },
+    "SpecDifference": {
+      "additionalProperties": false,
+      "description": "One place where a generated entry and the second source differ.\n\n`ie` is the path of IDs from the message to the IE. It is empty for the\nmessage itself. `spec` and `reference` are the two values.",
+      "properties": {
+        "spec_key": {
+          "pattern": "^[a-z0-9-]+\\.[A-Za-z0-9_.]+$",
+          "type": "string"
+        },
+        "ie": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/DifferenceKind"
+        },
+        "spec": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reference": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "spec_key",
+        "ie",
+        "kind"
+      ],
+      "title": "SpecDifference",
+      "type": "object"
+    },
+    "differences_yaml": {
+      "additionalProperties": false,
+      "description": "A file `content/spec-catalog/differences/<generator>.yaml`.",
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "reference": {
+          "type": "string"
+        },
+        "explained": {
+          "items": {
+            "$ref": "#/$defs/ExplainedDifferences"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "reference",
+        "explained"
+      ],
+      "title": "SpecDifferences",
+      "type": "object"
+    },
+    "TableMessage": {
+      "additionalProperties": false,
+      "description": "One message, and the clause that has its table of IEs.",
+      "properties": {
+        "spec_key": {
+          "pattern": "^[a-z0-9-]+\\.[A-Za-z0-9_.]+$",
+          "type": "string"
+        },
+        "clause": {
+          "pattern": "^[0-9A-Z]+(\\.[0-9]+)*$",
+          "type": "string"
+        },
+        "reference": {
+          "pattern": "^\\w+\\.\\w+$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "spec_key",
+        "clause",
+        "reference"
+      ],
+      "title": "TableMessage",
+      "type": "object"
+    }
+  }
+}

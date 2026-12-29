@@ -1311,6 +1311,7 @@ dev = [
     { name = "mypy" },
     { name = "pip-audit" },
     { name = "pre-commit" },
+    { name = "pycrate" },
     { name = "pytest" },
     { name = "ruamel-yaml" },
     { name = "ruff" },
@@ -1336,6 +1337,7 @@ dev = [
     { name = "mypy", specifier = "==2.5.0" },
     { name = "pip-audit", specifier = "==2.10.1" },
     { name = "pre-commit", specifier = "==4.7.0" },
+    { name = "pycrate", specifier = "==0.8.1" },
     { name = "pytest", specifier = "==9.2.0" },
     { name = "ruamel-yaml", specifier = "==0.19.1" },
     { name = "ruff", specifier = "==0.17.8" },
@@ -1423,6 +1425,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/cb/27/eeb9f307bf07060f3d9f9aa0fb8c15b01bdfded0a941e4b2719c7f94cacd/pycparser-3.12.tar.gz", hash = "sha256:f03387877eab82ce01bbdfd0ba7252ee55a90b1c708d5129e2ce915475cf1db6", size = 158785, upload-time = "2026-10-22T13:40:03.56Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/b6/ae/315bbeee126a769cbde43cf4908acb4b40408d8bf8bbf334dd7368d8dadf/pycparser-3.12-py3-none-any.whl", hash = "sha256:a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e", size = 62600, upload-time = "2026-10-22T13:40:02.021Z" },
+]
+
+[[package]]
+name = "pycrate"
+version = "0.8.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/5a/c0/5645340d67be6dce6270418986699f14e24d563865077975b0c2262ebc1a/pycrate-0.8.1.tar.gz", hash = "sha256:a408c942d219c646a5a81073b8036f48a81c4540dd1f25fda2f8bbde0607db98", size = 12499789, upload-time = "2026-05-11T21:23:07.951Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a3/20/b5f0f29092bad8deec594462306e556f30eb0b785ca4c5f7b35d999b0773/pycrate-0.8.1-py2.py3-none-any.whl", hash = "sha256:65c4dd48d93248a0a4aa2fc78bab10ea64087c6382827035fae9f8bba343db53", size = 13374436, upload-time = "2026-05-11T21:23:04.822Z" },
 ]
 
 [[package]]

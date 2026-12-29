@@ -56,7 +56,7 @@ from psim_core.test.fake_message_records_adapter import (
 from psim_core.test.fake_probe_frames_adapter import FakeProbeFramesAdapter
 from psim_core.test.fake_time_adapter import FakeTimeAdapter
 from psim_core.test.pipeline_samples import INPUTS
-from psim_core.test.probe_samples import RULES, build_frame
+from psim_core.test.probe_samples import NODE_RULES, RULES, build_frame
 from psim_core.test.reproducibility import list_differences, list_files
 from psim_core.test.signalling_samples import build_release, build_topology
 
@@ -101,6 +101,7 @@ def _run_stages(data_dir: Path, uploads: list[Path], day: int) -> str:
         traces,
         artifacts,
         RULES,
+        NODE_RULES,
         INPUTS.tools.wireshark,
     ).execute(trace_id)
     manifest_id = (
@@ -166,6 +167,7 @@ def test_given_same_inputs_when_run_twice_then_files_are_equal(
         same_time = {"approved_at": right.approved_at}
         assert left.model_copy(update=same_time) == right
     (probe,) = (evidence / "probe").iterdir()
+    (draft,) = (probe / "topology").iterdir()
     directory = get_manifest_directory(trace_id, manifest_id)
     messages = [f"messages/{key}.json" for key in (*BOUND_KEYS, OUTER)]
     (correlation,) = (first / directory / "correlate").iterdir()
@@ -176,6 +178,8 @@ def test_given_same_inputs_when_run_twice_then_files_are_equal(
         f"vault/{trace_id}/original/b.pcap",
         f"evidence/{trace_id}/ingest-report.json",
         f"evidence/{trace_id}/probe/{probe.name}/probe-report.json",
+        f"evidence/{trace_id}/probe/{probe.name}/topology/{draft.name}"
+        "/topology-draft.json",
         f"vault/{trace_id}/derived/{manifest_id}.pcapng",
         f"{directory}/manifest.json",
         f"{directory}/topology.json",

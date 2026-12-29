@@ -1,0 +1,17 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: nas-5gs.AuthenticationResponse
+protocol: nas-5gs
+name: Authentication response
+release: Rel-19
+direction: UE to network
+source: {doc: TS 24.501, version: 19.9.0, clause: 8.2.2, kind: ie_table, file: docs/24501-j90.docx}
+ies:
+  - {id: Extended-protocol-discriminator, name: Extended protocol discriminator, presence: M, type: Extended protocol discriminator, ref: '9.2', attrs: {format: V, length: '1'}}
+  - {id: Security-header-type, name: Security header type, presence: M, type: Security header type, ref: '9.3', attrs: {format: V, length: 1/2}}
+  - {id: Spare-half-octet, name: Spare half octet, presence: M, type: Spare half octet, ref: '9.5', attrs: {format: V, length: 1/2}}
+  - {id: Authentication-response-message-identity, name: Authentication response message identity, presence: M, type: Message type, ref: '9.7', attrs: {format: V, length: '1'}}
+  - {id: Authentication-response-parameter, name: Authentication response parameter, presence: O, type: Authentication response parameter, ref: 9.11.3.17, attrs: {iei: 2D, format: TLV, length: '18'}}
+  - {id: EAP-message, name: EAP message, presence: O, type: EAP message, ref: 9.11.2.2, attrs: {iei: '78', format: TLV-E, length: 7-1503}}
+generated: {tool_rev: nas-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

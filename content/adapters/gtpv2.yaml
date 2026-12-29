@@ -60,6 +60,8 @@ ids:
       "19": forwarding_dl_enb
       "20": forwarding_ul_enb
       "23": forwarding_sgw
+  # A request has the address 0.0.0.0 when the P-GW must choose one.
+  ue_ip: {field: gtpv2.pdn_addr_and_prefix.ipv4, omit: ["0.0.0.0"]}
 txn: [gtpv2.seq]
 cause:
   fields: [gtpv2.cause]

@@ -16,6 +16,7 @@ class FakeProbeFramesAdapter:
         self,
         trace: Path,
         rules: ProbeRules,  # noqa: ARG002 - the frames have its fields
+        more_fields: Sequence[str] = (),  # noqa: ARG002 - the same
     ) -> Iterator[ProbeFrame]:
         self.calls.append(trace)
         yield from self.frames

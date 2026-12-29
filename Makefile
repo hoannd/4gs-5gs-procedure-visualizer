@@ -225,6 +225,13 @@ spec-asn1: ## Write the ASN.1 modules from the 3GPP documents on this machine
 	  --sources content/spec-catalog/sources.yaml \
 	  --spec-dir "$(PSIM_SPEC_DIR)"
 
+# The result is in Git, because the CI has no 3GPP files.
+.PHONY: spec-generate
+spec-generate: ## Write the generated Spec Entries from the 3GPP files on this machine
+	PYTHONPATH=tools/spec-check $(UV_RUN) \
+	  python tools/spec-catalog/generate_spec_entries.py \
+	  --content-dir content --spec-dir "$(PSIM_SPEC_DIR)"
+
 .PHONY: scan-deps
 scan-deps: ## Look for known faults in the locked packages
 	uv sync --quiet --locked

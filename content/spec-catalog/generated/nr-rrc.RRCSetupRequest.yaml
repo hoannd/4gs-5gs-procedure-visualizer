@@ -1,0 +1,24 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: nr-rrc.RRCSetupRequest
+protocol: nr-rrc
+name: RRCSetupRequest
+release: Rel-19
+direction: UE to Network
+source: {doc: TS 38.331, version: 19.5.0, clause: 6.2.2, kind: asn1, file: asn1/38331-j50.asn}
+ies:
+  - id: rrcSetupRequest
+    name: rrcSetupRequest
+    presence: M
+    type: RRCSetupRequest-IEs
+    children:
+      - id: ue-Identity
+        name: ue-Identity
+        presence: M
+        type: InitialUE-Identity
+        children:
+          - {id: ng-5G-S-TMSI-Part1, name: ng-5G-S-TMSI-Part1, presence: C, type: BIT STRING, condition: CHOICE in InitialUE-Identity}
+          - {id: randomValue, name: randomValue, presence: C, type: BIT STRING, condition: CHOICE in InitialUE-Identity}
+      - {id: establishmentCause, name: establishmentCause, presence: M, type: EstablishmentCause}
+generated: {tool_rev: asn1-1 pycrate-0.8.1, at: '2026-12-29T00:00:00Z', reviewed: false}

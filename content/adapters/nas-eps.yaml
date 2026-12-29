@@ -55,6 +55,7 @@ ids:
   # 0 means that the network has not given a bearer.
   bearer_id: {field: nas-eps.bearer_id, omit: ["0"]}
   linked_bearer_id: nas-eps.esm.linked_bearer_id
+  ue_ip: nas-eps.esm.pdn_ipv4
 txn: [nas-eps.esm.proc_trans_id]
 cause:
   fields: [nas-eps.emm.cause, nas-eps.esm.cause]

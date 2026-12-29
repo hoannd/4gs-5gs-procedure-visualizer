@@ -1,0 +1,560 @@
+# Checklist of the trace, for the tests of the pipeline. See docs/test/TST-PSIM-005.
+# After a change, set status to draft again, until a person confirms the new
+# content.
+schema_version: 1
+trace: lab-5g-multi.pcapng
+status: draft
+prepared_by: Author Agent (Claude)
+confirmed_by: null
+confirmed_on: null
+frames: 1525
+# "several": frames with two or more PDUs, and their number.
+protocols:
+  ngap:
+    count_field: ngap.procedureCode
+    frames: 40
+    pdus: 48
+    several: {"621": 2, "915": 7, "1145": 2}
+  pfcp:
+    count_field: pfcp.msg_type
+    frames: 49
+    pdus: 49
+    several: {}
+  http2:
+    count_field: http2.type
+    frames: 756
+    pdus: 952
+    several:
+      {
+        "4": 2, "6": 2, "14": 2, "16": 2, "31": 2, "52": 2, "76": 2,
+        "78": 2, "89": 2, "90": 2, "119": 2, "121": 2, "131": 2, "132": 2,
+        "133": 2, "134": 2, "135": 2, "136": 2, "137": 2, "143": 2, "145": 2,
+        "150": 2, "152": 2, "157": 2, "159": 2, "201": 3, "203": 2, "208": 3,
+        "212": 2, "214": 3, "216": 2, "230": 2, "231": 3, "233": 2, "266": 2,
+        "268": 2, "270": 2, "272": 2, "274": 2, "279": 2, "281": 2, "283": 2,
+        "286": 2, "287": 2, "321": 2, "358": 2, "360": 2, "397": 2, "399": 2,
+        "401": 2, "403": 2, "461": 2, "547": 2, "550": 2, "553": 2, "556": 2,
+        "562": 2, "564": 2, "567": 2, "572": 2, "579": 2, "581": 2, "592": 3,
+        "594": 2, "602": 3, "622": 2, "623": 2, "625": 2, "632": 2, "655": 2,
+        "656": 2, "657": 2, "660": 2, "662": 2, "664": 2, "677": 2, "679": 2,
+        "680": 2, "710": 3, "712": 2, "718": 2, "719": 2, "721": 2, "741": 2,
+        "750": 2, "793": 2, "794": 2, "814": 2, "816": 2, "820": 2, "822": 2,
+        "836": 2, "840": 2, "884": 2, "888": 2, "930": 3, "932": 2, "941": 3,
+        "947": 2, "965": 3, "967": 2, "971": 2, "978": 2, "995": 3, "997": 2,
+        "1002": 2, "1024": 2, "1030": 2, "1040": 2, "1042": 2, "1044": 2, "1046": 2,
+        "1073": 2, "1101": 3, "1103": 2, "1105": 3, "1107": 2, "1124": 2, "1131": 2,
+        "1135": 2, "1136": 2, "1146": 2, "1148": 2, "1154": 2, "1155": 2, "1156": 2,
+        "1161": 2, "1176": 2, "1179": 2, "1182": 2, "1185": 2, "1188": 2, "1189": 2,
+        "1194": 2, "1197": 2, "1214": 2, "1217": 2, "1220": 2, "1223": 2, "1228": 2,
+        "1231": 2, "1232": 2, "1237": 2, "1258": 2, "1261": 2, "1264": 2, "1269": 2,
+        "1274": 2, "1275": 2, "1280": 2, "1283": 2, "1289": 2, "1322": 2, "1325": 2,
+        "1328": 2, "1331": 2, "1337": 2, "1340": 2, "1343": 2, "1346": 2, "1352": 2,
+        "1359": 2, "1395": 2, "1398": 2, "1401": 2, "1404": 2, "1410": 2, "1413": 2,
+        "1416": 2, "1419": 2, "1425": 2, "1429": 2, "1449": 2, "1450": 2, "1456": 2,
+        "1490": 2, "1495": 2, "1498": 2, "1501": 2, "1506": 2, "1509": 2, "1512": 2,
+        "1515": 2
+      }
+# "step" is the step in SAD-PSIM-001, chapter D.4. A name before the step is the
+# name of the screen. The list has the order of the steps.
+procedures:
+  - variant: 5g/1a
+    ue: UE 1
+    messages:
+      - step: security/s2
+        frame: 575
+        from: UE 1
+        to: AMF
+        message: Registration Request
+        fields:
+          nas-5gs.mm.message_type: ["0x41"]
+          nas-5gs.mm.type_id: ["1"]
+          nas-5gs.mm.5gs_reg_type: ["1"]
+      - step: security/s3
+        frame: 575
+        from: gNB
+        to: AMF
+        message: Initial UE Message
+        fields:
+          ngap.procedureCode: ["15"]
+          ngap.NGAP_PDU: ["0"]
+          ngap.RAN_UE_NGAP_ID: ["1"]
+      - step: security/s8
+        frame: 620
+        from: AMF
+        to: UE 1
+        message: Authentication Request
+        fields:
+          nas-5gs.mm.message_type: ["0x56"]
+      - step: security/s9
+        frame: 653
+        from: UE 1
+        to: AMF
+        message: Authentication Response
+        fields:
+          nas-5gs.mm.message_type: ["0x57"]
+      - step: security/s11
+        frame: 675
+        from: AMF
+        to: UE 1
+        message: Security Mode Command
+        fields:
+          nas-5gs.mm.message_type: ["0x5d"]
+          nas-5gs.mm.nas_sec_algo_enc: ["0"]
+          nas-5gs.mm.nas_sec_algo_ip: ["2"]
+      - step: security/s12
+        frame: 695
+        from: UE 1
+        to: AMF
+        message: Security Mode Complete
+        fields:
+          nas-5gs.mm.message_type: ["0x5e", "0x41"]
+      - step: registration/s6
+        frame: 905
+        from: AMF
+        to: gNB
+        message: Initial Context Setup Request
+        fields:
+          ngap.procedureCode: ["14"]
+          ngap.NGAP_PDU: ["0"]
+          ngap.AMF_UE_NGAP_ID: ["1"]
+          ngap.RAN_UE_NGAP_ID: ["1"]
+      - step: registration/s7
+        frame: 905
+        from: AMF
+        to: UE 1
+        message: Registration Accept
+        fields:
+          nas-5gs.mm.message_type: ["0x42"]
+      - step: registration/s9
+        frame: 913
+        from: gNB
+        to: AMF
+        message: Initial Context Setup Response
+        fields:
+          ngap.procedureCode: ["14"]
+          ngap.NGAP_PDU: ["1"]
+          ngap.AMF_UE_NGAP_ID: ["1"]
+          ngap.RAN_UE_NGAP_ID: ["1"]
+      - step: registration/s10
+        frame: 915
+        from: UE 1
+        to: AMF
+        message: Registration Complete
+        fields:
+          nas-5gs.mm.message_type: ["0x43", "0x43", "0x43", "0x67", "0x67", "0x67"]
+  - variant: 5g/1a
+    ue: UE 2
+    messages:
+      - step: security/s2
+        frame: 621
+        from: UE 2
+        to: AMF
+        message: Registration Request
+        fields:
+          nas-5gs.mm.message_type: ["0x41", "0x41"]
+          nas-5gs.mm.type_id: ["1", "1"]
+          nas-5gs.mm.5gs_reg_type: ["1", "1"]
+      - step: security/s3
+        frame: 621
+        from: gNB
+        to: AMF
+        message: Initial UE Message
+        fields:
+          ngap.procedureCode: ["15", "15"]
+          ngap.NGAP_PDU: ["0", "0"]
+          ngap.RAN_UE_NGAP_ID: ["2", "3"]
+      - step: security/s8
+        frame: 654
+        from: AMF
+        to: UE 2
+        message: Authentication Request
+        fields:
+          nas-5gs.mm.message_type: ["0x56"]
+      - step: security/s9
+        frame: 676
+        from: UE 2
+        to: AMF
+        message: Authentication Response
+        fields:
+          nas-5gs.mm.message_type: ["0x57"]
+      - step: security/s11
+        frame: 714
+        from: AMF
+        to: UE 2
+        message: Security Mode Command
+        fields:
+          nas-5gs.mm.message_type: ["0x5d"]
+          nas-5gs.mm.nas_sec_algo_enc: ["0"]
+          nas-5gs.mm.nas_sec_algo_ip: ["2"]
+      - step: security/s12
+        frame: 740
+        from: UE 2
+        to: AMF
+        message: Security Mode Complete
+        fields:
+          nas-5gs.mm.message_type: ["0x5e", "0x41"]
+      - step: registration/s6
+        frame: 912
+        from: AMF
+        to: gNB
+        message: Initial Context Setup Request
+        fields:
+          ngap.procedureCode: ["14"]
+          ngap.NGAP_PDU: ["0"]
+          ngap.AMF_UE_NGAP_ID: ["3"]
+          ngap.RAN_UE_NGAP_ID: ["3"]
+      - step: registration/s7
+        frame: 912
+        from: AMF
+        to: UE 2
+        message: Registration Accept
+        fields:
+          nas-5gs.mm.message_type: ["0x42"]
+      - step: registration/s9
+        frame: 915
+        from: gNB
+        to: AMF
+        message: Initial Context Setup Response
+        fields:
+          ngap.procedureCode: ["14", "46", "46", "46", "46", "46", "46"]
+          ngap.NGAP_PDU: ["1", "0", "0", "0", "0", "0", "0"]
+          ngap.AMF_UE_NGAP_ID: ["3", "2", "1", "3", "3", "2", "1"]
+          ngap.RAN_UE_NGAP_ID: ["3", "2", "1", "3", "3", "2", "1"]
+      - step: registration/s10
+        frame: 915
+        from: UE 2
+        to: AMF
+        message: Registration Complete
+        fields:
+          nas-5gs.mm.message_type: ["0x43", "0x43", "0x43", "0x67", "0x67", "0x67"]
+  - variant: 5g/1a
+    ue: UE 3
+    messages:
+      - step: security/s2
+        frame: 621
+        from: UE 3
+        to: AMF
+        message: Registration Request
+        fields:
+          nas-5gs.mm.message_type: ["0x41", "0x41"]
+          nas-5gs.mm.type_id: ["1", "1"]
+          nas-5gs.mm.5gs_reg_type: ["1", "1"]
+      - step: security/s3
+        frame: 621
+        from: gNB
+        to: AMF
+        message: Initial UE Message
+        fields:
+          ngap.procedureCode: ["15", "15"]
+          ngap.NGAP_PDU: ["0", "0"]
+          ngap.RAN_UE_NGAP_ID: ["2", "3"]
+      - step: security/s8
+        frame: 652
+        from: AMF
+        to: UE 3
+        message: Authentication Request
+        fields:
+          nas-5gs.mm.message_type: ["0x56"]
+      - step: security/s9
+        frame: 659
+        from: UE 3
+        to: AMF
+        message: Authentication Response
+        fields:
+          nas-5gs.mm.message_type: ["0x57"]
+      - step: security/s11
+        frame: 696
+        from: AMF
+        to: UE 3
+        message: Security Mode Command
+        fields:
+          nas-5gs.mm.message_type: ["0x5d"]
+          nas-5gs.mm.nas_sec_algo_enc: ["0"]
+          nas-5gs.mm.nas_sec_algo_ip: ["2"]
+      - step: security/s12
+        frame: 717
+        from: UE 3
+        to: AMF
+        message: Security Mode Complete
+        fields:
+          nas-5gs.mm.message_type: ["0x5e", "0x41"]
+      - step: registration/s6
+        frame: 904
+        from: AMF
+        to: gNB
+        message: Initial Context Setup Request
+        fields:
+          ngap.procedureCode: ["14"]
+          ngap.NGAP_PDU: ["0"]
+          ngap.AMF_UE_NGAP_ID: ["2"]
+          ngap.RAN_UE_NGAP_ID: ["2"]
+      - step: registration/s7
+        frame: 904
+        from: AMF
+        to: UE 3
+        message: Registration Accept
+        fields:
+          nas-5gs.mm.message_type: ["0x42"]
+      - step: registration/s9
+        frame: 911
+        from: gNB
+        to: AMF
+        message: Initial Context Setup Response
+        fields:
+          ngap.procedureCode: ["14"]
+          ngap.NGAP_PDU: ["1"]
+          ngap.AMF_UE_NGAP_ID: ["2"]
+          ngap.RAN_UE_NGAP_ID: ["2"]
+      - step: registration/s10
+        frame: 915
+        from: UE 3
+        to: AMF
+        message: Registration Complete
+        fields:
+          nas-5gs.mm.message_type: ["0x43", "0x43", "0x43", "0x67", "0x67", "0x67"]
+  - variant: 5g/1b
+    ue: UE 1
+    messages:
+      - step: s1
+        frame: 915
+        from: UE 1
+        to: AMF
+        message: PDU Session Establishment Request
+        fields:
+          nas-5gs.sm.message_type: ["0xc1", "0xc1", "0xc1"]
+          nas-5gs.pdu_session_id: ["1", "1", "1", "1", "1", "1"]
+      - step: s11
+        frame: 1111
+        from: AMF
+        to: gNB
+        message: PDU Session Resource Setup Request
+        fields:
+          ngap.procedureCode: ["29"]
+          ngap.NGAP_PDU: ["0"]
+          ngap.AMF_UE_NGAP_ID: ["1"]
+          ngap.RAN_UE_NGAP_ID: ["1"]
+          ngap.pDUSessionID: ["1"]
+      - step: s12
+        frame: 1111
+        from: AMF
+        to: UE 1
+        message: PDU Session Establishment Accept
+        fields:
+          nas-5gs.sm.message_type: ["0xc2"]
+          nas-5gs.pdu_session_id: ["1", "1"]
+      - step: s14
+        frame: 1130
+        from: gNB
+        to: AMF
+        message: PDU Session Resource Setup Response
+        fields:
+          ngap.procedureCode: ["29"]
+          ngap.NGAP_PDU: ["1"]
+          ngap.AMF_UE_NGAP_ID: ["1"]
+          ngap.RAN_UE_NGAP_ID: ["1"]
+          ngap.pDUSessionID: ["1"]
+  - variant: 5g/1b
+    ue: UE 2
+    messages:
+      - step: s1
+        frame: 915
+        from: UE 2
+        to: AMF
+        message: PDU Session Establishment Request
+        fields:
+          nas-5gs.sm.message_type: ["0xc1", "0xc1", "0xc1"]
+          nas-5gs.pdu_session_id: ["1", "1", "1", "1", "1", "1"]
+      - step: s11
+        frame: 1118
+        from: AMF
+        to: gNB
+        message: PDU Session Resource Setup Request
+        fields:
+          ngap.procedureCode: ["29"]
+          ngap.NGAP_PDU: ["0"]
+          ngap.AMF_UE_NGAP_ID: ["3"]
+          ngap.RAN_UE_NGAP_ID: ["3"]
+          ngap.pDUSessionID: ["1"]
+      - step: s12
+        frame: 1118
+        from: AMF
+        to: UE 2
+        message: PDU Session Establishment Accept
+        fields:
+          nas-5gs.sm.message_type: ["0xc2"]
+          nas-5gs.pdu_session_id: ["1", "1"]
+      - step: s14
+        frame: 1145
+        from: gNB
+        to: AMF
+        message: PDU Session Resource Setup Response
+        fields:
+          ngap.procedureCode: ["29", "29"]
+          ngap.NGAP_PDU: ["1", "1"]
+          ngap.AMF_UE_NGAP_ID: ["3", "2"]
+          ngap.RAN_UE_NGAP_ID: ["3", "2"]
+          ngap.pDUSessionID: ["1", "1"]
+  - variant: 5g/1b
+    ue: UE 3
+    messages:
+      - step: s1
+        frame: 915
+        from: UE 3
+        to: AMF
+        message: PDU Session Establishment Request
+        fields:
+          nas-5gs.sm.message_type: ["0xc1", "0xc1", "0xc1"]
+          nas-5gs.pdu_session_id: ["1", "1", "1", "1", "1", "1"]
+      - step: s11
+        frame: 1127
+        from: AMF
+        to: gNB
+        message: PDU Session Resource Setup Request
+        fields:
+          ngap.procedureCode: ["29"]
+          ngap.NGAP_PDU: ["0"]
+          ngap.AMF_UE_NGAP_ID: ["2"]
+          ngap.RAN_UE_NGAP_ID: ["2"]
+          ngap.pDUSessionID: ["1"]
+      - step: s12
+        frame: 1127
+        from: AMF
+        to: UE 3
+        message: PDU Session Establishment Accept
+        fields:
+          nas-5gs.sm.message_type: ["0xc2"]
+          nas-5gs.pdu_session_id: ["1", "1"]
+      - step: s14
+        frame: 1145
+        from: gNB
+        to: AMF
+        message: PDU Session Resource Setup Response
+        fields:
+          ngap.procedureCode: ["29", "29"]
+          ngap.NGAP_PDU: ["1", "1"]
+          ngap.AMF_UE_NGAP_ID: ["3", "2"]
+          ngap.RAN_UE_NGAP_ID: ["3", "2"]
+          ngap.pDUSessionID: ["1", "1"]
+  - variant: 5g/3a
+    ue: UE 2
+    messages:
+      - step: s2
+        frame: 1288
+        from: gNB
+        to: AMF
+        message: UE Context Release Request
+        fields:
+          ngap.procedureCode: ["42"]
+          ngap.NGAP_PDU: ["0"]
+          ngap.AMF_UE_NGAP_ID: ["3"]
+          ngap.RAN_UE_NGAP_ID: ["3"]
+          ngap.pDUSessionID: ["1"]
+          ngap.radioNetwork: ["20"]
+      - step: s8
+        frame: 1297
+        from: AMF
+        to: gNB
+        message: UE Context Release Command
+        fields:
+          ngap.procedureCode: ["41"]
+          ngap.NGAP_PDU: ["0"]
+          ngap.AMF_UE_NGAP_ID: ["3"]
+          ngap.RAN_UE_NGAP_ID: ["3"]
+          ngap.radioNetwork: ["20"]
+      - step: s10
+        frame: 1298
+        from: gNB
+        to: AMF
+        message: UE Context Release Complete
+        fields:
+          ngap.procedureCode: ["41"]
+          ngap.NGAP_PDU: ["1"]
+          ngap.AMF_UE_NGAP_ID: ["3"]
+          ngap.RAN_UE_NGAP_ID: ["3"]
+  - variant: 5g/4a
+    ue: UE 2
+    messages:
+      - step: s3
+        frame: 1351
+        from: UE 2
+        to: AMF
+        message: Service Request
+        fields:
+          nas-5gs.mm.message_type: ["0x4c", "0x4c"]
+      - step: s4
+        frame: 1351
+        from: gNB
+        to: AMF
+        message: Initial UE Message
+        fields:
+          ngap.procedureCode: ["15"]
+          ngap.NGAP_PDU: ["0"]
+          ngap.RAN_UE_NGAP_ID: ["4"]
+      - step: s7
+        frame: 1357
+        from: AMF
+        to: gNB
+        message: Initial Context Setup Request
+        fields:
+          ngap.procedureCode: ["14"]
+          ngap.NGAP_PDU: ["0"]
+          ngap.AMF_UE_NGAP_ID: ["4"]
+          ngap.RAN_UE_NGAP_ID: ["4"]
+          ngap.pDUSessionID: ["1"]
+      - step: s8
+        frame: 1357
+        from: AMF
+        to: UE 2
+        message: Service Accept
+        fields:
+          nas-5gs.mm.message_type: ["0x4e"]
+      - step: s10
+        frame: 1358
+        from: gNB
+        to: AMF
+        message: Initial Context Setup Response
+        fields:
+          ngap.procedureCode: ["14"]
+          ngap.NGAP_PDU: ["1"]
+          ngap.AMF_UE_NGAP_ID: ["4"]
+          ngap.RAN_UE_NGAP_ID: ["4"]
+          ngap.pDUSessionID: ["1"]
+  - variant: 5g/2a
+    ue: UE 3
+    messages:
+      - step: s1
+        frame: 1424
+        from: UE 3
+        to: AMF
+        message: Deregistration Request
+        fields:
+          nas-5gs.mm.message_type: ["0x45"]
+          nas-5gs.mm.switch_off: ["False"]
+      - step: s8
+        frame: 1465
+        from: AMF
+        to: UE 3
+        message: Deregistration Accept
+        fields:
+          nas-5gs.mm.message_type: ["0x46"]
+      - step: s9
+        frame: 1466
+        from: AMF
+        to: gNB
+        message: UE Context Release Command
+        fields:
+          ngap.procedureCode: ["41"]
+          ngap.NGAP_PDU: ["0"]
+          ngap.AMF_UE_NGAP_ID: ["2"]
+          ngap.RAN_UE_NGAP_ID: ["2"]
+          ngap.nas: ["2"]
+      - step: s11
+        frame: 1468
+        from: gNB
+        to: AMF
+        message: UE Context Release Complete
+        fields:
+          ngap.procedureCode: ["41"]
+          ngap.NGAP_PDU: ["1"]
+          ngap.AMF_UE_NGAP_ID: ["2"]
+          ngap.RAN_UE_NGAP_ID: ["2"]

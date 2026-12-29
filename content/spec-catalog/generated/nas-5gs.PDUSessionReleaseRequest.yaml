@@ -1,0 +1,17 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: nas-5gs.PDUSessionReleaseRequest
+protocol: nas-5gs
+name: PDU session release request
+release: Rel-19
+direction: UE to network
+source: {doc: TS 24.501, version: 19.9.0, clause: 8.3.12, kind: ie_table, file: docs/24501-j90.docx}
+ies:
+  - {id: Extended-protocol-discriminator, name: Extended protocol discriminator, presence: M, type: Extended protocol discriminator, ref: '9.2', attrs: {format: V, length: '1'}}
+  - {id: PDU-session-ID, name: PDU session ID, presence: M, type: PDU session identity, ref: '9.4', attrs: {format: V, length: '1'}}
+  - {id: PTI, name: PTI, presence: M, type: Procedure transaction identity, ref: '9.6', attrs: {format: V, length: '1'}}
+  - {id: PDU-SESSION-RELEASE-REQUEST-message-identity, name: PDU SESSION RELEASE REQUEST message identity, presence: M, type: Message type, ref: '9.7', attrs: {format: V, length: '1'}}
+  - {id: 5GSM-cause, name: 5GSM cause, presence: O, type: 5GSM cause, ref: 9.11.4.2, attrs: {iei: '59', format: TV, length: '2'}}
+  - {id: Extended-protocol-configuration-options, name: Extended protocol configuration options, presence: O, type: Extended protocol configuration options, ref: 9.11.4.6, attrs: {iei: 7B, format: TLV-E, length: 4-65538}}
+generated: {tool_rev: nas-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}
