@@ -1,9 +1,8 @@
+import { useQuery } from "@tanstack/react-query";
 import {
   type KeyboardEvent,
-  lazy,
   type PointerEvent,
   type ReactNode,
-  Suspense,
   useLayoutEffect,
   useRef,
   useState,
@@ -18,11 +17,6 @@ import { describePlace, describeState, describeStep } from "./step-text";
 import { StepExplanation } from "./StepExplanation";
 import { usePreload } from "./use-preload";
 import { useStepKeys } from "./use-step-keys";
-
-// The first message that a person opens loads this module (table E1-1).
-const MessagePopup = lazy(async () => ({
-  default: (await import("../popup/MessagePopup")).MessagePopup,
-}));
 
 const FIRST_SHARE = 40;
 const LEAST_SHARE = 25;
@@ -73,6 +67,7 @@ export function StepLayout(props: StepLayoutProps) {
   };
 
   const message = selectedStep?.kind === "message" ? selectedStep : null;
+  const MessagePopup = useMessagePopup(message !== null);
   return (
     <div
       className="step-layout"
@@ -85,9 +80,16 @@ export function StepLayout(props: StepLayoutProps) {
       {message && (
         <>
           <PopupDivider share={popupShare} onShareChange={setPopupShare} />
-          <Suspense fallback={<p role="status">{messages.loading}</p>}>
-            <StepMessage view={view} step={message} onClose={close} />
-          </Suspense>
+          {MessagePopup ? (
+            <StepMessage
+              MessagePopup={MessagePopup}
+              view={view}
+              step={message}
+              onClose={close}
+            />
+          ) : (
+            <p role="status">{messages.loading}</p>
+          )}
         </>
       )}
       {selectedStep && !message && (
@@ -97,13 +99,32 @@ export function StepLayout(props: StepLayoutProps) {
   );
 }
 
+/**
+ * The popup is a separate part of the application, which loads as soon as the
+ * steps are on the page. `lazy` is not used here: it always shows its fallback
+ * first, and React then keeps that for 300 ms, the whole limit of QR-01.
+ */
+function useMessagePopup(isNeeded: boolean) {
+  const { data } = useQuery({
+    queryKey: ["message-popup-module"],
+    queryFn: () => import("../popup/MessagePopup"),
+    staleTime: Infinity,
+    structuralSharing: false,
+    // Without the popup, the steps are still of use.
+    throwOnError: isNeeded,
+  });
+  return data?.MessagePopup;
+}
+
 interface StepMessageProps {
+  MessagePopup: NonNullable<ReturnType<typeof useMessagePopup>>;
   view: ScenarioView;
   step: Extract<Step, { kind: "message" }>;
   onClose: () => void;
 }
 
-function StepMessage({ view, step, onClose }: StepMessageProps) {
+function StepMessage(props: StepMessageProps) {
+  const { MessagePopup, view, step, onClose } = props;
   const { messages, pickText } = useTranslation();
   const location = useLocation();
   const { roles, pack } = view;

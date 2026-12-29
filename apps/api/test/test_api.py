@@ -16,6 +16,12 @@ from psim_adapters.filesystem.filesystem_uploads_adapter import (
 from psim_api import main, routes
 from psim_api.application import build_application
 from psim_api.services import Services
+from psim_core.model import Trace
+from psim_core.model.errors import (
+    AccessDeniedError,
+    HiddenTraceError,
+    PsimError,
+)
 from psim_core.model.jobs import JobError, JobId, JobOutcome, JobRequest
 from psim_core.model.vocabulary import JobState, Stage
 from psim_core.test.catalog_samples import TRACE, TRACE_ID
@@ -279,3 +285,24 @@ def test_given_wrong_setting_when_started_then_code_1(
     monkeypatch.setenv(name, value)
 
     assert main.run([]) == 1
+
+
+@pytest.mark.parametrize(
+    ("error", "expected"),
+    [
+        (AccessDeniedError("not allowed"), (403, "auth.forbidden")),
+        (HiddenTraceError("no such trace"), (404, "resource.not_found")),
+    ],
+)
+def test_given_refusal_when_answered_then_403_or_404(
+    world: _World,
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+    error: PsimError,
+    expected: tuple[int, str],
+) -> None:
+    def refuse(_: str) -> Trace:
+        raise error
+
+    monkeypatch.setattr(world.entries, "retrieve_trace", refuse)
+    _check_problem(client.get(f"traces/{TRACE_ID}"), *expected)
