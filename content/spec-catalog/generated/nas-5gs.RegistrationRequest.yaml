@@ -1,0 +1,61 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: nas-5gs.RegistrationRequest
+protocol: nas-5gs
+name: Registration request
+release: Rel-19
+direction: UE to network
+source: {doc: TS 24.501, version: 19.9.0, clause: 8.2.6, kind: ie_table, file: docs/24501-j90.docx}
+ies:
+  - {id: Extended-protocol-discriminator, name: Extended protocol discriminator, presence: M, type: Extended Protocol discriminator, ref: '9.2', attrs: {format: V, length: '1'}}
+  - {id: Security-header-type, name: Security header type, presence: M, type: Security header type, ref: '9.3', attrs: {format: V, length: 1/2}}
+  - {id: Spare-half-octet, name: Spare half octet, presence: M, type: Spare half octet, ref: '9.5', attrs: {format: V, length: 1/2}}
+  - {id: Registration-request-message-identity, name: Registration request message identity, presence: M, type: Message type, ref: '9.7', attrs: {format: V, length: '1'}}
+  - {id: 5GS-registration-type, name: 5GS registration type, presence: M, type: 5GS registration type, ref: 9.11.3.7, attrs: {format: V, length: 1/2}}
+  - {id: ngKSI, name: ngKSI, presence: M, type: NAS key set identifier, ref: 9.11.3.32, attrs: {format: V, length: 1/2}}
+  - {id: 5GS-mobile-identity, name: 5GS mobile identity, presence: M, type: 5GS mobile identity, ref: 9.11.3.4, attrs: {format: LV-E, length: 6-n}}
+  - {id: Non-current-native-NAS-key-set-identifier, name: Non-current native NAS key set identifier, presence: O, type: NAS key set identifier, ref: 9.11.3.32, attrs: {iei: C-, format: TV, length: '1'}}
+  - {id: 5GMM-capability, name: 5GMM capability, presence: O, type: 5GMM capability, ref: 9.11.3.1, attrs: {iei: '10', format: TLV, length: 3-15}}
+  - {id: UE-security-capability, name: UE security capability, presence: O, type: UE security capability, ref: 9.11.3.54, attrs: {iei: 2E, format: TLV, length: 4-10}}
+  - {id: Requested-NSSAI, name: Requested NSSAI, presence: O, type: NSSAI, ref: 9.11.3.37, attrs: {iei: 2F, format: TLV, length: 4-74}}
+  - {id: Last-visited-registered-TAI, name: Last visited registered TAI, presence: O, type: 5GS tracking area identity, ref: 9.11.3.8, attrs: {iei: '52', format: TV, length: '7'}}
+  - {id: S1-UE-network-capability, name: S1 UE network capability, presence: O, type: S1 UE network capability, ref: 9.11.3.48, attrs: {iei: '17', format: TLV, length: 4-15}}
+  - {id: Uplink-data-status, name: Uplink data status, presence: O, type: Uplink data status, ref: 9.11.3.57, attrs: {iei: '40', format: TLV, length: 4-34}}
+  - {id: PDU-session-status, name: PDU session status, presence: O, type: PDU session status, ref: 9.11.3.44, attrs: {iei: '50', format: TLV, length: 4-34}}
+  - {id: MICO-indication, name: MICO indication, presence: O, type: MICO indication, ref: 9.11.3.31, attrs: {iei: B-, format: TV, length: '1'}}
+  - {id: UE-status, name: UE status, presence: O, type: UE status, ref: 9.11.3.56, attrs: {iei: 2B, format: TLV, length: '3'}}
+  - {id: Additional-GUTI, name: Additional GUTI, presence: O, type: 5GS mobile identity, ref: 9.11.3.4, attrs: {iei: '77', format: TLV-E, length: '14'}}
+  - {id: Allowed-PDU-session-status, name: Allowed PDU session status, presence: O, type: Allowed PDU session status, ref: 9.11.3.13, attrs: {iei: '25', format: TLV, length: 4-34}}
+  - {id: UEs-usage-setting, name: UE's usage setting, presence: O, type: UE's usage setting, ref: 9.11.3.55, attrs: {iei: '18', format: TLV, length: '3'}}
+  - {id: Requested-DRX-parameters, name: Requested DRX parameters, presence: O, type: 5GS DRX parameters, ref: 9.11.3.2A, attrs: {iei: '51', format: TLV, length: '3'}}
+  - {id: EPS-NAS-message-container, name: EPS NAS message container, presence: O, type: EPS NAS message container, ref: 9.11.3.24, attrs: {iei: '70', format: TLV-E, length: 4-n}}
+  - {id: LADN-indication, name: LADN indication, presence: O, type: LADN indication, ref: 9.11.3.29, attrs: {iei: '74', format: TLV-E, length: 3-811}}
+  - {id: Payload-container-type, name: Payload container type, presence: O, type: Payload container type, ref: 9.11.3.40, attrs: {iei: 8-, format: TV, length: '1'}}
+  - {id: Payload-container, name: Payload container, presence: O, type: Payload container, ref: 9.11.3.39, attrs: {iei: 7B, format: TLV-E, length: 4-65538}}
+  - {id: Network-slicing-indication, name: Network slicing indication, presence: O, type: Network slicing indication, ref: 9.11.3.36, attrs: {iei: 9-, format: TV, length: '1'}}
+  - {id: 5GS-update-type, name: 5GS update type, presence: O, type: 5GS update type, ref: 9.11.3.9A, attrs: {iei: '53', format: TLV, length: '3'}}
+  - {id: Mobile-station-classmark-2, name: Mobile station classmark 2, presence: O, type: Mobile station classmark 2, ref: 9.11.3.31C, attrs: {iei: '41', format: TLV, length: '5'}}
+  - {id: Supported-codecs, name: Supported codecs, presence: O, type: Supported codec list, ref: 9.11.3.51A, attrs: {iei: '42', format: TLV, length: 5-n}}
+  - {id: NAS-message-container, name: NAS message container, presence: O, type: NAS message container, ref: 9.11.3.33, attrs: {iei: '71', format: TLV-E, length: 4-n}}
+  - {id: EPS-bearer-context-status, name: EPS bearer context status, presence: O, type: EPS bearer context status, ref: 9.11.3.23A, attrs: {iei: '60', format: TLV, length: '4'}}
+  - {id: Requested-extended-DRX-parameters, name: Requested extended DRX parameters, presence: O, type: Extended DRX parameters, ref: 9.11.3.26A, attrs: {iei: 6E, format: TLV, length: 3-4}}
+  - {id: T3324-value, name: T3324 value, presence: O, type: GPRS timer 3, ref: 9.11.2.5, attrs: {iei: 6A, format: TLV, length: '3'}}
+  - {id: UE-radio-capability-ID, name: UE radio capability ID, presence: O, type: UE radio capability ID, ref: 9.11.3.68, attrs: {iei: '67', format: TLV, length: 3-n}}
+  - {id: Requested-mapped-NSSAI, name: Requested mapped NSSAI, presence: O, type: Mapped NSSAI, ref: 9.11.3.31B, attrs: {iei: '35', format: TLV, length: 3-42}}
+  - {id: Additional-information-requested, name: Additional information requested, presence: O, type: Additional information requested, ref: 9.11.3.12A, attrs: {iei: '48', format: TLV, length: '3'}}
+  - {id: Requested-WUS-assistance-information, name: Requested WUS assistance information, presence: O, type: WUS assistance information, ref: 9.11.3.71, attrs: {iei: 1A, format: TLV, length: '3'}}
+  - {id: N5GC-indication, name: N5GC indication, presence: O, type: N5GC indication, ref: 9.11.3.72, attrs: {iei: A-, format: TV, length: '1'}}
+  - {id: Requested-NB-N1-mode-DRX-parameters, name: Requested NB-N1 mode DRX parameters, presence: O, type: NB-N1 mode DRX parameters, ref: 9.11.3.73, attrs: {iei: '30', format: TLV, length: '3'}}
+  - {id: UE-request-type, name: UE request type, presence: O, type: UE request type, ref: 9.11.3.76, attrs: {iei: '29', format: TLV, length: '3'}}
+  - {id: Paging-restriction, name: Paging restriction, presence: O, type: Paging restriction, ref: 9.11.3.77, attrs: {iei: '28', format: TLV, length: 3-35}}
+  - {id: Service-level-AA-container, name: Service-level-AA container, presence: O, type: Service-level-AA container, ref: 9.11.2.10, attrs: {iei: '72', format: TLV-E, length: 4-65538}}
+  - {id: NID, name: NID, presence: O, type: NID, ref: 9.11.3.79, attrs: {iei: '32', format: TLV, length: '8'}}
+  - {id: UE-determined-PLMN-with-disaster-condition, name: UE determined PLMN with disaster condition, presence: O, type: PLMN identity, ref: 9.11.3.85, attrs: {iei: '16', format: TLV, length: '5'}}
+  - {id: Requested-PEIPS-assistance-information, name: Requested PEIPS assistance information, presence: O, type: PEIPS assistance information, ref: 9.11.3.80, attrs: {iei: 2A, format: TLV, length: '3'}}
+  - {id: Requested-T3512-value, name: Requested T3512 value, presence: O, type: GPRS timer 3, ref: 9.11.2.5, attrs: {iei: 3B, format: TLV, length: '3'}}
+  - {id: Unavailability-information, name: Unavailability information, presence: O, type: Unavailability information, ref: 9.11.2.20, attrs: {iei: 3C, format: TLV, length: 3-9}}
+  - {id: Non-3GPP-path-switching-information, name: Non-3GPP path switching information, presence: O, type: Non-3GPP path switching information, ref: 9.11.3.102, attrs: {iei: 3F, format: TLV, length: '3'}}
+  - {id: AUN3-indication, name: AUN3 indication, presence: O, type: AUN3 indication, ref: 9.11.3.104, attrs: {iei: '56', format: TLV, length: '3'}}
+  - {id: Requested-LP-WUSPS-assistance-information, name: Requested LP-WUSPS assistance information, presence: O, type: LP-WUSPS assistance information, ref: 9.11.3.111, attrs: {iei: '64', format: TLV, length: '3'}}
+generated: {tool_rev: nas-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

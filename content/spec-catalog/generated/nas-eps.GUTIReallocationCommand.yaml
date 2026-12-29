@@ -1,0 +1,20 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: nas-eps.GUTIReallocationCommand
+protocol: nas-eps
+name: GUTI reallocation command
+release: Rel-19
+direction: network to UE
+source: {doc: TS 24.301, version: 19.8.0, clause: 8.2.16, kind: ie_table, file: docs/24301-j80.docx}
+ies:
+  - {id: Protocol-discriminator, name: Protocol discriminator, presence: M, type: Protocol discriminator, ref: '9.2', attrs: {format: V, length: 1/2}}
+  - {id: Security-header-type, name: Security header type, presence: M, type: Security header type, ref: 9.3.1, attrs: {format: V, length: 1/2}}
+  - {id: GUTI-reallocation-command-message-identity, name: GUTI reallocation command message identity, presence: M, type: Message type, ref: '9.8', attrs: {format: V, length: '1'}}
+  - {id: GUTI, name: GUTI, presence: M, type: EPS mobile identity, ref: 9.9.3.12, attrs: {format: LV, length: '12'}}
+  - {id: TAI-list, name: TAI list, presence: O, type: Tracking area identity list, ref: 9.9.3.33, attrs: {iei: '54', format: TLV, length: 8-98}}
+  - {id: DCN-ID, name: DCN-ID, presence: O, type: DCN-ID, ref: 9.9.3.48, attrs: {iei: '65', format: TLV, length: '4'}}
+  - {id: UE-radio-capability-ID, name: UE radio capability ID, presence: O, type: UE radio capability ID, ref: 9.9.3.60, attrs: {iei: '66', format: TLV, length: 3-n}}
+  - {id: UE-radio-capability-ID-deletion-indication, name: UE radio capability ID deletion indication, presence: O, type: UE radio capability ID deletion indication, ref: 9.9.3.61, attrs: {iei: B-, format: TV, length: '1'}}
+  - {id: Access-technology-utilization-control, name: Access technology utilization control, presence: O, type: Access technology utilization control, ref: 9.9.3.3A, attrs: {iei: '20', format: TLV, length: 2-5}}
+generated: {tool_rev: nas-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

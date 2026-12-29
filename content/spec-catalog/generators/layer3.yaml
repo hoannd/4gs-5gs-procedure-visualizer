@@ -1,0 +1,86 @@
+# The messages that `make spec-generate` takes from the message content tables
+# of the NAS documents (SAD-PSIM-001, D.5.2): those of table Z3-3. `clause`
+# has the table of the message, and `reference` is the class of pycrate that
+# the generator compares with it.
+#
+# A detach message has one table for each direction (ADR-PSIM-029).
+schema_version: 1
+documents:
+  - doc: TS 24.301
+    file: docs/24301-j80.docx
+    protocol: nas-eps
+    messages:
+      - {spec_key: nas-eps.AttachAccept, clause: "8.2.1", reference: TS24301_EMM.EMMAttachAccept}
+      - {spec_key: nas-eps.AttachComplete, clause: "8.2.2", reference: TS24301_EMM.EMMAttachComplete}
+      - {spec_key: nas-eps.AttachReject, clause: "8.2.3", reference: TS24301_EMM.EMMAttachReject}
+      - {spec_key: nas-eps.AttachRequest, clause: "8.2.4", reference: TS24301_EMM.EMMAttachRequest}
+      - {spec_key: nas-eps.AuthenticationFailure, clause: "8.2.5", reference: TS24301_EMM.EMMAuthenticationFailure}
+      - {spec_key: nas-eps.AuthenticationReject, clause: "8.2.6", reference: TS24301_EMM.EMMAuthenticationReject}
+      - {spec_key: nas-eps.AuthenticationRequest, clause: "8.2.7", reference: TS24301_EMM.EMMAuthenticationRequest}
+      - {spec_key: nas-eps.AuthenticationResponse, clause: "8.2.8", reference: TS24301_EMM.EMMAuthenticationResponse}
+      - {spec_key: nas-eps.DetachAccept.UEOriginating, clause: "8.2.10.1", reference: TS24301_EMM.EMMDetachAccept}
+      - {spec_key: nas-eps.DetachAccept.UETerminated, clause: "8.2.10.2", reference: TS24301_EMM.EMMDetachAccept}
+      - {spec_key: nas-eps.DetachRequest.UEOriginating, clause: "8.2.11.1", reference: TS24301_EMM.EMMDetachRequestMO}
+      - {spec_key: nas-eps.DetachRequest.UETerminated, clause: "8.2.11.2", reference: TS24301_EMM.EMMDetachRequestMT}
+      - {spec_key: nas-eps.EMMInformation, clause: "8.2.13", reference: TS24301_EMM.EMMInformation}
+      - {spec_key: nas-eps.ExtendedServiceRequest, clause: "8.2.15", reference: TS24301_EMM.EMMExtServiceRequest}
+      - {spec_key: nas-eps.GUTIReallocationCommand, clause: "8.2.16", reference: TS24301_EMM.EMMGUTIReallocCommand}
+      - {spec_key: nas-eps.IdentityRequest, clause: "8.2.18", reference: TS24301_EMM.EMMIdentityRequest}
+      - {spec_key: nas-eps.IdentityResponse, clause: "8.2.19", reference: TS24301_EMM.EMMIdentityResponse}
+      - {spec_key: nas-eps.SecurityModeCommand, clause: "8.2.20", reference: TS24301_EMM.EMMSecurityModeCommand}
+      - {spec_key: nas-eps.SecurityModeComplete, clause: "8.2.21", reference: TS24301_EMM.EMMSecurityModeComplete}
+      - {spec_key: nas-eps.SecurityModeReject, clause: "8.2.22", reference: TS24301_EMM.EMMSecurityModeReject}
+      - {spec_key: nas-eps.ServiceReject, clause: "8.2.24", reference: TS24301_EMM.EMMServiceReject}
+      - {spec_key: nas-eps.ServiceRequest, clause: "8.2.25", reference: TS24301_EMM.EMMServiceRequest}
+      - {spec_key: nas-eps.TrackingAreaUpdateAccept, clause: "8.2.26", reference: TS24301_EMM.EMMTrackingAreaUpdateAccept}
+      - {spec_key: nas-eps.TrackingAreaUpdateComplete, clause: "8.2.27", reference: TS24301_EMM.EMMTrackingAreaUpdateComplete}
+      - {spec_key: nas-eps.TrackingAreaUpdateReject, clause: "8.2.28", reference: TS24301_EMM.EMMTrackingAreaUpdateReject}
+      - {spec_key: nas-eps.TrackingAreaUpdateRequest, clause: "8.2.29", reference: TS24301_EMM.EMMTrackingAreaUpdateRequest}
+      - {spec_key: nas-eps.ActivateDedicatedEPSBearerContextAccept, clause: "8.3.1", reference: TS24301_ESM.ESMActDediEPSBearerCtxtAccept}
+      - {spec_key: nas-eps.ActivateDedicatedEPSBearerContextRequest, clause: "8.3.3", reference: TS24301_ESM.ESMActDediEPSBearerCtxtRequest}
+      - {spec_key: nas-eps.ActivateDefaultEPSBearerContextAccept, clause: "8.3.4", reference: TS24301_ESM.ESMActDefaultEPSBearerCtxtAccept}
+      - {spec_key: nas-eps.ActivateDefaultEPSBearerContextRequest, clause: "8.3.6", reference: TS24301_ESM.ESMActDefaultEPSBearerCtxtRequest}
+      - {spec_key: nas-eps.DeactivateEPSBearerContextAccept, clause: "8.3.11", reference: TS24301_ESM.ESMDeactEPSBearerCtxtAccept}
+      - {spec_key: nas-eps.DeactivateEPSBearerContextRequest, clause: "8.3.12", reference: TS24301_ESM.ESMDeactEPSBearerCtxtRequest}
+      - {spec_key: nas-eps.ESMInformationRequest, clause: "8.3.13", reference: TS24301_ESM.ESMInformationRequest}
+      - {spec_key: nas-eps.ESMInformationResponse, clause: "8.3.14", reference: TS24301_ESM.ESMInformationResponse}
+      - {spec_key: nas-eps.PDNConnectivityReject, clause: "8.3.19", reference: TS24301_ESM.ESMPDNConnectivityReject}
+      - {spec_key: nas-eps.PDNConnectivityRequest, clause: "8.3.20", reference: TS24301_ESM.ESMPDNConnectivityRequest}
+      - {spec_key: nas-eps.PDNDisconnectRequest, clause: "8.3.22", reference: TS24301_ESM.ESMPDNDisconnectRequest}
+  - doc: TS 24.501
+    file: docs/24501-j90.docx
+    protocol: nas-5gs
+    messages:
+      - {spec_key: nas-5gs.AuthenticationRequest, clause: "8.2.1", reference: TS24501_FGMM.FGMMAuthenticationRequest}
+      - {spec_key: nas-5gs.AuthenticationResponse, clause: "8.2.2", reference: TS24501_FGMM.FGMMAuthenticationResponse}
+      - {spec_key: nas-5gs.AuthenticationFailure, clause: "8.2.4", reference: TS24501_FGMM.FGMMAuthenticationFailure}
+      - {spec_key: nas-5gs.AuthenticationReject, clause: "8.2.5", reference: TS24501_FGMM.FGMMAuthenticationReject}
+      - {spec_key: nas-5gs.RegistrationRequest, clause: "8.2.6", reference: TS24501_FGMM.FGMMRegistrationRequest}
+      - {spec_key: nas-5gs.RegistrationAccept, clause: "8.2.7", reference: TS24501_FGMM.FGMMRegistrationAccept}
+      - {spec_key: nas-5gs.RegistrationComplete, clause: "8.2.8", reference: TS24501_FGMM.FGMMRegistrationComplete}
+      - {spec_key: nas-5gs.RegistrationReject, clause: "8.2.9", reference: TS24501_FGMM.FGMMRegistrationReject}
+      - {spec_key: nas-5gs.ULNASTransport, clause: "8.2.10", reference: TS24501_FGMM.FGMMULNASTransport}
+      - {spec_key: nas-5gs.DLNASTransport, clause: "8.2.11", reference: TS24501_FGMM.FGMMDLNASTransport}
+      - {spec_key: nas-5gs.DeregistrationRequestUEOriginating, clause: "8.2.12", reference: TS24501_FGMM.FGMMMODeregistrationRequest}
+      - {spec_key: nas-5gs.DeregistrationAcceptUEOriginating, clause: "8.2.13", reference: TS24501_FGMM.FGMMMODeregistrationAccept}
+      - {spec_key: nas-5gs.DeregistrationRequestUETerminated, clause: "8.2.14", reference: TS24501_FGMM.FGMMMTDeregistrationRequest}
+      - {spec_key: nas-5gs.DeregistrationAcceptUETerminated, clause: "8.2.15", reference: TS24501_FGMM.FGMMMTDeregistrationAccept}
+      - {spec_key: nas-5gs.ServiceRequest, clause: "8.2.16", reference: TS24501_FGMM.FGMMServiceRequest}
+      - {spec_key: nas-5gs.ServiceAccept, clause: "8.2.17", reference: TS24501_FGMM.FGMMServiceAccept}
+      - {spec_key: nas-5gs.ServiceReject, clause: "8.2.18", reference: TS24501_FGMM.FGMMServiceReject}
+      - {spec_key: nas-5gs.ConfigurationUpdateCommand, clause: "8.2.19", reference: TS24501_FGMM.FGMMConfigurationUpdateCommand}
+      - {spec_key: nas-5gs.ConfigurationUpdateComplete, clause: "8.2.20", reference: TS24501_FGMM.FGMMConfigurationUpdateComplete}
+      - {spec_key: nas-5gs.IdentityRequest, clause: "8.2.21", reference: TS24501_FGMM.FGMMIdentityRequest}
+      - {spec_key: nas-5gs.IdentityResponse, clause: "8.2.22", reference: TS24501_FGMM.FGMMIdentityResponse}
+      - {spec_key: nas-5gs.SecurityModeCommand, clause: "8.2.25", reference: TS24501_FGMM.FGMMSecurityModeCommand}
+      - {spec_key: nas-5gs.SecurityModeComplete, clause: "8.2.26", reference: TS24501_FGMM.FGMMSecurityModeComplete}
+      - {spec_key: nas-5gs.SecurityModeReject, clause: "8.2.27", reference: TS24501_FGMM.FGMMSecurityModeReject}
+      - {spec_key: nas-5gs.PDUSessionEstablishmentRequest, clause: "8.3.1", reference: TS24501_FGSM.FGSMPDUSessionEstabRequest}
+      - {spec_key: nas-5gs.PDUSessionEstablishmentAccept, clause: "8.3.2", reference: TS24501_FGSM.FGSMPDUSessionEstabAccept}
+      - {spec_key: nas-5gs.PDUSessionEstablishmentReject, clause: "8.3.3", reference: TS24501_FGSM.FGSMPDUSessionEstabReject}
+      - {spec_key: nas-5gs.PDUSessionModificationRequest, clause: "8.3.7", reference: TS24501_FGSM.FGSMPDUSessionModifRequest}
+      - {spec_key: nas-5gs.PDUSessionModificationCommand, clause: "8.3.9", reference: TS24501_FGSM.FGSMPDUSessionModifCommand}
+      - {spec_key: nas-5gs.PDUSessionModificationComplete, clause: "8.3.10", reference: TS24501_FGSM.FGSMPDUSessionModifComplete}
+      - {spec_key: nas-5gs.PDUSessionReleaseRequest, clause: "8.3.12", reference: TS24501_FGSM.FGSMPDUSessionReleaseRequest}
+      - {spec_key: nas-5gs.PDUSessionReleaseCommand, clause: "8.3.14", reference: TS24501_FGSM.FGSMPDUSessionReleaseCommand}
+      - {spec_key: nas-5gs.PDUSessionReleaseComplete, clause: "8.3.15", reference: TS24501_FGSM.FGSMPDUSessionReleaseComplete}

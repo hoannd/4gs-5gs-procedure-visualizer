@@ -102,6 +102,7 @@ ignore = [
 
 # pycrate gives the parts of a type only in attributes with an underscore.
 "tools/spec-catalog/asn1_*.py" = ["SLF001"]
+"tools/spec-catalog/*_reference.py" = ["SLF001"]
 
 # Alembic writes the first version of these files.
 "packages/psim_adapters/postgres/migrations/versions/*" = [
@@ -129,7 +130,7 @@ enable_error_code = [
 ]
 
 [[tool.mypy.overrides]]
-module = ["pycrate_asn1c.*", "pycrate_asn1dir.*"] # no types
+module = ["pycrate_asn1c.*", "pycrate_asn1dir.*", "pycrate_mobile.*"] # no types
 ignore_missing_imports = true
 follow_imports = "skip"
 

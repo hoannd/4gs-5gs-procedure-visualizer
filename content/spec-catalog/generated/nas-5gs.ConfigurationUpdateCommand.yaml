@@ -1,0 +1,62 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: nas-5gs.ConfigurationUpdateCommand
+protocol: nas-5gs
+name: Configuration update command
+release: Rel-19
+direction: network to UE
+source: {doc: TS 24.501, version: 19.9.0, clause: 8.2.19, kind: ie_table, file: docs/24501-j90.docx}
+ies:
+  - {id: Extended-protocol-discriminator, name: Extended protocol discriminator, presence: M, type: Extended protocol discriminator, ref: '9.2', attrs: {format: V, length: '1'}}
+  - {id: Security-header-type, name: Security header type, presence: M, type: Security header type, ref: '9.3', attrs: {format: V, length: 1/2}}
+  - {id: Spare-half-octet, name: Spare half octet, presence: M, type: Spare half octet, ref: '9.5', attrs: {format: V, length: 1/2}}
+  - {id: Configuration-update-command-message-identity, name: Configuration update command message identity, presence: M, type: Message type, ref: '9.7', attrs: {format: V, length: '1'}}
+  - {id: Configuration-update-indication, name: Configuration update indication, presence: O, type: Configuration update indication, ref: 9.11.3.18, attrs: {iei: D-, format: TV, length: '1'}}
+  - {id: 5G-GUTI, name: 5G-GUTI, presence: O, type: 5GS mobile identity, ref: 9.11.3.4, attrs: {iei: '77', format: TLV-E, length: '14'}}
+  - {id: TAI-list, name: TAI list, presence: O, type: 5GS tracking area identity list, ref: 9.11.3.9, attrs: {iei: '54', format: TLV, length: 9-114}}
+  - {id: Allowed-NSSAI, name: Allowed NSSAI, presence: O, type: NSSAI, ref: 9.11.3.37, attrs: {iei: '15', format: TLV, length: 4-74}}
+  - {id: Service-area-list, name: Service area list, presence: O, type: Service area list, ref: 9.11.3.49, attrs: {iei: '27', format: TLV, length: 6-114}}
+  - {id: Full-name-for-network, name: Full name for network, presence: O, type: Network name, ref: 9.11.3.35, attrs: {iei: '43', format: TLV, length: 3-n}}
+  - {id: Short-name-for-network, name: Short name for network, presence: O, type: Network name, ref: 9.11.3.35, attrs: {iei: '45', format: TLV, length: 3-n}}
+  - {id: Local-time-zone, name: Local time zone, presence: O, type: Time zone, ref: 9.11.3.52, attrs: {iei: '46', format: TV, length: '2'}}
+  - {id: Universal-time-and-local-time-zone, name: Universal time and local time zone, presence: O, type: Time zone and time, ref: 9.11.3.53, attrs: {iei: '47', format: TV, length: '8'}}
+  - {id: Network-daylight-saving-time, name: Network daylight saving time, presence: O, type: Daylight saving time, ref: 9.11.3.19, attrs: {iei: '49', format: TLV, length: '3'}}
+  - {id: LADN-information, name: LADN information, presence: O, type: LADN information, ref: 9.11.3.30, attrs: {iei: '79', format: TLV-E, length: 3-1715}}
+  - {id: MICO-indication, name: MICO indication, presence: O, type: MICO indication, ref: 9.11.3.31, attrs: {iei: B-, format: TV, length: '1'}}
+  - {id: Network-slicing-indication, name: Network slicing indication, presence: O, type: Network slicing indication, ref: 9.11.3.36, attrs: {iei: 9-, format: TV, length: '1'}}
+  - {id: Configured-NSSAI, name: Configured NSSAI, presence: O, type: NSSAI, ref: 9.11.3.37, attrs: {iei: '31', format: TLV, length: 4-146}}
+  - {id: Rejected-NSSAI, name: Rejected NSSAI, presence: O, type: Rejected NSSAI, ref: 9.11.3.46, attrs: {iei: '11', format: TLV, length: 4-42}}
+  - {id: Operator-defined-access-category-definitions, name: Operator-defined access category definitions, presence: O, type: Operator-defined access category definitions, ref: 9.11.3.38, attrs: {iei: '76', format: TLV-E, length: 3-8323}}
+  - {id: SMS-indication, name: SMS indication, presence: O, type: SMS indication, ref: 9.11.3.50A, attrs: {iei: F-, format: TV, length: '1'}}
+  - {id: T3447-value, name: T3447 value, presence: O, type: GPRS timer 3, ref: 9.11.2.5, attrs: {iei: 6C, format: TLV, length: '3'}}
+  - {id: CAG-information-list, name: CAG information list, presence: O, type: CAG information list, ref: 9.11.3.18A, attrs: {iei: '75', format: TLV-E, length: 3-n}}
+  - {id: UE-radio-capability-ID, name: UE radio capability ID, presence: O, type: UE radio capability ID, ref: 9.11.3.68, attrs: {iei: '67', format: TLV, length: 3-n}}
+  - {id: UE-radio-capability-ID-deletion-indication, name: UE radio capability ID deletion indication, presence: O, type: UE radio capability ID deletion indication, ref: 9.11.3.69, attrs: {iei: A-, format: TV, length: '1'}}
+  - {id: 5GS-registration-result, name: 5GS registration result, presence: O, type: 5GS registration result, ref: 9.11.3.6, attrs: {iei: '44', format: TLV, length: '3'}}
+  - {id: Truncated-5G-S-TMSI-configuration, name: Truncated 5G-S-TMSI configuration, presence: O, type: Truncated 5G-S-TMSI configuration, ref: 9.11.3.70, attrs: {iei: 1B, format: TLV, length: '3'}}
+  - {id: Additional-configuration-indication, name: Additional configuration indication, presence: O, type: Additional configuration indication, ref: 9.11.3.74, attrs: {iei: C-, format: TV, length: '1'}}
+  - {id: Extended-rejected-NSSAI, name: Extended rejected NSSAI, presence: O, type: Extended rejected NSSAI, ref: 9.11.3.75, attrs: {iei: '68', format: TLV, length: 5-90}}
+  - {id: Service-level-AA-container, name: Service-level-AA container, presence: O, type: Service-level-AA container, ref: 9.11.2.10, attrs: {iei: '72', format: TLV-E, length: 4-65538}}
+  - {id: NSSRG-information, name: NSSRG information, presence: O, type: NSSRG information, ref: 9.11.3.82, attrs: {iei: '70', format: TLV-E, length: 7-4099}}
+  - {id: Disaster-roaming-wait-range, name: Disaster roaming wait range, presence: O, type: Registration wait range, ref: 9.11.3.84, attrs: {iei: '14', format: TLV, length: '4'}}
+  - {id: Disaster-return-wait-range, name: Disaster return wait range, presence: O, type: Registration wait range, ref: 9.11.3.84, attrs: {iei: 2C, format: TLV, length: '4'}}
+  - {id: List-of-PLMNs-to-be-used-in-disaster-condition, name: List of PLMNs to be used in disaster condition, presence: O, type: List of PLMNs to be used in disaster condition, ref: 9.11.3.83, attrs: {iei: '13', format: TLV, length: 2-n}}
+  - {id: Extended-CAG-information-list, name: Extended CAG information list, presence: O, type: Extended CAG information list, ref: 9.11.3.86, attrs: {iei: '71', format: TLV-E, length: 3-n}}
+  - {id: Updated-PEIPS-assistance-information, name: Updated PEIPS assistance information, presence: O, type: PEIPS assistance information, ref: 9.11.3.80, attrs: {iei: 1F, format: TLV, length: '3'}}
+  - {id: NSAG-information, name: NSAG information, presence: O, type: NSAG information, ref: 9.11.3.87, attrs: {iei: '73', format: TLV-E, length: 9-3143}}
+  - {id: Priority-indicator, name: Priority indicator, presence: O, type: Priority indicator, ref: 9.11.3.91, attrs: {iei: E-, format: TV, length: '1'}}
+  - {id: RAN-timing-synchronization, name: RAN timing synchronization, presence: O, type: RAN timing synchronization, ref: 9.11.3.95, attrs: {iei: 4B, format: TLV, length: '3'}}
+  - {id: Extended-LADN-information, name: Extended LADN information, presence: O, type: Extended LADN information, ref: 9.11.3.96, attrs: {iei: '78', format: TLV-E, length: 3-1787}}
+  - {id: Alternative-NSSAI, name: Alternative NSSAI, presence: O, type: Alternative NSSAI, ref: 9.11.3.97, attrs: {iei: 4C, format: TLV, length: 2-146}}
+  - {id: S-NSSAI-location-validity-information, name: S-NSSAI location validity information, presence: O, type: S-NSSAI location validity information, ref: 9.11.3.100, attrs: {iei: 7B, format: TLV-E, length: 17-38611}}
+  - {id: S-NSSAI-time-validity-information, name: S-NSSAI time validity information, presence: O, type: S-NSSAI time validity information, ref: 9.11.3.101, attrs: {iei: 5B, format: TLV, length: 23-257}}
+  - {id: Discontinuous-coverage-maximum-time-offset, name: Discontinuous coverage maximum time offset, presence: O, type: GPRS timer 3, ref: 9.11.2.5, attrs: {iei: 4F, format: TLV, length: '3'}}
+  - {id: Partially-allowed-NSSAI, name: Partially allowed NSSAI, presence: O, type: Partial NSSAI, ref: 9.11.3.103, attrs: {iei: '74', format: TLV-E, length: 3-808}}
+  - {id: Partially-rejected-NSSAI, name: Partially rejected NSSAI, presence: O, type: Partial NSSAI, ref: 9.11.3.103, attrs: {iei: 7A, format: TLV-E, length: 3-808}}
+  - {id: Feature-authorization-indication, name: Feature authorization indication, presence: O, type: Feature authorization indication, ref: 9.11.3.105, attrs: {iei: 5C, format: TLV, length: 3-257}}
+  - {id: On-demand-NSSAI, name: On-demand NSSAI, presence: O, type: On-demand NSSAI, ref: 9.11.3.108, attrs: {iei: '61', format: TLV, length: 5-210}}
+  - {id: Access-technology-utilization-control, name: Access technology utilization control, presence: O, type: Access technology utilization control, ref: 9.11.3.110, attrs: {iei: '63', format: TLV, length: 2-5}}
+  - {id: Updated-LP-WUSPS-assistance-information, name: Updated LP-WUSPS assistance information, presence: O, type: LP-WUSPS assistance information, ref: 9.11.3.111, attrs: {iei: '64', format: TLV, length: 2-3}}
+  - {id: LP-WUS-status, name: LP-WUS status, presence: O, type: LP-WUS status, ref: 9.11.3.112, attrs: {iei: 8-, format: TV, length: '1'}}
+generated: {tool_rev: nas-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}
