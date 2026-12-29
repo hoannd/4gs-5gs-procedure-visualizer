@@ -29,7 +29,6 @@ STATES = f"{CORE}/story/states.yaml"
 SIGNATURE = "signatures/4g/s1-release.yaml"
 ENTRY = "spec-catalog/entries/s1ap.UEContextReleaseRequest.yaml"
 SOURCES = "spec-catalog/sources.yaml"
-ADAPTER = "adapters/s1ap.yaml"
 
 type Files = dict[str, Any]
 type Change = Callable[[Files], object]
@@ -468,7 +467,8 @@ def _add_generated(files: Files) -> Any:
     Return the IEs of the one that is the same as the written one.
     """
     written = files[ENTRY]
-    for item in files[ADAPTER]["message"]["types"].values():
+    adapter = files[f"adapters/{written['protocol']}.yaml"]
+    for item in adapter["message"]["types"].values():
         entry = copy.deepcopy(written) | {"spec_key": item["type"]}
         files[_get_generated_path(item["type"])] = entry
     return files[_get_generated_path(written["spec_key"])]["ies"]
