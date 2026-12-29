@@ -23,7 +23,7 @@ Bảng 1 nêu kết luận. Cách đọc: mỗi dòng là một câu hỏi của
 | R0 có đạt tiêu chí không? | Đạt về chức năng và tái lập. Một số đo còn thiếu, vì nó cần trace thật | 5 |
 | Chín số đo đã có chưa? | Tám số có giá trị. Số đo 4 ghi "chưa đo" | 3 |
 | QR-02 có đạt không? | Chưa. Stage S4 hiện cần khoảng 80 phút cho 1 GB; mục tiêu là 10 phút | 4 |
-| Đề xuất cho QR-02 | Giữ mục tiêu, và đặt nó thành điều kiện xong của hạng mục E4 ở R1 | 4.3 |
+| Quyết định cho QR-02 (Owner, 2026-12-29) | Giữ mục tiêu, và đặt nó thành điều kiện xong của hạng mục E4 ở R1 | 4.3 |
 | QR-01 có đạt không? | Chưa, với lần mở popup đầu tiên. QR-01 là tiêu chí của R1 | 6 |
 
 Theo Bảng 1, kiến trúc của R0 chạy đúng, nhưng S4 chậm với lưu lượng SBI. Nguyên nhân đã rõ và nằm trong mã của S4. Mọi đề xuất trong báo cáo này chờ Owner duyệt; chưa điều nào được coi là đã chốt.
@@ -164,7 +164,7 @@ Theo Bảng 7, thêm nhân không giúp được: M-3 giữ thời gian ở mứ
 
 ### 4.3 Đề xuất cho PD-04
 
-Mục này nêu ba lựa chọn để Owner quyết ở cổng G0. Bảng 8 so chúng. Cách đọc: lựa chọn đầu là đề xuất.
+Mục này nêu ba lựa chọn cho PD-04. Owner đã chọn lựa chọn đầu ngày 2026-12-29. Bảng 8 so chúng. Cách đọc: lựa chọn đầu là đề xuất, và là lựa chọn được duyệt.
 
 **Bảng 8 - Ba lựa chọn cho QR-02**
 
@@ -174,9 +174,9 @@ Mục này nêu ba lựa chọn để Owner quyết ở cổng G0. Bảng 8 so c
 | Giữ 10 phút, giảm còn 200 MB cho R1; 1 GB chuyển sang R2 | Khớp cỡ trace mà Bảng G2-5 giả định cho R1 | Vẫn phải sửa M-1 hoặc M-2: hôm nay 200 MB mất hơn 16 phút |
 | Sửa mục tiêu thành 90 phút cho 1 GB | Không cần sửa mã | Người phân tích chờ hơn một giờ cho mỗi lần đổi adapter hoặc cấu hình |
 
-Theo Bảng 8, tôi đề xuất lựa chọn đầu. Căn cứ: khi không có lượt đọc hai, tôi ước tính S4 của file 1 GB mất khoảng 10 phút trên một nhân, gồm 6,4 phút của tshark và khoảng 3 phút cho 2,2 triệu message của Python. Chia làn TCP thành hai hoặc ba tiến trình thì còn dưới 10 phút. Ước tính này chưa được thử; nó đứng trên giả định rằng M-1 làm được.
+Theo Bảng 8, tôi đã đề xuất lựa chọn đầu, và Owner đã duyệt nó. Căn cứ: khi không có lượt đọc hai, tôi ước tính S4 của file 1 GB mất khoảng 10 phút trên một nhân, gồm 6,4 phút của tshark và khoảng 3 phút cho 2,2 triệu message của Python. Chia làn TCP thành hai hoặc ba tiến trình thì còn dưới 10 phút. Ước tính này chưa được thử; nó đứng trên giả định rằng M-1 làm được.
 
-**Tổng kết §4.** QR-02 chưa đạt, và lý do là mã của S4, không phải tshark. Mục tiêu còn đạt được. SAD chương C.4.6 cần một bản vá về cách chia làn TCP khi Owner đồng ý hướng này.
+**Tổng kết §4.** QR-02 chưa đạt, và lý do là mã của S4, không phải tshark. Mục tiêu còn đạt được. SAD chương C.4.6 cần một bản vá về cách chia làn TCP; bản vá đó thuộc E4.
 
 ## 5. Tiêu chí nghiệm thu của R0
 
@@ -193,7 +193,7 @@ Bảng 9 tách dòng R0 thành từng tiêu chí. Cách đọc: cột "Bằng ch
 | Popup hiện ba tab trên hai pack | Đạt | `make e2e-viewer`: 8 phép thử đạt, đủ 12 message |
 | Phép thử tái lập | Đạt | `make test-golden`: 22 đạt. Hai lần chạy cho 135 file; chỉ khác `run.json` và thời điểm duyệt `approved_at` trong `pack.json` |
 | Các số đo của Bảng C4-6 đã lấy trên bản pin | Đạt bốn trong năm số | Bảng 3. Số còn lại cần trace thật |
-| QR-02 được xác nhận, hoặc có đề xuất | Có đề xuất, chờ Owner | Mục 4.3 |
+| QR-02 được xác nhận, hoặc có đề xuất | Đạt: Owner giữ mục tiêu, 2026-12-29 | Mục 4.3 |
 
 Theo Bảng 9, không tiêu chí nào trượt. Chỗ thiếu duy nhất nằm ngoài tay nhóm phát triển. IMP mục 5.3 đã cho phép ghi "chưa đo" trong trường hợp này. Tôi đề xuất Owner coi R0 là đạt, với điều kiện số đo 4 được lấy ở R1 khi có trace thật.
 
@@ -257,13 +257,12 @@ Mục này gom những gì cần Owner quyết, và những gì R0-18 phải x�
 
 | Điểm | Ai | Khi nào |
 |---|---|---|
-| PD-04: giữ hay sửa QR-02, theo Bảng 8 | Owner | Cổng G0 |
 | R0 đạt, với số đo 4 để lại | Owner | Cổng G0 |
 | M-1 đến M-4 của Bảng 7, và vá SAD C.4.6 | R0-18 xếp vào E4 | R1 |
 | Lần mở popup đầu tiên, mục 6 | R0-18 xếp vào R1-19 | R1 |
 | `PSIM_WORKER_CONCURRENCY` mặc định, và ngưỡng 1 triệu frame cho file cắt của Detail pass | Owner duyệt, rồi vá SAD G.2 và C.4.6 | R1 |
 | Số đo 4, và chạy lại Bảng 5 trên trace thật và máy 8 nhân | Trace Custodian, ở on-prem | Khi có trace thật |
 
-Theo Bảng 12, hai dòng đầu là đủ để R0 đóng được. Wireshark giữ 4.6.11 hay sang 5.0 cũng là câu hỏi của G0; căn cứ của nó ở TST-PSIM-001, và báo cáo này chỉ đo trên 4.6.11.
+Theo Bảng 12, dòng đầu là đủ để R0 đóng được. PD-04 không còn trong bảng, vì Owner đã quyết (mục 4.3). Wireshark giữ 4.6.11 hay sang 5.0 cũng là câu hỏi của G0; căn cứ của nó ở TST-PSIM-001, và báo cáo này chỉ đo trên 4.6.11.
 
 Tóm lại, R0 chứng minh rằng đường đi từ trace tới popup chạy đúng và lặp lại được. Nó cũng cho thấy một chỗ phải sửa trước khi nhận trace lớn: cách S4 đọc SBI.
