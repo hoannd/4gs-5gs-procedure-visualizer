@@ -1,0 +1,383 @@
+diff --git a/lib/include/srsran/interfaces/ue_rrc_interfaces.h b/lib/include/srsran/interfaces/ue_rrc_interfaces.h
+--- a/lib/include/srsran/interfaces/ue_rrc_interfaces.h
++++ b/lib/include/srsran/interfaces/ue_rrc_interfaces.h
+@@ -55,6 +55,8 @@ public:
+   virtual void        write_sdu(srsran::unique_byte_buffer_t sdu)                       = 0;
+   virtual uint16_t    get_mcc()                                                         = 0;
+   virtual uint16_t    get_mnc()                                                         = 0;
++  /// Tracking area code of the serving cell, 0 when SIB1 is not known (PSIM).
++  virtual uint16_t    get_tac() { return 0; }
+   virtual void        enable_capabilities()                                             = 0;
+   virtual bool        plmn_search()                                                     = 0;
+   virtual void        plmn_select(srsran::plmn_id_t plmn_id)                            = 0;
+diff --git a/srsue/hdr/stack/rrc/rrc.h b/srsue/hdr/stack/rrc/rrc.h
+--- a/srsue/hdr/stack/rrc/rrc.h
++++ b/srsue/hdr/stack/rrc/rrc.h
+@@ -82,6 +82,7 @@ public:
+   void     enable_capabilities();
+   uint16_t get_mcc();
+   uint16_t get_mnc();
++  uint16_t get_tac() final;
+   bool     plmn_search() final;
+   void     plmn_select(srsran::plmn_id_t plmn_id);
+   bool     connection_request(srsran::establishment_cause_t cause, srsran::unique_byte_buffer_t dedicated_info_nas);
+diff --git a/srsue/hdr/stack/upper/nas.h b/srsue/hdr/stack/upper/nas.h
+--- a/srsue/hdr/stack/upper/nas.h
++++ b/srsue/hdr/stack/upper/nas.h
+@@ -120,6 +120,8 @@ private:
+   srsran::timer_handler::unique_timer t3410;          // started when attach request is sent, on expiry, start t3411
+   srsran::timer_handler::unique_timer t3411;          // started when attach failed
+   srsran::timer_handler::unique_timer t3421;          // started when detach request is sent
++  srsran::timer_handler::unique_timer t3412;          // PSIM: periodic tracking area update
++  srsran::timer_handler::unique_timer t3430;          // PSIM: started when a TAU request is sent
+   srsran::timer_handler::unique_timer reattach_timer; // started to trigger delayed re-attach
+ 
+   // Values according to TS 24.301 Sec 10.2
+@@ -129,6 +131,20 @@ private:
+   const uint32_t t3421_duration_ms          = 15 * 1000;      // 15s
+   const uint32_t reattach_timer_duration_ms = 2 * 1000;       // 2s (arbitrarily chosen to delay re-attach)
+ 
++  // PSIM: tracking area update, TS 24.301 Sec. 5.5.3
++  const uint32_t                                t3430_duration_ms = 15 * 1000; // 15s
++  uint32_t                                      t3412_duration_ms = 0;         // 0 when the network turns it off
++  uint16_t                                      last_tac          = 0;         // of the last registration
++  LIBLTE_MME_TRACKING_AREA_IDENTITY_LIST_STRUCT tai_list          = {};
++
++  void set_t3412(const LIBLTE_MME_GPRS_TIMER_STRUCT& timer);
++  void check_tracking_area();
++  void start_tracking_area_update(uint8_t update_type);
++  void gen_tracking_area_update_request(srsran::unique_byte_buffer_t& msg, uint8_t update_type);
++  void parse_tracking_area_update_accept(srsran::unique_byte_buffer_t pdu);
++  void parse_tracking_area_update_reject(srsran::unique_byte_buffer_t pdu);
++  void send_tracking_area_update_complete();
++
+   // TS 23.003 Sec. 6.2.2 IMEISV's last two octets are Software Version Number (SVN)
+   // which identifies the software version number of the mobile equipment
+   const uint8_t ue_svn_oct1 = 0x5;
+diff --git a/srsue/src/stack/rrc/rrc.cc b/srsue/src/stack/rrc/rrc.cc
+--- a/srsue/src/stack/rrc/rrc.cc
++++ b/srsue/src/stack/rrc/rrc.cc
+@@ -264,6 +264,11 @@ uint16_t rrc::get_mcc()
+   return meas_cells.serving_cell().get_mcc();
+ }
+ 
++uint16_t rrc::get_tac()
++{
++  return meas_cells.serving_cell().get_tac();
++}
++
+ uint16_t rrc::get_mnc()
+ {
+   return meas_cells.serving_cell().get_mnc();
+diff --git a/srsue/src/stack/rrc/rrc_procedures.cc b/srsue/src/stack/rrc/rrc_procedures.cc
+--- a/srsue/src/stack/rrc/rrc_procedures.cc
++++ b/srsue/src/stack/rrc/rrc_procedures.cc
+@@ -1793,6 +1793,15 @@ void rrc::ho_proc::then(const srsran::proc_state_t& result)
+   rrc_ptr->t304.stop();
+ 
+   rrc_ptr->measurements->update_phy();
++
++  // PSIM: the NAS needs the tracking area of the new cell, which is in SIB1
++  if (result.is_success() and not rrc_ptr->meas_cells.serving_cell().has_sib1()) {
++    if (rrc_ptr->si_acquirer.launch(0)) {
++      rrc_ptr->callback_list.add_proc(rrc_ptr->si_acquirer);
++    } else {
++      Error("Failed to acquire SIB1 after the handover");
++    }
++  }
+ }
+ 
+ } // namespace srsue
+diff --git a/srsue/src/stack/upper/nas.cc b/srsue/src/stack/upper/nas.cc
+--- a/srsue/src/stack/upper/nas.cc
++++ b/srsue/src/stack/upper/nas.cc
+@@ -37,6 +37,8 @@ nas::nas(srslog::basic_logger& logger_, srsran::task_sched_handle task_sched_) :
+   t3410(task_sched_.get_unique_timer()),
+   t3411(task_sched_.get_unique_timer()),
+   t3421(task_sched_.get_unique_timer()),
++  t3412(task_sched_.get_unique_timer()),
++  t3430(task_sched_.get_unique_timer()),
+   reattach_timer(task_sched_.get_unique_timer()),
+   airplane_mode_sim_timer(task_sched_.get_unique_timer())
+ {}
+@@ -84,6 +86,7 @@ int nas::init(usim_interface_nas* usim_, rrc_interface_nas* rrc_, gw_interface_n
+   t3410.set(t3410_duration_ms, [this](uint32_t tid) { timer_expired(tid); });
+   t3411.set(t3411_duration_ms, [this](uint32_t tid) { timer_expired(tid); });
+   t3421.set(t3421_duration_ms, [this](uint32_t tid) { timer_expired(tid); });
++  t3430.set(t3430_duration_ms, [this](uint32_t tid) { timer_expired(tid); });
+   reattach_timer.set(reattach_timer_duration_ms, [this](uint32_t tid) { timer_expired(tid); });
+ 
+   if (cfg.sim.airplane_t_on_ms > 0) {
+@@ -116,6 +119,8 @@ void nas::run_tti()
+   // Process PLMN selection ongoing procedures
+   callbacks.run();
+ 
++  check_tracking_area();
++
+   // Transmit initiating messages if necessary
+   switch (state.get_state()) {
+     case emm_state_t::state_t::deregistered:
+@@ -215,6 +220,12 @@ void nas::timer_expired(uint32_t timeout_id)
+   } else if (timeout_id == reattach_timer.id()) {
+     logger.warning("Reattach timer expired: trying to attach again");
+     start_attach_request(srsran::establishment_cause_t::mo_sig);
++  } else if (timeout_id == t3412.id()) {
++    start_tracking_area_update(3); // periodic updating
++  } else if (timeout_id == t3430.id()) {
++    logger.warning("Timer T3430 expired: tracking area update failed");
++    srsran::console("Tracking Area Update failed\n");
++    state.set_registered(emm_state_t::registered_substate_t::normal_service);
+   } else if (timeout_id == airplane_mode_sim_timer.id()) {
+     logger.debug("Airplane mode simulation timer expired after %dms, airplane mode is currently %s.",
+                  airplane_mode_sim_timer.time_elapsed(),
+@@ -401,6 +412,7 @@ bool nas::detach_request(const bool switch_off)
+ bool nas::connection_request_completed(bool outcome)
+ {
+   if (outcome == true) {
++    t3412.stop();
+     logger.debug("RRC connection request completed. NAS State %s.", state.get_full_state_text().c_str());
+     if (state.get_state() == emm_state_t::state_t::service_request_initiated) {
+       srsran::console("Service Request successful.\n");
+@@ -415,6 +427,13 @@ bool nas::connection_request_completed(bool outcome)
+       logger.info("RRC connection for Service Request failed.");
+       rrc->paging_completed(false);
+       state.set_registered(emm_state_t::registered_substate_t::normal_service);
++    } else if (state.get_state() == emm_state_t::state_t::tau_initiated) {
++      logger.warning("RRC connection for Tracking Area Update failed.");
++      t3430.stop();
++      state.set_registered(emm_state_t::registered_substate_t::normal_service);
++      if (t3412_duration_ms > 0) {
++        t3412.run();
++      }
+     }
+   }
+   return true;
+@@ -428,6 +447,10 @@ void nas::plmn_search_completed(const found_plmn_t found_plmns[MAX_FOUND_PLMNS],
+ void nas::left_rrc_connected()
+ {
+   logger.debug("RRC no longer connected. NAS State %s.", state.get_full_state_text().c_str());
++  if (state.get_state() == emm_state_t::state_t::registered && t3412_duration_ms > 0) {
++    // TS 24.301 Sec. 5.3.5: T3412 starts when the UE goes to EMM-IDLE
++    t3412.run();
++  }
+ }
+ 
+ bool nas::paging(s_tmsi_t* ue_identity)
+@@ -540,6 +563,12 @@ void nas::write_pdu(uint32_t lcid, unique_byte_buffer_t pdu)
+     case LIBLTE_MME_MSG_TYPE_ESM_INFORMATION_REQUEST:
+       parse_esm_information_request(lcid, std::move(pdu));
+       break;
++    case LIBLTE_MME_MSG_TYPE_TRACKING_AREA_UPDATE_ACCEPT:
++      parse_tracking_area_update_accept(std::move(pdu));
++      break;
++    case LIBLTE_MME_MSG_TYPE_TRACKING_AREA_UPDATE_REJECT:
++      parse_tracking_area_update_reject(std::move(pdu));
++      break;
+     case LIBLTE_MME_MSG_TYPE_EMM_INFORMATION:
+       parse_emm_information(lcid, std::move(pdu));
+       break;
+@@ -759,8 +788,9 @@ void nas::parse_attach_accept(uint32_t lcid, unique_byte_buffer_t pdu)
+   liblte_mme_unpack_attach_accept_msg((LIBLTE_BYTE_MSG_STRUCT*)pdu.get(), &attach_accept);
+ 
+   if (attach_accept.eps_attach_result == LIBLTE_MME_EPS_ATTACH_RESULT_EPS_ONLY) {
+-    // TODO: Handle t3412.unit
+-    // TODO: Handle tai_list
++    set_t3412(attach_accept.t3412);
++    tai_list = attach_accept.tai_list;
++    last_tac = rrc->get_tac();
+     if (attach_accept.guti_present) {
+       memcpy(&ctxt.guti, &attach_accept.guti.guti, sizeof(LIBLTE_MME_EPS_MOBILE_ID_GUTI_STRUCT));
+       have_guti = true;
+@@ -2299,6 +2329,192 @@ void nas::send_close_ue_test_loop_complete()
+   ctxt_base.tx_count++;
+ }
+ 
++/*******************************************************************************
++ * PSIM: tracking area update, TS 24.301 Sec. 5.5.3
++ *
++ * The UE sends a request when T3412 expires, and when the tracking area of the
++ * serving cell is not in its list.
++ ******************************************************************************/
++void nas::set_t3412(const LIBLTE_MME_GPRS_TIMER_STRUCT& timer)
++{
++  switch (timer.unit) {
++    case LIBLTE_MME_GPRS_TIMER_UNIT_2_SECONDS:
++      t3412_duration_ms = timer.value * 2 * 1000;
++      break;
++    case LIBLTE_MME_GPRS_TIMER_DEACTIVATED:
++      t3412_duration_ms = 0;
++      break;
++    case LIBLTE_MME_GPRS_TIMER_UNIT_6_MINUTES:
++      t3412_duration_ms = timer.value * 6 * 60 * 1000;
++      break;
++    default:
++      t3412_duration_ms = timer.value * 60 * 1000;
++      break;
++  }
++  if (t3412_duration_ms > 0) {
++    t3412.set(t3412_duration_ms, [this](uint32_t tid) { timer_expired(tid); });
++  }
++}
++
++void nas::check_tracking_area()
++{
++  if (state.get_state() != emm_state_t::state_t::registered || tai_list.N_tais == 0) {
++    return;
++  }
++  uint16_t tac = rrc->get_tac();
++  if (tac == 0) {
++    return;
++  }
++  for (uint32_t i = 0; i < tai_list.N_tais; ++i) {
++    if (tai_list.tai[i].tac == tac) {
++      return;
++    }
++  }
++  start_tracking_area_update(0); // TA updating
++}
++
++void nas::start_tracking_area_update(uint8_t update_type)
++{
++  if (state.get_state() != emm_state_t::state_t::registered || not have_guti || not have_ctxt) {
++    return;
++  }
++  unique_byte_buffer_t msg = srsran::make_byte_buffer();
++  if (msg == nullptr) {
++    logger.error("Couldn't allocate PDU in %s().", __FUNCTION__);
++    return;
++  }
++  gen_tracking_area_update_request(msg, update_type);
++  if (rrc->is_connected()) {
++    rrc->write_sdu(std::move(msg));
++  } else if (rrc->connection_request(srsran::establishment_cause_t::mo_sig, std::move(msg))) {
++    set_k_enb_count(ctxt_base.tx_count);
++  } else {
++    // The RRC is busy: check_tracking_area() tries again, and so does T3412
++    if (update_type == 3) {
++      t3412.run();
++    }
++    return;
++  }
++  ctxt_base.tx_count++;
++  t3412.stop();
++  t3430.run();
++  state.set_tau_initiated();
++  logger.info("Sending Tracking Area Update Request, type %d", update_type);
++  srsran::console("Tracking Area Update Request, type %d\n", update_type);
++}
++
++void nas::gen_tracking_area_update_request(srsran::unique_byte_buffer_t& msg, uint8_t update_type)
++{
++  // The request is never ciphered (TS 24.301 Sec. 4.4.5). The MAC comes later.
++  uint8_t* ptr = msg->msg;
++  *ptr++       = (LIBLTE_MME_SECURITY_HDR_TYPE_INTEGRITY << 4u) | LIBLTE_MME_PD_EPS_MOBILITY_MANAGEMENT;
++  ptr += 4;
++  *ptr++ = ctxt_base.tx_count & 0xffu;
++  *ptr++ = LIBLTE_MME_PD_EPS_MOBILITY_MANAGEMENT;
++  *ptr++ = LIBLTE_MME_MSG_TYPE_TRACKING_AREA_UPDATE_REQUEST;
++  // The "active flag" keeps the bearers of a UE that is connected, for example
++  // after a handover. An idle UE goes back to idle.
++  uint8_t active_flag = rrc->is_connected() ? 0x08u : 0u;
++  *ptr++              = ((ctxt.ksi & 0x07u) << 4u) | active_flag | (update_type & 0x07u);
++
++  LIBLTE_MME_EPS_MOBILE_ID_STRUCT old_guti = {};
++  old_guti.type_of_id                      = LIBLTE_MME_EPS_MOBILE_ID_TYPE_GUTI;
++  memcpy(&old_guti.guti, &ctxt.guti, sizeof(LIBLTE_MME_EPS_MOBILE_ID_GUTI_STRUCT));
++  liblte_mme_pack_eps_mobile_id_ie(&old_guti, &ptr);
++
++  // UE network capability
++  LIBLTE_MME_UE_NETWORK_CAPABILITY_STRUCT ue_network_cap = {};
++  for (uint32_t i = 0; i < 8; i++) {
++    ue_network_cap.eea[i] = eea_caps[i];
++    ue_network_cap.eia[i] = eia_caps[i];
++  }
++  *ptr++ = 0x58;
++  liblte_mme_pack_ue_network_capability_ie(&ue_network_cap, &ptr);
++
++  // Last visited registered TAI
++  if (last_tac != 0) {
++    LIBLTE_MME_TRACKING_AREA_ID_STRUCT tai = {};
++    tai.mcc                                = ctxt.guti.mcc;
++    tai.mnc                                = ctxt.guti.mnc;
++    tai.tac                                = last_tac;
++    *ptr++                                 = 0x52;
++    liblte_mme_pack_tracking_area_id_ie(&tai, &ptr);
++  }
++
++  // EPS bearer context status
++  uint8_t ebi[2] = {};
++  for (const auto& bearer : eps_bearer) {
++    uint8_t id = bearer.second.eps_bearer_id;
++    ebi[id / 8] |= 1u << (id % 8);
++  }
++  *ptr++ = 0x57;
++  *ptr++ = 2;
++  *ptr++ = ebi[0];
++  *ptr++ = ebi[1];
++
++  msg->N_bytes = ptr - msg->msg;
++  if (apply_security_config(msg, LIBLTE_MME_SECURITY_HDR_TYPE_INTEGRITY)) {
++    logger.error("Error applying NAS security.");
++  }
++}
++
++void nas::parse_tracking_area_update_accept(unique_byte_buffer_t pdu)
++{
++  if (state.get_state() != emm_state_t::state_t::tau_initiated) {
++    logger.warning("Tracking Area Update Accept without a request");
++    return;
++  }
++  t3430.stop();
++
++  LIBLTE_MME_TRACKING_AREA_UPDATE_ACCEPT_MSG_STRUCT accept = {};
++  liblte_mme_unpack_tracking_area_update_accept_msg((LIBLTE_BYTE_MSG_STRUCT*)pdu.get(), &accept);
++  if (accept.t3412_present) {
++    set_t3412(accept.t3412);
++  }
++  if (accept.tai_list_present) {
++    tai_list = accept.tai_list;
++  }
++  last_tac = rrc->get_tac();
++  state.set_registered(emm_state_t::registered_substate_t::normal_service);
++  if (accept.guti_present) {
++    memcpy(&ctxt.guti, &accept.guti.guti, sizeof(LIBLTE_MME_EPS_MOBILE_ID_GUTI_STRUCT));
++    s_tmsi_t s_tmsi;
++    s_tmsi.mmec   = ctxt.guti.mme_code;
++    s_tmsi.m_tmsi = ctxt.guti.m_tmsi;
++    rrc->set_ue_identity(s_tmsi);
++    send_tracking_area_update_complete();
++  }
++  logger.info("Tracking Area Update successful");
++  srsran::console("Tracking Area Update successful\n");
++}
++
++void nas::parse_tracking_area_update_reject(unique_byte_buffer_t pdu)
++{
++  t3430.stop();
++  logger.warning(pdu->msg, pdu->N_bytes, "Received Tracking Area Update Reject");
++  srsran::console("Received Tracking Area Update Reject\n");
++  reset_security_context();
++  enter_emm_deregistered(emm_state_t::deregistered_substate_t::plmn_search);
++}
++
++void nas::send_tracking_area_update_complete()
++{
++  unique_byte_buffer_t pdu = srsran::make_byte_buffer();
++  if (pdu == nullptr) {
++    logger.error("Couldn't allocate PDU in %s().", __FUNCTION__);
++    return;
++  }
++  LIBLTE_MME_TRACKING_AREA_UPDATE_COMPLETE_MSG_STRUCT complete = {};
++  liblte_mme_pack_tracking_area_update_complete_msg(
++      &complete, current_sec_hdr, ctxt_base.tx_count, (LIBLTE_BYTE_MSG_STRUCT*)pdu.get());
++  if (apply_security_config(pdu, current_sec_hdr)) {
++    logger.error("Error applying NAS security.");
++    return;
++  }
++  rrc->write_sdu(std::move(pdu));
++  ctxt_base.tx_count++;
++}
++
+ /*******************************************************************************
+  * Security context persistence file
+  ******************************************************************************/

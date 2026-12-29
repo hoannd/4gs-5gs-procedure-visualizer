@@ -1,5 +1,8 @@
 # srsRAN 4G 26.10: srsENB and srsUE with the ZeroMQ radio for the lab.
 # Build context: lab/images
+# One change from the source, thus the tag "-psim1": srsUE sends Tracking Area
+# Update Request when T3412 expires, and when its tracking area is not in the
+# TAI list. The original has no such procedure, and 5a, 8a and 9a need it.
 FROM ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09 AS build
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive \
     apt-get install -y --no-install-recommends \
@@ -15,6 +18,9 @@ RUN --mount=type=secret,id=ca sh /usr/local/bin/fetch_source.sh \
       -DENABLE_WERROR=OFF -DENABLE_RF_PLUGINS=OFF -DENABLE_GUI=OFF \
       -DENABLE_SRSEPC=OFF -DGCC_ARCH=x86-64-v3 -DENABLE_AVX512=OFF \
  && ninja -C /src/build srsenb srsue
+COPY srsran-4g/tracking-area-update.patch /tmp/
+RUN git -C /src apply /tmp/tracking-area-update.patch \
+ && ninja -C /src/build srsue
 
 FROM ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive \
