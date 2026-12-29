@@ -29,6 +29,10 @@ from psim_adapters.postgres.postgres_catalog_entries_adapter import (
 from psim_adapters.procrastinate_jobs_adapter import open_jobs_adapter
 from psim_core.model.artifact_paths import UPLOADS_DIRECTORY
 from psim_core.model.errors import InputDataError, PsimError
+from psim_core.model.node_type_rules import (
+    NODE_TYPE_RULES_FILE,
+    NodeTypeRules,
+)
 from psim_core.model.probe_rules import PROBE_RULES_FILE, ProbeRules
 from psim_worker.queue import build_app
 from psim_worker.stage_runner import StageFactories, StageRunner
@@ -40,6 +44,9 @@ def _run_worker() -> None:
     data_dir = Path(get_variable("PSIM_DATA_DIR"))
     content_dir = Path(get_variable("PSIM_CONTENT_DIR"))
     rules = read_input_file(content_dir / PROBE_RULES_FILE, ProbeRules)
+    node_rules = read_input_file(
+        content_dir / NODE_TYPE_RULES_FILE, NodeTypeRules
+    )
     # Without this check, a wrong field name gives an empty Message Index.
     read_decoding_setup(content_dir).check()
     concurrency = _read_concurrency()
@@ -55,7 +62,9 @@ def _run_worker() -> None:
                     open_ingest=partial(
                         open_ingest_use_case, data_dir, content_dir, rules
                     ),
-                    build_probe=partial(build_probe_use_case, data_dir, rules),
+                    build_probe=partial(
+                        build_probe_use_case, data_dir, rules, node_rules
+                    ),
                     open_index=partial(
                         open_index_use_case, data_dir, content_dir
                     ),

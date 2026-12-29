@@ -1,0 +1,97 @@
+# Rules for the draft of the Topology Map (SAD-PSIM-001, C.2.3, table C2-2,
+# and ADR-PSIM-032). The contract is psim_core/model/node_type_rules.py. Each
+# field name is one of annex Z.1. The node types are those of
+# `../interfaces.yaml`.
+#
+# This file has no effect on the Message Index, so `adapter_rev` does not
+# cover it. A person confirms each suggestion.
+#
+# A hint with one type decides. A hint with several types means "one of
+# these", and leaves the choice to a person. A pattern must fit the full value.
+schema_version: 1
+
+# The client opens the connection, and the server accepts it. `either` is for
+# both ends when the trace starts after the opening.
+connections:
+  - field: s1ap.procedureCode
+    client: {types: [enb], reason: {vi: mở kết nối SCTP mang S1AP, en: opens the SCTP connection with S1AP}}
+    server: {types: [mme], reason: {vi: nhận kết nối SCTP mang S1AP, en: accepts the SCTP connection with S1AP}}
+    either: {types: [enb, mme], reason: {vi: là một đầu của S1AP, en: is one end of S1AP}}
+  - field: ngap.procedureCode
+    client: {types: [gnb], reason: {vi: mở kết nối SCTP mang NGAP, en: opens the SCTP connection with NGAP}}
+    server: {types: [amf], reason: {vi: nhận kết nối SCTP mang NGAP, en: accepts the SCTP connection with NGAP}}
+    either: {types: [gnb, amf], reason: {vi: là một đầu của NGAP, en: is one end of NGAP}}
+  # Each radio node can open these, and a gNB can use X2AP too.
+  - field: x2ap.procedureCode
+    either: {types: [enb, gnb], reason: {vi: là một đầu của X2AP, en: is one end of X2AP}}
+  - field: xnap.procedureCode
+    either: {types: [gnb, enb], reason: {vi: là một đầu của XnAP, en: is one end of XnAP}}
+
+messages:
+  # Initial UE Message goes only from the radio node to the core. It helps
+  # when the trace starts after the opening of the connection.
+  - when: {s1ap.procedureCode: "12"}
+    sender: {types: [enb], reason: {vi: gửi S1AP Initial UE Message, en: sends S1AP Initial UE Message}}
+    receiver: {types: [mme], reason: {vi: nhận S1AP Initial UE Message, en: receives S1AP Initial UE Message}}
+  - when: {ngap.procedureCode: "15"}
+    sender: {types: [gnb], reason: {vi: gửi NGAP Initial UE Message, en: sends NGAP Initial UE Message}}
+    receiver: {types: [amf], reason: {vi: nhận NGAP Initial UE Message, en: receives NGAP Initial UE Message}}
+
+  # Both ends of Diameter can open the connection, and the HSS and the PCRF
+  # send requests too. So only the requests that they receive count: Update
+  # Location, Authentication Information, Purge UE and Notify for S6a, and
+  # Credit Control for Gx.
+  - when: {diameter.applicationId: "16777251", diameter.cmd.code: "316|318|321|323", diameter.flags.request: "1|True"}
+    receiver: {types: [hss], reason: {vi: nhận request của S6a, en: receives requests of S6a}}
+  - when: {diameter.applicationId: "16777238", diameter.cmd.code: "272", diameter.flags.request: "1|True"}
+    receiver: {types: [pcrf], reason: {vi: nhận request của Gx, en: receives requests of Gx}}
+
+  # The path starts with the name of the service. A notification goes the
+  # other way: the consumer receives it, and some networks put the name of
+  # the producer in its path.
+  - when: {http2.headers.path: "/namf-(?!.*(notify|callback)).*"}
+    receiver: {types: [amf], reason: {vi: nhận request tới service namf, en: receives requests to a namf service}}
+  - when: {http2.headers.path: "/nsmf-(?!.*(notify|callback)).*"}
+    receiver: {types: [smf], reason: {vi: nhận request tới service nsmf, en: receives requests to an nsmf service}}
+  - when: {http2.headers.path: "/nausf-(?!.*(notify|callback)).*"}
+    receiver: {types: [ausf], reason: {vi: nhận request tới service nausf, en: receives requests to an nausf service}}
+  - when: {http2.headers.path: "/nudm-(?!.*(notify|callback)).*"}
+    receiver: {types: [udm], reason: {vi: nhận request tới service nudm, en: receives requests to an nudm service}}
+  - when: {http2.headers.path: "/nudr-(?!.*(notify|callback)).*"}
+    receiver: {types: [udr], reason: {vi: nhận request tới service nudr, en: receives requests to an nudr service}}
+  - when: {http2.headers.path: "/npcf-(?!.*(notify|callback)).*"}
+    receiver: {types: [pcf], reason: {vi: nhận request tới service npcf, en: receives requests to an npcf service}}
+  - when: {http2.headers.path: "/nnrf-(?!.*(notify|callback)).*"}
+    receiver: {types: [nrf], reason: {vi: nhận request tới service nnrf, en: receives requests to an nnrf service}}
+  - when: {http2.headers.path: "/nnssf-(?!.*(notify|callback)).*"}
+    receiver: {types: [nssf], reason: {vi: nhận request tới service nnssf, en: receives requests to an nnssf service}}
+  - when: {http2.headers.path: "/nbsf-(?!.*(notify|callback)).*"}
+    receiver: {types: [bsf], reason: {vi: nhận request tới service nbsf, en: receives requests to an nbsf service}}
+  - when: {http2.headers.path: "/nchf-(?!.*(notify|callback)).*"}
+    receiver: {types: [chf], reason: {vi: nhận request tới service nchf, en: receives requests to an nchf service}}
+  - when: {http2.headers.path: "/nnef-(?!.*(notify|callback)).*"}
+    receiver: {types: [nef], reason: {vi: nhận request tới service nnef, en: receives requests to an nnef service}}
+
+# The node in the middle receives a request, and sends one of the same kind.
+chains:
+  - when: {gtpv2.message_type: "32"}
+    first: {types: [mme], reason: {vi: gửi Create Session Request tới S-GW, en: sends Create Session Request to the S-GW}}
+    middle: {types: [sgw], reason: {vi: nhận Create Session Request rồi gửi tiếp, en: receives Create Session Request and sends one on}}
+    last: {types: [pgw], reason: {vi: nhận Create Session Request từ S-GW, en: receives Create Session Request from the S-GW}}
+
+# A gateway with a separate user plane has one type for both parts, as in
+# `../interfaces.yaml` (Sxa and Sxb).
+sessions:
+  - when: {pfcp.msg_type: "50"}
+    receiver_by_sender:
+      smf: {types: [upf], reason: {vi: nhận phiên PFCP từ SMF, en: receives a PFCP session from the SMF}}
+      sgw: {types: [sgw], reason: {vi: nhận phiên PFCP từ S-GW, en: receives a PFCP session from the S-GW}}
+      pgw: {types: [pgw], reason: {vi: nhận phiên PFCP từ P-GW, en: receives a PFCP session from the P-GW}}
+    lone:
+      present: ngap.procedureCode
+      absent: gtpv2.message_type
+      sender: {types: [smf], reason: {vi: gửi phiên PFCP trong mạng 5GS, en: sends a PFCP session in a 5GS network}}
+      receiver: {types: [upf], reason: {vi: nhận phiên PFCP trong mạng 5GS, en: receives a PFCP session in a 5GS network}}
+    unknown:
+      sender: {types: [smf, sgw, pgw], reason: {vi: gửi phiên PFCP, en: sends a PFCP session}}
+      receiver: {types: [upf, sgw, pgw], reason: {vi: nhận phiên PFCP, en: receives a PFCP session}}
