@@ -4,7 +4,7 @@ name: psim-lab-4g
 
 x-core: &core
   image: psim-lab/open5gs:2.8.0
-  volumes: [./config:/etc/lab:ro]
+  volumes: ["${LAB_CONFIG:-./config}:/etc/lab:ro"]
   restart: on-failure
   depends_on:
     capture: {condition: service_healthy}
@@ -66,7 +66,7 @@ services:
     <<: *core
     command: [sh, /lab/start_upf.sh, 10.45.0.1/16, 10.45.0.0/16, 10.40.1.0/24]
     volumes:
-      - ./config:/etc/lab:ro
+      - ${LAB_CONFIG:-./config}:/etc/lab:ro
       - ../common/start_upf.sh:/lab/start_upf.sh:ro
     cap_add: [NET_ADMIN]
     devices: [/dev/net/tun]
@@ -94,7 +94,7 @@ services:
     networks: {core: {ipv4_address: 10.40.0.12}}
 
   enb:
-    image: psim-lab/srsran-4g:26.10
+    image: psim-lab/srsran-4g:26.10-psim1
     # srsENB reads commands from its terminal and stops when there is none.
     tty: true
     stdin_open: true
@@ -103,19 +103,19 @@ services:
       - /etc/lab/enb.conf
       # Short, so that S1 Release (variant 3a) follows soon after the last packet.
       - --expert.rrc_inactivity_timer=${LAB_ENB_INACTIVITY_MS:-10000}
-    volumes: [./config:/etc/lab:ro]
+    volumes: ["${LAB_CONFIG:-./config}:/etc/lab:ro"]
     depends_on: [mme]
     networks:
       core: {ipv4_address: 10.40.0.20}
       radio: {ipv4_address: 10.40.2.20}
 
   ue:
-    image: psim-lab/srsran-4g:26.10
+    image: psim-lab/srsran-4g:26.10-psim1
     profiles: [ue]
     tty: true
     stdin_open: true
     command: [srsue, /etc/lab/ue.conf]
-    volumes: [./config:/etc/lab:ro]
+    volumes: ["${LAB_CONFIG:-./config}:/etc/lab:ro"]
     cap_add: [NET_ADMIN]
     devices: [/dev/net/tun]
     stop_grace_period: 20s

@@ -1,0 +1,95 @@
+# Checklist of the trace, for the tests of the pipeline. See docs/test/TST-PSIM-005.
+# After a change, set status to draft again, until a person confirms the new
+# content.
+schema_version: 1
+trace: lab-4g-4a.pcapng
+status: draft
+prepared_by: Author Agent (Claude)
+confirmed_by: null
+confirmed_on: null
+frames: 556
+# "several": frames with two or more PDUs, and their number.
+protocols:
+  s1ap:
+    count_field: s1ap.procedureCode
+    frames: 22
+    pdus: 22
+    several: {}
+  gtpv2:
+    count_field: gtpv2.message_type
+    frames: 12
+    pdus: 12
+    several: {}
+  diameter:
+    count_field: diameter.cmd.code
+    frames: 36
+    pdus: 36
+    several: {}
+  pfcp:
+    count_field: pfcp.msg_type
+    frames: 156
+    pdus: 156
+    several: {}
+# "step" is the step in SAD-PSIM-001, chapter D.3. A name before the step is the
+# name of the screen. The list has the order of the steps.
+procedure:
+  variant: 4g/4a
+  messages:
+    - step: s3
+      frame: 445
+      from: UE
+      to: MME
+      message: Service Request
+      fields:
+        nas-eps.security_header_type: ["12"]
+    - step: s4
+      frame: 445
+      from: eNB
+      to: MME
+      message: Initial UE Message
+      fields:
+        s1ap.procedureCode: ["12"]
+        s1ap.S1AP_PDU: ["0"]
+        s1ap.ENB_UE_S1AP_ID: ["2"]
+        s1ap.m_TMSI: ["3221225480"]
+    - step: s6
+      frame: 446
+      from: MME
+      to: eNB
+      message: Initial Context Setup Request
+      fields:
+        s1ap.procedureCode: ["9"]
+        s1ap.S1AP_PDU: ["0"]
+        s1ap.MME_UE_S1AP_ID: ["2"]
+        s1ap.ENB_UE_S1AP_ID: ["2"]
+        s1ap.gTP_TEID: ["00000035"]
+    - step: s8
+      frame: 459
+      from: eNB
+      to: MME
+      message: Initial Context Setup Response
+      fields:
+        s1ap.procedureCode: ["9"]
+        s1ap.S1AP_PDU: ["1"]
+        s1ap.MME_UE_S1AP_ID: ["2"]
+        s1ap.ENB_UE_S1AP_ID: ["2"]
+        s1ap.gTP_TEID: ["00000002"]
+    - step: s9
+      frame: 462
+      from: MME
+      to: SGW-C
+      message: Modify Bearer Request
+      fields:
+        gtpv2.message_type: ["34"]
+        gtpv2.teid: ["0x0000000b"]
+        gtpv2.seq: ["0x000004"]
+    - step: s10
+      frame: 467
+      from: SGW-C
+      to: MME
+      message: Modify Bearer Response
+      fields:
+        gtpv2.message_type: ["35"]
+        gtpv2.teid: ["0x00000006"]
+        gtpv2.seq: ["0x000004"]
+        gtpv2.cause: ["16", "16"]

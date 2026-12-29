@@ -158,7 +158,9 @@ class StageRunner:
             for file in request.files
         ]
         with self._factories.open_ingest() as use_case:
-            return use_case.execute(files, request.trace_class).identifier
+            return use_case.execute(
+                files, request.trace_class, request.clock_offsets_ns
+            ).identifier
 
     def _run_index(self, request: JobRequest) -> str:
         manifest_id = request.parameters.get(MANIFEST_PARAMETER)

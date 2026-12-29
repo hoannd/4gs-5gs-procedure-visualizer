@@ -1,0 +1,125 @@
+# Checklist of the trace, for the tests of the pipeline. See docs/test/TST-PSIM-005.
+# After a change, set status to draft again, until a person confirms the new
+# content.
+schema_version: 1
+trace: lab-4g-2a.pcapng
+status: draft
+prepared_by: Author Agent (Claude)
+confirmed_by: null
+confirmed_on: null
+frames: 304
+# "several": frames with two or more PDUs, and their number.
+protocols:
+  s1ap:
+    count_field: s1ap.procedureCode
+    frames: 18
+    pdus: 18
+    several: {}
+  gtpv2:
+    count_field: gtpv2.message_type
+    frames: 10
+    pdus: 10
+    several: {}
+  diameter:
+    count_field: diameter.cmd.code
+    frames: 22
+    pdus: 22
+    several: {}
+  pfcp:
+    count_field: pfcp.msg_type
+    frames: 88
+    pdus: 88
+    several: {}
+# "step" is the step in SAD-PSIM-001, chapter D.3. A name before the step is the
+# name of the screen. The list has the order of the steps.
+procedure:
+  variant: 4g/2a
+  messages:
+    - step: s1
+      frame: 249
+      from: UE
+      to: MME
+      message: Detach Request
+      fields:
+        nas-eps.nas_msg_emm_type: ["0x45"]
+        nas-eps.emm.switch_off: ["1"]
+    - step: s2
+      frame: 250
+      from: MME
+      to: SGW-C
+      message: Delete Session Request
+      fields:
+        gtpv2.message_type: ["36"]
+        gtpv2.teid: ["0x00000002"]
+        gtpv2.seq: ["0x000003"]
+    - step: s3
+      frame: 251
+      from: SGW-C
+      to: PGW-C
+      message: Delete Session Request
+      fields:
+        gtpv2.message_type: ["36"]
+        gtpv2.teid: ["0x00000038"]
+        gtpv2.seq: ["0x000002"]
+    - step: s4
+      frame: 254
+      from: PGW-C
+      to: PCRF
+      message: "Credit Control Request, termination"
+      fields:
+        diameter.cmd.code: ["272"]
+        diameter.flags.request: ["True"]
+        diameter.hopbyhopid: ["0x18ca8c0f"]
+        diameter.CC-Request-Type: ["3"]
+    - step: s5
+      frame: 255
+      from: PCRF
+      to: PGW-C
+      message: Credit Control Answer
+      fields:
+        diameter.cmd.code: ["272"]
+        diameter.flags.request: ["False"]
+        diameter.hopbyhopid: ["0x18ca8c0f"]
+        diameter.CC-Request-Type: ["3"]
+        diameter.Result-Code: ["2001"]
+    - step: s6
+      frame: 256
+      from: PGW-C
+      to: SGW-C
+      message: Delete Session Response
+      fields:
+        gtpv2.message_type: ["37"]
+        gtpv2.teid: ["0x0000001e"]
+        gtpv2.seq: ["0x000002"]
+        gtpv2.cause: ["16"]
+    - step: s8
+      frame: 259
+      from: SGW-C
+      to: MME
+      message: Delete Session Response
+      fields:
+        gtpv2.message_type: ["37"]
+        gtpv2.teid: ["0x00000010"]
+        gtpv2.seq: ["0x000003"]
+        gtpv2.cause: ["16"]
+    - step: s10
+      frame: 260
+      from: MME
+      to: eNB
+      message: UE Context Release Command
+      fields:
+        s1ap.procedureCode: ["23"]
+        s1ap.S1AP_PDU: ["0"]
+        s1ap.MME_UE_S1AP_ID: ["1", "1"]
+        s1ap.ENB_UE_S1AP_ID: ["1", "1"]
+        s1ap.nas: ["2"]
+    - step: s12
+      frame: 261
+      from: eNB
+      to: MME
+      message: UE Context Release Complete
+      fields:
+        s1ap.procedureCode: ["23"]
+        s1ap.S1AP_PDU: ["1"]
+        s1ap.MME_UE_S1AP_ID: ["1"]
+        s1ap.ENB_UE_S1AP_ID: ["1"]

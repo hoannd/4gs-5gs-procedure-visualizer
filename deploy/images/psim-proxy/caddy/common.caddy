@@ -20,14 +20,40 @@
 	}
 }
 
+# PSIM_IDENTITY tells who proves the identity of a user: a server of the
+# organization, or the Keycloak of compose.keycloak.yaml.
+(identity_external) {
+}
+
+(identity_keycloak) {
+	# The realm `master` holds the administrators of Keycloak.
+	# Keycloak ignores the part of a name after a semicolon.
+	@keycloak_admin {
+		path_regexp (?i)^/auth/(admin|realms/master)([/;]|$)
+		not remote_ip {$PSIM_ADMIN_NETWORK:127.0.0.1/32}
+	}
+	handle @keycloak_admin {
+		import safe_headers
+		error 403
+	}
+
+	# Keycloak has its own Content-Security-Policy for its pages.
+	@keycloak path /auth/realms/* /auth/resources/* /auth/admin /auth/admin/*
+	handle @keycloak {
+		header -Server
+		reverse_proxy keycloak:8080
+	}
+}
+
 (psim) {
 	log
 	encode zstd gzip
-	import safe_headers
+	import identity_{$PSIM_IDENTITY:external}
 
 	# One part of an upload has at most 16 MiB.
 	@api path /api/*
 	handle @api {
+		import safe_headers
 		request_body {
 			max_size 17MiB
 		}
@@ -40,6 +66,7 @@
 
 	# The two pointers change, all other files never change (table B7-4).
 	handle_path /static/* {
+		import safe_headers
 		root /data/publish
 		@pointer path /current.json /evidence/index.json
 		@version path /scenario/*/* /spec/*/* /evidence/*/*
@@ -49,6 +76,7 @@
 	}
 
 	handle {
+		import safe_headers
 		root /srv/web
 		@asset path /assets/*
 		header Cache-Control no-cache

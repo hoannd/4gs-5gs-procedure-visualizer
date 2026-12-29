@@ -19,7 +19,7 @@ export function StepList({ screen, bindings, selectedStep }: StepListProps) {
   const { pickText } = useTranslation();
   const phaseStarts = new Map(screen.phases.map((item) => [item.from, item]));
   return (
-    <ol className="steps">
+    <ol className="steps" tabIndex={-1}>
       {screen.steps.map((step) => {
         const phase = phaseStarts.get(step.id);
         return (

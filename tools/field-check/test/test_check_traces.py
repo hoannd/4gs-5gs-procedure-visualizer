@@ -75,15 +75,18 @@ class FakeWiresharkImage(WiresharkImage):
     def read(self, command: list[str], **_: object) -> str:
         if "s1ap" in command:
             return "2\t18\n3\t23\x1f23\n"
-        if "frame.number==2" in command:
+        if "frame.number in {2}" in command:
             return "2\t18\n"
         return "1\n2\n3\n"
 
 
 def write_trace(
-    golden: Path, handover: dict[str, Any], checklist: dict[str, Any]
+    golden: Path,
+    handover: dict[str, Any],
+    checklist: dict[str, Any],
+    name: str = "lab/4g/3a",
 ) -> Path:
-    directory = golden / "lab" / "4g" / "3a"
+    directory = golden / name
     directory.mkdir(parents=True)
     (directory / "lab-4g-3a.pcapng").write_bytes(TRACE)
     (directory / "topology.yaml").write_text("nodes: []", encoding="utf-8")
@@ -106,6 +109,34 @@ def test_given_equal_documents_when_checked_then_no_failure(
     directory = write_trace(tmp_path, HANDOVER, CHECKLIST)
 
     assert get_failures(directory, FakeWiresharkImage("fake")) == []
+
+
+def build_long_documents(
+    variants: list[str],
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    handover = {key: val for key, val in HANDOVER.items() if key != "variant"}
+    checklist = copy.deepcopy(CHECKLIST)
+    procedure = checklist.pop("procedure")
+    checklist["procedures"] = [
+        procedure | {"variant": name} for name in ("4g/1a", "4g/3a")
+    ]
+    return handover | {"variants": variants}, checklist
+
+
+@pytest.mark.parametrize(
+    ("variants", "failures"),
+    [
+        (["4g/1a", "4g/3a"], []),
+        (["4g/3a", "4g/1a"], ["4g/one-ue variant"]),
+    ],
+)
+def test_given_long_trace_when_checked_then_variants_agree(
+    tmp_path: Path, variants: list[str], failures: list[str]
+) -> None:
+    documents = build_long_documents(variants)
+    directory = write_trace(tmp_path, *documents, name="long/4g/one-ue")
+
+    assert get_failures(directory, FakeWiresharkImage("fake")) == failures
 
 
 def test_given_changed_trace_when_checked_then_hash_fails(

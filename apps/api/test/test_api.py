@@ -107,7 +107,8 @@ def test_given_file_in_parts_when_trace_created_then_job_of_s1(
 ) -> None:
     upload_id = _send_file(client)
 
-    response = client.post("traces", json=_build_trace(upload_id))
+    clocks = {"clock_offsets_ns": {"core": -750_000_000}}
+    response = client.post("traces", json=_build_trace(upload_id) | clocks)
 
     assert response.status_code == 202
     job = response.json()
@@ -116,6 +117,7 @@ def test_given_file_in_parts_when_trace_created_then_job_of_s1(
     request = world.jobs.retrieve(JobId(job["job_id"])).request
     assert request.ingest
     assert request.ingest.files[0].upload_id == upload_id
+    assert request.ingest.clock_offsets_ns == clocks["clock_offsets_ns"]
 
 
 def test_given_real_trace_when_created_then_refused_without_login(
@@ -142,6 +144,10 @@ def test_given_wrong_upload_when_sent_then_problem(
     _check_problem(client.get(f"uploads/{unknown}"), 404, "resource.not_found")
     _check_problem(
         client.post("traces", json=_build_trace("../x")), 422, "input.invalid"
+    )
+    other_clock = _build_trace(unknown) | {"clock_offsets_ns": {"ran": 5}}
+    _check_problem(
+        client.post("traces", json=other_clock), 422, "input.invalid"
     )
     no_file = {"trace_class": "lab", "files": []}
     _check_problem(client.post("traces", json=no_file), 422, "input.invalid")

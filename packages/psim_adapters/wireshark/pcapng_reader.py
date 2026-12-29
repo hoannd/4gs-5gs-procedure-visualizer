@@ -27,7 +27,9 @@ _OPTION_TIME_OFFSET: Final = 14
 _NANOSECONDS: Final = 10**9
 
 
-class _Block(NamedTuple):
+class Block(NamedTuple):
+    """One block of the file, in the byte order of its section."""
+
     order: str
     kind: int
     body: bytes
@@ -52,7 +54,7 @@ def read_content(path: Path) -> CaptureContent:
     Raises:
         ToolError: The file is not a complete PCAPNG file.
     """
-    kinds = [block.kind for block in _read_blocks(path)]
+    kinds = [block.kind for block in read_blocks(path)]
     return CaptureContent(kinds.count(_INTERFACE), _DECRYPTION_SECRETS in kinds)
 
 
@@ -62,21 +64,39 @@ def read_frames(path: Path) -> Iterator[CapturedFrame]:
     Raises:
         ToolError: The file is not a complete PCAPNG file.
     """
+    return (frame for _, frame in read_blocks_and_frames(path) if frame)
+
+
+def read_blocks_and_frames(
+    path: Path,
+) -> Iterator[tuple[Block, CapturedFrame | None]]:
+    """Return each block, and its frame when it has one.
+
+    Raises:
+        ToolError: The file is not a complete PCAPNG file.
+    """
     interfaces: list[_Interface] = []
     first_of_section = 0
-    for block in _read_blocks(path):
+    for block in read_blocks(path):
+        frame = None
         if block.kind == _SECTION_HEADER:
             # Each section counts its interfaces from 0.
             first_of_section = len(interfaces)
         elif block.kind == _INTERFACE:
             interfaces.append(_parse_interface(block))
         elif block.kind == _ENHANCED_PACKET:
-            yield _parse_packet(block, interfaces, first_of_section)
+            frame = _parse_packet(block, interfaces, first_of_section)
         elif block.kind in _REFUSED:
             raise ToolError(f"{path.name} has a packet block without a time")
+        yield block, frame
 
 
-def _read_blocks(path: Path) -> Iterator[_Block]:
+def read_blocks(path: Path) -> Iterator[Block]:
+    """Return the blocks in the order of the file.
+
+    Raises:
+        ToolError: The file is not a complete PCAPNG file.
+    """
     order = ""
     with path.open("rb") as file:
         while head := file.read(8):
@@ -89,7 +109,7 @@ def _read_blocks(path: Path) -> Iterator[_Block]:
             if not order or len(head) != 8:  # noqa: PLR2004 - as read above
                 raise ToolError(f"{path.name} is not a PCAPNG file")
             kind, length = struct.unpack(f"{order}II", head)
-            yield _Block(order, kind, _read_body(file, order, length))
+            yield Block(order, kind, _read_body(file, order, length))
 
 
 def _read_body(file: BinaryIO, order: str, length: int) -> bytes:
@@ -100,11 +120,11 @@ def _read_body(file: BinaryIO, order: str, length: int) -> bytes:
     return body
 
 
-def _parse_interface(block: _Block) -> _Interface:
+def _parse_interface(block: Block) -> _Interface:
     link_type: int = struct.unpack_from(f"{block.order}H", block.body)[0]
     units_per_second = 10**6
     offset_seconds = 0
-    for code, value in _iterate_options(block, 8):
+    for code, value in iterate_options(block, 8):
         if code == _OPTION_TIME_RESOLUTION:
             # The high bit selects a power of 2 in place of a power of 10.
             base = 2 if value[0] & 0x80 else 10
@@ -114,7 +134,8 @@ def _parse_interface(block: _Block) -> _Interface:
     return _Interface(link_type, units_per_second, offset_seconds)
 
 
-def _iterate_options(block: _Block, start: int) -> Iterator[tuple[int, bytes]]:
+def iterate_options(block: Block, start: int) -> Iterator[tuple[int, bytes]]:
+    """Return the code and the value of each option from a position on."""
     position = start
     while position + 4 <= len(block.body):
         code, length = struct.unpack_from(
@@ -129,7 +150,7 @@ def _iterate_options(block: _Block, start: int) -> Iterator[tuple[int, bytes]]:
 
 
 def _parse_packet(
-    block: _Block, interfaces: list[_Interface], first_of_section: int
+    block: Block, interfaces: list[_Interface], first_of_section: int
 ) -> CapturedFrame:
     number, high, low, stored, original = struct.unpack_from(
         f"{block.order}IIIII", block.body

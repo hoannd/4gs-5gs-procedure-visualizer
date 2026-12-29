@@ -41,9 +41,28 @@ lab/images/build_images.sh          # one time
 lab/run_lab.sh 4g /tmp/lab-4g       # or 5g
 ```
 
-The script starts the capture, then the core network, then the UE. It does the variants 1a, 3a, 4a and 2a in that order, and checks each one. The output directory gets the trace, its SHA-256, the logs, and `actions.txt` with the time of each action. The script returns 0 only if all the checks pass.
+The script starts the capture, then the core network, then the UE. `LAB_SCENARIO` says what the UE does after that. The output directory gets the trace `lab-<4g|5g>-<scenario>.pcapng`, its SHA-256, the logs, the configuration of the run, and `actions.txt` with the time of each action. The script returns 0 only if all the checks pass.
 
-To stop after variant 3a, set `LAB_STOP_AFTER=3a`. The trace then has the name `lab-<4g|5g>-3a.pcapng`. The traces in `test/golden/lab/` come from this command.
+Table 2 lists the scenarios. Each trace starts before the core network does, so it also has the steps before the variant.
+
+**Table 2 - Scenarios of `run_lab.sh`**
+
+| `LAB_SCENARIO` | What the UE does | Trace in `test/golden/` |
+|---|---|---|
+| `1a` | Registers. On 5GS there is no PDU session | `lab/<4g\|5g>/1a/` |
+| `1b` | Registers, then sets up a PDU session (5GS only) | `lab/5g/1b/` |
+| `2a` | Registers, pings, and leaves the network | `lab/<4g\|5g>/2a/` |
+| `3a` | Registers, pings, and goes idle | `lab/<4g\|5g>/3a/` |
+| `4a` | The same as `3a`, then a ping from the idle UE | `lab/<4g\|5g>/4a/` |
+| `5a` | The same as `3a`, then the periodic timer expires | `lab/<4g\|5g>/5a/` |
+| `long` | 1a, 3a, 4a, 3a, 5a, 4a and 2a with one UE | `long/<4g\|5g>/one-ue/` |
+| `all` (default) | 1a, 3a, 4a and 2a, as a test of the lab | None |
+
+As Table 2 shows, one trace has one variant to test, and only `long` has several. For `5a` and `long`, `LAB_PERIODIC_S` sets T3412 or T3512, because nobody waits 9 minutes for a periodic update. For example:
+
+```bash
+LAB_SCENARIO=5a lab/run_lab.sh 5g /tmp/lab-5g-5a
+```
 
 ## Run a lab without SCTP in the kernel
 
@@ -54,18 +73,18 @@ lab/cloud/build_uml.sh              # one time for each machine
 lab/cloud/run_uml.sh 5g /tmp/lab-5g # or 4g
 ```
 
-Set `LAB_BUILD_CA` to the CA file if a proxy ends TLS, as on the cloud machine (`~/.ccr/ca-bundle.crt`). `build_uml.sh` needs `flex`, `bison` and `bc`.
+Set `LAB_BUILD_CA` to the CA file if a proxy ends TLS, as on the cloud machine (`~/.ccr/ca-bundle.crt`). `build_uml.sh` needs `flex`, `bison` and `bc`. The disk of the guest holds the images: after a change of an image, delete `~/.cache/psim-lab/disk.img` and run `build_uml.sh` again.
 
-Table 2 shows the results of 2026-12-25 on a machine with 4 cores and 15 GB of memory. The times include the start of the guest.
+Table 3 shows the results of 2026-12-25 on a machine with 4 cores and 15 GB of memory. The times include the start of the guest.
 
-**Table 2 - Results on the cloud machine**
+**Table 3 - Results on the cloud machine**
 
 | Lab | Result | Time | Ping from the UE |
 |---|---|---|---|
 | 5GS | 1a, 1b, 3a, 4a and 2a pass | about 3 minutes | 5 to 60 ms |
 | 4G | 1a, 3a, 4a and 2a pass | about 5 minutes | about 1 s |
 
-Table 2 shows that both labs work, but the simulated 4G radio is about 50 times slower than real time. The order and the content of the messages are correct. Do not use the time between messages of a 4G trace from User-Mode Linux as an example of a real network.
+Table 3 shows that both labs work, but the simulated 4G radio is about 50 times slower than real time. The order and the content of the messages are correct. Do not use the time between messages of a 4G trace from User-Mode Linux as an example of a real network.
 
 ## Settings that are important for the traces
 
@@ -73,6 +92,7 @@ Table 2 shows that both labs work, but the simulated 4G radio is about 50 times 
 - **SBI has no TLS**, and the network functions call each other directly. The default of Open5GS sends each call through an SCP, and then each message is in the trace two times.
 - **S6a and Gx use SCTP**, port 3868. This is the first choice of freeDiameter.
 - **The gNB has one change from the source.** UERANSIM has no inactivity timer, so the command `ue-release` starts variant 3a. Its cause is `user-inactivity` here, and `unspecified` in the original program. The tag of the image ends with `-psim1`.
+- **srsRAN 4G has two changes from the source.** One is in srsUE, and one in srsENB. The original srsUE has no Tracking Area Update. The patch `images/srsran-4g/tracking-area-update.patch` adds it: when T3412 expires, and when the tracking area of the cell is not in the TAI list. The same patch changes srsENB: the original drops a NAS message that comes just before the release of the UE, and then the UE never gets the Accept. The tag of the image ends with `-psim1`.
 - **The eNB releases an idle UE after 10 seconds**, or after 1 second of radio time in User-Mode Linux (`LAB_ENB_INACTIVITY_MS`).
 
 These settings match the simple mode of `IMP-PSIM-001`, table 26. To test the decryption of NAS, put EEA2 or NEA2 first in the lists.
