@@ -3,17 +3,18 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-017 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-29 |
 | Work package | R1-03a (`PSIM-86`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả năm điểm ngày 2026-12-29 |
+| Bản vá của SAD | Chưa có; gom chung với bản vá của nhóm R1-03 |
 | Nguồn | SAD-PSIM-001 bản 1.18, mục G.1.2; IMP-PSIM-001 bản 1.4, Bảng 42 |
 
 ## 1. Bối cảnh
 
-Mục G.1.2 của SAD nêu năm vai, ma trận quyền ở Bảng G1-4, và luật theo từng trace. Mục đó đòi một hàm chính sách duy nhất, nhận ba tham số: ai, làm gì, trên đối tượng nào. R1-03a viết hàm này. Khi viết, có năm điểm mà SAD để ngỏ. Tài liệu này ghi năm điểm đó để Owner duyệt.
+Mục G.1.2 của SAD nêu năm vai, ma trận quyền ở Bảng G1-4, và luật theo từng trace. Mục đó đòi một hàm chính sách duy nhất, nhận ba tham số: ai, làm gì, trên đối tượng nào. R1-03a viết hàm này. Khi viết, có năm điểm mà SAD để ngỏ. Tài liệu này ghi năm điểm đó. Owner đã duyệt cả năm điểm ngày 2026-12-29.
 
 Cách tìm ra: tôi viết mã theo chữ của SAD, rồi viết phép thử đọc thẳng Bảng G1-4 từ file của SAD. Mỗi chỗ phải chọn thành một điểm ở đây.
 
@@ -32,11 +33,11 @@ flowchart TD
 
 Hình 1 cho thấy hàm có ba kết quả. Cả hai kết quả từ chối dùng chung một lớp lỗi gốc, nên R1-03b bắt được mọi lần từ chối để ghi audit.
 
-## 2. Quyết định cần duyệt
+## 2. Quyết định
 
-Bảng 1 nêu năm điểm. Cách đọc: cột "Mã đang làm" là đề xuất, và là điều pull request này chứa; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu năm điểm. Cách đọc: cột "Mã đang làm" là điều đã duyệt; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Năm điểm chờ duyệt**
+**Bảng 1 - Năm điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
@@ -86,4 +87,4 @@ Hàm đã có, nhưng chưa use case nào gọi nó, vì API chưa biết ngư�
 
 ## 6. Hệ quả
 
-Khi năm điểm được duyệt, mục G.1.2 của SAD cần nhận P-2, P-3 và P-5, còn mục B.4 cần nhận P-1. Theo luật của R1, bản vá SAD được gom theo nhóm việc, nên bốn điểm này đi cùng bản vá của R1-03.
+Mục G.1.2 của SAD cần nhận P-2, P-3 và P-5, còn mục B.4 cần nhận P-1. Theo luật của R1, bản vá SAD được gom theo nhóm việc, nên bốn điểm này đi cùng bản vá của R1-03.
