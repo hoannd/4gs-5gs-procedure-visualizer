@@ -1,8 +1,11 @@
+import pytest
+
 from psim_core.decoding.ports.for_decoding_probe_frames import (
     Endpoint,
     ProbeFrame,
 )
 from psim_core.decoding.probe_analysis import build_probe_report
+from psim_core.model.key_log import SecretLabels
 from psim_core.model.trace_reports import ProbeReport, Transport
 from psim_core.test.pipeline_samples import PROBE_INPUTS
 from psim_core.test.probe_samples import CORE, NODE, RULES, build_frame
@@ -10,8 +13,10 @@ from psim_core.test.probe_samples import CORE, NODE, RULES, build_frame
 SERVER = Endpoint("192.0.2.9", 50000)
 
 
-def _probe(*frames: ProbeFrame) -> ProbeReport:
-    return build_probe_report(PROBE_INPUTS, RULES, frames)
+def _probe(
+    *frames: ProbeFrame, secrets: SecretLabels | None = None
+) -> ProbeReport:
+    return build_probe_report(PROBE_INPUTS, RULES, frames, secrets or {})
 
 
 def _nas(
@@ -187,8 +192,153 @@ def test_given_tls_when_probed_then_handshake_decides_state() -> None:
         (1, "no_handshake", None),
         (2, "cleartext", None),
     ]
+    # An absent value has no field in the file.
+    assert b"null" not in report.to_json().partition(b'"tls"')[2]
     assert ProbeReport.from_json(report.to_json()) == report
 
 
 def test_given_ipv6_when_endpoint_shown_then_port_is_clear() -> None:
     assert str(Endpoint("2001:db8::1", 7777)) == "[2001:db8::1]:7777"
+
+
+OPENING = build_frame(1, stream=0, is_opening=True)
+CLIENT_HELLO = build_frame(
+    2,
+    stream=0,
+    fields={
+        "secure.record": "22",
+        "secure.handshake": "1",
+        "secure.random": "aa",
+        # A client offers all versions that it knows.
+        "secure.new_version": "4 3",
+    },
+)
+NEW_SERVER_HELLO = build_frame(
+    3,
+    CORE,
+    NODE,
+    stream=0,
+    fields={
+        "secure.record": "22",
+        "secure.protected": "23 23",
+        "secure.handshake": "2",
+        "secure.random": "bb",
+        "secure.new_version": "4",
+        "secure.version": "3",
+    },
+)
+OLD_SERVER_HELLO = build_frame(
+    3,
+    CORE,
+    NODE,
+    stream=0,
+    fields={
+        "secure.record": "22",
+        "secure.handshake": "2",
+        "secure.version": "3",
+    },
+)
+DATA = build_frame(4, stream=0, fields={"secure.record": "23"})
+READABLE = build_frame(
+    4, stream=0, fields={"secure.record": "23", "web.type": "1"}
+)
+ANSWER = build_frame(
+    5,
+    CORE,
+    NODE,
+    stream=0,
+    fields={
+        "secure.record": "23",
+        "secure.protected": "23",
+        "web.type": "1",
+    },
+)
+
+
+@pytest.mark.parametrize(
+    ("frames", "labels", "version", "state", "reason"),
+    [
+        pytest.param(
+            [OPENING, CLIENT_HELLO, NEW_SERVER_HELLO, READABLE, ANSWER],
+            {"FIRST", "LAST"},
+            "New",
+            "decrypted",
+            None,
+            id="new_version",
+        ),
+        pytest.param(
+            [OPENING, CLIENT_HELLO, NEW_SERVER_HELLO, READABLE],
+            {"FIRST"},
+            "New",
+            "no_secret",
+            "tls_no_secret",
+            id="one_side_readable",
+        ),
+        pytest.param(
+            [OPENING, CLIENT_HELLO, OLD_SERVER_HELLO, READABLE],
+            {"ONLY"},
+            "Old",
+            "decrypted",
+            None,
+            id="old_version",
+        ),
+        pytest.param(
+            [DATA],
+            {"ONLY"},
+            None,
+            "no_handshake",
+            "tls_no_handshake",
+            id="late",
+        ),
+        pytest.param(
+            [OPENING, OLD_SERVER_HELLO, DATA],
+            {"ONLY"},
+            "Old",
+            "no_handshake",
+            "tls_no_client_hello",
+            id="lost_client_hello",
+        ),
+        pytest.param(
+            [OPENING, CLIENT_HELLO, OLD_SERVER_HELLO, DATA],
+            set(),
+            "Old",
+            "no_secret",
+            "tls_no_secret",
+            id="no_line",
+        ),
+        pytest.param(
+            [OPENING, CLIENT_HELLO, NEW_SERVER_HELLO, DATA],
+            {"FIRST"},
+            "New",
+            "no_secret",
+            "tls_no_secret",
+            id="secrets_of_handshake_only",
+        ),
+        pytest.param(
+            [OPENING, CLIENT_HELLO, OLD_SERVER_HELLO, DATA],
+            {"ONLY"},
+            "Old",
+            "failed",
+            "tls_verify_failed",
+            id="secret_opens_nothing",
+        ),
+        pytest.param(
+            [OPENING, CLIENT_HELLO, OLD_SERVER_HELLO],
+            {"ONLY"},
+            "Old",
+            "decryptable",
+            None,
+            id="no_data",
+        ),
+    ],
+)
+def test_given_key_log_when_probed_then_state_has_reason(
+    frames: list[ProbeFrame],
+    labels: set[str],
+    version: str | None,
+    state: str,
+    reason: str | None,
+) -> None:
+    (item,) = _probe(*frames, secrets={"aa": frozenset(labels)}).tls
+
+    assert (item.version, item.state, item.reason) == (version, state, reason)

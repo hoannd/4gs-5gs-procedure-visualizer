@@ -116,6 +116,11 @@ class PostgresCatalogEntriesAdapter:
             if not insert_rows(connection, tables.key_ref, [row]):
                 check_equal(key.key_id, read_key(connection, key.key_id), key)
 
+    def retrieve_key_reference(self, key_id: str) -> KeyReference:
+        """Return the kind and the scope of one key."""
+        with self._begin() as connection:
+            return read_key(connection, key_id)
+
     def store_manifest(
         self, manifest: DecodeManifest, created_by: str, created_at: datetime
     ) -> None:

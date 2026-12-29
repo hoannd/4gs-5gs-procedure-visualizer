@@ -20,7 +20,7 @@ from psim_core.model.vocabulary import KeyKind, TraceClass
 
 EngineRev = Annotated[int, Field(ge=1)]
 # Add 1 when a change of the code of S2 to S4 changes their results (B.5.6).
-DECODING_ENGINE_REV: Final = 3
+DECODING_ENGINE_REV: Final = 5
 
 
 class WiresharkVersion(Contract):
@@ -60,6 +60,11 @@ class KeyReference(Contract):
     key_id: KeyId
     kind: KeyKind
     scope: Mapping[str, JsonValue]
+
+
+def build_key_log_scope(trace_id: str) -> dict[str, JsonValue]:
+    """Return the scope of a key log: the connections of one trace."""
+    return {"trace": trace_id}
 
 
 class DeclaredNASSecurity(Contract):

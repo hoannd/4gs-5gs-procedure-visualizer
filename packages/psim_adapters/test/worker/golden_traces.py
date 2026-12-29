@@ -13,6 +13,8 @@ from psim_core.model.probe_rules import PROBE_RULES_FILE, ProbeRules
 ROOT = Path(__file__).resolve().parents[4]
 TRACE_4G = ROOT / "test/golden/lab/4g/3a/lab-4g-3a.pcapng"
 TRACE_5G = ROOT / "test/golden/lab/5g/3a/lab-5g-3a.pcapng"
+TRACE_TLS = ROOT / "test/golden/long/5g/sbi-tls/lab-5g-sbi-tls.pcapng"
+KEY_LOG = TRACE_TLS.parent / "keys/sslkeylog.txt"
 RULES = ProbeRules.from_document(
     parse_content((ROOT / "content" / PROBE_RULES_FILE).read_bytes())[0]
 )

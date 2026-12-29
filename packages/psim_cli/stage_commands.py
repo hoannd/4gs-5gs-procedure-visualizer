@@ -69,6 +69,16 @@ BuiltContentRevision = Annotated[
     typer.Option("--content-rev", help="Build of the content to bind to."),
 ]
 
+KeyOption = Annotated[
+    list[str] | None,
+    typer.Option(
+        "--key",
+        metavar="KEY_ID",
+        help="TLS key log from `psim key add-tls`, such as k-1. Repeat it "
+        "for more.",
+    ),
+]
+
 _CLOCK_OFFSET: Final = re.compile(
     r"(?P<point>.*\S.*)=(?P<seconds>[+-]?[0-9]{1,9}(\.[0-9]{1,9})?)",
     re.ASCII,
@@ -191,6 +201,7 @@ def run_probe(
             "it, and give it to `psim decipher --topology`."
         ),
     ] = None,
+    key: KeyOption = None,
     content_dir: ContentDirectory = DEFAULT_CONTENT_DIRECTORY,
 ) -> None:
     """Run S2, print the key of the report, and show a summary."""
@@ -199,7 +210,7 @@ def run_probe(
         _read_rules(content_dir),
         read_input_file(content_dir / NODE_TYPE_RULES_FILE, NodeTypeRules),
     )
-    result = use_case.execute(trace_id)
+    result = use_case.execute(trace_id, key or ())
     _show_result(Stage.PROBE, result)
     path = data_dir / get_probe_report_path(trace_id, result.identifier)
     report = ProbeReport.from_json(path.read_bytes())
@@ -235,8 +246,13 @@ def _describe_probe(report: ProbeReport) -> Iterator[str]:
             f"no algorithm known: {report.nas_without_context} ciphered "
             "NAS messages"
         )
-    for state, count in sorted(Counter(c.state for c in report.tls).items()):
-        yield f"TCP connections, {state}: {count}"
+    connections = Counter(
+        (item.state, item.version or "", item.reason or "")
+        for item in report.tls
+    )
+    for (state, version, reason), count in sorted(connections.items()):
+        name = f"{version or 'TCP'} connections, {state}"
+        yield f"{name}: {count}{f' ({reason})' if reason else ''}"
 
 
 def _read_rules(content_dir: Path) -> ProbeRules:
@@ -270,23 +286,25 @@ def run_decipher(  # noqa: PLR0913, PLR0917 - one for each option
             help="Port of this trace, such as tcp.port==8080,http2.",
         ),
     ] = None,
+    key: KeyOption = None,
     content_dir: ContentDirectory = DEFAULT_CONTENT_DIRECTORY,
 ) -> None:
     """Run S3 and print the `manifest_id`."""
-    if inputs is not None and decode_as:
-        raise typer.BadParameter(
-            "the file of --inputs has these rules already",
-            param_hint="--decode-as",
-        )
+    for option, values in (("--decode-as", decode_as), ("--key", key)):
+        if inputs is not None and values:
+            raise typer.BadParameter(
+                "the file of --inputs has these rules already",
+                param_hint=option,
+            )
     topology_map = read_input_file(topology, TopologyMap)
     rules = _read_rules(content_dir)
     if inputs is not None:
         decode_inputs = read_input_file(inputs, DecodeInputs)
     else:
         with open_decode_inputs_use_case(
-            content_dir, rules, decode_as or ()
+            data_dir, content_dir, rules, decode_as or ()
         ) as build:
-            decode_inputs = build.execute(topology_map)
+            decode_inputs = build.execute(topology_map, key or ())
     with open_decipher_use_case(data_dir, rules) as use_case:
         result = use_case.execute(decode_inputs, topology_map, created_by)
     _show_result(Stage.DECIPHER, result)
