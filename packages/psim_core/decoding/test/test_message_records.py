@@ -124,6 +124,7 @@ WEB = {
             "last": "web.end",
         },
         "keyless": {"type": "web.unread", "kind": "request"},
+        "lost": {"field": "web.name", "value": "?", "body_field": "web.json"},
     },
     "ids": {"order": {"field": "web.order", "scope": "server"}},
     "txn": ["web.connection", "web.stream"],
@@ -476,6 +477,74 @@ def test_given_response_without_request_when_built_then_unknown() -> None:
 
     assert (record.msg_type, record.kind) == ("web.unknown", "response")
     assert record.cause == "200"
+    # Nobody knows what it answers, but all its headers are there.
+    assert record.decode_quality is DecodeQuality.PARTIAL
+    assert record.flags == ()
+
+
+def test_given_lost_method_when_built_then_path_is_kept_and_no_name() -> None:
+    fields = {name: v for name, v in REQUEST.items() if name != "web.method"}
+    record = _build_one(
+        _carry("web", {**fields, "web.name": ("?", "path"), "web.end": "1"})
+    )
+
+    # One operation of the table has this path, but that is no proof.
+    assert record.msg_type == "web.unread"
+    assert record.attrs == {"path": REQUEST["web.path"]}
+    assert record.decode_quality is DecodeQuality.PARTIAL
+    assert record.flags == (MessageFlag.HPACK_MISSING,)
+
+
+def test_given_lost_status_when_built_then_still_a_response() -> None:
+    records = _build(
+        _carry("web", {**REQUEST, "web.end": "1"}, ends=(CORE, SHOP)),
+        _carry(
+            "web",
+            {**STREAM, "web.frame": "1", "web.end": "1", "web.name": "?"},
+            place=(2, 0, None),
+            ends=ANSWER,
+        ),
+    )
+
+    response = records["2.0"]
+    assert response.msg_type == "web.Nshop_Change.response"
+    assert (response.kind, response.cause) == ("response", None)
+    assert response.decode_quality is DecodeQuality.PARTIAL
+    assert response.flags == (MessageFlag.HPACK_MISSING,)
+
+
+@pytest.mark.parametrize(
+    ("body", "quality"),
+    [
+        pytest.param(None, DecodeQuality.FULL, id="no_body"),
+        pytest.param({"web.json": "/a:b"}, DecodeQuality.FULL, id="read"),
+        pytest.param({}, DecodeQuality.PARTIAL, id="not_read"),
+    ],
+)
+def test_given_other_header_lost_when_built_then_body_decides(
+    body: dict[str, str] | None, quality: DecodeQuality
+) -> None:
+    start: dict[str, str | tuple[str, ...]] = {
+        **REQUEST,
+        "web.name": ("method", "?"),
+    }
+    if body is None:
+        start["web.end"] = "1"
+    parts = [_carry("web", start)]
+    if body is not None:
+        parts.append(
+            _carry(
+                "web",
+                {**STREAM, "web.frame": "0", "web.end": "1", **body},
+                place=(2, 0, None),
+            )
+        )
+
+    record = _build_one(*parts)
+
+    assert record.msg_type == "web.Nshop_Change"
+    assert record.decode_quality is quality
+    assert record.flags == (MessageFlag.HPACK_MISSING,)
 
 
 def test_given_trace_that_ends_early_when_built_then_message_is_there() -> None:

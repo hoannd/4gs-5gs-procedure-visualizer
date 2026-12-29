@@ -1,0 +1,140 @@
+"""Compare the SBI of a cut lab trace with that of the whole trace (C.3.7)."""
+
+import json
+from pathlib import Path
+
+import pytest
+from ruamel.yaml import YAML
+
+from psim_adapters.pipeline_factory import read_decoding_setup
+from psim_adapters.test.worker.golden_traces import ROOT
+from psim_adapters.wireshark.profile import WiresharkProfile
+from psim_adapters.wireshark.programs import run_program
+from psim_adapters.wireshark.tshark_message_records_adapter import (
+    build_field_request,
+    read_carrier,
+)
+from psim_adapters.wireshark.tshark_pdu_reader import TsharkPDUReader
+from psim_core.decoding.message_ends import MessageEndsFinder
+from psim_core.decoding.message_records import (
+    CarriedPDU,
+    MessageRecordBuilder,
+)
+from psim_core.model import MessageRecord, TopologyMap
+from psim_core.model.message_record import MessageFlag
+from psim_core.model.vocabulary import DecodeQuality, MessageKind
+
+pytestmark = pytest.mark.integration
+
+GOLDEN = ROOT / "test/golden"
+SETUP = read_decoding_setup(ROOT / "content")
+PROFILE = WiresharkProfile.load(ROOT / "content")
+FILES = PROFILE.build_files(PROFILE.describe())
+SBI = "sbi"
+UNKNOWN_TYPES = {
+    "http2.request.unknown",
+    "http2.request.unknown.response",
+    "sbi.unknown",
+}
+
+# The time and the place of a message. Its frame number changes with a cut.
+type _Place = tuple[int, str | None, int | None, int]
+
+
+def _get_trace(name: str) -> Path:
+    (trace,) = (GOLDEN / name).glob("*.pcapng")
+    return trace
+
+
+def _read_records(name: str, trace: Path) -> dict[_Place, MessageRecord]:
+    nodes = YAML(typ="safe").load(
+        (GOLDEN / name / "topology.yaml").read_text(encoding="utf-8")
+    )
+    topology = TopologyMap.from_json(
+        json.dumps(nodes | {"trace": f"sha256:{'0' * 64}"}).encode()
+    )
+    rules = SETUP.rules
+    pdus = TsharkPDUReader(rules.dissection, rules.frame_lists, FILES).read(
+        trace, build_field_request(SETUP)
+    )
+    records = MessageRecordBuilder(
+        rules.adapters, MessageEndsFinder(topology, rules.interfaces)
+    ).build(CarriedPDU(pdu, read_carrier(pdu.carrier)) for pdu in pdus)
+    return {(r.ts, r.src_ip, r.src_port, r.sub): r for r in records}
+
+
+@pytest.mark.parametrize(
+    ("name", "first_frame"),
+    [
+        ("lab/5g/3a", 300),
+        ("lab/5g/3a", 700),
+        ("lab/5g/5a", 800),
+        ("long/5g/one-ue", 900),
+        ("long/5g/three-ues", 1000),
+    ],
+)
+def test_given_cut_connection_when_read_then_partial_and_no_guess(
+    name: str, first_frame: int, tmp_path: Path
+) -> None:
+    whole, late = _get_trace(name), tmp_path / "late.pcapng"
+    run_program(["editcap", "-r", str(whole), str(late), f"{first_frame}-9999"])
+
+    expected = {
+        place: record
+        for place, record in _read_records(name, whole).items()
+        if record.frame >= first_frame and record.protocol == SBI
+    }
+    actual = {
+        place: record
+        for place, record in _read_records(name, late).items()
+        if record.protocol == SBI
+    }
+
+    # No message is lost, and each name is right or says "unknown".
+    assert actual.keys() == expected.keys()
+    unknown = []
+    for place, record in actual.items():
+        if record.msg_type == expected[place].msg_type:
+            continue
+        assert record.msg_type in UNKNOWN_TYPES
+        assert record.decode_quality is DecodeQuality.PARTIAL
+        unknown.append(record)
+    assert any(MessageFlag.HPACK_MISSING in r.flags for r in unknown)
+    # A message with another lost header keeps its name.
+    assert any(
+        MessageFlag.HPACK_MISSING in record.flags
+        and record.decode_quality is DecodeQuality.FULL
+        for record in actual.values()
+    )
+
+
+def test_given_whole_trace_when_read_then_no_header_is_lost() -> None:
+    records = _read_records("lab/5g/3a", _get_trace("lab/5g/3a"))
+
+    assert not [
+        r.key for r in records.values() if MessageFlag.HPACK_MISSING in r.flags
+    ]
+
+
+def test_given_multipart_when_read_then_each_part_is_a_message() -> None:
+    records = list(_read_records("lab/5g/5a", _get_trace("lab/5g/5a")).values())
+    by_key = {record.key: record for record in records}
+    parts: dict[str, list[str]] = {}
+    for record in records:
+        parent = by_key.get(record.parent_key or "")
+        if parent is not None and parent.protocol == SBI:
+            assert record.interface == parent.interface
+            assert record.decode_quality is DecodeQuality.FULL
+            parts.setdefault(parent.key, []).append(record.protocol)
+
+    found = {
+        (by_key[key].msg_type, tuple(protocols))
+        for key, protocols in parts.items()
+        if by_key[key].kind is MessageKind.REQUEST
+    }
+    # The JSON part is the SBI message itself.
+    assert found == {
+        ("sbi.Nsmf_PDUSession_CreateSMContext", ("nas-5gs",)),
+        ("sbi.Namf_Communication_N1N2MessageTransfer", ("nas-5gs", "ngap")),
+        ("sbi.Nsmf_PDUSession_UpdateSMContext", ("ngap",)),
+    }
