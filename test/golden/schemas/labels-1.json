@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://psim.example/schemas/labels-1.json",
+  "title": "Labels of a trace: the correct answer that a person confirmed",
+  "type": "object",
+  "required": ["schema_version", "trace", "status", "labelled_by", "blind", "confirmed_by", "confirmed_on", "ues", "procedures"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": 1},
+    "trace": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*\\.pcapng$"},
+    "status": {"enum": ["draft", "confirmed"]},
+    "labelled_by": {"type": "string", "minLength": 1},
+    "blind": {
+      "description": "True when the person had not seen a result of the pipeline",
+      "type": "boolean"
+    },
+    "confirmed_by": {"type": ["string", "null"], "minLength": 1},
+    "confirmed_on": {"type": ["string", "null"], "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "ues": {
+      "description": "Every message of each real UE. The other messages belong to no UE",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"pattern": "^ue[1-9][0-9]*$"},
+      "additionalProperties": {"$ref": "#/$defs/messages"}
+    },
+    "procedures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "ue", "variant", "start", "end", "outcome"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^p[1-9][0-9]*$"},
+          "ue": {"type": "string"},
+          "variant": {"type": "string", "pattern": "^(4g|5g)/([1-9]|1[01])[a-d]$"},
+          "start": {"$ref": "#/$defs/message"},
+          "end": {"$ref": "#/$defs/message"},
+          "outcome": {"enum": ["success", "failure", "late", "timeout", "incomplete"]},
+          "steps": {
+            "description": "Messages of each step that has one, for the variant of the trace",
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": {"pattern": "^[a-z][a-z0-9_]*/s[0-9]+[a-z]?$"},
+            "additionalProperties": {"$ref": "#/$defs/messages"}
+          }
+        }
+      }
+    }
+  },
+  "if": {"properties": {"status": {"const": "confirmed"}}},
+  "then": {"properties": {"confirmed_by": {"type": "string"}, "confirmed_on": {"type": "string"}}},
+  "else": {"properties": {"confirmed_by": {"type": "null"}, "confirmed_on": {"type": "null"}}},
+  "$defs": {
+    "message": {
+      "description": "Frame of the original file, or one message of it such as \"669.2\"",
+      "oneOf": [
+        {"type": "integer", "minimum": 1},
+        {"type": "string", "pattern": "^[1-9][0-9]*\\.[0-9]+$"}
+      ]
+    },
+    "messages": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/message"}
+    }
+  }
+}

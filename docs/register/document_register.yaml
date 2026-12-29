@@ -7,7 +7,7 @@
   document_class: Design
   id_state: Issued
   document_status: Approved
-  current_version: "1.18"
+  current_version: "1.19"
   owner: Platform Architect
   location: docs/architecture/SAD-PSIM-001/
   parts: 50
@@ -117,6 +117,19 @@
   location: docs/test/TST-PSIM-002_Lab_Trace_3a_Report_v0_1.md
   legacy: false
   reserved_on: 2026-12-25
+- id: ADR-PSIM-019
+  type: ADR
+  project: PSIM
+  title: Cách tính số đo độ chính xác
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-019_Accuracy_Measurement_v1_0.md
+  legacy: false
+  reserved_on: 2026-12-29
+  issued_on: 2026-12-29
 - id: TST-PSIM-003
   type: TST
   project: PSIM
@@ -259,6 +272,19 @@
   legacy: false
   reserved_on: 2026-12-28
   issued_on: 2026-12-28
+- id: ADR-PSIM-020
+  type: ADR
+  project: PSIM
+  title: Tương tác trên sequence diagram
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-020_Diagram_Interaction_v1_0.md
+  legacy: false
+  reserved_on: 2026-12-29
+  issued_on: 2026-12-29
 - id: ADR-PSIM-012
   type: ADR
   project: PSIM

@@ -335,6 +335,17 @@ article > header > .variant-key {
   color: var(--text-muted);
 }
 
+.diagram-toolbar details {
+  flex: 1 1 100%;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.diagram-toolbar details p {
+  max-width: 62rem;
+  margin: 0;
+}
+
 .diagram-toolbar fieldset {
   display: flex;
   flex-wrap: wrap;
@@ -366,13 +377,9 @@ article > header > .variant-key {
 }
 
 .step-layout > .step-view {
-  flex: 0 1 auto;
+  flex: 3 1 30rem;
   min-width: 0;
   max-width: 100%;
-}
-
-.step-layout > .step-view:has(.steps) {
-  flex: 1 1 30rem;
 }
 
 /* The popup stands at the right of the window. The page keeps the rest. */
@@ -403,10 +410,30 @@ body:has(.step-layout[data-popup]) {
 .diagram {
   max-height: 85vh;
   overflow: auto;
-  scroll-padding: 6rem 1rem 1rem;
+  scrollbar-gutter: stable;
+  scroll-padding: 0 1rem 1rem;
   border: 1px solid var(--border);
   border-radius: 0.5rem;
   background: var(--surface);
+}
+
+/* "Fit screen" needs a height that does not follow the drawing. */
+.diagram[data-zoom="screen"] {
+  height: 85vh;
+}
+
+/* The mouse drags the drawing. The list has text that can be copied. */
+.diagram {
+  cursor: grab;
+  user-select: none;
+}
+
+.diagram[data-dragging] {
+  cursor: grabbing;
+}
+
+.diagram:focus-visible {
+  outline-offset: -3px;
 }
 
 .diagram-header {

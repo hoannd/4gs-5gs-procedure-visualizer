@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Tạo trace lab |
-| Version | 1.18 |
+| Version | 1.19 |
 | Status | Approved |
 | Date | 2026-12-29 |
 | Classification | Internal |
@@ -49,15 +49,16 @@
 | 1.16 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-015 | Platform Architect (Hoan) |
 | 1.17 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-001 | Platform Architect (Hoan) |
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
+| 1.19 | 2026-12-29 | Author Agent (Claude) | Tình trạng của các công thức; Bảng Z4-10 | K-07, K-09, K-10 | Platform Architect (Hoan) |
 
 ---
 ## Z.4 Hướng dẫn tạo trace lab
 
-Phụ lục này nêu cách tạo trace trong lab cho các biến thể chưa có trace thật. Anh đã chốt ở Q9: trace 5G SA thật là nguồn chính, và khi thiếu thì dùng trace lab. Yêu cầu FR-20 đòi mỗi biến thể có một công thức.
+Phụ lục này nêu cách tạo trace trong lab cho các biến thể chưa có trace thật. Anh đã chốt ở Q9: trace 5G SA thật là nguồn chính, và khi thiếu thì dùng trace lab. Yêu cầu FR-20 đòi một công thức cho mỗi biến thể mà lab làm được. Bảng Z4-10 cho biết biến thể nào có công thức, và vì sao các biến thể còn lại chưa có.
 
 Trace lab có ba lợi thế so với trace thật. Mọi giao diện bắt được trên một máy, nên không có bước nào thiếu vì giao diện không được bắt. Key của SIM thử đã biết, nên NAS luôn giải mã được. Và định danh là định danh thử, nên trace thuộc loại `lab` và không chịu các ràng buộc về dữ liệu thuê bao thật. Nhược điểm là lab không làm được mọi procedure, và hành vi của phần mềm lab có thể khác thiết bị thương mại.
 
-Cần nói rõ mức tin cậy của phụ lục này, vì nó thấp hơn các phụ lục khác. Tôi không chạy được lab trong môi trường soạn thảo. Nội dung dựa trên hiểu biết của tôi về các công cụ mã nguồn mở, và trên vài trang công khai mà tôi dẫn link. Mọi công thức ở mục Z.4.3 có nhãn **Đề xuất — chờ duyệt** và chưa được thử. Việc đầu tiên của R0 với phụ lục này là chạy thử công thức của biến thể 3a.
+Cần nói rõ mức tin cậy của phụ lục này, vì nó thấp hơn các phụ lục khác. Bản đầu dựa trên hiểu biết của tôi về các công cụ mã nguồn mở, và trên vài trang công khai mà tôi dẫn link. Ở R0, lab của repo đã chạy được chuỗi 1a, 3a, 4a và 2a cho cả hai thế hệ, và 1b cho 5GS; cách chạy nằm ở `lab/README.md`. Chỉ trace 3a đã qua bảng kiểm. Các công thức khác ở mục Z.4.3 vẫn là gợi ý chưa thử, và R1-02 thử chúng.
 
 Theo Bảng B6-4, các công cụ lab chạy ở môi trường riêng và không đi kèm sản phẩm. Dự án chỉ dùng file trace mà chúng sinh ra.
 
@@ -183,7 +184,7 @@ Theo Bảng Z4-4, lab 5GS phủ chắc các biến thể P1 của case 1 đến 
 
 ### Z.4.3 Công thức bắt gói cho từng biến thể
 
-Mục này nêu cách bắt gói trong lab, và việc cần làm để gây ra từng biến thể. Mọi công thức là gợi ý chưa thử.
+Mục này nêu cách bắt gói trong lab, và việc cần làm để gây ra từng biến thể. Mỗi công thức là gợi ý, trừ các công thức mà Bảng Z4-10 ghi là đã chạy.
 
 **Bắt gói.** Bảng Z4-5 nêu các giao diện, cổng và giao thức truyền tải. Cách đọc: các cổng là cổng chuẩn của giao thức; cổng của SBI do cấu hình quyết định.
 
@@ -240,7 +241,7 @@ Ba lưu ý khi bắt:
 - **Một biến thể, một file.** Đây là kiểu đầu vào "một PCAP mỗi case" của Q6. File chỉ chứa một UE và một procedure thì Studio mở thẳng instance, theo Bảng C7-7.
 - **Giữ user plane ở mức nhỏ.** Một lệnh ping là đủ để gây Service Request. Pipeline lọc gói G-PDU, nhưng trace nhỏ thì nhanh hơn.
 
-**Gây ra biến thể.** Bảng Z4-6 nêu việc cần làm cho các biến thể P1 của 4G. Cách đọc: cột "Trạng thái đầu" là bước 4 của Hình Z4-3; cột "Hành động" là bước 5.
+**Gây ra biến thể.** Bảng Z4-6 nêu việc cần làm cho mười biến thể P1 của 4G, và cho 4b. Cách đọc: cột "Trạng thái đầu" là bước 4 của Hình Z4-3; cột "Hành động" là bước 5.
 
 **Bảng Z4-6 – Công thức gợi ý cho các biến thể P1 của 4G**
 
@@ -276,6 +277,20 @@ Bảng Z4-7 nêu công thức cho các biến thể P1 của 5GS mà Bảng Z4-4
 Theo Bảng Z4-7, dòng 1a có một chi tiết quan trọng cho nội dung. Nhiều UE giả lập tự thiết lập phiên ngay sau khi đăng ký. Khi đó trace chứa 1a và 1b liền nhau; stage Detect vẫn tách được hai instance, vì chúng thuộc hai họ. Nhưng một trace mà 1a đứng riêng cho màn hình sạch hơn.
 
 Sáu biến thể P1 còn lại của 5GS, là 6a, 7a, 8a, 9a, 10a và 11a, chưa có công thức. 7a không cần trace. Năm biến thể kia chờ kết quả khảo sát ở Bảng Z4-4, hoặc dùng trace thật.
+
+**Độ phủ của công thức.** Bảng Z4-10 xếp cả 53 biến thể theo tình trạng của công thức, để FR-20 kiểm được. Cách đọc: mỗi biến thể nằm ở đúng một dòng; cột cuối nêu việc kế tiếp.
+
+**Bảng Z4-10 – Công thức lab của 53 biến thể**
+
+| Tình trạng | 4G | 5GS | Số | Việc kế tiếp |
+|---|---|---|---|---|
+| Có công thức, đã chạy ở lab | 1a, 2a, 3a, 4a | 1a, 1b, 2a, 3a, 4a | 9 | R1-02a bắt trace của từng biến thể; 3a đã có |
+| Có công thức, chưa chạy | 4b, 5a, 6a, 8a, 9a, 10a, 11a | 5a | 8 | R1-02a, R1-02b và R1-02e; 4b ở R2 |
+| Chưa có công thức: lab chưa chắc làm được | — | 6a, 8a, 9a, 10a, 11a | 5 | R1-02e khảo sát, rồi thêm công thức hoặc ghi "chờ trace" |
+| Không cần công thức: không có message nào ở lõi | 7a | 7a | 2 | — |
+| Chưa có công thức: phạm vi P2 hoặc P3 | 1c, 1d, 2b, 2c, 2d, 3b, 5b, 6b, 8b, 10b, 10c, 11b | 1c, 1d, 2b, 2c, 2d, 3b, 3c, 4b, 4c, 4d, 5b, 6b, 7b, 8b, 10b, 10c, 11b | 29 | Viết công thức ở R2, khi soạn biến thể |
+
+Theo Bảng Z4-10, 17 biến thể có công thức và 9 trong số đó đã chạy. Trong 23 biến thể P1, năm biến thể 5GS về di động và rời mạng là chỗ trống thật sự của R1.
 
 ### Z.4.4 Lấy key log và key NAS trong lab
 
@@ -316,4 +331,4 @@ Theo Bảng Z4-9, phiếu trả lời trước mọi câu hỏi mà Studio sẽ 
 
 Dòng "thao tác" là nguồn của chú thích. Một câu như "ở giây 42, cường độ của cell 1 được hạ để gây handover" là loại thông tin không có trong trace và có giá trị cho người xem.
 
-Tóm lại, lab mã nguồn mở phủ được các biến thể P1 cơ bản của cả hai thế hệ, với mọi giao diện trên một máy và key đã biết. Phần di động của 5GS, RRC_INACTIVE, và các biến thể cần điều khiển trạng thái của mạng lõi là chỗ trống cần khảo sát hoặc cần trace thật. Mọi công thức ở đây chưa được thử. Chương C.9 tiếp theo, theo thứ tự tạo, quay lại evidence plane với phần riêng tư và dữ liệu thuê bao.
+Tóm lại, lab mã nguồn mở phủ được các biến thể P1 cơ bản của cả hai thế hệ, với mọi giao diện trên một máy và key đã biết. Phần di động của 5GS, RRC_INACTIVE, và các biến thể cần điều khiển trạng thái của mạng lõi là chỗ trống cần khảo sát hoặc cần trace thật. Chín công thức đã chạy ở lab của repo; các công thức khác chưa được thử. Chương C.9 tiếp theo, theo thứ tự tạo, quay lại evidence plane với phần riêng tư và dữ liệu thuê bao.
