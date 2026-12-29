@@ -27,7 +27,9 @@ from sqlalchemy.dialects.postgresql import JSONB, TIMESTAMP
 from sqlalchemy.schema import SchemaItem
 
 from psim_core.model.vocabulary import (
+    ActorMethod,
     AnnotationOrigin,
+    AuditResult,
     BindingMethod,
     BindingState,
     ClosingReason,
@@ -287,8 +289,7 @@ binding_message: Final = Table(
     ),
 )
 
-# This table and the audit log have no code yet. Annotations arrive with the
-# Studio in R1.
+# This table has no code yet. Annotations arrive with the Studio in R1.
 annotation: Final = Table(
     "annotation",
     metadata,
@@ -334,8 +335,9 @@ evidence_pack: Final = Table(
     _one_of("status", PackStatus),
 )
 
-# Table G1-6. An event has identifiers only. No foreign key: the log stays
-# when a trace is deleted.
+# Table G1-6, `event_id` is its `seq`. An event has identifiers only. No
+# foreign key: the log stays when a trace is deleted. Migration 0005 adds the
+# trigger that refuses every change of a row.
 audit_event: Final = Table(
     "audit_event",
     metadata,
@@ -351,12 +353,13 @@ audit_event: Final = Table(
     _text("reason", nullable=True),
     _text("origin_address", nullable=True),
     _text("session_id", nullable=True),
+    _json("details"),
     _text("prev_hash", nullable=True),
     _text("hash"),
     UniqueConstraint("hash"),
     UniqueConstraint("prev_hash", postgresql_nulls_not_distinct=True),
-    _one_of("actor_method", ("oidc", "mcp_token", "cli", "service")),
-    _one_of("result", ("ok", "denied", "error")),
+    _one_of("actor_method", ActorMethod),
+    _one_of("result", AuditResult),
     Index(None, "object_kind", "object_id"),
 )
 

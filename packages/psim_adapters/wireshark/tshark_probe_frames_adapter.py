@@ -1,10 +1,15 @@
 """Read the fields of the stage Probe with tshark."""
 
-from collections.abc import Iterator, Sequence
+import json
+from collections.abc import Iterator, Mapping, Sequence
+from dataclasses import replace
 from pathlib import Path
+from tempfile import TemporaryFile
 from typing import Final
 
+from psim_adapters.wireshark.pdml_reader import read_trees
 from psim_adapters.wireshark.tshark_fields import FieldRow, read_field_rows
+from psim_core.decoding.dissection_tree import DissectionNode
 from psim_core.decoding.ports.for_decoding_probe_frames import (
     Endpoint,
     ProbeFrame,
@@ -47,10 +52,70 @@ class TsharkProbeFramesAdapter:
             for name, value in rules.preferences.items()
             for item in ("-o", f"{name}:{value}")
         ]
-        for row in read_field_rows(trace, fields, options):
-            frame = _parse_frame(row, rules)
-            if frame is not None:
-                yield frame
+        unclear: set[int] = set()
+        # The rows wait in a file, because the second pass can only start
+        # when the first one has found all frames for it.
+        with TemporaryFile("w+", encoding="utf-8") as rows:
+            for row in read_field_rows(trace, fields, options):
+                frame = _parse_frame(row, rules)
+                if frame is None:
+                    continue
+                if _names_several_ues(row, rules):
+                    unclear.add(frame.number)
+                rows.write(f"{json.dumps(row)}\n")
+            rows.seek(0)
+            trees = (
+                dict(_read_messages(trace, unclear, options, rules))
+                if unclear
+                else {}
+            )
+            for line in rows:
+                row = {k: tuple(v) for k, v in json.loads(line).items()}
+                frame = _parse_frame(row, rules)
+                if frame is not None:
+                    yield replace(frame, messages=trees.get(frame.number, ()))
+
+
+def _names_several_ues(row: FieldRow, rules: ProbeRules) -> bool:
+    """Tell whether nobody can see from the row whose NAS message it is."""
+    return any(
+        nas.header_field in row
+        and any(len(set(row.get(name, ()))) > 1 for name in nas.ue_id_fields)
+        for nas in rules.nas
+    )
+
+
+def _read_messages(
+    trace: Path, frames: set[int], options: Sequence[str], rules: ProbeRules
+) -> Iterator[tuple[int, tuple[Mapping[str, tuple[str, ...]], ...]]]:
+    """Return the values by signalling message for some frames."""
+    names = frozenset(rules.list_fields())
+    pdu_names = frozenset(name for nas in rules.nas for name in nas.pdu_fields)
+    for number, layers in read_trees(trace, frames, options=options):
+        # Each signalling message is a layer of its own.
+        messages = [
+            _collect_values(layer, names, pdu_names) for layer in layers
+        ]
+        yield number, tuple(filter(None, messages))
+
+
+def _collect_values(
+    layer: DissectionNode, names: frozenset[str], pdu_names: frozenset[str]
+) -> dict[str, tuple[str, ...]]:
+    values: dict[str, tuple[str, ...]] = {}
+    waiting = [layer]
+    while waiting:
+        node = waiting.pop()
+        waiting.extend(reversed(node.children))
+        if node.field in names and node.value is not None:
+            # A tree has a colon between two bytes, and a row has none.
+            value = (
+                node.value.replace(":", "")
+                if node.field in pdu_names
+                else node.value
+            )
+            values[node.field] = (*values.get(node.field, ()), value)
+    return values
 
 
 def _parse_frame(row: FieldRow, rules: ProbeRules) -> ProbeFrame | None:
