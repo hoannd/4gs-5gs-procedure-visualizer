@@ -1,0 +1,33 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: lte-rrc.RRCConnectionSetupComplete
+protocol: lte-rrc
+name: RRCConnectionSetupComplete
+release: Rel-19
+direction: UE to E-UTRAN
+source: {doc: TS 36.331, version: 19.5.0, clause: 6.2.2, kind: asn1, file: asn1/36331-j50.asn}
+ies:
+  - {id: rrc-TransactionIdentifier, name: rrc-TransactionIdentifier, presence: M, type: RRC-TransactionIdentifier, ref: 6.3.6}
+  - id: criticalExtensions
+    name: criticalExtensions
+    presence: M
+    type: CHOICE
+    children:
+      - id: c1
+        name: c1
+        presence: C
+        type: CHOICE
+        condition: CHOICE in criticalExtensions
+        children:
+          - id: rrcConnectionSetupComplete-r8
+            name: rrcConnectionSetupComplete-r8
+            presence: C
+            type: RRCConnectionSetupComplete-r8-IEs
+            condition: CHOICE in c1
+            children:
+              - {id: selectedPLMN-Identity, name: selectedPLMN-Identity, presence: M, type: INTEGER}
+              - {id: registeredMME, name: registeredMME, presence: O, type: RegisteredMME}
+              - {id: dedicatedInfoNAS, name: dedicatedInfoNAS, presence: M, type: DedicatedInfoNAS, ref: 6.3.6}
+              - {id: nonCriticalExtension, name: nonCriticalExtension, presence: O, type: RRCConnectionSetupComplete-v8a0-IEs}
+generated: {tool_rev: asn1-1 pycrate-0.8.1, at: '2026-12-29T00:00:00Z', reviewed: false}

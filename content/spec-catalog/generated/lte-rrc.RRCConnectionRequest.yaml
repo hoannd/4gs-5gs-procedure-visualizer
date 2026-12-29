@@ -1,0 +1,44 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: lte-rrc.RRCConnectionRequest
+protocol: lte-rrc
+name: RRCConnectionRequest
+release: Rel-19
+direction: UE to E-UTRAN
+source: {doc: TS 36.331, version: 19.5.0, clause: 6.2.2, kind: asn1, file: asn1/36331-j50.asn}
+ies:
+  - id: criticalExtensions
+    name: criticalExtensions
+    presence: M
+    type: CHOICE
+    children:
+      - id: rrcConnectionRequest-r8
+        name: rrcConnectionRequest-r8
+        presence: C
+        type: RRCConnectionRequest-r8-IEs
+        condition: CHOICE in criticalExtensions
+        children:
+          - id: ue-Identity
+            name: ue-Identity
+            presence: M
+            type: InitialUE-Identity
+            children:
+              - {id: s-TMSI, name: s-TMSI, presence: C, type: S-TMSI, ref: 6.3.6, condition: CHOICE in InitialUE-Identity}
+              - {id: randomValue, name: randomValue, presence: C, type: BIT STRING, condition: CHOICE in InitialUE-Identity}
+          - {id: establishmentCause, name: establishmentCause, presence: M, type: EstablishmentCause}
+      - id: rrcConnectionRequest-r15
+        name: rrcConnectionRequest-r15
+        presence: C
+        type: RRCConnectionRequest-5GC-r15-IEs
+        condition: CHOICE in criticalExtensions
+        children:
+          - id: ue-Identity-r15
+            name: ue-Identity-r15
+            presence: M
+            type: InitialUE-Identity-5GC-r15
+            children:
+              - {id: ng-5G-S-TMSI-Part1, name: ng-5G-S-TMSI-Part1, presence: C, type: BIT STRING, condition: CHOICE in InitialUE-Identity-5GC-r15}
+              - {id: randomValue, name: randomValue, presence: C, type: BIT STRING, condition: CHOICE in InitialUE-Identity-5GC-r15}
+          - {id: establishmentCause-r15, name: establishmentCause-r15, presence: M, type: EstablishmentCause-5GC-r15}
+generated: {tool_rev: asn1-1 pycrate-0.8.1, at: '2026-12-29T00:00:00Z', reviewed: false}

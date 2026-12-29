@@ -34,6 +34,7 @@ CHECKLIST_FILE: Final = "checklist.yaml"
 # One directory for each variant, and one for each trace with several of them.
 LAB_DIRECTORY: Final = "lab"
 LONG_DIRECTORY: Final = "long"
+KEY_DIRECTORY: Final = "keys"
 NO_KEY: Final = "none"
 # The sheet says that the lab does not cipher the NAS. Only then may tshark
 # read the NAS behind a header that says "ciphered".
@@ -96,7 +97,9 @@ def check_handover(
     ]
     names = [handover["topology"]]
     names += [
-        f"keys/{name}" for name in handover["keys"].values() if name != NO_KEY
+        f"{KEY_DIRECTORY}/{name}"
+        for name in handover["keys"].values()
+        if name != NO_KEY
     ]
     findings += [
         Finding(f"{variant} {name}", "present", _describe(directory / name))
@@ -143,6 +146,8 @@ class TraceReader:
     sbi_port: int | None
     # Preferences of tshark, such as "nas-eps.null_decipher:TRUE".
     preferences: Sequence[str] = ()
+    # Path from the directory of the trace. The SBI uses TLS only with it.
+    key_log: str | None = None
 
     def read_fields(self, fields: Sequence[str], display_filter: str) -> Rows:
         """Return the values of the fields, by frame number.
@@ -152,7 +157,11 @@ class TraceReader:
         """
         command = ["tshark", "-n", "-r", f"{WORK_DIR}/{self.trace}"]
         if self.sbi_port is not None:
-            command += ["-d", f"tcp.port=={self.sbi_port},http2"]
+            protocol = "http2" if self.key_log is None else "tls"
+            command += ["-d", f"tcp.port=={self.sbi_port},{protocol}"]
+        if self.key_log is not None:
+            path = f"{WORK_DIR}/{self.key_log}"
+            command += ["-o", f"tls.keylog_file:{path}"]
         for preference in self.preferences:
             command += ["-o", preference]
         if display_filter:
@@ -259,12 +268,25 @@ def check_directory(
     checklist = load_document(
         directory / CHECKLIST_FILE, schemas / "checklist-1.json"
     )
-    variants = [item["variant"] for item in _list_procedures(checklist)]
+    procedures = _list_procedures(checklist)
+    variants = [item["variant"] for item in procedures]
     findings = check_handover(directory, handover, variants)
+    # Each UE of the sheet has a procedure, and no other UE has one.
+    named = {item["ue"] for item in procedures if "ue" in item}
+    listed = {item["name"] for item in handover.get("subscribers", [])}
+    if named or listed:
+        findings.append(
+            Finding(
+                f"{checklist['trace']} UEs",
+                _join(sorted(listed)),
+                _join(sorted(named)),
+            )
+        )
     names = [file["name"] for file in handover["files"]]
     is_listed = "listed" if checklist["trace"] in names else "unknown"
     findings.append(Finding(f"{checklist['trace']} name", "listed", is_listed))
     if image is not None and all(finding.is_ok for finding in findings):
+        key_log = handover["keys"]["tls"]
         reader = TraceReader(
             image,
             directory,
@@ -273,6 +295,7 @@ def check_directory(
             NULL_CIPHER_PREFERENCES.get(
                 handover["nas_algorithms"]["ciphering"], ()
             ),
+            None if key_log == NO_KEY else f"{KEY_DIRECTORY}/{key_log}",
         )
         findings += check_checklist(checklist, reader)
     return findings

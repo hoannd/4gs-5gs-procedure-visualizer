@@ -23,6 +23,7 @@ Tên và quy ước mã: docs/standards/, file NC-PSIM-001. Chỗ không theo qu
 - `make help` liệt kê mọi lệnh.
 - `make test-database`: migration, catalog và hàng đợi job trên PostgreSQL, cần Docker. `make schemas`: sinh lại `schemas/` từ model.
 - `make content-build`: kiểm và build `content/`. `CONTENT=test/content/example` build ví dụ của SAD. Xem thử: `uv run psim scenario preview 4g/3a`.
+- `make spec-generate`: sinh lại `content/spec-catalog/generated/` từ kho spec, khoảng 20 giây. Danh sách message ở `generators/`, lý do của chỗ lệch với pycrate ở `differences/` (ADR-PSIM-028). Không sửa tay file đã sinh.
 - `make test-component`: test adapter trong image worker. `make test-golden`: chạy pipeline trên trace golden và so với `expected/`; `ARGS="--update"` ghi lại `expected/`, chỉ trên nhánh `test/PSIM-<n>-update-golden-<tên>`.
 - `tools/worker/run_in_worker.sh <lệnh>`: chạy lệnh trong image có tshark, ví dụ `python3 -m psim_cli probe --help`. `psim ingest` và `psim probe` cần nó.
 - `make web-check`: kiểm, test và build `apps/web`. `make web-preview`: mở bản build với ví dụ 4g/3a ở cổng 4173. `make web-dev`: cổng 5173, tự tải lại. `make web-types`: sinh lại kiểu từ `schemas/`.
@@ -30,6 +31,7 @@ Tên và quy ước mã: docs/standards/, file NC-PSIM-001. Chỗ không theo qu
 - Trên máy cloud, build image cần `BUILD_FLAGS="--network host" CA_BUNDLE=$HOME/.ccr/ca-bundle.crt`, và e2e cần `PSIM_E2E_BROWSER=/opt/pw-browsers/chromium`.
 - `make schemas` cũng sinh `apps/api/openapi.json`. Đổi endpoint thì chạy lại.
 - `uv run psim --help`: chín lệnh stage.
+- `uv run psim audit verify`: đi dọc chuỗi hash của audit log, báo dòng bị sửa. Use case hỏi quyền và ghi audit qua `AccessGuard` ở `psim_core/policy/` (ADR-PSIM-026).
 - `make lab-evidence APPROVED_BY=<tên>`: chạy chín stage trên hai trace lab, xuất bản pack vào `.data/lab/publish/`. Lần sau dùng `LAB_DATA_DIR=<thư mục mới>`. Xem: `make web-preview WEB_CONTENT=content WEB_DATA_DIR=.data/lab`.
 - `make accuracy`: so S1 đến S7 với `labels.yaml` của các trace golden, cần image như trên. `ARGS="--require detection"` làm lệnh trượt khi chưa đạt mức; `RESULTS=<thư mục>` chỉ so kết quả có sẵn.
 - `make e2e-viewer`: Playwright trên web ở chế độ static, với hai pack của `make lab-evidence`.

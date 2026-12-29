@@ -1,0 +1,36 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: s1ap.MMEStatusTransfer
+protocol: s1ap
+name: MME STATUS TRANSFER
+release: Rel-19
+direction: MME to eNB
+source: {doc: TS 36.413, version: 19.2.0, clause: 9.1.5.14, kind: asn1, file: asn1/36413-j20.asn}
+ies:
+  - {id: MME-UE-S1AP-ID, name: MME UE S1AP ID, presence: M, type: MME-UE-S1AP-ID, ref: 9.2.3.3, attrs: {ie_id: 0, criticality: reject}}
+  - {id: eNB-UE-S1AP-ID, name: eNB UE S1AP ID, presence: M, type: ENB-UE-S1AP-ID, ref: 9.2.3.4, attrs: {ie_id: 8, criticality: reject}}
+  - id: eNB-StatusTransfer-TransparentContainer
+    name: eNB Status Transfer Transparent Container
+    presence: M
+    type: ENB-StatusTransfer-TransparentContainer
+    ref: 9.2.1.31
+    attrs: {ie_id: 90, criticality: reject}
+    children:
+      - id: bearers-SubjectToStatusTransferList
+        name: bearers-SubjectToStatusTransferList
+        presence: M
+        type: Bearers-SubjectToStatusTransferList
+        children:
+          - id: Bearers-SubjectToStatusTransfer-Item
+            name: Bearers-SubjectToStatusTransfer-Item
+            presence: M
+            type: Bearers-SubjectToStatusTransfer-Item
+            attrs: {ie_id: 89, criticality: ignore}
+            children:
+              - {id: e-RAB-ID, name: E-RAB ID, presence: M, type: E-RAB-ID, ref: 9.2.1.2}
+              - {id: uL-COUNTvalue, name: uL-COUNTvalue, presence: M, type: COUNTvalue, ref: 9.2.1.32}
+              - {id: dL-COUNTvalue, name: dL-COUNTvalue, presence: M, type: COUNTvalue, ref: 9.2.1.32}
+              - {id: receiveStatusofULPDCPSDUs, name: receiveStatusofULPDCPSDUs, presence: O, type: ReceiveStatusofULPDCPSDUs}
+              - {id: iE-Extensions, name: iE-Extensions, presence: O, type: ProtocolExtensionContainer}
+generated: {tool_rev: asn1-1 pycrate-0.8.1, at: '2026-12-29T00:00:00Z', reviewed: false}

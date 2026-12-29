@@ -1,0 +1,78 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: xnap.RetrieveUEContextRequest
+protocol: xnap
+name: RETRIEVE UE CONTEXT REQUEST
+release: Rel-19
+direction: new NG-RAN node to old NG-RAN node
+source: {doc: TS 38.423, version: 19.5.0, clause: 9.1.1.8, kind: asn1, file: asn1/38423-j50.asn}
+ies:
+  - {id: newNG-RANnodeUEXnAPID, name: newNG-RANnodeUEXnAPID, presence: M, type: NG-RANnodeUEXnAPID, ref: 9.2.3.16, attrs: {ie_id: 27, criticality: reject}}
+  - id: UEContextID
+    name: UE Context ID
+    presence: M
+    type: UEContextID
+    ref: 9.2.3.40
+    attrs: {ie_id: 82, criticality: reject}
+    children:
+      - id: rRCResume
+        name: rRCResume
+        presence: C
+        type: UEContextIDforRRCResume
+        condition: CHOICE in UEContextID
+        children:
+          - id: i-rnti
+            name: I-RNTI
+            presence: M
+            type: I-RNTI
+            ref: 9.2.3.46
+            children:
+              - {id: i-RNTI-full, name: i-RNTI-full, presence: C, type: BIT STRING, condition: CHOICE in I-RNTI}
+              - {id: i-RNTI-short, name: i-RNTI-short, presence: C, type: BIT STRING, condition: CHOICE in I-RNTI}
+          - {id: allocated-c-rnti, name: allocated-c-rnti, presence: M, type: C-RNTI}
+          - id: accessPCI
+            name: accessPCI
+            presence: M
+            type: NG-RAN-CellPCI
+            ref: 9.2.2.10
+            children:
+              - {id: nr, name: nr, presence: C, type: NRPCI, condition: CHOICE in NG-RAN-CellPCI}
+              - {id: e-utra, name: e-utra, presence: C, type: E-UTRAPCI, condition: CHOICE in NG-RAN-CellPCI}
+      - id: rRRCReestablishment
+        name: rRRCReestablishment
+        presence: C
+        type: UEContextIDforRRCReestablishment
+        condition: CHOICE in UEContextID
+        children:
+          - {id: c-rnti, name: c-rnti, presence: M, type: C-RNTI}
+          - id: failureCellPCI
+            name: failureCellPCI
+            presence: M
+            type: NG-RAN-CellPCI
+            ref: 9.2.2.10
+            children:
+              - {id: nr, name: nr, presence: C, type: NRPCI, condition: CHOICE in NG-RAN-CellPCI}
+              - {id: e-utra, name: e-utra, presence: C, type: E-UTRAPCI, condition: CHOICE in NG-RAN-CellPCI}
+  - {id: MAC-I, name: MAC-I, presence: M, type: MAC-I, attrs: {ie_id: 21, criticality: reject}}
+  - id: new-NG-RAN-Cell-Identity
+    name: new-NG-RAN-Cell-Identity
+    presence: M
+    type: NG-RAN-Cell-Identity
+    ref: 9.2.2.9
+    attrs: {ie_id: 26, criticality: reject}
+    children:
+      - {id: nr, name: nr, presence: C, type: NR-Cell-Identity, condition: CHOICE in NG-RAN-Cell-Identity}
+      - {id: e-utra, name: e-utra, presence: C, type: E-UTRA-Cell-Identity, condition: CHOICE in NG-RAN-Cell-Identity}
+  - {id: RRCResumeCause, name: RRC Resume Cause, presence: O, type: RRCResumeCause, ref: 9.2.3.61, attrs: {ie_id: 62, criticality: ignore}}
+  - id: SDTSupportRequest
+    name: SDT Support Request
+    presence: O
+    type: SDTSupportRequest
+    ref: 9.2.3.163
+    attrs: {ie_id: 351, criticality: ignore}
+    children:
+      - {id: sdtindicator, name: sdtindicator, presence: M, type: SDTIndicator}
+      - {id: sdtAssistantInfo, name: sdtAssistantInfo, presence: O, type: SDTAssistantInfo}
+  - {id: SRSPositioningConfigOrActivationRequest, name: SRSPositioningConfigOrActivationRequest, presence: O, type: SRSPositioningConfigOrActivationRequest, attrs: {ie_id: 473, criticality: ignore}}
+generated: {tool_rev: asn1-1 pycrate-0.8.1, at: '2026-12-29T00:00:00Z', reviewed: false}

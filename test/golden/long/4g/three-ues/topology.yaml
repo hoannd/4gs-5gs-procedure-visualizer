@@ -1,0 +1,15 @@
+# Topology Map of the 4G lab. There is no field "trace" yet: the stage S1
+# computes trace_id (SAD-PSIM-001, sections B.5.6 and C.2.3).
+schema_version: 1
+nodes:
+  - {name: eNB 1, type: enb, addresses: ["10.40.0.20"]}
+  - {name: eNB 2, type: enb, addresses: ["10.40.0.21"]}
+  - {name: eNB 3, type: enb, addresses: ["10.40.0.22"]}
+  - {name: MME, type: mme, addresses: ["10.40.0.12"]}
+  - {name: HSS, type: hss, addresses: ["10.40.0.8"]}
+  # Open5GS divides the S-GW and the P-GW into a control and a user plane.
+  - {name: SGW-C, type: sgw, group: S-GW, addresses: ["10.40.0.3"]}
+  - {name: SGW-U, type: sgw, group: S-GW, addresses: ["10.40.0.6"]}
+  - {name: PGW-C, type: pgw, group: P-GW, addresses: ["10.40.0.4"]}
+  - {name: PGW-U, type: pgw, group: P-GW, addresses: ["10.40.0.7"]}
+  - {name: PCRF, type: pcrf, addresses: ["10.40.0.9"]}

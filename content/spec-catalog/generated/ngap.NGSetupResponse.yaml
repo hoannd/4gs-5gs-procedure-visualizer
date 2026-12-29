@@ -1,0 +1,114 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: ngap.NGSetupResponse
+protocol: ngap
+name: NG SETUP RESPONSE
+release: Rel-19
+direction: AMF to NG-RAN node
+source: {doc: TS 38.413, version: 19.4.0, clause: 9.2.6.2, kind: asn1, file: asn1/38413-j40.asn}
+ies:
+  - {id: AMFName, name: AMF Name, presence: M, type: AMFName, ref: 9.3.3.21, attrs: {ie_id: 1, criticality: reject}}
+  - id: ServedGUAMIList
+    name: ServedGUAMIList
+    presence: M
+    type: ServedGUAMIList
+    attrs: {ie_id: 96, criticality: reject}
+    children:
+      - id: ServedGUAMIItem
+        name: ServedGUAMIItem
+        presence: M
+        type: ServedGUAMIItem
+        children:
+          - id: gUAMI
+            name: GUAMI
+            presence: M
+            type: GUAMI
+            ref: 9.3.3.3
+            children:
+              - {id: pLMNIdentity, name: PLMN Identity, presence: M, type: PLMNIdentity, ref: 9.3.3.5}
+              - {id: aMFRegionID, name: aMFRegionID, presence: M, type: AMFRegionID}
+              - {id: aMFSetID, name: AMF Set ID, presence: M, type: AMFSetID, ref: 9.3.3.12}
+              - {id: aMFPointer, name: AMF Pointer, presence: M, type: AMFPointer, ref: 9.3.3.19}
+          - {id: backupAMFName, name: backupAMFName, presence: O, type: AMFName, ref: 9.3.3.21}
+          - id: iE-Extensions
+            name: iE-Extensions
+            presence: O
+            type: ProtocolExtensionContainer
+            children:
+              - {id: GUAMIType, name: GUAMIType, presence: O, type: GUAMIType, attrs: {ie_id: 176, criticality: ignore}}
+              - {id: ExtendedBackupAMFName, name: ExtendedBackupAMFName, presence: O, type: Extended-AMFName, ref: 9.3.3.51, attrs: {ie_id: 442, criticality: ignore}}
+  - {id: RelativeAMFCapacity, name: Relative AMF Capacity, presence: M, type: RelativeAMFCapacity, ref: 9.3.1.32, attrs: {ie_id: 86, criticality: ignore}}
+  - id: PLMNSupportList
+    name: PLMNSupportList
+    presence: M
+    type: PLMNSupportList
+    attrs: {ie_id: 80, criticality: reject}
+    children:
+      - id: PLMNSupportItem
+        name: PLMNSupportItem
+        presence: M
+        type: PLMNSupportItem
+        children:
+          - {id: pLMNIdentity, name: PLMN Identity, presence: M, type: PLMNIdentity, ref: 9.3.3.5}
+          - id: sliceSupportList
+            name: Slice Support List
+            presence: M
+            type: SliceSupportList
+            ref: 9.3.1.17
+            children:
+              - {id: SliceSupportItem, name: SliceSupportItem, presence: M, type: SliceSupportItem}
+          - id: iE-Extensions
+            name: iE-Extensions
+            presence: O
+            type: ProtocolExtensionContainer
+            children:
+              - {id: NPN-Support, name: NPN Support, presence: O, type: NPN-Support, ref: 9.3.3.44, attrs: {ie_id: 258, criticality: reject}}
+              - {id: ExtendedSliceSupportList, name: Extended Slice Support List, presence: O, type: ExtendedSliceSupportList, ref: 9.3.1.191, attrs: {ie_id: 270, criticality: reject}}
+              - {id: OnboardingSupport, name: OnboardingSupport, presence: O, type: OnboardingSupport, attrs: {ie_id: 325, criticality: ignore}}
+  - id: CriticalityDiagnostics
+    name: Criticality Diagnostics
+    presence: O
+    type: CriticalityDiagnostics
+    ref: 9.3.1.3
+    attrs: {ie_id: 19, criticality: ignore}
+    children:
+      - {id: procedureCode, name: procedureCode, presence: O, type: ProcedureCode}
+      - {id: triggeringMessage, name: triggeringMessage, presence: O, type: TriggeringMessage}
+      - {id: procedureCriticality, name: procedureCriticality, presence: O, type: Criticality}
+      - id: iEsCriticalityDiagnostics
+        name: iEsCriticalityDiagnostics
+        presence: O
+        type: CriticalityDiagnostics-IE-List
+        children:
+          - id: CriticalityDiagnostics-IE-Item
+            name: CriticalityDiagnostics-IE-Item
+            presence: M
+            type: CriticalityDiagnostics-IE-Item
+            children:
+              - {id: iECriticality, name: iECriticality, presence: M, type: Criticality}
+              - {id: iE-ID, name: iE-ID, presence: M, type: ProtocolIE-ID}
+              - {id: typeOfError, name: typeOfError, presence: M, type: TypeOfError}
+  - {id: UERetentionInformation, name: UE Retention Information, presence: O, type: UERetentionInformation, ref: 9.3.1.117, attrs: {ie_id: 147, criticality: ignore}}
+  - {id: IAB-Supported, name: IAB-Supported, presence: O, type: IAB-Supported, attrs: {ie_id: 200, criticality: ignore}}
+  - id: Extended-AMFName
+    name: Extended AMF Name
+    presence: O
+    type: Extended-AMFName
+    ref: 9.3.3.51
+    attrs: {ie_id: 274, criticality: ignore}
+    children:
+      - {id: aMFNameVisibleString, name: aMFNameVisibleString, presence: O, type: AMFNameVisibleString}
+      - {id: aMFNameUTF8String, name: aMFNameUTF8String, presence: O, type: AMFNameUTF8String}
+  - {id: MobileIAB-Supported, name: MobileIAB-Supported, presence: O, type: MobileIAB-Supported, attrs: {ie_id: 404, criticality: ignore}}
+  - {id: AIOTFIdentifier, name: AIOTF Identifier, presence: O, type: AIOTFIdentifier, ref: 9.3.3.70, attrs: {ie_id: 467, criticality: reject}}
+  - id: AIOTFName
+    name: AIOTF Name
+    presence: O
+    type: AIOTFName
+    ref: 9.3.3.76
+    attrs: {ie_id: 476, criticality: reject}
+    children:
+      - {id: aIOTFNameVisibleString, name: aIOTFNameVisibleString, presence: O, type: AIOTFNameVisibleString}
+      - {id: aIOTFNameUTF8String, name: aIOTFNameUTF8String, presence: O, type: AIOTFNameUTF8String}
+generated: {tool_rev: asn1-1 pycrate-0.8.1, at: '2026-12-29T00:00:00Z', reviewed: false}

@@ -1,0 +1,378 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: xnap.HandoverRequestAcknowledge
+protocol: xnap
+name: HANDOVER REQUEST ACKNOWLEDGE
+release: Rel-19
+direction: target NG-RAN node to source NG-RAN node
+source: {doc: TS 38.423, version: 19.5.0, clause: 9.1.1.2, kind: asn1, file: asn1/38423-j50.asn}
+ies:
+  - {id: sourceNG-RANnodeUEXnAPID, name: sourceNG-RANnodeUEXnAPID, presence: M, type: NG-RANnodeUEXnAPID, ref: 9.2.3.16, attrs: {ie_id: 73, criticality: ignore}}
+  - {id: targetNG-RANnodeUEXnAPID, name: targetNG-RANnodeUEXnAPID, presence: M, type: NG-RANnodeUEXnAPID, ref: 9.2.3.16, attrs: {ie_id: 79, criticality: ignore}}
+  - id: PDUSessionResourcesAdmitted-List
+    name: PDU Session Resources Admitted List
+    presence: M
+    type: PDUSessionResourcesAdmitted-List
+    ref: 9.2.1.2
+    attrs: {ie_id: 42, criticality: ignore}
+    children:
+      - id: PDUSessionResourcesAdmitted-Item
+        name: PDUSessionResourcesAdmitted-Item
+        presence: M
+        type: PDUSessionResourcesAdmitted-Item
+        children:
+          - {id: pduSessionId, name: PDU Session ID, presence: M, type: PDUSession-ID, ref: 9.2.3.18}
+          - id: pduSessionResourceAdmittedInfo
+            name: pduSessionResourceAdmittedInfo
+            presence: M
+            type: PDUSessionResourceAdmittedInfo
+            children:
+              - {id: dL-NG-U-TNL-Information-Unchanged, name: dL-NG-U-TNL-Information-Unchanged, presence: O, type: ENUMERATED}
+              - {id: qosFlowsAdmitted-List, name: qosFlowsAdmitted-List, presence: M, type: QoSFlowsAdmitted-List}
+              - {id: qosFlowsNotAdmitted-List, name: qosFlowsNotAdmitted-List, presence: O, type: QoSFlows-List-withCause}
+              - {id: dataForwardingInfoFromTarget, name: dataForwardingInfoFromTarget, presence: O, type: DataForwardingInfoFromTargetNGRANnode, ref: 9.2.1.16}
+              - {id: iE-Extensions, name: iE-Extensions, presence: O, type: ProtocolExtensionContainer}
+  - id: PDUSessionResourcesNotAdmitted-List
+    name: PDU Session Resources Not Admitted List
+    presence: O
+    type: PDUSessionResourcesNotAdmitted-List
+    ref: 9.2.1.3
+    attrs: {ie_id: 43, criticality: ignore}
+    children:
+      - id: PDUSessionResourcesNotAdmitted-Item
+        name: PDUSessionResourcesNotAdmitted-Item
+        presence: M
+        type: PDUSessionResourcesNotAdmitted-Item
+        children:
+          - {id: pduSessionId, name: PDU Session ID, presence: M, type: PDUSession-ID, ref: 9.2.3.18}
+          - id: cause
+            name: Cause
+            presence: O
+            type: Cause
+            ref: 9.2.3.2
+            children:
+              - {id: radioNetwork, name: radioNetwork, presence: C, type: CauseRadioNetworkLayer, condition: CHOICE in Cause}
+              - {id: transport, name: transport, presence: C, type: CauseTransportLayer, condition: CHOICE in Cause}
+              - {id: protocol, name: protocol, presence: C, type: CauseProtocol, condition: CHOICE in Cause}
+              - {id: misc, name: misc, presence: C, type: CauseMisc, condition: CHOICE in Cause}
+  - {id: Target2SourceNG-RANnodeTranspContainer, name: Target2SourceNG-RANnodeTranspContainer, presence: M, type: OCTET STRING, attrs: {ie_id: 77, criticality: ignore}}
+  - {id: UEContextKeptIndicator, name: UE Context Kept Indicator, presence: O, type: UEContextKeptIndicator, ref: 9.2.3.68, attrs: {ie_id: 86, criticality: ignore}}
+  - id: CriticalityDiagnostics
+    name: Criticality Diagnostics
+    presence: O
+    type: CriticalityDiagnostics
+    ref: 9.2.3.3
+    attrs: {ie_id: 10, criticality: ignore}
+    children:
+      - {id: procedureCode, name: procedureCode, presence: O, type: ProcedureCode}
+      - {id: triggeringMessage, name: triggeringMessage, presence: O, type: TriggeringMessage}
+      - {id: procedureCriticality, name: procedureCriticality, presence: O, type: Criticality}
+      - id: iEsCriticalityDiagnostics
+        name: iEsCriticalityDiagnostics
+        presence: O
+        type: CriticalityDiagnostics-IE-List
+        children:
+          - {id: iECriticality, name: iECriticality, presence: M, type: Criticality}
+          - {id: iE-ID, name: iE-ID, presence: M, type: ProtocolIE-ID}
+          - {id: typeOfError, name: typeOfError, presence: M, type: TypeOfError}
+  - {id: DRBs-transferred-to-MN, name: DRBs-transferred-to-MN, presence: O, type: DRB-List, ref: 9.2.1.29, attrs: {ie_id: 137, criticality: ignore}}
+  - id: DAPSResponseInfo-List
+    name: DAPSResponseInfo-List
+    presence: O
+    type: DAPSResponseInfo-List
+    attrs: {ie_id: 164, criticality: reject}
+    children:
+      - id: DAPSResponseInfo-Item
+        name: DAPSResponseInfo-Item
+        presence: M
+        type: DAPSResponseInfo-Item
+        children:
+          - {id: drbID, name: DRB ID, presence: M, type: DRB-ID, ref: 9.2.3.33}
+          - {id: dapsResponseIndicator, name: dapsResponseIndicator, presence: M, type: ENUMERATED}
+  - id: CHOinformation-Ack
+    name: CHOinformation-Ack
+    presence: O
+    type: CHOinformation-Ack
+    attrs: {ie_id: 159, criticality: reject}
+    children:
+      - id: requestedTargetCellGlobalID
+        name: requestedTargetCellGlobalID
+        presence: M
+        type: Target-CGI
+        children:
+          - id: nr
+            name: nr
+            presence: C
+            type: NR-CGI
+            ref: 9.2.2.7
+            condition: CHOICE in Target-CGI
+            children:
+              - {id: plmn-id, name: plmn-id, presence: M, type: PLMN-Identity, ref: 9.2.2.4}
+              - {id: nr-CI, name: nr-CI, presence: M, type: NR-Cell-Identity}
+          - id: e-utra
+            name: e-utra
+            presence: C
+            type: E-UTRA-CGI
+            ref: 9.2.2.8
+            condition: CHOICE in Target-CGI
+            children:
+              - {id: plmn-id, name: plmn-id, presence: M, type: PLMN-Identity, ref: 9.2.2.4}
+              - {id: e-utra-CI, name: e-utra-CI, presence: M, type: E-UTRA-Cell-Identity}
+      - {id: maxCHOoperations, name: maxCHOoperations, presence: O, type: MaxCHOpreparations}
+      - id: iE-Extensions
+        name: iE-Extensions
+        presence: O
+        type: ProtocolExtensionContainer
+        children:
+          - id: CHO-CPAC-Info
+            name: CHO-CPAC-Info
+            presence: O
+            type: CHO-CPAC-Information
+            ref: 9.2.3.202
+            attrs: {ie_id: 447, criticality: reject}
+            children:
+              - {id: cHO-CPAC-config-indicator, name: cHO-CPAC-config-indicator, presence: O, type: CHO-CPAC-Config-Indicator}
+              - {id: cHO-target-SN-node-list, name: cHO-target-SN-node-list, presence: M, type: CHO-target-SN-node-list}
+  - id: MBS-SessionInformationResponse-List
+    name: MBS Session Information Response List
+    presence: O
+    type: MBS-SessionInformationResponse-List
+    ref: 9.2.1.38
+    attrs: {ie_id: 274, criticality: ignore}
+    children:
+      - id: MBS-SessionInformationResponse-Item
+        name: MBS-SessionInformationResponse-Item
+        presence: M
+        type: MBS-SessionInformationResponse-Item
+        children:
+          - id: mBS-Session-ID
+            name: MBS Session ID
+            presence: M
+            type: MBS-Session-ID
+            ref: 9.2.3.146
+            children:
+              - {id: tMGI, name: tMGI, presence: M, type: TMGI}
+              - {id: nID, name: NID, presence: O, type: NID, ref: 9.2.2.65}
+          - id: mBS-DataForwardingResponseInfofromTarget
+            name: mBS-DataForwardingResponseInfofromTarget
+            presence: O
+            type: MBS-DataForwardingResponseInfofromTarget
+            children:
+              - {id: MBS-DataForwardingResponseInfofromTarget-Item, name: MBS-DataForwardingResponseInfofromTarget-Item, presence: M, type: MBS-DataForwardingResponseInfofromTarget-Item}
+  - {id: RRCConfigIndication, name: RRC Config Indication, presence: O, type: RRCConfigIndication, ref: 9.2.3.72, attrs: {ie_id: 61, criticality: ignore}}
+  - {id: PDUSetbasedHandlingIndicator, name: PDU Set based Handling Indicator, presence: O, type: PDUSetbasedHandlingIndicator, ref: 9.2.3.206, attrs: {ie_id: 451, criticality: ignore}}
+  - id: LTMHandoverInformationRequestAcknowledge
+    name: LTMHandoverInformationRequestAcknowledge
+    presence: O
+    type: LTMHandoverInformationRequestAcknowledge
+    attrs: {ie_id: 495, criticality: ignore}
+    children:
+      - id: sSBInformation
+        name: SSB Information
+        presence: M
+        type: SSBInformation
+        ref: 9.2.3.228
+        children:
+          - id: SSBInformation-Item
+            name: SSBInformation-Item
+            presence: M
+            type: SSBInformation-Item
+            children:
+              - {id: sSBConfig, name: sSBConfig, presence: M, type: SSBConfig}
+              - {id: pCI, name: pCI, presence: M, type: NRPCI}
+      - {id: tCIStateConfigurationList, name: tCIStateConfigurationList, presence: M, type: OCTET STRING}
+      - {id: lTMCandidateConfiguration, name: lTMCandidateConfiguration, presence: M, type: OCTET STRING}
+      - {id: lTM-NoSecurityChangeID, name: LTM No Security Change ID, presence: M, type: LTM-NoSecurityChangeID, ref: 9.2.3.231a}
+      - {id: completeCandidateConfigurationIndicator, name: Complete Candidate Configuration Indicator, presence: O, type: CompleteCandidateConfigurationIndicator, ref: 9.2.3.194}
+      - id: cSI-RSResourceConfigurationForLayer1Measurements
+        name: cSI-RSResourceConfigurationForLayer1Measurements
+        presence: O
+        type: CSI-RSResourceConfiguration
+        ref: 9.2.3.224
+        children:
+          - id: periodicNZP-CSI-RS-ResourceConfiguration
+            name: periodicNZP-CSI-RS-ResourceConfiguration
+            presence: O
+            type: NZP-CSI-RS-ResourceConfiguration
+            ref: 9.2.3.225
+            children:
+              - {id: cSI-RSResourceToAddModList, name: cSI-RSResourceToAddModList, presence: O, type: OCTET STRING}
+              - {id: cSI-RSResourceToReleaseList, name: cSI-RSResourceToReleaseList, presence: O, type: OCTET STRING}
+          - id: semiPersistentNZP-CSI-RS-ResourceConfiguration
+            name: semiPersistentNZP-CSI-RS-ResourceConfiguration
+            presence: O
+            type: NZP-CSI-RS-ResourceConfiguration
+            ref: 9.2.3.225
+            children:
+              - {id: cSI-RSResourceToAddModList, name: cSI-RSResourceToAddModList, presence: O, type: OCTET STRING}
+              - {id: cSI-RSResourceToReleaseList, name: cSI-RSResourceToReleaseList, presence: O, type: OCTET STRING}
+          - id: periodicNZP-CSI-RS-ResourceSetConfiguration
+            name: periodicNZP-CSI-RS-ResourceSetConfiguration
+            presence: O
+            type: NZP-CSI-RS-ResourceSetConfiguration
+            ref: 9.2.3.226
+            children:
+              - {id: cSI-RSResourceSetToAddModList, name: cSI-RSResourceSetToAddModList, presence: O, type: OCTET STRING}
+              - {id: cSI-RSResourceSetToReleaseList, name: cSI-RSResourceSetToReleaseList, presence: O, type: OCTET STRING}
+          - id: semiPersistentNZP-CSI-RS-ResourceSetConfiguration
+            name: semiPersistentNZP-CSI-RS-ResourceSetConfiguration
+            presence: O
+            type: NZP-CSI-RS-ResourceSetConfiguration
+            ref: 9.2.3.226
+            children:
+              - {id: cSI-RSResourceSetToAddModList, name: cSI-RSResourceSetToAddModList, presence: O, type: OCTET STRING}
+              - {id: cSI-RSResourceSetToReleaseList, name: cSI-RSResourceSetToReleaseList, presence: O, type: OCTET STRING}
+          - id: periodicCSI-IM-ResourceConfiguration
+            name: periodicCSI-IM-ResourceConfiguration
+            presence: O
+            type: CSI-IM-ResourceConfiguration
+            ref: 9.2.3.227
+            children:
+              - {id: cSI-IMResourceToAddModList, name: cSI-IMResourceToAddModList, presence: O, type: OCTET STRING}
+              - {id: cSI-IMResourceToReleaseList, name: cSI-IMResourceToReleaseList, presence: O, type: OCTET STRING}
+              - {id: cSI-IMResourceSetToAddModList, name: cSI-IMResourceSetToAddModList, presence: O, type: OCTET STRING}
+              - {id: cSI-IMResourceSetToReleaseList, name: cSI-IMResourceSetToReleaseList, presence: O, type: OCTET STRING}
+          - id: semiPersistentCSI-IM-ResourceConfiguration
+            name: semiPersistentCSI-IM-ResourceConfiguration
+            presence: O
+            type: CSI-IM-ResourceConfiguration
+            ref: 9.2.3.227
+            children:
+              - {id: cSI-IMResourceToAddModList, name: cSI-IMResourceToAddModList, presence: O, type: OCTET STRING}
+              - {id: cSI-IMResourceToReleaseList, name: cSI-IMResourceToReleaseList, presence: O, type: OCTET STRING}
+              - {id: cSI-IMResourceSetToAddModList, name: cSI-IMResourceSetToAddModList, presence: O, type: OCTET STRING}
+              - {id: cSI-IMResourceSetToReleaseList, name: cSI-IMResourceSetToReleaseList, presence: O, type: OCTET STRING}
+      - id: cSI-RSResourceConfigurationForEarlyCSIAcquisition
+        name: cSI-RSResourceConfigurationForEarlyCSIAcquisition
+        presence: O
+        type: CSI-RSResourceConfiguration
+        ref: 9.2.3.224
+        children:
+          - id: periodicNZP-CSI-RS-ResourceConfiguration
+            name: periodicNZP-CSI-RS-ResourceConfiguration
+            presence: O
+            type: NZP-CSI-RS-ResourceConfiguration
+            ref: 9.2.3.225
+            children:
+              - {id: cSI-RSResourceToAddModList, name: cSI-RSResourceToAddModList, presence: O, type: OCTET STRING}
+              - {id: cSI-RSResourceToReleaseList, name: cSI-RSResourceToReleaseList, presence: O, type: OCTET STRING}
+          - id: semiPersistentNZP-CSI-RS-ResourceConfiguration
+            name: semiPersistentNZP-CSI-RS-ResourceConfiguration
+            presence: O
+            type: NZP-CSI-RS-ResourceConfiguration
+            ref: 9.2.3.225
+            children:
+              - {id: cSI-RSResourceToAddModList, name: cSI-RSResourceToAddModList, presence: O, type: OCTET STRING}
+              - {id: cSI-RSResourceToReleaseList, name: cSI-RSResourceToReleaseList, presence: O, type: OCTET STRING}
+          - id: periodicNZP-CSI-RS-ResourceSetConfiguration
+            name: periodicNZP-CSI-RS-ResourceSetConfiguration
+            presence: O
+            type: NZP-CSI-RS-ResourceSetConfiguration
+            ref: 9.2.3.226
+            children:
+              - {id: cSI-RSResourceSetToAddModList, name: cSI-RSResourceSetToAddModList, presence: O, type: OCTET STRING}
+              - {id: cSI-RSResourceSetToReleaseList, name: cSI-RSResourceSetToReleaseList, presence: O, type: OCTET STRING}
+          - id: semiPersistentNZP-CSI-RS-ResourceSetConfiguration
+            name: semiPersistentNZP-CSI-RS-ResourceSetConfiguration
+            presence: O
+            type: NZP-CSI-RS-ResourceSetConfiguration
+            ref: 9.2.3.226
+            children:
+              - {id: cSI-RSResourceSetToAddModList, name: cSI-RSResourceSetToAddModList, presence: O, type: OCTET STRING}
+              - {id: cSI-RSResourceSetToReleaseList, name: cSI-RSResourceSetToReleaseList, presence: O, type: OCTET STRING}
+          - id: periodicCSI-IM-ResourceConfiguration
+            name: periodicCSI-IM-ResourceConfiguration
+            presence: O
+            type: CSI-IM-ResourceConfiguration
+            ref: 9.2.3.227
+            children:
+              - {id: cSI-IMResourceToAddModList, name: cSI-IMResourceToAddModList, presence: O, type: OCTET STRING}
+              - {id: cSI-IMResourceToReleaseList, name: cSI-IMResourceToReleaseList, presence: O, type: OCTET STRING}
+              - {id: cSI-IMResourceSetToAddModList, name: cSI-IMResourceSetToAddModList, presence: O, type: OCTET STRING}
+              - {id: cSI-IMResourceSetToReleaseList, name: cSI-IMResourceSetToReleaseList, presence: O, type: OCTET STRING}
+          - id: semiPersistentCSI-IM-ResourceConfiguration
+            name: semiPersistentCSI-IM-ResourceConfiguration
+            presence: O
+            type: CSI-IM-ResourceConfiguration
+            ref: 9.2.3.227
+            children:
+              - {id: cSI-IMResourceToAddModList, name: cSI-IMResourceToAddModList, presence: O, type: OCTET STRING}
+              - {id: cSI-IMResourceToReleaseList, name: cSI-IMResourceToReleaseList, presence: O, type: OCTET STRING}
+              - {id: cSI-IMResourceSetToAddModList, name: cSI-IMResourceSetToAddModList, presence: O, type: OCTET STRING}
+              - {id: cSI-IMResourceSetToReleaseList, name: cSI-IMResourceSetToReleaseList, presence: O, type: OCTET STRING}
+      - id: lTMCFRAResourceInformation
+        name: LTM CFRA Resource Information
+        presence: O
+        type: LTMCFRAResourceInformation
+        ref: 9.2.3.232
+        children:
+          - {id: lTMCFRAResourceConfiguration, name: lTMCFRAResourceConfiguration, presence: O, type: OCTET STRING}
+          - {id: lTMCFRAResourceConfigurationSUL, name: lTMCFRAResourceConfigurationSUL, presence: O, type: OCTET STRING}
+      - {id: ltML2ResetConfig, name: ltML2ResetConfig, presence: O, type: LTML2ResetConfig}
+      - id: iE-Extensions
+        name: iE-Extensions
+        presence: O
+        type: ProtocolExtensionContainer
+        children:
+          - {id: UEBasedTAMeasurementConfiguration, name: UEBasedTAMeasurementConfiguration, presence: O, type: UEBasedTAMeasurementConfiguration, attrs: {ie_id: 550, criticality: ignore}}
+          - id: requestedTargetCellGlobalID
+            name: requestedTargetCellGlobalID
+            presence: O
+            type: Target-CGI
+            attrs: {ie_id: 161, criticality: ignore}
+            children:
+              - {id: nr, name: nr, presence: C, type: NR-CGI, ref: 9.2.2.7, condition: CHOICE in Target-CGI}
+              - {id: e-utra, name: e-utra, presence: C, type: E-UTRA-CGI, ref: 9.2.2.8, condition: CHOICE in Target-CGI}
+  - id: EarlySyncInformationResponse
+    name: EarlySyncInformationResponse
+    presence: O
+    type: EarlySyncInformation
+    ref: 9.2.3.218
+    attrs: {ie_id: 496, criticality: ignore}
+    children:
+      - id: earlyULSyncConfig
+        name: earlyULSyncConfig
+        presence: O
+        type: EarlyULSyncConfig
+        children:
+          - {id: rACHConfiguration, name: rACHConfiguration, presence: M, type: OCTET STRING}
+          - id: earlyRACHResources-List
+            name: earlyRACHResources-List
+            presence: O
+            type: EarlyRACHResources-List
+            children:
+              - {id: EarlyRACHResources-Item, name: EarlyRACHResources-Item, presence: M, type: EarlyRACHResources-Item}
+      - id: earlyULSyncConfigSUL
+        name: earlyULSyncConfigSUL
+        presence: O
+        type: EarlyULSyncConfig
+        children:
+          - {id: rACHConfiguration, name: rACHConfiguration, presence: M, type: OCTET STRING}
+          - id: earlyRACHResources-List
+            name: earlyRACHResources-List
+            presence: O
+            type: EarlyRACHResources-List
+            children:
+              - {id: EarlyRACHResources-Item, name: EarlyRACHResources-Item, presence: M, type: EarlyRACHResources-Item}
+  - id: LTMKeptCandidateCellList
+    name: LTM Kept Candidate Cell List
+    presence: O
+    type: LTMKeptCandidateCell-List
+    ref: 9.2.3.252
+    attrs: {ie_id: 559, criticality: ignore}
+    children:
+      - id: LTMKeptCandidateCell-Item
+        name: LTMKeptCandidateCell-Item
+        presence: M
+        type: LTMKeptCandidateCell-Item
+        children:
+          - id: lTMcandidateCellID
+            name: lTMcandidateCellID
+            presence: M
+            type: NR-CGI
+            ref: 9.2.2.7
+            children:
+              - {id: plmn-id, name: plmn-id, presence: M, type: PLMN-Identity, ref: 9.2.2.4}
+              - {id: nr-CI, name: nr-CI, presence: M, type: NR-Cell-Identity}
+generated: {tool_rev: asn1-1 pycrate-0.8.1, at: '2026-12-29T00:00:00Z', reviewed: false}

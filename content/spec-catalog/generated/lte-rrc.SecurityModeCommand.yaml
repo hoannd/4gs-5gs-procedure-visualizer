@@ -1,0 +1,31 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: lte-rrc.SecurityModeCommand
+protocol: lte-rrc
+name: SecurityModeCommand
+release: Rel-19
+direction: E-UTRAN to UE
+source: {doc: TS 36.331, version: 19.5.0, clause: 6.2.2, kind: asn1, file: asn1/36331-j50.asn}
+ies:
+  - {id: rrc-TransactionIdentifier, name: rrc-TransactionIdentifier, presence: M, type: RRC-TransactionIdentifier, ref: 6.3.6}
+  - id: criticalExtensions
+    name: criticalExtensions
+    presence: M
+    type: CHOICE
+    children:
+      - id: c1
+        name: c1
+        presence: C
+        type: CHOICE
+        condition: CHOICE in criticalExtensions
+        children:
+          - id: securityModeCommand-r8
+            name: securityModeCommand-r8
+            presence: C
+            type: SecurityModeCommand-r8-IEs
+            condition: CHOICE in c1
+            children:
+              - {id: securityConfigSMC, name: securityConfigSMC, presence: M, type: SecurityConfigSMC}
+              - {id: nonCriticalExtension, name: nonCriticalExtension, presence: O, type: SecurityModeCommand-v8a0-IEs}
+generated: {tool_rev: asn1-1 pycrate-0.8.1, at: '2026-12-29T00:00:00Z', reviewed: false}

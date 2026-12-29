@@ -271,6 +271,19 @@
   legacy: false
   reserved_on: 2026-12-28
   issued_on: 2026-12-28
+- id: ADR-PSIM-026
+  type: ADR
+  project: PSIM
+  title: Audit log và chuỗi hash
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-026_Audit_Log_v1_0.md
+  legacy: false
+  reserved_on: 2026-12-29
+  issued_on: 2026-12-29
 - id: ADR-PSIM-007
   type: ADR
   project: PSIM
@@ -297,6 +310,19 @@
   legacy: false
   reserved_on: 2026-12-28
   issued_on: 2026-12-28
+- id: ADR-PSIM-028
+  type: ADR
+  project: PSIM
+  title: Sinh Spec Entry từ file của 3GPP
+  document_class: Design
+  id_state: Issued
+  document_status: Proposed
+  current_version: "0.1"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-028_Generated_Spec_Entries_v0_1.md
+  legacy: false
+  reserved_on: 2026-12-29
+  issued_on: 2026-12-29
 - id: ADR-PSIM-009
   type: ADR
   project: PSIM
