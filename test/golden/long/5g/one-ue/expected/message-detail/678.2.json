@@ -1,0 +1,435 @@
+{
+ "schema_version": 1,
+ "key": "678.2",
+ "parent": "678.0",
+ "frame": {
+  "number": 678,
+  "ts": 1798537583946239213,
+  "len": 1269,
+  "cap_len": 1269,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "nas-5gs",
+  "msg_type": "nas-5gs.PDUSessionEstablishmentRequest",
+  "msg_name": "PDU Session Establishment Request",
+  "interface": "SBI",
+  "src_node": "AMF",
+  "dst_node": "SMF",
+  "src": "10.50.0.5:59362",
+  "dst": "10.50.0.4:7777"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 1269,
+   "bytes": "dmH27ajkZpipB/syCABFAATnDHVAAEAGFTAKMgAFCjIABOfiHmGoUzLRgyp6tYAYAH4ZRgAAAQEICi5Lk330cnBRAADWAQQAAAABg4ZBiwgXbAuBdq46667/BJZipFMq1clqCoQY9THcLCKViHqSXylHQJJmautZEZlkFqkLYsk1JUJHTX+Z32l+lBPqXykUEATigH7jTlwTK7zzymLRv0CPZmrrWRGZakflaxFayTUlhAgAAH9fq6baEmrHYliwtA0lk+1Iz21SDs9QfzAsR3v6By9V5M0M3TIEBiePX5sgg/l6A0FNRlOxHXXQYg0mPUx0Qer6HXXQYg0mPUx3qkXZmrrXqmHX9DrroMQaTHqYrsPHQWn/fRB6vw8NAzk3MQADywABAAAAAS0tPS1jN3Z5MFd5cElLQWdqSTEwaWN3eVhRPT0NCkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvbg0KDQp7InN1cGkiOiJpbXNpLTAwMTAxMDAwMDAwMDAwMSIsInBlaSI6ImltZWlzdi00MzcwODE2MTI1ODE2MTUxIiwicGR1U2Vzc2lvbklkIjoxLCJkbm4iOiJpbnRlcm5ldCIsInNOc3NhaSI6eyJzc3QiOjF9LCJzZXJ2aW5nTmZJZCI6ImFjOWNlOTY0LTAzNmMtNDFmMi04MTZhLWIxYjZlZDM4MDE4ZSIsImd1YW1pIjp7InBsbW5JZCI6eyJtY2MiOiIwMDEiLCJtbmMiOiIwMSJ9LCJhbWZJZCI6IjAyMDA0MCJ9LCJzZXJ2aW5nTmV0d29yayI6eyJtY2MiOiIwMDEiLCJtbmMiOiIwMSJ9LCJyZXF1ZXN0VHlwZSI6IklOSVRJQUxfUkVRVUVTVCIsIm4xU21Nc2ciOnsiY29udGVudElkIjoiNWduYXMtc20ifSwiYW5UeXBlIjoiM0dQUF9BQ0NFU1MiLCJyYXRUeXBlIjoiTlIiLCJ1ZUxvY2F0aW9uIjp7Im5yTG9jYXRpb24iOnsidGFpIjp7InBsbW5JZCI6eyJtY2MiOiIwMDEiLCJtbmMiOiIwMSJ9LCJ0YWMiOiIwMDAwMDEifSwibmNnaSI6eyJwbG1uSWQiOnsibWNjIjoiMDAxIiwibW5jIjoiMDEifSwibnJDZWxsSWQiOiIwMDAwMDAwMTAifSwidWVMb2NhdGlvblRpbWVzdGFtcCI6IjIwMjYtMTItMjlUMDk6NDY6MjMuMjIzMDE2WiJ9fSwidWVUaW1lWm9uZSI6IiswMDowMCIsInNtQ29udGV4dFN0YXR1c1VyaSI6Imh0dHA6Ly8xMC41MC4wLjU6Nzc3Ny9uYW1mLWNhbGxiYWNrL3YxL2ltc2ktMDAxMDEwMDAwMDAwMDAxL3NtLWNvbnRleHQtc3RhdHVzLzEiLCJwY2ZJZCI6ImFjZTZiYWIyLTAzNmMtNDFmMi05MWRiLTY3NTBiZWVjNWFkMSJ9DQotLT0tYzd2eTBXeXBJS0FnakkxMGljd3lYUT09DQpDb250ZW50LUlkOiA1Z25hcy1zbQ0KQ29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi92bmQuM2dwcC41Z25hcw0KDQouAQHB//+RoSgBAHsAB4AACgAADQANCi0tPS1jN3Z5MFd5cElLQWdqSTEwaWN3eVhRPT0tLQ0K"
+  },
+  {
+   "id": 1,
+   "name": "Decompressed Header (417 bytes)",
+   "length": 417,
+   "bytes": "AAAABzptZXRob2QAAAAEUE9TVAAAAAc6c2NoZW1lAAAABGh0dHAAAAAKOmF1dGhvcml0eQAAAA4xMC41MC4wLjQ6Nzc3NwAAAAU6cGF0aAAAAB8vbnNtZi1wZHVzZXNzaW9uL3YxL3NtLWNvbnRleHRzAAAAGTNncHAtc2JpLXNlbmRlci10aW1lc3RhbXAAAAAhVHVlLCAyOSBEZWMgMjAyNiAwOTo0NjoyMy44ODggR01UAAAAFTNncHAtc2JpLW1heC1yc3AtdGltZQAAAAUxMDAwMAAAAAxjb250ZW50LXR5cGUAAAA4bXVsdGlwYXJ0L3JlbGF0ZWQ7IGJvdW5kYXJ5PSI9LWM3dnkwV3lwSUtBZ2pJMTBpY3d5WFE9PSIAAAAKdXNlci1hZ2VudAAAAANBTUYAAAAGYWNjZXB0AAAAQ2FwcGxpY2F0aW9uL2pzb24sYXBwbGljYXRpb24vdm5kLjNncHAubmdhcCxhcHBsaWNhdGlvbi9wcm9ibGVtK2pzb24AAAAOY29udGVudC1sZW5ndGgAAAADOTcx"
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 1214,
+  "length": 21
+ },
+ "carrier": [
+  {
+   "label": "Frame 678: Packet, 1269 bytes on wire (10152 bits), 1269 bytes captured (10152 bits) on interface br-lab5g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 1269,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: 66:98:a9:07:fb:32 (66:98:a9:07:fb:32), Dst: 76:61:f6:ed:a8:e4 (76:61:f6:ed:a8:e4)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.50.0.5, Dst: 10.50.0.4",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Transmission Control Protocol, Src Port: 59362, Dst Port: 7777, Seq: 74, Ack: 25, Len: 1203",
+   "field": "tcp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 32,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "Non-Access-Stratum 5GS (NAS)PDU",
+   "field": "nas-5gs",
+   "kind": "proto",
+   "source": 0,
+   "offset": 1214,
+   "length": 21,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "Plain NAS 5GS Message",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 1214,
+     "length": 21,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Extended protocol discriminator: 5G session management messages (46)",
+       "field": "nas-5gs.epd",
+       "kind": "field",
+       "source": 0,
+       "offset": 1214,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "PDU session identity: PDU session identity value 1 (1)",
+       "field": "nas-5gs.pdu_session_id",
+       "kind": "field",
+       "source": 0,
+       "offset": 1215,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Procedure transaction identity: 1",
+       "field": "nas-5gs.proc_trans_id",
+       "kind": "field",
+       "source": 0,
+       "offset": 1216,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Message type: PDU session establishment request (0xc1)",
+       "field": "nas-5gs.sm.message_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 1217,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Integrity protection maximum data rate",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 1218,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Integrity protection maximum data rate for uplink: Full data rate (255)",
+         "field": "nas-5gs.sm.int_prot_max_data_rate_ul",
+         "kind": "field",
+         "source": 0,
+         "offset": 1218,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Integrity protection maximum data rate for downlink: Full data rate (255)",
+         "field": "nas-5gs.sm.int_prot_max_data_rate_dl",
+         "kind": "field",
+         "source": 0,
+         "offset": 1219,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "PDU session type",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 1220,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "1001 .... = Element ID: 0x9-",
+         "field": "gsm_a.common.elem_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 1220,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .001 = PDU session type: IPv4 (1)",
+         "field": "nas-5gs.sm.pdu_session_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 1220,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "SSC mode",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 1221,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "1010 .... = Element ID: 0xa-",
+         "field": "gsm_a.common.elem_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 1221,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .001 = SSC mode: SSC mode 1 (1)",
+         "field": "nas-5gs.sm.sc_mode",
+         "kind": "field",
+         "source": 0,
+         "offset": 1221,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "5GSM capability",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 1222,
+       "length": 3,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Element ID: 0x28",
+         "field": "nas-5gs.sm.elem_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 1222,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Length: 1",
+         "field": "gsm_a.len",
+         "kind": "field",
+         "source": 0,
+         "offset": 1223,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0... .... = Transfer of port management information containers (TPMIC): Not supported",
+         "field": "nas-5gs.sm.tpmic",
+         "kind": "field",
+         "source": 0,
+         "offset": 1224,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".000 0... = Supported ATSSS steering functionalities and steering modes (ATSSS-ST): ATSSS not supported (0)",
+         "field": "nas-5gs.sm.atsss_st",
+         "kind": "field",
+         "source": 0,
+         "offset": 1224,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = Ethernet PDN type in S1 mode (EPT-S1): Not supported",
+         "field": "nas-5gs.sm.ept_s1",
+         "kind": "field",
+         "source": 0,
+         "offset": 1224,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = Multi-homed IPv6 PDU session (MH6-PDU): Not supported",
+         "field": "nas-5gs.sm.mh6_pdu",
+         "kind": "field",
+         "source": 0,
+         "offset": 1224,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = Reflective QoS (RqoS): Not supported",
+         "field": "nas-5gs.sm.rqos",
+         "kind": "field",
+         "source": 0,
+         "offset": 1224,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Extended protocol configuration options",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 1225,
+       "length": 10,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Element ID: 0x7b",
+         "field": "nas-eps.esm.elem_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 1225,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Length: 7",
+         "field": "gsm_a.len",
+         "kind": "field",
+         "source": 0,
+         "offset": 1226,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Link direction: MS to network (0)",
+         "field": "gsm_a.gm.sm.link_dir",
+         "kind": "generated",
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "1... .... = Extension: True",
+         "field": "gsm_a.gm.sm.ext",
+         "kind": "field",
+         "source": 0,
+         "offset": 1228,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .000 = Configuration Protocol: PPP for use with IP PDP type or IP PDN type (0)",
+         "field": "gsm_a.gm.configuration_protocol",
+         "kind": "field",
+         "source": 0,
+         "offset": 1228,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Protocol or Container ID: IP address allocation via NAS signalling (0x000a)",
+         "field": "gsm_a.gm.sm.pco_pid",
+         "kind": "field",
+         "source": 0,
+         "offset": 1229,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null,
+         "children": [
+          {
+           "label": "Length: 0x00 (0)",
+           "field": "gsm_a.gm.sm.pco.length",
+           "kind": "field",
+           "source": 0,
+           "offset": 1231,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        },
+        {
+         "label": "Protocol or Container ID: DNS Server IPv4 Address Request (0x000d)",
+         "field": "gsm_a.gm.sm.pco_pid",
+         "kind": "field",
+         "source": 0,
+         "offset": 1232,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null,
+         "children": [
+          {
+           "label": "Length: 0x00 (0)",
+           "field": "gsm_a.gm.sm.pco.length",
+           "kind": "field",
+           "source": 0,
+           "offset": 1234,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
