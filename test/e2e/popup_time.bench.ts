@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { openPage } from "./login";
+
 /** QR-01 (SAD-PSIM-001, G.3.5): from the click to the first line of the tree. */
 const RUNS = 20;
 const VARIANTS = ["/s/4g/3a/main", "/s/5g/3a/main"];
@@ -17,7 +19,7 @@ for (const path of VARIANTS) {
       // A new context has an empty cache, as for a person who comes first.
       const context = await browser.newContext({ ignoreHTTPSErrors: true });
       const page = await context.newPage();
-      await page.goto(path);
+      await openPage(page, path);
       const steps = page.locator('.diagram-step[data-state="BOUND"] a');
       await expect(steps.first()).toBeVisible();
       const count = await steps.count();

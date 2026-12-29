@@ -4,7 +4,11 @@ from dataclasses import dataclass
 from typing import Annotated, Final, cast
 
 from fastapi import Depends, Request
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.security import (
+    APIKeyCookie,
+    HTTPAuthorizationCredentials,
+    HTTPBearer,
+)
 
 from psim_core.access.ports.for_validating_identities import (
     ForValidatingIdentities,
@@ -44,24 +48,51 @@ ServicesParameter = Annotated[Services, Depends(_get_services)]
 _BEARER: Final = HTTPBearer(
     auto_error=False, description="Access token of the OIDC server"
 )
+# The browser sends this cookie only with a request for a published file
+# (ADR-PSIM-034). It never opens another endpoint, so a page of another site
+# cannot use it to change something.
+VIEWER_COOKIE: Final = "psim_viewer"
+_VIEWER_COOKIE: Final = APIKeyCookie(
+    name=VIEWER_COOKIE,
+    auto_error=False,
+    description="Access token of the OIDC server, only for the proxy",
+)
+
+BearerParameter = Annotated[
+    HTTPAuthorizationCredentials | None, Depends(_BEARER)
+]
 
 
-def _get_caller(
-    request: Request,
-    services: ServicesParameter,
-    credentials: Annotated[
-        HTTPAuthorizationCredentials | None, Depends(_BEARER)
-    ],
+def _identify(
+    request: Request, services: Services, token: str | None
 ) -> Caller:
-    if credentials is None:
+    if not token:
         raise IdentityError("send a token, log in first")
     return Caller(
-        identity=services.identities.validate(credentials.credentials),
+        identity=services.identities.validate(token),
         method=ActorMethod.OIDC,
         # The proxy tells the address, see FORWARDED_ALLOW_IPS in Compose.
         origin_address=request.client.host if request.client else None,
     )
 
 
+def _get_caller(
+    request: Request,
+    services: ServicesParameter,
+    credentials: BearerParameter,
+) -> Caller:
+    token = credentials.credentials if credentials else None
+    return _identify(request, services, token)
+
+
+def _get_viewer(
+    request: Request,
+    services: ServicesParameter,
+    token: Annotated[str | None, Depends(_VIEWER_COOKIE)],
+) -> Caller:
+    return _identify(request, services, token)
+
+
 # The use case decides what the caller may do. No endpoint does it.
 CallerParameter = Annotated[Caller, Depends(_get_caller)]
+ViewerParameter = Annotated[Caller, Depends(_get_viewer)]

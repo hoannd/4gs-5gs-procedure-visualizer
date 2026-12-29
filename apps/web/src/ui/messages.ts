@@ -123,9 +123,22 @@ const VI = {
   problemNewer: "Đã có bản ứng dụng mới. Tải lại trang để dùng bản đó.",
   problemUnknown: "Ứng dụng gặp lỗi. Tải lại trang để thử lại.",
   reload: "Tải lại trang",
+  logIn: "Đăng nhập",
+  logInAgain: "Đăng nhập lại",
+  logOut: "Đăng xuất",
+  loggedInAs: "Tên đăng nhập",
+  loginTitle: "Cần đăng nhập",
+  loginUnconfigured:
+    "Máy chủ này đòi đăng nhập để xem, nhưng chưa có dịch vụ đăng nhập. Hãy báo người quản trị.",
+  loginUnreachable:
+    "Dịch vụ đăng nhập không trả lời. Kiểm tra mạng rồi thử lại.",
+  loginRefused: "Lần đăng nhập này không thành công. Hãy đăng nhập lại.",
+  loginExpired: "Phiên đăng nhập đã hết. Hãy đăng nhập lại để xem tiếp.",
+  loginNoRole:
+    "Tài khoản này chưa có vai nào trong PSIM. Hãy báo người quản trị, hoặc đăng xuất rồi dùng tài khoản khác.",
 } as const;
 
-type Messages = Record<keyof typeof VI, string>;
+export type Messages = Record<keyof typeof VI, string>;
 
 const EN: Messages = {
   appName: "PSIM",
@@ -253,6 +266,19 @@ const EN: Messages = {
   problemNewer: "There is a new version of the application. Reload the page.",
   problemUnknown: "The application has an error. Reload the page to try again.",
   reload: "Reload the page",
+  logIn: "Log in",
+  logInAgain: "Log in again",
+  logOut: "Log out",
+  loggedInAs: "Login name",
+  loginTitle: "A login is necessary",
+  loginUnconfigured:
+    "This server asks for a login before you can read, but it has no login service yet. Tell the administrator.",
+  loginUnreachable:
+    "The login service gives no answer. Check the network and try again.",
+  loginRefused: "This login was not successful. Log in again.",
+  loginExpired: "Your login is over. Log in again to read more.",
+  loginNoRole:
+    "This account has no role in PSIM yet. Tell the administrator, or log out and use another account.",
 };
 
 export const LANGUAGES = { vi: "Tiếng Việt", en: "English" } as const;

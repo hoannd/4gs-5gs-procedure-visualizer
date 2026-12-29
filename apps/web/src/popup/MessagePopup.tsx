@@ -15,6 +15,7 @@ import { useSearchParams } from "react-router";
 
 import { readFirstMessage } from "../data/message-files";
 import { usePublication } from "../data/publication";
+import { LoginError } from "../data/login-error";
 import { StaticFileError } from "../data/static-file-error";
 import type { KeyIE } from "../schema/built-content-1.gen";
 import type { PackBinding } from "../schema/evidence-pack-1.gen";
@@ -447,6 +448,25 @@ function FileProblem({ error }: { error: Error | null }) {
   const { messages } = useTranslation();
   if (error === null) {
     return <p role="status">{messages.loading}</p>;
+  }
+  if (error instanceof LoginError && error.problem !== "unreachable") {
+    return (
+      <p role="alert">
+        {messages.loginExpired}{" "}
+        <button
+          type="button"
+          onClick={() => {
+            // The address keeps the step, so the login comes back to it.
+            window.location.reload();
+          }}
+        >
+          {messages.logInAgain}
+        </button>
+      </p>
+    );
+  }
+  if (error instanceof LoginError) {
+    return <p role="alert">{messages.loginUnreachable}</p>;
   }
   if (!(error instanceof StaticFileError)) {
     return <p role="alert">{messages.problemUnknown}</p>;
