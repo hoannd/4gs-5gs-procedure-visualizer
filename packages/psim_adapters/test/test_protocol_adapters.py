@@ -15,6 +15,13 @@ CONTENT = Path(__file__).resolve().parents[3] / "content"
 RULES = read_decoding_rules(CONTENT)
 # The work package R1-08 brings the adapters of these protocols.
 LATER = {"x2ap", "xnap"}
+# ADR-PSIM-031 adds these fields for the IP address of the UE. Annex Z.1 gets
+# them with the next version of the SAD, and then this set goes away.
+_NEW_FIELDS = {
+    "diameter.Framed-IP-Address.IPv4",
+    "gtpv2.pdn_addr_and_prefix.ipv4",
+    "nas-eps.esm.pdn_ipv4",
+}
 _REGISTER_NAME = re.compile(
     r"`((?:s1ap|x2ap|ngap|xnap|nas-eps|nas-5gs|gtpv2|pfcp|diameter)"
     r"\.[A-Za-z0-9.]+)`"
@@ -65,7 +72,7 @@ def test_given_fields_of_adapters_when_compared_then_z1_has_them() -> None:
         if name not in catalogue
     }
 
-    assert missing == set()
+    assert missing == _NEW_FIELDS
 
 
 def test_given_content_when_read_then_revision_covers_each_rule_file() -> None:
