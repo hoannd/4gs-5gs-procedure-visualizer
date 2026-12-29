@@ -105,6 +105,19 @@
   location: docs/test/TST-PSIM-001_Field_Check_Report_v0_1.md
   legacy: false
   reserved_on: 2026-12-25
+- id: ADR-PSIM-016
+  type: ADR
+  project: PSIM
+  title: Gói phát hành và Keycloak tuỳ chọn
+  document_class: Design
+  id_state: Issued
+  document_status: Proposed
+  current_version: "0.1"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-016_Release_Bundle_And_Keycloak_v0_1.md
+  legacy: false
+  reserved_on: 2026-12-29
+  issued_on: 2026-12-29
 - id: TST-PSIM-002
   type: TST
   project: PSIM
@@ -360,19 +373,6 @@
   current_version: "1.0"
   owner: Platform Architect
   location: docs/architecture/ADR-PSIM-017_Role_Policy_v1_0.md
-  legacy: false
-  reserved_on: 2026-12-29
-  issued_on: 2026-12-29
-- id: ADR-PSIM-016
-  type: ADR
-  project: PSIM
-  title: Gói phát hành và Keycloak tuỳ chọn
-  document_class: Design
-  id_state: Issued
-  document_status: Proposed
-  current_version: "0.1"
-  owner: Platform Architect
-  location: docs/architecture/ADR-PSIM-016_Release_Bundle_And_Keycloak_v0_1.md
   legacy: false
   reserved_on: 2026-12-29
   issued_on: 2026-12-29

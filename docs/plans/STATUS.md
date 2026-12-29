@@ -138,7 +138,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-22a Phép thử bất biến, pipeline nightly (`PSIM-165`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-22b Đầu cuối cho Viewer (`PSIM-166`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-22c Đầu cuối cho Studio, đo lại QR-02 (`PSIM-167`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-23a Gói phát hành, SBOM, licence (`PSIM-168`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-23a Gói phát hành, SBOM, licence (`PSIM-168`) | Xong | `build/PSIM-168-complete-release-bundle` | #182 | 2026-12-29 16:22 | — | 1 | 0 |
 | R1-23b Máy staging thật (`PSIM-169`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-23c Cài prod lần đầu (`PSIM-170`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-24a Nhận trace thật đầu tiên (`PSIM-171`) | Chưa bắt đầu | — | — | — | — | — | — |
