@@ -3,12 +3,12 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-030 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-30 |
 | Work package | R1-09b (`PSIM-107`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả năm điểm ngày 2026-12-30 |
 | Bản vá của SAD | Mục B.5.6 và C.4.5, chưa làm; lời văn ở Mục 6 |
 | Nguồn | SAD-PSIM-001 bản 1.19, mục C.4.5; TST-PSIM-004, Bảng 7, dòng M-1; IMP-PSIM-001 bản 1.4, Bảng 43 |
 
@@ -36,11 +36,11 @@ flowchart TD
 
 Theo Hình 1, cây PDML vẫn là đường dự phòng. Frame nào không khớp luật thì đi đường cũ, và cho kết quả như trước.
 
-## 2. Các điểm cần duyệt
+## 2. Các điểm đã duyệt
 
-Bảng 1 nêu năm điểm. Cách đọc: cột "Mã đang làm" là đề xuất; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu năm điểm. Cách đọc: cột "Mã đang làm" là cách đã được duyệt; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Năm điểm cần duyệt**
+**Bảng 1 - Năm điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
@@ -50,7 +50,7 @@ Bảng 1 nêu năm điểm. Cách đọc: cột "Mã đang làm" là đề xuấ
 | H-4 | Mục C.4.5 không nêu riêng NAS đã mã hoá | NAS 5GS có header "đã mã hoá" và chỉ có một PDU thì không đọc cây. Phần sau header vốn bị bỏ, theo ADR-PSIM-002 | Dễ |
 | H-5 | Lượt cấu trúc đọc cả trace | Lượt hai tắt SCTP, TCP hoặc UDP khi không frame nào cần đọc cây dùng tầng đó. Bộ lọc số frame được chia nhóm 50, dùng cho tối đa 5 000 dải | Dễ |
 
-Theo Bảng 1, H-3 là điểm cần Owner cân nhắc nhất. Cái giá của nó: nếu ai đó viết sai luật chia, kết quả có thể đổi mà `manifest_id` không đổi. Hai phép thử giữ chỗ này: `make test-component` so từng PDU với cây PDML, và `make test-golden` so Message Index với `expected/`. Mã của S4 cũng ở tình trạng đó hôm nay.
+Theo Bảng 1, H-3 là điểm có cái giá lớn nhất. Cái giá của nó: nếu ai đó viết sai luật chia, kết quả có thể đổi mà `manifest_id` không đổi. Hai phép thử giữ chỗ này: `make test-component` so từng PDU với cây PDML, và `make test-golden` so Message Index với `expected/`. Mã của S4 cũng ở tình trạng đó hôm nay.
 
 H-4 và H-5 không thuộc HTTP/2. Chúng có ở đây vì nếu không có chúng, vài frame NGAP và S1AP vẫn bắt tshark dựng cây của cả trace, và mức 180 giây không đạt.
 
