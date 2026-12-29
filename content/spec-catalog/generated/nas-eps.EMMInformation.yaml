@@ -1,0 +1,19 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: nas-eps.EMMInformation
+protocol: nas-eps
+name: EMM information
+release: Rel-19
+direction: network to UE
+source: {doc: TS 24.301, version: 19.8.0, clause: 8.2.13, kind: ie_table, file: docs/24301-j80.docx}
+ies:
+  - {id: Protocol-discriminator, name: Protocol discriminator, presence: M, type: Protocol discriminator, ref: '9.2', attrs: {format: V, length: 1/2}}
+  - {id: Security-header-type, name: Security header type, presence: M, type: Security header type, ref: 9.3.1, attrs: {format: V, length: 1/2}}
+  - {id: EMM-information-message-identity, name: EMM information message identity, presence: M, type: Message type, ref: '9.8', attrs: {format: V, length: '1'}}
+  - {id: Full-name-for-network, name: Full name for network, presence: O, type: Network name, ref: 9.9.3.24, attrs: {iei: '43', format: TLV, length: 3-n}}
+  - {id: Short-name-for-network, name: Short name for network, presence: O, type: Network name, ref: 9.9.3.24, attrs: {iei: '45', format: TLV, length: 3-n}}
+  - {id: Local-time-zone, name: Local time zone, presence: O, type: Time zone, ref: 9.9.3.29, attrs: {iei: '46', format: TV, length: '2'}}
+  - {id: Universal-time-and-local-time-zone, name: Universal time and local time zone, presence: O, type: Time zone and time, ref: 9.9.3.30, attrs: {iei: '47', format: TV, length: '8'}}
+  - {id: Network-daylight-saving-time, name: Network daylight saving time, presence: O, type: Daylight saving time, ref: 9.9.3.6, attrs: {iei: '49', format: TLV, length: '3'}}
+generated: {tool_rev: nas-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

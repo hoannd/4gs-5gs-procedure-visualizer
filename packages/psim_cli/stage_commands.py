@@ -28,6 +28,11 @@ from psim_cli.content_options import (
     DEFAULT_CONTENT_DIRECTORY,
     ContentDirectory,
 )
+from psim_cli.topology_text import (
+    build_topology_text,
+    describe_draft,
+    write_new_file,
+)
 from psim_core.intake.usecases.ingest_trace_use_case import UploadedFile
 from psim_core.model import DecodeInputs, TopologyMap
 from psim_core.model.artifact_paths import (
@@ -35,6 +40,10 @@ from psim_core.model.artifact_paths import (
     get_probe_report_path,
 )
 from psim_core.model.errors import InputDataError
+from psim_core.model.node_type_rules import (
+    NODE_TYPE_RULES_FILE,
+    NodeTypeRules,
+)
 from psim_core.model.probe_rules import PROBE_RULES_FILE, ProbeRules
 from psim_core.model.trace_reports import ClockSource, IngestReport, ProbeReport
 from psim_core.model.vocabulary import Stage, TraceClass
@@ -175,17 +184,34 @@ def _describe_clocks(report: IngestReport) -> Iterator[str]:
 def run_probe(
     data_dir: DataDirectory,
     trace_id: Annotated[str, typer.Argument(help="Answer of `psim ingest`.")],
+    topology_draft: Annotated[
+        Path | None,
+        typer.Option(
+            help="Write the suggested nodes to this new YAML file. Correct "
+            "it, and give it to `psim decipher --topology`."
+        ),
+    ] = None,
     content_dir: ContentDirectory = DEFAULT_CONTENT_DIRECTORY,
 ) -> None:
     """Run S2, print the key of the report, and show a summary."""
-    use_case = build_probe_use_case(data_dir, _read_rules(content_dir))
+    use_case = build_probe_use_case(
+        data_dir,
+        _read_rules(content_dir),
+        read_input_file(content_dir / NODE_TYPE_RULES_FILE, NodeTypeRules),
+    )
     result = use_case.execute(trace_id)
     _show_result(Stage.PROBE, result)
     path = data_dir / get_probe_report_path(trace_id, result.identifier)
     report = ProbeReport.from_json(path.read_bytes())
     for line in _describe_probe(report):
         typer.echo(line, err=True)
+    draft = use_case.retrieve_draft(trace_id, result.identifier)
+    for line in describe_draft(draft):
+        typer.echo(line, err=True)
     typer.echo(f"psim {Stage.PROBE}: {path}", err=True)
+    if topology_draft is not None:
+        write_new_file(topology_draft, build_topology_text(draft))
+        typer.echo(f"psim {Stage.PROBE}: {topology_draft}", err=True)
 
 
 def _describe_probe(report: ProbeReport) -> Iterator[str]:

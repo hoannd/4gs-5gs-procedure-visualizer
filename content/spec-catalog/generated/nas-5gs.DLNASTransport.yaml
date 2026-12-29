@@ -1,0 +1,23 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: nas-5gs.DLNASTransport
+protocol: nas-5gs
+name: DL NAS transport
+release: Rel-19
+direction: network to UE
+source: {doc: TS 24.501, version: 19.9.0, clause: 8.2.11, kind: ie_table, file: docs/24501-j90.docx}
+ies:
+  - {id: Extended-protocol-discriminator, name: Extended protocol discriminator, presence: M, type: Extended protocol discriminator, ref: '9.2', attrs: {format: V, length: '1'}}
+  - {id: Security-header-type, name: Security header type, presence: M, type: Security header type, ref: '9.3', attrs: {format: V, length: 1/2}}
+  - {id: Spare-half-octet, name: Spare half octet, presence: M, type: Spare half octet, ref: '9.5', attrs: {format: V, length: 1/2}}
+  - {id: DL-NAS-TRANSPORT-message-identity, name: DL NAS TRANSPORT message identity, presence: M, type: Message type, ref: '9.7', attrs: {format: V, length: '1'}}
+  - {id: Payload-container-type, name: Payload container type, presence: M, type: Payload container type, ref: 9.11.3.40, attrs: {format: V, length: 1/2}}
+  - {id: Spare-half-octet-2, name: Spare half octet, presence: M, type: Spare half octet, ref: '9.5', attrs: {format: V, length: 1/2}}
+  - {id: Payload-container, name: Payload container, presence: M, type: Payload container, ref: 9.11.3.39, attrs: {format: LV-E, length: 3-65537}}
+  - {id: PDU-session-ID, name: PDU session ID, presence: C, type: PDU session identity 2, ref: 9.11.3.41, condition: clause 8.2.11.2, attrs: {iei: '12', format: TV, length: '2'}}
+  - {id: Additional-information, name: Additional information, presence: O, type: Additional information, ref: 9.11.2.1, attrs: {iei: '24', format: TLV, length: 3-n}}
+  - {id: 5GMM-cause, name: 5GMM cause, presence: O, type: 5GMM cause, ref: 9.11.3.2, attrs: {iei: '58', format: TV, length: '2'}}
+  - {id: Back-off-timer-value, name: Back-off timer value, presence: O, type: GPRS timer 3, ref: 9.11.2.5, attrs: {iei: '37', format: TLV, length: '3'}}
+  - {id: Lower-bound-timer-value, name: Lower bound timer value, presence: O, type: GPRS timer 3, ref: 9.11.2.5, attrs: {iei: 3A, format: TLV, length: '3'}}
+generated: {tool_rev: nas-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

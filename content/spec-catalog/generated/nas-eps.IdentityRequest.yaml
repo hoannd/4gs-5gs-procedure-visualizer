@@ -1,0 +1,16 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: nas-eps.IdentityRequest
+protocol: nas-eps
+name: Identity request
+release: Rel-19
+direction: network to UE
+source: {doc: TS 24.301, version: 19.8.0, clause: 8.2.18, kind: ie_table, file: docs/24301-j80.docx}
+ies:
+  - {id: Protocol-discriminator, name: Protocol discriminator, presence: M, type: Protocol discriminator, ref: '9.2', attrs: {format: V, length: 1/2}}
+  - {id: Security-header-type, name: Security header type, presence: M, type: Security header type, ref: 9.3.1, attrs: {format: V, length: 1/2}}
+  - {id: Identity-request-message-identity, name: Identity request message identity, presence: M, type: Message type, ref: '9.8', attrs: {format: V, length: '1'}}
+  - {id: Identity-type, name: Identity type, presence: M, type: Identity type 2, ref: 9.9.3.17, attrs: {format: V, length: 1/2}}
+  - {id: Spare-half-octet, name: Spare half octet, presence: M, type: Spare half octet, ref: 9.9.2.9, attrs: {format: V, length: 1/2}}
+generated: {tool_rev: nas-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

@@ -1,0 +1,56 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: nas-eps.TrackingAreaUpdateAccept
+protocol: nas-eps
+name: Tracking area update accept
+release: Rel-19
+direction: network to UE
+source: {doc: TS 24.301, version: 19.8.0, clause: 8.2.26, kind: ie_table, file: docs/24301-j80.docx}
+ies:
+  - {id: Protocol-discriminator, name: Protocol discriminator, presence: M, type: Protocol discriminator, ref: '9.2', attrs: {format: V, length: 1/2}}
+  - {id: Security-header-type, name: Security header type, presence: M, type: Security header type, ref: 9.3.1, attrs: {format: V, length: 1/2}}
+  - {id: Tracking-area-update-accept-message-identity, name: Tracking area update accept message identity, presence: M, type: Message type, ref: '9.8', attrs: {format: V, length: '1'}}
+  - {id: EPS-update-result, name: EPS update result, presence: M, type: EPS update result, ref: 9.9.3.13, attrs: {format: V, length: 1/2}}
+  - {id: Spare-half-octet, name: Spare half octet, presence: M, type: Spare half octet, ref: 9.9.2.9, attrs: {format: V, length: 1/2}}
+  - {id: T3412-value, name: T3412 value, presence: O, type: GPRS timer, ref: 9.9.3.16, attrs: {iei: 5A, format: TV, length: '2'}}
+  - {id: GUTI, name: GUTI, presence: O, type: EPS mobile identity, ref: 9.9.3.12, attrs: {iei: '50', format: TLV, length: '13'}}
+  - {id: TAI-list, name: TAI list, presence: O, type: Tracking area identity list, ref: 9.9.3.33, attrs: {iei: '54', format: TLV, length: 8-98}}
+  - {id: EPS-bearer-context-status, name: EPS bearer context status, presence: O, type: EPS bearer context status, ref: 9.9.2.1, attrs: {iei: '57', format: TLV, length: '4'}}
+  - {id: Location-area-identification, name: Location area identification, presence: O, type: Location area identification, ref: 9.9.2.2, attrs: {iei: '13', format: TV, length: '6'}}
+  - {id: MS-identity, name: MS identity, presence: O, type: Mobile identity, ref: 9.9.2.3, attrs: {iei: '23', format: TLV, length: 7-10}}
+  - {id: EMM-cause, name: EMM cause, presence: O, type: EMM cause, ref: 9.9.3.9, attrs: {iei: '53', format: TV, length: '2'}}
+  - {id: T3402-value, name: T3402 value, presence: O, type: GPRS timer, ref: 9.9.3.16, attrs: {iei: '17', format: TV, length: '2'}}
+  - {id: T3423-value, name: T3423 value, presence: O, type: GPRS timer, ref: 9.9.3.16, attrs: {iei: '59', format: TV, length: '2'}}
+  - {id: Equivalent-PLMNs, name: Equivalent PLMNs, presence: O, type: PLMN list, ref: 9.9.2.8, attrs: {iei: 4A, format: TLV, length: 5-47}}
+  - {id: Emergency-number-list, name: Emergency number list, presence: O, type: Emergency number list, ref: 9.9.3.37, attrs: {iei: '34', format: TLV, length: 5-50}}
+  - {id: EPS-network-feature-support, name: EPS network feature support, presence: O, type: EPS network feature support, ref: 9.9.3.12A, attrs: {iei: '64', format: TLV, length: 3-5}}
+  - {id: Additional-update-result, name: Additional update result, presence: O, type: Additional update result, ref: 9.9.3.0A, attrs: {iei: F-, format: TV, length: '1'}}
+  - {id: T3412-extended-value, name: T3412 extended value, presence: O, type: GPRS timer 3, ref: 9.9.3.16B, attrs: {iei: 5E, format: TLV, length: '3'}}
+  - {id: T3324-value, name: T3324 value, presence: O, type: GPRS timer 2, ref: 9.9.3.16A, attrs: {iei: 6A, format: TLV, length: '3'}}
+  - {id: Extended-DRX-parameters, name: Extended DRX parameters, presence: O, type: Extended DRX parameters, ref: 9.9.3.46, attrs: {iei: 6E, format: TLV, length: '3'}}
+  - {id: Header-compression-configuration-status, name: Header compression configuration status, presence: O, type: Header compression configuration status, ref: 9.9.4.27, attrs: {iei: '68', format: TLV, length: '4'}}
+  - {id: DCN-ID, name: DCN-ID, presence: O, type: DCN-ID, ref: 9.9.3.48, attrs: {iei: '65', format: TLV, length: '4'}}
+  - {id: SMS-services-status, name: SMS services status, presence: O, type: SMS services status, ref: 9.9.3.4B, attrs: {iei: E-, format: TV, length: '1'}}
+  - {id: Non-3GPP-NW-policies, name: Non-3GPP NW policies, presence: O, type: Non-3GPP NW provided policies, ref: 9.9.3.49, attrs: {iei: D-, format: TV, length: '1'}}
+  - {id: T3448-value, name: T3448 value, presence: O, type: GPRS timer 2, ref: 9.9.3.16A, attrs: {iei: 6B, format: TLV, length: '3'}}
+  - {id: Network-policy, name: Network policy, presence: O, type: Network policy, ref: 9.9.3.52, attrs: {iei: C-, format: TV, length: '1'}}
+  - {id: T3447-value, name: T3447 value, presence: O, type: GPRS timer 3, ref: 9.9.3.16B, attrs: {iei: 6C, format: TLV, length: '3'}}
+  - {id: Extended-emergency-number-list, name: Extended emergency number list, presence: O, type: Extended emergency number list, ref: 9.9.3.37A, attrs: {iei: 7A, format: TLV-E, length: 7-65538}}
+  - {id: Ciphering-key-data, name: Ciphering key data, presence: O, type: Ciphering key data, ref: 9.9.3.56, attrs: {iei: 7C, format: TLV-E, length: 35-2291}}
+  - {id: UE-radio-capability-ID, name: UE radio capability ID, presence: O, type: UE radio capability ID, ref: 9.9.3.60, attrs: {iei: '66', format: TLV, length: 3-n}}
+  - {id: UE-radio-capability-ID-deletion-indication, name: UE radio capability ID deletion indication, presence: O, type: UE radio capability ID deletion indication, ref: 9.9.3.61, attrs: {iei: B-, format: TV, length: '1'}}
+  - {id: Negotiated-WUS-assistance-information, name: Negotiated WUS assistance information, presence: O, type: WUS assistance information, ref: 9.9.3.62, attrs: {iei: '35', format: TLV, length: '3'}}
+  - {id: Negotiated-DRX-parameter-in-NB-S1-mode, name: Negotiated DRX parameter in NB-S1 mode, presence: O, type: NB-S1 DRX parameter, ref: 9.9.3.63, attrs: {iei: '36', format: TLV, length: '3'}}
+  - {id: Negotiated-IMSI-offset, name: Negotiated IMSI offset, presence: O, type: IMSI offset, ref: 9.9.3.64, attrs: {iei: '38', format: TLV, length: '4'}}
+  - {id: EPS-additional-request-result, name: EPS additional request result, presence: O, type: EPS additional request result, ref: 9.9.3.67, attrs: {iei: '37', format: TLV, length: '3'}}
+  - {id: Forbidden-TAI-s-for-the-list-of-forbidden-tracking-areas-for-roaming, name: Forbidden TAI(s) for the list of "forbidden tracking areas for roaming", presence: O, type: Tracking area identity list, ref: 9.9.3.33, attrs: {iei: 1D, format: TLV, length: 8-98}}
+  - {id: Forbidden-TAI-s-for-the-list-of-forbidden-tracking-areas-for-regional-provision-of-service, name: Forbidden TAI(s) for the list of "forbidden tracking areas for regional provision of service ", presence: O, type: Tracking area identity list, ref: 9.9.3.33, attrs: {iei: 1E, format: TLV, length: 8-98}}
+  - {id: Maximum-time-offset, name: Maximum time offset, presence: O, type: GPRS timer 3, ref: 9.9.3.16B, attrs: {iei: '39', format: TLV, length: '3'}}
+  - {id: Unavailability-configuration, name: Unavailability configuration, presence: O, type: Unavailability configuration, ref: 9.9.3.70, attrs: {iei: 1F, format: TLV, length: 3-9}}
+  - {id: Access-technology-utilization-control, name: Access technology utilization control, presence: O, type: Access technology utilization control, ref: 9.9.3.3A, attrs: {iei: '20', format: TLV, length: 4-5}}
+  - {id: S-F-satellite-operation-parameters, name: S&F satellite operation parameters, presence: O, type: S&F satellite operation parameters, ref: 9.9.3.73, attrs: {iei: '21', format: TLV, length: 3-257}}
+  - {id: Disaster-roaming-wait-range, name: Disaster roaming wait range, presence: O, type: Registration wait range, ref: 9.9.3.75, attrs: {iei: '22', format: TLV, length: '4'}}
+  - {id: Disaster-return-wait-range, name: Disaster return wait range, presence: O, type: Registration wait range, ref: 9.9.3.75, attrs: {iei: '24', format: TLV, length: '4'}}
+  - {id: List-of-PLMNs-to-be-used-in-disaster-condition, name: List of PLMNs to be used in disaster condition, presence: O, type: List of PLMNs to be used in disaster condition, ref: 9.3.3.76, attrs: {iei: '25', format: TLV, length: 2-n}}
+generated: {tool_rev: nas-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

@@ -1,0 +1,34 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: nas-5gs.PDUSessionEstablishmentRequest
+protocol: nas-5gs
+name: PDU session establishment request
+release: Rel-19
+direction: UE to network
+source: {doc: TS 24.501, version: 19.9.0, clause: 8.3.1, kind: ie_table, file: docs/24501-j90.docx}
+ies:
+  - {id: Extended-protocol-discriminator, name: Extended protocol discriminator, presence: M, type: Extended protocol discriminator, ref: '9.2', attrs: {format: V, length: '1'}}
+  - {id: PDU-session-ID, name: PDU session ID, presence: M, type: PDU session identity, ref: '9.4', attrs: {format: V, length: '1'}}
+  - {id: PTI, name: PTI, presence: M, type: Procedure transaction identity, ref: '9.6', attrs: {format: V, length: '1'}}
+  - {id: PDU-SESSION-ESTABLISHMENT-REQUEST-message-identity, name: PDU SESSION ESTABLISHMENT REQUEST message identity, presence: M, type: Message type, ref: '9.7', attrs: {format: V, length: '1'}}
+  - {id: Integrity-protection-maximum-data-rate, name: Integrity protection maximum data rate, presence: M, type: Integrity protection maximum data rate, ref: 9.11.4.7, attrs: {format: V, length: '2'}}
+  - {id: PDU-session-type, name: PDU session type, presence: O, type: PDU session type, ref: 9.11.4.11, attrs: {iei: 9-, format: TV, length: '1'}}
+  - {id: SSC-mode, name: SSC mode, presence: O, type: SSC mode, ref: 9.11.4.16, attrs: {iei: A-, format: TV, length: '1'}}
+  - {id: 5GSM-capability, name: 5GSM capability, presence: O, type: 5GSM capability, ref: 9.11.4.1, attrs: {iei: '28', format: TLV, length: 3-15}}
+  - {id: Maximum-number-of-supported-packet-filters, name: Maximum number of supported packet filters, presence: O, type: Maximum number of supported packet filters, ref: 9.11.4.9, attrs: {iei: '55', format: TV, length: '3'}}
+  - {id: Always-on-PDU-session-requested, name: Always-on PDU session requested, presence: O, type: Always-on PDU session requested, ref: 9.11.4.4, attrs: {iei: B-, format: TV, length: '1'}}
+  - {id: SM-PDU-DN-request-container, name: SM PDU DN request container, presence: O, type: SM PDU DN request container, ref: 9.11.4.15, attrs: {iei: '39', format: TLV, length: 3-255}}
+  - {id: Extended-protocol-configuration-options, name: Extended protocol configuration options, presence: O, type: Extended protocol configuration options, ref: 9.11.4.6, attrs: {iei: 7B, format: TLV-E, length: 4-65538}}
+  - {id: IP-header-compression-configuration, name: IP header compression configuration, presence: O, type: IP header compression configuration, ref: 9.11.4.24, attrs: {iei: '66', format: TLV, length: 5-257}}
+  - {id: DS-TT-Ethernet-port-MAC-address, name: DS-TT Ethernet port MAC address, presence: O, type: DS-TT Ethernet port MAC address, ref: 9.11.4.25, attrs: {iei: 6E, format: TLV, length: '8'}}
+  - {id: UE-DS-TT-residence-time, name: UE-DS-TT residence time, presence: O, type: UE-DS-TT residence time, ref: 9.11.4.26, attrs: {iei: 6F, format: TLV, length: '10'}}
+  - {id: Port-management-information-container, name: Port management information container, presence: O, type: Port management information container, ref: 9.11.4.27, attrs: {iei: '74', format: TLV-E, length: 8-65538}}
+  - {id: Ethernet-header-compression-configuration, name: Ethernet header compression configuration, presence: O, type: Ethernet header compression configuration, ref: 9.11.4.28, attrs: {iei: 1F, format: TLV, length: '3'}}
+  - {id: Suggested-interface-identifier, name: Suggested interface identifier, presence: O, type: PDU address, ref: 9.11.4.10, attrs: {iei: '29', format: TLV, length: '11'}}
+  - {id: Service-level-AA-container, name: Service-level-AA container, presence: O, type: Service-level-AA container, ref: 9.11.2.10, attrs: {iei: '72', format: TLV-E, length: 4-65538}}
+  - {id: Requested-MBS-container, name: Requested MBS container, presence: O, type: Requested MBS container, ref: 9.11.4.30, attrs: {iei: '70', format: TLV-E, length: 8-65538}}
+  - {id: PDU-session-pair-ID, name: PDU session pair ID, presence: O, type: PDU session pair ID, ref: 9.11.4.32, attrs: {iei: '34', format: TLV, length: '3'}}
+  - {id: RSN, name: RSN, presence: O, type: RSN, ref: 9.11.4.33, attrs: {iei: '35', format: TLV, length: '3'}}
+  - {id: URSP-rule-enforcement-reports, name: URSP rule enforcement reports, presence: O, type: URSP rule enforcement reports, ref: 9.11.4.38, attrs: {iei: '36', format: TLV, length: 4-n}}
+generated: {tool_rev: nas-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

@@ -1,0 +1,2861 @@
+{
+ "schema_version": 1,
+ "key": "169.0",
+ "parent": null,
+ "frame": {
+  "number": 169,
+  "ts": 1798537761869212571,
+  "len": 394,
+  "cap_len": 394,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "diameter",
+  "msg_type": "diameter.s6a.UpdateLocationRequest",
+  "msg_name": "Update Location Request",
+  "interface": "S6a",
+  "src_node": "MME",
+  "dst_node": "HSS",
+  "src": "10.40.0.12:3868",
+  "dst": "10.40.0.8:35238"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 394,
+   "bytes": "tn5KLrrWNh42iCGNCABFAgF8AABAAECEJJkKKAAMCigACA8ciaZxA+ikAAAAAAADAVxMyx5mAAMAAAAAAC4BAAFMwAABPAEAACMjRnsLHpaEigAAAQdAAAAsbW1lLmxvY2FsZG9tYWluOzE3OTg1Mzc3MDU7MjthcHBfczZhAAABBEAAACAAAAEKQAAADAAAKK8AAAECQAAADAEAACMAAAEVQAAADAAAAAEAAAEIQAAAF21tZS5sb2NhbGRvbWFpbgAAAAEoQAAAE2xvY2FsZG9tYWluAAAAARtAAAATbG9jYWxkb21haW4AAAAAAUAAABcwMDEwMTAwMDAwMDAwMDEAAAAFecAAADgAACivAAAFesAAABoAACivMzUzNDkwMDY5ODczMzEAAAAABXvAAAAOAAAorzUzAAAAAAQIgAAAEAAAKK8AAAPsAAAFfcAAABAAACivAAAAIgAABX/AAAAPAAAorwDxEAAAAAZPgAAAEAAAKK8AAAAAAAAGcIAAABAAACivAAAAAQ=="
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 62,
+  "length": 332
+ },
+ "carrier": [
+  {
+   "label": "Frame 169: Packet, 394 bytes on wire (3152 bits), 394 bytes captured (3152 bits) on interface br-lab4g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 394,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: 36:1e:36:88:21:8d (36:1e:36:88:21:8d), Dst: b6:7e:4a:2e:ba:d6 (b6:7e:4a:2e:ba:d6)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.40.0.12, Dst: 10.40.0.8",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Stream Control Transmission Protocol, Src Port: 3868 (3868), Dst Port: 35238 (35238)",
+   "field": "sctp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 28,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "Diameter Protocol",
+   "field": "diameter",
+   "kind": "proto",
+   "source": 0,
+   "offset": 62,
+   "length": 332,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "Version: 0x01",
+     "field": "diameter.version",
+     "kind": "field",
+     "source": 0,
+     "offset": 62,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Length: 332",
+     "field": "diameter.length",
+     "kind": "field",
+     "source": 0,
+     "offset": 63,
+     "length": 3,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Flags: 0xc0, Request, Proxyable",
+     "field": "diameter.flags",
+     "kind": "field",
+     "source": 0,
+     "offset": 66,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "1... .... = Request: Set",
+       "field": "diameter.flags.request",
+       "kind": "field",
+       "source": 0,
+       "offset": 66,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".1.. .... = Proxyable: Set",
+       "field": "diameter.flags.proxyable",
+       "kind": "field",
+       "source": 0,
+       "offset": 66,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "..0. .... = Error: Not set",
+       "field": "diameter.flags.error",
+       "kind": "field",
+       "source": 0,
+       "offset": 66,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "...0 .... = T(Potentially re-transmitted message): Not set",
+       "field": "diameter.flags.T",
+       "kind": "field",
+       "source": 0,
+       "offset": 66,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0... = Reserved: Not set",
+       "field": "diameter.flags.reserved4",
+       "kind": "field",
+       "source": 0,
+       "offset": 66,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .0.. = Reserved: Not set",
+       "field": "diameter.flags.reserved5",
+       "kind": "field",
+       "source": 0,
+       "offset": 66,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ..0. = Reserved: Not set",
+       "field": "diameter.flags.reserved6",
+       "kind": "field",
+       "source": 0,
+       "offset": 66,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ...0 = Reserved: Not set",
+       "field": "diameter.flags.reserved7",
+       "kind": "field",
+       "source": 0,
+       "offset": 66,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "Command Code: 3GPP-Update-Location (316)",
+     "field": "diameter.cmd.code",
+     "kind": "field",
+     "source": 0,
+     "offset": 67,
+     "length": 3,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "ApplicationId: 3GPP S6a/S6d (16777251)",
+     "field": "diameter.applicationId",
+     "kind": "field",
+     "source": 0,
+     "offset": 70,
+     "length": 4,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Hop-by-Hop Identifier: 0x23467b0b",
+     "field": "diameter.hopbyhopid",
+     "kind": "field",
+     "source": 0,
+     "offset": 74,
+     "length": 4,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "End-to-End Identifier: 0x1e96848a",
+     "field": "diameter.endtoendid",
+     "kind": "field",
+     "source": 0,
+     "offset": 78,
+     "length": 4,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Answer In: 170",
+     "field": "diameter.answer_in",
+     "kind": "generated",
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Session-Id: mme.localdomain;1798537705;2;app_s6a",
+     "field": "diameter.avp",
+     "kind": "field",
+     "source": 0,
+     "offset": 82,
+     "length": 44,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "AVP Code: 263 Session-Id",
+       "field": "diameter.avp.code",
+       "kind": "field",
+       "source": 0,
+       "offset": 82,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "AVP Flags: 0x40, Mandatory: Set",
+       "field": "diameter.avp.flags",
+       "kind": "field",
+       "source": 0,
+       "offset": 86,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "0... .... = Vendor-Specific: Not set",
+         "field": "diameter.flags.vendorspecific",
+         "kind": "field",
+         "source": 0,
+         "offset": 86,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".1.. .... = Mandatory: Set",
+         "field": "diameter.flags.mandatory",
+         "kind": "field",
+         "source": 0,
+         "offset": 86,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..0. .... = Protected: Not set",
+         "field": "diameter.avp.flags.protected",
+         "kind": "field",
+         "source": 0,
+         "offset": 86,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...0 .... = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved3",
+         "kind": "field",
+         "source": 0,
+         "offset": 86,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved4",
+         "kind": "field",
+         "source": 0,
+         "offset": 86,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved5",
+         "kind": "field",
+         "source": 0,
+         "offset": 86,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved6",
+         "kind": "field",
+         "source": 0,
+         "offset": 86,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved7",
+         "kind": "field",
+         "source": 0,
+         "offset": 86,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "AVP Length: 44",
+       "field": "diameter.avp.len",
+       "kind": "field",
+       "source": 0,
+       "offset": 87,
+       "length": 3,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Session-Id: mme.localdomain;1798537705;2;app_s6a",
+       "field": "diameter.Session-Id",
+       "kind": "field",
+       "source": 0,
+       "offset": 90,
+       "length": 36,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "Vendor-Specific-Application-Id",
+     "field": "diameter.avp",
+     "kind": "field",
+     "source": 0,
+     "offset": 126,
+     "length": 32,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "AVP Code: 260 Vendor-Specific-Application-Id",
+       "field": "diameter.avp.code",
+       "kind": "field",
+       "source": 0,
+       "offset": 126,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "AVP Flags: 0x40, Mandatory: Set",
+       "field": "diameter.avp.flags",
+       "kind": "field",
+       "source": 0,
+       "offset": 130,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "0... .... = Vendor-Specific: Not set",
+         "field": "diameter.flags.vendorspecific",
+         "kind": "field",
+         "source": 0,
+         "offset": 130,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".1.. .... = Mandatory: Set",
+         "field": "diameter.flags.mandatory",
+         "kind": "field",
+         "source": 0,
+         "offset": 130,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..0. .... = Protected: Not set",
+         "field": "diameter.avp.flags.protected",
+         "kind": "field",
+         "source": 0,
+         "offset": 130,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...0 .... = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved3",
+         "kind": "field",
+         "source": 0,
+         "offset": 130,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved4",
+         "kind": "field",
+         "source": 0,
+         "offset": 130,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved5",
+         "kind": "field",
+         "source": 0,
+         "offset": 130,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved6",
+         "kind": "field",
+         "source": 0,
+         "offset": 130,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved7",
+         "kind": "field",
+         "source": 0,
+         "offset": 130,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "AVP Length: 32",
+       "field": "diameter.avp.len",
+       "kind": "field",
+       "source": 0,
+       "offset": 131,
+       "length": 3,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Vendor-Specific-Application-Id",
+       "field": "diameter.Vendor-Specific-Application-Id",
+       "kind": "field",
+       "source": 0,
+       "offset": 134,
+       "length": 24,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Vendor-Id: 10415",
+         "field": "diameter.avp",
+         "kind": "field",
+         "source": 0,
+         "offset": 134,
+         "length": 12,
+         "quality": "ok",
+         "spec_ie": null,
+         "children": [
+          {
+           "label": "AVP Code: 266 Vendor-Id",
+           "field": "diameter.avp.code",
+           "kind": "field",
+           "source": 0,
+           "offset": 134,
+           "length": 4,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "AVP Flags: 0x40, Mandatory: Set",
+           "field": "diameter.avp.flags",
+           "kind": "field",
+           "source": 0,
+           "offset": 138,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null,
+           "children": [
+            {
+             "label": "0... .... = Vendor-Specific: Not set",
+             "field": "diameter.flags.vendorspecific",
+             "kind": "field",
+             "source": 0,
+             "offset": 138,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": ".1.. .... = Mandatory: Set",
+             "field": "diameter.flags.mandatory",
+             "kind": "field",
+             "source": 0,
+             "offset": 138,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": "..0. .... = Protected: Not set",
+             "field": "diameter.avp.flags.protected",
+             "kind": "field",
+             "source": 0,
+             "offset": 138,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": "...0 .... = Reserved: Not set",
+             "field": "diameter.avp.flags.reserved3",
+             "kind": "field",
+             "source": 0,
+             "offset": 138,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": ".... 0... = Reserved: Not set",
+             "field": "diameter.avp.flags.reserved4",
+             "kind": "field",
+             "source": 0,
+             "offset": 138,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": ".... .0.. = Reserved: Not set",
+             "field": "diameter.avp.flags.reserved5",
+             "kind": "field",
+             "source": 0,
+             "offset": 138,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": ".... ..0. = Reserved: Not set",
+             "field": "diameter.avp.flags.reserved6",
+             "kind": "field",
+             "source": 0,
+             "offset": 138,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": ".... ...0 = Reserved: Not set",
+             "field": "diameter.avp.flags.reserved7",
+             "kind": "field",
+             "source": 0,
+             "offset": 138,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            }
+           ]
+          },
+          {
+           "label": "AVP Length: 12",
+           "field": "diameter.avp.len",
+           "kind": "field",
+           "source": 0,
+           "offset": 139,
+           "length": 3,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "Vendor-Id: 10415",
+           "field": "diameter.Vendor-Id",
+           "kind": "field",
+           "source": 0,
+           "offset": 142,
+           "length": 4,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "VendorId: 3GPP (10415)",
+           "field": "diameter.vendorId",
+           "kind": "field",
+           "source": 0,
+           "offset": 142,
+           "length": 4,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        },
+        {
+         "label": "Auth-Application-Id: 3GPP S6a/S6d (16777251)",
+         "field": "diameter.avp",
+         "kind": "field",
+         "source": 0,
+         "offset": 146,
+         "length": 12,
+         "quality": "ok",
+         "spec_ie": null,
+         "children": [
+          {
+           "label": "AVP Code: 258 Auth-Application-Id",
+           "field": "diameter.avp.code",
+           "kind": "field",
+           "source": 0,
+           "offset": 146,
+           "length": 4,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "AVP Flags: 0x40, Mandatory: Set",
+           "field": "diameter.avp.flags",
+           "kind": "field",
+           "source": 0,
+           "offset": 150,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null,
+           "children": [
+            {
+             "label": "0... .... = Vendor-Specific: Not set",
+             "field": "diameter.flags.vendorspecific",
+             "kind": "field",
+             "source": 0,
+             "offset": 150,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": ".1.. .... = Mandatory: Set",
+             "field": "diameter.flags.mandatory",
+             "kind": "field",
+             "source": 0,
+             "offset": 150,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": "..0. .... = Protected: Not set",
+             "field": "diameter.avp.flags.protected",
+             "kind": "field",
+             "source": 0,
+             "offset": 150,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": "...0 .... = Reserved: Not set",
+             "field": "diameter.avp.flags.reserved3",
+             "kind": "field",
+             "source": 0,
+             "offset": 150,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": ".... 0... = Reserved: Not set",
+             "field": "diameter.avp.flags.reserved4",
+             "kind": "field",
+             "source": 0,
+             "offset": 150,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": ".... .0.. = Reserved: Not set",
+             "field": "diameter.avp.flags.reserved5",
+             "kind": "field",
+             "source": 0,
+             "offset": 150,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": ".... ..0. = Reserved: Not set",
+             "field": "diameter.avp.flags.reserved6",
+             "kind": "field",
+             "source": 0,
+             "offset": 150,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": ".... ...0 = Reserved: Not set",
+             "field": "diameter.avp.flags.reserved7",
+             "kind": "field",
+             "source": 0,
+             "offset": 150,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            }
+           ]
+          },
+          {
+           "label": "AVP Length: 12",
+           "field": "diameter.avp.len",
+           "kind": "field",
+           "source": 0,
+           "offset": 151,
+           "length": 3,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "Auth-Application-Id: 3GPP S6a/S6d (16777251)",
+           "field": "diameter.Auth-Application-Id",
+           "kind": "field",
+           "source": 0,
+           "offset": 154,
+           "length": 4,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Auth-Session-State: NO_STATE_MAINTAINED (1)",
+     "field": "diameter.avp",
+     "kind": "field",
+     "source": 0,
+     "offset": 158,
+     "length": 12,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "AVP Code: 277 Auth-Session-State",
+       "field": "diameter.avp.code",
+       "kind": "field",
+       "source": 0,
+       "offset": 158,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "AVP Flags: 0x40, Mandatory: Set",
+       "field": "diameter.avp.flags",
+       "kind": "field",
+       "source": 0,
+       "offset": 162,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "0... .... = Vendor-Specific: Not set",
+         "field": "diameter.flags.vendorspecific",
+         "kind": "field",
+         "source": 0,
+         "offset": 162,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".1.. .... = Mandatory: Set",
+         "field": "diameter.flags.mandatory",
+         "kind": "field",
+         "source": 0,
+         "offset": 162,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..0. .... = Protected: Not set",
+         "field": "diameter.avp.flags.protected",
+         "kind": "field",
+         "source": 0,
+         "offset": 162,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...0 .... = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved3",
+         "kind": "field",
+         "source": 0,
+         "offset": 162,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved4",
+         "kind": "field",
+         "source": 0,
+         "offset": 162,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved5",
+         "kind": "field",
+         "source": 0,
+         "offset": 162,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved6",
+         "kind": "field",
+         "source": 0,
+         "offset": 162,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved7",
+         "kind": "field",
+         "source": 0,
+         "offset": 162,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "AVP Length: 12",
+       "field": "diameter.avp.len",
+       "kind": "field",
+       "source": 0,
+       "offset": 163,
+       "length": 3,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Auth-Session-State: NO_STATE_MAINTAINED (1)",
+       "field": "diameter.Auth-Session-State",
+       "kind": "field",
+       "source": 0,
+       "offset": 166,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "Origin-Host: mme.localdomain",
+     "field": "diameter.avp",
+     "kind": "field",
+     "source": 0,
+     "offset": 170,
+     "length": 24,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "AVP Code: 264 Origin-Host",
+       "field": "diameter.avp.code",
+       "kind": "field",
+       "source": 0,
+       "offset": 170,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "AVP Flags: 0x40, Mandatory: Set",
+       "field": "diameter.avp.flags",
+       "kind": "field",
+       "source": 0,
+       "offset": 174,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "0... .... = Vendor-Specific: Not set",
+         "field": "diameter.flags.vendorspecific",
+         "kind": "field",
+         "source": 0,
+         "offset": 174,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".1.. .... = Mandatory: Set",
+         "field": "diameter.flags.mandatory",
+         "kind": "field",
+         "source": 0,
+         "offset": 174,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..0. .... = Protected: Not set",
+         "field": "diameter.avp.flags.protected",
+         "kind": "field",
+         "source": 0,
+         "offset": 174,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...0 .... = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved3",
+         "kind": "field",
+         "source": 0,
+         "offset": 174,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved4",
+         "kind": "field",
+         "source": 0,
+         "offset": 174,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved5",
+         "kind": "field",
+         "source": 0,
+         "offset": 174,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved6",
+         "kind": "field",
+         "source": 0,
+         "offset": 174,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved7",
+         "kind": "field",
+         "source": 0,
+         "offset": 174,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "AVP Length: 23",
+       "field": "diameter.avp.len",
+       "kind": "field",
+       "source": 0,
+       "offset": 175,
+       "length": 3,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Origin-Host: mme.localdomain",
+       "field": "diameter.Origin-Host",
+       "kind": "field",
+       "source": 0,
+       "offset": 178,
+       "length": 15,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Padding: 00",
+       "field": "diameter.avp.pad",
+       "kind": "field",
+       "source": 0,
+       "offset": 193,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "Origin-Realm: localdomain",
+     "field": "diameter.avp",
+     "kind": "field",
+     "source": 0,
+     "offset": 194,
+     "length": 20,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "AVP Code: 296 Origin-Realm",
+       "field": "diameter.avp.code",
+       "kind": "field",
+       "source": 0,
+       "offset": 194,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "AVP Flags: 0x40, Mandatory: Set",
+       "field": "diameter.avp.flags",
+       "kind": "field",
+       "source": 0,
+       "offset": 198,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "0... .... = Vendor-Specific: Not set",
+         "field": "diameter.flags.vendorspecific",
+         "kind": "field",
+         "source": 0,
+         "offset": 198,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".1.. .... = Mandatory: Set",
+         "field": "diameter.flags.mandatory",
+         "kind": "field",
+         "source": 0,
+         "offset": 198,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..0. .... = Protected: Not set",
+         "field": "diameter.avp.flags.protected",
+         "kind": "field",
+         "source": 0,
+         "offset": 198,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...0 .... = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved3",
+         "kind": "field",
+         "source": 0,
+         "offset": 198,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved4",
+         "kind": "field",
+         "source": 0,
+         "offset": 198,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved5",
+         "kind": "field",
+         "source": 0,
+         "offset": 198,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved6",
+         "kind": "field",
+         "source": 0,
+         "offset": 198,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved7",
+         "kind": "field",
+         "source": 0,
+         "offset": 198,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "AVP Length: 19",
+       "field": "diameter.avp.len",
+       "kind": "field",
+       "source": 0,
+       "offset": 199,
+       "length": 3,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Origin-Realm: localdomain",
+       "field": "diameter.Origin-Realm",
+       "kind": "field",
+       "source": 0,
+       "offset": 202,
+       "length": 11,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Padding: 00",
+       "field": "diameter.avp.pad",
+       "kind": "field",
+       "source": 0,
+       "offset": 213,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "Destination-Realm: localdomain",
+     "field": "diameter.avp",
+     "kind": "field",
+     "source": 0,
+     "offset": 214,
+     "length": 20,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "AVP Code: 283 Destination-Realm",
+       "field": "diameter.avp.code",
+       "kind": "field",
+       "source": 0,
+       "offset": 214,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "AVP Flags: 0x40, Mandatory: Set",
+       "field": "diameter.avp.flags",
+       "kind": "field",
+       "source": 0,
+       "offset": 218,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "0... .... = Vendor-Specific: Not set",
+         "field": "diameter.flags.vendorspecific",
+         "kind": "field",
+         "source": 0,
+         "offset": 218,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".1.. .... = Mandatory: Set",
+         "field": "diameter.flags.mandatory",
+         "kind": "field",
+         "source": 0,
+         "offset": 218,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..0. .... = Protected: Not set",
+         "field": "diameter.avp.flags.protected",
+         "kind": "field",
+         "source": 0,
+         "offset": 218,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...0 .... = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved3",
+         "kind": "field",
+         "source": 0,
+         "offset": 218,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved4",
+         "kind": "field",
+         "source": 0,
+         "offset": 218,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved5",
+         "kind": "field",
+         "source": 0,
+         "offset": 218,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved6",
+         "kind": "field",
+         "source": 0,
+         "offset": 218,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved7",
+         "kind": "field",
+         "source": 0,
+         "offset": 218,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "AVP Length: 19",
+       "field": "diameter.avp.len",
+       "kind": "field",
+       "source": 0,
+       "offset": 219,
+       "length": 3,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Destination-Realm: localdomain",
+       "field": "diameter.Destination-Realm",
+       "kind": "field",
+       "source": 0,
+       "offset": 222,
+       "length": 11,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Padding: 00",
+       "field": "diameter.avp.pad",
+       "kind": "field",
+       "source": 0,
+       "offset": 233,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "User-Name: 001010000000001",
+     "field": "diameter.avp",
+     "kind": "field",
+     "source": 0,
+     "offset": 234,
+     "length": 24,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "AVP Code: 1 User-Name",
+       "field": "diameter.avp.code",
+       "kind": "field",
+       "source": 0,
+       "offset": 234,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "AVP Flags: 0x40, Mandatory: Set",
+       "field": "diameter.avp.flags",
+       "kind": "field",
+       "source": 0,
+       "offset": 238,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "0... .... = Vendor-Specific: Not set",
+         "field": "diameter.flags.vendorspecific",
+         "kind": "field",
+         "source": 0,
+         "offset": 238,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".1.. .... = Mandatory: Set",
+         "field": "diameter.flags.mandatory",
+         "kind": "field",
+         "source": 0,
+         "offset": 238,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..0. .... = Protected: Not set",
+         "field": "diameter.avp.flags.protected",
+         "kind": "field",
+         "source": 0,
+         "offset": 238,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...0 .... = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved3",
+         "kind": "field",
+         "source": 0,
+         "offset": 238,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved4",
+         "kind": "field",
+         "source": 0,
+         "offset": 238,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved5",
+         "kind": "field",
+         "source": 0,
+         "offset": 238,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved6",
+         "kind": "field",
+         "source": 0,
+         "offset": 238,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved7",
+         "kind": "field",
+         "source": 0,
+         "offset": 238,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "AVP Length: 23",
+       "field": "diameter.avp.len",
+       "kind": "field",
+       "source": 0,
+       "offset": 239,
+       "length": 3,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "User-Name: 001010000000001",
+       "field": "diameter.User-Name",
+       "kind": "field",
+       "source": 0,
+       "offset": 242,
+       "length": 15,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IMSI: 001010000000001",
+       "field": "e212.imsi",
+       "kind": "field",
+       "source": 0,
+       "offset": 242,
+       "length": 15,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Association IMSI: 001010000000001",
+       "field": "e212.assoc.imsi",
+       "kind": "generated",
+       "source": 0,
+       "offset": 242,
+       "length": 15,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Mobile Country Code (MCC): Test network (001)",
+         "field": "e212.mcc",
+         "kind": "field",
+         "source": 0,
+         "offset": 242,
+         "length": 3,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Mobile Network Code (MNC): Test network (01)",
+         "field": "e212.mnc",
+         "kind": "field",
+         "source": 0,
+         "offset": 245,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Padding: 00",
+       "field": "diameter.avp.pad",
+       "kind": "field",
+       "source": 0,
+       "offset": 257,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "Terminal-Information",
+     "field": "diameter.avp",
+     "kind": "field",
+     "source": 0,
+     "offset": 258,
+     "length": 56,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "AVP Code: 1401 Terminal-Information",
+       "field": "diameter.avp.code",
+       "kind": "field",
+       "source": 0,
+       "offset": 258,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "AVP Flags: 0xc0, Vendor-Specific: Set, Mandatory: Set",
+       "field": "diameter.avp.flags",
+       "kind": "field",
+       "source": 0,
+       "offset": 262,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "1... .... = Vendor-Specific: Set",
+         "field": "diameter.flags.vendorspecific",
+         "kind": "field",
+         "source": 0,
+         "offset": 262,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".1.. .... = Mandatory: Set",
+         "field": "diameter.flags.mandatory",
+         "kind": "field",
+         "source": 0,
+         "offset": 262,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..0. .... = Protected: Not set",
+         "field": "diameter.avp.flags.protected",
+         "kind": "field",
+         "source": 0,
+         "offset": 262,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...0 .... = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved3",
+         "kind": "field",
+         "source": 0,
+         "offset": 262,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved4",
+         "kind": "field",
+         "source": 0,
+         "offset": 262,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved5",
+         "kind": "field",
+         "source": 0,
+         "offset": 262,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved6",
+         "kind": "field",
+         "source": 0,
+         "offset": 262,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved7",
+         "kind": "field",
+         "source": 0,
+         "offset": 262,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "AVP Length: 56",
+       "field": "diameter.avp.len",
+       "kind": "field",
+       "source": 0,
+       "offset": 263,
+       "length": 3,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "AVP Vendor Id: 3GPP (10415)",
+       "field": "diameter.avp.vendorId",
+       "kind": "field",
+       "source": 0,
+       "offset": 266,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Terminal-Information",
+       "field": "diameter.Terminal-Information",
+       "kind": "field",
+       "source": 0,
+       "offset": 270,
+       "length": 44,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "IMEI: 35349006987331",
+         "field": "diameter.avp",
+         "kind": "field",
+         "source": 0,
+         "offset": 270,
+         "length": 28,
+         "quality": "ok",
+         "spec_ie": null,
+         "children": [
+          {
+           "label": "AVP Code: 1402 IMEI",
+           "field": "diameter.avp.code",
+           "kind": "field",
+           "source": 0,
+           "offset": 270,
+           "length": 4,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "AVP Flags: 0xc0, Vendor-Specific: Set, Mandatory: Set",
+           "field": "diameter.avp.flags",
+           "kind": "field",
+           "source": 0,
+           "offset": 274,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null,
+           "children": [
+            {
+             "label": "1... .... = Vendor-Specific: Set",
+             "field": "diameter.flags.vendorspecific",
+             "kind": "field",
+             "source": 0,
+             "offset": 274,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": ".1.. .... = Mandatory: Set",
+             "field": "diameter.flags.mandatory",
+             "kind": "field",
+             "source": 0,
+             "offset": 274,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": "..0. .... = Protected: Not set",
+             "field": "diameter.avp.flags.protected",
+             "kind": "field",
+             "source": 0,
+             "offset": 274,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": "...0 .... = Reserved: Not set",
+             "field": "diameter.avp.flags.reserved3",
+             "kind": "field",
+             "source": 0,
+             "offset": 274,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": ".... 0... = Reserved: Not set",
+             "field": "diameter.avp.flags.reserved4",
+             "kind": "field",
+             "source": 0,
+             "offset": 274,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": ".... .0.. = Reserved: Not set",
+             "field": "diameter.avp.flags.reserved5",
+             "kind": "field",
+             "source": 0,
+             "offset": 274,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": ".... ..0. = Reserved: Not set",
+             "field": "diameter.avp.flags.reserved6",
+             "kind": "field",
+             "source": 0,
+             "offset": 274,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": ".... ...0 = Reserved: Not set",
+             "field": "diameter.avp.flags.reserved7",
+             "kind": "field",
+             "source": 0,
+             "offset": 274,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            }
+           ]
+          },
+          {
+           "label": "AVP Length: 26",
+           "field": "diameter.avp.len",
+           "kind": "field",
+           "source": 0,
+           "offset": 275,
+           "length": 3,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "AVP Vendor Id: 3GPP (10415)",
+           "field": "diameter.avp.vendorId",
+           "kind": "field",
+           "source": 0,
+           "offset": 278,
+           "length": 4,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "IMEI: 35349006987331",
+           "field": "diameter.IMEI",
+           "kind": "field",
+           "source": 0,
+           "offset": 282,
+           "length": 14,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "Padding: 0000",
+           "field": "diameter.avp.pad",
+           "kind": "field",
+           "source": 0,
+           "offset": 296,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        },
+        {
+         "label": "Software-Version: 53",
+         "field": "diameter.avp",
+         "kind": "field",
+         "source": 0,
+         "offset": 298,
+         "length": 16,
+         "quality": "ok",
+         "spec_ie": null,
+         "children": [
+          {
+           "label": "AVP Code: 1403 Software-Version",
+           "field": "diameter.avp.code",
+           "kind": "field",
+           "source": 0,
+           "offset": 298,
+           "length": 4,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "AVP Flags: 0xc0, Vendor-Specific: Set, Mandatory: Set",
+           "field": "diameter.avp.flags",
+           "kind": "field",
+           "source": 0,
+           "offset": 302,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null,
+           "children": [
+            {
+             "label": "1... .... = Vendor-Specific: Set",
+             "field": "diameter.flags.vendorspecific",
+             "kind": "field",
+             "source": 0,
+             "offset": 302,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": ".1.. .... = Mandatory: Set",
+             "field": "diameter.flags.mandatory",
+             "kind": "field",
+             "source": 0,
+             "offset": 302,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": "..0. .... = Protected: Not set",
+             "field": "diameter.avp.flags.protected",
+             "kind": "field",
+             "source": 0,
+             "offset": 302,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": "...0 .... = Reserved: Not set",
+             "field": "diameter.avp.flags.reserved3",
+             "kind": "field",
+             "source": 0,
+             "offset": 302,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": ".... 0... = Reserved: Not set",
+             "field": "diameter.avp.flags.reserved4",
+             "kind": "field",
+             "source": 0,
+             "offset": 302,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": ".... .0.. = Reserved: Not set",
+             "field": "diameter.avp.flags.reserved5",
+             "kind": "field",
+             "source": 0,
+             "offset": 302,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": ".... ..0. = Reserved: Not set",
+             "field": "diameter.avp.flags.reserved6",
+             "kind": "field",
+             "source": 0,
+             "offset": 302,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": ".... ...0 = Reserved: Not set",
+             "field": "diameter.avp.flags.reserved7",
+             "kind": "field",
+             "source": 0,
+             "offset": 302,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            }
+           ]
+          },
+          {
+           "label": "AVP Length: 14",
+           "field": "diameter.avp.len",
+           "kind": "field",
+           "source": 0,
+           "offset": 303,
+           "length": 3,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "AVP Vendor Id: 3GPP (10415)",
+           "field": "diameter.avp.vendorId",
+           "kind": "field",
+           "source": 0,
+           "offset": 306,
+           "length": 4,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "Software-Version: 53",
+           "field": "diameter.Software-Version",
+           "kind": "field",
+           "source": 0,
+           "offset": 310,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "Padding: 0000",
+           "field": "diameter.avp.pad",
+           "kind": "field",
+           "source": 0,
+           "offset": 312,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "RAT-Type: EUTRAN (1004)",
+     "field": "diameter.avp",
+     "kind": "field",
+     "source": 0,
+     "offset": 314,
+     "length": 16,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "AVP Code: 1032 RAT-Type",
+       "field": "diameter.avp.code",
+       "kind": "field",
+       "source": 0,
+       "offset": 314,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "AVP Flags: 0x80, Vendor-Specific: Set",
+       "field": "diameter.avp.flags",
+       "kind": "field",
+       "source": 0,
+       "offset": 318,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "1... .... = Vendor-Specific: Set",
+         "field": "diameter.flags.vendorspecific",
+         "kind": "field",
+         "source": 0,
+         "offset": 318,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".0.. .... = Mandatory: Not set",
+         "field": "diameter.flags.mandatory",
+         "kind": "field",
+         "source": 0,
+         "offset": 318,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..0. .... = Protected: Not set",
+         "field": "diameter.avp.flags.protected",
+         "kind": "field",
+         "source": 0,
+         "offset": 318,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...0 .... = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved3",
+         "kind": "field",
+         "source": 0,
+         "offset": 318,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved4",
+         "kind": "field",
+         "source": 0,
+         "offset": 318,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved5",
+         "kind": "field",
+         "source": 0,
+         "offset": 318,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved6",
+         "kind": "field",
+         "source": 0,
+         "offset": 318,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved7",
+         "kind": "field",
+         "source": 0,
+         "offset": 318,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "AVP Length: 16",
+       "field": "diameter.avp.len",
+       "kind": "field",
+       "source": 0,
+       "offset": 319,
+       "length": 3,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "AVP Vendor Id: 3GPP (10415)",
+       "field": "diameter.avp.vendorId",
+       "kind": "field",
+       "source": 0,
+       "offset": 322,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "RAT-Type: EUTRAN (1004)",
+       "field": "diameter.RAT-Type",
+       "kind": "field",
+       "source": 0,
+       "offset": 326,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "ULR-Flags: 34",
+     "field": "diameter.avp",
+     "kind": "field",
+     "source": 0,
+     "offset": 330,
+     "length": 16,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "AVP Code: 1405 ULR-Flags",
+       "field": "diameter.avp.code",
+       "kind": "field",
+       "source": 0,
+       "offset": 330,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "AVP Flags: 0xc0, Vendor-Specific: Set, Mandatory: Set",
+       "field": "diameter.avp.flags",
+       "kind": "field",
+       "source": 0,
+       "offset": 334,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "1... .... = Vendor-Specific: Set",
+         "field": "diameter.flags.vendorspecific",
+         "kind": "field",
+         "source": 0,
+         "offset": 334,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".1.. .... = Mandatory: Set",
+         "field": "diameter.flags.mandatory",
+         "kind": "field",
+         "source": 0,
+         "offset": 334,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..0. .... = Protected: Not set",
+         "field": "diameter.avp.flags.protected",
+         "kind": "field",
+         "source": 0,
+         "offset": 334,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...0 .... = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved3",
+         "kind": "field",
+         "source": 0,
+         "offset": 334,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved4",
+         "kind": "field",
+         "source": 0,
+         "offset": 334,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved5",
+         "kind": "field",
+         "source": 0,
+         "offset": 334,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved6",
+         "kind": "field",
+         "source": 0,
+         "offset": 334,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved7",
+         "kind": "field",
+         "source": 0,
+         "offset": 334,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "AVP Length: 16",
+       "field": "diameter.avp.len",
+       "kind": "field",
+       "source": 0,
+       "offset": 335,
+       "length": 3,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "AVP Vendor Id: 3GPP (10415)",
+       "field": "diameter.avp.vendorId",
+       "kind": "field",
+       "source": 0,
+       "offset": 338,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "ULR Flags: 0x00000022",
+       "field": "diameter.3gpp.ulr_flags",
+       "kind": "field",
+       "source": 0,
+       "offset": 342,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "0000 0000 0000 0000 0000 000. .... .... = Spare: 0x000000",
+         "field": "diameter.3gpp.ulr_flags_spare",
+         "kind": "field",
+         "source": 0,
+         "offset": 342,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .... .... .... .... ...0 .... .... = Dual-Registration-5G-Indicator: Not set",
+         "field": "diameter.3gpp.ulr_flags_bit8",
+         "kind": "field",
+         "source": 0,
+         "offset": 342,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .... .... .... .... .... 0... .... = SMS-Only-Indication: Not set",
+         "field": "diameter.3gpp.ulr_flags_bit7",
+         "kind": "field",
+         "source": 0,
+         "offset": 342,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .... .... .... .... .... .0.. .... = PS-LCS-Not-Supported-By-UE: Not set",
+         "field": "diameter.3gpp.ulr_flags_bit6",
+         "kind": "field",
+         "source": 0,
+         "offset": 342,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .... .... .... .... .... ..1. .... = Initial-Attach-Indicator: Set",
+         "field": "diameter.3gpp.ulr_flags_bit5",
+         "kind": "field",
+         "source": 0,
+         "offset": 342,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .... .... .... .... .... ...0 .... = Node-Type-Indicator: Not set",
+         "field": "diameter.3gpp.ulr_flags_bit4",
+         "kind": "field",
+         "source": 0,
+         "offset": 342,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .... .... .... .... .... .... 0... = GPRS-Subscription-Data-Indicator: Not set",
+         "field": "diameter.3gpp.ulr_flags_bit3",
+         "kind": "field",
+         "source": 0,
+         "offset": 342,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .... .... .... .... .... .... .0.. = Skip-Subscriber-Data: Not set",
+         "field": "diameter.3gpp.ulr_flags_bit2",
+         "kind": "field",
+         "source": 0,
+         "offset": 342,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .... .... .... .... .... .... ..1. = S6a/S6d-Indicator: Set",
+         "field": "diameter.3gpp.ulr_flags_bit1",
+         "kind": "field",
+         "source": 0,
+         "offset": 342,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .... .... .... .... .... .... ...0 = Single-Registration-Indication: Not set",
+         "field": "diameter.3gpp.ulr_flags_bit0",
+         "kind": "field",
+         "source": 0,
+         "offset": 342,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Visited-PLMN-Id: MCC 1 Test network, MNC 01 Test network",
+     "field": "diameter.avp",
+     "kind": "field",
+     "source": 0,
+     "offset": 346,
+     "length": 16,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "AVP Code: 1407 Visited-PLMN-Id",
+       "field": "diameter.avp.code",
+       "kind": "field",
+       "source": 0,
+       "offset": 346,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "AVP Flags: 0xc0, Vendor-Specific: Set, Mandatory: Set",
+       "field": "diameter.avp.flags",
+       "kind": "field",
+       "source": 0,
+       "offset": 350,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "1... .... = Vendor-Specific: Set",
+         "field": "diameter.flags.vendorspecific",
+         "kind": "field",
+         "source": 0,
+         "offset": 350,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".1.. .... = Mandatory: Set",
+         "field": "diameter.flags.mandatory",
+         "kind": "field",
+         "source": 0,
+         "offset": 350,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..0. .... = Protected: Not set",
+         "field": "diameter.avp.flags.protected",
+         "kind": "field",
+         "source": 0,
+         "offset": 350,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...0 .... = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved3",
+         "kind": "field",
+         "source": 0,
+         "offset": 350,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved4",
+         "kind": "field",
+         "source": 0,
+         "offset": 350,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved5",
+         "kind": "field",
+         "source": 0,
+         "offset": 350,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved6",
+         "kind": "field",
+         "source": 0,
+         "offset": 350,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved7",
+         "kind": "field",
+         "source": 0,
+         "offset": 350,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "AVP Length: 15",
+       "field": "diameter.avp.len",
+       "kind": "field",
+       "source": 0,
+       "offset": 351,
+       "length": 3,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "AVP Vendor Id: 3GPP (10415)",
+       "field": "diameter.avp.vendorId",
+       "kind": "field",
+       "source": 0,
+       "offset": 354,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Visited-PLMN-Id: 00f110",
+       "field": "diameter.Visited-PLMN-Id",
+       "kind": "field",
+       "source": 0,
+       "offset": 358,
+       "length": 3,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Mobile Country Code (MCC): Test network (001)",
+       "field": "e212.mcc",
+       "kind": "field",
+       "source": 0,
+       "offset": 358,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Mobile Network Code (MNC): Test network (01)",
+       "field": "e212.mnc",
+       "kind": "field",
+       "source": 0,
+       "offset": 359,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Padding: 00",
+       "field": "diameter.avp.pad",
+       "kind": "field",
+       "source": 0,
+       "offset": 361,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "UE-SRVCC-Capability: UE-SRVCC-NOT-SUPPORTED (0)",
+     "field": "diameter.avp",
+     "kind": "field",
+     "source": 0,
+     "offset": 362,
+     "length": 16,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "AVP Code: 1615 UE-SRVCC-Capability",
+       "field": "diameter.avp.code",
+       "kind": "field",
+       "source": 0,
+       "offset": 362,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "AVP Flags: 0x80, Vendor-Specific: Set",
+       "field": "diameter.avp.flags",
+       "kind": "field",
+       "source": 0,
+       "offset": 366,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "1... .... = Vendor-Specific: Set",
+         "field": "diameter.flags.vendorspecific",
+         "kind": "field",
+         "source": 0,
+         "offset": 366,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".0.. .... = Mandatory: Not set",
+         "field": "diameter.flags.mandatory",
+         "kind": "field",
+         "source": 0,
+         "offset": 366,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..0. .... = Protected: Not set",
+         "field": "diameter.avp.flags.protected",
+         "kind": "field",
+         "source": 0,
+         "offset": 366,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...0 .... = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved3",
+         "kind": "field",
+         "source": 0,
+         "offset": 366,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved4",
+         "kind": "field",
+         "source": 0,
+         "offset": 366,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved5",
+         "kind": "field",
+         "source": 0,
+         "offset": 366,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved6",
+         "kind": "field",
+         "source": 0,
+         "offset": 366,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved7",
+         "kind": "field",
+         "source": 0,
+         "offset": 366,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "AVP Length: 16",
+       "field": "diameter.avp.len",
+       "kind": "field",
+       "source": 0,
+       "offset": 367,
+       "length": 3,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "AVP Vendor Id: 3GPP (10415)",
+       "field": "diameter.avp.vendorId",
+       "kind": "field",
+       "source": 0,
+       "offset": 370,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "UE-SRVCC-Capability: UE-SRVCC-NOT-SUPPORTED (0)",
+       "field": "diameter.UE-SRVCC-Capability",
+       "kind": "field",
+       "source": 0,
+       "offset": 374,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "SMS-Register-Request: SMS_REGISTRATION_NOT_PREFERRED (1)",
+     "field": "diameter.avp",
+     "kind": "field",
+     "source": 0,
+     "offset": 378,
+     "length": 16,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "AVP Code: 1648 SMS-Register-Request",
+       "field": "diameter.avp.code",
+       "kind": "field",
+       "source": 0,
+       "offset": 378,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "AVP Flags: 0x80, Vendor-Specific: Set",
+       "field": "diameter.avp.flags",
+       "kind": "field",
+       "source": 0,
+       "offset": 382,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "1... .... = Vendor-Specific: Set",
+         "field": "diameter.flags.vendorspecific",
+         "kind": "field",
+         "source": 0,
+         "offset": 382,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".0.. .... = Mandatory: Not set",
+         "field": "diameter.flags.mandatory",
+         "kind": "field",
+         "source": 0,
+         "offset": 382,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..0. .... = Protected: Not set",
+         "field": "diameter.avp.flags.protected",
+         "kind": "field",
+         "source": 0,
+         "offset": 382,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...0 .... = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved3",
+         "kind": "field",
+         "source": 0,
+         "offset": 382,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved4",
+         "kind": "field",
+         "source": 0,
+         "offset": 382,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved5",
+         "kind": "field",
+         "source": 0,
+         "offset": 382,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved6",
+         "kind": "field",
+         "source": 0,
+         "offset": 382,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = Reserved: Not set",
+         "field": "diameter.avp.flags.reserved7",
+         "kind": "field",
+         "source": 0,
+         "offset": 382,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "AVP Length: 16",
+       "field": "diameter.avp.len",
+       "kind": "field",
+       "source": 0,
+       "offset": 383,
+       "length": 3,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "AVP Vendor Id: 3GPP (10415)",
+       "field": "diameter.avp.vendorId",
+       "kind": "field",
+       "source": 0,
+       "offset": 386,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "SMS-Register-Request: SMS_REGISTRATION_NOT_PREFERRED (1)",
+       "field": "diameter.SMS-Register-Request",
+       "kind": "field",
+       "source": 0,
+       "offset": 390,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

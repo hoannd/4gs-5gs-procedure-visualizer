@@ -1,0 +1,18 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: nas-5gs.SecurityModeComplete
+protocol: nas-5gs
+name: Security mode complete
+release: Rel-19
+direction: UE to network
+source: {doc: TS 24.501, version: 19.9.0, clause: 8.2.26, kind: ie_table, file: docs/24501-j90.docx}
+ies:
+  - {id: Extended-protocol-discriminator, name: Extended protocol discriminator, presence: M, type: Extended protocol discriminator, ref: '9.2', attrs: {format: V, length: '1'}}
+  - {id: Security-header-type, name: Security header type, presence: M, type: Security header type, ref: '9.3', attrs: {format: V, length: 1/2}}
+  - {id: Spare-half-octet, name: Spare half octet, presence: M, type: Spare half octet, ref: '9.5', attrs: {format: V, length: 1/2}}
+  - {id: Security-mode-complete-message-identity, name: Security mode complete message identity, presence: M, type: Message type, ref: '9.6', attrs: {format: V, length: '1'}}
+  - {id: IMEISV, name: IMEISV, presence: O, type: 5GS mobile identity, ref: 9.11.3.4, attrs: {iei: '77', format: TLV-E, length: '12'}}
+  - {id: NAS-message-container, name: NAS message container, presence: O, type: NAS message container, ref: 9.11.3.33, attrs: {iei: '71', format: TLV-E, length: 4-n}}
+  - {id: non-IMEISV-PEI, name: non-IMEISV PEI, presence: O, type: 5GS mobile identity, ref: 9.11.3.4, attrs: {iei: '78', format: TLV-E, length: 7-n}}
+generated: {tool_rev: nas-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

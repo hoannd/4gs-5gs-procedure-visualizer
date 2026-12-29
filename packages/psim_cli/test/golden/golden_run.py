@@ -5,6 +5,7 @@ levels 1 and 2, and `golden_evidence.py` has the others.
 """
 
 import json
+import re
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -28,6 +29,7 @@ from psim_adapters.postgres.postgres_catalog_entries_adapter import (
 from psim_adapters.test.database.temporary_database import create_database
 from psim_adapters.wireshark.programs import open_program
 from psim_cli.main import app
+from psim_core.decoding.message_ends import UE_NODE
 from psim_core.model import (
     BindingsDocument,
     DecodeManifest,
@@ -50,11 +52,15 @@ from psim_core.model.artifact_paths import (
 from psim_core.model.run_records import DecodeReport
 from psim_core.model.timeline import TimelineEntry
 
-LAB: Final = Path(__file__).resolve().parents[4] / "test/golden/lab"
+GOLDEN: Final = Path(__file__).resolve().parents[4] / "test/golden"
 # A fixed name, so that the pack does not depend on the commit.
 CONTENT_REV: Final = "c0ffee123456"
 INDEX_FILE: Final = "message-index.jsonl"
 DETAIL_DIRECTORY: Final = "message-detail"
+_KEY_LABEL: Final = re.compile(r"^(SecurityKey): [0-9a-f]+")
+_NAME_SEPARATOR: Final = ","
+# A checklist writes the name of the UE for a person.
+_NODE_NAMES: Final = {"UE": UE_NODE}
 # What level 1 compares: the fields that table G3-4 names, and those that
 # the stages S5 to S7 read too.
 _INDEX_FIELDS: Final = (
@@ -95,11 +101,16 @@ class GoldenRun:
     # Time of each frame of the checklist, in nanoseconds.
     frame_times: Mapping[int, int]
     details: Mapping[str, MessageDetail]
-    evidence: Evidence
+    # None when the variant has no content yet, so S5 to S9 did not run.
+    evidence: Evidence | None
     decode_report: DecodeReport
     # Files of the vault: the input and the output of S3.
     merged: Path
     derived: Path
+
+    def list_messages(self) -> list[Mapping[str, Any]]:
+        """Return each message of the checklist, in its order."""
+        return _list_messages(self.checklist)
 
     def find_records(self, frame: int) -> list[MessageRecord]:
         """Return the messages of a frame of the original file.
@@ -112,11 +123,43 @@ class GoldenRun:
             if record.ts == self.frame_times[frame]
         ]
 
+    def find_message(self, message: Mapping[str, Any]) -> MessageRecord:
+        """Return the record of one message of the checklist.
+
+        One frame can have a message inside another one, so the name and the
+        two ends decide. After a comma, the name has words for a person.
+        """
+        name, separator, _ = message["message"].partition(_NAME_SEPARATOR)
+        ends = tuple(
+            _NODE_NAMES.get(message[end], message[end])
+            for end in ("from", "to")
+        )
+        (record,) = (
+            record
+            for record in self.find_records(message["frame"])
+            if (record.src_node, record.dst_node) == ends
+            and record.msg_name is not None
+            and (
+                record.msg_name.startswith(name)
+                if separator
+                else record.msg_name == name
+            )
+        )
+        return record
+
 
 def run_pipeline(
-    golden: Path, data_dir: Path, server_url: str
+    golden: Path, data_dir: Path, server_url: str, *, has_content: bool
 ) -> Iterator[GoldenRun]:
-    """Yield the result of the nine stages."""
+    """Yield the result of the nine stages.
+
+    Args:
+        golden: Directory of the trace and its checklist.
+        data_dir: Empty directory for the results.
+        server_url: PostgreSQL server for the database of this run.
+        has_content: Whether the variant has a scenario and a signature.
+            Without them, only S1 to S4 and S8 run.
+    """
     checklist = _load_yaml(golden / "checklist.yaml")
     trace = golden / checklist["trace"]
     for url in create_database(server_url):
@@ -156,10 +199,24 @@ def run_pipeline(
                 FilesystemArtifactsAdapter(data_dir)
             ).retrieve(manifest)
         }
-        evidence = _run_evidence_stages(
-            environment, manifest, checklist["procedure"]["variant"]
-        )
         times = _read_frame_times(trace, checklist)
+        keys = [
+            key
+            for key, record in records.items()
+            if record.ts in times.values()
+        ]
+        evidence = None
+        if has_content:
+            evidence = _run_evidence_stages(
+                environment, manifest, checklist["procedure"]["variant"]
+            )
+        else:
+            _run_psim(
+                environment,
+                "detail",
+                manifest_id,
+                *(f"--key={key}" for key in keys),
+            )
         details = {
             key: MessageDetail.from_json(
                 (
@@ -167,8 +224,7 @@ def run_pipeline(
                     / get_message_detail_path(trace_id, manifest_id, key)
                 ).read_bytes()
             )
-            for key, record in records.items()
-            if record.ts in times.values()
+            for key in keys
         }
         directory = data_dir / get_manifest_directory(trace_id, manifest_id)
         vault = FilesystemTracesAdapter(data_dir / "vault")
@@ -196,7 +252,7 @@ def _run_evidence_stages(
             part,
             "build",
             revision,
-            f"--content-dir={LAB.parents[2] / 'content'}",
+            f"--content-dir={GOLDEN.parents[1] / 'content'}",
         )
     correlation_rev = _run_psim(environment, "correlate", manifest.manifest_id)
     instance_id = _run_psim(
@@ -249,8 +305,16 @@ def _load_yaml(path: Path) -> Any:
     return YAML(typ="safe").load(path.read_text(encoding="utf-8"))
 
 
+def _list_messages(checklist: Any) -> list[Mapping[str, Any]]:
+    # A long trace has a list of procedures.
+    procedures = checklist.get("procedures") or [checklist["procedure"]]
+    return [
+        message for procedure in procedures for message in procedure["messages"]
+    ]
+
+
 def _read_frame_times(trace: Path, checklist: Any) -> dict[int, int]:
-    numbers = {m["frame"] for m in checklist["procedure"]["messages"]}
+    numbers = {message["frame"] for message in _list_messages(checklist)}
     command = ["tshark", "-n", "-r", str(trace), "-T", "fields"]
     command += ["-e", "frame.number", "-e", "frame.time_epoch"]
     times = {}
@@ -290,10 +354,8 @@ def write_expected(run: GoldenRun, expected: Path) -> None:
     )
     for file in directory.glob("*.json"):
         file.unlink()
-    for key, detail in run.details.items():
-        text = json.dumps(
-            detail.model_dump(mode="json"), ensure_ascii=False, indent=1
-        )
+    for key, detail in build_details(run).items():
+        text = json.dumps(detail, ensure_ascii=False, indent=1)
         (directory / f"{key}.json").write_text(text + "\n", encoding="utf-8")
 
 
@@ -301,6 +363,33 @@ def read_expected_index(expected: Path) -> dict[str, Any]:
     """Return the lines of the expected Message Index, by message key."""
     text = (expected / INDEX_FILE).read_text(encoding="utf-8")
     return {line["key"]: line for line in map(json.loads, text.splitlines())}
+
+
+def build_details(run: GoldenRun) -> dict[str, Any]:
+    """Return the details of a run as the expected files keep them."""
+    return {
+        key: mask_key_labels(detail.model_dump(mode="json"))
+        for key, detail in run.details.items()
+    }
+
+
+def mask_key_labels(value: Any) -> Any:
+    """Replace the value of a security key in the words of the dissector.
+
+    The key comes from a test SIM of the lab, and the bytes of the message
+    still hold it. The text of a key looks like a real secret to the secret
+    scan, so the repository does not keep it as text.
+    """
+    if isinstance(value, dict):
+        return {
+            k: _KEY_LABEL.sub(r"\1: <masked>", v)
+            if k == "label" and isinstance(v, str)
+            else mask_key_labels(v)
+            for k, v in value.items()
+        }
+    if isinstance(value, list):
+        return [mask_key_labels(item) for item in value]
+    return value
 
 
 def read_expected_details(expected: Path) -> dict[str, Any]:

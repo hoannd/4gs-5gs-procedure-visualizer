@@ -52,6 +52,31 @@ class ASN1Catalog(Contract):
     documents: NonEmptyTuple[ASN1Document]
 
 
+class TableMessage(Contract):
+    """One message, and the clause that has its table of IEs."""
+
+    spec_key: MessageType
+    clause: ClausePrefix
+    # Module and class of the second source, such as `Module.Class`.
+    reference: Annotated[str, Field(pattern=r"^\w+\.\w+$")]
+
+
+class Layer3Document(Contract):
+    """One document with the message content tables of layer 3 (TS 24.007)."""
+
+    doc: SpecDocument
+    file: str
+    protocol: str
+    messages: NonEmptyTuple[TableMessage]
+
+
+class Layer3Catalog(Contract):
+    """The file `content/spec-catalog/generators/layer3.yaml`."""
+
+    schema_version: FirstVersion
+    documents: NonEmptyTuple[Layer3Document]
+
+
 class OpenAPIService(Contract):
     """One OpenAPI file, and the network function that has the service."""
 

@@ -69,7 +69,7 @@ from psim_core.test.pipeline_samples import (
     PLAIN_MANIFEST,
     build_records,
 )
-from psim_core.test.probe_samples import RULES
+from psim_core.test.probe_samples import NODE_RULES, RULES
 from psim_worker.stage_runner import (
     MANIFEST_PARAMETER,
     StageFactories,
@@ -119,6 +119,7 @@ class _World:
             traces,
             artifacts,
             RULES,
+            NODE_RULES,
             INPUTS.tools.wireshark,
         )
         self._index = RunIndexPassUseCase(

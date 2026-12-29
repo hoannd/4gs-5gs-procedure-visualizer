@@ -1,30 +1,43 @@
 """Stage S2: find the protocols, the NAS algorithms and the connections."""
 
+from pathlib import PurePosixPath
+
 from psim_core.decoding.ports.for_decoding_probe_frames import (
     ForDecodingProbeFrames,
 )
 from psim_core.decoding.probe_analysis import build_probe_report
-from psim_core.model.artifact_paths import get_probe_report_path
+from psim_core.decoding.topology_analysis import TopologyAnalysis
+from psim_core.model.artifact_paths import (
+    get_probe_report_path,
+    get_topology_draft_path,
+)
 from psim_core.model.decode_manifest import (
     DECODING_ENGINE_REV,
     WiresharkVersion,
 )
+from psim_core.model.node_type_rules import NodeTypeRules
 from psim_core.model.probe_rules import ProbeRules
 from psim_core.model.stage_inputs import ProbeInputs
+from psim_core.model.topology_draft import TopologyDraft, TopologyDraftInputs
 from psim_core.pipeline.stage_result import StageResult
 from psim_core.ports.for_storing_artifacts import ForStoringArtifacts
 from psim_core.ports.for_storing_traces import ForStoringTraces
 
 
 class ProbeTraceUseCase:
-    """Write the Probe report of a merged trace. It makes no manifest."""
+    """Write the Probe report of a merged trace, and suggest its nodes.
 
-    def __init__(
+    The stage makes no manifest. The draft of the Topology Map is a file of
+    its own, so new rules for it do not change the key of the report.
+    """
+
+    def __init__(  # noqa: PLR0913, PLR0917 - one for each port or input
         self,
         decoder: ForDecodingProbeFrames,
         traces: ForStoringTraces,
         artifacts: ForStoringArtifacts,
         rules: ProbeRules,
+        node_rules: NodeTypeRules,
         wireshark: WiresharkVersion,
     ) -> None:
         """Take the ports, the rules and the version of the decoder."""
@@ -32,13 +45,15 @@ class ProbeTraceUseCase:
         self._traces = traces
         self._artifacts = artifacts
         self._rules = rules
+        self._node_rules = node_rules
         self._wireshark = wireshark
 
     def execute(self, trace_id: str) -> StageResult:
-        """Read the merged trace once and store the report.
+        """Read the merged trace once, and store the report and the draft.
 
         Returns:
-            The key of the report. `get_probe_report_path` gives its place.
+            The key of the report. `get_probe_report_path` gives its place,
+            and `retrieve_draft` gives the draft.
 
         Raises:
             NotFoundError: The trace is not in the vault.
@@ -55,10 +70,41 @@ class ProbeTraceUseCase:
         )
         probe_key = inputs.compute_key()
         path = get_probe_report_path(trace_id, probe_key)
-        if self._artifacts.exists(path):
+        draft_inputs = self._build_draft_inputs(trace_id, probe_key)
+        draft_path = _get_draft_path(draft_inputs)
+        has_report = self._artifacts.exists(path)
+        if has_report and self._artifacts.exists(draft_path):
             return StageResult(probe_key, was_cached=True)
-        report = build_probe_report(
-            inputs, self._rules, self._decoder.decode(merged, self._rules)
+        analysis = TopologyAnalysis(self._node_rules, self._rules)
+        frames = self._decoder.decode(
+            merged, self._rules, self._node_rules.list_fields()
         )
-        self._artifacts.store(path, report.to_json())
+        report = build_probe_report(inputs, self._rules, analysis.watch(frames))
+        self._artifacts.store(
+            draft_path, analysis.build_draft(draft_inputs).to_json()
+        )
+        if not has_report:
+            self._artifacts.store(path, report.to_json())
         return StageResult(probe_key, was_cached=False)
+
+    def retrieve_draft(self, trace_id: str, probe_key: str) -> TopologyDraft:
+        """Return the draft that belongs to a report and to the rules.
+
+        Raises:
+            NotFoundError: The stage did not run with these rules.
+        """
+        path = _get_draft_path(self._build_draft_inputs(trace_id, probe_key))
+        return TopologyDraft.from_json(self._artifacts.retrieve(path))
+
+    def _build_draft_inputs(
+        self, trace_id: str, probe_key: str
+    ) -> TopologyDraftInputs:
+        return TopologyDraftInputs.build(
+            trace_id, probe_key, self._node_rules.compute_rev()
+        )
+
+
+def _get_draft_path(inputs: TopologyDraftInputs) -> PurePosixPath:
+    return get_topology_draft_path(
+        inputs.trace_id, inputs.probe_key, inputs.compute_key()
+    )

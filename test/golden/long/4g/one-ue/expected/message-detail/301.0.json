@@ -1,0 +1,267 @@
+{
+ "schema_version": 1,
+ "key": "301.0",
+ "parent": null,
+ "frame": {
+  "number": 301,
+  "ts": 1798539490528454387,
+  "len": 59,
+  "cap_len": 59,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "gtpv2",
+  "msg_type": "gtpv2.ReleaseAccessBearersRequest",
+  "msg_name": "Release Access Bearers Request",
+  "interface": "S11",
+  "src_node": "MME",
+  "dst_node": "SGW-C",
+  "src": "10.40.0.12:2123",
+  "dst": "10.40.0.3:2123"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 59,
+   "bytes": "3sQYS0GkXs+EOT4nCABFAAAtqctAAEARfJYKKAAMCigAAwhLCEsAGRSJSKoADQAAAAgAAAMAhwABAAA="
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 42,
+  "length": 17
+ },
+ "carrier": [
+  {
+   "label": "Frame 301: Packet, 59 bytes on wire (472 bits), 59 bytes captured (472 bits) on interface br-lab4g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 59,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: 5e:cf:84:39:3e:27 (5e:cf:84:39:3e:27), Dst: de:c4:18:4b:41:a4 (de:c4:18:4b:41:a4)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.40.0.12, Dst: 10.40.0.3",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "User Datagram Protocol, Src Port: 2123, Dst Port: 2123",
+   "field": "udp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 8,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "GPRS Tunneling Protocol V2",
+   "field": "gtpv2",
+   "kind": "proto",
+   "source": 0,
+   "offset": 42,
+   "length": 17,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "Flags: 0x48",
+     "field": "gtpv2.flags",
+     "kind": "field",
+     "source": 0,
+     "offset": 42,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "010. .... = Version: 2",
+       "field": "gtpv2.version",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "...0 .... = Piggybacking flag (P): 0",
+       "field": "gtpv2.p",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 1... = TEID flag (T): 1",
+       "field": "gtpv2.t",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .0.. = Message Priority(MP): 0",
+       "field": "gtpv2.mp",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "Message Type: Release Access Bearers Request (170)",
+     "field": "gtpv2.message_type",
+     "kind": "field",
+     "source": 0,
+     "offset": 43,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Message Length: 13",
+     "field": "gtpv2.msg_length",
+     "kind": "field",
+     "source": 0,
+     "offset": 44,
+     "length": 2,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Tunnel Endpoint Identifier: 0x00000008 (8)",
+     "field": "gtpv2.teid",
+     "kind": "field",
+     "source": 0,
+     "offset": 46,
+     "length": 4,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Sequence Number: 0x000003 (3)",
+     "field": "gtpv2.seq",
+     "kind": "field",
+     "source": 0,
+     "offset": 50,
+     "length": 3,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Spare: 0",
+     "field": "gtpv2.spare",
+     "kind": "field",
+     "source": 0,
+     "offset": 53,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Node Type: MME",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 54,
+     "length": 5,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "IE Type: Node Type (135)",
+       "field": "gtpv2.ie_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 54,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IE Length: 1",
+       "field": "gtpv2.ie_len",
+       "kind": "field",
+       "source": 0,
+       "offset": 55,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0000 .... = CR flag: 0",
+       "field": "gtpv2.cr",
+       "kind": "field",
+       "source": 0,
+       "offset": 57,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0000 = Instance: 0",
+       "field": "gtpv2.instance",
+       "kind": "field",
+       "source": 0,
+       "offset": 57,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Node Type: MME (0)",
+       "field": "gtpv2.node_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 58,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "Response In: 304",
+     "field": "gtpv2.response_in",
+     "kind": "generated",
+     "quality": "ok",
+     "spec_ie": null
+    }
+   ]
+  }
+ ]
+}
