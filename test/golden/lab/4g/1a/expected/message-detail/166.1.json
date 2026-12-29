@@ -1,0 +1,514 @@
+{
+ "schema_version": 1,
+ "key": "166.1",
+ "parent": "166.0",
+ "frame": {
+  "number": 166,
+  "ts": 1798537760541175963,
+  "len": 126,
+  "cap_len": 126,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "nas-eps",
+  "msg_type": "nas-eps.SecurityModeCommand",
+  "msg_name": "Security Mode Command",
+  "interface": "NAS",
+  "src_node": "MME",
+  "dst_node": "ue",
+  "src": "10.40.0.12:36412",
+  "dst": "10.40.0.20:51933"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 126,
+   "bytes": "oqdZ+uakNh42iCGNCABFAgBwIppAAECEAv8KKAAMCigAFI48yt0b+zjkAAAAAAMAABAKBUk0AAGgAAAAAAAAAwBAp+//dAABAAEAAAASAAtALAAAAwAAAAIAAQAIAAIAAQAaABkYN2N6KTkAB10CAALwcMFPCOZ80IS0Hocp"
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 102,
+  "length": 24
+ },
+ "carrier": [
+  {
+   "label": "Frame 166: Packet, 126 bytes on wire (1008 bits), 126 bytes captured (1008 bits) on interface br-lab4g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 126,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: 36:1e:36:88:21:8d (36:1e:36:88:21:8d), Dst: a2:a7:59:fa:e6:a4 (a2:a7:59:fa:e6:a4)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.40.0.12, Dst: 10.40.0.20",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Stream Control Transmission Protocol, Src Port: 36412 (36412), Dst Port: 51933 (51933)",
+   "field": "sctp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 44,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "Non-Access-Stratum (NAS)PDU",
+   "field": "nas-eps",
+   "kind": "proto",
+   "source": 0,
+   "offset": 102,
+   "length": 24,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "0011 .... = Security header type: Integrity protected with new EPS security context (3)",
+     "field": "nas-eps.security_header_type",
+     "kind": "field",
+     "source": 0,
+     "offset": 102,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": ".... 0111 = Protocol discriminator: EPS mobility management messages (0x7)",
+     "field": "gsm_a.L3_protocol_discriminator",
+     "kind": "field",
+     "source": 0,
+     "offset": 102,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Message authentication code: 0x637a2939",
+     "field": "nas-eps.msg_auth_code",
+     "kind": "field",
+     "source": 0,
+     "offset": 103,
+     "length": 4,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Sequence number: 0",
+     "field": "nas-eps.seq_no",
+     "kind": "field",
+     "source": 0,
+     "offset": 107,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "0000 .... = Security header type: Plain NAS message, not security protected (0)",
+     "field": "nas-eps.security_header_type",
+     "kind": "field",
+     "source": 0,
+     "offset": 108,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": ".... 0111 = Protocol discriminator: EPS mobility management messages (0x7)",
+     "field": "gsm_a.L3_protocol_discriminator",
+     "kind": "field",
+     "source": 0,
+     "offset": 108,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "NAS EPS Mobility Management Message Type: Security mode command (0x5d)",
+     "field": "nas-eps.nas_msg_emm_type",
+     "kind": "field",
+     "source": 0,
+     "offset": 109,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "NAS security algorithms - Selected NAS security algorithms",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 110,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "0... .... = Spare bit(s): 0x00",
+       "field": "nas-eps.spare_bits",
+       "kind": "field",
+       "source": 0,
+       "offset": 110,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".000 .... = Type of ciphering algorithm: EPS encryption algorithm EEA0 (null ciphering algorithm) (0)",
+       "field": "nas-eps.emm.toc",
+       "kind": "field",
+       "source": 0,
+       "offset": 110,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0... = Spare bit(s): 0x00",
+       "field": "nas-eps.spare_bits",
+       "kind": "field",
+       "source": 0,
+       "offset": 110,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .010 = Type of integrity protection algorithm: EPS integrity algorithm 128-EIA2 (2)",
+       "field": "nas-eps.emm.toi",
+       "kind": "field",
+       "source": 0,
+       "offset": 110,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "0000 .... = Spare half octet: 0",
+     "field": "nas-eps.emm.spare_half_octet",
+     "kind": "field",
+     "source": 0,
+     "offset": 111,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": ".... 0... = Type of security context flag (TSC): Native security context (for KSIasme or KSIamf)",
+     "field": "nas-eps.emm.tsc",
+     "kind": "field",
+     "source": 0,
+     "offset": 111,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": ".... .000 = NAS key set identifier:  (0) ASME",
+     "field": "nas-eps.emm.nas_key_set_id",
+     "kind": "field",
+     "source": 0,
+     "offset": 111,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "UE security capability - Replayed UE security capabilities",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 112,
+     "length": 3,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Length: 2",
+       "field": "gsm_a.len",
+       "kind": "field",
+       "source": 0,
+       "offset": 112,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "1... .... = EEA0: Supported",
+       "field": "nas-eps.emm.eea0",
+       "kind": "field",
+       "source": 0,
+       "offset": 113,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".1.. .... = 128-EEA1: Supported",
+       "field": "nas-eps.emm.128eea1",
+       "kind": "field",
+       "source": 0,
+       "offset": 113,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "..1. .... = 128-EEA2: Supported",
+       "field": "nas-eps.emm.128eea2",
+       "kind": "field",
+       "source": 0,
+       "offset": 113,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "...1 .... = 128-EEA3: Supported",
+       "field": "nas-eps.emm.eea3",
+       "kind": "field",
+       "source": 0,
+       "offset": 113,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0... = EEA4: Not supported",
+       "field": "nas-eps.emm.eea4",
+       "kind": "field",
+       "source": 0,
+       "offset": 113,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .0.. = EEA5: Not supported",
+       "field": "nas-eps.emm.eea5",
+       "kind": "field",
+       "source": 0,
+       "offset": 113,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ..0. = EEA6: Not supported",
+       "field": "nas-eps.emm.eea6",
+       "kind": "field",
+       "source": 0,
+       "offset": 113,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ...0 = EEA7: Not supported",
+       "field": "nas-eps.emm.eea7",
+       "kind": "field",
+       "source": 0,
+       "offset": 113,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0... .... = EIA0: Not supported",
+       "field": "nas-eps.emm.eia0",
+       "kind": "field",
+       "source": 0,
+       "offset": 114,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".1.. .... = 128-EIA1: Supported",
+       "field": "nas-eps.emm.128eia1",
+       "kind": "field",
+       "source": 0,
+       "offset": 114,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "..1. .... = 128-EIA2: Supported",
+       "field": "nas-eps.emm.128eia2",
+       "kind": "field",
+       "source": 0,
+       "offset": 114,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "...1 .... = 128-EIA3: Supported",
+       "field": "nas-eps.emm.eia3",
+       "kind": "field",
+       "source": 0,
+       "offset": 114,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0... = EIA4: Not supported",
+       "field": "nas-eps.emm.eia4",
+       "kind": "field",
+       "source": 0,
+       "offset": 114,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .0.. = EIA5: Not supported",
+       "field": "nas-eps.emm.eia5",
+       "kind": "field",
+       "source": 0,
+       "offset": 114,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ..0. = EIA6: Not supported",
+       "field": "nas-eps.emm.eia6",
+       "kind": "field",
+       "source": 0,
+       "offset": 114,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ...0 = EPS-UPIP: Not supported",
+       "field": "nas-eps.emm.eps_upip",
+       "kind": "field",
+       "source": 0,
+       "offset": 114,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "IMEISV request",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 115,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "1100 .... = Element ID: 0xc-",
+       "field": "gsm_a.common.elem_id",
+       "kind": "field",
+       "source": 0,
+       "offset": 115,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0... = Spare bit(s): 0x00",
+       "field": "nas-eps.spare_bits",
+       "kind": "field",
+       "source": 0,
+       "offset": 115,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .001 = IMEISV request: IMEISV requested (1)",
+       "field": "nas-eps.emm.imeisv_req",
+       "kind": "field",
+       "source": 0,
+       "offset": 115,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "HashMME",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 116,
+     "length": 10,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Element ID: 0x4f",
+       "field": "nas-eps.emm.elem_id",
+       "kind": "field",
+       "source": 0,
+       "offset": 116,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Length: 8",
+       "field": "gsm_a.len",
+       "kind": "field",
+       "source": 0,
+       "offset": 117,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "HashMME: e67cd084b41e8729",
+       "field": "nas-eps.emm.hash_mme",
+       "kind": "field",
+       "source": 0,
+       "offset": 118,
+       "length": 8,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
