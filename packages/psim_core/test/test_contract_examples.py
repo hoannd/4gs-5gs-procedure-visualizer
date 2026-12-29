@@ -527,6 +527,33 @@ def test_given_valid_example_when_written_then_file_is_valid(
             id="no_packet_without_reason",
         ),
         pytest.param(
+            "bindings",
+            lambda d: d["bindings"][2].update(reason=None),
+            id="z2_4_row_19_no_packet_with_null_reason",
+        ),
+        pytest.param(
+            "bindings",
+            lambda d: d["bindings"][2].update(reason=""),
+            id="z2_4_row_21_no_packet_with_empty_reason",
+        ),
+        pytest.param(
+            "bindings",
+            lambda d: d["bindings"][2].update(reason=" \t"),
+            id="z2_4_row_21_no_packet_with_blank_reason",
+        ),
+        pytest.param(
+            "bindings",
+            lambda d: d["bindings"][0].update(
+                state="CIPHERED", method="positional", reason=None
+            ),
+            id="z2_4_row_20_ciphered_with_null_reason",
+        ),
+        pytest.param(
+            "bindings",
+            lambda d: d["bindings"][0].update(reason=""),
+            id="bound_with_empty_reason",
+        ),
+        pytest.param(
             "adapter",
             lambda d: d["message"].pop("types"),
             id="adapter_without_message_names",

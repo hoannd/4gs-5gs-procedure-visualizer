@@ -7,7 +7,7 @@
   document_class: Design
   id_state: Issued
   document_status: Approved
-  current_version: "1.16"
+  current_version: "1.17"
   owner: Platform Architect
   location: docs/architecture/SAD-PSIM-001/
   parts: 50
@@ -149,9 +149,9 @@
   document_class: Design
   id_state: Issued
   document_status: Approved
-  current_version: "1.0"
+  current_version: "1.1"
   owner: Platform Architect
-  location: docs/architecture/ADR-PSIM-001_Ports_And_Storage_Of_The_Core_v1_0.md
+  location: docs/architecture/ADR-PSIM-001_Ports_And_Storage_Of_The_Core_v1_1.md
   legacy: false
   reserved_on: 2026-12-25
   issued_on: 2026-12-25
