@@ -3,12 +3,12 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-026 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-29 |
 | Work package | R1-03b (`PSIM-87`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả bảy điểm ngày 2026-12-29 |
 | Bản vá của SAD | Gom chung với các bản vá khác của R1; văn bản ở Bảng 6 |
 | Nguồn | SAD-PSIM-001 bản 1.18, mục G.1.4; IMP-PSIM-001 bản 1.4, W-7 ở Bảng 39 và Bảng 42 |
 
@@ -16,7 +16,7 @@
 
 Audit log trả lời câu hỏi "ai đã làm gì với trace này". Mục G.1.4 của SAD nêu các trường của một sự kiện, và ba lớp chống sửa: chỉ thêm, chuỗi hash, và điểm neo ở bên ngoài. IMP-PSIM-001 đưa chuỗi hash từ R2 về R1 (W-7), và đòi một ADR. Lý do của W-7: khi thêm chuỗi về sau, các dòng cũ không có hash.
 
-Khi viết mã, có bảy điểm mà SAD để ngỏ. Tài liệu này ghi bảy điểm đó, để Owner duyệt. Cách tìm ra: tôi viết mã theo chữ của SAD, rồi thử sửa từng cột của một dòng trên PostgreSQL thật. Mỗi chỗ phải chọn thành một điểm ở đây.
+Khi viết mã, có bảy điểm mà SAD để ngỏ. Tài liệu này ghi bảy điểm đó. Owner đã duyệt cả bảy điểm ngày 2026-12-29. Cách tìm ra: tôi viết mã theo chữ của SAD, rồi thử sửa từng cột của một dòng trên PostgreSQL thật. Mỗi chỗ phải chọn thành một điểm ở đây.
 
 Hình 1 vẽ đường đi của một sự kiện. Cách đọc: đi từ trên xuống; mã A là điểm ở Bảng 1.
 
@@ -39,9 +39,9 @@ Hình 1 cho thấy hai loại sự kiện dùng chung một đường ghi. Vì v
 
 ## 2. Quyết định
 
-Bảng 1 nêu bảy điểm. Cách đọc: cột "Mã đang làm" là điều cần duyệt; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu bảy điểm. Cách đọc: cột "Mã đang làm" là điều đã duyệt; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Bảy điểm cần duyệt**
+**Bảng 1 - Bảy điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
