@@ -3,10 +3,10 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-035 |
-| Version | 0.1 |
+| Version | 0.2 |
 | Status | Proposed |
 | Date | 2026-12-30 |
-| Work package | R1-07a (`PSIM-98`) |
+| Work package | R1-07a (`PSIM-98`): Mục 1 đến 6; R1-07b (`PSIM-99`): Mục 7 |
 | Prepared By | Author Agent (Claude) |
 | Approver | Platform Architect (Hoan), chưa duyệt |
 | Bản vá của SAD | Một bản SAD sau bản 1.20; văn bản ở Mục 6 |
@@ -162,3 +162,51 @@ Ba dòng sau thêm vào mục Z.1, sau `tls.handshake.random`. Kiểu và nhãn 
 ```
 
 Theo ba khối trên, lược đồ và danh mục field chỉ thêm giá trị mới. Dữ liệu cũ vẫn hợp lệ.
+
+## 7. Header của HTTP/2 bị mất, và multipart
+
+Mục này thuộc R1-07b và được thêm ở bản 0.2. Nó nêu bốn điểm về mục C.3.7 của SAD. Khi việc bắt gói bắt đầu muộn, bảng nén header (HPACK) không đủ, nên một số header không đọc được. Wireshark 4.6.11 ghi tên của header đó là `<unknown>`. Vì vậy PSIM biết chắc header nào bị mất, và không cần đoán.
+
+Bảng 7 nêu bốn điểm. Cách đọc như Bảng 1.
+
+**Bảng 7 - Bốn điểm về HTTP/2 chờ Owner duyệt**
+
+| Mã | SAD nói | Mã đang làm | Đổi về sau |
+|---|---|---|---|
+| K-9 | C.5.4: request không đọc được path có cờ `hpack_missing` | Mọi message có ít nhất một header bị mất đều có cờ này. Nếu vẫn đủ method, path và body thì `decode_quality` vẫn là `full`, theo Bảng C3-10. Nếu body không đọc được thì là `partial`. Adapter có thêm khối `message.lost` | Dễ |
+| K-10 | Không nêu response mà request của nó không có trong trace | Tên là `sbi.unknown`, chất lượng `partial`. Trước đây là `full` | Dễ |
+| K-11 | Không nêu response bị mất status | Vẫn là response của request trên cùng stream, chất lượng `partial`, không có `cause`. Trước đây bị ghi nhầm là một request | Dễ |
+| K-12 | C.3.7: không đoán operation | Giữ phần đọc được, là method hoặc path, trong `attrs`. Tên vẫn là `http2.request.unknown`, kể cả khi chỉ một operation có path đó | Dễ |
+
+Theo Bảng 7, ba điểm cuối làm rõ cùng một luật: chỉ ghi điều mà trace cho thấy. K-10 và K-11 sửa hai kết quả sai của mã cũ.
+
+Phép thử cắt năm đoạn từ bốn trace lab, rồi so từng message với trace đầy đủ. Bảng 8 nêu kết quả. Cách đọc: "Tên sai" phải bằng không.
+
+**Bảng 8 - Kết quả trên trace bị cắt**
+
+| Câu hỏi | Kết quả |
+|---|---|
+| Message SBI bị mất khỏi index | 0 |
+| Tên operation sai | 0 |
+| Message không rõ tên có `decode_quality` là `partial` | Tất cả |
+| Trace đầy đủ `5g/3a` có cờ `hpack_missing` | Không message nào |
+| Mỗi phần NAS và NGAP của multipart có bản ghi riêng, trỏ tới message SBI | Có, trên trace `5g/5a` |
+
+Theo Bảng 8, phép kiểm của R1-07b đạt. Còn ba giới hạn:
+
+- Một response mất status, mà request của nó cũng không có trong trace, vẫn mang tên `http2.request.unknown`. Mỗi lần cắt có nhiều nhất một message như vậy.
+- Trường hợp body không đọc được vì mất header chưa gặp trong trace lab, nên chỉ có test đơn vị.
+- Phần NGAP của multipart mang tên chung `ngap.InformationElement`. Đặt tên cho từng IE thuộc phần adapter SBI, R1-08c.
+
+Bảng 9 nêu câu cần đổi trong SAD cho mục này. Cách đọc như Bảng 6.
+
+**Bảng 9 - Câu cần đổi trong SAD cho HTTP/2**
+
+| Mã | Vị trí | Đổi thành |
+|---|---|---|
+| K-9 | Bảng C3-10, dòng "Thiếu header phụ" | "`full` nếu body vẫn đọc được, và `partial` nếu không; có cờ `hpack_missing`" |
+| K-10, K-11 | Mục C.3.7, sau đoạn "Response không có `:path`" | Thêm: "Response mà request không có trong trace mang tên `sbi.unknown` và là `partial`. Response mất `:status` vẫn được ghép với request trên cùng stream, và là `partial`." |
+| K-12 | Mục C.3.7, sau câu "Điều hệ thống không làm là đoán service operation…" | Thêm: "Phần đọc được của method và path nằm trong `attrs`." |
+| K-9 | Mục Z.2.7, sau `parts` | Thêm khối tuỳ chọn `lost`, có ba trường bắt buộc: `field`, `value`, `body_field` |
+
+Theo Bảng 9, thay đổi của SAD chỉ bổ sung trường hợp còn thiếu, và không đổi luật nào đã có.
