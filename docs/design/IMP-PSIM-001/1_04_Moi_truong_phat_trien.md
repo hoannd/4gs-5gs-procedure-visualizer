@@ -8,9 +8,9 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Môi trường phát triển |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Approved |
-| Date | 2026-12-28 |
+| Date | 2026-12-29 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -20,12 +20,12 @@
 | Writing Convention | Tiếng Việt kỹ thuật, câu ngắn; thuật ngữ 3GPP và tên công cụ giữ nguyên tiếng Anh |
 | Naming Convention | Long Document Structuring Method v0.1; quy tắc tên file ở `0_00_Khung_quan_tri.md` |
 | Revision Method | patch-don't-rewrite |
-| Part | 5 of 10 |
+| Part | 5 of 13 |
 | Sections In This Part | §4.1 đến §4.5 |
 | Depends On | 1_02, 1_03 |
-| Creation Order | 4 of 10 |
+| Creation Order | 4 of 13 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.8 |
+| Parent Version | 1.17 |
 
 ## Revision History
 
@@ -36,6 +36,7 @@
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản khi phê duyệt; nội dung part này không đổi | Owner approval 2026-12-25 | Platform Architect (Hoan) |
 | 1.1 | 2026-12-25 | Author Agent (Claude) | Python 3.14; `test/golden`; địa chỉ repo; tên `prod` | QD-3, QD-4, QD-10 | Platform Architect (Hoan) |
 | 1.2 | 2026-12-28 | Author Agent (Claude) | Hình 5, lời giải thích của nó và dòng `make up`: máy phát triển chạy image và file Compose của `staging` | ADR-PSIM-009 | Platform Architect (Hoan) |
+| 1.3 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | R0-18; Owner approval 2026-12-29 | Platform Architect (Hoan) |
 
 ---
 
@@ -260,4 +261,4 @@ Tóm lại, máy phát triển chỉ cần bốn thứ cài thẳng: Docker, uv,
 
 ---
 
-*Hết part 5 of 10. Part kế theo thứ tự đọc: `1_05_Thu_tu_implement.md`.*
+*Hết part 5 of 13. Part kế theo thứ tự đọc: `1_05_Thu_tu_implement.md`.*

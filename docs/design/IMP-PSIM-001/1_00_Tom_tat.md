@@ -8,9 +8,9 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Tóm tắt và mục lục |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Approved |
-| Date | 2026-12-28 |
+| Date | 2026-12-29 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -20,12 +20,12 @@
 | Writing Convention | Tiếng Việt kỹ thuật, câu ngắn; thuật ngữ 3GPP và tên công cụ giữ nguyên tiếng Anh |
 | Naming Convention | Long Document Structuring Method v0.1; quy tắc tên file ở `0_00_Khung_quan_tri.md` |
 | Revision Method | patch-don't-rewrite |
-| Part | 1 of 10 |
+| Part | 1 of 13 |
 | Sections In This Part | Tóm tắt, Mục lục, Cách đọc bộ file |
 | Depends On | Tất cả part khác |
-| Creation Order | 10 of 10 |
+| Creation Order | 10 of 13 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.8 |
+| Parent Version | 1.17 |
 
 **Cách đọc bảng.** Khối này theo PROP-FM-001 §6.2 và §15.1: mười bảy trường lõi, bốn dòng EXT-PART, rồi hai dòng EXT-LINEAGE, vì plan này là tài liệu con của SAD-PSIM-001. `IMP` là Implementation Plan; `PSIM` là mã dự án Anh đã chốt ở X-7. Anh đã duyệt ID này ở điểm I-1, ngày 2026-12-25. Số Part là vị trí đọc; thứ tự viết nằm ở Creation Order. Hai bảng ở phần đầu của mỗi file không mang số, giống các tài liệu trước của dự án.
 
@@ -40,6 +40,7 @@ Bảng dưới đây là bản ghi của cả bộ tài liệu, vì part này đ
 | 1.0 | 2026-12-25 | Author Agent (Claude) | **Phê duyệt lần đầu của cả bộ.** Nội dung plan không đổi so với bản 0.2. Chỉ các câu nói về trạng thái duyệt và cột "Trạng thái" của Bảng 31 được sửa, ở 1_00, 1_01, 1_05, 1_10 và file band-0 | Owner approval 2026-12-25 | Platform Architect (Hoan) |
 | 1.1 | 2026-12-25 | Author Agent (Claude) | **Bản vá của cả bộ theo NC-PSIM-001.** Python 3.14, `test/`, tên nhánh, commit và port, GitHub Actions, thư mục của `docs/` và `deploy/`, tên `prod`. Bảng 14 giữ nguyên thứ tự và nội dung việc | QD-1 đến QD-13; PLAN-PSIM-001 | Platform Architect (Hoan) |
 | 1.2 | 2026-12-28 | Author Agent (Claude) | **Bản vá theo ADR-PSIM-009.** Hình 5 và lệnh `make up` ở mục 4: máy phát triển chạy đúng image và file Compose của `staging` | ADR-PSIM-009 | Platform Architect (Hoan) |
+| 1.3 | 2026-12-29 | Author Agent (Claude) | **Thêm work package của R1.** Mục 13 mới, ở ba part 1_11, 1_12 và 1_13, có 97 work package cho hai mươi lăm step của R1. Bảng 36 đến Bảng 49 và Hình 15 đến Hình 17 là mới. Các part khác chỉ đồng bộ phiên bản | R0-18; Owner approval 2026-12-29 | Platform Architect (Hoan) |
 
 ---
 
@@ -50,7 +51,7 @@ Plan này biến SAD-PSIM-001 v0.2 thành trình tự việc mà Anh làm đư�
 - **Monorepo (Mục 2).** Giữ bố cục của SAD mục B.4.3. Thêm năm thư mục: `.claude/`, `docs/`, `schemas/`, `lab/` và `tools/field-check/`. `tools/nas-decipher` là dự án riêng, nằm ngoài workspace, để giữ ranh giới licence.
 - **Claude Code (Mục 3).** Một `CLAUDE.md` ngắn ở gốc, `CLAUDE.md` theo thư mục, sáu skill, năm subagent, ba hook. Trace thật không bao giờ tới model cloud, theo X-8; ba lớp chặn giữ điều đó.
 - **Môi trường dev (Mục 4).** Mọi việc chạm tshark và sharkd chạy trong một image có Wireshark 4.6.11. `Makefile` là một cửa cho người, CI và Claude Code. Spec của 3GPP nằm trong một kho ngoài repo, có file khai nguồn.
-- **Thứ tự implement (Mục 5).** Theo sáu release R0 đến R5 của SAD. R0 có mười chín work package, và chín số đo cho cổng G0. Work package của R1 được viết ở cuối R0, theo D-7. Mỗi component đi theo một khuôn tám bước: model, port, use case, adapter, CLI, golden, REST, giao diện.
+- **Thứ tự implement (Mục 5).** Theo sáu release R0 đến R5 của SAD. R0 có mười chín work package, và chín số đo cho cổng G0. Work package của R1 được viết ở cuối R0, theo D-7, và nằm ở Mục 13. Mỗi component đi theo một khuôn tám bước: model, port, use case, adapter, CLI, golden, REST, giao diện.
 - **Build (Mục 6).** Tám bước trong CI. Ba thành phần được pin bằng tay: Wireshark, pycrate và CryptoMobile. Dockerfile của Wireshark đã được chạy thử.
 - **Đóng gói (Mục 7).** Ba loại gói: gói phát hành cài được không cần Internet, gói nội dung, và gói mang đi.
 - **Triển khai (Mục 8).** Một máy chủ on-prem chạy Docker Compose; mười hai bước cài đặt lần đầu. R1 lên production, kèm sao lưu tối thiểu, theo D-6.
@@ -87,7 +88,7 @@ Theo Bảng 35, cả mười sáu lỗi đã được vá. Bảy lỗi đầu l�
 
 ## Mục lục
 
-Plan có mười hai mục và một phụ lục, chia thành mười part. Danh sách dưới đây ghi mỗi mục cùng file chứa nó. Tên file sắp theo bảng chữ cái trùng với thứ tự đọc.
+Plan có mười ba mục và một phụ lục, chia thành mười ba part. Mục 13 được viết ở cuối R0, nên đứng sau phụ lục. Danh sách dưới đây ghi mỗi mục cùng file chứa nó. Tên file sắp theo bảng chữ cái trùng với thứ tự đọc.
 
 - Tóm tắt và mục lục — `1_00_Tom_tat.md`, là file này
 - 1. Mục đích, phạm vi và cách đọc — `1_01_Muc_dich_pham_vi.md`
@@ -103,19 +104,21 @@ Plan có mười hai mục và một phụ lục, chia thành mười part. Danh
 - 11. Rủi ro của plan và điểm cần Anh xác nhận — `1_10_Kiem_rui_ro_buoc_tiep_theo.md`
 - 12. Bước tiếp theo — `1_10_Kiem_rui_ro_buoc_tiep_theo.md`
 - Phụ lục A. Nguồn tham khảo — `1_10_Kiem_rui_ro_buoc_tiep_theo.md`
+- 13. Work package của R1 — `1_11_Work_package_cua_R1.md` (13.1 đến 13.4), `1_12_Work_package_cua_R1_trace_toi_tuong_quan.md` (13.5 đến 13.8), `1_13_Work_package_cua_R1_nhan_dien_toi_nghiem_thu.md` (13.9 đến 13.12)
 
 ## Cách đọc bộ file
 
-Bộ tài liệu theo mức S3 của Long Document Structuring Method: mười part và một file khung quản trị `0_00_Khung_quan_tri.md`. File khung quản trị không phải là một part; nó giữ quy ước, work plan, decision log và ID registry.
+Bộ tài liệu theo mức S3 của Long Document Structuring Method: mười ba part và một file khung quản trị `0_00_Khung_quan_tri.md`. File khung quản trị không phải là một part; nó giữ quy ước, work plan, decision log và ID registry.
 
-Số của bảng và hình là duy nhất trong cả bộ, từ Bảng 1 đến Bảng 35 và từ Hình 1 đến Hình 14. Vì vậy một chỗ dẫn như "Bảng 14" chỉ có một nghĩa, dù nó nằm ở part nào. Các bảng và hình thêm ở bản 0.2 nhận số kế tiếp, là Bảng 32 đến Bảng 35 và Hình 14, để mọi số cũ giữ nguyên. Hệ quả: khi đọc theo thứ tự part, các số này không tăng dần ở bốn chỗ. ID registry trong file khung quản trị cho biết bảng hoặc hình nào nằm ở file nào.
+Số của bảng và hình là duy nhất trong cả bộ, từ Bảng 1 đến Bảng 49 và từ Hình 1 đến Hình 17. Vì vậy một chỗ dẫn như "Bảng 14" chỉ có một nghĩa, dù nó nằm ở part nào. Các bảng và hình thêm ở bản 0.2 nhận số kế tiếp, là Bảng 32 đến Bảng 35 và Hình 14, để mọi số cũ giữ nguyên. Hệ quả: khi đọc theo thứ tự part, các số này không tăng dần ở bốn chỗ. ID registry trong file khung quản trị cho biết bảng hoặc hình nào nằm ở file nào.
 
-Ba đường đọc đề xuất:
+Bốn đường đọc đề xuất:
 
 - **Để duyệt bản 0.2:** Bảng 35 ở file này, rồi Mục 5.3, Mục 4.5, và Bảng 31.
 - **Để bắt đầu làm:** Mục 2, Mục 3 và Mục 4, rồi dòng R0-01 của Bảng 14 và lời giao việc ở Mục 12.
+- **Để làm một việc của R1:** Mục 13.4, rồi dòng của việc đó ở Bảng 41 đến Bảng 48.
 - **Để chuẩn bị trace:** Mục 9, đọc cùng Phụ lục Z.4 của SAD.
 
 ---
 
-*Hết part 1 of 10. Part kế theo thứ tự đọc: `1_01_Muc_dich_pham_vi.md`.*
+*Hết part 1 of 13. Part kế theo thứ tự đọc: `1_01_Muc_dich_pham_vi.md`.*

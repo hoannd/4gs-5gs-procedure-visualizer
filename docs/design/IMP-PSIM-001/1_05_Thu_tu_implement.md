@@ -8,9 +8,9 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Thứ tự implement các component |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Approved |
-| Date | 2026-12-28 |
+| Date | 2026-12-29 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -20,12 +20,12 @@
 | Writing Convention | Tiếng Việt kỹ thuật, câu ngắn; thuật ngữ 3GPP và tên công cụ giữ nguyên tiếng Anh |
 | Naming Convention | Long Document Structuring Method v0.1; quy tắc tên file ở `0_00_Khung_quan_tri.md` |
 | Revision Method | patch-don't-rewrite |
-| Part | 6 of 10 |
+| Part | 6 of 13 |
 | Sections In This Part | §5.1 đến §5.6 |
 | Depends On | 1_02, 1_04 |
-| Creation Order | 5 of 10 |
+| Creation Order | 5 of 13 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.8 |
+| Parent Version | 1.17 |
 
 ## Revision History
 
@@ -36,6 +36,7 @@
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Mục 5.3: Bảng 14 và Bảng 33 đã được duyệt ở I-16 | Owner approval 2026-12-25 | Platform Architect (Hoan) |
 | 1.1 | 2026-12-25 | Author Agent (Claude) | Bảng 14: đường dẫn `docs/plans/`, `test/golden/lab`; image `runtime-wireshark` | QD-4, QD-10, QD-12 | Platform Architect (Hoan) |
 | 1.2 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-009 | Platform Architect (Hoan) |
+| 1.3 | 2026-12-29 | Author Agent (Claude) | Mục 5.4 trỏ tới Mục 13 và nêu các chỗ Mục 13 thay Hình 8 | R0-18; Owner approval 2026-12-29 | Platform Architect (Hoan) |
 
 ---
 
@@ -254,6 +255,8 @@ flowchart LR
 
 Theo Hình 8, chuỗi bằng chứng là chuỗi dài nhất, và nó nhận đầu vào từ hai chuỗi kia ở ba chỗ: signature và nhãn cho E10, bước và matcher cho E12, vai và audit cho E20. Ba chỗ đó là nơi một chuỗi chậm kéo chậm chuỗi khác.
 
+Mục 13 tách các hạng mục của Hình 8 thành 97 work package, và cột "Chờ" ở đó là danh sách phụ thuộc đủ. Khi Hình 8 khác Mục 13 thì Mục 13 thắng. Có hai chỗ như vậy: nội dung C3 chờ adapter theo từng đợt (W-3), và P3 không chờ N3 (W-9).
+
 Bảng 15 nêu phép kiểm và phụ thuộc ngoài của từng chuỗi. Cách đọc: cột cuối là thứ nằm ngoài tay Claude Code và ngoài tay Anh trong vai lập trình viên.
 
 **Bảng 15 – Ba chuỗi của R1: phép kiểm và phụ thuộc ngoài**
@@ -295,4 +298,4 @@ Tóm lại, thứ tự có ba tầng: release theo SAD, work package theo phụ 
 
 ---
 
-*Hết part 6 of 10. Part kế theo thứ tự đọc: `1_06_Build_va_dong_goi.md`.*
+*Hết part 6 of 13. Part kế theo thứ tự đọc: `1_06_Build_va_dong_goi.md`.*

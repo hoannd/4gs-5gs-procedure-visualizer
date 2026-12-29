@@ -9,7 +9,7 @@
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Work package của R1, từ nhận diện tới nghiệm thu |
 | Short Name | Kế hoạch implement PSIM |
 | Version | 1.3 |
-| Status | Draft |
+| Status | Approved |
 | Date | 2026-12-29 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
@@ -20,7 +20,7 @@
 | Writing Convention | Tiếng Việt kỹ thuật, câu ngắn; thuật ngữ 3GPP và tên công cụ giữ nguyên tiếng Anh |
 | Naming Convention | Long Document Structuring Method v0.1; quy tắc tên file ở `0_00_Khung_quan_tri.md` |
 | Revision Method | patch-don't-rewrite |
-| Part | 13 of 13 *(đề xuất; mười một file part đã duyệt giữ bản 1.2 cho tới khi phần này được duyệt)* |
+| Part | 13 of 13 |
 | Sections In This Part | §13.9 đến §13.12 |
 | Depends On | 1_11, 1_12 |
 | Creation Order | 13 of 13 |
@@ -31,13 +31,13 @@
 
 | Version | Date | Author | Changes | Driver | Reviewed By |
 |---|---|---|---|---|---|
-| 1.3 | 2026-12-29 | Author Agent (Claude) | Bản nháp đầu của part này: work package của R1 | R0-18 của PLAN-PSIM-001 | — |
+| 1.3 | 2026-12-29 | Author Agent (Claude) | Bản đầu của part này: work package của R1 | R0-18 của PLAN-PSIM-001; Owner approval 2026-12-29 | Platform Architect (Hoan) |
 
 ---
 
 ## 13. Work package của R1: từ nhận diện tới nghiệm thu
 
-> **Trạng thái: đề xuất, chưa chốt.** Owner quyết định phần này ở cổng G0, theo Mục 13.4 của `1_11_Work_package_cua_R1.md`.
+> **Trạng thái: đã duyệt.** Owner duyệt phần này ngày 2026-12-29, gồm W-1 đến W-11 ở Bảng 39. R1 chỉ mở khi Owner quyết định cổng G0.
 
 File này có bốn bảng sau của Mục 13. Nó dùng Message Index của file trước để làm ra Evidence Pack, nội dung, giao diện và bản phát hành. Cách đọc các cột giống `1_12_Work_package_cua_R1_trace_toi_tuong_quan.md`.
 
@@ -64,7 +64,7 @@ Nhóm này làm ra Evidence Pack mà người học tin được. Bảng 45 đi 
 | R1-14a | C | Trạng thái duyệt: gửi, trả lại, duyệt, xuất bản; danh sách kiểm; audit event kèm `self_approved` | C.8.5, G.1.4 | `make test-database`: pack chưa duyệt không xuất bản được; duyệt pack của chính mình ghi `self_approved: true` | R1-12c, R1-03b |
 | R1-14b | C | Đúng một tài khoản Reviewer, công tắc `PSIM_FOUR_EYES`, quyền `raw`, và lệnh gỡ pack có audit | G.1.2 | `make test-database`: tài khoản Reviewer thứ hai bị từ chối; bật công tắc thì người chuẩn bị không duyệt được pack của mình | R1-14a, R1-13d |
 
-Theo Bảng 45, ngoại lệ cho pack `raw` của trace lab kết thúc ở R1-13d. Pack chưa duyệt bị chặn từ R1-14a. Hai việc R1-13a và R1-03b cần một quyết định nhỏ trước khi viết mã, nêu ở W-6 và W-7 của Bảng 39.
+Theo Bảng 45, ngoại lệ cho pack `raw` của trace lab kết thúc ở R1-13d. Pack chưa duyệt bị chặn từ R1-14a. Hai việc R1-13a và R1-03b cần một ADR trước khi viết mã; hướng đã duyệt ở W-6 và W-7 của Bảng 39.
 
 ### 13.10 Spec, nội dung và nhãn
 
@@ -160,11 +160,11 @@ Một số phép kiểm dùng lệnh chưa có. Bảng 49 nêu lệnh nào, ai t
 
 Theo Bảng 49, không phép kiểm nào dùng một lệnh trước khi lệnh đó được tạo. Mọi lệnh khác trong tám bảng đã có trong `Makefile`.
 
-Tóm lại, bốn nhóm này đưa bằng chứng tới người dùng và tới production. Điều Owner cần quyết cho chúng đã gom ở Bảng 40.
+Tóm lại, bốn nhóm này đưa bằng chứng tới người dùng và tới production. Các quyết định về chúng nằm ở Bảng 40.
 
 ---
 
-*Hết phần này. Trạng thái: Draft, chờ Owner duyệt ở G0.*
+*Hết phần này. Owner đã duyệt nội dung ngày 2026-12-29.*
 
 ---
 

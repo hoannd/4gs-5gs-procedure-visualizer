@@ -26,6 +26,6 @@ Bảng 1 có mười chín dòng của R0. Cột "Trạng thái" nhận một tr
 | R0-15 Số đo và nghiệm thu (`PSIM-24`) | Xong; tag `v0.1.0-rc.1` chờ Owner | `test/PSIM-24-add-r0-measurements` | 1 | — | 0 |
 | R0-16 Khung ứng dụng và staging (`PSIM-25`) | Xong; staging thật để tới R1 | `feat/PSIM-25-add-app-frame` | 1 | — | 0 |
 | R0-17 Trace lớn để đo (`PSIM-26`) | Xong | `test/PSIM-26-add-large-trace` | 1 | — | 0 |
-| R0-18 Work package của R1 (`PSIM-27`) | Xong; bảng chờ Owner duyệt ở G0 | `docs/PSIM-27-add-r1-work-packages` | 1 | — | 0 |
+| R0-18 Work package của R1 (`PSIM-27`) | Xong; Owner duyệt bảng 2026-12-29 | `docs/PSIM-27-add-r1-work-packages` | 1 | — | 0 |
 
 Theo Bảng 1, R0-01 mở đường cho R0-02 và R0-05. Hai step đó chạy song song được, theo Hình 7 của IMP-PSIM-001.

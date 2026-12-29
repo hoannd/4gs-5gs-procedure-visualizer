@@ -8,9 +8,9 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Khung quản trị |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Approved |
-| Date | 2026-12-28 |
+| Date | 2026-12-29 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -21,7 +21,7 @@
 | Naming Convention | Long Document Structuring Method v0.1; quy tắc tên file ở `0_00_Khung_quan_tri.md` |
 | Revision Method | patch-don't-rewrite |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.8 |
+| Parent Version | 1.17 |
 
 **Cách đọc bảng.** Đây là file band-0 của bộ tài liệu. Nó không phải là một part, nên không mang khối EXT-PART và không có số trong mục lục.
 
@@ -34,6 +34,7 @@
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Ghi lần phê duyệt vào decision log, Bảng 0-1, Bảng 0-3 và Bảng 0-5 | Owner approval 2026-12-25 | Platform Architect (Hoan) |
 | 1.1 | 2026-12-25 | Author Agent (Claude) | Thêm QD-1 đến QD-13 vào decision log, dòng 1.1 vào Bảng 0-5; cập nhật Bảng 0-1 và Bảng 0-3 | QD-1 đến QD-13 | Platform Architect (Hoan) |
 | 1.2 | 2026-12-28 | Author Agent (Claude) | Thêm dòng ADR-9 vào decision log, dòng 1.2 vào Bảng 0-5; cập nhật Bảng 0-1 và Bảng 0-3 | ADR-PSIM-009 | Platform Architect (Hoan) |
+| 1.3 | 2026-12-29 | Author Agent (Claude) | Thêm dòng W-1 đến W-11 vào decision log, dòng 1.3 vào Bảng 0-5; cập nhật Bảng 0-1, 0-3, 0-6 và 0-7 | R0-18; Owner approval 2026-12-29 | Platform Architect (Hoan) |
 
 ---
 
@@ -45,7 +46,7 @@ Người đọc plan không cần mở file này. Người bảo trì tài liệ
 
 ## 2. Mức quy mô và quy ước front matter
 
-Bộ tài liệu có khoảng 25.400 từ ngoài mã và diagram, 35 bảng và 14 hình. Con số này thuộc mức S3 của phương pháp, tức từ 10.000 đến 50.000 từ. Vì vậy plan được chia thành 10 part và có file band-0 này.
+Bộ tài liệu có khoảng 40.700 từ ngoài mã và diagram, 49 bảng và 17 hình. Con số này thuộc mức S3 của phương pháp, tức từ 10.000 đến 50.000 từ. Vì vậy plan được chia thành 13 part và có file band-0 này.
 
 Một ghi chú về cách làm: tôi soạn bản nháp thành một file trước, đo, thấy nó vượt ngưỡng 10.000 từ của mức S2b, rồi chia theo mức S3 trước khi giao. Số từ được đếm theo khoảng trắng, nên với tiếng Việt nó đếm theo tiếng.
 
@@ -57,12 +58,12 @@ Bảng 0-1 liệt kê các trường front matter. Cách đọc: cột cuối ch
 |---|---|---|
 | Document ID | IMP-PSIM-001 | Giống nhau; Anh đã duyệt ở điểm I-1 |
 | Document Class | Plan | Giống nhau |
-| Version, Status | 1.2, Approved | Giống nhau; cả bộ có một phiên bản, theo PROP-FM-001 §7.4 |
-| Part | Vị trí đọc, dạng n of 10 | Đổi theo file |
+| Version, Status | 1.3, Approved | Giống nhau; cả bộ có một phiên bản, theo PROP-FM-001 §7.4 |
+| Part | Vị trí đọc, dạng n of 13 | Đổi theo file |
 | Sections In This Part | Dải mục của file | Đổi theo file |
 | Depends On | Các part phải viết trước, ghi bằng mã file | Đổi theo file |
-| Creation Order | Thứ tự viết, dạng n of 10 | Đổi theo file |
-| Parent Document, Parent Version | SAD-PSIM-001, 1.8 | Giống nhau; khối EXT-LINEAGE |
+| Creation Order | Thứ tự viết, dạng n of 13 | Đổi theo file |
+| Parent Document, Parent Version | SAD-PSIM-001, 1.17 | Giống nhau; khối EXT-LINEAGE |
 | Revision History | Bản đầy đủ ở `1_00_Tom_tat.md`; file khác giữ dòng của riêng mình | Theo PROP-FM-001 §7.4 và §15.4 |
 
 Theo Bảng 0-1, một part chỉ khác part khác ở bốn trường EXT-PART. Khối EXT-LINEAGE là điểm mới so với SAD: nó ghi rằng bản 0.2 của plan được viết theo SAD-PSIM-001 v0.2.
@@ -93,24 +94,27 @@ Bản 0.2 thêm một quy tắc cho số mới. Bảng hoặc hình thêm vào g
 
 ## 4. Work plan
 
-Bảng 0-3 liệt kê mười part theo thứ tự đọc. Cách đọc: cột Part là vị trí đọc; cột Creation Order là thứ tự viết; hai số này khác nhau ở mọi file.
+Bảng 0-3 liệt kê mười ba part theo thứ tự đọc. Cách đọc: cột Part là vị trí đọc; cột Creation Order là thứ tự viết; hai số này khác nhau ở mười part đầu, và bằng nhau ở ba part của Mục 13.
 
-**Bảng 0-3 – Work plan của mười part**
+**Bảng 0-3 – Work plan của mười ba part**
 
 | Part | File | Mục | Depends On | Creation Order | Trạng thái |
 |---|---|---|---|---|---|
-| 1 of 10 | `1_00_Tom_tat.md` | Tóm tắt, Mục lục, Cách đọc bộ file | Tất cả part khác | 10 of 10 | Bản 1.2, đã duyệt |
-| 2 of 10 | `1_01_Muc_dich_pham_vi.md` | §1.1 đến §1.4 | — *(part nền)* | 1 of 10 | Bản 1.2, đã duyệt |
-| 3 of 10 | `1_02_Cau_truc_monorepo.md` | §2.1 đến §2.4 | 1_01 | 2 of 10 | Bản 1.2, đã duyệt |
-| 4 of 10 | `1_03_Claude_Code.md` | §3.1 đến §3.10 | 1_02 | 3 of 10 | Bản 1.2, đã duyệt |
-| 5 of 10 | `1_04_Moi_truong_phat_trien.md` | §4.1 đến §4.5 | 1_02, 1_03 | 4 of 10 | Bản 1.2, đã duyệt |
-| 6 of 10 | `1_05_Thu_tu_implement.md` | §5.1 đến §5.6 | 1_02, 1_04 | 5 of 10 | Bản 1.2, đã duyệt |
-| 7 of 10 | `1_06_Build_va_dong_goi.md` | §6.1 đến §7.3 | 1_04, 1_05 | 6 of 10 | Bản 1.2, đã duyệt |
-| 8 of 10 | `1_08_Trien_khai.md` | §8.1 đến §8.6 | 1_06 | 7 of 10 | Bản 1.2, đã duyệt |
-| 9 of 10 | `1_09_Thu_thap_trace.md` | §9.1 đến §9.8 | 1_05 | 8 of 10 | Bản 1.2, đã duyệt |
-| 10 of 10 | `1_10_Kiem_rui_ro_buoc_tiep_theo.md` | §10 đến §12, và Phụ lục A | Các part từ 1_01 đến 1_09 | 9 of 10 | Bản 1.2, đã duyệt |
+| 1 of 13 | `1_00_Tom_tat.md` | Tóm tắt, Mục lục, Cách đọc bộ file | Tất cả part khác | 10 of 13 | Bản 1.3, đã duyệt |
+| 2 of 13 | `1_01_Muc_dich_pham_vi.md` | §1.1 đến §1.4 | — *(part nền)* | 1 of 13 | Bản 1.3, đã duyệt |
+| 3 of 13 | `1_02_Cau_truc_monorepo.md` | §2.1 đến §2.4 | 1_01 | 2 of 13 | Bản 1.3, đã duyệt |
+| 4 of 13 | `1_03_Claude_Code.md` | §3.1 đến §3.10 | 1_02 | 3 of 13 | Bản 1.3, đã duyệt |
+| 5 of 13 | `1_04_Moi_truong_phat_trien.md` | §4.1 đến §4.5 | 1_02, 1_03 | 4 of 13 | Bản 1.3, đã duyệt |
+| 6 of 13 | `1_05_Thu_tu_implement.md` | §5.1 đến §5.6 | 1_02, 1_04 | 5 of 13 | Bản 1.3, đã duyệt |
+| 7 of 13 | `1_06_Build_va_dong_goi.md` | §6.1 đến §7.3 | 1_04, 1_05 | 6 of 13 | Bản 1.3, đã duyệt |
+| 8 of 13 | `1_08_Trien_khai.md` | §8.1 đến §8.6 | 1_06 | 7 of 13 | Bản 1.3, đã duyệt |
+| 9 of 13 | `1_09_Thu_thap_trace.md` | §9.1 đến §9.8 | 1_05 | 8 of 13 | Bản 1.3, đã duyệt |
+| 10 of 13 | `1_10_Kiem_rui_ro_buoc_tiep_theo.md` | §10 đến §12, và Phụ lục A | Các part từ 1_01 đến 1_09 | 9 of 13 | Bản 1.3, đã duyệt |
+| 11 of 13 | `1_11_Work_package_cua_R1.md` | §13.1 đến §13.4 | 1_05, 1_10 | 11 of 13 | Bản 1.3, đã duyệt |
+| 12 of 13 | `1_12_Work_package_cua_R1_trace_toi_tuong_quan.md` | §13.5 đến §13.8 | 1_11 | 12 of 13 | Bản 1.3, đã duyệt |
+| 13 of 13 | `1_13_Work_package_cua_R1_nhan_dien_toi_nghiem_thu.md` | §13.9 đến §13.12 | 1_11, 1_12 | 13 of 13 | Bản 1.3, đã duyệt |
 
-Theo Bảng 0-3, part đọc đầu tiên là part viết cuối cùng. Mọi part đã được duyệt ở bản 1.0, bản 1.1 và bản 1.2; khi Anh sửa một điểm, tôi patch đúng part đó và thêm một dòng vào Revision History của nó.
+Theo Bảng 0-3, part đọc đầu tiên là part viết cuối cùng của bản 0.1. Mọi part đã được duyệt ở bản 1.0 đến bản 1.3; khi Anh sửa một điểm, tôi patch đúng part đó và thêm một dòng vào Revision History của nó.
 
 ## 5. Decision log
 
@@ -143,6 +147,7 @@ Bảng 0-4 liệt kê các quyết định Anh đã chốt mà plan dựa vào t
 | I-1 đến I-16 | Duyệt cột "Đề xuất" của Bảng 31; ở I-7, kho Git là GitHub `hoannd/4gs-5gs-procedure-visualizer` | Bảng 31 |
 | QD-1 đến QD-13 | Duyệt đề xuất cho mười ba chỗ lệch với quy ước, ở Bảng 2 của PLAN-PSIM-001 | Cả bộ, qua NC-PSIM-001 |
 | ADR-9 | Duyệt cả mười điểm H-1 đến H-10 của ADR-PSIM-009; điểm H-9 đổi cách chạy của `make up` | Mục 4.2 |
+| W-1 đến W-11 | Duyệt 97 work package của R1 và mười một chỗ khác plan ở Bảng 39, ngày 2026-12-29; gồm trạng thái "xong, chờ trace" cho tối đa bảy biến thể | Mục 13 |
 | APR-1 | Duyệt toàn bộ nội dung bản 0.2 của SAD-PSIM-001 và IMP-PSIM-001; phát hành thành bản 1.0 | Cả bộ |
 
 Theo Bảng 0-4, quyết định có ảnh hưởng rộng nhất tới cách dùng Claude Code là X-8. Nó quyết định Claude Code được thấy dữ liệu nào. Trong nhóm mới, D-5 có ảnh hưởng dài nhất: từ đây mọi việc duyệt đều qua một người.
@@ -160,8 +165,9 @@ Bảng 0-5 ghi các phiên bản của cả bộ. Cách đọc: mỗi phiên b�
 | 1.0 | 2026-12-25 | Phê duyệt lần đầu. Nội dung plan không đổi so với bản 0.2; chỉ sửa các câu nói về trạng thái duyệt và Bảng 31 | Owner approval 2026-12-25 |
 | 1.1 | 2026-12-25 | Theo NC-PSIM-001: Python 3.14, `test/`, tên nhánh, commit và port, GitHub Actions, thư mục của `docs/` và `deploy/`. Thứ tự và nội dung của work package không đổi | QD-3 đến QD-12 |
 | 1.2 | 2026-12-28 | Theo ADR-PSIM-009: `make up` chạy image và file Compose của `staging`; Hình 5 vẽ lại. Các part khác chỉ đồng bộ phiên bản | ADR-PSIM-009 |
+| 1.3 | 2026-12-29 | Thêm Mục 13, work package của R1, ở ba part mới. Các part khác chỉ đồng bộ phiên bản; part 1_05 thêm chỗ trỏ tới Mục 13 | R0-18; Owner approval 2026-12-29 |
 
-Theo Bảng 0-5, bộ tài liệu có năm phiên bản. Bản 1.0 là đường gốc để implement. Bản 0.2 đi theo cách patch-don't-rewrite: mọi part đều có đổi nội dung, và mỗi part ghi thay đổi của riêng nó ở Revision History. Bản kế tiếp dự kiến đến từ R0-18, với work package của R1.
+Theo Bảng 0-5, bộ tài liệu có sáu phiên bản. Bản 1.0 là đường gốc để implement. Bản 0.2 đi theo cách patch-don't-rewrite: mọi part đều có đổi nội dung, và mỗi part ghi thay đổi của riêng nó ở Revision History. Bản 1.3 đến từ R0-18, với work package của R1. Bản kế tiếp dự kiến đến từ R1-25b, với work package của R2.
 
 ## 7. Phép kiểm tuân thủ
 
@@ -171,19 +177,19 @@ Mục này ghi kết quả các phép kiểm chạy trước khi giao. Bảng 0-
 
 | Mã | Phép kiểm | Cách kiểm | Kết quả |
 |---|---|---|---|
-| C1 | Thứ tự thư mục trùng mục lục | Sắp 11 tên file theo bảng chữ cái, so với thứ tự đọc | Đạt |
+| C1 | Thứ tự thư mục trùng mục lục | Sắp 14 tên file theo bảng chữ cái, so với thứ tự đọc | Đạt |
 | C2 | Trường vị trí có độ rộng đều | Mọi tên file có một chữ số band và hai chữ số vị trí | Đạt |
-| C3 | Mỗi file chỉ chứa mục liền kề | Mười hai mục thuộc các dãy liền nhau; không mục nào nằm ở hai file | Đạt |
+| C3 | Mỗi file chỉ chứa mục liền kề | Mười ba mục thuộc các dãy liền nhau; Mục 13 chia theo mục con cho ba file, không mục con nào nằm ở hai file | Đạt |
 | C4 | Không file nào vượt trần | File dài nhất là `1_05_Thu_tu_implement.md`, có 3906 từ ngoài mã và diagram; trần tôi đặt là 5000 | Đạt |
 | C5 | File band-0 giữ nội dung quản trị | Có đủ năm mục mà mức S3 yêu cầu: quy ước front matter, quy ước tên, work plan, decision log, lịch sử phiên bản | Đạt |
-| C6 | Mọi ID của bảng và hình được định nghĩa một lần | 35 bảng và 14 hình; registry sinh từ chính các file | Đạt |
+| C6 | Mọi ID của bảng và hình được định nghĩa một lần | 49 bảng và 17 hình; registry sinh từ chính các file | Đạt |
 
 Theo Bảng 0-6, cả sáu phép kiểm đều đạt. Phép C6 chỉ bắt buộc từ mức S4; tôi vẫn làm ID registry, vì bộ tài liệu có hơn ba mươi bảng và hình, là ngưỡng mà phương pháp nêu.
 
 Ngoài sáu phép trên, script còn chạy các phép kiểm hình thức sau. Chúng kiểm hình thức, không kiểm nội dung; chúng không thay được việc Anh đọc và duyệt.
 
-- Đạt: Số bảng là dãy 1 đến 35, không trùng và không có lỗ hổng.
-- Đạt: Số hình là dãy 1 đến 14, không trùng và không có lỗ hổng.
+- Đạt: Số bảng là dãy 1 đến 49, không trùng và không có lỗ hổng.
+- Đạt: Số hình là dãy 1 đến 17, không trùng và không có lỗ hổng.
 - Đạt: Mỗi caption đứng ngay trên bảng hoặc hình của nó.
 - Đạt: Mỗi bảng và hình được giới thiệu bằng ID trước khi xuất hiện.
 - Đạt: Mỗi bảng và hình có đoạn tổng hợp dẫn ID ngay sau.
@@ -196,7 +202,7 @@ Ngoài sáu phép trên, script còn chạy các phép kiểm hình thức sau. 
 - Đạt: Mọi chỗ dẫn tới Mục trỏ tới tiêu đề có thật.
 - Đạt: Mục lục ở part 1 khớp tiêu đề và file thật.
 - Đạt: Mọi khối Mermaid qua trình phân tích cú pháp.
-- Đạt: Front matter của mười part có đủ trường, và mang Version 0.2 cùng Parent Version 0.2.
+- Đạt: Front matter của mười ba part có đủ trường, và mang Version 1.3 cùng Parent Version 1.17.
 - Đạt: Không part nào được viết trước part nó phụ thuộc.
 - Đạt: Creation Order là một hoán vị của 1 đến N.
 
@@ -212,7 +218,7 @@ Bản 0.2 thêm bảy phép kiểm về nội dung:
 
 ## 8. ID registry
 
-Bảng 0-7 liệt kê mọi bảng và hình của mười part, kèm file chứa nó. Registry được sinh tự động từ các file, nên không lệch so với nội dung. Cách đọc: tìm theo ID; cột cuối là file cần mở.
+Bảng 0-7 liệt kê mọi bảng và hình của mười ba part, kèm file chứa nó. Registry được sinh tự động từ các file, nên không lệch so với nội dung. Cách đọc: tìm theo ID; cột cuối là file cần mở.
 
 **Bảng 0-7 – ID registry của bảng và hình**
 
@@ -253,6 +259,20 @@ Bảng 0-7 liệt kê mọi bảng và hình của mười part, kèm file chứ
 | Bảng 33 | Chín số đo của R0, dữ liệu để đo và quyết định đi kèm | `1_05_Thu_tu_implement.md` |
 | Bảng 34 | Quyết định và đầu vào của SAD, xếp theo mốc của R0 đến R2 | `1_10_Kiem_rui_ro_buoc_tiep_theo.md` |
 | Bảng 35 | Mười sáu phát hiện của báo cáo review và chỗ đã vá | `1_00_Tom_tat.md` |
+| Bảng 36 | Cỡ của work package: R0 đã làm và R1 dự kiến | `1_11_Work_package_cua_R1.md` |
+| Bảng 37 | Tám nhóm work package của R1 | `1_11_Work_package_cua_R1.md` |
+| Bảng 38 | Sáu đợt làm việc của R1 | `1_11_Work_package_cua_R1.md` |
+| Bảng 39 | Mười một chỗ khác plan, đã duyệt | `1_11_Work_package_cua_R1.md` |
+| Bảng 40 | Quyết định về work package của R1 | `1_11_Work_package_cua_R1.md` |
+| Bảng 41 | Work package khởi động và trace | `1_12_Work_package_cua_R1_trace_toi_tuong_quan.md` |
+| Bảng 42 | Work package của quyền, audit và sao lưu | `1_12_Work_package_cua_R1_trace_toi_tuong_quan.md` |
+| Bảng 43 | Work package của phần đọc trace | `1_12_Work_package_cua_R1_trace_toi_tuong_quan.md` |
+| Bảng 44 | Work package của adapter và tương quan | `1_12_Work_package_cua_R1_trace_toi_tuong_quan.md` |
+| Bảng 45 | Work package của nhận diện, bind, riêng tư và duyệt | `1_13_Work_package_cua_R1_nhan_dien_toi_nghiem_thu.md` |
+| Bảng 46 | Work package của spec, nội dung và nhãn | `1_13_Work_package_cua_R1_nhan_dien_toi_nghiem_thu.md` |
+| Bảng 47 | Work package của Viewer và Studio | `1_13_Work_package_cua_R1_nhan_dien_toi_nghiem_thu.md` |
+| Bảng 48 | Work package của phần kiểm và phát hành | `1_13_Work_package_cua_R1_nhan_dien_toi_nghiem_thu.md` |
+| Bảng 49 | Lệnh mới mà các phép kiểm cần | `1_13_Work_package_cua_R1_nhan_dien_toi_nghiem_thu.md` |
 | Hình 1 | Vị trí của plan trong bộ tài liệu dự án | `1_01_Muc_dich_pham_vi.md` |
 | Hình 2 | Hướng phụ thuộc giữa các gói của monorepo | `1_02_Cau_truc_monorepo.md` |
 | Hình 3 | Ba lớp chặn giữ trace thật ngoài tầm Claude Code | `1_03_Claude_Code.md` |
@@ -267,8 +287,11 @@ Bảng 0-7 liệt kê mọi bảng và hình của mười part, kèm file chứ
 | Hình 12 | Chọn nguồn trace cho một biến thể | `1_09_Thu_thap_trace.md` |
 | Hình 13 | Vòng đời của một trace lab | `1_09_Thu_thap_trace.md` |
 | Hình 14 | Đường đi của một spec, từ trang nguồn tới Spec Entry | `1_04_Moi_truong_phat_trien.md` |
+| Hình 15 | Tám nhóm việc của R1 và hướng phụ thuộc chính | `1_11_Work_package_cua_R1.md` |
+| Hình 16 | Chuỗi dài nhất của R1, mười sáu work package | `1_11_Work_package_cua_R1.md` |
+| Hình 17 | Đường đi tới mức 10 phút cho 1 GB | `1_12_Work_package_cua_R1_trace_toi_tuong_quan.md` |
 
-Theo Bảng 0-7, bộ tài liệu có 35 bảng và 14 hình, và mỗi ID chỉ được định nghĩa một lần.
+Theo Bảng 0-7, bộ tài liệu có 49 bảng và 17 hình, và mỗi ID chỉ được định nghĩa một lần.
 
 ---
 
