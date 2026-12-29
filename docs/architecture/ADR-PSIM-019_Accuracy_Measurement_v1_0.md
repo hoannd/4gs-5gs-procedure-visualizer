@@ -3,16 +3,17 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-019 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-29 |
 | Work package | R1-17a (`PSIM-145`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả bảy điểm ngày 2026-12-29 |
+| Bản vá của SAD | Mục G.3.3, chưa phát hành |
 
 ## 1. Bối cảnh
 
-SAD-PSIM-001 mục G.3.3 nói phải đo độ chính xác bằng nhãn, và Bảng G3-5 định nghĩa các số đo. Khi viết lệnh `make accuracy`, có bảy điểm mà hai chỗ đó để ngỏ. Tài liệu này đề xuất câu trả lời cho từng điểm. Chưa điểm nào được chốt cho tới khi Owner duyệt.
+SAD-PSIM-001 mục G.3.3 nói phải đo độ chính xác bằng nhãn, và Bảng G3-5 định nghĩa các số đo. Khi viết lệnh `make accuracy`, có bảy điểm mà hai chỗ đó để ngỏ. Tài liệu này ghi câu trả lời cho từng điểm. Owner đã duyệt cả bảy điểm ngày 2026-12-29.
 
 Cách tìm ra: tôi viết công thức theo chữ của Bảng G3-5, rồi tính bằng tay trên một bộ nhỏ có lỗi cài sẵn ở `tools/evidence/test/accuracy-example/`. Mỗi chỗ có hai cách tính đều đúng chữ thành một điểm ở đây.
 
@@ -33,11 +34,11 @@ flowchart LR
 
 Hình 1 cho thấy nhãn và pipeline đi hai đường riêng, và chỉ gặp nhau ở bước so. Vì vậy một lỗi của pipeline không làm nhãn sai theo.
 
-## 2. Quyết định đề xuất
+## 2. Quyết định
 
-Bảng 1 nêu bảy điểm. Cách đọc: cột "Mã đang làm" là đề xuất và đã chạy được; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu bảy điểm. Cách đọc: cột "Mã đang làm" là quyết định và đã chạy được; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Bảy điểm chờ duyệt**
+**Bảng 1 - Bảy điểm đã duyệt**
 
 | Mã | Điều SAD để ngỏ | Mã đang làm | Đổi về sau |
 |---|---|---|---|
@@ -87,7 +88,7 @@ Ba dòng của Bảng G3-5 chưa đo được. Tỉ lệ xác nhận binding the
 ## 5. Hệ quả
 
 - Trường mới và file mới: `test/golden/schemas/labels-1.json`, `labels.yaml` cạnh từng trace, và `test/golden/COVERAGE.md`.
-- Khi Owner duyệt, SAD cần một bản vá ở mục G.3.3. IMP không cần sửa.
+- SAD cần một bản vá ở mục G.3.3. Cho tới khi có bản vá đó, tài liệu này là nơi định nghĩa bảy điểm. IMP không cần sửa.
 - R1-10d, R1-11d và R1-12b dùng `--require` với nhóm của mình làm phép kiểm.
 - Trace có nhiều điểm bắt, tức nhiều file, chưa dán nhãn được: `labels.yaml` nêu một file. Lược đồ cần một trường cho file khi có trace đầu tiên như vậy.
 - Lệnh dừng với lỗi khi hai frame của file gốc có cùng thời điểm và một frame trong đó có message, vì khi đó không biết nhãn chỉ tới frame nào.
