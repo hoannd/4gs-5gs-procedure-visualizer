@@ -3,12 +3,12 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-031 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-30 |
 | Work package | R1-08a (`PSIM-100`); R1-08b (`PSIM-101`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả ba điểm ngày 2026-12-30 |
 | Bản vá của SAD | Chưa làm; văn bản ở Mục 5 |
 | Nguồn | SAD-PSIM-001 bản 1.19, mục C.3.2, C.5.2, C.5.3, C.6.1 và G.3.2; IMP-PSIM-001 bản 1.4, Bảng 44 |
 
@@ -16,13 +16,13 @@
 
 Stage S4 đọc trace và ghi mỗi message thành một bản ghi, theo các file ở `content/adapters/`. R0 chỉ thử các file đó trên hai trace 3a. R1-08a và R1-08b thử chúng trên các trace còn lại của case 1 đến 5.
 
-Cách làm: tôi chạy S1 đến S4 trên năm trace 4G và sáu trace 5GS của R1-02a, bằng Wireshark 4.6.11. Sau đó tôi so các bản ghi với bảng kiểm của từng trace, và với các bảng định danh ở mục C.6.1. Kết quả cho thấy tên của mọi message 4G đã đủ. Chỉ có ba điểm mà SAD để ngỏ hoặc nêu thiếu. Tài liệu này ghi ba điểm đó.
+Cách làm: tôi chạy S1 đến S4 trên năm trace 4G và sáu trace 5GS của R1-02a, bằng Wireshark 4.6.11. Sau đó tôi so các bản ghi với bảng kiểm của từng trace, và với các bảng định danh ở mục C.6.1. Kết quả cho thấy tên của mọi message 4G đã đủ. Chỉ có ba điểm mà SAD để ngỏ hoặc nêu thiếu. Tài liệu này ghi ba điểm đó. Owner đã duyệt cả ba ngày 2026-12-30.
 
-## 2. Các điểm cần duyệt
+## 2. Quyết định đã duyệt
 
-Bảng 1 nêu ba điểm. Cách đọc: cột "Mã đang làm" là đề xuất đã có trong mã; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu ba điểm. Cách đọc: cột "Mã đang làm" là điều đã duyệt; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Ba điểm cần duyệt**
+**Bảng 1 - Ba điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
@@ -36,7 +36,7 @@ Lý do của N-1: S5 so định danh bằng chuỗi ký tự. Field kiểu byte 
 
 ## 3. NAS sau khi UE về idle
 
-Mục này cho biết message nào chưa đọc được, vì sao, và cách sửa mà tôi đề xuất.
+Mục này cho biết message nào chưa đọc được, vì sao, và cách sửa đã duyệt.
 
 Hình 1 vẽ trường hợp của `4g/5a`. Cách đọc: đi từ trên xuống; kết nối thứ hai không có Security Mode Command.
 
@@ -69,7 +69,7 @@ Theo Hình 1, S3 tìm ngữ cảnh theo cặp ID của kết nối, nên kết n
 
 Theo Bảng 2, case 5 của cả hai hệ thống và case 4 của 5GS thiếu message Accept. Signature của `4g/tau` cần message đó. Vì vậy cách sửa phải xong trước khi làm Detect cho các case này.
 
-Tôi đề xuất một work package nhỏ sau khi PR 189 được merge, vì PR đó sửa cùng một lớp mã. S3 nối kết nối mới với ngữ cảnh cũ bằng định danh tạm: S-TMSI ở 4G, 5G-S-TMSI ở 5GS. Mạng cấp định danh này trong Attach Accept hoặc Registration Accept. UE gửi lại nó, ở dạng rõ, trong message đầu của kết nối mới. Cách này không đoán nội dung: không có định danh khớp thì message ở lại `ciphered`.
+Owner đã duyệt một work package nhỏ, làm sau khi PR 189 được merge, vì PR đó sửa cùng một lớp mã. S3 nối kết nối mới với ngữ cảnh cũ bằng định danh tạm: S-TMSI ở 4G, 5G-S-TMSI ở 5GS. Mạng cấp định danh này trong Attach Accept hoặc Registration Accept. UE gửi lại nó, ở dạng rõ, trong message đầu của kết nối mới. Cách này không đoán nội dung: không có định danh khớp thì message ở lại `ciphered`.
 
 ## 4. Hệ quả
 
@@ -90,7 +90,7 @@ Bảng 3 nêu các câu cần đổi, để người viết bản vá SAD chép 
 | N-1 | Bảng C5-3, dòng Diameter | "`diameter.Framed-IP-Address`" | "`diameter.Framed-IP-Address.IPv4`" |
 | N-1 | Bảng C5-4, dòng NAS-5GS, cột "Định danh chính" | "`nas-5gs.pdu_session_id`" | "`nas-5gs.pdu_session_id`, `nas-5gs.sm.pdu_addr_inf_ipv4`" |
 | N-2 | Mục G.3.2, sau câu "Theo Bảng G3-4, chỉ có một loại khác biệt mềm..." | Không có | Thêm: "Trace của biến thể chưa có scenario và signature chỉ được so ở mức 1 và 2." |
-| N-3 | Mục C.3.2, sau câu "Stage Correlate chưa chạy ở thời điểm này, ..." | Không có | Thêm câu theo cách sửa mà Owner chọn |
+| N-3 | Mục C.3.2, sau câu "Stage Correlate chưa chạy ở thời điểm này, ..." | Không có | Thêm: "Khi UE nối lại sau idle, S3 nối kết nối mới với ngữ cảnh cũ bằng định danh tạm: S-TMSI ở 4G, 5G-S-TMSI ở 5GS. Không có định danh khớp thì message ở lại `ciphered`." Câu này vào SAD cùng work package của N-3 |
 
 Theo Bảng 3, N-1 chỉ thêm tên field. Các dòng sau vào mục Z.1; kiểu và nhãn lấy từ `tshark -G fields` của bản 4.6.11:
 
