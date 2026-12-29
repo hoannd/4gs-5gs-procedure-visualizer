@@ -26,7 +26,7 @@ Bảng 1 nêu kết luận. Cách đọc: mỗi dòng là một câu hỏi của
 | Quyết định cho QR-02 (Owner, 2026-12-29) | Giữ mục tiêu, và đặt nó thành điều kiện xong của hạng mục E4 ở R1 | 4.3 |
 | QR-01 có đạt không? | Chưa, với lần mở popup đầu tiên. QR-01 là tiêu chí của R1 | 6 |
 
-Theo Bảng 1, kiến trúc của R0 chạy đúng, nhưng S4 chậm với lưu lượng SBI. Nguyên nhân đã rõ và nằm trong mã của S4. Mọi đề xuất trong báo cáo này chờ Owner duyệt; chưa điều nào được coi là đã chốt.
+Theo Bảng 1, kiến trúc của R0 chạy đúng, nhưng S4 chậm với lưu lượng SBI. Nguyên nhân đã rõ và nằm trong mã của S4. Owner đã chốt mục tiêu QR-02. Mọi đề xuất khác trong báo cáo này còn chờ Owner duyệt.
 
 ## 2. Cách đo
 
