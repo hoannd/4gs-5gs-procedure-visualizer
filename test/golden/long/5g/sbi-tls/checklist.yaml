@@ -1,0 +1,838 @@
+# Checklist of the trace, for the tests of the pipeline. See docs/test/TST-PSIM-005.
+# After a change, set status to draft again, until a person confirms the new
+# content.
+schema_version: 1
+trace: lab-5g-sbi-tls.pcapng
+status: draft
+prepared_by: Author Agent (Claude)
+confirmed_by: null
+confirmed_on: null
+frames: 1271
+# "several": frames with two or more PDUs, and their number.
+protocols:
+  ngap:
+    count_field: ngap.procedureCode
+    frames: 22
+    pdus: 23
+    several: {"908": 2}
+  pfcp:
+    count_field: pfcp.msg_type
+    frames: 33
+    pdus: 33
+    several: {}
+  http2:
+    count_field: http2.type
+    frames: 553
+    pdus: 680
+    several:
+      {
+        "17": 2, "18": 2, "27": 2, "32": 2, "65": 2, "66": 2, "74": 2,
+        "108": 2, "110": 2, "118": 2, "119": 2, "120": 2, "121": 2, "122": 2,
+        "168": 2, "169": 2, "179": 2, "214": 2, "215": 2, "230": 2, "232": 2,
+        "234": 2, "255": 2, "256": 2, "294": 2, "295": 2, "318": 2, "320": 2,
+        "336": 2, "338": 2, "343": 2, "344": 2, "368": 2, "369": 2, "402": 2,
+        "408": 3, "409": 2, "420": 2, "421": 2, "437": 2, "438": 2, "439": 2,
+        "440": 2, "441": 2, "442": 2, "443": 2, "453": 2, "523": 2, "524": 2,
+        "693": 2, "696": 2, "699": 2, "702": 2, "705": 2, "708": 2, "714": 2,
+        "716": 2, "735": 2, "736": 2, "758": 2, "761": 2, "778": 2, "796": 2,
+        "798": 2, "799": 2, "822": 2, "827": 2, "828": 2, "857": 2, "871": 2,
+        "872": 2, "891": 2, "926": 3, "928": 2, "950": 2, "964": 2, "981": 2,
+        "987": 2, "989": 2, "1013": 2, "1015": 2, "1017": 2, "1044": 2, "1045": 2,
+        "1058": 2, "1061": 2, "1062": 2, "1073": 2, "1076": 2, "1079": 2, "1082": 2,
+        "1085": 2, "1088": 2, "1105": 2, "1108": 2, "1111": 2, "1114": 2, "1117": 2,
+        "1122": 2, "1125": 2, "1126": 2, "1132": 2, "1147": 2, "1150": 2, "1154": 2,
+        "1161": 2, "1168": 2, "1171": 2, "1176": 2, "1179": 2, "1182": 2, "1185": 2,
+        "1199": 2, "1203": 2, "1221": 2, "1222": 2, "1227": 2, "1246": 2, "1249": 2,
+        "1252": 2, "1255": 2, "1258": 2, "1261": 2, "1264": 2, "1267": 2
+      }
+# "step" is the step in SAD-PSIM-001, chapter D.4. A name before the step is the
+# name of the screen. The list has the order of the steps.
+procedures:
+  - variant: 5g/1a
+    messages:
+      - step: security/s2
+        frame: 725
+        from: UE
+        to: AMF
+        message: Registration Request
+        fields:
+          nas-5gs.mm.message_type: ["0x41"]
+          nas-5gs.mm.type_id: ["1"]
+          nas-5gs.mm.5gs_reg_type: ["1"]
+      - step: security/s3
+        frame: 725
+        from: gNB
+        to: AMF
+        message: Initial UE Message
+        fields:
+          ngap.procedureCode: ["15"]
+          ngap.NGAP_PDU: ["0"]
+          ngap.RAN_UE_NGAP_ID: ["1"]
+      - step: security/s5
+        frame: 736
+        from: AMF
+        to: AUSF
+        message: "Nausf_UEAuthentication_Authenticate, request"
+        fields:
+          http2.type: ["1", "0"]
+          http2.streamid: ["1", "1"]
+          http2.headers.method: ["POST"]
+          http2.headers.path: ["/nausf-auth/v1/ue-authentications"]
+      - step: security/s6
+        frame: 761
+        from: AUSF
+        to: UDM
+        message: "Nudm_UEAuthentication_Get, request"
+        fields:
+          http2.type: ["1", "0"]
+          http2.streamid: ["1", "1"]
+          http2.headers.method: ["POST"]
+          http2.headers.path: ["/nudm-ueau/v1/suci-0-001-01-0000-0-0-0000000001/security-information/generate-auth-data"]
+      - step: security/s6
+        frame: 787
+        from: UDM
+        to: AUSF
+        message: "Nudm_UEAuthentication_Get, response"
+        fields:
+          http2.type: ["1"]
+          http2.streamid: ["1"]
+          http2.headers.status: ["200"]
+      - step: security/s7
+        frame: 791
+        from: AUSF
+        to: AMF
+        message: "Nausf_UEAuthentication_Authenticate, response"
+        fields:
+          http2.type: ["1"]
+          http2.streamid: ["1"]
+          http2.headers.status: ["201"]
+      - step: security/s8
+        frame: 794
+        from: AMF
+        to: UE
+        message: Authentication Request
+        fields:
+          nas-5gs.mm.message_type: ["0x56"]
+      - step: security/s9
+        frame: 795
+        from: UE
+        to: AMF
+        message: Authentication Response
+        fields:
+          nas-5gs.mm.message_type: ["0x57"]
+      - step: security/s10
+        frame: 796
+        from: AMF
+        to: AUSF
+        message: "Nausf_UEAuthentication_Authenticate (confirmation), request"
+        fields:
+          http2.type: ["1", "0"]
+          http2.streamid: ["3", "3"]
+          http2.headers.method: ["PUT"]
+          http2.headers.path: ["/nausf-auth/v1/ue-authentications/1/5g-aka-confirmation"]
+      - step: security/s10
+        frame: 807
+        from: AUSF
+        to: AMF
+        message: "Nausf_UEAuthentication_Authenticate (confirmation), response"
+        fields:
+          http2.type: ["1"]
+          http2.streamid: ["3"]
+          http2.headers.status: ["200"]
+      - step: security/s11
+        frame: 810
+        from: AMF
+        to: UE
+        message: Security Mode Command
+        fields:
+          nas-5gs.mm.message_type: ["0x5d"]
+          nas-5gs.mm.nas_sec_algo_enc: ["0"]
+          nas-5gs.mm.nas_sec_algo_ip: ["2"]
+      - step: security/s12
+        frame: 811
+        from: UE
+        to: AMF
+        message: Security Mode Complete
+        fields:
+          nas-5gs.mm.message_type: ["0x5e", "0x41"]
+      - step: registration/s2
+        frame: 827
+        from: AMF
+        to: UDM
+        message: "Nudm_UECM_Registration, request"
+        fields:
+          http2.type: ["1", "0"]
+          http2.streamid: ["1", "1"]
+          http2.headers.method: ["PUT"]
+          http2.headers.path: ["/nudm-uecm/v1/imsi-001010000000001/registrations/amf-3gpp-access"]
+      - step: registration/s2
+        frame: 834
+        from: UDM
+        to: AMF
+        message: "Nudm_UECM_Registration, response"
+        fields:
+          http2.type: ["1"]
+          http2.streamid: ["1"]
+          http2.headers.status: ["201"]
+      - step: registration/s3
+        frame: 837
+        from: AMF
+        to: UDM
+        message: "Nudm_SDM_Get (am-data), request"
+        fields:
+          http2.type: ["1"]
+          http2.streamid: ["3"]
+          http2.headers.method: ["GET"]
+          http2.headers.path: ["/nudm-sdm/v2/imsi-001010000000001/am-data?plmn-id=%7B%22mcc%22%3A%22001%22%2C%22mnc%22%3A%2201%22%7D"]
+      - step: registration/s3
+        frame: 842
+        from: UDM
+        to: AMF
+        message: "Nudm_SDM_Get (am-data), response"
+        fields:
+          http2.type: ["1"]
+          http2.streamid: ["3"]
+          http2.headers.status: ["200"]
+      - step: registration/s3
+        frame: 845
+        from: AMF
+        to: UDM
+        message: "Nudm_SDM_Get (smf-select-data), request"
+        fields:
+          http2.type: ["1"]
+          http2.streamid: ["5"]
+          http2.headers.method: ["GET"]
+          http2.headers.path: ["/nudm-sdm/v2/imsi-001010000000001/smf-select-data?plmn-id=%7B%22mcc%22%3A%22001%22%2C%22mnc%22%3A%2201%22%7D"]
+      - step: registration/s3
+        frame: 850
+        from: UDM
+        to: AMF
+        message: "Nudm_SDM_Get (smf-select-data), response"
+        fields:
+          http2.type: ["1"]
+          http2.streamid: ["5"]
+          http2.headers.status: ["200"]
+      - step: registration/s3
+        frame: 853
+        from: AMF
+        to: UDM
+        message: "Nudm_SDM_Get (ue-context-in-smf-data), request"
+        fields:
+          http2.type: ["1"]
+          http2.streamid: ["7"]
+          http2.headers.method: ["GET"]
+          http2.headers.path: ["/nudm-sdm/v2/imsi-001010000000001/ue-context-in-smf-data?plmn-id=%7B%22mcc%22%3A%22001%22%2C%22mnc%22%3A%2201%22%7D"]
+      - step: registration/s3
+        frame: 854
+        from: UDM
+        to: AMF
+        message: "Nudm_SDM_Get (ue-context-in-smf-data), response"
+        fields:
+          http2.type: ["1"]
+          http2.streamid: ["7"]
+          http2.headers.status: ["200"]
+      - step: registration/s4
+        frame: 857
+        from: AMF
+        to: UDM
+        message: "Nudm_SDM_Subscribe, request"
+        fields:
+          http2.type: ["1", "0"]
+          http2.streamid: ["9", "9"]
+          http2.headers.method: ["POST"]
+          http2.headers.path: ["/nudm-sdm/v2/imsi-001010000000001/sdm-subscriptions"]
+      - step: registration/s4
+        frame: 859
+        from: UDM
+        to: AMF
+        message: "Nudm_SDM_Subscribe, response"
+        fields:
+          http2.type: ["1"]
+          http2.streamid: ["9"]
+          http2.headers.status: ["201"]
+      - step: registration/s5
+        frame: 872
+        from: AMF
+        to: PCF
+        message: "Npcf_AMPolicyControl_Create, request"
+        fields:
+          http2.type: ["1", "0"]
+          http2.streamid: ["1", "1"]
+          http2.headers.method: ["POST"]
+          http2.headers.path: ["/npcf-am-policy-control/v1/policies"]
+      - step: registration/s5
+        frame: 902
+        from: PCF
+        to: AMF
+        message: "Npcf_AMPolicyControl_Create, response"
+        fields:
+          http2.type: ["1"]
+          http2.streamid: ["1"]
+          http2.headers.status: ["201"]
+      - step: registration/s6
+        frame: 905
+        from: AMF
+        to: gNB
+        message: Initial Context Setup Request
+        fields:
+          ngap.procedureCode: ["14"]
+          ngap.NGAP_PDU: ["0"]
+          ngap.AMF_UE_NGAP_ID: ["1"]
+          ngap.RAN_UE_NGAP_ID: ["1"]
+      - step: registration/s7
+        frame: 905
+        from: AMF
+        to: UE
+        message: Registration Accept
+        fields:
+          nas-5gs.mm.message_type: ["0x42"]
+      - step: registration/s9
+        frame: 906
+        from: gNB
+        to: AMF
+        message: Initial Context Setup Response
+        fields:
+          ngap.procedureCode: ["14"]
+          ngap.NGAP_PDU: ["1"]
+          ngap.AMF_UE_NGAP_ID: ["1"]
+          ngap.RAN_UE_NGAP_ID: ["1"]
+      - step: registration/s10
+        frame: 908
+        from: UE
+        to: AMF
+        message: Registration Complete
+        fields:
+          nas-5gs.mm.message_type: ["0x43", "0x67"]
+  - variant: 5g/1b
+    messages:
+      - step: s1
+        frame: 908
+        from: UE
+        to: AMF
+        message: PDU Session Establishment Request
+        fields:
+          nas-5gs.sm.message_type: ["0xc1"]
+          nas-5gs.pdu_session_id: ["1", "1"]
+      - step: s3
+        frame: 928
+        from: AMF
+        to: SMF
+        message: "Nsmf_PDUSession_CreateSMContext, request"
+        fields:
+          http2.type: ["1", "0"]
+          http2.streamid: ["1", "1"]
+          http2.headers.method: ["POST"]
+          http2.headers.path: ["/nsmf-pdusession/v1/sm-contexts"]
+      - step: s4
+        frame: 1061
+        from: SMF
+        to: UDM
+        message: "Nudm_UECM_Registration (smf-registrations), request"
+        fields:
+          http2.type: ["1", "0"]
+          http2.streamid: ["5", "5"]
+          http2.headers.method: ["PUT"]
+          http2.headers.path: ["/nudm-uecm/v1/imsi-001010000000001/registrations/smf-registrations/1"]
+      - step: s4
+        frame: 1066
+        from: UDM
+        to: SMF
+        message: "Nudm_UECM_Registration (smf-registrations), response"
+        fields:
+          http2.type: ["1"]
+          http2.streamid: ["5"]
+          http2.headers.status: ["201"]
+      - step: s4
+        frame: 951
+        from: SMF
+        to: UDM
+        message: "Nudm_SDM_Get (sm-data), request"
+        fields:
+          http2.type: ["1"]
+          http2.streamid: ["1"]
+          http2.headers.method: ["GET"]
+          http2.headers.path: ["/nudm-sdm/v2/imsi-001010000000001/sm-data?single-nssai=%7B%22sst%22%3A1%7D&dnn=internet&plmn-id=%7B%22mcc%22%3A%22001%22%2C%22mnc%22%3A%2201%22%7D"]
+      - step: s4
+        frame: 961
+        from: UDM
+        to: SMF
+        message: "Nudm_SDM_Get (sm-data), response"
+        fields:
+          http2.type: ["1"]
+          http2.streamid: ["1"]
+          http2.headers.status: ["200"]
+      - step: s4
+        frame: 964
+        from: SMF
+        to: UDM
+        message: "Nudm_SDM_Subscribe, request"
+        fields:
+          http2.type: ["1", "0"]
+          http2.streamid: ["3", "3"]
+          http2.headers.method: ["POST"]
+          http2.headers.path: ["/nudm-sdm/v2/imsi-001010000000001/sdm-subscriptions"]
+      - step: s4
+        frame: 966
+        from: UDM
+        to: SMF
+        message: "Nudm_SDM_Subscribe, response"
+        fields:
+          http2.type: ["1"]
+          http2.streamid: ["3"]
+          http2.headers.status: ["201"]
+      - step: s5
+        frame: 969
+        from: SMF
+        to: AMF
+        message: "Nsmf_PDUSession_CreateSMContext, response"
+        fields:
+          http2.type: ["1"]
+          http2.streamid: ["1"]
+          http2.headers.status: ["201"]
+      - step: s6
+        frame: 989
+        from: SMF
+        to: PCF
+        message: "Npcf_SMPolicyControl_Create, request"
+        fields:
+          http2.type: ["1", "0"]
+          http2.streamid: ["1", "1"]
+          http2.headers.method: ["POST"]
+          http2.headers.path: ["/npcf-smpolicycontrol/v1/sm-policies"]
+      - step: s6
+        frame: 1030
+        from: PCF
+        to: SMF
+        message: "Npcf_SMPolicyControl_Create, response"
+        fields:
+          http2.type: ["1"]
+          http2.streamid: ["1"]
+          http2.headers.status: ["201"]
+      - step: s8
+        frame: 1033
+        from: SMF
+        to: UPF
+        message: PFCP Session Establishment Request
+        fields:
+          pfcp.msg_type: ["50"]
+          pfcp.seid: ["0x0000000000000000", "0x0000000000000023"]
+          pfcp.seqno: ["4"]
+      - step: s9
+        frame: 1034
+        from: UPF
+        to: SMF
+        message: PFCP Session Establishment Response
+        fields:
+          pfcp.msg_type: ["51"]
+          pfcp.seid: ["0x0000000000000023", "0x000000000000002e"]
+          pfcp.seqno: ["4"]
+          pfcp.cause: ["1"]
+      - step: s10
+        frame: 1045
+        from: SMF
+        to: AMF
+        message: "Namf_Communication_N1N2MessageTransfer, request"
+        fields:
+          http2.type: ["1", "0"]
+          http2.streamid: ["1", "1"]
+          http2.headers.method: ["POST"]
+          http2.headers.path: ["/namf-comm/v1/ue-contexts/imsi-001010000000001/n1-n2-messages"]
+      - step: s10
+        frame: 1053
+        from: AMF
+        to: SMF
+        message: "Namf_Communication_N1N2MessageTransfer, response"
+        fields:
+          http2.type: ["1"]
+          http2.streamid: ["1"]
+          http2.headers.status: ["200"]
+      - step: s11
+        frame: 1054
+        from: AMF
+        to: gNB
+        message: PDU Session Resource Setup Request
+        fields:
+          ngap.procedureCode: ["29"]
+          ngap.NGAP_PDU: ["0"]
+          ngap.AMF_UE_NGAP_ID: ["1"]
+          ngap.RAN_UE_NGAP_ID: ["1"]
+          ngap.pDUSessionID: ["1"]
+      - step: s12
+        frame: 1054
+        from: AMF
+        to: UE
+        message: PDU Session Establishment Accept
+        fields:
+          nas-5gs.sm.message_type: ["0xc2"]
+          nas-5gs.pdu_session_id: ["1", "1"]
+      - step: s14
+        frame: 1057
+        from: gNB
+        to: AMF
+        message: PDU Session Resource Setup Response
+        fields:
+          ngap.procedureCode: ["29"]
+          ngap.NGAP_PDU: ["1"]
+          ngap.AMF_UE_NGAP_ID: ["1"]
+          ngap.RAN_UE_NGAP_ID: ["1"]
+          ngap.pDUSessionID: ["1"]
+      - step: s15
+        frame: 1058
+        from: AMF
+        to: SMF
+        message: "Nsmf_PDUSession_UpdateSMContext, request"
+        fields:
+          http2.type: ["1", "0"]
+          http2.streamid: ["3", "3"]
+          http2.headers.method: ["POST"]
+          http2.headers.path: ["/nsmf-pdusession/v1/sm-contexts/1/modify"]
+      - step: s16
+        frame: 1059
+        from: SMF
+        to: UPF
+        message: PFCP Session Modification Request
+        fields:
+          pfcp.msg_type: ["52"]
+          pfcp.seid: ["0x000000000000002e"]
+          pfcp.seqno: ["5"]
+      - step: s16
+        frame: 1060
+        from: UPF
+        to: SMF
+        message: PFCP Session Modification Response
+        fields:
+          pfcp.msg_type: ["53"]
+          pfcp.seid: ["0x0000000000000023"]
+          pfcp.seqno: ["5"]
+          pfcp.cause: ["1"]
+      - step: s17
+        frame: 1069
+        from: SMF
+        to: AMF
+        message: "Nsmf_PDUSession_UpdateSMContext, response"
+        fields:
+          http2.type: ["1"]
+          http2.streamid: ["3"]
+          http2.headers.status: ["204"]
+  - variant: 5g/3a
+    messages:
+      - step: s2
+        frame: 1131
+        from: gNB
+        to: AMF
+        message: UE Context Release Request
+        fields:
+          ngap.procedureCode: ["42"]
+          ngap.NGAP_PDU: ["0"]
+          ngap.AMF_UE_NGAP_ID: ["1"]
+          ngap.RAN_UE_NGAP_ID: ["1"]
+          ngap.pDUSessionID: ["1"]
+          ngap.radioNetwork: ["20"]
+      - step: s3
+        frame: 1132
+        from: AMF
+        to: SMF
+        message: "Nsmf_PDUSession_UpdateSMContext, request"
+        fields:
+          http2.type: ["1", "0"]
+          http2.streamid: ["5", "5"]
+          http2.headers.method: ["POST"]
+          http2.headers.path: ["/nsmf-pdusession/v1/sm-contexts/1/modify"]
+      - step: s4
+        frame: 1134
+        from: SMF
+        to: UPF
+        message: PFCP Session Modification Request
+        fields:
+          pfcp.msg_type: ["52"]
+          pfcp.seid: ["0x000000000000002e"]
+          pfcp.seqno: ["7"]
+      - step: s5
+        frame: 1135
+        from: UPF
+        to: SMF
+        message: PFCP Session Modification Response
+        fields:
+          pfcp.msg_type: ["53"]
+          pfcp.seid: ["0x0000000000000023"]
+          pfcp.seqno: ["7"]
+          pfcp.cause: ["1"]
+      - step: s7
+        frame: 1136
+        from: SMF
+        to: AMF
+        message: "Nsmf_PDUSession_UpdateSMContext, response"
+        fields:
+          http2.type: ["1"]
+          http2.streamid: ["5"]
+          http2.headers.status: ["200"]
+      - step: s8
+        frame: 1140
+        from: AMF
+        to: gNB
+        message: UE Context Release Command
+        fields:
+          ngap.procedureCode: ["41"]
+          ngap.NGAP_PDU: ["0"]
+          ngap.AMF_UE_NGAP_ID: ["1"]
+          ngap.RAN_UE_NGAP_ID: ["1"]
+          ngap.radioNetwork: ["20"]
+      - step: s10
+        frame: 1141
+        from: gNB
+        to: AMF
+        message: UE Context Release Complete
+        fields:
+          ngap.procedureCode: ["41"]
+          ngap.NGAP_PDU: ["1"]
+          ngap.AMF_UE_NGAP_ID: ["1"]
+          ngap.RAN_UE_NGAP_ID: ["1"]
+  - variant: 5g/4a
+    messages:
+      - step: s3
+        frame: 1153
+        from: UE
+        to: AMF
+        message: Service Request
+        fields:
+          nas-5gs.mm.message_type: ["0x4c", "0x4c"]
+      - step: s4
+        frame: 1153
+        from: gNB
+        to: AMF
+        message: Initial UE Message
+        fields:
+          ngap.procedureCode: ["15"]
+          ngap.NGAP_PDU: ["0"]
+          ngap.RAN_UE_NGAP_ID: ["2"]
+      - step: s5
+        frame: 1154
+        from: AMF
+        to: SMF
+        message: "Nsmf_PDUSession_UpdateSMContext (activate), request"
+        fields:
+          http2.type: ["1", "0"]
+          http2.streamid: ["7", "7"]
+          http2.headers.method: ["POST"]
+          http2.headers.path: ["/nsmf-pdusession/v1/sm-contexts/1/modify"]
+      - step: s6
+        frame: 1155
+        from: SMF
+        to: AMF
+        message: "Nsmf_PDUSession_UpdateSMContext (activate), response"
+        fields:
+          http2.type: ["1"]
+          http2.streamid: ["7"]
+          http2.headers.status: ["200"]
+      - step: s7
+        frame: 1159
+        from: AMF
+        to: gNB
+        message: Initial Context Setup Request
+        fields:
+          ngap.procedureCode: ["14"]
+          ngap.NGAP_PDU: ["0"]
+          ngap.AMF_UE_NGAP_ID: ["2"]
+          ngap.RAN_UE_NGAP_ID: ["2"]
+          ngap.pDUSessionID: ["1"]
+      - step: s8
+        frame: 1159
+        from: AMF
+        to: UE
+        message: Service Accept
+        fields:
+          nas-5gs.mm.message_type: ["0x4e"]
+      - step: s10
+        frame: 1160
+        from: gNB
+        to: AMF
+        message: Initial Context Setup Response
+        fields:
+          ngap.procedureCode: ["14"]
+          ngap.NGAP_PDU: ["1"]
+          ngap.AMF_UE_NGAP_ID: ["2"]
+          ngap.RAN_UE_NGAP_ID: ["2"]
+          ngap.pDUSessionID: ["1"]
+      - step: s11
+        frame: 1161
+        from: AMF
+        to: SMF
+        message: "Nsmf_PDUSession_UpdateSMContext (N3 tunnel), request"
+        fields:
+          http2.type: ["1", "0"]
+          http2.streamid: ["9", "9"]
+          http2.headers.method: ["POST"]
+          http2.headers.path: ["/nsmf-pdusession/v1/sm-contexts/1/modify"]
+      - step: s12
+        frame: 1162
+        from: SMF
+        to: UPF
+        message: PFCP Session Modification Request
+        fields:
+          pfcp.msg_type: ["52"]
+          pfcp.seid: ["0x000000000000002e"]
+          pfcp.seqno: ["9"]
+      - step: s12
+        frame: 1163
+        from: UPF
+        to: SMF
+        message: PFCP Session Modification Response
+        fields:
+          pfcp.msg_type: ["53"]
+          pfcp.seid: ["0x0000000000000023"]
+          pfcp.seqno: ["9"]
+          pfcp.cause: ["1"]
+      - step: s13
+        frame: 1164
+        from: SMF
+        to: AMF
+        message: "Nsmf_PDUSession_UpdateSMContext (N3 tunnel), response"
+        fields:
+          http2.type: ["1"]
+          http2.streamid: ["9"]
+          http2.headers.status: ["200"]
+  - variant: 5g/2a
+    messages:
+      - step: s1
+        frame: 1198
+        from: UE
+        to: AMF
+        message: Deregistration Request
+        fields:
+          nas-5gs.mm.message_type: ["0x45"]
+          nas-5gs.mm.switch_off: ["True"]
+      - step: s2
+        frame: 1199
+        from: AMF
+        to: SMF
+        message: "Nsmf_PDUSession_ReleaseSMContext, request"
+        fields:
+          http2.type: ["1", "0"]
+          http2.streamid: ["11", "11"]
+          http2.headers.method: ["POST"]
+          http2.headers.path: ["/nsmf-pdusession/v1/sm-contexts/1/release"]
+      - step: s3
+        frame: 1200
+        from: SMF
+        to: UPF
+        message: PFCP Session Deletion Request
+        fields:
+          pfcp.msg_type: ["54"]
+          pfcp.seid: ["0x000000000000002e"]
+          pfcp.seqno: ["11"]
+      - step: s3
+        frame: 1201
+        from: UPF
+        to: SMF
+        message: PFCP Session Deletion Response
+        fields:
+          pfcp.msg_type: ["55"]
+          pfcp.seid: ["0x0000000000000023"]
+          pfcp.seqno: ["11"]
+          pfcp.cause: ["1"]
+      - step: s4
+        frame: 1218
+        from: SMF
+        to: AMF
+        message: "Nsmf_PDUSession_ReleaseSMContext, response"
+        fields:
+          http2.type: ["1"]
+          http2.streamid: ["11"]
+          http2.headers.status: ["204"]
+      - step: s5
+        frame: 1203
+        from: SMF
+        to: PCF
+        message: "Npcf_SMPolicyControl_Delete, request"
+        fields:
+          http2.type: ["1", "0"]
+          http2.streamid: ["3", "3"]
+          http2.headers.method: ["POST"]
+          http2.headers.path: ["/npcf-smpolicycontrol/v1/sm-policies/1/delete"]
+      - step: s5
+        frame: 1208
+        from: PCF
+        to: SMF
+        message: "Npcf_SMPolicyControl_Delete, response"
+        fields:
+          http2.type: ["1"]
+          http2.streamid: ["3"]
+          http2.headers.status: ["204"]
+      - step: s6
+        frame: 1210
+        from: SMF
+        to: UDM
+        message: "Nudm_SDM_Unsubscribe, request"
+        fields:
+          http2.type: ["1"]
+          http2.streamid: ["7"]
+          http2.headers.method: ["DELETE"]
+          http2.headers.path: ["/nudm-sdm/v2/imsi-001010000000001/sdm-subscriptions/d20044ce-036e-41f2-a87f-55c2cc4a285d"]
+      - step: s6
+        frame: 1211
+        from: UDM
+        to: SMF
+        message: "Nudm_SDM_Unsubscribe, response"
+        fields:
+          http2.type: ["1"]
+          http2.streamid: ["7"]
+          http2.headers.status: ["204"]
+      - step: s6
+        frame: 1212
+        from: SMF
+        to: UDM
+        message: "Nudm_UECM_Deregistration, request"
+        fields:
+          http2.type: ["1"]
+          http2.streamid: ["9"]
+          http2.headers.method: ["DELETE"]
+          http2.headers.path: ["/nudm-uecm/v1/imsi-001010000000001/registrations/smf-registrations/1"]
+      - step: s6
+        frame: 1217
+        from: UDM
+        to: SMF
+        message: "Nudm_UECM_Deregistration, response"
+        fields:
+          http2.type: ["1"]
+          http2.streamid: ["9"]
+          http2.headers.status: ["204"]
+      - step: s7
+        frame: 1237
+        from: AMF
+        to: PCF
+        message: "Npcf_AMPolicyControl_Delete, request"
+        fields:
+          http2.type: ["1"]
+          http2.streamid: ["3"]
+          http2.headers.method: ["DELETE"]
+          http2.headers.path: ["/npcf-am-policy-control/v1/policies/1"]
+      - step: s7
+        frame: 1239
+        from: PCF
+        to: AMF
+        message: "Npcf_AMPolicyControl_Delete, response"
+        fields:
+          http2.type: ["1"]
+          http2.streamid: ["3"]
+          http2.headers.status: ["204"]
+      - step: s9
+        frame: 1240
+        from: AMF
+        to: gNB
+        message: UE Context Release Command
+        fields:
+          ngap.procedureCode: ["41"]
+          ngap.NGAP_PDU: ["0"]
+          ngap.AMF_UE_NGAP_ID: ["2"]
+          ngap.RAN_UE_NGAP_ID: ["2"]
+          ngap.nas: ["2"]
+      - step: s11
+        frame: 1241
+        from: gNB
+        to: AMF
+        message: UE Context Release Complete
+        fields:
+          ngap.procedureCode: ["41"]
+          ngap.NGAP_PDU: ["1"]
+          ngap.AMF_UE_NGAP_ID: ["2"]
+          ngap.RAN_UE_NGAP_ID: ["2"]

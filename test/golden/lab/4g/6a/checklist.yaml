@@ -1,0 +1,195 @@
+# Checklist of the trace, for the tests of the pipeline. See docs/test/TST-PSIM-005.
+# After a change, set status to draft again, until a person confirms the new
+# content.
+schema_version: 1
+trace: lab-4g-6a.pcapng
+status: draft
+prepared_by: Author Agent (Claude)
+confirmed_by: null
+confirmed_on: null
+frames: 1485
+# "several": frames with two or more PDUs, and their number.
+protocols:
+  s1ap:
+    count_field: s1ap.procedureCode
+    frames: 26
+    pdus: 26
+    several: {}
+  gtpv2:
+    count_field: gtpv2.message_type
+    frames: 12
+    pdus: 12
+    several: {}
+  diameter:
+    count_field: diameter.cmd.code
+    frames: 40
+    pdus: 40
+    several: {}
+  pfcp:
+    count_field: pfcp.msg_type
+    frames: 179
+    pdus: 179
+    several: {}
+# "step" is the step in SAD-PSIM-001, chapter D.3. A name before the step is the
+# name of the screen. The list has the order of the steps.
+procedure:
+  variant: 4g/6a
+  messages:
+    - step: preparation/s3
+      frame: 1259
+      from: eNB
+      to: MME
+      message: Handover Required
+      fields:
+        s1ap.procedureCode: ["0"]
+        s1ap.S1AP_PDU: ["0"]
+        s1ap.MME_UE_S1AP_ID: ["1"]
+        s1ap.ENB_UE_S1AP_ID: ["1"]
+        s1ap.HandoverType: ["0"]
+        s1ap.radioNetwork: ["16"]
+    - step: preparation/s4
+      frame: 1260
+      from: MME
+      to: eNB 2
+      message: Handover Request
+      fields:
+        s1ap.procedureCode: ["1"]
+        s1ap.S1AP_PDU: ["0"]
+        s1ap.MME_UE_S1AP_ID: ["2"]
+        s1ap.gTP_TEID: ["00000092"]
+    - step: preparation/s6
+      frame: 1261
+      from: eNB 2
+      to: MME
+      message: Handover Request Acknowledge
+      fields:
+        s1ap.procedureCode: ["1"]
+        s1ap.S1AP_PDU: ["1"]
+        s1ap.MME_UE_S1AP_ID: ["2"]
+        s1ap.ENB_UE_S1AP_ID: ["1"]
+        s1ap.gTP_TEID: ["00000001"]
+    - step: preparation/s7
+      frame: 1262
+      from: MME
+      to: SGW-C
+      message: Create Indirect Data Forwarding Tunnel Request
+      fields:
+        gtpv2.message_type: ["166"]
+        gtpv2.teid: ["0x0000000c"]
+        gtpv2.seq: ["0x000003"]
+    - step: preparation/s8
+      frame: 1265
+      from: SGW-C
+      to: MME
+      message: Create Indirect Data Forwarding Tunnel Response
+      fields:
+        gtpv2.message_type: ["167"]
+        gtpv2.teid: ["0x00000004"]
+        gtpv2.seq: ["0x000003"]
+    - step: execution/s1
+      frame: 1266
+      from: MME
+      to: eNB
+      message: Handover Command
+      fields:
+        s1ap.procedureCode: ["0"]
+        s1ap.S1AP_PDU: ["1"]
+        s1ap.MME_UE_S1AP_ID: ["1"]
+        s1ap.ENB_UE_S1AP_ID: ["1"]
+    - step: execution/s3
+      frame: 1267
+      from: eNB
+      to: MME
+      message: eNB Status Transfer
+      fields:
+        s1ap.procedureCode: ["24"]
+        s1ap.S1AP_PDU: ["0"]
+        s1ap.MME_UE_S1AP_ID: ["1"]
+        s1ap.ENB_UE_S1AP_ID: ["1"]
+    - step: execution/s4
+      frame: 1277
+      from: MME
+      to: eNB 2
+      message: MME Status Transfer
+      fields:
+        s1ap.procedureCode: ["25"]
+        s1ap.S1AP_PDU: ["0"]
+        s1ap.MME_UE_S1AP_ID: ["2"]
+        s1ap.ENB_UE_S1AP_ID: ["1"]
+    - step: completion/s1
+      frame: 1289
+      from: eNB 2
+      to: MME
+      message: Handover Notify
+      fields:
+        s1ap.procedureCode: ["2"]
+        s1ap.S1AP_PDU: ["0"]
+        s1ap.MME_UE_S1AP_ID: ["2"]
+        s1ap.ENB_UE_S1AP_ID: ["1"]
+        s1ap.tAC: ["7"]
+    - step: completion/s2
+      frame: 1290
+      from: MME
+      to: SGW-C
+      message: Modify Bearer Request
+      fields:
+        gtpv2.message_type: ["34"]
+        gtpv2.teid: ["0x0000000c"]
+        gtpv2.seq: ["0x000004"]
+    - step: completion/s3
+      frame: 1296
+      from: SGW-C
+      to: MME
+      message: Modify Bearer Response
+      fields:
+        gtpv2.message_type: ["35"]
+        gtpv2.teid: ["0x00000004"]
+        gtpv2.seq: ["0x000004"]
+        gtpv2.cause: ["16", "16"]
+    - step: completion/s5
+      frame: 1292
+      from: SGW-U
+      to: eNB
+      message: End Marker
+      fields:
+        gtp.message: ["0xfe"]
+        gtp.teid: ["0x00000001"]
+    - step: completion/s6
+      frame: 1298
+      from: MME
+      to: eNB
+      message: UE Context Release Command
+      fields:
+        s1ap.procedureCode: ["23"]
+        s1ap.S1AP_PDU: ["0"]
+        s1ap.MME_UE_S1AP_ID: ["1", "1"]
+        s1ap.ENB_UE_S1AP_ID: ["1", "1"]
+        s1ap.radioNetwork: ["2"]
+    - step: completion/s7
+      frame: 1299
+      from: eNB
+      to: MME
+      message: UE Context Release Complete
+      fields:
+        s1ap.procedureCode: ["23"]
+        s1ap.S1AP_PDU: ["1"]
+        s1ap.MME_UE_S1AP_ID: ["1"]
+        s1ap.ENB_UE_S1AP_ID: ["1"]
+    - step: completion/s8
+      frame: 1300
+      from: MME
+      to: SGW-C
+      message: Delete Indirect Data Forwarding Tunnel Request
+      fields:
+        gtpv2.message_type: ["168"]
+        gtpv2.teid: ["0x0000000c"]
+        gtpv2.seq: ["0x000005"]
+    - step: completion/s9
+      frame: 1303
+      from: SGW-C
+      to: MME
+      message: Delete Indirect Data Forwarding Tunnel Response
+      fields:
+        gtpv2.message_type: ["169"]
+        gtpv2.teid: ["0x00000004"]
+        gtpv2.seq: ["0x000005"]

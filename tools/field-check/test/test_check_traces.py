@@ -139,6 +139,54 @@ def test_given_long_trace_when_checked_then_variants_agree(
     assert get_failures(directory, FakeWiresharkImage("fake")) == failures
 
 
+@pytest.mark.parametrize(
+    ("second", "failures"),
+    [("UE 2", []), ("UE 3", ["lab-4g-3a.pcapng UEs"])],
+)
+def test_given_several_ues_when_checked_then_names_agree(
+    tmp_path: Path, second: str, failures: list[str]
+) -> None:
+    handover, checklist = build_long_documents(["4g/1a", "4g/3a"])
+    handover["subscribers"] = [
+        {"name": name, "imsi": f"00101000000000{name[-1]}", "ran": "eNB"}
+        for name in ("UE 1", "UE 2")
+    ]
+    for procedure, name in zip(
+        checklist["procedures"], ("UE 1", second), strict=True
+    ):
+        procedure["ue"] = name
+    directory = write_trace(
+        tmp_path, handover, checklist, name="long/4g/three-ues"
+    )
+
+    assert get_failures(directory, FakeWiresharkImage("fake")) == failures
+
+
+def test_given_key_log_when_checked_then_tshark_opens_tls(
+    tmp_path: Path,
+) -> None:
+    commands: list[list[str]] = []
+
+    class RecordingImage(FakeWiresharkImage):
+        def read(self, command: list[str], **_: object) -> str:
+            commands.append(command)
+            return super().read(command)
+
+    handover = HANDOVER | {
+        "ports": {"sbi": 7777, "nonstandard": []},
+        "keys": {"nas": "none", "tls": "sslkeylog.txt"},
+    }
+    directory = write_trace(tmp_path, handover, CHECKLIST)
+    (directory / "keys").mkdir()
+    (directory / "keys" / "sslkeylog.txt").write_text("", "utf-8")
+
+    assert get_failures(directory, RecordingImage("fake")) == []
+    assert commands
+    for command in commands:
+        assert "tcp.port==7777,tls" in command
+        assert "tls.keylog_file:/work/keys/sslkeylog.txt" in command
+
+
 def test_given_changed_trace_when_checked_then_hash_fails(
     tmp_path: Path,
 ) -> None:

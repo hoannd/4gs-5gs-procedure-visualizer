@@ -1,11 +1,12 @@
-// Test subscriber of the lab. The IMSI is in the test network 001/01. K and
-// OPc are the public sample values in the UERANSIM configuration.
+// Test subscribers of the lab. The IMSIs are in the test network 001/01. K and
+// OPc are the public sample values in the UERANSIM configuration. Only the
+// scenario "multi" uses the second and the third subscriber.
 const bitRate = { value: NumberInt(100), unit: NumberInt(2) }; // Mbit/s
 
 db = db.getSiblingDB('open5gs');
-db.subscribers.insertOne({
+const makeSubscriber = (imsi) => ({
   schema_version: NumberInt(1),
-  imsi: '001010000000001',
+  imsi,
   msisdn: [],
   imeisv: [],
   mme_host: [],
@@ -43,3 +44,7 @@ db.subscribers.insertOne({
   operator_determined_barring: NumberInt(0),
   subscribed_rau_tau_timer: NumberInt(12),
 });
+
+db.subscribers.insertMany(
+  ['001010000000001', '001010000000002', '001010000000003'].map(makeSubscriber),
+);

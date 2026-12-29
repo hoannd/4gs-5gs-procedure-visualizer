@@ -157,7 +157,7 @@ def test_given_lab_trace_when_both_passes_run_then_same_pdus(
     messages = _read_messages(trace, frames)
     from_trees = []
     places = []
-    for number, layers in read_trees(trace, frames, FILES):
+    for number, layers in read_trees(trace, frames, profile=FILES):
         for pdu in split_frame(layers, RULES):
             from_trees.append(build_raw_pdu(number, pdu, request))
             places.append((pdu.root.offset, pdu.root.length))
