@@ -24,6 +24,7 @@ from psim_adapters.wireshark.programs import run_program
 from psim_adapters.wireshark.tshark_probe_frames_adapter import (
     TsharkProbeFramesAdapter,
 )
+from psim_core.decoding.nas_contexts import NASContexts
 from psim_core.decoding.probe_analysis import build_probe_report
 from psim_core.model.errors import ToolError
 from psim_core.model.trace_reports import ProbeReport
@@ -161,6 +162,41 @@ def test_given_two_ues_in_one_frame_when_probed_then_each_has_its_nas(
         ("ngap:2/2", "NEA1", 2),
     ]
     assert report.nas_without_context == 0
+
+
+def test_given_ciphered_bytes_like_command_when_read_then_no_new_context(
+    tmp_path: Path,
+) -> None:
+    command = build_security_mode_command(0, algorithms=0x22)
+    # Header type 2, and below it bytes that look like a command with NEA0.
+    guess = build_security_mode_command(1, algorithms=0x02)
+    guess = guess[:1] + b"\x02" + guess[2:]
+    path = tmp_path / "guess.pcap"
+    path.write_bytes(
+        build_pcap(
+            [
+                build_ngap_frame([build_ngap_downlink(1, command)]),
+                build_ngap_frame(
+                    [
+                        build_ngap_downlink(1, guess),
+                        build_ngap_downlink(1, build_ciphered_nas(2)),
+                    ],
+                    tsn=2,
+                ),
+            ]
+        )
+    )
+    rules = RULES.build_decipher_rules()
+    contexts = NASContexts(rules.nas)
+
+    frames = list(TsharkProbeFramesAdapter().decode(path, rules))
+    for frame in frames:
+        contexts.add(frame)
+
+    # tshark reads the command, so the test is about the code of PSIM.
+    assert len(frames[1].messages) == 2
+    (context,) = contexts.build_reports()
+    assert (context.ciphering, context.ciphered) == ("NEA2", 2)
 
 
 def test_given_command_sent_again_when_probed_then_one_context(

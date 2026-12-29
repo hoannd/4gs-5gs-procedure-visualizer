@@ -96,3 +96,145 @@ def test_given_divided_frame_when_followed_then_each_ue_has_its_message() -> (
         "radio:1/1",
     ]
     assert contexts.without_context == 1
+
+
+def _first_message(
+    number: int, tmsi: str = "77", *, group: str = "1", key_set: str = "0"
+) -> ProbeFrame:
+    """Build the first message of a new connection. It has one ID only."""
+    return build_frame(
+        number,
+        fields={
+            "radio.node_id": "2",
+            "nas.header": "1 0",
+            "nas.key_set": key_set,
+            "nas.group": group,
+            "nas.tmsi": tmsi,
+            "nas.pdu": "a1",
+        },
+    )
+
+
+def _accept(number: int, ue: str = "1", tmsi: str = "77") -> ProbeFrame:
+    """Build a protected message that gives the UE a temporary ID."""
+    frame = _ciphered(number, ue)
+    return replace(
+        frame,
+        fields={**frame.fields, "nas.group": ("1",), "nas.tmsi": (tmsi,)},
+    )
+
+
+def test_given_known_temporary_id_when_ue_returns_then_same_context() -> None:
+    contexts = NASContexts(RULES.nas)
+    frames = (
+        _command(1, algorithm="0"),
+        _accept(2),
+        _first_message(3),
+        _ciphered(4, "2"),
+    )
+    messages = [contexts.add(frame) for frame in frames]
+
+    assert [m and m[0].context is not None for m in messages] == [
+        True,
+        True,
+        False,
+        True,
+    ]
+    (report,) = contexts.build_reports()
+    assert (report.ue_ref, report.last_frame) == ("radio:1/1", 4)
+    assert (report.ciphered, contexts.without_context) == (2, 0)
+
+
+def test_given_id_of_radio_side_when_ue_returns_then_same_context() -> None:
+    # A short message has no temporary ID and no key set of its own.
+    first = build_frame(
+        3,
+        fields={
+            "radio.node_id": "2",
+            "radio.group": "1",
+            "radio.tmsi": "77",
+            "nas.header": "12",
+            "nas.pdu": "a1",
+        },
+    )
+
+    assert _follow(
+        _command(1, algorithm="0"), _accept(2), first, _ciphered(4, "2")
+    ) == [("nas-0001", 1, 2)]
+
+
+@pytest.mark.parametrize(
+    "first",
+    [
+        pytest.param(_first_message(3, "78"), id="other_id"),
+        pytest.param(_first_message(3, group="2"), id="other_group"),
+        pytest.param(_first_message(3, "77 78"), id="two_ids"),
+        pytest.param(_first_message(3, key_set="1"), id="other_key_set"),
+    ],
+)
+def test_given_no_match_when_ue_returns_then_no_context(
+    first: ProbeFrame,
+) -> None:
+    assert _follow(
+        _command(1, algorithm="0"), _accept(2), first, _ciphered(4, "2")
+    ) == [("nas-0001", 1, 1)]
+
+
+def test_given_ciphered_accept_when_ue_returns_then_its_id_is_not_used() -> (
+    None
+):
+    # The decoder guessed the ID from bytes that it cannot read.
+    assert _follow(
+        _command(1, algorithm="2"),
+        _accept(2),
+        _first_message(3),
+        _ciphered(4, "2"),
+    ) == [("nas-0001", 1, 1)]
+
+
+def test_given_id_of_radio_side_used_again_when_new_ue_then_no_context() -> (
+    None
+):
+    # The first connection never got an ID of the network.
+    assert _follow(
+        _command(1, algorithm="0"),
+        _accept(2),
+        _first_message(3),
+        _first_message(4, "99"),
+        _ciphered(5, "2"),
+    ) == [("nas-0001", 1, 1)]
+
+
+def test_given_new_algorithm_after_return_when_ue_returns_again_then_new() -> (
+    None
+):
+    command = _command(5, algorithm="1")
+    ids = {"radio.core_id": ("2",), "radio.node_id": ("2",)}
+    contexts = NASContexts(RULES.nas)
+    for frame in (
+        _command(1, algorithm="0"),
+        _accept(2),
+        _first_message(3),
+        _ciphered(4, "2"),
+        replace(command, fields={**command.fields, **ids}),
+        _first_message(6),
+    ):
+        contexts.add(frame)
+    frame = _ciphered(7)
+    third = {"radio.core_id": ("3",), "radio.node_id": ("2",)}
+
+    (message,) = contexts.add(replace(frame, fields={**frame.fields, **third}))
+
+    assert message.context is not None
+    assert message.context.name == "nas-0002"
+
+
+def test_given_command_below_ciphered_header_when_followed_then_ignored() -> (
+    None
+):
+    command = _command(2, algorithm="0")
+    guess = replace(
+        command, fields={**command.fields, "nas.header": ("2", "0")}
+    )
+
+    assert _follow(_command(1), guess) == [("nas-0001", 1, 1)]
