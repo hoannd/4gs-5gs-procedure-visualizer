@@ -34,6 +34,7 @@ message:
     "93": {type: nas-eps.SecurityModeCommand, kind: request}
     "94": {type: nas-eps.SecurityModeComplete, kind: response}
     "95": {type: nas-eps.SecurityModeReject, kind: reject}
+    "97": {type: nas-eps.EMMInformation, kind: indication, name: EMM Information}
     "193": {type: nas-eps.ActivateDefaultEPSBearerContextRequest, kind: request}
     "194": {type: nas-eps.ActivateDefaultEPSBearerContextAccept, kind: response}
     "197": {type: nas-eps.ActivateDedicatedEPSBearerContextRequest, kind: request}

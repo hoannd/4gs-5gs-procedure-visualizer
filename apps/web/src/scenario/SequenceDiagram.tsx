@@ -14,16 +14,18 @@ import {
 
 export interface DiagramHeaderProps {
   layout: DiagramLayout;
+  /** The size on the page for one unit of the layout. */
+  scale?: number;
 }
 
 /** The names of the lifelines. They stay visible while the body scrolls. */
-export function DiagramHeader({ layout }: DiagramHeaderProps) {
+export function DiagramHeader({ layout, scale = 1 }: DiagramHeaderProps) {
   const { width, headerHeight, groups, lifelines } = layout;
   return (
     <svg
       className="diagram-header"
-      width={width}
-      height={headerHeight}
+      width={width * scale}
+      height={headerHeight * scale}
       viewBox={`0 0 ${String(width)} ${String(headerHeight)}`}
       aria-hidden="true"
     >
@@ -52,6 +54,7 @@ export function DiagramHeader({ layout }: DiagramHeaderProps) {
 
 export interface DiagramBodyProps {
   layout: DiagramLayout;
+  scale?: number;
   /** `null` when there is no pack. Then no arrow shows a state. */
   bindings: ReadonlyMap<string, PackBinding> | null;
   displayedStates: ReadonlyMap<string, DisplayedState>;
@@ -63,13 +66,13 @@ export interface DiagramBodyProps {
 
 /** Draw the layout. This component does not choose any place (E.3.1). */
 export function DiagramBody(props: DiagramBodyProps) {
-  const { layout } = props;
+  const { layout, scale = 1 } = props;
   const { width, bodyHeight } = layout;
   return (
     <svg
       className="diagram-body"
-      width={width}
-      height={bodyHeight}
+      width={width * scale}
+      height={bodyHeight * scale}
       viewBox={`0 0 ${String(width)} ${String(bodyHeight)}`}
     >
       {layout.phases.map((phase) => (

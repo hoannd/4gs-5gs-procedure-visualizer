@@ -19,6 +19,9 @@ from psim_adapters.filesystem.filesystem_content_adapter import (
 from psim_adapters.filesystem.filesystem_traces_adapter import (
     FilesystemTracesAdapter,
 )
+from psim_adapters.wireshark.pcapng_derived_traces_adapter import (
+    PcapngDerivedTracesAdapter,
+)
 from psim_core.decoding.usecases.decipher_trace_use_case import (
     DecipherTraceUseCase,
 )
@@ -79,6 +82,7 @@ def _run_stages(data_dir: Path, uploads: list[Path], day: int) -> str:
             entries,
             artifacts,
             RULES.user_plane,
+            message_fields=("tunnel.number",),
         )
         .execute(
             [UploadedFile("core", path) for path in uploads], TraceClass.LAB
@@ -89,18 +93,28 @@ def _run_stages(data_dir: Path, uploads: list[Path], day: int) -> str:
     inputs = INPUTS.model_copy(
         update={"trace_id": trace_id, "topology_rev": topology.compute_rev()}
     )
+    decoder = FakeProbeFramesAdapter(
+        [build_frame(1, stream=0, fields={"web.type": "1"})]
+    )
     ProbeTraceUseCase(
-        FakeProbeFramesAdapter(
-            [build_frame(1, stream=0, fields={"web.type": "1"})]
-        ),
+        decoder,
         traces,
         artifacts,
         RULES,
         INPUTS.tools.wireshark,
     ).execute(trace_id)
     manifest_id = (
-        DecipherTraceUseCase(traces, entries, artifacts, time, recorder)
-        .execute(inputs, topology, RULES.compute_rev(), f"custodian{day}")
+        DecipherTraceUseCase(
+            decoder,
+            PcapngDerivedTracesAdapter(),
+            traces,
+            entries,
+            artifacts,
+            time,
+            recorder,
+            RULES,
+        )
+        .execute(inputs, topology, f"custodian{day}")
         .identifier
     )
     RunIndexPassUseCase(

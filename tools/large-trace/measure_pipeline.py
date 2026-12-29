@@ -29,7 +29,7 @@ from psim_adapters.filesystem.filesystem_artifacts_adapter import (
 from psim_adapters.parquet_file import connect
 from psim_adapters.pipeline_factory import read_decoding_setup
 from psim_adapters.wireshark.decoding_setup import DecodingSetup
-from psim_adapters.wireshark.pdml_reader import build_frame_filter
+from psim_adapters.wireshark.pdml_reader import list_frame_ranges
 from psim_adapters.wireshark.programs import (
     PROFILE_NAME,
     open_program,
@@ -251,7 +251,7 @@ def measure_rows(bench: Bench) -> dict[str, Any]:
         "frames_with_pdu": frame_count,
         "second_pass_frames": dict(protocols),
         "waiting_rows_bytes": waiting_bytes,
-        "filter_length": len(build_frame_filter(unclear)),
+        "second_pass_ranges": len(list_frame_ranges(unclear)),
     }
 
 

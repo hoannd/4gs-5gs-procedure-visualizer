@@ -4,7 +4,7 @@ name: psim-lab-5g
 
 x-core: &core
   image: psim-lab/open5gs:2.8.0
-  volumes: [./config:/etc/lab:ro]
+  volumes: ["${LAB_CONFIG:-./config}:/etc/lab:ro"]
   restart: on-failure
   depends_on:
     capture: {condition: service_healthy}
@@ -81,7 +81,7 @@ services:
     <<: *core
     command: [sh, /lab/start_upf.sh, 10.46.0.1/16, 10.46.0.0/16, 10.50.1.0/24]
     volumes:
-      - ./config:/etc/lab:ro
+      - ${LAB_CONFIG:-./config}:/etc/lab:ro
       - ../common/start_upf.sh:/lab/start_upf.sh:ro
     cap_add: [NET_ADMIN]
     devices: [/dev/net/tun]
@@ -111,7 +111,7 @@ services:
   gnb:
     image: psim-lab/ueransim:3.4.0-psim1
     command: [nr-gnb, -c, /etc/lab/gnb.yaml]
-    volumes: [./config:/etc/lab:ro]
+    volumes: ["${LAB_CONFIG:-./config}:/etc/lab:ro"]
     restart: on-failure
     depends_on: [amf]
     networks:
@@ -122,7 +122,7 @@ services:
     image: psim-lab/ueransim:3.4.0-psim1
     profiles: [ue]
     command: [nr-ue, -c, /etc/lab/ue.yaml]
-    volumes: [./config:/etc/lab:ro]
+    volumes: ["${LAB_CONFIG:-./config}:/etc/lab:ro"]
     cap_add: [NET_ADMIN]
     devices: [/dev/net/tun]
     # The kernel must not send IPv6 packets of its own: they wake an idle UE.
