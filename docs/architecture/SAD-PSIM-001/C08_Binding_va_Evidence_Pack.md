@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Binding và Evidence Pack |
-| Version | 1.14 |
+| Version | 1.15 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -45,6 +45,7 @@
 | 1.12 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-008 | Platform Architect (Hoan) |
 | 1.13 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-013, T-1 | Platform Architect (Hoan) |
 | 1.14 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-013 | Platform Architect (Hoan) |
+| 1.15 | 2026-12-28 | Author Agent (Claude) | Mục C.8.2: lề, sai số đồng hồ, vai và các pha của R0; mục C.8.6: cách `psim publish` ghi và đi tiếp | ADR-PSIM-014 | Platform Architect (Hoan) |
 
 ---
 ## C.8 Binding bước sang frame và Evidence Pack
@@ -112,7 +113,7 @@ flowchart TD
 
 Theo Hình C8-1, các pha đi từ căn cứ mạnh tới căn cứ yếu. Một bước đã được gán ở pha trước không bị pha sau đổi. Sáu pha được mô tả dưới đây.
 
-**Pha 0, phạm vi.** Tập message là mọi bản ghi của UE có `ts` nằm giữa `t_start` và `t_end` của instance, mở rộng mỗi phía một lề. Lề cần vì signature chỉ khớp phần lõi của procedure; các bước đầu và cuối của scenario có thể nằm ngoài. Bản ghi có `dup_of` bị loại.
+**Pha 0, phạm vi.** Tập message là mọi bản ghi của UE có `ts` nằm giữa `t_start` và `t_end` của instance, mở rộng mỗi phía một lề. Lề cần vì signature chỉ khớp phần lõi của procedure; các bước đầu và cuối của scenario có thể nằm ngoài. Bản ghi có `dup_of` bị loại. Lề là 1 giây ở mỗi phía.
 
 **Pha 1, vai.** Một màn hình có thể dùng vai, như `source_enb` và `target_enb`, theo Bảng D1-2. Pha này tìm node thật cho từng vai. Nó xét các bước theo thứ tự, và với mỗi vai, lấy node của message đầu tiên khớp với một bước có vai đó ở `from` hoặc `to`. Ví dụ: node gửi Handover Required là `source_enb`. Sau khi gán, mọi bước dùng vai đó phải khớp đúng node đó. Nếu hai bước cho hai node khác nhau cho cùng một vai, instance được đánh dấu là mâu thuẫn về vai, và Trace Custodian gán tay.
 
@@ -131,6 +132,8 @@ Thứ tự giữa các bước được giữ một cách lỏng. Hai bước tr
 **Pha 5, khoảng thời gian.** Một bước SBI còn trống nhận trạng thái CIPHERED khi có lưu lượng TLS không giải mã được giữa đúng hai node của bước, trong khoảng thời gian của instance, theo Hình C3-5.
 
 **Pha 6.** Mọi bước bind được còn lại nhận trạng thái NO_PACKET. Lý do được ghi kèm, lấy từ `coverage` của instance và từ `observable` của bước: giao diện không có trong trace, giao diện vô tuyến, hoặc không tìm thấy message.
+
+**Phạm vi của R0.** Theo ADR-PSIM-014, điểm U-4, R0 có pha 0, 1, 2, 3 và 6. Pha 4 và pha 5 có từ R1. Mỗi lifeline được coi là một vai. Khoảng lệch cho phép giữa hai giao diện khác nhau là 10 ms. Lý do của NO_PACKET dùng mã của Bảng E4-6. Giá trị 1 giây và 10 ms là giá trị khởi đầu, và được xem lại khi có số đo ở R1.
 
 Mỗi Binding ghi cách nó được tạo. Bảng C8-2 nêu các giá trị của `method` và độ tin cậy khởi đầu. Cách đọc: độ tin cậy là đề xuất, dùng để sắp xếp việc review.
 
@@ -307,6 +310,15 @@ Việc đóng pack gồm năm bước, theo thứ tự cố định:
 Sau bước 5, thư mục của pack không bao giờ được sửa. Một thay đổi bất kỳ tạo ra pack mới với mã mới.
 
 **Xuất bản.** Xuất bản là chép pack vào thư mục publish và cập nhật một file chỉ mục. File chỉ mục nối mỗi biến thể với các pack đã xuất bản của nó. Một biến thể có thể có nhiều pack: từ nhiều trace, hoặc với các outcome khác nhau. Một pack trong số đó được đánh dấu là mặc định; màn hình Scenario hiện pack mặc định, và người xem chọn được pack khác. Bố cục của thư mục publish nằm ở mục B.7.4.
+
+**Xuất bản bằng CLI.** Trước khi có Studio, lệnh `psim publish` làm việc này, theo ADR-PSIM-014, điểm U-6. Bốn luật đi kèm:
+
+- Lệnh nhận tên người chuẩn bị và người duyệt. Mỗi binding ở bốn dòng yếu của Bảng C8-2, và binding `typed_first`, phải được nêu tên để xác nhận.
+- Lệnh từ chối bản build có đuôi `-dirty`, vì nội dung của nó còn đổi được.
+- Lệnh ghi file của pack trước, rồi `index.json`, rồi `current.json`. Một lần chạy bị dừng thì chạy lại cùng lệnh để đi tiếp.
+- `pack.json` giữ trạng thái `approved` của lúc đóng pack. Trạng thái hiện tại nằm ở catalog và ở `index.json`.
+
+Bốn luật này giữ cho link không bao giờ trỏ tới một pack chưa đủ file.
 
 Cách tổ chức này phục vụ X-9. Kết cục lỗi của một biến thể là một pack khác của cùng biến thể đó, với outcome là `failure` hoặc `timeout`. Người xem chuyển giữa "luồng thành công" và "bị từ chối với cause 15" bằng cách chọn pack.
 

@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Phát hiện procedure và biến thể |
-| Version | 1.14 |
+| Version | 1.15 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -45,6 +45,7 @@
 | 1.12 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-008 | Platform Architect (Hoan) |
 | 1.13 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-013, T-1 | Platform Architect (Hoan) |
 | 1.14 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-013 | Platform Architect (Hoan) |
+| 1.15 | 2026-12-28 | Author Agent (Claude) | Mục C.7.2: `exclude` nhìn lùi một `window`; signature có phần chưa hỗ trợ thì dừng | ADR-PSIM-014 | Platform Architect (Hoan) |
 
 ---
 ## C.7 Phát hiện procedure và biến thể
@@ -167,6 +168,13 @@ Bộ máy xử lý timeline của một UE theo năm quy tắc:
 3. **Tiêu thụ không độc quyền.** Một message có thể thuộc nhiều ứng viên của các họ khác nhau. Ví dụ, UE Context Release Command thuộc họ `s1-release`, và cũng là bước cuối của họ `detach`. Việc chọn giữa các họ diễn ra khi đóng, ở mục C.7.4.
 4. **Bỏ qua message lạ.** Message không khớp điều kiện nào thì không ảnh hưởng tới ứng viên. Nó không làm hỏng việc so khớp. Deviation engine, ở chương C.11, mới là nơi xét các message nằm ngoài scenario.
 5. **Thứ tự lỏng.** Chỉ các ràng buộc `after` được kiểm. Hai message không có ràng buộc với nhau được phép đến theo thứ tự bất kỳ. Lý do: thứ tự giữa hai giao diện phụ thuộc đồng hồ của hai điểm bắt, theo giả định AS-08.
+
+Hai luật thêm theo ADR-PSIM-014, điểm U-3:
+
+- **`exclude` nhìn lùi.** Message của họ khác có thể tới trước message `start`. Vì vậy `exclude` được xét từ một `window` trước `start` cho tới message cuối của ứng viên.
+- **Không bỏ qua phần lạ.** Khi signature có một phần mà bộ máy chưa hỗ trợ, stage dừng và nêu tên phần đó. Ở R0, bộ máy chưa hỗ trợ `count`, `ue_state`, `without_prior`, `without_next`, `fallback`, `last` và signature ghép từ nhiều họ. R1 thêm chúng.
+
+Hai luật này giữ cho một biến thể không bị chọn sai mà không ai biết.
 
 Bộ máy xác định: cùng UE Timeline và cùng bộ signature cho cùng tập instance, với cùng mã. Số thứ tự được cấp theo `t_start`, rồi message key đầu tiên, rồi tên họ. Chi phí là tuyến tính theo số message, nhân với số ứng viên mở cùng lúc, là một số nhỏ.
 

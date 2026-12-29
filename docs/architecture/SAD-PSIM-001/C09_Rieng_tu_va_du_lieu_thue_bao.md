@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Riêng tư và dữ liệu thuê bao |
-| Version | 1.14 |
+| Version | 1.15 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -45,6 +45,7 @@
 | 1.12 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-008 | Platform Architect (Hoan) |
 | 1.13 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-013, T-1 | Platform Architect (Hoan) |
 | 1.14 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-013 | Platform Architect (Hoan) |
+| 1.15 | 2026-12-28 | Author Agent (Claude) | Mục C.9.3: ngoại lệ có hạn cho pack `raw` của trace lab | ADR-PSIM-014 | Platform Architect (Hoan) |
 
 ---
 ## C.9 Riêng tư và dữ liệu thuê bao
@@ -133,6 +134,8 @@ Bảng C9-3 so sánh hai chế độ. Cách đọc: mỗi dòng là một khía 
 | Đi tới AI qua MCP | Theo quy tắc của trace, ở mục C.9.5 | Không bao giờ; MCP luôn áp privacy filter |
 
 Theo Bảng C9-3, hai chế độ khác nhau cả ở nội dung lẫn ở đường đi. Một pack `raw` không bao giờ rời Evidence Store dưới dạng file tĩnh. Mục B.7.2 đã nêu đường phục vụ của nó.
+
+**Ngoại lệ có hạn.** Cho tới khi bộ lọc riêng tư của R1-13 có, pack của trace `lab` được ra static publish root với `privacy_profile: raw`, vì trace lab chỉ có SIM thử. Pack của trace `real` bị `psim publish` từ chối. Web chỉ mở pack `raw` khi nó là pack mặc định và biến thể không có pack `pseudonymized`. Anh đã chọn ngoại lệ này ngày 2026-12-28, theo ADR-PSIM-014, điểm U-7. Nó hết hiệu lực khi R1-13 xong.
 
 Cùng một instance có thể có hai pack, một ở mỗi chế độ. Pack `pseudonymized` cho mọi người; pack `raw` cho nhóm điều tra sự cố cần đối chiếu với hệ thống khác bằng IMSI thật.
 

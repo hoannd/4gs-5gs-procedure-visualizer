@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Tương quan UE |
-| Version | 1.14 |
+| Version | 1.15 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -45,6 +45,7 @@
 | 1.12 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-008 | Platform Architect (Hoan) |
 | 1.13 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-013, T-1 | Platform Architect (Hoan) |
 | 1.14 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-013 | Platform Architect (Hoan) |
+| 1.15 | 2026-12-28 | Author Agent (Claude) | Mục C.6.2: hai luật nằm trong mã; mục C.6.3: phạm vi của R0 | ADR-PSIM-014 | Platform Architect (Hoan) |
 
 ---
 ## C.6 Tương quan UE xuyên giao diện
@@ -119,6 +120,8 @@ Bảng C6-3 liệt kê năm loại luật. Cách đọc: cột "Độ mạnh" ch
 | Cùng giá trị qua hai giao diện | Một định danh user plane xuất hiện ở hai giao thức, với cùng giá trị và cùng phạm vi | TEID của S1-U trong S1AP bằng TEID trong Modify Bearer Request | Mạnh |
 | Kề nhau về thời gian | Hai message không có định danh chung, nhưng theo procedure thì message sau là hệ quả của message trước | Một truy vấn tới NRF nằm giữa request và response của một UE | Yếu |
 
+Hai loại đầu nằm trong mã của stage Correlate, không nằm ở `content/`. Chúng chỉ dùng cấu trúc chung của Message Record, là message lồng nhau và `txn` với hai đầu đảo chiều, nên không cần tên giao thức nào. Ba loại sau là dữ liệu khai báo. Điều này theo ADR-PSIM-014, điểm U-2.
+
 Theo Bảng C6-3, bốn loại đầu dựa trên giá trị, và một loại dựa trên thời gian. Loại thứ năm chỉ được dùng khi không có căn cứ nào khác, và liên kết của nó được đánh dấu riêng.
 
 Ví dụ dưới đây là ba luật ở dạng khai báo, theo lược đồ ở mục Z.2.7. Luật đầu nối S1AP với GTPv2-C qua TEID của S1-U. Luật thứ hai nêu khi nào một định danh hết hiệu lực.
@@ -175,6 +178,8 @@ flowchart LR
 Theo Hình C6-1, có nhiều đường nối hai định danh bất kỳ. Ví dụ, cặp ID của S1AP nối với phiên GTP qua IMSI, và cũng qua TEID của S1-U. Sự dư thừa này có ích: khi NAS bị mã hoá và không thấy GUTI, đường qua TEID vẫn còn.
 
 ### C.6.3 Thuật toán identity graph theo thời gian
+
+**Phạm vi của R0.** Đồ thị đầy đủ có từ R1. Ở R0, S5 chỉ nhận trace có một thuê bao. Các luật ở `content/adapters/correlation/` lúc này chỉ cho biết định danh nào là của thuê bao. Nếu S5 thấy hai thuê bao, nó dừng và báo lỗi, không ghép đại. Điều này theo ADR-PSIM-014, điểm U-1.
 
 Mục này nêu cách dựng đồ thị. Điểm khác với một đồ thị thường là thời gian: một định danh chỉ thuộc về một UE trong một khoảng, và sau đó có thể thuộc về UE khác.
 

@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Bảo mật và kiểm soát truy cập |
-| Version | 1.14 |
+| Version | 1.15 |
 | Status | Approved |
 | Date | 2026-12-28 |
 | Classification | Internal |
@@ -45,6 +45,7 @@
 | 1.12 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-008 | Platform Architect (Hoan) |
 | 1.13 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-013, T-1 | Platform Architect (Hoan) |
 | 1.14 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-013 | Platform Architect (Hoan) |
+| 1.15 | 2026-12-28 | Author Agent (Claude) | Đoạn về pack `raw`: dẫn tới ngoại lệ ở mục C.9.3 | ADR-PSIM-014 | Platform Architect (Hoan) |
 
 ---
 ## G.1 Bảo mật và kiểm soát truy cập
@@ -275,7 +276,7 @@ Theo Bảng G1-5, tôi đề xuất phương án 1 cho R0 đến R2, với ba đ
 
 Một lưu ý về việc xoá: trên ổ thể rắn và trên một số hệ thống file, ghi đè không bảo đảm dữ liệu cũ biến mất. Việc xoá của PSIM vì vậy dựa vào mã hoá. Key của trace bị xoá khỏi Key Store; bí mật sinh bí danh của trace cũng bị xoá, nên các pack `pseudonymized` còn lại không nối được về định danh thật nữa.
 
-**Pack `raw`.** Chúng không bao giờ nằm dưới static root, không vào gói mang đi, và chỉ được phục vụ qua API sau khi kiểm quyền, với chỉ dẫn không cho trình duyệt lưu lại, theo mục B.7.2.
+**Pack `raw`.** Chúng không bao giờ nằm dưới static root, không vào gói mang đi, và chỉ được phục vụ qua API sau khi kiểm quyền, với chỉ dẫn không cho trình duyệt lưu lại, theo mục B.7.2. Một ngoại lệ có hạn cho pack của trace lab nằm ở mục C.9.3.
 
 **Hạn giữ.** Cơ chế hạn giữ có sẵn cho trace, key, pack, và audit log. Các giá trị cụ thể là quyết định của Anh, theo quy định áp dụng cho tổ chức; mục G.5.4 liệt kê chúng như việc cần Anh cung cấp.
 
