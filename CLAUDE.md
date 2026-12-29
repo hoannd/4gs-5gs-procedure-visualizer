@@ -32,6 +32,7 @@ Tên và quy ước mã: docs/standards/, file NC-PSIM-001. Chỗ không theo qu
 - `uv run psim --help`: chín lệnh stage.
 - `uv run psim audit verify`: đi dọc chuỗi hash của audit log, báo dòng bị sửa. Use case hỏi quyền và ghi audit qua `AccessGuard` ở `psim_core/policy/` (ADR-PSIM-026).
 - `make lab-evidence APPROVED_BY=<tên>`: chạy chín stage trên hai trace lab, xuất bản pack vào `.data/lab/publish/`. Lần sau dùng `LAB_DATA_DIR=<thư mục mới>`. Xem: `make web-preview WEB_CONTENT=content WEB_DATA_DIR=.data/lab`.
+- `make accuracy`: so S1 đến S7 với `labels.yaml` của các trace golden, cần image như trên. `ARGS="--require detection"` làm lệnh trượt khi chưa đạt mức; `RESULTS=<thư mục>` chỉ so kết quả có sẵn.
 - `make e2e-viewer`: Playwright trên web ở chế độ static, với hai pack của `make lab-evidence`.
 - Chạy một test: `uv run pytest <đường dẫn>::<tên test>`.
 

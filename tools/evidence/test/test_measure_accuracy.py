@@ -1,0 +1,249 @@
+import json
+import shutil
+import subprocess
+from collections.abc import Callable
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
+
+import pytest
+from ruamel.yaml import YAML
+
+import measure_accuracy
+from accuracy_labels import LabelsError, read_labels
+from accuracy_metrics import Accuracy, Result
+
+ROOT = Path(__file__).resolve().parents[3]
+GOLDEN = ROOT / "test/golden"
+SCHEMA = GOLDEN / "schemas/labels-1.json"
+EXAMPLE = Path(__file__).parent / "accuracy-example"
+# Table 2 of accuracy-example/README.md, calculated by hand.
+BY_HAND = {
+    "merged UE Contexts": (1, 4, "MISSED"),
+    "split UEs": (1, 4, "MISSED"),
+    "messages with a weak link": (2, 21, "report"),
+    "messages of a UE without it": (1, 21, "report"),
+    "messages of a node in a UE": (1, 2, "report"),
+    "coverage, P1": (4, 5, "MISSED"),
+    "precision": (4, 5, "MISSED"),
+    "right variant": (3, 4, "MISSED"),
+    "right outcome": (3, 4, "MISSED"),
+    "sure and right variant": (2, 3, "MISSED"),
+    "right message, anchor": (2, 2, "ok"),
+    "right message, typed": (1, 2, "MISSED"),
+    "steps with a binding": (4, 5, "MISSED"),
+}
+
+type Edit = Callable[[dict[str, Any]], object]
+
+
+@pytest.fixture
+def results(tmp_path: Path) -> Path:
+    return shutil.copytree(EXAMPLE, tmp_path / "results")
+
+
+def _run(results: Path, *options: str) -> int:
+    return measure_accuracy.run(
+        [f"--golden={GOLDEN}", f"--results={results}", *options]
+    )
+
+
+def _measure(directory: Path) -> Accuracy:
+    accuracy = Accuracy()
+    accuracy.add(
+        "small-set",
+        read_labels(directory / "labels.yaml", SCHEMA),
+        Result.from_document(
+            json.loads((directory / "result.json").read_text())
+        ),
+    )
+    return accuracy
+
+
+def _edit_labels(results: Path, edit: Edit) -> Path:
+    path = results / "small-set/labels.yaml"
+    document = YAML(typ="safe").load(path.read_text())
+    edit(document)
+    path.write_text(json.dumps(document))
+    return path
+
+
+def test_given_small_set_when_measured_then_numbers_are_those_by_hand() -> None:
+    accuracy = _measure(EXAMPLE / "small-set")
+
+    assert {
+        item.name: (item.count, item.total, item.state)
+        for item in accuracy.measure()
+    } == BY_HAND
+    assert accuracy.confusion["4g/1a", "4g/1c"] == 1
+    assert accuracy.confusion.total() == 4
+
+
+def test_given_small_set_when_run_then_report_has_counts_and_wrong_cases(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert _run(EXAMPLE) == 0
+
+    report = capsys.readouterr().out
+    (row,) = (line for line in report.splitlines() if "split UEs" in line)
+    assert " ".join(row.split()) == (
+        "correlation split UEs 1/4 25.0 % < 5 % MISSED"
+    )
+    assert "small-set: DRAFT, not blind" in report
+    for mistake in (
+        "c1 merges ue1, ue2",
+        "ue3 is split into c2, c3",
+        "p2 is 4g/1a, found as 4g/1c",
+        "p5, 4g/2a, is not found",
+        "i5, 4g/3b, is not a real procedure",
+        "p4 ends with success, found as timeout",
+        "p1, step main/s4, has the wrong message 11.0 by typed",
+        "p1, step main/s8, has no binding",
+        "53.0 of ue4 has no UE Context",
+        "5.0 is in c4, but has no UE",
+    ):
+        assert f"small-set: {mistake}" in report
+
+
+def test_given_missed_target_when_group_is_required_then_fails() -> None:
+    assert _run(EXAMPLE, "--require=binding") == 1
+
+
+def test_given_correct_result_when_required_then_passes(results: Path) -> None:
+    path = results / "small-set/result.json"
+    document = json.loads(path.read_text())
+    contexts = {"1": "c1", "2": "c2", "3": "c3", "4": "c4", "5": "c4"}
+    document["contexts"] = {
+        name: contexts[name[0]] if len(name) == 4 else None
+        for name in document["contexts"]
+    }
+    path.write_text(json.dumps(document))
+
+    assert _run(results, "--require=correlation") == 0
+
+
+def test_given_two_traces_when_measured_then_counts_are_added(
+    results: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    shutil.copytree(results / "small-set", results / "other-set")
+
+    assert _run(results) == 0
+
+    assert "8/10" in capsys.readouterr().out
+
+
+def test_given_message_outside_index_when_measured_then_missed(
+    results: Path,
+) -> None:
+    _edit_labels(results, lambda d: d["ues"]["ue2"].append(99))
+
+    accuracy = _measure(results / "small-set")
+
+    (missed,) = (
+        item
+        for item in accuracy.measure()
+        if item.name == "messages of a UE without it"
+    )
+    assert (missed.count, missed.total) == (2, 22)
+    assert "small-set: 99 of ue2 is not in the Message Index" in (
+        accuracy.mistakes
+    )
+
+
+@pytest.mark.parametrize(
+    ("edit", "message"),
+    [
+        (lambda d: d["ues"]["ue2"].append(10), "ue1 and ue2 have a message"),
+        (lambda d: d["ues"]["ue2"].append("10.0"), "a message in common"),
+        (lambda d: d["procedures"][1].update(ue="ue9"), "no known UE"),
+        (lambda d: d["procedures"][1].update(end=19), "before it starts"),
+        (lambda d: d["procedures"][1].update(id="p1"), "the same id"),
+        (lambda d: d.update(status="confirmed"), "confirmed_by"),
+        (lambda d: d.pop("blind"), "'blind' is a required property"),
+        # YAML reads 669.2 without quotes as a number.
+        (lambda d: d["ues"]["ue2"].append(669.2), "669.2"),
+    ],
+)
+def test_given_wrong_labels_when_read_then_refused(
+    results: Path, edit: Edit, message: str
+) -> None:
+    path = _edit_labels(results, edit)
+
+    with pytest.raises(LabelsError, match=message):
+        read_labels(path, SCHEMA)
+
+
+def test_given_no_labels_when_run_then_fails(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert _run(tmp_path) == 1
+
+    assert "no labels.yaml" in capsys.readouterr().err
+
+
+def test_given_stage_that_fails_when_run_then_stops(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setattr(
+        subprocess,
+        "run",
+        lambda *_, **__: SimpleNamespace(stdout="", returncode=1),
+    )
+
+    code = measure_accuracy.run(
+        [
+            f"--golden={GOLDEN}",
+            f"--data-dir={tmp_path}",
+            "--content-rev=c0ffee1",
+        ]
+    )
+
+    assert code == 1
+    assert "psim database failed" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "directory", sorted(p.parent for p in GOLDEN.rglob("labels.yaml")), ids=str
+)
+def test_given_golden_labels_when_read_then_steps_are_those_of_the_checklist(
+    directory: Path,
+) -> None:
+    labels = read_labels(directory / "labels.yaml", SCHEMA)
+    checklist = YAML(typ="safe").load(
+        (directory / "checklist.yaml").read_text()
+    )["procedure"]
+    frames: dict[str, set[int]] = {}
+    for message in checklist["messages"]:
+        # The body of a message can be in a second frame, without a name.
+        frames.setdefault(f"main/{message['step']}", {message["frame"]})
+
+    (procedure,) = (
+        p for p in labels.procedures if p.variant == checklist["variant"]
+    )
+    assert {
+        step: set(named.frames) for step, named in procedure.steps.items()
+    } == frames
+
+
+def test_given_coverage_when_read_then_53_variants_with_their_labels() -> None:
+    rows = {
+        cells[0]: cells
+        for line in (GOLDEN / "COVERAGE.md").read_text().splitlines()
+        if line.startswith(("| 4g/", "| 5g/"))
+        for cells in [[cell.strip() for cell in line.strip("|").split("|")]]
+    }
+    labelled = {
+        key: cells[4]
+        for key, cells in rows.items()
+        if cells[4] in {"Nháp", "Đã xác nhận"}
+    }
+
+    assert len(rows) == 53
+    assert labelled == {
+        path.parent.relative_to(GOLDEN / "lab").as_posix(): (
+            "Đã xác nhận" if read_labels(path, SCHEMA).is_confirmed else "Nháp"
+        )
+        for path in GOLDEN.glob("lab/*/*/labels.yaml")
+    }
