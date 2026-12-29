@@ -272,7 +272,7 @@ def check_directory(
     variants = [item["variant"] for item in procedures]
     findings = check_handover(directory, handover, variants)
     # Each UE of the sheet has a procedure, and no other UE has one.
-    named = {item.get("ue") for item in procedures} - {None}
+    named = {item["ue"] for item in procedures if "ue" in item}
     listed = {item["name"] for item in handover.get("subscribers", [])}
     if named or listed:
         findings.append(
