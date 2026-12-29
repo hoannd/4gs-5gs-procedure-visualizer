@@ -3,12 +3,12 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-033 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-30 |
 | Work package | R1-06c (`PSIM-204`), thêm theo điểm N-3 của ADR-PSIM-031 |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả bốn điểm ngày 2026-12-30 |
 | Bản vá của SAD | Chưa làm; văn bản ở Mục 6 |
 | Nguồn | SAD-PSIM-001 bản 1.19, mục C.3.2 và C.4.2; ADR-PSIM-025; ADR-PSIM-031, Mục 3 |
 
@@ -33,11 +33,11 @@ flowchart TD
 
 Theo Hình 1, căn cứ của việc mở một message vẫn là Security Mode Command. Định danh tạm chỉ cho biết message thuộc UE nào.
 
-## 2. Đề xuất
+## 2. Quyết định đã duyệt
 
-Bảng 1 nêu bốn điểm chờ duyệt. Cách đọc: cột "Mã đang làm" là đề xuất; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu bốn điểm. Cách đọc: cột "Mã đang làm" là điều đã duyệt; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Bốn điểm chờ duyệt**
+**Bảng 1 - Bốn điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
