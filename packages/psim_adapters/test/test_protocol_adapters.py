@@ -50,8 +50,6 @@ def test_given_registers_of_sad_when_compared_then_names_are_known() -> None:
     assert known - names == {
         # This message has no code, so the register names it only in its text.
         "nas-eps.ServiceRequest",
-        # ADR-PSIM-025 adds this name. Table Z3-3 gets it in SAD 1.20.
-        "nas-eps.EMMInformation",
     }
 
 

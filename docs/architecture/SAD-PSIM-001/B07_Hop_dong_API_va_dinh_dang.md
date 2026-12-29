@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Hợp đồng API và định dạng |
-| Version | 1.19 |
+| Version | 1.20 |
 | Status | Approved |
-| Date | 2026-12-29 |
+| Date | 2026-12-30 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -50,6 +50,7 @@
 | 1.17 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-001 | Platform Architect (Hoan) |
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
+| 1.20 | 2026-12-30 | Author Agent (Claude) | Bảng B7-3: `clock_offsets_ns` khi tải trace | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 
 ---
 ## B.7 Hợp đồng API và định dạng trao đổi
@@ -151,7 +152,7 @@ Bảng B7-3 liệt kê các nhóm endpoint. Cách đọc: đường dẫn tính 
 
 | Nhóm | Endpoint chính | Vai | Ghi chú |
 |---|---|---|---|
-| Tải trace | `POST /uploads`, `PATCH /uploads/{id}`, `GET /uploads/{id}`, `POST /traces` | TC | Tải theo từng phần, tiếp tục được sau khi đứt; `POST /traces` gộp các file đã tải và chạy S1, rồi S2 |
+| Tải trace | `POST /uploads`, `PATCH /uploads/{id}`, `GET /uploads/{id}`, `POST /traces` | TC | Tải theo từng phần, tiếp tục được sau khi đứt; `POST /traces` gộp các file đã tải và chạy S1, rồi S2; `clock_offsets_ns` là trường tuỳ chọn, khai độ lệch đồng hồ của từng điểm bắt |
 | Trace | `GET /traces`, `GET /traces/{id}`, `DELETE /traces/{id}` | TC | Xoá là chuyển sang `purged`, theo Hình C1-2 |
 | Topology | `GET` và `PUT /traces/{id}/topology` | TC | Bản nháp do S1 gợi ý, theo Bảng C2-2 |
 | Key | `POST /keys`, `GET /keys`, `DELETE /keys/{id}` | TC | `GET` không bao giờ trả giá trị key |

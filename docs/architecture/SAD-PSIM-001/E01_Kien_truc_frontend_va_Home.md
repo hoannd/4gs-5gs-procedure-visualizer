@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Kiến trúc frontend và Home |
-| Version | 1.19 |
+| Version | 1.20 |
 | Status | Approved |
-| Date | 2026-12-29 |
+| Date | 2026-12-30 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -50,6 +50,7 @@
 | 1.17 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-001 | Platform Architect (Hoan) |
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Mục E.2.3: cách diễn chặng nối | K-07, K-09, K-10 | Platform Architect (Hoan) |
+| 1.20 | 2026-12-30 | Author Agent (Claude) | Bảng E1-1: lúc tải popup; mục E.1.4: lúc tải trước; Bảng E1-5: tiêu điểm khi dùng bàn phím | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 
 ---
 ## E.1 Kiến trúc frontend
@@ -120,7 +121,7 @@ Bảng E1-1 nêu trách nhiệm của từng module. Cách đọc: cột "Tải 
 | `app` | Bảng route; khung trang; chọn chế độ static hay online; đăng nhập | Luôn |
 | `home` | Bản đồ, hotspot, bảng của case, chế độ đi theo story | Mở Home |
 | `scenario` | Màn hình Scenario: thanh công cụ, diagram, dải before và after | Mở một biến thể |
-| `popup` | Ba tab của một message | Bấm một bước lần đầu |
+| `popup` | Ba tab của một message | Ngay sau khi diagram hiện, để lần mở đầu tiên không phải chờ |
 | `studio` | Tải trace, key, chọn instance, binding editor, review | Vào `/studio/`, sau khi đăng nhập |
 | `live` | Timeline trực tiếp | Vào `/live/` |
 | `render` | Từ dữ liệu của một màn hình ra toạ độ của từng phần tử; không dùng React và không chạm DOM | Cùng `scenario` |
@@ -240,7 +241,7 @@ Bảng E1-4 nêu ngân sách. Cách đọc: mọi con số là mục tiêu đề
 
 Theo Bảng E1-4, mục tiêu khó nhất là popup. Ba kỹ thuật phục vụ nó:
 
-- **Tải trước.** Khi con trỏ dừng trên một bước, hoặc khi bước được chọn bằng bàn phím, lớp `data` tải trước message detail và Spec Entry của bước đó. Khi người xem bấm, dữ liệu thường đã có.
+- **Tải trước.** Khi con trỏ dừng trên một bước 100 mili giây, hoặc khi bước nhận tiêu điểm, ứng dụng tải trước message detail và Spec Entry của bước đó. Con trỏ chỉ lướt qua thì không tải. Khi người xem bấm, dữ liệu thường đã có.
 - **File nhỏ.** Message detail chỉ chứa một PDU, theo mục C.4.4, không chứa cả frame với mọi tầng. Proxy phục vụ bản nén sẵn.
 - **Vẽ dần.** Popup hiện khung và thông tin frame ngay; cây IE và hex được điền khi dữ liệu về. Cây mở sẵn các tầng đầu theo mục E.4.2; các tầng còn gập chỉ được vẽ khi mở.
 
@@ -259,7 +260,7 @@ Một sequence diagram là hình vẽ, và hình vẽ khó tiếp cận với ng
 | Nhu cầu | Biện pháp |
 |---|---|
 | Đọc diagram bằng trình đọc màn hình | Mỗi màn hình có một dạng danh sách song song với hình vẽ: các bước theo thứ tự, mỗi bước là một câu có đủ số bước, hai đầu, tên message và trạng thái binding. Người xem chuyển được giữa hình và danh sách |
-| Điều hướng bằng bàn phím | Phím mũi tên đi qua các bước; Enter mở popup; Escape đóng; Tab đi qua thanh công cụ. Bước đang chọn có viền rõ |
+| Điều hướng bằng bàn phím | Phím mũi tên đi qua các bước, và tiêu điểm ở lại bước đang chọn; Enter đưa tiêu điểm vào popup; Escape đóng; Tab đi qua thanh công cụ. Bước đang chọn có viền rõ |
 | Không dựa riêng vào màu | Trạng thái binding có nét vẽ và biểu tượng riêng, theo Bảng C8-3. Trạng thái của UE có hình dạng và nhãn, theo Bảng D2-4 |
 | Tương phản | Màu chữ và nền đạt tỉ lệ tương phản của mức AA ở cả hai theme |
 | Hộp thoại | Popup là một hộp thoại đúng chuẩn, và luôn trả tiêu điểm về bước khi đóng. Trên cửa sổ hẹp hơn 60 rem, nó phủ trang và giữ tiêu điểm bên trong. Trên cửa sổ rộng hơn, nó đứng cạnh diagram và không giữ tiêu điểm, để người xem chọn được bước khác |

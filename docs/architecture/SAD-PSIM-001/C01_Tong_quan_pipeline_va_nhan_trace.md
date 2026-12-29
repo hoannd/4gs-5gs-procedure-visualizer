@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Pipeline, Decode Manifest, nhận trace |
-| Version | 1.19 |
+| Version | 1.20 |
 | Status | Approved |
-| Date | 2026-12-29 |
+| Date | 2026-12-30 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -50,6 +50,7 @@
 | 1.17 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-001 | Platform Architect (Hoan) |
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
+| 1.20 | 2026-12-30 | Author Agent (Claude) | Mục C.2.2: cách ước lượng lệch đồng hồ, luật cho mảnh IP; Bảng C1-2: khoá của S3 | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 
 ---
 ## C.1 Tổng quan pipeline và Decode Manifest
@@ -133,7 +134,7 @@ Mỗi stage có một khoá cache, tính bằng hash của mọi thứ ảnh hư
 |---|---|---|
 | S1 | Nội dung các file tải lên; độ lệch đồng hồ đã chỉnh; luật lọc user plane; thứ tự gộp | Khi dãy gói đổi: thành trace khác, với `trace_id` khác |
 | S2 | `trace_id`; bản Wireshark; key log đã khai; hash của `probe.yaml`; `engine_rev` của Probe | Chạy lại Probe; chưa sinh manifest |
-| S3 | `trace_id`; danh sách `key_id`; thuật toán khai bằng tay; phiên bản `nas-decipher` | Sinh Decode Manifest mới và trace dẫn xuất mới |
+| S3 | `trace_id`; danh sách `key_id`; thuật toán khai bằng tay; phiên bản `nas-decipher`; `engine_rev` | Sinh Decode Manifest mới và trace dẫn xuất mới |
 | S4 | `manifest_id`, đã gồm bản Wireshark, profile, key, `adapter_rev` và `topology_rev` | Sinh Message Index mới dưới manifest mới |
 | S5 | `correlation_rev`: `manifest_id`, `link_rules_rev`, liên kết bằng tay | Sinh UE Context mới; lần cũ còn nguyên |
 | S6 | `detection_rev`: `correlation_rev`, `signature_rev`, các ngưỡng được ghi đè | Sinh Procedure Instance mới; lần cũ còn nguyên |
@@ -369,9 +370,13 @@ flowchart TD
 
 Theo Hình C2-1, thứ tự các bước là cố định, vì mỗi bước làm đổi dãy gói và do đó đổi `trace_id`. Bốn điểm cần giải thích.
 
-**Lệch đồng hồ.** Hai điểm bắt hiếm khi có đồng hồ trùng nhau. Nếu không chỉnh, một response có thể đứng trước request của nó sau khi gộp. Stage ước lượng độ lệch bằng các gói xuất hiện ở cả hai điểm: cùng địa chỉ, cùng `ip.id`, cùng số thứ tự của giao thức truyền tải. Độ lệch của một điểm bắt là trung vị của các hiệu thời gian. Giả định AS-08 coi độ lệch là hằng số trong một trace. Khi không có gói chung, Trace Custodian nhập độ lệch bằng tay, hoặc chấp nhận thứ tự theo timestamp gốc.
+**Lệch đồng hồ.** Hai điểm bắt hiếm khi có đồng hồ trùng nhau. Nếu không chỉnh, một response có thể đứng trước request của nó sau khi gộp. Stage ước lượng độ lệch bằng các gói xuất hiện ở cả hai điểm: cùng địa chỉ, cùng `ip.id`, cùng số thứ tự của giao thức truyền tải. UDP không có số thứ tự, nên với UDP, stage dùng mã giao dịch của GTPv2-C và PFCP, đọc từ trường `txn` của adapter. Chỉ gói có đúng một lần ở mỗi điểm được dùng. Độ lệch thuộc về một điểm bắt, tính bằng nano giây; số dương nghĩa là đồng hồ chạy nhanh, và stage trừ số đó khỏi thời gian của mỗi gói. Giá trị ước lượng là trung vị của các hiệu thời gian; khi số gói là số chẵn, stage lấy trung vị thấp. Mốc là điểm bắt có tên đứng đầu theo thứ tự gộp, hoặc là các điểm mà Trace Custodian đã khai độ lệch. Hai điểm không có gói chung vẫn nối được qua điểm thứ ba. Giả định AS-08 coi độ lệch là hằng số trong một trace.
+
+**Khi không ước lượng được.** Stage không dừng. Nó giữ thời gian gốc và ghi nguồn `unknown` vào `ingest-report.json`. Trace Custodian nhập độ lệch bằng tay, qua `--clock-offset` của CLI, tính bằng giây, hoặc `clock_offsets_ns` của API. Giá trị khai luôn thắng giá trị ước lượng. Stage từ chối tên điểm bắt không có file và độ lệch trên 100 ngày. Các điểm này được chốt ở ADR-PSIM-024, điểm N-1 đến N-6.
 
 **Lọc user plane.** Gói G-PDU của GTP-U chiếm phần lớn dung lượng và không mang signalling. Stage bỏ các gói này trước khi gộp, và giữ lại End Marker, vì End Marker là một bước của các màn hình handover. Việc lọc làm trace nhỏ đi nhiều lần và giảm dữ liệu cá nhân phải lưu. Luật lọc là một phần của khoá cache ở Bảng C1-2. File gốc chưa lọc vẫn nằm trong thư mục `original/`.
+
+Gói bị chia mảnh IP cần thêm một luật, vì chỉ mảnh đầu có header GTP-U. Bộ lọc chạy khi tshark không ghép mảnh, nên nó bỏ mảnh đầu của G-PDU. Sau đó stage bỏ mọi mảnh IPv4 hoặc IPv6 không nối liền được với một mảnh đầu đã giữ. Hệ quả: khi mảnh đầu của một gói signalling bị mất lúc bắt, các mảnh còn lại của gói đó cũng bị bỏ. Luật này được chốt ở ADR-PSIM-024, điểm N-7.
 
 **Gói trùng.** Cùng một gói có thể được bắt ở hai điểm, ví dụ ở cả MME và S-GW cho giao diện S11. Stage không xoá gói trùng khỏi file, vì `editcap -d` so cả frame, mà hai bản bắt ở hai điểm thường khác nhau ở header lớp 2. Thay vào đó, Index pass đánh dấu bản trùng trong Message Index bằng trường `dup_of`. Cách đánh dấu nằm ở mục C.5.1.
 
