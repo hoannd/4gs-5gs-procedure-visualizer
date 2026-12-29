@@ -29,7 +29,7 @@
    "name": "Frame",
    "kind": "frame",
    "length": 134,
-   "bytes": "ZpipB/syVv5BX5YgCABFAgB4ACJAAECEJVgKMgAeCjIABd0DlgxJsVaZAAAAAAADAFfhPpDcAAQAAgAAADwALkBDAAAEAAoAAgAEAFUAAgAEACYAGRh+ArMZvX4HfgBFCQAL8gDxEAIAQMAAABEAeUATUADxEAAAAAEAAPEQAAAB7t4AQAA="
+   "bytes": "ZpipB/syVv5BX5YgCABFAgB4ACJAAECEJVgKMgAeCjIABd0DlgxJsVaZAAAAAAADAFfhPpDcAAQAAgAAADwALkBDAAAEAAoAAgAEAFUAAgAEACYAGRh+AbMZvX4HfgBFCQAL8gDxEAIAQMAAABEAeUATUADxEAAAAAEAAPEQAAAB7t4AQAA="
   },
   {
    "id": 1,
@@ -44,6 +44,13 @@
   "length": 71
  },
  "carrier": [
+  {
+   "label": "Packet comments",
+   "field": "pkt_comment",
+   "kind": "proto",
+   "quality": "ok",
+   "spec_ie": null
+  },
   {
    "label": "Frame 1086: Packet, 134 bytes on wire (1072 bits), 134 bytes captured (1072 bits) on interface br-lab5g, id 0",
    "field": "frame",
@@ -349,7 +356,7 @@
                    "spec_ie": null,
                    "children": [
                     {
-                     "label": "NAS-PDU: 7e02b319bd7e077e004509000bf200f110020040c0000011",
+                     "label": "NAS-PDU: 7e01b319bd7e077e004509000bf200f110020040c0000011",
                      "field": "ngap.NAS_PDU",
                      "kind": "field",
                      "source": 0,
@@ -399,7 +406,7 @@
                            "spec_ie": null
                           },
                           {
-                           "label": ".... 0010 = Security header type: Integrity protected and ciphered (2)",
+                           "label": ".... 0001 = Security header type: Integrity protected (1)",
                            "field": "nas-5gs.security_header_type",
                            "kind": "field",
                            "source": 0,
@@ -431,14 +438,272 @@
                          ]
                         },
                         {
-                         "label": "Ciphered message",
+                         "label": "Plain NAS 5GS Message",
                          "field": null,
                          "kind": "field",
                          "source": 0,
                          "offset": 93,
                          "length": 17,
-                         "quality": "ciphered",
-                         "spec_ie": null
+                         "quality": "ok",
+                         "spec_ie": null,
+                         "children": [
+                          {
+                           "label": "Extended protocol discriminator: 5G mobility management messages (126)",
+                           "field": "nas-5gs.epd",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 93,
+                           "length": 1,
+                           "quality": "ok",
+                           "spec_ie": null
+                          },
+                          {
+                           "label": "0000 .... = Spare Half Octet: 0",
+                           "field": "nas-5gs.spare_half_octet",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 94,
+                           "length": 1,
+                           "quality": "ok",
+                           "spec_ie": null
+                          },
+                          {
+                           "label": ".... 0000 = Security header type: Plain NAS message, not security protected (0)",
+                           "field": "nas-5gs.security_header_type",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 94,
+                           "length": 1,
+                           "quality": "ok",
+                           "spec_ie": null
+                          },
+                          {
+                           "label": "Message type: Deregistration request (UE originating) (0x45)",
+                           "field": "nas-5gs.mm.message_type",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 95,
+                           "length": 1,
+                           "quality": "ok",
+                           "spec_ie": null
+                          },
+                          {
+                           "label": "De-registration type",
+                           "field": null,
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 96,
+                           "length": 1,
+                           "quality": "ok",
+                           "spec_ie": null,
+                           "children": [
+                            {
+                             "label": ".... 1... = Switch off: Switch off",
+                             "field": "nas-5gs.mm.switch_off",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 96,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".... .0.. = Re-registration required: re-registration not required",
+                             "field": "nas-5gs.mm.re_reg_req",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 96,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".... ..01 = Access type: 3GPP access (1)",
+                             "field": "nas-5gs.mm.acc_type",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 96,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            }
+                           ]
+                          },
+                          {
+                           "label": "NAS key set identifier",
+                           "field": null,
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 96,
+                           "length": 1,
+                           "quality": "ok",
+                           "spec_ie": null,
+                           "children": [
+                            {
+                             "label": "0... .... = Type of security context flag (TSC): Native security context (for KSIAMF)",
+                             "field": "nas-5gs.mm.tsc.h1",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 96,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".000 .... = NAS key set identifier: 0",
+                             "field": "nas-5gs.mm.nas_key_set_id.h1",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 96,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            }
+                           ]
+                          },
+                          {
+                           "label": "5GS mobile identity",
+                           "field": null,
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 97,
+                           "length": 13,
+                           "quality": "ok",
+                           "spec_ie": null,
+                           "children": [
+                            {
+                             "label": "Length: 11",
+                             "field": "gsm_a.len",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 97,
+                             "length": 2,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "1... .... = Spare: 1",
+                             "field": "nas-5gs.spare_b7",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 99,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".1.. .... = Spare: 1",
+                             "field": "nas-5gs.spare_b6",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 99,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "..1. .... = Spare: 1",
+                             "field": "nas-5gs.spare_b5",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 99,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "...1 .... = Spare: 1",
+                             "field": "nas-5gs.spare_b4",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 99,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".... 0... = Spare: 0",
+                             "field": "nas-5gs.spare_b3",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 99,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".... .010 = Type of identity: 5G-GUTI (2)",
+                             "field": "nas-5gs.mm.type_id",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 99,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "Mobile Country Code (MCC): Test network (001)",
+                             "field": "e212.guami.mcc",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 100,
+                             "length": 2,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "Mobile Network Code (MNC): Test network (01)",
+                             "field": "e212.guami.mnc",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 101,
+                             "length": 2,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "AMF Region ID: 2",
+                             "field": "nas-5gs.amf_region_id",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 103,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "0000 0000 01.. .... = AMF Set ID: 1",
+                             "field": "nas-5gs.amf_set_id",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 104,
+                             "length": 2,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "..00 0000 = AMF Pointer: 0",
+                             "field": "nas-5gs.amf_pointer",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 105,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "5G-TMSI: 3221225489 (0xc0000011)",
+                             "field": "nas-5gs.5g_tmsi",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 106,
+                             "length": 4,
+                             "quality": "ok",
+                             "spec_ie": null
+                            }
+                           ]
+                          }
+                         ]
                         }
                        ]
                       }

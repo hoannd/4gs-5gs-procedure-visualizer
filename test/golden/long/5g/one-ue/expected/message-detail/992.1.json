@@ -11,15 +11,15 @@
  },
  "summary": {
   "protocol": "nas-5gs",
-  "msg_type": "nas.ciphered",
-  "msg_name": "Ciphered NAS message",
+  "msg_type": "nas-5gs.RegistrationAccept",
+  "msg_name": "Registration Accept",
   "interface": "N1",
   "src_node": "AMF",
   "dst_node": "ue",
   "src": "10.50.0.5:38412",
   "dst": "10.50.0.30:56579"
  },
- "cipher_state": "ciphered",
+ "cipher_state": "plain",
  "cipher_note": null,
  "decode_quality": "full",
  "flags": [],
@@ -29,7 +29,7 @@
    "name": "Frame",
    "kind": "frame",
    "length": 238,
-   "bytes": "Vv5BX5YgZpipB/syCABFAgDgXX1AAECEx5QKMgAFCjIAHpYM3QMRduNQAAAAAAMAABDhPpDVAAGgAAAAAAAAAwCtX2hS+gADAAAAAAA8AA4AgJgAAAgACgACAAMAVQACAAMAHAAHAADxEAIAQAAAAAQgAQAIAHcACRwADgAHAAOAAABeACBS0eZLKbKauFpv1U1e3ingJwmXBTdCcrpcmpkhek7NawAiQAhDcIFhJf//UQAmQDU0fgK9umr1BX4AQgEBdwAL8gDxEAIAQMAAABFUB0AA8RAAAAEVBAEBAQEhAgEAUAICAF4BbwAAAA=="
+   "bytes": "Vv5BX5YgZpipB/syCABFAgDgXX1AAECEx5QKMgAFCjIAHpYM3QMRduNQAAAAAAMAABDhPpDVAAGgAAAAAAAAAwCtX2hS+gADAAAAAAA8AA4AgJgAAAgACgACAAMAVQACAAMAHAAHAADxEAIAQAAAAAQgAQAIAHcACRwADgAHAAOAAABeACBS0eZLKbKauFpv1U1e3ingJwmXBTdCcrpcmpkhek7NawAiQAhDcIFhJf//UQAmQDU0fgG9umr1BX4AQgEBdwAL8gDxEAIAQMAAABFUB0AA8RAAAAEVBAEBAQEhAgEAUAICAF4BbwAAAA=="
   },
   {
    "id": 1,
@@ -80,6 +80,13 @@
   "length": 52
  },
  "carrier": [
+  {
+   "label": "Packet comments",
+   "field": "pkt_comment",
+   "kind": "proto",
+   "quality": "ok",
+   "spec_ie": null
+  },
   {
    "label": "Frame 992: Packet, 238 bytes on wire (1904 bits), 238 bytes captured (1904 bits) on interface br-lab5g, id 0",
    "field": "frame",
@@ -163,7 +170,7 @@
        "spec_ie": null
       },
       {
-       "label": ".... 0010 = Security header type: Integrity protected and ciphered (2)",
+       "label": ".... 0001 = Security header type: Integrity protected (1)",
        "field": "nas-5gs.security_header_type",
        "kind": "field",
        "source": 0,
@@ -195,14 +202,888 @@
      ]
     },
     {
-     "label": "Ciphered message",
+     "label": "Plain NAS 5GS Message",
      "field": null,
      "kind": "field",
      "source": 0,
      "offset": 190,
      "length": 45,
-     "quality": "ciphered",
-     "spec_ie": null
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Extended protocol discriminator: 5G mobility management messages (126)",
+       "field": "nas-5gs.epd",
+       "kind": "field",
+       "source": 0,
+       "offset": 190,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0000 .... = Spare Half Octet: 0",
+       "field": "nas-5gs.spare_half_octet",
+       "kind": "field",
+       "source": 0,
+       "offset": 191,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0000 = Security header type: Plain NAS message, not security protected (0)",
+       "field": "nas-5gs.security_header_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 191,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Message type: Registration accept (0x42)",
+       "field": "nas-5gs.mm.message_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 192,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "5GS registration result",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 193,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Length: 1",
+         "field": "gsm_a.len",
+         "kind": "field",
+         "source": 0,
+         "offset": 193,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".0.. .... = Disaster roaming registration result: No additional information",
+         "field": "nas-5gs.mm.reg_res.disaster_roaming_reg_res",
+         "kind": "field",
+         "source": 0,
+         "offset": 194,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..0. .... = Emergency registered: Not registered for emergency services",
+         "field": "nas-5gs.mm.reg_res.emergency_reg",
+         "kind": "field",
+         "source": 0,
+         "offset": 194,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...0 .... = NSSAA Performed: Network slice-specific authentication and authorization is not to be performed",
+         "field": "nas-5gs.mm.reg_res.nssaa_perf",
+         "kind": "field",
+         "source": 0,
+         "offset": 194,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = SMS over NAS: Not Allowed",
+         "field": "nas-5gs.mm.reg_res.sms_all",
+         "kind": "field",
+         "source": 0,
+         "offset": 194,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .001 = 5GS registration result: 3GPP access (1)",
+         "field": "nas-5gs.mm.reg_res.res",
+         "kind": "field",
+         "source": 0,
+         "offset": 194,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "5GS mobile identity - 5G-GUTI",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 195,
+       "length": 14,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Element ID: 0x77",
+         "field": "nas-5gs.mm.elem_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 195,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Length: 11",
+         "field": "gsm_a.len",
+         "kind": "field",
+         "source": 0,
+         "offset": 196,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "1... .... = Spare: 1",
+         "field": "nas-5gs.spare_b7",
+         "kind": "field",
+         "source": 0,
+         "offset": 198,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".1.. .... = Spare: 1",
+         "field": "nas-5gs.spare_b6",
+         "kind": "field",
+         "source": 0,
+         "offset": 198,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..1. .... = Spare: 1",
+         "field": "nas-5gs.spare_b5",
+         "kind": "field",
+         "source": 0,
+         "offset": 198,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...1 .... = Spare: 1",
+         "field": "nas-5gs.spare_b4",
+         "kind": "field",
+         "source": 0,
+         "offset": 198,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = Spare: 0",
+         "field": "nas-5gs.spare_b3",
+         "kind": "field",
+         "source": 0,
+         "offset": 198,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .010 = Type of identity: 5G-GUTI (2)",
+         "field": "nas-5gs.mm.type_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 198,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Mobile Country Code (MCC): Test network (001)",
+         "field": "e212.guami.mcc",
+         "kind": "field",
+         "source": 0,
+         "offset": 199,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Mobile Network Code (MNC): Test network (01)",
+         "field": "e212.guami.mnc",
+         "kind": "field",
+         "source": 0,
+         "offset": 200,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "AMF Region ID: 2",
+         "field": "nas-5gs.amf_region_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 202,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0000 0000 01.. .... = AMF Set ID: 1",
+         "field": "nas-5gs.amf_set_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 203,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..00 0000 = AMF Pointer: 0",
+         "field": "nas-5gs.amf_pointer",
+         "kind": "field",
+         "source": 0,
+         "offset": 204,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "5G-TMSI: 3221225489 (0xc0000011)",
+         "field": "nas-5gs.5g_tmsi",
+         "kind": "field",
+         "source": 0,
+         "offset": 205,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "5GS tracking area identity list",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 209,
+       "length": 9,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Element ID: 0x54",
+         "field": "nas-5gs.mm.elem_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 209,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Length: 7",
+         "field": "gsm_a.len",
+         "kind": "field",
+         "source": 0,
+         "offset": 210,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Partial tracking area list  1",
+         "field": null,
+         "kind": "field",
+         "source": 0,
+         "offset": 211,
+         "length": 7,
+         "quality": "ok",
+         "spec_ie": null,
+         "children": [
+          {
+           "label": ".10. .... = Type of list: list of TAIs belonging to different PLMNs (2)",
+           "field": "nas-5gs.mm.tal_t_li",
+           "kind": "field",
+           "source": 0,
+           "offset": 211,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "...0 0000 = Number of elements: 1 element (0)",
+           "field": "nas-5gs.mm.tal_num_e",
+           "kind": "field",
+           "source": 0,
+           "offset": 211,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "Mobile Country Code (MCC): Test network (001)",
+           "field": "e212.5gstai.mcc",
+           "kind": "field",
+           "source": 0,
+           "offset": 212,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "Mobile Network Code (MNC): Test network (01)",
+           "field": "e212.5gstai.mnc",
+           "kind": "field",
+           "source": 0,
+           "offset": 213,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "TAC: 1",
+           "field": "nas-5gs.tac",
+           "kind": "field",
+           "source": 0,
+           "offset": 215,
+           "length": 3,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "label": "NSSAI - Allowed NSSAI",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 218,
+       "length": 6,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Element ID: 0x15",
+         "field": "nas-5gs.mm.elem_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 218,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Length: 4",
+         "field": "gsm_a.len",
+         "kind": "field",
+         "source": 0,
+         "offset": 219,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "S-NSSAI 1",
+         "field": null,
+         "kind": "field",
+         "source": 0,
+         "offset": 220,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null,
+         "children": [
+          {
+           "label": "Length: 1",
+           "field": "nas-5gs.mm.length",
+           "kind": "field",
+           "source": 0,
+           "offset": 220,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "Slice/service type (SST): eMBB (1)",
+           "field": "nas-5gs.mm.sst",
+           "kind": "field",
+           "source": 0,
+           "offset": 221,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        },
+        {
+         "label": "S-NSSAI 2",
+         "field": null,
+         "kind": "field",
+         "source": 0,
+         "offset": 222,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null,
+         "children": [
+          {
+           "label": "Length: 1",
+           "field": "nas-5gs.mm.length",
+           "kind": "field",
+           "source": 0,
+           "offset": 222,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "Slice/service type (SST): eMBB (1)",
+           "field": "nas-5gs.mm.sst",
+           "kind": "field",
+           "source": 0,
+           "offset": 223,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "label": "5GS network feature support",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 224,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Element ID: 0x21",
+         "field": "nas-5gs.mm.elem_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 224,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Length: 2",
+         "field": "gsm_a.len",
+         "kind": "field",
+         "source": 0,
+         "offset": 225,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0... .... = MPS indicator (MPSI): Access identity 1 not valid in RPLMN or equivalent PLMN",
+         "field": "nas-5gs.nw_feat_sup.mpsi",
+         "kind": "field",
+         "source": 0,
+         "offset": 226,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".0.. .... = Interworking without N26 (IWK N26): Not supported",
+         "field": "nas-5gs.nw_feat_sup.iwk_n26",
+         "kind": "field",
+         "source": 0,
+         "offset": 226,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..00 .... = Emergency service fallback indicator (EMF): Emergency services fallback not supported (0)",
+         "field": "nas-5gs.nw_feat_sup.emf",
+         "kind": "field",
+         "source": 0,
+         "offset": 226,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 00.. = Emergency service support indicator (EMC): Emergency services not supported (0)",
+         "field": "nas-5gs.nw_feat_sup.emc",
+         "kind": "field",
+         "source": 0,
+         "offset": 226,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = IMS voice over PS session over non-3GPP access indicator (IMS-VoPS-N3GPP): Not supported",
+         "field": "nas-5gs.nw_feat_sup.vops_n3gpp",
+         "kind": "field",
+         "source": 0,
+         "offset": 226,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...1 = IMS voice over PS session indicator (IMS VoPS): Supported",
+         "field": "nas-5gs.nw_feat_sup.vops_3gpp",
+         "kind": "field",
+         "source": 0,
+         "offset": 226,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0... .... = User plane CIoT 5GS optimization (5G-UP CIoT): Not supported",
+         "field": "nas-5gs.nw_feat_sup.5g_ciot_up",
+         "kind": "field",
+         "source": 0,
+         "offset": 227,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".0.. .... = IP header compression for control plane CIoT 5GS optimization (5G-IPHC-CP CIoT): Not supported",
+         "field": "nas-5gs.nw_feat_sup.5g_iphc_cp_ciot",
+         "kind": "field",
+         "source": 0,
+         "offset": 227,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..0. .... = N3 data transfer (N3 data): Not supported",
+         "field": "nas-5gs.nw_feat_sup.n3_data",
+         "kind": "field",
+         "source": 0,
+         "offset": 227,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...0 .... = Control plane CIoT 5GS optimization (5G-CP CIoT): Not supported",
+         "field": "nas-5gs.nw_feat_sup.5g_cp_ciot",
+         "kind": "field",
+         "source": 0,
+         "offset": 227,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 00.. = Restriction on enhanced coverage (RestrictEC): WB-N1: Both CE mode A and CE mode B are not restricted / NB-N1: Use of enhanced coverage is not restricted (0)",
+         "field": "nas-5gs.nw_feat_sup.restrict_ec",
+         "kind": "field",
+         "source": 0,
+         "offset": 227,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = MCS indicator (MCSI): Access identity 2 not valid",
+         "field": "nas-5gs.nw_feat_sup.mcsi",
+         "kind": "field",
+         "source": 0,
+         "offset": 227,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = Emergency services over non-3GPP access (EMCN3): Not supported",
+         "field": "nas-5gs.nw_feat_sup.emcn3",
+         "kind": "field",
+         "source": 0,
+         "offset": 227,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "PDU session status",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 228,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Element ID: 0x50",
+         "field": "nas-5gs.mm.elem_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 228,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Length: 2",
+         "field": "gsm_a.len",
+         "kind": "field",
+         "source": 0,
+         "offset": 229,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0... .... = PSI(7): PDU SESSION INACTIVE",
+         "field": "nas-5gs.pdu_ses_sts_psi_7_b7",
+         "kind": "field",
+         "source": 0,
+         "offset": 230,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".0.. .... = PSI(6): PDU SESSION INACTIVE",
+         "field": "nas-5gs.pdu_ses_sts_psi_6_b6",
+         "kind": "field",
+         "source": 0,
+         "offset": 230,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..0. .... = PSI(5): PDU SESSION INACTIVE",
+         "field": "nas-5gs.pdu_ses_sts_psi_5_b5",
+         "kind": "field",
+         "source": 0,
+         "offset": 230,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...0 .... = PSI(4): PDU SESSION INACTIVE",
+         "field": "nas-5gs.pdu_ses_sts_psi_4_b4",
+         "kind": "field",
+         "source": 0,
+         "offset": 230,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = PSI(3): PDU SESSION INACTIVE",
+         "field": "nas-5gs.pdu_ses_sts_psi_3_b3",
+         "kind": "field",
+         "source": 0,
+         "offset": 230,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = PSI(2): PDU SESSION INACTIVE",
+         "field": "nas-5gs.pdu_ses_sts_psi_2_b2",
+         "kind": "field",
+         "source": 0,
+         "offset": 230,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..1. = PSI(1): Not PDU SESSION INACTIVE",
+         "field": "nas-5gs.pdu_ses_sts_psi_1_b1",
+         "kind": "field",
+         "source": 0,
+         "offset": 230,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = Spare: False",
+         "field": "nas-5gs.pdu_ses_sts_psi_0_b0",
+         "kind": "field",
+         "source": 0,
+         "offset": 230,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0... .... = PSI(15): PDU SESSION INACTIVE",
+         "field": "nas-5gs.pdu_ses_sts_psi_15_b7",
+         "kind": "field",
+         "source": 0,
+         "offset": 231,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".0.. .... = PSI(14): PDU SESSION INACTIVE",
+         "field": "nas-5gs.pdu_ses_sts_psi_14_b6",
+         "kind": "field",
+         "source": 0,
+         "offset": 231,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..0. .... = PSI(13): PDU SESSION INACTIVE",
+         "field": "nas-5gs.pdu_ses_sts_psi_13_b5",
+         "kind": "field",
+         "source": 0,
+         "offset": 231,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...0 .... = PSI(12): PDU SESSION INACTIVE",
+         "field": "nas-5gs.pdu_ses_sts_psi_12_b4",
+         "kind": "field",
+         "source": 0,
+         "offset": 231,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = PSI(11): PDU SESSION INACTIVE",
+         "field": "nas-5gs.pdu_ses_sts_psi_11_b3",
+         "kind": "field",
+         "source": 0,
+         "offset": 231,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = PSI(10): PDU SESSION INACTIVE",
+         "field": "nas-5gs.pdu_ses_sts_psi_10_b2",
+         "kind": "field",
+         "source": 0,
+         "offset": 231,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = PSI(9): PDU SESSION INACTIVE",
+         "field": "nas-5gs.pdu_ses_sts_psi_9_b1",
+         "kind": "field",
+         "source": 0,
+         "offset": 231,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = PSI(8): PDU SESSION INACTIVE",
+         "field": "nas-5gs.pdu_ses_sts_psi_8_b0",
+         "kind": "field",
+         "source": 0,
+         "offset": 231,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "GPRS Timer 3 - T3512 value",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 232,
+       "length": 3,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Element ID: 0x5e",
+         "field": "gsm_a.gm.elem_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 232,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Length: 1",
+         "field": "gsm_a.len",
+         "kind": "field",
+         "source": 0,
+         "offset": 233,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "GPRS Timer: 30 sec",
+         "field": "gsm_a.gm.gmm.gprs_timer3",
+         "kind": "field",
+         "source": 0,
+         "offset": 234,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null,
+         "children": [
+          {
+           "label": "011. .... = Unit: value is incremented in multiples of 2 seconds (3)",
+           "field": "gsm_a.gm.gmm.gprs_timer3_unit",
+           "kind": "field",
+           "source": 0,
+           "offset": 234,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "...0 1111 = Timer value: 15",
+           "field": "gsm_a.gm.gmm.gprs_timer3_value",
+           "kind": "field",
+           "source": 0,
+           "offset": 234,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        }
+       ]
+      }
+     ]
     }
    ]
   }

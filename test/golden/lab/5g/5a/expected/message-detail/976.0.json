@@ -29,7 +29,7 @@
    "name": "Frame",
    "kind": "frame",
    "length": 122,
-   "bytes": "Nl7eK41vJt7NzodVCABFAgBsABVAAECEJXEKMgAeCjIABbaHlgwLDAL5AAAAAAADAEnPtbB2AAIAAgAAADwALkA1AAAEAAoAAgACAFUAAgACACYACwp+ArRT1QsEfgBDAHlAE1AA8RAAAAABAADxEAAAAe7d/3oAAAA="
+   "bytes": "Nl7eK41vJt7NzodVCABFAgBsABVAAECEJXEKMgAeCjIABbaHlgwLDAL5AAAAAAADAEnPtbB2AAIAAgAAADwALkA1AAAEAAoAAgACAFUAAgACACYACwp+AbRT1QsEfgBDAHlAE1AA8RAAAAABAADxEAAAAe7d/3oAAAA="
   },
   {
    "id": 1,
@@ -44,6 +44,13 @@
   "length": 57
  },
  "carrier": [
+  {
+   "label": "Packet comments",
+   "field": "pkt_comment",
+   "kind": "proto",
+   "quality": "ok",
+   "spec_ie": null
+  },
   {
    "label": "Frame 976: Packet, 122 bytes on wire (976 bits), 122 bytes captured (976 bits) on interface br-lab5g, id 0",
    "field": "frame",
@@ -349,7 +356,7 @@
                    "spec_ie": null,
                    "children": [
                     {
-                     "label": "NAS-PDU: 7e02b453d50b047e0043",
+                     "label": "NAS-PDU: 7e01b453d50b047e0043",
                      "field": "ngap.NAS_PDU",
                      "kind": "field",
                      "source": 0,
@@ -399,7 +406,7 @@
                            "spec_ie": null
                           },
                           {
-                           "label": ".... 0010 = Security header type: Integrity protected and ciphered (2)",
+                           "label": ".... 0001 = Security header type: Integrity protected (1)",
                            "field": "nas-5gs.security_header_type",
                            "kind": "field",
                            "source": 0,
@@ -431,14 +438,56 @@
                          ]
                         },
                         {
-                         "label": "Ciphered message",
+                         "label": "Plain NAS 5GS Message",
                          "field": null,
                          "kind": "field",
                          "source": 0,
                          "offset": 93,
                          "length": 3,
-                         "quality": "ciphered",
-                         "spec_ie": null
+                         "quality": "ok",
+                         "spec_ie": null,
+                         "children": [
+                          {
+                           "label": "Extended protocol discriminator: 5G mobility management messages (126)",
+                           "field": "nas-5gs.epd",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 93,
+                           "length": 1,
+                           "quality": "ok",
+                           "spec_ie": null
+                          },
+                          {
+                           "label": "0000 .... = Spare Half Octet: 0",
+                           "field": "nas-5gs.spare_half_octet",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 94,
+                           "length": 1,
+                           "quality": "ok",
+                           "spec_ie": null
+                          },
+                          {
+                           "label": ".... 0000 = Security header type: Plain NAS message, not security protected (0)",
+                           "field": "nas-5gs.security_header_type",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 94,
+                           "length": 1,
+                           "quality": "ok",
+                           "spec_ie": null
+                          },
+                          {
+                           "label": "Message type: Registration complete (0x43)",
+                           "field": "nas-5gs.mm.message_type",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 95,
+                           "length": 1,
+                           "quality": "ok",
+                           "spec_ie": null
+                          }
+                         ]
                         }
                        ]
                       }

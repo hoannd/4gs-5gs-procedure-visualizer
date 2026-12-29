@@ -29,7 +29,7 @@
    "name": "Frame",
    "kind": "frame",
    "length": 270,
-   "bytes": "DhsRv+1tivfoKJsiCABFAgEAcVJAAECEs58KMgAFCjIAHpYMoT+0DGLoAAAAAAMAABC0r6pIAAGgAAAAAAAAAwDQnMJZiwACAAAAAAA8AA4AgLsAAAoACgACAAIAVQACAAIAbgAKDAX14QAwBfXhAAAcAAcAAPEQAgBAAEcANQAAAQAgLwAABACCAAoMBfXhADAF9eEAAIsACgHwCjIABwAAAYMAhgABAACIAAcAAQAACRwAAAAAAgABAHcACRwADgAHAAOAAABeACDFsGW7ZR//8KN1rLWiuSN2kaL9tTwn0s7vw+Crbp6GwAAiQAhDcIFhJf//UQAmQBMSfgJyTpgwBH4ATlACAgAmAgAA"
+   "bytes": "DhsRv+1tivfoKJsiCABFAgEAcVJAAECEs58KMgAFCjIAHpYMoT+0DGLoAAAAAAMAABC0r6pIAAGgAAAAAAAAAwDQnMJZiwACAAAAAAA8AA4AgLsAAAoACgACAAIAVQACAAIAbgAKDAX14QAwBfXhAAAcAAcAAPEQAgBAAEcANQAAAQAgLwAABACCAAoMBfXhADAF9eEAAIsACgHwCjIABwAAAYMAhgABAACIAAcAAQAACRwAAAAAAgABAHcACRwADgAHAAOAAABeACDFsGW7ZR//8KN1rLWiuSN2kaL9tTwn0s7vw+Crbp6GwAAiQAhDcIFhJf//UQAmQBMSfgFyTpgwBH4ATlACAgAmAgAA"
   },
   {
    "id": 1,
@@ -80,6 +80,13 @@
   "length": 192
  },
  "carrier": [
+  {
+   "label": "Packet comments",
+   "field": "pkt_comment",
+   "kind": "proto",
+   "quality": "ok",
+   "spec_ie": null
+  },
   {
    "label": "Frame 888: Packet, 270 bytes on wire (2160 bits), 270 bytes captured (2160 bits) on interface br-lab5g, id 0",
    "field": "frame",
@@ -1751,7 +1758,7 @@
                    "spec_ie": null,
                    "children": [
                     {
-                     "label": "NAS-PDU: 7e02724e9830047e004e5002020026020000",
+                     "label": "NAS-PDU: 7e01724e9830047e004e5002020026020000",
                      "field": "ngap.NAS_PDU",
                      "kind": "field",
                      "source": 0,
@@ -1801,7 +1808,7 @@
                            "spec_ie": null
                           },
                           {
-                           "label": ".... 0010 = Security header type: Integrity protected and ciphered (2)",
+                           "label": ".... 0001 = Security header type: Integrity protected (1)",
                            "field": "nas-5gs.security_header_type",
                            "kind": "field",
                            "source": 0,
@@ -1833,14 +1840,440 @@
                          ]
                         },
                         {
-                         "label": "Ciphered message",
+                         "label": "Plain NAS 5GS Message",
                          "field": null,
                          "kind": "field",
                          "source": 0,
                          "offset": 259,
                          "length": 11,
-                         "quality": "ciphered",
-                         "spec_ie": null
+                         "quality": "ok",
+                         "spec_ie": null,
+                         "children": [
+                          {
+                           "label": "Extended protocol discriminator: 5G mobility management messages (126)",
+                           "field": "nas-5gs.epd",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 259,
+                           "length": 1,
+                           "quality": "ok",
+                           "spec_ie": null
+                          },
+                          {
+                           "label": "0000 .... = Spare Half Octet: 0",
+                           "field": "nas-5gs.spare_half_octet",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 260,
+                           "length": 1,
+                           "quality": "ok",
+                           "spec_ie": null
+                          },
+                          {
+                           "label": ".... 0000 = Security header type: Plain NAS message, not security protected (0)",
+                           "field": "nas-5gs.security_header_type",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 260,
+                           "length": 1,
+                           "quality": "ok",
+                           "spec_ie": null
+                          },
+                          {
+                           "label": "Message type: Service accept (0x4e)",
+                           "field": "nas-5gs.mm.message_type",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 261,
+                           "length": 1,
+                           "quality": "ok",
+                           "spec_ie": null
+                          },
+                          {
+                           "label": "PDU session status",
+                           "field": null,
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 262,
+                           "length": 4,
+                           "quality": "ok",
+                           "spec_ie": null,
+                           "children": [
+                            {
+                             "label": "Element ID: 0x50",
+                             "field": "nas-5gs.mm.elem_id",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 262,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "Length: 2",
+                             "field": "gsm_a.len",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 263,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "0... .... = PSI(7): PDU SESSION INACTIVE",
+                             "field": "nas-5gs.pdu_ses_sts_psi_7_b7",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 264,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".0.. .... = PSI(6): PDU SESSION INACTIVE",
+                             "field": "nas-5gs.pdu_ses_sts_psi_6_b6",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 264,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "..0. .... = PSI(5): PDU SESSION INACTIVE",
+                             "field": "nas-5gs.pdu_ses_sts_psi_5_b5",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 264,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "...0 .... = PSI(4): PDU SESSION INACTIVE",
+                             "field": "nas-5gs.pdu_ses_sts_psi_4_b4",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 264,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".... 0... = PSI(3): PDU SESSION INACTIVE",
+                             "field": "nas-5gs.pdu_ses_sts_psi_3_b3",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 264,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".... .0.. = PSI(2): PDU SESSION INACTIVE",
+                             "field": "nas-5gs.pdu_ses_sts_psi_2_b2",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 264,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".... ..1. = PSI(1): Not PDU SESSION INACTIVE",
+                             "field": "nas-5gs.pdu_ses_sts_psi_1_b1",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 264,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".... ...0 = Spare: False",
+                             "field": "nas-5gs.pdu_ses_sts_psi_0_b0",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 264,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "0... .... = PSI(15): PDU SESSION INACTIVE",
+                             "field": "nas-5gs.pdu_ses_sts_psi_15_b7",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 265,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".0.. .... = PSI(14): PDU SESSION INACTIVE",
+                             "field": "nas-5gs.pdu_ses_sts_psi_14_b6",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 265,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "..0. .... = PSI(13): PDU SESSION INACTIVE",
+                             "field": "nas-5gs.pdu_ses_sts_psi_13_b5",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 265,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "...0 .... = PSI(12): PDU SESSION INACTIVE",
+                             "field": "nas-5gs.pdu_ses_sts_psi_12_b4",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 265,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".... 0... = PSI(11): PDU SESSION INACTIVE",
+                             "field": "nas-5gs.pdu_ses_sts_psi_11_b3",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 265,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".... .0.. = PSI(10): PDU SESSION INACTIVE",
+                             "field": "nas-5gs.pdu_ses_sts_psi_10_b2",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 265,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".... ..0. = PSI(9): PDU SESSION INACTIVE",
+                             "field": "nas-5gs.pdu_ses_sts_psi_9_b1",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 265,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".... ...0 = PSI(8): PDU SESSION INACTIVE",
+                             "field": "nas-5gs.pdu_ses_sts_psi_8_b0",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 265,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            }
+                           ]
+                          },
+                          {
+                           "label": "PDU session reactivation result",
+                           "field": null,
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 266,
+                           "length": 4,
+                           "quality": "ok",
+                           "spec_ie": null,
+                           "children": [
+                            {
+                             "label": "Element ID: 0x26",
+                             "field": "nas-5gs.mm.elem_id",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 266,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "Length: 2",
+                             "field": "gsm_a.len",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 267,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "0... .... = PSI(7): 0",
+                             "field": "nas-5gs.pdu_ses_rect_res_psi_7_b7",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 268,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".0.. .... = PSI(6): 0",
+                             "field": "nas-5gs.pdu_ses_rect_res_psi_6_b6",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 268,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "..0. .... = PSI(5): 0",
+                             "field": "nas-5gs.pdu_ses_rect_res_psi_5_b5",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 268,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "...0 .... = PSI(4): 0",
+                             "field": "nas-5gs.pdu_ses_rect_res_psi_4_b4",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 268,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".... 0... = PSI(3): 0",
+                             "field": "nas-5gs.pdu_ses_rect_res_psi_3_b3",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 268,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".... .0.. = PSI(2): 0",
+                             "field": "nas-5gs.pdu_ses_rect_res_psi_2_b2",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 268,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".... ..0. = PSI(1): 0",
+                             "field": "nas-5gs.pdu_ses_rect_res_psi_1_b1",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 268,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".... ...0 = PSI(0) Spare: 0",
+                             "field": "nas-5gs.pdu_ses_rect_res_psi_0_b0",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 268,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "0... .... = PSI(15): 0",
+                             "field": "nas-5gs.pdu_ses_res_psi_15_b7",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 269,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".0.. .... = PSI(14): 0",
+                             "field": "nas-5gs.pdu_ses_res_psi_14_b6",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 269,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "..0. .... = PSI(13): 0",
+                             "field": "nas-5gs.pdu_ses_res_psi_13_b5",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 269,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "...0 .... = PSI(12): 0",
+                             "field": "nas-5gs.pdu_ses_rect_res_psi_12_b4",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 269,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".... 0... = PSI(11): 0",
+                             "field": "nas-5gs.pdu_ses_rect_res_psi_11_b3",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 269,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".... .0.. = PSI(10): 0",
+                             "field": "nas-5gs.pdu_ses_rect_res_psi_10_b2",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 269,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".... ..0. = PSI(9): 0",
+                             "field": "nas-5gs.pdu_ses_rect_res_psi_9_b1",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 269,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".... ...0 = PSI(8): 0",
+                             "field": "nas-5gs.pdu_ses_rect_res_psi_8_b0",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 269,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            }
+                           ]
+                          }
+                         ]
                         }
                        ]
                       }
