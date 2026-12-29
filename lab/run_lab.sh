@@ -242,10 +242,10 @@ if [[ $gen == 5g && $scenario =~ ^1[ab]$ ]]; then
 fi
 
 if [[ $scenario == [89]a ]]; then
-  # Cell 2 is in another tracking area. Each entry of "tai" in mme.yaml is a
-  # TAI list of its own, so the UE must send an update.
+  # Cell 2 is in another tracking area. Open5GS makes one TAI list from each key
+  # "tai". With a second key, the UE must send an update when it goes to cell 2.
   sed -i 's/tac = 0x0007;/tac = 0x0008;/' "$LAB_CONFIG/two-enb/cell2.conf"
-  sed -i -E '/^      tac: 7 /a\    - plmn_id: {mcc: "001", mnc: "01"}\n      tac: 8' "$LAB_CONFIG/mme.yaml"
+  sed -i -E '/^      tac: 7 /a\  tai:\n    - plmn_id: {mcc: "001", mnc: "01"}\n      tac: 8' "$LAB_CONFIG/mme.yaml"
   grep -q '^      tac: 8$' "$LAB_CONFIG/mme.yaml"
 fi
 

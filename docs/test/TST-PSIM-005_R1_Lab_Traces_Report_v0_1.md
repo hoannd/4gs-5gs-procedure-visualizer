@@ -6,7 +6,7 @@
 | Version | 0.1 |
 | Status | Draft |
 | Date | 2026-12-29 |
-| Work package | R1-02a (`PSIM-81`) |
+| Work package | R1-02a (`PSIM-81`), R1-02b (`PSIM-82`) |
 | Prepared By | Author Agent (Claude) |
 | Approver | Platform Architect (Hoan) |
 
@@ -129,3 +129,46 @@ Mục này nêu cách xác nhận mười một bảng kiểm. Claude không t�
 3. Nếu đúng, báo trong pull request hoặc trong thread. Khi đó `status` đổi thành `confirmed`, kèm tên và ngày.
 
 Tóm lại, R1-06 tới R1-08 đã có trace để viết adapter cho case 1 đến 5. Bảng kiểm còn chờ Owner xác nhận.
+
+## 6. Trace di động của R1-02b
+
+Mục này nêu ba trace mà UE đổi sang một eNB khác. Chúng cần hai eNB, nên lab có thêm một cấu hình riêng.
+
+Hình 2 vẽ lab với hai eNB. Cách đọc: hai cell cùng một tần số; `mix_cells` cộng sóng của chúng cho UE, và đưa sóng của UE cho cả hai eNB.
+
+```mermaid
+flowchart LR
+    UE["UE"] ---|"một tần số"| MIX["mix_cells"]
+    MIX ---|"cell 1, TAC 7"| E1["eNB 1"]
+    MIX ---|"cell 2, TAC 7 hoặc 8"| E2["eNB 2"]
+    E1 ---|"S1-MME"| MME["MME"]
+    E2 ---|"S1-MME"| MME
+    MME ---|"S11"| SGW["SGW-C"]
+```
+
+**Hình 2 - Lab 4G với hai eNB**
+
+Theo Hình 2, hai eNB không có liên kết X2, nên mọi handover đi qua MME. Script làm yếu một cell và làm mạnh cell kia bằng lệnh `cell_gain` của eNB. Ở `4g/6a` hai cell cùng tracking area. Ở `4g/8a` và `4g/9a`, cell 2 ở tracking area 8, nên UE gửi Tracking Area Update. Chương trình `mix_cells` là mã của PSIM, vì sóng ZeroMQ của srsRAN chỉ nối một máy phát với một máy thu. Nó chỉ chạm phần sóng, không chạm message ở S1-MME.
+
+Bảng 5 nêu ba trace. Cách đọc giống Bảng 1.
+
+**Bảng 5 - Ba trace của R1-02b**
+
+| Thư mục trong `test/golden/` | Độ lớn | Số frame | Biến thể | Message | Frame |
+|---|---|---|---|---|---|
+| `lab/4g/6a/` | 229 KB | 1485 | 6a | 16 | 1259 đến 1303 |
+| `lab/4g/8a/` | 345 KB | 2217 | 8a | 18 | 1925 đến 2065 |
+| `lab/4g/9a/` | 122 KB | 905 | 9a | 5 | 861 đến 869 |
+
+Theo Bảng 5, mỗi trace có đúng một biến thể để kiểm, và file lớn nhất chỉ 345 KB. Bảng 6 so mỗi trace với message bắt đầu và message kết thúc của họ procedure trong Bảng Z3-1 của SAD. Cách đọc: số trong ngoặc là số frame.
+
+**Bảng 6 - Message bắt đầu và kết thúc**
+
+| Trace | Họ | Bắt đầu | Kết thúc |
+|---|---|---|---|
+| `4g/6a` | `handover-s1` | Handover Required (1259) | Handover Notify (1289) |
+| `4g/8a` | `handover-s1` | Handover Required (1925) | Handover Notify (1968) |
+| `4g/8a` | `tau` | Tracking Area Update Request (2063) | Tracking Area Update Accept (2065) |
+| `4g/9a` | `tau` | Tracking Area Update Request (861) | Tracking Area Update Accept (863) |
+
+Theo Bảng 6, cả ba trace có đủ hai đầu mà kế hoạch yêu cầu. Họ `tau` kết thúc ở Accept, vì Open5GS không cấp GUTI mới và do đó không có Tracking Area Update Complete. Ở `4g/9a` cũng không có Modify Bearer, vì UE không xin giữ kết nối. Ở `4g/6a` và `4g/8a`, End Marker đến trước Modify Bearer Response. Bộ giải mã thứ hai cho cùng số PDU và cùng message ở cả ba trace. Ba bảng kiểm đang là `draft`, và Owner xác nhận chúng theo Mục 5.

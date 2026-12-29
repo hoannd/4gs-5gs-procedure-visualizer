@@ -1,0 +1,44 @@
+# Handover sheet (IMP-PSIM-001, section 9.7). Made from the output of
+# lab/run_lab.sh: actions.txt, the SHA-256 file and lab/4g/.
+schema_version: 1
+variant: 4g/9a
+source: lab
+captured_on: "2026-12-29"
+captured_by: Claude, with lab/cloud/run_uml.sh on a cloud machine
+files:
+  - name: lab-4g-9a.pcapng
+    source_sha256: b81c43ccb04d04d8201909c051bce22e0219801bc538ce19d99d1e6c821cfe93
+    point: core network of the lab
+    interface: br-lab4g
+    filter: "sctp or udp port 2123 or udp port 8805 or port 3868 or udp port 2152"
+    started_before_nf: true
+software:
+  core: Open5GS 2.8.0
+  ran: "srsRAN 4G 26.10 (srsENB), with one change of PSIM, see notes"
+  ue: "srsRAN 4G 26.10 (srsUE), with one change of PSIM, see notes"
+topology: topology.yaml
+ports: {sbi: null, nonstandard: []}
+nas_algorithms: {ciphering: EEA0, integrity: EIA2}
+keys: {nas: none, tls: none}
+# The radio is about 50 times slower than real time, and the eNB and the UE count
+# radio time. Thus 1 s is about 50 s on the clock of the trace.
+timers: {enb_inactivity_s: 1, t3412_s: 540}
+# Times are UTC, from the same clock as the time of the packets. "ok" is the
+# moment when the script saw the result in a log, up to some seconds late.
+actions:
+  - {at: "2026-12-29T12:19:51.071Z", do: "Start the capture, then the core network and the eNB"}
+  - {at: "2026-12-29T12:20:39.055Z", do: "ok: the eNB is connected to the MME"}
+  - {at: "2026-12-29T12:20:42.626Z", do: "Start the UE; it attaches (variant 1a)"}
+  - {at: "2026-12-29T12:22:12.619Z", do: "ok: the UE has an IP address"}
+  - {at: "2026-12-29T12:22:12.703Z", do: "Ping the data network from the UE, 4 packets"}
+  - {at: "2026-12-29T12:22:23.223Z", do: "No more traffic; the eNB starts S1 Release after its inactivity timer (variant 3a)"}
+  - {at: "2026-12-29T12:24:09.446Z", do: "ok: the UE is idle"}
+  - {at: "2026-12-29T12:24:11.872Z", do: "Cell 1 goes away and cell 2 gets stronger; the UE is idle (variant 9a)"}
+  - {at: "2026-12-29T12:25:19.322Z", do: "ok: the UE sent the update"}
+  - {at: "2026-12-29T12:25:21.973Z", do: "ok: the UE is idle again"}
+  - {at: "2026-12-29T12:25:25.134Z", do: "Stop the capture"}
+notes:
+  - Cell 1 is in tracking area 7 and cell 2 in tracking area 8. Both are on one frequency; the program mix_cells of the lab adds their signals. The MME gives a TAI list with one area, thus the idle UE sends the update in cell 2.
+  - srsUE has no Tracking Area Update. The patch lab/images/srsran-4g/tracking-area-update.patch adds it. No other procedure changes.
+  - The original srsENB drops a NAS message that comes just before the release of the UE. The same patch keeps the message.
+  - The order and the content of the messages are correct. Do not use the time between radio messages as an example of a real network.
