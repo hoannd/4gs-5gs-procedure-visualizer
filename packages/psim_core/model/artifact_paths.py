@@ -11,6 +11,7 @@ from psim_core.model.identifiers import parse_message_key
 
 INGEST_REPORT_FILE: Final = "ingest-report.json"
 PROBE_REPORT_FILE: Final = "probe-report.json"
+TOPOLOGY_DRAFT_FILE: Final = "topology-draft.json"
 MANIFEST_FILE: Final = "manifest.json"
 TOPOLOGY_FILE: Final = "topology.json"
 DECIPHER_REPORT_FILE: Final = "decipher-report.json"
@@ -41,6 +42,14 @@ def get_probe_report_path(trace_id: str, probe_key: str) -> PurePosixPath:
     return PurePosixPath(
         "evidence", trace_id, "probe", probe_key, PROBE_REPORT_FILE
     )
+
+
+def get_topology_draft_path(
+    trace_id: str, probe_key: str, draft_key: str
+) -> PurePosixPath:
+    """Return the file with one draft of the Topology Map."""
+    directory = get_probe_report_path(trace_id, probe_key).parent
+    return directory / "topology" / draft_key / TOPOLOGY_DRAFT_FILE
 
 
 def get_manifest_directory(trace_id: str, manifest_id: str) -> PurePosixPath:

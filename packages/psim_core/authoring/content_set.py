@@ -35,6 +35,10 @@ from psim_core.model.dissection_rules import (
     DissectionRules,
 )
 from psim_core.model.link_rules import LinkRules
+from psim_core.model.node_type_rules import (
+    NODE_TYPE_RULES_FILE,
+    NodeTypeRules,
+)
 from psim_core.model.probe_rules import PROBE_RULES_FILE, ProbeRules
 from psim_core.model.protocol_adapter import ProtocolAdapter
 from psim_core.model.scenario import MessageStep, ScenarioVariant, Step
@@ -65,6 +69,7 @@ _CONTRACTS: Final[tuple[tuple[str, type[BaseModel]], ...]] = (
     ("adapters/interfaces.yaml", InterfaceRules),
     (PROBE_RULES_FILE, ProbeRules),
     (DISSECTION_RULES_FILE, DissectionRules),
+    (NODE_TYPE_RULES_FILE, NodeTypeRules),
     ("adapters/correlation/*.yaml", LinkRules),
     ("adapters/*.yaml", ProtocolAdapter),
     ("spec-catalog/sources.yaml", SpecSources),

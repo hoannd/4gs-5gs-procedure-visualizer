@@ -181,6 +181,19 @@
   legacy: false
   reserved_on: 2026-12-29
   issued_on: 2026-12-29
+- id: ADR-PSIM-032
+  type: ADR
+  project: PSIM
+  title: Bản nháp Topology Map
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-032_Topology_Map_Draft_v1_0.md
+  legacy: false
+  reserved_on: 2026-12-29
+  issued_on: 2026-12-30
 - id: TST-PSIM-004
   type: TST
   project: PSIM
