@@ -44,6 +44,7 @@ nas:
     ciphered_headers: ["2", "4", "5"]
     message_type_field: nas-eps.nas_msg_emm_type
     security_mode_command: "0x5d"
+    key_set_field: nas-eps.emm.nas_key_set_id
     ciphering_field: nas-eps.emm.toc
     ciphering_prefix: EEA
     null_ciphering: "0"
@@ -58,6 +59,7 @@ nas:
     ciphered_headers: ["2", "4"]
     message_type_field: nas-5gs.mm.message_type
     security_mode_command: "0x5d"
+    key_set_field: nas-5gs.mm.nas_key_set_id
     ciphering_field: nas-5gs.mm.nas_sec_algo_enc
     ciphering_prefix: NEA
     null_ciphering: "0"

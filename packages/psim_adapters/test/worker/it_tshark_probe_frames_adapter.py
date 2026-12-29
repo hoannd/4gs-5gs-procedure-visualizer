@@ -5,9 +5,13 @@ import pytest
 from psim_adapters.test.capture_files import (
     ICMP,
     IP_IN_IP,
+    build_ciphered_nas,
     build_ipv4,
     build_ipv6,
+    build_ngap_downlink,
+    build_ngap_frame,
     build_pcap,
+    build_security_mode_command,
     build_udp,
 )
 from psim_adapters.test.worker.golden_traces import (
@@ -131,6 +135,59 @@ def test_given_tunnel_and_icmp_error_when_decoded_then_right_addresses(
         (1, "192.0.2.1:40000", "192.0.2.2:9"),
         (3, "[2001:db8::1]:1", "[2001:db8::2]:2"),
     ]
+
+
+def test_given_two_ues_in_one_frame_when_probed_then_each_has_its_nas(
+    tmp_path: Path,
+) -> None:
+    first = build_security_mode_command(0, algorithms=0x22)
+    second = build_security_mode_command(0, algorithms=0x12)
+    commands = [build_ngap_downlink(1, first), build_ngap_downlink(2, second)]
+    others = [
+        build_ngap_downlink(ue, build_ciphered_nas(sequence))
+        for ue, sequence in ((2, 1), (1, 1), (2, 2))
+    ]
+    path = tmp_path / "two.pcap"
+    path.write_bytes(
+        build_pcap(
+            [build_ngap_frame(commands), build_ngap_frame(others, tsn=3)]
+        )
+    )
+
+    report = _probe(path)
+
+    assert [(i.ue_ref, i.ciphering, i.ciphered) for i in report.nas] == [
+        ("ngap:1/1", "NEA2", 1),
+        ("ngap:2/2", "NEA1", 2),
+    ]
+    assert report.nas_without_context == 0
+
+
+def test_given_command_sent_again_when_probed_then_one_context(
+    tmp_path: Path,
+) -> None:
+    messages = [
+        build_security_mode_command(0, algorithms=0x22),
+        build_security_mode_command(1, algorithms=0x22),
+        build_ciphered_nas(2),
+        # A second capture point has the last command after the answer.
+        build_security_mode_command(1, algorithms=0x22),
+        build_ciphered_nas(3),
+    ]
+    path = tmp_path / "again.pcap"
+    path.write_bytes(
+        build_pcap(
+            [
+                build_ngap_frame([build_ngap_downlink(1, nas)], tsn=number)
+                for number, nas in enumerate(messages, start=1)
+            ]
+        )
+    )
+
+    (context,) = _probe(path).nas
+
+    assert (context.first_frame, context.last_frame) == (1, 5)
+    assert context.ciphered == 2
 
 
 def test_given_unknown_field_when_decoded_then_tool_error() -> None:
