@@ -6,7 +6,7 @@
 | Version | 0.1 |
 | Status | Draft |
 | Date | 2026-12-29 |
-| Work package | R1-02a (`PSIM-81`), R1-02b (`PSIM-82`) |
+| Work package | R1-02a (`PSIM-81`), R1-02b (`PSIM-82`), R1-02c (`PSIM-83`) |
 | Prepared By | Author Agent (Claude) |
 | Approver | Platform Architect (Hoan) |
 
@@ -172,3 +172,32 @@ Theo Bảng 5, mỗi trace có đúng một biến thể để kiểm, và file 
 | `4g/9a` | `tau` | Tracking Area Update Request (861) | Tracking Area Update Accept (863) |
 
 Theo Bảng 6, cả ba trace có đủ hai đầu mà kế hoạch yêu cầu. Họ `tau` kết thúc ở Accept, vì Open5GS không cấp GUTI mới và do đó không có Tracking Area Update Complete. Ở `4g/9a` cũng không có Modify Bearer, vì UE không xin giữ kết nối. Ở `4g/6a` và `4g/8a`, End Marker đến trước Modify Bearer Response. Bộ giải mã thứ hai cho cùng số PDU và cùng message ở cả ba trace. Ba bảng kiểm đang là `draft`, và Owner xác nhận chúng theo Mục 5.
+
+## 7. Trace nhiều UE của R1-02c
+
+Mục này nêu hai trace có ba UE xen kẽ. Chúng kiểm việc stage Correlate không trộn message của hai UE.
+
+Bảng 7 nêu UE nào có số thử nào và làm gì. Cách đọc: số thử là IMSI ở 4G, và là phần số của SUPI ở 5GS; cả ba dùng key mẫu công khai của lab.
+
+**Bảng 7 - Ba UE trong mỗi trace**
+
+| UE | Số thử | Việc trong trace | RAN ở 4G | RAN ở 5GS |
+|---|---|---|---|---|
+| UE 1 | `001010000000001` | Vào mạng, có dữ liệu suốt trace | eNB 1 | gNB chung |
+| UE 2 | `001010000000002` | Vào mạng, về idle, rồi quay lại | eNB 2 | gNB chung |
+| UE 3 | `001010000000003` | Vào mạng, có dữ liệu, rồi rời mạng | eNB 3 | gNB chung |
+
+Theo Bảng 7, UE 2 là UE về idle và quay lại mà kế hoạch yêu cầu. Phiếu bàn giao có cùng bảng này ở trường `subscribers`, và mỗi procedure trong bảng kiểm ghi UE của nó ở trường `ue`. Ở 4G mỗi UE có eNB riêng, vì sóng giả lập của srsRAN chỉ nối một eNB với một UE. Hệ quả là trace 4G không có hai UE trên cùng một liên kết S1; trace 5GS thì có ba UE trên cùng một liên kết N2.
+
+Bảng 8 nêu độ lớn của hai trace. Cách đọc giống Bảng 1.
+
+**Bảng 8 - Hai trace nhiều UE**
+
+| Thư mục trong `test/golden/` | Độ lớn | Số frame | Biến thể | Message | Frame |
+|---|---|---|---|---|---|
+| `long/4g/three-ues/` | 282 KB | 1882 | 1a, 1a, 1a, 3a, 4a, 2a | 49 | 388 đến 1741 |
+| `long/5g/three-ues/` | 321 KB | 1525 | 1a, 1a, 1a, 1b, 1b, 1b, 3a, 4a, 2a | 54 | 575 đến 1468 |
+
+Theo Bảng 8, mỗi trace có ba lần vào mạng chồng lên nhau trong vài chục đến vài trăm frame. Mọi procedure của ba UE nằm trong bảng kiểm. Bộ giải mã thứ hai cho cùng số PDU và cùng message. Hai bảng kiểm đang là `draft`, và Owner xác nhận chúng theo Mục 5.
+
+Bảng kiểm của hai trace này chỉ ghi message ở S1-MME hoặc N2, vì đó là nơi cần tách ba UE. Message ở các giao diện khác có trong trace và trong bảng đếm, nhưng chưa có dòng riêng cho từng UE.

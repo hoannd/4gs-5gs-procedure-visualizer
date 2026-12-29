@@ -58,6 +58,11 @@
       "additionalProperties": false,
       "properties": {
         "variant": {"type": "string", "pattern": "^(4g|5g)/[0-9]+[a-z]$"},
+        "ue": {
+          "description": "Only for a trace with several UEs: the name in the handover sheet",
+          "type": "string",
+          "pattern": "^UE [1-9][0-9]*$"
+        },
         "messages": {
           "type": "array",
           "minItems": 1,

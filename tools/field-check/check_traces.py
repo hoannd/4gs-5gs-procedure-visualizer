@@ -259,8 +259,20 @@ def check_directory(
     checklist = load_document(
         directory / CHECKLIST_FILE, schemas / "checklist-1.json"
     )
-    variants = [item["variant"] for item in _list_procedures(checklist)]
+    procedures = _list_procedures(checklist)
+    variants = [item["variant"] for item in procedures]
     findings = check_handover(directory, handover, variants)
+    # Each UE of the sheet has a procedure, and no other UE has one.
+    named = {item["ue"] for item in procedures if "ue" in item}
+    listed = {item["name"] for item in handover.get("subscribers", [])}
+    if named or listed:
+        findings.append(
+            Finding(
+                f"{checklist['trace']} UEs",
+                _join(sorted(listed)),
+                _join(sorted(named)),
+            )
+        )
     names = [file["name"] for file in handover["files"]]
     is_listed = "listed" if checklist["trace"] in names else "unknown"
     findings.append(Finding(f"{checklist['trace']} name", "listed", is_listed))
