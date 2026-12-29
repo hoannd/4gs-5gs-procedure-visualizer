@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 from psim_adapters.wireshark.profile import WiresharkProfile
 from psim_adapters.wireshark.programs import (
+    KEY_LOG_FILE,
     PROFILE_NAME,
     open_program,
     read_wireshark_version,
@@ -12,6 +13,9 @@ from psim_adapters.wireshark.programs import (
 from psim_core.decoding.decoding_rules import DecodingRules
 from psim_core.model.decode_manifest import DecodeManifest
 from psim_core.model.errors import ConflictError, InputDataError
+from psim_core.model.key_log import join_key_logs
+from psim_core.model.vocabulary import KeyKind
+from psim_core.ports.for_storing_keys import ForStoringKeys
 
 _FIELD_KIND = "F"
 _NAME_COLUMN = 2
@@ -23,6 +27,8 @@ class DecodingSetup:
 
     rules: DecodingRules
     profile: WiresharkProfile
+    # Without a store, a manifest with a key log is refused.
+    keys: ForStoringKeys | None = None
 
     def build_profile(self, manifest: DecodeManifest) -> dict[str, bytes]:
         """Return the files of the profile for one manifest.
@@ -33,6 +39,8 @@ class DecodingSetup:
         Raises:
             ConflictError: The manifest was made with another version of
                 Wireshark, of the adapters or of the profile.
+            InputDataError: The manifest has a key, and there is no store.
+            NotFoundError: The store does not have a key of the manifest.
         """
         inputs = manifest.inputs
         installed = read_wireshark_version()
@@ -47,7 +55,17 @@ class DecodingSetup:
                 f"({inputs.adapter_rev}) than the content of this program "
                 f"({self.rules.adapter_rev})"
             )
-        return self.profile.build_files(inputs.profile)
+        files = self.profile.build_files(inputs.profile)
+        key_ids = sorted(
+            key.key_id for key in inputs.keys if key.kind is KeyKind.TLS_KEYLOG
+        )
+        if key_ids:
+            if self.keys is None:
+                raise InputDataError("this program has no key store")
+            files[KEY_LOG_FILE] = join_key_logs(
+                tuple(self.keys.retrieve(key_id) for key_id in key_ids)
+            )
+        return files
 
     def check(self) -> None:
         """Compare the content with the installed Wireshark (figure C4-1).

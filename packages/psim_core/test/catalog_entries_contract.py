@@ -4,15 +4,18 @@ A subclass gives the fixture `entries` with an empty catalog.
 """
 
 from collections.abc import Callable
+from datetime import timedelta
 
 import pytest
 
+from psim_core.model.access import TracePerson
 from psim_core.model.errors import ConflictError, NotFoundError
 from psim_core.model.jobs import JobError, JobId, JobOutcome
 from psim_core.model.vocabulary import (
     InstanceOrigin,
     PackStatus,
     ReviewStatus,
+    Role,
     TraceStatus,
 )
 from psim_core.ports.for_storing_catalog_entries import (
@@ -84,6 +87,32 @@ class CatalogEntriesContract:
 
         assert entries.retrieve_trace(TRACE_ID) == TRACE
 
+    def test_given_people_when_stored_then_first_one_comes_first(
+        self, entries: ForStoringCatalogEntries
+    ) -> None:
+        first = TracePerson(
+            subject="custodian02",
+            name="lan",
+            role=Role.TRACE_CUSTODIAN,
+            since=CREATED_AT,
+        )
+        later = CREATED_AT + timedelta(hours=1)
+        second = TracePerson(
+            subject="custodian01", role=Role.TRACE_CUSTODIAN, since=later
+        )
+        with pytest.raises(NotFoundError):
+            entries.store_trace_person(TRACE_ID, first)
+        entries.store_trace(TRACE)
+        assert not entries.retrieve_trace_people(TRACE_ID)
+
+        entries.store_trace_person(TRACE_ID, second)
+        entries.store_trace_person(TRACE_ID, first)
+        entries.store_trace_person(
+            TRACE_ID, first.model_copy(update={"since": later})
+        )
+
+        assert entries.retrieve_trace_people(TRACE_ID) == [first, second]
+
     def test_given_empty_catalog_when_read_then_not_found(
         self, entries: ForStoringCatalogEntries
     ) -> None:
@@ -130,6 +159,16 @@ class CatalogEntriesContract:
         entries.store_manifest(MANIFEST, "custodian02", CREATED_AT)
 
         assert entries.retrieve_manifest(MANIFEST_ID) == MANIFEST
+
+    def test_given_key_when_read_then_kind_and_scope_return(
+        self, entries: ForStoringCatalogEntries
+    ) -> None:
+        store_manifest(entries)
+
+        for key in MANIFEST.inputs.keys:
+            assert entries.retrieve_key_reference(key.key_id) == key
+        with pytest.raises(NotFoundError):
+            entries.retrieve_key_reference("k-9999")
 
     def test_given_key_with_other_scope_when_manifest_stored_then_conflict(
         self, entries: ForStoringCatalogEntries

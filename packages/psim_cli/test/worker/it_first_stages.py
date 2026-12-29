@@ -34,7 +34,7 @@ CONTENT = ROOT / "content"
 FILES = [f"core-4g={TRACE_4G}", f"core-5g={TRACE_5G}"]
 
 
-def _run_psim(
+def run_psim(
     data_dir: Path, database_url: str, *arguments: str
 ) -> subprocess.CompletedProcess[str]:
     return subprocess.run(  # noqa: S603 - fixed program and arguments
@@ -81,7 +81,7 @@ def _write_inputs(directory: Path, trace_id: str) -> list[str]:
     ]
 
 
-def _get_server_url() -> str:
+def get_server_url() -> str:
     server_url = os.environ.get("PSIM_TEST_DATABASE_URL")
     if not server_url:
         pytest.fail("start these tests with `make test-component`")
@@ -91,21 +91,21 @@ def _get_server_url() -> str:
 def test_given_two_orders_when_run_then_same_trace_and_files(
     tmp_path: Path,
 ) -> None:
-    server_url = _get_server_url()
+    server_url = get_server_url()
     trace_ids = []
     for name, files in (("first", FILES), ("second", FILES[::-1])):
         data_dir = tmp_path / name
         for url in create_database(server_url):
             migrate_database(url)
 
-            ingest = _run_psim(
+            ingest = run_psim(
                 data_dir, url, "ingest", "--trace-class=lab", *files
             )
-            again = _run_psim(
+            again = run_psim(
                 data_dir, url, "ingest", "--trace-class=lab", *files
             )
             trace_id = ingest.stdout.strip()
-            probe = _run_psim(data_dir, url, "probe", trace_id)
+            probe = run_psim(data_dir, url, "probe", trace_id)
 
             assert ingest.returncode == 0, ingest.stderr
             assert "clock of core-4g: reference" in ingest.stderr
@@ -115,7 +115,7 @@ def test_given_two_orders_when_run_then_same_trace_and_files(
             assert probe.returncode == 0, probe.stderr
             assert "ngap: sctp port 38412, 17 messages" in probe.stderr
             assert "s1ap: sctp port 36412, 18 messages" in probe.stderr
-            decipher = _run_psim(
+            decipher = run_psim(
                 data_dir, url, "decipher", *_write_inputs(tmp_path, trace_id)
             )
             assert decipher.returncode == 0, decipher.stderr
@@ -130,10 +130,8 @@ def test_given_two_orders_when_run_then_same_trace_and_files(
                 ("s1ap:1/1", "EEA0"),
             ]
             assert len(report.tls) == 22
-            index = _run_psim(data_dir, url, "index", decipher.stdout.strip())
-            repeated = _run_psim(
-                data_dir, url, "index", decipher.stdout.strip()
-            )
+            index = run_psim(data_dir, url, "index", decipher.stdout.strip())
+            repeated = run_psim(data_dir, url, "index", decipher.stdout.strip())
             assert index.returncode == 0, index.stderr
             assert index.stdout == repeated.stdout == decipher.stdout
             assert "exists already" in repeated.stderr
@@ -162,19 +160,19 @@ def test_given_no_inputs_when_deciphered_then_manifest_repeats_run(
 ) -> None:
     topology = tmp_path / "topology.json"
     options = [f"--topology={topology}", "--created-by=custodian01"]
-    for url in create_database(_get_server_url()):
+    for url in create_database(get_server_url()):
         migrate_database(url)
-        ingest = _run_psim(
+        ingest = run_psim(
             tmp_path, url, "ingest", "--trace-class=lab", FILES[0]
         )
         trace_id = ingest.stdout.strip()
         topology.write_bytes(
             TOPOLOGY.model_copy(update={"trace": trace_id}).to_json()
         )
-        _run_psim(tmp_path, url, "probe", trace_id)
+        run_psim(tmp_path, url, "probe", trace_id)
 
-        first = _run_psim(tmp_path, url, "decipher", *options)
-        ported = _run_psim(
+        first = run_psim(tmp_path, url, "decipher", *options)
+        ported = run_psim(
             tmp_path,
             url,
             "decipher",
@@ -196,7 +194,7 @@ def test_given_no_inputs_when_deciphered_then_manifest_repeats_run(
         # The block of the manifest is the input of an exact repetition.
         inputs = tmp_path / "inputs.json"
         inputs.write_bytes(manifest.inputs.to_json())
-        again = _run_psim(
+        again = run_psim(
             tmp_path, url, "decipher", *options, f"--inputs={inputs}"
         )
         assert again.stdout == ported.stdout, again.stderr

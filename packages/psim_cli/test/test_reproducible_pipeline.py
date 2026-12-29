@@ -50,6 +50,7 @@ from psim_core.test.fake_captures_adapter import FakeCapturesAdapter
 from psim_core.test.fake_catalog_entries_adapter import (
     FakeCatalogEntriesAdapter,
 )
+from psim_core.test.fake_keys_adapter import FakeKeysAdapter
 from psim_core.test.fake_message_records_adapter import (
     FakeMessageRecordsAdapter,
 )
@@ -100,6 +101,7 @@ def _run_stages(data_dir: Path, uploads: list[Path], day: int) -> str:
         decoder,
         traces,
         artifacts,
+        FakeKeysAdapter(),
         RULES,
         NODE_RULES,
         INPUTS.tools.wireshark,

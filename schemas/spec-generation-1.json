@@ -116,6 +116,60 @@
       "title": "ExplainedDifferences",
       "type": "object"
     },
+    "layer3_yaml": {
+      "additionalProperties": false,
+      "description": "The file `content/spec-catalog/generators/layer3.yaml`.",
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "documents": {
+          "items": {
+            "$ref": "#/$defs/Layer3Document"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "documents"
+      ],
+      "title": "Layer3Catalog",
+      "type": "object"
+    },
+    "Layer3Document": {
+      "additionalProperties": false,
+      "description": "One document with the message content tables of layer 3 (TS 24.007).",
+      "properties": {
+        "doc": {
+          "pattern": "^TS [0-9]{2}\\.[0-9]{3}$",
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        },
+        "protocol": {
+          "type": "string"
+        },
+        "messages": {
+          "items": {
+            "$ref": "#/$defs/TableMessage"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "doc",
+        "file",
+        "protocol",
+        "messages"
+      ],
+      "title": "Layer3Document",
+      "type": "object"
+    },
     "SpecDifference": {
       "additionalProperties": false,
       "description": "One place where a generated entry and the second source differ.\n\n`ie` is the path of IDs from the message to the IE. It is empty for the\nmessage itself. `spec` and `reference` are the two values.",
@@ -183,6 +237,31 @@
         "explained"
       ],
       "title": "SpecDifferences",
+      "type": "object"
+    },
+    "TableMessage": {
+      "additionalProperties": false,
+      "description": "One message, and the clause that has its table of IEs.",
+      "properties": {
+        "spec_key": {
+          "pattern": "^[a-z0-9-]+\\.[A-Za-z0-9_.]+$",
+          "type": "string"
+        },
+        "clause": {
+          "pattern": "^[0-9A-Z]+(\\.[0-9]+)*$",
+          "type": "string"
+        },
+        "reference": {
+          "pattern": "^\\w+\\.\\w+$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "spec_key",
+        "clause",
+        "reference"
+      ],
+      "title": "TableMessage",
       "type": "object"
     }
   }

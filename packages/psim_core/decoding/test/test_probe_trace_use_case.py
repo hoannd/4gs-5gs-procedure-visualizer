@@ -11,6 +11,7 @@ from psim_core.model.stage_inputs import ProbeInputs
 from psim_core.model.trace_reports import ProbeReport
 from psim_core.test.catalog_samples import TRACE_ID
 from psim_core.test.fake_artifacts_adapter import FakeArtifactsAdapter
+from psim_core.test.fake_keys_adapter import FakeKeysAdapter
 from psim_core.test.fake_probe_frames_adapter import FakeProbeFramesAdapter
 from psim_core.test.fake_traces_adapter import FakeTracesAdapter
 from psim_core.test.pipeline_samples import INPUTS
@@ -27,6 +28,7 @@ class _World:
             [build_frame(1, fields={"radio.code": "4"})]
         )
         self.traces = FakeTracesAdapter()
+        self.keys = FakeKeysAdapter()
         self.artifacts = FakeArtifactsAdapter(directory)
 
     def build(
@@ -38,6 +40,7 @@ class _World:
             self.decoder,
             self.traces,
             self.artifacts,
+            self.keys,
             rules,
             node_rules,
             INPUTS.tools.wireshark,
@@ -111,3 +114,24 @@ def test_given_unknown_trace_when_probed_then_not_found(
 ) -> None:
     with pytest.raises(NotFoundError):
         _World(tmp_path).build().execute(TRACE_ID)
+
+
+def test_given_key_logs_when_probed_then_decoder_gets_all_of_them(
+    world: _World,
+) -> None:
+    lines = [f"ONLY {digit * 64} {'ab' * 24}".encode() for digit in "12"]
+    world.keys.store("k-2", lines[1])
+    world.keys.store("k-1", lines[0] + b"\n")
+    without = world.build().execute(TRACE_ID)
+
+    first = world.build().execute(TRACE_ID, ["k-2", "k-1"])
+    second = world.build().execute(TRACE_ID, ["k-1", "k-2", "k-1"])
+
+    assert first.identifier != without.identifier
+    assert second == (first.identifier, True)
+    assert world.decoder.key_logs == [None, b"\n".join([*lines, b""])]
+
+
+def test_given_unknown_key_when_probed_then_not_found(world: _World) -> None:
+    with pytest.raises(NotFoundError, match="k-9"):
+        world.build().execute(TRACE_ID, ["k-9"])

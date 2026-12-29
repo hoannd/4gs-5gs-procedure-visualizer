@@ -1,3 +1,4 @@
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -15,26 +16,32 @@ from psim_adapters.test.capture_files import (
     build_udp,
 )
 from psim_adapters.test.worker.golden_traces import (
+    KEY_LOG,
     RULES,
     TRACE_4G,
     TRACE_5G,
+    TRACE_TLS,
     load_checklist,
 )
 from psim_adapters.wireshark.programs import run_program
+from psim_adapters.wireshark.tshark_fields import read_field_rows
 from psim_adapters.wireshark.tshark_probe_frames_adapter import (
     TsharkProbeFramesAdapter,
 )
 from psim_core.decoding.probe_analysis import build_probe_report
 from psim_core.model.errors import ToolError
+from psim_core.model.key_log import read_secret_labels
+from psim_core.model.run_records import TLSConnectionReport, TLSReason, TLSState
 from psim_core.model.trace_reports import ProbeReport
 from psim_core.test.pipeline_samples import PROBE_INPUTS
 
 pytestmark = pytest.mark.integration
 
 
-def _probe(trace: Path) -> ProbeReport:
-    frames = TsharkProbeFramesAdapter().decode(trace, RULES)
-    return build_probe_report(PROBE_INPUTS, RULES, frames)
+def _probe(trace: Path, key_log: bytes | None = None) -> ProbeReport:
+    frames = TsharkProbeFramesAdapter().decode(trace, RULES, key_log=key_log)
+    secrets = {} if key_log is None else read_secret_labels(key_log)
+    return build_probe_report(PROBE_INPUTS, RULES, frames, secrets)
 
 
 @pytest.mark.parametrize(
@@ -196,3 +203,136 @@ def test_given_unknown_field_when_decoded_then_tool_error() -> None:
 
     with pytest.raises(ToolError, match="no_such_field"):
         list(TsharkProbeFramesAdapter().decode(TRACE_4G, rules))
+
+
+def _find_client_hellos() -> dict[int, tuple[int, str]]:
+    """Return the frame and the client random of each TCP stream."""
+    rows = read_field_rows(
+        TRACE_TLS,
+        ("frame.number", "tcp.stream", "tls.handshake.random"),
+        ("-Y", f"tls.handshake.type == {RULES.tls.client_hello}"),
+    )
+    return {
+        int(row["tcp.stream"][0]): (
+            int(row["frame.number"][0]),
+            row["tls.handshake.random"][0],
+        )
+        for row in rows
+    }
+
+
+def _find_first(report: ProbeReport, version: str) -> TLSConnectionReport:
+    return next(item for item in report.tls if item.version == version)
+
+
+def test_given_key_log_when_probed_then_both_versions_are_open() -> None:
+    report = _probe(TRACE_TLS, KEY_LOG.read_bytes())
+
+    assert Counter((i.version, i.state) for i in report.tls) == {
+        ("TLS 1.2", TLSState.DECRYPTED): 4,
+        ("TLS 1.3", TLSState.DECRYPTED): 20,
+    }
+    assert {item.reason for item in report.tls} == {None}
+    found = {i.protocol: (i.frames, i.messages) for i in report.protocols}
+    http2 = load_checklist(TRACE_TLS)["protocols"]["http2"]
+    assert found["http2"] == (http2["frames"], http2["pdus"])
+
+
+def test_given_no_key_log_when_probed_then_version_and_reason() -> None:
+    report = _probe(TRACE_TLS)
+
+    assert Counter((i.version, i.reason) for i in report.tls) == {
+        ("TLS 1.2", TLSReason.NO_SECRET): 4,
+        ("TLS 1.3", TLSReason.NO_SECRET): 20,
+    }
+    assert "http2" not in {item.protocol for item in report.protocols}
+
+
+@pytest.mark.parametrize("version", ["TLS 1.2", "TLS 1.3"])
+def test_given_lost_client_hello_when_probed_then_reason(
+    version: str, tmp_path: Path
+) -> None:
+    key_log = KEY_LOG.read_bytes()
+    stream = _find_first(_probe(TRACE_TLS, key_log), version).stream
+    path = tmp_path / "lost.pcapng"
+    frame, _ = _find_client_hellos()[stream]
+    run_program(["editcap", str(TRACE_TLS), str(path), str(frame)])
+
+    states = {i.stream: (i.state, i.reason) for i in _probe(path, key_log).tls}
+
+    assert states.pop(stream) == (
+        TLSState.NO_HANDSHAKE,
+        TLSReason.NO_CLIENT_HELLO,
+    )
+    assert set(states.values()) == {(TLSState.DECRYPTED, None)}
+
+
+def test_given_late_capture_when_probed_then_reason_is_missing_start(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "late.pcapng"
+    run_program(["editcap", "-r", str(TRACE_TLS), str(path), "700-1271"])
+
+    report = _probe(path, KEY_LOG.read_bytes())
+
+    results = Counter((item.state, item.reason) for item in report.tls)
+    assert results.keys() == {
+        (TLSState.DECRYPTED, None),
+        (TLSState.NO_HANDSHAKE, TLSReason.NO_HANDSHAKE),
+    }
+
+
+@pytest.mark.parametrize(
+    ("version", "label"),
+    [
+        ("TLS 1.2", "CLIENT_RANDOM"),
+        ("TLS 1.3", "CLIENT_TRAFFIC_SECRET_0"),
+        ("TLS 1.3", "SERVER_TRAFFIC_SECRET_0"),
+    ],
+)
+def test_given_missing_line_when_probed_then_reason_is_no_secret(
+    version: str, label: str
+) -> None:
+    key_log = KEY_LOG.read_text(encoding="ascii")
+    stream = _find_first(_probe(TRACE_TLS, key_log.encode()), version).stream
+    _, client_random = _find_client_hellos()[stream]
+    lines = key_log.splitlines(keepends=True)
+    # The other direction of TLS 1.3 stays readable, and that is not enough.
+    kept = [
+        line
+        for line in lines
+        if not line.lower().startswith(f"{label} {client_random}".lower())
+    ]
+    assert len(kept) == len(lines) - 1
+
+    report = _probe(TRACE_TLS, "".join(kept).encode())
+
+    (item,) = (item for item in report.tls if item.stream == stream)
+    assert (item.state, item.reason) == (
+        TLSState.NO_SECRET,
+        TLSReason.NO_SECRET,
+    )
+
+
+def test_given_wrong_secret_when_probed_then_failed() -> None:
+    text = KEY_LOG.read_text(encoding="ascii")
+    wrong = "".join(
+        f"{line.rpartition(' ')[0]} {'0' * len(line.split()[2])}\n"
+        for line in text.splitlines()
+        if line and not line.startswith("#")
+    )
+
+    report = _probe(TRACE_TLS, wrong.encode())
+
+    assert {(item.state, item.reason) for item in report.tls} == {
+        (TLSState.FAILED, TLSReason.VERIFY_FAILED)
+    }
+
+
+def test_given_no_secrets_of_handshake_when_probed_then_messages_open() -> None:
+    lines = KEY_LOG.read_bytes().splitlines(keepends=True)
+    key_log = b"".join(line for line in lines if b"HANDSHAKE" not in line)
+
+    report = _probe(TRACE_TLS, key_log)
+
+    assert {item.state for item in report.tls} == {TLSState.DECRYPTED}

@@ -1,27 +1,35 @@
-"""Endpoints of the API for traces and jobs (SAD B7-3).
+"""Endpoints of the API for traces, jobs and the audit log (SAD B7-3).
 
-R0 has no login, so these endpoints accept only lab traces.
+Each endpoint needs a token, except `/ready`. It has no data of a trace.
 """
 
+from collections.abc import Mapping, Sequence
 from http import HTTPStatus
 from typing import Annotated, Final
 
-from fastapi import APIRouter, Depends, Header, Request, Response
-from pydantic import BaseModel, ConfigDict, Field
+from fastapi import APIRouter, Depends, Header, Query, Request, Response
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from psim_api.problems import Problem, build_problem
-from psim_api.services import Services, ServicesParameter
-from psim_core.intake.usecases.queue_ingest_use_case import QueueIngestUseCase
-from psim_core.model import Trace
-from psim_core.model.errors import (
-    ConflictError,
-    InputDataError,
-    NotFoundError,
-    TemporaryError,
+from psim_api.services import CallerParameter, ServicesParameter
+from psim_core.access.usecases.read_audit_log_use_case import (
+    ReadAuditLogUseCase,
 )
-from psim_core.model.jobs import IngestRequest, JobId
-from psim_core.model.uploads import Upload, UploadRequest
-from psim_core.model.vocabulary import JobState, Stage, TraceClass
+from psim_core.intake.usecases.append_upload_use_case import (
+    AppendUploadUseCase,
+)
+from psim_core.intake.usecases.cancel_job_use_case import CancelJobUseCase
+from psim_core.intake.usecases.queue_ingest_use_case import QueueIngestUseCase
+from psim_core.intake.usecases.read_job_use_case import ReadJobUseCase
+from psim_core.intake.usecases.read_trace_use_case import ReadTraceUseCase
+from psim_core.intake.usecases.read_upload_use_case import ReadUploadUseCase
+from psim_core.intake.usecases.start_upload_use_case import StartUploadUseCase
+from psim_core.model import Trace
+from psim_core.model.audit import AuditQuery
+from psim_core.model.errors import InputDataError, TemporaryError
+from psim_core.model.jobs import IngestRequest, Job, JobId, JobOutcome
+from psim_core.model.uploads import Upload, UploadId, UploadRequest
+from psim_core.model.vocabulary import JobState, Role, Stage, TraceClass
 
 PREFIX: Final = "/api/v1"
 # A part goes into the memory of the server.
@@ -69,6 +77,47 @@ class JobView(BaseModel):
     error: Problem | None = None
 
 
+class TracePersonView(BaseModel):
+    """A person on the list of a trace."""
+
+    subject: str
+    name: str | None
+    role: Role
+    since: AwareDatetime
+
+
+class TraceView(Trace):
+    """A trace and its people. The first custodian sent the trace first."""
+
+    people: Sequence[TracePersonView]
+
+
+class AuditParameters(AuditQuery):
+    """The query of the audit log. The values come as text."""
+
+    model_config = ConfigDict(strict=False)
+
+
+class AuditEventView(BaseModel):
+    """One event of the audit log (table G1-6), as the log holds it."""
+
+    seq: int
+    at: str
+    actor: str
+    actor_role: str | None = None
+    actor_method: str
+    action: str
+    object_kind: str
+    object_id: str
+    result: str
+    reason: str | None = None
+    origin_address: str | None = None
+    session_id: str | None = None
+    details: Mapping[str, str | int | bool]
+    prev_hash: str | None
+    hash: str
+
+
 @router.get("/ready")
 def check_ready(services: ServicesParameter) -> dict[str, str]:
     """Tell whether the database, the uploads and a worker are ready."""
@@ -81,22 +130,27 @@ def check_ready(services: ServicesParameter) -> dict[str, str]:
 
 @router.post("/uploads", status_code=HTTPStatus.CREATED)
 def create_upload(
-    upload: UploadRequest, response: Response, services: ServicesParameter
+    caller: CallerParameter,
+    upload: UploadRequest,
+    response: Response,
+    services: ServicesParameter,
 ) -> Upload:
     """Start the upload of one file."""
-    if upload.size > services.upload_limit:
-        raise InputDataError(
-            f"the limit of one file is {services.upload_limit} bytes"
-        )
-    created = services.uploads.create(upload)
+    use_case = StartUploadUseCase(
+        services.uploads, services.guard, services.upload_limit
+    )
+    created = use_case.execute(upload, caller)
     response.headers["Location"] = f"{PREFIX}/uploads/{created.upload_id}"
     return created
 
 
 @router.get("/uploads/{upload_id}")
-def get_upload(upload_id: str, services: ServicesParameter) -> Upload:
+def get_upload(
+    caller: CallerParameter, upload_id: UploadId, services: ServicesParameter
+) -> Upload:
     """Tell how much of a file is there, to continue after a break."""
-    return services.uploads.retrieve(upload_id)
+    use_case = ReadUploadUseCase(services.uploads, services.guard)
+    return use_case.execute(upload_id, caller)
 
 
 async def _read_part(request: Request) -> bytes:
@@ -110,66 +164,98 @@ async def _read_part(request: Request) -> bytes:
 
 @router.patch("/uploads/{upload_id}")
 def append_part(
-    upload_id: str,
+    # The caller comes first: nobody else may send 16 MiB into the memory.
+    caller: CallerParameter,
+    upload_id: UploadId,
     upload_offset: Annotated[int, Header(ge=0)],
     part: Annotated[bytes, Depends(_read_part)],
     services: ServicesParameter,
 ) -> Upload:
     """Add a part. The header `Upload-Offset` is the place of its start."""
-    return services.uploads.append(upload_id, upload_offset, part)
+    use_case = AppendUploadUseCase(services.uploads, services.guard)
+    return use_case.execute(upload_id, upload_offset, part, caller)
 
 
 @router.post("/traces", status_code=HTTPStatus.ACCEPTED)
 def create_trace(
-    trace: NewTrace, response: Response, services: ServicesParameter
+    caller: CallerParameter,
+    trace: NewTrace,
+    response: Response,
+    services: ServicesParameter,
 ) -> JobView:
     """Queue S1 for the uploads. S2 follows by itself."""
-    if trace.trace_class is not TraceClass.LAB:
-        raise InputDataError("this version has no login, use only lab traces")
     request = IngestRequest.from_document(trace.model_dump(mode="json"))
-    use_case = QueueIngestUseCase(services.uploads, services.jobs)
-    job_id = use_case.execute(request)
+    use_case = QueueIngestUseCase(
+        services.uploads, services.jobs, services.guard
+    )
+    job_id = use_case.execute(request, caller)
     response.headers["Location"] = f"{PREFIX}/jobs/{job_id}"
-    return _read_job(job_id, services)
+    return _build_job_view(services.jobs.retrieve(job_id), None)
 
 
 @router.get("/traces/{trace_id}")
-def get_trace(trace_id: str, services: ServicesParameter) -> Trace:
-    """Return the catalog entry of a trace."""
-    return services.entries.retrieve_trace(trace_id)
+def get_trace(
+    caller: CallerParameter, trace_id: str, services: ServicesParameter
+) -> TraceView:
+    """Return the catalog entry of a trace, and its people."""
+    use_case = ReadTraceUseCase(services.entries, services.guard)
+    details = use_case.execute(trace_id, caller)
+    return TraceView(
+        **details.trace.model_dump(),
+        people=[
+            TracePersonView(**person.model_dump()) for person in details.people
+        ],
+    )
 
 
 @router.get("/jobs/{job_id}")
-def get_job(job_id: int, services: ServicesParameter) -> JobView:
+def get_job(
+    caller: CallerParameter, job_id: int, services: ServicesParameter
+) -> JobView:
     """Return the state of a job, and its result or its error."""
-    return _read_job(JobId(job_id), services)
+    use_case = ReadJobUseCase(services.jobs, services.entries, services.guard)
+    return _build_job_view(*use_case.execute(JobId(job_id), caller))
 
 
 @router.post("/jobs/{job_id}/cancel")
-def cancel_job(job_id: int, services: ServicesParameter) -> JobView:
+def cancel_job(
+    caller: CallerParameter, job_id: int, services: ServicesParameter
+) -> JobView:
     """Cancel a job that did not start."""
-    job = JobId(job_id)
-    services.jobs.retrieve(job)
-    if not services.jobs.cancel(job):
-        raise ConflictError(f"job {job_id} started already")
-    return _read_job(job, services)
+    use_case = CancelJobUseCase(services.jobs, services.entries, services.guard)
+    return _build_job_view(use_case.execute(JobId(job_id), caller), None)
 
 
-def _read_job(job_id: JobId, services: Services) -> JobView:
-    job = services.jobs.retrieve(job_id)
+@router.get("/audit")
+def get_audit_events(
+    caller: CallerParameter,
+    query: Annotated[AuditParameters, Query()],
+    services: ServicesParameter,
+) -> list[AuditEventView]:
+    """Return events of the audit log, the newest one first."""
+    use_case = ReadAuditLogUseCase(services.events, services.guard)
+    return [
+        AuditEventView.model_validate(
+            {
+                **event.content,
+                "seq": event.seq,
+                "prev_hash": event.prev_hash,
+                "hash": event.hash,
+            }
+        )
+        for event in use_case.execute(query, caller)
+    ]
+
+
+def _build_job_view(job: Job, outcome: JobOutcome | None) -> JobView:
     view = JobView(
-        job_id=job_id,
+        job_id=job.job_id,
         stage=job.request.stage,
         state=job.state,
         attempts=job.attempts,
         trace_id=job.request.trace_id,
     )
-    # A job that waits for a new try has the error of the last one.
-    if job.state not in {JobState.SUCCEEDED, JobState.FAILED}:
-        return view
-    try:
-        outcome = services.entries.retrieve_job_outcome(job_id)
-    except NotFoundError:
+    if outcome is None:
         return view
     view.result = outcome.result
     view.next_job_id = outcome.next_job_id
@@ -180,7 +266,7 @@ def _read_job(job_id: JobId, services: Services) -> JobView:
             else HTTPStatus.INTERNAL_SERVER_ERROR,
             outcome.error.code,
             outcome.error.detail,
-            f"{PREFIX}/jobs/{job_id}",
-            job_id=job_id,
+            f"{PREFIX}/jobs/{job.job_id}",
+            job_id=job.job_id,
         )
     return view

@@ -462,6 +462,9 @@
         },
         "state": {
           "$ref": "#/$defs/TLSState"
+        },
+        "reason": {
+          "$ref": "#/$defs/TLSReason"
         }
       },
       "required": [
@@ -472,6 +475,17 @@
       ],
       "title": "TLSConnectionReport",
       "type": "object"
+    },
+    "TLSReason": {
+      "description": "Why nobody can read a TLS connection (table E4-6).",
+      "enum": [
+        "tls_no_handshake",
+        "tls_no_client_hello",
+        "tls_no_secret",
+        "tls_verify_failed"
+      ],
+      "title": "TLSReason",
+      "type": "string"
     },
     "TLSState": {
       "description": "State of a TLS connection before and after decryption.",

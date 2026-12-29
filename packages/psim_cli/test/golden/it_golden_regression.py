@@ -1,6 +1,7 @@
 """Compare the pipeline with the expected results of the golden traces."""
 
 import os
+import re
 import warnings
 from collections.abc import Iterator
 from pathlib import Path
@@ -41,11 +42,34 @@ WITHOUT_CONTENT = (
     "lab/4g/2a",
     "lab/4g/4a",
     "lab/4g/5a",
+    "lab/5g/1a",
+    "lab/5g/1b",
+    "lab/5g/2a",
+    "lab/5g/4a",
+    "lab/5g/5a",
     "long/4g/one-ue",
+    "long/5g/one-ue",
 )
 # S3 follows a security context on one connection only. After idle, the UE has
 # a new connection without a Security Mode Command, so S3 opens nothing there.
-STILL_CIPHERED = {"lab/4g/5a": {"677.1"}, "long/4g/one-ue": {"644.1"}}
+STILL_CIPHERED = {
+    "lab/4g/5a": {"677.1"},
+    "lab/5g/4a": {"888.1"},
+    "lab/5g/5a": {"973.1", "976.1", "977.1"},
+    "long/4g/one-ue": {"644.1"},
+    "long/5g/one-ue": {
+        "847.1",
+        "992.1",
+        "995.1",
+        "996.1",
+        "1046.1",
+        "1086.1",
+    },
+}
+# The work package R1-08c gives the SBI messages of these traces their names.
+# Until then, only the traces with content compare them with the checklist.
+SBI = "sbi"
+SERVICE_OPERATION = re.compile(r"N[a-z0-9]+_")
 # A checklist names both parts of a message in two frames.
 DATA_PART = "(DATA)"
 CIPHERED_TYPE = "nas.ciphered"
@@ -58,6 +82,7 @@ class Golden(NamedTuple):
     expected: Path
     # Message keys of the NAS messages that S3 cannot open yet.
     ciphered: set[str]
+    has_sbi_names: bool
 
 
 needs_content = pytest.mark.parametrize("golden", WITH_CONTENT, indirect=True)
@@ -82,7 +107,12 @@ def golden(
             write_expected(run, expected)
             if run.evidence is not None:
                 write_expected_evidence(run.evidence, expected)
-        yield Golden(run, expected, STILL_CIPHERED.get(request.param, set()))
+        yield Golden(
+            run,
+            expected,
+            STILL_CIPHERED.get(request.param, set()),
+            has_sbi_names=request.param in WITH_CONTENT,
+        )
 
 
 @pytest.fixture
@@ -133,7 +163,10 @@ def test_given_every_message_when_indexed_then_type_and_ends_are_known(
     unknown = [
         record.key
         for record in golden.run.records.values()
-        if record.msg_type.endswith(".unknown")
+        if (
+            record.msg_type.endswith(".unknown")
+            and (golden.has_sbi_names or record.protocol != SBI)
+        )
         or None in {record.src_node, record.dst_node, record.interface}
     ]
 
@@ -182,15 +215,16 @@ def test_given_checklist_when_indexed_then_messages_are_those_of_the_person(
     run = golden.run
 
     for message in run.list_messages():
+        if not golden.has_sbi_names and SERVICE_OPERATION.match(
+            message["message"]
+        ):
+            continue
         if message["message"].endswith(DATA_PART):
             # The frame has only the body of a message that started before.
             assert run.find_records(message["frame"]) == []
             continue
-        if (
-            golden.ciphered
-            & {record.key for record in run.find_records(message["frame"])}
-            and message["to"] == "UE"
-        ):
+        keys = {record.key for record in run.find_records(message["frame"])}
+        if "UE" in {message["from"], message["to"]} and golden.ciphered & keys:
             continue
         record = run.find_message(message)
         names = list_field_names(run.details[record.key].model_dump())

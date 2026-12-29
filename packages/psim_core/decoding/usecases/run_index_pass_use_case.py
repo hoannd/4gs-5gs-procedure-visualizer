@@ -5,14 +5,20 @@ from collections.abc import Iterable, Iterator
 from psim_core.decoding.ports.for_decoding_message_records import (
     ForDecodingMessageRecords,
 )
+from psim_core.decoding.ports.for_decoding_probe_frames import Endpoint
 from psim_core.model import DecodeReport, MessageRecord
 from psim_core.model.artifact_paths import (
     DECIPHER_REPORT_FILE,
     DECODE_REPORT_FILE,
     get_manifest_directory,
 )
-from psim_core.model.message_record import MessageFlag
-from psim_core.model.run_records import DecipherReport, DecodeQualityCounts
+from psim_core.model.message_record import MessageFlag, Transport
+from psim_core.model.run_records import (
+    DecipherReport,
+    DecodeQualityCounts,
+    TLSReason,
+    TLSState,
+)
 from psim_core.model.vocabulary import Stage
 from psim_core.pipeline.run_recorder import RunRecorder
 from psim_core.pipeline.stage_result import StageResult
@@ -63,12 +69,12 @@ class RunIndexPassUseCase:
             self._artifacts.retrieve(directory / DECIPHER_REPORT_FILE)
         )
         with self._recorder.record(manifest, Stage.INDEX):
-            counter = _MalformedCounter()
+            counter = _RecordCounter()
             message_count = self._index.store(
                 manifest, counter.watch(self._decoder.decode(manifest))
             )
             report = DecodeReport.from_parts(
-                deciphered,
+                _check_connections(deciphered, counter.connections),
                 DecodeQualityCounts(
                     frames=self._entries.retrieve_trace(trace_id).frame_count,
                     messages=message_count,
@@ -79,11 +85,39 @@ class RunIndexPassUseCase:
         return StageResult(manifest_id, was_cached=False)
 
 
-class _MalformedCounter:
-    """Count the damaged messages while they go into the index."""
+def _check_connections(
+    report: DecipherReport, connections: set[frozenset[str]]
+) -> DecipherReport:
+    """Withdraw "decrypted" where the index has no message (C.3.6).
+
+    S2 and S4 read the trace with different settings. So only the index
+    shows what a person can really read.
+    """
+    return report.model_copy(
+        update={
+            "tls": tuple(
+                item.model_copy(
+                    update={
+                        "state": TLSState.FAILED,
+                        "reason": TLSReason.VERIFY_FAILED,
+                    }
+                )
+                if item.state is TLSState.DECRYPTED
+                and frozenset((item.client, item.server)) not in connections
+                else item
+                for item in report.tls
+            )
+        }
+    )
+
+
+class _RecordCounter:
+    """Look at the messages while they go into the index."""
 
     def __init__(self) -> None:
         self.count = 0
+        # The two ends of each TCP connection that has a message.
+        self.connections: set[frozenset[str]] = set()
 
     def watch(
         self, records: Iterable[MessageRecord]
@@ -91,4 +125,14 @@ class _MalformedCounter:
         for record in records:
             if MessageFlag.MALFORMED in record.flags:
                 self.count += 1
+            if record.transport is Transport.TCP:
+                self.connections.add(
+                    frozenset(
+                        str(Endpoint(address or "", port or 0))
+                        for address, port in (
+                            (record.src_ip, record.src_port),
+                            (record.dst_ip, record.dst_port),
+                        )
+                    )
+                )
             yield record

@@ -1,0 +1,54 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: nas-eps.TrackingAreaUpdateRequest
+protocol: nas-eps
+name: Tracking area update request
+release: Rel-19
+direction: UE to network
+source: {doc: TS 24.301, version: 19.8.0, clause: 8.2.29, kind: ie_table, file: docs/24301-j80.docx}
+ies:
+  - {id: Protocol-discriminator, name: Protocol discriminator, presence: M, type: Protocol discriminator, ref: '9.2', attrs: {format: V, length: 1/2}}
+  - {id: Security-header-type, name: Security header type, presence: M, type: Security header type, ref: 9.3.1, attrs: {format: V, length: 1/2}}
+  - {id: Tracking-area-update-request-message-identity, name: Tracking area update request message identity, presence: M, type: Message type, ref: '9.8', attrs: {format: V, length: '1'}}
+  - {id: EPS-update-type, name: EPS update type, presence: M, type: EPS update type, ref: 9.9.3.14, attrs: {format: V, length: 1/2}}
+  - {id: NAS-key-set-identifier, name: NAS key set identifier, presence: M, type: NAS key set identifier, ref: 9.9.3.21, attrs: {format: V, length: 1/2}}
+  - {id: Old-GUTI, name: Old GUTI, presence: M, type: EPS mobile identity, ref: 9.9.3.12, attrs: {format: LV, length: '12'}}
+  - {id: Non-current-native-NAS-key-set-identifier, name: Non-current native NAS key set identifier, presence: O, type: NAS key set identifier, ref: 9.9.3.21, attrs: {iei: B-, format: TV, length: '1'}}
+  - {id: GPRS-ciphering-key-sequence-number, name: GPRS ciphering key sequence number, presence: O, type: Ciphering key sequence number, ref: 9.9.3.4a, attrs: {iei: 8-, format: TV, length: '1'}}
+  - {id: Old-P-TMSI-signature, name: Old P-TMSI signature, presence: O, type: P-TMSI signature, ref: 9.9.3.26, attrs: {iei: '19', format: TV, length: '4'}}
+  - {id: Additional-GUTI, name: Additional GUTI, presence: O, type: EPS mobile identity, ref: 9.9.3.12, attrs: {iei: '50', format: TLV, length: '13'}}
+  - {id: NonceUE, name: NonceUE, presence: O, type: Nonce, ref: 9.9.3.25, attrs: {iei: '55', format: TV, length: '5'}}
+  - {id: UE-network-capability, name: UE network capability, presence: O, type: UE network capability, ref: 9.9.3.34, attrs: {iei: '58', format: TLV, length: 4-15}}
+  - {id: Last-visited-registered-TAI, name: Last visited registered TAI, presence: O, type: Tracking area identity, ref: 9.9.3.32, attrs: {iei: '52', format: TV, length: '6'}}
+  - {id: DRX-parameter, name: DRX parameter, presence: O, type: DRX parameter, ref: 9.9.3.8, attrs: {iei: 5C, format: TV, length: '3'}}
+  - {id: UE-radio-capability-information-update-needed, name: UE radio capability information update needed, presence: O, type: UE radio capability information update needed, ref: 9.9.3.35, attrs: {iei: A-, format: TV, length: '1'}}
+  - {id: EPS-bearer-context-status, name: EPS bearer context status, presence: O, type: EPS bearer context status, ref: 9.9.2.1, attrs: {iei: '57', format: TLV, length: '4'}}
+  - {id: MS-network-capability, name: MS network capability, presence: O, type: MS network capability, ref: 9.9.3.20, attrs: {iei: '31', format: TLV, length: 4-10}}
+  - {id: Old-location-area-identification, name: Old location area identification, presence: O, type: Location area identification, ref: 9.9.2.2, attrs: {iei: '13', format: TV, length: '6'}}
+  - {id: TMSI-status, name: TMSI status, presence: O, type: TMSI status, ref: 9.9.3.31, attrs: {iei: 9-, format: TV, length: '1'}}
+  - {id: Mobile-station-classmark-2, name: Mobile station classmark 2, presence: O, type: Mobile station classmark 2, ref: 9.9.2.4, attrs: {iei: '11', format: TLV, length: '5'}}
+  - {id: Mobile-station-classmark-3, name: Mobile station classmark 3, presence: O, type: Mobile station classmark 3, ref: 9.9.2.5, attrs: {iei: '20', format: TLV, length: 2-34}}
+  - {id: Supported-Codecs, name: Supported Codecs, presence: O, type: Supported Codec List, ref: 9.9.2.10, attrs: {iei: '40', format: TLV, length: 5-n}}
+  - {id: Additional-update-type, name: Additional update type, presence: O, type: Additional update type, ref: 9.9.3.0B, attrs: {iei: F-, format: TV, length: '1'}}
+  - {id: Voice-domain-preference-and-UEs-usage-setting, name: Voice domain preference and UE's usage setting, presence: O, type: Voice domain preference and UE's usage setting, ref: 9.9.3.44, attrs: {iei: 5D, format: TLV, length: '3'}}
+  - {id: Old-GUTI-type, name: Old GUTI type, presence: O, type: GUTI type, ref: 9.9.3.45, attrs: {iei: E-, format: TV, length: '1'}}
+  - {id: Device-properties, name: Device properties, presence: O, type: Device properties, ref: 9.9.2.0A, attrs: {iei: D-, format: TV, length: '1'}}
+  - {id: MS-network-feature-support, name: MS network feature support, presence: O, type: MS network feature support, ref: 9.9.3.20A, attrs: {iei: C-, format: TV, length: '1'}}
+  - {id: TMSI-based-NRI-container, name: TMSI based NRI container, presence: O, type: Network resource identifier container, ref: 9.9.3.24A, attrs: {iei: '10', format: TLV, length: '4'}}
+  - {id: T3324-value, name: T3324 value, presence: O, type: GPRS timer 2, ref: 9.9.3.16, attrs: {iei: 6A, format: TLV, length: '3'}}
+  - {id: T3412-extended-value, name: T3412 extended value, presence: O, type: GPRS timer 3, ref: 9.9.3.16B, attrs: {iei: 5E, format: TLV, length: '3'}}
+  - {id: Extended-DRX-parameters, name: Extended DRX parameters, presence: O, type: Extended DRX parameters, ref: 9.9.3.46, attrs: {iei: 6E, format: TLV, length: '3'}}
+  - {id: UE-additional-security-capability, name: UE additional security capability, presence: O, type: UE additional security capability, ref: 9.9.3.53, attrs: {iei: 6F, format: TLV, length: '6'}}
+  - {id: UE-status, name: UE status, presence: O, type: UE status, ref: 9.9.3.54, attrs: {iei: 6D, format: TLV, length: '3'}}
+  - {id: Additional-information-requested, name: Additional information requested, presence: O, type: Additional information requested, ref: 9.9.3.55, attrs: {iei: '17', format: TV, length: '2'}}
+  - {id: N1-UE-network-capability, name: N1 UE network capability, presence: O, type: N1 UE network capability, ref: 9.9.3.57, attrs: {iei: '32', format: TLV, length: 3-15}}
+  - {id: UE-radio-capability-ID-availability, name: UE radio capability ID availability, presence: O, type: UE radio capability ID availability, ref: 9.9.3.58, attrs: {iei: '34', format: TLV, length: '3'}}
+  - {id: Requested-WUS-assistance-information, name: Requested WUS assistance information, presence: O, type: WUS assistance information, ref: 9.9.3.62, attrs: {iei: '35', format: TLV, length: '3'}}
+  - {id: DRX-parameter-in-NB-S1-mode, name: DRX parameter in NB-S1 mode, presence: O, type: NB-S1 DRX parameter, ref: 9.9.3.63, attrs: {iei: '36', format: TLV, length: '3'}}
+  - {id: Requested-IMSI-offset, name: Requested IMSI offset, presence: O, type: IMSI offset, ref: 9.9.3.64, attrs: {iei: '38', format: TLV, length: '4'}}
+  - {id: UE-request-type, name: UE request type, presence: O, type: UE request type, ref: 9.9.3.65, attrs: {iei: '29', format: TLV, length: '3'}}
+  - {id: Paging-restriction, name: Paging restriction, presence: O, type: Paging restriction, ref: 9.9.3.66, attrs: {iei: '28', format: TLV, length: 3-5}}
+  - {id: Unavailability-information, name: Unavailability information, presence: O, type: Unavailability information, ref: 9.9.3.69, attrs: {iei: '30', format: TLV, length: 3-9}}
+  - {id: UE-determined-PLMN-with-disaster-condition, name: UE determined PLMN with disaster condition, presence: O, type: PLMN identity, ref: 9.9.3.77, attrs: {iei: '26', format: TLV, length: '5'}}
+generated: {tool_rev: nas-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

@@ -16,6 +16,10 @@ from typing import Final
 from psim_core.model.errors import ToolError
 
 PROFILE_NAME: Final = "psim"
+# A file of the profile with the secrets of TLS connections (C.3.6). Its name
+# is for PSIM only: a preference tells Wireshark where the file is.
+KEY_LOG_FILE: Final = "sslkeylog.txt"
+_PREFERENCES_FILE: Final = "preferences"
 
 _VERSION: Final = re.compile(r"\(Wireshark\) ([0-9]+\.[0-9]+\.[0-9]+)")
 
@@ -30,6 +34,10 @@ def prepare_environment(
 ) -> Iterator[dict[str, str]]:
     """Give the environment of a program, with settings of its own.
 
+    Only the user of this process can read the directory of the settings,
+    and it goes away with the program. In production it is in the memory
+    (`/tmp` is a tmpfs), so a key log is never on a disk outside the store.
+
     Args:
         profile: Files of the profile `psim`. The program needs the option
             `-C psim` to read them.
@@ -39,6 +47,10 @@ def prepare_environment(
         directory.mkdir(parents=True)
         for name, content in (profile or {}).items():
             (directory / name).write_bytes(content)
+        if profile and KEY_LOG_FILE in profile:
+            with (directory / _PREFERENCES_FILE).open("ab") as preferences:
+                path = directory / KEY_LOG_FILE
+                preferences.write(f"\ntls.keylog_file: {path}\n".encode())
         yield {
             "PATH": os.environ.get("PATH", os.defpath),
             "LD_LIBRARY_PATH": os.environ.get("LD_LIBRARY_PATH", ""),

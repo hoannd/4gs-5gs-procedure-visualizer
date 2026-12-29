@@ -24,6 +24,7 @@ LATER = {"x2ap", "xnap"}
 _NEW_FIELDS = {
     "diameter.Framed-IP-Address.IPv4",
     "gtpv2.pdn_addr_and_prefix.ipv4",
+    "nas-5gs.sm.pdu_addr_inf_ipv4",
     "nas-eps.esm.pdn_ipv4",
 }
 _REGISTER_NAME = re.compile(

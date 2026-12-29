@@ -4,6 +4,7 @@ import os
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Final
 
 from sqlalchemy import make_url
 from sqlalchemy.exc import ArgumentError
@@ -16,6 +17,9 @@ from psim_adapters.filesystem.filesystem_artifacts_adapter import (
 )
 from psim_adapters.filesystem.filesystem_content_adapter import (
     FilesystemContentAdapter,
+)
+from psim_adapters.filesystem.filesystem_keys_adapter import (
+    FilesystemKeysAdapter,
 )
 from psim_adapters.filesystem.filesystem_traces_adapter import (
     FilesystemTracesAdapter,
@@ -79,18 +83,24 @@ from psim_core.detection.usecases.detect_procedures_use_case import (
     DetectProceduresUseCase,
 )
 from psim_core.intake.usecases.ingest_trace_use_case import IngestTraceUseCase
+from psim_core.intake.usecases.store_key_log_use_case import (
+    StoreKeyLogUseCase,
+)
 from psim_core.model.decode_manifest import WiresharkVersion
 from psim_core.model.errors import InputDataError
 from psim_core.model.identifiers import compute_files_rev
 from psim_core.model.node_type_rules import NodeTypeRules
 from psim_core.model.probe_rules import ProbeRules
 from psim_core.pipeline.run_recorder import RunRecorder
+from psim_core.policy.access_guard import AccessGuard
 from psim_core.ports.for_storing_catalog_entries import (
     ForStoringCatalogEntries,
 )
 from psim_core.publication.usecases.publish_pack_use_case import (
     PublishPackUseCase,
 )
+
+KEYS_DIRECTORY: Final = "keys"
 
 
 def get_variable(name: str) -> str:
@@ -154,6 +164,26 @@ def open_ingest_use_case(
         engine.dispose()
 
 
+@contextmanager
+def open_key_log_use_case(data_dir: Path) -> Iterator[StoreKeyLogUseCase]:
+    """Give the use case that takes a key log, and close the database.
+
+    Raises:
+        InputDataError: A setting is missing.
+    """
+    engine = build_engine(read_database_url())
+    try:
+        yield StoreKeyLogUseCase(
+            keys=FilesystemKeysAdapter(data_dir / KEYS_DIRECTORY),
+            entries=PostgresCatalogEntriesAdapter(engine),
+            guard=AccessGuard(
+                PostgresAuditEventsAdapter(engine), SystemTimeAdapter()
+            ),
+        )
+    finally:
+        engine.dispose()
+
+
 def build_probe_use_case(
     data_dir: Path, rules: ProbeRules, node_rules: NodeTypeRules
 ) -> ProbeTraceUseCase:
@@ -167,6 +197,7 @@ def build_probe_use_case(
         decoder=TsharkProbeFramesAdapter(),
         traces=FilesystemTracesAdapter(data_dir / "vault"),
         artifacts=FilesystemArtifactsAdapter(data_dir),
+        keys=FilesystemKeysAdapter(data_dir / KEYS_DIRECTORY),
         rules=rules,
         node_rules=node_rules,
         wireshark=_read_wireshark(),
@@ -183,11 +214,15 @@ def _read_wireshark() -> WiresharkVersion:
 
 @contextmanager
 def open_decode_inputs_use_case(
-    content_dir: Path, rules: ProbeRules, decode_as: Sequence[str]
+    data_dir: Path,
+    content_dir: Path,
+    rules: ProbeRules,
+    decode_as: Sequence[str],
 ) -> Iterator[BuildDecodeInputsUseCase]:
     """Give the use case that fills the inputs of S3.
 
     Args:
+        data_dir: Directory with the Probe report.
         content_dir: Directory of the adapters and the Wireshark profile.
         rules: The Probe rules, with the name of the user plane filter.
         decode_as: Ports of this trace, in the form of `tshark -d`.
@@ -196,16 +231,21 @@ def open_decode_inputs_use_case(
         InputDataError: A setting, a file or a rule is missing or wrong.
         ToolError: tshark is not installed.
     """
+    profile = WiresharkProfile.load(content_dir)
     setup = ManifestSetup(
         wireshark=_read_wireshark(),
-        profile=WiresharkProfile.load(content_dir).describe(decode_as),
+        profile=profile.describe(decode_as),
+        free_port_rules=profile.list_free_port_rules(),
         user_plane_filter=rules.user_plane.name,
         adapter_rev=compute_files_rev(read_adapter_files(content_dir)),
     )
     engine = build_engine(read_database_url())
     try:
         yield BuildDecodeInputsUseCase(
-            PostgresCatalogEntriesAdapter(engine), setup
+            PostgresCatalogEntriesAdapter(engine),
+            FilesystemArtifactsAdapter(data_dir),
+            rules,
+            setup,
         )
     finally:
         engine.dispose()
@@ -242,14 +282,24 @@ def open_decipher_use_case(
         engine.dispose()
 
 
-def read_decoding_setup(content_dir: Path) -> DecodingSetup:
+def read_decoding_setup(
+    content_dir: Path, data_dir: Path | None = None
+) -> DecodingSetup:
     """Return what S4 and S8 take from the content.
+
+    Args:
+        content_dir: Directory of the adapters and the Wireshark profile.
+        data_dir: Directory with the keys, to open the traces that need one.
 
     Raises:
         InputDataError: A file is missing or breaks its contract.
     """
     return DecodingSetup(
-        read_decoding_rules(content_dir), WiresharkProfile.load(content_dir)
+        read_decoding_rules(content_dir),
+        WiresharkProfile.load(content_dir),
+        None
+        if data_dir is None
+        else FilesystemKeysAdapter(data_dir / KEYS_DIRECTORY),
     )
 
 
@@ -263,7 +313,7 @@ def open_index_use_case(
         InputDataError: A setting or a file is missing or wrong.
     """
     image = get_variable("PSIM_IMAGE")
-    setup = read_decoding_setup(content_dir)
+    setup = read_decoding_setup(content_dir, data_dir)
     engine = build_engine(read_database_url())
     try:
         artifacts = FilesystemArtifactsAdapter(data_dir)
@@ -289,7 +339,7 @@ def open_detail_use_case(
     Raises:
         InputDataError: A setting or a file is missing or wrong.
     """
-    setup = read_decoding_setup(content_dir)
+    setup = read_decoding_setup(content_dir, data_dir)
     engine = build_engine(read_database_url())
     try:
         artifacts = FilesystemArtifactsAdapter(data_dir)

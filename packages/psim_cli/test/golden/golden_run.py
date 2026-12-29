@@ -134,16 +134,24 @@ class GoldenRun:
             _NODE_NAMES.get(message[end], message[end])
             for end in ("from", "to")
         )
-        (record,) = (
-            record
+        found = {
+            record.key: record
             for record in self.find_records(message["frame"])
             if (record.src_node, record.dst_node) == ends
             and record.msg_name is not None
             and (
                 record.msg_name.startswith(name)
                 if separator
-                else record.msg_name == name
+                # The standard name can end with a note in brackets.
+                else record.msg_name.partition(" (")[0] == name
             )
+        }
+        # NAS-5GS can repeat a whole message in a container of itself. The
+        # checklist names the outer one.
+        (record,) = (
+            record
+            for record in found.values()
+            if record.parent_key not in found
         )
         return record
 

@@ -16,6 +16,7 @@ from psim_core.model import (
     Trace,
     UEContext,
 )
+from psim_core.model.access import TracePerson
 from psim_core.model.catalog import CatalogedPack
 from psim_core.model.jobs import JobId, JobOutcome
 from psim_core.model.vocabulary import PackStatus, TraceStatus
@@ -42,8 +43,26 @@ class ForStoringCatalogEntries(Protocol):
         """Return one trace."""
         ...
 
+    def store_trace_person(self, trace_id: str, person: TracePerson) -> None:
+        """Put a person on the list of a trace.
+
+        The first time stays when the person is there in this role already.
+        """
+        ...
+
+    def retrieve_trace_people(self, trace_id: str) -> Sequence[TracePerson]:
+        """Return the people of a trace, the first one first.
+
+        A trace that is missing has no people.
+        """
+        ...
+
     def store_key_reference(self, key: KeyReference) -> None:
         """Add the kind and the scope of a key, never its value."""
+        ...
+
+    def retrieve_key_reference(self, key_id: str) -> KeyReference:
+        """Return the kind and the scope of one key."""
         ...
 
     def store_manifest(
