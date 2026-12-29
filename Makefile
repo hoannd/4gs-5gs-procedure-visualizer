@@ -321,6 +321,19 @@ staging-kit: images web-data ## Put the images and the files for staging into .d
 	tools/deploy/build_staging_kit.sh $(IMAGE_TAG) $(WEB_SITE)/static \
 	  $(STAGING_KIT)
 
+# RELEASE=<version> names the release, and deploy/release-notes/ has its notes.
+# With LAB_DATA_DIR, `make lab-evidence` ran before, so the packs go along.
+RELEASE ?=
+RELEASE_BUNDLE = .data/releases/psim-release-$(RELEASE)
+.PHONY: bundle
+bundle: ## Build the release bundle, option RELEASE=<version>
+	@[[ -n "$(RELEASE)" ]] \
+	  || { echo "name the version: RELEASE=0.1.0-rc.1" >&2; exit 1; }
+	$(MAKE) staging-kit IMAGE_TAG=$(RELEASE) WEB_CONTENT=content \
+	  WEB_DATA_DIR=$(LAB_DATA_DIR)
+	tools/deploy/build_release_bundle.sh $(RELEASE) $(STAGING_KIT) \
+	  $(RELEASE_BUNDLE)
+
 .PHONY: test-staging
 test-staging: staging-kit e2e-setup ## Install the kit on a machine without Internet and test it
 	tools/deploy/test_staging.sh $(STAGING_KIT) \
@@ -373,13 +386,17 @@ ifeq ($(SIZE_MB),1000)
 	sha256sum --check tools/large-trace/large-trace.sha256
 endif
 
-# Each of these commands arrives with its work package. Until then it fails,
-# so that nobody takes a missing check for a passed check.
-PENDING := \
-  bundle=R0-15
-PENDING_TARGETS := $(foreach item,$(PENDING),$(firstword $(subst =, ,$(item))))
+# One measurement of IMP-PSIM-001, table 33, as one line of JSON, such as
+#   make measure ARGS="tshark .data/large-trace/large-trace.pcapng"
+# Nothing else may run on the machine at the same time.
+.PHONY: measure
+measure: ## Measure the pipeline, option ARGS="<measurement> <trace>"
+	@PSIM_WORKER_IMAGE=$(WORKER_DEV_IMAGE) tools/worker/run_in_worker.sh \
+	  python3 tools/large-trace/measure_pipeline.py $(ARGS) \
+	  --work-dir .data/measure
 
-.PHONY: $(PENDING_TARGETS)
-$(PENDING_TARGETS):
-	@echo "make $@: not available yet, it arrives with $(patsubst $@=%,%,$(filter $@=%,$(PENDING)))" >&2
-	@exit 1
+# PSIM with the lab packs must run (`make up` with WEB_CONTENT=content and
+# WEB_DATA_DIR=.data/lab), or PSIM_E2E_URL names another machine.
+.PHONY: measure-popup
+measure-popup: e2e-setup ## Measure the time to open the popup (QR-01)
+	$(E2E) run measure:popup -- --trace off
