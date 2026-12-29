@@ -94,7 +94,7 @@ services:
     networks: {core: {ipv4_address: 10.40.0.12}}
 
   enb:
-    image: psim-lab/srsran-4g:26.10-psim1
+    image: psim-lab/srsran-4g:26.10-psim2
     # srsENB reads commands from its terminal and stops when there is none.
     tty: true
     stdin_open: true
@@ -110,7 +110,7 @@ services:
       radio: {ipv4_address: 10.40.2.20}
 
   ue:
-    image: psim-lab/srsran-4g:26.10-psim1
+    image: psim-lab/srsran-4g:26.10-psim2
     profiles: [ue]
     tty: true
     stdin_open: true

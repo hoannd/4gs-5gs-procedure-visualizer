@@ -1,0 +1,486 @@
+# Checklist of the trace, for the tests of the pipeline. See docs/test/TST-PSIM-005.
+# After a change, set status to draft again, until a person confirms the new
+# content.
+schema_version: 1
+trace: lab-4g-multi.pcapng
+status: draft
+prepared_by: Author Agent (Claude)
+confirmed_by: null
+confirmed_on: null
+frames: 1882
+# "several": frames with two or more PDUs, and their number.
+protocols:
+  s1ap:
+    count_field: s1ap.procedureCode
+    frames: 63
+    pdus: 63
+    several: {}
+  gtpv2:
+    count_field: gtpv2.message_type
+    frames: 28
+    pdus: 28
+    several: {}
+  diameter:
+    count_field: diameter.cmd.code
+    frames: 64
+    pdus: 64
+    several: {}
+  pfcp:
+    count_field: pfcp.msg_type
+    frames: 283
+    pdus: 283
+    several: {}
+# "step" is the step in SAD-PSIM-001, chapter D.3. A name before the step is the
+# name of the screen. The list has the order of the steps.
+procedures:
+  - variant: 4g/1a
+    ue: UE 3
+    messages:
+      - step: security/s2
+        frame: 388
+        from: UE 3
+        to: MME
+        message: "Attach Request, with PDN Connectivity Request"
+        fields:
+          nas-eps.nas_msg_emm_type: ["0x41"]
+          nas-eps.emm.type_of_id: ["1"]
+          nas-eps.emm.eps_att_type: ["1"]
+      - step: security/s3
+        frame: 388
+        from: eNB 3
+        to: MME
+        message: Initial UE Message
+        fields:
+          s1ap.procedureCode: ["12"]
+          s1ap.S1AP_PDU: ["0"]
+          s1ap.ENB_UE_S1AP_ID: ["1"]
+          s1ap.tAC: ["7"]
+          s1ap.RRC_Establishment_Cause: ["4"]
+      - step: security/s6
+        frame: 393
+        from: MME
+        to: UE 3
+        message: Authentication Request
+        fields:
+          nas-eps.nas_msg_emm_type: ["0x52"]
+      - step: security/s7
+        frame: 406
+        from: UE 3
+        to: MME
+        message: Authentication Response
+        fields:
+          nas-eps.nas_msg_emm_type: ["0x53"]
+      - step: security/s8
+        frame: 407
+        from: MME
+        to: UE 3
+        message: Security Mode Command
+        fields:
+          nas-eps.nas_msg_emm_type: ["0x5d"]
+          nas-eps.emm.toc: ["0"]
+          nas-eps.emm.toi: ["2"]
+      - step: security/s9
+        frame: 418
+        from: UE 3
+        to: MME
+        message: Security Mode Complete
+        fields:
+          nas-eps.nas_msg_emm_type: ["0x5e"]
+      - step: security/s10
+        frame: 421
+        from: MME
+        to: UE 3
+        message: ESM Information Request
+        fields:
+          nas-eps.nas_msg_esm_type: ["0xd9"]
+      - step: security/s11
+        frame: 432
+        from: UE 3
+        to: MME
+        message: ESM Information Response
+        fields:
+          nas-eps.nas_msg_esm_type: ["0xda"]
+      - step: completion/s1
+        frame: 448
+        from: MME
+        to: eNB 3
+        message: Initial Context Setup Request
+        fields:
+          s1ap.procedureCode: ["9"]
+          s1ap.S1AP_PDU: ["0"]
+          s1ap.MME_UE_S1AP_ID: ["1"]
+          s1ap.ENB_UE_S1AP_ID: ["1"]
+          s1ap.gTP_TEID: ["00000385"]
+      - step: completion/s2
+        frame: 448
+        from: MME
+        to: UE 3
+        message: "Attach Accept, with Activate Default EPS Bearer Context Request"
+        fields:
+          nas-eps.nas_msg_emm_type: ["0x42"]
+          nas-eps.emm.EPS_attach_result: ["1"]
+      - step: completion/s4
+        frame: 493
+        from: eNB 3
+        to: MME
+        message: UE Capability Info Indication
+        fields:
+          s1ap.procedureCode: ["22"]
+          s1ap.S1AP_PDU: ["0"]
+          s1ap.MME_UE_S1AP_ID: ["1"]
+          s1ap.ENB_UE_S1AP_ID: ["1"]
+      - step: completion/s5
+        frame: 513
+        from: eNB 3
+        to: MME
+        message: Initial Context Setup Response
+        fields:
+          s1ap.procedureCode: ["9"]
+          s1ap.S1AP_PDU: ["1"]
+          s1ap.MME_UE_S1AP_ID: ["1"]
+          s1ap.ENB_UE_S1AP_ID: ["1"]
+          s1ap.gTP_TEID: ["00000001"]
+      - step: completion/s6
+        frame: 515
+        from: UE 3
+        to: MME
+        message: "Attach Complete, with Activate Default EPS Bearer Context Accept"
+        fields:
+          nas-eps.nas_msg_emm_type: ["0x43"]
+  - variant: 4g/1a
+    ue: UE 1
+    messages:
+      - step: security/s2
+        frame: 396
+        from: UE 1
+        to: MME
+        message: "Attach Request, with PDN Connectivity Request"
+        fields:
+          nas-eps.nas_msg_emm_type: ["0x41"]
+          nas-eps.emm.type_of_id: ["1"]
+          nas-eps.emm.eps_att_type: ["1"]
+      - step: security/s3
+        frame: 396
+        from: eNB 1
+        to: MME
+        message: Initial UE Message
+        fields:
+          s1ap.procedureCode: ["12"]
+          s1ap.S1AP_PDU: ["0"]
+          s1ap.ENB_UE_S1AP_ID: ["1"]
+          s1ap.tAC: ["7"]
+          s1ap.RRC_Establishment_Cause: ["4"]
+      - step: security/s6
+        frame: 403
+        from: MME
+        to: UE 1
+        message: Authentication Request
+        fields:
+          nas-eps.nas_msg_emm_type: ["0x52"]
+      - step: security/s7
+        frame: 412
+        from: UE 1
+        to: MME
+        message: Authentication Response
+        fields:
+          nas-eps.nas_msg_emm_type: ["0x53"]
+      - step: security/s8
+        frame: 414
+        from: MME
+        to: UE 1
+        message: Security Mode Command
+        fields:
+          nas-eps.nas_msg_emm_type: ["0x5d"]
+          nas-eps.emm.toc: ["0"]
+          nas-eps.emm.toi: ["2"]
+      - step: security/s9
+        frame: 453
+        from: UE 1
+        to: MME
+        message: Security Mode Complete
+        fields:
+          nas-eps.nas_msg_emm_type: ["0x5e"]
+      - step: security/s10
+        frame: 458
+        from: MME
+        to: UE 1
+        message: ESM Information Request
+        fields:
+          nas-eps.nas_msg_esm_type: ["0xd9"]
+      - step: security/s11
+        frame: 475
+        from: UE 1
+        to: MME
+        message: ESM Information Response
+        fields:
+          nas-eps.nas_msg_esm_type: ["0xda"]
+      - step: completion/s1
+        frame: 490
+        from: MME
+        to: eNB 1
+        message: Initial Context Setup Request
+        fields:
+          s1ap.procedureCode: ["9"]
+          s1ap.S1AP_PDU: ["0"]
+          s1ap.MME_UE_S1AP_ID: ["2"]
+          s1ap.ENB_UE_S1AP_ID: ["1"]
+          s1ap.gTP_TEID: ["00000050"]
+      - step: completion/s2
+        frame: 490
+        from: MME
+        to: UE 1
+        message: "Attach Accept, with Activate Default EPS Bearer Context Request"
+        fields:
+          nas-eps.nas_msg_emm_type: ["0x42"]
+          nas-eps.emm.EPS_attach_result: ["1"]
+      - step: completion/s4
+        frame: 534
+        from: eNB 1
+        to: MME
+        message: UE Capability Info Indication
+        fields:
+          s1ap.procedureCode: ["22"]
+          s1ap.S1AP_PDU: ["0"]
+          s1ap.MME_UE_S1AP_ID: ["2"]
+          s1ap.ENB_UE_S1AP_ID: ["1"]
+      - step: completion/s5
+        frame: 559
+        from: eNB 1
+        to: MME
+        message: Initial Context Setup Response
+        fields:
+          s1ap.procedureCode: ["9"]
+          s1ap.S1AP_PDU: ["1"]
+          s1ap.MME_UE_S1AP_ID: ["2"]
+          s1ap.ENB_UE_S1AP_ID: ["1"]
+          s1ap.gTP_TEID: ["00000001"]
+      - step: completion/s6
+        frame: 557
+        from: UE 1
+        to: MME
+        message: "Attach Complete, with Activate Default EPS Bearer Context Accept"
+        fields:
+          nas-eps.nas_msg_emm_type: ["0x43"]
+  - variant: 4g/1a
+    ue: UE 2
+    messages:
+      - step: security/s2
+        frame: 461
+        from: UE 2
+        to: MME
+        message: "Attach Request, with PDN Connectivity Request"
+        fields:
+          nas-eps.nas_msg_emm_type: ["0x41"]
+          nas-eps.emm.type_of_id: ["1"]
+          nas-eps.emm.eps_att_type: ["1"]
+      - step: security/s3
+        frame: 461
+        from: eNB 2
+        to: MME
+        message: Initial UE Message
+        fields:
+          s1ap.procedureCode: ["12"]
+          s1ap.S1AP_PDU: ["0"]
+          s1ap.ENB_UE_S1AP_ID: ["1"]
+          s1ap.tAC: ["7"]
+          s1ap.RRC_Establishment_Cause: ["4"]
+      - step: security/s6
+        frame: 464
+        from: MME
+        to: UE 2
+        message: Authentication Request
+        fields:
+          nas-eps.nas_msg_emm_type: ["0x52"]
+      - step: security/s7
+        frame: 472
+        from: UE 2
+        to: MME
+        message: Authentication Response
+        fields:
+          nas-eps.nas_msg_emm_type: ["0x53"]
+      - step: security/s8
+        frame: 473
+        from: MME
+        to: UE 2
+        message: Security Mode Command
+        fields:
+          nas-eps.nas_msg_emm_type: ["0x5d"]
+          nas-eps.emm.toc: ["0"]
+          nas-eps.emm.toi: ["2"]
+      - step: security/s9
+        frame: 505
+        from: UE 2
+        to: MME
+        message: Security Mode Complete
+        fields:
+          nas-eps.nas_msg_emm_type: ["0x5e"]
+      - step: security/s10
+        frame: 510
+        from: MME
+        to: UE 2
+        message: ESM Information Request
+        fields:
+          nas-eps.nas_msg_esm_type: ["0xd9"]
+      - step: security/s11
+        frame: 536
+        from: UE 2
+        to: MME
+        message: ESM Information Response
+        fields:
+          nas-eps.nas_msg_esm_type: ["0xda"]
+      - step: completion/s1
+        frame: 550
+        from: MME
+        to: eNB 2
+        message: Initial Context Setup Request
+        fields:
+          s1ap.procedureCode: ["9"]
+          s1ap.S1AP_PDU: ["0"]
+          s1ap.MME_UE_S1AP_ID: ["3"]
+          s1ap.ENB_UE_S1AP_ID: ["1"]
+          s1ap.gTP_TEID: ["000000a7"]
+      - step: completion/s2
+        frame: 550
+        from: MME
+        to: UE 2
+        message: "Attach Accept, with Activate Default EPS Bearer Context Request"
+        fields:
+          nas-eps.nas_msg_emm_type: ["0x42"]
+          nas-eps.emm.EPS_attach_result: ["1"]
+      - step: completion/s4
+        frame: 571
+        from: eNB 2
+        to: MME
+        message: UE Capability Info Indication
+        fields:
+          s1ap.procedureCode: ["22"]
+          s1ap.S1AP_PDU: ["0"]
+          s1ap.MME_UE_S1AP_ID: ["3"]
+          s1ap.ENB_UE_S1AP_ID: ["1"]
+      - step: completion/s5
+        frame: 593
+        from: eNB 2
+        to: MME
+        message: Initial Context Setup Response
+        fields:
+          s1ap.procedureCode: ["9"]
+          s1ap.S1AP_PDU: ["1"]
+          s1ap.MME_UE_S1AP_ID: ["3"]
+          s1ap.ENB_UE_S1AP_ID: ["1"]
+          s1ap.gTP_TEID: ["00000001"]
+      - step: completion/s6
+        frame: 595
+        from: UE 2
+        to: MME
+        message: "Attach Complete, with Activate Default EPS Bearer Context Accept"
+        fields:
+          nas-eps.nas_msg_emm_type: ["0x43"]
+  - variant: 4g/3a
+    ue: UE 2
+    messages:
+      - step: s2
+        frame: 1332
+        from: eNB 2
+        to: MME
+        message: UE Context Release Request
+        fields:
+          s1ap.procedureCode: ["18"]
+          s1ap.S1AP_PDU: ["0"]
+          s1ap.MME_UE_S1AP_ID: ["3"]
+          s1ap.ENB_UE_S1AP_ID: ["1"]
+          s1ap.radioNetwork: ["20"]
+      - step: s6
+        frame: 1337
+        from: MME
+        to: eNB 2
+        message: UE Context Release Command
+        fields:
+          s1ap.procedureCode: ["23"]
+          s1ap.S1AP_PDU: ["0"]
+          s1ap.MME_UE_S1AP_ID: ["3", "3"]
+          s1ap.ENB_UE_S1AP_ID: ["1", "1"]
+          s1ap.radioNetwork: ["20"]
+      - step: s8
+        frame: 1338
+        from: eNB 2
+        to: MME
+        message: UE Context Release Complete
+        fields:
+          s1ap.procedureCode: ["23"]
+          s1ap.S1AP_PDU: ["1"]
+          s1ap.MME_UE_S1AP_ID: ["3"]
+          s1ap.ENB_UE_S1AP_ID: ["1"]
+  - variant: 4g/4a
+    ue: UE 2
+    messages:
+      - step: s3
+        frame: 1488
+        from: UE 2
+        to: MME
+        message: Service Request
+        fields:
+          nas-eps.security_header_type: ["12"]
+      - step: s4
+        frame: 1488
+        from: eNB 2
+        to: MME
+        message: Initial UE Message
+        fields:
+          s1ap.procedureCode: ["12"]
+          s1ap.S1AP_PDU: ["0"]
+          s1ap.ENB_UE_S1AP_ID: ["2"]
+          s1ap.m_TMSI: ["3221225488"]
+      - step: s6
+        frame: 1489
+        from: MME
+        to: eNB 2
+        message: Initial Context Setup Request
+        fields:
+          s1ap.procedureCode: ["9"]
+          s1ap.S1AP_PDU: ["0"]
+          s1ap.MME_UE_S1AP_ID: ["4"]
+          s1ap.ENB_UE_S1AP_ID: ["2"]
+          s1ap.gTP_TEID: ["000000a7"]
+      - step: s8
+        frame: 1540
+        from: eNB 2
+        to: MME
+        message: Initial Context Setup Response
+        fields:
+          s1ap.procedureCode: ["9"]
+          s1ap.S1AP_PDU: ["1"]
+          s1ap.MME_UE_S1AP_ID: ["4"]
+          s1ap.ENB_UE_S1AP_ID: ["2"]
+          s1ap.gTP_TEID: ["00000002"]
+  - variant: 4g/2a
+    ue: UE 3
+    messages:
+      - step: s1
+        frame: 1729
+        from: UE 3
+        to: MME
+        message: Detach Request
+        fields:
+          nas-eps.nas_msg_emm_type: ["0x45"]
+          nas-eps.emm.switch_off: ["1"]
+      - step: s10
+        frame: 1740
+        from: MME
+        to: eNB 3
+        message: UE Context Release Command
+        fields:
+          s1ap.procedureCode: ["23"]
+          s1ap.S1AP_PDU: ["0"]
+          s1ap.MME_UE_S1AP_ID: ["1", "1"]
+          s1ap.ENB_UE_S1AP_ID: ["1", "1"]
+          s1ap.nas: ["2"]
+      - step: s12
+        frame: 1741
+        from: eNB 3
+        to: MME
+        message: UE Context Release Complete
+        fields:
+          s1ap.procedureCode: ["23"]
+          s1ap.S1AP_PDU: ["1"]
+          s1ap.MME_UE_S1AP_ID: ["1"]
+          s1ap.ENB_UE_S1AP_ID: ["1"]

@@ -1,21 +1,33 @@
 # Second file for the lab 4G with two eNBs, for the variants 6a, 8a and 9a:
 #   docker compose -f compose.yaml -f compose.two-enb.yaml up -d
-# The two cells are on different frequencies. srsUE has two carriers, so it can
-# measure the cell of the other eNB.
+# The two cells are on one frequency. The service "mixer" adds their signals for
+# the UE, because the ZeroMQ radio connects one transmitter to one receiver.
 services:
+  mixer:
+    image: psim-lab/srsran-4g:26.10-psim2
+    command:
+      - mix_cells
+      - tcp://10.40.2.20:2000
+      - tcp://10.40.2.22:2000
+      - tcp://10.40.2.21:2001
+      - "2001"
+      - "2002"
+      - "2003"
+    networks: {radio: {ipv4_address: 10.40.2.24}}
+
   enb: &enb
-    image: psim-lab/srsran-4g:26.10-psim1
+    image: psim-lab/srsran-4g:26.10-psim2
     tty: false
     command: [sh, /lab/start_enb.sh, /etc/lab/two-enb/enb1.conf, /etc/lab/two-enb/cell1.conf]
     environment: ["LAB_ENB_INACTIVITY_MS=${LAB_ENB_INACTIVITY_MS:-10000}"]
     volumes:
       - ${LAB_CONFIG:-./config}:/etc/lab:ro
       - ./start_enb.sh:/lab/start_enb.sh:ro
+    depends_on: [mme, mixer]
 
   enb2:
     <<: *enb
     command: [sh, /lab/start_enb.sh, /etc/lab/two-enb/enb2.conf, /etc/lab/two-enb/cell2.conf]
-    depends_on: [mme]
     networks:
       core: {ipv4_address: 10.40.0.21}
       radio: {ipv4_address: 10.40.2.22}
@@ -24,7 +36,4 @@ services:
     command:
       - srsue
       - /etc/lab/ue.conf
-      - --rf.device_args=id=ue,base_srate=1.92e6,tx_port0=tcp://*:2001,rx_port0=tcp://10.40.2.20:2000,tx_port1=tcp://*:2101,rx_port1=tcp://10.40.2.22:2100,tx_freq0=2510e6,tx_freq1=2530e6,rx_freq0=2630e6,rx_freq1=2650e6
-      - --rat.eutra.dl_earfcn=2850
-      - --rat.eutra.nof_carriers=2
-    networks: {radio: {ipv4_address: 10.40.2.23}}
+      - --rf.device_args=tx_port=tcp://10.40.2.21:2001,rx_port=tcp://10.40.2.24:2003,id=ue,base_srate=1.92e6
