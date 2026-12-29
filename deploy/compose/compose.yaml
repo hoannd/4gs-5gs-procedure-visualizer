@@ -58,6 +58,13 @@ services:
       <<: *database
       PSIM_DATA_DIR: /data
       PSIM_UPLOAD_MAX_GB: ${PSIM_UPLOAD_MAX_GB:-50}
+      PSIM_OIDC_ISSUER: ${PSIM_OIDC_ISSUER:-}
+      PSIM_OIDC_AUDIENCE: ${PSIM_OIDC_AUDIENCE:-}
+      PSIM_OIDC_JWKS_URL: ${PSIM_OIDC_JWKS_URL:-}
+      PSIM_OIDC_ROLES_CLAIM: ${PSIM_OIDC_ROLES_CLAIM:-}
+      # Only the proxy reaches this port. It tells the address of the client,
+      # and it does not take over the one that a client writes itself.
+      FORWARDED_ALLOW_IPS: "*"
     volumes:
       - ${PSIM_INSTALL_DIR}/data/vault/incoming:/data/vault/incoming
     secrets: [database_password]

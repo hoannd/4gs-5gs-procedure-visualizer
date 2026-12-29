@@ -15,8 +15,9 @@ from psim_core.access.audit_chain import (
     ChainBreak,
     check_chain,
 )
-from psim_core.model.audit import AuditAnchor
+from psim_core.model.audit import AuditAnchor, AuditQuery
 from psim_core.model.errors import TemporaryError
+from psim_core.model.vocabulary import AuditObjectKind, AuditResult
 from psim_core.test.audit_samples import ENTRY, build_entry
 
 pytestmark = pytest.mark.integration
@@ -152,3 +153,24 @@ def test_given_no_server_when_stored_then_temporary_error() -> None:
 
     with pytest.raises(TemporaryError):
         PostgresAuditEventsAdapter(engine).store(ENTRY)
+
+
+def test_given_events_when_queried_then_newest_that_fit(
+    events: PostgresAuditEventsAdapter,
+) -> None:
+    _store(events)
+    events.store(build_entry(actor="other", result=AuditResult.DENIED))
+    everything = list(events.retrieve_all())
+
+    page = events.retrieve_newest(AuditQuery(actor=ENTRY.actor, limit=2))
+    older = events.retrieve_newest(
+        AuditQuery(before=page[-1].seq, object_kind=AuditObjectKind.TRACE)
+    )
+    denied = events.retrieve_newest(
+        AuditQuery(result=AuditResult.DENIED, object_id=ENTRY.object_id)
+    )
+
+    assert list(page) == [everything[4], everything[3]]
+    assert list(older) == [everything[2], everything[1], everything[0]]
+    assert list(denied) == [everything[5]]
+    assert not events.retrieve_newest(AuditQuery(action="none"))

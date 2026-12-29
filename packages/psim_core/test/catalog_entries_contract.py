@@ -4,15 +4,18 @@ A subclass gives the fixture `entries` with an empty catalog.
 """
 
 from collections.abc import Callable
+from datetime import timedelta
 
 import pytest
 
+from psim_core.model.access import TracePerson
 from psim_core.model.errors import ConflictError, NotFoundError
 from psim_core.model.jobs import JobError, JobId, JobOutcome
 from psim_core.model.vocabulary import (
     InstanceOrigin,
     PackStatus,
     ReviewStatus,
+    Role,
     TraceStatus,
 )
 from psim_core.ports.for_storing_catalog_entries import (
@@ -83,6 +86,32 @@ class CatalogEntriesContract:
             entries.store_trace(TRACE.model_copy(update={"frame_count": 1}))
 
         assert entries.retrieve_trace(TRACE_ID) == TRACE
+
+    def test_given_people_when_stored_then_first_one_comes_first(
+        self, entries: ForStoringCatalogEntries
+    ) -> None:
+        first = TracePerson(
+            subject="custodian02",
+            name="lan",
+            role=Role.TRACE_CUSTODIAN,
+            since=CREATED_AT,
+        )
+        later = CREATED_AT + timedelta(hours=1)
+        second = TracePerson(
+            subject="custodian01", role=Role.TRACE_CUSTODIAN, since=later
+        )
+        with pytest.raises(NotFoundError):
+            entries.store_trace_person(TRACE_ID, first)
+        entries.store_trace(TRACE)
+        assert not entries.retrieve_trace_people(TRACE_ID)
+
+        entries.store_trace_person(TRACE_ID, second)
+        entries.store_trace_person(TRACE_ID, first)
+        entries.store_trace_person(
+            TRACE_ID, first.model_copy(update={"since": later})
+        )
+
+        assert entries.retrieve_trace_people(TRACE_ID) == [first, second]
 
     def test_given_empty_catalog_when_read_then_not_found(
         self, entries: ForStoringCatalogEntries

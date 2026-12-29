@@ -82,6 +82,7 @@ class AccessGuard:
 def _build_requester(caller: Caller, role: Role | None) -> Requester:
     return Requester(
         subject=caller.identity.subject,
+        name=caller.identity.name,
         role=role,
         method=caller.method,
         origin_address=caller.origin_address,

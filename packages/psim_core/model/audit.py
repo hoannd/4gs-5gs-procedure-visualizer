@@ -102,6 +102,19 @@ def format_audit_time(value: datetime) -> str:
     return f"{moment.isoformat(timespec='microseconds')}Z"
 
 
+class AuditQuery(Contract):
+    """Which events a reader wants. An empty field allows all values."""
+
+    actor: str | None = None
+    action: str | None = None
+    object_kind: AuditObjectKind | None = None
+    object_id: str | None = None
+    result: AuditResult | None = None
+    # Only events with a smaller number, to read the next page.
+    before: int | None = Field(default=None, ge=1)
+    limit: int = Field(default=100, ge=1, le=500)
+
+
 class AuditAnchor(Contract):
     """The end of the log at one time. A copy outside PSIM protects it."""
 

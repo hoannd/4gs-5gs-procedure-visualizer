@@ -1,6 +1,11 @@
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 
-from psim_core.model.audit import AuditAnchor, AuditEntry, AuditEvent
+from psim_core.model.audit import (
+    AuditAnchor,
+    AuditEntry,
+    AuditEvent,
+    AuditQuery,
+)
 
 
 class FakeAuditEventsAdapter:
@@ -17,6 +22,18 @@ class FakeAuditEventsAdapter:
             )
         self.events.append(AuditEvent.seal(entry, last))
         return self.events[-1]
+
+    def retrieve_newest(self, query: AuditQuery) -> Sequence[AuditEvent]:
+        wanted = query.model_dump(
+            mode="json", exclude={"before", "limit"}, exclude_none=True
+        )
+        found = [
+            event
+            for event in reversed(self.events)
+            if (query.before is None or event.seq < query.before)
+            and wanted.items() <= dict(event.content).items()
+        ]
+        return found[: query.limit]
 
     def retrieve_all(self) -> Iterator[AuditEvent]:
         yield from self.events
