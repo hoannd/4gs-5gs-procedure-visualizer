@@ -1,0 +1,261 @@
+{
+ "schema_version": 1,
+ "key": "168.1",
+ "parent": "168.0",
+ "frame": {
+  "number": 168,
+  "ts": 1798537761866437787,
+  "len": 130,
+  "cap_len": 130,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "nas-eps",
+  "msg_type": "nas-eps.SecurityModeComplete",
+  "msg_name": "Security Mode Complete",
+  "interface": "NAS",
+  "src_node": "ue",
+  "dst_node": "MME",
+  "src": "10.40.0.20:51933",
+  "dst": "10.40.0.12:36412"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 130,
+   "bytes": "Nh42iCGNoqdZ+uakCABFAgB0AA9AAECEJYYKKAAUCigADMrdjjwCdda/AAAAAAADAFEKBUk1AAEAAgAAABIADUA9AAAFAAAAAgABAAgAAgABABoAFBM3qlvlkgAHXiMJMzWUAJZ4M1HzAGRACAAA8RAAGbAQAENABgAA8RAABwAAAA=="
+  },
+  {
+   "id": 1,
+   "name": "Bitstring tvb (4 bytes)",
+   "length": 4,
+   "bytes": "ABmwEA=="
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 86,
+  "length": 19
+ },
+ "carrier": [
+  {
+   "label": "Packet comments",
+   "field": "pkt_comment",
+   "kind": "proto",
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Frame 168: Packet, 130 bytes on wire (1040 bits), 130 bytes captured (1040 bits) on interface br-lab4g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 130,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: a2:a7:59:fa:e6:a4 (a2:a7:59:fa:e6:a4), Dst: 36:1e:36:88:21:8d (36:1e:36:88:21:8d)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.40.0.20, Dst: 10.40.0.12",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Stream Control Transmission Protocol, Src Port: 51933 (51933), Dst Port: 36412 (36412)",
+   "field": "sctp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 28,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "Non-Access-Stratum (NAS)PDU",
+   "field": "nas-eps",
+   "kind": "proto",
+   "source": 0,
+   "offset": 86,
+   "length": 19,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "0011 .... = Security header type: Integrity protected with new EPS security context (3)",
+     "field": "nas-eps.security_header_type",
+     "kind": "field",
+     "source": 0,
+     "offset": 86,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": ".... 0111 = Protocol discriminator: EPS mobility management messages (0x7)",
+     "field": "gsm_a.L3_protocol_discriminator",
+     "kind": "field",
+     "source": 0,
+     "offset": 86,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Message authentication code: 0xaa5be592",
+     "field": "nas-eps.msg_auth_code",
+     "kind": "field",
+     "source": 0,
+     "offset": 87,
+     "length": 4,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Sequence number: 0",
+     "field": "nas-eps.seq_no",
+     "kind": "field",
+     "source": 0,
+     "offset": 91,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "0000 .... = Security header type: Plain NAS message, not security protected (0)",
+     "field": "nas-eps.security_header_type",
+     "kind": "field",
+     "source": 0,
+     "offset": 92,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": ".... 0111 = Protocol discriminator: EPS mobility management messages (0x7)",
+     "field": "gsm_a.L3_protocol_discriminator",
+     "kind": "field",
+     "source": 0,
+     "offset": 92,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "NAS EPS Mobility Management Message Type: Security mode complete (0x5e)",
+     "field": "nas-eps.nas_msg_emm_type",
+     "kind": "field",
+     "source": 0,
+     "offset": 93,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Mobile identity - IMEISV - IMEISV (3534900698733153)",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 94,
+     "length": 11,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Element ID: 0x23",
+       "field": "nas-eps.common.elem_id",
+       "kind": "field",
+       "source": 0,
+       "offset": 94,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Length: 9",
+       "field": "gsm_a.len",
+       "kind": "field",
+       "source": 0,
+       "offset": 95,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0011 .... = Identity Digit 1: 3",
+       "field": "gsm_a.id_dig_1",
+       "kind": "field",
+       "source": 0,
+       "offset": 96,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0... = Odd/even indication: Even number of identity digits",
+       "field": "gsm_a.oddevenind",
+       "kind": "field",
+       "source": 0,
+       "offset": 96,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .011 = Mobile Identity Type: IMEISV (3)",
+       "field": "gsm_a.ie.mobileid.type",
+       "kind": "field",
+       "source": 0,
+       "offset": 96,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "BCD Digits: 3534900698733153",
+       "field": "gsm_a.imeisv",
+       "kind": "field",
+       "source": 0,
+       "offset": 96,
+       "length": 9,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "1111 .... = Filler: 0xf",
+       "field": "gsm_a.filler",
+       "kind": "field",
+       "source": 0,
+       "offset": 104,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
