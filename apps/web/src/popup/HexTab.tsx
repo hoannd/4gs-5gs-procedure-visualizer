@@ -1,0 +1,159 @@
+import { useVirtualizer } from "@tanstack/react-virtual";
+import {
+  type KeyboardEvent,
+  type MouseEvent,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+
+import type { MessageDetail } from "../schema/message-detail-1.gen";
+import { useTranslation } from "../ui/messages";
+import { BYTES_PER_ROW, countRows, decodeBytes } from "./hex-bytes";
+import { type HexMarks, HexRow } from "./HexRow";
+import {
+  findItemAtByte,
+  getByteRange,
+  type IETree,
+  listPath,
+  type TreeItem,
+} from "./ie-tree";
+
+const ROW_HEIGHT = 22;
+
+const KEY_MOVES: Readonly<Record<string, number>> = {
+  ArrowLeft: -1,
+  ArrowRight: 1,
+  ArrowUp: -BYTES_PER_ROW,
+  ArrowDown: BYTES_PER_ROW,
+};
+
+interface HexTabProps {
+  detail: MessageDetail;
+  tree: IETree;
+  marks: HexMarks;
+  selected: TreeItem | null;
+  onSelect: (item: TreeItem) => void;
+}
+
+/** The bytes of the message. A chosen byte chooses its node (E.4.3). */
+export function HexTab(props: HexTabProps) {
+  const { detail, tree, marks, selected, onSelect } = props;
+  const { messages } = useTranslation();
+  const first = (selected && getByteRange(selected.node)) ?? detail.pdu;
+  const [cursor, setCursor] = useState({
+    source: first.source,
+    offset: first.offset,
+  });
+  const source = detail.sources.find((item) => item.id === cursor.source);
+  const bytes = useMemo(() => decodeBytes(source?.bytes ?? ""), [source]);
+
+  const frame = useRef<HTMLDivElement>(null);
+  const virtualizer = useVirtualizer({
+    count: countRows(bytes),
+    getScrollElement: () => frame.current,
+    estimateSize: () => ROW_HEIGHT,
+    overscan: 10,
+  });
+  const cursorRow = Math.floor(cursor.offset / BYTES_PER_ROW);
+  useEffect(() => {
+    if (bytes.length > 0) {
+      virtualizer.scrollToIndex(cursorRow);
+    }
+  }, [virtualizer, bytes, cursorRow]);
+
+  const chooseByte = (offset: number) => {
+    setCursor({ source: cursor.source, offset });
+    const item = findItemAtByte(tree, cursor.source, offset);
+    if (item) {
+      onSelect(item);
+    }
+  };
+  const handleClick = (event: MouseEvent) => {
+    // The end of a drag that chose text to copy is not a click on a byte.
+    if (document.getSelection()?.isCollapsed === false) {
+      return;
+    }
+    const cell =
+      event.target instanceof Element && event.target.closest("[data-offset]");
+    if (cell instanceof HTMLElement) {
+      chooseByte(Number(cell.dataset.offset));
+    }
+  };
+  const handleKey = (event: KeyboardEvent) => {
+    const move = KEY_MOVES[event.key];
+    if (move === undefined || event.ctrlKey || event.metaKey || event.altKey) {
+      return;
+    }
+    event.preventDefault();
+    const offset = cursor.offset + move;
+    if (offset >= 0 && offset < bytes.length) {
+      chooseByte(offset);
+    }
+  };
+
+  return (
+    <>
+      <div className="popup-tools">
+        {detail.sources.length > 1 && (
+          <label>
+            {messages.dataSource}{" "}
+            <select
+              value={cursor.source}
+              onChange={(event) => {
+                const id = Number(event.target.value);
+                setCursor({
+                  source: id,
+                  offset: id === detail.pdu.source ? detail.pdu.offset : 0,
+                });
+              }}
+            >
+              {detail.sources.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name} ({item.length})
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <p className="hex-path" aria-live="polite">
+          {selected
+            ? listPath(selected)
+                .map((item) => item.node.label)
+                .join(" › ")
+            : messages.chooseByte}
+        </p>
+      </div>
+      <div
+        ref={frame}
+        className="hex-view"
+        role="group"
+        tabIndex={0}
+        aria-label={messages.messageBytes}
+        onClick={handleClick}
+        onKeyDown={handleKey}
+      >
+        <div style={{ height: virtualizer.getTotalSize() }}>
+          {virtualizer.getVirtualItems().map(({ index, start }) => (
+            <div
+              key={index}
+              className="hex-row"
+              style={{
+                height: ROW_HEIGHT,
+                transform: `translateY(${String(start)}px)`,
+              }}
+            >
+              <HexRow
+                bytes={bytes}
+                source={cursor.source}
+                row={index}
+                marks={{ ...marks, cursor: cursor.offset }}
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}

@@ -7,7 +7,7 @@ const executablePath = process.env.PSIM_E2E_BROWSER;
 
 export default defineConfig({
   testDir: ".",
-  testMatch: "*.test.ts",
+  testMatch: "smoke.test.ts",
   timeout: 90_000,
   forbidOnly: Boolean(process.env.CI),
   // A test that passes only the second time hides a fault.

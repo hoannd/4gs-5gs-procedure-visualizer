@@ -1,11 +1,11 @@
 import { useEffect, useRef } from "react";
 import { Link, useSearchParams } from "react-router";
 
+import { makeStepSearch } from "../popup/popup-link";
 import { getStepNumber, isSelectable, type Step } from "../render/step";
 import type { BuiltScreen } from "../schema/built-content-1.gen";
 import type { PackBinding } from "../schema/evidence-pack-1.gen";
 import { useTranslation } from "../ui/messages";
-import { StepExplanation } from "./StepExplanation";
 import { describePlace, describeState } from "./step-text";
 
 interface StepListProps {
@@ -31,7 +31,6 @@ export function StepList({ screen, bindings, selectedStep }: StepListProps) {
               binding={bindings.get(step.id)}
               isSelected={step === selectedStep}
             />
-            {step === selectedStep && <StepExplanation step={step} />}
           </li>
         );
       })}
@@ -78,14 +77,13 @@ function StepRow({ step, screen, binding, isSelected }: StepRowProps) {
   if (!isSelectable(step)) {
     return <div className="step">{content}</div>;
   }
-  const search = new URLSearchParams(searchParams);
-  search.set("step", step.id);
   return (
     <Link
       ref={link}
       className="step"
+      data-step={step.id}
       data-kind={step.kind}
-      to={{ search: search.toString() }}
+      to={makeStepSearch(searchParams, step.id)}
       aria-current={isSelected ? "step" : undefined}
     >
       {content}

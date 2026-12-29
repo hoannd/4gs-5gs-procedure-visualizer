@@ -272,3 +272,16 @@
   legacy: false
   reserved_on: 2026-12-28
   issued_on: 2026-12-28
+- id: ADR-PSIM-015
+  type: ADR
+  project: PSIM
+  title: Popup ba tab của một message
+  document_class: Design
+  id_state: Issued
+  document_status: Proposed
+  current_version: "0.1"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-015_Message_Popup_v0_1.md
+  legacy: false
+  reserved_on: 2026-12-28
+  issued_on: 2026-12-28

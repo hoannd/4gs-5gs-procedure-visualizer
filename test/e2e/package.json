@@ -9,7 +9,8 @@
   "scripts": {
     "format:check": "prettier --check .",
     "types": "tsc --noEmit",
-    "test": "playwright test"
+    "test": "playwright test",
+    "test:viewer": "playwright test --config playwright.viewer.config.ts"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",

@@ -304,6 +304,15 @@ e2e: e2e-setup ## Run the smoke test on the PSIM that `make up` started
 	$(E2E) run types
 	$(E2E) run test -- --trace off
 
+# The Viewer in the static mode, on the packs that `make lab-evidence` made.
+.PHONY: e2e-viewer
+e2e-viewer: e2e-setup ## Test the web application on the packs of the lab traces
+	@[[ -f "$(LAB_DATA_DIR)/publish/evidence/index.json" ]] \
+	  || { echo "no packs, run \`make lab-evidence\` first" >&2; exit 1; }
+	$(MAKE) web-site WEB_CONTENT=content WEB_DATA_DIR=$(LAB_DATA_DIR)
+	PSIM_VIEWER_SITE="$(CURDIR)/$(LAB_DATA_DIR)/site" \
+	  $(E2E) run test:viewer -- --trace off
+
 # Copy the directory of the kit to the staging server. deploy/README.md tells
 # what to do there.
 STAGING_KIT := .data/staging-kit

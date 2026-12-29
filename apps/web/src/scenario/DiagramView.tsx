@@ -3,6 +3,7 @@ import "./sequence-diagram.css";
 import { useEffect, useMemo, useRef } from "react";
 import { Link, useSearchParams } from "react-router";
 
+import { makeStepSearch } from "../popup/popup-link";
 import type { DiagramTexts } from "../render/diagram";
 import { layoutDiagram } from "../render/layout-diagram";
 import type { Step } from "../render/step";
@@ -13,7 +14,6 @@ import type { ScenarioView } from "./resolve-link";
 import { DiagramBody, DiagramHeader } from "./SequenceDiagram";
 import { listDisplayedStates } from "./step-states";
 import { describeStep } from "./step-text";
-import { StepExplanation } from "./StepExplanation";
 
 interface DiagramViewProps {
   view: ScenarioView;
@@ -22,7 +22,7 @@ interface DiagramViewProps {
   selectedStep: Step | null;
 }
 
-/** The screen as a sequence diagram, with the words about the chosen step. */
+/** The screen as a sequence diagram. */
 export function DiagramView(props: DiagramViewProps) {
   const { view, generation, hiddenLifelines, selectedStep } = props;
   const { variant, screen, pack, scenarios } = view;
@@ -68,56 +68,38 @@ export function DiagramView(props: DiagramViewProps) {
     }
   }, [selectedId]);
 
-  const makeSearch = (stepId: string | null) => {
-    const search = new URLSearchParams(searchParams);
-    if (stepId === null) {
-      search.delete("step");
-    } else {
-      search.set("step", stepId);
-    }
-    return { search: search.toString() };
-  };
   const describe = (step: Step) =>
     describeStep(step, screen, view.bindings.get(step.id), translation);
 
   return (
-    <div className="diagram-layout">
-      <div
-        ref={frame}
-        className="diagram"
-        role="group"
-        aria-label={pickText(screen.title)}
-      >
-        <DiagramHeader layout={layout} />
-        <DiagramBody
-          layout={layout}
-          bindings={pack && view.bindings}
-          displayedStates={listDisplayedStates(
-            variant,
-            screen.key,
-            scenarios.states,
-            generation,
-          )}
-          selectedStepId={selectedId}
-          describeStep={describe}
-          renderLink={(step, content) => (
-            <Link
-              to={makeSearch(step.id)}
-              aria-label={describe(step)}
-              aria-current={step.id === selectedId ? "step" : undefined}
-            >
-              {content}
-            </Link>
-          )}
-        />
-      </div>
-      {selectedStep && (
-        <aside className="step-panel">
-          <h3>{describe(selectedStep)}</h3>
-          <StepExplanation step={selectedStep} />
-          <Link to={makeSearch(null)}>{messages.closeStep}</Link>
-        </aside>
-      )}
+    <div
+      ref={frame}
+      className="diagram"
+      role="group"
+      aria-label={pickText(screen.title)}
+    >
+      <DiagramHeader layout={layout} />
+      <DiagramBody
+        layout={layout}
+        bindings={pack && view.bindings}
+        displayedStates={listDisplayedStates(
+          variant,
+          screen.key,
+          scenarios.states,
+          generation,
+        )}
+        selectedStepId={selectedId}
+        describeStep={describe}
+        renderLink={(step, content) => (
+          <Link
+            to={makeStepSearch(searchParams, step.id)}
+            aria-label={describe(step)}
+            aria-current={step.id === selectedId ? "step" : undefined}
+          >
+            {content}
+          </Link>
+        )}
+      />
     </div>
   );
 }
