@@ -11,7 +11,7 @@ if [[ -n "${LAB_BUILD_CA:-}" ]]; then
   args+=(--secret "id=ca,src=$LAB_BUILD_CA")
 fi
 declare -A tags=(
-  [open5gs]=2.8.0 [ueransim]=3.4.0-psim1 [srsran-4g]=26.10 [capture]=0.1.0
+  [open5gs]=2.8.0 [ueransim]=3.4.0-psim1 [srsran-4g]=26.10-psim1 [capture]=0.1.0
 )
 for name in "${@:-open5gs ueransim srsran-4g capture}"; do
   for image in $name; do

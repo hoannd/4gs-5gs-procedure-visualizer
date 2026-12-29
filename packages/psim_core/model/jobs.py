@@ -40,6 +40,17 @@ class IngestRequest(Contract):
 
     trace_class: TraceClass
     files: NonEmptyTuple[UploadReference]
+    # Offset by capture point, for the clocks that a person knows.
+    clock_offsets_ns: Mapping[str, int] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def _check_clocks(self) -> Self:
+        points = {file.capture_point for file in self.files}
+        if not points.issuperset(self.clock_offsets_ns):
+            raise PydanticCustomError(
+                "clock", "a clock offset names a point without a file"
+            )
+        return self
 
 
 class JobRequest(Contract):

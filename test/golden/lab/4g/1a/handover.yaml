@@ -1,0 +1,37 @@
+# Handover sheet (IMP-PSIM-001, section 9.7). Made from the output of
+# lab/run_lab.sh: actions.txt, the SHA-256 file and lab/4g/.
+schema_version: 1
+variant: 4g/1a
+source: lab
+captured_on: "2026-12-29"
+captured_by: Claude, with lab/cloud/run_uml.sh on a cloud machine
+files:
+  - name: lab-4g-1a.pcapng
+    source_sha256: 462a071e20514bba658bea6ed578a3f8514649b2d3bfff6442470f398b97b9be
+    point: core network of the lab
+    interface: br-lab4g
+    filter: "sctp or udp port 2123 or udp port 8805 or port 3868 or udp port 2152"
+    started_before_nf: true
+software:
+  core: Open5GS 2.8.0
+  ran: srsRAN 4G 26.10 (srsENB)
+  ue: "srsRAN 4G 26.10 (srsUE), with one change of PSIM, see notes"
+topology: topology.yaml
+ports: {sbi: null, nonstandard: []}
+nas_algorithms: {ciphering: EEA0, integrity: EIA2}
+keys: {nas: none, tls: none}
+# The radio is about 50 times slower than real time, and the eNB and the UE count
+# radio time. Thus 1 s is about 50 s on the clock of the trace.
+timers: {enb_inactivity_s: 1, t3412_s: 540}
+# Times are UTC, from the same clock as the time of the packets. "ok" is the
+# moment when the script saw the result in a log, up to some seconds late.
+actions:
+  - {at: "2026-12-29T09:47:33.901Z", do: "Start the capture, then the core network and the eNB"}
+  - {at: "2026-12-29T09:48:30.912Z", do: "ok: the eNB is connected to the MME"}
+  - {at: "2026-12-29T09:48:31.027Z", do: "Start the UE; it attaches (variant 1a)"}
+  - {at: "2026-12-29T09:49:32.512Z", do: "ok: the UE has an IP address"}
+  - {at: "2026-12-29T09:49:35.622Z", do: "Stop the capture"}
+notes:
+  - The attach also sets up the default bearer, thus the file has one PDN connection.
+  - srsUE has no Tracking Area Update. The patch lab/images/srsran-4g/tracking-area-update.patch adds it. No other procedure changes.
+  - The order and the content of the messages are correct. Do not use the time between radio messages as an example of a real network.
