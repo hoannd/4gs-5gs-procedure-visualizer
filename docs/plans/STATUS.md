@@ -70,7 +70,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-06b Trạng thái CIPHERED và Security Context (`PSIM-97`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-07a TLS với key log (`PSIM-98`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-07b HTTP/2: HPACK thiếu và multipart (`PSIM-99`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-08a Adapter 4G cho case 1 đến 5 (`PSIM-100`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-08a Adapter 4G cho case 1 đến 5 (`PSIM-100`) | Xong | `test/PSIM-100-update-golden-4g-cases-1-to-5` | #202 | 2026-12-30 00:19 | — | 1 | 0 |
 | R1-08b Adapter 5GS cho case 1 đến 5: N2, N1, N4 (`PSIM-101`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-08c SBI: bảng operation và notification (`PSIM-102`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-08d Message của di động (`PSIM-103`) | Chưa bắt đầu | — | — | — | — | — | — |
