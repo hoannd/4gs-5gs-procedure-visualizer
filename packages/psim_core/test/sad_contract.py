@@ -174,3 +174,15 @@ def _expand_condition(rule: dict[str, Any]) -> Iterator[dict[str, Any]]:
                 yield rule | {"if": {"properties": {name: {"const": value}}}}
             return
     yield rule
+
+
+def load_sad_table(part: str, name: str) -> list[dict[str, str]]:
+    """Return the rows of a table, each by the titles of its columns."""
+    (path,) = SAD.glob(f"{part}_*.md")
+    text = path.read_text(encoding="utf-8")
+    table = text.split(f"\n**{name} ", maxsplit=1)[1].split("\n\n")[1]
+    titles, _, *rows = (
+        [cell.strip() for cell in line.strip("|").split("|")]
+        for line in table.splitlines()
+    )
+    return [dict(zip(titles, row, strict=True)) for row in rows]
