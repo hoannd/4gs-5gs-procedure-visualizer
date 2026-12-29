@@ -9,7 +9,7 @@
 | Work package | R1-17a (`PSIM-145`) |
 | Prepared By | Author Agent (Claude) |
 | Approver | Platform Architect (Hoan), duyệt cả bảy điểm ngày 2026-12-29 |
-| Bản vá của SAD | Mục G.3.3, chưa phát hành |
+| Bản vá của SAD | Mục G.3.3, dự kiến ở bản 1.20; lời văn ở Mục 6 |
 
 ## 1. Bối cảnh
 
@@ -92,3 +92,46 @@ Ba dòng của Bảng G3-5 chưa đo được. Tỉ lệ xác nhận binding the
 - R1-10d, R1-11d và R1-12b dùng `--require` với nhóm của mình làm phép kiểm.
 - Trace có nhiều điểm bắt, tức nhiều file, chưa dán nhãn được: `labels.yaml` nêu một file. Lược đồ cần một trường cho file khi có trace đầu tiên như vậy.
 - Lệnh dừng với lỗi khi hai frame của file gốc có cùng thời điểm và một frame trong đó có message, vì khi đó không biết nhãn chỉ tới frame nào.
+
+## 6. Lời văn cho bản vá SAD mục G.3.3
+
+Mục này để sẵn lời văn cho SAD, để người làm bản SAD chung chỉ cần chép vào. Bảy điểm của Bảng 1 đã duyệt. Riêng lời văn dưới đây là bản nháp, và được duyệt cùng bản SAD chứa nó. Bảng 4 nêu ba chỗ sửa. Cách đọc: mỗi dòng là một chỗ trong `G03_Chien_luoc_kiem_thu.md`; lời văn đầy đủ nằm ở mục nhỏ cùng mã.
+
+**Bảng 4 - Ba chỗ sửa trong mục G.3.3**
+
+| Mã | Chỗ sửa | Cách sửa | Điểm của Bảng 1 |
+|---|---|---|---|
+| V-1 | Sau đoạn "Có một nguy cơ vòng lặp ở đây" | Thêm một đoạn | A-1, A-2 |
+| V-2 | Bảng G3-5, sau dòng "Phần liên kết yếu" | Thêm hai dòng | A-6 |
+| V-3 | Sau đoạn "Theo Bảng G3-5, hai số đo có mức đề xuất là 0" | Thêm bốn đoạn | A-3, A-4, A-5, A-7 |
+
+Theo Bảng 4, không có định nghĩa hay mức nào đang có của Bảng G3-5 bị đổi. Bản vá chỉ thêm phần còn thiếu.
+
+### V-1. Đoạn về file nhãn
+
+> **File nhãn.** Nhãn của một trace nằm ở `labels.yaml`, cạnh trace, theo lược đồ `test/golden/schemas/labels-1.json`. Nhãn chỉ tới message bằng số frame của file gốc, như Wireshark hiện. Khi một frame có nhiều message, nhãn thêm vị trí của message, ví dụ `"669.2"`. File ghi ai dán nhãn, có làm mù hay không, và đã được xác nhận hay chưa. Nhãn chưa được xác nhận vẫn được dùng để đo, và báo cáo ghi `DRAFT` cạnh tên trace.
+
+### V-2. Hai dòng thêm vào Bảng G3-5
+
+Hai dòng này đếm message bị bỏ rơi và message bị gán thừa. Cách đọc giống Bảng G3-5, nên phần dưới giữ đúng bốn cột của nó.
+
+**Bảng 5 - Hai dòng mới của Bảng G3-5**
+
+| Nhóm | Số đo | Định nghĩa | Mức đề xuất |
+|---|---|---|---|
+| Tương quan | Message bị sót | Phần message của UE thật mà không thuộc UE Context nào | Báo cáo; không đặt ngưỡng |
+| Tương quan | Message bị gán thừa | Phần message của node, không thuộc UE nào, mà nằm trong một UE Context | Báo cáo; không đặt ngưỡng |
+
+Hai dòng của Bảng 5 không có ngưỡng, nên không làm một cổng nào trượt.
+
+### V-3. Bốn đoạn về cách tính
+
+> **Ghép procedure thật với instance.** Một instance ứng với một procedure thật khi hơn một nửa số message của instance là message của đúng UE đó, trong khoảng từ đầu tới cuối procedure. Mỗi bên được ghép tối đa một lần, và cặp trùng nhiều nhất được ghép trước. Biến thể không tham gia phép ghép, để một lần nhầm biến thể hiện trong ma trận nhầm lẫn.
+>
+> **Mẫu số.** Các số đo "Đúng biến thể" và "Đúng outcome" chia cho số instance đã ghép. Instance thừa đã bị trừ ở "Độ đúng", nên không bị trừ lần nữa.
+>
+> **Binding được tính.** Chỉ binding của instance có đúng biến thể được tính. Khi biến thể sai, mọi bước có nhãn bị tính là không có binding. Một binding đúng khi mọi message của nó nằm trong nhãn của bước.
+>
+> **Lệnh và cổng.** `make accuracy` chạy S1 tới S7 trên mọi trace có nhãn và in báo cáo. Bình thường lệnh chỉ báo cáo. Với `ARGS="--require <nhóm>"`, lệnh trượt khi một mức của nhóm đó không đạt hoặc chưa có dữ liệu.
+
+Bản vá không thêm bảng hay hình mới vào SAD, nên các danh mục bảng và hình của SAD không đổi.
