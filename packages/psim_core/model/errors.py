@@ -56,3 +56,16 @@ class IdentityError(PsimError):
     """A token is not valid, so the user is unknown."""
 
     code: ClassVar[str] = "auth.required"
+
+
+class AccessDeniedError(PsimError):
+    """The user is known, but may not do this. Each case goes to the audit."""
+
+    code: ClassVar[str] = "auth.forbidden"
+
+
+class HiddenTraceError(NotFoundError, AccessDeniedError):
+    """The user may not know that a trace exists.
+
+    The answer is the same as for a trace that does not exist.
+    """

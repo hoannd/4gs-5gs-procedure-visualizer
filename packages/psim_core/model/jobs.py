@@ -131,3 +131,5 @@ class Identity(Contract):
 
     subject: str
     roles: frozenset[Role]
+    # A separate permission of a person, not a part of a role (G.1.2).
+    raw_permission: bool = False
