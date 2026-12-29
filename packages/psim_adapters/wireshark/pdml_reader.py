@@ -1,6 +1,6 @@
 """Read the trees of some frames with `tshark -T pdml` (SAD C.4.5)."""
 
-from collections.abc import Collection, Iterator, Mapping
+from collections.abc import Collection, Iterator, Mapping, Sequence
 from pathlib import Path
 from typing import Final
 from xml.etree import ElementTree
@@ -28,17 +28,26 @@ _NUMBER_FIELD: Final = "num"
 
 
 def read_trees(
-    trace: Path, frames: Collection[int], profile: Mapping[str, bytes]
+    trace: Path,
+    frames: Collection[int],
+    options: Sequence[str] = ("-C", PROFILE_NAME),
+    profile: Mapping[str, bytes] | None = None,
 ) -> Iterator[tuple[int, tuple[DissectionNode, ...]]]:
     """Return the number and the layers of each wanted frame, in order.
 
     tshark still reads the whole trace, because a message can start in an
     earlier frame.
 
+    Args:
+        trace: The file to read.
+        frames: Numbers of the wanted frames.
+        options: More options of tshark.
+        profile: Files of the profile `psim`, for the option `-C psim`.
+
     Raises:
         ToolError: tshark failed, or its answer is not complete.
     """
-    options = ["-C", PROFILE_NAME, "-T", "pdml"]
+    options = [*options, "-T", "pdml"]
     frame_filter = build_frame_filter(frames)
     if len(frame_filter) <= _FILTER_LENGTH_MAX:
         options += ["-Y", frame_filter]

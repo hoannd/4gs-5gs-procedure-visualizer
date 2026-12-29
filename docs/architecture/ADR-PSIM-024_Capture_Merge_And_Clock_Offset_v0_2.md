@@ -1,12 +1,12 @@
-# ADR-PSIM-024 Gộp nhiều điểm bắt và chỉnh lệch đồng hồ
+# ADR-PSIM-024 Gộp nhiều điểm bắt, chỉnh lệch đồng hồ và làm sạch trace
 
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-024 |
-| Version | 0.1 |
+| Version | 0.2 |
 | Status | Proposed |
 | Date | 2026-12-29 |
-| Work package | R1-05a (`PSIM-93`) |
+| Work package | R1-05a (`PSIM-93`), mục 1 đến 6; R1-05b (`PSIM-94`), mục 7 |
 | Prepared By | Author Agent (Claude) |
 | Approver | Platform Architect (Hoan), chưa duyệt |
 | Nguồn | SAD-PSIM-001 bản 1.18, mục C.2.2; IMP-PSIM-001 bản 1.4, Bảng 43 |
@@ -96,4 +96,45 @@ Không giới hạn nào làm mất gói hay đổi nội dung gói. Chúng ch�
 
 ## 6. Hệ quả
 
-Khi được duyệt, bản vá SAD kế tiếp sửa mục C.2.2 theo Bảng 1, Bảng B4-2 (port `ForMergingCaptures` có thêm phép đọc dấu của gói) và mục B.7.3 (`clock_offsets_ns`). R1-05b sẽ thêm vào tài liệu này phần bỏ mảnh IP của user plane. Tóm lại, S1 nay gộp được nhiều điểm bắt với đồng hồ khác nhau, và Owner cần quyết định sáu điểm ở Bảng 1.
+Khi được duyệt, bản vá SAD kế tiếp sửa mục C.2.2 theo Bảng 1 và Bảng 4, Bảng B4-2 (port `ForMergingCaptures` có thêm phép đọc dấu của gói), mục B.7.3 (`clock_offsets_ns`), và mục C.3.2 theo Bảng 4. Tóm lại, S1 nay gộp được nhiều điểm bắt với đồng hồ khác nhau. Mục 7 nêu phần còn lại của R1-05.
+
+## 7. Bổ sung của R1-05b: mảnh IP và ngữ cảnh NAS
+
+R1-05b sửa ba giới hạn mà ADR-PSIM-007 để lại ở Bảng 4 của nó. Giới hạn đầu chạm tới dữ liệu cá nhân, nên phải sửa trước khi nhận trace thật. Bảng 4 nêu ba điểm cần duyệt. Cách đọc như Bảng 1.
+
+**Bảng 4 - Ba điểm của R1-05b chờ duyệt**
+
+| Mã | SAD nói | Mã đang làm | Đổi về sau |
+|---|---|---|---|
+| N-7 | S1 bỏ gói G-PDU, giữ End Marker. Không nói tới gói bị chia mảnh IP | Bộ lọc chạy khi tshark không ghép mảnh, nên nó bỏ mảnh đầu của G-PDU. Sau đó S1 bỏ mọi mảnh không còn nối được với mảnh đầu của nó. Luật này áp cho cả IPv4 và IPv6 | Khó: trace có mảnh IP sẽ có `trace_id` khác |
+| N-8 | Không nói tới một frame có message của hai UE | Probe đọc cây của riêng các frame đó, và chia field theo từng message S1AP hoặc NGAP. Mỗi NAS thuộc về UE của message chứa nó | Dễ |
+| N-9 | Một ngữ cảnh kéo dài tới Security Mode Command kế tiếp của cùng UE | Command gửi lại không mở ngữ cảnh mới. Nó là "gửi lại" khi cùng thuật toán, cùng định danh bộ key, và chưa có message mã hoá nào sau command trước. Bản sao từ điểm bắt thứ hai được nhận ra vì giống từng byte | Dễ |
+
+Theo Bảng 4, N-7 có một hệ quả cần biết: khi mảnh đầu của một gói signalling bị mất lúc bắt, S1 cũng bỏ các mảnh còn lại của gói đó. Không công cụ nào đọc được các mảnh này, và không thể biết chúng có phải dữ liệu của người dùng hay không. Vì vậy cách an toàn là bỏ.
+
+Hình 2 vẽ luật N-7. Cách đọc: đi từ trên xuống; mỗi gói hoặc mảnh đi tới một trong hai ô cuối.
+
+**Hình 2 - S1 giữ hay bỏ một gói**
+
+```mermaid
+flowchart TD
+    A["Một frame của file gốc"] --> B{"Bộ lọc nhận ra G-PDU?"}
+    B -->|"Có"| X["Bỏ"]
+    B -->|"Không"| C{"Là mảnh IP không phải mảnh đầu?"}
+    C -->|"Không"| Y["Giữ"]
+    C -->|"Có"| D{"Nối liền được với một mảnh đầu đã giữ?"}
+    D -->|"Có"| Y
+    D -->|"Không"| X
+```
+
+Theo Hình 2, mảnh đầu quyết định cho cả gói. Bảng 5 nêu kết quả thử. Cách đọc: mỗi dòng là một nhóm phép thử trong `make test-component`.
+
+**Bảng 5 - Kết quả của R1-05b**
+
+| Đầu vào | Kết quả |
+|---|---|
+| G-PDU chia thành nhiều mảnh, IPv4 và IPv6, đủ mảnh hoặc mất một mảnh, theo hai thứ tự | Không còn byte nào của người dùng. Gói GTPv2-C chia mảnh ở cùng hai địa chỉ còn nguyên |
+| Một frame có Security Mode Command của hai UE, một frame có ba NAS của hai UE | Hai ngữ cảnh, đúng thuật toán và đúng số message |
+| Command gửi lại một lần, và một bản sao đến sau câu trả lời | Một ngữ cảnh |
+
+Theo Bảng 5, phép kiểm của R1-05b đạt. Còn hai giới hạn. Khi một message đã nêu hai định danh của cùng loại, ví dụ định danh cũ trong handover, Probe vẫn không đoán. Khi mạng gửi lại command với số thứ tự mới ngay sau khi UE đã trả lời, báo cáo vẫn có thể thừa một dòng; việc này hiếm.
