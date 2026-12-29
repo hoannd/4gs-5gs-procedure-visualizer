@@ -53,17 +53,8 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-01c Vá SAD cho K-07, K-09, K-10 (`PSIM-80`) | Xong | `docs/PSIM-80-close-review-findings` | #180 | 2026-12-29 16:09 | — | 1 | 0 |
 | R1-02a Trace lab của 1a, 2a, 4a, 5a và 5g/1b (`PSIM-81`) | Xong | `test/PSIM-81-add-basic-lab-traces` | #188 | 2026-12-29 17:24 | 2026-12-29 20:50 | 1 | 0 |
 | R1-02b Lab 4G hai eNB: 6a, 8a, 9a (`PSIM-82`) | Xong | `test/PSIM-82-add-mobility-traces` | #192 | 2026-12-29 19:30 | — | 1 | 0 |
-<<<<<<< HEAD
 | R1-02c Trace nhiều thuê bao, hai thế hệ (`PSIM-83`) | Xong | `test/PSIM-83-add-multi-ue-traces` | #193 | 2026-12-29 19:32 | — | 1 | 0 |
 | R1-02d Trace thử giải mã: NAS mã hoá, SBI qua TLS (`PSIM-84`) | Xong | `test/PSIM-84-add-decipher-traces` | #194 | 2026-12-29 19:33 | — | 1 | 0 |
-=======
-<<<<<<< HEAD
-| R1-02c Trace nhiều thuê bao, hai thế hệ (`PSIM-83`) | Xong | `test/PSIM-83-add-multi-ue-traces` | #193 | 2026-12-29 19:32 | — | 1 | 0 |
-=======
-| R1-02c Trace nhiều thuê bao, hai thế hệ (`PSIM-83`) | Chưa bắt đầu | — | — | — | — | — | — |
->>>>>>> test/PSIM-82-add-mobility-traces
-| R1-02d Trace thử giải mã: NAS mã hoá, SBI qua TLS (`PSIM-84`) | Chưa bắt đầu | — | — | — | — | — | — |
->>>>>>> test/PSIM-83-add-multi-ue-traces
 | R1-02e Khảo sát bảy biến thể lab chưa chắc (`PSIM-85`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-03a Vai và hàm chính sách (`PSIM-86`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-03b Audit log chỉ cho thêm, có chuỗi hash (`PSIM-87`) | Chưa bắt đầu | — | — | — | — | — | — |
