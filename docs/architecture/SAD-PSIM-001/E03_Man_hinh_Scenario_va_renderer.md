@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Màn hình Scenario và renderer |
-| Version | 1.15 |
+| Version | 1.16 |
 | Status | Approved |
-| Date | 2026-12-28 |
+| Date | 2026-12-29 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -46,6 +46,7 @@
 | 1.13 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-013, T-1 | Platform Architect (Hoan) |
 | 1.14 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-013 | Platform Architect (Hoan) |
 | 1.15 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-014 | Platform Architect (Hoan) |
+| 1.16 | 2026-12-29 | Author Agent (Claude) | Mục E.3.6: phím Enter và Escape của Bảng E3-5, tab được giữ khi đổi bước | ADR-PSIM-015 | Platform Architect (Hoan) |
 
 ---
 ## E.3 Màn hình Scenario và sequence diagram renderer
@@ -248,7 +249,7 @@ Mục này nêu các thao tác trên diagram. Mục tiêu là người xem đi �
 
 **Chọn bước.** Bấm một mũi tên thì chọn bước đó và mở popup. Bước được chọn có nền tô sáng, và URL nhận tham số `step`. Popup mở ở một bên của màn hình, không che bước đang chọn; trên màn hình hẹp nó phủ cả màn hình. Diagram tự cuộn để bước đang chọn nằm trong vùng còn thấy.
 
-Khi popup đang mở, người xem chuyển sang bước kế tiếp mà không cần đóng nó. Popup đổi nội dung theo bước. Đây là cách đọc một procedure theo từng message: giữ popup mở và bấm mũi tên xuống.
+Khi popup đang mở, người xem chuyển sang bước kế tiếp mà không cần đóng nó. Popup đổi nội dung theo bước, và giữ tab đang mở. Đây là cách đọc một procedure theo từng message: giữ popup mở và bấm mũi tên xuống.
 
 **Zoom và kéo.** Diagram phóng to và thu nhỏ quanh vị trí con trỏ. Có ba nút: vừa bề ngang, kích thước thật, và vừa cả màn hình. Kéo bằng chuột hoặc bằng hai ngón tay. Cả hai thao tác chỉ đổi phép biến đổi của hình. Chữ vẫn sắc ở mọi mức phóng, vì hình là vector.
 
@@ -259,8 +260,8 @@ Khi popup đang mở, người xem chuyển sang bước kế tiếp mà không 
 | Phím | Tác dụng |
 |---|---|
 | Mũi tên xuống, mũi tên lên | Chọn bước kế tiếp, bước trước |
-| Enter | Mở popup của bước đang chọn |
-| Escape | Đóng popup; lần thứ hai thì bỏ chọn bước |
+| Enter | Chọn bước đang có tiêu điểm; nếu bước là một message thì popup mở |
+| Escape | Đóng popup và bỏ chọn bước, trong một lần bấm |
 | Mũi tên phải, mũi tên trái | Màn hình kế tiếp, màn hình trước của biến thể |
 | Home, End | Bước đầu, bước cuối của màn hình |
 | Dấu cộng, dấu trừ, số 0 | Phóng to, thu nhỏ, vừa bề ngang |
@@ -268,7 +269,7 @@ Khi popup đang mở, người xem chuyển sang bước kế tiếp mà không 
 | P | Gập hoặc mở phase chứa bước đang chọn |
 | Dấu gạch chéo | Mở ô tìm trong màn hình |
 
-Theo Bảng E3-5, mọi việc làm được bằng chuột đều làm được bằng bàn phím. Phím L chuyển sang dạng danh sách ở Bảng E1-5.
+Theo Bảng E3-5, mọi việc làm được bằng chuột đều làm được bằng bàn phím. Phím Escape chỉ cần một lần bấm, vì một message được chọn luôn có popup mở, theo ADR-PSIM-015, điểm Y-1. Phím L chuyển sang dạng danh sách ở Bảng E1-5.
 
 **Tìm và lọc.** Ô tìm khớp với tên message, tên IE trong `key_ies` và số bước. Các bước khớp được tô, và phím Enter đi lần lượt qua chúng. Thanh công cụ có ba bộ lọc: theo giao diện, theo lifeline, và "chỉ bước có gói". Bộ lọc làm mờ các bước không khớp; nó không xoá chúng, để thứ tự và ngữ cảnh còn nguyên.
 
