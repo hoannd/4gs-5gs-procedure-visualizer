@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Popup message |
-| Version | 1.15 |
+| Version | 1.16 |
 | Status | Approved |
-| Date | 2026-12-28 |
+| Date | 2026-12-29 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -46,6 +46,7 @@
 | 1.13 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-013, T-1 | Platform Architect (Hoan) |
 | 1.14 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-013 | Platform Architect (Hoan) |
 | 1.15 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-014 | Platform Architect (Hoan) |
+| 1.16 | 2026-12-29 | Author Agent (Claude) | Mục E.4.1: mốc thời gian, tiêu điểm; mục E.4.2: ngôi sao, cách mở cây, dạng văn bản của JSON; mục E.4.3: cách tìm node từ byte; mục E.4.5: tab Spec khi chưa có `spec_ie` | ADR-PSIM-015 | Platform Architect (Hoan) |
 
 ---
 ## E.4 Popup message
@@ -97,14 +98,16 @@ Bảng E4-1 nêu nội dung của phần đầu. Cách đọc: cột "Nguồn" c
 | Trạng thái binding | Một nhãn với biểu tượng của Bảng E3-4 | `bindings.json` |
 | Hai đầu | "eNB sang MME"; kèm tên node thật khi có pack | Scenario Pack; bảng `roles` |
 | Giao diện và giao thức | "S1-MME, S1AP" | Scenario Pack |
-| Thời điểm | Thời gian tương đối so với bước đầu của instance; rê chuột để thấy thời điểm tuyệt đối | Message Detail |
+| Thời điểm | Thời gian tương đối so với bước đầu của instance; rê chuột để thấy thời điểm tuyệt đối | Message Detail của message này và của message mốc |
 | Cách bind | Chỉ hiện khi `method` là `positional`, `window`, `typed_weak` hoặc `manual` | `bindings.json` |
 
 Theo Bảng E4-1, dòng cuối là một phần của sự trung thực. Khi một bước được bind bằng căn cứ yếu, popup nói điều đó ngay ở đầu, bằng một câu: ví dụ "message này được gán theo vị trí, không theo loại".
 
+Về dòng thời điểm: mốc là message có số frame nhỏ nhất trong `bindings.json`. Message Detail chỉ có thời điểm của chính nó, nên popup đọc thêm file của message mốc, một lần cho mỗi pack. Điều này theo ADR-PSIM-015, điểm Y-6.
+
 Ba tab luôn có mặt, theo cùng thứ tự. Tab nào không có dữ liệu thì bị làm mờ, không bị bỏ; người xem luôn thấy cùng một khung. Tab mở sẵn phụ thuộc trạng thái của bước, theo mục E.4.6.
 
-Về kích thước: trên màn hình rộng, popup là một khung ở bên phải, chiếm khoảng hai phần năm bề ngang, và diagram vẫn hiện ở bên trái. Người xem kéo được đường ranh. Trên màn hình hẹp, popup phủ cả màn hình. Trong cả hai trường hợp, nó là một hộp thoại đúng chuẩn về tiêu điểm, theo Bảng E1-5.
+Về kích thước: trên màn hình rộng, popup là một khung ở bên phải, chiếm khoảng hai phần năm bề ngang, và diagram vẫn hiện ở bên trái. Người xem kéo được đường ranh. Trên màn hình hẹp hơn 60 rem, popup phủ cả màn hình. Chỉ trường hợp thứ hai giữ tiêu điểm bên trong popup; cả hai trả tiêu điểm về bước khi đóng, theo Bảng E1-5.
 
 ### E.4.2 Cây IE và virtual scroll
 
@@ -128,7 +131,9 @@ Mỗi dòng của cây là một node. Nhãn của dòng là nhãn của Wiresha
 
 Theo Bảng E4-2, kết quả so giá trị mong đợi không do trình duyệt tính. Nó đến từ Deviation Report, ở mục C.11.5. Trình duyệt chỉ vẽ dấu. Lý do: so một giá trị với một chuỗi `expect` cần hiểu định dạng của từng IE, và đó là việc của pipeline.
 
-**Mở sẵn.** Khi popup mở, cây mở hai tầng đầu. Ngoài ra, đường đi tới mỗi key IE cũng được mở, để ngôi sao luôn nằm trong vùng thấy. Một bước có ba key IE cho một cây mở vừa đủ để thấy cả ba.
+**Ngôi sao cần `spec_ie`.** Stage S8 điền trường này theo mục D.5.7, và phép ghép đó có từ R1-15. Khi pack chưa có `spec_ie`, cây và tab Hex không có dấu của key IE; ngôi sao chỉ có ở tab Spec. Trình duyệt không tự ghép IE theo tên, vì ghép sai sẽ thành một cảnh báo sai. Điều này theo ADR-PSIM-015, điểm Y-3.
+
+**Mở sẵn.** Khi popup mở, cây mở hai tầng đầu. Sau đó nó mở thêm từng tầng, khi cây còn không quá 40 dòng. Lý do: một message ASN.1 có nhiều tầng vỏ, nên hai tầng đầu chưa cho thấy IE nào. Giới hạn này theo ADR-PSIM-015, điểm Y-4. Ngoài ra, đường đi tới mỗi key IE cũng được mở, để ngôi sao luôn nằm trong vùng thấy. Một bước có ba key IE cho một cây mở vừa đủ để thấy cả ba.
 
 **Ảo hoá.** Một message handover có thể có vài nghìn node. Tab không tạo phần tử cho mọi node. Nó trải các node đang mở thành một danh sách phẳng, và chỉ vẽ các dòng nằm trong khung nhìn, bằng TanStack Virtual. Mở hoặc gập một node là chèn hoặc bỏ một đoạn của danh sách. Ngân sách ở Bảng E1-4 đặt mục tiêu cuộn mượt với 5 000 node.
 
@@ -136,7 +141,7 @@ Theo Bảng E4-2, kết quả so giá trị mong đợi không do trình duyệt
 
 **Tìm.** Một ô tìm lọc cây theo chữ trong nhãn hoặc theo tên field. Các nhánh chứa kết quả được mở; các dòng khớp được tô. Với cây đã ảo hoá, việc tìm chạy trên dữ liệu, không trên phần tử của trang, nên nó tìm được cả trong nhánh đang gập.
 
-**Body JSON.** Với message của SBI, cây IE là cây JSON do Wireshark dựng. Tab có thêm một nút chuyển sang dạng văn bản JSON có thụt lề. Hai dạng dùng chung lựa chọn: chọn một thuộc tính ở dạng này thì dạng kia cũng chọn.
+**Body JSON.** Với message của SBI, cây IE là cây JSON do Wireshark dựng. Tab có thêm một nút chuyển sang dạng văn bản JSON có thụt lề. Hai dạng dùng chung lựa chọn: chọn một thuộc tính ở dạng này thì dạng kia cũng chọn. Dạng văn bản thuộc R1-19. Nó cần một dấu mới trong lược đồ Message Detail, cho biết khối byte nào là JSON, vì mã web không được chứa tên giao thức. Điều này theo ADR-PSIM-015, điểm Y-7.
 
 Node đang chọn nằm trong URL, ở tham số `ie`, theo Bảng B7-5. Một người có thể gửi link trỏ tới đúng một IE của một message.
 
@@ -173,12 +178,12 @@ sequenceDiagram
   Note over U,X: Từ byte sang cây
   U->>X: bấm một byte
   X->>T: source và offset của byte
-  T->>T: tìm node sâu nhất có vùng chứa byte đó
+  T->>T: tìm node có vùng ngắn nhất chứa byte đó
   T->>T: mở đường đi tới node, chọn nó
   T-->>U: dòng đường đi: S1AP, UEContextReleaseRequest, Cause
 ```
 
-Theo Hình E4-2, chiều thứ hai cần một phép tìm: node sâu nhất chứa một byte. Phép tìm đi từ gốc xuống, chọn ở mỗi tầng node con có vùng chứa byte. Nó nhanh, vì cây có độ sâu nhỏ.
+Theo Hình E4-2, chiều thứ hai cần một phép tìm: node có vùng byte ngắn nhất chứa byte đó. Nếu hai node có vùng dài bằng nhau, phép tìm lấy node sâu hơn. Nó bỏ qua node do Wireshark sinh ra. Chỉ chọn theo độ sâu là chưa đủ: nhóm "tầng dưới" có một node phủ cả frame, nên một byte của message có thể trỏ nhầm tới node đó. Quy tắc này theo ADR-PSIM-015, điểm Y-5.
 
 Hai tab không hiện cùng lúc, nên cần một cầu nối để việc tô có nghĩa. Tab Decoded có một dải hex nhỏ ở đáy, cao vài dòng, hiện vùng byte của node đang chọn và vùng lân cận. Tab Hex có một dòng đường đi ở đầu, hiện tên của node chứa byte đang chọn, từ gốc tới lá. Người xem thấy mối nối mà không phải đổi tab; đổi tab thì thấy toàn cảnh.
 
@@ -251,6 +256,8 @@ Thân tab là một bảng, mỗi dòng một IE của entry, theo thứ tự c�
 | Kiểu JSON | `attrs.json_type` | SBI |
 
 Theo Bảng E4-5, cột "giá trị trong message này" là thứ biến bảng của spec thành một công cụ đọc message. Mỗi dòng ở một trong năm tình trạng của Bảng D5-7, và được vẽ theo cột "hiển thị" của bảng đó: giá trị, dòng mờ, cảnh báo, tên kèm byte thô, hoặc nhóm "không có trong entry" ở cuối.
+
+Cột này cần `spec_ie`, nên nó có từ R1-15. Trước lúc đó, tab Spec chỉ hiện cấu trúc, và nói rõ rằng giá trị nằm ở tab Decoded, theo ADR-PSIM-015, điểm Y-3.
 
 Ba tương tác:
 
