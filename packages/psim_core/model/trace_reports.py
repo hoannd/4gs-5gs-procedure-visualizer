@@ -26,13 +26,30 @@ class Transport(StrEnum):
     TCP = "tcp"
 
 
+class ClockSource(StrEnum):
+    """How S1 got the clock offset of a capture point (C.2.2)."""
+
+    # The other clocks are compared with this one.
+    REFERENCE = "reference"
+    DECLARED = "declared"
+    ESTIMATED = "estimated"
+    # No packet is common with another point, so the times stay as they are.
+    UNKNOWN = "unknown"
+
+
 class IngestedFile(Contract):
     """One uploaded file and its part of the merged trace."""
 
     name: str
     capture_point: str
     sha256: SHA256Hex
+    # How far the clock is ahead. S1 took this from the time of each packet.
     clock_offset_ns: int
+    # A report of release 0.1.0 has none of the next three fields.
+    clock_source: ClockSource = ClockSource.UNKNOWN
+    # Point with which an estimate compares, and the packets of both points.
+    clock_compared_with: str | None = None
+    common_packets: Count = 0
     # The numbers that the interfaces of the file have in the merged trace.
     interface_ids: tuple[Count, ...]
     packets: Count
