@@ -82,6 +82,16 @@ INGEST = IngestRequest(
             {"message_keys": ("1.0", "1.0")},
             id="message_twice",
         ),
+        pytest.param(
+            build_binding(INSTANCE, message_keys=()),
+            {"reason": None},
+            id="no_packet_without_reason",
+        ),
+        pytest.param(
+            build_binding(INSTANCE, message_keys=()),
+            {"reason": " "},
+            id="no_packet_with_blank_reason",
+        ),
     ],
 )
 def test_given_wrong_entity_when_built_then_refused(

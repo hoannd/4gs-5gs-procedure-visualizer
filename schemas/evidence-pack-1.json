@@ -370,6 +370,9 @@
             "properties": {
               "message_keys": {
                 "maxItems": 0
+              },
+              "reason": {
+                "type": "string"
               }
             },
             "required": [
@@ -425,6 +428,9 @@
                   "window",
                   "manual"
                 ]
+              },
+              "reason": {
+                "type": "string"
               }
             },
             "required": [
@@ -470,6 +476,7 @@
         "reason": {
           "anyOf": [
             {
+              "pattern": "\\S",
               "type": "string"
             },
             {

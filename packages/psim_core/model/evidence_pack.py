@@ -35,6 +35,8 @@ from psim_core.model.vocabulary import (
 Outcome = Annotated[
     str, Field(pattern=r"^(success|failure|late|timeout|incomplete)::.+$")
 ]
+# A code of table E4-6 or the words of a reviewer, but never only spaces.
+BindingReason = Annotated[str, Field(pattern=r"\S")]
 AnnotationTarget = Annotated[
     str, Field(pattern=r"^(pack|step:.+|message:[0-9]+\.[0-9]+)$")
 ]
@@ -45,6 +47,8 @@ _CIPHERED_METHODS: Final = (
     BindingMethod.WINDOW,
     BindingMethod.MANUAL,
 )
+# States that a viewer cannot understand without a reason (Z.2.4).
+_EXPLAINED_STATES: Final = (BindingState.NO_PACKET, BindingState.CIPHERED)
 _KEY_COUNT_MIN: Final = {
     BindingState.BOUND: 1,
     BindingState.BOUND_MULTI: 2,
@@ -52,9 +56,12 @@ _KEY_COUNT_MIN: Final = {
 
 
 def check_binding_state(
-    state: BindingState, message_keys: Sequence[str], method: BindingMethod
+    state: BindingState,
+    message_keys: Sequence[str],
+    method: BindingMethod,
+    reason: str | None,
 ) -> None:
-    """Refuse a binding whose messages do not fit its state (table B5-4).
+    """Refuse a binding that does not fit its state (table B5-4, Z.2.4).
 
     Raises:
         PydanticCustomError: The binding breaks the rule of its state.
@@ -71,6 +78,10 @@ def check_binding_state(
         raise PydanticCustomError(
             "binding_state", "this method cannot bind a ciphered message"
         )
+    if state in _EXPLAINED_STATES and reason is None:
+        raise PydanticCustomError(
+            "binding_state", "the state needs a reason that is not empty"
+        )
 
 
 def _when_state(state: BindingState, rule: dict[str, Any]) -> dict[str, Any]:
@@ -85,7 +96,10 @@ _BINDING_RULES: Final[dict[str, Any]] = {
         _when_state(
             BindingState.NO_PACKET,
             {
-                "properties": {"message_keys": {"maxItems": 0}},
+                "properties": {
+                    "message_keys": {"maxItems": 0},
+                    "reason": {"type": "string"},
+                },
                 "required": ["reason"],
             },
         ),
@@ -101,7 +115,8 @@ _BINDING_RULES: Final[dict[str, Any]] = {
                 "properties": {
                     "method": {
                         "enum": [item.value for item in _CIPHERED_METHODS]
-                    }
+                    },
+                    "reason": {"type": "string"},
                 },
                 "required": ["reason"],
             },
@@ -121,22 +136,16 @@ class PackBinding(Contract):
     decode_quality: DecodeQuality | None = None
     method: BindingMethod
     confidence: Fraction
-    reason: str | None = None
+    reason: BindingReason | None = None
     alternatives: tuple[MessageKey, ...] = ()
     carried: Omittable[bool] = None
     reviewed_by: str | None = None
 
     @model_validator(mode="after")
     def _check_state(self) -> Self:
-        check_binding_state(self.state, self.message_keys, self.method)
-        needs_reason = self.state in {
-            BindingState.NO_PACKET,
-            BindingState.CIPHERED,
-        }
-        if needs_reason and "reason" not in self.model_fields_set:
-            raise PydanticCustomError(
-                "binding_state", "the state needs the field reason"
-            )
+        check_binding_state(
+            self.state, self.message_keys, self.method, self.reason
+        )
         return self
 
 
