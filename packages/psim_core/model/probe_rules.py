@@ -5,9 +5,10 @@ so no code of the core has them (SAD-PSIM-001, principle N5).
 """
 
 from collections.abc import Iterator, Mapping
-from typing import Annotated, Final
+from typing import Annotated, Final, Self
 
-from pydantic import Field
+from pydantic import Field, model_validator
+from pydantic_core import PydanticCustomError
 
 from psim_core.model.contract import Contract, FirstVersion, NonEmptyTuple
 from psim_core.model.identifiers import compute_json_rev
@@ -17,6 +18,7 @@ from psim_core.model.run_records import RadioSystem
 PROBE_RULES_FILE: Final = "adapters/probe.yaml"
 
 NonEmptyText = Annotated[str, Field(min_length=1)]
+HexText = Annotated[str, Field(pattern=r"^([0-9a-f]{2})+$")]
 
 
 class UserPlaneRule(Contract):
@@ -47,8 +49,39 @@ class NASRules(Contract):
     security_mode_command: str
     ciphering_field: FieldName
     ciphering_prefix: str
+    # Value of the algorithm that leaves the payload in clear text.
+    null_ciphering: str
     integrity_field: FieldName
     integrity_prefix: str
+    # The bytes of a NAS message, with its security header. A dissector has
+    # one field for each kind of place where a message can be.
+    pdu_fields: NonEmptyTuple[FieldName]
+    # The first bytes of a message whose header says "ciphered", and those
+    # that say the opposite (table C3-7), both as hex digits.
+    plain_starts: Mapping[HexText, HexText]
+
+    @model_validator(mode="after")
+    def _check_plain_starts(self) -> Self:
+        for ciphered, plain in self.plain_starts.items():
+            if len(ciphered) != len(plain):
+                raise PydanticCustomError(
+                    "plain_start",
+                    "{ciphered} and {plain} have different lengths",
+                    {"ciphered": ciphered, "plain": plain},
+                )
+        return self
+
+    def build_plain_message(self, data: bytes) -> bytes | None:
+        """Return the message with a header that says "not ciphered".
+
+        Returns:
+            None when the header is not one that S3 changes.
+        """
+        for ciphered, plain in self.plain_starts.items():
+            start = bytes.fromhex(ciphered)
+            if data.startswith(start):
+                return bytes.fromhex(plain) + data[len(start) :]
+        return None
 
 
 class TLSRules(Contract):
@@ -74,6 +107,12 @@ class ProbeRules(Contract):
         """Return the hash of the rules. Comments do not change it."""
         return compute_json_rev(self.model_dump(mode="json"))
 
+    def list_null_algorithms(self) -> frozenset[str]:
+        """Return the names of the algorithms that cipher nothing."""
+        return frozenset(
+            f"{nas.ciphering_prefix}{nas.null_ciphering}" for nas in self.nas
+        )
+
     def list_fields(self) -> tuple[str, ...]:
         """Return each field that S2 reads, once and in a fixed order."""
         return tuple(dict.fromkeys(self._iterate_fields()))
@@ -87,6 +126,7 @@ class ProbeRules(Contract):
             yield nas.message_type_field
             yield nas.ciphering_field
             yield nas.integrity_field
+            yield from nas.pdu_fields
         yield self.tls.record_field
         yield self.tls.handshake_field
         yield self.tls.server_name_field

@@ -114,7 +114,11 @@ def test_given_change_after_s3_when_decipher_key_computed_then_same_key(
 
 @pytest.mark.parametrize(
     "change",
-    [{"trace_id": f"sha256:{'0' * 64}"}, {"keys": (*INPUTS.keys, KEY)}],
+    [
+        {"trace_id": f"sha256:{'0' * 64}"},
+        {"keys": (*INPUTS.keys, KEY)},
+        {"tools": INPUTS.tools.model_copy(update={"engine_rev": 99})},
+    ],
 )
 def test_given_change_of_s3_when_decipher_key_computed_then_other_key(
     change: dict[str, object],
