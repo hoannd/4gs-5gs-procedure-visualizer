@@ -40,9 +40,11 @@ trace="lab-$gen-$scenario.pcapng"
 files=(-f "$here/$gen/compose.yaml")
 # The number of eNBs that connect to the MME, minus 1.
 other_enbs=0
+# srsUE needs more time to start when it has two carriers.
+attach_limit=180
 if [[ $scenario == [689]a ]]; then
   files+=(-f "$here/$gen/compose.two-enb.yaml")
-  other_enbs=1
+  other_enbs=1 attach_limit=900
 fi
 compose=(docker compose "${files[@]}" --profile ue)
 supi=imsi-001010000000001
@@ -111,7 +113,7 @@ register() {
   if [[ $scenario == 1a || $scenario == 1b ]] && [[ $gen == 5g ]]; then
     wait_for 180 "UE is registered" has_log 'ue:Initial Registration is successful'
   else
-    wait_for 180 "UE has an IP address on $tun" has_address
+    wait_for "$attach_limit" "UE has an IP address on $tun" has_address
   fi
 }
 
