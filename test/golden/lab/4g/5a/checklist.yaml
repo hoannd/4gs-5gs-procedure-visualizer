@@ -30,7 +30,7 @@ protocols:
     frames: 217
     pdus: 217
     several: {}
-# "step" is the step in SAD-PSIM-001, chapter D.4. A name before the step is the
+# "step" is the step in SAD-PSIM-001, chapter D.3. A name before the step is the
 # name of the screen. The list has the order of the steps.
 procedure:
   variant: 4g/5a

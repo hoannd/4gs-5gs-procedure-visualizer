@@ -24,6 +24,20 @@ index 87b0ce5..a23cab9 100644
        if (LIBLTE_MME_TRACKING_AREA_IDENTITY_LIST_TYPE_ONE_PLMN_NON_CONSECUTIVE_TACS == type) {
          mcc = ((*ie_ptr)[length] & 0x0F) * 100;
          mcc += (((*ie_ptr)[length++] >> 4) & 0x0F) * 10;
+diff --git a/srsenb/src/stack/rrc/rrc.cc b/srsenb/src/stack/rrc/rrc.cc
+index e9c25eb..c22c3ca 100644
+--- a/srsenb/src/stack/rrc/rrc.cc
++++ b/srsenb/src/stack/rrc/rrc.cc
+@@ -689,7 +689,8 @@ void rrc::process_release_complete(uint16_t rnti)
+   if (u->is_idle() or u->mobility_handler->is_ho_running()) {
+     rem_user_thread(rnti);
+   } else if (not u->is_idle()) {
+-    rlc->clear_buffer(rnti);
++    // PSIM: do not clear the RLC buffer here. It can hold a NAS message that the
++    // MME sent just before the release, for example Tracking Area Update Accept.
+     user_it->second->send_connection_release();
+     // delay user deletion for ~50 TTI (until RRC release is sent)
+     task_sched.defer_callback(50, [this, rnti]() { rem_user_thread(rnti); });
 diff --git a/srsue/hdr/stack/rrc/rrc.h b/srsue/hdr/stack/rrc/rrc.h
 index 0ed63b1..5daf463 100644
 --- a/srsue/hdr/stack/rrc/rrc.h
@@ -107,7 +121,7 @@ index 1a57d66..2825287 100644
  
  } // namespace srsue
 diff --git a/srsue/src/stack/upper/nas.cc b/srsue/src/stack/upper/nas.cc
-index 1fc96ab..eba0f77 100644
+index 1fc96ab..84f215e 100644
 --- a/srsue/src/stack/upper/nas.cc
 +++ b/srsue/src/stack/upper/nas.cc
 @@ -37,6 +37,8 @@ nas::nas(srslog::basic_logger& logger_, srsran::task_sched_handle task_sched_) :
@@ -171,10 +185,16 @@ index 1fc96ab..eba0f77 100644
      }
    }
    return true;
-@@ -428,6 +447,10 @@ void nas::plmn_search_completed(const found_plmn_t found_plmns[MAX_FOUND_PLMNS],
+@@ -428,6 +447,16 @@ void nas::plmn_search_completed(const found_plmn_t found_plmns[MAX_FOUND_PLMNS],
  void nas::left_rrc_connected()
  {
    logger.debug("RRC no longer connected. NAS State %s.", state.get_full_state_text().c_str());
++  if (state.get_state() == emm_state_t::state_t::tau_initiated) {
++    // The connection ended before the answer came
++    logger.warning("Tracking Area Update failed: no RRC connection");
++    t3430.stop();
++    state.set_registered(emm_state_t::registered_substate_t::normal_service);
++  }
 +  if (state.get_state() == emm_state_t::state_t::registered && t3412_duration_ms > 0) {
 +    // TS 24.301 Sec. 5.3.5: T3412 starts when the UE goes to EMM-IDLE
 +    t3412.run();
@@ -182,7 +202,7 @@ index 1fc96ab..eba0f77 100644
  }
  
  bool nas::paging(s_tmsi_t* ue_identity)
-@@ -540,6 +563,12 @@ void nas::write_pdu(uint32_t lcid, unique_byte_buffer_t pdu)
+@@ -540,6 +569,12 @@ void nas::write_pdu(uint32_t lcid, unique_byte_buffer_t pdu)
      case LIBLTE_MME_MSG_TYPE_ESM_INFORMATION_REQUEST:
        parse_esm_information_request(lcid, std::move(pdu));
        break;
@@ -195,7 +215,7 @@ index 1fc96ab..eba0f77 100644
      case LIBLTE_MME_MSG_TYPE_EMM_INFORMATION:
        parse_emm_information(lcid, std::move(pdu));
        break;
-@@ -759,8 +788,9 @@ void nas::parse_attach_accept(uint32_t lcid, unique_byte_buffer_t pdu)
+@@ -759,8 +794,9 @@ void nas::parse_attach_accept(uint32_t lcid, unique_byte_buffer_t pdu)
    liblte_mme_unpack_attach_accept_msg((LIBLTE_BYTE_MSG_STRUCT*)pdu.get(), &attach_accept);
  
    if (attach_accept.eps_attach_result == LIBLTE_MME_EPS_ATTACH_RESULT_EPS_ONLY) {
@@ -207,7 +227,7 @@ index 1fc96ab..eba0f77 100644
      if (attach_accept.guti_present) {
        memcpy(&ctxt.guti, &attach_accept.guti.guti, sizeof(LIBLTE_MME_EPS_MOBILE_ID_GUTI_STRUCT));
        have_guti = true;
-@@ -2299,6 +2329,192 @@ void nas::send_close_ue_test_loop_complete()
+@@ -2299,6 +2335,192 @@ void nas::send_close_ue_test_loop_complete()
    ctxt_base.tx_count++;
  }
  
