@@ -6,7 +6,7 @@
 | Version | 0.1 |
 | Status | Draft |
 | Date | 2026-12-29 |
-| Work package | R1-02a (`PSIM-81`), R1-02b (`PSIM-82`), R1-02c (`PSIM-83`) |
+| Work package | R1-02a (`PSIM-81`), R1-02b (`PSIM-82`), R1-02c (`PSIM-83`), R1-02d (`PSIM-84`) |
 | Prepared By | Author Agent (Claude) |
 | Approver | Platform Architect (Hoan) |
 
@@ -201,3 +201,28 @@ Bảng 8 nêu độ lớn của hai trace. Cách đọc giống Bảng 1.
 Theo Bảng 8, mỗi trace có ba lần vào mạng chồng lên nhau trong vài chục đến vài trăm frame. Mọi procedure của ba UE nằm trong bảng kiểm. Bộ giải mã thứ hai cho cùng số PDU và cùng message. Hai bảng kiểm đang là `draft`, và Owner xác nhận chúng theo Mục 5.
 
 Bảng kiểm của hai trace này chỉ ghi message ở S1-MME hoặc N2, vì đó là nơi cần tách ba UE. Message ở các giao diện khác có trong trace và trong bảng đếm, nhưng chưa có dòng riêng cho từng UE.
+
+## 8. Trace để thử giải mã của R1-02d
+
+Mục này nêu ba trace có phần được mã hoá, và key đi kèm. R1-13 dùng chúng để thử mức 1 của giải mã NAS và việc mở TLS.
+
+Bảng 9 nêu mỗi trace có gì bị mã hoá và key nào mở được. Cách đọc: "Key" là file trong thư mục `keys/` cạnh trace.
+
+**Bảng 9 - Ba trace có mã hoá**
+
+| Thư mục trong `test/golden/` | Phần bị mã hoá | Key | Số frame | Message |
+|---|---|---|---|---|
+| `long/4g/nas-ciphered/` | NAS, bằng EEA2 | `keys/sim.yaml` | 501 | 45 |
+| `long/5g/nas-ciphered/` | NAS, bằng NEA2 | `keys/sim.yaml` | 1010 | 83 |
+| `long/5g/sbi-tls/` | SBI, bằng TLS 1.2 và TLS 1.3 | `keys/sslkeylog.txt` | 1271 | 83 |
+
+Theo Bảng 9, mỗi trace chỉ có một phần bị mã hoá, nên lỗi giải mã dễ khoanh vùng. Key NAS là K và OPc mẫu công khai của lab, không phải key của mạng thật. Key log TLS chứa secret của một lần chạy, với chứng chỉ sinh ra cho lần đó.
+
+Bốn điều đã được kiểm:
+
+1. Một script viết riêng tính key từ K và OPc và RAND trong trace, rồi mở mọi message NAS bị mã hoá của hai trace NAS. Tên message trong bảng kiểm lấy từ kết quả đó. tshark của bản pin không mở được chúng, vì nó chỉ đọc EEA0 và NEA0.
+2. tshark trong image mở HTTP/2 của trace TLS khi có key log. Không có key log thì nó không thấy frame HTTP/2 nào.
+3. Trace TLS có cả hai bản TLS: SMF nhận kết nối bằng TLS 1.2, và các network function khác bằng TLS 1.3.
+4. `make trace-check` đọc trace TLS với key log đó. Bộ giải mã thứ hai không mở TLS, nên các dòng SBI của trace này chỉ được kiểm bằng tshark. Các dòng N2 và N4 thì được kiểm bằng cả hai.
+
+Kết quả này trả lời điểm mở OP-05 của SAD: Open5GS 2.8.0 ghi được key log của TLS, bằng tuỳ chọn `sslkeylogfile`. Bản vá SAD kế tiếp nên ghi câu trả lời này. Ba bảng kiểm đang là `draft`, và Owner xác nhận chúng theo Mục 5.

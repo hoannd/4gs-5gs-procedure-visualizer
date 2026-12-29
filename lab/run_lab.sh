@@ -12,6 +12,8 @@
 #   long: one UE that does 1a, 3a, 4a, 3a, 5a, 4a and 2a.
 #   multi: three UEs at the same time. UE 2 goes idle and comes back, and UE 3
 #   leaves, while the others have traffic.
+#   nas-ciphered: the chain of "all", with EEA2 or NEA2 for the NAS.
+#   sbi-tls (5g only): the chain of "all", with TLS on the SBI and a key log.
 # The output directory gets the trace lab-<4g|5g>-<scenario>.pcapng, the logs,
 # the configuration, and actions.txt with the time of each action.
 # LAB_PERIODIC_S: T3412 or T3512 in seconds, for 5a and long. An even number.
@@ -26,7 +28,7 @@ usage() {
 gen=$1
 scenario=${LAB_SCENARIO:-all}
 case "$gen/$scenario" in
-  ?g/1a | ?g/2a | ?g/3a | ?g/4a | ?g/5a | ?g/all | ?g/long | ?g/multi | 5g/1b | 4g/[689]a) ;;
+  ?g/1a | ?g/2a | ?g/3a | ?g/4a | ?g/5a | ?g/all | ?g/long | ?g/multi | ?g/nas-ciphered | 5g/sbi-tls | 5g/1b | 4g/[689]a) ;;
   *)
     echo "run_lab.sh: no scenario $scenario for $gen" >&2
     usage
@@ -54,6 +56,7 @@ if [[ $scenario == multi ]]; then
     other_enbs=2
   fi
 fi
+if [[ $scenario == sbi-tls ]]; then files+=(-f "$here/5g/compose.tls.yaml"); fi
 compose=(docker compose "${files[@]}" --profile ue)
 supi=imsi-001010000000001
 
@@ -334,6 +337,26 @@ if [[ $scenario == [89]a ]]; then
   grep -q '^      tac: 8$' "$LAB_CONFIG/mme.yaml"
 fi
 
+if [[ $scenario == nas-ciphered ]]; then
+  # The core network takes the first algorithm that the UE has.
+  sed -i -E 's/(ciphering_order: )\[([EN]EA)0, .*\]/\1[\22, \21, \20]/' "$LAB_CONFIG/$timer_file"
+  grep -qE 'ciphering_order: \[[EN]EA2,' "$LAB_CONFIG/$timer_file"
+fi
+if [[ $scenario == sbi-tls ]]; then
+  mkdir -p "$LAB_CONFIG/tls" "$LAB_OUT/keylog"
+  rm -f "$LAB_OUT"/keylog/*
+  docker run --rm --entrypoint sh -v "$LAB_CONFIG:/etc/lab" -v "$here/5g:/lab:ro" \
+    mongo:8.0.40 /lab/make_certificates.sh /etc/lab/tls
+  for nf in amf ausf bsf nrf nssf pcf smf udm udr; do
+    # The server line of the SBI is the one with port 7777.
+    sed -i -E -e 's,http://10\.50\.0\.10:,https://nrf.psim.test:,' \
+      -e "s/address: [0-9.]+, port: 7777/address: $nf.psim.test, port: 7777/" \
+      -e "0,/^  sbi:\$/s||  default:\n    tls:\n      server: {scheme: https, private_key: /etc/lab/tls/$nf.key, cert: /etc/lab/tls/$nf.crt, sslkeylogfile: /keylog/$nf.keys}\n      client: {scheme: https, cacert: /etc/lab/tls/ca.crt}\n  sbi:|" \
+      "$LAB_CONFIG/$nf.yaml"
+    grep -q 'sslkeylogfile' "$LAB_CONFIG/$nf.yaml"
+  done
+fi
+
 trap finish EXIT
 note "start the capture, then the core network and the RAN"
 docker compose "${files[@]}" up -d
@@ -376,7 +399,7 @@ case $scenario in
   multi)
     run_three_ues
     ;;
-  all)
+  all | nas-ciphered | sbi-tls)
     ping_out
     if [[ -n "${LAB_INTERNET_TARGET:-}" ]]; then
       ue_ping -c 3 "$LAB_INTERNET_TARGET" | tee "$LAB_OUT/ping_internet.txt" || true
@@ -405,6 +428,10 @@ chmod a+r "$LAB_OUT/$trace"
 
 decode_as=()
 if [[ $gen == 5g ]]; then decode_as=(-d "tcp.port==7777,http2"); fi
+if [[ $scenario == sbi-tls ]]; then
+  cat "$LAB_OUT"/keylog/*.keys > "$LAB_OUT/lab-5g-sbi-tls.keys"
+  decode_as=(-d "tcp.port==7777,tls" -o "tls.keylog_file:/out/lab-5g-sbi-tls.keys")
+fi
 missing=0
 for protocol in $protocols; do
   count="$(docker run --rm -v "$LAB_OUT:/out:ro" psim-lab/capture:0.1.0 \

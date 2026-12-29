@@ -1,0 +1,7 @@
+# Key of the test SIM, for the level 1 of SAD-PSIM-001, table C3-4. K and OPc are
+# the public sample values of UERANSIM.
+schema_version: 1
+sims:
+  - imsi: "001010000000001"
+    k: 465B5CE8B199B49FAA5F0A2EE238A6BC  # public sample value; gitleaks:allow
+    opc: E8ED289DEBA952E4283B54E88E6183CA  # public sample value; gitleaks:allow

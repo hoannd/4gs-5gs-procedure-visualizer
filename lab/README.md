@@ -59,6 +59,8 @@ Table 2 lists the scenarios. Each trace starts before the core network does, so 
 | `8a` | The same as `6a`, but the second cell is in another tracking area (4G only) | `lab/4g/8a/` |
 | `9a` | Registers, pings, goes idle, and moves to a cell in another tracking area (4G only) | `lab/4g/9a/` |
 | `multi` | Three UEs register at almost the same time; one goes idle and comes back; another one leaves | `long/<4g\|5g>/three-ues/` |
+| `nas-ciphered` | 1a, 3a, 4a and 2a, with EEA2 or NEA2 | `long/<4g\|5g>/nas-ciphered/` |
+| `sbi-tls` | 1a, 3a, 4a and 2a, with TLS on the SBI (5GS only) | `long/5g/sbi-tls/` |
 | `long` | 1a, 3a, 4a, 3a, 5a, 4a and 2a with one UE | `long/<4g\|5g>/one-ue/` |
 | `all` (default) | 1a, 3a, 4a and 2a, as a test of the lab | None |
 
@@ -100,5 +102,6 @@ Table 3 shows that both labs work, but the simulated 4G radio is about 50 times 
 - **The eNB releases an idle UE after 10 seconds**, or after 1 second of radio time in User-Mode Linux (`LAB_ENB_INACTIVITY_MS`).
 - **The scenarios `6a`, `8a` and `9a` have two eNBs**, from `4g/compose.two-enb.yaml`. The cells are on one frequency. The ZeroMQ radio connects one transmitter to one receiver, so the small program `images/srsran-4g/mix_cells.c` adds the signals of the two cells for the UE, and gives the signal of the UE to both eNBs. The script moves the UE with the eNB command `cell_gain`: it makes one cell weaker and the other stronger. The eNBs have no X2 connection, so each handover goes through the MME. For `8a` and `9a`, the second cell is in tracking area 8.
 - **The scenario `multi` has three subscribers**, `001010000000001` to `001010000000003`. On 5GS they share one gNB. On 4G each UE has its own eNB, because the simulated radio of srsRAN connects one eNB to one UE.
+- **The scenario `sbi-tls` uses TLS for each SBI connection.** `5g/make_certificates.sh` makes a CA and the certificates for one run. Each server writes its secrets to a file, with the Open5GS option `sslkeylogfile`, and the script joins the files to `lab-5g-sbi-tls.keys`. The SMF does not use TLS 1.3, so the trace has TLS 1.2 and TLS 1.3.
 
-These settings match the simple mode of `IMP-PSIM-001`, table 26. To test the decryption of NAS, put EEA2 or NEA2 first in the lists.
+These settings match the simple mode of `IMP-PSIM-001`, table 26. The scenarios `nas-ciphered` and `sbi-tls` change them to test the decryption.
