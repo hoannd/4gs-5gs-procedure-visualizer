@@ -32,7 +32,7 @@ TOOL_NAME: Final = "build_large_trace.py"
 
 _NANOSECONDS: Final = 10**9
 # 2026-01-01T00:00:00Z. The lab traces are from the end of that year.
-_START_NS: Final = 1_767_225_600 * _NANOSECONDS
+START_NS: Final = 1_767_225_600 * _NANOSECONDS
 # Longer than each source, so the sessions of a site do not overlap.
 SESSION_PERIOD_NS: Final = 140 * _NANOSECONDS
 
@@ -174,7 +174,7 @@ def _copy_frames(
         source.list_address_rules(site),
     )
     lane_count = SITE_COUNT * len(SOURCES)
-    lane_start_ns = _START_NS + lane * SESSION_PERIOD_NS // lane_count
+    lane_start_ns = START_NS + lane * SESSION_PERIOD_NS // lane_count
     lab_start_ns = min(frame.ts_ns for frame in frames)
     for session in range(site, session_count, SITE_COUNT):
         turn = session // SITE_COUNT

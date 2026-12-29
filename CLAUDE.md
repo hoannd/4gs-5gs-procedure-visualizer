@@ -17,8 +17,10 @@ Tên và quy ước mã: docs/standards/, file NC-PSIM-001. Chỗ không theo qu
 - `make field-check`: so tshark của bản pin với SAD. `ARGS="<giao thức hoặc field>"` in riêng phần đó.
 - `make trace-check`: so trace lab với phiếu và bảng kiểm, cần image như trên.
 - `make large-trace`: tạo trace 1 GB để đo ở `.data/large-trace/`, ngoài Git, và so mã băm. `SIZE_MB=20` cho file nhỏ hơn.
+- `make measure ARGS="<phép đo> <trace>"`: một số đo của pipeline, một dòng JSON; không chạy việc khác cùng lúc. `make measure-popup`: thời gian mở popup trên bản đang chạy. Kết quả R0: docs/test/TST-PSIM-004.
+- `make bundle RELEASE=<version>`: gói phát hành ở `.data/releases/`, cần cây Git sạch và `deploy/release-notes/v<version>.md`.
 - `make check`: format, lint, kiểu, luật import, test đơn vị. Chạy trước khi báo xong.
-- Lệnh chưa có thì báo lỗi kèm mã work package sẽ tạo ra nó. `make help` liệt kê lệnh đã có.
+- `make help` liệt kê mọi lệnh.
 - `make test-database`: migration, catalog và hàng đợi job trên PostgreSQL, cần Docker. `make schemas`: sinh lại `schemas/` từ model.
 - `make content-build`: kiểm và build `content/`. `CONTENT=test/content/example` build ví dụ của SAD. Xem thử: `uv run psim scenario preview 4g/3a`.
 - `make test-component`: test adapter trong image worker. `make test-golden`: chạy pipeline trên trace golden và so với `expected/`; `ARGS="--update"` ghi lại `expected/`, chỉ trên nhánh `test/PSIM-<n>-update-golden-<tên>`.
