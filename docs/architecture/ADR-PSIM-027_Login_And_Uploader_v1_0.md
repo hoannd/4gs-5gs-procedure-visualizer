@@ -3,18 +3,18 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-027 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-29 |
 | Work package | R1-03c (`PSIM-88`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt ngày 2026-12-29 |
 | Bản vá của SAD | Gom chung với các bản vá khác của R1; văn bản ở Bảng 5 |
 | Nguồn | SAD-PSIM-001 bản 1.18, mục G.1.2, B.7.3 và G.2.2; IMP-PSIM-001 bản 1.4, Bảng 42; ADR-PSIM-016, 017 và 026 |
 
 ## 1. Bối cảnh
 
-Từ R1-03c, API chỉ trả lời người đã đăng nhập, trừ `/ready`. Mục G.1.2 của SAD đã nêu nguyên tắc: PSIM không giữ mật khẩu, API kiểm chữ ký, bên phát hành, đối tượng nhận và hạn dùng của token, và quyền được xét ở use case. Khi viết mã, có tám điểm mà SAD để ngỏ. Tài liệu này ghi tám điểm đó để Owner duyệt.
+Từ R1-03c, API chỉ trả lời người đã đăng nhập, trừ `/ready`. Mục G.1.2 của SAD đã nêu nguyên tắc: PSIM không giữ mật khẩu, API kiểm chữ ký, bên phát hành, đối tượng nhận và hạn dùng của token, và quyền được xét ở use case. Khi viết mã, có tám điểm mà SAD để ngỏ. Tài liệu này ghi tám điểm đó để Owner duyệt. Owner đã duyệt cả tám điểm ngày 2026-12-29.
 
 Cách tìm ra: tôi viết mã theo chữ của SAD, rồi chạy cả bộ với Keycloak 26.8.4 thật, cùng image và file Compose với staging. Mỗi chỗ phải chọn thành một điểm ở đây.
 
@@ -44,9 +44,9 @@ Hình 1 cho thấy tên của người tải đi cùng job tới `worker`. Lý d
 
 ## 2. Quyết định
 
-Bảng 1 nêu tám điểm. Cách đọc: cột "Mã đang làm" là điều cần duyệt; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu tám điểm. Cách đọc: cột "Mã đang làm" là điều đã duyệt; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Tám điểm cần duyệt**
+**Bảng 1 - Tám điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
