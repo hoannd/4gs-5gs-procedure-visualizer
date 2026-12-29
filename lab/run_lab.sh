@@ -40,11 +40,10 @@ trace="lab-$gen-$scenario.pcapng"
 files=(-f "$here/$gen/compose.yaml")
 # The number of eNBs that connect to the MME, minus 1.
 other_enbs=0
-# srsUE needs more time to start when it has two carriers.
 attach_limit=180
 if [[ $scenario == [689]a ]]; then
   files+=(-f "$here/$gen/compose.two-enb.yaml")
-  other_enbs=1 attach_limit=900
+  other_enbs=1 attach_limit=300
 fi
 compose=(docker compose "${files[@]}" --profile ue)
 supi=imsi-001010000000001
@@ -192,8 +191,9 @@ move_connected() {
   ping_id=$!
   sleep 2
   note "$scenario: cell 1 gets weaker and cell 2 stronger; the UE is connected"
+  # A small difference: the UE must still read the command of cell 1.
   set_cell_gain 2 0
-  set_cell_gain 1 -12
+  set_cell_gain 1 -5
   wait_for 600 "the UE is in cell 2" has_log 'ue:HO successful'
   wait_for 60 "eNB 1 released the UE" has_log "$release_log" "$released"
   if [[ $scenario == 8a ]]; then
