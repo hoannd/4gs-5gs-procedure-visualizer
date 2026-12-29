@@ -125,13 +125,14 @@ def read_database_url() -> str:
 
 @contextmanager
 def open_ingest_use_case(
-    data_dir: Path, rules: ProbeRules
+    data_dir: Path, content_dir: Path, rules: ProbeRules
 ) -> Iterator[IngestTraceUseCase]:
     """Give the use case of S1, and close the database at the end.
 
     Raises:
-        InputDataError: A setting is missing.
+        InputDataError: A setting is missing, or an adapter has a fault.
     """
+    decoding_rules = read_decoding_rules(content_dir)
     engine = build_engine(read_database_url())
     try:
         yield IngestTraceUseCase(
@@ -140,6 +141,7 @@ def open_ingest_use_case(
             entries=PostgresCatalogEntriesAdapter(engine),
             artifacts=FilesystemArtifactsAdapter(data_dir),
             user_plane=rules.user_plane,
+            message_fields=decoding_rules.list_udp_numbers(),
         )
     finally:
         engine.dispose()

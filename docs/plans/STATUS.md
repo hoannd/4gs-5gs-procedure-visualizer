@@ -63,8 +63,8 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-03e Phần API còn lại của ADR-PSIM-009 (`PSIM-90`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-04a Lệnh psim backup (`PSIM-91`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-04b Lệnh psim restore, cảnh báo và runbook (`PSIM-92`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-05a Gộp nhiều điểm bắt, chỉnh lệch đồng hồ (`PSIM-93`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-05b Bỏ mảnh IP của user plane, Probe gán đúng NAS (`PSIM-94`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-05a Gộp nhiều điểm bắt, chỉnh lệch đồng hồ (`PSIM-93`) | Xong | `feat/PSIM-93-align-capture-clocks` | #185 | 2026-12-29 16:23 | — | 1 | 0 |
+| R1-05b Bỏ mảnh IP của user plane, Probe gán đúng NAS (`PSIM-94`) | Đang làm | `test/PSIM-94-update-golden-3a` | #189 | 2026-12-29 19:10 | — | 1 | 0 |
 | R1-05c Bản nháp Topology Map (`PSIM-95`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-06a S3 đọc NAS dùng EEA0 và NEA0 (`PSIM-96`) | Xong | `test/PSIM-96-update-golden-null-nas` | #184 | 2026-12-29 16:23 | — | 1 | 0 |
 | R1-06b Trạng thái CIPHERED và Security Context (`PSIM-97`) | Chưa bắt đầu | — | — | — | — | — | — |

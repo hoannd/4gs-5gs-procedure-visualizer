@@ -11,7 +11,7 @@ from psim_core.intake.usecases.ingest_trace_use_case import (
 from psim_core.model.artifact_paths import get_ingest_report_path
 from psim_core.model.errors import ConflictError, InputDataError
 from psim_core.model.identifiers import CapturedFrame, compute_trace_id
-from psim_core.model.trace_reports import IngestReport
+from psim_core.model.trace_reports import ClockSource, IngestReport
 from psim_core.model.vocabulary import TraceClass, TraceStatus
 from psim_core.test.fake_artifacts_adapter import FakeArtifactsAdapter
 from psim_core.test.fake_captures_adapter import FakeCapturesAdapter
@@ -48,6 +48,7 @@ class _World:
             self.entries,
             self.artifacts,
             RULES.user_plane,
+            message_fields=("tunnel.number",),
         )
 
     def upload(self, point: str, name: str) -> UploadedFile:
@@ -123,6 +124,69 @@ def test_given_other_order_when_ingested_then_same_trace_and_cached(
 
     assert second == (first.identifier, True)
     assert world.artifacts.files == files
+
+
+def _ingest_with_late_clock(
+    world: _World, names: list[str], offsets: dict[str, int]
+) -> tuple[str, IngestReport]:
+    # The clock of n2 is 1000 ahead, and both points have the packet "both".
+    world.captures.frames = {
+        "n1.pcap": [_frame(10, b"both"), _frame(30, b"answer")],
+        "n2.pcap": [_frame(1010, b"both"), _frame(1020, b"question")],
+    }
+    uploads = [world.upload(name, f"{name}.pcap") for name in names]
+    trace_id = world.use_case.execute(
+        uploads, TraceClass.LAB, offsets
+    ).identifier
+    data = world.artifacts.retrieve(get_ingest_report_path(trace_id))
+    return trace_id, IngestReport.from_json(data)
+
+
+@pytest.mark.parametrize("names", [["n1", "n2"], ["n2", "n1"]])
+def test_given_late_clock_when_ingested_then_true_order(
+    world: _World, names: list[str]
+) -> None:
+    trace_id, report = _ingest_with_late_clock(world, names, {})
+
+    assert trace_id == compute_trace_id(
+        [
+            CapturedFrame(10, 0, 1, 4, b"both"),
+            CapturedFrame(10, 1, 1, 4, b"both"),
+            CapturedFrame(20, 1, 1, 4, b"question"),
+            CapturedFrame(30, 0, 1, 4, b"answer"),
+        ]
+    )
+    first, second = report.files
+    assert (first.clock_offset_ns, first.clock_source) == (
+        0,
+        ClockSource.REFERENCE,
+    )
+    assert (second.clock_offset_ns, second.clock_source) == (
+        1000,
+        ClockSource.ESTIMATED,
+    )
+    assert (second.clock_compared_with, second.common_packets) == ("n1", 1)
+
+
+def test_given_declared_clock_when_ingested_then_other_is_compared(
+    world: _World,
+) -> None:
+    _, report = _ingest_with_late_clock(world, ["n1", "n2"], {"n2": 1005})
+
+    assert [(f.clock_offset_ns, f.clock_source) for f in report.files] == [
+        (5, ClockSource.ESTIMATED),
+        (1005, ClockSource.DECLARED),
+    ]
+
+
+@pytest.mark.parametrize("offsets", [{"n9": 1}, {"n1": 2**60}])
+def test_given_unusable_offset_when_ingested_then_refused(
+    world: _World, offsets: dict[str, int]
+) -> None:
+    with pytest.raises(InputDataError, match="clock"):
+        world.use_case.execute(
+            [world.upload("n1", "a.pcap")], TraceClass.LAB, offsets
+        )
 
 
 def test_given_lost_report_when_ingested_again_then_written_again(

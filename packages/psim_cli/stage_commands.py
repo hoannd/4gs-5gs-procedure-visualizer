@@ -1,8 +1,10 @@
 """The nine commands of the stages S1 to S9 (table C1-1)."""
 
 import getpass
+import re
 from collections import Counter
 from collections.abc import Callable, Iterator
+from decimal import Decimal
 from pathlib import Path
 from typing import Annotated, Final
 
@@ -28,10 +30,13 @@ from psim_cli.content_options import (
 )
 from psim_core.intake.usecases.ingest_trace_use_case import UploadedFile
 from psim_core.model import DecodeInputs, TopologyMap
-from psim_core.model.artifact_paths import get_probe_report_path
+from psim_core.model.artifact_paths import (
+    get_ingest_report_path,
+    get_probe_report_path,
+)
 from psim_core.model.errors import InputDataError
 from psim_core.model.probe_rules import PROBE_RULES_FILE, ProbeRules
-from psim_core.model.trace_reports import ProbeReport
+from psim_core.model.trace_reports import ClockSource, IngestReport, ProbeReport
 from psim_core.model.vocabulary import Stage, TraceClass
 from psim_core.pipeline.stage_result import StageResult
 from psim_core.publication.usecases.publish_pack_use_case import (
@@ -55,6 +60,10 @@ BuiltContentRevision = Annotated[
     typer.Option("--content-rev", help="Build of the content to bind to."),
 ]
 
+_CLOCK_OFFSET: Final = re.compile(
+    r"(?P<point>.*\S.*)=(?P<seconds>[+-]?[0-9]{1,9}(\.[0-9]{1,9})?)",
+    re.ASCII,
+)
 _SUMMARIES: Final = {
     Stage.INGEST: "S1: merge the uploaded files into one trace.",
     Stage.PROBE: "S2: find the security algorithms and the connections.",
@@ -98,13 +107,26 @@ def run_ingest(
             help="Capture point and file, such as core=trace.pcapng.",
         ),
     ],
+    clock_offset: Annotated[
+        list[str] | None,
+        typer.Option(
+            metavar="POINT=SECONDS",
+            help="How far the clock of a capture point is ahead, such as "
+            "core=0.75. S1 estimates the offset of the other points.",
+        ),
+    ] = None,
     content_dir: ContentDirectory = DEFAULT_CONTENT_DIRECTORY,
 ) -> None:
-    """Run S1 and print the `trace_id`."""
+    """Run S1, print the `trace_id`, and show the clocks of the points."""
     uploads = [_parse_upload(text) for text in files]
-    with open_ingest_use_case(data_dir, _read_rules(content_dir)) as use_case:
-        result = use_case.execute(uploads, trace_class)
+    offsets = dict(_parse_clock_offset(text) for text in clock_offset or ())
+    rules = _read_rules(content_dir)
+    with open_ingest_use_case(data_dir, content_dir, rules) as use_case:
+        result = use_case.execute(uploads, trace_class, offsets)
     _show_result(Stage.INGEST, result)
+    path = data_dir / get_ingest_report_path(result.identifier)
+    for line in _describe_clocks(IngestReport.from_json(path.read_bytes())):
+        typer.echo(line, err=True)
 
 
 def _parse_upload(text: str) -> UploadedFile:
@@ -114,6 +136,40 @@ def _parse_upload(text: str) -> UploadedFile:
             f"{text!r} is not POINT=FILE", param_hint="POINT=FILE..."
         )
     return UploadedFile(point.strip(), Path(path))
+
+
+def _parse_clock_offset(text: str) -> tuple[str, int]:
+    match = _CLOCK_OFFSET.fullmatch(text)
+    if match is None:
+        raise typer.BadParameter(
+            f"{text!r} is not POINT=SECONDS with 9 decimals at most",
+            param_hint="--clock-offset",
+        )
+    return match["point"].strip(), int(Decimal(match["seconds"]).scaleb(9))
+
+
+def _describe_clocks(report: IngestReport) -> Iterator[str]:
+    points = {file.capture_point: file for file in report.files}
+    if len(points) == 1:
+        return
+    for point, file in points.items():
+        seconds = f"{Decimal(file.clock_offset_ns).scaleb(-9):+f} s"
+        match file.clock_source:
+            case ClockSource.REFERENCE:
+                yield f"clock of {point}: reference"
+            case ClockSource.DECLARED:
+                yield f"clock of {point}: {seconds}, declared"
+            case ClockSource.ESTIMATED:
+                yield (
+                    f"clock of {point}: {seconds}, from "
+                    f"{file.common_packets} packets that "
+                    f"{file.clock_compared_with} has too"
+                )
+            case ClockSource.UNKNOWN:
+                yield (
+                    f"clock of {point}: not corrected, no other point has "
+                    "the same packets. Use --clock-offset if you know it"
+                )
 
 
 def run_probe(
