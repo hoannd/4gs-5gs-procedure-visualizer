@@ -1,0 +1,71 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: sbi.Nsmf_PDUSession_CreateSMContext.response
+protocol: sbi
+name: Nsmf_PDUSession_CreateSMContext Response
+release: Rel-19
+direction: SMF to NF Service Consumer
+source: {doc: TS 29.502, version: 19.8.0, clause: 6.1.6.2.3, kind: openapi, file: openapi/TS29502_Nsmf_PDUSession.yaml}
+ies:
+  - {id: Location, name: Location, presence: M, type: string, attrs: {json_type: string, in: header}}
+  - {id: hSmfUri, name: hSmfUri, presence: O, type: Uri, attrs: {json_type: string}}
+  - {id: hSmfInstanceId, name: hSmfInstanceId, presence: O, type: NfInstanceId, attrs: {json_type: string}}
+  - {id: smfUri, name: smfUri, presence: O, type: Uri, attrs: {json_type: string}}
+  - {id: smfInstanceId, name: smfInstanceId, presence: O, type: NfInstanceId, attrs: {json_type: string}}
+  - {id: pduSessionId, name: pduSessionId, presence: O, type: PduSessionId, attrs: {json_type: integer}}
+  - id: sNssai
+    name: sNssai
+    presence: O
+    type: Snssai
+    attrs: {json_type: object}
+    children:
+      - {id: sst, name: sst, presence: M, type: integer, attrs: {json_type: integer}}
+      - {id: sd, name: sd, presence: O, type: string, attrs: {json_type: string}}
+  - id: additionalSnssai
+    name: additionalSnssai
+    presence: O
+    type: Snssai
+    attrs: {json_type: object}
+    children:
+      - {id: sst, name: sst, presence: M, type: integer, attrs: {json_type: integer}}
+      - {id: sd, name: sd, presence: O, type: string, attrs: {json_type: string}}
+  - {id: upCnxState, name: upCnxState, presence: O, type: UpCnxState, attrs: {json_type: string}}
+  - id: n2SmInfo
+    name: n2SmInfo
+    presence: O
+    type: RefToBinaryData
+    attrs: {json_type: object}
+    children:
+      - {id: contentId, name: contentId, presence: M, type: string, attrs: {json_type: string}}
+  - {id: n2SmInfoType, name: n2SmInfoType, presence: O, type: N2SmInfoType, attrs: {json_type: string}}
+  - id: allocatedEbiList
+    name: allocatedEbiList
+    presence: O
+    type: array(EbiArpMapping)
+    ref: 6.1.6.2.34
+    attrs: {json_type: array}
+    children:
+      - {id: epsBearerId, name: epsBearerId, presence: M, type: EpsBearerId, attrs: {json_type: integer}}
+      - id: arp
+        name: arp
+        presence: M
+        type: Arp
+        attrs: {json_type: object}
+        children:
+          - {id: priorityLevel, name: priorityLevel, presence: M, type: ArpPriorityLevel, attrs: {json_type: integer}}
+          - {id: preemptCap, name: preemptCap, presence: M, type: PreemptionCapability, attrs: {json_type: string}}
+          - {id: preemptVuln, name: preemptVuln, presence: M, type: PreemptionVulnerability, attrs: {json_type: string}}
+  - {id: hoState, name: hoState, presence: O, type: HoState, attrs: {json_type: string}}
+  - {id: gpsi, name: gpsi, presence: O, type: Gpsi, attrs: {json_type: string}}
+  - {id: smfServiceInstanceId, name: smfServiceInstanceId, presence: O, type: string, attrs: {json_type: string}}
+  - {id: recoveryTime, name: recoveryTime, presence: O, type: DateTime, attrs: {json_type: string}}
+  - {id: supportedFeatures, name: supportedFeatures, presence: O, type: SupportedFeatures, attrs: {json_type: string}}
+  - {id: selectedSmfId, name: selectedSmfId, presence: O, type: NfInstanceId, attrs: {json_type: string}}
+  - {id: selectedOldSmfId, name: selectedOldSmfId, presence: O, type: NfInstanceId, attrs: {json_type: string}}
+  - {id: interPlmnApiRoot, name: interPlmnApiRoot, presence: O, type: Uri, attrs: {json_type: string}}
+  - {id: udmGroupId, name: udmGroupId, presence: O, type: NfGroupId, attrs: {json_type: string}}
+  - {id: pcfGroupId, name: pcfGroupId, presence: O, type: NfGroupId, attrs: {json_type: string}}
+  - {id: pduSessionPrio, name: pduSessionPrio, presence: O, type: PduSessionPriority, attrs: {json_type: integer}}
+  - {id: binaryDataN2SmInformation, name: binaryDataN2SmInformation, presence: O, type: binary, attrs: {content_type: application/vnd.3gpp.ngap, contains: ngap.InformationElement}}
+generated: {tool_rev: openapi-1, at: '2026-12-28T00:00:00Z', reviewed: false}

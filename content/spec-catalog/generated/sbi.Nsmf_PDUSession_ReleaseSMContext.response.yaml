@@ -1,0 +1,33 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: sbi.Nsmf_PDUSession_ReleaseSMContext.response
+protocol: sbi
+name: Nsmf_PDUSession_ReleaseSMContext Response
+release: Rel-19
+direction: SMF to NF Service Consumer
+source: {doc: TS 29.502, version: 19.8.0, clause: 6.1.6.2.45, kind: openapi, file: openapi/TS29502_Nsmf_PDUSession.yaml}
+ies:
+  - id: smallDataRateStatus
+    name: smallDataRateStatus
+    presence: O
+    type: SmallDataRateStatus
+    attrs: {json_type: object}
+    children:
+      - {id: remainPacketsUl, name: remainPacketsUl, presence: O, type: integer, attrs: {json_type: integer}}
+      - {id: remainPacketsDl, name: remainPacketsDl, presence: O, type: integer, attrs: {json_type: integer}}
+      - {id: validityTime, name: validityTime, presence: O, type: DateTime, attrs: {json_type: string}}
+      - {id: remainExReportsUl, name: remainExReportsUl, presence: O, type: integer, attrs: {json_type: integer}}
+      - {id: remainExReportsDl, name: remainExReportsDl, presence: O, type: integer, attrs: {json_type: integer}}
+  - id: apnRateStatus
+    name: apnRateStatus
+    presence: O
+    type: ApnRateStatus
+    attrs: {json_type: object}
+    children:
+      - {id: remainPacketsUl, name: remainPacketsUl, presence: O, type: integer, attrs: {json_type: integer}}
+      - {id: remainPacketsDl, name: remainPacketsDl, presence: O, type: integer, attrs: {json_type: integer}}
+      - {id: validityTime, name: validityTime, presence: O, type: DateTime, attrs: {json_type: string}}
+      - {id: remainExReportsUl, name: remainExReportsUl, presence: O, type: integer, attrs: {json_type: integer}}
+      - {id: remainExReportsDl, name: remainExReportsDl, presence: O, type: integer, attrs: {json_type: integer}}
+generated: {tool_rev: openapi-1, at: '2026-12-28T00:00:00Z', reviewed: false}

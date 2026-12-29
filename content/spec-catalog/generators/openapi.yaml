@@ -1,0 +1,30 @@
+# The OpenAPI files that `make spec-generate` reads (SAD-PSIM-001, D.5.4). The
+# operations and their names are in the table of the protocol adapter below.
+# Each name gives an entry for the request and one for the response.
+schema_version: 1
+adapter: sbi
+services:
+  - {file: openapi/TS29518_Namf_Communication.yaml, producer: AMF}
+  - {file: openapi/TS29502_Nsmf_PDUSession.yaml, text: docs/29502-j80.docx, producer: SMF}
+  - {file: openapi/TS29509_Nausf_UEAuthentication.yaml, producer: AUSF}
+  - {file: openapi/TS29503_Nudm_UEAU.yaml, producer: UDM}
+  - {file: openapi/TS29503_Nudm_UECM.yaml, producer: UDM}
+  - {file: openapi/TS29503_Nudm_SDM.yaml, producer: UDM}
+  - {file: openapi/TS29504_Nudr_DR.yaml, producer: UDR}
+  - {file: openapi/TS29507_Npcf_AMPolicyControl.yaml, producer: PCF}
+  - {file: openapi/TS29512_Npcf_SMPolicyControl.yaml, producer: PCF}
+  - {file: openapi/TS29521_Nbsf_Management.yaml, producer: BSF}
+  # The profile of a network function is very large, and no step of a scenario
+  # shows its details. So only one level is open.
+  - {file: openapi/TS29510_Nnrf_NFManagement.yaml, producer: NRF, depth: 1}
+  - {file: openapi/TS29510_Nnrf_NFDiscovery.yaml, producer: NRF, depth: 1}
+# What a binary part has. The message inside depends on the exchange.
+parts:
+  application/vnd.3gpp.5gnas: nas-5gs
+  application/vnd.3gpp.ngap: ngap.InformationElement
+# The path of a notification is the choice of its receiver, so it comes from
+# the operation that gave the address.
+notifications:
+  - {operation: Nudm_UECM_DeregistrationNotification, method: PUT, path: "/nudm-uecm/v1/{ueId}/registrations/amf-3gpp-access", callback: deregistrationNotification}
+  - {operation: Nnrf_NFManagement_NFStatusNotify, method: POST, path: /nnrf-nfm/v1/subscriptions, callback: onNFStatusEvent}
+problem: {file: openapi/TS29571_CommonData.yaml, type: ProblemDetails}

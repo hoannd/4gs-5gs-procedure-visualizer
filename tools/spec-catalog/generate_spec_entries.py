@@ -14,6 +14,7 @@ from pathlib import Path, PurePosixPath
 from typing import Final
 
 import asn1_entries
+import openapi_entries
 from entry_file import format_entry
 from generation import Generation
 from psim_adapters.filesystem.filesystem_content_sources_adapter import (
@@ -22,8 +23,10 @@ from psim_adapters.filesystem.filesystem_content_sources_adapter import (
 from psim_core.authoring.source_document import ContentSyntaxError
 from psim_core.model.contract import Contract
 from psim_core.model.errors import ConflictError, InputDataError, PsimError
+from psim_core.model.protocol_adapter import ProtocolAdapter
 from psim_core.model.spec_generation import (
     ASN1Catalog,
+    OpenAPICatalog,
     SpecDifference,
     SpecDifferences,
 )
@@ -53,10 +56,22 @@ def _bind[C: Contract](
     return run_generator
 
 
+def _generate_openapi(
+    content: FilesystemContentSourcesAdapter, store: SpecStore
+) -> Generation:
+    """Run the generator that also reads the table of a protocol adapter."""
+    path = _CATALOG / "generators/openapi.yaml"
+    catalog = _read(content, path, OpenAPICatalog)
+    path = PurePosixPath("adapters") / f"{catalog.adapter}.yaml"
+    adapter = _read(content, path, ProtocolAdapter)
+    return openapi_entries.generate(catalog, adapter, store)
+
+
 # One line for each kind of source. The name is that of two files:
 # generators/<name>.yaml and differences/<name>.yaml.
 GENERATORS: Final[Mapping[str, _Generate]] = {
     "asn1": _bind("asn1", ASN1Catalog, asn1_entries.generate),
+    "openapi": _generate_openapi,
 }
 
 

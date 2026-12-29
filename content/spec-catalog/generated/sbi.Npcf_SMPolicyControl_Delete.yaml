@@ -1,0 +1,320 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: sbi.Npcf_SMPolicyControl_Delete
+protocol: sbi
+name: Npcf_SMPolicyControl_Delete Request
+release: Rel-19
+direction: NF Service Consumer to PCF
+source: {doc: TS 29.512, version: 19.7.0, clause: null, kind: openapi, file: openapi/TS29512_Npcf_SMPolicyControl.yaml}
+ies:
+  - {id: smPolicyId, name: smPolicyId, presence: M, type: string, attrs: {json_type: string, in: path}}
+  - id: userLocationInfo
+    name: userLocationInfo
+    presence: O
+    type: UserLocation
+    attrs: {json_type: object}
+    children:
+      - id: eutraLocation
+        name: eutraLocation
+        presence: O
+        type: EutraLocation
+        attrs: {json_type: object}
+        children:
+          - id: tai
+            name: tai
+            presence: M
+            type: Tai
+            attrs: {json_type: object}
+            children:
+              - {id: plmnId, name: plmnId, presence: M, type: PlmnId, attrs: {json_type: object}}
+              - {id: tac, name: tac, presence: M, type: Tac, attrs: {json_type: string}}
+              - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+          - {id: ignoreTai, name: ignoreTai, presence: O, type: boolean, attrs: {json_type: boolean}}
+          - id: ecgi
+            name: ecgi
+            presence: M
+            type: Ecgi
+            attrs: {json_type: object}
+            children:
+              - {id: plmnId, name: plmnId, presence: M, type: PlmnId, attrs: {json_type: object}}
+              - {id: eutraCellId, name: eutraCellId, presence: M, type: EutraCellId, attrs: {json_type: string}}
+              - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+          - {id: ignoreEcgi, name: ignoreEcgi, presence: O, type: boolean, attrs: {json_type: boolean}}
+          - {id: ageOfLocationInformation, name: ageOfLocationInformation, presence: O, type: integer, attrs: {json_type: integer}}
+          - {id: ueLocationTimestamp, name: ueLocationTimestamp, presence: O, type: DateTime, attrs: {json_type: string}}
+          - {id: geographicalInformation, name: geographicalInformation, presence: O, type: string, attrs: {json_type: string}}
+          - {id: geodeticInformation, name: geodeticInformation, presence: O, type: string, attrs: {json_type: string}}
+          - id: globalNgenbId
+            name: globalNgenbId
+            presence: O
+            type: GlobalRanNodeId
+            attrs: {json_type: object}
+            children:
+              - {id: plmnId, name: plmnId, presence: M, type: PlmnId, attrs: {json_type: object}}
+              - {id: n3IwfId, name: n3IwfId, presence: C, type: N3IwfId, condition: required in one form, attrs: {json_type: string}}
+              - {id: gNbId, name: gNbId, presence: C, type: GNbId, condition: required in one form, attrs: {json_type: object}}
+              - {id: ngeNbId, name: ngeNbId, presence: C, type: NgeNbId, condition: required in one form, attrs: {json_type: string}}
+              - {id: wagfId, name: wagfId, presence: C, type: WAgfId, condition: required in one form, attrs: {json_type: string}}
+              - {id: tngfId, name: tngfId, presence: C, type: TngfId, condition: required in one form, attrs: {json_type: string}}
+              - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+              - {id: eNbId, name: eNbId, presence: C, type: ENbId, condition: required in one form, attrs: {json_type: string}}
+          - id: globalENbId
+            name: globalENbId
+            presence: O
+            type: GlobalRanNodeId
+            attrs: {json_type: object}
+            children:
+              - {id: plmnId, name: plmnId, presence: M, type: PlmnId, attrs: {json_type: object}}
+              - {id: n3IwfId, name: n3IwfId, presence: C, type: N3IwfId, condition: required in one form, attrs: {json_type: string}}
+              - {id: gNbId, name: gNbId, presence: C, type: GNbId, condition: required in one form, attrs: {json_type: object}}
+              - {id: ngeNbId, name: ngeNbId, presence: C, type: NgeNbId, condition: required in one form, attrs: {json_type: string}}
+              - {id: wagfId, name: wagfId, presence: C, type: WAgfId, condition: required in one form, attrs: {json_type: string}}
+              - {id: tngfId, name: tngfId, presence: C, type: TngfId, condition: required in one form, attrs: {json_type: string}}
+              - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+              - {id: eNbId, name: eNbId, presence: C, type: ENbId, condition: required in one form, attrs: {json_type: string}}
+      - id: nrLocation
+        name: nrLocation
+        presence: O
+        type: NrLocation
+        attrs: {json_type: object}
+        children:
+          - id: tai
+            name: tai
+            presence: M
+            type: Tai
+            attrs: {json_type: object}
+            children:
+              - {id: plmnId, name: plmnId, presence: M, type: PlmnId, attrs: {json_type: object}}
+              - {id: tac, name: tac, presence: M, type: Tac, attrs: {json_type: string}}
+              - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+          - id: ncgi
+            name: ncgi
+            presence: M
+            type: Ncgi
+            attrs: {json_type: object}
+            children:
+              - {id: plmnId, name: plmnId, presence: M, type: PlmnId, attrs: {json_type: object}}
+              - {id: nrCellId, name: nrCellId, presence: M, type: NrCellId, attrs: {json_type: string}}
+              - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+          - {id: ignoreNcgi, name: ignoreNcgi, presence: O, type: boolean, attrs: {json_type: boolean}}
+          - {id: ageOfLocationInformation, name: ageOfLocationInformation, presence: O, type: integer, attrs: {json_type: integer}}
+          - {id: ueLocationTimestamp, name: ueLocationTimestamp, presence: O, type: DateTime, attrs: {json_type: string}}
+          - {id: geographicalInformation, name: geographicalInformation, presence: O, type: string, attrs: {json_type: string}}
+          - {id: geodeticInformation, name: geodeticInformation, presence: O, type: string, attrs: {json_type: string}}
+          - id: globalGnbId
+            name: globalGnbId
+            presence: O
+            type: GlobalRanNodeId
+            attrs: {json_type: object}
+            children:
+              - {id: plmnId, name: plmnId, presence: M, type: PlmnId, attrs: {json_type: object}}
+              - {id: n3IwfId, name: n3IwfId, presence: C, type: N3IwfId, condition: required in one form, attrs: {json_type: string}}
+              - {id: gNbId, name: gNbId, presence: C, type: GNbId, condition: required in one form, attrs: {json_type: object}}
+              - {id: ngeNbId, name: ngeNbId, presence: C, type: NgeNbId, condition: required in one form, attrs: {json_type: string}}
+              - {id: wagfId, name: wagfId, presence: C, type: WAgfId, condition: required in one form, attrs: {json_type: string}}
+              - {id: tngfId, name: tngfId, presence: C, type: TngfId, condition: required in one form, attrs: {json_type: string}}
+              - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+              - {id: eNbId, name: eNbId, presence: C, type: ENbId, condition: required in one form, attrs: {json_type: string}}
+          - id: ntnTaiInfo
+            name: ntnTaiInfo
+            presence: O
+            type: NtnTaiInfo
+            attrs: {json_type: object}
+            children:
+              - {id: plmnId, name: plmnId, presence: M, type: PlmnIdNid, attrs: {json_type: object}}
+              - {id: tacList, name: tacList, presence: M, type: array(Tac), attrs: {json_type: array}}
+              - {id: derivedTac, name: derivedTac, presence: O, type: Tac, attrs: {json_type: string}}
+      - id: n3gaLocation
+        name: n3gaLocation
+        presence: O
+        type: N3gaLocation
+        attrs: {json_type: object}
+        children:
+          - id: n3gppTai
+            name: n3gppTai
+            presence: O
+            type: Tai
+            attrs: {json_type: object}
+            children:
+              - {id: plmnId, name: plmnId, presence: M, type: PlmnId, attrs: {json_type: object}}
+              - {id: tac, name: tac, presence: M, type: Tac, attrs: {json_type: string}}
+              - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+          - {id: n3IwfId, name: n3IwfId, presence: O, type: string, attrs: {json_type: string}}
+          - {id: ueIpv4Addr, name: ueIpv4Addr, presence: O, type: Ipv4Addr, attrs: {json_type: string}}
+          - {id: ueIpv6Addr, name: ueIpv6Addr, presence: O, type: Ipv6Addr, attrs: {json_type: string}}
+          - {id: portNumber, name: portNumber, presence: O, type: Uinteger, attrs: {json_type: integer}}
+          - {id: protocol, name: protocol, presence: O, type: TransportProtocol, attrs: {json_type: string}}
+          - id: tnapId
+            name: tnapId
+            presence: O
+            type: TnapId
+            attrs: {json_type: object}
+            children:
+              - {id: ssId, name: ssId, presence: O, type: string, attrs: {json_type: string}}
+              - {id: bssId, name: bssId, presence: O, type: string, attrs: {json_type: string}}
+              - {id: civicAddress, name: civicAddress, presence: O, type: Bytes, attrs: {json_type: string}}
+          - id: twapId
+            name: twapId
+            presence: O
+            type: TwapId
+            attrs: {json_type: object}
+            children:
+              - {id: ssId, name: ssId, presence: M, type: string, attrs: {json_type: string}}
+              - {id: bssId, name: bssId, presence: O, type: string, attrs: {json_type: string}}
+              - {id: civicAddress, name: civicAddress, presence: O, type: Bytes, attrs: {json_type: string}}
+          - id: hfcNodeId
+            name: hfcNodeId
+            presence: O
+            type: HfcNodeId
+            attrs: {json_type: object}
+            children:
+              - {id: hfcNId, name: hfcNId, presence: M, type: HfcNId, attrs: {json_type: string}}
+          - {id: gli, name: gli, presence: O, type: Gli, attrs: {json_type: string}}
+          - {id: w5gbanLineType, name: w5gbanLineType, presence: O, type: LineType, attrs: {json_type: string}}
+          - {id: gci, name: gci, presence: O, type: Gci, attrs: {json_type: string}}
+      - id: utraLocation
+        name: utraLocation
+        presence: O
+        type: UtraLocation
+        attrs: {json_type: object}
+        children:
+          - id: cgi
+            name: cgi
+            presence: C
+            type: CellGlobalId
+            condition: required in one form
+            attrs: {json_type: object}
+            children:
+              - {id: plmnId, name: plmnId, presence: M, type: PlmnId, attrs: {json_type: object}}
+              - {id: lac, name: lac, presence: M, type: string, attrs: {json_type: string}}
+              - {id: cellId, name: cellId, presence: M, type: string, attrs: {json_type: string}}
+          - id: sai
+            name: sai
+            presence: C
+            type: ServiceAreaId
+            condition: required in one form
+            attrs: {json_type: object}
+            children:
+              - {id: plmnId, name: plmnId, presence: M, type: PlmnId, attrs: {json_type: object}}
+              - {id: lac, name: lac, presence: M, type: string, attrs: {json_type: string}}
+              - {id: sac, name: sac, presence: M, type: string, attrs: {json_type: string}}
+          - id: lai
+            name: lai
+            presence: O
+            type: LocationAreaId
+            attrs: {json_type: object}
+            children:
+              - {id: plmnId, name: plmnId, presence: M, type: PlmnId, attrs: {json_type: object}}
+              - {id: lac, name: lac, presence: M, type: string, attrs: {json_type: string}}
+          - id: rai
+            name: rai
+            presence: C
+            type: RoutingAreaId
+            condition: required in one form
+            attrs: {json_type: object}
+            children:
+              - {id: plmnId, name: plmnId, presence: M, type: PlmnId, attrs: {json_type: object}}
+              - {id: lac, name: lac, presence: M, type: string, attrs: {json_type: string}}
+              - {id: rac, name: rac, presence: M, type: string, attrs: {json_type: string}}
+          - {id: ageOfLocationInformation, name: ageOfLocationInformation, presence: O, type: integer, attrs: {json_type: integer}}
+          - {id: ueLocationTimestamp, name: ueLocationTimestamp, presence: O, type: DateTime, attrs: {json_type: string}}
+          - {id: geographicalInformation, name: geographicalInformation, presence: O, type: string, attrs: {json_type: string}}
+          - {id: geodeticInformation, name: geodeticInformation, presence: O, type: string, attrs: {json_type: string}}
+      - id: geraLocation
+        name: geraLocation
+        presence: O
+        type: GeraLocation
+        attrs: {json_type: object}
+        children:
+          - {id: locationNumber, name: locationNumber, presence: O, type: string, attrs: {json_type: string}}
+          - id: cgi
+            name: cgi
+            presence: C
+            type: CellGlobalId
+            condition: required in one form
+            attrs: {json_type: object}
+            children:
+              - {id: plmnId, name: plmnId, presence: M, type: PlmnId, attrs: {json_type: object}}
+              - {id: lac, name: lac, presence: M, type: string, attrs: {json_type: string}}
+              - {id: cellId, name: cellId, presence: M, type: string, attrs: {json_type: string}}
+          - id: sai
+            name: sai
+            presence: C
+            type: ServiceAreaId
+            condition: required in one form
+            attrs: {json_type: object}
+            children:
+              - {id: plmnId, name: plmnId, presence: M, type: PlmnId, attrs: {json_type: object}}
+              - {id: lac, name: lac, presence: M, type: string, attrs: {json_type: string}}
+              - {id: sac, name: sac, presence: M, type: string, attrs: {json_type: string}}
+          - id: lai
+            name: lai
+            presence: C
+            type: LocationAreaId
+            condition: required in one form
+            attrs: {json_type: object}
+            children:
+              - {id: plmnId, name: plmnId, presence: M, type: PlmnId, attrs: {json_type: object}}
+              - {id: lac, name: lac, presence: M, type: string, attrs: {json_type: string}}
+          - id: rai
+            name: rai
+            presence: O
+            type: RoutingAreaId
+            attrs: {json_type: object}
+            children:
+              - {id: plmnId, name: plmnId, presence: M, type: PlmnId, attrs: {json_type: object}}
+              - {id: lac, name: lac, presence: M, type: string, attrs: {json_type: string}}
+              - {id: rac, name: rac, presence: M, type: string, attrs: {json_type: string}}
+          - {id: vlrNumber, name: vlrNumber, presence: O, type: string, attrs: {json_type: string}}
+          - {id: mscNumber, name: mscNumber, presence: O, type: string, attrs: {json_type: string}}
+          - {id: ageOfLocationInformation, name: ageOfLocationInformation, presence: O, type: integer, attrs: {json_type: integer}}
+          - {id: ueLocationTimestamp, name: ueLocationTimestamp, presence: O, type: DateTime, attrs: {json_type: string}}
+          - {id: geographicalInformation, name: geographicalInformation, presence: O, type: string, attrs: {json_type: string}}
+          - {id: geodeticInformation, name: geodeticInformation, presence: O, type: string, attrs: {json_type: string}}
+  - {id: ueTimeZone, name: ueTimeZone, presence: O, type: TimeZone, attrs: {json_type: string}}
+  - id: servingNetwork
+    name: servingNetwork
+    presence: O
+    type: PlmnIdNid
+    attrs: {json_type: object}
+    children:
+      - {id: mcc, name: mcc, presence: M, type: Mcc, attrs: {json_type: string}}
+      - {id: mnc, name: mnc, presence: M, type: Mnc, attrs: {json_type: string}}
+      - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+  - {id: userLocationInfoTime, name: userLocationInfoTime, presence: O, type: DateTime, attrs: {json_type: string}}
+  - id: ranNasRelCauses
+    name: ranNasRelCauses
+    presence: O
+    type: array(RanNasRelCause)
+    attrs: {json_type: array}
+    children:
+      - id: ngApCause
+        name: ngApCause
+        presence: O
+        type: NgApCause
+        attrs: {json_type: object}
+        children:
+          - {id: group, name: group, presence: M, type: Uinteger, attrs: {json_type: integer}}
+          - {id: value, name: value, presence: M, type: Uinteger, attrs: {json_type: integer}}
+      - {id: 5gMmCause, name: 5gMmCause, presence: O, type: 5GMmCause, attrs: {json_type: integer}}
+      - {id: 5gSmCause, name: 5gSmCause, presence: O, type: 5GSmCause, attrs: {json_type: integer}}
+      - {id: epsCause, name: epsCause, presence: O, type: EpsRanNasRelCause, attrs: {json_type: string}}
+  - id: accuUsageReports
+    name: accuUsageReports
+    presence: O
+    type: array(AccuUsageReport)
+    attrs: {json_type: array}
+    children:
+      - {id: refUmIds, name: refUmIds, presence: M, type: string, attrs: {json_type: string}}
+      - {id: volUsage, name: volUsage, presence: O, type: Volume, attrs: {json_type: integer}}
+      - {id: volUsageUplink, name: volUsageUplink, presence: O, type: Volume, attrs: {json_type: integer}}
+      - {id: volUsageDownlink, name: volUsageDownlink, presence: O, type: Volume, attrs: {json_type: integer}}
+      - {id: timeUsage, name: timeUsage, presence: O, type: DurationSec, attrs: {json_type: integer}}
+      - {id: nextVolUsage, name: nextVolUsage, presence: O, type: Volume, attrs: {json_type: integer}}
+      - {id: nextVolUsageUplink, name: nextVolUsageUplink, presence: O, type: Volume, attrs: {json_type: integer}}
+      - {id: nextVolUsageDownlink, name: nextVolUsageDownlink, presence: O, type: Volume, attrs: {json_type: integer}}
+      - {id: nextTimeUsage, name: nextTimeUsage, presence: O, type: DurationSec, attrs: {json_type: integer}}
+  - {id: pduSessRelCause, name: pduSessRelCause, presence: O, type: PduSessionRelCause, attrs: {json_type: string}}
+  - {id: servSatId, name: servSatId, presence: O, type: SatelliteId, attrs: {json_type: string}}
+generated: {tool_rev: openapi-1, at: '2026-12-29T00:00:00Z', reviewed: false}

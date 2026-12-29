@@ -329,7 +329,33 @@ def _check_written_entries(content: ContentSet) -> Iterator[ContentIssue]:
     for file in written:
         entry = entries.get(file.model.spec_key)
         if entry is not None:
-            yield from _compare_ies(file, ("ies",), file.model.ies, entry.ies)
+            ies = entry.ies
+            if entry.source.kind == "openapi":
+                ies = _copy_conditions(file.model.ies, ies)
+            yield from _compare_ies(file, ("ies",), file.model.ies, ies)
+
+
+def _copy_conditions(
+    written: Sequence[SpecIE], generated: Sequence[SpecIE]
+) -> tuple[SpecIE, ...]:
+    """Return the generated IEs with C where the person found a condition.
+
+    An OpenAPI file only says if a property is mandatory. The condition of an
+    optional property is in the text of the spec.
+    """
+    known = {ie.id: ie for ie in written}
+    result = []
+    for ie in generated:
+        other = known.get(ie.id)
+        if other is None:
+            result.append(ie)
+            continue
+        children = _copy_conditions(other.children, ie.children)
+        is_condition = (other.presence, ie.presence) == ("C", "O")
+        presence = "C" if is_condition else ie.presence
+        changes = {"children": children, "presence": presence}
+        result.append(ie.model_copy(update=changes))
+    return tuple(result)
 
 
 def _compare_ies(

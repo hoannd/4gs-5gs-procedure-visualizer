@@ -1,0 +1,77 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: sbi.Nausf_UEAuthentication_Authenticate.response
+protocol: sbi
+name: Nausf_UEAuthentication_Authenticate Response
+release: Rel-19
+direction: AUSF to NF Service Consumer
+source: {doc: TS 29.509, version: 19.6.0, clause: null, kind: openapi, file: openapi/TS29509_Nausf_UEAuthentication.yaml}
+ies:
+  - id: POST /ue-authentications
+    name: POST /ue-authentications
+    presence: C
+    type: UEAuthenticationCtx
+    condition: one form, by path
+    attrs: {branch: path}
+    children:
+      - {id: Location, name: Location, presence: M, type: string, attrs: {json_type: string, in: header}}
+      - {id: authType, name: authType, presence: M, type: AuthType, attrs: {json_type: string}}
+      - id: 5gAuthData
+        name: 5gAuthData
+        presence: M
+        type: oneOf(Av5gAka, EapPayload)
+        children:
+          - id: Av5gAka
+            name: Av5gAka
+            presence: C
+            type: Av5gAka
+            condition: one form, by oneOf
+            attrs: {branch: oneOf}
+            children:
+              - {id: rand, name: rand, presence: M, type: Rand, attrs: {json_type: string}}
+              - {id: hxresStar, name: hxresStar, presence: M, type: HxresStar, attrs: {json_type: string}}
+              - {id: autn, name: autn, presence: M, type: Autn, attrs: {json_type: string}}
+      - id: _links
+        name: _links
+        presence: M
+        type: map(LinksValueSchema)
+        attrs: {json_type: object}
+        children:
+          - id: array(Link)
+            name: array(Link)
+            presence: C
+            type: array(Link)
+            condition: one form, by oneOf
+            attrs: {branch: oneOf}
+            children:
+              - {id: href, name: href, presence: O, type: Uri, attrs: {json_type: string}}
+          - id: Link
+            name: Link
+            presence: C
+            type: Link
+            condition: one form, by oneOf
+            attrs: {branch: oneOf}
+            children:
+              - {id: href, name: href, presence: O, type: Uri, attrs: {json_type: string}}
+      - {id: servingNetworkName, name: servingNetworkName, presence: O, type: ServingNetworkName, attrs: {json_type: string}}
+  - id: PUT /ue-authentications/{authCtxId}/5g-aka-confirmation
+    name: PUT /ue-authentications/{authCtxId}/5g-aka-confirmation
+    presence: C
+    type: ConfirmationDataResponse
+    condition: one form, by path
+    attrs: {branch: path}
+    children:
+      - {id: authResult, name: authResult, presence: M, type: AuthResult, attrs: {json_type: string}}
+      - {id: supi, name: supi, presence: O, type: Supi, attrs: {json_type: string}}
+      - {id: kseaf, name: kseaf, presence: O, type: Kseaf, attrs: {json_type: string}}
+      - id: pvsInfo
+        name: pvsInfo
+        presence: O
+        type: array(ServerAddressingInfo)
+        attrs: {json_type: array}
+        children:
+          - {id: ipv4Addresses, name: ipv4Addresses, presence: C, type: array(Ipv4Addr), condition: required in one form, attrs: {json_type: array}}
+          - {id: ipv6Addresses, name: ipv6Addresses, presence: C, type: array(Ipv6Addr), condition: required in one form, attrs: {json_type: array}}
+          - {id: fqdnList, name: fqdnList, presence: C, type: array(Fqdn), condition: required in one form, attrs: {json_type: array}}
+generated: {tool_rev: openapi-1, at: '2026-12-29T00:00:00Z', reviewed: false}

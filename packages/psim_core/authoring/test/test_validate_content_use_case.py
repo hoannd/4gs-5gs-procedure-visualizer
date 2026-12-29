@@ -483,6 +483,31 @@ def test_given_generated_entry_with_more_when_checked_then_no_error() -> None:
 
 
 @pytest.mark.parametrize(
+    ("kind", "written", "generated", "is_error"),
+    [
+        ("openapi", "C", "O", False),
+        ("openapi", "C", "M", True),
+        ("openapi", "M", "O", True),
+        ("openapi", "O", "C", True),
+        ("asn1", "C", "O", True),
+    ],
+)
+def test_given_condition_when_checked_then_only_openapi_may_say_optional(
+    kind: str,
+    written: str,
+    generated: str,
+    is_error: bool,  # noqa: FBT001
+) -> None:
+    files = load_example_content()
+    _add_generated(files)[0]["presence"] = generated
+    path = ENTRY.replace("/entries/", "/generated/")
+    files[path]["source"]["kind"] = kind
+    files[ENTRY]["ies"][0]["presence"] = written
+
+    assert _validate(files).has_errors is is_error
+
+
+@pytest.mark.parametrize(
     ("change", "message"),
     [
         (lambda ies: ies.pop(0), "has no IE"),

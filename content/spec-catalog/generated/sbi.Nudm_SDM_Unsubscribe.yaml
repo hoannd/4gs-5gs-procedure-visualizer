@@ -1,0 +1,13 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: sbi.Nudm_SDM_Unsubscribe
+protocol: sbi
+name: Nudm_SDM_Unsubscribe Request
+release: Rel-19
+direction: NF Service Consumer to UDM
+source: {doc: TS 29.503, version: 19.7.0, clause: null, kind: openapi, file: openapi/TS29503_Nudm_SDM.yaml}
+ies:
+  - {id: ueId, name: ueId, presence: M, type: VarUeId, attrs: {json_type: string, in: path}}
+  - {id: subscriptionId, name: subscriptionId, presence: M, type: string, attrs: {json_type: string, in: path}}
+generated: {tool_rev: openapi-1, at: '2026-12-29T00:00:00Z', reviewed: false}

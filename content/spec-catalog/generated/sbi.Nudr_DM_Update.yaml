@@ -1,0 +1,213 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: sbi.Nudr_DM_Update
+protocol: sbi
+name: Nudr_DM_Update Request
+release: Rel-19
+direction: NF Service Consumer to UDR
+source: {doc: TS 29.504, version: 19.8.0, clause: null, kind: openapi, file: openapi/TS29504_Nudr_DR.yaml}
+ies:
+  - id: PUT /subscription-data/{ueId}/authentication-data/authentication-status
+    name: PUT /subscription-data/{ueId}/authentication-data/authentication-status
+    presence: C
+    type: AuthEvent
+    condition: one form, by path
+    attrs: {branch: path}
+    children:
+      - {id: ueId, name: ueId, presence: M, type: Supi, attrs: {json_type: string, in: path}}
+      - {id: nfInstanceId, name: nfInstanceId, presence: M, type: NfInstanceId, attrs: {json_type: string}}
+      - {id: success, name: success, presence: M, type: Success, attrs: {json_type: boolean}}
+      - {id: timeStamp, name: timeStamp, presence: M, type: DateTime, attrs: {json_type: string}}
+      - {id: authType, name: authType, presence: M, type: AuthType, attrs: {json_type: string}}
+      - {id: servingNetworkName, name: servingNetworkName, presence: M, type: ServingNetworkName, attrs: {json_type: string}}
+      - {id: authRemovalInd, name: authRemovalInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: nfSetId, name: nfSetId, presence: O, type: NfSetId, attrs: {json_type: string}}
+      - {id: resetIds, name: resetIds, presence: O, type: array(string), attrs: {json_type: array}}
+      - {id: dataRestorationCallbackUri, name: dataRestorationCallbackUri, presence: O, type: Uri, attrs: {json_type: string}}
+      - {id: udrRestartInd, name: udrRestartInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: lastSynchronizationTime, name: lastSynchronizationTime, presence: O, type: DateTime, attrs: {json_type: string}}
+      - {id: nswoInd, name: nswoInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+  - id: PUT /subscription-data/{ueId}/context-data/amf-3gpp-access
+    name: PUT /subscription-data/{ueId}/context-data/amf-3gpp-access
+    presence: C
+    type: Amf3GppAccessRegistration
+    condition: one form, by path
+    attrs: {branch: path}
+    children:
+      - {id: ueId, name: ueId, presence: M, type: VarUeId, attrs: {json_type: string, in: path}}
+      - {id: amfInstanceId, name: amfInstanceId, presence: M, type: NfInstanceId, attrs: {json_type: string}}
+      - {id: supportedFeatures, name: supportedFeatures, presence: O, type: SupportedFeatures, attrs: {json_type: string}}
+      - {id: purgeFlag, name: purgeFlag, presence: O, type: PurgeFlag, attrs: {json_type: boolean}}
+      - {id: pei, name: pei, presence: O, type: Pei, attrs: {json_type: string}}
+      - {id: imsVoPs, name: imsVoPs, presence: O, type: ImsVoPs, attrs: {json_type: string}}
+      - {id: deregCallbackUri, name: deregCallbackUri, presence: M, type: Uri, attrs: {json_type: string}}
+      - {id: amfServiceNameDereg, name: amfServiceNameDereg, presence: O, type: ServiceName, attrs: {json_type: string}}
+      - {id: pcscfRestorationCallbackUri, name: pcscfRestorationCallbackUri, presence: O, type: Uri, attrs: {json_type: string}}
+      - {id: amfServiceNamePcscfRest, name: amfServiceNamePcscfRest, presence: O, type: ServiceName, attrs: {json_type: string}}
+      - {id: initialRegistrationInd, name: initialRegistrationInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: emergencyRegistrationInd, name: emergencyRegistrationInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - id: guami
+        name: guami
+        presence: M
+        type: Guami
+        attrs: {json_type: object}
+        children:
+          - id: plmnId
+            name: plmnId
+            presence: M
+            type: PlmnIdNid
+            attrs: {json_type: object}
+            children:
+              - {id: mcc, name: mcc, presence: M, type: Mcc, attrs: {json_type: string}}
+              - {id: mnc, name: mnc, presence: M, type: Mnc, attrs: {json_type: string}}
+              - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+          - {id: amfId, name: amfId, presence: M, type: AmfId, attrs: {json_type: string}}
+      - id: backupAmfInfo
+        name: backupAmfInfo
+        presence: O
+        type: array(BackupAmfInfo)
+        attrs: {json_type: array}
+        children:
+          - {id: backupAmf, name: backupAmf, presence: M, type: AmfName, attrs: {json_type: string}}
+          - id: guamiList
+            name: guamiList
+            presence: O
+            type: array(Guami)
+            attrs: {json_type: array}
+            children:
+              - id: plmnId
+                name: plmnId
+                presence: M
+                type: PlmnIdNid
+                attrs: {json_type: object}
+                children:
+                  - {id: mcc, name: mcc, presence: M, type: Mcc, attrs: {json_type: string}}
+                  - {id: mnc, name: mnc, presence: M, type: Mnc, attrs: {json_type: string}}
+                  - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+              - {id: amfId, name: amfId, presence: M, type: AmfId, attrs: {json_type: string}}
+      - {id: drFlag, name: drFlag, presence: O, type: DualRegistrationFlag, attrs: {json_type: boolean}}
+      - {id: eps5GsMobilityWoN26, name: eps5GsMobilityWoN26, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: ratType, name: ratType, presence: M, type: RatType, attrs: {json_type: string}}
+      - {id: urrpIndicator, name: urrpIndicator, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: amfEeSubscriptionId, name: amfEeSubscriptionId, presence: O, type: Uri, attrs: {json_type: string}}
+      - id: epsInterworkingInfo
+        name: epsInterworkingInfo
+        presence: O
+        type: EpsInterworkingInfo
+        attrs: {json_type: object}
+        children:
+          - id: epsIwkPgws
+            name: epsIwkPgws
+            presence: O
+            type: map(EpsIwkPgw)
+            attrs: {json_type: object}
+            children:
+              - {id: pgwFqdn, name: pgwFqdn, presence: M, type: Fqdn, attrs: {json_type: string}}
+              - {id: smfInstanceId, name: smfInstanceId, presence: M, type: NfInstanceId, attrs: {json_type: string}}
+              - id: plmnId
+                name: plmnId
+                presence: O
+                type: PlmnId
+                attrs: {json_type: object}
+                children:
+                  - {id: mcc, name: mcc, presence: M, type: Mcc, attrs: {json_type: string}}
+                  - {id: mnc, name: mnc, presence: M, type: Mnc, attrs: {json_type: string}}
+          - {id: registrationTime, name: registrationTime, presence: O, type: DateTime, attrs: {json_type: string}}
+      - {id: ueSrvccCapability, name: ueSrvccCapability, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: registrationTime, name: registrationTime, presence: O, type: DateTime, attrs: {json_type: string}}
+      - id: vgmlcAddress
+        name: vgmlcAddress
+        presence: O
+        type: VgmlcAddress
+        attrs: {json_type: object}
+        children:
+          - {id: vgmlcAddressIpv4, name: vgmlcAddressIpv4, presence: O, type: Ipv4Addr, attrs: {json_type: string}}
+          - {id: vgmlcAddressIpv6, name: vgmlcAddressIpv6, presence: O, type: Ipv6Addr, attrs: {json_type: string}}
+          - {id: vgmlcFqdn, name: vgmlcFqdn, presence: O, type: Fqdn, attrs: {json_type: string}}
+      - id: contextInfo
+        name: contextInfo
+        presence: O
+        type: ContextInfo
+        attrs: {json_type: object}
+        children:
+          - {id: origHeaders, name: origHeaders, presence: O, type: array(string), attrs: {json_type: array}}
+          - {id: requestHeaders, name: requestHeaders, presence: O, type: array(string), attrs: {json_type: array}}
+      - {id: noEeSubscriptionInd, name: noEeSubscriptionInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: supi, name: supi, presence: O, type: Supi, attrs: {json_type: string}}
+      - {id: ueReachableInd, name: ueReachableInd, presence: O, type: UeReachableInd, attrs: {json_type: string}}
+      - {id: reRegistrationRequired, name: reRegistrationRequired, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: adminDeregSubWithdrawn, name: adminDeregSubWithdrawn, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: dataRestorationCallbackUri, name: dataRestorationCallbackUri, presence: O, type: Uri, attrs: {json_type: string}}
+      - {id: resetIds, name: resetIds, presence: O, type: array(string), attrs: {json_type: array}}
+      - {id: disasterRoamingInd, name: disasterRoamingInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: ueMINTCapability, name: ueMINTCapability, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: ueMintEpsCapability, name: ueMintEpsCapability, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: sorSnpnSiSupported, name: sorSnpnSiSupported, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: udrRestartInd, name: udrRestartInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: lastSynchronizationTime, name: lastSynchronizationTime, presence: O, type: DateTime, attrs: {json_type: string}}
+      - {id: ueSnpnSubscriptionInd, name: ueSnpnSubscriptionInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+  - id: PUT /subscription-data/{ueId}/context-data/smf-registrations/{pduSessionId}
+    name: PUT /subscription-data/{ueId}/context-data/smf-registrations/{pduSessionId}
+    presence: C
+    type: SmfRegistration
+    condition: one form, by path
+    attrs: {branch: path}
+    children:
+      - {id: ueId, name: ueId, presence: M, type: VarUeId, attrs: {json_type: string, in: path}}
+      - {id: pduSessionId, name: pduSessionId, presence: M, type: PduSessionId, attrs: {json_type: integer, in: path}}
+      - {id: smfInstanceId, name: smfInstanceId, presence: M, type: NfInstanceId, attrs: {json_type: string}}
+      - {id: smfSetId, name: smfSetId, presence: O, type: NfSetId, attrs: {json_type: string}}
+      - {id: supportedFeatures, name: supportedFeatures, presence: O, type: SupportedFeatures, attrs: {json_type: string}}
+      - {id: pduSessionId, name: pduSessionId, presence: M, type: PduSessionId, attrs: {json_type: integer}}
+      - id: singleNssai
+        name: singleNssai
+        presence: M
+        type: Snssai
+        attrs: {json_type: object}
+        children:
+          - {id: sst, name: sst, presence: M, type: integer, attrs: {json_type: integer}}
+          - {id: sd, name: sd, presence: O, type: string, attrs: {json_type: string}}
+      - {id: dnn, name: dnn, presence: O, type: Dnn, attrs: {json_type: string}}
+      - {id: emergencyServices, name: emergencyServices, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: pcscfRestorationCallbackUri, name: pcscfRestorationCallbackUri, presence: O, type: Uri, attrs: {json_type: string}}
+      - id: plmnId
+        name: plmnId
+        presence: M
+        type: PlmnId
+        attrs: {json_type: object}
+        children:
+          - {id: mcc, name: mcc, presence: M, type: Mcc, attrs: {json_type: string}}
+          - {id: mnc, name: mnc, presence: M, type: Mnc, attrs: {json_type: string}}
+      - {id: pgwFqdn, name: pgwFqdn, presence: O, type: Fqdn, attrs: {json_type: string}}
+      - id: pgwIpAddr
+        name: pgwIpAddr
+        presence: O
+        type: IpAddress
+        attrs: {json_type: object}
+        children:
+          - {id: ipv4Addr, name: ipv4Addr, presence: C, type: Ipv4Addr, condition: required in one form, attrs: {json_type: string}}
+          - {id: ipv6Addr, name: ipv6Addr, presence: C, type: Ipv6Addr, condition: required in one form, attrs: {json_type: string}}
+          - {id: ipv6Prefix, name: ipv6Prefix, presence: C, type: Ipv6Prefix, condition: required in one form, attrs: {json_type: string}}
+      - {id: epdgInd, name: epdgInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: deregCallbackUri, name: deregCallbackUri, presence: O, type: Uri, attrs: {json_type: string}}
+      - {id: registrationReason, name: registrationReason, presence: O, type: RegistrationReason, attrs: {json_type: string}}
+      - {id: registrationTime, name: registrationTime, presence: O, type: DateTime, attrs: {json_type: string}}
+      - id: contextInfo
+        name: contextInfo
+        presence: O
+        type: ContextInfo
+        attrs: {json_type: object}
+        children:
+          - {id: origHeaders, name: origHeaders, presence: O, type: array(string), attrs: {json_type: array}}
+          - {id: requestHeaders, name: requestHeaders, presence: O, type: array(string), attrs: {json_type: array}}
+      - {id: pcfId, name: pcfId, presence: O, type: NfInstanceId, attrs: {json_type: string}}
+      - {id: dataRestorationCallbackUri, name: dataRestorationCallbackUri, presence: O, type: Uri, attrs: {json_type: string}}
+      - {id: resetIds, name: resetIds, presence: O, type: array(string), attrs: {json_type: array}}
+      - {id: udrRestartInd, name: udrRestartInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: lastSynchronizationTime, name: lastSynchronizationTime, presence: O, type: DateTime, attrs: {json_type: string}}
+      - {id: pduSessionReActivationRequired, name: pduSessionReActivationRequired, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: staleCheckCallbackUri, name: staleCheckCallbackUri, presence: O, type: Uri, attrs: {json_type: string}}
+      - {id: udmStaleCheckCallbackUri, name: udmStaleCheckCallbackUri, presence: O, type: Uri, attrs: {json_type: string}}
+      - {id: wildcardInd, name: wildcardInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+generated: {tool_rev: openapi-1, at: '2026-12-29T00:00:00Z', reviewed: false}
