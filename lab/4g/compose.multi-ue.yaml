@@ -4,7 +4,7 @@
 # eNB. All of them use the same core network.
 services:
   enb2:
-    image: psim-lab/srsran-4g:26.10-psim1
+    image: psim-lab/srsran-4g:26.10-psim2
     tty: true
     stdin_open: true
     command:
@@ -22,7 +22,7 @@ services:
       radio: {ipv4_address: 10.40.2.24}
 
   ue2:
-    image: psim-lab/srsran-4g:26.10-psim1
+    image: psim-lab/srsran-4g:26.10-psim2
     profiles: [ue]
     tty: true
     stdin_open: true
@@ -42,7 +42,7 @@ services:
     networks: {radio: {ipv4_address: 10.40.2.25}}
 
   enb3:
-    image: psim-lab/srsran-4g:26.10-psim1
+    image: psim-lab/srsran-4g:26.10-psim2
     tty: true
     stdin_open: true
     command:
@@ -60,7 +60,7 @@ services:
       radio: {ipv4_address: 10.40.2.26}
 
   ue3:
-    image: psim-lab/srsran-4g:26.10-psim1
+    image: psim-lab/srsran-4g:26.10-psim2
     profiles: [ue]
     tty: true
     stdin_open: true

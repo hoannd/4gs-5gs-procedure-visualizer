@@ -44,11 +44,10 @@ trace="lab-$gen-$scenario.pcapng"
 files=(-f "$here/$gen/compose.yaml")
 # The number of eNBs that connect to the MME, minus 1.
 other_enbs=0
-# srsUE needs more time to start when it has two carriers.
 attach_limit=180
 if [[ $scenario == [689]a ]]; then
   files+=(-f "$here/$gen/compose.two-enb.yaml")
-  other_enbs=1 attach_limit=900
+  other_enbs=1 attach_limit=300
 fi
 if [[ $scenario == multi ]]; then
   export LAB_UES=3
@@ -206,8 +205,9 @@ move_connected() {
   ping_id=$!
   sleep 2
   note "$scenario: cell 1 gets weaker and cell 2 stronger; the UE is connected"
+  # A small difference: the UE must still read the command of cell 1.
   set_cell_gain 2 0
-  set_cell_gain 1 -12
+  set_cell_gain 1 -5
   wait_for 600 "the UE is in cell 2" has_log 'ue:HO successful'
   wait_for 60 "eNB 1 released the UE" has_log "$release_log" "$released"
   if [[ $scenario == 8a ]]; then
@@ -330,10 +330,10 @@ if [[ $gen == 5g && $scenario =~ ^1[ab]$ ]]; then
 fi
 
 if [[ $scenario == [89]a ]]; then
-  # Cell 2 is in another tracking area. Each entry of "tai" in mme.yaml is a
-  # TAI list of its own, so the UE must send an update.
+  # Cell 2 is in another tracking area. Open5GS makes one TAI list from each key
+  # "tai". With a second key, the UE must send an update when it goes to cell 2.
   sed -i 's/tac = 0x0007;/tac = 0x0008;/' "$LAB_CONFIG/two-enb/cell2.conf"
-  sed -i -E '/^      tac: 7 /a\    - plmn_id: {mcc: "001", mnc: "01"}\n      tac: 8' "$LAB_CONFIG/mme.yaml"
+  sed -i -E '/^      tac: 7 /a\  tai:\n    - plmn_id: {mcc: "001", mnc: "01"}\n      tac: 8' "$LAB_CONFIG/mme.yaml"
   grep -q '^      tac: 8$' "$LAB_CONFIG/mme.yaml"
 fi
 
