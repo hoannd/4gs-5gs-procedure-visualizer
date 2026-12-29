@@ -8,6 +8,12 @@ from typing import NamedTuple
 
 import pytest
 
+from psim_cli.test.golden.golden_evidence import (
+    build_evidence,
+    read_expected_evidence,
+    split_scores,
+    write_expected_evidence,
+)
 from psim_cli.test.golden.golden_run import (
     LAB,
     GoldenRun,
@@ -26,6 +32,8 @@ pytestmark = pytest.mark.integration
 # A checklist names both parts of a message in two frames.
 SERVICE_SEPARATOR = ","
 DATA_PART = "(DATA)"
+LEVELS = ("ue_contexts", "instances", "bindings", "pack")
+SCORE_TOLERANCE = 0.01
 
 
 class Golden(NamedTuple):
@@ -47,6 +55,7 @@ def golden(
         expected = directory / "expected"
         if request.config.getoption("--update"):
             write_expected(run, expected)
+            write_expected_evidence(run.evidence, expected)
         yield Golden(run, expected)
 
 
@@ -72,6 +81,20 @@ def test_given_golden_trace_when_decoded_in_full_then_level_2_is_equal(
         if list_labels(detail) != list_labels(expected[key]):
             # A soft difference: a person reads it, and the test passes.
             warnings.warn(f"new labels in message {key}", stacklevel=1)
+
+
+@pytest.mark.parametrize("level", LEVELS)
+def test_given_golden_trace_when_published_then_levels_3_to_6_are_equal(
+    golden: Golden, level: str
+) -> None:
+    actual, scores = split_scores(build_evidence(golden.run.evidence))
+    expected, expected_scores = split_scores(
+        read_expected_evidence(golden.expected)
+    )
+
+    assert actual[level] == expected[level]
+    if level == "instances":
+        assert scores == pytest.approx(expected_scores, abs=SCORE_TOLERANCE)
 
 
 def test_given_every_message_when_indexed_then_type_and_ends_are_known(
