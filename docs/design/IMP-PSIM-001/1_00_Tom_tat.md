@@ -8,7 +8,7 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Tóm tắt và mục lục |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.3 |
+| Version | 1.4 |
 | Status | Approved |
 | Date | 2026-12-29 |
 | Classification | Internal |
@@ -25,7 +25,7 @@
 | Depends On | Tất cả part khác |
 | Creation Order | 10 of 13 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.17 |
+| Parent Version | 1.18 |
 
 **Cách đọc bảng.** Khối này theo PROP-FM-001 §6.2 và §15.1: mười bảy trường lõi, bốn dòng EXT-PART, rồi hai dòng EXT-LINEAGE, vì plan này là tài liệu con của SAD-PSIM-001. `IMP` là Implementation Plan; `PSIM` là mã dự án Anh đã chốt ở X-7. Anh đã duyệt ID này ở điểm I-1, ngày 2026-12-25. Số Part là vị trí đọc; thứ tự viết nằm ở Creation Order. Hai bảng ở phần đầu của mỗi file không mang số, giống các tài liệu trước của dự án.
 
@@ -41,6 +41,7 @@ Bảng dưới đây là bản ghi của cả bộ tài liệu, vì part này đ
 | 1.1 | 2026-12-25 | Author Agent (Claude) | **Bản vá của cả bộ theo NC-PSIM-001.** Python 3.14, `test/`, tên nhánh, commit và port, GitHub Actions, thư mục của `docs/` và `deploy/`, tên `prod`. Bảng 14 giữ nguyên thứ tự và nội dung việc | QD-1 đến QD-13; PLAN-PSIM-001 | Platform Architect (Hoan) |
 | 1.2 | 2026-12-28 | Author Agent (Claude) | **Bản vá theo ADR-PSIM-009.** Hình 5 và lệnh `make up` ở mục 4: máy phát triển chạy đúng image và file Compose của `staging` | ADR-PSIM-009 | Platform Architect (Hoan) |
 | 1.3 | 2026-12-29 | Author Agent (Claude) | **Thêm work package của R1.** Mục 13 mới, ở ba part 1_11, 1_12 và 1_13, có 97 work package cho hai mươi lăm step của R1. Bảng 36 đến Bảng 49 và Hình 15 đến Hình 17 là mới. Các part khác chỉ đồng bộ phiên bản | R0-18; Owner approval 2026-12-29 | Platform Architect (Hoan) |
+| 1.4 | 2026-12-29 | Author Agent (Claude) | **Bản ghi các quyết định của cổng G0.** Bảng 31, Bảng 34, Bảng 40 và mục 4.1 ghi câu trả lời của Owner. Work package không đổi | Cổng G0 | Platform Architect (Hoan) |
 
 ---
 

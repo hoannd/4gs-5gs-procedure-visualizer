@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Technology stack và third party |
-| Version | 1.17 |
+| Version | 1.18 |
 | Status | Approved |
 | Date | 2026-12-29 |
 | Classification | Internal |
@@ -48,6 +48,7 @@
 | 1.15 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-014 | Platform Architect (Hoan) |
 | 1.16 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-015 | Platform Architect (Hoan) |
 | 1.17 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-001 | Platform Architect (Hoan) |
+| 1.18 | 2026-12-29 | Author Agent (Claude) | Bản pin của R1 giữ 4.6.11 | Cổng G0 | Platform Architect (Hoan) |
 
 ---
 ## B.6 Technology stack và third party
@@ -118,7 +119,7 @@ Bảng B6-2 nêu dòng phiên bản của từng thành phần. Cách đọc: c�
 
 | Tầng | Thành phần | Dòng phiên bản | Căn cứ |
 |---|---|---|---|
-| Decode | Wireshark | 4.6.11 | **Anh đã chốt** ở D-4: ghim 4.6.11 cho R0, xét dòng 5.0 ở cổng G0. **Đã kiểm** ngày 2026-12-25: 4.6.11 ra ngày 2026-12-16; dòng 5.0 ra ngày 2026-12-02 |
+| Decode | Wireshark | 4.6.11 | **Anh đã chốt** ở D-4: ghim 4.6.11 cho R0, xét dòng 5.0 ở cổng G0. Ở cổng đó, ngày 2026-12-29, Anh chọn giữ 4.6.11 cho R1. **Đã kiểm** ngày 2026-12-25: 4.6.11 ra ngày 2026-12-16; dòng 5.0 ra ngày 2026-12-02 |
 | Ngôn ngữ backend | Python | 3.14 | **Đã kiểm** ngày 2026-12-25: pycrate 0.8.1 và CryptoMobile chạy trên Python 3.14.6, và CryptoMobile cho đúng một vector thử EEA2 của TS 33.401. Trên bản thử 3.15.0b4, phần mã hoá chưa nạp được; 3.15 vào CI khi thư viện theo kịp. Gói `mcp` cần 3.11 trở lên |
 | API | FastAPI, Pydantic 2, Uvicorn | Bản stable khi khởi tạo | Khoá bằng lockfile |
 | ORM | SQLAlchemy 2, Alembic | Bản stable khi khởi tạo | Khoá bằng lockfile |

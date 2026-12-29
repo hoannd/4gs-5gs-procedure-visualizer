@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Triển khai và vận hành |
-| Version | 1.17 |
+| Version | 1.18 |
 | Status | Approved |
 | Date | 2026-12-29 |
 | Classification | Internal |
@@ -48,6 +48,7 @@
 | 1.15 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-014 | Platform Architect (Hoan) |
 | 1.16 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-015 | Platform Architect (Hoan) |
 | 1.17 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-001 | Platform Architect (Hoan) |
+| 1.18 | 2026-12-29 | Author Agent (Claude) | Mục G.2.6: kết quả xét dòng 5.0 ở cổng G0 | Cổng G0 | Platform Architect (Hoan) |
 
 ---
 ## G.2 Triển khai và vận hành
@@ -435,7 +436,7 @@ Theo Hình G2-3, đường lùi là phục hồi bản sao lưu, không phải c
 Ba thủ tục riêng:
 
 - **Đổi cặp khoá của Key Store.** Sinh cặp mới. Một lệnh của `worker` mở từng khoá dữ liệu bằng khoá riêng cũ, và bọc lại bằng khoá công khai mới, theo Hình G1-2. Nội dung của từng key không bị giải mã. Khi mọi file đã được bọc lại và được kiểm, khoá riêng cũ bị huỷ, và bản dự phòng ngoại tuyến được thay.
-- **Đổi dòng lớn của Wireshark.** Bản pin là 4.6.11, theo quyết định D-4. Dòng 5.0 được xét ở cổng G0 của mục G.4.1. Chuyển sang một dòng lớn mới là thay đổi bộ giải mã nặng nhất, vì tên field có thể đổi. Bước đầu tiên là sinh lại danh mục của Phụ lục Z.1 trên bản mới và so với bản cũ; mọi field mà adapter dùng phải còn, hoặc được ánh xạ lại. Sau đó mới tới hồi quy trên golden trace.
+- **Đổi dòng lớn của Wireshark.** Bản pin là 4.6.11, theo quyết định D-4. Dòng 5.0 đã được xét ở cổng G0 của mục G.4.1, và Anh chọn giữ 4.6.11 cho R1. Chuyển sang một dòng lớn mới là thay đổi bộ giải mã nặng nhất, vì tên field có thể đổi. Bước đầu tiên là sinh lại danh mục của Phụ lục Z.1 trên bản mới và so với bản cũ; mọi field mà adapter dùng phải còn, hoặc được ánh xạ lại. Sau đó mới tới hồi quy trên golden trace.
 - **Đưa image vào máy chủ.** Máy chủ không kéo image từ Internet. Gói phát hành mang image ở dạng file, kèm digest. Người vận hành nạp chúng, và so digest với ghi chú phát hành trước khi chạy.
 
 Tóm lại, PSIM chạy trên một máy chủ với năm container, không dùng dịch vụ ngoài lúc chạy, và dựa vào bốn thứ của tổ chức: IdP, Git, đích sao lưu, và một đường đưa image vào. Kho file bất biến và kết quả tái lập được làm cho sao lưu nhẹ và phục hồi dung thứ lệch thời điểm. Giám sát tập trung vào một ít số đo, trong đó hai số đo về riêng tư và audit là nghiêm trọng ngay khi khác không. Nâng cấp được tách theo loại, và không loại nào sửa một pack đã duyệt. Các con số về cỡ máy và thời hạn giữ là đề xuất, chờ số đo của R0 và quyết định của Anh. Chương G.3 tiếp theo mô tả cách hệ thống được kiểm thử và nghiệm thu.

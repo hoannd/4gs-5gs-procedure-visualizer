@@ -8,7 +8,7 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Work package của R1 |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.3 |
+| Version | 1.4 |
 | Status | Approved |
 | Date | 2026-12-29 |
 | Classification | Internal |
@@ -25,19 +25,20 @@
 | Depends On | 1_05, 1_10 |
 | Creation Order | 11 of 13 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.17 |
+| Parent Version | 1.18 |
 
 ## Revision History
 
 | Version | Date | Author | Changes | Driver | Reviewed By |
 |---|---|---|---|---|---|
 | 1.3 | 2026-12-29 | Author Agent (Claude) | Bản đầu của part này: work package của R1 | R0-18 của PLAN-PSIM-001; Owner approval 2026-12-29 | Platform Architect (Hoan) |
+| 1.4 | 2026-12-29 | Author Agent (Claude) | Bảng 40: các câu của cổng G0 đã có trả lời | Cổng G0 | Platform Architect (Hoan) |
 
 ---
 
 ## 13. Work package của R1
 
-> **Trạng thái: đã duyệt.** Owner duyệt phần này ngày 2026-12-29, gồm W-1 đến W-11 ở Bảng 39. R1 chỉ mở khi Owner quyết định cổng G0.
+> **Trạng thái: đã duyệt.** Owner duyệt phần này ngày 2026-12-29, gồm W-1 đến W-11 ở Bảng 39. Cổng G0 đã đóng cùng ngày. R1 chỉ bắt đầu khi Owner cho phép riêng.
 
 Mục này tách hai mươi lăm step của R1 trong PLAN-PSIM-001 thành các phần việc đủ nhỏ cho một phiên Claude Code. Nó cho Owner biết R1 gồm những việc gì, việc nào chờ việc nào, và lệnh nào cho biết một việc đã xong. Người đọc có ít thời gian chỉ cần Mục 13.1 và Mục 13.4.
 
@@ -208,7 +209,7 @@ Theo Bảng 39, phần lớn là đổi thứ tự và không đổi phạm vi. 
 
 #### Quyết định đã có và còn mở
 
-Bảng 40 ghi câu trả lời của Owner cho phần này. Cách đọc: cột "Trạng thái" cho biết câu nào còn chờ cổng G0.
+Bảng 40 ghi câu trả lời của Owner cho phần này. Cách đọc: cột "Trạng thái" cho biết ngày chốt.
 
 **Bảng 40 – Quyết định về work package của R1**
 
@@ -219,14 +220,14 @@ Bảng 40 ghi câu trả lời của Owner cho phần này. Cách đọc: cột 
 | Lùi lớp sai lệch sang R2, và cho phép lùi X2AP, XnAP (W-5, W-8) | Đồng ý | Đã chốt 2026-12-29 |
 | Sửa lần mở popup đầu trong R1 (W-11) | Có, ở R1-19a | Đã chốt 2026-12-29 |
 | Hướng của hai ADR về bí mật theo trace và chuỗi hash (W-6, W-7) | Đồng ý hướng | Nội dung được duyệt ở từng ADR |
-| Wireshark giữ 4.6.11 hay sang 5.0 (D-4) | — | Còn mở, chờ G0; chặn R1-01b |
-| Phần còn lại của tiêu chí R1 (PD-11), khoá của Key Store (PD-06), mục tiêu sao lưu (PD-12) | — | Còn mở, chờ G0; PD-12 chặn R1-04a |
+| Wireshark giữ 4.6.11 hay sang 5.0 (D-4) | Giữ 4.6.11 | Đã chốt ở cổng G0, 2026-12-29 |
+| Phần còn lại của tiêu chí R1 (PD-11), khoá của Key Store (PD-06), mục tiêu sao lưu (PD-12) | Theo đề xuất của SAD, Bảng G5-3 | Đã chốt ở cổng G0, 2026-12-29 |
 
-Theo Bảng 40, cách chia việc đã chốt. Hai dòng cuối và câu "R0 đạt hay chưa" vẫn thuộc cổng G0.
+Theo Bảng 40, cách chia việc đã chốt. Hai dòng cuối và câu "R0 đạt hay chưa" đã có trả lời ở cổng G0: R0 đạt.
 
 #### Kết luận
 
-Tóm lại, R1 là 97 việc nhỏ, mỗi việc có một phép kiểm, và xếp được thành sáu đợt không có vòng. Rủi ro kỹ thuật lớn nhất là R1-09b; rủi ro phạm vi lớn nhất là bảy biến thể chưa chắc có trace. Khi cổng G0 mở R1, việc đầu tiên là R1-01a: mở issue cho từng dòng.
+Tóm lại, R1 là 97 việc nhỏ, mỗi việc có một phép kiểm, và xếp được thành sáu đợt không có vòng. Rủi ro kỹ thuật lớn nhất là R1-09b; rủi ro phạm vi lớn nhất là bảy biến thể chưa chắc có trace. Khi Owner cho phép bắt đầu R1, việc đầu tiên là R1-01a: mở issue cho từng dòng.
 
 ---
 

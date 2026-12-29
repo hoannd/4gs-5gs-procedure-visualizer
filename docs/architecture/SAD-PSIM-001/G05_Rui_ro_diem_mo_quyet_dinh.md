@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Rủi ro, điểm mở, quyết định |
-| Version | 1.17 |
+| Version | 1.18 |
 | Status | Approved |
 | Date | 2026-12-29 |
 | Classification | Internal |
@@ -48,6 +48,7 @@
 | 1.15 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-014 | Platform Architect (Hoan) |
 | 1.16 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-015 | Platform Architect (Hoan) |
 | 1.17 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-001 | Platform Architect (Hoan) |
+| 1.18 | 2026-12-29 | Author Agent (Claude) | Đóng PD-04, PD-06, PD-12 và phần R1 của PD-11; Hình G5-2 | Cổng G0 | Platform Architect (Hoan) |
 
 ---
 ## G.5 Rủi ro, điểm mở và quyết định chờ duyệt
@@ -173,15 +174,15 @@ Bảng G5-3 liệt kê chúng. Cách đọc: cột "Cần trước" là thời �
 | PD-01 | Quyền xem pack `pseudonymized`: mở trong mạng nội bộ, hay đòi đăng nhập | Đòi đăng nhập khi hệ thống có trace thật | R1 xuất bản | Bảng G1-3 |
 | PD-02 | Bản quyền của Message Spec Catalog: dùng nội bộ, xin phép, hay thu hẹp tab Spec | Chờ ý kiến pháp lý; trong lúc chờ, dùng nội bộ | R1 xuất bản | Bảng D5-8 |
 | PD-03 | Bố cục của bản đồ Home: hai thành phố, vị trí node, hành trình | Như chương D.2 | Biên soạn story ở R1 | D.2.1, D.2.2 |
-| PD-04 | Mục tiêu QR-02 sau số đo của R0: giữ, hay sửa | Quyết định theo số đo | Cổng sau R0 | C.4.6 |
+| PD-04 | Mục tiêu QR-02 sau số đo của R0: giữ, hay sửa | **Anh đã chốt** ngày 2026-12-29: giữ 10 phút cho 1 GB, đạt trong R1 | Đã đóng ở cổng G0 | C.4.6 |
 | PD-05 | Kết cục lỗi có màn hình riêng, hay là pack khác của cùng biến thể | Là pack khác của cùng biến thể, theo X-9 | Đầu R2 | C.7.9, C.8.6 |
-| PD-06 | Cách giữ khoá riêng của Key Store: file trên máy chủ, hay kho bí mật của tổ chức | File, với ba điều kiện vận hành, cho R0 đến R2 | Bản cài đặt có key thật | Bảng G1-5 |
+| PD-06 | Cách giữ khoá riêng của Key Store: file trên máy chủ, hay kho bí mật của tổ chức | **Anh đã chốt** ngày 2026-12-29: file, với ba điều kiện vận hành, cho R0 đến R2 | Đã đóng ở cổng G0 | Bảng G1-5 |
 | PD-07 | Nơi neo audit log | Hệ thống thu log của tổ chức nếu có; nếu không, biên bản sao lưu | R2 | G.1.4 |
 | PD-08 | Luật hai người: bật, hay tắt cho nhóm nhỏ | **Anh đã chốt** ở D-5: tắt; chỉ một admin duyệt nội dung và pack | Đã đóng ngày 2026-12-25 | C.8.5, G.1.2 |
 | PD-09 | Hex qua MCP: không bao giờ, hay cho Admin bật theo token | Có tham số, tắt theo mặc định | R2 | E.7.4 |
 | PD-10 | Các giới hạn của kết quả tool, và các ngưỡng của deviation engine | Giá trị khởi đầu ở Bảng E7-4 và mục C.11.3; chỉnh sau khi thử | Sau lần thử đầu của R2 | E.7.4, C.11.3 |
-| PD-11 | Các mức độ chính xác và tiêu chí nghiệm thu | Bảng G3-5 và Bảng G3-8 | Trước release tương ứng | G.3.3, G.3.6 |
-| PD-12 | Mục tiêu sao lưu: mất tối đa bao nhiêu, phục hồi trong bao lâu | Một ngày, và một ngày làm việc | Bản cài đặt đầu | G.2.4 |
+| PD-11 | Các mức độ chính xác và tiêu chí nghiệm thu | Bảng G3-5 và Bảng G3-8. Phần của R1: **Anh đã chốt** ngày 2026-12-29 | R1: đã đóng ở cổng G0. R2 trở đi: trước release tương ứng | G.3.3, G.3.6 |
+| PD-12 | Mục tiêu sao lưu: mất tối đa bao nhiêu, phục hồi trong bao lâu | **Anh đã chốt** ngày 2026-12-29: mất tối đa một ngày, phục hồi trong một ngày làm việc | Đã đóng ở cổng G0 | G.2.4 |
 | PD-13 | Trình duyệt đích | Hai bản mới nhất của trình duyệt nền Chromium và của Firefox | R1 | G.3.5 |
 | PD-14 | Tám việc tổng quát hoá của lõi, gồm cả dạng mã biến thể của Extension Pack | Làm ở R2, như Bảng F1-4 | Giữa R2 | F.1.2 |
 | PD-15 | Trường `extends` ở cấp biến thể | Thêm vào lược đồ cùng lúc với PD-14 | Giữa R2 | F.6.3 |
@@ -191,13 +192,13 @@ Bảng G5-3 liệt kê chúng. Cách đọc: cột "Cần trước" là thời �
 | PD-19 | Mục tiêu độ trễ của live: 5 giây ở phân vị 95 | Giữ làm mục tiêu; xác nhận sau số đo | R3 | C.10.4 |
 | PD-20 | Thứ tự của R3 đến R5 | Như Bảng 6 của ASB-PSIM-001; đổi được | Cổng sau R2 | G.4.1 |
 
-Theo Bảng G5-3, một quyết định đã đóng, là PD-08. Mười chín quyết định còn lại không cần cùng lúc. Hình G5-2 xếp chúng theo thời điểm. Cách đọc: mỗi ô là một mốc; các mã trong ô là quyết định cần có trước mốc đó.
+Theo Bảng G5-3, bốn quyết định đã đóng: PD-08, và ba quyết định của cổng G0 là PD-04, PD-06 và PD-12. PD-11 đã đóng phần của R1. Mười sáu quyết định còn lại, tính cả PD-11, không cần cùng lúc. Hình G5-2 xếp chúng theo thời điểm. Cách đọc: mỗi ô là một mốc; các mã trong ô là quyết định cần có trước mốc đó.
 
 **Hình G5-2 – Quyết định theo mốc của lộ trình**
 
 ```mermaid
 flowchart LR
-  M0["Trước R0 kết thúc:<br/>PD-04, PD-06, PD-12"]
+  M0["Cổng G0, đã đóng:<br/>PD-04, PD-06, PD-12"]
   M1["Trước khi R1 xuất bản:<br/>PD-01, PD-02, PD-03, PD-13"]
   M2["Trong R2:<br/>PD-05, PD-07, PD-09, PD-10, PD-14, PD-15"]
   M3["Cổng sau R2:<br/>PD-16, PD-20"]
@@ -212,7 +213,7 @@ flowchart LR
   MX -.-> M4
 ```
 
-Theo Hình G5-2, chỉ ba quyết định cần sớm, và cả ba gắn với bản cài đặt đầu tiên. Hai quyết định nặng nhất của R1 là PD-01 và PD-02. Cả hai chặn việc xuất bản, không chặn việc làm: nhóm làm được toàn bộ R1 trước khi chúng được đóng, nhưng không đưa được kết quả tới người xem.
+Theo Hình G5-2, ba quyết định cần sớm nhất đã đóng ở cổng G0. Hai quyết định nặng nhất của R1 là PD-01 và PD-02. Cả hai chặn việc xuất bản, không chặn việc làm: nhóm làm được toàn bộ R1 trước khi chúng được đóng, nhưng không đưa được kết quả tới người xem.
 
 PD-16 là quyết định lớn nhất về phạm vi còn lại. Bảy story của band F là đề xuất của tôi, theo X-4. Anh có thể duyệt, sửa, hoặc bỏ từng pack; mỗi lựa chọn đổi trực tiếp các dòng X1 đến X10 của Bảng G4-2.
 

@@ -8,7 +8,7 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Work package của R1, từ nhận diện tới nghiệm thu |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.3 |
+| Version | 1.4 |
 | Status | Approved |
 | Date | 2026-12-29 |
 | Classification | Internal |
@@ -25,19 +25,20 @@
 | Depends On | 1_11, 1_12 |
 | Creation Order | 13 of 13 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.17 |
+| Parent Version | 1.18 |
 
 ## Revision History
 
 | Version | Date | Author | Changes | Driver | Reviewed By |
 |---|---|---|---|---|---|
 | 1.3 | 2026-12-29 | Author Agent (Claude) | Bản đầu của part này: work package của R1 | R0-18 của PLAN-PSIM-001; Owner approval 2026-12-29 | Platform Architect (Hoan) |
+| 1.4 | 2026-12-29 | Author Agent (Claude) | Câu trạng thái đầu part theo cổng G0 | Cổng G0 | Platform Architect (Hoan) |
 
 ---
 
 ## 13. Work package của R1: từ nhận diện tới nghiệm thu
 
-> **Trạng thái: đã duyệt.** Owner duyệt phần này ngày 2026-12-29, gồm W-1 đến W-11 ở Bảng 39. R1 chỉ mở khi Owner quyết định cổng G0.
+> **Trạng thái: đã duyệt.** Owner duyệt phần này ngày 2026-12-29, gồm W-1 đến W-11 ở Bảng 39. Cổng G0 đã đóng cùng ngày. R1 chỉ bắt đầu khi Owner cho phép riêng.
 
 File này có bốn bảng sau của Mục 13. Nó dùng Message Index của file trước để làm ra Evidence Pack, nội dung, giao diện và bản phát hành. Cách đọc các cột giống `1_12_Work_package_cua_R1_trace_toi_tuong_quan.md`.
 
