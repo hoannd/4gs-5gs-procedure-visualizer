@@ -50,6 +50,7 @@ ids:
   imeisv: nas-5gs.mm.imeisv
   # 0 means that the message is not about one PDU session.
   pdu_session_id: {field: nas-5gs.pdu_session_id, omit: ["0"]}
+  ue_ip: nas-5gs.sm.pdu_addr_inf_ipv4
 txn: [nas-5gs.proc_trans_id]
 cause:
   fields: [nas-5gs.mm.5gmm_cause, nas-5gs.sm.5gsm_cause]

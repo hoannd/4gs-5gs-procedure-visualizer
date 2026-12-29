@@ -13,6 +13,7 @@ from psim_core.model import (
     Trace,
     UEContext,
 )
+from psim_core.model.access import TracePerson
 from psim_core.model.catalog import CatalogedPack
 from psim_core.model.errors import ConflictError, NotFoundError
 from psim_core.model.identifiers import parse_message_key, parse_run_counter
@@ -39,6 +40,7 @@ class FakeCatalogEntriesAdapter:
 
     def __init__(self) -> None:
         self._traces: dict[str, Trace] = {}
+        self._people: dict[str, dict[tuple[str, str], TracePerson]] = {}
         self._keys: dict[str, KeyReference] = {}
         self._manifests: dict[str, DecodeManifest] = {}
         self._correlations: dict[str, CorrelationRun] = {}
@@ -65,6 +67,17 @@ class FakeCatalogEntriesAdapter:
 
     def retrieve_trace(self, trace_id: str) -> Trace:
         return _get(self._traces, trace_id)
+
+    def store_trace_person(self, trace_id: str, person: TracePerson) -> None:
+        self.retrieve_trace(trace_id)
+        people = self._people.setdefault(trace_id, {})
+        people.setdefault((person.subject, person.role), person)
+
+    def retrieve_trace_people(self, trace_id: str) -> Sequence[TracePerson]:
+        people = self._people.get(trace_id, {}).values()
+        return sorted(
+            people, key=lambda item: (item.since, item.subject, item.role)
+        )
 
     def store_key_reference(self, key: KeyReference) -> None:
         _add(self._keys, key.key_id, key)

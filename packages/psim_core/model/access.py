@@ -4,10 +4,13 @@ Each use case asks `authorize`, so the API and the command line follow the
 same rules. It is in the model because no context may import another one.
 """
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from enum import Enum, StrEnum, auto
-from typing import Final
+from typing import Final, Self
 
+from pydantic import AwareDatetime, Field
+
+from psim_core.model.catalog import Trace
 from psim_core.model.contract import Contract
 from psim_core.model.errors import AccessDeniedError, HiddenTraceError
 from psim_core.model.identifiers import TraceId
@@ -33,6 +36,15 @@ class Action(StrEnum):
     READ_AUDIT_LOG = "read_audit_log"
 
 
+class TracePerson(Contract):
+    """A person on the list of a trace, and the role on this list."""
+
+    subject: str = Field(min_length=1)
+    name: str | None = None
+    role: Role
+    since: AwareDatetime
+
+
 class TraceAccess(Contract):
     """The people of one trace. The values are subjects of identities."""
 
@@ -40,6 +52,22 @@ class TraceAccess(Contract):
     trace_class: TraceClass
     custodians: frozenset[str] = frozenset()
     reviewers: frozenset[str] = frozenset()
+
+    @classmethod
+    def build(cls, trace: Trace, people: Sequence[TracePerson]) -> Self:
+        """Return the lists of a trace from its entries in the catalog."""
+
+        def select(role: Role) -> frozenset[str]:
+            return frozenset(
+                person.subject for person in people if person.role is role
+            )
+
+        return cls(
+            trace_id=trace.trace_id,
+            trace_class=trace.trace_class,
+            custodians=select(Role.TRACE_CUSTODIAN),
+            reviewers=select(Role.REVIEWER),
+        )
 
 
 class _Rule(Enum):

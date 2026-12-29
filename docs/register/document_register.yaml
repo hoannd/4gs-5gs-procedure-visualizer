@@ -310,6 +310,19 @@
   legacy: false
   reserved_on: 2026-12-28
   issued_on: 2026-12-28
+- id: ADR-PSIM-027
+  type: ADR
+  project: PSIM
+  title: Đăng nhập OIDC và người tải trace
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-027_Login_And_Uploader_v1_0.md
+  legacy: false
+  reserved_on: 2026-12-29
+  issued_on: 2026-12-29
 - id: ADR-PSIM-008
   type: ADR
   project: PSIM

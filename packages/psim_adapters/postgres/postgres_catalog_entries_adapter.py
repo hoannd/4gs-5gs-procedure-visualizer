@@ -42,6 +42,7 @@ from psim_core.model import (
     Trace,
     UEContext,
 )
+from psim_core.model.access import TracePerson
 from psim_core.model.catalog import CatalogedPack
 from psim_core.model.errors import NotFoundError
 from psim_core.model.identifiers import parse_message_key, parse_run_counter
@@ -84,6 +85,29 @@ class PostgresCatalogEntriesAdapter:
         """Return one trace."""
         with self._begin() as connection:
             return read_trace(connection, trace_id)
+
+    def store_trace_person(self, trace_id: str, person: TracePerson) -> None:
+        """Put a person on the list of a trace."""
+        with self._begin() as connection:
+            read_row(connection, tables.trace, trace_id)
+            row = person.model_dump() | {"trace_id": trace_id}
+            connection.execute(
+                insert(tables.trace_person).values(row).on_conflict_do_nothing()
+            )
+
+    def retrieve_trace_people(self, trace_id: str) -> Sequence[TracePerson]:
+        """Return the people of a trace, the first one first."""
+        table = tables.trace_person
+        query = (
+            select(table.c.subject, table.c.name, table.c.role, table.c.since)
+            .where(table.c.trace_id == trace_id)
+            .order_by(table.c.since, table.c.subject, table.c.role)
+        )
+        with self._begin() as connection:
+            rows = connection.execute(query).mappings().all()
+        return [
+            TracePerson.model_validate(dict(row), strict=False) for row in rows
+        ]
 
     def store_key_reference(self, key: KeyReference) -> None:
         """Add the kind and the scope of a key, never its value."""

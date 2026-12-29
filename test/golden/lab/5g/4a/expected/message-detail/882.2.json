@@ -1,0 +1,676 @@
+{
+ "schema_version": 1,
+ "key": "882.2",
+ "parent": "882.1",
+ "frame": {
+  "number": 882,
+  "ts": 1798537104149009631,
+  "len": 170,
+  "cap_len": 170,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "nas-5gs",
+  "msg_type": "nas-5gs.ServiceRequest",
+  "msg_name": "Service Request",
+  "interface": "N1",
+  "src_node": "ue",
+  "dst_node": "AMF",
+  "src": "10.50.0.30:41279",
+  "dst": "10.50.0.5:38412"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 170,
+   "bytes": "ivfoKJsiDhsRv+1tCABFAgCcABBAAECEJUYKMgAeCjIABaE/lgyaPin/AAAAAAADAHq0r6pIAAIAAAAAADwAD0BmAAAGAFUAAgACACYALSx+AeapeBYDfgBMEAAH9ABAwAAAA3EAFX4ATBAAB/QAQMAAAANAAgIAUAICAAB5ABNQAPEQAAAAAQAA8RAAAAHu3f4QAFpAASAAGgAHABAAwAAAAwBwQAEAAAA="
+  },
+  {
+   "id": 1,
+   "name": "Bitstring tvb (5 bytes)",
+   "length": 5,
+   "bytes": "AAAAAQA="
+  },
+  {
+   "id": 2,
+   "name": "Bitstring tvb (2 bytes)",
+   "length": 2,
+   "bytes": "AEA="
+  },
+  {
+   "id": 3,
+   "name": "Bitstring tvb (1 byte)",
+   "length": 1,
+   "bytes": "AA=="
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 103,
+  "length": 21
+ },
+ "carrier": [
+  {
+   "label": "Frame 882: Packet, 170 bytes on wire (1360 bits), 170 bytes captured (1360 bits) on interface br-lab5g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 170,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: 0e:1b:11:bf:ed:6d (0e:1b:11:bf:ed:6d), Dst: 8a:f7:e8:28:9b:22 (8a:f7:e8:28:9b:22)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.50.0.30, Dst: 10.50.0.5",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Stream Control Transmission Protocol, Src Port: 41279 (41279), Dst Port: 38412 (38412)",
+   "field": "sctp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 28,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "Non-Access-Stratum 5GS (NAS)PDU",
+   "field": "nas-5gs",
+   "kind": "proto",
+   "source": 0,
+   "offset": 103,
+   "length": 21,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "Plain NAS 5GS Message",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 103,
+     "length": 21,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Extended protocol discriminator: 5G mobility management messages (126)",
+       "field": "nas-5gs.epd",
+       "kind": "field",
+       "source": 0,
+       "offset": 103,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0000 .... = Spare Half Octet: 0",
+       "field": "nas-5gs.spare_half_octet",
+       "kind": "field",
+       "source": 0,
+       "offset": 104,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0000 = Security header type: Plain NAS message, not security protected (0)",
+       "field": "nas-5gs.security_header_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 104,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Message type: Service request (0x4c)",
+       "field": "nas-5gs.mm.message_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 105,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "NAS key set identifier",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 106,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": ".... 0... = Type of security context flag (TSC): Native security context (for KSIAMF)",
+         "field": "nas-5gs.mm.tsc",
+         "kind": "field",
+         "source": 0,
+         "offset": 106,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .000 = NAS key set identifier: 0",
+         "field": "nas-5gs.mm.nas_key_set_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 106,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Service type",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 106,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": ".001 .... = Service type: Data (1)",
+         "field": "nas-5gs.mm.serv_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 106,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "5GS mobile identity",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 107,
+       "length": 9,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Length: 7",
+         "field": "gsm_a.len",
+         "kind": "field",
+         "source": 0,
+         "offset": 107,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = Odd/even indication: Even number of identity digits",
+         "field": "nas-5gs.mm.odd_even",
+         "kind": "field",
+         "source": 0,
+         "offset": 109,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .100 = Type of identity: 5G-S-TMSI (4)",
+         "field": "nas-5gs.mm.type_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 109,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0000 0000 01.. .... = AMF Set ID: 1",
+         "field": "nas-5gs.amf_set_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 110,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..00 0000 = AMF Pointer: 0",
+         "field": "nas-5gs.amf_pointer",
+         "kind": "field",
+         "source": 0,
+         "offset": 111,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "5G-TMSI: 3221225475 (0xc0000003)",
+         "field": "nas-5gs.5g_tmsi",
+         "kind": "field",
+         "source": 0,
+         "offset": 112,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Uplink data status",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 116,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Element ID: 0x40",
+         "field": "nas-5gs.mm.elem_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 116,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Length: 2",
+         "field": "gsm_a.len",
+         "kind": "field",
+         "source": 0,
+         "offset": 117,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0... .... = PSI(7): no uplink data are pending",
+         "field": "nas-5gs.ul_data_sts_psi_7_b7",
+         "kind": "field",
+         "source": 0,
+         "offset": 118,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".0.. .... = PSI(6): no uplink data are pending",
+         "field": "nas-5gs.ul_data_sts_psi_6_b6",
+         "kind": "field",
+         "source": 0,
+         "offset": 118,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..0. .... = PSI(5): no uplink data are pending",
+         "field": "nas-5gs.ul_data_sts_psi_5_b5",
+         "kind": "field",
+         "source": 0,
+         "offset": 118,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...0 .... = PSI(4): no uplink data are pending",
+         "field": "nas-5gs.ul_data_sts_psi_4_b4",
+         "kind": "field",
+         "source": 0,
+         "offset": 118,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = PSI(3): no uplink data are pending",
+         "field": "nas-5gs.ul_data_sts_psi_3_b3",
+         "kind": "field",
+         "source": 0,
+         "offset": 118,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = PSI(2): no uplink data are pending",
+         "field": "nas-5gs.ul_data_sts_psi_2_b2",
+         "kind": "field",
+         "source": 0,
+         "offset": 118,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..1. = PSI(1): uplink data are pending",
+         "field": "nas-5gs.ul_data_sts_psi_1_b1",
+         "kind": "field",
+         "source": 0,
+         "offset": 118,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = Spare: False",
+         "field": "nas-5gs.ul_data_sts_psi_0_b0",
+         "kind": "field",
+         "source": 0,
+         "offset": 118,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0... .... = PSI(15): no uplink data are pending",
+         "field": "nas-5gs.ul_data_sts_psi_15_b7",
+         "kind": "field",
+         "source": 0,
+         "offset": 119,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".0.. .... = PSI(14): no uplink data are pending",
+         "field": "nas-5gs.ul_data_sts_psi_14_b6",
+         "kind": "field",
+         "source": 0,
+         "offset": 119,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..0. .... = PSI(13): no uplink data are pending",
+         "field": "nas-5gs.ul_data_sts_psi_13_b5",
+         "kind": "field",
+         "source": 0,
+         "offset": 119,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...0 .... = PSI(12): no uplink data are pending",
+         "field": "nas-5gs.ul_data_sts_psi_12_b4",
+         "kind": "field",
+         "source": 0,
+         "offset": 119,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = PSI(11): no uplink data are pending",
+         "field": "nas-5gs.ul_data_sts_psi_11_b3",
+         "kind": "field",
+         "source": 0,
+         "offset": 119,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = PSI(10): no uplink data are pending",
+         "field": "nas-5gs.ul_data_sts_psi_10_b2",
+         "kind": "field",
+         "source": 0,
+         "offset": 119,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = PSI(9): no uplink data are pending",
+         "field": "nas-5gs.ul_data_sts_psi_9_b1",
+         "kind": "field",
+         "source": 0,
+         "offset": 119,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = PSI(8): no uplink data are pending",
+         "field": "nas-5gs.ul_data_sts_psi_8_b0",
+         "kind": "field",
+         "source": 0,
+         "offset": 119,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "PDU session status",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 120,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Element ID: 0x50",
+         "field": "nas-5gs.mm.elem_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 120,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Length: 2",
+         "field": "gsm_a.len",
+         "kind": "field",
+         "source": 0,
+         "offset": 121,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0... .... = PSI(7): PDU SESSION INACTIVE",
+         "field": "nas-5gs.pdu_ses_sts_psi_7_b7",
+         "kind": "field",
+         "source": 0,
+         "offset": 122,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".0.. .... = PSI(6): PDU SESSION INACTIVE",
+         "field": "nas-5gs.pdu_ses_sts_psi_6_b6",
+         "kind": "field",
+         "source": 0,
+         "offset": 122,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..0. .... = PSI(5): PDU SESSION INACTIVE",
+         "field": "nas-5gs.pdu_ses_sts_psi_5_b5",
+         "kind": "field",
+         "source": 0,
+         "offset": 122,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...0 .... = PSI(4): PDU SESSION INACTIVE",
+         "field": "nas-5gs.pdu_ses_sts_psi_4_b4",
+         "kind": "field",
+         "source": 0,
+         "offset": 122,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = PSI(3): PDU SESSION INACTIVE",
+         "field": "nas-5gs.pdu_ses_sts_psi_3_b3",
+         "kind": "field",
+         "source": 0,
+         "offset": 122,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = PSI(2): PDU SESSION INACTIVE",
+         "field": "nas-5gs.pdu_ses_sts_psi_2_b2",
+         "kind": "field",
+         "source": 0,
+         "offset": 122,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..1. = PSI(1): Not PDU SESSION INACTIVE",
+         "field": "nas-5gs.pdu_ses_sts_psi_1_b1",
+         "kind": "field",
+         "source": 0,
+         "offset": 122,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = Spare: False",
+         "field": "nas-5gs.pdu_ses_sts_psi_0_b0",
+         "kind": "field",
+         "source": 0,
+         "offset": 122,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0... .... = PSI(15): PDU SESSION INACTIVE",
+         "field": "nas-5gs.pdu_ses_sts_psi_15_b7",
+         "kind": "field",
+         "source": 0,
+         "offset": 123,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".0.. .... = PSI(14): PDU SESSION INACTIVE",
+         "field": "nas-5gs.pdu_ses_sts_psi_14_b6",
+         "kind": "field",
+         "source": 0,
+         "offset": 123,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..0. .... = PSI(13): PDU SESSION INACTIVE",
+         "field": "nas-5gs.pdu_ses_sts_psi_13_b5",
+         "kind": "field",
+         "source": 0,
+         "offset": 123,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...0 .... = PSI(12): PDU SESSION INACTIVE",
+         "field": "nas-5gs.pdu_ses_sts_psi_12_b4",
+         "kind": "field",
+         "source": 0,
+         "offset": 123,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = PSI(11): PDU SESSION INACTIVE",
+         "field": "nas-5gs.pdu_ses_sts_psi_11_b3",
+         "kind": "field",
+         "source": 0,
+         "offset": 123,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = PSI(10): PDU SESSION INACTIVE",
+         "field": "nas-5gs.pdu_ses_sts_psi_10_b2",
+         "kind": "field",
+         "source": 0,
+         "offset": 123,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = PSI(9): PDU SESSION INACTIVE",
+         "field": "nas-5gs.pdu_ses_sts_psi_9_b1",
+         "kind": "field",
+         "source": 0,
+         "offset": 123,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = PSI(8): PDU SESSION INACTIVE",
+         "field": "nas-5gs.pdu_ses_sts_psi_8_b0",
+         "kind": "field",
+         "source": 0,
+         "offset": 123,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

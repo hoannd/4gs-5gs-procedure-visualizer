@@ -1,6 +1,6 @@
 """Audit log in PostgreSQL (SAD G.1.4)."""
 
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from typing import Final
 
 from sqlalchemy import Connection, Engine, RowMapping, func, insert, select
@@ -11,6 +11,7 @@ from psim_core.model.audit import (
     AuditAnchor,
     AuditEntry,
     AuditEvent,
+    AuditQuery,
     format_audit_time,
 )
 
@@ -40,6 +41,24 @@ class PostgresAuditEventsAdapter:
             }
             connection.execute(insert(audit_event).values(row))
         return event
+
+    def retrieve_newest(self, query: AuditQuery) -> Sequence[AuditEvent]:
+        """Return the events that the query allows, the newest one first."""
+        columns = audit_event.c
+        wanted = query.model_dump(
+            exclude={"before", "limit"}, exclude_none=True
+        )
+        statement = (
+            select(audit_event)
+            .where(*(columns[name] == value for name, value in wanted.items()))
+            .order_by(columns.event_id.desc())
+            .limit(query.limit)
+        )
+        if query.before is not None:
+            statement = statement.where(columns.event_id < query.before)
+        with begin_transaction(self._engine) as connection:
+            rows = connection.execute(statement).mappings().all()
+        return [_build_event(row) for row in rows]
 
     def retrieve_all(self) -> Iterator[AuditEvent]:
         """Give all events in the order of their numbers, one at a time."""
