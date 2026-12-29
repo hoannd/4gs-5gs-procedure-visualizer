@@ -2,6 +2,7 @@
 
 from psim_core.model import DecodeManifest, MessageRecord, TopologyMap
 from psim_core.model.artifact_paths import get_probe_report_path
+from psim_core.model.decode_manifest import DECODING_ENGINE_REV
 from psim_core.model.run_records import (
     AlgorithmSource,
     NASContextReport,
@@ -12,12 +13,21 @@ from psim_core.model.run_records import (
 from psim_core.model.stage_inputs import ProbeInputs
 from psim_core.model.trace_reports import ProbeReport
 from psim_core.test.catalog_samples import MANIFEST
+from psim_core.test.probe_samples import RULES
 from psim_core.test.sad_contract import load_json_example, load_yaml_example
 
 TOPOLOGY = TopologyMap.from_document(load_yaml_example("C01", "nodes"))
-INPUTS = MANIFEST.inputs.model_copy(update={"keys": ()})
+# The example of the SAD has a key, and the first version of the engine.
+INPUTS = MANIFEST.inputs.model_copy(
+    update={
+        "keys": (),
+        "tools": MANIFEST.inputs.tools.model_copy(
+            update={"engine_rev": DECODING_ENGINE_REV}
+        ),
+    }
+)
 PLAIN_MANIFEST = DecodeManifest.from_inputs(INPUTS)
-RULES_REV = "3" * 12
+RULES_REV = RULES.compute_rev()
 PROBE_INPUTS = ProbeInputs.from_decode_inputs(INPUTS, RULES_REV)
 PROBE_PATH = get_probe_report_path(INPUTS.trace_id, PROBE_INPUTS.compute_key())
 PROBE_REPORT = ProbeReport(
@@ -30,7 +40,7 @@ PROBE_REPORT = ProbeReport(
             context="nas-0001",
             ue_ref="link:1/1",
             rat=RadioSystem.EPS,
-            ciphering="EEA0",
+            ciphering="EEA2",
             integrity="EIA2",
             source=AlgorithmSource.SMC,
             first_frame=3,
