@@ -102,4 +102,56 @@ Theo Bảng 4, giới hạn quan trọng nhất là chưa có đăng nhập. Vì
 
 ## 6. Hệ quả nếu được duyệt
 
-SAD-PSIM-001 cần sửa Bảng B6-2, Bảng B6-4, Bảng G2-2, Bảng G2-3 và Hình G2-3. IMP-PSIM-001 cần sửa Bảng 17, mục 7.2 và các lệnh ở mục 8.3. NC-PSIM-001 cần thêm `psim-keycloak` vào danh sách image. Bản vá của ba tài liệu là một pull request riêng, sau khi Owner duyệt.
+Phần này ghi sẵn văn bản cần đổi, để người vá tài liệu không phải đoán. Bản vá của SAD đi cùng bản 1.20 chung của đợt 1; pull request của R1-23a không sửa SAD. Bảng 5 nêu bảy chỗ của SAD-PSIM-001. Cách đọc: mỗi dòng là một chỗ; cột cuối là văn bản mới, và nơi đặt nó.
+
+**Bảng 5 - Văn bản cần đổi trong SAD-PSIM-001**
+
+| Mã | Chỗ cần đổi | Văn bản mới |
+|---|---|---|
+| K-2 | Bảng B6-2, dòng "Xác thực, Keycloak": cột phiên bản và cột ghi chú | "26.8.4" và "Chỉ cần khi tổ chức chưa có IdP. **Đã kiểm** ngày 2026-12-29: chạy được với hệ file chỉ đọc khi image đã được dựng trước bằng `kc.sh build`" |
+| K-1 | Bảng B6-4, thêm một dòng cuối | "Syft, dùng để sinh SBOM lúc đóng gói, bản 1.58.0, định dạng SPDX 2.3. Không nằm trong sản phẩm. Wireshark được thêm vào SBOM bằng script, vì nó được biên dịch từ mã nguồn" |
+| K-2 | Bảng G2-2, dòng `keycloak`: cột Image | "`psim-keycloak`: Keycloak, đã dựng trước cho PostgreSQL và đường dẫn `/auth`" |
+| K-2 | Đoạn ngay sau Bảng G2-2, câu đầu | "Theo Bảng G2-2, có năm image do dự án build: `psim-api`, `psim-worker`, `psim-proxy`, `psim-keycloak` và `psim-agent`." Thêm cuối đoạn: "Khi có Keycloak, container chạy một lần tên `keycloak-database` tạo tài khoản và cơ sở dữ liệu riêng của nó trong `postgres`." |
+| K-3 | Bảng G2-3, thêm một dòng sau `PSIM_OIDC_ISSUER` | "`PSIM_ADMIN_NETWORK`, mặc định `127.0.0.1/32`: các mạng được mở trang quản trị và realm `master` của Keycloak. Với mặc định này, không ai mở được" |
+| K-3 | Bảng G1-7, dòng `keycloak`: cột Biện pháp riêng | "Ở `/auth/` của cùng tên máy. Proxy chỉ mở trang quản trị và realm `master` cho mạng ở `PSIM_ADMIN_NETWORK`" |
+| K-5 | Hình G2-3, các khối B đến F và thứ tự; đoạn ngay sau hình | Xem Hình 2. Trong đoạn sau hình, "ở bước B" thành "ở bước F", và thêm câu: "Lệnh `upgrade.sh --back` làm đường lùi này." |
+
+Theo Bảng 5, chỉ dòng cuối đổi một thủ tục; sáu dòng còn lại thêm hoặc làm rõ. Hình 2 là Hình G2-3 sau khi đổi. Cách đọc: đi từ trên xuống; so với hình cũ, việc sao lưu chuyển từ bước B xuống bước F, sau khi `api` và `worker` đã dừng.
+
+**Hình 2 - Hình G2-3 của SAD sau khi đổi**
+
+```mermaid
+flowchart TD
+  A["Nhận gói phát hành: image, file Compose, ghi chú, danh mục thành phần"]
+  B["Kiểm trước: Docker, dung lượng, cổng, đồng hồ; image của các bản pin cũ còn đủ"]
+  C{"Kiểm trước đạt?"}
+  D["Nạp image mới vào máy chủ"]
+  E["Dừng api, cho worker xử lý xong job đang chạy, rồi dừng"]
+  F["Sao lưu cơ sở dữ liệu và cấu hình của bản đang chạy"]
+  G["Chạy migration của cơ sở dữ liệu"]
+  H["Khởi động api, worker và proxy bản mới"]
+  I["Kiểm nhanh: mở một pack, chạy một trace nhỏ, kiểm chuỗi audit"]
+  J{"Kiểm nhanh đạt?"}
+  K["Xong: ghi audit event của lần nâng cấp"]
+  R["Lùi: dùng lại image cũ, phục hồi cơ sở dữ liệu từ bản sao lưu ở bước F"]
+  S["Dừng: sửa điều kiện rồi làm lại"]
+  A --> B
+  B --> C
+  C -->|"Có"| D
+  C -->|"Không"| S
+  D --> E
+  E --> F
+  F --> G
+  G --> H
+  H --> I
+  I --> J
+  J -->|"Có"| K
+  J -->|"Không"| R
+```
+
+Hình 2 là thiết kế đích. Script hiện chưa làm bốn việc trong hình: kiểm image của các bản pin cũ, chạy một trace nhỏ, kiểm chuỗi audit, và ghi audit event. Hai việc cuối chờ audit log của R1-03b.
+
+Ba điểm K-4, K-6 và K-7 không cần sửa SAD. Chúng chạm hai tài liệu khác, và phần đó cũng chờ Owner duyệt:
+
+- **IMP-PSIM-001:** Bảng 17 thêm dòng image `psim-keycloak`. Mục 7.2 thêm `README.md` và `env/images.env`, đổi `keycloak` thành `psim-keycloak`, và ghi rằng `psim-agent` có từ R3. Các lệnh ở mục 8.3 đổi theo Bảng 2 của `deploy/README.md`.
+- **NC-PSIM-001:** dòng "Binary" thêm `psim-keycloak`.
