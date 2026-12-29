@@ -48,9 +48,9 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 
 | Mã | Trạng thái | Nhánh | PR | Giờ mở | Giờ merge | Số phiên | Số lần làm lại |
 |---|---|---|---|---|---|---|---|
-| R1-01a Khởi động R1: issue, milestone, STATUS.md (`PSIM-78`) | Xong | `chore/PSIM-78-start-r1` | #176 | 2026-12-29 16:02 | — | 1 | 0 |
-| R1-01b Áp bản pin Wireshark 4.6.11 (`PSIM-79`) | Xong | `chore/PSIM-78-start-r1` | #176 | 2026-12-29 16:02 | — | 1 | 0 |
-| R1-01c Vá SAD cho K-07, K-09, K-10 (`PSIM-80`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-01a Khởi động R1: issue, milestone, STATUS.md (`PSIM-78`) | Xong | `chore/PSIM-78-start-r1` | #176 | 2026-12-29 16:02 | 2026-12-29 19:17 | 1 | 0 |
+| R1-01b Áp bản pin Wireshark 4.6.11 (`PSIM-79`) | Xong | `chore/PSIM-78-start-r1` | #176 | 2026-12-29 16:02 | 2026-12-29 19:17 | 1 | 0 |
+| R1-01c Vá SAD cho K-07, K-09, K-10 (`PSIM-80`) | Xong | `docs/PSIM-80-close-review-findings` | #180 | 2026-12-29 16:09 | — | 1 | 0 |
 | R1-02a Trace lab của 1a, 2a, 4a, 5a và 5g/1b (`PSIM-81`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-02b Lab 4G hai eNB: 6a, 8a, 9a (`PSIM-82`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-02c Trace nhiều thuê bao, hai thế hệ (`PSIM-83`) | Chưa bắt đầu | — | — | — | — | — | — |
@@ -115,7 +115,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-16g Nội dung 7a và 10a, hai thế hệ (`PSIM-142`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-16h Nội dung 11a, hai thế hệ (`PSIM-143`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-16i Story và lời kể nối giữa các case (`PSIM-144`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-17a Lược đồ nhãn, COVERAGE.md, make accuracy (`PSIM-145`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-17a Lược đồ nhãn, COVERAGE.md, make accuracy (`PSIM-145`) | Xong | `feat/PSIM-145-add-accuracy-labels` | #179 | 2026-12-29 16:07 | — | 1 | 0 |
 | R1-17b Nhãn của case 1 đến 5 (`PSIM-146`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-17c Nhãn của case 6 đến 11 (`PSIM-147`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-17d Golden mức 3 đến 6 (`PSIM-148`) | Chưa bắt đầu | — | — | — | — | — | — |

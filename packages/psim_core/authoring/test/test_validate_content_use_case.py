@@ -25,6 +25,7 @@ VARIANT = f"{CORE}/4g/case-03/3a.yaml"
 VERIFICATION = f"{CORE}/4g/case-03/verification.yaml"
 LIFELINES = f"{CORE}/lifelines.yaml"
 TOPOLOGY = f"{CORE}/story/topology-4g.yaml"
+STORY = f"{CORE}/story/story.yaml"
 STATES = f"{CORE}/story/states.yaml"
 SIGNATURE = "signatures/4g/s1-release.yaml"
 ENTRY = "spec-catalog/entries/s1ap.UEContextReleaseRequest.yaml"
@@ -50,6 +51,10 @@ def _step(files: Files, number: int) -> Any:
 
 def _move(files: Files, old: str, new: str) -> None:
     files[new] = files.pop(old)
+
+
+def _add_stage(files: Files, **stage: Any) -> None:
+    files[STORY]["journey"].append(stage)
 
 
 def _add_composite(files: Files, family: str) -> None:
@@ -120,6 +125,11 @@ def test_given_example_when_compared_with_sad_then_same_data() -> None:
             ContentRule.SCHEMA_CONTRACT,
             lambda files: _step(files, 2).pop("match"),
             id="observable-message-without-match",
+        ),
+        pytest.param(
+            ContentRule.SCHEMA_CONTRACT,
+            lambda files: _step(files, 2).update(optinal=True),
+            id="step-with-unknown-field",
         ),
         pytest.param(
             ContentRule.REFERENCE_NAME,
@@ -279,6 +289,21 @@ def test_given_example_when_compared_with_sad_then_same_data() -> None:
             id="hotspot-at-unknown-node",
         ),
         pytest.param(
+            ContentRule.REFERENCE_STORY,
+            lambda files: _add_stage(files, case=4, variants={"4g": ["4g/4a"]}),
+            id="story-with-unknown-variant",
+        ),
+        pytest.param(
+            ContentRule.REFERENCE_STORY,
+            lambda files: _add_stage(files, case=4, variants={"4g": ["4g/3a"]}),
+            id="story-with-variant-of-other-case",
+        ),
+        pytest.param(
+            ContentRule.REFERENCE_STORY,
+            lambda files: _add_stage(files, case=4, note="Again"),
+            id="stage-repeats-case-that-was-not-shown",
+        ),
+        pytest.param(
             ContentRule.MEANING_INTERFACE,
             lambda files: _step(files, 3).update(interface="S1-MME"),
             id="interface-does-not-join-nodes",
@@ -299,6 +324,11 @@ def test_given_example_when_compared_with_sad_then_same_data() -> None:
                 again=files[STATES]["states"]["idle"]
             ),
             id="two-symbols-for-one-state",
+        ),
+        pytest.param(
+            ContentRule.MEANING_STORY,
+            lambda files: _add_stage(files, case=3, note="Again"),
+            id="story-jumps-from-idle-to-connected",
         ),
         pytest.param(
             ContentRule.MEANING_TUNNEL,

@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Popup message |
-| Version | 1.18 |
+| Version | 1.19 |
 | Status | Approved |
 | Date | 2026-12-29 |
 | Classification | Internal |
@@ -49,6 +49,7 @@
 | 1.16 | 2026-12-29 | Author Agent (Claude) | Mục E.4.1: mốc thời gian, tiêu điểm; mục E.4.2: ngôi sao, cách mở cây, dạng văn bản của JSON; mục E.4.3: cách tìm node từ byte; mục E.4.5: tab Spec khi chưa có `spec_ie` | ADR-PSIM-015 | Platform Architect (Hoan) |
 | 1.17 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-001 | Platform Architect (Hoan) |
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
+| 1.19 | 2026-12-29 | Author Agent (Claude) | Mục E.4.6: năm lý do của NO_PACKET | K-07, K-09, K-10 | Platform Architect (Hoan) |
 
 ---
 ## E.4 Popup message
@@ -315,7 +316,7 @@ Theo Hình E4-4, một bước NO_PACKET mở thẳng vào tab Spec. Người xe
 | `tls_no_secret` | CIPHERED | Kết nối TLS không có secret trong key log |
 | `tls_no_handshake` | CIPHERED | Trace không có phần đầu của kết nối TLS |
 
-Theo Bảng E4-6, bốn lý do của NO_PACKET khác nhau về ý nghĩa. Ba lý do đầu nói về giới hạn của trace. Lý do `not_found` thì khác: giao diện có, mà message không có. Với một bước không phải `optional`, đó có thể là một sai lệch thật, và deviation engine báo nó. Popup vì vậy vẽ `not_found` nổi hơn ba lý do kia.
+Theo Bảng E4-6, năm lý do của NO_PACKET khác nhau về ý nghĩa. Ba lý do đầu nói về giới hạn của trace. Lý do `same_node` là bình thường: message không đi ra mạng nên không trace nào có nó. Lý do `not_found` thì khác: giao diện có, mà message không có. Với một bước không phải `optional`, đó có thể là một sai lệch thật, và deviation engine báo nó. Popup vì vậy vẽ `not_found` nổi hơn bốn lý do kia.
 
 Ở trạng thái NO_PACKET, tab Decoded và tab Hex bị làm mờ. Phần của bước, với lời giải thích và các key IE, vẫn hiện đầy đủ; tab Spec hiện entry không kèm giá trị.
 
