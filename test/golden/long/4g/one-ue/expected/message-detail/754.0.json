@@ -1,0 +1,1359 @@
+{
+ "schema_version": 1,
+ "key": "754.0",
+ "parent": null,
+ "frame": {
+  "number": 754,
+  "ts": 1798539665153775347,
+  "len": 90,
+  "cap_len": 90,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "gtpv2",
+  "msg_type": "gtpv2.DeleteSessionRequest",
+  "msg_name": "Delete Session Request",
+  "interface": "S11",
+  "src_node": "MME",
+  "dst_node": "SGW-C",
+  "src": "10.40.0.12:2123",
+  "dst": "10.40.0.3:2123"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 90,
+   "bytes": "3sQYS0GkXs+EOT4nCABFAABM2+hAAEARSloKKAAMCigAAwhLCEsAOBSoSCQALAAAAAgAAAgASQABAAVWAA0AGADxEAAHAPEQAAGbAU0ACgAIAAAAAAAAAAAA"
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 42,
+  "length": 48
+ },
+ "carrier": [
+  {
+   "label": "Frame 754: Packet, 90 bytes on wire (720 bits), 90 bytes captured (720 bits) on interface br-lab4g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 90,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: 5e:cf:84:39:3e:27 (5e:cf:84:39:3e:27), Dst: de:c4:18:4b:41:a4 (de:c4:18:4b:41:a4)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.40.0.12, Dst: 10.40.0.3",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "User Datagram Protocol, Src Port: 2123, Dst Port: 2123",
+   "field": "udp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 8,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "GPRS Tunneling Protocol V2",
+   "field": "gtpv2",
+   "kind": "proto",
+   "source": 0,
+   "offset": 42,
+   "length": 48,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "Flags: 0x48",
+     "field": "gtpv2.flags",
+     "kind": "field",
+     "source": 0,
+     "offset": 42,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "010. .... = Version: 2",
+       "field": "gtpv2.version",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "...0 .... = Piggybacking flag (P): 0",
+       "field": "gtpv2.p",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 1... = TEID flag (T): 1",
+       "field": "gtpv2.t",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .0.. = Message Priority(MP): 0",
+       "field": "gtpv2.mp",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "Message Type: Delete Session Request (36)",
+     "field": "gtpv2.message_type",
+     "kind": "field",
+     "source": 0,
+     "offset": 43,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Message Length: 44",
+     "field": "gtpv2.msg_length",
+     "kind": "field",
+     "source": 0,
+     "offset": 44,
+     "length": 2,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Tunnel Endpoint Identifier: 0x00000008 (8)",
+     "field": "gtpv2.teid",
+     "kind": "field",
+     "source": 0,
+     "offset": 46,
+     "length": 4,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Sequence Number: 0x000008 (8)",
+     "field": "gtpv2.seq",
+     "kind": "field",
+     "source": 0,
+     "offset": 50,
+     "length": 3,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Spare: 0",
+     "field": "gtpv2.spare",
+     "kind": "field",
+     "source": 0,
+     "offset": 53,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "EPS Bearer ID (EBI): Linked EPS Bearer ID (LBI): 5",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 54,
+     "length": 5,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "IE Type: EPS Bearer ID (EBI) (73)",
+       "field": "gtpv2.ie_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 54,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IE Length: 1",
+       "field": "gtpv2.ie_len",
+       "kind": "field",
+       "source": 0,
+       "offset": 55,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0000 .... = CR flag: 0",
+       "field": "gtpv2.cr",
+       "kind": "field",
+       "source": 0,
+       "offset": 57,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0000 = Instance: 0",
+       "field": "gtpv2.instance",
+       "kind": "field",
+       "source": 0,
+       "offset": 57,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0000 .... = Spare bit(s): 0",
+       "field": "gtpv2.spare_bits",
+       "kind": "field",
+       "source": 0,
+       "offset": 58,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0101 = EPS Bearer ID (EBI): 5",
+       "field": "gtpv2.ebi",
+       "kind": "field",
+       "source": 0,
+       "offset": 58,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "User Location Info (ULI): TAI ECGI ",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 59,
+     "length": 17,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "IE Type: User Location Info (ULI) (86)",
+       "field": "gtpv2.ie_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 59,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IE Length: 13",
+       "field": "gtpv2.ie_len",
+       "kind": "field",
+       "source": 0,
+       "offset": 60,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0000 .... = CR flag: 0",
+       "field": "gtpv2.cr",
+       "kind": "field",
+       "source": 0,
+       "offset": 62,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0000 = Instance: 0",
+       "field": "gtpv2.instance",
+       "kind": "field",
+       "source": 0,
+       "offset": 62,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "ULI Flags: 0x18, ECGI Present, TAI Present",
+       "field": "gtpv2.uli_flags",
+       "kind": "field",
+       "source": 0,
+       "offset": 63,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "0... .... = Extended Macro eNodeB ID Present: False",
+         "field": "gtpv2.uli_ext_macro_enb_id_flg",
+         "kind": "field",
+         "source": 0,
+         "offset": 63,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".0.. .... = Macro eNodeB ID Present: False",
+         "field": "gtpv2.uli_macro_enb_id_flg",
+         "kind": "field",
+         "source": 0,
+         "offset": 63,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..0. .... = LAI Present: False",
+         "field": "gtpv2.uli_lai_flg",
+         "kind": "field",
+         "source": 0,
+         "offset": 63,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...1 .... = ECGI Present: True",
+         "field": "gtpv2.uli_ecgi_flg",
+         "kind": "field",
+         "source": 0,
+         "offset": 63,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 1... = TAI Present: True",
+         "field": "gtpv2.uli_tai_flg",
+         "kind": "field",
+         "source": 0,
+         "offset": 63,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = RAI Present: False",
+         "field": "gtpv2.uli_rai_flg",
+         "kind": "field",
+         "source": 0,
+         "offset": 63,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = SAI Present: False",
+         "field": "gtpv2.uli_sai_flg",
+         "kind": "field",
+         "source": 0,
+         "offset": 63,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = CGI Present: False",
+         "field": "gtpv2.uli_cgi_flg",
+         "kind": "field",
+         "source": 0,
+         "offset": 63,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Tracking Area Identity (TAI)",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 64,
+       "length": 5,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Mobile Country Code (MCC): Test network (001)",
+         "field": "e212.tai.mcc",
+         "kind": "field",
+         "source": 0,
+         "offset": 64,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Mobile Network Code (MNC): Test network (01)",
+         "field": "e212.tai.mnc",
+         "kind": "field",
+         "source": 0,
+         "offset": 65,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Tracking Area Code: 0x0007 (7)",
+         "field": "gtpv2.tai_tac",
+         "kind": "field",
+         "source": 0,
+         "offset": 67,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "E-UTRAN Cell Global Identifier (ECGI)",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 69,
+       "length": 7,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Mobile Country Code (MCC): Test network (001)",
+         "field": "e212.ecgi.mcc",
+         "kind": "field",
+         "source": 0,
+         "offset": 69,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Mobile Network Code (MNC): Test network (01)",
+         "field": "e212.ecgi.mnc",
+         "kind": "field",
+         "source": 0,
+         "offset": 70,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Spare: 0",
+         "field": "gtpv2.uli_ecgi_eci_spare",
+         "kind": "field",
+         "source": 0,
+         "offset": 72,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "ECI (E-UTRAN Cell Identifier): 105217",
+         "field": "gtpv2.ecgi_eci",
+         "kind": "field",
+         "source": 0,
+         "offset": 72,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null,
+         "children": [
+          {
+           "label": ".... 0000 0000 0001 1001 1011 .... .... = eNodeB Id: 411",
+           "field": "gtpv2.enodebid",
+           "kind": "field",
+           "source": 0,
+           "offset": 72,
+           "length": 4,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".... .... .... .... .... .... 0000 0001 = CellId: 1",
+           "field": "gtpv2.cellid",
+           "kind": "field",
+           "source": 0,
+           "offset": 72,
+           "length": 4,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Indication: ",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 76,
+     "length": 14,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "IE Type: Indication (77)",
+       "field": "gtpv2.ie_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 76,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IE Length: 10",
+       "field": "gtpv2.ie_len",
+       "kind": "field",
+       "source": 0,
+       "offset": 77,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0000 .... = CR flag: 0",
+       "field": "gtpv2.cr",
+       "kind": "field",
+       "source": 0,
+       "offset": 79,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0000 = Instance: 0",
+       "field": "gtpv2.instance",
+       "kind": "field",
+       "source": 0,
+       "offset": 79,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0... .... = DAF (Dual Address Bearer Flag): False",
+       "field": "gtpv2.daf",
+       "kind": "field",
+       "source": 0,
+       "offset": 80,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".0.. .... = DTF (Direct Tunnel Flag): False",
+       "field": "gtpv2.dtf",
+       "kind": "field",
+       "source": 0,
+       "offset": 80,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "..0. .... = HI (Handover Indication): False",
+       "field": "gtpv2.hi",
+       "kind": "field",
+       "source": 0,
+       "offset": 80,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "...0 .... = DFI (Direct Forwarding Indication): False",
+       "field": "gtpv2.dfi",
+       "kind": "field",
+       "source": 0,
+       "offset": 80,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 1... = OI (Operation Indication): True",
+       "field": "gtpv2.oi",
+       "kind": "field",
+       "source": 0,
+       "offset": 80,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .0.. = ISRSI (Idle mode Signalling Reduction Supported Indication): False",
+       "field": "gtpv2.isrsi",
+       "kind": "field",
+       "source": 0,
+       "offset": 80,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ..0. = ISRAI (Idle mode Signalling Reduction Activation Indication): False",
+       "field": "gtpv2.israi",
+       "kind": "field",
+       "source": 0,
+       "offset": 80,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ...0 = SGWCI (SGW Change Indication): False",
+       "field": "gtpv2.sgwci",
+       "kind": "field",
+       "source": 0,
+       "offset": 80,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0... .... = SQCI (Subscribed QoS Change Indication): False",
+       "field": "gtpv2.sqci",
+       "kind": "field",
+       "source": 0,
+       "offset": 81,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".0.. .... = UIMSI (Unauthenticated IMSI): False",
+       "field": "gtpv2.uimsi",
+       "kind": "field",
+       "source": 0,
+       "offset": 81,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "..0. .... = CFSI (Change F-TEID support indication): False",
+       "field": "gtpv2.cfsi",
+       "kind": "field",
+       "source": 0,
+       "offset": 81,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "...0 .... = CRSI (Change Reporting support indication): False",
+       "field": "gtpv2.crsi",
+       "kind": "field",
+       "source": 0,
+       "offset": 81,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0... = PS (Piggybacking Supported): False",
+       "field": "gtpv2.ps",
+       "kind": "field",
+       "source": 0,
+       "offset": 81,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .0.. = PT (Protocol Type): False",
+       "field": "gtpv2.pt",
+       "kind": "field",
+       "source": 0,
+       "offset": 81,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ..0. = SI (Scope Indication): False",
+       "field": "gtpv2.si",
+       "kind": "field",
+       "source": 0,
+       "offset": 81,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ...0 = MSV (MS Validated): False",
+       "field": "gtpv2.msv",
+       "kind": "field",
+       "source": 0,
+       "offset": 81,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0... .... = RetLoc (Retrieve Location Indication Flag): False",
+       "field": "gtpv2.retloc",
+       "kind": "field",
+       "source": 0,
+       "offset": 82,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".0.. .... = PBIC (Propagate BBAI Information Change): False",
+       "field": "gtpv2.pbic",
+       "kind": "field",
+       "source": 0,
+       "offset": 82,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "..0. .... = SRNI (SGW Restoration Needed Indication): False",
+       "field": "gtpv2.snri",
+       "kind": "field",
+       "source": 0,
+       "offset": 82,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "...0 .... = S6AF (Static IPv6 Address Flag): False",
+       "field": "gtpv2.s6af",
+       "kind": "field",
+       "source": 0,
+       "offset": 82,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0... = S4AF (Static IPv4 Address Flag): False",
+       "field": "gtpv2.s4af",
+       "kind": "field",
+       "source": 0,
+       "offset": 82,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .0.. = MBMDT (Management Based MDT allowed flag): False",
+       "field": "gtpv2.mbmdt",
+       "kind": "field",
+       "source": 0,
+       "offset": 82,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ..0. = ISRAU (ISR is activated for the UE): False",
+       "field": "gtpv2.israu",
+       "kind": "field",
+       "source": 0,
+       "offset": 82,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ...0 = CCRSI (CSG Change Reporting support indication): False",
+       "field": "gtpv2.ccrsi",
+       "kind": "field",
+       "source": 0,
+       "offset": 82,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0... .... = CPRAI (Change of Presence Reporting Area information Indication): False",
+       "field": "gtpv2.cprai",
+       "kind": "field",
+       "source": 0,
+       "offset": 83,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".0.. .... = ARRL (Abnormal Release of Radio Link): False",
+       "field": "gtpv2.arrl",
+       "kind": "field",
+       "source": 0,
+       "offset": 83,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "..0. .... = PPOFF (PDN Pause Off Indication): False",
+       "field": "gtpv2.ppof",
+       "kind": "field",
+       "source": 0,
+       "offset": 83,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "...0 .... = PPON (PDN Pause On Indication) / PPEI (PDN Pause Enabled Indication): False",
+       "field": "gtpv2.ppon_ppei",
+       "kind": "field",
+       "source": 0,
+       "offset": 83,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0... = PPSI (PDN Pause Support Indication): False",
+       "field": "gtpv2.ppsi",
+       "kind": "field",
+       "source": 0,
+       "offset": 83,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .0.. = CSFBI (CSFB Indication): False",
+       "field": "gtpv2.csfbi",
+       "kind": "field",
+       "source": 0,
+       "offset": 83,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ..0. = CLII (Change of Location Information Indication): False",
+       "field": "gtpv2.clii",
+       "kind": "field",
+       "source": 0,
+       "offset": 83,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ...0 = CPSR (CS to PS SRVCC Indication): False",
+       "field": "gtpv2.cpsr",
+       "kind": "field",
+       "source": 0,
+       "offset": 83,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0... .... = NSI (NBIFOM Support Indication): False",
+       "field": "gtpv2.nsi",
+       "kind": "field",
+       "source": 0,
+       "offset": 84,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".0.. .... = UASI (UE Available for Signalling Indication): False",
+       "field": "gtpv2.uasi",
+       "kind": "field",
+       "source": 0,
+       "offset": 84,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "..0. .... = DTCI (Delay Tolerant Connection Indication): False",
+       "field": "gtpv2.dtci",
+       "kind": "field",
+       "source": 0,
+       "offset": 84,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "...0 .... = BDWI (Buffered DL Data Waiting Indication): False",
+       "field": "gtpv2.bdwi",
+       "kind": "field",
+       "source": 0,
+       "offset": 84,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0... = PSCI (Pending Subscription Change Indication): False",
+       "field": "gtpv2.psci",
+       "kind": "field",
+       "source": 0,
+       "offset": 84,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .0.. = PCRI (P-CSCF Restoration Indication): False",
+       "field": "gtpv2.pcri",
+       "kind": "field",
+       "source": 0,
+       "offset": 84,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ..0. = AOSI (Associate OCI with SGW node's Identity): False",
+       "field": "gtpv2.aosi",
+       "kind": "field",
+       "source": 0,
+       "offset": 84,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ...0 = AOPI (Associate OCI with PGW node's Identity): False",
+       "field": "gtpv2.aopi",
+       "kind": "field",
+       "source": 0,
+       "offset": 84,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0... .... = ROAAI (Release Over Any Access Indication): False",
+       "field": "gtpv2.roaai",
+       "kind": "field",
+       "source": 0,
+       "offset": 85,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".0.. .... = EPCOSI (Extended PCO Support Indication): False",
+       "field": "gtpv2.epcosi",
+       "kind": "field",
+       "source": 0,
+       "offset": 85,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "..0. .... = CPOPCI (Control Plane Only PDN Connection Indication): False",
+       "field": "gtpv2.cpopci",
+       "kind": "field",
+       "source": 0,
+       "offset": 85,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "...0 .... = PMTSMI (Pending MT Short Message Indication): False",
+       "field": "gtpv2.pmtsmi",
+       "kind": "field",
+       "source": 0,
+       "offset": 85,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0... = S11TF (S11-U Tunnel Flag): False",
+       "field": "gtpv2.s11tf",
+       "kind": "field",
+       "source": 0,
+       "offset": 85,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .0.. = PNSI (Pending Network Initiated PDN Connection Signalling Indication): False",
+       "field": "gtpv2.pnsi",
+       "kind": "field",
+       "source": 0,
+       "offset": 85,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ..0. = UNACCSI (UE Not Authorized Cause Code Support Indication): False",
+       "field": "gtpv2.unaccsi",
+       "kind": "field",
+       "source": 0,
+       "offset": 85,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ...0 = WPMSI (WLCP PDN Connection Modification Support Indication): False",
+       "field": "gtpv2.wpmsi",
+       "kind": "field",
+       "source": 0,
+       "offset": 85,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0... .... = 5GSNN26 (5GS Interworking without N26 Indication): False",
+       "field": "gtpv2.5gsnn26",
+       "kind": "field",
+       "source": 0,
+       "offset": 86,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".0.. .... = REPREFI (Return Preferred Indication): False",
+       "field": "gtpv2.reprefi",
+       "kind": "field",
+       "source": 0,
+       "offset": 86,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "..0. .... = 5GSIWKI (5GS Interworking Indication): False",
+       "field": "gtpv2.5gsiwk",
+       "kind": "field",
+       "source": 0,
+       "offset": 86,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "...0 .... = EEVRSI (Extended EBI Value Range Support Indication): False",
+       "field": "gtpv2.eevrsi",
+       "kind": "field",
+       "source": 0,
+       "offset": 86,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0... = LTEMUI (LTE-M UE Indication): False",
+       "field": "gtpv2.ltemui",
+       "kind": "field",
+       "source": 0,
+       "offset": 86,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .0.. = LTEMPI (LTE-M RAT Type reporting to PGW Indication): False",
+       "field": "gtpv2.ltempi",
+       "kind": "field",
+       "source": 0,
+       "offset": 86,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ..0. = ENBCRSI (eNB Change Reporting Support Indication): False",
+       "field": "gtpv2.enbcrsi",
+       "kind": "field",
+       "source": 0,
+       "offset": 86,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ...0 = TSPCMI (Triggering SGSN Initiated PDP Context Creation/Modification Indication): False",
+       "field": "gtpv2.tspcmi",
+       "kind": "field",
+       "source": 0,
+       "offset": 86,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0... .... = CSRMFI (Create Session Request Message Forwarded Indication): False",
+       "field": "gtpv2.csrmfi",
+       "kind": "field",
+       "source": 0,
+       "offset": 87,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".0.. .... = MTEDTN (MT-EDT Not Applicable): Not Applicable",
+       "field": "gtpv2.mtedtn",
+       "kind": "field",
+       "source": 0,
+       "offset": 87,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "..0. .... = MTEDTA (MT-EDT Applicable): Not Applicable",
+       "field": "gtpv2.mtedta",
+       "kind": "field",
+       "source": 0,
+       "offset": 87,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "...0 .... = N5GNMI (No 5GS N26 Mobility Indication): False",
+       "field": "gtpv2.n5gnmi",
+       "kind": "field",
+       "source": 0,
+       "offset": 87,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0... = 5GCNRS (5GC Not Restricted Support): Not supported",
+       "field": "gtpv2.5gcnrs",
+       "kind": "field",
+       "source": 0,
+       "offset": 87,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .0.. = 5GCNRI (5GC Not Restricted Indication): Not supported",
+       "field": "gtpv2.5gcnri",
+       "kind": "field",
+       "source": 0,
+       "offset": 87,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ..0. = 5SRHOI (5G-SRVCC HO Indication): Not supported",
+       "field": "gtpv2.5srhoi",
+       "kind": "field",
+       "source": 0,
+       "offset": 87,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ...0 = ETHPDN (Ethernet PDN Support Indication): Not supported",
+       "field": "gtpv2.ethpdn",
+       "kind": "field",
+       "source": 0,
+       "offset": 87,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0... .... = NSPUSI (Notify Start of Pause of Charging via User plane Support Indication): False",
+       "field": "gtpv2.nspusi",
+       "kind": "field",
+       "source": 0,
+       "offset": 88,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".0.. .... = PGWRNSI (PGW Redirection due to mismatch with Network Slice subscribed by UE Support Indication): False",
+       "field": "gtpv2.pgwrnsi",
+       "kind": "field",
+       "source": 0,
+       "offset": 88,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "..0. .... = RPPCSI (Restoration of PDN connections after an PGW-C/SMF change Support Indication): False",
+       "field": "gtpv2.rppcsi",
+       "kind": "field",
+       "source": 0,
+       "offset": 88,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "...0 .... = PGWCHI (PGW CHange Indication): False",
+       "field": "gtpv2.pgwchi",
+       "kind": "field",
+       "source": 0,
+       "offset": 88,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0... = SISSME (Same IWK-SCEF Selected for Monitoring Event Indication): False",
+       "field": "gtpv2.sissme",
+       "kind": "field",
+       "source": 0,
+       "offset": 88,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .0.. = NSENBI (Notify Source eNodeB Indication): False",
+       "field": "gtpv2.nsenbi",
+       "kind": "field",
+       "source": 0,
+       "offset": 88,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ..0. = IDFUPF (Indirect Data Forwarding with UPF Indication): False",
+       "field": "gtpv2.idfupf",
+       "kind": "field",
+       "source": 0,
+       "offset": 88,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ...0 = EMCI (Emergency PDU Session Indication): False",
+       "field": "gtpv2.emci",
+       "kind": "field",
+       "source": 0,
+       "offset": 88,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0000 .... = Spare: 0x0",
+       "field": "gtpv2.spare.b7_b4",
+       "kind": "field",
+       "source": 0,
+       "offset": 89,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0... = LAPCOSI (Large Additional Protocol Configuration Options Support Indication): False",
+       "field": "gtpv2.lapcosi",
+       "kind": "field",
+       "source": 0,
+       "offset": 89,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .0.. = LTEMSAI (LTE-M Satellite Access Indication): False",
+       "field": "gtpv2.ltemsai",
+       "kind": "field",
+       "source": 0,
+       "offset": 89,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ..0. = SRTPI (Satellite RAT Type reporting to PGW Indication): False",
+       "field": "gtpv2.srtpi",
+       "kind": "field",
+       "source": 0,
+       "offset": 89,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ...0 = UPIPSI (User Plane Integrity Protection Support Indication): False",
+       "field": "gtpv2.upipsi",
+       "kind": "field",
+       "source": 0,
+       "offset": 89,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "Response In: 763",
+     "field": "gtpv2.response_in",
+     "kind": "generated",
+     "quality": "ok",
+     "spec_ie": null
+    }
+   ]
+  }
+ ]
+}
