@@ -31,6 +31,7 @@ Tên và quy ước mã: docs/standards/, file NC-PSIM-001. Chỗ không theo qu
 - Trên máy cloud, build image cần `BUILD_FLAGS="--network host" CA_BUNDLE=$HOME/.ccr/ca-bundle.crt`, và e2e cần `PSIM_E2E_BROWSER=/opt/pw-browsers/chromium`.
 - `make schemas` cũng sinh `apps/api/openapi.json`. Đổi endpoint thì chạy lại.
 - `uv run psim --help`: chín lệnh stage.
+- `uv run psim key add-tls <trace_id> <file> --key-id=<tên>`: nhập key log TLS của một trace lab, rồi thêm `--key=<tên>` cho `psim probe` và `psim decipher` (ADR-PSIM-035).
 - `uv run psim audit verify`: đi dọc chuỗi hash của audit log, báo dòng bị sửa. Use case hỏi quyền và ghi audit qua `AccessGuard` ở `psim_core/policy/` (ADR-PSIM-026).
 - `make lab-evidence APPROVED_BY=<tên>`: chạy chín stage trên hai trace lab, xuất bản pack vào `.data/lab/publish/`. Lần sau dùng `LAB_DATA_DIR=<thư mục mới>`. Xem: `make web-preview WEB_CONTENT=content WEB_DATA_DIR=.data/lab`.
 - `make accuracy`: so S1 đến S7 với `labels.yaml` của các trace golden, cần image như trên. `ARGS="--require detection"` làm lệnh trượt khi chưa đạt mức; `RESULTS=<thư mục>` chỉ so kết quả có sẵn.
