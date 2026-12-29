@@ -1,4 +1,5 @@
 diff --git a/lib/include/srsran/interfaces/ue_rrc_interfaces.h b/lib/include/srsran/interfaces/ue_rrc_interfaces.h
+index 296aead..b2f8e61 100644
 --- a/lib/include/srsran/interfaces/ue_rrc_interfaces.h
 +++ b/lib/include/srsran/interfaces/ue_rrc_interfaces.h
 @@ -55,6 +55,8 @@ public:
@@ -10,7 +11,21 @@ diff --git a/lib/include/srsran/interfaces/ue_rrc_interfaces.h b/lib/include/srs
    virtual void        enable_capabilities()                                             = 0;
    virtual bool        plmn_search()                                                     = 0;
    virtual void        plmn_select(srsran::plmn_id_t plmn_id)                            = 0;
+diff --git a/lib/src/asn1/liblte_mme.cc b/lib/src/asn1/liblte_mme.cc
+index 87b0ce5..a23cab9 100644
+--- a/lib/src/asn1/liblte_mme.cc
++++ b/lib/src/asn1/liblte_mme.cc
+@@ -2552,7 +2552,7 @@ liblte_mme_unpack_tracking_area_identity_list_ie(uint8**
+     tai_list->N_tais = 0;
+     while (length < sent_length) {
+       type    = (LIBLTE_MME_TRACKING_AREA_IDENTITY_LIST_TYPE_ENUM)(((*ie_ptr)[length] >> 5) & 0x03);
+-      N_elems = (*ie_ptr)[length++] & 0x1F;
++      N_elems = ((*ie_ptr)[length++] & 0x1F) + 1; // PSIM: the field holds the number of TAIs minus 1
+       if (LIBLTE_MME_TRACKING_AREA_IDENTITY_LIST_TYPE_ONE_PLMN_NON_CONSECUTIVE_TACS == type) {
+         mcc = ((*ie_ptr)[length] & 0x0F) * 100;
+         mcc += (((*ie_ptr)[length++] >> 4) & 0x0F) * 10;
 diff --git a/srsue/hdr/stack/rrc/rrc.h b/srsue/hdr/stack/rrc/rrc.h
+index 0ed63b1..5daf463 100644
 --- a/srsue/hdr/stack/rrc/rrc.h
 +++ b/srsue/hdr/stack/rrc/rrc.h
 @@ -82,6 +82,7 @@ public:
@@ -22,6 +37,7 @@ diff --git a/srsue/hdr/stack/rrc/rrc.h b/srsue/hdr/stack/rrc/rrc.h
    void     plmn_select(srsran::plmn_id_t plmn_id);
    bool     connection_request(srsran::establishment_cause_t cause, srsran::unique_byte_buffer_t dedicated_info_nas);
 diff --git a/srsue/hdr/stack/upper/nas.h b/srsue/hdr/stack/upper/nas.h
+index 14c52cc..69b8619 100644
 --- a/srsue/hdr/stack/upper/nas.h
 +++ b/srsue/hdr/stack/upper/nas.h
 @@ -120,6 +120,8 @@ private:
@@ -55,6 +71,7 @@ diff --git a/srsue/hdr/stack/upper/nas.h b/srsue/hdr/stack/upper/nas.h
    // which identifies the software version number of the mobile equipment
    const uint8_t ue_svn_oct1 = 0x5;
 diff --git a/srsue/src/stack/rrc/rrc.cc b/srsue/src/stack/rrc/rrc.cc
+index 079744f..ec14bd1 100644
 --- a/srsue/src/stack/rrc/rrc.cc
 +++ b/srsue/src/stack/rrc/rrc.cc
 @@ -264,6 +264,11 @@ uint16_t rrc::get_mcc()
@@ -70,6 +87,7 @@ diff --git a/srsue/src/stack/rrc/rrc.cc b/srsue/src/stack/rrc/rrc.cc
  {
    return meas_cells.serving_cell().get_mnc();
 diff --git a/srsue/src/stack/rrc/rrc_procedures.cc b/srsue/src/stack/rrc/rrc_procedures.cc
+index 1a57d66..2825287 100644
 --- a/srsue/src/stack/rrc/rrc_procedures.cc
 +++ b/srsue/src/stack/rrc/rrc_procedures.cc
 @@ -1793,6 +1793,15 @@ void rrc::ho_proc::then(const srsran::proc_state_t& result)
@@ -89,6 +107,7 @@ diff --git a/srsue/src/stack/rrc/rrc_procedures.cc b/srsue/src/stack/rrc/rrc_pro
  
  } // namespace srsue
 diff --git a/srsue/src/stack/upper/nas.cc b/srsue/src/stack/upper/nas.cc
+index 1fc96ab..eba0f77 100644
 --- a/srsue/src/stack/upper/nas.cc
 +++ b/srsue/src/stack/upper/nas.cc
 @@ -37,6 +37,8 @@ nas::nas(srslog::basic_logger& logger_, srsran::task_sched_handle task_sched_) :
