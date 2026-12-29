@@ -323,6 +323,19 @@
   legacy: false
   reserved_on: 2026-12-28
   issued_on: 2026-12-28
+- id: ADR-PSIM-033
+  type: ADR
+  project: PSIM
+  title: Nối lại ngữ cảnh NAS sau idle
+  document_class: Design
+  id_state: Issued
+  document_status: Proposed
+  current_version: "0.1"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-033_Nas_Context_After_Idle_v0_1.md
+  legacy: false
+  reserved_on: 2026-12-30
+  issued_on: 2026-12-30
 - id: ADR-PSIM-020
   type: ADR
   project: PSIM
