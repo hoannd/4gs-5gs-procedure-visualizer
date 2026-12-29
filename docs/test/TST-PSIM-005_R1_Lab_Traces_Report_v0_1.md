@@ -20,9 +20,19 @@ Bảng 1 liệt kê mười một trace. Cách đọc: cột "Message" đếm c�
 
 | Thư mục trong `test/golden/` | Độ lớn | Số frame | Biến thể | Message | Frame |
 |---|---|---|---|---|---|
-@TABLE@
+| `lab/4g/1a/` | 35 KB | 235 | 1a | 25 | 157 đến 212 |
+| `lab/4g/2a/` | 44 KB | 304 | 2a | 9 | 249 đến 261 |
+| `lab/4g/4a/` | 77 KB | 556 | 4a | 6 | 445 đến 467 |
+| `lab/4g/5a/` | 97 KB | 724 | 5a | 5 | 691 đến 699 |
+| `long/4g/one-ue/` | 117 KB | 866 | 1a, 3a, 4a, 3a, 5a, 4a, 2a | 61 | 130 đến 829 |
+| `lab/5g/1a/` | 175 KB | 750 | 1a | 28 | 562 đến 715 |
+| `lab/5g/1b/` | 202 KB | 888 | 1b | 22 | 756 đến 851 |
+| `lab/5g/2a/` | 210 KB | 936 | 2a | 16 | 866 đến 918 |
+| `lab/5g/4a/` | 214 KB | 941 | 4a | 11 | 890 đến 901 |
+| `lab/5g/5a/` | 225 KB | 1030 | 5a | 6 | 980 đến 999 |
+| `long/5g/one-ue/` | 253 KB | 1183 | 1a, 1b, 3a, 4a, 3a, 5a, 4a, 2a | 107 | 534 đến 1149 |
 
-Theo Bảng 1, mọi file nhỏ hơn 5 MB nên nằm thẳng trong Git. **Mười một bảng kiểm đang ở trạng thái `draft`.** Owner cần đọc trace và xác nhận chúng, theo Mục 5.
+Theo Bảng 1, file lớn nhất chỉ 253 KB, nên mọi trace nằm thẳng trong Git. **Mười một bảng kiểm đang ở trạng thái `draft`.** Owner cần đọc trace và xác nhận chúng, theo Mục 5.
 
 ## 2. Cách bắt
 
@@ -59,6 +69,8 @@ Bảng 2 nêu những chỗ lab được sửa hoặc đặt khác mặc định
 
 Theo Bảng 2, chỗ cần nhớ nhất là dòng đầu: message Tracking Area Update Request của 4G không đến từ một sản phẩm có sẵn. Tôi đã so nội dung của nó bằng hai bộ giải mã, và MME chấp nhận nó. Nó đủ để kiểm việc nhận diện, và không đủ để làm mẫu về hành vi của máy thật.
 
+Thay đổi ở srsENB có sau khi bốn trace `lab/4g/` đã bắt xong; chỉ trace dài của 4G dùng nó. Nó không đổi message ở giao diện S1, nên bốn trace kia vẫn dùng được.
+
 Tóm lại, thứ tự và nội dung message đáng tin. Thời gian giữa các message của trace 4G thì không, vì sóng giả lập chậm hơn thời gian thật khoảng 50 lần.
 
 ## 3. Chỗ lab đi khác thứ tự của SAD
@@ -77,6 +89,7 @@ Bảng 3 liệt kê từng chỗ. Cách đọc: cột "Trong trace" nêu thứ t
 | `5g/1b` | s4 gồm đăng ký SMF ở UDM và lấy dữ liệu thuê bao | Phần lấy dữ liệu đúng chỗ; phần đăng ký ở UDM đến sau s16 | SMF của Open5GS đăng ký sau khi phiên đã xong |
 | `5g/2a` | s4 trả lời AMF, rồi s5 và s6 dọn ở PCF và UDM | s5 và s6 đi trước s4 | SMF dọn xong mới trả lời |
 | `5g/5a` | AMF ra lệnh giải phóng ở s9 | gNB xin giải phóng trước s9 | Xem dòng cuối của Bảng 2 |
+| `4g/2a` trong trace dài | s9 là Detach Accept | Không có s9 | Giống trace `4g/2a` |
 | `5g/2a` trong trace dài | s8 là Deregistration Accept | Không có s8 | UE báo tắt máy, nên mạng không trả lời. Trace `5g/2a` riêng thì có s8 |
 
 Theo Bảng 3, không khác biệt nào làm mất message bắt buộc của họ procedure ở Bảng Z3-1 và Bảng Z3-6. Tôi không đổi SAD trong work package này. Thứ tự nào đúng với spec, và thứ tự nào chỉ là cách làm của Open5GS, thuộc việc soạn nội dung ở R1-16.
@@ -89,7 +102,19 @@ Mọi bảng kiểm được đọc hai lần, bằng hai bộ giải mã độc
 
 **Bảng 4 - Số frame và số PDU, giống nhau ở hai bộ giải mã**
 
-@COUNTS@
+| Trace | S1AP hoặc NGAP | GTPv2 | Diameter | PFCP | HTTP/2 |
+|---|---|---|---|---|---|
+| `lab/4g/1a` | 14; 14 | 6; 6 | 18; 18 | 70; 70 | - |
+| `lab/4g/2a` | 18; 18 | 10; 10 | 22; 22 | 88; 88 | - |
+| `lab/4g/4a` | 22; 22 | 12; 12 | 36; 36 | 156; 156 | - |
+| `lab/4g/5a` | 22; 22 | 10; 10 | 49; 49 | 217; 217 | - |
+| `long/4g/one-ue` | 35; 35 | 22; 22 | 56; 56 | 245; 245 | - |
+| `lab/5g/1a` | 11; 11 | - | - | 14; 14 | 412; 502 |
+| `lab/5g/1b` | 14; 14 | - | - | 27; 27 | 499; 621 |
+| `lab/5g/2a` | 17; 18 | - | - | 21; 21 | 476; 575 |
+| `lab/5g/4a` | 19; 20 | - | - | 31; 31 | 514; 643 |
+| `lab/5g/5a` | 24; 25 | - | - | 39; 39 | 532; 665 |
+| `long/5g/one-ue` | 36; 37 | - | - | 59; 59 | 619; 793 |
 
 Theo Bảng 4, không có trace nào lệch. Script thứ hai cũng so loại message, ID và hướng của từng dòng trong bảng kiểm, và mọi dòng đều khớp. Lệnh `make trace-check` so lại phiếu, mã băm và bảng kiểm với tshark; CI cũng chạy lệnh này.
 
