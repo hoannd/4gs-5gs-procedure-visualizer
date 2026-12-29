@@ -55,6 +55,8 @@ Table 2 lists the scenarios. Each trace starts before the core network does, so 
 | `3a` | Registers, pings, and goes idle | `lab/<4g\|5g>/3a/` |
 | `4a` | The same as `3a`, then a ping from the idle UE | `lab/<4g\|5g>/4a/` |
 | `5a` | The same as `3a`, then the periodic timer expires | `lab/<4g\|5g>/5a/` |
+| `nas-ciphered` | 1a, 3a, 4a and 2a, with EEA2 or NEA2 | `long/<4g\|5g>/nas-ciphered/` |
+| `sbi-tls` | 1a, 3a, 4a and 2a, with TLS on the SBI (5GS only) | `long/5g/sbi-tls/` |
 | `long` | 1a, 3a, 4a, 3a, 5a, 4a and 2a with one UE | `long/<4g\|5g>/one-ue/` |
 | `all` (default) | 1a, 3a, 4a and 2a, as a test of the lab | None |
 
@@ -94,5 +96,6 @@ Table 3 shows that both labs work, but the simulated 4G radio is about 50 times 
 - **The gNB has one change from the source.** UERANSIM has no inactivity timer, so the command `ue-release` starts variant 3a. Its cause is `user-inactivity` here, and `unspecified` in the original program. The tag of the image ends with `-psim1`.
 - **srsUE has one change from the source.** The original has no Tracking Area Update. The patch `images/srsran-4g/tracking-area-update.patch` adds it: when T3412 expires, and when the tracking area of the cell is not in the TAI list. The tag of the image ends with `-psim1`.
 - **The eNB releases an idle UE after 10 seconds**, or after 1 second of radio time in User-Mode Linux (`LAB_ENB_INACTIVITY_MS`).
+- **The scenario `sbi-tls` uses TLS for each SBI connection.** `5g/make_certificates.sh` makes a CA and the certificates for one run. Each server writes its secrets to a file, with the Open5GS option `sslkeylogfile`, and the script joins the files to `lab-5g-sbi-tls.keys`. The SMF does not use TLS 1.3, so the trace has TLS 1.2 and TLS 1.3.
 
-These settings match the simple mode of `IMP-PSIM-001`, table 26. To test the decryption of NAS, put EEA2 or NEA2 first in the lists.
+These settings match the simple mode of `IMP-PSIM-001`, table 26. The scenarios `nas-ciphered` and `sbi-tls` change them to test the decryption.
