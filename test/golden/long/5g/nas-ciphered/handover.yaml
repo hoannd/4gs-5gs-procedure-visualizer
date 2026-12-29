@@ -1,0 +1,40 @@
+# Handover sheet (IMP-PSIM-001, section 9.7). Made from the output of
+# lab/run_lab.sh: actions.txt, the SHA-256 file and lab/5g/.
+schema_version: 1
+variants: [5g/1a, 5g/1b, 5g/3a, 5g/4a, 5g/2a]
+source: lab
+captured_on: "2026-12-29"
+captured_by: Claude, with lab/cloud/run_uml.sh on a cloud machine
+files:
+  - name: lab-5g-nas-ciphered.pcapng
+    source_sha256: bbdc1017b80b301d594345a9b05695a66c3adc5e3226f57abe14433a1f77f1cc
+    point: core network of the lab
+    interface: br-lab5g
+    filter: "sctp or udp port 8805 or tcp port 7777 or udp port 2152"
+    started_before_nf: true
+software:
+  core: Open5GS 2.8.0
+  ran: "UERANSIM 3.4.0 (gNB), with one change of PSIM, see notes"
+  ue: UERANSIM 3.4.0 (UE)
+topology: topology.yaml
+ports: {sbi: 7777, nonstandard: []}
+nas_algorithms: {ciphering: NEA2, integrity: NIA2}
+keys: {nas: sim.yaml, tls: none}
+timers: {t3512_s: 540}
+# Times are UTC, from the same clock as the time of the packets. "ok" is the
+# moment when the script saw the result in a log, up to some seconds late.
+actions:
+  - {at: "2026-12-29T09:55:21.456Z", do: "Start the capture, then the core network and the gNB"}
+  - {at: "2026-12-29T09:56:17.722Z", do: "ok: the gNB is connected to the AMF"}
+  - {at: "2026-12-29T09:56:18.006Z", do: "Start the UE; it registers and sets up a PDU session (variants 1a and 1b)"}
+  - {at: "2026-12-29T09:56:30.079Z", do: "ok: the UE has an IP address"}
+  - {at: "2026-12-29T09:56:30.113Z", do: "Ping the data network from the UE, 4 packets"}
+  - {at: "2026-12-29T09:56:37.688Z", do: "Command ue-release at the gNB: it asks for the release of the UE context (variant 3a)"}
+  - {at: "2026-12-29T09:56:46.262Z", do: "ok: the UE is idle"}
+  - {at: "2026-12-29T09:56:46.286Z", do: "Ping from the idle UE, 4 packets; the UE sends a Service Request (variant 4a)"}
+  - {at: "2026-12-29T09:56:52.299Z", do: "Command \"deregister switch-off\" at the UE (variant 2a)"}
+  - {at: "2026-12-29T09:56:58.005Z", do: "ok: the core network got the request"}
+  - {at: "2026-12-29T09:57:01.108Z", do: "Stop the capture"}
+notes:
+  - The core network puts NEA2 first, so the NAS is ciphered after Security Mode Command. keys/sim.yaml has the key of the test SIM. The checklist names a ciphered message from a separate decipher run, because tshark cannot read it.
+  - The gNB of UERANSIM has no inactivity timer. A command starts 3a, and lab/images/ueransim/Dockerfile changes the cause of that command from "unspecified" to "user-inactivity".

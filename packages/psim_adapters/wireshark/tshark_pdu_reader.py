@@ -52,7 +52,7 @@ class TsharkPDUReader:
                 rows.write(f"{json.dumps(row)}\n")
             rows.seek(0)
             trees = (
-                read_trees(trace, unclear, self._profile)
+                read_trees(trace, unclear, profile=self._profile)
                 if unclear
                 else iter(())
             )

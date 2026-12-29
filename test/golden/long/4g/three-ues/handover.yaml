@@ -1,0 +1,49 @@
+# Handover sheet (IMP-PSIM-001, section 9.7). Made from the output of
+# lab/run_lab.sh: actions.txt, the SHA-256 file and lab/4g/.
+schema_version: 1
+variants: [4g/1a, 4g/1a, 4g/1a, 4g/3a, 4g/4a, 4g/2a]
+source: lab
+captured_on: "2026-12-29"
+captured_by: Claude, with lab/cloud/run_uml.sh on a cloud machine
+files:
+  - name: lab-4g-multi.pcapng
+    source_sha256: ff13437cb175a5e164f628cbcd87c61bc29016c29ae1ad5261a98e59120adc02
+    point: core network of the lab
+    interface: br-lab4g
+    filter: "sctp or udp port 2123 or udp port 8805 or port 3868 or udp port 2152"
+    started_before_nf: true
+software:
+  core: Open5GS 2.8.0
+  ran: "srsRAN 4G 26.10 (srsENB), with one change of PSIM, see notes"
+  ue: "srsRAN 4G 26.10 (srsUE), with one change of PSIM, see notes"
+topology: topology.yaml
+ports: {sbi: null, nonstandard: []}
+nas_algorithms: {ciphering: EEA0, integrity: EIA2}
+keys: {nas: none, tls: none}
+# The radio is about 50 times slower than real time, and the eNB and the UE count
+# radio time. Thus 1 s is about 50 s on the clock of the trace.
+timers: {enb_inactivity_s: 1, t3412_s: 540}
+# The IMSIs are test values. K and OPc are the same for the three UEs.
+subscribers:
+  - {name: UE 1, imsi: "001010000000001", ran: eNB 1}
+  - {name: UE 2, imsi: "001010000000002", ran: eNB 2}
+  - {name: UE 3, imsi: "001010000000003", ran: eNB 3}
+# Times are UTC, from the same clock as the time of the packets. "ok" is the
+# moment when the script saw the result in a log, up to some seconds late.
+actions:
+  - {at: "2026-12-29T10:32:35.531Z", do: "Start the capture, then the core network and the eNB"}
+  - {at: "2026-12-29T10:33:33.869Z", do: "ok: the eNB is connected to the MME"}
+  - {at: "2026-12-29T10:33:38.566Z", do: "Start UE 1, UE 2 and UE 3 at the same time (variant 1a)"}
+  - {at: "2026-12-29T10:35:42.577Z", do: "ok: UE 1 has an IP address, and its ping has an answer"}
+  - {at: "2026-12-29T10:35:49.820Z", do: "ok: UE 2 has an IP address, and its ping has an answer"}
+  - {at: "2026-12-29T10:35:57.633Z", do: "ok: UE 3 has an IP address, and its ping has an answer"}
+  - {at: "2026-12-29T10:36:00.960Z", do: "No more traffic of UE 2; its eNB starts S1 Release after the inactivity timer (variant 3a). UE 1 and UE 3 go on with a ping"}
+  - {at: "2026-12-29T10:37:38.531Z", do: "ok: UE 2 is idle"}
+  - {at: "2026-12-29T10:37:41.637Z", do: "Ping from the idle UE 2 (variant 4a)"}
+  - {at: "2026-12-29T10:38:18.909Z", do: "Stop UE 3; it sends a Detach Request with switch-off (variant 2a)"}
+  - {at: "2026-12-29T10:38:37.987Z", do: "ok: the core network got the request"}
+  - {at: "2026-12-29T10:38:48.092Z", do: "Stop the capture"}
+notes:
+  - srsUE has no Tracking Area Update. The patch lab/images/srsran-4g/tracking-area-update.patch adds it. No other procedure changes.
+  - The original srsENB drops a NAS message that comes just before the release of the UE. The same patch keeps the message.
+  - The order and the content of the messages are correct. Do not use the time between radio messages as an example of a real network.
