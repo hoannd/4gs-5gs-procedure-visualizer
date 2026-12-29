@@ -140,7 +140,11 @@ pythonpath = ["tools/ci", "tools/doctor", "tools/evidence", "tools/field-check",
 python_files = ["test_*.py", "it_*.py", "e2e_*.py", "bench_*.py"]
 addopts = ["-ra", "--import-mode=importlib"]
 strict = true
-filterwarnings = ["error"] # CORE-07: a warning is an error
+filterwarnings = [
+    "error", # CORE-07: a warning is an error
+    # The code of pycrate has old escapes. Python says so at the first import.
+    "ignore:.*is an invalid escape sequence:SyntaxWarning",
+]
 markers = [
     "integration: needs a real tool or service, runs in test-integration",
     "e2e: end-to-end test",
