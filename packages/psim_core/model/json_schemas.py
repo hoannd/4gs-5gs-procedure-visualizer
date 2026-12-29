@@ -48,6 +48,7 @@ from psim_core.model.scenario import (
 )
 from psim_core.model.signature import FailureSignatureFile, SignatureFile
 from psim_core.model.spec_entry import SpecEntry, SpecIndex
+from psim_core.model.spec_generation import ASN1Catalog, SpecDifferences
 from psim_core.model.spec_sources import SpecSources
 from psim_core.model.topology_map import TopologyMap
 
@@ -82,6 +83,10 @@ _GROUPS: Final[Mapping[str, Mapping[str, type[BaseModel]]]] = {
         "run_json": RunRecord,
         "correlation_json": CorrelationRun,
         "detection_json": DetectionRun,
+    },
+    "spec-generation-1": {
+        "asn1_yaml": ASN1Catalog,
+        "differences_yaml": SpecDifferences,
     },
     "content-files-1": {
         "lifelines_yaml": LifelinesFile,

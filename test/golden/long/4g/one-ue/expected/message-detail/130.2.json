@@ -1,0 +1,204 @@
+{
+ "schema_version": 1,
+ "key": "130.2",
+ "parent": "130.1",
+ "frame": {
+  "number": 130,
+  "ts": 1798539432091524083,
+  "len": 130,
+  "cap_len": 130,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "nas-eps",
+  "msg_type": "nas-eps.PDNConnectivityRequest",
+  "msg_name": "PDN Connectivity Request",
+  "interface": "NAS",
+  "src_node": "ue",
+  "dst_node": "MME",
+  "src": "10.40.0.20:57318",
+  "dst": "10.40.0.12:36412"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 130,
+   "bytes": "Xs+EOT4n7jJlaa5zCABFAgB0AApAAECEJYsKKAAUCigADN/mjjyQbQtiAAAAAAADAFNQottsAAEAAAAAABIADEA/AAAFAAgAAgABABoAFxYHQXEICRAQAAAAABAC8HAABQIB0BHRAEMABgAA8RAABwBkQAgAAPEQABmwEACGQAFAAA=="
+  },
+  {
+   "id": 1,
+   "name": "Bitstring tvb (4 bytes)",
+   "length": 4,
+   "bytes": "ABmwEA=="
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 97,
+  "length": 5
+ },
+ "carrier": [
+  {
+   "label": "Frame 130: Packet, 130 bytes on wire (1040 bits), 130 bytes captured (1040 bits) on interface br-lab4g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 130,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: ee:32:65:69:ae:73 (ee:32:65:69:ae:73), Dst: 5e:cf:84:39:3e:27 (5e:cf:84:39:3e:27)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.40.0.20, Dst: 10.40.0.12",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Stream Control Transmission Protocol, Src Port: 57318 (57318), Dst Port: 36412 (36412)",
+   "field": "sctp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 28,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "ESM message container contents: 0201d011d1",
+   "field": "nas-eps.emm.esm_msg_cont",
+   "kind": "field",
+   "source": 0,
+   "offset": 97,
+   "length": 5,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "0000 .... = EPS bearer identity: No EPS bearer identity assigned (0)",
+     "field": "nas-eps.bearer_id",
+     "kind": "field",
+     "source": 0,
+     "offset": 97,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": ".... 0010 = Protocol discriminator: EPS session management messages (0x2)",
+     "field": "gsm_a.L3_protocol_discriminator",
+     "kind": "field",
+     "source": 0,
+     "offset": 97,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Procedure transaction identity: 1",
+     "field": "nas-eps.esm.proc_trans_id",
+     "kind": "field",
+     "source": 0,
+     "offset": 98,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "NAS EPS session management messages: PDN connectivity request (0xd0)",
+     "field": "nas-eps.nas_msg_esm_type",
+     "kind": "field",
+     "source": 0,
+     "offset": 99,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "0001 .... = PDN type: IPv4 (1)",
+     "field": "nas-eps.esm_pdn_type",
+     "kind": "field",
+     "source": 0,
+     "offset": 100,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": ".... 0001 = Request type: Initial request (1)",
+     "field": "nas-eps.esm_request_type",
+     "kind": "field",
+     "source": 0,
+     "offset": 100,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "ESM information transfer flag",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 101,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "1101 .... = Element ID: 0xd-",
+       "field": "gsm_a.common.elem_id",
+       "kind": "field",
+       "source": 0,
+       "offset": 101,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 000. = Spare bit(s): 0x00",
+       "field": "nas-eps.spare_bits",
+       "kind": "field",
+       "source": 0,
+       "offset": 101,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ...1 = EIT (ESM information transfer): Security protected ESM information transfer required",
+       "field": "nas-eps.esm.eit",
+       "kind": "field",
+       "source": 0,
+       "offset": 101,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,81 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: ngap.PDUSessionResourceSetupRequest
+protocol: ngap
+name: PDU SESSION RESOURCE SETUP REQUEST
+release: Rel-19
+direction: AMF to NG-RAN node
+source: {doc: TS 38.413, version: 19.4.0, clause: 9.2.1.1, kind: asn1, file: asn1/38413-j40.asn}
+ies:
+  - {id: AMF-UE-NGAP-ID, name: AMF UE NGAP ID, presence: M, type: AMF-UE-NGAP-ID, ref: 9.3.3.1, attrs: {ie_id: 10, criticality: reject}}
+  - {id: RAN-UE-NGAP-ID, name: RAN UE NGAP ID, presence: M, type: RAN-UE-NGAP-ID, ref: 9.3.3.2, attrs: {ie_id: 85, criticality: reject}}
+  - {id: RANPagingPriority, name: RAN Paging Priority, presence: O, type: RANPagingPriority, ref: 9.3.3.15, attrs: {ie_id: 83, criticality: ignore}}
+  - {id: NAS-PDU, name: NAS-PDU, presence: O, type: NAS-PDU, ref: 9.3.3.4, attrs: {ie_id: 38, criticality: reject}}
+  - id: PDUSessionResourceSetupListSUReq
+    name: PDUSessionResourceSetupListSUReq
+    presence: M
+    type: PDUSessionResourceSetupListSUReq
+    attrs: {ie_id: 74, criticality: reject}
+    children:
+      - id: PDUSessionResourceSetupItemSUReq
+        name: PDUSessionResourceSetupItemSUReq
+        presence: M
+        type: PDUSessionResourceSetupItemSUReq
+        children:
+          - {id: pDUSessionID, name: PDU Session ID, presence: M, type: PDUSessionID, ref: 9.3.1.50}
+          - {id: pDUSessionNAS-PDU, name: pDUSessionNAS-PDU, presence: O, type: NAS-PDU, ref: 9.3.3.4}
+          - id: s-NSSAI
+            name: S-NSSAI
+            presence: M
+            type: S-NSSAI
+            ref: 9.3.1.24
+            children:
+              - {id: sST, name: sST, presence: M, type: SST}
+              - {id: sD, name: sD, presence: O, type: SD}
+          - id: pDUSessionResourceSetupRequestTransfer
+            name: PDU Session Resource Setup Request Transfer
+            presence: M
+            type: OCTET STRING
+            ref: 9.3.4.1
+            attrs: {contains: PDUSessionResourceSetupRequestTransfer}
+            children:
+              - {id: protocolIEs, name: protocolIEs, presence: M, type: ProtocolIE-Container}
+          - id: iE-Extensions
+            name: iE-Extensions
+            presence: O
+            type: ProtocolExtensionContainer
+            children:
+              - {id: PduSessionExpectedUEActivityBehaviour, name: PduSessionExpectedUEActivityBehaviour, presence: O, type: ExpectedUEActivityBehaviour, ref: 9.3.1.94, attrs: {ie_id: 281, criticality: ignore}}
+  - id: UEAggregateMaximumBitRate
+    name: UE Aggregate Maximum Bit Rate
+    presence: O
+    type: UEAggregateMaximumBitRate
+    ref: 9.3.1.58
+    attrs: {ie_id: 110, criticality: ignore}
+    children:
+      - {id: uEAggregateMaximumBitRateDL, name: uEAggregateMaximumBitRateDL, presence: M, type: BitRate, ref: 9.3.1.4}
+      - {id: uEAggregateMaximumBitRateUL, name: uEAggregateMaximumBitRateUL, presence: M, type: BitRate, ref: 9.3.1.4}
+  - id: UESliceMaximumBitRateList
+    name: UE Slice Maximum Bit Rate List
+    presence: O
+    type: UESliceMaximumBitRateList
+    ref: 9.3.1.231
+    attrs: {ie_id: 335, criticality: ignore}
+    children:
+      - id: UESliceMaximumBitRateItem
+        name: UESliceMaximumBitRateItem
+        presence: M
+        type: UESliceMaximumBitRateItem
+        children:
+          - id: s-NSSAI
+            name: S-NSSAI
+            presence: M
+            type: S-NSSAI
+            ref: 9.3.1.24
+            children:
+              - {id: sST, name: sST, presence: M, type: SST}
+              - {id: sD, name: sD, presence: O, type: SD}
+          - {id: uESliceMaximumBitRateDL, name: uESliceMaximumBitRateDL, presence: M, type: BitRate, ref: 9.3.1.4}
+          - {id: uESliceMaximumBitRateUL, name: uESliceMaximumBitRateUL, presence: M, type: BitRate, ref: 9.3.1.4}
+generated: {tool_rev: asn1-1 pycrate-0.8.1, at: '2026-12-29T00:00:00Z', reviewed: false}

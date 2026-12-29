@@ -1,0 +1,52 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: lte-rrc.Paging
+protocol: lte-rrc
+name: Paging
+release: Rel-19
+direction: E-UTRAN to UE
+source: {doc: TS 36.331, version: 19.5.0, clause: 6.2.2, kind: asn1, file: asn1/36331-j50.asn}
+ies:
+  - id: pagingRecordList
+    name: pagingRecordList
+    presence: O
+    type: PagingRecordList
+    children:
+      - id: PagingRecord
+        name: PagingRecord
+        presence: M
+        type: PagingRecord
+        children:
+          - id: ue-Identity
+            name: ue-Identity
+            presence: M
+            type: PagingUE-Identity
+            children:
+              - {id: s-TMSI, name: s-TMSI, presence: C, type: S-TMSI, ref: 6.3.6, condition: CHOICE in PagingUE-Identity}
+              - {id: imsi, name: imsi, presence: C, type: IMSI, condition: CHOICE in PagingUE-Identity}
+              - {id: ng-5G-S-TMSI-r15, name: ng-5G-S-TMSI-r15, presence: C, type: NG-5G-S-TMSI-r15, condition: CHOICE in PagingUE-Identity}
+              - {id: fullI-RNTI-r15, name: fullI-RNTI-r15, presence: C, type: I-RNTI-r15, condition: CHOICE in PagingUE-Identity}
+          - {id: cn-Domain, name: cn-Domain, presence: M, type: ENUMERATED}
+  - {id: systemInfoModification, name: systemInfoModification, presence: O, type: ENUMERATED}
+  - {id: etws-Indication, name: etws-Indication, presence: O, type: ENUMERATED}
+  - id: nonCriticalExtension
+    name: nonCriticalExtension
+    presence: O
+    type: Paging-v890-IEs
+    children:
+      - {id: lateNonCriticalExtension, name: lateNonCriticalExtension, presence: O, type: OCTET STRING}
+      - id: nonCriticalExtension
+        name: nonCriticalExtension
+        presence: O
+        type: Paging-v920-IEs
+        children:
+          - {id: cmas-Indication-r9, name: cmas-Indication-r9, presence: O, type: ENUMERATED}
+          - id: nonCriticalExtension
+            name: nonCriticalExtension
+            presence: O
+            type: Paging-v1130-IEs
+            children:
+              - {id: eab-ParamModification-r11, name: eab-ParamModification-r11, presence: O, type: ENUMERATED}
+              - {id: nonCriticalExtension, name: nonCriticalExtension, presence: O, type: Paging-v1310-IEs}
+generated: {tool_rev: asn1-1 pycrate-0.8.1, at: '2026-12-29T00:00:00Z', reviewed: false}

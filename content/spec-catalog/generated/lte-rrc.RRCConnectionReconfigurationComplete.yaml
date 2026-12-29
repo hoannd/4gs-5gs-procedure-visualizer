@@ -1,0 +1,30 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: lte-rrc.RRCConnectionReconfigurationComplete
+protocol: lte-rrc
+name: RRCConnectionReconfigurationComplete
+release: Rel-19
+direction: UE to E-UTRAN
+source: {doc: TS 36.331, version: 19.5.0, clause: 6.2.2, kind: asn1, file: asn1/36331-j50.asn}
+ies:
+  - {id: rrc-TransactionIdentifier, name: rrc-TransactionIdentifier, presence: M, type: RRC-TransactionIdentifier, ref: 6.3.6}
+  - id: criticalExtensions
+    name: criticalExtensions
+    presence: M
+    type: CHOICE
+    children:
+      - id: rrcConnectionReconfigurationComplete-r8
+        name: rrcConnectionReconfigurationComplete-r8
+        presence: C
+        type: RRCConnectionReconfigurationComplete-r8-IEs
+        condition: CHOICE in criticalExtensions
+        children:
+          - id: nonCriticalExtension
+            name: nonCriticalExtension
+            presence: O
+            type: RRCConnectionReconfigurationComplete-v8a0-IEs
+            children:
+              - {id: lateNonCriticalExtension, name: lateNonCriticalExtension, presence: O, type: OCTET STRING}
+              - {id: nonCriticalExtension, name: nonCriticalExtension, presence: O, type: RRCConnectionReconfigurationComplete-v1020-IEs}
+generated: {tool_rev: asn1-1 pycrate-0.8.1, at: '2026-12-29T00:00:00Z', reviewed: false}

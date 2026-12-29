@@ -37,6 +37,9 @@ ids:
     role_from: diameter.Subscription-Id-Type
     roles: {"0": msisdn, "1": imsi}
   diameter_session_id: diameter.Session-Id
+  # The AVP itself has only bytes. This field has the form of the other
+  # protocols, and S5 compares text.
+  ue_ip: diameter.Framed-IP-Address.IPv4
 txn: [diameter.hopbyhopid, diameter.endtoendid]
 cause:
   fields: [diameter.Result-Code, diameter.Experimental-Result-Code]

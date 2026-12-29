@@ -29,7 +29,9 @@ from psim_core.model.signature import SignatureFile
 
 _ADAPTER_DIRECTORY: Final = "adapters"
 # These have a revision of their own, or no effect on S4 (table B5-8).
-_OTHER_DIRECTORIES: Final = frozenset({"correlation", "wireshark-profile"})
+_OTHER_DIRECTORIES: Final = frozenset(
+    {"correlation", "topology", "wireshark-profile"}
+)
 _LINK_RULES_DIRECTORY: Final = f"{_ADAPTER_DIRECTORY}/correlation"
 _SIGNATURE_DIRECTORY: Final = "signatures"
 _FAILURES_SUFFIX: Final = ".failures.yaml"

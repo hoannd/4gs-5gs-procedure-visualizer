@@ -36,6 +36,10 @@ from psim_core.model.dissection_rules import (
 )
 from psim_core.model.frame_lists import FRAME_LISTS_FILE, FrameLists
 from psim_core.model.link_rules import LinkRules
+from psim_core.model.node_type_rules import (
+    NODE_TYPE_RULES_FILE,
+    NodeTypeRules,
+)
 from psim_core.model.probe_rules import PROBE_RULES_FILE, ProbeRules
 from psim_core.model.protocol_adapter import ProtocolAdapter
 from psim_core.model.scenario import MessageStep, ScenarioVariant, Step
@@ -46,9 +50,11 @@ from psim_core.model.signature import (
     SimpleSignature,
 )
 from psim_core.model.spec_entry import SpecEntry
+from psim_core.model.spec_generation import ASN1Catalog, SpecDifferences
 from psim_core.model.spec_sources import SpecSources
 
 _PACK: Final = "scenario-packs/core"
+_GENERATED: Final = "spec-catalog/generated"
 
 # The first pattern that fits decides which contract the file has.
 _CONTRACTS: Final[tuple[tuple[str, type[BaseModel]], ...]] = (
@@ -65,10 +71,14 @@ _CONTRACTS: Final[tuple[tuple[str, type[BaseModel]], ...]] = (
     (PROBE_RULES_FILE, ProbeRules),
     (DISSECTION_RULES_FILE, DissectionRules),
     (FRAME_LISTS_FILE, FrameLists),
+    (NODE_TYPE_RULES_FILE, NodeTypeRules),
     ("adapters/correlation/*.yaml", LinkRules),
     ("adapters/*.yaml", ProtocolAdapter),
     ("spec-catalog/sources.yaml", SpecSources),
     ("spec-catalog/entries/*.yaml", SpecEntry),
+    (f"{_GENERATED}/*.yaml", SpecEntry),
+    ("spec-catalog/generators/asn1.yaml", ASN1Catalog),
+    ("spec-catalog/differences/*.yaml", SpecDifferences),
 )
 
 
@@ -168,9 +178,24 @@ class ContentSet:
         return {file.model.variant: file for file in files}
 
     def map_spec_entries(self) -> dict[str, SpecEntry]:
-        """Return the Spec Entry of each key."""
+        """Return the Spec Entry of each key.
+
+        An entry that a person wrote comes before the generated one.
+        """
+        written, generated = self.split_spec_entries()
+        return {
+            file.model.spec_key: file.model for file in (*generated, *written)
+        }
+
+    def split_spec_entries(
+        self,
+    ) -> tuple[list[ContentFile[SpecEntry]], list[ContentFile[SpecEntry]]]:
+        """Return the entries that a person wrote, and the generated ones."""
         files = self.list_files(SpecEntry)
-        return {file.model.spec_key: file.model for file in files}
+        generated = [
+            file for file in files if file.path.full_match(f"{_GENERATED}/*")
+        ]
+        return [file for file in files if file not in generated], generated
 
     def map_signatures(
         self,

@@ -1,0 +1,90 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: ngap.UEContextResumeResponse
+protocol: ngap
+name: UE CONTEXT RESUME RESPONSE
+release: Rel-19
+direction: AMF to NG-RAN node
+source: {doc: TS 38.413, version: 19.4.0, clause: 9.2.2.20, kind: asn1, file: asn1/38413-j40.asn}
+ies:
+  - {id: AMF-UE-NGAP-ID, name: AMF UE NGAP ID, presence: M, type: AMF-UE-NGAP-ID, ref: 9.3.3.1, attrs: {ie_id: 10, criticality: ignore}}
+  - {id: RAN-UE-NGAP-ID, name: RAN UE NGAP ID, presence: M, type: RAN-UE-NGAP-ID, ref: 9.3.3.2, attrs: {ie_id: 85, criticality: ignore}}
+  - id: PDUSessionResourceResumeListRESRes
+    name: PDUSessionResourceResumeListRESRes
+    presence: O
+    type: PDUSessionResourceResumeListRESRes
+    attrs: {ie_id: 233, criticality: reject}
+    children:
+      - id: PDUSessionResourceResumeItemRESRes
+        name: PDUSessionResourceResumeItemRESRes
+        presence: M
+        type: PDUSessionResourceResumeItemRESRes
+        children:
+          - {id: pDUSessionID, name: PDU Session ID, presence: M, type: PDUSessionID, ref: 9.3.1.50}
+          - id: uEContextResumeResponseTransfer
+            name: UE Context Resume Response Transfer
+            presence: M
+            type: OCTET STRING
+            ref: 9.3.4.25
+            attrs: {contains: UEContextResumeResponseTransfer}
+            children:
+              - {id: qosFlowFailedToResumeList, name: qosFlowFailedToResumeList, presence: O, type: QosFlowListWithCause, ref: 9.3.1.13}
+  - id: PDUSessionResourceFailedToResumeListRESRes
+    name: PDUSessionResourceFailedToResumeListRESRes
+    presence: O
+    type: PDUSessionResourceFailedToResumeListRESRes
+    attrs: {ie_id: 230, criticality: reject}
+    children:
+      - id: PDUSessionResourceFailedToResumeItemRESRes
+        name: PDUSessionResourceFailedToResumeItemRESRes
+        presence: M
+        type: PDUSessionResourceFailedToResumeItemRESRes
+        children:
+          - {id: pDUSessionID, name: PDU Session ID, presence: M, type: PDUSessionID, ref: 9.3.1.50}
+          - id: cause
+            name: Cause
+            presence: M
+            type: Cause
+            ref: 9.3.1.2
+            children:
+              - {id: radioNetwork, name: radioNetwork, presence: C, type: CauseRadioNetwork, condition: CHOICE in Cause}
+              - {id: transport, name: transport, presence: C, type: CauseTransport, condition: CHOICE in Cause}
+              - {id: nas, name: nas, presence: C, type: CauseNas, condition: CHOICE in Cause}
+              - {id: protocol, name: protocol, presence: C, type: CauseProtocol, condition: CHOICE in Cause}
+              - {id: misc, name: misc, presence: C, type: CauseMisc, condition: CHOICE in Cause}
+  - id: SecurityContext
+    name: Security Context
+    presence: O
+    type: SecurityContext
+    ref: 9.3.1.88
+    attrs: {ie_id: 93, criticality: reject}
+    children:
+      - {id: nextHopChainingCount, name: nextHopChainingCount, presence: M, type: NextHopChainingCount}
+      - {id: nextHopNH, name: nextHopNH, presence: M, type: SecurityKey, ref: 9.3.1.87}
+  - {id: Suspend-Response-Indication, name: Suspend Response Indication, presence: O, type: Suspend-Response-Indication, ref: 9.3.1.159, attrs: {ie_id: 236, criticality: ignore}}
+  - {id: Extended-ConnectedTime, name: Extended Connected Time, presence: O, type: Extended-ConnectedTime, ref: 9.3.3.31, attrs: {ie_id: 206, criticality: ignore}}
+  - id: CriticalityDiagnostics
+    name: Criticality Diagnostics
+    presence: O
+    type: CriticalityDiagnostics
+    ref: 9.3.1.3
+    attrs: {ie_id: 19, criticality: ignore}
+    children:
+      - {id: procedureCode, name: procedureCode, presence: O, type: ProcedureCode}
+      - {id: triggeringMessage, name: triggeringMessage, presence: O, type: TriggeringMessage}
+      - {id: procedureCriticality, name: procedureCriticality, presence: O, type: Criticality}
+      - id: iEsCriticalityDiagnostics
+        name: iEsCriticalityDiagnostics
+        presence: O
+        type: CriticalityDiagnostics-IE-List
+        children:
+          - id: CriticalityDiagnostics-IE-Item
+            name: CriticalityDiagnostics-IE-Item
+            presence: M
+            type: CriticalityDiagnostics-IE-Item
+            children:
+              - {id: iECriticality, name: iECriticality, presence: M, type: Criticality}
+              - {id: iE-ID, name: iE-ID, presence: M, type: ProtocolIE-ID}
+              - {id: typeOfError, name: typeOfError, presence: M, type: TypeOfError}
+generated: {tool_rev: asn1-1 pycrate-0.8.1, at: '2026-12-29T00:00:00Z', reviewed: false}

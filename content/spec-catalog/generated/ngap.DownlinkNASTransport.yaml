@@ -1,0 +1,194 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: ngap.DownlinkNASTransport
+protocol: ngap
+name: DOWNLINK NAS TRANSPORT
+release: Rel-19
+direction: AMF to NG-RAN node
+source: {doc: TS 38.413, version: 19.4.0, clause: 9.2.5.2, kind: asn1, file: asn1/38413-j40.asn}
+ies:
+  - {id: AMF-UE-NGAP-ID, name: AMF UE NGAP ID, presence: M, type: AMF-UE-NGAP-ID, ref: 9.3.3.1, attrs: {ie_id: 10, criticality: reject}}
+  - {id: RAN-UE-NGAP-ID, name: RAN UE NGAP ID, presence: M, type: RAN-UE-NGAP-ID, ref: 9.3.3.2, attrs: {ie_id: 85, criticality: reject}}
+  - {id: OldAMF, name: OldAMF, presence: O, type: AMFName, ref: 9.3.3.21, attrs: {ie_id: 48, criticality: reject}}
+  - {id: RANPagingPriority, name: RAN Paging Priority, presence: O, type: RANPagingPriority, ref: 9.3.3.15, attrs: {ie_id: 83, criticality: ignore}}
+  - {id: NAS-PDU, name: NAS-PDU, presence: M, type: NAS-PDU, ref: 9.3.3.4, attrs: {ie_id: 38, criticality: reject}}
+  - id: MobilityRestrictionList
+    name: Mobility Restriction List
+    presence: O
+    type: MobilityRestrictionList
+    ref: 9.3.1.85
+    attrs: {ie_id: 36, criticality: ignore}
+    children:
+      - {id: servingPLMN, name: servingPLMN, presence: M, type: PLMNIdentity, ref: 9.3.3.5}
+      - {id: equivalentPLMNs, name: equivalentPLMNs, presence: O, type: EquivalentPLMNs}
+      - id: rATRestrictions
+        name: rATRestrictions
+        presence: O
+        type: RATRestrictions
+        children:
+          - id: RATRestrictions-Item
+            name: RATRestrictions-Item
+            presence: M
+            type: RATRestrictions-Item
+            children:
+              - {id: pLMNIdentity, name: PLMN Identity, presence: M, type: PLMNIdentity, ref: 9.3.3.5}
+              - {id: rATRestrictionInformation, name: rATRestrictionInformation, presence: M, type: RATRestrictionInformation}
+              - {id: iE-Extensions, name: iE-Extensions, presence: O, type: ProtocolExtensionContainer}
+      - id: forbiddenAreaInformation
+        name: forbiddenAreaInformation
+        presence: O
+        type: ForbiddenAreaInformation
+        children:
+          - id: ForbiddenAreaInformation-Item
+            name: ForbiddenAreaInformation-Item
+            presence: M
+            type: ForbiddenAreaInformation-Item
+            children:
+              - {id: pLMNIdentity, name: PLMN Identity, presence: M, type: PLMNIdentity, ref: 9.3.3.5}
+              - {id: forbiddenTACs, name: forbiddenTACs, presence: M, type: ForbiddenTACs}
+      - id: serviceAreaInformation
+        name: serviceAreaInformation
+        presence: O
+        type: ServiceAreaInformation
+        children:
+          - id: ServiceAreaInformation-Item
+            name: ServiceAreaInformation-Item
+            presence: M
+            type: ServiceAreaInformation-Item
+            children:
+              - {id: pLMNIdentity, name: PLMN Identity, presence: M, type: PLMNIdentity, ref: 9.3.3.5}
+              - {id: allowedTACs, name: allowedTACs, presence: O, type: AllowedTACs}
+              - {id: notAllowedTACs, name: notAllowedTACs, presence: O, type: NotAllowedTACs}
+      - id: iE-Extensions
+        name: iE-Extensions
+        presence: O
+        type: ProtocolExtensionContainer
+        children:
+          - {id: LastEUTRAN-PLMNIdentity, name: LastEUTRAN-PLMNIdentity, presence: O, type: PLMNIdentity, ref: 9.3.3.5, attrs: {ie_id: 150, criticality: ignore}}
+          - {id: CNTypeRestrictionsForServing, name: CNTypeRestrictionsForServing, presence: O, type: CNTypeRestrictionsForServing, attrs: {ie_id: 161, criticality: ignore}}
+          - id: CNTypeRestrictionsForEquivalent
+            name: CNTypeRestrictionsForEquivalent
+            presence: O
+            type: CNTypeRestrictionsForEquivalent
+            attrs: {ie_id: 160, criticality: ignore}
+            children:
+              - {id: CNTypeRestrictionsForEquivalentItem, name: CNTypeRestrictionsForEquivalentItem, presence: M, type: CNTypeRestrictionsForEquivalentItem}
+          - id: NPN-MobilityInformation
+            name: NPN Mobility Information
+            presence: O
+            type: NPN-MobilityInformation
+            ref: 9.3.1.184
+            attrs: {ie_id: 261, criticality: reject}
+            children:
+              - {id: sNPN-MobilityInformation, name: sNPN-MobilityInformation, presence: C, type: SNPN-MobilityInformation, condition: CHOICE in NPN-MobilityInformation}
+              - {id: pNI-NPN-MobilityInformation, name: pNI-NPN-MobilityInformation, presence: C, type: PNI-NPN-MobilityInformation, condition: CHOICE in NPN-MobilityInformation}
+  - {id: IndexToRFSP, name: IndexToRFSP, presence: O, type: IndexToRFSP, attrs: {ie_id: 31, criticality: ignore}}
+  - id: UEAggregateMaximumBitRate
+    name: UE Aggregate Maximum Bit Rate
+    presence: O
+    type: UEAggregateMaximumBitRate
+    ref: 9.3.1.58
+    attrs: {ie_id: 110, criticality: ignore}
+    children:
+      - {id: uEAggregateMaximumBitRateDL, name: uEAggregateMaximumBitRateDL, presence: M, type: BitRate, ref: 9.3.1.4}
+      - {id: uEAggregateMaximumBitRateUL, name: uEAggregateMaximumBitRateUL, presence: M, type: BitRate, ref: 9.3.1.4}
+  - id: AllowedNSSAI
+    name: Allowed NSSAI
+    presence: O
+    type: AllowedNSSAI
+    ref: 9.3.1.31
+    attrs: {ie_id: 0, criticality: reject}
+    children:
+      - id: AllowedNSSAI-Item
+        name: AllowedNSSAI-Item
+        presence: M
+        type: AllowedNSSAI-Item
+        children:
+          - id: s-NSSAI
+            name: S-NSSAI
+            presence: M
+            type: S-NSSAI
+            ref: 9.3.1.24
+            children:
+              - {id: sST, name: sST, presence: M, type: SST}
+              - {id: sD, name: sD, presence: O, type: SD}
+  - {id: SRVCCOperationPossible, name: SRVCC Operation Possible, presence: O, type: SRVCCOperationPossible, ref: 9.3.1.128, attrs: {ie_id: 177, criticality: ignore}}
+  - {id: Enhanced-CoverageRestriction, name: Enhanced Coverage Restriction, presence: O, type: Enhanced-CoverageRestriction, ref: 9.3.1.140, attrs: {ie_id: 205, criticality: ignore}}
+  - {id: Extended-ConnectedTime, name: Extended Connected Time, presence: O, type: Extended-ConnectedTime, ref: 9.3.3.31, attrs: {ie_id: 206, criticality: ignore}}
+  - id: UE-DifferentiationInfo
+    name: UE-DifferentiationInfo
+    presence: O
+    type: UE-DifferentiationInfo
+    attrs: {ie_id: 209, criticality: ignore}
+    children:
+      - {id: periodicCommunicationIndicator, name: periodicCommunicationIndicator, presence: O, type: ENUMERATED}
+      - {id: periodicTime, name: periodicTime, presence: O, type: INTEGER}
+      - id: scheduledCommunicationTime
+        name: scheduledCommunicationTime
+        presence: O
+        type: ScheduledCommunicationTime
+        children:
+          - {id: dayofWeek, name: dayofWeek, presence: O, type: BIT STRING}
+          - {id: timeofDayStart, name: timeofDayStart, presence: O, type: INTEGER}
+          - {id: timeofDayEnd, name: timeofDayEnd, presence: O, type: INTEGER}
+      - {id: stationaryIndication, name: stationaryIndication, presence: O, type: ENUMERATED}
+      - {id: trafficProfile, name: trafficProfile, presence: O, type: ENUMERATED}
+      - {id: batteryIndication, name: batteryIndication, presence: O, type: ENUMERATED}
+  - {id: CEmodeBrestricted, name: CE-mode-B Restricted, presence: O, type: CEmodeBrestricted, ref: 9.3.1.155, attrs: {ie_id: 222, criticality: ignore}}
+  - {id: UERadioCapability, name: UE Radio Capability, presence: O, type: UERadioCapability, ref: 9.3.1.74, attrs: {ie_id: 117, criticality: ignore}}
+  - {id: UECapabilityInfoRequest, name: UE Capability Info Request, presence: O, type: UECapabilityInfoRequest, ref: 9.3.1.192, attrs: {ie_id: 228, criticality: ignore}}
+  - {id: EndIndication, name: End Indication, presence: O, type: EndIndication, ref: 9.3.3.32, attrs: {ie_id: 226, criticality: ignore}}
+  - {id: UERadioCapabilityID, name: UE Radio Capability ID, presence: O, type: UERadioCapabilityID, ref: 9.3.1.142, attrs: {ie_id: 264, criticality: reject}}
+  - id: TargetNSSAIInformation
+    name: Target NSSAI Information
+    presence: O
+    type: TargetNSSAIInformation
+    ref: 9.3.1.229
+    attrs: {ie_id: 334, criticality: ignore}
+    children:
+      - id: targetNSSAI
+        name: Target NSSAI
+        presence: M
+        type: TargetNSSAI
+        ref: 9.3.1.230
+        children:
+          - id: TargetNSSAI-Item
+            name: TargetNSSAI-Item
+            presence: M
+            type: TargetNSSAI-Item
+            children:
+              - {id: s-NSSAI, name: S-NSSAI, presence: M, type: S-NSSAI, ref: 9.3.1.24}
+      - {id: indexToRFSP, name: indexToRFSP, presence: M, type: IndexToRFSP}
+  - {id: MaskedIMEISV, name: Masked IMEISV, presence: O, type: MaskedIMEISV, ref: 9.3.1.54, attrs: {ie_id: 34, criticality: ignore}}
+  - id: Partially-Allowed-NSSAI
+    name: Partially Allowed NSSAI
+    presence: O
+    type: Partially-Allowed-NSSAI
+    ref: 9.3.1.261
+    attrs: {ie_id: 414, criticality: ignore}
+    children:
+      - id: PartiallyAllowedNSSAI-Item
+        name: PartiallyAllowedNSSAI-Item
+        presence: M
+        type: PartiallyAllowedNSSAI-Item
+        children:
+          - id: s-NSSAI
+            name: S-NSSAI
+            presence: M
+            type: S-NSSAI
+            ref: 9.3.1.24
+            children:
+              - {id: sST, name: sST, presence: M, type: SST}
+              - {id: sD, name: sD, presence: O, type: SD}
+  - {id: MobileIAB-Authorized, name: Mobile IAB Authorized, presence: O, type: MobileIAB-Authorized, ref: 9.3.1.259, attrs: {ie_id: 400, criticality: ignore}}
+  - id: ExtendedOldAMF
+    name: ExtendedOldAMF
+    presence: O
+    type: Extended-AMFName
+    ref: 9.3.3.51
+    attrs: {ie_id: 443, criticality: ignore}
+    children:
+      - {id: aMFNameVisibleString, name: aMFNameVisibleString, presence: O, type: AMFNameVisibleString}
+      - {id: aMFNameUTF8String, name: aMFNameUTF8String, presence: O, type: AMFNameUTF8String}
+generated: {tool_rev: asn1-1 pycrate-0.8.1, at: '2026-12-29T00:00:00Z', reviewed: false}
