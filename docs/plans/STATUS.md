@@ -100,7 +100,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-14a Trạng thái duyệt của pack (`PSIM-127`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-14b Một tài khoản Reviewer, quyền raw, gỡ pack (`PSIM-128`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-15a Bổ sung kho spec (`PSIM-129`) | Xong | `docs/PSIM-129-extend-spec-sources` | #178 | 2026-12-29 16:05 | 2026-12-29 19:18 | 1 | 0 |
-| R1-15b Bộ sinh spec cho ASN.1 (`PSIM-130`) | Xong | `feat/PSIM-130-generate-asn1-spec` | #195 | 2026-12-29 19:35 | — | 1 | 0 |
+| R1-15b Bộ sinh spec cho ASN.1 (`PSIM-130`) | Xong | `feat/PSIM-130-generate-asn1-spec` | #195 | 2026-12-29 19:35 | 2026-12-30 01:16 | 1 | 0 |
 | R1-15c Bộ sinh spec cho OpenAPI (`PSIM-131`) | Xong | `feat/PSIM-131-generate-openapi-spec` | #198 | 2026-12-29 19:47 | — | 1 | 0 |
 | R1-15d Bộ đọc bảng NAS (`PSIM-132`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-15e Bộ đọc bảng GTPv2-C, PFCP và Diameter (`PSIM-133`) | Chưa bắt đầu | — | — | — | — | — | — |
