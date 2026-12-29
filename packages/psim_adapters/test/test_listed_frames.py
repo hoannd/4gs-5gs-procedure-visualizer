@@ -126,7 +126,13 @@ def _read(row: Row) -> tuple[RawPDU, ...]:
 def test_given_lists_when_fields_listed_then_helpers_too() -> None:
     fields = set(list_fields(RULES, REQUEST, LISTS))
 
-    assert {FIRST_COUNT, "text.unknown", "inner", "outer"} <= fields
+    assert {
+        FIRST_COUNT,
+        "count(text.line#4)",
+        "text.unknown",
+        "inner",
+        "outer",
+    } <= fields
 
 
 def test_given_head_and_body_when_read_then_each_has_its_values() -> None:
@@ -179,6 +185,25 @@ def test_given_two_bodies_when_read_then_divided_at_count() -> None:
         None,
         ("/b",),
         None,
+    ]
+
+
+def test_given_three_bodies_when_read_then_each_count_is_used() -> None:
+    row = {
+        **MESSAGE,
+        "frame.protocols": ("eth:ip:batch:text:text:text",),
+        "batch.type": ("0", "0", "0"),
+        "batch.id": ("5", "7", "9"),
+        "batch.end": ("True", "True", "True"),
+        "batch.path": (),
+        FIRST_COUNT: ("2",),
+        "count(text.line#2)": ("0",),
+    }
+
+    assert [p.fields.get("text.line") for p in _read(row)] == [
+        ("x", "y"),
+        None,
+        ("z",),
     ]
 
 

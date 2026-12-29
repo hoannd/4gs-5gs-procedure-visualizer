@@ -92,7 +92,7 @@ def test_given_unclear_frame_when_read_then_only_its_transports(
         (3, 0),
         (3, 1),
     ]
-    assert calls == [({2, 3}, options)]
+    assert calls == [({2, 3}, ["-C", "psim", *options])]
 
 
 def test_given_lost_tree_when_read_then_error(

@@ -175,7 +175,7 @@ def test_given_lab_trace_when_both_passes_run_then_same_pdus(
     messages = _read_messages(trace, frames)
     from_trees = []
     places = []
-    for number, layers in read_trees(trace, frames, FILES):
+    for number, layers in read_trees(trace, frames, profile=FILES):
         for pdu in split_frame(layers, RULES):
             from_trees.append(build_raw_pdu(number, pdu, request))
             places.append((pdu.root.offset, pdu.root.length))
@@ -189,7 +189,9 @@ def test_given_lab_trace_when_both_passes_run_then_same_pdus(
     assert [(m.pdu.offset, m.pdu.length) for m in messages] == places
 
 
-@pytest.mark.parametrize("name", ["lab/5g/3a", "lab/5g/5a", "long/5g/one-ue"])
+@pytest.mark.parametrize(
+    "name", ["lab/5g/3a", "lab/5g/5a", "long/5g/nas-ciphered", "long/5g/one-ue"]
+)
 def test_given_fields_of_adapters_when_read_then_http2_needs_no_tree(
     name: str,
 ) -> None:

@@ -1,13 +1,11 @@
 """Catalog in PostgreSQL (SAD B5-7)."""
 
-from collections.abc import Iterator, Sequence
-from contextlib import contextmanager
+from collections.abc import Sequence
+from contextlib import AbstractContextManager
 from datetime import datetime
-from typing import Final
 
 from sqlalchemy import Connection, Engine, select, update
 from sqlalchemy.dialects.postgresql import insert
-from sqlalchemy.exc import DBAPIError
 
 from psim_adapters.postgres import tables
 from psim_adapters.postgres.catalog_rows import (
@@ -31,6 +29,7 @@ from psim_adapters.postgres.catalog_rows import (
     sort_instances,
     store_binding,
 )
+from psim_adapters.postgres.database import begin_transaction
 from psim_core.model import (
     Binding,
     ContentRevision,
@@ -44,18 +43,10 @@ from psim_core.model import (
     UEContext,
 )
 from psim_core.model.catalog import CatalogedPack
-from psim_core.model.errors import (
-    ConflictError,
-    NotFoundError,
-    TemporaryError,
-)
+from psim_core.model.errors import NotFoundError
 from psim_core.model.identifiers import parse_message_key, parse_run_counter
 from psim_core.model.jobs import JobError, JobId, JobOutcome
 from psim_core.model.vocabulary import PackStatus, TraceStatus
-
-# Classes of SQLSTATE that a new try can solve: connection, transaction
-# rollback, resources and operator intervention.
-_TEMPORARY_CLASSES: Final = frozenset({"08", "40", "53", "57"})
 
 
 class PostgresCatalogEntriesAdapter:
@@ -393,17 +384,5 @@ class PostgresCatalogEntriesAdapter:
             else JobError(code=row["error_code"], detail=row["error_detail"]),
         )
 
-    @contextmanager
-    def _begin(self) -> Iterator[Connection]:
-        try:
-            with self._engine.begin() as connection:
-                yield connection
-        except DBAPIError as err:
-            state = getattr(err.orig, "sqlstate", None)
-            # No state means that no server answered.
-            if state is None or state[:2] in _TEMPORARY_CLASSES:
-                raise TemporaryError("the database does not answer") from None
-            # The text of the driver can hold subscriber data.
-            raise ConflictError(
-                f"the database refused the data, SQLSTATE {state}"
-            ) from None
+    def _begin(self) -> AbstractContextManager[Connection]:
+        return begin_transaction(self._engine)

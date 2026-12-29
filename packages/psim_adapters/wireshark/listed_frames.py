@@ -20,8 +20,9 @@ from psim_core.model.frame_lists import (
 from psim_core.model.vocabulary import DecodeQuality
 
 NUMBER_FIELD: Final = "frame.number"
-# tshark counts the values in the first body, so the rest is the second one.
-_BODIES_MAX: Final = 2
+# tshark counts the values in each body but the last one, which has the rest.
+# Each more body costs one more field. Frames of the lab have three bodies.
+_BODIES_MAX: Final = 5
 
 # The fields of one PDU.
 type _Values = dict[str, tuple[str, ...]]
@@ -39,7 +40,11 @@ def list_helper_fields(
         return ()
     return (
         *frame_lists.list_fields(),
-        *(_build_body_count(lists.body) for lists in frame_lists.protocols),
+        *(
+            _build_body_count(lists.body, number)
+            for lists in frame_lists.protocols
+            for number in range(1, _BODIES_MAX)
+        ),
         *(protocol.name for protocol in rules.protocols),
     )
 
@@ -116,9 +121,12 @@ def read_listed_frame(  # noqa: PLR0913 - all that is known of a frame
     )
 
 
-def _build_body_count(body: ListedBody) -> str:
-    """Return an expression that tshark takes in the place of a field."""
-    return f"count({body.field}#1)"
+def _build_body_count(body: ListedBody, number: int) -> str:
+    """Return an expression that tshark takes in the place of a field.
+
+    The number after `#` is that of the layer, among those of its protocol.
+    """
+    return f"count({body.field}#{number})"
 
 
 def _divide_fields(
@@ -192,12 +200,18 @@ def _add_bodies(
         return True
     # Each PDU that can have a body must have one, and nothing else.
     bodies = layers[layers.index(body.layer) :]
-    if len(ends) != _BODIES_MAX or list(bodies) != [body.layer] * _BODIES_MAX:
+    if not 1 < len(ends) <= _BODIES_MAX or list(bodies) != [body.layer] * len(
+        ends
+    ):
         return False
-    first = int(row[_build_body_count(body)][0])
-    for sub, part in zip(ends, (values[:first], values[first:]), strict=True):
-        if part:
-            pdus[sub][body.field] = part
+    start = 0
+    for number, sub in enumerate(ends, start=1):
+        stop = len(values)
+        if number < len(ends):
+            stop = start + int(row[_build_body_count(body, number)][0])
+        if start < stop:
+            pdus[sub][body.field] = values[start:stop]
+        start = stop
     return True
 
 

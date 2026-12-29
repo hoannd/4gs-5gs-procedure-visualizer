@@ -14,9 +14,12 @@ from psim_adapters.input_files import read_decoding_rules
 from psim_adapters.test.capture_files import (
     TCP,
     build_ipv4,
+    build_ipv6,
     build_pcap,
     build_tcp,
     build_udp,
+    split_ipv4,
+    split_ipv6,
 )
 from psim_adapters.test.worker.golden_traces import (
     ROOT,
@@ -48,6 +51,8 @@ pytestmark = pytest.mark.integration
 DROP = RULES.user_plane.drop
 MESSAGE_FIELDS = read_decoding_rules(ROOT / "content").list_udp_numbers()
 GTP_PORT = 2152
+GTP_CONTROL_PORT = 2123
+USER_DATA = b"PRIVATE-DATA-OF-A-USER--"
 G_PDU = 255
 END_MARKER = 254
 
@@ -124,6 +129,42 @@ def test_given_end_marker_when_merged_then_kept(tmp_path: Path) -> None:
     path.write_bytes(build_pcap([_build_gtp(G_PDU, user_packet), marker]))
 
     assert [frame.data for frame in _merge(path)[0]] == [marker]
+
+
+@pytest.mark.parametrize("version", [4, 6])
+@pytest.mark.parametrize("lost", [None, 0, 1, 3])
+def test_given_user_packet_in_fragments_when_merged_then_no_byte_is_left(
+    version: int, lost: int | None, tmp_path: Path
+) -> None:
+    user_packet = build_ipv4(
+        "10.0.0.1", "10.0.0.2", build_udp(1, 2, USER_DATA * 20)
+    )
+    head = bytes([0x30, G_PDU]) + len(user_packet).to_bytes(2) + bytes(4)
+    echo = bytes([0x40, 1, 0, 204, 0, 0, 9, 0, 3, 0, 196, 0]) + bytes(196)
+    parts = []
+    for number, (port, data) in enumerate(
+        ((GTP_PORT, head + user_packet), (GTP_CONTROL_PORT, echo))
+    ):
+        payload = build_udp(port, port, data)
+        if version == 4:
+            packet = build_ipv4(
+                "192.0.2.1", "192.0.2.2", payload, identification=number
+            )
+            parts.append(split_ipv4(packet, 120))
+        else:
+            packet = build_ipv6("2001:db8::1", "2001:db8::2", payload)
+            parts.append(split_ipv6(packet, 120, number))
+    user, signalling = parts
+    if lost is not None:
+        del user[lost]
+    path = tmp_path / "fragments.pcap"
+    # The fragments of the user come in both orders.
+    path.write_bytes(build_pcap([*user[::-1], *signalling, *user]))
+
+    frames = [frame.data for frame in _merge(path)[0]]
+
+    assert len(signalling) > 1
+    assert frames == signalling
 
 
 def test_given_cut_packets_when_merged_then_both_lengths(

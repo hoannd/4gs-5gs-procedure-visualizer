@@ -47,8 +47,8 @@ _SUMMARY_LAYER: Final = "geninfo"
 def read_trees(
     trace: Path,
     frames: Collection[int],
-    profile: Mapping[str, bytes],
-    options: Sequence[str] = (),
+    profile: Mapping[str, bytes] | None = None,
+    options: Sequence[str] = ("-C", PROFILE_NAME),
 ) -> Iterator[tuple[int, tuple[DissectionNode, ...]]]:
     """Return the number and the layers of each wanted frame, in order.
 
@@ -57,14 +57,14 @@ def read_trees(
 
     Args:
         trace: The file to read.
-        frames: The numbers of the wanted frames.
-        profile: Files of the profile `psim`.
+        frames: Numbers of the wanted frames.
+        profile: Files of the profile `psim`, for the option `-C psim`.
         options: More options of tshark.
 
     Raises:
         ToolError: tshark failed, or its answer is not complete.
     """
-    options = ["-C", PROFILE_NAME, "-T", "pdml", *options]
+    options = [*options, "-T", "pdml"]
     ranges = list_frame_ranges(frames)
     if len(ranges) <= _FILTER_RANGES_MAX:
         options += ["-Y", build_frame_filter(ranges)]

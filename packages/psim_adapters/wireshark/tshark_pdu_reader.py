@@ -71,7 +71,10 @@ class TsharkPDUReader:
                     trace,
                     unclear,
                     self._profile,
-                    [f"--disable-protocol={name}" for name in unused],
+                    [
+                        *options,
+                        *(f"--disable-protocol={name}" for name in unused),
+                    ],
                 )
                 if unclear
                 else iter(())

@@ -16,7 +16,7 @@
 
 S4 đọc trace bằng `tshark -T fields`. Khi một frame có nhiều PDU, S4 gọi tshark lần hai để lấy cây PDML. Cây rất lớn, nên lượt hai chiếm hơn chín phần mười thời gian của S4. Phần lớn frame phải đọc lần hai là HTTP/2, vì HEADERS và DATA của một request thường nằm chung một frame. TST-PSIM-004 gọi chỗ chậm này là M-1.
 
-R1-09b tách các frame HTTP/2 từ danh sách field. SAD chưa nêu cách làm, nên tài liệu này ghi năm điểm phải chọn. Cách tìm ra: tôi đọc mã nguồn dissector HTTP/2 của Wireshark 4.6.11, thử từng field trên bản đó, rồi so kết quả mới với cây PDML trên 13 trace trong Git.
+R1-09b tách các frame HTTP/2 từ danh sách field. SAD chưa nêu cách làm, nên tài liệu này ghi năm điểm phải chọn. Cách tìm ra: tôi đọc mã nguồn dissector HTTP/2 của Wireshark 4.6.11, thử từng field trên bản đó, rồi so kết quả mới với cây PDML trên 21 trace trong Git.
 
 Hình 1 vẽ đường đi của một frame. Cách đọc: đi từ trên xuống; mã H là điểm ở Bảng 1.
 
@@ -45,7 +45,7 @@ Bảng 1 nêu năm điểm. Cách đọc: cột "Mã đang làm" là đề xuấ
 | Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
 | H-1 | Mục C.4.5: frame nhiều PDU cần lượt cấu trúc | Luật chia nêu mỗi field thuộc loại frame HTTP/2 nào. Số giá trị phải bằng số frame loại đó. Field không bắt buộc, như `location`, được gán theo danh sách tên header | Dễ |
-| H-2 | Không nêu phần thân thuộc PDU nào | Phần thân thuộc frame HTTP/2 có END_STREAM. Khi có hai phần thân, tshark đếm số giá trị của phần thân thứ nhất. Từ ba phần thân trở lên thì đọc cây | Dễ |
+| H-2 | Không nêu phần thân thuộc PDU nào | Phần thân thuộc frame HTTP/2 có END_STREAM. Khi có từ hai đến năm phần thân, tshark đếm số giá trị của từng phần thân. Nhiều hơn năm thì đọc cây | Dễ |
 | H-3 | Bảng B5-8: `adapter_rev` gồm các file adapter | Luật chia nằm ở file riêng, `content/adapters/frame-lists.yaml`, và **không** vào `adapter_rev`. Luật chỉ đổi tốc độ, không đổi kết quả | Dễ, nhưng `manifest_id` của mọi trace đổi theo |
 | H-4 | Mục C.4.5 không nêu riêng NAS đã mã hoá | NAS 5GS có header "đã mã hoá" và chỉ có một PDU thì không đọc cây. Phần sau header vốn bị bỏ, theo ADR-PSIM-002 | Dễ |
 | H-5 | Lượt cấu trúc đọc cả trace | Lượt hai tắt SCTP, TCP hoặc UDP khi không frame nào cần đọc cây dùng tầng đó. Bộ lọc số frame được chia nhóm 50, dùng cho tối đa 5 000 dải | Dễ |
@@ -87,13 +87,13 @@ Bảng 4 nêu bằng chứng rằng kết quả không đổi. Cách đọc: c�
 
 | Phép so | Phạm vi | Khác nhau |
 |---|---|---|
-| Từng PDU với cây PDML | Mọi frame có PDU và không đọc cây, của 13 trace trong Git | 0, sau khi bỏ dấu hai chấm của TEID |
+| Từng PDU với cây PDML | Mọi frame có PDU và không đọc cây, của 21 trace trong Git | 0, sau khi bỏ dấu hai chấm của TEID |
 | Message Index mới với cũ | 44 319 message của file 20 MB | 0 |
 | `make test-golden` | 26 phép thử, không đổi `expected/` | 0 |
 
 Theo Bảng 4, có một khác biệt về cách viết. Cây PDML ghi TEID là `00:00:01:d8`, còn danh sách field ghi `000001d8`. Message Index bỏ dấu hai chấm từ trước, nên hai cách cho cùng một giá trị.
 
-Trong 13 trace đó, không còn frame HTTP/2 nào phải đọc cây.
+Trong 21 trace đó, không còn frame HTTP/2 nào phải đọc cây.
 
 ## 5. Hệ quả
 

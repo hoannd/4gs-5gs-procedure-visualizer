@@ -168,3 +168,35 @@ class Role(StrEnum):
     TRACE_CUSTODIAN = "trace_custodian"
     REVIEWER = "reviewer"
     ADMIN = "admin"
+
+
+class ActorMethod(StrEnum):
+    """How PSIM knows who did something (table G1-6)."""
+
+    OIDC = "oidc"
+    MCP_TOKEN = "mcp_token"  # noqa: S105 - a name, not a secret
+    CLI = "cli"
+    SERVICE = "service"
+
+
+class AuditResult(StrEnum):
+    """How an operation in the audit log ended (table G1-6)."""
+
+    OK = "ok"
+    DENIED = "denied"
+    ERROR = "error"
+
+
+class AuditObjectKind(StrEnum):
+    """What an audit event is about (tables E5-6 and G1-6)."""
+
+    TRACE = "trace"
+    UPLOAD = "upload"
+    JOB = "job"
+    KEY = "key"
+    MANIFEST = "manifest"
+    INSTANCE = "instance"
+    BINDING_SET = "binding_set"
+    PACK = "pack"
+    TOKEN = "token"  # noqa: S105 - a name, not a secret
+    SYSTEM = "system"
