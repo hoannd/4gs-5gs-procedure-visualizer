@@ -9,7 +9,7 @@
 | Work package | R1-03a (`PSIM-86`) |
 | Prepared By | Author Agent (Claude) |
 | Approver | Platform Architect (Hoan), duyệt cả năm điểm ngày 2026-12-29 |
-| Bản vá của SAD | Chưa có; gom chung với bản vá của nhóm R1-03 |
+| Bản vá của SAD | SAD-PSIM-001 bản 1.20, gom chung cho đợt 1 của R1; văn bản ở Bảng 4 |
 | Nguồn | SAD-PSIM-001 bản 1.18, mục G.1.2; IMP-PSIM-001 bản 1.4, Bảng 42 |
 
 ## 1. Bối cảnh
@@ -85,6 +85,18 @@ Hàm đã có, nhưng chưa use case nào gọi nó, vì API chưa biết ngư�
 - **R1-03c:** đọc vai từ token, lưu danh sách người của trace, và gọi `authorize` trong các use case. Cho tới khi đó, API vẫn chỉ nhận trace `lab`.
 - **R1-14b:** chỉ một tài khoản Reviewer, công tắc `PSIM_FOUR_EYES`, và lý do bắt buộc khi chọn `raw`.
 
-## 6. Hệ quả
+## 6. Văn bản cần vá trong SAD
 
-Mục G.1.2 của SAD cần nhận P-2, P-3 và P-5, còn mục B.4 cần nhận P-1. Theo luật của R1, bản vá SAD được gom theo nhóm việc, nên bốn điểm này đi cùng bản vá của R1-03.
+Các bản vá SAD của đợt 1 đi chung trong bản 1.20, nên pull request này không sửa SAD. Bảng 4 ghi đủ văn bản để người làm bản 1.20 chép vào. Cách đọc: cột "Chỗ" chỉ mục và câu hiện có trong bản 1.18; cột "Văn bản mới" là câu cần thêm hoặc thay.
+
+**Bảng 4 - Văn bản cần vá trong SAD**
+
+| Mã | Chỗ | Cách đổi | Văn bản mới |
+|---|---|---|---|
+| P-1 | B.4.2, ngay sau đoạn "Mười port ở cột "Chung" được nhiều context dùng" | Thêm một đoạn | Hàm chính sách về quyền cũng được mọi context dùng. Vì vậy nó nằm ở `psim_core/model/access.py`, không nằm trong context Access và Audit. Context đó vẫn giữ key và audit log. Lý do nằm ở ADR-PSIM-017, điểm P-1. |
+| P-2 | G.1.2, luật "Danh sách của trace" | Thêm vào cuối luật | "Trace của mình" ở Bảng G1-4 là trace có tên người đó trong danh sách Trace Custodian, kể cả trace `lab`. Người khác thấy trace `lab`, nhưng không tải file gốc về, không gán key, và không mở pack `raw` của nó. |
+| P-3 | G.1.2, đoạn "Nơi kiểm quyền", trước câu "Mọi lần từ chối đều sinh một audit event" | Thêm hai câu | Khi một trace `real` không có người gọi trong danh sách, câu trả lời giống hệt trace không tồn tại, với mã 404 theo Bảng B7-7. Mọi lần từ chối khác dùng mã 403. |
+| P-4 | G.1.2, đoạn sau Bảng G1-4, sau câu "audit ghi vai nào đã được dùng cho từng thao tác" | Thêm một câu | Khi nhiều vai cùng cho phép, audit ghi vai đứng trước theo thứ tự cột của Bảng G1-4. |
+| P-5 | G.1.2, luật "Danh sách của trace", sau phần của P-2 | Thêm hai câu | Mọi thao tác trên một trace đòi người gọi thấy được trace đó, kể cả khi ô của Bảng G1-4 chỉ ghi "Có". Vì vậy Reviewer phải có tên trong danh sách của một trace `real` mới duyệt được pack của nó. |
+
+Theo Bảng 4, bản vá chạm hai part: B04 và G01. Không bảng nào của SAD đổi, nên phép thử đọc Bảng G1-4 vẫn đạt sau khi vá.
