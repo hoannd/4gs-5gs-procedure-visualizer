@@ -3,17 +3,18 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-024 |
-| Version | 0.2 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-29 |
 | Work package | R1-05a (`PSIM-93`), mục 1 đến 6; R1-05b (`PSIM-94`), mục 7 |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan): đã duyệt N-1 đến N-6 ngày 2026-12-29; chưa duyệt N-7 đến N-9 |
+| Approver | Platform Architect (Hoan): duyệt cả chín điểm ngày 2026-12-29 |
+| Bản vá của SAD | Bản vá chung của đợt 1, dự kiến là SAD-PSIM-001 bản 1.20; văn bản ở Mục 8 |
 | Nguồn | SAD-PSIM-001 bản 1.18, mục C.2.2; IMP-PSIM-001 bản 1.4, Bảng 43 |
 
 ## 1. Bối cảnh
 
-Một procedure đi qua nhiều giao diện, và mỗi giao diện có thể được bắt trên một máy riêng. Đồng hồ của hai máy hiếm khi trùng nhau. Nếu S1 gộp file mà không chỉnh, một response có thể đứng trước request của nó. Mục C.2.2 của SAD nêu cách làm chung: tìm các gói có ở cả hai điểm, rồi lấy trung vị của các hiệu thời gian. Tài liệu này ghi sáu điểm mà mục đó để ngỏ, để Owner duyệt.
+Một procedure đi qua nhiều giao diện, và mỗi giao diện có thể được bắt trên một máy riêng. Đồng hồ của hai máy hiếm khi trùng nhau. Nếu S1 gộp file mà không chỉnh, một response có thể đứng trước request của nó. Mục C.2.2 của SAD nêu cách làm chung: tìm các gói có ở cả hai điểm, rồi lấy trung vị của các hiệu thời gian. Tài liệu này ghi sáu điểm mà mục đó để ngỏ. Owner đã duyệt cả sáu điểm ngày 2026-12-29.
 
 Cách tìm ra: tôi viết mã theo chữ của SAD, chạy trên trace tổng hợp lệch 750 ms và trên hai trace lab 3a, và ghi lại mỗi chỗ phải chọn. Hình 1 vẽ các bước. Cách đọc: đi từ trên xuống; mã N là điểm ở Bảng 1.
 
@@ -34,9 +35,9 @@ flowchart TD
 
 Theo Hình 1, thứ tự các bước giữ đúng Hình C2-1 của SAD: ước lượng, chỉnh, lọc, rồi gộp. Mục 2 nêu từng điểm.
 
-## 2. Đề xuất
+## 2. Quyết định
 
-Bảng 1 nêu sáu điểm. Cách đọc: cột "SAD nói" là chữ hiện có; cột "Mã đang làm" là đề xuất; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu sáu điểm. Cách đọc: cột "SAD nói" là chữ hiện có; cột "Mã đang làm" là quyết định; cột cuối cho biết đổi về sau có dễ không.
 
 **Bảng 1 - Sáu điểm đã duyệt ngày 2026-12-29**
 
@@ -96,13 +97,13 @@ Không giới hạn nào làm mất gói hay đổi nội dung gói. Chúng ch�
 
 ## 6. Hệ quả
 
-Khi được duyệt, bản vá SAD chung của đợt 1 (dự kiến là 1.20) nhận các thay đổi ở Mục 8. R1-05 không mở pull request SAD riêng. Tóm lại, S1 nay gộp được nhiều điểm bắt với đồng hồ khác nhau. Mục 7 nêu phần còn lại của R1-05.
+Bản vá SAD chung của đợt 1 (dự kiến là 1.20) nhận các thay đổi ở Mục 8. R1-05 không mở pull request SAD riêng. Tóm lại, S1 nay gộp được nhiều điểm bắt với đồng hồ khác nhau. Mục 7 nêu phần còn lại của R1-05.
 
 ## 7. Bổ sung của R1-05b: mảnh IP và ngữ cảnh NAS
 
-R1-05b sửa ba giới hạn mà ADR-PSIM-007 để lại ở Bảng 4 của nó. Giới hạn đầu chạm tới dữ liệu cá nhân, nên phải sửa trước khi nhận trace thật. Bảng 4 nêu ba điểm cần duyệt. Cách đọc như Bảng 1.
+R1-05b sửa ba giới hạn mà ADR-PSIM-007 để lại ở Bảng 4 của nó. Giới hạn đầu chạm tới dữ liệu cá nhân, nên phải sửa trước khi nhận trace thật. Bảng 4 nêu ba điểm. Owner đã duyệt cả ba ngày 2026-12-29. Cách đọc như Bảng 1.
 
-**Bảng 4 - Ba điểm của R1-05b chờ duyệt**
+**Bảng 4 - Ba điểm của R1-05b, đã duyệt ngày 2026-12-29**
 
 | Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
@@ -141,7 +142,7 @@ Theo Bảng 5, phép kiểm của R1-05b đạt. Còn hai giới hạn. Khi mộ
 
 ## 8. Văn bản cần đổi trong SAD
 
-Mục này dành cho người viết bản vá SAD. Nó nêu đúng chỗ và đúng chữ, để không phải suy ra từ Bảng 1 và Bảng 4. Tôi đã đối chiếu các đoạn gốc với SAD bản 1.18. Nếu bản vá xuất phát từ bản mới hơn, hãy tìm theo tên đoạn. Bảng 6 liệt kê các chỗ. Cách đọc: cột "Điểm" cho biết điểm nào phải được duyệt trước khi sửa chỗ đó.
+Mục này dành cho người viết bản vá SAD. Nó nêu đúng chỗ và đúng chữ, để không phải suy ra từ Bảng 1 và Bảng 4. Tôi đã đối chiếu các đoạn gốc với SAD bản 1.18. Nếu bản vá xuất phát từ bản mới hơn, hãy tìm theo tên đoạn. Bảng 6 liệt kê các chỗ. Cách đọc: cột "Điểm" cho biết quyết định mà chỗ đó ghi lại.
 
 **Bảng 6 - Các chỗ của SAD cần sửa**
 
