@@ -76,10 +76,10 @@ Mục này cho biết mã nhanh hơn bao nhiêu, và có đúng không. Bảng 3
 
 | Trace | Trước | Sau | Riêng tshark, lượt 1 |
 |---|---|---|---|
-| 20 MB, 100 883 frame | 77 giây | 15 đến 27 giây | 7 đến 10 giây |
-| 200 MB, 1 004 999 frame | 987 giây, máy của R0 | 176 và 194 giây | 90 và 99 giây; máy của R0: 58 giây |
+| 20 MB, 100 883 frame | 77 giây | 16 giây | 7 đến 10 giây |
+| 200 MB, 1 004 999 frame | 987 giây, máy của R0 | 172 giây | 90 và 99 giây; máy của R0: 58 giây |
 
-Theo Bảng 3, mức 180 giây đạt ở một trong hai lần đo của mã cuối cùng. Tốc độ của máy cloud dao động nhiều: riêng tshark, với cùng một lệnh, chậm hơn máy của R0 khoảng 1,6 lần. So với tshark chạy một mình, S4 giảm từ 17 lần còn khoảng 2 lần. Số đo ở R1-09e trên máy cố định sẽ chắc chắn hơn.
+Theo Bảng 3, mã cuối cùng đạt mức 180 giây, nhưng sát ngưỡng. Tốc độ của máy cloud dao động nhiều: hai lần đo của bản ngay trước đó, khác rất ít về mã, cho 176 và 194 giây; file 20 MB cho 19 đến 27 giây. Riêng tshark, với cùng một lệnh, chậm hơn máy của R0 khoảng 1,6 lần. So với tshark chạy một mình, S4 giảm từ 17 lần còn khoảng 2 lần. Số đo ở R1-09e trên máy cố định sẽ chắc chắn hơn.
 
 Bảng 4 nêu bằng chứng rằng kết quả không đổi. Cách đọc: cột cuối là số chỗ khác nhau.
 

@@ -77,7 +77,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-08e Các trường còn thiếu của Message Record (`PSIM-104`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-08f Adapter của X2AP và XnAP (`PSIM-105`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-09a Sửa M-2: bỏ bộ lọc dài (`PSIM-106`) | Xong | `perf/PSIM-106-drop-long-frame-filter` | #186 | 2026-12-29 16:29 | 2026-12-29 20:50 | 1 | 0 |
-| R1-09b Sửa M-1: tách HTTP/2 không đọc PDML (`PSIM-107`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-09b Sửa M-1: tách HTTP/2 không đọc PDML (`PSIM-107`) | Xong | `perf/PSIM-107-split-http2-from-fields` | #209 | 2026-12-30 01:04 | — | 1 | 0 |
 | R1-09c Sửa M-3: hai làn và chia làn TCP (`PSIM-108`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-09d Sửa M-4: file tạm và giới hạn bộ nhớ (`PSIM-109`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-09e Đo QR-02 trên file 1 GB (`PSIM-110`) | Chưa bắt đầu | — | — | — | — | — | — |
