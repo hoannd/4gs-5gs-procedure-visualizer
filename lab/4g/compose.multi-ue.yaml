@@ -1,0 +1,80 @@
+# Second file for the lab 4G with three UEs, for the scenario "multi":
+#   docker compose -f compose.yaml -f compose.multi-ue.yaml up -d
+# The simulated radio joins one srsENB with one srsUE, so each UE has its own
+# eNB. All of them use the same core network.
+services:
+  enb2:
+    image: psim-lab/srsran-4g:26.10-psim1
+    tty: true
+    stdin_open: true
+    command:
+      - srsenb
+      - /etc/lab/enb.conf
+      - --enb.enb_id=0x19C
+      - --enb.gtp_bind_addr=10.40.0.21
+      - --enb.s1c_bind_addr=10.40.0.21
+      - --rf.device_args=fail_on_disconnect=true,tx_port=tcp://10.40.2.24:2000,rx_port=tcp://10.40.2.25:2001,id=enb,base_srate=1.92e6
+      - --expert.rrc_inactivity_timer=${LAB_ENB_INACTIVITY_MS:-10000}
+    volumes: ["${LAB_CONFIG:-./config}:/etc/lab:ro"]
+    depends_on: [mme]
+    networks:
+      core: {ipv4_address: 10.40.0.21}
+      radio: {ipv4_address: 10.40.2.24}
+
+  ue2:
+    image: psim-lab/srsran-4g:26.10-psim1
+    profiles: [ue]
+    tty: true
+    stdin_open: true
+    command:
+      - srsue
+      - /etc/lab/ue.conf
+      - --usim.imsi=001010000000002
+      - --usim.imei=353490069873329
+      - --rf.device_args=tx_port=tcp://10.40.2.25:2001,rx_port=tcp://10.40.2.24:2000,id=ue,base_srate=1.92e6
+    volumes: ["${LAB_CONFIG:-./config}:/etc/lab:ro"]
+    cap_add: [NET_ADMIN]
+    devices: [/dev/net/tun]
+    stop_grace_period: 20s
+    sysctls:
+      net.ipv6.conf.all.disable_ipv6: 1
+      net.ipv6.conf.default.disable_ipv6: 1
+    networks: {radio: {ipv4_address: 10.40.2.25}}
+
+  enb3:
+    image: psim-lab/srsran-4g:26.10-psim1
+    tty: true
+    stdin_open: true
+    command:
+      - srsenb
+      - /etc/lab/enb.conf
+      - --enb.enb_id=0x19D
+      - --enb.gtp_bind_addr=10.40.0.22
+      - --enb.s1c_bind_addr=10.40.0.22
+      - --rf.device_args=fail_on_disconnect=true,tx_port=tcp://10.40.2.26:2000,rx_port=tcp://10.40.2.27:2001,id=enb,base_srate=1.92e6
+      - --expert.rrc_inactivity_timer=${LAB_ENB_INACTIVITY_MS:-10000}
+    volumes: ["${LAB_CONFIG:-./config}:/etc/lab:ro"]
+    depends_on: [mme]
+    networks:
+      core: {ipv4_address: 10.40.0.22}
+      radio: {ipv4_address: 10.40.2.26}
+
+  ue3:
+    image: psim-lab/srsran-4g:26.10-psim1
+    profiles: [ue]
+    tty: true
+    stdin_open: true
+    command:
+      - srsue
+      - /etc/lab/ue.conf
+      - --usim.imsi=001010000000003
+      - --usim.imei=3534900698733210
+      - --rf.device_args=tx_port=tcp://10.40.2.27:2001,rx_port=tcp://10.40.2.26:2000,id=ue,base_srate=1.92e6
+    volumes: ["${LAB_CONFIG:-./config}:/etc/lab:ro"]
+    cap_add: [NET_ADMIN]
+    devices: [/dev/net/tun]
+    stop_grace_period: 20s
+    sysctls:
+      net.ipv6.conf.all.disable_ipv6: 1
+      net.ipv6.conf.default.disable_ipv6: 1
+    networks: {radio: {ipv4_address: 10.40.2.27}}

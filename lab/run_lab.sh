@@ -10,6 +10,8 @@
 #   all (default): 1a, 3a, 4a and 2a, as a test of the lab.
 #   6a, 8a, 9a (4g only): the lab has two eNBs, and the UE moves to the second.
 #   long: one UE that does 1a, 3a, 4a, 3a, 5a, 4a and 2a.
+#   multi: three UEs at the same time. UE 2 goes idle and comes back, and UE 3
+#   leaves, while the others have traffic.
 # The output directory gets the trace lab-<4g|5g>-<scenario>.pcapng, the logs,
 # the configuration, and actions.txt with the time of each action.
 # LAB_PERIODIC_S: T3412 or T3512 in seconds, for 5a and long. An even number.
@@ -24,7 +26,7 @@ usage() {
 gen=$1
 scenario=${LAB_SCENARIO:-all}
 case "$gen/$scenario" in
-  ?g/1a | ?g/2a | ?g/3a | ?g/4a | ?g/5a | ?g/all | ?g/long | 5g/1b | 4g/[689]a) ;;
+  ?g/1a | ?g/2a | ?g/3a | ?g/4a | ?g/5a | ?g/all | ?g/long | ?g/multi | 5g/1b | 4g/[689]a) ;;
   *)
     echo "run_lab.sh: no scenario $scenario for $gen" >&2
     usage
@@ -44,6 +46,13 @@ if [[ $scenario == [689]a ]]; then
   files+=(-f "$here/$gen/compose.two-enb.yaml")
   other_enbs=1
 fi
+if [[ $scenario == multi ]]; then
+  export LAB_UES=3
+  if [[ $gen == 4g ]]; then
+    files+=(-f "$here/4g/compose.multi-ue.yaml")
+    other_enbs=2
+  fi
+fi
 compose=(docker compose "${files[@]}" --profile ue)
 supi=imsi-001010000000001
 
@@ -51,6 +60,8 @@ if [[ $gen == 4g ]]; then
   dn=10.40.1.100 tun=tun_srsue
   ran_ready='mme:eNB-S1 accepted' idle_log='mme:Number of eNB-UEs is now 0'
   detach_log='mme:Detach request'
+  # With three UEs: one of them goes idle.
+  other_idle_log='mme:Number of eNB-UEs is now 2'
   # Two contexts during the handover, then one.
   release_log='mme:Number of eNB-UEs is now 1'
   periodic_log='mme:Tracking area update request' timer_file=mme.yaml
@@ -190,6 +201,70 @@ move_idle() {
   wait_for 240 "UE idle again" has_log "$idle_log" "$releases"
 }
 
+# The functions for several UEs. Each one takes the number of the UE, 1 to 3.
+# On 4G, each UE has a container. On 5GS, one container has all UEs.
+
+ue_service() { if [[ $gen == 5g || $1 == 1 ]]; then echo ue; else echo "ue$1"; fi; }
+
+# The interface to ping from. On 5GS it is the address in the PDU session.
+ue_source() {
+  if [[ $gen == 4g ]]; then
+    echo "$tun"
+  else
+    "${compose[@]}" exec -T ue nr-cli "imsi-00101000000000$1" --exec ps-list \
+      | grep -oE '10\.46\.[0-9]+\.[0-9]+' | head -n 1
+  fi
+}
+one_ue_ping() {
+  local ue=$1 source
+  shift
+  source="$(ue_source "$ue")"
+  [[ -n $source ]] || return 1
+  "${compose[@]}" exec -T "$(ue_service "$ue")" ping -I "$source" -W 5 "$@" "$dn"
+}
+one_ue_is_up() { one_ue_ping "$1" -c 1; }
+is_idle() {
+  [[ "$("${compose[@]}" exec -T ue nr-cli "imsi-00101000000000$1" \
+    --exec status)" == *CM-IDLE* ]]
+}
+
+run_three_ues() {
+  local ue before pings=()
+  note "1a: start UE 1, UE 2 and UE 3 together"
+  if [[ $gen == 4g ]]; then "${compose[@]}" up -d ue ue2 ue3; else "${compose[@]}" up -d ue; fi
+  for ue in 1 2 3; do
+    wait_for 600 "UE $ue has an IP address and gets a ping" one_ue_is_up "$ue"
+    if ((ue != 2)); then
+      one_ue_ping "$ue" -i 2 > "$LAB_OUT/ping_ue$ue.txt" 2>&1 &
+      pings[ue]=$!
+    fi
+  done
+  if [[ $gen == 4g ]]; then
+    before=$(count_log "$other_idle_log")
+    note "3a: no traffic of UE 2; eNB 2 starts S1 Release after its inactivity timer"
+    wait_for 600 "UE 2 idle" has_log "$other_idle_log" "$before"
+  else
+    note "3a: the gNB asks for the release of the context of UE 2"
+    # The gNB numbers its UEs in the order of their start.
+    gnb_command "ue-release 2"
+    wait_for 60 "UE 2 idle" is_idle 2
+  fi
+  sleep 3
+  note "4a: ping from the idle UE 2"
+  one_ue_ping 2 -c 4 | tee "$LAB_OUT/ping_ue2.txt"
+  kill "${pings[3]}" 2> /dev/null || true
+  before=$(count_log "$detach_log")
+  note "2a: detach UE 3"
+  if [[ $gen == 4g ]]; then
+    "${compose[@]}" stop ue3
+  else
+    "${compose[@]}" exec -T ue nr-cli imsi-001010000000003 --exec "deregister disable-5g"
+  fi
+  wait_for 60 "detach complete" has_log "$detach_log" "$before"
+  one_ue_ping 2 -c 2
+  kill "${pings[1]}" 2> /dev/null || true
+}
+
 # detach <cause for UERANSIM>
 detach() {
   note "2a: detach the UE"
@@ -233,7 +308,7 @@ docker compose "${files[@]}" up -d
 wait_for 120 "RAN connected to the core" has_log "$ran_ready" "$other_enbs"
 
 if ((other_enbs)); then set_cell_gain 2 -12; fi
-register
+if [[ $scenario != multi ]]; then register; fi
 case $scenario in
   1a) ;;
   1b)
@@ -265,6 +340,9 @@ case $scenario in
     ping_out
     go_idle
     move_idle
+    ;;
+  multi)
+    run_three_ues
     ;;
   all)
     ping_out
