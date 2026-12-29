@@ -99,6 +99,8 @@ class DecipherInputs(Contract):
     key_ids: tuple[KeyId, ...]
     nas_declared: tuple[DeclaredNASSecurity, ...]
     nas_decipher: NASDecipherVersion
+    # The code of S3 opens the messages with a null algorithm itself.
+    engine_rev: EngineRev
 
     @classmethod
     def from_decode_inputs(cls, inputs: DecodeInputs) -> Self:
@@ -108,6 +110,7 @@ class DecipherInputs(Contract):
             key_ids=tuple(key.key_id for key in inputs.keys),
             nas_declared=inputs.nas_declared,
             nas_decipher=inputs.tools.nas_decipher,
+            engine_rev=inputs.tools.engine_rev,
         )
 
     def compute_key(self) -> str:
