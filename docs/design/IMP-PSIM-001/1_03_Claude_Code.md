@@ -8,9 +8,9 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Setup và config Claude Code |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Approved |
-| Date | 2026-12-28 |
+| Date | 2026-12-29 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -20,12 +20,12 @@
 | Writing Convention | Tiếng Việt kỹ thuật, câu ngắn; thuật ngữ 3GPP và tên công cụ giữ nguyên tiếng Anh |
 | Naming Convention | Long Document Structuring Method v0.1; quy tắc tên file ở `0_00_Khung_quan_tri.md` |
 | Revision Method | patch-don't-rewrite |
-| Part | 4 of 10 |
+| Part | 4 of 13 |
 | Sections In This Part | §3.1 đến §3.10 |
 | Depends On | 1_02 |
-| Creation Order | 3 of 10 |
+| Creation Order | 3 of 13 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.8 |
+| Parent Version | 1.17 |
 
 ## Revision History
 
@@ -36,6 +36,7 @@
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Đồng bộ phiên bản khi phê duyệt; nội dung part này không đổi | Owner approval 2026-12-25 | Platform Architect (Hoan) |
 | 1.1 | 2026-12-25 | Author Agent (Claude) | `CLAUDE.md` mẫu, luật quyền, hook `protect-paths` và skill `work-package` theo tên nhánh, commit, port và thư mục mới; thêm luật chặn push vào `main` | QD-1, QD-4, QD-7, QD-9, QD-12 | Platform Architect (Hoan) |
 | 1.2 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-009 | Platform Architect (Hoan) |
+| 1.3 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | R0-18; Owner approval 2026-12-29 | Platform Architect (Hoan) |
 
 ---
 
@@ -485,4 +486,4 @@ Tóm lại, cấu hình có ba tầng: chỉ dẫn ngắn nạp ở mọi phiên
 
 ---
 
-*Hết part 4 of 10. Part kế theo thứ tự đọc: `1_04_Moi_truong_phat_trien.md`.*
+*Hết part 4 of 13. Part kế theo thứ tự đọc: `1_04_Moi_truong_phat_trien.md`.*

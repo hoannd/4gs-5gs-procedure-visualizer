@@ -8,9 +8,9 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Vòng kiểm, rủi ro và bước tiếp theo |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Approved |
-| Date | 2026-12-28 |
+| Date | 2026-12-29 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -20,12 +20,12 @@
 | Writing Convention | Tiếng Việt kỹ thuật, câu ngắn; thuật ngữ 3GPP và tên công cụ giữ nguyên tiếng Anh |
 | Naming Convention | Long Document Structuring Method v0.1; quy tắc tên file ở `0_00_Khung_quan_tri.md` |
 | Revision Method | patch-don't-rewrite |
-| Part | 10 of 10 |
+| Part | 10 of 13 |
 | Sections In This Part | §10 đến §12, và Phụ lục A |
 | Depends On | Các part từ 1_01 đến 1_09 |
-| Creation Order | 9 of 10 |
+| Creation Order | 9 of 13 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.8 |
+| Parent Version | 1.17 |
 
 ## Revision History
 
@@ -36,6 +36,7 @@
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Bảng 31: đóng mười một điểm còn mở; sửa Mục 12 và câu kết theo trạng thái mới | Owner approval 2026-12-25 | Platform Architect (Hoan) |
 | 1.1 | 2026-12-25 | Author Agent (Claude) | Bảng 31: đóng phần CI của I-7; lời giao việc R0-01 và đường dẫn theo thư mục mới | QD-8, QD-10, QD-12 | Platform Architect (Hoan) |
 | 1.2 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-009 | Platform Architect (Hoan) |
+| 1.3 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | R0-18; Owner approval 2026-12-29 | Platform Architect (Hoan) |
 
 ---
 
@@ -226,8 +227,8 @@ Các trang về luật quyền, sandbox, hook và skill được xem lại ngày
 
 ---
 
-*Hết tài liệu. Anh đã duyệt toàn bộ nội dung ngày 2026-12-25. Các mã PD, OP và OW của SAD vẫn mở cho tới mốc của chúng ở Bảng 34.*
+*Hết phần chung của tài liệu. Anh đã duyệt toàn bộ nội dung ngày 2026-12-25; work package của R1 ở Mục 13 được duyệt ngày 2026-12-29. Các mã PD, OP và OW của SAD vẫn mở cho tới mốc của chúng ở Bảng 34.*
 
 ---
 
-*Hết part 10 of 10.*
+*Hết part 10 of 13.*

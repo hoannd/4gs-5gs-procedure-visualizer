@@ -9,7 +9,7 @@
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Work package của R1, từ trace tới tương quan |
 | Short Name | Kế hoạch implement PSIM |
 | Version | 1.3 |
-| Status | Draft |
+| Status | Approved |
 | Date | 2026-12-29 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
@@ -20,7 +20,7 @@
 | Writing Convention | Tiếng Việt kỹ thuật, câu ngắn; thuật ngữ 3GPP và tên công cụ giữ nguyên tiếng Anh |
 | Naming Convention | Long Document Structuring Method v0.1; quy tắc tên file ở `0_00_Khung_quan_tri.md` |
 | Revision Method | patch-don't-rewrite |
-| Part | 12 of 13 *(đề xuất; mười một file part đã duyệt giữ bản 1.2 cho tới khi phần này được duyệt)* |
+| Part | 12 of 13 |
 | Sections In This Part | §13.5 đến §13.8 |
 | Depends On | 1_11 |
 | Creation Order | 12 of 13 |
@@ -31,13 +31,13 @@
 
 | Version | Date | Author | Changes | Driver | Reviewed By |
 |---|---|---|---|---|---|
-| 1.3 | 2026-12-29 | Author Agent (Claude) | Bản nháp đầu của part này: work package của R1 | R0-18 của PLAN-PSIM-001 | — |
+| 1.3 | 2026-12-29 | Author Agent (Claude) | Bản đầu của part này: work package của R1 | R0-18 của PLAN-PSIM-001; Owner approval 2026-12-29 | Platform Architect (Hoan) |
 
 ---
 
 ## 13. Work package của R1: từ trace tới tương quan
 
-> **Trạng thái: đề xuất, chưa chốt.** Owner quyết định phần này ở cổng G0, theo Mục 13.4 của `1_11_Work_package_cua_R1.md`.
+> **Trạng thái: đã duyệt.** Owner duyệt phần này ngày 2026-12-29, gồm W-1 đến W-11 ở Bảng 39. R1 chỉ mở khi Owner quyết định cổng G0.
 
 File này có bốn bảng đầu của Mục 13: từ trace lab tới message đã gom theo UE. Bốn bảng sau nằm ở `1_13_Work_package_cua_R1_nhan_dien_toi_nghiem_thu.md`.
 
@@ -151,7 +151,7 @@ Tóm lại, bốn nhóm này cho ra một Message Index đúng và nhanh, có UE
 
 ---
 
-*Hết phần này. Trạng thái: Draft, chờ Owner duyệt ở G0.*
+*Hết phần này. Owner đã duyệt nội dung ngày 2026-12-29.*
 
 ---
 

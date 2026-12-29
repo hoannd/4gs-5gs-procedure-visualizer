@@ -9,7 +9,7 @@
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Work package của R1 |
 | Short Name | Kế hoạch implement PSIM |
 | Version | 1.3 |
-| Status | Draft |
+| Status | Approved |
 | Date | 2026-12-29 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
@@ -20,7 +20,7 @@
 | Writing Convention | Tiếng Việt kỹ thuật, câu ngắn; thuật ngữ 3GPP và tên công cụ giữ nguyên tiếng Anh |
 | Naming Convention | Long Document Structuring Method v0.1; quy tắc tên file ở `0_00_Khung_quan_tri.md` |
 | Revision Method | patch-don't-rewrite |
-| Part | 11 of 13 *(đề xuất; mười một file part đã duyệt giữ bản 1.2 cho tới khi phần này được duyệt)* |
+| Part | 11 of 13 |
 | Sections In This Part | §13.1 đến §13.4 |
 | Depends On | 1_05, 1_10 |
 | Creation Order | 11 of 13 |
@@ -31,25 +31,25 @@
 
 | Version | Date | Author | Changes | Driver | Reviewed By |
 |---|---|---|---|---|---|
-| 1.3 | 2026-12-29 | Author Agent (Claude) | Bản nháp đầu của part này: work package của R1 | R0-18 của PLAN-PSIM-001 | — |
+| 1.3 | 2026-12-29 | Author Agent (Claude) | Bản đầu của part này: work package của R1 | R0-18 của PLAN-PSIM-001; Owner approval 2026-12-29 | Platform Architect (Hoan) |
 
 ---
 
 ## 13. Work package của R1
 
-> **Trạng thái: đề xuất, chưa chốt.** Owner quyết định phần này ở cổng G0. Merge pull request của R0-18 chỉ đưa bản nháp vào repo. Bảng có hiệu lực khi Owner nói rõ là duyệt. R1 chưa mở, và chưa có dòng mã nào của R1 được viết.
+> **Trạng thái: đã duyệt.** Owner duyệt phần này ngày 2026-12-29, gồm W-1 đến W-11 ở Bảng 39. R1 chỉ mở khi Owner quyết định cổng G0.
 
 Mục này tách hai mươi lăm step của R1 trong PLAN-PSIM-001 thành các phần việc đủ nhỏ cho một phiên Claude Code. Nó cho Owner biết R1 gồm những việc gì, việc nào chờ việc nào, và lệnh nào cho biết một việc đã xong. Người đọc có ít thời gian chỉ cần Mục 13.1 và Mục 13.4.
 
 ### 13.1 Tóm tắt
 
-Mục này nêu kết quả và các điều cần quyết, để người đọc không phải đi qua tám bảng chi tiết.
+Mục này nêu kết quả và các điểm chính, để người đọc không phải đi qua tám bảng chi tiết.
 
 - R1 có **97 work package**. Trong đó 81 việc Claude Code làm một mình, 12 việc cần Owner duyệt nội dung hoặc dán nhãn, 2 việc Owner làm với Claude Code giúp, và 2 việc của Trace Custodian.
 - Chuỗi dài nhất có **16 work package** nối tiếp nhau. Thêm phiên chạy song song không rút ngắn chuỗi này.
 - QR-02 giữ mức 10 phút cho 1 GB, theo quyết định của Owner ngày 2026-12-29. Năm việc R1-09a đến R1-09e đi tới mức đó, và được làm sớm.
-- Việc sửa lần mở popup đầu tiên là R1-19a. Owner **chưa** quyết định việc này.
-- Bảy trong 23 biến thể P1 chưa chắc bắt được trace ở lab. Đây là điểm lớn nhất cần quyết ở G0, vì tiêu chí của R1 đòi pack cho mọi biến thể.
+- Việc sửa lần mở popup đầu tiên là R1-19a, và được làm sớm.
+- Bảy trong 23 biến thể P1 chưa chắc bắt được trace ở lab. Owner cho phép chúng mang trạng thái "xong, chờ trace" khi đã thử mà không bắt được.
 
 Tóm lại, khối lượng nằm chủ yếu ở phía Claude Code, nhưng nhịp của R1 do việc duyệt và việc có trace quyết định. Mục kế nêu cách lập bảng, để Owner biết nên tin con số nào.
 
@@ -64,9 +64,9 @@ Bốn luật tách được dùng:
 3. Phần có rủi ro kỹ thuật đứng trước phần dựa vào nó.
 4. Mã giữ số của step và thêm một chữ cái. Vì vậy mỗi mã truy được về plan.
 
-Bảng 36 so R0 với R1 để kiểm cỡ. Cách đọc: cột R0 là số đếm từ `STATUS.md` và GitHub; cột R1 là đề xuất; "tháng công" là số của WBS, giả định một nhóm người làm.
+Bảng 36 so R0 với R1 để kiểm cỡ. Cách đọc: cột R0 là số đếm từ `STATUS.md` và GitHub; cột R1 là kế hoạch; "tháng công" là số của WBS, giả định một nhóm người làm.
 
-**Bảng 36 – Cỡ của work package: R0 đã làm và R1 đề xuất**
+**Bảng 36 – Cỡ của work package: R0 đã làm và R1 dự kiến**
 
 | Đại lượng | R0 | R1 |
 |---|---|---|
@@ -80,7 +80,7 @@ Bảng 36 so R0 với R1 để kiểm cỡ. Cách đọc: cột R0 là số đ�
 
 Theo Bảng 36, một work package của R1 bằng khoảng một nửa cỡ của R0. Có hai lý do để tách nhỏ hơn. Một số pull request của R0 dài hơn mười nghìn dòng, nên khó đọc kỹ. Ngoài ra, R1 có nhiều chỗ chờ trace và chờ duyệt, nên việc nhỏ dễ xếp lại hơn.
 
-Bảng 36 cũng cho thấy khoảng một nửa số pull request của R0 là bản vá sau khi duyệt hoặc cập nhật golden. Với 97 work package, tỉ lệ 2,2 sẽ thành hơn hai trăm lần merge. Vì vậy có ba đề xuất về cách làm:
+Bảng 36 cũng cho thấy khoảng một nửa số pull request của R0 là bản vá sau khi duyệt hoặc cập nhật golden. Với 97 work package, tỉ lệ 2,2 sẽ thành hơn hai trăm lần merge. Vì vậy R1 theo ba luật về cách làm:
 
 - Mỗi pull request có tối đa khoảng 3.000 dòng viết tay, không tính file sinh ra và golden.
 - Bản vá SAD được gom theo nhóm việc, không tách theo từng ADR.
@@ -138,9 +138,9 @@ flowchart TD
 
 Theo Hình 15, nhóm "Message và tương quan" là chỗ hẹp: cả nội dung lẫn nhận diện đều chờ nó. Nhóm "Nền tảng" đi song song được với phần đọc trace. Mục kế xếp các nhóm này thành một thứ tự làm.
 
-### 13.4 Thứ tự, chỗ khác plan, và quyết định cho G0
+### 13.4 Thứ tự, chỗ khác plan, và quyết định
 
-Mục này xếp 97 việc thành một thứ tự làm, rồi gom mọi điều Owner cần quyết. Chi tiết của từng mã nằm ở tám bảng, từ Mục 13.5.
+Mục này xếp 97 việc thành một thứ tự làm, rồi ghi các quyết định của Owner. Chi tiết của từng mã nằm ở tám bảng, từ Mục 13.5.
 
 #### Thứ tự làm
 
@@ -186,11 +186,11 @@ Theo Hình 16, chuỗi bắt đầu bằng HTTP/2, vì bảng operation của SB
 
 #### Chỗ khác plan
 
-Khi tách, có mười một chỗ mà plan để ngỏ hoặc xếp chưa hợp. Bảng 39 nêu từng chỗ kèm đề xuất. Cách đọc: không đề xuất nào có hiệu lực trước khi Owner duyệt.
+Khi tách, có mười một chỗ mà plan để ngỏ hoặc xếp chưa hợp. Bảng 39 nêu từng chỗ và cách làm đã duyệt. Cách đọc: ở các chỗ này, Mục 13 thay cho Mục 7 của PLAN-PSIM-001.
 
-**Bảng 39 – Mười một chỗ khác plan, là đề xuất**
+**Bảng 39 – Mười một chỗ khác plan, đã duyệt**
 
-| Mã | Chỗ khác | Đề xuất | Lý do |
+| Mã | Chỗ khác | Cách làm | Lý do |
 |---|---|---|---|
 | W-1 | R1-02 giao việc bắt trace lab cho người | Claude Code bắt trên máy cloud, Owner xác nhận bảng kiểm | Đã làm được với 3a ở R0-04 |
 | W-2 | Tự nhận kiểu đầu vào nằm ở R1-05 | Chuyển sang R1-11c | SAD C.2.4 dùng kết quả của S6 |
@@ -206,30 +206,31 @@ Khi tách, có mười một chỗ mà plan để ngỏ hoặc xếp chưa hợp
 
 Theo Bảng 39, phần lớn là đổi thứ tự và không đổi phạm vi. Ba chỗ đổi điều R1 giao ra là W-5, W-8 và W-10. Trong đó W-10 là lớn nhất, vì nó thay đổi nghĩa của "R1 đạt".
 
-#### Quyết định cần ở G0
+#### Quyết định đã có và còn mở
 
-Bảng 40 gom các câu hỏi cho Owner về phần này. Cách đọc: cột "Nếu chưa quyết" nêu việc nào phải chờ.
+Bảng 40 ghi câu trả lời của Owner cho phần này. Cách đọc: cột "Trạng thái" cho biết câu nào còn chờ cổng G0.
 
 **Bảng 40 – Quyết định về work package của R1**
 
-| Câu hỏi | Đề xuất | Nếu chưa quyết |
+| Câu hỏi | Trả lời | Trạng thái |
 |---|---|---|
-| Duyệt 97 work package và thứ tự ở Bảng 38? | Duyệt | R1 không mở |
-| Biến thể không bắt được trace ở lab có được tính là "xong, chờ trace"? (W-10, đi cùng PD-11) | Có, tối đa bảy biến thể, và báo cáo nêu tên từng biến thể | R1-25a không có tiêu chí để kết luận |
-| Giữ Wireshark 4.6.11 hay sang 5.0? (D-4) | Theo khuyến nghị của báo cáo G0 | R1-01b, rồi mọi việc về trace, phải chờ |
-| Lùi lớp sai lệch sang R2, và cho phép lùi X2AP, XnAP? (W-5, W-8) | Đồng ý | Hai việc này làm ở cuối R1 |
-| Sửa lần mở popup đầu trong R1? (W-11) | Có, ở R1-19a | R1-19 chờ |
-| Hướng của hai ADR về bí mật theo trace và chuỗi hash? (W-6, W-7) | Đồng ý hướng; nội dung duyệt ở từng ADR | R1-13a và R1-03b chờ |
+| 97 work package và thứ tự ở Bảng 38 | Duyệt | Đã chốt 2026-12-29 |
+| Biến thể không bắt được trace ở lab (W-10) | Được tính "xong, chờ trace", tối đa bảy biến thể; báo cáo R1 nêu tên từng biến thể | Đã chốt 2026-12-29 |
+| Lùi lớp sai lệch sang R2, và cho phép lùi X2AP, XnAP (W-5, W-8) | Đồng ý | Đã chốt 2026-12-29 |
+| Sửa lần mở popup đầu trong R1 (W-11) | Có, ở R1-19a | Đã chốt 2026-12-29 |
+| Hướng của hai ADR về bí mật theo trace và chuỗi hash (W-6, W-7) | Đồng ý hướng | Nội dung được duyệt ở từng ADR |
+| Wireshark giữ 4.6.11 hay sang 5.0 (D-4) | — | Còn mở, chờ G0; chặn R1-01b |
+| Phần còn lại của tiêu chí R1 (PD-11), khoá của Key Store (PD-06), mục tiêu sao lưu (PD-12) | — | Còn mở, chờ G0; PD-12 chặn R1-04a |
 
-Theo Bảng 40, câu đầu và câu về Wireshark chặn việc bắt đầu. Các câu khác có thể trả lời sau, miễn là trước work package được nêu. Hai quyết định PD-06 và PD-12 của cổng G0 không đổi cách chia việc ở đây; R1-04a cần PD-12 để biết giữ bản sao bao lâu.
+Theo Bảng 40, cách chia việc đã chốt. Hai dòng cuối và câu "R0 đạt hay chưa" vẫn thuộc cổng G0.
 
 #### Kết luận
 
-Tóm lại, R1 là 97 việc nhỏ, mỗi việc có một phép kiểm, và xếp được thành sáu đợt không có vòng. Rủi ro kỹ thuật lớn nhất là R1-09b; rủi ro phạm vi lớn nhất là bảy biến thể chưa chắc có trace. Khi Owner duyệt, một bản vá sẽ đóng dấu bản 1.3 cho cả bộ IMP, cập nhật khung quản trị và sổ đăng ký, rồi R1-01a mở issue cho từng dòng.
+Tóm lại, R1 là 97 việc nhỏ, mỗi việc có một phép kiểm, và xếp được thành sáu đợt không có vòng. Rủi ro kỹ thuật lớn nhất là R1-09b; rủi ro phạm vi lớn nhất là bảy biến thể chưa chắc có trace. Khi cổng G0 mở R1, việc đầu tiên là R1-01a: mở issue cho từng dòng.
 
 ---
 
-*Hết phần này. Trạng thái: Draft, chờ Owner duyệt ở G0.*
+*Hết phần này. Owner đã duyệt nội dung ngày 2026-12-29.*
 
 ---
 
