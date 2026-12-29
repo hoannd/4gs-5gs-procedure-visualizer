@@ -180,7 +180,7 @@ Theo Bảng 8, tôi đề xuất lựa chọn đầu. Căn cứ: khi không có 
 
 ## 5. Tiêu chí nghiệm thu của R0
 
-Mục này đối chiếu R0 với Bảng G3-8 của SAD. Các phép thử chạy ngày 2026-12-29 trên mã của `main` tại commit `8dac48a`, cộng công cụ đo của pull request này.
+Mục này đối chiếu R0 với Bảng G3-8 của SAD. Các phép thử chạy ngày 2026-12-29 trên mã của `main` tại commit `8dac48a`, cộng công cụ đo của pull request này. Riêng `make test-golden` đã chạy lại sau khi nhập `main` tại commit `888b414` (PR 71 và PR 72), và vẫn đạt 22 phép thử.
 
 Bảng 9 tách dòng R0 thành từng tiêu chí. Cách đọc: cột "Bằng chứng" là lệnh đã chạy và kết quả của nó.
 
@@ -233,7 +233,7 @@ Tóm lại, dữ liệu và cây IE đủ nhanh. QR-01 cần một sửa nhỏ �
 
 ## 7. Bản 0.1.0-rc.1
 
-Mục này nêu gói phát hành và việc còn lại để có bản `0.1.0`. `make bundle RELEASE=0.1.0-rc.1` tạo gói từ bộ cài của staging, và thêm `manifest.json`, ghi chú phát hành, danh sách thư viện và licence. Một gói thử từ nhánh của pull request này đã được cài lên một máy giả lập không có Internet: bốn container chạy, ba phép thử khói đạt, và popup mở với cùng thời gian như Bảng 11.
+Mục này nêu gói phát hành và việc còn lại để có bản `0.1.0`. `make bundle RELEASE=0.1.0-rc.1` tạo gói từ bộ cài của staging, và thêm `manifest.json`, ghi chú phát hành, danh sách thư viện và licence. Một gói thử từ nhánh của pull request này đã được cài lên một máy giả lập không có Internet: bốn container chạy, ba phép thử khói đạt, và popup mở với thời gian gần như Bảng 11 (p95 lần đầu 346 và 352 ms, các lần sau 32 và 33 ms).
 
 Hình 2 vẽ đường tới bản `0.1.0`. Cách đọc: từ trái sang phải; hình thoi là quyết định của Owner.
 
@@ -263,8 +263,6 @@ Mục này gom những gì cần Owner quyết, và những gì R0-18 phải x�
 | Lần mở popup đầu tiên, mục 6 | R0-18 xếp vào R1-19 | R1 |
 | `PSIM_WORKER_CONCURRENCY` mặc định, và ngưỡng 1 triệu frame cho file cắt của Detail pass | Owner duyệt, rồi vá SAD G.2 và C.4.6 | R1 |
 | Số đo 4, và chạy lại Bảng 5 trên trace thật và máy 8 nhân | Trace Custodian, ở on-prem | Khi có trace thật |
-| ADR-PSIM-015 về popup | Owner | Trước R1-19 |
-| Có cấm `reason` rỗng trong lược đồ hay không (ADR-PSIM-001, mục 4) | Owner | Trước khi lược đồ đổi lần tới |
 
 Theo Bảng 12, hai dòng đầu là đủ để R0 đóng được. Wireshark giữ 4.6.11 hay sang 5.0 cũng là câu hỏi của G0; căn cứ của nó ở TST-PSIM-001, và báo cáo này chỉ đo trên 4.6.11.
 
