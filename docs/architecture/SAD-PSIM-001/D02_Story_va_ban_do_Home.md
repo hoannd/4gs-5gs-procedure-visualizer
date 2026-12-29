@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Story và bản đồ Home |
-| Version | 1.18 |
+| Version | 1.19 |
 | Status | Approved |
 | Date | 2026-12-29 |
 | Classification | Internal |
@@ -49,6 +49,7 @@
 | 1.16 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-015 | Platform Architect (Hoan) |
 | 1.17 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-001 | Platform Architect (Hoan) |
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
+| 1.19 | 2026-12-29 | Author Agent (Claude) | Chặng nối của story và Bảng D2-7; đường X2 và Xn giữa trạm 3 và trạm 4 | K-07, K-09, K-10 | Platform Architect (Hoan) |
 
 ---
 ## D.2 Story và bản đồ Home
@@ -101,6 +102,7 @@ flowchart LR
   E3 --- M1
   E4 --- M1
   E1 --- E2
+  E3 --- E4
   M1 --- S1
   S1 --- P1
   M1 --- H
@@ -131,6 +133,7 @@ Bảng D2-1 nêu lý do có mặt của từng phần tử. Cách đọc: cột 
 | HSS | 1 | 1, 2d, 11 |
 | PCRF | 1 | 1, 2, 11 |
 | Đường X2 giữa eNB-1 và eNB-2 | 1 | 6b |
+| Đường X2 giữa eNB-3 và eNB-4 | 1 | 8b |
 
 Theo Bảng D2-1, bản đồ có năm eNB và hai bộ node lõi. Con số này là mức tối thiểu để kể đủ 11 case. Tôi không vẽ SPR, dù SOU-PSIM-001 có nhắc: không biến thể nào trong 53 biến thể có bước tới SPR.
 
@@ -152,7 +155,7 @@ Theo Bảng D2-1, bản đồ có năm eNB và hai bộ node lõi. Con số này
 | 10 | Rời sang thành phố khác | Rời City 1 | UE ra khỏi vùng phủ; mạng xoá đăng ký |
 | 11 | Initial Attach ở thành phố khác | eNB-5 | UE bật lại ở City 2, với GUTI cũ |
 
-Theo Bảng D2-2, story là một đường đi có một nhánh rẽ ở case 2. Vị trí cụ thể của từng case, ví dụ handover từ eNB-1 sang eNB-2, là lựa chọn của tôi để bản đồ kể được chuyện bằng ít eNB nhất. Anh có thể đổi mà không ảnh hưởng tới biến thể nào: file biến thể không chứa tên eNB của bản đồ.
+Theo Bảng D2-2, story là một đường đi có một nhánh rẽ ở case 2. Bảng chỉ có 11 dòng, mỗi case một dòng. Nhưng case 4 kết thúc ở connected còn case 5 bắt đầu ở idle, và năm chỗ khác cũng lệch như vậy. Story lấp các chỗ đó bằng **chặng nối**: UE lặp lại case 3 để về idle, hoặc lặp lại case 4 để sang connected, tại chỗ nó đang đứng. Bảng D2-7 ở mục D.2.4 nêu đủ các chặng nối. Vị trí cụ thể của từng case, ví dụ handover từ eNB-1 sang eNB-2, là lựa chọn của tôi để bản đồ kể được chuyện bằng ít eNB nhất. Anh có thể đổi mà không ảnh hưởng tới biến thể nào: file biến thể không chứa tên eNB của bản đồ.
 
 File `topology-4g.yaml` ghi ba thứ: node, vùng và hành trình. Lược đồ của file nằm ở mục Z.2.10. Ví dụ rút gọn:
 
@@ -221,6 +224,7 @@ flowchart LR
   G3 --- A1
   G4 --- A1
   G1 --- G2
+  G3 --- G4
   G1 --- U1
   SM1 --- U1
   G5 --- A2
@@ -229,7 +233,7 @@ flowchart LR
   SB1 --- SB2
 ```
 
-Theo Hình D2-2, các network function của một thành phố không được nối từng đôi. Chúng nằm trong một khung SBI. Đây là cách vẽ đúng với kiến trúc dịch vụ của 5GC, và giữ cho bản đồ không rối. Chỉ ba loại đường được vẽ riêng: N2 từ gNB tới AMF, N3 từ gNB tới UPF, và N4 từ SMF tới UPF.
+Theo Hình D2-2, các network function của một thành phố không được nối từng đôi. Chúng nằm trong một khung SBI. Đây là cách vẽ đúng với kiến trúc dịch vụ của 5GC, và giữ cho bản đồ không rối. Bốn loại đường được vẽ riêng: N2 từ gNB tới AMF, N3 từ gNB tới UPF, N4 từ SMF tới UPF, và Xn giữa hai cặp gNB.
 
 Bảng D2-3 đặt phần tử của hai bản đồ cạnh nhau. Cách đọc: mỗi dòng là một vị trí trên bản đồ; cột cuối nêu điểm khác đáng chú ý.
 
@@ -246,7 +250,7 @@ Bảng D2-3 đặt phần tử của hai bản đồ cạnh nhau. Cách đọc: 
 | HSS | UDM và AUSF | Xác thực tách thành node riêng |
 | PCRF | PCF | Thêm chính sách về truy nhập và di động |
 | Không có | NRF | Chỉ hiện khi người xem bật; mặc định ẩn |
-| Đường X2 | Đường Xn | Cùng vị trí |
+| Hai đường X2 | Hai đường Xn | Cùng vị trí |
 | Đường S10 giữa hai MME | Khung SBI nối hai thành phố | Chuyển UE context đi trên SBI |
 
 Theo Bảng D2-3, phần lớn ánh xạ là một-một. Hai chỗ lệch là phần lõi gói: 4G có hai node cho mỗi mặt phẳng, 5GS có một. Bảng này cũng là dữ liệu: màn hình Home dùng nó để giữ vị trí của node khi chuyển công tắc, và chế độ so sánh ở mục E.3.7 dùng nó để đặt lifeline cạnh nhau.
@@ -276,7 +280,7 @@ stateDiagram-v2
   CON --> CON : case 6 và 8
 ```
 
-Theo Hình D2-3, mỗi case là một cạnh của đồ thị. Hình này cũng là một phép kiểm. Mục D.1.5 đã nêu phép kiểm bên trong một biến thể: các bước đổi trạng thái phải dẫn từ `before` tới `after`. Phép kiểm ở mức story thêm một điều: cặp `before` và `after` của mỗi biến thể phải là một cạnh của đồ thị này, mang đúng số case của biến thể. Một biến thể của case 3 mà có `after` là connected sẽ bị báo lỗi khi build.
+Theo Hình D2-3, mỗi case là một cạnh của đồ thị. Hình này cũng là một phép kiểm. Mục D.1.5 đã nêu phép kiểm bên trong một biến thể: các bước đổi trạng thái phải dẫn từ `before` tới `after`. Phép kiểm ở mức story thêm một điều: cặp `before` và `after` của mỗi biến thể phải là một cạnh của đồ thị này, mang đúng số case của biến thể. Một biến thể của case 3 mà có `after` là connected sẽ bị báo lỗi khi build. Phép kiểm cạnh này chưa có trong mã ở bản 1.19; phép kiểm chặng nối tiếp ở mục D.2.4 thì đã có.
 
 Case 5 và case 9 là vòng tự nối trên trạng thái idle, nhưng UE có sang connected trong chốc lát. Hành vi đó nằm bên trong biến thể, qua các step loại `state`; đồ thị của story chỉ ghi điểm đầu và điểm cuối.
 
@@ -385,7 +389,30 @@ Theo Bảng D2-5, tình trạng bằng chứng hiện ngay ở bảng của case
 
 Ngoài việc bấm hotspot, Home có một chế độ "đi theo story". Ở chế độ này, người xem bấm tới và lui; bản đồ đi qua các case theo thứ tự của Bảng D2-2, di chuyển biểu tượng UE và đổi màu của nó. Mỗi chặng có nút mở biến thể P1 của case đó. Chế độ này phục vụ đào tạo: người hướng dẫn kể cả câu chuyện trong vài phút trước khi đi sâu vào một case.
 
-Thứ tự của story được khai trong `story.yaml`, dưới dạng một danh sách chặng. Nhánh rẽ ở case 2 được khai tường minh: sau case 2, story có một chặng quay lại case 1, để phép kiểm trạng thái ở Hình D2-3 đi qua được. Ví dụ rút gọn, theo lược đồ ở mục Z.2.10:
+Thứ tự của story được khai trong `story.yaml`, dưới dạng một danh sách chặng. Nhánh rẽ ở case 2 được khai tường minh: sau case 2, story có một chặng quay lại case 1.
+
+Cùng cách đó nối các case có trạng thái không khớp. Một chặng nối không có `variants`; nó dùng lại các biến thể mà case của nó đã khai ở chặng trước, và `note` là lời kể của nó. Bảng D2-7 liệt kê bảy chặng nối. Cách đọc: cột "Giữa" là hai case mà chặng đứng giữa.
+
+**Bảng D2-7 – Bảy chặng nối của story**
+
+| Giữa | Trạng thái lệch | Chặng nối | UE đứng ở |
+|---|---|---|---|
+| Case 2 và 3 | off, cần connected | Case 1 | eNB-1 |
+| Case 4 và 5 | connected, cần idle | Case 3 | eNB-1 |
+| Case 5 và 6 | idle, cần connected | Case 4 | eNB-1 |
+| Case 6 và 7 | connected, cần idle | Case 3 | eNB-2 |
+| Case 7 và 8 | idle, cần connected | Case 4 | eNB-3 |
+| Case 8 và 9 | connected, cần idle | Case 3 | eNB-4 |
+| Case 9 và 10 | idle, cần connected | Case 4 | eNB-3 |
+
+Theo Bảng D2-7, hành trình đầy đủ có mười tám chặng: 11 case và bảy chặng nối. Chặng nối không thêm biến thể nào phải soạn. Nó diễn tại chỗ UE đang đứng, không tại hotspot của case được lặp lại.
+
+Lệnh build kiểm hành trình của từng thế hệ. Có hai luật, và cả hai cho lỗi:
+
+- **Tham chiếu.** Mỗi biến thể trong `journey` có file. Biến thể đầu của một chặng thuộc đúng case của chặng. Một chặng nối chỉ lặp lại một case đã được kể.
+- **Trạng thái.** `after` của một biến thể bằng `before` của biến thể kế tiếp, ở mọi chiều của Bảng D1-6. Một thế hệ không có biến thể ở một chặng thì bỏ qua chặng đó.
+
+Ví dụ dưới đây rút gọn phần `cases`, và có đủ `journey`. Lược đồ nằm ở mục Z.2.10:
 
 ```yaml
 cases:
@@ -403,11 +430,25 @@ journey:
   - {case: 2, variants: {4g: [4g/2a], 5g: [5g/2a]}}
   - {case: 1, note: UE A bật máy lại; story quay về luồng chính}
   - {case: 3, variants: {4g: [4g/3a], 5g: [5g/3a]}}
+  - {case: 4, variants: {4g: [4g/4a], 5g: [5g/4a]}}
+  - {case: 3, note: UE A lại ngừng dùng dữ liệu và về idle}
+  - {case: 5, variants: {4g: [4g/5a], 5g: [5g/5a]}}
+  - {case: 4, note: UE A lại có dữ liệu và sang connected}
+  - {case: 6, variants: {4g: [4g/6a], 5g: [5g/6a]}}
+  - {case: 3, note: UE A lại ngừng dùng dữ liệu và về idle}
+  - {case: 7, variants: {4g: [4g/7a], 5g: [5g/7a]}}
+  - {case: 4, note: UE A lại có dữ liệu và sang connected}
+  - {case: 8, variants: {4g: [4g/8a], 5g: [5g/8a]}}
+  - {case: 3, note: UE A lại ngừng dùng dữ liệu và về idle}
+  - {case: 9, variants: {4g: [4g/9a], 5g: [5g/9a]}}
+  - {case: 4, note: UE A có dữ liệu trên đường rời thành phố}
+  - {case: 10, variants: {4g: [4g/10a], 5g: [5g/10a]}}
+  - {case: 11, variants: {4g: [4g/11a], 5g: [5g/11a, 5g/1b]}}
 exceptions:
   - {variant: 4g/5b, reason: "Nhánh phụ: periodic TAU có Active Flag kết thúc ở connected"}
 ```
 
-File có ba phần. `cases` giữ tiêu đề và lời kể của từng case. `journey` là danh sách chặng; một case có thể xuất hiện nhiều lần. `exceptions` khai các biến thể có cạnh trạng thái nằm ngoài đồ thị, kèm lý do, để phép kiểm ở Bảng D6-3 không báo lỗi.
+File có ba phần. `cases` giữ tiêu đề và lời kể của từng case. `journey` là danh sách chặng; một case có thể xuất hiện nhiều lần, theo Bảng D2-7. `exceptions` khai các biến thể có cạnh trạng thái nằm ngoài đồ thị, kèm lý do, để phép kiểm ở Bảng D6-3 không báo lỗi.
 
 ### D.2.5 RRC_INACTIVE trên bản đồ
 

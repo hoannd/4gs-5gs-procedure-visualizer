@@ -91,7 +91,7 @@ def _read_messages(
     """Return the values by signalling message for some frames."""
     names = frozenset(rules.list_fields())
     pdu_names = frozenset(name for nas in rules.nas for name in nas.pdu_fields)
-    for number, layers in read_trees(trace, frames, options):
+    for number, layers in read_trees(trace, frames, options=options):
         # Each signalling message is a layer of its own.
         messages = [
             _collect_values(layer, names, pdu_names) for layer in layers

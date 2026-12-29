@@ -31,7 +31,9 @@ status=1
 # srsENB counts time in radio frames, and the radio is about 50 times slower
 # than real time here. One second of radio time is about 50 seconds.
 export LAB_ENB_INACTIVITY_MS=1000
-export LAB_STOP_AFTER="${lab_stop_after:-2a}"
+# The UE counts T3412 in radio time too, so 2 seconds are about 100 seconds.
+if [ "$lab_job" = 4g ]; then export LAB_PERIODIC_S=2; fi
+export LAB_SCENARIO="${lab_scenario:-all}"
 exec > >(tee -a /host/out/console.log) 2>&1
 dockerd > /host/out/dockerd.log 2>&1 &
 for _ in $(seq 120); do

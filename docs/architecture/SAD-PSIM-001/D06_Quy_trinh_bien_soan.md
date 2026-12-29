@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Quy trình biên soạn |
-| Version | 1.18 |
+| Version | 1.19 |
 | Status | Approved |
 | Date | 2026-12-29 |
 | Classification | Internal |
@@ -49,6 +49,7 @@
 | 1.16 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-015 | Platform Architect (Hoan) |
 | 1.17 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-001 | Platform Architect (Hoan) |
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
+| 1.19 | 2026-12-29 | Author Agent (Claude) | Bảng D6-3: thêm dòng về chặng của story | K-07, K-09, K-10 | Platform Architect (Hoan) |
 
 ---
 ## D.6 Quy trình biên soạn và kiểm duyệt nội dung
@@ -183,6 +184,7 @@ Theo Hình D6-2, ba kiểm tra đầu là lỗi chặn; bốn kiểm tra sau cho
 | Kiểm tra | Nội dung | Mức |
 |---|---|---|
 | Story | Cặp `before` và `after` của mỗi biến thể là một cạnh của đồ thị ở Hình D2-3 hoặc Hình D2-5; ngoại lệ phải được khai trong `story.yaml` | Lỗi |
+| Chặng của story | `after` của một biến thể bằng `before` của biến thể kế tiếp trong `journey`; mọi biến thể trong `journey` có file (mục D.2.4) | Lỗi |
 | Tương ứng | `counterpart` đối xứng: nếu bước A trỏ tới B thì B trỏ tới A | Lỗi |
 | Bản chép | Hai bước nối bằng `same_as` có cùng `match`, cùng `interface`, cùng loại | Lỗi |
 | Signature | Mọi `msg_type` trong signature có trong sổ tên chuẩn, ở Phụ lục Z.3 | Lỗi |

@@ -1,6 +1,14 @@
 """Read the trees of some frames with `tshark -T pdml` (SAD C.4.5)."""
 
-from collections.abc import Collection, Iterator, Mapping, Sequence
+import re
+from collections.abc import (
+    Collection,
+    Container,
+    Iterable,
+    Iterator,
+    Mapping,
+    Sequence,
+)
 from pathlib import Path
 from typing import Final
 from xml.etree import ElementTree
@@ -19,19 +27,24 @@ from psim_core.decoding.dissection_tree import DissectionNode
 from psim_core.model.errors import ToolError
 from psim_core.model.message_detail import NodeKind, NodeQuality
 
-# One argument of a program has at most 128 KiB on Linux.
-_FILTER_LENGTH_MAX: Final = 100_000
+# tshark compares each frame with each range of a filter. Above this number,
+# it is faster to write all trees and to skip here what is not wanted.
+_FILTER_RANGES_MAX: Final = 1_000
+_PACKET_START: Final = "<packet>\n"
+_PACKET_END: Final = "</packet>\n"
+_NUMBER_LINE: Final = re.compile(
+    r'\s*<field name="num" [^>]*?\bshow="(?P<number>[0-9]+)"'
+)
 _PROTOCOL_TAG: Final = "proto"
 # tshark adds this layer. It is not in the frame.
 _SUMMARY_LAYER: Final = "geninfo"
-_NUMBER_FIELD: Final = "num"
 
 
 def read_trees(
     trace: Path,
     frames: Collection[int],
-    options: Sequence[str] = ("-C", PROFILE_NAME),
     profile: Mapping[str, bytes] | None = None,
+    options: Sequence[str] = ("-C", PROFILE_NAME),
 ) -> Iterator[tuple[int, tuple[DissectionNode, ...]]]:
     """Return the number and the layers of each wanted frame, in order.
 
@@ -41,60 +54,81 @@ def read_trees(
     Args:
         trace: The file to read.
         frames: Numbers of the wanted frames.
-        options: More options of tshark.
         profile: Files of the profile `psim`, for the option `-C psim`.
+        options: More options of tshark.
 
     Raises:
         ToolError: tshark failed, or its answer is not complete.
     """
     options = [*options, "-T", "pdml"]
-    frame_filter = build_frame_filter(frames)
-    if len(frame_filter) <= _FILTER_LENGTH_MAX:
-        options += ["-Y", frame_filter]
+    ranges = list_frame_ranges(frames)
+    if len(ranges) <= _FILTER_RANGES_MAX:
+        options += ["-Y", build_frame_filter(ranges)]
     command = build_reading_command(trace, options)
     count = 0
     with open_program(command, profile=profile) as lines:
-        for packet in _iterate_packets(lines):
-            number = _read_number(packet)
-            if number in frames:
-                count += 1
-                yield number, _build_layers(packet)
+        for number, text in select_packets(lines, frames):
+            count += 1
+            yield number, _build_layers(_parse_packet(text))
     if count != len(frames):
         raise ToolError("tshark did not give the tree of each frame")
 
 
-def _iterate_packets(lines: Iterator[str]) -> Iterator[ElementTree.Element]:
-    # The parser reads what the pinned tshark writes, not a file from outside.
-    parser: ElementTree.XMLPullParser[ElementTree.Element]
-    parser = ElementTree.XMLPullParser(["start", "end"])
-    root: ElementTree.Element | None = None
-    for line in lines:
-        try:
-            parser.feed(line)
-            events = list(parser.read_events())
-        except ElementTree.ParseError as err:
-            raise ToolError("the answer of tshark is not clear") from err
-        for event in events:
-            # The last item is the element, and the first one its state.
-            element = event[-1]
-            if not isinstance(element, ElementTree.Element):
-                continue
-            if root is None:
-                root = element
-            if event[0] == "end" and element.tag == "packet":
-                yield element
-                # Without this, all frames would stay in the memory.
-                root.clear()
+def select_packets(
+    lines: Iterable[str], frames: Container[int]
+) -> Iterator[tuple[int, str]]:
+    """Return the number and the XML text of each wanted frame.
+
+    Most frames can be unwanted, and an XML parser is slow. So this function
+    finds the frames by the lines that tshark writes around them: a value in
+    the tree cannot look like such a line, because tshark escapes `<`.
+
+    Raises:
+        ToolError: A frame has no number.
+    """
+    rows = iter(lines)
+    for line in rows:
+        if line != _PACKET_START:
+            continue
+        # The number is in the first layer, before all layers of the frame.
+        head = [line]
+        number = None
+        for row in rows:
+            head.append(row)
+            if match := _NUMBER_LINE.match(row):
+                number = int(match["number"])
+                break
+            if row == _PACKET_END:
+                break
+        if number is None:
+            raise ToolError("a frame of tshark has no number")
+        # An unwanted frame needs no more work: the outer loop skips its
+        # lines until the next frame starts.
+        if number in frames:
+            head += _read_to_end(rows)
+            yield number, "".join(head)
 
 
-def build_frame_filter(frames: Collection[int]) -> str:
-    """Return a display filter for the frames, with ranges to keep it short."""
-    ranges: list[list[int]] = []
+def _read_to_end(rows: Iterator[str]) -> Iterator[str]:
+    for row in rows:
+        yield row
+        if row == _PACKET_END:
+            return
+
+
+def list_frame_ranges(frames: Collection[int]) -> list[tuple[int, int]]:
+    """Join the numbers that follow each other, as (first, last)."""
+    ranges: list[tuple[int, int]] = []
     for number in sorted(frames):
         if ranges and number == ranges[-1][1] + 1:
-            ranges[-1][1] = number
+            ranges[-1] = (ranges[-1][0], number)
         else:
-            ranges.append([number, number])
+            ranges.append((number, number))
+    return ranges
+
+
+def build_frame_filter(ranges: Iterable[tuple[int, int]]) -> str:
+    """Return a display filter for the frames in the ranges."""
     items = (
         str(first) if first == last else f"{first}..{last}"
         for first, last in ranges
@@ -102,11 +136,12 @@ def build_frame_filter(frames: Collection[int]) -> str:
     return f"frame.number in {{{', '.join(items)}}}"
 
 
-def _read_number(packet: ElementTree.Element) -> int:
-    for item in packet.iterfind(f"{_PROTOCOL_TAG}[@name='geninfo']/field"):
-        if item.get("name") == _NUMBER_FIELD:
-            return int(item.get("show", ""))
-    raise ToolError("a frame of tshark has no number")
+def _parse_packet(text: str) -> ElementTree.Element:
+    # The parser reads what the pinned tshark writes, not a file from outside.
+    try:
+        return ElementTree.fromstring(text)  # noqa: S314
+    except ElementTree.ParseError as err:
+        raise ToolError("the answer of tshark is not clear") from err
 
 
 def _build_layers(packet: ElementTree.Element) -> tuple[DissectionNode, ...]:
