@@ -14,13 +14,20 @@ import type { ScenarioView } from "./resolve-link";
 import { DiagramBody, DiagramHeader } from "./SequenceDiagram";
 import { listDisplayedStates } from "./step-states";
 import { describeStep } from "./step-text";
+import { useDrag } from "./use-drag";
+import { useZoom, type Zoom } from "./use-zoom";
 
 interface DiagramViewProps {
   view: ScenarioView;
   generation: Generation;
   hiddenLifelines: ReadonlySet<string>;
   selectedStep: Step | null;
+  zoom: Zoom;
+  onZoomChange: (zoom: Zoom) => void;
 }
+
+/** Space that stays between a chosen step and the names of the lifelines. */
+const STEP_MARGIN = 8;
 
 /** The screen as a sequence diagram. */
 export function DiagramView(props: DiagramViewProps) {
@@ -60,13 +67,23 @@ export function DiagramView(props: DiagramViewProps) {
     });
   }, [screen, hiddenLifelines, view.roles, messages, pickText]);
 
+  const { width, headerHeight, bodyHeight } = layout;
+  const { scale, boxWidth, handleKey } = useZoom(
+    frame,
+    { width, height: headerHeight + bodyHeight },
+    props.zoom,
+    props.onZoomChange,
+  );
+  const drag = useDrag();
+
+  // The box is narrower when the popup opens, so the step can go out of view.
   useEffect(() => {
     if (selectedId !== null) {
       frame.current
         ?.querySelector(`[data-step="${CSS.escape(selectedId)}"]`)
         ?.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
-  }, [selectedId]);
+  }, [selectedId, boxWidth]);
 
   const describe = (step: Step) =>
     describeStep(step, screen, view.bindings.get(step.id), translation);
@@ -76,11 +93,19 @@ export function DiagramView(props: DiagramViewProps) {
       ref={frame}
       className="diagram"
       role="group"
+      tabIndex={0}
       aria-label={pickText(screen.title)}
+      data-zoom={props.zoom}
+      style={{
+        scrollPaddingTop: headerHeight * scale + STEP_MARGIN,
+      }}
+      onKeyDown={handleKey}
+      {...drag}
     >
-      <DiagramHeader layout={layout} />
+      <DiagramHeader layout={layout} scale={scale} />
       <DiagramBody
         layout={layout}
+        scale={scale}
         bindings={pack && view.bindings}
         displayedStates={listDisplayedStates(
           variant,

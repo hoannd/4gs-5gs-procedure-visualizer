@@ -153,3 +153,212 @@ test("given the divider when it is dragged then the popup is wider", async ({
     .poll(async () => (await popup.boundingBox())?.width ?? 0)
     .toBeGreaterThan(before + 80);
 });
+
+/** The place of a point of the drawing on the page, by the first step. */
+async function getDrawingBox(page: Page) {
+  const box = await page.locator(".diagram-body").boundingBox();
+  if (!box) {
+    throw new Error("the page has no diagram");
+  }
+  return box;
+}
+
+for (const { path, protocols } of VARIANTS) {
+  test(`given ${path} when only the keyboard is used then all steps open`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const steps = page.locator(".diagram-step:has(a)");
+    await expect(steps.first()).toBeVisible();
+    const kinds = await steps.evaluateAll((elements) =>
+      elements.map((element) => element.getAttribute("data-kind")),
+    );
+    const popup = getPopup(page);
+    const title = popup.getByRole("heading").first();
+    // The key Tab reaches the diagram from the start of the page.
+    const diagram = page.locator(".diagram");
+    for (let count = 0; count < 40; count += 1) {
+      await page.keyboard.press("Tab");
+      if (await diagram.evaluate((item) => item === document.activeElement)) {
+        break;
+      }
+    }
+    await expect(diagram).toBeFocused();
+
+    let packets = 0;
+    for (const [index, kind] of kinds.entries()) {
+      await page.keyboard.press("ArrowDown");
+      const step = steps.nth(index);
+      await expect(step).toHaveAttribute("data-selected", "true");
+      await expect(step.locator("a")).toBeFocused();
+      await expect(step.locator(".step-area")).toBeInViewport({ ratio: 0.5 });
+      await expect(popup).toHaveCount(kind === "message" ? 1 : 0);
+      if (kind !== "message") {
+        continue;
+      }
+      await expect(
+        popup.getByRole("treeitem").or(popup.getByRole("rowheader")).first(),
+      ).toBeVisible();
+      await expect(step.locator("a")).toBeFocused();
+      if ((await step.getAttribute("data-state")) === "BOUND") {
+        await expect(popup.getByRole("treeitem").first()).toBeVisible();
+        packets += 1;
+      }
+    }
+    expect(packets).toBe(protocols.length);
+
+    await page.keyboard.press("Home");
+    await expect(steps.first()).toHaveAttribute("data-selected", "true");
+    const firstMessage = kinds.indexOf("message");
+    for (let count = 0; count < firstMessage; count += 1) {
+      await page.keyboard.press("ArrowDown");
+    }
+    await expect(popup).toBeVisible();
+    await page.keyboard.press("Enter");
+    await expect(title).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(popup).toHaveCount(0);
+    await expect(steps.nth(firstMessage).locator("a")).toBeFocused();
+  });
+}
+
+test("given fast keys when they are pressed then no step is lost", async ({
+  page,
+}) => {
+  await page.goto("/s/5g/3a/main");
+  const diagram = page.locator(".diagram");
+  await diagram.focus();
+  // All events come before the page can draw the first step.
+  await diagram.evaluate((element) => {
+    for (let count = 0; count < 5; count += 1) {
+      element.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }),
+      );
+    }
+  });
+
+  await expect(page.locator(".diagram-step:has(a)").nth(4)).toHaveAttribute(
+    "data-selected",
+    "true",
+  );
+});
+
+test("given a narrow window when the arrows are used then the popup goes on", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/s/5g/3a/main");
+  const steps = page.locator(".diagram-step:has(a)");
+  await expect(steps.first()).toBeVisible();
+  const kinds = await steps.evaluateAll((elements) =>
+    elements.map((element) => element.getAttribute("data-kind")),
+  );
+  await page.locator(".diagram").focus();
+  const title = getPopup(page).getByRole("heading").first();
+
+  for (const [index, kind] of kinds.entries()) {
+    await page.keyboard.press("ArrowDown");
+    await expect(steps.nth(index)).toHaveAttribute("data-selected", "true");
+    await expect(
+      kind === "message" ? title : steps.nth(index).locator("a"),
+    ).toBeFocused();
+  }
+});
+
+test("given Ctrl and the wheel then the drawing keeps the place of the pointer", async ({
+  page,
+}) => {
+  await page.goto("/s/5g/3a/main");
+  const diagram = page.locator(".diagram");
+  await diagram.evaluate((element) => {
+    element.scrollIntoView();
+  });
+  const frame = await diagram.boundingBox();
+  const before = await getDrawingBox(page);
+  const x = (frame?.x ?? 0) + 400;
+  const y = (frame?.y ?? 0) + 250;
+  await page.mouse.move(x, y);
+  await page.keyboard.down("Control");
+  for (let count = 0; count < 4; count += 1) {
+    await page.mouse.wheel(0, -100);
+  }
+  await page.keyboard.up("Control");
+
+  await expect
+    .poll(async () => (await getDrawingBox(page)).width / before.width)
+    .toBeCloseTo(Math.exp(0.8), 2);
+  const after = await getDrawingBox(page);
+  // One pixel, because a scroll box rounds its position.
+  expect(
+    Math.abs((x - after.x) / after.width - (x - before.x) / before.width) *
+      after.width,
+  ).toBeLessThan(1.5);
+  expect(await page.evaluate(() => window.visualViewport?.scale)).toBe(1);
+
+  // The mouse then moves the drawing, and the end of the drag opens nothing.
+  await page.mouse.down();
+  await page.mouse.move(x - 120, y - 60, { steps: 4 });
+  await page.mouse.up();
+  const moved = await getDrawingBox(page);
+  expect(Math.round(moved.x - after.x)).toBe(-120);
+  expect(Math.round(moved.y - after.y)).toBe(-60);
+  await expect(page).toHaveURL(/\/main$/);
+});
+
+test("given a drag that starts on a step then the step is not chosen", async ({
+  page,
+}) => {
+  await page.goto("/s/5g/3a/main");
+  await page.locator(".diagram").focus();
+  for (let count = 0; count < 4; count += 1) {
+    await page.keyboard.press("+");
+  }
+  const label = page.locator('[data-step="s2"] text').first();
+  const box = await label.boundingBox();
+  const x = (box?.x ?? 0) + 5;
+  const y = (box?.y ?? 0) + 5;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 80, y - 20, { steps: 4 });
+  await page.mouse.up();
+  await expect(page).toHaveURL(/\/main$/);
+
+  await label.click();
+  await expect(page).toHaveURL(/step=s2/);
+});
+
+test("given the zoom modes then the drawing fits its box", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.goto("/s/5g/3a/main");
+  const measure = () =>
+    page.locator(".diagram").evaluate((box) => ({
+      isWide: box.scrollWidth > box.clientWidth,
+      isHigh: box.scrollHeight > box.clientHeight,
+      free:
+        box.clientWidth -
+        (box.querySelector(".diagram-body")?.getBoundingClientRect().width ??
+          0),
+    }));
+
+  await page.locator(".diagram").focus();
+  await page.keyboard.press("0");
+  await expect
+    .poll(async () => Math.abs((await measure()).free))
+    .toBeLessThan(1);
+  expect((await measure()).isWide).toBe(false);
+
+  // The mode follows the box, which is narrower beside the popup.
+  await page.locator('[data-step="s2"] a').click();
+  await expect(getPopup(page)).toBeVisible();
+  await expect
+    .poll(async () => Math.abs((await measure()).free))
+    .toBeLessThan(1);
+
+  await page.getByRole("button", { name: "Vừa cả màn hình" }).click();
+  await expect
+    .poll(async () => {
+      const { isWide, isHigh } = await measure();
+      return isWide || isHigh;
+    })
+    .toBe(false);
+});

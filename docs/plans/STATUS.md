@@ -119,7 +119,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-17b Nhãn của case 1 đến 5 (`PSIM-146`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-17c Nhãn của case 6 đến 11 (`PSIM-147`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-17d Golden mức 3 đến 6 (`PSIM-148`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-18a Phím tắt, zoom, kéo, tải trước (`PSIM-149`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-18a Phím tắt, zoom, kéo, tải trước (`PSIM-149`) | Xong | `feat/PSIM-149-add-diagram-keyboard` | #181 | 2026-12-29 16:13 | — | 1 | 0 |
 | R1-18b Gập phase, gập lifeline, nhiều màn hình (`PSIM-150`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-18c Bộ chọn pack và dải outcome (`PSIM-151`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-18d So sánh 4G và 5GS (`PSIM-152`) | Chưa bắt đầu | — | — | — | — | — | — |
