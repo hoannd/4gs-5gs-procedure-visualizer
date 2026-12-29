@@ -3,7 +3,7 @@
   "$id": "https://psim.example/schemas/checklist-1.json",
   "title": "Checklist of a trace, made by a reader of the trace",
   "type": "object",
-  "required": ["schema_version", "trace", "status", "prepared_by", "confirmed_by", "confirmed_on", "frames", "protocols", "procedure"],
+  "required": ["schema_version", "trace", "status", "prepared_by", "confirmed_by", "confirmed_on", "frames", "protocols"],
   "additionalProperties": false,
   "properties": {
     "schema_version": {"const": 1},
@@ -33,6 +33,25 @@
         }
       }
     },
+    "procedure": {"$ref": "#/$defs/procedure"},
+    "procedures": {
+      "description": "In the place of procedure, for a long trace: its procedures in the order of time",
+      "type": "array",
+      "minItems": 2,
+      "items": {"$ref": "#/$defs/procedure"}
+    }
+  },
+  "allOf": [
+    {
+      "if": {"required": ["procedures"]},
+      "then": {"not": {"required": ["procedure"]}},
+      "else": {"required": ["procedure"]}
+    }
+  ],
+  "if": {"properties": {"status": {"const": "confirmed"}}},
+  "then": {"properties": {"confirmed_by": {"type": "string"}, "confirmed_on": {"type": "string"}}},
+  "else": {"properties": {"confirmed_by": {"type": "null"}, "confirmed_on": {"type": "null"}}},
+  "$defs": {
     "procedure": {
       "type": "object",
       "required": ["variant", "messages"],
@@ -47,7 +66,11 @@
             "required": ["step", "frame", "from", "to", "message", "fields"],
             "additionalProperties": false,
             "properties": {
-              "step": {"type": "string", "pattern": "^s[1-9][0-9]*$"},
+              "step": {
+                "description": "Step of the scenario. The name of the screen stands before it when the variant has several",
+                "type": "string",
+                "pattern": "^([a-z][a-z0-9_]*/)?s[1-9][0-9]*[a-z]?$"
+              },
               "frame": {"type": "integer", "minimum": 1},
               "from": {"type": "string", "minLength": 1},
               "to": {"type": "string", "minLength": 1},
@@ -62,12 +85,7 @@
           }
         }
       }
-    }
-  },
-  "if": {"properties": {"status": {"const": "confirmed"}}},
-  "then": {"properties": {"confirmed_by": {"type": "string"}, "confirmed_on": {"type": "string"}}},
-  "else": {"properties": {"confirmed_by": {"type": "null"}, "confirmed_on": {"type": "null"}}},
-  "$defs": {
+    },
     "field": {"type": "string", "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)+$"}
   }
 }
