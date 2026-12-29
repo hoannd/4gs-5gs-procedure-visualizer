@@ -52,6 +52,7 @@ Bảng 2 nêu những chỗ lab được sửa hoặc đặt khác mặc định
 |---|---|---|
 | srsUE có thêm Tracking Area Update, ở `lab/images/srsran-4g/tracking-area-update.patch` | Bản gốc không có procedure này, nên không làm được `4g/5a` | Request do mã của PSIM tạo ra; phần trả lời là của Open5GS |
 | srsUE đọc đúng số TAI trong TAI list | Bản gốc đọc thiếu một TAI, nên UE tưởng mình ở ngoài vùng | Không có message thừa |
+| srsENB giữ message NAS đến ngay trước lệnh giải phóng | Bản gốc xoá nó, nên UE không nhận được Tracking Area Update Accept và không nối lại được | Không có ở giao diện S1 |
 | T3412 là 2 giây theo giờ của sóng giả lập; T3512 là 30 giây | Mặc định của lab là 9 phút | Timer trong Accept có giá trị ngắn |
 | UE của 5GS không khai phiên mặc định ở 1a và 1b | Để 1a tách khỏi 1b, theo Bảng Z4-7 của SAD | Trace `5g/1a` không có PDU session |
 | gNB xin giải phóng ở cuối `5g/5a` | UERANSIM luôn đặt cờ xin giữ kết nối, nên AMF không tự giải phóng | Có thêm UE Context Release Request trước bước s9 |
@@ -71,7 +72,7 @@ Bảng 3 liệt kê từng chỗ. Cách đọc: cột "Trong trace" nêu thứ t
 | Biến thể | Theo SAD | Trong trace | Nhận xét |
 |---|---|---|---|
 | `4g/1a` | ESM Information xong ở màn hình `security`, rồi mới tới Update Location | MME gửi Update Location Request trước khi có ESM Information Response | Hai việc chạy song song trong Open5GS |
-@4G2A@
+| `4g/2a` | s9 là Detach Accept | Không có s9 | UE báo tắt máy, nên MME không trả lời |
 | `4g/5a` | s7 là Tracking Area Update Complete, khi có GUTI mới | Không có s7 | Open5GS không cấp GUTI mới trong lần cập nhật này |
 | `5g/1b` | s4 gồm đăng ký SMF ở UDM và lấy dữ liệu thuê bao | Phần lấy dữ liệu đúng chỗ; phần đăng ký ở UDM đến sau s16 | SMF của Open5GS đăng ký sau khi phiên đã xong |
 | `5g/2a` | s4 trả lời AMF, rồi s5 và s6 dọn ở PCF và UDM | s5 và s6 đi trước s4 | SMF dọn xong mới trả lời |
