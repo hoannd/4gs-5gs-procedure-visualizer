@@ -1,8 +1,11 @@
 # The 3GPP files that the content is based on (IMP-PSIM-001, section 4.5).
 # The files stay outside the repository, for reasons of copyright.
-# Word files: https://www.3gpp.org/ftp/Specs/archive/, from the zip of the same name.
-# OpenAPI: 3GPP Forge, all/5G_APIs, branch REL-19,
-# commit e4979d6e1d0d181b5a97cc4732855128a1772e64.
+# docs/: https://www.3gpp.org/ftp/Specs/archive/, from the zip of the same name.
+# asn1/: from the file of the same name in docs/, by `make spec-asn1`.
+# openapi/: all YAML files of 3GPP Forge, all/5G_APIs, branch REL-19,
+# commit e4979d6e1d0d181b5a97cc4732855128a1772e64 of 2026-10-03. The version is
+# that of the document on the date of the commit. The text in a file can name an
+# older version: the one that changed this file last.
 schema_version: 1
 baseline_release: 19
 sources:
@@ -16,6 +19,16 @@ sources:
     file: docs/23502-ja0.docx
     sha256: '20a70657101ec3ca0a0336c906f45d572d63886e64b83534e053d69005e2c4fb'
     fetched_on: '2026-12-28'
+  - doc: TS 24.283
+    version: 19.3.0
+    file: openapi/TS24283_Lms_Information.yaml
+    sha256: '9595fd3ace38a16a700cd50829e0a481effaf15d69630c798164711625f72c2f'
+    fetched_on: '2026-12-29'
+  - doc: TS 24.283
+    version: 19.3.0
+    file: openapi/TS24283_Lms_Reporting.yaml
+    sha256: 'c786054829856cc97c61f5e9b184c715e142a46bf60bfe8305f96570f5941d26'
+    fetched_on: '2026-12-29'
   - doc: TS 24.301
     version: 19.8.0
     file: docs/24301-j80.docx
@@ -26,16 +39,1096 @@ sources:
     file: docs/24501-j90.docx
     sha256: '5839e0b709ef5dc693d3a30cb8cf57bbeef5d035fc93881f0db4cc1555142406'
     fetched_on: '2026-12-28'
+  - doc: TS 24.549
+    version: 19.2.0
+    file: openapi/TS24549_ETC_Configuration.yaml
+    sha256: '7a84d2f028a3c2e54e0adeaa102d8111aa21d88dc64d147b5a00f03d3a3bdd86'
+    fetched_on: '2026-12-29'
+  - doc: TS 24.549
+    version: 19.2.0
+    file: openapi/TS24549_NSCE_SliceInfo.yaml
+    sha256: 'fb9c3dcabfd4190446ede902ffdfc9f3902780e1820c5ceef26d4d5eb7a424a6'
+    fetched_on: '2026-12-29'
+  - doc: TS 24.550
+    version: 19.3.0
+    file: openapi/TS24550_SS_SmDataSourceRegistration.yaml
+    sha256: 'bb727e971181637eb603373dfc731ed1114e7c48fa16cdf6745a92916e7dd66a'
+    fetched_on: '2026-12-29'
+  - doc: TS 24.558
+    version: 19.5.0
+    file: openapi/TS24558_Eecs_ServiceProvisioning.yaml
+    sha256: '5d25e07805156056afe6c6469e4a7490ec927c37f22630da5eb57b36f0e78563'
+    fetched_on: '2026-12-29'
+  - doc: TS 24.558
+    version: 19.5.0
+    file: openapi/TS24558_Eees_ACREvents.yaml
+    sha256: '10550ed44a0badc6c384c0d41b9a464035ae129cb9a59c2964632181d99fc156'
+    fetched_on: '2026-12-29'
+  - doc: TS 24.558
+    version: 19.5.0
+    file: openapi/TS24558_Eees_AppContextRelocation.yaml
+    sha256: '5b62c94f26a68c908d165e2d0e0399c8dcbde908f98503bff5fa976bfad19834'
+    fetched_on: '2026-12-29'
+  - doc: TS 24.558
+    version: 19.5.0
+    file: openapi/TS24558_Eees_EASDiscovery.yaml
+    sha256: '865e5e6e315564f8876035fd8f70eb7666c23127b10826729eb65037476c74e8'
+    fetched_on: '2026-12-29'
+  - doc: TS 24.558
+    version: 19.5.0
+    file: openapi/TS24558_Eees_EASInformationProvisioning.yaml
+    sha256: '154f8fe4fdad64b587827237102a28de8ad11e03ccbaee8bc310cfbaf1a9c9ab'
+    fetched_on: '2026-12-29'
+  - doc: TS 24.558
+    version: 19.5.0
+    file: openapi/TS24558_Eees_EECRegistration.yaml
+    sha256: '785db7795eb66e62c03f4abe46b75ff767b8bf60c8588d541c534dd333ba8656'
+    fetched_on: '2026-12-29'
+  - doc: TS 24.559
+    version: 19.4.1
+    file: openapi/TS24559_ADAE_ServiceConfiguration.yaml
+    sha256: 'aadfb32fa1394364dcb8da045f83fc556abc1adfd89abc95edcd1c15eb9df469'
+    fetched_on: '2026-12-29'
+  - doc: TS 24.560
+    version: 19.2.0
+    file: openapi/TS24560_Aimlec_AIMLEClientParticipation.yaml
+    sha256: '51e50bdbdd472c4473a7cd2e79e39a6ac8ed5602db6f8ef642880701976ed4c8'
+    fetched_on: '2026-12-29'
+  - doc: TS 24.560
+    version: 19.2.0
+    file: openapi/TS24560_Aimlec_AIMLEClientServiceOperations.yaml
+    sha256: '8d288fb78f678f557a59ddf41744e8f947f851af0c0c2447b3501c79d131935f'
+    fetched_on: '2026-12-29'
+  - doc: TS 24.560
+    version: 19.2.0
+    file: openapi/TS24560_Aimlec_AimlTaskTransfer.yaml
+    sha256: '65606354163033491cabd6e57f33e10a1360a5c283115042be21a5eca039dfa9'
+    fetched_on: '2026-12-29'
+  - doc: TS 24.560
+    version: 19.2.0
+    file: openapi/TS24560_Aimlec_ClientDataProcessing.yaml
+    sha256: 'f419aee92b8eef0671ef329c7a75fe6b230147ec48c76a00598fcbfa9cd8fed7'
+    fetched_on: '2026-12-29'
+  - doc: TS 24.560
+    version: 19.2.0
+    file: openapi/TS24560_Aimlec_FLGroupIndication.yaml
+    sha256: '04922c8848827768d4ceffd49f80a0f13f4eb3525ad9ae73e22b11ee4377e779'
+    fetched_on: '2026-12-29'
+  - doc: TS 24.560
+    version: 19.2.0
+    file: openapi/TS24560_Aimlec_HFLTraining.yaml
+    sha256: '520e2afdee9e254be5dbfb2e4a2f79c7288c42f45c5ad1b2e5bdc2d39d679b61'
+    fetched_on: '2026-12-29'
+  - doc: TS 24.560
+    version: 19.2.0
+    file: openapi/TS24560_Aimlec_MLModTngCapEva.yaml
+    sha256: '5c1bade60586213cea33d74ed9dfe26593dd01c4451aa039409e0b48dce2655b'
+    fetched_on: '2026-12-29'
+  - doc: TS 24.560
+    version: 19.2.0
+    file: openapi/TS24560_Aimles_AIMLEClientRegistration.yaml
+    sha256: 'fd4677a753f8b75a56d6bc0b579bf2f041558de3089d7b91ff1405909a65913f'
+    fetched_on: '2026-12-29'
+  - doc: TS 24.560
+    version: 19.2.0
+    file: openapi/TS24560_Aimles_AimlTaskTransfer.yaml
+    sha256: '4322ef676425d124ce4866266b21398f11b7d8e6adba9915bca29da32a71e750'
+    fetched_on: '2026-12-29'
+  - doc: TS 24.560
+    version: 19.2.0
+    file: openapi/TS24560_Aimles_SplitOpPipeline.yaml
+    sha256: 'febb1ae24d84abdd5efb11679bd1dcb94c9af7f8eb89e68d3c9ac3221f55f686'
+    fetched_on: '2026-12-29'
+  - doc: TS 24.560
+    version: 19.2.0
+    file: openapi/TS24560_Aimles_UeTLModelSelectionAssistance.yaml
+    sha256: '3c6ec752b5553d1cb4708521f11a622a7f3c040ab203a1d3122fd6430cc7b9c3'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.113
+    version: 19.2.0
+    file: openapi/TS26113_Maf_Provisioning.yaml
+    sha256: '75e0abb651a5ab70ede56dc3b80aac2498a50c6353811fb87c8f14ceff9fc60f'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.113
+    version: 19.2.0
+    file: openapi/TS26113_Maf_SessionHandling.yaml
+    sha256: 'f33c1258f60f47e7eee9270ec6f0a60ce5da4a6d92e6083f9459ab2cba5d3b42'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.264
+    version: 19.4.0
+    file: openapi/TS26264_CommonData.yaml
+    sha256: 'e626db01acd5959aff350030df7cc4431c16c5c12499ec5b526d26b40a6ec0d6'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.264
+    version: 19.4.0
+    file: openapi/TS26264_Mbar_Management_Assets.yaml
+    sha256: '0cec21d083f4ac1f18e1556f9d285915a94eef8430a4742c819d1909dda94b02'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.264
+    version: 19.4.0
+    file: openapi/TS26264_Mbar_Management_AssociatedInformation.yaml
+    sha256: '4c75fe5e6bb15b3e6c471f2f9c756539a2f235754dc23b9d3e6b32c7b518d325'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.264
+    version: 19.4.0
+    file: openapi/TS26264_Mbar_Management_AvatarRepresentations.yaml
+    sha256: 'c624004696d1a7db7b1ec3a40e45b98e0692bcd46dfcac46b0ea3a0ce2e158da'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.264
+    version: 19.4.0
+    file: openapi/TS26264_Mbar_Management_Avatars.yaml
+    sha256: '09f4b62a568217005c719c2b58dcccd5b787e91576a29e67d6f8af2ad8ca47bf'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.264
+    version: 19.4.0
+    file: openapi/TS26264_Mbar_Management_Sessions.yaml
+    sha256: '4ae6d94bb5db89b9a8bc63e94d9927e0b4424b1122ce5f8df8ee722dfd2f59f2'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.510
+    version: 19.2.0
+    file: openapi/TS26510_CommonData.yaml
+    sha256: '03491172b3979a4be32f99369c84e961b812d45bfdbe777b3d33cde37689f426'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.510
+    version: 19.2.0
+    file: openapi/TS26510_Maf_Provisioning_ConsumptionReporting.yaml
+    sha256: 'b58958a0af29dba1dc8d001f6c227754094b17745a03d1ca0f72d96bd01b15ea'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.510
+    version: 19.2.0
+    file: openapi/TS26510_Maf_Provisioning_ContentHosting.yaml
+    sha256: '93b53f0d4b0fb7c2da2cc7ea8cfc158ab8f77049f2b2864297fc1ca3c7926fbd'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.510
+    version: 19.2.0
+    file: openapi/TS26510_Maf_Provisioning_ContentPreparationTemplates.yaml
+    sha256: 'b9c21ac44df3b6e7dd2b5c8c1873fe42577339e279c792ba6797720348b8e3e9'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.510
+    version: 19.2.0
+    file: openapi/TS26510_Maf_Provisioning_ContentProtocols.yaml
+    sha256: '7c1bfafca19902d515e768d194542d0a64ea99ebaf712300a385d2efdd66b1fc'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.510
+    version: 19.2.0
+    file: openapi/TS26510_Maf_Provisioning_ContentPublishing.yaml
+    sha256: 'd5da17c6aa66cf112cf9bb1963f4e59340e54f3576ad04bb4743bcc6f163cf96'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.510
+    version: 19.2.0
+    file: openapi/TS26510_Maf_Provisioning_EdgeResources.yaml
+    sha256: '8cc322fa8f1f86c5b6c6623b24d9de7eea08d05d34bad13764abfd0c2af9f0f2'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.510
+    version: 19.2.0
+    file: openapi/TS26510_Maf_Provisioning_EventDataProcessing.yaml
+    sha256: 'f95c5cc9f05082cc804687afe74d7bb123fc40ead7f6a62f70fc3f88ee016994'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.510
+    version: 19.2.0
+    file: openapi/TS26510_Maf_Provisioning_MetricsReporting.yaml
+    sha256: '4cda56878a7f2bb90dea6d9425e13292419caa413f8d9cdce6be5cef9a5be08b'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.510
+    version: 19.2.0
+    file: openapi/TS26510_Maf_Provisioning_PolicyTemplates.yaml
+    sha256: '8a067711fc28aa112cb42174403e938b8917568cf075ba9f4ff487507c99a28a'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.510
+    version: 19.2.0
+    file: openapi/TS26510_Maf_Provisioning_ProvisioningSessions.yaml
+    sha256: 'de60c92bef0c6faff5279b2c202bbae9dbdcfe71969b4aeda4465d18344be542'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.510
+    version: 19.2.0
+    file: openapi/TS26510_Maf_Provisioning_RealTimeCommunication.yaml
+    sha256: '3be31b250f8155e6a8b5904a3bf895bd0f00822072718cf422c67f1a1ead5192'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.510
+    version: 19.2.0
+    file: openapi/TS26510_Maf_Provisioning_ServerCertificates.yaml
+    sha256: 'f810ffd914afca66bf09afd48902f6343ed7955964aeb963cde5cc9257dd95e5'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.510
+    version: 19.2.0
+    file: openapi/TS26510_Maf_SessionHandling_ConsumptionReporting.yaml
+    sha256: '99f11ea76d0a974cf4d1713d413359d97166769b332aa829d92ca564b67c20dd'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.510
+    version: 19.2.0
+    file: openapi/TS26510_Maf_SessionHandling_DynamicPolicy.yaml
+    sha256: '8de6754cec7730e8185fac09b21f8976925b504e13aef12b2c0e03ca15b4990b'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.510
+    version: 19.2.0
+    file: openapi/TS26510_Maf_SessionHandling_MetricsReporting.yaml
+    sha256: '0f123b11f2cbe6a40a7d43860cccaad7818fe5056a7311facf5ff13181b5f6e7'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.510
+    version: 19.2.0
+    file: openapi/TS26510_Maf_SessionHandling_NetworkAssistance.yaml
+    sha256: '24030a782098e7c8712bff41b35f0827a7addb9505614fbde057fcb6905b641e'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.510
+    version: 19.2.0
+    file: openapi/TS26510_Maf_SessionHandling_ServiceAccessInformation.yaml
+    sha256: '27919478652364903e2ca418ee17e3a1b1ae6f58ce3d97b370896d8ead954fff'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.510
+    version: 19.2.0
+    file: openapi/TS26510_Notifications.yaml
+    sha256: 'e7c5386ae41b932ddc40eaed0202b411f3d1cddd4f64964862d12bd512e75b61'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.512
+    version: 19.3.0
+    file: openapi/TS26512_ClientData.yaml
+    sha256: '57d5f43c1c29916aa94b7d3c0ea0a9c2aed1ab14c369cff3b0ea6757477f01ce'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.512
+    version: 19.3.0
+    file: openapi/TS26512_CommonData.yaml
+    sha256: '40077fa2de6a112bc532126ac1e0871acb661dc88a9204d0d1e71a7f4ff081e0'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.512
+    version: 19.3.0
+    file: openapi/TS26512_EventExposure.yaml
+    sha256: '3c59ce433295225d2dba9e8efd64a114ebb4d171b4e191bbeba57e5871a529fa'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.512
+    version: 19.3.0
+    file: openapi/TS26512_M5_DynamicPolicies.yaml
+    sha256: '12da0e4f7c64b95966c86ed67561085c0cad61215d9bac06d67f82f474c88a68'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.512
+    version: 19.3.0
+    file: openapi/TS26512_M5_NetworkAssistance.yaml
+    sha256: 'b7ad70df2a09160083cb3f308888d8141f6e61e3025e2e581ec360e2ec334d2d'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.512
+    version: 19.3.0
+    file: openapi/TS26512_Maf_Provisioning.yaml
+    sha256: '792b2677c98c38b4ec514c1c23b46b35324290223017a450822ddcd56f73ce5d'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.512
+    version: 19.3.0
+    file: openapi/TS26512_Maf_SessionHandling.yaml
+    sha256: 'dad4f29f61b30072f4e3c5368ca6fa090719505e180978602226780e8a4a05a9'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.512
+    version: 19.3.0
+    file: openapi/TS26512_Mas_Configuration.yaml
+    sha256: '2b30eff10e1ebf51a63bf8fc06d37f0799f51b688015211dd2c6eeea2bf705ee'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.512
+    version: 19.3.0
+    file: openapi/TS26512_Mas_Configuration_ContentHosting.yaml
+    sha256: '74b3a5d16226bae9ff9a651f488a1c7504756397321e1ab89ba8ee1358fd2d10'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.512
+    version: 19.3.0
+    file: openapi/TS26512_Mas_Configuration_ContentPreparationTemplates.yaml
+    sha256: '898c5c61135e6d021155172db402529133d77b2691f3186cc449af0d429cc6c4'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.512
+    version: 19.3.0
+    file: openapi/TS26512_Mas_Configuration_ContentPublishing.yaml
+    sha256: 'f13e26a676982e3da0dbbe01fd9f063fc0861d32ad822fc6e35e472bc95466f9'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.512
+    version: 19.3.0
+    file: openapi/TS26512_Mas_Configuration_ServerCertificates.yaml
+    sha256: 'd0b1c2df25f9f165b9c66ca9a83764deb37d1f4cead029c0241adc3a76013551'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.512
+    version: 19.3.0
+    file: openapi/TS26512_R2_DataReporting.yaml
+    sha256: 'cd19f4d3445a4dd2fbc223bce82aeadc2aa1f804c4957b0b61495b6c311bface'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.512
+    version: 19.3.0
+    file: openapi/TS26512_R4_DataReporting.yaml
+    sha256: '085ccfc8974d2a13c01040ad624bb7a4d1698c268fc0e567684b4504264c34e6'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.517
+    version: 19.3.0
+    file: openapi/TS26517_MBSObjectManifest.yaml
+    sha256: 'a1fedb3fd2a84472cf1c03a3097abe45e943bffdb777cba086c7eb8a1baf43b3'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.517
+    version: 19.3.0
+    file: openapi/TS26517_MBSUserServiceAnnouncement.yaml
+    sha256: '250a2c22608f3facb54b0bf64870849dbd4a0e5dc647b124b3b5e18cfb88e123'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.532
+    version: 19.1.0
+    file: openapi/TS26532_CommonData.yaml
+    sha256: '92c9c891238ed1a0dc3354753d7405669a231cecc4c3abc72305d208f249da50'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.532
+    version: 19.1.0
+    file: openapi/TS26532_Ndcaf_DataReporting.yaml
+    sha256: 'f147807b71579c8af9770787905442351977b2ba1d01bb596ed105567057dac5'
+    fetched_on: '2026-12-29'
+  - doc: TS 26.532
+    version: 19.1.0
+    file: openapi/TS26532_Ndcaf_DataReportingProvisioning.yaml
+    sha256: '634499cda3463bdd4b47c2e6f65d11dc6fe6df0c21f2aea8b0d6e187c2187848'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.104
+    version: 19.3.0
+    file: openapi/TS28104_MdaNrm.yaml
+    sha256: '3feb2910e5dc8be21b8d2b99c2cb1b8a50b15092450db1f847a5eae02c0c9e65'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.104
+    version: 19.3.0
+    file: openapi/TS28104_MdaReport.yaml
+    sha256: 'a1b5ecd2afc0b18a019543052160a842f6bcfc4a91dbf6ca57576246e537b9d2'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.105
+    version: 19.6.0
+    file: openapi/TS28105_AiMlNrm.yaml
+    sha256: '714b2d0bb1ac6c3dbcdaa9e362938c59cfba6c4639ecdd50af9374f49a06238a'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.111
+    version: 19.5.0
+    file: openapi/TS28111_FaultNotifications.yaml
+    sha256: '7996a1571730db2e62a9365603f234520f43d63cb669b15fcbfd92582694b78f'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.111
+    version: 19.5.0
+    file: openapi/TS28111_FaultNrm.yaml
+    sha256: '0b2bee47c509db2e2c11b60556088dbeaa4881e125a095ab646cd1bcdff5f118'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.310
+    version: 19.3.0
+    file: openapi/TS28310_EnergyInformationNrm.yaml
+    sha256: '34bd58290ab22b1001025fcbfe27fdd71a383f8fb0456778577353a3aad26d6d'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.312
+    version: 19.5.0
+    file: openapi/TS28312_IntentExpectations.yaml
+    sha256: 'f35007a9c231e2306d66bc6f238add95caf3c68371f65e0c627c4847c2631f8e'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.312
+    version: 19.5.0
+    file: openapi/TS28312_IntentNrm.yaml
+    sha256: '7049e45b9fc0cdfc767219cb92958d63ccc21bb5087ed1208e6f82dbdbed180f'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.317
+    version: 19.1.0
+    file: openapi/TS28317_RanScNrm.yaml
+    sha256: '2474e5e5d1673cf1debfc9b8a08e9ce201dfe9a747e8ef00dc3791b0968d8a08'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.318
+    version: 19.1.0
+    file: openapi/TS28318_DsoNrm.yaml
+    sha256: 'efb00a693da355f560b8295a953e65703d509373fd2b2f8a25d0b13914e49178'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.319
+    version: 19.1.0
+    file: openapi/TS28319_MsacNrm.yaml
+    sha256: 'aaf174e9490ef40ca87a38cb75a7dbe4545fee0ed11f35455a64d350eb3c08d5'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.531
+    version: 19.2.0
+    file: openapi/TS28531_NSProvMnS.yaml
+    sha256: 'd5f35416ab73214bdbe0de3d7efa0b380cfd23b84ac2f00c489d6aa8b5825267'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.531
+    version: 19.2.0
+    file: openapi/TS28531_NSSProvMnS.yaml
+    sha256: '04291151b45b6bae2c7196776f6bf08016e4415e389bf08c1425d805b10dc066'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.532
+    version: 19.4.0
+    file: openapi/TS28532_FileDataReportingMnS.yaml
+    sha256: '275cab9d35a6dcfa2d90edd8aa3c1f5da08d27e94befe29b1950e44d1eb7886c'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.532
+    version: 19.4.0
+    file: openapi/TS28532_HeartbeatNtf.yaml
+    sha256: 'aa049f6b1598fafd6a195e84568181c0247b755661e42cec49f5cd59fab07103'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.532
+    version: 19.4.0
+    file: openapi/TS28532_PerfMnS.yaml
+    sha256: '85e3bcbb028d1fa6752af60295b81c741ecf6841ebfab43381bc60b5304d740c'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.532
+    version: 19.4.0
+    file: openapi/TS28532_ProvMnS.yaml
+    sha256: '47e6c7d5e0036d6607eaad7901db0421534189fbf71c2e682e377d0a7cac5d15'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.532
+    version: 19.4.0
+    file: openapi/TS28532_StreamingDataMnS.yaml
+    sha256: '3aa1a64ad37b69a251c9ee58ef761a39543086aae919b6e936b945c671b504a1'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.536
+    version: 19.2.0
+    file: openapi/TS28536_CoslaNrm.yaml
+    sha256: '1bb6671901fe9e8b6d7a911ae17cf921f0c692a99253ddfe963df81dee6b9b6f'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.538
+    version: 19.5.0
+    file: openapi/TS28538_EdgeNrm.yaml
+    sha256: '06c4f3a4748bf004492da32d3159ee8992829ddca5a4116f9db1371bb91fe0d7'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.541
+    version: 19.8.0
+    file: openapi/TS28541_5GcNrm.yaml
+    sha256: 'abb55ff008b2db6321ce479654c3937dabd160bc3c9fc103701bf99ae9e51f46'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.541
+    version: 19.8.0
+    file: openapi/TS28541_NrNrm.yaml
+    sha256: '0df2a930964463f1349ff15a1ca51a0abaf67e8bc1d7cc2a68920f93823f5275'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.541
+    version: 19.8.0
+    file: openapi/TS28541_SliceNrm.yaml
+    sha256: 'e78db431e48370cf7de350df5c7b2a85cc8d468dc9a1412fb049802203b740e4'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.550
+    version: 19.4.0
+    file: openapi/TS28550_PerfMeasJobCtrlMnS.yaml
+    sha256: 'd95cf20f824528da18ac6fa167d8858de0ebe72495b1694c7923dd4e6d0625cc'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.561
+    version: 19.3.0
+    file: openapi/TS28561_NdtNrm.yaml
+    sha256: 'ede01f410c712b04772c1f0c2c11cecbfb05fb5f1942f579788b8a7521a6912a'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.567
+    version: 19.3.0
+    file: openapi/TS28567_CclNrm.yaml
+    sha256: 'dcb255efd27926c0d784497878c2d1a752d8ca8a35607bae3d03297a8b75b762'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.572
+    version: 19.3.0
+    file: openapi/TS28572_PlanManagement.yaml
+    sha256: '4791caaca8f0a31e659818780f8862afca47d7a893261e0373a5f6cbc2108be6'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.623
+    version: 19.9.0
+    file: openapi/TS28623_ComDefs.yaml
+    sha256: 'bf6ac3ba2b4877dcb3ce3768c92ae4725a5af87b21deb7a89d4b6d3aad20ee1e'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.623
+    version: 19.9.0
+    file: openapi/TS28623_ExternalDataMgmtNrm.yaml
+    sha256: '1fb36291bda3b5f59daefcb11b23c0fcc19dcaa5020f633bc177213d38af986e'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.623
+    version: 19.9.0
+    file: openapi/TS28623_FeatureNrm.yaml
+    sha256: 'a1092b2deefe7c6b5988a56c7f11ccad1649de2466fcaff5ff9834cf4ef0cfc4'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.623
+    version: 19.9.0
+    file: openapi/TS28623_FileManagementNrm.yaml
+    sha256: '2b00682e7db1ddf7723872e82b6938c718ee2a53131ceb8e20db6bc6e6353fbd'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.623
+    version: 19.9.0
+    file: openapi/TS28623_GenericNrm.yaml
+    sha256: 'dba554b340b776d6e506ee0c6852b67ed98f5dcd8283774274404dc79d7790e4'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.623
+    version: 19.9.0
+    file: openapi/TS28623_ManagementDataCollectionNrm.yaml
+    sha256: '032b1d0815d3887ac97de1ffd0dd040e27dce297a911fa295accae74ccbcc31a'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.623
+    version: 19.9.0
+    file: openapi/TS28623_MnSRegistryNrm.yaml
+    sha256: '8cfd054db93bbc99150d26a26eee8934cea758f8155be146cb6a0eb25826a770'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.623
+    version: 19.9.0
+    file: openapi/TS28623_PmControlNrm.yaml
+    sha256: '78cae46f0880ae854cc14743c8547ceb11584903b4c4e02b2cef558e787005de'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.623
+    version: 19.9.0
+    file: openapi/TS28623_QoEMeasurementCollectionNrm.yaml
+    sha256: 'c5395426cd1c01f5edcaab6efd4e0d1175aa12ac8f2efe8b0a8a6850f70f3c89'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.623
+    version: 19.9.0
+    file: openapi/TS28623_SubscriptionControlNrm.yaml
+    sha256: 'ccba92c4f4ab18c7896fe3df6a3657e103b515c8fa970354456d1f66eb04bd0b'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.623
+    version: 19.9.0
+    file: openapi/TS28623_ThresholdMonitorNrm.yaml
+    sha256: '19c7fc5bbfd60166def0b4dfe0ab37eb35cc51b3883ceb527bddd509929cceed'
+    fetched_on: '2026-12-29'
+  - doc: TS 28.623
+    version: 19.9.0
+    file: openapi/TS28623_TraceControlNrm.yaml
+    sha256: 'd5db66a92c638253ed31ebd95d17167eedcdebda1621580fd0d0604dbec97ecf'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.122
+    version: 19.7.0
+    file: openapi/TS29122_AsSessionWithQoS.yaml
+    sha256: '1d77c7b146ab45375ed8551587d1135b80558e78fef04481caccb239c9e778ae'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.122
+    version: 19.7.0
+    file: openapi/TS29122_ChargeableParty.yaml
+    sha256: '825f92809c5bab4d383dca43bfe8445e0e7447e00a6ed31ec7f79f7f9e065629'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.122
+    version: 19.7.0
+    file: openapi/TS29122_CommonData.yaml
+    sha256: '8d498f0d969031013b5e7c704529e9e3d7e042f5548c3fddd559c456cab5729b'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.122
+    version: 19.7.0
+    file: openapi/TS29122_CpProvisioning.yaml
+    sha256: 'd4ba7ae58183dda78d3e342dcc35d30fcf428d48c92bc266b8bc67078dc24780'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.122
+    version: 19.7.0
+    file: openapi/TS29122_DeviceTriggering.yaml
+    sha256: '99824823215cc46264cbadc36ab6dd89b8704c5720a10ca7bc66c78b72f7e116'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.122
+    version: 19.7.0
+    file: openapi/TS29122_ECRControl.yaml
+    sha256: 'a524d39456b77fef8d77e5ff742dd751ad310f05245fbf5cf168c68e34709cd2'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.122
+    version: 19.7.0
+    file: openapi/TS29122_GMDviaMBMSbyMB2.yaml
+    sha256: '662f07248027de8f8ff69d55ac57a649e90878ce9727526d78502781bb89a782'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.122
+    version: 19.7.0
+    file: openapi/TS29122_GMDviaMBMSbyxMB.yaml
+    sha256: 'fe312d1abf03d1eea6ec5706d22f3907ea0fe9cd8b3fff9ed975bf19a9737640'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.122
+    version: 19.7.0
+    file: openapi/TS29122_MonitoringEvent.yaml
+    sha256: 'fb1e2f8faee1330c91c8e46393d80a49c49d76c13be3f6d4bb1bdd5511b50fb6'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.122
+    version: 19.7.0
+    file: openapi/TS29122_MsisdnLessMoSms.yaml
+    sha256: 'a5e2993a865f0aa2ab8f52cbde21ddb7ed9f1ef37b851a596e4194ffa06b77bd'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.122
+    version: 19.7.0
+    file: openapi/TS29122_NIDD.yaml
+    sha256: 'd17de7901c3236f4981d8744822131ba898581e560f676afa7d73fb7a3311ae2'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.122
+    version: 19.7.0
+    file: openapi/TS29122_NpConfiguration.yaml
+    sha256: 'e6b5554f87f51cfe9d21e7b7e72db0df2797184c39afaa254a332f44d5eb109a'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.122
+    version: 19.7.0
+    file: openapi/TS29122_PfdManagement.yaml
+    sha256: '1aba918756f33d5a1b7fee611e2f4d46d07b8b34d6766a49a38ad4b0c92a1dc7'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.122
+    version: 19.7.0
+    file: openapi/TS29122_RacsParameterProvisioning.yaml
+    sha256: '876a7971ff70d1c468061cfa58d8695ace27762b49402820d84fb49994e0ccf6'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.122
+    version: 19.7.0
+    file: openapi/TS29122_ReportingNetworkStatus.yaml
+    sha256: 'f7d89477a26f59570c9baf575ca369ed3239cc5d9d72796c778396d78440761f'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.122
+    version: 19.7.0
+    file: openapi/TS29122_ResourceManagementOfBdt.yaml
+    sha256: '805ae389a0200791deca62ebd30f0cc65d721321f312b2e6da0cde318c5db65b'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.175
+    version: 19.7.0
+    file: openapi/TS29175_Nimsas_ImsEE.yaml
+    sha256: '1374f387da4c035967020925f3ee06e1cc2271a8ad1409352d68d51841fbd758'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.175
+    version: 19.7.0
+    file: openapi/TS29175_Nimsas_ImsParameterProvision.yaml
+    sha256: '3a3679ae3502d5178df6493b2bb4f2cbcbe89a01bff6b4ea5f6b65c7e3158c25'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.175
+    version: 19.7.0
+    file: openapi/TS29175_Nimsas_ImsSessionManagement.yaml
+    sha256: '409aadbe501b4399999f208f376a3b887801746b67ec3a6e387293f51772f071'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.175
+    version: 19.7.0
+    file: openapi/TS29175_Nimsas_MediaControl.yaml
+    sha256: '2873008d0e140f117821917b2841536b9d7bf947a8f37385dbd8452463860cb8'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.175
+    version: 19.7.0
+    file: openapi/TS29175_Nimsas_SessionEventControl.yaml
+    sha256: '9a8bb7d39b6dfedeaaac8075c2c8482965d7bbf1a2606f6719a8598fd07ed994'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.176
+    version: 19.7.0
+    file: openapi/TS29176_Nmf_MRM.yaml
+    sha256: '6c5ec67d725904ad297ebb1a748c2f91e2cf22af2c0b4c319224857e53d87653'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.212
+    version: 19.1.0
+    file: docs/29212-j10.docx
+    sha256: 'cbbdec6da7ed163acba231661514b42cef0ba090d39cf3583b95918b93f566f7'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.214
+    version: 19.3.0
+    file: docs/29214-j30.docx
+    sha256: '7211632451435845cb6ac5f68b54fa381ccbe3bf284fd4f995395655d67b016b'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.222
+    version: 19.8.0
+    file: openapi/TS29222_AEF_Security_API.yaml
+    sha256: 'c011d4b6905804905e664a56eb7a056683132303c6254a776af007aca79ad7e2'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.222
+    version: 19.8.0
+    file: openapi/TS29222_CAPIF_API_Invoker_Management_API.yaml
+    sha256: '5214d193e46f7230584392e71e81b175795fb44b6f9eb84aa3ff4a35836d95d6'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.222
+    version: 19.8.0
+    file: openapi/TS29222_CAPIF_API_Provider_Management_API.yaml
+    sha256: '3d55b16cbb4c83f4af6b49fb5077de6f3e59b207abc05a133c0f131b1db89571'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.222
+    version: 19.8.0
+    file: openapi/TS29222_CAPIF_Access_Control_Policy_API.yaml
+    sha256: 'aa2850113fba712571b7bde060821fc6c9cb01536d2dc85d4e83fff8b7ca73b1'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.222
+    version: 19.8.0
+    file: openapi/TS29222_CAPIF_Auditing_API.yaml
+    sha256: '1beb49bb7be6ad17205c033e394fc4f8110135b1ce73ee4aee544f78f76263cb'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.222
+    version: 19.8.0
+    file: openapi/TS29222_CAPIF_Discover_Service_API.yaml
+    sha256: '39180f08bf6d2e6b6f613f0e85b120aa5aed2f1e1b7d411acd2ab992c59cab19'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.222
+    version: 19.8.0
+    file: openapi/TS29222_CAPIF_Events_API.yaml
+    sha256: '9a14e0746dad6704eedcb52ae56ee0d96e22e35d404c6628e87932e60e4af42d'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.222
+    version: 19.8.0
+    file: openapi/TS29222_CAPIF_Logging_API_Invocation_API.yaml
+    sha256: 'd3c6ee61c501798a6d63590d01ca92131ee35a7ca8294edbfc53d89d2ecff7b5'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.222
+    version: 19.8.0
+    file: openapi/TS29222_CAPIF_Open_Discover_Service_API.yaml
+    sha256: 'ee79446d3c3ed57068363dd31986e3d45618bdd26cb916f72e2a8b17f0d6d8f0'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.222
+    version: 19.8.0
+    file: openapi/TS29222_CAPIF_Publish_Service_API.yaml
+    sha256: 'f2c0ded53df028eaf3e5119082fc06d53a981cbce83e9b74a0b4daeb9a0ef754'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.222
+    version: 19.8.0
+    file: openapi/TS29222_CAPIF_Routing_Info_API.yaml
+    sha256: 'e378baf1a4a8741f742836ab509924e2ef73ca6d46e2c40ad449f1de83107a40'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.222
+    version: 19.8.0
+    file: openapi/TS29222_CAPIF_Security_API.yaml
+    sha256: 'abcb1bef0679d14e91e5b37f7430527ab8bdac15e588824772d25893d1f86b77'
+    fetched_on: '2026-12-29'
   - doc: TS 29.244
     version: 19.6.0
     file: docs/29244-j60.docx
     sha256: '70d69a6bbe25472624251c0efd66a77b20c2bd22557172348f0b8d7357933e10'
     fetched_on: '2026-12-28'
+  - doc: TS 29.255
+    version: 19.3.0
+    file: openapi/TS29255_Naf_Authentication.yaml
+    sha256: '596d0ea4e9f3117d720763b915d6d36643f7e00feca63961a0085b44c6eac0fb'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.256
+    version: 19.4.0
+    file: openapi/TS29256_Nnef_Authentication.yaml
+    sha256: '2af1842535c5bf3ccc7b623f7912ece6aef7c9e67c8bd83ce11c342454de2acc'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.257
+    version: 19.7.0
+    file: openapi/TS29257_UAE_C2OperationModeManagement.yaml
+    sha256: '197a47f9b7a74f436bd2e949a4c8005420998e414f2e77e5c1e8b28740e31fef'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.257
+    version: 19.7.0
+    file: openapi/TS29257_UAE_ChangeUSSManagement.yaml
+    sha256: '26a0a38f31ae4f672b4a05d8ad69a5d3f494536b679cb60ac2ab6962583b0437'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.257
+    version: 19.7.0
+    file: openapi/TS29257_UAE_DAASupport.yaml
+    sha256: '412181e04b8efc7af648437cc16a60e8920ce85663f954f347d8a46ce6775286'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.257
+    version: 19.7.0
+    file: openapi/TS29257_UAE_FlightPathMonitoring.yaml
+    sha256: '85406d2737ab0f46eddeecf1c2ccedf11dcca187753ee2539ebe1cbdc59f6447'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.257
+    version: 19.7.0
+    file: openapi/TS29257_UAE_FlightRouteSupport.yaml
+    sha256: '8eca4ed3414f45c5ae1cad2b3ddfc7a103eb94b59be3208fced0a0738f2ecffd'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.257
+    version: 19.7.0
+    file: openapi/TS29257_UAE_NTZManagement.yaml
+    sha256: '7e779335096860bc916c5ed7894573443518c19a272ef7a2c1f1d92636f6bd0f'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.257
+    version: 19.7.0
+    file: openapi/TS29257_UAE_RealtimeUAVStatus.yaml
+    sha256: 'c4efa01616ce1348bb1763c197307719285ce6fb1499881cf49588ffcc4f19f3'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.257
+    version: 19.7.0
+    file: openapi/TS29257_UAE_UAVDynamicInfo.yaml
+    sha256: 'b7b23bf7df430650c37951c59b21ded813732e5773a1091d9813635899248d0e'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.272
+    version: 19.6.0
+    file: docs/29272-j60.docx
+    sha256: '1971ddf58ac66eec71425f58f915526964cbaab73c2ac7c262debd198b21426e'
+    fetched_on: '2026-12-29'
   - doc: TS 29.274
     version: 19.6.0
     file: docs/29274-j60.docx
     sha256: 'ac7d1f8345b378846f88e01686d745f8c7011daae1883548ab039dd850cd83a2'
     fetched_on: '2026-12-28'
+  - doc: TS 29.309
+    version: 19.1.0
+    file: openapi/TS29309_Nbsp_GBA.yaml
+    sha256: 'e39efa39cc93876cf28f2efd09ea917e5404a0362bbe22449335b9f444e9e9d0'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.369
+    version: 19.3.0
+    file: openapi/TS29369_Nadm_DM.yaml
+    sha256: 'c7e17cc1db98ec02c57daba2d20e23f909dff3b13fcb995cd0d05b988032039e'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.369
+    version: 19.3.0
+    file: openapi/TS29369_Nadm_Sec.yaml
+    sha256: '309102e55ed0b70e55671b6e3ef7d2eb8ea6345592cc2eb7334168d8e0f3ee59'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.392
+    version: 19.3.0
+    file: openapi/TS29392_MMTel_CallControl.yaml
+    sha256: '14a1ad15af972e60da635c6dd7dd544c115988850c8964810c5b07a92ae47c2e'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.392
+    version: 19.3.0
+    file: openapi/TS29392_MMTel_CallEvent.yaml
+    sha256: '3342df11a798f2d44e512a09612ca0fd0982b5b2a782df41d3f22a0853b78280'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.392
+    version: 19.3.0
+    file: openapi/TS29392_MMTel_DCAppCall.yaml
+    sha256: 'f22a6bbbb6ace5d77e382198d96008b1e07a447a11bba71cab5610a2c82a0ce6'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.392
+    version: 19.3.0
+    file: openapi/TS29392_MMTel_DCAppManagement.yaml
+    sha256: 'a6b880443297b81990e765c5011a62bb47ca92cac6558973767ddf4f6ce57f77'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.435
+    version: 19.5.0
+    file: openapi/TS29435_NSCE_FaultDiagnosis.yaml
+    sha256: '3ec5f6f6c3b595a40da9bce10c7e127f4f3b66f5f0f48d81b39e850e2ca321a7'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.435
+    version: 19.5.0
+    file: openapi/TS29435_NSCE_InfoCollection.yaml
+    sha256: '4ea18803913fc0093d0f787ed1a1fdb4b767b8880f15a0fad3f113347b2ffd27'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.435
+    version: 19.5.0
+    file: openapi/TS29435_NSCE_InterPLMNContinuity.yaml
+    sha256: '3a0f8e8d67d8a7a1365153160db3c38ad14132bf0aba34c39fa9db66fbef6ca0'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.435
+    version: 19.5.0
+    file: openapi/TS29435_NSCE_ManagementServiceDiscovery.yaml
+    sha256: '22161c60dade8bdb922681fca4c3e5ee0c0f0c496eb27eb37a4afaaa289de1e3'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.435
+    version: 19.5.0
+    file: openapi/TS29435_NSCE_MultiSlicesOptimization.yaml
+    sha256: '059ce71d7645ae7dcc072bd2480c39800cc030fc72c2925c170f40bb977c7fdb'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.435
+    version: 19.5.0
+    file: openapi/TS29435_NSCE_NSAllocation.yaml
+    sha256: 'f7096e13564bc71743890c2bf162872e20b7d7dd73b04959190d914bd90566e6'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.435
+    version: 19.5.0
+    file: openapi/TS29435_NSCE_NSDiagnostics.yaml
+    sha256: 'be20de716fe8e1041b45edc06b0ecff4362e0c382b66588dc9c009f836476a10'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.435
+    version: 19.5.0
+    file: openapi/TS29435_NSCE_NSInfoDelivery.yaml
+    sha256: '73eb61ca85f17e077de84e0abedf3d2ef3091b7f2c80cea4b784a75f21fcf948'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.435
+    version: 19.5.0
+    file: openapi/TS29435_NSCE_NSOptimization.yaml
+    sha256: '407954b20fe89054c78251ca7017957fd360f7b92c311c8b6d4b804ca4ae969f'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.435
+    version: 19.5.0
+    file: openapi/TS29435_NSCE_NetSliceLifeCycleMngt.yaml
+    sha256: '5d43d664253edb6c6ae0d420425b1fe193f24e535b033165f72f9ef948d31182'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.435
+    version: 19.5.0
+    file: openapi/TS29435_NSCE_NetworkSliceAdaptation.yaml
+    sha256: 'b66d552cf324c027d1cf34ceda882bc69ff3fdc450b0b229c89369f1c76d6cab'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.435
+    version: 19.5.0
+    file: openapi/TS29435_NSCE_PerfMonitoring.yaml
+    sha256: 'a2222d3e2779b7960fee613a43964e94793c61bf410daf1e646c7c592e4853e2'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.435
+    version: 19.5.0
+    file: openapi/TS29435_NSCE_PolicyManagement.yaml
+    sha256: 'e9782c8166afcd4da4b4bfae8ba1fd33dd4e6eac9c5612467ecea8da9d5b365b'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.435
+    version: 19.5.0
+    file: openapi/TS29435_NSCE_ServiceContinuity.yaml
+    sha256: '0748f8de526ea66404993608acdeb27ed09ccce50e9d6f9170e39196bfd0f238'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.435
+    version: 19.5.0
+    file: openapi/TS29435_NSCE_SliceApiManagement.yaml
+    sha256: '958f6c66ea7645dfb2340f1b1f29498cc8a3bb780ee354e4fb9f96f3bb1cbf24'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.435
+    version: 19.5.0
+    file: openapi/TS29435_NSCE_SliceCommService.yaml
+    sha256: 'e61a65f8fc980fced2ea74875455bf6a4b2b7564a74ce3ccc54e09c500c17bc2'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.435
+    version: 19.5.0
+    file: openapi/TS29435_NSCE_SliceReqVerifyAndAlign.yaml
+    sha256: 'ebb58819c30f4d09c9a996d452d210ddac007cdad9adfd72e8e29a407708f569'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.437
+    version: 19.2.0
+    file: openapi/TS29437_SS_SAnDiscovery.yaml
+    sha256: '11ef37287cdbf7afdbcc855697c52ac954d3d76d38592464ea4a199883612f9d'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.437
+    version: 19.2.0
+    file: openapi/TS29437_SS_SAnManagement.yaml
+    sha256: 'd0de1bf5050f411090c6cf11c8af2dd0944c0623475119463251b07b8b4f8be5'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.437
+    version: 19.2.0
+    file: openapi/TS29437_SS_SAnUsage.yaml
+    sha256: 'fa30ff24763f441653f8e2a3e1e3fcffc81dddd1d5fc1428e73b1a3c840dfc8f'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.437
+    version: 19.2.0
+    file: openapi/TS29437_SS_SmDataSourceDiscovery.yaml
+    sha256: '4b93bc5d5c6067106bdea50c51c1d10ead821e2916c19f8fa326538a04ccce42'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.437
+    version: 19.2.0
+    file: openapi/TS29437_SS_SmDiscovery.yaml
+    sha256: 'fa419c54609c80e3308b71fbccb2ea3b049df796c75417faef053ecbe90db7b4'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.437
+    version: 19.2.0
+    file: openapi/TS29437_SS_SmLocalization.yaml
+    sha256: 'c6d5f057017ad9eb25c6a02b63a0e8e610995040c96cc9528826005822f176a1'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.437
+    version: 19.2.0
+    file: openapi/TS29437_SS_SmManagement.yaml
+    sha256: '076cfddc81c8af76d41b985612c8c63a30c7ef4911cb1e7280a6c4548590b7f9'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.437
+    version: 19.2.0
+    file: openapi/TS29437_SS_SmSmasRegistration.yaml
+    sha256: '9937b64dc75d204b7f3a782d2577070118d98ea067cdff42c233c85c97c7c56c'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.482
+    version: 19.2.1
+    file: openapi/TS29482_AIMLES_AIMLEClientDiscovery.yaml
+    sha256: '767ebe0a4a50d87caf7ac012be7e31367cb878265879ea86cabc8d42bac7922f'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.482
+    version: 19.2.1
+    file: openapi/TS29482_AIMLES_AIMLEClientSelection.yaml
+    sha256: 'd1711e4bdb12328fa1146d77e9038bf80f1c95742e03bd5e78b321753625a763'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.482
+    version: 19.2.1
+    file: openapi/TS29482_AIMLES_AIMLEServiceOperationsManagement.yaml
+    sha256: '270d1ffba568f24eeb07b7b639a73b6863f64e72f033d52afcc0a5a455920ebf'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.482
+    version: 19.2.1
+    file: openapi/TS29482_AIMLES_AssistedMLModelSelection.yaml
+    sha256: 'd6f09b91bbbc41b646aebc70f7d3af0fc4c2132b70c7abfe19c2c3baa66b14cd'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.482
+    version: 19.2.1
+    file: openapi/TS29482_AIMLES_ContextTransfer.yaml
+    sha256: '5a46549f1037007685221faf26e8860fd6c865664e4054192aab28aa2987e430'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.482
+    version: 19.2.1
+    file: openapi/TS29482_AIMLES_DataManagement.yaml
+    sha256: '51ded90144cbe2d8ad96c0ed8ff1e6d69ed3984ccca47d6294192cb8fa86d287'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.482
+    version: 19.2.1
+    file: openapi/TS29482_AIMLES_FLMemberGroupSupport.yaml
+    sha256: '7c26b82f3d5c7d73449d14b825fa0a73a52571b9ea387bbf1ad5df6433d0afa0'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.482
+    version: 19.2.1
+    file: openapi/TS29482_AIMLES_HierarchicalComputingAssist.yaml
+    sha256: '2489b7709616aaed6735ee58916ee7ceab6b9bc986a7d260f0ee8157be35db88'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.482
+    version: 19.2.1
+    file: openapi/TS29482_AIMLES_MLModelPerfMonitor.yaml
+    sha256: '882002811ca817f0e3287e865a4b8017b19fa9ffcd5812378f496da3cdf84d1a'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.482
+    version: 19.2.1
+    file: openapi/TS29482_AIMLES_MLModelRetrieval.yaml
+    sha256: '35c8acbc7584e5f306d9ee04846dc7c0dbd0ec60838e12094c352a71a465c963'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.482
+    version: 19.2.1
+    file: openapi/TS29482_AIMLES_MLModelTraining.yaml
+    sha256: '13b7739dd7464ffa0f429a13d03c6dbfe2b5d58d5a730d70f3ab0bf9e3e156b7'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.482
+    version: 19.2.1
+    file: openapi/TS29482_AIMLES_MLModelUpdate.yaml
+    sha256: '26105acb10de05a97f713fe8f58d6ab4ba130a033b54bf261f6dcfb0ee7b79f5'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.482
+    version: 19.2.1
+    file: openapi/TS29482_AIMLES_SplitOpEvent.yaml
+    sha256: 'de49142220060f87d1a3329aed848a41e5093545c18e5f7af4c9fc2741e09c65'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.482
+    version: 19.2.1
+    file: openapi/TS29482_AIMLES_SplitOpNodeRegistration.yaml
+    sha256: '02d0bfb32a8e7a791d276dc8131359d35fe82e47594563e88ef313dde779e496'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.482
+    version: 19.2.1
+    file: openapi/TS29482_AIMLES_TLModelSelectionAssistance.yaml
+    sha256: '5c808870ae9d0b13d3dc38529b2f824f798b0c6e360061bd231bb0ec25ae3ca2'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.482
+    version: 19.2.1
+    file: openapi/TS29482_MLR_FLEvents.yaml
+    sha256: 'c6b95fec50a1a6e916aa1f49801e04053a022ae12d5bec40e247b8de1e6bd8ff'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.482
+    version: 19.2.1
+    file: openapi/TS29482_MLR_FLMember.yaml
+    sha256: 'ebfdbee74969c4b492085cb0f5a9516c5531c0761928c2b500cd7eb85d85cf7a'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.482
+    version: 19.2.1
+    file: openapi/TS29482_MLR_MLModelManagement.yaml
+    sha256: '9fbeb5b7ff3f3ac09ed6f4da232150d77599de335ae2e39e0ab353022ed61155'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.482
+    version: 19.2.1
+    file: openapi/TS29482_MLR_ModelInformationDiscovery.yaml
+    sha256: 'dd89a28f965c80914b22626efee6b6edfa8eff68290efba151697984043ca078'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.486
+    version: 19.4.0
+    file: openapi/TS29486_VAE_ApplicationRequirement.yaml
+    sha256: '27f67603d8ebf2624bf4d5278f2f004c87784dc44f423e2ce7f39e6ad48c56db'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.486
+    version: 19.4.0
+    file: openapi/TS29486_VAE_DynamicGroup.yaml
+    sha256: '537a7ba911e685b7c0de8506c46abb8da7b006f6d4bfd1c6e179a79a39974536'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.486
+    version: 19.4.0
+    file: openapi/TS29486_VAE_FileDistribution.yaml
+    sha256: '8a5255a0a5aef04aaff15a92ae67348107fa577926f5a64d9fa9ef8fa3591ddf'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.486
+    version: 19.4.0
+    file: openapi/TS29486_VAE_HDMapDynamicInfo.yaml
+    sha256: 'b94bc4ef064a34733f8efbb1818a71995480d8e5b76105d41c3ce8f3e6d547e6'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.486
+    version: 19.4.0
+    file: openapi/TS29486_VAE_MessageDelivery.yaml
+    sha256: '316609def8662a8f63071fe9d9912002e80f4d9e1c2791747f49a45f44cf7687'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.486
+    version: 19.4.0
+    file: openapi/TS29486_VAE_PC5ProvisioningRequirement.yaml
+    sha256: 'b5cfa1c9176f50d9b4de31e8242fc113933de9b0a56decaa9dc984b74faeaf0d'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.486
+    version: 19.4.0
+    file: openapi/TS29486_VAE_ServiceAndQoSControlInfo.yaml
+    sha256: 'f80908fb4af305583cf13d34d7d610bafdf6e136d785443f7783874165ea66a3'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.486
+    version: 19.4.0
+    file: openapi/TS29486_VAE_ServiceContinuity.yaml
+    sha256: '4a9e574ba8013af567763f276aa150d0a88478d5c1339f09b422c1a27343837a'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.486
+    version: 19.4.0
+    file: openapi/TS29486_VAE_SessionOrientedService.yaml
+    sha256: 'f8d1a2d868d0c905428114997b66227663ae400e088350aee4e0068cb39f77c1'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.486
+    version: 19.4.0
+    file: openapi/TS29486_VAE_V2PApplicationRequirement.yaml
+    sha256: 'e64d25696759dfbe93da46b3c34161f16467aeea8e1207178dead260f18eb052'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.486
+    version: 19.4.0
+    file: openapi/TS29486_VAE_V2VConfigRequirement.yaml
+    sha256: '2825d119cd0daeeec20ef01d8f9b9ab4d85af956fb4e40dfaec2ab28de6f8a61'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.486
+    version: 19.4.0
+    file: openapi/TS29486_VAE_VRUZoneManagement.yaml
+    sha256: '73ac7f4caddb06e99390e93d5a8e3aaf2cab6758496043cdb08ffb0e0cb9f535'
+    fetched_on: '2026-12-29'
   - doc: TS 29.502
     version: 19.8.0
     file: docs/29502-j80.docx
@@ -46,23 +1139,1343 @@ sources:
     file: openapi/TS29502_Nsmf_PDUSession.yaml
     sha256: '1c01de5877b3d80178971a2b788473ea84a6ed6bd09f0a60cfa4fc96784bc9bf'
     fetched_on: '2026-12-28'
+  - doc: TS 29.503
+    version: 19.7.0
+    file: openapi/TS29503_Nudm_EE.yaml
+    sha256: 'e5eb5cad51c780702d669d94ebf3aaa175daa94eebf65ec00d3133d8a0591833'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.503
+    version: 19.7.0
+    file: openapi/TS29503_Nudm_MT.yaml
+    sha256: '5154ff958e51357831e7b60716f9aa4b66faf6115e2d00fc82f98e566103e16e'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.503
+    version: 19.7.0
+    file: openapi/TS29503_Nudm_NIDDAU.yaml
+    sha256: '9c36e22bb45f77f4dd80e8ff4fd0f2b5c12354e91bb6a408c1da83851e70f9f6'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.503
+    version: 19.7.0
+    file: openapi/TS29503_Nudm_PP.yaml
+    sha256: '1781fdcb2cfe4a837dc78bb792a7b707eecdf48a158316e5c9cfd0a8718db3d0'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.503
+    version: 19.7.0
+    file: openapi/TS29503_Nudm_RSDS.yaml
+    sha256: 'a62c0ce2b6c0e40fab4c4d58206a5065c73a905b1e952a51ff9e7a39715c010a'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.503
+    version: 19.7.0
+    file: openapi/TS29503_Nudm_SDM.yaml
+    sha256: 'd1894b275d137e8be822326397bf4d7b89b0c9dfb92772fc70cdbc855673328d'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.503
+    version: 19.7.0
+    file: openapi/TS29503_Nudm_SSAU.yaml
+    sha256: '9ec655d69ac36103b222eadd147c1bfb2c392cbd7489bc850422dfebca479524'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.503
+    version: 19.7.0
+    file: openapi/TS29503_Nudm_UEAU.yaml
+    sha256: '683a9c72886dc2030f8849dc40e63a7e1c76adbfa1a5626dcdfbc80382f4a385'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.503
+    version: 19.7.0
+    file: openapi/TS29503_Nudm_UECM.yaml
+    sha256: '51ed04ff32cd931d45cf96e6c3341a8c0d88ae3c60a62476da9e87b39f0e5fa7'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.503
+    version: 19.7.0
+    file: openapi/TS29503_Nudm_UEID.yaml
+    sha256: '1fc037a02777f6bd8e98d0aefe318ac546c45c85e272b6247c03a5336d84447d'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.504
+    version: 19.8.0
+    file: openapi/TS29504_Nudr_DR.yaml
+    sha256: '60f23a3746a00aab86e94e2ff54c7c364b61b67251f9c093487f77ad407f7fcf'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.504
+    version: 19.8.0
+    file: openapi/TS29504_Nudr_GroupIDmap.yaml
+    sha256: '538c700427740a2e7ae47b69476848337a8ca3a1e734fbf332d3ca308f5d7eb0'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.505
+    version: 19.6.0
+    file: openapi/TS29505_Subscription_Data.yaml
+    sha256: '212e2ea8d293793164c2c3f4b543185e36666a86fdf5c8902d8f11d291a4ed45'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.506
+    version: 19.3.0
+    file: openapi/TS29506_Aiot_Data.yaml
+    sha256: '939680c2f55609556595b70d1cd12a699286c8efd0548c10118c4e89b38949a9'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.507
+    version: 19.7.0
+    file: openapi/TS29507_Npcf_AMPolicyControl.yaml
+    sha256: '7e223b8447f958e7ff1109629ef24d11aae79957f6df5a10eb8297f8a1202982'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.508
+    version: 19.7.0
+    file: openapi/TS29508_Nsmf_EventExposure.yaml
+    sha256: 'f6ce0dd50ea66ae99df2ba79061121af1d5cbdc5f9f67f91d2ce291a45bab90c'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.509
+    version: 19.6.0
+    file: openapi/TS29509_Nausf_SoRProtection.yaml
+    sha256: '406400c9a97a6db687be78e103191a796cdfe2c433c9eb3093f7a3e8e26ad8ea'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.509
+    version: 19.6.0
+    file: openapi/TS29509_Nausf_UEAuthentication.yaml
+    sha256: '1ece72b7d242eaae089d504a0c990071bff2845286f135212442cab53f6d6eb1'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.509
+    version: 19.6.0
+    file: openapi/TS29509_Nausf_UPUProtection.yaml
+    sha256: '6c2060be540b75aa208ed19fbfadccc5d630999ed26acc3c4100f7bd8b6cc1c8'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.510
+    version: 19.8.0
+    file: openapi/TS29510_Nnrf_AccessToken.yaml
+    sha256: '266aa5216c7d0492465df581aba62257f189dbcd7d017e44c084f6cd55004622'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.510
+    version: 19.8.0
+    file: openapi/TS29510_Nnrf_Bootstrapping.yaml
+    sha256: '42ff0869753b441d6223dbe383f7022a2a676dc741970ebd896bfdafc801cdb5'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.510
+    version: 19.8.0
+    file: openapi/TS29510_Nnrf_NFDiscovery.yaml
+    sha256: '81a0f8badfd85e2a286734fd3e4553ff3c3e023df679adf6019c5e48a2affc21'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.510
+    version: 19.8.0
+    file: openapi/TS29510_Nnrf_NFManagement.yaml
+    sha256: '43aa7800d42bb32563eed569616a535263179b400db9e84970d36882833c2fbc'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.511
+    version: 19.1.0
+    file: openapi/TS29511_N5g-eir_EquipmentIdentityCheck.yaml
+    sha256: '189595616079e6cf48613b607b43f4d1c29ffbfd37157a5aaadaa2ba37ce6d41'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.512
+    version: 19.7.0
+    file: openapi/TS29512_Npcf_SMPolicyControl.yaml
+    sha256: '69e0086d88de0d1574d0a59704c936dfa9316f5af603bafc56c0cc3381b6550b'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.514
+    version: 19.8.0
+    file: openapi/TS29514_Npcf_PolicyAuthorization.yaml
+    sha256: '7996a39f2febe7a1e842f9fcbf5678195c4e64d4a77db5b86b04d49ab0a83033'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.515
+    version: 19.6.0
+    file: openapi/TS29515_Ngmlc_Location.yaml
+    sha256: '8389bdee20e29ced5fad3fb7d5e875eb7cc9dd9b452a943cf0ef2db59be26ed3'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.517
+    version: 19.7.0
+    file: openapi/TS29517_Naf_EventExposure.yaml
+    sha256: '34b0219baca369b7427008e9b95e36de367c84b39c65e6c3407b00e50f025bab'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.518
+    version: 19.8.0
+    file: openapi/TS29518_Namf_AIoT.yaml
+    sha256: '3ad517ad4e56fff9fecfbb19ebbf0c9eb06bbe5acbaff81b83479106cbd31fc2'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.518
+    version: 19.8.0
+    file: openapi/TS29518_Namf_Communication.yaml
+    sha256: 'e57b103af1eac830f9bf6453ca65ab49824b1d847618b2d5f14ee209a82f1107'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.518
+    version: 19.8.0
+    file: openapi/TS29518_Namf_EventExposure.yaml
+    sha256: '701e901184cdcb7de87dcdcced20ab8cdf2bd9851bff4a378d0fe5b330c4998a'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.518
+    version: 19.8.0
+    file: openapi/TS29518_Namf_Location.yaml
+    sha256: '673a7c07a87cff6336f1f9d3c980586a37852b0f596b1b208d6c87bf8a3bd6a7'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.518
+    version: 19.8.0
+    file: openapi/TS29518_Namf_MBSBroadcast.yaml
+    sha256: '37a081c6baa95539d71660fde5836af316bf27cad76c17d740c61fa480ab894a'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.518
+    version: 19.8.0
+    file: openapi/TS29518_Namf_MBSCommunication.yaml
+    sha256: 'cf252f58c0600be78e0c6ca26eb7f3fe1a779d827e42418b519510e515bcd48d'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.518
+    version: 19.8.0
+    file: openapi/TS29518_Namf_MT.yaml
+    sha256: 'fe5f7ba036fe65cac1f493e798f7af4181d4288d551aa9d796a944f680598a1f'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.519
+    version: 19.8.0
+    file: openapi/TS29519_Application_Data.yaml
+    sha256: '242f1b13c594c3493cbf1ac8f1c4f609d6f11ff082c28511912e7be28232939c'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.519
+    version: 19.8.0
+    file: openapi/TS29519_Exposure_Data.yaml
+    sha256: 'c96c00f76603a8954339004d7ff11f16e9d7f0ac78f2c4476bb08f25ad52e00a'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.519
+    version: 19.8.0
+    file: openapi/TS29519_Policy_Data.yaml
+    sha256: '679ac84bf8775171f93cb15e16c856d08ee6b0ce305701f9ff706c3dff48d26d'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.520
+    version: 19.8.0
+    file: openapi/TS29520_Nnwdaf_AnalyticsInfo.yaml
+    sha256: 'b719d6bbe52070d6663c174789335977af05df9bb5876eadcdc5411c2c018fe9'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.520
+    version: 19.8.0
+    file: openapi/TS29520_Nnwdaf_DataManagement.yaml
+    sha256: '28d729b9664d8a5236198297ae2d5a0fb47bcece7af676c364cf68a25b6465b3'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.520
+    version: 19.8.0
+    file: openapi/TS29520_Nnwdaf_EventsSubscription.yaml
+    sha256: '79a471bfc057a2ee3ebe12bce79076c0d103c8a86831a9a4dd056b3e27619dc4'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.520
+    version: 19.8.0
+    file: openapi/TS29520_Nnwdaf_MLModelMonitor.yaml
+    sha256: '58c0a97067d722407a40fd68b021c9cd3906bb5951044eb0ee91c52d11448c42'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.520
+    version: 19.8.0
+    file: openapi/TS29520_Nnwdaf_MLModelProvision.yaml
+    sha256: '2c13ffb237006bb14b9c51250c069300ea6646d7a287ac88abe4acc238671ee7'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.520
+    version: 19.8.0
+    file: openapi/TS29520_Nnwdaf_MLModelTraining.yaml
+    sha256: 'ec65f84fa4b98a7f19e2c703d8eebce7f470c524a6950294e4665054d3b42dfd'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.520
+    version: 19.8.0
+    file: openapi/TS29520_Nnwdaf_RoamingAnalytics.yaml
+    sha256: '05fb152b7f726d7acafa2aa6be64db87cb6761a8f8bfe14e7d71b9fd5f9341f5'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.520
+    version: 19.8.0
+    file: openapi/TS29520_Nnwdaf_RoamingData.yaml
+    sha256: '6e063308502f51cbcdafd2b8a0e4768c07d67d5bac4c2164d8b904a34a3de808'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.520
+    version: 19.8.0
+    file: openapi/TS29520_Nnwdaf_VFLInference.yaml
+    sha256: '8337f5e2bc9f182fd827c1f6222f24fc7cdb4109517c05c8b56a235b242faf89'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.520
+    version: 19.8.0
+    file: openapi/TS29520_Nnwdaf_VFLTraining.yaml
+    sha256: '27c1803e4d3780c6c283949facabe12e4f08b1b0ee1a2f5e4b02e1f2dda5081d'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.521
+    version: 19.7.0
+    file: openapi/TS29521_Nbsf_Management.yaml
+    sha256: '24628a078cd8cd1456210629060c5d13569a22ed5228799de41ff78bbb491eb8'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_5GLANParameterProvision.yaml
+    sha256: '6e8826b618794b127fbc06056805087d96072abd21abb73edcf016e6809e65f1'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_ACSParameterProvision.yaml
+    sha256: 'f2cb7188acf15a6d05340f6d8803a6aecb9f2c678df0fa80201aa6766d25c013'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_AIoT.yaml
+    sha256: '965d9a27cc3bf393747007da7e97498bc18365d2c05c05d1084bac1ade6654bd'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_AKMA.yaml
+    sha256: '4ef4375ef7a9b5b9099baf36343781e6499a26e90cc13b857762b58036b83f61'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_AMInfluence.yaml
+    sha256: '14a9024c7c38424ea50a394494cdd746cacf1404f208ddaf655f22404a7f0d36'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_AMPolicyAuthorization.yaml
+    sha256: '528e60d531e579fec1f1b9f9a6ae7c33096d93cb1733b1ad2840b1f61b8a5ce8'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_ASTI.yaml
+    sha256: 'f3834bf28ad32395917cc4c9ef0ac7a68197988ca994562afdb4c4ce79180792'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_AddressingParamProvision.yaml
+    sha256: 'af5f7909a9950909a28d840ed95a5b333d7de0af919c8617a4dda9257a7dd8ae'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_AnalyticsExposure.yaml
+    sha256: 'c33e3b71ba1de9f47ac75870c1e1fb9481ae7efd2ce942959b96333be07ed67f'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_ApplyingBdtPolicy.yaml
+    sha256: '296453840605a708b7688b0b047e025d4376abb4dd8378eec99191e3ee3c26d1'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_CagInfoParamProvision.yaml
+    sha256: 'de5feab6ce880edb57ca12d50aaf08ee3be77da0ec47294ad9560465e0a710d1'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_DNAIMapping.yaml
+    sha256: '234e83c4545e58e8a0e77b080ba0e27e470108ca0d1276bd2506afeaf0db8ae0'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_DataReporting.yaml
+    sha256: 'f4bd16b708c03b2d13b3e2192d1e489001a8290c1f287b83c0e84ee893defc61'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_DataReportingProvisioning.yaml
+    sha256: 'd98b4880cb12e157a36af9d2390f3a74cb5223883ae6371deeafba69119b924a'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_EASDeployment.yaml
+    sha256: '3d0a2e1997ab0939cedd9d8eb3e0af2710bec10c7d2b9a07899a60394d40c935'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_ECSAddress.yaml
+    sha256: '702e032e2a0343890553f6bdec6e4104d0e7d9e7e8fd381b0815b66be55c238d'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_EcsAddressProvision.yaml
+    sha256: '1ffcc79c0962b35a4d9500ef11a84974fa3a3a07f43f70060fcf6385157890ea'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_GroupParametersProvisioning.yaml
+    sha256: '7a1107d59f551c59b2dea400f4d57d0e36ac40a46781da9e39fa8370108a8929'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_IPTVConfiguration.yaml
+    sha256: '577e1aafa76d035e3c28d51178b2591cf8293beb182babbe9745a5c705e6e8a4'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_ImsEventExposure.yaml
+    sha256: '7e7e44d37686b2bef2792f5d73a6abc8baebaa085742e1cea493b68f578f312a'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_ImsParamProvision.yaml
+    sha256: 'cdcf1b60f1be07a2f5e4348ab575df9bc17c84aa1bc9ce1bf3cf1643e00212f9'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_ImsSessionManagement.yaml
+    sha256: 'e7d142be0d5c9068c65e898c2aa3dc7b9d4011eae42217986c7fc0f9b239cbee'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_LpiParameterProvision.yaml
+    sha256: 'fb66dcbd2d8482c553a51cf654d59f87eb5dce90fbd238290265713fe366600d'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_MBSGroupMsgDelivery.yaml
+    sha256: 'f595bd0d897dc96214dfb31652528e3fce2bc0cc0832c3403d6cf2e01dfabce6'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_MBSSession.yaml
+    sha256: '15c6b51eeaba1bfa85a65116780c8fcc3a6c049331bc75fa6af5d8aaf38e423f'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_MBSTMGI.yaml
+    sha256: '23183b4ced100cbaca699e9016f405d5f65bf06b3307402b07647c677732c52d'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_MBSUserDataIngestSession.yaml
+    sha256: 'a7d68d12f28f30a45a5a35f33e29b2d6433e60be0d618ed6bb83342788081649'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_MBSUserService.yaml
+    sha256: '0006b96e8a6f51c03099e7d77c332ac294cbe165edd1bb79be718d3d40e40046'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_MSEventExposure.yaml
+    sha256: '4748fdb12178545b0bed0c706a26d6b3490f0dfc79b9cc5264bf12f45ca8b1a7'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_MemberUESelectionAssistance.yaml
+    sha256: 'bcd4f4a2c2058034800d00d591d07edb493ec01f4d693adad6ba74f2f036092d'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_MoLcsNotify.yaml
+    sha256: '801ab26d8df9ba8a8c502b1a16465b23e819ca49a083e58884f719b6aba7b6a8'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_NIDDConfigurationTrigger.yaml
+    sha256: '08c3a6f50f145aacacf3f8f8a3ce21c31c09564121c61c34a657e080cab7d127'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_PDTQPolicyNegotiation.yaml
+    sha256: '4dad91dd4669dcac9a055d4908b20cd4a5d52db51f6934bcfb590040fa787e65'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_RSLPPIParametersProvisioning.yaml
+    sha256: 'c6f8dafa312c4eaacba9913cde5ed470b51f43d81da0932a010f9ef589457c1e'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_ServiceParameter.yaml
+    sha256: 'f85f6431af7039dc32fac3259181d933f063629606060e3a1e6fcb60cfe07b91'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_SliceParamProvision.yaml
+    sha256: 'a49ee709586623d7a9f039f0bb16d38072091ba673f7aaf8d30a68de6eefcdb1'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_TimeSyncExposure.yaml
+    sha256: 'f08ccb2869f8edf609feee52708e8ca2cd062bf94e7a261abb03180a1049882b'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_TrafficInfluence.yaml
+    sha256: '2a363df5d89024705f7f02b54be209746f9a1bb4976d3afe1152cf192349b05d'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_UAVFlightAssistance.yaml
+    sha256: '79d85833d86b6f5ad2cfb0eac448390dc1b706aab83638daa59cca817e8566f3'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_UEAddress.yaml
+    sha256: '7300529cd1f4a8365a76cd21934b8a126f41cd3bdcd4bf9ac26772979ca8c7a8'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_UEId.yaml
+    sha256: 'dad899f319c8447dad275a0a35008e4527c5738420ee0ab2b172731bfb237f7c'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_VFLInference.yaml
+    sha256: 'b87718c162fc87cb3be0129c54a8566e97d360aedeacc870f6c40a5d4199ba13'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_VFLNFDiscovery.yaml
+    sha256: '10c3a8f12c6c9d7b8c6d83ead067f7bc02b3f22daa7de9a805453b4af97a1309'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.522
+    version: 19.7.0
+    file: openapi/TS29522_VFLTraining.yaml
+    sha256: '3c228a3bea715b919fc28a92c17156bf98eca6572ded25b0f3eeb34cae606705'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.523
+    version: 19.5.0
+    file: openapi/TS29523_Npcf_EventExposure.yaml
+    sha256: 'bc8429ee13049e2d63e3b00c8f9fe6153c0bed7b73f272e05f07e9c27747e426'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.525
+    version: 19.7.0
+    file: openapi/TS29525_Npcf_UEPolicyControl.yaml
+    sha256: '593c565d5bc9a9f24bb65f6f4355efaf07073e52687119a9fc875e1a2bcb3499'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.526
+    version: 19.4.0
+    file: openapi/TS29526_Nnssaaf_AIW.yaml
+    sha256: '7d05c805e3d0755b99aa9c0217f58649765434bd368071bf90cd93c17b638d13'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.526
+    version: 19.4.0
+    file: openapi/TS29526_Nnssaaf_NSSAA.yaml
+    sha256: 'df43cb77ef6dcded7774a92f4be725b4aabbbc21b76a5cfe056560d0334e08d1'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.530
+    version: 19.2.0
+    file: openapi/TS29530_Naf_Inference.yaml
+    sha256: '0047fa95db69cc1ea142731b4ed995ad17c3bd837e4ca6b98206516ac029ae7e'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.530
+    version: 19.2.0
+    file: openapi/TS29530_Naf_Training.yaml
+    sha256: 'f96623682276aaa1a66f2d33deb2d496d3fa692c56e1167815a937e1853c8c44'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.530
+    version: 19.2.0
+    file: openapi/TS29530_Naf_VFLInference.yaml
+    sha256: '95e38d02e78dddcffd2c7de0b70322324df74ffeda44159a4f2dd7406c978ab8'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.530
+    version: 19.2.0
+    file: openapi/TS29530_Naf_VFLTraining.yaml
+    sha256: '099b208b4f8727837e44027b9188b242a26a04fb7a9c11ddb152b1a61f7d2c00'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.531
+    version: 19.7.0
+    file: openapi/TS29531_Nnssf_NSSAIAvailability.yaml
+    sha256: 'f3d90cab57497f532001b2bd0a34fdf93e9d2e9ae8c84e411f64467289403634'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.531
+    version: 19.7.0
+    file: openapi/TS29531_Nnssf_NSSelection.yaml
+    sha256: '8df23f16e919abda873849b365e80bb2f3577552ac8af71ee7dcbe5c1442fc81'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.532
+    version: 19.3.0
+    file: openapi/TS29532_Nmbsmf_MBSSession.yaml
+    sha256: '6e5b624879bf4bfca56a61ab701ea6a49348993f12c01aa97bb7be0e6823676f'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.532
+    version: 19.3.0
+    file: openapi/TS29532_Nmbsmf_TMGI.yaml
+    sha256: '02161c8dfe03426ee85d8367516a4e57db38027ac98b58cca20a7ceadd633dbe'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.534
+    version: 19.3.0
+    file: openapi/TS29534_Npcf_AMPolicyAuthorization.yaml
+    sha256: 'f7cc22ccedcf0950da3074755f017396f32c2d2394fb7c11864d95b5a2d6df29'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.535
+    version: 19.5.0
+    file: openapi/TS29535_Naanf_AKMA.yaml
+    sha256: '3072234a5bbed2ae7fdf1ab2e9a81d6fa367c7ecbcb9cc09f5d306345f528371'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.536
+    version: 19.4.0
+    file: openapi/TS29536_Nnsacf_NSAC.yaml
+    sha256: '8e720dd4408d26e141149acb5d68d166aafccfc68bb67a63c5ba4a2e12bd3d4e'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.536
+    version: 19.4.0
+    file: openapi/TS29536_Nnsacf_SliceEventExposure.yaml
+    sha256: '9615bf422fa4f7e0c151fa8c004b709cbb59b963fcec1e8837855185038a1a69'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.537
+    version: 19.3.0
+    file: openapi/TS29537_Npcf_MBSPolicyAuthorization.yaml
+    sha256: '06a8edf2ea362d255ac6d228afaf4689386f076f0f59e6c5c57e0345e245e0fe'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.537
+    version: 19.3.0
+    file: openapi/TS29537_Npcf_MBSPolicyControl.yaml
+    sha256: '7bb99dbdec8a0a071db905ec76d98286199c10cf2a76fb5fa4e8239d7ca0da78'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.538
+    version: 19.4.0
+    file: openapi/TS29538_MSGG_BGDelivery.yaml
+    sha256: '27818e4ed38d187ff54fa1907eae347c134ecad888c46d68e88323edb58e2088'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.538
+    version: 19.4.0
+    file: openapi/TS29538_MSGG_L3GDelivery.yaml
+    sha256: '9b6f785a2f476750c18749a2817d89fe9fc654d724c9f8ddde44425bb05a2074'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.538
+    version: 19.4.0
+    file: openapi/TS29538_MSGG_N3GDelivery.yaml
+    sha256: '9da4b7447a1535ecab6c1c019b0a5fec57a7b2c1a879854655caed7a88077b11'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.538
+    version: 19.4.0
+    file: openapi/TS29538_MSGS_ASRegistration.yaml
+    sha256: 'a47e22e8038628b37fad6538da9096065f296aa0d3ee60fc604b84f6d166e072'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.538
+    version: 19.4.0
+    file: openapi/TS29538_MSGS_MSGDelivery.yaml
+    sha256: '4a26dde38e0b39035793d67fc4f8896cbb8b64c87986453b1dd9836a386de554'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.538
+    version: 19.4.0
+    file: openapi/TS29538_MSGS_TopiclistEvent.yaml
+    sha256: 'c1df9a585403dddc47ec80bc75d2485e8345d2e2bdce9c30e9b877b1ce817cca'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.540
+    version: 19.6.0
+    file: openapi/TS29540_Nsmsf_SMService.yaml
+    sha256: 'b6fbf6320abf285c7671bcfe6bb6a7d7300d21c5f904b3cff3b501677b6eec25'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.541
+    version: 19.3.0
+    file: openapi/TS29541_Nnef_SMContext.yaml
+    sha256: '0a4a4f367920068915d0cd45fb033bb9d0d96ab71fe5dfd7c35602f1253adc77'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.541
+    version: 19.3.0
+    file: openapi/TS29541_Nnef_SMService.yaml
+    sha256: 'e672cb8c71fb833876e82f8b401a7ec030a98c87151853ec21ac3ac8adab3237'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.542
+    version: 19.3.0
+    file: openapi/TS29542_Nsmf_NIDD.yaml
+    sha256: '83403113b15647988eaed8fc7c95fbefb3cef58d98d5c208e850c76d8ceb7cc7'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.543
+    version: 19.3.0
+    file: openapi/TS29543_Npcf_PDTQPolicyControl.yaml
+    sha256: 'd2371fdfd8eaae170eb4c7acc85d229e75eadb5a931a815b4ee89cf14c20874a'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.544
+    version: 19.3.0
+    file: openapi/TS29544_Nspaf_SecuredPacket.yaml
+    sha256: '96799379268917c20d247696cf9d99fe040331530db74e7bc90154f6fd684651'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.548
+    version: 19.6.0
+    file: openapi/TS29548_SDD_BDT.yaml
+    sha256: '4fba329234d4bf7b216c6b950d78a25c8c0a7833094b32873c3a11e3b04503a9'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.548
+    version: 19.6.0
+    file: openapi/TS29548_SDD_DDContext.yaml
+    sha256: 'edb2f6bb5b98925ee8fdf5ba83ad4f86b36df617dab70d9c668125b68570fd12'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.548
+    version: 19.6.0
+    file: openapi/TS29548_SDD_DataStorage.yaml
+    sha256: '284cd26939aef4ac81c5238ab664b61f4be571fd115b7e500d26fb975e8e31e4'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.548
+    version: 19.6.0
+    file: openapi/TS29548_SDD_PolicyConfiguration.yaml
+    sha256: 'b19e6aa315baf5b1617a832677202ef94d96c570f8a1bbdcc0da5f33e68cafb3'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.548
+    version: 19.6.0
+    file: openapi/TS29548_SDD_Transmission.yaml
+    sha256: 'd805a0c77a0303e127174730511cc919ae3cc2d31fe6ac96b0c42b9e58953bf2'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.548
+    version: 19.6.0
+    file: openapi/TS29548_SDD_TransmissionQualityMeasurement.yaml
+    sha256: '542cf6d06b9e0cb08c5cb2ad87a9cde3b97804e4fb2d8fe3705d6de3c7cacb0b'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.549
+    version: 19.8.0
+    file: openapi/TS29549_SS_AADRF_DataManagement.yaml
+    sha256: '35186a053d0ad3c8b283044446b16b53ad0a4b1474f49d274ee71222ed85a628'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.549
+    version: 19.8.0
+    file: openapi/TS29549_SS_ADAE_AIMLMemberCapabilityAnalytics.yaml
+    sha256: '6396819e77a66127cde1bf1be25a987e5365254fcc1997e6a9d84cc873ba52c1'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.549
+    version: 19.8.0
+    file: openapi/TS29549_SS_ADAE_CollisionDetectionAnalytics.yaml
+    sha256: '1c0b2e0deec81b3ca6aec7527ae4d466004fa024fcab60ded70f8049c15cedd6'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.549
+    version: 19.8.0
+    file: openapi/TS29549_SS_ADAE_DN_energy_analytics.yaml
+    sha256: '6265ef233134d4a1519c967fda95b68d9efde0375b9106d6744443f88c0da22c'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.549
+    version: 19.8.0
+    file: openapi/TS29549_SS_ADAE_EdgeLoadAnalytics.yaml
+    sha256: '1a883d4c3cef9c03ead3ce76f8560fe48e2e892451de86458a47b68fcfd83ce7'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.549
+    version: 19.8.0
+    file: openapi/TS29549_SS_ADAE_LocationAccuracyAnalytics.yaml
+    sha256: 'e6061b00121a086f528e0b44259226d6138f51c6213774998a5b5291d922e69a'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.549
+    version: 19.8.0
+    file: openapi/TS29549_SS_ADAE_LocationRelatedUeGroupAnalytics.yaml
+    sha256: 'ba3cfe68cf8621bb432c88629cb9ca050a76bc00f434df834872a508f872b73d'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.549
+    version: 19.8.0
+    file: openapi/TS29549_SS_ADAE_ServerToServerPerformanceAnalytics.yaml
+    sha256: '8d34e7926b4630e25385b9a4431fd81b38103e1f4331d9c5cf4fe9255ced6c60'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.549
+    version: 19.8.0
+    file: openapi/TS29549_SS_ADAE_ServiceApiAnalytics.yaml
+    sha256: 'f44c41dfc4f27dc7f10ec5a9715c9037e16a10a761d165e2df1af4e9cbf4fab5'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.549
+    version: 19.8.0
+    file: openapi/TS29549_SS_ADAE_SlicePerformanceAnalytics.yaml
+    sha256: 'c9e772510951e2b1cf124080022612719c5c0cd65459f2b33d9b5f2f71d4420b'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.549
+    version: 19.8.0
+    file: openapi/TS29549_SS_ADAE_SliceUsagePatternAnalytics.yaml
+    sha256: 'c4665b2b9faed1cb7190016ec1fedc353d497acbfe89d555e1346f3e860b6780'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.549
+    version: 19.8.0
+    file: openapi/TS29549_SS_ADAE_Ue2UePerformanceAnalytics.yaml
+    sha256: '0ab8506290dae3e98c776ca992781a2ad2a81058c51674608f08f77cfd2e4e4b'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.549
+    version: 19.8.0
+    file: openapi/TS29549_SS_ADAE_UeRatConnectivityAnalytics.yaml
+    sha256: '604ad4d81c38fdd0f75573a8620b8b2a0ddac0c9e7263d0d61a60fc9fddb5f52'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.549
+    version: 19.8.0
+    file: openapi/TS29549_SS_ADAE_VALPerformanceAnalytics.yaml
+    sha256: 'aef4cdd16c1fbe267d50ab02ec2b0d576bd639e365135aba5422d1798e61ba37'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.549
+    version: 19.8.0
+    file: openapi/TS29549_SS_ADCCF_DataCollection.yaml
+    sha256: 'f88da4784ff3fb06936b30da7de5633975ff9cb54be3a2745cdb02dc5fb81c5d'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.549
+    version: 19.8.0
+    file: openapi/TS29549_SS_ASCAIInfoRetrieval.yaml
+    sha256: 'c87d8b1cda0f470455dddc7bfd47df3012a66a18dc32c042fa81a8358c2f3798'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.549
+    version: 19.8.0
+    file: openapi/TS29549_SS_ConfirmLocation.yaml
+    sha256: '35a63a3716500d59289c949a0b192580661fe0137bf019022c6c8e34f6d1b1a4'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.549
+    version: 19.8.0
+    file: openapi/TS29549_SS_DADiscovery.yaml
+    sha256: 'dbd9c6ce1209138763a0e5d4bfc74b82311502d6b2c3913407d74a8b283e3c94'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.549
+    version: 19.8.0
+    file: openapi/TS29549_SS_DAMediaManagement.yaml
+    sha256: '08ac8c250fc51833d1ccfa1ec0cc9091180e10219264e88dfe3393b0e2dbb7c4'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.549
+    version: 19.8.0
+    file: openapi/TS29549_SS_DAProfileManagement.yaml
+    sha256: '25917d19313b32b718ef9d80eec1572f1cdfb37f11518b12c8e8813ba8efe000'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.549
+    version: 19.8.0
+    file: openapi/TS29549_SS_Events.yaml
+    sha256: 'fb7b702f6a1cdb59f4a1ba7eec303c2eac280809a0e91486360fb161f29368d8'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.549
+    version: 19.8.0
+    file: openapi/TS29549_SS_GroupManagement.yaml
+    sha256: '5d8ad2620caf4bf5fcf1b3e3adf1fef3f1d383ed2ea1a9e0b82c830644ecb21f'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.549
+    version: 19.8.0
+    file: openapi/TS29549_SS_IdmParameterProvisioning.yaml
+    sha256: 'd157c54b81b11f641f1bd54467a5f16c0540e128da6647340f4f66a471e3280d'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.549
+    version: 19.8.0
+    file: openapi/TS29549_SS_KMParametersProvisioning.yaml
+    sha256: '73435a7fbc7e4cc3edb80b59352fb1445c67dd4bd4794c61971a3a09fad5e83f'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.549
+    version: 19.8.0
+    file: openapi/TS29549_SS_KeyInfoRetrieval.yaml
+    sha256: 'b3aa51ea822f03d1b4c4e85cfe47785de71417ec28bd8ecbb35b23c897a06d3d'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.549
+    version: 19.8.0
+    file: openapi/TS29549_SS_LocationAreaInfoRetrieval.yaml
+    sha256: '0700c81364bae5e5695d223505c9b546d083e7d190a3479f9bfafea6a0e149fd'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.549
+    version: 19.8.0
+    file: openapi/TS29549_SS_LocationHistoryInfoEvent.yaml
+    sha256: 'b395eb2a9fcf7ff5f99bb61a868134df68149f1874743d03556eddadd0993d75'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.549
+    version: 19.8.0
+    file: openapi/TS29549_SS_LocationReporting.yaml
+    sha256: '690401762cf31c4921f3a4032aa12a68aaabf00aae4dc3286ef724e7d7b4d712'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.549
+    version: 19.8.0
+    file: openapi/TS29549_SS_NetworkResourceAdaptation.yaml
+    sha256: '2bbe707ecc66279de8f653952c9f5bd6d5c573a309b711954d03d54b292751cc'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.549
+    version: 19.8.0
+    file: openapi/TS29549_SS_NetworkResourceMonitoring.yaml
+    sha256: '5929b2da87f4862f706de54fe206b0601fd17c0153fc43b08c1de7b982cd6dc3'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.549
+    version: 19.8.0
+    file: openapi/TS29549_SS_SLPositioningManagement.yaml
+    sha256: '7230fa93d1e2893b4feb94e57a35c7ec3d30d38bdaac0e1b38add064c14df606'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.549
+    version: 19.8.0
+    file: openapi/TS29549_SS_UserProfileRetrieval.yaml
+    sha256: '113f8c7ad23cba2e43720bef05a81464e5f50518667a2d9921e1605de4fcf566'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.549
+    version: 19.8.0
+    file: openapi/TS29549_SS_VALServiceAreaConfiguration.yaml
+    sha256: '5f287b02a7221c30153ae18deedc4c878ea2a89ba6a6e051ef303c1f0a8119a0'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.549
+    version: 19.8.0
+    file: openapi/TS29549_SS_VALServiceData.yaml
+    sha256: '2999dedb9148898002cb7b708c20130c008966eae7f2a21813b66fd213febad2'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.550
+    version: 19.2.0
+    file: openapi/TS29550_Nsoraf_SOR.yaml
+    sha256: 'bfbf3f364023f4a9a922a9f789ad632c0deb2cad73b47121a5808f3278916db0'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.551
+    version: 19.4.0
+    file: openapi/TS29551_Nnef_PFDmanagement.yaml
+    sha256: 'd03d5663b787eb0a655d9cf13bb421d429fe6e8590ab55644713801966c79727'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.553
+    version: 19.2.0
+    file: openapi/TS29553_Npanf_ProseKey.yaml
+    sha256: '2b08f51befa289e406fef4f5e17266c818f2e1debb48f129157e97d078011bf7'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.553
+    version: 19.2.0
+    file: openapi/TS29553_Npanf_ResolveRemoteUserId.yaml
+    sha256: '34f21a1eea5343602634180e5356c8b19e90a7f29abb02d8b2ab743117f5f02f'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.554
+    version: 19.2.1
+    file: openapi/TS29554_Npcf_BDTPolicyControl.yaml
+    sha256: 'f6e05d09d82615519aed1f900422aa7d75bae59306e126e2c5150d1260c801e1'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.555
+    version: 19.2.0
+    file: openapi/TS29555_N5g-ddnmf_Discovery.yaml
+    sha256: '874b0358a3c5cb36662d7573cb560d91830ffbe0402a1c5ee80b624c77a9d6d1'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.556
+    version: 19.4.0
+    file: openapi/TS29556_Neasdf_BaselineDNSPattern.yaml
+    sha256: '95d3c91f1871d93aea9edc82ea1186234449c827af061c7becbc75e45d64d09b'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.556
+    version: 19.4.0
+    file: openapi/TS29556_Neasdf_DNSContext.yaml
+    sha256: '727e0df76bb85cb2d43ba70563e914e17d08446270f421eff3bf197e0b9ac8c8'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.557
+    version: 19.4.0
+    file: openapi/TS29557_Naf_ProSe.yaml
+    sha256: '6ed29e446ad6bb85ca758e17b849e6883fbb4826ae7f4f1a12acad8df39f15d6'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.558
+    version: 19.7.0
+    file: openapi/TS29558_Ecas_SelectedEES.yaml
+    sha256: '661d6219475e13e3ed3e34d918de51dda480d9735c6e3610ce7f085b63014407'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.558
+    version: 19.7.0
+    file: openapi/TS29558_Eecs_ACREvents.yaml
+    sha256: 'aea26dc8b3eb666e186079870f1425a22c0665cbd47f23a9da8c38ee130f530f'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.558
+    version: 19.7.0
+    file: openapi/TS29558_Eecs_EASInfoManagement.yaml
+    sha256: '5291ab73bed0a05ad12c9fa7351b874f0992832503d6254a3d4062f1fcd8a4aa'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.558
+    version: 19.7.0
+    file: openapi/TS29558_Eecs_ECSDiscovery.yaml
+    sha256: '2e435c25d4f7f87787923565ff3920890a65b2eb07c418bd754236ce6cb805c9'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.558
+    version: 19.7.0
+    file: openapi/TS29558_Eecs_ECSServiceProvisioning.yaml
+    sha256: '2c4c73d32a9cba3958fc5adc60b8c680a63ecbf05fb5d0adad42f96377b07b83'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.558
+    version: 19.7.0
+    file: openapi/TS29558_Eecs_EESRegistration.yaml
+    sha256: '2d72a74550af8bbe4ba9e8e3c4cd91c4da6217fa8acaa7ccad58ad6d4275b9a7'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.558
+    version: 19.7.0
+    file: openapi/TS29558_Eecs_TargetEESDiscovery.yaml
+    sha256: '6b23971b206d2bf2962f32bab5594191135d61c74e7f1052a2aef48f795b4089'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.558
+    version: 19.7.0
+    file: openapi/TS29558_Eees_ACRManagementEvent.yaml
+    sha256: '312a02b897109649a0304aaa510cc0b8fdcd08d32b02eef9babf6246e89521a1'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.558
+    version: 19.7.0
+    file: openapi/TS29558_Eees_ACRParameterInformation.yaml
+    sha256: '27ed08d6e4f645188b84ddb466c797ec50864df67564e85271dc63409286c8aa'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.558
+    version: 19.7.0
+    file: openapi/TS29558_Eees_ACRStatusUpdate.yaml
+    sha256: 'e6647881d853b2bc0982d05e3c220ed1be997d0f5423be9273e7f0fafe594c51'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.558
+    version: 19.7.0
+    file: openapi/TS29558_Eees_AppClientInformation.yaml
+    sha256: 'c1f1176b891d445ffd80a8db3f2b0782b7a540280939f19052bab30f01942ff9'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.558
+    version: 19.7.0
+    file: openapi/TS29558_Eees_CommonEASAnnouncement.yaml
+    sha256: '34f27209eb2b208f4ac93601283ac64bc6c936200b7719405d58e9954ca5be28'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.558
+    version: 19.7.0
+    file: openapi/TS29558_Eees_EASRegistration.yaml
+    sha256: 'dd347b67d30f1698b2c80a4a6fa17d3c991a4f4a0c59989283d59f3bf00dc8af'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.558
+    version: 19.7.0
+    file: openapi/TS29558_Eees_EECContextRelocation.yaml
+    sha256: 'b5ea30b8762b18064ba46f68f89fd275a153f6defb3be132da6ff5ffc011a70e'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.558
+    version: 19.7.0
+    file: openapi/TS29558_Eees_EELManagedACR.yaml
+    sha256: '27c1c428944603dabfad7c819a0926fbf341335a80c2a428e5fd619fb80f7467'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.558
+    version: 19.7.0
+    file: openapi/TS29558_Eees_SessionWithQoS.yaml
+    sha256: 'ec42e59106b9719c16cf5a5d691a3e1d358ae6712b8cbee5204cf74fe7854a84'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.558
+    version: 19.7.0
+    file: openapi/TS29558_Eees_TrafficInfluenceEAS.yaml
+    sha256: '83841dc1370f98fc2ae6319a1158e48b94a3b00414f12e371206e5835889ae6f'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.558
+    version: 19.7.0
+    file: openapi/TS29558_Eees_UEIdentifier.yaml
+    sha256: 'c9d6d2ca5ba8881ba946011db0adad3172a486bba0a053e6d1b4ae7af37a60e5'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.558
+    version: 19.7.0
+    file: openapi/TS29558_Eees_UELocation.yaml
+    sha256: '883bc4aec939fc637561c4b56a75b6f3031231e449aa59400609cc232767272d'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.559
+    version: 19.4.0
+    file: openapi/TS29559_Npkmf_Discovery.yaml
+    sha256: '7378da312e710f56448ea2a439a1f90762c1f1471663a7ea614d1046b70dd056'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.559
+    version: 19.4.0
+    file: openapi/TS29559_Npkmf_PKMFKeyRequest.yaml
+    sha256: '5c589741165b3bb20636be0db57c5f25595329cb5efa2d93145be63db2867fcf'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.559
+    version: 19.4.0
+    file: openapi/TS29559_Npkmf_UserId.yaml
+    sha256: '225d1c3f661382a0b294402025b58322eeebba690178a594579afc1350cd073a'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.562
+    version: 19.6.0
+    file: openapi/TS29562_Nhss_gbaSDM.yaml
+    sha256: '260089dd72740181e676ab3353dfc985a0231077e645231eff304e7d46bc9e66'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.562
+    version: 19.6.0
+    file: openapi/TS29562_Nhss_gbaUEAU.yaml
+    sha256: '98429e6d0ff344b8cb8457d9b148fe5a6f127540f1ec9d30ef0647454938379f'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.562
+    version: 19.6.0
+    file: openapi/TS29562_Nhss_imsEE.yaml
+    sha256: '8e0dafd77e88e1dbc1458fb897172489159cae37ab205538a4029f8706343608'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.562
+    version: 19.6.0
+    file: openapi/TS29562_Nhss_imsSDM.yaml
+    sha256: '426fb33c664c51cfbb041910daa0e7ff4f382cfa5d57fac4fe851f02a7eaabae'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.562
+    version: 19.6.0
+    file: openapi/TS29562_Nhss_imsUEAU.yaml
+    sha256: '972552036244ee911916506d680a6f70006d6a05d5debede99368c4763d79666'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.562
+    version: 19.6.0
+    file: openapi/TS29562_Nhss_imsUECM.yaml
+    sha256: '4a24509dcaaa0054c4d01902137329135861224046eadb7171895bf6fb884c93'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.563
+    version: 19.4.0
+    file: openapi/TS29563_Nhss_EE.yaml
+    sha256: '9b514c014828067e9063ada5f07e490b8a33b9202324eb3ab20d616daa36cbfd'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.563
+    version: 19.4.0
+    file: openapi/TS29563_Nhss_PP.yaml
+    sha256: '2499c1abb6bac0393cb52bed3810aefc98a5659e179defff3e0235c8b1231cbc'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.563
+    version: 19.4.0
+    file: openapi/TS29563_Nhss_SDM.yaml
+    sha256: '497433f97c87f132d2d0a629bfd35503ae1c1f925c2d798c364fb492f75aa093'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.563
+    version: 19.4.0
+    file: openapi/TS29563_Nhss_UEAU.yaml
+    sha256: '5c45f0bf1be8d457b3cebc36a6b5dacaddf2c36314c48f442e6e82a571e3c1fa'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.563
+    version: 19.4.0
+    file: openapi/TS29563_Nhss_UECM.yaml
+    sha256: 'af35e3ba874d3875e2b6811de262c6d69c4c8460058d0bbca40fd1ffe0b98b56'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.564
+    version: 19.7.0
+    file: openapi/TS29564_Nupf_EventExposure.yaml
+    sha256: '5827e608d56beed775ab7f001dda6ea2765628adb7fa3adc521d05b29efd0d99'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.564
+    version: 19.7.0
+    file: openapi/TS29564_Nupf_GetUEPrivateIPaddrAndIdentifiers.yaml
+    sha256: '1caa1bdb0d0a3d7491923e3c4968c001fc633b76dfdbfd2bd8442431764eb516'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.565
+    version: 19.7.0
+    file: openapi/TS29565_Ntsctsf_ASTI.yaml
+    sha256: '86343782347ac23b1c7593fd97a85fdc9660737c1c28c122a1e946e2555e1a0e'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.565
+    version: 19.7.0
+    file: openapi/TS29565_Ntsctsf_QoSandTSCAssistance.yaml
+    sha256: '35203f83420955894e907975fea052e79b711630d1bf42b7b58446aae1d5500b'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.565
+    version: 19.7.0
+    file: openapi/TS29565_Ntsctsf_TimeSynchronization.yaml
+    sha256: '34a884e51e64f110f9e615eee74dba2900518d2cb11eb78779bd4aa5d174e259'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.566
+    version: 19.2.0
+    file: openapi/TS29566_Neif_EventExposure.yaml
+    sha256: 'a2a93fa3b363b798d6d1c38ecd0483600dda4757aac331eaffc77da136c3524e'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.569
+    version: 19.3.0
+    file: openapi/TS29569_Naiotf_AIoT.yaml
+    sha256: '0c89eee01fea44dffaa9c6294c0bfd873c26df3d30992e35a9801d53e726947b'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.570
+    version: 19.3.0
+    file: openapi/TS29570_Nscp_EventExposure.yaml
+    sha256: 'bf6c11d8ce0ccb81bed4b46cacc3fc9a33810a8022b03a549074c54d6beae572'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.571
+    version: 19.8.0
+    file: openapi/TS29571_CommonData.yaml
+    sha256: '2fda5213726c70952e8742a3adb49b76f3378767c52eaf6a6c736e98fff1f213'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.572
+    version: 19.7.0
+    file: openapi/TS29572_Nlmf_Broadcast.yaml
+    sha256: 'd2bf4dbfd509fa6efe47c6176d34ea6ad4d7b61b93a31d9a1e727e6f01260f62'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.572
+    version: 19.7.0
+    file: openapi/TS29572_Nlmf_DataExposure.yaml
+    sha256: '2d008f777f6476e6407964da0f402ec4e7128dfd9f4252738dd02eaa74025309'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.572
+    version: 19.7.0
+    file: openapi/TS29572_Nlmf_Location.yaml
+    sha256: 'd8a5c5c6c7a0f673a86f11ca586308b0ab795b8efea9c69d1d5a664bafa31b60'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.573
+    version: 19.7.0
+    file: openapi/TS29573_JOSEProtectedMessageForwarding.yaml
+    sha256: 'aeeb638aab29192a5ac6d9689a2b32ff899f5cedd42bc92c777f3f42e7fca6f5'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.573
+    version: 19.7.0
+    file: openapi/TS29573_N32_Handshake.yaml
+    sha256: '3b9f1523e5334fdc0e3cb89ebc5160fa799da2e7464d2195dc33f811358b7a59'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.573
+    version: 19.7.0
+    file: openapi/TS29573_SeppTelescopicFqdnMapping.yaml
+    sha256: 'f2c6b7dbe83c8b0d848a3655f440d1179ca6ac7d7a93e652bf7a475497b5cbb9'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.574
+    version: 19.7.0
+    file: openapi/TS29574_Ndccf_ContextManagement.yaml
+    sha256: '8a1e1711235ece16c1ac349e5b0f3d805a18a1b0a18f19d1208c5b59e0d5989b'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.574
+    version: 19.7.0
+    file: openapi/TS29574_Ndccf_DataManagement.yaml
+    sha256: 'bedbfe7bd861a07a8902c7498e0510b4dafe22f7cf036d56d707cf1f0254332b'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.575
+    version: 19.7.0
+    file: openapi/TS29575_Nadrf_DataManagement.yaml
+    sha256: '5cd57aa081a73bdf701d6d25b9354db3b53b34170c10406bd970099a38f83bf6'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.575
+    version: 19.7.0
+    file: openapi/TS29575_Nadrf_MLModelManagement.yaml
+    sha256: '97015a8190d556d04cba595bc6497d45a2bf0dba6f9d5929ce2ef6256818b603'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.576
+    version: 19.7.0
+    file: openapi/TS29576_Nmfaf_3caDataManagement.yaml
+    sha256: '2bdae5f90b105072145eaef2b7485d41a117af624eaa98efedc4107f84e4440f'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.576
+    version: 19.7.0
+    file: openapi/TS29576_Nmfaf_3daDataManagement.yaml
+    sha256: 'f1913e0656be3347f43dfa60d5a021392e4ec55e383a5238e0e65ea7de9e5775'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.576
+    version: 19.7.0
+    file: openapi/TS29576_Nmfaf_ContextManagement.yaml
+    sha256: 'd739a9dd35b08ef4bdc10276829255336946ea30da765271c5b5d055bfecb590'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.577
+    version: 19.4.0
+    file: openapi/TS29577_Nipsmgw_SMService.yaml
+    sha256: '2564fe0225216a722fbed78678372f1310d427184d34bc104a1feb1383bf2209'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.577
+    version: 19.4.0
+    file: openapi/TS29577_Nrouter_SMService.yaml
+    sha256: 'ad19ade47027ef4fede5c1c2648e5d08ae01771c9667a5633de2e715817806ef'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.578
+    version: 19.3.0
+    file: openapi/TS29578_Nmnpf_NPStatus.yaml
+    sha256: '06c8c5c80999b5ac3e290629e0fd568817f53a2a699a96def9bf8d9ab0c6e965'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.579
+    version: 19.4.0
+    file: openapi/TS29579_Niwmsc_SMService.yaml
+    sha256: '99c95410f4f7278f1914003f96d841d32646edf668eef3f78cd2240380567bf5'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.580
+    version: 19.6.0
+    file: openapi/TS29580_Nmbsf_MBSUserDataIngestSession.yaml
+    sha256: '2fa57a05e3d42bf4b8c04396e276cf81e382ad6d056ff01f3916b8a2de87a26a'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.580
+    version: 19.6.0
+    file: openapi/TS29580_Nmbsf_MBSUserService.yaml
+    sha256: 'c43b0d26927b0449ab0808e03f1fb00e84fe7360def48d937730408b25a4ad42'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.581
+    version: 19.3.0
+    file: openapi/TS29581_Nmbstf_DistSession.yaml
+    sha256: '9924072e63ae4538b0f9fb04bbdcd940bb34a4701d54f1322ad06f42e79688cd'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.583
+    version: 19.3.0
+    file: openapi/TS29583_PIN_ASRegistration.yaml
+    sha256: '30ab5746da548b8b6bf5b620094fe2b477f7914bcaa7f9832bc524f063057069'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.583
+    version: 19.3.0
+    file: openapi/TS29583_PIN_ASServiceContinuity.yaml
+    sha256: '60a64af4268e3c5b8437849095be2156de945465885dfbf9856aca64f746be6f'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.583
+    version: 19.3.0
+    file: openapi/TS29583_PIN_ASServiceSwitch.yaml
+    sha256: '6ca3aec166ba6e5ac37ab1c7a5947d625d0c251a15b010acfa9365409ad662fb'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.586
+    version: 19.3.0
+    file: openapi/TS29586_Nslpkmf_Discovery.yaml
+    sha256: 'f7078dd1b8d12da5b1e49ea0c789187648ce0c20dbaf55cc1057c28ed0ec437d'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.586
+    version: 19.3.0
+    file: openapi/TS29586_Nslpkmf_SLPKMFKeyRequest.yaml
+    sha256: '4442323581ec50e8fa7b967c8a58cb7bb5451843cffb76f4441afcb2b921e040'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.591
+    version: 19.7.0
+    file: openapi/TS29591_Nnef_DNAIMapping.yaml
+    sha256: 'fb8f133ba31e9db6670c5b4922215cda972b004d9baa66c22f433382b596f676'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.591
+    version: 19.7.0
+    file: openapi/TS29591_Nnef_EASDeployment.yaml
+    sha256: '240fcf276a6afd2e008e5ba5fe6ffff2ebdb207e6abe5d772d0a7b308c7b7da0'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.591
+    version: 19.7.0
+    file: openapi/TS29591_Nnef_ECSAddress.yaml
+    sha256: '1564f5b28ce51cf193a343efafdc082093728c1f44d1dd08660f53c73a4d890b'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.591
+    version: 19.7.0
+    file: openapi/TS29591_Nnef_EventExposure.yaml
+    sha256: 'f8b5d0f05f76f08daad981387732740569cf714e641e3e50343d4b5bbabb0a7e'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.591
+    version: 19.7.0
+    file: openapi/TS29591_Nnef_Inference.yaml
+    sha256: 'b21ec64f71a054bcda68a103422a20f85e53f0917ef72cc62d0d94d631eaa4c4'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.591
+    version: 19.7.0
+    file: openapi/TS29591_Nnef_TrafficInfluenceData.yaml
+    sha256: 'c04847ea26d7a12c029598d3233e25688a467c7255c99d2b1dd1f950d7bf9375'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.591
+    version: 19.7.0
+    file: openapi/TS29591_Nnef_Training.yaml
+    sha256: '6cc36935d033236495f90709c1711530bf0622497b05aeae975eef23749d725b'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.591
+    version: 19.7.0
+    file: openapi/TS29591_Nnef_UEId.yaml
+    sha256: 'd08239fcdeb000c80f468f28cb54f73f94c6796f4f6541e2b2542d4bf2aa2dfe'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.591
+    version: 19.7.0
+    file: openapi/TS29591_Nnef_VFLInference.yaml
+    sha256: '6c1e992b0b9d857adbf22218e24898c64d6c90dcb7adf72083c43da4b534ddfb'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.591
+    version: 19.7.0
+    file: openapi/TS29591_Nnef_VFLTraining.yaml
+    sha256: '9445383e4e1a0d4943b3263bae11f234ed7dc95d91bd65e578e6ff2d82aba11d'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.594
+    version: 19.3.0
+    file: openapi/TS29594_Nchf_SpendingLimitControl.yaml
+    sha256: '44fd7912d819096ef0524cbe9fff9e4f37565029798ce1bc55bb09466d30c046'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.598
+    version: 19.5.0
+    file: openapi/TS29598_Nudsf_DataRepository.yaml
+    sha256: '80bc45518e1e52248a7f5d2e7132aee02ac247d8adfa8fd5ae6920250c303dd1'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.598
+    version: 19.5.0
+    file: openapi/TS29598_Nudsf_Timer.yaml
+    sha256: '6860a436a16e3f5f16d2f17121a9ca2c65241ec258d1f9c01035c35d47ea7fe8'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.673
+    version: 19.2.0
+    file: openapi/TS29673_Nucmf_UERCM.yaml
+    sha256: 'fc39d8ce3926a8b9af44489999b1ea7ad46a7342113ce82f64a2ba58aac4ec75'
+    fetched_on: '2026-12-29'
+  - doc: TS 29.675
+    version: 19.2.0
+    file: openapi/TS29675_Nucmf_Provisioning.yaml
+    sha256: 'ad8fd0a494ff72336a137f503517eb9a9f0ba6187e131bdd7af60e1ee845b5ff'
+    fetched_on: '2026-12-29'
+  - doc: TS 32.291
+    version: 19.7.0
+    file: openapi/TS32291_Nchf_ConvergedCharging.yaml
+    sha256: 'ebf10ffbbe1a370b671fa4adffac583205203145b47637a5c6bf2b172d275eae'
+    fetched_on: '2026-12-29'
+  - doc: TS 32.291
+    version: 19.7.0
+    file: openapi/TS32291_Nchf_OfflineOnlyCharging.yaml
+    sha256: 'b21d45d03242961f6b01ba5e42e26afbfec0f27498bce64144823c1d703d2a1e'
+    fetched_on: '2026-12-29'
   - doc: TS 36.331
     version: 19.5.0
     file: docs/36331-j50.docx
     sha256: 'c15a809f5e571076e160d25c740db4ef4eebeece8849c459c2ff1fb27a2cff65'
     fetched_on: '2026-12-28'
+  - doc: TS 36.331
+    version: 19.5.0
+    file: asn1/36331-j50.asn
+    sha256: '50b8aed05e5a5a0e80eb68684b901cc9a19a7cf56c7f5ccf472ab8cce9ae84d8'
+    fetched_on: '2026-12-29'
   - doc: TS 36.413
     version: 19.2.0
     file: docs/36413-j20.docx
     sha256: 'a4f845161803b1a77659175795c635cf09b6711dd77f11f7f68702b551c07ae7'
     fetched_on: '2026-12-28'
+  - doc: TS 36.413
+    version: 19.2.0
+    file: asn1/36413-j20.asn
+    sha256: 'bd4963443f6ed7c8a815e2a25970245dab8b25ecce204a76829bac979bed927d'
+    fetched_on: '2026-12-29'
+  - doc: TS 36.423
+    version: 19.1.0
+    file: docs/36423-j10.docx
+    sha256: '61af658ee11a93ed23e257051452825e495fbdb4c86f45d8c286f58090fe453a'
+    fetched_on: '2026-12-29'
+  - doc: TS 36.423
+    version: 19.1.0
+    file: asn1/36423-j10.asn
+    sha256: '66b96e1f1feee3d32540f7b274b051bdb44d6bba8ca0192586bfef70297c2d38'
+    fetched_on: '2026-12-29'
   - doc: TS 38.331
     version: 19.5.0
     file: docs/38331-j50.docx
     sha256: 'ff57b29352fa0ea9619068a4ef9b437af31ec19e68124e3a0d959fcc762e5b98'
     fetched_on: '2026-12-28'
+  - doc: TS 38.331
+    version: 19.5.0
+    file: asn1/38331-j50.asn
+    sha256: '094816c4788c397237f467597a12c468b9bd26565300db708df07328b80fff94'
+    fetched_on: '2026-12-29'
   - doc: TS 38.413
     version: 19.4.0
     file: docs/38413-j40.docx
     sha256: 'fb2cd9b8c2606da79aa0008faaedcc01ecd1de3ea1595242c35674215c7d66ef'
     fetched_on: '2026-12-28'
+  - doc: TS 38.413
+    version: 19.4.0
+    file: asn1/38413-j40.asn
+    sha256: 'e549967381216ba83ba796be6cfb0f5668e5959722c3a046e44a3dcbd2e12635'
+    fetched_on: '2026-12-29'
+  - doc: TS 38.423
+    version: 19.5.0
+    file: docs/38423-j50.docx
+    sha256: 'a3752aa0007057e1123feeb53205c92dc080d5869c053a673c60e7d79c5f2abd'
+    fetched_on: '2026-12-29'
+  - doc: TS 38.423
+    version: 19.5.0
+    file: asn1/38423-j50.asn
+    sha256: '1eacbc75b0bb6f3adfea987007c9b8179953eb3a1a13a07d9ab023a92b56d347'
+    fetched_on: '2026-12-29'

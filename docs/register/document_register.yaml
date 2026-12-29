@@ -93,6 +93,19 @@
   legacy: false
   reserved_on: 2026-12-25
   issued_on: 2026-12-28
+- id: ADR-PSIM-025
+  type: ADR
+  project: PSIM
+  title: Đọc NAS dùng thuật toán null
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-025_Null_Ciphered_NAS_v1_0.md
+  legacy: false
+  reserved_on: 2026-12-29
+  issued_on: 2026-12-29
 - id: TST-PSIM-001
   type: TST
   project: PSIM
@@ -298,16 +311,16 @@
   legacy: false
   reserved_on: 2026-12-28
   issued_on: 2026-12-28
-- id: ADR-PSIM-025
+- id: ADR-PSIM-017
   type: ADR
   project: PSIM
-  title: Đọc NAS dùng thuật toán null
+  title: Vai và hàm chính sách về quyền
   document_class: Design
   id_state: Issued
   document_status: Approved
   current_version: "1.0"
   owner: Platform Architect
-  location: docs/architecture/ADR-PSIM-025_Null_Ciphered_NAS_v1_0.md
+  location: docs/architecture/ADR-PSIM-017_Role_Policy_v1_0.md
   legacy: false
   reserved_on: 2026-12-29
   issued_on: 2026-12-29
