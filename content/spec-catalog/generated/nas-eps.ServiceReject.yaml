@@ -1,0 +1,24 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: nas-eps.ServiceReject
+protocol: nas-eps
+name: Service reject
+release: Rel-19
+direction: network to UE
+source: {doc: TS 24.301, version: 19.8.0, clause: 8.2.24, kind: ie_table, file: docs/24301-j80.docx}
+ies:
+  - {id: Protocol-discriminator, name: Protocol discriminator, presence: M, type: Protocol discriminator, ref: '9.2', attrs: {format: V, length: 1/2}}
+  - {id: Security-header-type, name: Security header type, presence: M, type: Security header type, ref: 9.3.1, attrs: {format: V, length: 1/2}}
+  - {id: Service-reject-message-identity, name: Service reject message identity, presence: M, type: Message type, ref: '9.8', attrs: {format: V, length: '1'}}
+  - {id: EMM-cause, name: EMM cause, presence: M, type: EMM cause, ref: 9.9.3.9, attrs: {format: V, length: '1'}}
+  - {id: T3442-value, name: T3442 value, presence: C, type: GPRS timer, ref: 9.9.3.16, condition: clause 8.2.24.2, attrs: {iei: 5B, format: TV, length: '2'}}
+  - {id: T3346-value, name: T3346 value, presence: O, type: GPRS timer 2, ref: 9.9.3.16A, attrs: {iei: 5F, format: TLV, length: '3'}}
+  - {id: T3448-value, name: T3448 value, presence: O, type: GPRS timer 2, ref: 9.9.3.16A, attrs: {iei: 6B, format: TLV, length: '3'}}
+  - {id: Lower-bound-timer-value, name: Lower bound timer value, presence: O, type: GPRS timer 3, ref: 9.9.3.16B, attrs: {iei: 1C, format: TLV, length: '3'}}
+  - {id: Forbidden-TAI-s-for-the-list-of-forbidden-tracking-areas-for-roaming, name: Forbidden TAI(s) for the list of "forbidden tracking areas for roaming", presence: O, type: Tracking area identity list, ref: 9.9.3.33, attrs: {iei: 1D, format: TLV, length: 9-98}}
+  - {id: Forbidden-TAI-s-for-the-list-of-forbidden-tracking-areas-for-regional-provision-of-service, name: Forbidden TAI(s) for the list of "forbidden tracking areas for regional provision of service", presence: O, type: Tracking area identity list, ref: 9.9.3.33, attrs: {iei: 1E, format: TLV, length: 9-98}}
+  - {id: Access-technology-utilization-control, name: Access technology utilization control, presence: O, type: Access technology utilization control, ref: 9.9.3.3A, attrs: {iei: '20', format: TLV, length: 4-5}}
+  - {id: S-F-satellite-operation-parameters, name: S&F satellite operation parameters, presence: O, type: S&F satellite operation parameters, ref: 9.9.3.73, attrs: {iei: '21', format: TLV, length: 3-257}}
+  - {id: Disaster-return-wait-range, name: Disaster return wait range, presence: O, type: Registration wait range, ref: 9.9.3.75, attrs: {iei: '24', format: TLV, length: '4'}}
+generated: {tool_rev: nas-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

@@ -14,6 +14,7 @@ from pathlib import Path, PurePosixPath
 from typing import Final
 
 import asn1_entries
+import nas_entries
 from entry_file import format_entry
 from generation import Generation
 from psim_adapters.filesystem.filesystem_content_sources_adapter import (
@@ -24,6 +25,7 @@ from psim_core.model.contract import Contract
 from psim_core.model.errors import ConflictError, InputDataError, PsimError
 from psim_core.model.spec_generation import (
     ASN1Catalog,
+    Layer3Catalog,
     SpecDifference,
     SpecDifferences,
 )
@@ -57,6 +59,7 @@ def _bind[C: Contract](
 # generators/<name>.yaml and differences/<name>.yaml.
 GENERATORS: Final[Mapping[str, _Generate]] = {
     "asn1": _bind("asn1", ASN1Catalog, asn1_entries.generate),
+    "layer3": _bind("layer3", Layer3Catalog, nas_entries.generate),
 }
 
 

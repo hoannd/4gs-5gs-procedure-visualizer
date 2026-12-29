@@ -1,0 +1,26 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: nas-5gs.SecurityModeCommand
+protocol: nas-5gs
+name: Security mode command
+release: Rel-19
+direction: network to UE
+source: {doc: TS 24.501, version: 19.9.0, clause: 8.2.25, kind: ie_table, file: docs/24501-j90.docx}
+ies:
+  - {id: Extended-protocol-discriminator, name: Extended protocol discriminator, presence: M, type: Extended protocol discriminator, ref: '9.2', attrs: {format: V, length: '1'}}
+  - {id: Security-header-type, name: Security header type, presence: M, type: Security header type, ref: '9.3', attrs: {format: V, length: 1/2}}
+  - {id: Spare-half-octet, name: Spare half octet, presence: M, type: Spare half octet, ref: '9.5', attrs: {format: V, length: 1/2}}
+  - {id: Security-mode-command-message-identity, name: Security mode command message identity, presence: M, type: Message type, ref: '9.7', attrs: {format: V, length: '1'}}
+  - {id: Selected-NAS-security-algorithms, name: Selected NAS security algorithms, presence: M, type: NAS security algorithms, ref: 9.11.3.34, attrs: {format: V, length: '1'}}
+  - {id: ngKSI, name: ngKSI, presence: M, type: NAS key set identifier, ref: 9.11.3.32, attrs: {format: V, length: 1/2}}
+  - {id: Spare-half-octet-2, name: Spare half octet, presence: M, type: Spare half octet, ref: '9.5', attrs: {format: V, length: 1/2}}
+  - {id: Replayed-UE-security-capabilities, name: Replayed UE security capabilities, presence: M, type: UE security capability, ref: 9.11.3.54, attrs: {format: LV, length: 3-9}}
+  - {id: IMEISV-request, name: IMEISV request, presence: O, type: IMEISV request, ref: 9.11.3.28, attrs: {iei: E-, format: TV, length: '1'}}
+  - {id: Selected-EPS-NAS-security-algorithms, name: Selected EPS NAS security algorithms, presence: O, type: EPS NAS security algorithms, ref: 9.11.3.25, attrs: {iei: '57', format: TV, length: '2'}}
+  - {id: Additional-5G-security-information, name: Additional 5G security information, presence: O, type: Additional 5G security information, ref: 9.11.3.12, attrs: {iei: '36', format: TLV, length: '3'}}
+  - {id: EAP-message, name: EAP message, presence: O, type: EAP message, ref: 9.11.2.2, attrs: {iei: '78', format: TLV-E, length: 7-1503}}
+  - {id: ABBA, name: ABBA, presence: O, type: ABBA, ref: 9.11.3.10, attrs: {iei: '38', format: TLV, length: 4-n}}
+  - {id: Replayed-S1-UE-security-capabilities, name: Replayed S1 UE security capabilities, presence: O, type: S1 UE security capability, ref: 9.11.3.48A, attrs: {iei: '19', format: TLV, length: 4-7}}
+  - {id: AUN3-device-security-key, name: AUN3 device security key, presence: O, type: AUN3 device security key, ref: 9.11.3.107, attrs: {iei: '55', format: TLV, length: 36-257}}
+generated: {tool_rev: nas-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}
