@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Kiến trúc mã nguồn |
-| Version | 1.19 |
+| Version | 1.20 |
 | Status | Approved |
-| Date | 2026-12-29 |
+| Date | 2026-12-30 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -50,6 +50,7 @@
 | 1.17 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-001 | Platform Architect (Hoan) |
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
+| 1.20 | 2026-12-30 | Author Agent (Claude) | Port `ForWritingDerivedTraces`; mô tả của `ForMergingCaptures`; nơi đặt hàm chính sách về quyền | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 
 ---
 ## B.4 Kiến trúc mã nguồn
@@ -158,11 +159,12 @@ Bảng B4-2 liệt kê các outbound port. Cách đọc: cột "Adapter mặc đ
 | `ForStoringKeys` | Lưu và cấp key cho stage Decipher | File mã hoá | Kho bí mật của tổ chức | Chung |
 | `ForStoringArtifacts` | Lưu Evidence Pack và file đã build | Hệ thống file | Kho S3 tương thích | Chung |
 | `ForStoringUploads` | Giữ các phần của một file đang tải lên trong thư mục chờ, và kiểm SHA-256 khi đủ | Hệ thống file | — | `intake` |
-| `ForMergingCaptures` | Kiểm file tải lên, lọc user plane, gộp file, và đọc dãy gói để tính `trace_id` | capinfos, tshark, mergecap | — | `intake` |
+| `ForMergingCaptures` | Kiểm file tải lên, đọc dấu của từng gói để so đồng hồ, chỉnh thời gian, lọc user plane, gộp file, và đọc dãy gói để tính `trace_id` | capinfos, tshark, editcap, mergecap | — | `intake` |
 | `ForDecodingProbeFrames` | Đọc các field mà Probe cần, theo từng frame | tshark | — | `decoding` |
 | `ForDecodingMessageRecords` | Chạy Index pass | tshark | — | `decoding` |
 | `ForDecodingMessageDetails` | Chạy Detail pass | sharkd | `tshark -T json -x` | `decoding` |
 | `ForDecipheringNASMessages` | Giải mã NAS vào PCAPNG dẫn xuất | CLI `nas-decipher` | — | `decoding` |
+| `ForWritingDerivedTraces` | Ghi trace dẫn xuất: đổi một số byte của frame, giữ số frame, thời điểm và độ dài | Bộ ghi PCAPNG của dự án | — | `decoding` |
 | `ForIndexingMessages` | Ghi và truy vấn Message Record | DuckDB trên Parquet | PostgreSQL | Chung |
 | `ForStoringTimelines` | Ghi và đọc UE Context và UE Timeline của một lần chạy S5 | DuckDB trên Parquet | — | Chung |
 | `ForStoringInstances` | Ghi các Procedure Instance của một lần chạy S6 | DuckDB trên Parquet | — | `detection` |
@@ -174,9 +176,11 @@ Bảng B4-2 liệt kê các outbound port. Cách đọc: cột "Adapter mặc đ
 | `ForPublishingEvents` | Đẩy sự kiện tiến độ và sự kiện live | LISTEN và NOTIFY của PostgreSQL | Broker riêng | Chung |
 | `ForReadingTime` | Lấy thời gian | Đồng hồ hệ thống | Đồng hồ giả trong kiểm thử | Chung |
 
-Theo Bảng B4-2, mười chín port che toàn bộ công nghệ bên ngoài. Port `ForRetrievingContentSources` được thêm ở bản 1.3, theo ADR-PSIM-005. Hai port `ForMergingCaptures` và `ForDecodingProbeFrames` được thêm ở bản 1.5, theo ADR-PSIM-007. Port `ForStoringUploads` được thêm ở bản 1.8, theo ADR-PSIM-009. Hai port `ForStoringTimelines` và `ForStoringInstances` được thêm ở bản 1.15, theo ADR-PSIM-014. Mười ba port còn lại có từ bản đầu. Tên port có dạng `For` cộng động từ dạng V-ing cộng danh từ, theo NC-CUDP-003; Bảng 5 của NC-PSIM-001 nối tên của bản 1.0 với tên mới, và nêu tên của từng adapter. Tên khái niệm như Trace Vault, Key Store và Message Index không đổi. Port `ForReadingTime` có vẻ thừa, nhưng nó làm cho kiểm thử của các luật về timer và timeout chạy được mà không phải chờ.
+Theo Bảng B4-2, hai mươi port che toàn bộ công nghệ bên ngoài. Port `ForRetrievingContentSources` được thêm ở bản 1.3, theo ADR-PSIM-005. Hai port `ForMergingCaptures` và `ForDecodingProbeFrames` được thêm ở bản 1.5, theo ADR-PSIM-007. Port `ForStoringUploads` được thêm ở bản 1.8, theo ADR-PSIM-009. Hai port `ForStoringTimelines` và `ForStoringInstances` được thêm ở bản 1.15, theo ADR-PSIM-014. Port `ForWritingDerivedTraces` được thêm ở bản 1.20, theo ADR-PSIM-025. Mười ba port còn lại có từ bản đầu. Tên port có dạng `For` cộng động từ dạng V-ing cộng danh từ, theo NC-CUDP-003; Bảng 5 của NC-PSIM-001 nối tên của bản 1.0 với tên mới, và nêu tên của từng adapter. Tên khái niệm như Trace Vault, Key Store và Message Index không đổi. Port `ForReadingTime` có vẻ thừa, nhưng nó làm cho kiểm thử của các luật về timer và timeout chạy được mà không phải chờ.
 
 Mười port ở cột "Chung" được nhiều context dùng, nên chúng nằm ở `psim_core/ports/`. Nếu đặt chúng trong một context thì context khác phải import context đó, trái với Bảng B4-3. Lý do và các phương án đã xét nằm ở ADR-PSIM-001, điểm P-1.
+
+Hàm chính sách về quyền cũng được mọi context dùng. Vì vậy nó nằm ở `psim_core/model/access.py`, không nằm trong context Access và Audit. Context đó vẫn giữ key và audit log. Lý do nằm ở ADR-PSIM-017, điểm P-1.
 
 Một port là một `Protocol` của Python. Ví dụ dưới đây là port `ForDecodingMessageDetails` và một use case dùng nó. Use case không biết sharkd tồn tại.
 

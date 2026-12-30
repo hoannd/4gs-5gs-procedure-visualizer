@@ -45,8 +45,46 @@
 	}
 }
 
+# PSIM_VIEWER_LOGIN tells who may read the published files (SAD-PSIM-001,
+# table G1-3). Any other value stops the proxy at its start.
+(viewer_open) {
+	# The two pointers change, all other files never change (table B7-4).
+	@pointer path /current.json /evidence/index.json
+	@version path /scenario/*/* /spec/*/* /evidence/*/*
+	header @version Cache-Control "public, max-age=31536000, immutable"
+	header @pointer Cache-Control no-cache
+}
+
+(viewer_required) {
+	# The browser may keep a file, but must ask before it shows the file
+	# again. Without this, the next person at the same browser could read it.
+	header Cache-Control "private, no-cache"
+	forward_auth api:8000 {
+		uri /api/v1/viewer-session
+		header_down -Server
+	}
+}
+
 (psim) {
-	log
+	# Caddy hides the cookies and the tokens in the headers. The addresses of a
+	# login and a logout have secrets too.
+	log {
+		format filter {
+			wrap json
+			request>uri query {
+				replace code REDACTED
+				replace id_token_hint REDACTED
+			}
+			request>headers>Referer query {
+				replace code REDACTED
+				replace id_token_hint REDACTED
+			}
+			resp_headers>Location query {
+				replace code REDACTED
+				replace id_token_hint REDACTED
+			}
+		}
+	}
 	encode zstd gzip
 	import identity_{$PSIM_IDENTITY:external}
 
@@ -64,15 +102,28 @@
 		}
 	}
 
-	# The two pointers change, all other files never change (table B7-4).
 	handle_path /static/* {
 		import safe_headers
 		root /data/publish
-		@pointer path /current.json /evidence/index.json
-		@version path /scenario/*/* /spec/*/* /evidence/*/*
-		header @version Cache-Control "public, max-age=31536000, immutable"
-		header @pointer Cache-Control no-cache
+		import viewer_{$PSIM_VIEWER_LOGIN:required}
 		file_server
+	}
+
+	# The settings of the operator for the web application (section E.1.6).
+	# Without an OIDC server the issuer is empty.
+	handle /config.json {
+		import safe_headers
+		header Cache-Control no-cache
+		header Content-Type application/json
+		respond <<JSON
+			{
+			  "static_root": "static/",
+			  "api_root": "api/v1/",
+			  "viewer_login": "{$PSIM_VIEWER_LOGIN:required}",
+			  "oidc_issuer": "{$PSIM_OIDC_ISSUER}",
+			  "oidc_client_id": "{$PSIM_OIDC_CLIENT_ID:psim-web}"
+			}
+			JSON 200
 	}
 
 	handle {

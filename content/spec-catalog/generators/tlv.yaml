@@ -1,0 +1,106 @@
+# The messages that `make spec-generate` takes from the tables of IEs of
+# GTPv2-C and PFCP (SAD-PSIM-001, D.5.5): those of table Z3-3. `clause` has the
+# table of the message, `type_clause` the table of all IE types, and
+# `reference` is the class of pycrate that the generator compares.
+#
+# An alias is a name in the table of a message, with the name that the same
+# type has in the table of all types.
+schema_version: 1
+documents:
+  - doc: TS 29.274
+    file: docs/29274-j60.docx
+    protocol: gtpv2
+    type_clause: "8.1"
+    aliases:
+      TWMI: Trusted WLAN Mode Indication
+      PTI: Procedure Transaction ID
+      Local Distinguished Name (LDN): Local Distiguished Name (LDN)
+      Local Distinguished Name (LDN)Name: Local Distiguished Name (LDN)
+      MM Context: MM Context (EPS Security Context, Quadruplets and Quintuplets)
+    messages:
+      - {spec_key: gtpv2.EchoRequest, clause: "7.1.1", reference: TS29274_GTPC.EchoReq}
+      - {spec_key: gtpv2.EchoResponse, clause: "7.1.2", reference: TS29274_GTPC.EchoResp}
+      - {spec_key: gtpv2.CreateSessionRequest, clause: "7.2.1", reference: TS29274_GTPC.CreateSessionReq}
+      - {spec_key: gtpv2.CreateSessionResponse, clause: "7.2.2", reference: TS29274_GTPC.CreateSessionResp}
+      - {spec_key: gtpv2.ModifyBearerRequest, clause: "7.2.7", reference: TS29274_GTPC.ModifyBearerReq}
+      - {spec_key: gtpv2.ModifyBearerResponse, clause: "7.2.8", reference: TS29274_GTPC.ModifyBearerResp}
+      - {spec_key: gtpv2.DeleteSessionRequest, clause: "7.2.9.1", reference: TS29274_GTPC.DeleteSessionReq}
+      - {spec_key: gtpv2.DeleteSessionResponse, clause: "7.2.10.1", reference: TS29274_GTPC.DeleteSessionResp}
+      - {spec_key: gtpv2.DownlinkDataNotificationFailureIndication, clause: "7.2.11.3", reference: TS29274_GTPC.DownlinkDataNotifFailureInd}
+      - {spec_key: gtpv2.CreateBearerRequest, clause: "7.2.3", reference: TS29274_GTPC.CreateBearerReq}
+      - {spec_key: gtpv2.CreateBearerResponse, clause: "7.2.4", reference: TS29274_GTPC.CreateBearerResp}
+      - {spec_key: gtpv2.DeleteBearerRequest, clause: "7.2.9.2", reference: TS29274_GTPC.DeleteBearerReq}
+      - {spec_key: gtpv2.DeleteBearerResponse, clause: "7.2.10.2", reference: TS29274_GTPC.DeleteBearerResp}
+      - {spec_key: gtpv2.IdentificationRequest, clause: "7.3.8", reference: TS29274_GTPC.IdentificationReq}
+      - {spec_key: gtpv2.IdentificationResponse, clause: "7.3.9", reference: TS29274_GTPC.IdentificationResp}
+      - {spec_key: gtpv2.ContextRequest, clause: "7.3.5", reference: TS29274_GTPC.ContextReq}
+      - {spec_key: gtpv2.ContextResponse, clause: "7.3.6", reference: TS29274_GTPC.ContextResp}
+      - {spec_key: gtpv2.ContextAcknowledge, clause: "7.3.7", reference: TS29274_GTPC.ContextAck}
+      - {spec_key: gtpv2.ForwardRelocationRequest, clause: "7.3.1", reference: TS29274_GTPC.ForwardRelocationReq}
+      - {spec_key: gtpv2.ForwardRelocationResponse, clause: "7.3.2", reference: TS29274_GTPC.ForwardRelocationResp}
+      - {spec_key: gtpv2.ForwardRelocationCompleteNotification, clause: "7.3.3", reference: TS29274_GTPC.ForwardRelocationCompleteNotif}
+      - {spec_key: gtpv2.ForwardRelocationCompleteAcknowledge, clause: "7.3.4", reference: TS29274_GTPC.ForwardRelocationCompleteAck}
+      - {spec_key: gtpv2.CreateIndirectDataForwardingTunnelRequest, clause: "7.2.18", reference: TS29274_GTPC.CreateIndirectDataForwardingTunnelReq}
+      - {spec_key: gtpv2.CreateIndirectDataForwardingTunnelResponse, clause: "7.2.19", reference: TS29274_GTPC.CreateIndirectDataForwardingTunnelResp}
+      - {spec_key: gtpv2.DeleteIndirectDataForwardingTunnelRequest, clause: "7.2.12", reference: TS29274_GTPC.DeleteIndirectDataForwardingTunnelReq}
+      - {spec_key: gtpv2.DeleteIndirectDataForwardingTunnelResponse, clause: "7.2.13", reference: TS29274_GTPC.DeleteIndirectDataForwardingTunnelResp}
+      - {spec_key: gtpv2.ReleaseAccessBearersRequest, clause: "7.2.21", reference: TS29274_GTPC.ReleaseAccessBearersReq}
+      - {spec_key: gtpv2.ReleaseAccessBearersResponse, clause: "7.2.22", reference: TS29274_GTPC.ReleaseAccessBearersResp}
+      - {spec_key: gtpv2.DownlinkDataNotification, clause: "7.2.11.1", reference: TS29274_GTPC.DownlinkDataNotif}
+      - {spec_key: gtpv2.DownlinkDataNotificationAcknowledge, clause: "7.2.11.2", reference: TS29274_GTPC.DownlinkDataNotifAck}
+  - doc: TS 29.244
+    file: docs/29244-j60.docx
+    protocol: pfcp
+    type_clause: "8.1.2"
+    aliases:
+      DNN: APN/DNN
+      QoS Information: QoS Information in GTP-U Path QoS Report
+      IP Multicast Addressing Info: IP Multicast Addressing Info within PFCP Session Establishment Request
+      Redundant Transmission Detection Parameters: Redundant Transmission Parameters
+      Query Packet Rate Status: Query Packet Rate Status IE within PFCP Session Modification Request
+      MAC Addressed Detected: MAC Addresses Detected
+      Join IP Multicast Information: Join IP Multicast Information IE within Usage Report
+      Leave IP Multicast Information: Leave IP Multicast Information IE within Usage Report
+    messages:
+      - {spec_key: pfcp.HeartbeatRequest, clause: "7.4.2.1", reference: TS29244_PFCP.PFCPHeartbeatReq}
+      - {spec_key: pfcp.HeartbeatResponse, clause: "7.4.2.2", reference: TS29244_PFCP.PFCPHeartbeatResp}
+      - {spec_key: pfcp.AssociationSetupRequest, clause: "7.4.4.1", reference: TS29244_PFCP.PFCPAssociationSetupReq}
+      - {spec_key: pfcp.AssociationSetupResponse, clause: "7.4.4.2", reference: TS29244_PFCP.PFCPAssociationSetupResp}
+      - {spec_key: pfcp.AssociationUpdateRequest, clause: "7.4.4.3", reference: TS29244_PFCP.PFCPAssociationUpdateReq}
+      - {spec_key: pfcp.AssociationUpdateResponse, clause: "7.4.4.4", reference: TS29244_PFCP.PFCPAssociationUpdateResp}
+      - {spec_key: pfcp.AssociationReleaseRequest, clause: "7.4.4.5", reference: TS29244_PFCP.PFCPAssociationReleaseReq}
+      - {spec_key: pfcp.AssociationReleaseResponse, clause: "7.4.4.6", reference: TS29244_PFCP.PFCPAssociationReleaseResp}
+      - {spec_key: pfcp.NodeReportRequest, clause: "7.4.5.1", reference: TS29244_PFCP.PFCPNodeReportReq}
+      - {spec_key: pfcp.NodeReportResponse, clause: "7.4.5.2", reference: TS29244_PFCP.PFCPNodeReportResp}
+      - {spec_key: pfcp.SessionEstablishmentRequest, clause: "7.5.2", reference: TS29244_PFCP.PFCPSessionEstablishmentReq}
+      - {spec_key: pfcp.SessionEstablishmentResponse, clause: "7.5.3", reference: TS29244_PFCP.PFCPSessionEstablishmentResp}
+      - spec_key: pfcp.SessionModificationRequest
+        clause: "7.5.4"
+        reference: TS29244_PFCP.PFCPSessionModificationReq
+        aliases:
+          TSC Management Information: TSC Management Information IE within PFCP Session Modification Request
+          Update BAR: Update BAR (Session Modification Request)
+      - spec_key: pfcp.SessionModificationResponse
+        clause: "7.5.5"
+        reference: TS29244_PFCP.PFCPSessionModificationResp
+        aliases:
+          TSC Management Information: TSC Management Information IE within PFCP Session Modification Response
+          Usage Report: Usage Report (Session Modification Response)
+          Packet Rate Status Report: Packet Rate Status Report IE within PFCP Session Modification Response
+      - {spec_key: pfcp.SessionDeletionRequest, clause: "7.5.6", reference: TS29244_PFCP.PFCPSessionDeletionReq}
+      - spec_key: pfcp.SessionDeletionResponse
+        clause: "7.5.7"
+        reference: TS29244_PFCP.PFCPSessionDeletionResp
+        aliases:
+          Usage Report: Usage Report (Session Deletion Response)
+      - spec_key: pfcp.SessionReportRequest
+        clause: "7.5.8"
+        reference: TS29244_PFCP.PFCPSessionReportReq
+        aliases:
+          TSC Management Information: TSC Management Information IE within PFCP Session Report Request
+          Usage Report: Usage Report (Session Report Request)
+      - spec_key: pfcp.SessionReportResponse
+        clause: "7.5.9"
+        reference: TS29244_PFCP.PFCPSessionReportResp
+        aliases:
+          Update BAR: Update BAR (PFCP Session Report Response)

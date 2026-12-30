@@ -1,0 +1,112 @@
+# Where the AVPs of S6a and Gx differ from the dictionary of pycrate, and why
+# (SAD-PSIM-001, D.5.5 and table D5-5, step 3). `make spec-generate` stops if
+# a difference is not here, or if one here is not there any more. pycrate has
+# no list of the AVPs of a command, so the presence has no second source.
+schema_version: 1
+reference: pycrate 0.8.1
+explained:
+  - reason: >-
+      New in Release 19 of TS 29.272: the last version for Release 18 does
+      not have it. pycrate has the AVPs of TS 29.230 Release 15.
+    differences:
+      - {spec_key: diameter.s6a.UpdateLocationRequest, ie: SF-ULR-Timestamp, kind: added}
+      - {spec_key: diameter.s6a.UpdateLocationRequest, ie: SF-Provisional-Indication, kind: added}
+      - {spec_key: diameter.s6a.UpdateLocationAnswer, ie: Subscription-Data/PLMN-RAT-Usage-Control, kind: added}
+  - reason: >-
+      New in Release 16 of TS 29.272: the last version for Release 15 does
+      not have it. pycrate has the AVPs of TS 29.230 Release 15.
+    differences:
+      - {spec_key: diameter.s6a.UpdateLocationAnswer, ie: Subscription-Data/APN-Configuration-Profile/Third-Context-Identifier, kind: added}
+      - {spec_key: diameter.s6a.UpdateLocationAnswer, ie: Subscription-Data/APN-Configuration-Profile/APN-Configuration/Ethernet-PDN-Type-Indicator, kind: added}
+      - {spec_key: diameter.s6a.UpdateLocationAnswer, ie: Subscription-Data/Trace-Data/MDT-Configuration-NR, kind: added}
+      - {spec_key: diameter.s6a.UpdateLocationAnswer, ie: Subscription-Data/Trace-Data/MDT-Configuration-NR/Event-Threshold-SINR, kind: added}
+      - {spec_key: diameter.s6a.UpdateLocationAnswer, ie: Subscription-Data/Trace-Data/MDT-Configuration-NR/Collection-Period-RRM-NR, kind: added}
+      - {spec_key: diameter.s6a.UpdateLocationAnswer, ie: Subscription-Data/Trace-Data/MDT-Configuration-NR/Collection-Period-M6-NR, kind: added}
+      - {spec_key: diameter.s6a.UpdateLocationAnswer, ie: Subscription-Data/Trace-Data/MDT-Configuration-NR/Collection-Period-M7-NR, kind: added}
+      - {spec_key: diameter.s6a.UpdateLocationAnswer, ie: Subscription-Data/Trace-Data/MDT-Configuration-NR/Sensor-Measurement, kind: added}
+      - {spec_key: diameter.s6a.UpdateLocationAnswer, ie: Subscription-Data/Trace-Data/Trace-Reporting-Consumer-Uri, kind: added}
+      - {spec_key: diameter.s6a.UpdateLocationAnswer, ie: Subscription-Data/V2X-Subscription-Data-Nr, kind: added}
+      - {spec_key: diameter.s6a.UpdateLocationAnswer, ie: Subscription-Data/V2X-Subscription-Data-Nr/UE-PC5-QoS, kind: added}
+      - {spec_key: diameter.s6a.UpdateLocationAnswer, ie: Subscription-Data/V2X-Subscription-Data-Nr/UE-PC5-QoS/PC5-QoS-Flow, kind: added}
+      - {spec_key: diameter.s6a.UpdateLocationAnswer, ie: Subscription-Data/V2X-Subscription-Data-Nr/UE-PC5-QoS/PC5-Link-AMBR, kind: added}
+      - {spec_key: diameter.s6a.UpdateLocationAnswer, ie: Subscription-Data/Subscribed-ARPI, kind: added}
+      - {spec_key: diameter.s6a.UpdateLocationAnswer, ie: Subscription-Data/IAB-Operation-Permission, kind: added}
+      - {spec_key: diameter.gx.CreditControlRequest, ie: Event-Report-Indication/Trace-Data/MDT-Configuration-NR, kind: added}
+      - {spec_key: diameter.gx.CreditControlRequest, ie: Event-Report-Indication/Trace-Data/MDT-Configuration-NR/Event-Threshold-SINR, kind: added}
+      - {spec_key: diameter.gx.CreditControlRequest, ie: Event-Report-Indication/Trace-Data/MDT-Configuration-NR/Collection-Period-RRM-NR, kind: added}
+      - {spec_key: diameter.gx.CreditControlRequest, ie: Event-Report-Indication/Trace-Data/MDT-Configuration-NR/Collection-Period-M6-NR, kind: added}
+      - {spec_key: diameter.gx.CreditControlRequest, ie: Event-Report-Indication/Trace-Data/MDT-Configuration-NR/Collection-Period-M7-NR, kind: added}
+      - {spec_key: diameter.gx.CreditControlRequest, ie: Event-Report-Indication/Trace-Data/MDT-Configuration-NR/Sensor-Measurement, kind: added}
+      - {spec_key: diameter.gx.CreditControlRequest, ie: Event-Report-Indication/Trace-Data/Trace-Reporting-Consumer-Uri, kind: added}
+      - {spec_key: diameter.gx.CreditControlAnswer, ie: Event-Report-Indication/Trace-Data/MDT-Configuration-NR, kind: added}
+      - {spec_key: diameter.gx.CreditControlAnswer, ie: Event-Report-Indication/Trace-Data/MDT-Configuration-NR/Event-Threshold-SINR, kind: added}
+      - {spec_key: diameter.gx.CreditControlAnswer, ie: Event-Report-Indication/Trace-Data/MDT-Configuration-NR/Collection-Period-RRM-NR, kind: added}
+      - {spec_key: diameter.gx.CreditControlAnswer, ie: Event-Report-Indication/Trace-Data/MDT-Configuration-NR/Collection-Period-M6-NR, kind: added}
+      - {spec_key: diameter.gx.CreditControlAnswer, ie: Event-Report-Indication/Trace-Data/MDT-Configuration-NR/Collection-Period-M7-NR, kind: added}
+      - {spec_key: diameter.gx.CreditControlAnswer, ie: Event-Report-Indication/Trace-Data/MDT-Configuration-NR/Sensor-Measurement, kind: added}
+      - {spec_key: diameter.gx.CreditControlAnswer, ie: Event-Report-Indication/Trace-Data/Trace-Reporting-Consumer-Uri, kind: added}
+      - {spec_key: diameter.gx.ReAuthRequest, ie: Event-Report-Indication/Trace-Data/MDT-Configuration-NR, kind: added}
+      - {spec_key: diameter.gx.ReAuthRequest, ie: Event-Report-Indication/Trace-Data/MDT-Configuration-NR/Event-Threshold-SINR, kind: added}
+      - {spec_key: diameter.gx.ReAuthRequest, ie: Event-Report-Indication/Trace-Data/MDT-Configuration-NR/Collection-Period-RRM-NR, kind: added}
+      - {spec_key: diameter.gx.ReAuthRequest, ie: Event-Report-Indication/Trace-Data/MDT-Configuration-NR/Collection-Period-M6-NR, kind: added}
+      - {spec_key: diameter.gx.ReAuthRequest, ie: Event-Report-Indication/Trace-Data/MDT-Configuration-NR/Collection-Period-M7-NR, kind: added}
+      - {spec_key: diameter.gx.ReAuthRequest, ie: Event-Report-Indication/Trace-Data/MDT-Configuration-NR/Sensor-Measurement, kind: added}
+      - {spec_key: diameter.gx.ReAuthRequest, ie: Event-Report-Indication/Trace-Data/Trace-Reporting-Consumer-Uri, kind: added}
+  - reason: >-
+      The AVP is in the table of TS 29.212 or TS 29.214. The dictionary of
+      pycrate, from TS 29.230 Release 15, does not have its name or its
+      code.
+    differences:
+      - {spec_key: diameter.gx.CreditControlRequest, ie: Event-Report-Indication/Presence-Reporting-Area-Information/Presence-Reporting-Area-Node, kind: added}
+      - {spec_key: diameter.gx.CreditControlRequest, ie: Presence-Reporting-Area-Information/Presence-Reporting-Area-Node, kind: added}
+      - {spec_key: diameter.gx.CreditControlAnswer, ie: Event-Report-Indication/Presence-Reporting-Area-Information/Presence-Reporting-Area-Node, kind: added}
+      - {spec_key: diameter.gx.CreditControlAnswer, ie: Charging-Rule-Install/Charging-Rule-Definition/Callee-Information, kind: added}
+      - {spec_key: diameter.gx.CreditControlAnswer, ie: PRA-Install/Presence-Reporting-Area-Information/Presence-Reporting-Area-Node, kind: added}
+      - {spec_key: diameter.gx.CreditControlAnswer, ie: Presence-Reporting-Area-Information/Presence-Reporting-Area-Node, kind: added}
+      - {spec_key: diameter.gx.ReAuthRequest, ie: Event-Report-Indication/Presence-Reporting-Area-Information/Presence-Reporting-Area-Node, kind: added}
+      - {spec_key: diameter.gx.ReAuthRequest, ie: Charging-Rule-Install/Charging-Rule-Definition/Callee-Information, kind: added}
+      - {spec_key: diameter.gx.ReAuthRequest, ie: PRA-Install/Presence-Reporting-Area-Information/Presence-Reporting-Area-Node, kind: added}
+      - {spec_key: diameter.gx.ReAuthRequest, ie: PC-Session-Recovery-Status, kind: added}
+      - {spec_key: diameter.gx.ReAuthAnswer, ie: PC-Session-Recovery-Status, kind: added}
+  - reason: >-
+      The same code. pycrate has the name without one hyphen, such as Event-
+      ThresholdRSRP.
+    differences:
+      - {spec_key: diameter.s6a.UpdateLocationAnswer, ie: Subscription-Data/Trace-Data/MDT-Configuration/Event-Threshold-RSRP, kind: added}
+      - {spec_key: diameter.s6a.UpdateLocationAnswer, ie: Subscription-Data/Trace-Data/MDT-Configuration/Event-Threshold-RSRQ, kind: added}
+      - {spec_key: diameter.s6a.UpdateLocationAnswer, ie: Subscription-Data/Trace-Data/MDT-Configuration-NR/Event-Threshold-RSRP, kind: added}
+      - {spec_key: diameter.s6a.UpdateLocationAnswer, ie: Subscription-Data/Trace-Data/MDT-Configuration-NR/Event-Threshold-RSRQ, kind: added}
+      - {spec_key: diameter.gx.CreditControlRequest, ie: Event-Report-Indication/Trace-Data/MDT-Configuration/Event-Threshold-RSRP, kind: added}
+      - {spec_key: diameter.gx.CreditControlRequest, ie: Event-Report-Indication/Trace-Data/MDT-Configuration/Event-Threshold-RSRQ, kind: added}
+      - {spec_key: diameter.gx.CreditControlRequest, ie: Event-Report-Indication/Trace-Data/MDT-Configuration-NR/Event-Threshold-RSRP, kind: added}
+      - {spec_key: diameter.gx.CreditControlRequest, ie: Event-Report-Indication/Trace-Data/MDT-Configuration-NR/Event-Threshold-RSRQ, kind: added}
+      - {spec_key: diameter.gx.CreditControlAnswer, ie: Event-Report-Indication/Trace-Data/MDT-Configuration/Event-Threshold-RSRP, kind: added}
+      - {spec_key: diameter.gx.CreditControlAnswer, ie: Event-Report-Indication/Trace-Data/MDT-Configuration/Event-Threshold-RSRQ, kind: added}
+      - {spec_key: diameter.gx.CreditControlAnswer, ie: Event-Report-Indication/Trace-Data/MDT-Configuration-NR/Event-Threshold-RSRP, kind: added}
+      - {spec_key: diameter.gx.CreditControlAnswer, ie: Event-Report-Indication/Trace-Data/MDT-Configuration-NR/Event-Threshold-RSRQ, kind: added}
+      - {spec_key: diameter.gx.ReAuthRequest, ie: Event-Report-Indication/Trace-Data/MDT-Configuration/Event-Threshold-RSRP, kind: added}
+      - {spec_key: diameter.gx.ReAuthRequest, ie: Event-Report-Indication/Trace-Data/MDT-Configuration/Event-Threshold-RSRQ, kind: added}
+      - {spec_key: diameter.gx.ReAuthRequest, ie: Event-Report-Indication/Trace-Data/MDT-Configuration-NR/Event-Threshold-RSRP, kind: added}
+      - {spec_key: diameter.gx.ReAuthRequest, ie: Event-Report-Indication/Trace-Data/MDT-Configuration-NR/Event-Threshold-RSRQ, kind: added}
+  - reason: >-
+      Two AVPs have this name. pycrate gives the one of RADIUS, with code 6.
+      The one of TS 29.272 has code 1483.
+    differences:
+      - {spec_key: diameter.s6a.UpdateLocationAnswer, ie: Subscription-Data/LCS-Info/LCS-PrivacyException/Service-Type, kind: code, spec: "1483", reference: "6"}
+  - reason: >-
+      The code is the same. The table of the document has this value type,
+      and the dictionary of pycrate has a different one.
+    differences:
+      - {spec_key: diameter.s6a.UpdateLocationAnswer, ie: Subscription-Data/HPLMN-ODB, kind: type, spec: "Unsigned32", reference: "Enumerated"}
+      - {spec_key: diameter.s6a.UpdateLocationAnswer, ie: Subscription-Data/Teleservice-List/TS-Code, kind: type, spec: "OctetString", reference: "Enumerated"}
+      - {spec_key: diameter.s6a.UpdateLocationAnswer, ie: Subscription-Data/GPRS-Subscription-Data/PDP-Context/QoS-Subscribed, kind: type, spec: "OctetString", reference: "UTF8String"}
+      - {spec_key: diameter.gx.CreditControlRequest, ie: User-Location-Info-Time, kind: type, spec: "Time", reference: "Grouped"}
+      - {spec_key: diameter.gx.CreditControlAnswer, ie: Charging-Rule-Install/Charging-Rule-Definition/Max-PLR-DL, kind: type, spec: "Float32", reference: "Unsigned32"}
+      - {spec_key: diameter.gx.CreditControlAnswer, ie: Charging-Rule-Install/Charging-Rule-Definition/Max-PLR-UL, kind: type, spec: "Float32", reference: "Unsigned32"}
+      - {spec_key: diameter.gx.CreditControlAnswer, ie: Charging-Rule-Install/Charging-Rule-Definition/Sponsor-Identity, kind: type, spec: "UTF8String", reference: "OctetString"}
+      - {spec_key: diameter.gx.CreditControlAnswer, ie: Charging-Rule-Install/Charging-Rule-Definition/Application-Service-Provider-Identity, kind: type, spec: "UTF8String", reference: "OctetString"}
+      - {spec_key: diameter.gx.ReAuthRequest, ie: Charging-Rule-Install/Charging-Rule-Definition/Max-PLR-DL, kind: type, spec: "Float32", reference: "Unsigned32"}
+      - {spec_key: diameter.gx.ReAuthRequest, ie: Charging-Rule-Install/Charging-Rule-Definition/Max-PLR-UL, kind: type, spec: "Float32", reference: "Unsigned32"}
+      - {spec_key: diameter.gx.ReAuthRequest, ie: Charging-Rule-Install/Charging-Rule-Definition/Sponsor-Identity, kind: type, spec: "UTF8String", reference: "OctetString"}
+      - {spec_key: diameter.gx.ReAuthRequest, ie: Charging-Rule-Install/Charging-Rule-Definition/Application-Service-Provider-Identity, kind: type, spec: "UTF8String", reference: "OctetString"}
+      - {spec_key: diameter.gx.ReAuthAnswer, ie: User-Location-Info-Time, kind: type, spec: "Time", reference: "Grouped"}

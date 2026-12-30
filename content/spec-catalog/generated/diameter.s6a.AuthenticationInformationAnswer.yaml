@@ -1,0 +1,71 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: diameter.s6a.AuthenticationInformationAnswer
+protocol: diameter
+name: Authentication-Information-Answer (AIA)
+release: Rel-19
+direction:
+source: {doc: TS 29.272, version: 19.6.0, clause: 7.2.6, kind: ie_table, file: docs/29272-j60.docx}
+ies:
+  - {id: Session-Id, name: Session-Id, presence: M, type: UTF8String, attrs: {avp_code: 263}}
+  - {id: DRMP, name: DRMP, presence: O, type: Enumerated, attrs: {avp_code: 301}}
+  - {id: Vendor-Specific-Application-Id, name: Vendor-Specific-Application-Id, presence: O, type: Grouped, attrs: {avp_code: 260}}
+  - {id: Result-Code, name: Result-Code, presence: O, type: Unsigned32, attrs: {avp_code: 268}}
+  - {id: Experimental-Result, name: Experimental-Result, presence: O, type: Grouped, attrs: {avp_code: 297}}
+  - {id: Error-Diagnostic, name: Error-Diagnostic, presence: O, type: Enumerated, ref: 7.3.128, attrs: {avp_code: 1614, vendor_id: 10415}}
+  - {id: Auth-Session-State, name: Auth-Session-State, presence: M, type: Enumerated, attrs: {avp_code: 277}}
+  - {id: Origin-Host, name: Origin-Host, presence: M, type: DiameterIdentity, attrs: {avp_code: 264}}
+  - {id: Origin-Realm, name: Origin-Realm, presence: M, type: DiameterIdentity, attrs: {avp_code: 296}}
+  - {id: OC-Supported-Features, name: OC-Supported-Features, presence: O, type: Grouped, attrs: {avp_code: 621}}
+  - {id: OC-OLR, name: OC-OLR, presence: O, type: Grouped, attrs: {avp_code: 623}}
+  - {id: Load, name: Load, presence: O, type: Grouped, attrs: {avp_code: 650, repeat: '*'}}
+  - {id: Supported-Features, name: Supported-Features, presence: O, type: Grouped, attrs: {avp_code: 628, vendor_id: 10415, repeat: '*'}}
+  - id: Authentication-Info
+    name: Authentication-Info
+    presence: O
+    type: Grouped
+    ref: 7.3.17
+    attrs: {avp_code: 1413, vendor_id: 10415}
+    children:
+      - id: E-UTRAN-Vector
+        name: E-UTRAN-Vector
+        presence: O
+        type: Grouped
+        ref: 7.3.18
+        attrs: {avp_code: 1414, vendor_id: 10415, repeat: '*'}
+        children:
+          - {id: Item-Number, name: Item-Number, presence: O, type: Unsigned32, ref: 7.3.23, attrs: {avp_code: 1419, vendor_id: 10415}}
+          - {id: RAND, name: RAND, presence: M, type: OctetString, ref: 7.3.53, attrs: {avp_code: 1447, vendor_id: 10415}}
+          - {id: XRES, name: XRES, presence: M, type: OctetString, ref: 7.3.54, attrs: {avp_code: 1448, vendor_id: 10415}}
+          - {id: AUTN, name: AUTN, presence: M, type: OctetString, ref: 7.3.55, attrs: {avp_code: 1449, vendor_id: 10415}}
+          - {id: KASME, name: KASME, presence: M, type: OctetString, ref: 7.3.56, attrs: {avp_code: 1450, vendor_id: 10415}}
+      - id: UTRAN-Vector
+        name: UTRAN-Vector
+        presence: O
+        type: Grouped
+        ref: 7.3.19
+        attrs: {avp_code: 1415, vendor_id: 10415, repeat: '*'}
+        children:
+          - {id: Item-Number, name: Item-Number, presence: O, type: Unsigned32, ref: 7.3.23, attrs: {avp_code: 1419, vendor_id: 10415}}
+          - {id: RAND, name: RAND, presence: M, type: OctetString, ref: 7.3.53, attrs: {avp_code: 1447, vendor_id: 10415}}
+          - {id: XRES, name: XRES, presence: M, type: OctetString, ref: 7.3.54, attrs: {avp_code: 1448, vendor_id: 10415}}
+          - {id: AUTN, name: AUTN, presence: M, type: OctetString, ref: 7.3.55, attrs: {avp_code: 1449, vendor_id: 10415}}
+          - {id: Confidentiality-Key, name: Confidentiality-Key, presence: M, type: OctetString, attrs: {avp_code: 625, vendor_id: 10415}}
+          - {id: Integrity-Key, name: Integrity-Key, presence: M, type: OctetString, attrs: {avp_code: 626, vendor_id: 10415}}
+      - id: GERAN-Vector
+        name: GERAN-Vector
+        presence: O
+        type: Grouped
+        ref: 7.3.20
+        attrs: {avp_code: 1416, vendor_id: 10415, repeat: '*'}
+        children:
+          - {id: Item-Number, name: Item-Number, presence: O, type: Unsigned32, ref: 7.3.23, attrs: {avp_code: 1419, vendor_id: 10415}}
+          - {id: RAND, name: RAND, presence: M, type: OctetString, ref: 7.3.53, attrs: {avp_code: 1447, vendor_id: 10415}}
+          - {id: SRES, name: SRES, presence: M, type: OctetString, ref: 7.3.60, attrs: {avp_code: 1454, vendor_id: 10415}}
+          - {id: Kc, name: Kc, presence: M, type: OctetString, ref: 7.3.59, attrs: {avp_code: 1453, vendor_id: 10415}}
+  - {id: UE-Usage-Type, name: UE-Usage-Type, presence: O, type: Unsigned32, ref: 7.3.202, attrs: {avp_code: 1680, vendor_id: 10415}}
+  - {id: Failed-AVP, name: Failed-AVP, presence: O, type: Grouped, attrs: {avp_code: 279}}
+  - {id: Proxy-Info, name: Proxy-Info, presence: O, type: Grouped, attrs: {avp_code: 284, repeat: '*'}}
+  - {id: Route-Record, name: Route-Record, presence: O, type: DiameterIdentity, attrs: {avp_code: 282, repeat: '*'}}
+generated: {tool_rev: avp-tables-1, at: '2026-12-29T00:00:00Z', reviewed: false}

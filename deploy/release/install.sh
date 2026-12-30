@@ -184,3 +184,9 @@ if [ -n "$content" ]; then
   own "$publish"
 fi
 echo "$directory is ready, the settings are in $settings" >&2
+if [ "$keycloak" = false ] && ! grep -q '^PSIM_OIDC_ISSUER=.' "$settings" \
+  && ! grep -q '^PSIM_VIEWER_LOGIN=open$' "$settings"; then
+  echo "There is no OIDC server, so nobody can log in and read the packs. Run" \
+    "this script with --keycloak, or set PSIM_VIEWER_LOGIN=open in the" \
+    "settings when all packs come from lab traces." >&2
+fi

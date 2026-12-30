@@ -47,8 +47,20 @@ ask() { # <path> <text in the answer>
   report "$status" "GET $1"
 }
 ask / '<div id="root"'
-ask /static/current.json content_rev
-ask /static/evidence/index.json variants
+ask /config.json oidc_issuer
+viewer_login="$(compose exec -T proxy printenv PSIM_VIEWER_LOGIN)"
+if [ "$viewer_login" = open ]; then
+  ask /static/current.json content_rev
+  ask /static/evidence/index.json variants
+else
+  # Without a login, the proxy must refuse the files.
+  answer="$(compose exec -T proxy wget -q -S -O /dev/null \
+    --no-check-certificate https://127.0.0.1:8443/static/current.json 2>&1 \
+    || true)"
+  status=0
+  echo "$answer" | grep -q ' 401 ' || status=1
+  report "$status" "GET /static/current.json needs a login"
+fi
 ask /api/v1/ready '"ready"'
 if compose config --services | grep -qx keycloak; then
   ask /auth/realms/psim/.well-known/openid-configuration '/auth/realms/psim"'

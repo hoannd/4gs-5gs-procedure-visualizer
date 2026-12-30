@@ -24,6 +24,12 @@ window.ResizeObserver = class {
   unobserve = vi.fn();
   disconnect = vi.fn();
 };
+// jsdom has its own classes for bytes, but Web Crypto comes from Node.js and
+// returns the classes of Node.js. A browser has only one of each.
+Object.assign(globalThis, {
+  ArrayBuffer: Buffer.alloc(0).buffer.constructor,
+  Uint8Array: Object.getPrototypeOf(Buffer) as unknown,
+});
 // Playwright tests the real dialog, with its focus.
 function openDialog(this: HTMLDialogElement) {
   this.open = true;

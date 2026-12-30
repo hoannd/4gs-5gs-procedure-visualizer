@@ -5,6 +5,8 @@ services:
     environment:
       PSIM_IDENTITY: keycloak
       PSIM_ADMIN_NETWORK: ${PSIM_ADMIN_NETWORK:-127.0.0.1/32}
+      PSIM_OIDC_ISSUER: ${PSIM_PUBLIC_URL}/auth/realms/psim
+      PSIM_OIDC_CLIENT_ID: psim-web
 
   api:
     environment:

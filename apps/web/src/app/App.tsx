@@ -6,13 +6,16 @@ import {
 import { useState } from "react";
 import { Outlet } from "react-router";
 
-import { type AppConfig, readAppConfig } from "../data/app-config";
+import type { AppConfig } from "../data/app-config";
+import { LoginError } from "../data/login-error";
+import type { LoginSession } from "../data/login-session";
 import { PublicationContext, readPublication } from "../data/publication";
 import { StaticDataSource } from "../data/static-data-source";
 import { StaticFileError } from "../data/static-file-error";
 import { useTranslation } from "../ui/messages";
 import { AppHeader } from "./AppHeader";
 import { ErrorMessage } from "./ErrorMessage";
+import { useAppConfig, useLogin } from "./use-login";
 
 function createQueryClient(): QueryClient {
   return new QueryClient({
@@ -47,21 +50,24 @@ export function App() {
 
 function ConfiguredApp() {
   const { messages } = useTranslation();
-  const { data: config, error } = useQuery({
-    queryKey: ["app-config"],
-    queryFn: readAppConfig,
-    staleTime: Infinity,
-  });
-  if (config) {
-    return <PublishedApp config={config} />;
+  const { data: config, error: configError } = useAppConfig();
+  const { data: login, error: loginError } = useLogin();
+  if (config && login) {
+    return <PublishedApp config={config} session={login.session} />;
   }
+  const error = configError ?? loginError;
   if (error) {
     return <ErrorMessage error={error} />;
   }
   return <p role="status">{messages.loading}</p>;
 }
 
-function PublishedApp({ config }: { config: AppConfig }) {
+interface PublishedAppProps {
+  config: AppConfig;
+  session: LoginSession | null;
+}
+
+function PublishedApp({ config, session }: PublishedAppProps) {
   const { messages } = useTranslation();
   // The query runs again when the person comes back to the browser tab, so
   // the page finds a new publication (E.1.3).
@@ -69,7 +75,15 @@ function PublishedApp({ config }: { config: AppConfig }) {
     queryKey: ["publication", config.staticRoot.href],
     queryFn: ({ client }) =>
       readPublication(
-        new StaticDataSource(config.staticRoot, client),
+        new StaticDataSource(
+          config.staticRoot,
+          client,
+          config.isLoginRequired
+            ? () =>
+                session?.openFiles() ??
+                Promise.reject(new LoginError("expired"))
+            : undefined,
+        ),
         __APP_VERSION__,
       ),
     structuralSharing: false,

@@ -1,0 +1,19 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: gtpv2.DownlinkDataNotificationAcknowledge
+protocol: gtpv2
+name: Downlink Data Notification Acknowledge
+release: Rel-19
+direction:
+source: {doc: TS 29.274, version: 19.6.0, clause: 7.2.11.2, kind: ie_table, file: docs/29274-j60.docx}
+ies:
+  - {id: Cause, name: Cause, presence: M, type: Cause, ref: '8.4', attrs: {instance: 0, ie_type: 2}}
+  - {id: Data-Notification-Delay, name: Data Notification Delay, presence: C, type: Delay Value, ref: '8.27', condition: Table 7.2.11.2-1, attrs: {instance: 0, ie_type: 92}}
+  - {id: Recovery, name: Recovery, presence: C, type: Recovery, ref: '8.5', condition: Table 7.2.11.2-1, attrs: {instance: 0, ie_type: 3}}
+  - {id: DL-low-priority-traffic-Throttling, name: DL low priority traffic Throttling, presence: O, type: Throttling, ref: '8.85', attrs: {instance: 0, ie_type: 154}}
+  - {id: IMSI, name: IMSI, presence: C, type: IMSI, ref: '8.3', condition: Table 7.2.11.2-1, attrs: {instance: 0, ie_type: 1}}
+  - {id: DL-Buffering-Duration, name: DL Buffering Duration, presence: C, type: EPC Timer, ref: '8.87', condition: Table 7.2.11.2-1, attrs: {instance: 0, ie_type: 156}}
+  - {id: DL-Buffering-Suggested-Packet-Count, name: DL Buffering Suggested Packet Count, presence: O, type: Integer Number, ref: '8.118', attrs: {instance: 0, ie_type: 187}}
+  - {id: Private-Extension, name: Private Extension, presence: O, type: Private Extension, ref: '8.67', attrs: {ie_type: 255}}
+generated: {tool_rev: tlv-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

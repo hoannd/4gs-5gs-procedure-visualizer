@@ -11,7 +11,16 @@ from fastapi import APIRouter, Depends, Header, Query, Request, Response
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from psim_api.problems import Problem, build_problem
-from psim_api.services import CallerParameter, ServicesParameter
+from psim_api.services import (
+    VIEWER_COOKIE,
+    BearerParameter,
+    CallerParameter,
+    ServicesParameter,
+    ViewerParameter,
+)
+from psim_core.access.usecases.check_viewer_access_use_case import (
+    CheckViewerAccessUseCase,
+)
 from psim_core.access.usecases.read_audit_log_use_case import (
     ReadAuditLogUseCase,
 )
@@ -34,6 +43,8 @@ from psim_core.model.vocabulary import JobState, Role, Stage, TraceClass
 PREFIX: Final = "/api/v1"
 # A part goes into the memory of the server.
 PART_LIMIT: Final = 16 * 1024**2
+# The place of the published files on the proxy (table B7-2).
+_STATIC_ROOT: Final = "/static/"
 
 router = APIRouter(
     prefix=PREFIX,
@@ -126,6 +137,46 @@ def check_ready(services: ServicesParameter) -> dict[str, str]:
     if not services.jobs.has_worker():
         raise TemporaryError("no worker is alive")
     return {"status": "ready"}
+
+
+@router.put("/viewer-session", status_code=HTTPStatus.NO_CONTENT)
+def open_viewer_session(
+    caller: CallerParameter,
+    credentials: BearerParameter,
+    request: Request,
+    response: Response,
+    services: ServicesParameter,
+) -> None:
+    """Let this browser read the published files, as long as the token lives.
+
+    The cookie holds the token itself, so the server keeps no session. No
+    script can read the cookie.
+    """
+    CheckViewerAccessUseCase(services.guard).execute(caller)
+    response.set_cookie(
+        VIEWER_COOKIE,
+        credentials.credentials if credentials else "",
+        path=_STATIC_ROOT,
+        httponly=True,
+        samesite="strict",
+        # Only the developer machine has no HTTPS.
+        secure=request.url.scheme == "https",
+    )
+
+
+@router.get("/viewer-session", status_code=HTTPStatus.NO_CONTENT)
+def check_viewer_session(
+    viewer: ViewerParameter, services: ServicesParameter
+) -> None:
+    """Answer the proxy, which asks before it sends a published file."""
+    CheckViewerAccessUseCase(services.guard).execute(viewer)
+
+
+@router.delete("/viewer-session", status_code=HTTPStatus.NO_CONTENT)
+def close_viewer_session(caller: CallerParameter, response: Response) -> None:
+    """Take the cookie away from this browser."""
+    del caller
+    response.delete_cookie(VIEWER_COOKIE, path=_STATIC_ROOT)
 
 
 @router.post("/uploads", status_code=HTTPStatus.CREATED)

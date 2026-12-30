@@ -1,0 +1,132 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: pfcp.SessionDeletionResponse
+protocol: pfcp
+name: PFCP Session Deletion Response
+release: Rel-19
+direction:
+source: {doc: TS 29.244, version: 19.6.0, clause: 7.5.7, kind: ie_table, file: docs/29244-j60.docx}
+ies:
+  - {id: Cause, name: Cause, presence: M, type: Cause, ref: 8.2.1, attrs: {ie_type: 19}}
+  - {id: Offending-IE, name: Offending IE, presence: C, type: Offending IE, ref: 8.2.22, condition: Table 7.5.7.1-1, attrs: {ie_type: 40}}
+  - id: Load-Control-Information
+    name: Load Control Information
+    presence: O
+    type: Load Control Information
+    ref: 7.5.3.3
+    attrs: {ie_type: 51}
+    children:
+      - {id: Load-Control-Sequence-Number, name: Load Control Sequence Number, presence: M, type: Sequence Number, ref: 8.2.33, attrs: {ie_type: 52}}
+      - {id: Load-Metric, name: Load Metric, presence: M, type: Metric, ref: 8.2.34, attrs: {ie_type: 53}}
+  - id: Overload-Control-Information
+    name: Overload Control Information
+    presence: O
+    type: Overload Control Information
+    ref: 7.5.3.4
+    attrs: {ie_type: 54}
+    children:
+      - {id: Overload-Control-Sequence-Number, name: Overload Control Sequence Number, presence: M, type: Sequence Number, ref: 8.2.33, attrs: {ie_type: 52}}
+      - {id: Overload-Reduction-Metric, name: Overload Reduction Metric, presence: M, type: Metric, ref: 8.2.34, attrs: {ie_type: 53}}
+      - {id: Period-of-Validity, name: Period of Validity, presence: M, type: Timer, attrs: {ie_type: 55}}
+      - {id: Overload-Control-Information-Flags, name: Overload Control Information Flags, presence: C, type: OCI Flags, ref: 8.2.76, condition: Table 7.5.3.4-1, attrs: {ie_type: 110}}
+  - id: Usage-Report
+    name: Usage Report
+    presence: C
+    type: Usage Report
+    ref: 7.5.7.2
+    condition: Table 7.5.7.1-1
+    attrs: {ie_type: 79}
+    children:
+      - {id: URR-ID, name: URR ID, presence: M, type: URR ID, ref: 8.2.54, attrs: {ie_type: 81}}
+      - {id: UR-SEQN, name: UR-SEQN, presence: M, type: UR-SEQN, ref: 8.2.71, attrs: {ie_type: 104}}
+      - {id: Usage-Report-Trigger, name: Usage Report Trigger, presence: M, type: Usage Report Trigger, ref: 8.2.41, attrs: {ie_type: 63}}
+      - {id: Start-Time, name: Start Time, presence: C, type: Start Time, ref: 8.2.52, condition: Table 7.5.7.2-1, attrs: {ie_type: 75}}
+      - {id: End-Time, name: End Time, presence: C, type: End Time, ref: 8.2.53, condition: Table 7.5.7.2-1, attrs: {ie_type: 76}}
+      - {id: Volume-Measurement, name: Volume Measurement, presence: C, type: Volume Measurement, ref: 8.2.44, condition: Table 7.5.7.2-1, attrs: {ie_type: 66}}
+      - {id: Duration-Measurement, name: Duration Measurement, presence: C, type: Duration Measurement, ref: 8.2.45, condition: Table 7.5.7.2-1, attrs: {ie_type: 67}}
+      - {id: Time-of-First-Packet, name: Time of First Packet, presence: C, type: Time of First Packet, ref: 8.2.46, condition: Table 7.5.7.2-1, attrs: {ie_type: 69}}
+      - {id: Time-of-Last-Packet, name: Time of Last Packet, presence: C, type: Time of Last Packet, ref: 8.2.47, condition: Table 7.5.7.2-1, attrs: {ie_type: 70}}
+      - {id: Usage-Information, name: Usage Information, presence: C, type: Usage Information, ref: 8.2.59, condition: Table 7.5.7.2-1, attrs: {ie_type: 90}}
+      - id: Ethernet-Traffic-Information
+        name: Ethernet Traffic Information
+        presence: C
+        type: Ethernet Traffic Information
+        ref: 7.5.8.3
+        condition: Table 7.5.7.2-1
+        attrs: {ie_type: 143}
+        children:
+          - {id: MAC-Addresses-Detected, name: MAC Addresses Detected, presence: C, type: MAC Addresses Detected, ref: 8.2.103, condition: Table 7.5.8.3-3, attrs: {ie_type: 144}}
+          - {id: MAC-Addresses-Removed, name: MAC Addresses Removed, presence: C, type: MAC Addresses Removed, ref: 8.2.104, condition: Table 7.5.8.3-3, attrs: {ie_type: 145}}
+  - {id: Additional-Usage-Reports-Information, name: Additional Usage Reports Information, presence: C, type: Additional Usage Reports Information, ref: 8.2.91, condition: Table 7.5.7.1-1, attrs: {ie_type: 126}}
+  - id: Packet-Rate-Status-Report
+    name: Packet Rate Status Report
+    presence: C
+    type: Packet Rate Status Report
+    ref: 7.5.7.1
+    condition: Table 7.5.7.1-1
+    attrs: {ie_type: 252}
+    children:
+      - {id: QER-ID, name: QER ID, presence: M, type: QER ID, ref: 8.2.75, attrs: {ie_type: 109}}
+      - {id: Packet-Rate-Status, name: Packet Rate Status, presence: M, type: Packet Rate Status, ref: 8.2.139, attrs: {ie_type: 193}}
+  - id: MBS-Session-N4-Information
+    name: MBS Session N4 Information
+    presence: C
+    type: MBS Session N4 Information
+    ref: 7.5.3.1
+    condition: Table 7.5.7.1-1
+    attrs: {ie_type: 311}
+    children:
+      - {id: MBS-Session-Identifier, name: MBS Session Identifier, presence: M, type: MBS Session Identifier, ref: 8.2.206, attrs: {ie_type: 305}}
+      - {id: Area-Session-ID, name: Area Session ID, presence: C, type: Area Session ID, ref: 8.2.213, condition: Table 7.5.3.1-5, attrs: {ie_type: 314}}
+      - {id: N19mb-DL-Tunnel-ID, name: N19mb DL Tunnel ID, presence: C, type: F-TEID, ref: 8.2.3, condition: Table 7.5.3.1-5, attrs: {ie_type: 21}}
+      - {id: MBSN4Resp-Flags, name: MBSN4Resp-Flags, presence: C, type: MBSN4Resp-Flags, ref: 8.2.211, condition: Table 7.5.3.1-5, attrs: {ie_type: 312}}
+  - {id: PFCPSDRsp-Flags, name: PFCPSDRsp-Flags, presence: C, type: PFCPSDRsp-Flags, ref: 8.2.215, condition: Table 7.5.7.1-1, attrs: {ie_type: 318}}
+  - {id: TL-Container, name: TL-Container, presence: C, type: TL-Container, ref: 8.2.230, condition: Table 7.5.7.1-1, attrs: {ie_type: 336}}
+  - id: Session-Report
+    name: Session Report
+    presence: O
+    type: Session Report
+    ref: 7.5.7.3
+    attrs: {ie_type: 214}
+    children:
+      - {id: SRR-ID, name: SRR ID, presence: M, type: SRR ID, ref: 8.2.151, attrs: {ie_type: 215}}
+      - id: QoS-Monitoring-Report
+        name: QoS Monitoring Report
+        presence: C
+        type: QoS Monitoring Report
+        ref: 7.5.8.6
+        condition: Table 7.5.7.3-1
+        attrs: {ie_type: 247}
+        children:
+          - {id: QFI, name: QFI, presence: M, type: QFI, ref: 8.2.89, attrs: {ie_type: 124}}
+          - {id: QoS-Monitoring-Measurement, name: QoS Monitoring Measurement, presence: M, type: QoS Monitoring Measurement, ref: 8.2.171, attrs: {ie_type: 248}}
+          - id: Redundant-N3-N9-Transmission-Information
+            name: Redundant N3/N9 Transmission Information
+            presence: C
+            type: Redundant N3/N9 Transmission Information
+            ref: 7.5.8.6
+            condition: Table 7.5.8.6-3
+            attrs: {ie_type: 399}
+            children:
+              - id: Local-N3-N9-Tunnel-Information
+                name: Local N3/N9 Tunnel Information
+                presence: M
+                type: Local N3/N9 Tunnel Information
+                ref: 7.5.8.6
+                attrs: {ie_type: 400}
+                children:
+                  - {id: F-TEID, name: F-TEID, presence: M, type: F-TEID, ref: 8.2.3, attrs: {ie_type: 21}}
+                  - {id: Network-Instance, name: Network Instance, presence: O, type: Network Instance, ref: 8.2.4, attrs: {ie_type: 22}}
+              - id: Remote-N3-N9-Tunnel-Information
+                name: Remote N3/N9 Tunnel Information
+                presence: M
+                type: Remote N3/N9 Tunnel Information
+                ref: 7.5.8.6
+                attrs: {ie_type: 401}
+                children:
+                  - {id: F-TEID, name: F-TEID, presence: M, type: F-TEID, ref: 8.2.3, attrs: {ie_type: 21}}
+                  - {id: Network-Instance, name: Network Instance, presence: O, type: Network Instance, ref: 8.2.4, attrs: {ie_type: 22}}
+          - {id: Time-Stamp, name: Time Stamp, presence: M, type: Time Stamp, ref: 8.2.114, attrs: {ie_type: 156}}
+          - {id: Start-Time, name: Start Time, presence: O, type: Start Time, ref: 8.2.52, attrs: {ie_type: 75}}
+generated: {tool_rev: tlv-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

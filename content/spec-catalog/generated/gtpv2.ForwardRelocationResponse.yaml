@@ -1,0 +1,96 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: gtpv2.ForwardRelocationResponse
+protocol: gtpv2
+name: Forward Relocation Response
+release: Rel-19
+direction:
+source: {doc: TS 29.274, version: 19.6.0, clause: 7.3.2, kind: ie_table, file: docs/29274-j60.docx}
+ies:
+  - {id: Cause, name: Cause, presence: M, type: Cause, ref: '8.4', attrs: {instance: 0, ie_type: 2}}
+  - {id: Senders-F-TEID-for-Control-Plane, name: Sender's F-TEID for Control Plane, presence: C, type: F-TEID, ref: '8.22', condition: Table 7.3.2-1, attrs: {instance: 0, ie_type: 87}}
+  - {id: Indication-Flags, name: Indication Flags, presence: C, type: Indication, ref: '8.12', condition: Table 7.3.2-1, attrs: {instance: 0, ie_type: 77}}
+  - id: List-of-Set-up-Bearers
+    name: List of Set-up Bearers
+    presence: C
+    type: Bearer Context
+    ref: 7.3.2
+    condition: Table 7.3.2-1
+    attrs: {instance: 0, ie_type: 93}
+    children:
+      - {id: EPS-Bearer-ID, name: EPS Bearer ID, presence: C, type: EBI, ref: '8.8', condition: Table 7.3.2-2, attrs: {instance: 0, ie_type: 73}}
+      - {id: Packet-Flow-ID, name: Packet Flow ID, presence: C, type: Packet Flow ID, ref: '8.53', condition: Table 7.3.2-2, attrs: {instance: 0, ie_type: 123}}
+      - {id: eNodeB-gNodeB-F-TEID-for-DL-data-forwarding, name: eNodeB/gNodeB F-TEID for DL data forwarding, presence: C, type: F-TEID, ref: '8.22', condition: Table 7.3.2-2, attrs: {instance: 0, ie_type: 87}}
+      - {id: eNodeB-F-TEID-for-UL-data-forwarding, name: eNodeB F-TEID for UL data forwarding, presence: O, type: F-TEID, ref: '8.22', attrs: {instance: 1, ie_type: 87}}
+      - {id: SGW-UPF-F-TEID-for-DL-data-forwarding, name: SGW/UPF F-TEID for DL data forwarding, presence: C, type: F-TEID, ref: '8.22', condition: Table 7.3.2-2, attrs: {instance: 2, ie_type: 87}}
+      - {id: RNC-F-TEID-for-DL-data-forwarding, name: RNC F-TEID for DL data forwarding, presence: C, type: F-TEID, ref: '8.22', condition: Table 7.3.2-2, attrs: {instance: 3, ie_type: 87}}
+      - {id: SGSN-F-TEID-for-DL-data-forwarding, name: SGSN F-TEID for DL data forwarding, presence: C, type: F-TEID, ref: '8.22', condition: Table 7.3.2-2, attrs: {instance: 4, ie_type: 87}}
+      - {id: SGW-F-TEID-for-UL-data-forwarding, name: SGW F-TEID for UL data forwarding, presence: O, type: F-TEID, ref: '8.22', attrs: {instance: 5, ie_type: 87}}
+  - id: List-of-Set-up-RABs
+    name: List of Set-up RABs
+    presence: C
+    type: Bearer Context
+    ref: 7.3.2
+    condition: Table 7.3.2-1
+    attrs: {instance: 1, ie_type: 93}
+    children:
+      - {id: EPS-Bearer-ID, name: EPS Bearer ID, presence: C, type: EBI, ref: '8.8', condition: Table 7.3.2-2, attrs: {instance: 0, ie_type: 73}}
+      - {id: Packet-Flow-ID, name: Packet Flow ID, presence: C, type: Packet Flow ID, ref: '8.53', condition: Table 7.3.2-2, attrs: {instance: 0, ie_type: 123}}
+      - {id: eNodeB-gNodeB-F-TEID-for-DL-data-forwarding, name: eNodeB/gNodeB F-TEID for DL data forwarding, presence: C, type: F-TEID, ref: '8.22', condition: Table 7.3.2-2, attrs: {instance: 0, ie_type: 87}}
+      - {id: eNodeB-F-TEID-for-UL-data-forwarding, name: eNodeB F-TEID for UL data forwarding, presence: O, type: F-TEID, ref: '8.22', attrs: {instance: 1, ie_type: 87}}
+      - {id: SGW-UPF-F-TEID-for-DL-data-forwarding, name: SGW/UPF F-TEID for DL data forwarding, presence: C, type: F-TEID, ref: '8.22', condition: Table 7.3.2-2, attrs: {instance: 2, ie_type: 87}}
+      - {id: RNC-F-TEID-for-DL-data-forwarding, name: RNC F-TEID for DL data forwarding, presence: C, type: F-TEID, ref: '8.22', condition: Table 7.3.2-2, attrs: {instance: 3, ie_type: 87}}
+      - {id: SGSN-F-TEID-for-DL-data-forwarding, name: SGSN F-TEID for DL data forwarding, presence: C, type: F-TEID, ref: '8.22', condition: Table 7.3.2-2, attrs: {instance: 4, ie_type: 87}}
+      - {id: SGW-F-TEID-for-UL-data-forwarding, name: SGW F-TEID for UL data forwarding, presence: O, type: F-TEID, ref: '8.22', attrs: {instance: 5, ie_type: 87}}
+  - id: List-of-Set-up-PFCs
+    name: List of Set-up PFCs
+    presence: O
+    type: Bearer Context
+    ref: 7.3.2
+    attrs: {instance: 2, ie_type: 93}
+    children:
+      - {id: EPS-Bearer-ID, name: EPS Bearer ID, presence: C, type: EBI, ref: '8.8', condition: Table 7.3.2-2, attrs: {instance: 0, ie_type: 73}}
+      - {id: Packet-Flow-ID, name: Packet Flow ID, presence: C, type: Packet Flow ID, ref: '8.53', condition: Table 7.3.2-2, attrs: {instance: 0, ie_type: 123}}
+      - {id: eNodeB-gNodeB-F-TEID-for-DL-data-forwarding, name: eNodeB/gNodeB F-TEID for DL data forwarding, presence: C, type: F-TEID, ref: '8.22', condition: Table 7.3.2-2, attrs: {instance: 0, ie_type: 87}}
+      - {id: eNodeB-F-TEID-for-UL-data-forwarding, name: eNodeB F-TEID for UL data forwarding, presence: O, type: F-TEID, ref: '8.22', attrs: {instance: 1, ie_type: 87}}
+      - {id: SGW-UPF-F-TEID-for-DL-data-forwarding, name: SGW/UPF F-TEID for DL data forwarding, presence: C, type: F-TEID, ref: '8.22', condition: Table 7.3.2-2, attrs: {instance: 2, ie_type: 87}}
+      - {id: RNC-F-TEID-for-DL-data-forwarding, name: RNC F-TEID for DL data forwarding, presence: C, type: F-TEID, ref: '8.22', condition: Table 7.3.2-2, attrs: {instance: 3, ie_type: 87}}
+      - {id: SGSN-F-TEID-for-DL-data-forwarding, name: SGSN F-TEID for DL data forwarding, presence: C, type: F-TEID, ref: '8.22', condition: Table 7.3.2-2, attrs: {instance: 4, ie_type: 87}}
+      - {id: SGW-F-TEID-for-UL-data-forwarding, name: SGW F-TEID for UL data forwarding, presence: O, type: F-TEID, ref: '8.22', attrs: {instance: 5, ie_type: 87}}
+  - {id: S1-AP-Cause, name: S1-AP Cause, presence: C, type: F-Cause, ref: '8.49', condition: Table 7.3.2-1, attrs: {instance: 0, ie_type: 119}}
+  - {id: RANAP-Cause, name: RANAP Cause, presence: C, type: F-Cause, ref: '8.49', condition: Table 7.3.2-1, attrs: {instance: 1, ie_type: 119}}
+  - {id: BSSGP-Cause, name: BSSGP Cause, presence: C, type: F-Cause, ref: '8.49', condition: Table 7.3.2-1, attrs: {instance: 2, ie_type: 119}}
+  - {id: E-UTRAN-Transparent-Container, name: E-UTRAN Transparent Container, presence: C, type: F-Container, ref: '8.48', condition: Table 7.3.2-1, attrs: {instance: 0, ie_type: 118}}
+  - {id: UTRAN-Transparent-Container, name: UTRAN Transparent Container, presence: C, type: F-Container, ref: '8.48', condition: Table 7.3.2-1, attrs: {instance: 1, ie_type: 118}}
+  - {id: BSS-Container, name: BSS Container, presence: C, type: F-Container, ref: '8.48', condition: Table 7.3.2-1, attrs: {instance: 2, ie_type: 118}}
+  - {id: MME-S4-SGSN-LDN, name: MME/S4-SGSN LDN, presence: O, type: Local Distinguished Name (LDN), ref: '8.82', attrs: {instance: 0, ie_type: 151}}
+  - {id: SGSN-node-name, name: SGSN node name, presence: C, type: FQDN, ref: '8.66', condition: Table 7.3.2-1, attrs: {instance: 0, ie_type: 136}}
+  - {id: MME-node-name, name: MME node name, presence: C, type: FQDN, ref: '8.66', condition: Table 7.3.2-1, attrs: {instance: 1, ie_type: 136}}
+  - {id: SGSN-Number, name: SGSN Number, presence: C, type: Node Number, ref: '8.106', condition: Table 7.3.2-1, attrs: {instance: 0, ie_type: 175}}
+  - {id: SGSN-Identifier, name: SGSN Identifier, presence: O, type: Node Identifier, ref: '8.107', attrs: {instance: 0, ie_type: 176}}
+  - {id: MME-Identifier, name: MME Identifier, presence: O, type: Node Identifier, ref: '8.107', attrs: {instance: 1, ie_type: 176}}
+  - {id: MME-number-for-MT-SMS, name: MME number for MT SMS, presence: C, type: Node Number, ref: '8.106', condition: Table 7.3.2-1, attrs: {instance: 1, ie_type: 175}}
+  - {id: SGSN-Identifier-for-MT-SMS, name: SGSN Identifier for MT-SMS, presence: C, type: Node Identifier, ref: '8.107', condition: Table 7.3.2-1, attrs: {instance: 2, ie_type: 176}}
+  - {id: MME-Identifier-for-MT-SMS, name: MME Identifier for MT SMS, presence: C, type: Node Identifier, ref: '8.107', condition: Table 7.3.2-1, attrs: {instance: 3, ie_type: 176}}
+  - id: List-of-Set-up-Bearers-for-SCEF-PDN-Connections
+    name: List of Set-up Bearers for SCEF PDN Connections
+    presence: C
+    type: Bearer Context
+    ref: 7.3.2
+    condition: Table 7.3.2-1
+    attrs: {instance: 3, ie_type: 93}
+    children:
+      - {id: EPS-Bearer-ID, name: EPS Bearer ID, presence: C, type: EBI, ref: '8.8', condition: Table 7.3.2-2, attrs: {instance: 0, ie_type: 73}}
+      - {id: Packet-Flow-ID, name: Packet Flow ID, presence: C, type: Packet Flow ID, ref: '8.53', condition: Table 7.3.2-2, attrs: {instance: 0, ie_type: 123}}
+      - {id: eNodeB-gNodeB-F-TEID-for-DL-data-forwarding, name: eNodeB/gNodeB F-TEID for DL data forwarding, presence: C, type: F-TEID, ref: '8.22', condition: Table 7.3.2-2, attrs: {instance: 0, ie_type: 87}}
+      - {id: eNodeB-F-TEID-for-UL-data-forwarding, name: eNodeB F-TEID for UL data forwarding, presence: O, type: F-TEID, ref: '8.22', attrs: {instance: 1, ie_type: 87}}
+      - {id: SGW-UPF-F-TEID-for-DL-data-forwarding, name: SGW/UPF F-TEID for DL data forwarding, presence: C, type: F-TEID, ref: '8.22', condition: Table 7.3.2-2, attrs: {instance: 2, ie_type: 87}}
+      - {id: RNC-F-TEID-for-DL-data-forwarding, name: RNC F-TEID for DL data forwarding, presence: C, type: F-TEID, ref: '8.22', condition: Table 7.3.2-2, attrs: {instance: 3, ie_type: 87}}
+      - {id: SGSN-F-TEID-for-DL-data-forwarding, name: SGSN F-TEID for DL data forwarding, presence: C, type: F-TEID, ref: '8.22', condition: Table 7.3.2-2, attrs: {instance: 4, ie_type: 87}}
+      - {id: SGW-F-TEID-for-UL-data-forwarding, name: SGW F-TEID for UL data forwarding, presence: O, type: F-TEID, ref: '8.22', attrs: {instance: 5, ie_type: 87}}
+  - {id: v-SRVCC-rejected-Cause, name: (v)SRVCC rejected Cause, presence: C, type: SRVCC Cause, condition: Table 7.3.2-1, attrs: {instance: 0, ie_type: 56}}
+  - {id: MSC-Number, name: MSC Number, presence: O, type: Node Number, ref: '8.106', attrs: {instance: 2, ie_type: 175}}
+  - {id: AMF-Identifier, name: AMF Identifier, presence: O, type: NF Instance ID, ref: '8.151', attrs: {instance: 0, ie_type: 220}}
+  - {id: Private-Extension, name: Private Extension, presence: O, type: Private Extension, ref: '8.67', attrs: {ie_type: 255}}
+generated: {tool_rev: tlv-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

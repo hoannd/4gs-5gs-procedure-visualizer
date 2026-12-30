@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Màn hình Scenario và renderer |
-| Version | 1.19 |
+| Version | 1.20 |
 | Status | Approved |
-| Date | 2026-12-29 |
+| Date | 2026-12-30 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -50,6 +50,7 @@
 | 1.17 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-001 | Platform Architect (Hoan) |
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
+| 1.20 | 2026-12-30 | Author Agent (Claude) | Mục E.3.6: cách zoom và kéo, nơi phím có tác dụng, phím Enter | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 
 ---
 ## E.3 Màn hình Scenario và sequence diagram renderer
@@ -254,16 +255,16 @@ Mục này nêu các thao tác trên diagram. Mục tiêu là người xem đi �
 
 Khi popup đang mở, người xem chuyển sang bước kế tiếp mà không cần đóng nó. Popup đổi nội dung theo bước, và giữ tab đang mở. Đây là cách đọc một procedure theo từng message: giữ popup mở và bấm mũi tên xuống.
 
-**Zoom và kéo.** Diagram phóng to và thu nhỏ quanh vị trí con trỏ. Có ba nút: vừa bề ngang, kích thước thật, và vừa cả màn hình. Kéo bằng chuột hoặc bằng hai ngón tay. Cả hai thao tác chỉ đổi phép biến đổi của hình. Chữ vẫn sắc ở mọi mức phóng, vì hình là vector.
+**Zoom và kéo.** Diagram phóng to và thu nhỏ quanh vị trí con trỏ, bằng Ctrl và con lăn, hoặc bằng cách chụm hai ngón trên touchpad. Chỉ con lăn thì cuộn. Có ba nút: vừa bề ngang, kích thước thật, và vừa cả màn hình. Diagram mở ở kích thước thật. Hai mức vừa tự theo khung khi khung đổi cỡ. Mức phóng từ 10 đến 400 phần trăm. Kéo bằng chuột. Touchpad và màn hình cảm ứng dùng phép cuộn của trình duyệt. Cả hai thao tác chỉ đổi phép biến đổi của hình. Chữ vẫn sắc ở mọi mức phóng, vì hình là vector.
 
-**Bàn phím.** Bảng E3-5 liệt kê các phím. Cách đọc: các phím chỉ có tác dụng khi tiêu điểm nằm trên diagram.
+**Bàn phím.** Bảng E3-5 liệt kê các phím. Cách đọc: các phím có tác dụng khi tiêu điểm nằm trên diagram. Các phím chọn bước, đổi màn hình, Enter, Escape và L cũng có tác dụng trong dạng danh sách. Mũi tên lên và xuống còn có tác dụng ở tiêu đề của popup, để người xem đi tiếp khi popup phủ trang.
 
 **Bảng E3-5 – Phím tắt của màn hình Scenario**
 
 | Phím | Tác dụng |
 |---|---|
 | Mũi tên xuống, mũi tên lên | Chọn bước kế tiếp, bước trước |
-| Enter | Chọn bước đang có tiêu điểm; nếu bước là một message thì popup mở |
+| Enter | Chọn bước đang có tiêu điểm; nếu bước là một message thì popup mở. Nếu popup của bước đó đã mở thì tiêu điểm vào popup |
 | Escape | Đóng popup và bỏ chọn bước, trong một lần bấm |
 | Mũi tên phải, mũi tên trái | Màn hình kế tiếp, màn hình trước của biến thể |
 | Home, End | Bước đầu, bước cuối của màn hình |

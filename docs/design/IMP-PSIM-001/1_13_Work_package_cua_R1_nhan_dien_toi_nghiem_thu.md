@@ -8,9 +8,9 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Work package của R1, từ nhận diện tới nghiệm thu |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.4 |
+| Version | 1.5 |
 | Status | Approved |
-| Date | 2026-12-29 |
+| Date | 2026-12-30 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -25,7 +25,7 @@
 | Depends On | 1_11, 1_12 |
 | Creation Order | 13 of 13 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.18 |
+| Parent Version | 1.20 |
 
 ## Revision History
 
@@ -33,6 +33,7 @@
 |---|---|---|---|---|---|
 | 1.3 | 2026-12-29 | Author Agent (Claude) | Bản đầu của part này: work package của R1 | R0-18 của PLAN-PSIM-001; Owner approval 2026-12-29 | Platform Architect (Hoan) |
 | 1.4 | 2026-12-29 | Author Agent (Claude) | Câu trạng thái đầu part theo cổng G0 | Cổng G0 | Platform Architect (Hoan) |
+| 1.5 | 2026-12-30 | Author Agent (Claude) | Bảng 47: R1-18b có thêm ô tìm, bộ lọc và khung khi rê chuột | ADR-PSIM-016, ADR-PSIM-020 | Platform Architect (Hoan) |
 
 ---
 
@@ -107,7 +108,7 @@ Nhóm này đưa bằng chứng tới người dùng. Bảng 47 có mười hai 
 | Mã | Người | Nội dung | Mục SAD | Phép kiểm chạy được | Chờ |
 |---|---|---|---|---|---|
 | R1-18a | C | Phím tắt, zoom, kéo, chọn bước; tải trước khi rê chuột hoặc chọn bằng phím | E.3.6, E.1.4 | `make e2e-viewer`: đi hết 3a và mở popup chỉ bằng bàn phím | R1-01a |
-| R1-18b | C | Gập phase, gập nhóm lifeline, dải trước và sau của biến thể nhiều màn hình | E.3.2, E.3.5 | `make web-check`: ảnh cấu trúc SVG của màn hình handover khi gập và khi mở đều khớp, không nhãn nào chồng nhau | R1-18a |
+| R1-18b | C | Gập phase, gập nhóm lifeline, dải trước và sau của biến thể nhiều màn hình; ô tìm và phím dấu gạch chéo, ba bộ lọc, khung khi rê chuột | E.3.2, E.3.5, E.3.6 | `make web-check`: ảnh cấu trúc SVG của màn hình handover khi gập và khi mở đều khớp, không nhãn nào chồng nhau | R1-18a |
 | R1-18c | C | Bộ chọn pack và dải outcome. Lớp sai lệch chuyển sang R2, cùng E17 | E.3.4 | `make e2e-viewer`: đổi pack thì mũi tên và popup đổi theo; deep link giữ pack đã chọn | R1-18b, R1-12c |
 | R1-18d | C | So sánh 4G và 5GS | E.3.7 | `make web-check`: các bước có `counterpart` của 4a nằm cùng hàng; bước không có thì để trống | R1-18b, R1-16a |
 | R1-18e | C | Xuất SVG và in; tiếp cận; ngân sách hiệu năng | E.1.4, E.1.5, E.3.8 | `make web-check` trượt khi JavaScript sau nén vượt 250 KB. `make e2e-viewer`: màn hình 60 bước dưới 500 ms; giá trị chứa mã HTML hiện như văn bản trong SVG xuất ra | R1-18c, R1-18d |

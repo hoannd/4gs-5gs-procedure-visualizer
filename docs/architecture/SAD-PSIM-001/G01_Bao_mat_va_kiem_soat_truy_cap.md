@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Bảo mật và kiểm soát truy cập |
-| Version | 1.19 |
+| Version | 1.20 |
 | Status | Approved |
-| Date | 2026-12-29 |
+| Date | 2026-12-30 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -50,6 +50,7 @@
 | 1.17 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-001 | Platform Architect (Hoan) |
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
+| 1.20 | 2026-12-30 | Author Agent (Claude) | Mục G.1.2: trace của mình, mã 404 và 403, vai được ghi vào audit; Bảng G1-7: trang quản trị của Keycloak | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 
 ---
 ## G.1 Bảo mật và kiểm soát truy cập
@@ -210,15 +211,15 @@ Theo Bảng G1-3, tôi đề xuất lựa chọn B làm mặc định khi hệ t
 | Cấp token MCP; quản lý cấu hình | Không | Không | Không | Không | Có |
 | Đọc toàn bộ audit log | Không | Không | Không | Không | Có |
 
-Theo Bảng G1-4, không vai nào làm được mọi việc. Admin quản lý hệ thống nhưng không đọc trace. Trace Custodian giữ trace nhưng không tự xuất bản. Reviewer xuất bản nhưng không nhập key và không tải trace về. Một người có thể giữ nhiều vai, theo mục B.2.1; khi đó ma trận cộng lại, và audit ghi vai nào đã được dùng cho từng thao tác. Theo quyết định D-5, vai Reviewer được gán cho đúng một tài khoản, là tài khoản Admin. Trên thực tế, tài khoản đó vì vậy có quyền của hai cột cuối.
+Theo Bảng G1-4, không vai nào làm được mọi việc. Admin quản lý hệ thống nhưng không đọc trace. Trace Custodian giữ trace nhưng không tự xuất bản. Reviewer xuất bản nhưng không nhập key và không tải trace về. Một người có thể giữ nhiều vai, theo mục B.2.1; khi đó ma trận cộng lại, và audit ghi vai nào đã được dùng cho từng thao tác. Khi nhiều vai cùng cho phép, audit ghi vai đứng trước theo thứ tự cột của Bảng G1-4. Theo quyết định D-5, vai Reviewer được gán cho đúng một tài khoản, là tài khoản Admin. Trên thực tế, tài khoản đó vì vậy có quyền của hai cột cuối.
 
 Lớp thứ hai là theo đối tượng, và có ba luật:
 
-- **Danh sách của trace.** Mỗi trace có danh sách Trace Custodian và Reviewer của nó. Với trace `real`, chỉ người trong danh sách thấy trace đó. Với trace `lab`, mọi Trace Custodian và Reviewer đều thấy.
+- **Danh sách của trace.** Mỗi trace có danh sách Trace Custodian và Reviewer của nó. Với trace `real`, chỉ người trong danh sách thấy trace đó. Với trace `lab`, mọi Trace Custodian và Reviewer đều thấy. "Trace của mình" ở Bảng G1-4 là trace có tên người đó trong danh sách Trace Custodian, kể cả trace `lab`. Người khác thấy trace `lab`, nhưng không tải file gốc về, không gán key, và không mở pack `raw` của nó. Mọi thao tác trên một trace đòi người gọi thấy được trace đó, kể cả khi ô của Bảng G1-4 chỉ ghi "Có". Vì vậy Reviewer phải có tên trong danh sách của một trace `real` mới duyệt được pack của nó.
 - **Quyền `raw`.** Đây là một quyền riêng, gán cho từng người ở IdP, không đi kèm vai Reviewer. Đó là cách thiết kế hiện thực cụm từ "vai được phép" của X-1.
 - **Một admin duyệt.** **Anh đã chốt** ở D-5: chỉ một admin duyệt pack. Hệ thống từ chối việc gán vai Reviewer cho tài khoản thứ hai. Admin được duyệt binding set do chính mình chuẩn bị, và audit đánh dấu mọi lần tự duyệt bằng `self_approved: true`. Luật hai người của bản 0.1 còn là công tắc `PSIM_FOUR_EYES`, mặc định tắt. Khi bật công tắc, ràng buộc "một tài khoản" được gỡ, và người chuẩn bị không duyệt được chính binding set của mình.
 
-**Nơi kiểm quyền.** Quyền được kiểm trong tầng use case, bằng một hàm chính sách duy nhất nhận ba tham số: ai, làm gì, trên đối tượng nào. REST API, CLI và MCP server là ba adapter gọi vào cùng use case, nên cùng đi qua hàm đó. Không adapter nào tự quyết định về quyền. Giao diện ẩn các nút mà vai không dùng được, nhưng đó chỉ là sự tiện lợi. Mọi lần từ chối đều sinh một audit event.
+**Nơi kiểm quyền.** Quyền được kiểm trong tầng use case, bằng một hàm chính sách duy nhất nhận ba tham số: ai, làm gì, trên đối tượng nào. REST API, CLI và MCP server là ba adapter gọi vào cùng use case, nên cùng đi qua hàm đó. Không adapter nào tự quyết định về quyền. Giao diện ẩn các nút mà vai không dùng được, nhưng đó chỉ là sự tiện lợi. Khi một trace `real` không có người gọi trong danh sách, câu trả lời giống hệt trace không tồn tại, với mã 404 theo Bảng B7-7. Mọi lần từ chối khác dùng mã 403. Mọi lần từ chối đều sinh một audit event.
 
 ### G.1.3 Bảo vệ trace và key material
 
@@ -353,7 +354,7 @@ Bảng G1-7 nêu biện pháp theo container. Cách đọc: bốn biện pháp �
 | `api` | Mạng trong | Không có Wireshark; không đọc được Trace Vault; chỉ có khoá công khai của Key Store |
 | `worker` | Mạng trong, không có đường ra ngoài | Chỉ nối tới PostgreSQL; mỗi lần chạy tshark, sharkd hoặc `nas-decipher` là một tiến trình con có hạn thời gian và hạn bộ nhớ; thư mục tạm riêng cho từng job, xoá khi job xong; không dùng vùng hoán đổi; không ghi core dump |
 | `postgres` | Mạng trong | Không mở cổng ra ngoài; mỗi container một tài khoản, với quyền tối thiểu |
-| `keycloak` | Mạng trong, sau proxy | Trang quản trị chỉ mở cho mạng quản trị |
+| `keycloak` | Mạng trong, sau proxy | Ở `/auth/` của cùng tên máy. Proxy chỉ mở trang quản trị và realm `master` cho mạng ở `PSIM_ADMIN_NETWORK` |
 | `capture-agent` | Mạng của điểm bắt gói, một chiều | Chỉ `dumpcap` có quyền bắt gói; bộ lọc bắt gói cố định; không có shell; chỉ đẩy file về `api` |
 
 Theo Bảng G1-7, `worker` kết hợp ba hạn chế nhắm vào T5. Nó không có đường ra mạng, nên một dissector bị khai thác không gửi được gì đi. Công cụ giải mã chạy như tiến trình con sống ngắn, nên một tiến trình bị treo hoặc bị chiếm chết cùng job của nó. Và tiến trình đó không có quyền root, không có capability, và không ghi được ra ngoài thư mục tạm của job. Capture Agent là ngoại lệ có chủ ý: nó cần quyền bắt gói, nên nó được tách thành container riêng, làm một việc duy nhất; mục C.10.5 nêu giới hạn của nó.
