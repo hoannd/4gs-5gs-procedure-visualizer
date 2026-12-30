@@ -11,7 +11,10 @@ from psim_core.model.identifiers import MessageType
 
 
 class LinkRuleKind(StrEnum):
-    """Kinds of rules (table C6-3), and the two rules that end a link."""
+    """Kinds of rules (table C6-3), and those about the life of a value.
+
+    `expire` and `replace` end a value, and `assign` starts a new one.
+    """
 
     SAME_MESSAGE = "same_message"
     REQUEST_RESPONSE = "request_response"
@@ -20,6 +23,7 @@ class LinkRuleKind(StrEnum):
     ADJACENT = "adjacent"
     EXPIRE = "expire"
     REPLACE = "replace"
+    ASSIGN = "assign"
 
 
 class LinkMatch(StrEnum):
@@ -57,7 +61,17 @@ _REQUIRED_FIELDS: Final[dict[LinkRuleKind, tuple[str, ...]]] = {
     LinkRuleKind.ADJACENT: ("adapters", "within", "strength"),
     LinkRuleKind.EXPIRE: ("on", "expire"),
     LinkRuleKind.REPLACE: ("on", "id"),
+    LinkRuleKind.ASSIGN: ("on", "id"),
 }
+_KINDS_BY_FIELD: Final[dict[str, tuple[LinkRuleKind, ...]]] = {
+    "roles": (
+        LinkRuleKind.ADDRESSED,
+        LinkRuleKind.EXPIRE,
+        LinkRuleKind.ASSIGN,
+    ),
+    "after": (LinkRuleKind.EXPIRE, LinkRuleKind.REPLACE),
+}
+_DURATION: Final = r"^[0-9]+(ms|s|m|h)$"
 
 
 def _describe_kind(kind: LinkRuleKind) -> dict[str, Any]:
@@ -83,7 +97,8 @@ class LinkRule(Contract):
     kind: LinkRuleKind
     adapters: Omittable[NonEmptyTuple[str]] = None
     ids: Omittable[NonEmptyTuple[str]] = None
-    # Only the identifiers with one of these roles, or with no role.
+    # Only the identifiers with one of these roles. A rule of kind
+    # `addressed` reads an identifier with no role too.
     roles: Omittable[NonEmptyTuple[str]] = None
     left: Omittable[LinkSide] = None
     right: Omittable[LinkSide] = None
@@ -91,9 +106,9 @@ class LinkRule(Contract):
     on: Omittable[MessageType | NonEmptyTuple[MessageType]] = None
     expire: Omittable[NonEmptyTuple[str]] = None
     id: Omittable[str] = None
-    within: Omittable[Annotated[str, Field(pattern=r"^[0-9]+(ms|s|m|h)$")]] = (
-        None
-    )
+    within: Omittable[Annotated[str, Field(pattern=_DURATION)]] = None
+    # The value stays valid for this time after the message that ends it.
+    after: Omittable[Annotated[str, Field(pattern=_DURATION)]] = None
     strength: Omittable[LinkStrength] = None
     # The value names one subscriber, so two values are two subscribers.
     permanent: Omittable[bool] = None
@@ -118,11 +133,21 @@ class LinkRule(Contract):
             raise PydanticCustomError(
                 "link_rule", "a permanent identifier is equal by value alone"
             )
-        if self.roles and self.kind is not LinkRuleKind.ADDRESSED:
-            raise PydanticCustomError(
-                "link_rule", "only a rule of kind addressed has roles"
-            )
+        for name, kinds in _KINDS_BY_FIELD.items():
+            if getattr(self, name) is not None and self.kind not in kinds:
+                raise PydanticCustomError(
+                    "link_rule",
+                    "a rule of this kind has no field {field}",
+                    {"field": name},
+                )
         return self
+
+    @property
+    def triggers(self) -> tuple[MessageType, ...]:
+        """The messages in `on`, which can be one name or a list."""
+        if self.on is None:
+            return ()
+        return (self.on,) if isinstance(self.on, str) else self.on
 
 
 class LinkRules(RootModel[NonEmptyTuple[LinkRule]]):

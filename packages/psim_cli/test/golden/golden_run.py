@@ -60,8 +60,8 @@ DETAIL_DIRECTORY: Final = "message-detail"
 _KEY_LABEL: Final = re.compile(r"^(SecurityKey): [0-9a-f]+")
 _NAME_SEPARATOR: Final = ","
 _NOTE: Final = " ("
-# A checklist writes the name of the UE for a person.
-_NODE_NAMES: Final = {"UE": UE_NODE}
+# A checklist writes the name of the UE for a person, such as "UE 2".
+_UE_NAME: Final = re.compile(r"UE( [0-9]+)?")
 # What level 1 compares: the fields that table G3-4 names, and those that
 # the stages S5 to S7 read too.
 _INDEX_FIELDS: Final = (
@@ -114,6 +114,10 @@ class GoldenRun:
         """Return each message of the checklist, in its order."""
         return _list_messages(self.checklist)
 
+    def list_procedures(self) -> list[Mapping[str, Any]]:
+        """Return each procedure of the checklist, with its UE if named."""
+        return _list_procedures(self.checklist)
+
     def find_records(self, frame: int) -> list[MessageRecord]:
         """Return the messages of a frame of the original file.
 
@@ -135,7 +139,7 @@ class GoldenRun:
         name, separator, _ = message["message"].partition(_NAME_SEPARATOR)
         name = name.partition(_NOTE)[0]
         ends = tuple(
-            _NODE_NAMES.get(message[end], message[end])
+            UE_NODE if _UE_NAME.fullmatch(message[end]) else message[end]
             for end in ("from", "to")
         )
         found = {
@@ -330,11 +334,16 @@ def _load_yaml(path: Path) -> Any:
 
 
 def _list_messages(checklist: Any) -> list[Mapping[str, Any]]:
-    # A long trace has a list of procedures.
-    procedures = checklist.get("procedures") or [checklist["procedure"]]
     return [
-        message for procedure in procedures for message in procedure["messages"]
+        message
+        for procedure in _list_procedures(checklist)
+        for message in procedure["messages"]
     ]
+
+
+def _list_procedures(checklist: Any) -> list[Mapping[str, Any]]:
+    # A long trace has a list of procedures.
+    return checklist.get("procedures") or [checklist["procedure"]]
 
 
 def _read_frame_times(trace: Path, checklist: Any) -> dict[int, int]:
