@@ -54,18 +54,18 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-02a Trace lab của 1a, 2a, 4a, 5a và 5g/1b (`PSIM-81`) | Xong | `test/PSIM-81-add-basic-lab-traces` | #188 | 2026-12-29 17:24 | 2026-12-29 20:50 | 1 | 0 |
 | R1-02b Lab 4G hai eNB: 6a, 8a, 9a (`PSIM-82`) | Xong | `test/PSIM-82-add-mobility-traces` | #192 | 2026-12-29 19:30 | 2026-12-30 00:24 | 1 | 0 |
 | R1-02c Trace nhiều thuê bao, hai thế hệ (`PSIM-83`) | Xong | `test/PSIM-83-add-multi-ue-traces` | #193 | 2026-12-29 19:32 | 2026-12-30 00:41 | 1 | 0 |
-| R1-02d Trace thử giải mã: NAS mã hoá, SBI qua TLS (`PSIM-84`) | Xong | `test/PSIM-84-add-decipher-traces` | #194 | 2026-12-29 19:33 | — | 1 | 0 |
+| R1-02d Trace thử giải mã: NAS mã hoá, SBI qua TLS (`PSIM-84`) | Xong | `test/PSIM-84-add-decipher-traces` | #194 | 2026-12-29 19:33 | 2026-12-30 00:52 | 1 | 0 |
 | R1-02e Khảo sát bảy biến thể lab chưa chắc (`PSIM-85`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-03a Vai và hàm chính sách (`PSIM-86`) | Xong | `feat/PSIM-86-add-role-policy` | #175 | 2026-12-29 15:13 | 2026-12-29 19:17 | 1 | 0 |
 | R1-03b Audit log chỉ cho thêm, có chuỗi hash (`PSIM-87`) | Xong | `feat/PSIM-87-add-audit-log` | #191 | 2026-12-29 19:27 | 2026-12-30 00:23 | 1 | 0 |
-| R1-03c API kiểm token OIDC, Keycloak cho dev (`PSIM-88`) | Xong | `feat/PSIM-88-validate-oidc-tokens` | #197 | 2026-12-29 19:46 | — | 1 | 0 |
-| R1-03d Web đăng nhập bằng PKCE (`PSIM-89`) | Xong | `feat/PSIM-89-add-web-login` | #210 | 2026-12-30 02:03 | — | 1 | 0 |
+| R1-03c API kiểm token OIDC, Keycloak cho dev (`PSIM-88`) | Xong | `feat/PSIM-88-validate-oidc-tokens` | #197 | 2026-12-29 19:46 | 2026-12-30 01:41 | 1 | 0 |
+| R1-03d Web đăng nhập bằng PKCE (`PSIM-89`) | Xong | `feat/PSIM-89-add-web-login` | #210 | 2026-12-30 02:03 | 2026-12-30 08:19 | 1 | 0 |
 | R1-03e Phần API còn lại của ADR-PSIM-009 (`PSIM-90`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-04a Lệnh psim backup (`PSIM-91`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-04b Lệnh psim restore, cảnh báo và runbook (`PSIM-92`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-05a Gộp nhiều điểm bắt, chỉnh lệch đồng hồ (`PSIM-93`) | Xong | `feat/PSIM-93-align-capture-clocks` | #185 | 2026-12-29 16:23 | 2026-12-29 20:50 | 1 | 0 |
-| R1-05b Bỏ mảnh IP của user plane, Probe gán đúng NAS (`PSIM-94`) | Xong | `test/PSIM-94-update-golden-3a` | #189 | 2026-12-29 19:10 | — | 1 | 0 |
-| R1-05c Bản nháp Topology Map (`PSIM-95`) | Xong | `feat/PSIM-95-draft-topology-map` | #208 | 2026-12-30 00:40 | — | 1 | 0 |
+| R1-05b Bỏ mảnh IP của user plane, Probe gán đúng NAS (`PSIM-94`) | Xong | `test/PSIM-94-update-golden-3a` | #189 | 2026-12-29 19:10 | 2026-12-30 00:21 | 1 | 0 |
+| R1-05c Bản nháp Topology Map (`PSIM-95`) | Xong | `feat/PSIM-95-draft-topology-map` | #208 | 2026-12-30 00:40 | 2026-12-30 01:20 | 1 | 0 |
 | R1-06a S3 đọc NAS dùng EEA0 và NEA0 (`PSIM-96`) | Xong | `test/PSIM-96-update-golden-null-nas` | #184 | 2026-12-29 16:23 | 2026-12-29 20:49 | 1 | 0 |
 | R1-06b Trạng thái CIPHERED và Security Context (`PSIM-97`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-07a TLS với key log (`PSIM-98`) | Xong | `test/PSIM-98-update-golden-tls-key-log` | #211 | 2026-12-30 02:07 | 2026-12-30 08:19 | 1 | 0 |
@@ -82,7 +82,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-09d Sửa M-4: file tạm và giới hạn bộ nhớ (`PSIM-109`) | Xong | `perf/PSIM-109-limit-temporary-files-and-memory` | #218 | 2026-12-30 10:08 | — | 1 | 0 |
 | R1-09e Đo QR-02 trên file 1 GB (`PSIM-110`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-10a Identity graph (`PSIM-111`) | Xong | `test/PSIM-111-update-golden-identity-graph` | #212 | 2026-12-30 02:09 | 2026-12-30 08:50 | 1 | 0 |
-| R1-10b Luật kết thúc và luật thay thế (`PSIM-112`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-10b Luật kết thúc và luật thay thế (`PSIM-112`) | Xong | `test/PSIM-112-update-golden-identity-lifetime` | #216 | 2026-12-30 09:07 | 2026-12-30 10:09 | 1 | 0 |
 | R1-10c Tương quan 5GS qua SBI và PFCP (`PSIM-113`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-10d Tương quan khi di động, và đo tương quan (`PSIM-114`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-11a Ngôn ngữ signature đầy đủ (`PSIM-115`) | Chưa bắt đầu | — | — | — | — | — | — |
@@ -103,7 +103,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-15b Bộ sinh spec cho ASN.1 (`PSIM-130`) | Xong | `feat/PSIM-130-generate-asn1-spec` | #195 | 2026-12-29 19:35 | 2026-12-30 01:16 | 1 | 0 |
 | R1-15c Bộ sinh spec cho OpenAPI (`PSIM-131`) | Xong | `feat/PSIM-131-generate-openapi-spec` | #198 | 2026-12-29 19:47 | 2026-12-30 07:28 | 1 | 0 |
 | R1-15d Bộ đọc bảng NAS (`PSIM-132`) | Xong | `feat/PSIM-132-read-nas-tables` | #196 | 2026-12-29 19:39 | 2026-12-30 01:23 | 1 | 0 |
-| R1-15e Bộ đọc bảng GTPv2-C, PFCP và Diameter (`PSIM-133`) | Xong | `feat/PSIM-133-read-tlv-tables` | #199 | 2026-12-29 19:49 | — | 1 | 0 |
+| R1-15e Bộ đọc bảng GTPv2-C, PFCP và Diameter (`PSIM-133`) | Xong | `feat/PSIM-133-read-tlv-tables` | #199 | 2026-12-29 19:49 | 2026-12-30 07:53 | 1 | 0 |
 | R1-15f File ghi đè, cờ reviewed, báo cáo thay đổi (`PSIM-134`) | Xong | `feat/PSIM-134-add-spec-overrides` | #214 | 2026-12-30 08:13 | 2026-12-30 08:51 | 1 | 0 |
 | R1-15g S8 ghép IE của spec với cây (`PSIM-135`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-16a Nội dung 4g/4a, 4g/1a, 5g/4a, đo công thật (`PSIM-136`) | Chưa bắt đầu | — | — | — | — | — | — |

@@ -1,0 +1,363 @@
+{
+ "schema_version": 1,
+ "key": "448.2",
+ "parent": "448.1",
+ "frame": {
+  "number": 448,
+  "ts": 1798540525281729086,
+  "len": 242,
+  "cap_len": 242,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "nas-eps",
+  "msg_type": "nas-eps.ActivateDefaultEPSBearerContextRequest",
+  "msg_name": "Activate Default EPS Bearer Context Request",
+  "interface": "NAS",
+  "src_node": "MME",
+  "dst_node": "ue",
+  "src": "10.40.0.12:36412",
+  "dst": "10.40.0.22:34538"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 242,
+   "bytes": "LkdnNOlxqr2igfU5CABFAgDkZfBAAECEvzIKKAAMCigAFo48hupP/dZaAAAAAAADAMIIcYhaAAEABAAAABIACQCArQAABwAAAAIAAQAIAAIAAQBCAAoYBfXhAGAF9eEAABgAUwAANABORQAJIA+ACigABgAAA4U/Fyc1aGUCB0IBKQZAAPEQAAcAG1IBwQEJCQhpbnRlcm5ldAUBCi0AAl4E/v6enlAL9gDxEAACAcAAAApkAgEIAGsABRwADgAAAEkAIC12aC9N6uuZ7zR584JNbKA6sIQ6TOt05bbOynjhzzj5AMBACAAAAAAA//9TAAA="
+  },
+  {
+   "id": 1,
+   "name": "Bitstring tvb (2 bytes)",
+   "length": 2,
+   "bytes": "4AA="
+  },
+  {
+   "id": 2,
+   "name": "Bitstring tvb (2 bytes)",
+   "length": 2,
+   "bytes": "4AA="
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 139,
+  "length": 27
+ },
+ "carrier": [
+  {
+   "label": "Packet comments",
+   "field": "pkt_comment",
+   "kind": "proto",
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Frame 448: Packet, 242 bytes on wire (1936 bits), 242 bytes captured (1936 bits) on interface br-lab4g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 242,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: aa:bd:a2:81:f5:39 (aa:bd:a2:81:f5:39), Dst: 2e:47:67:34:e9:71 (2e:47:67:34:e9:71)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.40.0.12, Dst: 10.40.0.22",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Stream Control Transmission Protocol, Src Port: 36412 (36412), Dst Port: 34538 (34538)",
+   "field": "sctp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 28,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "ESM message container contents: 5201c101090908696e7465726e657405010a2d00025e04fefe9e9e",
+   "field": "nas-eps.emm.esm_msg_cont",
+   "kind": "field",
+   "source": 0,
+   "offset": 139,
+   "length": 27,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "0101 .... = EPS bearer identity: EPS bearer identity value 5 (5)",
+     "field": "nas-eps.bearer_id",
+     "kind": "field",
+     "source": 0,
+     "offset": 139,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": ".... 0010 = Protocol discriminator: EPS session management messages (0x2)",
+     "field": "gsm_a.L3_protocol_discriminator",
+     "kind": "field",
+     "source": 0,
+     "offset": 139,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Procedure transaction identity: 1",
+     "field": "nas-eps.esm.proc_trans_id",
+     "kind": "field",
+     "source": 0,
+     "offset": 140,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "NAS EPS session management messages: Activate default EPS bearer context request (0xc1)",
+     "field": "nas-eps.nas_msg_esm_type",
+     "kind": "field",
+     "source": 0,
+     "offset": 141,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "EPS quality of service",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 142,
+     "length": 2,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Length: 1",
+       "field": "gsm_a.len",
+       "kind": "field",
+       "source": 0,
+       "offset": 142,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Quality of Service Class Identifier (QCI): QCI 9 (9)",
+       "field": "nas-eps.esm.qci",
+       "kind": "field",
+       "source": 0,
+       "offset": 143,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "Access Point Name",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 144,
+     "length": 10,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Length: 9",
+       "field": "gsm_a.len",
+       "kind": "field",
+       "source": 0,
+       "offset": 144,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "APN: internet",
+       "field": "gsm_a.gm.sm.apn",
+       "kind": "field",
+       "source": 0,
+       "offset": 145,
+       "length": 9,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "PDN address",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 154,
+     "length": 6,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Length: 5",
+       "field": "gsm_a.len",
+       "kind": "field",
+       "source": 0,
+       "offset": 154,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0000 0... = Spare bit(s): 0x00",
+       "field": "nas-eps.spare_bits",
+       "kind": "field",
+       "source": 0,
+       "offset": 155,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "PDN type: IPv4 (1)",
+       "field": "nas-eps.esm_pdn_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 155,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "PDN IPv4: 10.45.0.2",
+       "field": "nas-eps.esm.pdn_ipv4",
+       "kind": "field",
+       "source": 0,
+       "offset": 156,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "APN aggregate maximum bit rate",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 160,
+     "length": 6,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Element ID: 0x5e",
+       "field": "nas-eps.esm.elem_id",
+       "kind": "field",
+       "source": 0,
+       "offset": 160,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Length: 4",
+       "field": "gsm_a.len",
+       "kind": "field",
+       "source": 0,
+       "offset": 161,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "APN-AMBR for downlink: 8640 kbps",
+       "field": "nas-eps.esm.apn_ambr_dl",
+       "kind": "field",
+       "source": 0,
+       "offset": 162,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "APN-AMBR for uplink: 8640 kbps",
+       "field": "nas-eps.esm.apn_ambr_ul",
+       "kind": "field",
+       "source": 0,
+       "offset": 163,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "APN-AMBR for downlink (extended): 100 Mbps",
+       "field": "nas-eps.esm.apn_ambr_dl_ext",
+       "kind": "field",
+       "source": 0,
+       "offset": 164,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Total APN-AMBR for downlink: 100.000 Mbps",
+       "field": "nas-eps.esm.apn_ambr_dl_total",
+       "kind": "field",
+       "source": 0,
+       "offset": 164,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "APN-AMBR for uplink (extended): 100 Mbps",
+       "field": "nas-eps.esm.apn_ambr_ul_ext",
+       "kind": "field",
+       "source": 0,
+       "offset": 165,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Total APN-AMBR for uplink: 100.000 Mbps",
+       "field": "nas-eps.esm.apn_ambr_ul_total",
+       "kind": "field",
+       "source": 0,
+       "offset": 165,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

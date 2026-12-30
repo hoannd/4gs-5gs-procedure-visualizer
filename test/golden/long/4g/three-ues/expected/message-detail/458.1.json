@@ -1,0 +1,183 @@
+{
+ "schema_version": 1,
+ "key": "458.1",
+ "parent": "458.0",
+ "frame": {
+  "number": 458,
+  "ts": 1798540525910858046,
+  "len": 98,
+  "cap_len": 98,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "nas-eps",
+  "msg_type": "nas-eps.ESMInformationRequest",
+  "msg_name": "ESM Information Request",
+  "interface": "NAS",
+  "src_node": "MME",
+  "dst_node": "ue",
+  "src": "10.40.0.12:36412",
+  "dst": "10.40.0.20:55660"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 98,
+   "bytes": "dv2P+gguqr2igfU5CABFAgBUmNZAAECEjN4KKAAMCigAFI482WwjwJPIAAAAAAADADGOhOXfAAEABAAAABIAC0AdAAADAAAAAgACAAgAAgABABoACgkXk6p9fgECAdkAAAA="
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 86,
+  "length": 9
+ },
+ "carrier": [
+  {
+   "label": "Packet comments",
+   "field": "pkt_comment",
+   "kind": "proto",
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Frame 458: Packet, 98 bytes on wire (784 bits), 98 bytes captured (784 bits) on interface br-lab4g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 98,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: aa:bd:a2:81:f5:39 (aa:bd:a2:81:f5:39), Dst: 76:fd:8f:fa:08:2e (76:fd:8f:fa:08:2e)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.40.0.12, Dst: 10.40.0.20",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Stream Control Transmission Protocol, Src Port: 36412 (36412), Dst Port: 55660 (55660)",
+   "field": "sctp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 28,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "Non-Access-Stratum (NAS)PDU",
+   "field": "nas-eps",
+   "kind": "proto",
+   "source": 0,
+   "offset": 86,
+   "length": 9,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "0001 .... = Security header type: Integrity protected (1)",
+     "field": "nas-eps.security_header_type",
+     "kind": "field",
+     "source": 0,
+     "offset": 86,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": ".... 0111 = Protocol discriminator: EPS mobility management messages (0x7)",
+     "field": "gsm_a.L3_protocol_discriminator",
+     "kind": "field",
+     "source": 0,
+     "offset": 86,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Message authentication code: 0x93aa7d7e",
+     "field": "nas-eps.msg_auth_code",
+     "kind": "field",
+     "source": 0,
+     "offset": 87,
+     "length": 4,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Sequence number: 1",
+     "field": "nas-eps.seq_no",
+     "kind": "field",
+     "source": 0,
+     "offset": 91,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "0000 .... = EPS bearer identity: No EPS bearer identity assigned (0)",
+     "field": "nas-eps.bearer_id",
+     "kind": "field",
+     "source": 0,
+     "offset": 92,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": ".... 0010 = Protocol discriminator: EPS session management messages (0x2)",
+     "field": "gsm_a.L3_protocol_discriminator",
+     "kind": "field",
+     "source": 0,
+     "offset": 92,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Procedure transaction identity: 1",
+     "field": "nas-eps.esm.proc_trans_id",
+     "kind": "field",
+     "source": 0,
+     "offset": 93,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "NAS EPS session management messages: ESM information request (0xd9)",
+     "field": "nas-eps.nas_msg_esm_type",
+     "kind": "field",
+     "source": 0,
+     "offset": 94,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    }
+   ]
+  }
+ ]
+}

@@ -7,6 +7,7 @@ from functools import cached_property
 from typing import Final, NamedTuple
 
 from psim_core.model import LinkRules, MessageRecord
+from psim_core.model.durations import parse_duration
 from psim_core.model.errors import InputDataError
 from psim_core.model.link_rules import (
     LinkMatch,
@@ -17,7 +18,16 @@ from psim_core.model.link_rules import (
 )
 from psim_core.model.message_record import MessageIdentifier
 
-_AVAILABLE_KINDS: Final = (LinkRuleKind.ADDRESSED, LinkRuleKind.SHARED_VALUE)
+_LINK_KINDS: Final = (LinkRuleKind.ADDRESSED, LinkRuleKind.SHARED_VALUE)
+# Rules about the life of a value. They join nothing.
+_LIFETIME_KINDS: Final = (
+    LinkRuleKind.EXPIRE,
+    LinkRuleKind.REPLACE,
+    LinkRuleKind.ASSIGN,
+)
+
+# An identifier with no regard to the protocol that names it.
+type ValueKey = tuple[str, str, str | None]
 
 
 class Side(Flag):
@@ -43,11 +53,35 @@ class Handle(NamedTuple):
     scope: str | None
     side: Side
     is_permanent: bool
+    # The first of all rules that read the same identifier. Such rules name
+    # one thing, so its value ends for all of them at once.
+    family: str
+    protocol: str
+    identifier: MessageIdentifier
+    # The message gives this value to its UE, maybe after another UE had it.
+    is_assigned: bool
 
     @property
     def key(self) -> tuple[str, str, str | None]:
         """What must be equal."""
         return self.space, self.value, self.scope
+
+    @property
+    def value_key(self) -> ValueKey:
+        """What has one lifetime."""
+        return self.family, self.value, self.scope
+
+
+class Ending(NamedTuple):
+    """What a message says about the end of some identifiers."""
+
+    kinds: tuple[str, ...]
+    roles: tuple[str, ...] | None
+    # Nanoseconds between the message and the end.
+    after: int
+    # True: the UE keeps only its newest value of the kinds. False: the
+    # values end that the message and its request name.
+    keeps_newest: bool
 
 
 @dataclass(frozen=True)
@@ -61,23 +95,26 @@ class LinkRuleSet:
         """Refuse a rule that this version cannot obey.
 
         Raises:
-            InputDataError: There is no rule, two rules have one name, or a
-                rule is of a kind that arrives later.
+            InputDataError: There is no rule, two rules have one name, a
+                rule is of a kind that arrives later, or a rule about the
+                life of a value names an identifier that no rule links.
         """
-        if not self._rules:
+        if not self._link_rules:
             raise InputDataError("the content has no link rule")
         names = set()
         for rule in self._rules:
             if rule.rule in names:
                 raise InputDataError(f"two link rules are named {rule.rule}")
             names.add(rule.rule)
-            if (
-                rule.kind not in _AVAILABLE_KINDS
+            if rule.kind in _LIFETIME_KINDS:
+                self._check_identifiers(rule)
+            elif (
+                rule.kind not in _LINK_KINDS
                 or rule.strength is not LinkStrength.STRONG
             ):
                 raise InputDataError(
                     f"link rule {rule.rule}: only strong rules of the kinds "
-                    f"{' and '.join(_AVAILABLE_KINDS)} are available"
+                    f"{' and '.join(_LINK_KINDS)} are available"
                 )
 
     def list_handles(self, record: MessageRecord) -> list[Handle]:
@@ -87,13 +124,39 @@ class LinkRuleSet:
         rules.
         """
         found: dict[tuple[object, ...], Handle] = {}
-        for rule in self._rules:
+        for rule in self._link_rules:
             for identifier in record.ids:
                 handle = self._build_handle(rule, record, identifier)
                 if handle is not None:
                     # The rules for one subscriber give one handle.
                     found.setdefault((handle.key, handle.side), handle)
         return sorted(found.values(), key=lambda item: not item.is_permanent)
+
+    def list_endings(self, record: MessageRecord) -> tuple[Ending, ...]:
+        """Return what ends with this message."""
+        return self._endings.get(record.msg_type, ())
+
+    @cached_property
+    def replaced_kinds(self) -> frozenset[str]:
+        """The identifiers of which a UE can have only the newest value."""
+        return frozenset(
+            kind
+            for endings in self._endings.values()
+            for ending in endings
+            if ending.keeps_newest
+            for kind in ending.kinds
+        )
+
+    def _check_identifiers(self, rule: LinkRule) -> None:
+        linked = {
+            kind for item in self._link_rules for kind in _list_kinds(item)
+        }
+        for kind in rule.expire or (rule.id,):
+            if kind not in linked:
+                raise InputDataError(
+                    f"link rule {rule.rule}: no rule links the identifier "
+                    f"{kind}"
+                )
 
     def _build_handle(
         self,
@@ -117,11 +180,54 @@ class LinkRuleSet:
             scope=identifier.scope if has_place else None,
             side=Side.BOTH if rule.permanent else side,
             is_permanent=bool(rule.permanent),
+            family=self._families[rule.rule],
+            protocol=record.protocol,
+            identifier=identifier,
+            is_assigned=any(
+                item.id == identifier.kind
+                and (item.roles is None or identifier.role in item.roles)
+                for item in self._assignments.get(record.msg_type, ())
+            ),
         )
 
     @cached_property
     def _rules(self) -> tuple[LinkRule, ...]:
         return tuple(rule for file in self.files for rule in file.root)
+
+    @cached_property
+    def _link_rules(self) -> tuple[LinkRule, ...]:
+        return tuple(
+            rule for rule in self._rules if rule.kind not in _LIFETIME_KINDS
+        )
+
+    @cached_property
+    def _assignments(self) -> dict[str, tuple[LinkRule, ...]]:
+        found: dict[str, tuple[LinkRule, ...]] = {}
+        for rule in self._rules:
+            if rule.kind is LinkRuleKind.ASSIGN:
+                for msg_type in rule.triggers:
+                    found[msg_type] = (*found.get(msg_type, ()), rule)
+        return found
+
+    @cached_property
+    def _endings(self) -> dict[str, tuple[Ending, ...]]:
+        found: dict[str, tuple[Ending, ...]] = {}
+        for rule in self._rules:
+            if rule.kind is LinkRuleKind.EXPIRE:
+                kinds = rule.expire or ()
+            elif rule.kind is LinkRuleKind.REPLACE and rule.id:
+                kinds = (rule.id,)
+            else:
+                continue
+            ending = Ending(
+                kinds=kinds,
+                roles=rule.roles,
+                after=parse_duration(rule.after) if rule.after else 0,
+                keeps_newest=rule.kind is LinkRuleKind.REPLACE,
+            )
+            for msg_type in rule.triggers:
+                found[msg_type] = (*found.get(msg_type, ()), ending)
+        return found
 
     @cached_property
     def _subscriber_spaces(self) -> dict[str, str]:
@@ -130,19 +236,40 @@ class LinkRuleSet:
         IMSI in NAS, GTPv2-C and Diameter is one kind of value, although each
         rule names only two of the three.
         """
-        groups: list[tuple[list[str], list[LinkSide]]] = []
-        for rule in self._rules:
-            if not rule.permanent:
-                continue
-            names, sides = [rule.rule], list(_list_sides(rule))
-            others = []
-            for group in groups:
-                if _has_common_identifier(group[1], sides):
-                    names, sides = group[0] + names, group[1] + sides
-                else:
-                    others.append(group)
-            groups = [*others, (names, sides)]
-        return {name: names[0] for names, _ in groups for name in names}
+        return _group_rules([rule for rule in self._rules if rule.permanent])
+
+    @cached_property
+    def _families(self) -> dict[str, str]:
+        """Join all rules that have a side in common.
+
+        Rules that compare other parts of the identifier stay apart, because
+        their values never have the same key.
+        """
+        groups: dict[str, str] = {}
+        for has_place in (False, True):
+            groups |= _group_rules(
+                [
+                    rule
+                    for rule in self._link_rules
+                    if (rule.match != (LinkMatch.VALUE,)) is has_place
+                ]
+            )
+        return groups
+
+
+def _group_rules(rules: Sequence[LinkRule]) -> dict[str, str]:
+    """Return the first rule of the group, for the name of each rule."""
+    groups: list[tuple[list[str], list[LinkSide]]] = []
+    for rule in rules:
+        names, sides = [rule.rule], list(_list_sides(rule))
+        others = []
+        for group in groups:
+            if _has_common_identifier(group[1], sides):
+                names, sides = group[0] + names, group[1] + sides
+            else:
+                others.append(group)
+        groups = [*others, (names, sides)]
+    return {name: names[0] for names, _ in groups for name in names}
 
 
 def _find_side(
@@ -180,6 +307,11 @@ def _is_side(
 
 def _list_sides(rule: LinkRule) -> Iterator[LinkSide]:
     yield from (side for side in (rule.left, rule.right) if side is not None)
+
+
+def _list_kinds(rule: LinkRule) -> Iterator[str]:
+    yield from rule.ids or ()
+    yield from (side.id for side in _list_sides(rule))
 
 
 def _has_common_identifier(
