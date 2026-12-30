@@ -139,6 +139,9 @@ class _EntryBuilder:
         content = getattr(node, "_const_cont", None)
         if content is not None:
             attributes = attributes | {"contains": _get_type_name(content)}
+        elif kind in self._document.containers:
+            protocol = self._document.containers[kind]
+            attributes = attributes | {"contains": protocol}
         prefix = self._document.ie_clause
         named = self._clauses.find(name, prefix)
         typed = self._clauses.find(kind, prefix)

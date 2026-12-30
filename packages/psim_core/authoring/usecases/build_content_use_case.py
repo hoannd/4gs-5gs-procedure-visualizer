@@ -98,8 +98,8 @@ class BuildScenariosUseCase(_BuildContentUseCase):
 class BuildSpecsUseCase(_BuildContentUseCase):
     """Write `spec/<content_rev>/`: the Spec Entries and the index.
 
-    These are steps 5 and 7 of table D5-5. The generators of steps 1 to 4
-    come in R1. Until then a person writes each entry.
+    These are steps 4, 5 and 7 of table D5-5. `make spec-generate` does the
+    steps before them, and `psim spec changes` does step 6.
     """
 
     def execute(

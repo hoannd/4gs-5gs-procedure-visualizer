@@ -20,7 +20,7 @@ ies:
         type: RRCResumeComplete-IEs
         condition: CHOICE in criticalExtensions
         children:
-          - {id: dedicatedNAS-Message, name: dedicatedNAS-Message, presence: O, type: DedicatedNAS-Message, ref: 6.3.2}
+          - {id: dedicatedNAS-Message, name: dedicatedNAS-Message, presence: O, type: DedicatedNAS-Message, ref: 6.3.2, attrs: {contains: nas-5gs}}
           - {id: selectedPLMN-Identity, name: selectedPLMN-Identity, presence: O, type: INTEGER}
           - id: uplinkTxDirectCurrentList
             name: uplinkTxDirectCurrentList

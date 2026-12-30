@@ -43,6 +43,7 @@ from psim_core.model.signature import (
     VariantTest,
 )
 from psim_core.model.spec_entry import SpecEntry
+from psim_core.model.spec_override import SpecOverride
 
 _STEP_ID_PARTS = 4
 
@@ -77,7 +78,11 @@ def _check_file_names(content: ContentSet) -> Iterator[ContentIssue]:
             yield topology.report(
                 ContentRule.REFERENCE_NAME, ("generation",), message
             )
-    for entry in content.list_files(SpecEntry):
+    entries: list[ContentFile[SpecEntry] | ContentFile[SpecOverride]] = [
+        *content.list_files(SpecEntry),
+        *content.list_files(SpecOverride),
+    ]
+    for entry in entries:
         name = f"{entry.model.spec_key}.yaml"
         if entry.path.name != name:
             message = f"the file must be {name}"

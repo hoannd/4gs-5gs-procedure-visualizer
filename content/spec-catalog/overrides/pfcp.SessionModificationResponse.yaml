@@ -1,0 +1,8 @@
+# Additions to the generated entry of the same name (SAD-PSIM-001, D.5.6). It has
+# no text of the spec.
+schema_version: 1
+spec_key: pfcp.SessionModificationResponse
+direction: UP function to CP function
+ies:
+  - ie: Cause
+    field_hints: [pfcp.cause]

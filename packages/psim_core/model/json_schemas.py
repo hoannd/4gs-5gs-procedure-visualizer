@@ -56,6 +56,7 @@ from psim_core.model.spec_generation import (
     SpecDifferences,
     TLVCatalog,
 )
+from psim_core.model.spec_override import SpecOverride
 from psim_core.model.spec_sources import SpecSources
 from psim_core.model.topology_map import TopologyMap
 
@@ -98,6 +99,7 @@ _GROUPS: Final[Mapping[str, Mapping[str, type[BaseModel]]]] = {
         "tlv_yaml": TLVCatalog,
         "openapi_yaml": OpenAPICatalog,
         "differences_yaml": SpecDifferences,
+        "override_yaml": SpecOverride,
     },
     "content-files-1": {
         "lifelines_yaml": LifelinesFile,

@@ -23,7 +23,8 @@ Tên và quy ước mã: docs/standards/, file NC-PSIM-001. Chỗ không theo qu
 - `make help` liệt kê mọi lệnh.
 - `make test-database`: migration, catalog và hàng đợi job trên PostgreSQL, cần Docker. `make schemas`: sinh lại `schemas/` từ model.
 - `make content-build`: kiểm và build `content/`. `CONTENT=test/content/example` build ví dụ của SAD. Xem thử: `uv run psim scenario preview 4g/3a`.
-- `make spec-generate`: sinh lại `content/spec-catalog/generated/` từ kho spec, khoảng 30 giây. Danh sách message ở `generators/` (tên operation của SBI ở `adapters/sbi.yaml`), lý do của chỗ lệch ở `differences/` (ADR-PSIM-028). Không sửa tay file đã sinh.
+- `make spec-generate`: sinh lại `content/spec-catalog/generated/` từ kho spec, khoảng 30 giây. Danh sách message ở `generators/` (tên operation của SBI ở `adapters/sbi.yaml`), lý do của chỗ lệch ở `differences/` (ADR-PSIM-028). Không sửa tay file đã sinh: thêm tên, gợi ý hoặc ngoại lệ ở `overrides/` (ADR-PSIM-038).
+- `make spec-changes`: catalog spec đổi gì so với `origin/main`. `BASE=<commit>` so với commit khác.
 - `make test-component`: test adapter trong image worker. `make test-golden`: chạy pipeline trên trace golden và so với `expected/`; `ARGS="--update"` ghi lại `expected/`, chỉ trên nhánh `test/PSIM-<n>-update-golden-<tên>`.
 - `tools/worker/run_in_worker.sh <lệnh>`: chạy lệnh trong image có tshark, ví dụ `python3 -m psim_cli probe --help`. `psim ingest` và `psim probe` cần nó.
 - `make web-check`: kiểm, test và build `apps/web`. `make web-preview`: mở bản build với ví dụ 4g/3a ở cổng 4173. `make web-dev`: cổng 5173, tự tải lại. `make web-types`: sinh lại kiểu từ `schemas/`.

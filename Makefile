@@ -232,6 +232,15 @@ spec-generate: ## Write the generated Spec Entries from the 3GPP files on this m
 	  python tools/spec-catalog/generate_spec_entries.py \
 	  --content-dir content --spec-dir "$(PSIM_SPEC_DIR)"
 
+# The content of a commit never changes, so its directory can stay.
+BASE ?= origin/main
+.PHONY: spec-changes
+spec-changes: ## Write what changed in the Spec Entries, option BASE=<commit>
+	base="$(PSIM_DATA_DIR)/spec-base/$$(git rev-parse "$(BASE)")"; \
+	mkdir -p "$$base"; \
+	git archive "$(BASE)" content | tar -x -C "$$base"; \
+	$(UV_RUN) psim spec changes --base-dir "$$base/content"
+
 .PHONY: scan-deps
 scan-deps: ## Look for known faults in the locked packages
 	uv sync --quiet --locked

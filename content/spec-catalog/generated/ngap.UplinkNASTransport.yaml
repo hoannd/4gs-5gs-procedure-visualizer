@@ -10,7 +10,7 @@ source: {doc: TS 38.413, version: 19.4.0, clause: 9.2.5.3, kind: asn1, file: asn
 ies:
   - {id: AMF-UE-NGAP-ID, name: AMF UE NGAP ID, presence: M, type: AMF-UE-NGAP-ID, ref: 9.3.3.1, attrs: {ie_id: 10, criticality: reject}}
   - {id: RAN-UE-NGAP-ID, name: RAN UE NGAP ID, presence: M, type: RAN-UE-NGAP-ID, ref: 9.3.3.2, attrs: {ie_id: 85, criticality: reject}}
-  - {id: NAS-PDU, name: NAS-PDU, presence: M, type: NAS-PDU, ref: 9.3.3.4, attrs: {ie_id: 38, criticality: reject}}
+  - {id: NAS-PDU, name: NAS-PDU, presence: M, type: NAS-PDU, ref: 9.3.3.4, attrs: {ie_id: 38, criticality: reject, contains: nas-5gs}}
   - id: UserLocationInformation
     name: User Location Information
     presence: M

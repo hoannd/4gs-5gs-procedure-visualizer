@@ -11,7 +11,7 @@ ies:
   - {id: AMF-UE-NGAP-ID, name: AMF UE NGAP ID, presence: M, type: AMF-UE-NGAP-ID, ref: 9.3.3.1, attrs: {ie_id: 10, criticality: reject}}
   - {id: RAN-UE-NGAP-ID, name: RAN UE NGAP ID, presence: M, type: RAN-UE-NGAP-ID, ref: 9.3.3.2, attrs: {ie_id: 85, criticality: reject}}
   - {id: RANPagingPriority, name: RAN Paging Priority, presence: O, type: RANPagingPriority, ref: 9.3.3.15, attrs: {ie_id: 83, criticality: ignore}}
-  - {id: NAS-PDU, name: NAS-PDU, presence: O, type: NAS-PDU, ref: 9.3.3.4, attrs: {ie_id: 38, criticality: reject}}
+  - {id: NAS-PDU, name: NAS-PDU, presence: O, type: NAS-PDU, ref: 9.3.3.4, attrs: {ie_id: 38, criticality: reject, contains: nas-5gs}}
   - id: PDUSessionResourceSetupListSUReq
     name: PDUSessionResourceSetupListSUReq
     presence: M
@@ -24,7 +24,7 @@ ies:
         type: PDUSessionResourceSetupItemSUReq
         children:
           - {id: pDUSessionID, name: PDU Session ID, presence: M, type: PDUSessionID, ref: 9.3.1.50}
-          - {id: pDUSessionNAS-PDU, name: pDUSessionNAS-PDU, presence: O, type: NAS-PDU, ref: 9.3.3.4}
+          - {id: pDUSessionNAS-PDU, name: pDUSessionNAS-PDU, presence: O, type: NAS-PDU, ref: 9.3.3.4, attrs: {contains: nas-5gs}}
           - id: s-NSSAI
             name: S-NSSAI
             presence: M
