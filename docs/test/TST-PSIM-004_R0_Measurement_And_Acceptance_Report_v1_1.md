@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | TST-PSIM-004 |
 | Version | 1.1 |
-| Status | Draft |
+| Status | Approved |
 | Date | 2026-12-30 |
 | Work package | R0-15 (`PSIM-24`); R1-09e (`PSIM-110`) cho Mục 9 |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan). Bản 1.0 được duyệt ở cổng G0 ngày 2026-12-29; bản 1.1 chờ duyệt |
+| Approver | Platform Architect (Hoan). Bản 1.0 được duyệt ở cổng G0 ngày 2026-12-29; bản 1.1 được duyệt ngày 2026-12-30 |
 
 ## 1. Tóm tắt
 
@@ -351,17 +351,17 @@ Theo Bảng 16, S3 có thể nhanh hơn khoảng bảy lần và dùng ít bộ 
 
 ### 9.4 Kết luận và đề xuất
 
-Mục này nêu điều đã rõ và điều cần Owner quyết. Bảng 17 liệt kê. Cách đọc: cột "Trạng thái" cho biết dòng nào đã có số đo, dòng nào là đề xuất chưa được duyệt.
+Mục này nêu điều đã rõ và điều Owner đã quyết ngày 2026-12-30. Bảng 17 liệt kê. Cách đọc: cột "Trạng thái" cho biết dòng nào đã có số đo, dòng nào là việc đã được duyệt.
 
 **Bảng 17 - Kết luận và đề xuất của R1-09e**
 
 | Mã | Nội dung | Căn cứ | Trạng thái |
 |---|---|---|---|
 | Đ-1 | QR-02 đạt trên máy cloud bốn nhân, với bốn tiến trình. Đo lại trên máy tám nhân khi có staging | Bảng 13, Bảng 14 | Đã đo; phần tám nhân còn chờ |
-| Đ-2 | Thêm một work package: S3 chỉ đọc các frame SCTP. Trace có SCTP trong tunnel vẫn đọc nguyên | Bảng 16 | Đề xuất |
-| Đ-3 | Thêm một work package: S2 đọc trace theo nhiều phần, dùng cách chia của S4. Kết quả phải giống nhau với mọi số tiến trình | Bảng 15; cách chia đã chạy ở S4 | Đề xuất; chưa thử |
-| Đ-4 | Cho tới khi có Đ-2 và Đ-3, mỗi lúc chỉ nạp một trace 1 GB trên máy 16 GB | Bảng 15 | Đề xuất cho người vận hành |
+| Đ-2 | Thêm một work package: S3 chỉ đọc các frame SCTP. Trace có SCTP trong tunnel vẫn đọc nguyên | Bảng 16 | Đã duyệt: R1-09f |
+| Đ-3 | Thêm một work package: S2 đọc trace theo nhiều phần, dùng cách chia của S4. Kết quả phải giống nhau với mọi số tiến trình | Bảng 15; cách chia đã chạy ở S4 | Đã duyệt: R1-09g; cách sửa chưa thử |
+| Đ-4 | Cho tới khi có Đ-2 và Đ-3, mỗi lúc chỉ nạp một trace 1 GB trên máy 16 GB | Bảng 15 | Khuyến nghị cho người vận hành |
 
-Theo Bảng 17, tôi đề xuất làm Đ-2 trước: thay đổi nhỏ, và lợi ích đã đo được. Đ-3 lớn hơn, vì S2 theo dõi kết nối TCP và security context theo thứ tự frame, nên các phần phải được trộn lại đúng thứ tự trước khi phân tích. Cả hai cần một ADR, và không việc nào chặn các work package khác của R1.
+Theo Bảng 17, Đ-2 được làm trước: thay đổi nhỏ, và lợi ích đã đo được. Đ-3 lớn hơn, vì S2 theo dõi kết nối TCP và security context theo thứ tự frame, nên các phần phải được trộn lại đúng thứ tự trước khi phân tích. Cả hai cần một ADR, và không việc nào chặn các work package khác của R1.
 
 **Tổng kết §9.** R1 đã đưa S4 từ khoảng 80 phút, là số ước tính, xuống khoảng 5 phút rưỡi trên cùng cỡ máy. Mức của QR-02 đạt với phần dư ít nhất 16 phần trăm trên máy chậm nhất đã gặp. Chỗ yếu tiếp theo của trace lớn là S2 và S3, không còn là S4.
