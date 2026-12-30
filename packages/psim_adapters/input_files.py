@@ -20,6 +20,7 @@ from psim_core.model.dissection_rules import (
     DissectionRules,
 )
 from psim_core.model.errors import InputDataError
+from psim_core.model.frame_lists import FRAME_LISTS_FILE, FrameLists
 from psim_core.model.identifiers import compute_files_rev
 from psim_core.model.link_rules import LinkRules
 from psim_core.model.probe_rules import PROBE_RULES_FILE
@@ -28,11 +29,15 @@ from psim_core.model.signature import SignatureFile
 
 _ADAPTER_DIRECTORY: Final = "adapters"
 # These have a revision of their own, or no effect on S4 (table B5-8).
-_OTHER_DIRECTORIES: Final = frozenset({"correlation", "wireshark-profile"})
+_OTHER_DIRECTORIES: Final = frozenset(
+    {"correlation", "topology", "wireshark-profile"}
+)
 _LINK_RULES_DIRECTORY: Final = f"{_ADAPTER_DIRECTORY}/correlation"
 _SIGNATURE_DIRECTORY: Final = "signatures"
 _FAILURES_SUFFIX: Final = ".failures.yaml"
 _PRIVACY_FILE: Final = "privacy.yaml"
+# Files without an effect on the result of S4.
+_OTHER_FILES: Final = frozenset({_PRIVACY_FILE, Path(FRAME_LISTS_FILE).name})
 _INTERFACES_FILE: Final = "interfaces.yaml"
 # The other files of the directory are protocol adapters.
 _RULE_FILES: Final = frozenset(
@@ -54,7 +59,7 @@ def read_adapter_files(content_dir: Path) -> dict[str, bytes]:
     files = {
         path.relative_to(root).as_posix(): path.read_bytes()
         for path in sorted(root.rglob("*.yaml"))
-        if path.name != _PRIVACY_FILE
+        if path.name not in _OTHER_FILES
         and not _OTHER_DIRECTORIES.intersection(path.relative_to(root).parts)
     }
     if not files:
@@ -83,6 +88,7 @@ def read_decoding_rules(content_dir: Path) -> DecodingRules:
         dissection=read_input_file(
             content_dir / DISSECTION_RULES_FILE, DissectionRules
         ),
+        frame_lists=read_input_file(content_dir / FRAME_LISTS_FILE, FrameLists),
         adapters=adapters,
         interfaces=read_input_file(
             root / _INTERFACES_FILE, InterfaceRules

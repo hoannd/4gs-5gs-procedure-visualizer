@@ -1,0 +1,65 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: xnap.HandoverPreparationFailure
+protocol: xnap
+name: HANDOVER PREPARATION FAILURE
+release: Rel-19
+direction: target NG-RAN node to source NG-RAN node
+source: {doc: TS 38.423, version: 19.5.0, clause: 9.1.1.3, kind: asn1, file: asn1/38423-j50.asn}
+ies:
+  - {id: sourceNG-RANnodeUEXnAPID, name: sourceNG-RANnodeUEXnAPID, presence: M, type: NG-RANnodeUEXnAPID, ref: 9.2.3.16, attrs: {ie_id: 73, criticality: ignore}}
+  - id: Cause
+    name: Cause
+    presence: M
+    type: Cause
+    ref: 9.2.3.2
+    attrs: {ie_id: 7, criticality: ignore}
+    children:
+      - {id: radioNetwork, name: radioNetwork, presence: C, type: CauseRadioNetworkLayer, condition: CHOICE in Cause}
+      - {id: transport, name: transport, presence: C, type: CauseTransportLayer, condition: CHOICE in Cause}
+      - {id: protocol, name: protocol, presence: C, type: CauseProtocol, condition: CHOICE in Cause}
+      - {id: misc, name: misc, presence: C, type: CauseMisc, condition: CHOICE in Cause}
+  - id: CriticalityDiagnostics
+    name: Criticality Diagnostics
+    presence: O
+    type: CriticalityDiagnostics
+    ref: 9.2.3.3
+    attrs: {ie_id: 10, criticality: ignore}
+    children:
+      - {id: procedureCode, name: procedureCode, presence: O, type: ProcedureCode}
+      - {id: triggeringMessage, name: triggeringMessage, presence: O, type: TriggeringMessage}
+      - {id: procedureCriticality, name: procedureCriticality, presence: O, type: Criticality}
+      - id: iEsCriticalityDiagnostics
+        name: iEsCriticalityDiagnostics
+        presence: O
+        type: CriticalityDiagnostics-IE-List
+        children:
+          - {id: iECriticality, name: iECriticality, presence: M, type: Criticality}
+          - {id: iE-ID, name: iE-ID, presence: M, type: ProtocolIE-ID}
+          - {id: typeOfError, name: typeOfError, presence: M, type: TypeOfError}
+  - id: requestedTargetCellGlobalID
+    name: requestedTargetCellGlobalID
+    presence: O
+    type: Target-CGI
+    attrs: {ie_id: 161, criticality: reject}
+    children:
+      - id: nr
+        name: nr
+        presence: C
+        type: NR-CGI
+        ref: 9.2.2.7
+        condition: CHOICE in Target-CGI
+        children:
+          - {id: plmn-id, name: plmn-id, presence: M, type: PLMN-Identity, ref: 9.2.2.4}
+          - {id: nr-CI, name: nr-CI, presence: M, type: NR-Cell-Identity}
+      - id: e-utra
+        name: e-utra
+        presence: C
+        type: E-UTRA-CGI
+        ref: 9.2.2.8
+        condition: CHOICE in Target-CGI
+        children:
+          - {id: plmn-id, name: plmn-id, presence: M, type: PLMN-Identity, ref: 9.2.2.4}
+          - {id: e-utra-CI, name: e-utra-CI, presence: M, type: E-UTRA-Cell-Identity}
+generated: {tool_rev: asn1-1 pycrate-0.8.1, at: '2026-12-29T00:00:00Z', reviewed: false}

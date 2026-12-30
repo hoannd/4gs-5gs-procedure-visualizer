@@ -1,0 +1,100 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: sbi.Nudm_SDM_Get
+protocol: sbi
+name: Nudm_SDM_Get Request
+release: Rel-19
+direction: NF Service Consumer to UDM
+source: {doc: TS 29.503, version: 19.7.0, clause: null, kind: openapi, file: openapi/TS29503_Nudm_SDM.yaml}
+ies:
+  - id: GET /{supi}/am-data
+    name: GET /{supi}/am-data
+    presence: C
+    condition: one form, by path
+    attrs: {branch: path}
+    children:
+      - {id: supi, name: supi, presence: M, type: Supi, attrs: {json_type: string, in: path}}
+      - {id: supported-features, name: supported-features, presence: O, type: SupportedFeatures, attrs: {json_type: string, in: query}}
+      - id: plmn-id
+        name: plmn-id
+        presence: O
+        type: PlmnIdNid
+        attrs: {json_type: object, in: query}
+        children:
+          - {id: mcc, name: mcc, presence: M, type: Mcc, attrs: {json_type: string}}
+          - {id: mnc, name: mnc, presence: M, type: Mnc, attrs: {json_type: string}}
+          - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+      - id: adjacent-plmns
+        name: adjacent-plmns
+        presence: O
+        type: array(PlmnId)
+        attrs: {json_type: array, in: query}
+        children:
+          - {id: mcc, name: mcc, presence: M, type: Mcc, attrs: {json_type: string}}
+          - {id: mnc, name: mnc, presence: M, type: Mnc, attrs: {json_type: string}}
+      - {id: disaster-roaming-ind, name: disaster-roaming-ind, presence: O, type: boolean, attrs: {json_type: boolean, in: query}}
+      - {id: shared-data-ids, name: shared-data-ids, presence: O, type: array(SharedDataId), attrs: {json_type: array, in: query}}
+  - id: GET /{supi}/smf-select-data
+    name: GET /{supi}/smf-select-data
+    presence: C
+    condition: one form, by path
+    attrs: {branch: path}
+    children:
+      - {id: supi, name: supi, presence: M, type: Supi, attrs: {json_type: string, in: path}}
+      - {id: supported-features, name: supported-features, presence: O, type: SupportedFeatures, attrs: {json_type: string, in: query}}
+      - id: plmn-id
+        name: plmn-id
+        presence: O
+        type: PlmnIdNid
+        attrs: {json_type: object, in: query}
+        children:
+          - {id: mcc, name: mcc, presence: M, type: Mcc, attrs: {json_type: string}}
+          - {id: mnc, name: mnc, presence: M, type: Mnc, attrs: {json_type: string}}
+          - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+      - {id: disaster-roaming-ind, name: disaster-roaming-ind, presence: O, type: boolean, attrs: {json_type: boolean, in: query}}
+  - id: GET /{supi}/ue-context-in-smf-data
+    name: GET /{supi}/ue-context-in-smf-data
+    presence: C
+    condition: one form, by path
+    attrs: {branch: path}
+    children:
+      - {id: supi, name: supi, presence: M, type: Supi, attrs: {json_type: string, in: path}}
+      - {id: supported-features, name: supported-features, presence: O, type: SupportedFeatures, attrs: {json_type: string, in: query}}
+      - id: plmn-id
+        name: plmn-id
+        presence: O
+        type: PlmnIdNid
+        attrs: {json_type: object, in: query}
+        children:
+          - {id: mcc, name: mcc, presence: M, type: Mcc, attrs: {json_type: string}}
+          - {id: mnc, name: mnc, presence: M, type: Mnc, attrs: {json_type: string}}
+          - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+  - id: GET /{supi}/sm-data
+    name: GET /{supi}/sm-data
+    presence: C
+    condition: one form, by path
+    attrs: {branch: path}
+    children:
+      - {id: supi, name: supi, presence: M, type: Supi, attrs: {json_type: string, in: path}}
+      - {id: supported-features, name: supported-features, presence: O, type: SupportedFeatures, attrs: {json_type: string, in: query}}
+      - id: single-nssai
+        name: single-nssai
+        presence: O
+        type: Snssai
+        attrs: {json_type: object, in: query}
+        children:
+          - {id: sst, name: sst, presence: M, type: integer, attrs: {json_type: integer}}
+          - {id: sd, name: sd, presence: O, type: string, attrs: {json_type: string}}
+      - {id: dnn, name: dnn, presence: O, type: Dnn, attrs: {json_type: string, in: query}}
+      - id: plmn-id
+        name: plmn-id
+        presence: O
+        type: PlmnIdNid
+        attrs: {json_type: object, in: query}
+        children:
+          - {id: mcc, name: mcc, presence: M, type: Mcc, attrs: {json_type: string}}
+          - {id: mnc, name: mnc, presence: M, type: Mnc, attrs: {json_type: string}}
+          - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+      - {id: disaster-roaming-ind, name: disaster-roaming-ind, presence: O, type: boolean, attrs: {json_type: boolean, in: query}}
+generated: {tool_rev: openapi-1, at: '2026-12-29T00:00:00Z', reviewed: false}

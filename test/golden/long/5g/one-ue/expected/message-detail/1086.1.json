@@ -1,0 +1,439 @@
+{
+ "schema_version": 1,
+ "key": "1086.1",
+ "parent": "1086.0",
+ "frame": {
+  "number": 1086,
+  "ts": 1798537664639794925,
+  "len": 134,
+  "cap_len": 134,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "nas-5gs",
+  "msg_type": "nas-5gs.DeregistrationRequestUEOriginating",
+  "msg_name": "Deregistration Request (UE Originating)",
+  "interface": "N1",
+  "src_node": "ue",
+  "dst_node": "AMF",
+  "src": "10.50.0.30:56579",
+  "dst": "10.50.0.5:38412"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 134,
+   "bytes": "ZpipB/syVv5BX5YgCABFAgB4ACJAAECEJVgKMgAeCjIABd0DlgxJsVaZAAAAAAADAFfhPpDcAAQAAgAAADwALkBDAAAEAAoAAgAEAFUAAgAEACYAGRh+AbMZvX4HfgBFCQAL8gDxEAIAQMAAABEAeUATUADxEAAAAAEAAPEQAAAB7t4AQAA="
+  },
+  {
+   "id": 1,
+   "name": "Bitstring tvb (5 bytes)",
+   "length": 5,
+   "bytes": "AAAAAQA="
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 86,
+  "length": 24
+ },
+ "carrier": [
+  {
+   "label": "Packet comments",
+   "field": "pkt_comment",
+   "kind": "proto",
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Frame 1086: Packet, 134 bytes on wire (1072 bits), 134 bytes captured (1072 bits) on interface br-lab5g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 134,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: 56:fe:41:5f:96:20 (56:fe:41:5f:96:20), Dst: 66:98:a9:07:fb:32 (66:98:a9:07:fb:32)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.50.0.30, Dst: 10.50.0.5",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Stream Control Transmission Protocol, Src Port: 56579 (56579), Dst Port: 38412 (38412)",
+   "field": "sctp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 28,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "Non-Access-Stratum 5GS (NAS)PDU",
+   "field": "nas-5gs",
+   "kind": "proto",
+   "source": 0,
+   "offset": 86,
+   "length": 24,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "Security protected NAS 5GS message",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 86,
+     "length": 7,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Extended protocol discriminator: 5G mobility management messages (126)",
+       "field": "nas-5gs.epd",
+       "kind": "field",
+       "source": 0,
+       "offset": 86,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0000 .... = Spare Half Octet: 0",
+       "field": "nas-5gs.spare_half_octet",
+       "kind": "field",
+       "source": 0,
+       "offset": 87,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0001 = Security header type: Integrity protected (1)",
+       "field": "nas-5gs.security_header_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 87,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Message authentication code: 0xb319bd7e",
+       "field": "nas-5gs.msg_auth_code",
+       "kind": "field",
+       "source": 0,
+       "offset": 88,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Sequence number: 7",
+       "field": "nas-5gs.seq_no",
+       "kind": "field",
+       "source": 0,
+       "offset": 92,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "Plain NAS 5GS Message",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 93,
+     "length": 17,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Extended protocol discriminator: 5G mobility management messages (126)",
+       "field": "nas-5gs.epd",
+       "kind": "field",
+       "source": 0,
+       "offset": 93,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0000 .... = Spare Half Octet: 0",
+       "field": "nas-5gs.spare_half_octet",
+       "kind": "field",
+       "source": 0,
+       "offset": 94,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0000 = Security header type: Plain NAS message, not security protected (0)",
+       "field": "nas-5gs.security_header_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 94,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Message type: Deregistration request (UE originating) (0x45)",
+       "field": "nas-5gs.mm.message_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 95,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "De-registration type",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 96,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": ".... 1... = Switch off: Switch off",
+         "field": "nas-5gs.mm.switch_off",
+         "kind": "field",
+         "source": 0,
+         "offset": 96,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = Re-registration required: re-registration not required",
+         "field": "nas-5gs.mm.re_reg_req",
+         "kind": "field",
+         "source": 0,
+         "offset": 96,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..01 = Access type: 3GPP access (1)",
+         "field": "nas-5gs.mm.acc_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 96,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "NAS key set identifier",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 96,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "0... .... = Type of security context flag (TSC): Native security context (for KSIAMF)",
+         "field": "nas-5gs.mm.tsc.h1",
+         "kind": "field",
+         "source": 0,
+         "offset": 96,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".000 .... = NAS key set identifier: 0",
+         "field": "nas-5gs.mm.nas_key_set_id.h1",
+         "kind": "field",
+         "source": 0,
+         "offset": 96,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "5GS mobile identity",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 97,
+       "length": 13,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Length: 11",
+         "field": "gsm_a.len",
+         "kind": "field",
+         "source": 0,
+         "offset": 97,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "1... .... = Spare: 1",
+         "field": "nas-5gs.spare_b7",
+         "kind": "field",
+         "source": 0,
+         "offset": 99,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".1.. .... = Spare: 1",
+         "field": "nas-5gs.spare_b6",
+         "kind": "field",
+         "source": 0,
+         "offset": 99,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..1. .... = Spare: 1",
+         "field": "nas-5gs.spare_b5",
+         "kind": "field",
+         "source": 0,
+         "offset": 99,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...1 .... = Spare: 1",
+         "field": "nas-5gs.spare_b4",
+         "kind": "field",
+         "source": 0,
+         "offset": 99,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = Spare: 0",
+         "field": "nas-5gs.spare_b3",
+         "kind": "field",
+         "source": 0,
+         "offset": 99,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .010 = Type of identity: 5G-GUTI (2)",
+         "field": "nas-5gs.mm.type_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 99,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Mobile Country Code (MCC): Test network (001)",
+         "field": "e212.guami.mcc",
+         "kind": "field",
+         "source": 0,
+         "offset": 100,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Mobile Network Code (MNC): Test network (01)",
+         "field": "e212.guami.mnc",
+         "kind": "field",
+         "source": 0,
+         "offset": 101,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "AMF Region ID: 2",
+         "field": "nas-5gs.amf_region_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 103,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0000 0000 01.. .... = AMF Set ID: 1",
+         "field": "nas-5gs.amf_set_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 104,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..00 0000 = AMF Pointer: 0",
+         "field": "nas-5gs.amf_pointer",
+         "kind": "field",
+         "source": 0,
+         "offset": 105,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "5G-TMSI: 3221225489 (0xc0000011)",
+         "field": "nas-5gs.5g_tmsi",
+         "kind": "field",
+         "source": 0,
+         "offset": 106,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

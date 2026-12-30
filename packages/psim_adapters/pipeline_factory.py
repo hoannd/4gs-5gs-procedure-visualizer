@@ -27,6 +27,9 @@ from psim_adapters.input_files import (
     read_signatures,
 )
 from psim_adapters.postgres.database import build_engine
+from psim_adapters.postgres.postgres_audit_events_adapter import (
+    PostgresAuditEventsAdapter,
+)
 from psim_adapters.postgres.postgres_catalog_entries_adapter import (
     PostgresCatalogEntriesAdapter,
 )
@@ -48,6 +51,9 @@ from psim_adapters.wireshark.tshark_probe_frames_adapter import (
 )
 from psim_adapters.wireshark.wireshark_captures_adapter import (
     WiresharkCapturesAdapter,
+)
+from psim_core.access.usecases.verify_audit_log_use_case import (
+    VerifyAuditLogUseCase,
 )
 from psim_core.binding.usecases.bind_instance_use_case import (
     BindInstanceUseCase,
@@ -76,6 +82,7 @@ from psim_core.intake.usecases.ingest_trace_use_case import IngestTraceUseCase
 from psim_core.model.decode_manifest import WiresharkVersion
 from psim_core.model.errors import InputDataError
 from psim_core.model.identifiers import compute_files_rev
+from psim_core.model.node_type_rules import NodeTypeRules
 from psim_core.model.probe_rules import ProbeRules
 from psim_core.pipeline.run_recorder import RunRecorder
 from psim_core.ports.for_storing_catalog_entries import (
@@ -148,7 +155,7 @@ def open_ingest_use_case(
 
 
 def build_probe_use_case(
-    data_dir: Path, rules: ProbeRules
+    data_dir: Path, rules: ProbeRules, node_rules: NodeTypeRules
 ) -> ProbeTraceUseCase:
     """Return the use case of S2. It needs no database.
 
@@ -161,6 +168,7 @@ def build_probe_use_case(
         traces=FilesystemTracesAdapter(data_dir / "vault"),
         artifacts=FilesystemArtifactsAdapter(data_dir),
         rules=rules,
+        node_rules=node_rules,
         wireshark=_read_wireshark(),
     )
 
@@ -404,5 +412,19 @@ def open_catalog() -> Iterator[ForStoringCatalogEntries]:
     engine = build_engine(read_database_url())
     try:
         yield PostgresCatalogEntriesAdapter(engine)
+    finally:
+        engine.dispose()
+
+
+@contextmanager
+def open_verify_audit_use_case() -> Iterator[VerifyAuditLogUseCase]:
+    """Give the use case that checks the audit log.
+
+    Raises:
+        InputDataError: A setting is missing.
+    """
+    engine = build_engine(read_database_url())
+    try:
+        yield VerifyAuditLogUseCase(PostgresAuditEventsAdapter(engine))
     finally:
         engine.dispose()

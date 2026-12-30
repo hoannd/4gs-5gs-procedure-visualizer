@@ -1,0 +1,158 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: xnap.RANPaging
+protocol: xnap
+name: RAN PAGING
+release: Rel-19
+direction: NG-RAN node1 to NG-RAN node2
+source: {doc: TS 38.423, version: 19.5.0, clause: 9.1.1.7, kind: asn1, file: asn1/38423-j50.asn}
+ies:
+  - id: UEIdentityIndexValue
+    name: UEIdentityIndexValue
+    presence: M
+    type: UEIdentityIndexValue
+    attrs: {ie_id: 89, criticality: reject}
+    children:
+      - {id: indexLength10, name: indexLength10, presence: C, type: BIT STRING, condition: CHOICE in UEIdentityIndexValue}
+  - id: UERANPagingIdentity
+    name: UE RAN Paging Identity
+    presence: M
+    type: UERANPagingIdentity
+    ref: 9.2.3.43
+    attrs: {ie_id: 90, criticality: ignore}
+    children:
+      - {id: i-RNTI-full, name: i-RNTI-full, presence: C, type: BIT STRING, condition: CHOICE in UERANPagingIdentity}
+  - {id: PagingDRX, name: Paging DRX, presence: M, type: PagingDRX, ref: 9.2.3.66, attrs: {ie_id: 31, criticality: ignore}}
+  - id: RANPagingArea
+    name: RAN Paging Area
+    presence: M
+    type: RANPagingArea
+    ref: 9.2.3.38
+    attrs: {ie_id: 52, criticality: reject}
+    children:
+      - {id: pLMN-Identity, name: PLMN Identity, presence: M, type: PLMN-Identity, ref: 9.2.2.4}
+      - id: rANPagingAreaChoice
+        name: rANPagingAreaChoice
+        presence: M
+        type: RANPagingAreaChoice
+        children:
+          - id: cell-List
+            name: cell-List
+            presence: C
+            type: NG-RAN-Cell-Identity-ListinRANPagingArea
+            condition: CHOICE in RANPagingAreaChoice
+            children:
+              - {id: NG-RAN-Cell-Identity, name: NG-RAN Cell Identity, presence: M, type: NG-RAN-Cell-Identity, ref: 9.2.2.9}
+          - id: rANAreaID-List
+            name: rANAreaID-List
+            presence: C
+            type: RANAreaID-List
+            condition: CHOICE in RANPagingAreaChoice
+            children:
+              - {id: RANAreaID, name: RAN Area ID, presence: M, type: RANAreaID, ref: 9.2.3.39}
+  - {id: PagingPriority, name: Paging Priority, presence: O, type: PagingPriority, ref: 9.2.3.44, attrs: {ie_id: 53, criticality: ignore}}
+  - id: AssistanceDataForRANPaging
+    name: Assistance Data for RAN Paging
+    presence: O
+    type: AssistanceDataForRANPaging
+    ref: 9.2.3.41
+    attrs: {ie_id: 5, criticality: ignore}
+    children:
+      - id: ran-paging-attempt-info
+        name: ran-paging-attempt-info
+        presence: O
+        type: RANPagingAttemptInfo
+        children:
+          - {id: pagingAttemptCount, name: pagingAttemptCount, presence: M, type: INTEGER}
+          - {id: intendedNumberOfPagingAttempts, name: intendedNumberOfPagingAttempts, presence: M, type: INTEGER}
+          - {id: nextPagingAreaScope, name: nextPagingAreaScope, presence: O, type: ENUMERATED}
+      - id: iE-Extensions
+        name: iE-Extensions
+        presence: O
+        type: ProtocolExtensionContainer
+        children:
+          - id: NPNPagingAssistanceInformation
+            name: NPN Paging Assistance Information
+            presence: O
+            type: NPNPagingAssistanceInformation
+            ref: 9.2.3.121
+            attrs: {ie_id: 221, criticality: ignore}
+            children:
+              - {id: pni-npn-Information, name: pni-npn-Information, presence: C, type: NPNPagingAssistanceInformation-PNI-NPN, condition: CHOICE in NPNPagingAssistanceInformation}
+  - id: UERadioCapabilityForPaging
+    name: UE Radio Capability for Paging
+    presence: O
+    type: UERadioCapabilityForPaging
+    ref: 9.2.3.91
+    attrs: {ie_id: 122, criticality: ignore}
+    children:
+      - {id: uERadioCapabilityForPagingOfNR, name: uERadioCapabilityForPagingOfNR, presence: O, type: UERadioCapabilityForPagingOfNR}
+      - {id: uERadioCapabilityForPagingOfEUTRA, name: uERadioCapabilityForPagingOfEUTRA, presence: O, type: UERadioCapabilityForPagingOfEUTRA}
+  - {id: ExtendedUEIdentityIndexValue, name: Extended UE Identity Index Value, presence: O, type: ExtendedUEIdentityIndexValue, ref: 9.2.3.141, attrs: {ie_id: 244, criticality: ignore}}
+  - id: EUTRAPagingeDRXInformation
+    name: E-UTRA Paging eDRX Information
+    presence: O
+    type: EUTRAPagingeDRXInformation
+    ref: 9.2.3.142
+    attrs: {ie_id: 245, criticality: ignore}
+    children:
+      - {id: eutrapaging-eDRX-Cycle, name: eutrapaging-eDRX-Cycle, presence: M, type: EUTRAPaging-eDRX-Cycle}
+      - {id: eutrapaging-Time-Window, name: eutrapaging-Time-Window, presence: O, type: EUTRAPaging-Time-Window}
+  - {id: UESpecificDRX, name: UE Specific DRX, presence: O, type: UESpecificDRX, ref: 9.2.3.143, attrs: {ie_id: 248, criticality: ignore}}
+  - id: NRPagingeDRXInformation
+    name: NR Paging eDRX Information
+    presence: O
+    type: NRPagingeDRXInformation
+    ref: 9.2.3.161
+    attrs: {ie_id: 348, criticality: ignore}
+    children:
+      - {id: nRPaging-eDRX-Cycle, name: nRPaging-eDRX-Cycle, presence: M, type: NRPaging-eDRX-Cycle}
+      - {id: nRPaging-Time-Window, name: nRPaging-Time-Window, presence: O, type: NRPaging-Time-Window}
+  - id: NRPagingeDRXInformationforRRCINACTIVE
+    name: NR Paging eDRX Information for RRC INACTIVE
+    presence: O
+    type: NRPagingeDRXInformationforRRCINACTIVE
+    ref: 9.2.3.162
+    attrs: {ie_id: 349, criticality: ignore}
+    children:
+      - {id: nRPaging-eDRX-Cycle-Inactive, name: nRPaging-eDRX-Cycle-Inactive, presence: M, type: NRPaging-eDRX-Cycle-Inactive}
+  - {id: PagingCause, name: PagingCause, presence: O, type: PagingCause, attrs: {ie_id: 356, criticality: ignore}}
+  - id: PEIPSassistanceInformation
+    name: PEIPS Assistance Information
+    presence: O
+    type: PEIPSassistanceInformation
+    ref: 9.2.3.166
+    attrs: {ie_id: 357, criticality: ignore}
+    children:
+      - {id: cNsubgroupID, name: cNsubgroupID, presence: M, type: CNsubgroupID}
+  - {id: HashedUEIdentityIndexValue, name: Hashed UE Identity Index Value, presence: O, type: HashedUEIdentityIndexValue, ref: 9.2.3.144a, attrs: {ie_id: 372, criticality: ignore}}
+  - id: MT-SDT-Information
+    name: MT-SDT Information
+    presence: O
+    type: MT-SDT-Information
+    ref: 9.2.3.172
+    attrs: {ie_id: 379, criticality: ignore}
+    children:
+      - {id: mT-SDT-Indicator, name: mT-SDT-Indicator, presence: M, type: MT-SDT-Indicator}
+      - {id: mT-SDT-DataSize, name: mT-SDT-DataSize, presence: M, type: MT-SDT-DataSize}
+  - id: NRPagingLongeDRXInformationforRRCINACTIVE
+    name: NR Paging Long eDRX Information for RRC INACTIVE
+    presence: O
+    type: NRPagingLongeDRXInformationforRRCINACTIVE
+    ref: 9.2.3.195
+    attrs: {ie_id: 432, criticality: ignore}
+    children:
+      - {id: nRPaging-long-eDRX-Cycle-Inactive, name: nRPaging-long-eDRX-Cycle-Inactive, presence: M, type: NRPaging-long-eDRX-Cycle-Inactive}
+      - {id: nRPaging-Time-Window-Inactive, name: nRPaging-Time-Window-Inactive, presence: M, type: NRPaging-Time-Window-Inactive}
+  - id: LPWUSPSassistanceInformation
+    name: LP-WUSPS Assistance Information
+    presence: O
+    type: LPWUSPSassistanceInformation
+    ref: 9.2.3.233
+    attrs: {ie_id: 516, criticality: ignore}
+    children:
+      - {id: lPWUScNsubgroupID, name: lPWUScNsubgroupID, presence: M, type: LPWUSCNsubgroupID}
+  - {id: FurtherExtended-UEIdentityIndexValue, name: Further Extended UE Identity Index Value, presence: O, type: FurtherExtended-UEIdentityIndexValue, ref: 9.2.3.234, attrs: {ie_id: 517, criticality: ignore}}
+  - {id: LP-WUS-Disable-Indication, name: LP-WUS-Disable-Indication, presence: O, type: LP-WUS-Disable-Indication, attrs: {ie_id: 547, criticality: ignore}}
+generated: {tool_rev: asn1-1 pycrate-0.8.1, at: '2026-12-29T00:00:00Z', reviewed: false}

@@ -6,12 +6,14 @@ The checklists are drafts until a person confirms them (`status`).
 import struct
 from collections import Counter, defaultdict
 from collections.abc import Iterable
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
 import pytest
 
 from psim_adapters.input_files import read_input_file
+from psim_adapters.pipeline_factory import read_decoding_setup
 from psim_adapters.test.capture_files import (
     build_ipv4,
     build_pcap,
@@ -23,10 +25,24 @@ from psim_adapters.test.worker.golden_traces import (
     TRACE_5G,
     load_checklist,
 )
+from psim_adapters.wireshark.listed_frames import NUMBER_FIELD
 from psim_adapters.wireshark.pdml_reader import read_trees
 from psim_adapters.wireshark.profile import WiresharkProfile
-from psim_adapters.wireshark.programs import open_program, run_program
+from psim_adapters.wireshark.programs import (
+    PROFILE_NAME,
+    open_program,
+    run_program,
+)
 from psim_adapters.wireshark.sharkd_frame_reader import SharkdFrameReader
+from psim_adapters.wireshark.simple_frames import (
+    has_layer,
+    list_fields,
+    read_simple_frame,
+)
+from psim_adapters.wireshark.tshark_fields import read_field_rows
+from psim_adapters.wireshark.tshark_message_records_adapter import (
+    build_field_request,
+)
 from psim_adapters.wireshark.tshark_pdu_reader import TsharkPDUReader
 from psim_core.decoding.dissection_tree import CIPHERED_LABEL, split_frame
 from psim_core.decoding.message_tree import MessageTree, build_message_trees
@@ -36,6 +52,7 @@ from psim_core.model.dissection_rules import (
     DissectionRules,
 )
 from psim_core.model.errors import InputDataError, ToolError
+from psim_core.model.frame_lists import FRAME_LISTS_FILE, FrameLists
 from psim_core.model.message_detail import DetailNode
 from psim_core.model.vocabulary import DecodeQuality
 
@@ -43,6 +60,7 @@ pytestmark = pytest.mark.integration
 
 CONTENT = ROOT / "content"
 RULES = read_input_file(CONTENT / DISSECTION_RULES_FILE, DissectionRules)
+FRAME_LISTS = read_input_file(CONTENT / FRAME_LISTS_FILE, FrameLists)
 PROFILE = WiresharkProfile.load(CONTENT)
 FILES = PROFILE.build_files(PROFILE.describe())
 CARRIER = (
@@ -71,7 +89,7 @@ def _build_request(checklist: Any = None) -> FieldRequest:
 
 
 def _read_pdus(trace: Path, request: FieldRequest) -> list[RawPDU]:
-    return list(TsharkPDUReader(RULES, FILES).read(trace, request))
+    return list(TsharkPDUReader(RULES, FRAME_LISTS, FILES).read(trace, request))
 
 
 def _read_messages(trace: Path, frames: Iterable[int]) -> list[MessageTree]:
@@ -157,7 +175,7 @@ def test_given_lab_trace_when_both_passes_run_then_same_pdus(
     messages = _read_messages(trace, frames)
     from_trees = []
     places = []
-    for number, layers in read_trees(trace, frames, FILES):
+    for number, layers in read_trees(trace, frames, profile=FILES):
         for pdu in split_frame(layers, RULES):
             from_trees.append(build_raw_pdu(number, pdu, request))
             places.append((pdu.root.offset, pdu.root.length))
@@ -169,6 +187,49 @@ def test_given_lab_trace_when_both_passes_run_then_same_pdus(
     ]
     assert [m.is_ciphered for m in messages] == [p.is_ciphered for p in pdus]
     assert [(m.pdu.offset, m.pdu.length) for m in messages] == places
+
+
+@pytest.mark.parametrize(
+    "name", ["lab/5g/3a", "lab/5g/5a", "long/5g/nas-ciphered", "long/5g/one-ue"]
+)
+def test_given_fields_of_adapters_when_read_then_http2_needs_no_tree(
+    name: str,
+) -> None:
+    (trace,) = (ROOT / "test/golden" / name).glob("*.pcapng")
+    request = build_field_request(read_decoding_setup(CONTENT))
+    options = ("-C", PROFILE_NAME)
+    names = list_fields(RULES, request, FRAME_LISTS)
+    found = {
+        int(row[NUMBER_FIELD][0]): (row, pdus)
+        for row in read_field_rows(trace, names, options, profile=FILES)
+        if (pdus := read_simple_frame(row, RULES, request, FRAME_LISTS)) != ()
+    }
+
+    assert all(p for row, p in found.values() if has_layer(row, "http2"))
+    clear = {number: pdus for number, (_, pdus) in found.items() if pdus}
+    several = 0
+    for number, layers in read_trees(trace, clear, FILES):
+        expected = [
+            build_raw_pdu(number, pdu, request)
+            for pdu in split_frame(layers, RULES)
+        ]
+        assert _join_bytes(clear[number]) == _join_bytes(expected)
+        several += len(expected) > 1
+    assert several > 100
+
+
+def _join_bytes(pdus: Iterable[RawPDU]) -> list[RawPDU]:
+    """Remove the colons that only the tree has in a field of bytes."""
+    return [
+        replace(
+            pdu,
+            fields={
+                name: tuple(v.replace(":", "") for v in values)
+                for name, values in pdu.fields.items()
+            },
+        )
+        for pdu in pdus
+    ]
 
 
 @BOTH_TRACES
@@ -269,7 +330,9 @@ def test_given_decode_as_rule_when_read_then_both_programs_use_it(
 
     for rules in ([], ["tcp.port==7777,http2"]):
         files = empty.build_files(empty.describe(rules))
-        pdus = TsharkPDUReader(RULES, files).read(trace, _build_request())
+        pdus = TsharkPDUReader(RULES, FRAME_LISTS, files).read(
+            trace, _build_request()
+        )
         frames = SharkdFrameReader(files).read(trace, range(1, 369))
         found = [p.protocol for p in pdus].count("http2")
         messages = [

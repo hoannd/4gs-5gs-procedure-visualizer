@@ -5,7 +5,7 @@ use `NASContexts`, so a message has the same context in both stages.
 """
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import NamedTuple
 
 from psim_core.decoding.ports.for_decoding_probe_frames import ProbeFrame
@@ -13,11 +13,17 @@ from psim_core.model.probe_rules import NASRules
 from psim_core.model.run_records import AlgorithmSource, NASContextReport
 
 type _Values = Mapping[str, tuple[str, ...]]
+# The IDs of a UE, and the two ends of its signalling connection.
+type _ConnectionKey = tuple[str, frozenset[str]]
 
 
 @dataclass(slots=True, eq=False)
 class NASContext:
-    """A context starts at a Security Mode Command."""
+    """A context starts at a Security Mode Command.
+
+    The network can send the command again, and two capture points can have
+    the same command. Neither starts a new context.
+    """
 
     name: str
     rules: NASRules
@@ -28,6 +34,9 @@ class NASContext:
     first_frame: int
     last_frame: int
     ciphered: int = 0
+    # The key set, and each command of the context as it is in the trace.
+    key_set: tuple[str, ...] = ()
+    commands: set[tuple[str, ...]] = field(default_factory=set)
 
     @property
     def is_null(self) -> bool:
@@ -63,13 +72,22 @@ class NASContexts:
 
     The IDs of a UE are the temporary link of C.3.2. The stage Correlate
     makes the real one later.
+
+    A UE that comes back from idle gets a new connection and new IDs, but it
+    keeps its context. The first message of the new connection names the
+    temporary ID that the UE got on the old one.
     """
 
     def __init__(self, rules: tuple[NASRules, ...]) -> None:
         """Take the rules of each system."""
         self._rules = rules
         self._contexts: list[NASContext] = []
-        self._current: dict[tuple[str, frozenset[str]], NASContext] = {}
+        self._current: dict[_ConnectionKey, NASContext] = {}
+        # The last connection on which each temporary ID was in use.
+        self._connections: dict[tuple[str, ...], _ConnectionKey] = {}
+        # The temporary ID of each new connection that waits for its ID of
+        # the network. The key has only the ID of the radio side.
+        self._returning: dict[_ConnectionKey, tuple[str, ...]] = {}
         self.without_context = 0
 
     def add(self, frame: ProbeFrame) -> tuple[NASMessage, ...]:
@@ -80,15 +98,20 @@ class NASContexts:
         """
         return tuple(
             message
+            for fields in frame.messages or (frame.fields,)
             for rules in self._rules
-            if (headers := frame.fields.get(rules.header_field))
-            for message in self._add_messages(frame, rules, headers)
+            if (headers := fields.get(rules.header_field))
+            for message in self._add_messages(frame, fields, rules, headers)
         )
 
     def _add_messages(
-        self, frame: ProbeFrame, rules: NASRules, headers: tuple[str, ...]
+        self,
+        frame: ProbeFrame,
+        fields: _Values,
+        rules: NASRules,
+        headers: tuple[str, ...],
     ) -> tuple[NASMessage, ...]:
-        context = self._find_context(frame, rules)
+        context = self._find_context(frame, fields, rules)
         ciphered = sum(header in rules.ciphered_headers for header in headers)
         if context is None:
             self.without_context += ciphered
@@ -97,56 +120,164 @@ class NASContexts:
             context.ciphered += ciphered
         return tuple(
             NASMessage(bytes.fromhex(value), context)
-            for field in rules.pdu_fields
-            for value in frame.fields.get(field, ())
+            for value in _list_pdus(fields, rules)
         )
 
     def _find_context(
-        self, frame: ProbeFrame, rules: NASRules
+        self, frame: ProbeFrame, fields: _Values, rules: NASRules
     ) -> NASContext | None:
-        ue_ref = _find_ue(frame.fields, rules)
-        if ue_ref is None:
+        core_id, radio_id = (
+            _find_single(fields, name) for name in rules.ue_id_fields
+        )
+        if radio_id is None:
             return None
         # Two network functions can give the same IDs to two UEs.
         nodes = frozenset((frame.source.address, frame.destination.address))
+        waiting = (f"{rules.ue_ref_prefix}:{radio_id}", nodes)
+        if core_id is None:
+            if not fields.get(rules.ue_id_fields[0]):
+                self._note_first_message(waiting, fields, rules)
+            return None
+        ue_ref = f"{rules.ue_ref_prefix}:{core_id}/{radio_id}"
         key = (ue_ref, nodes)
-        algorithms = _find_algorithms(frame.fields, rules)
-        if algorithms is not None:
-            ciphering, integrity = algorithms
-            opened = NASContext(
+        self._join_old_connection(key, self._returning.pop(waiting, None))
+        context = self._update_context(frame, fields, rules, key)
+        if context is not None and (
+            context.is_null or not _has_ciphered(fields, rules)
+        ):
+            for temporary_id in _list_temporary_ids(fields, rules):
+                self._connections[temporary_id] = key
+        return context
+
+    def _note_first_message(
+        self, waiting: _ConnectionKey, fields: _Values, rules: NASRules
+    ) -> None:
+        """Keep the temporary ID, when it leads to a context of the UE."""
+        self._returning.pop(waiting, None)
+        key_sets = {
+            value
+            for name in rules.request_key_set_fields
+            for value in fields.get(name, ())
+        }
+        for temporary_id in _list_temporary_ids(fields, rules):
+            old = self._connections.get(temporary_id)
+            # The UE names another key set when it has another context.
+            if old is not None and (
+                not key_sets
+                or key_sets.intersection(self._current[old].key_set)
+            ):
+                self._returning[waiting] = temporary_id
+                return
+
+    def _join_old_connection(
+        self, key: _ConnectionKey, temporary_id: tuple[str, ...] | None
+    ) -> None:
+        if temporary_id is not None:
+            self._current[key] = self._current[self._connections[temporary_id]]
+            self._connections[temporary_id] = key
+
+    def _update_context(
+        self,
+        frame: ProbeFrame,
+        fields: _Values,
+        rules: NASRules,
+        key: _ConnectionKey,
+    ) -> NASContext | None:
+        """Return the context, a new one after a Security Mode Command."""
+        current = self._current.get(key)
+        algorithms = _find_algorithms(fields, rules)
+        if algorithms is None:
+            return current
+        ciphering, integrity = algorithms
+        key_set = fields.get(rules.key_set_field, ())
+        command = _list_pdus(fields, rules)
+        if current is None or not _is_repeated(
+            current, algorithms, key_set, command
+        ):
+            current = NASContext(
                 name=f"nas-{len(self._contexts) + 1:04d}",
                 rules=rules,
-                ue_ref=ue_ref,
+                ue_ref=key[0],
                 ciphering=ciphering,
                 integrity=integrity,
                 first_frame=frame.number,
                 last_frame=frame.number,
+                key_set=key_set,
             )
-            self._contexts.append(opened)
-            self._current[key] = opened
-        return self._current.get(key)
+            self._contexts.append(current)
+            self._current[key] = current
+        current.commands.add(command)
+        return current
 
     def build_reports(self) -> tuple[NASContextReport, ...]:
         """Return the contexts in the order in which they start."""
         return tuple(context.build_report() for context in self._contexts)
 
 
-def _find_ue(fields: _Values, rules: NASRules) -> str | None:
-    """Return the IDs of the UE, or None when the frame is not clear.
+def _find_single(fields: _Values, name: str) -> str | None:
+    """Return the value, or None when the message has none or more.
 
-    A frame can hold messages of two UEs. The fields do not say which value
-    belongs to which message, so this version does not guess.
+    A message can name a second UE context, for example the old one of a
+    handover. Then nothing says to which one the NAS message belongs.
     """
-    ids = [set(fields.get(name, ())) for name in rules.ue_id_fields]
-    if any(len(values) != 1 for values in ids):
-        return None
-    return f"{rules.ue_ref_prefix}:{'/'.join(values.pop() for values in ids)}"
+    values = set(fields.get(name, ()))
+    return values.pop() if len(values) == 1 else None
+
+
+def _list_temporary_ids(
+    fields: _Values, rules: NASRules
+) -> tuple[tuple[str, ...], ...]:
+    """Return the temporary IDs, each with the prefix of its system."""
+    found = []
+    for names in rules.temporary_id_fields:
+        values = [_find_single(fields, name) for name in names]
+        parts = tuple(value for value in values if value is not None)
+        if len(parts) == len(names):
+            found.append((rules.ue_ref_prefix, *parts))
+    return tuple(found)
+
+
+def _has_ciphered(fields: _Values, rules: NASRules) -> bool:
+    headers = fields.get(rules.header_field, ())
+    return any(header in rules.ciphered_headers for header in headers)
+
+
+def _list_pdus(fields: _Values, rules: NASRules) -> tuple[str, ...]:
+    return tuple(
+        value for name in rules.pdu_fields for value in fields.get(name, ())
+    )
+
+
+def _is_repeated(
+    context: NASContext,
+    algorithms: tuple[str, str],
+    key_set: tuple[str, ...],
+    command: tuple[str, ...],
+) -> bool:
+    """Tell whether a Security Mode Command belongs to the open context."""
+    if (context.ciphering, context.integrity, context.key_set) != (
+        *algorithms,
+        key_set,
+    ):
+        return False
+    # A second capture point has the same bytes, maybe after the answer. A
+    # network that got no answer sends new bytes, with the next sequence
+    # number. The answer is the first ciphered message of a context.
+    return not context.ciphered or (
+        bool(command) and command in context.commands
+    )
 
 
 def _find_algorithms(
     fields: _Values, rules: NASRules
 ) -> tuple[str, str] | None:
-    """Return the algorithms that a Security Mode Command starts to use."""
+    """Return the algorithms that a Security Mode Command starts to use.
+
+    The command itself is never ciphered. A command below a header that says
+    "ciphered" is a wrong guess of the decoder about bytes it cannot read.
+    """
+    if _has_ciphered(fields, rules):
+        return None
     types = fields.get(rules.message_type_field, ())
     ciphering = fields.get(rules.ciphering_field, ())
     integrity = fields.get(rules.integrity_field, ())

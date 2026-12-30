@@ -1,0 +1,213 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: pfcp.SessionReportRequest
+protocol: pfcp
+name: PFCP Session Report Request
+release: Rel-19
+direction:
+source: {doc: TS 29.244, version: 19.6.0, clause: 7.5.8, kind: ie_table, file: docs/29244-j60.docx}
+ies:
+  - {id: Report-Type, name: Report Type, presence: M, type: Report Type, ref: 8.2.21, attrs: {ie_type: 39}}
+  - id: Downlink-Data-Report
+    name: Downlink Data Report
+    presence: C
+    type: Downlink Data Report
+    ref: 7.5.8.2
+    condition: Table 7.5.8.1-1
+    attrs: {ie_type: 83}
+    children:
+      - {id: PDR-ID, name: PDR ID, presence: M, type: PDR ID, attrs: {ie_type: 56}}
+      - {id: Downlink-Data-Service-Information, name: Downlink Data Service Information, presence: C, type: Downlink Data Service Information, ref: 8.2.27, condition: Table 7.5.8.2-1, attrs: {ie_type: 45}}
+      - {id: DL-Data-Packets-Size, name: DL Data Packets Size, presence: O, type: DL Data Packets Size, ref: 8.2.173, attrs: {ie_type: 250}}
+      - {id: DL-Data-Status, name: DL Data Status, presence: O, type: Data Status, ref: 8.2.179, attrs: {ie_type: 260}}
+  - id: Usage-Report
+    name: Usage Report
+    presence: C
+    type: Usage Report
+    ref: 7.5.8.3
+    condition: Table 7.5.8.1-1
+    attrs: {ie_type: 80}
+    children:
+      - {id: URR-ID, name: URR ID, presence: M, type: URR ID, ref: 8.2.54, attrs: {ie_type: 81}}
+      - {id: UR-SEQN, name: UR-SEQN, presence: M, type: UR-SEQN, ref: 8.2.71, attrs: {ie_type: 104}}
+      - {id: Usage-Report-Trigger, name: Usage Report Trigger, presence: M, type: Usage Report Trigger, ref: 8.2.41, attrs: {ie_type: 63}}
+      - {id: Start-Time, name: Start Time, presence: C, type: Start Time, ref: 8.2.52, condition: Table 7.5.8.3-1, attrs: {ie_type: 75}}
+      - {id: End-Time, name: End Time, presence: C, type: End Time, ref: 8.2.53, condition: Table 7.5.8.3-1, attrs: {ie_type: 76}}
+      - {id: Volume-Measurement, name: Volume Measurement, presence: C, type: Volume Measurement, ref: 8.2.44, condition: Table 7.5.8.3-1, attrs: {ie_type: 66}}
+      - {id: Duration-Measurement, name: Duration Measurement, presence: C, type: Duration Measurement, ref: 8.2.45, condition: Table 7.5.8.3-1, attrs: {ie_type: 67}}
+      - id: Application-Detection-Information
+        name: Application Detection Information
+        presence: C
+        type: Application Detection Information
+        ref: 7.5.8.3
+        condition: Table 7.5.8.3-1
+        attrs: {ie_type: 68}
+        children:
+          - {id: Application-ID, name: Application ID, presence: M, type: Application ID, ref: 8.2.6, attrs: {ie_type: 24}}
+          - {id: Application-Instance-ID, name: Application Instance ID, presence: C, type: Application Instance ID, ref: 8.2.60, condition: Table 7.5.8.3-2, attrs: {ie_type: 91}}
+          - {id: Flow-Information, name: Flow Information, presence: C, type: Flow Information, ref: 8.2.61, condition: Table 7.5.8.3-2, attrs: {ie_type: 92}}
+          - {id: PDR-ID, name: PDR ID, presence: O, type: PDR ID, attrs: {ie_type: 56}}
+      - {id: UE-IP-address, name: UE IP address, presence: C, type: UE IP address, ref: 8.2.62, condition: Table 7.5.8.3-1, attrs: {ie_type: 93}}
+      - {id: Network-Instance, name: Network Instance, presence: C, type: Network Instance, ref: 8.2.4, condition: Table 7.5.8.3-1, attrs: {ie_type: 22}}
+      - {id: Time-of-First-Packet, name: Time of First Packet, presence: C, type: Time of First Packet, ref: 8.2.46, condition: Table 7.5.8.3-1, attrs: {ie_type: 69}}
+      - {id: Time-of-Last-Packet, name: Time of Last Packet, presence: C, type: Time of Last Packet, ref: 8.2.47, condition: Table 7.5.8.3-1, attrs: {ie_type: 70}}
+      - {id: Usage-Information, name: Usage Information, presence: C, type: Usage Information, ref: 8.2.59, condition: Table 7.5.8.3-1, attrs: {ie_type: 90}}
+      - {id: Query-URR-Reference, name: Query URR Reference, presence: C, type: Query URR Reference, ref: 8.2.90, condition: Table 7.5.8.3-1, attrs: {ie_type: 125}}
+      - {id: Event-Time-Stamp, name: Event Time Stamp, presence: C, type: Time Stamp, ref: 8.2.114, condition: Table 7.5.8.3-1, attrs: {ie_type: 156}}
+      - id: Ethernet-Traffic-Information
+        name: Ethernet Traffic Information
+        presence: C
+        type: Ethernet Traffic Information
+        ref: 7.5.8.3
+        condition: Table 7.5.8.3-1
+        attrs: {ie_type: 143}
+        children:
+          - {id: MAC-Addresses-Detected, name: MAC Addresses Detected, presence: C, type: MAC Addresses Detected, ref: 8.2.103, condition: Table 7.5.8.3-3, attrs: {ie_type: 144}}
+          - {id: MAC-Addresses-Removed, name: MAC Addresses Removed, presence: C, type: MAC Addresses Removed, ref: 8.2.104, condition: Table 7.5.8.3-3, attrs: {ie_type: 145}}
+      - id: Join-IP-Muticast-Information
+        name: Join IP Muticast Information
+        presence: C
+        type: Join IP Multicast Information
+        ref: 7.5.8.3
+        condition: Table 7.5.8.3-1
+        attrs: {ie_type: 189}
+        children:
+          - {id: IP-Multicast-Address, name: IP Multicast Address, presence: M, type: IP Multicast Address, ref: 8.2.137, attrs: {ie_type: 191}}
+          - {id: Source-IP-Address, name: Source IP Address, presence: C, type: Source IP Address, ref: 8.2.138, condition: Table 7.5.8.3-4, attrs: {ie_type: 192}}
+      - id: Leave-IP-Muticast-Information
+        name: Leave IP Muticast Information
+        presence: C
+        type: Leave IP Multicast Information
+        ref: 7.5.8.3
+        condition: Table 7.5.8.3-1
+        attrs: {ie_type: 190}
+        children:
+          - {id: IP-Multicast-Address, name: IP Multicast Address, presence: M, type: IP Multicast Address, ref: 8.2.137, attrs: {ie_type: 191}}
+          - {id: Source-IP-Address, name: Source IP Address, presence: C, type: Source IP Address, ref: 8.2.138, condition: Table 7.5.8.3-5, attrs: {ie_type: 192}}
+      - {id: Predefined-Rules-Name, name: Predefined Rules Name, presence: O, type: Predefined Rules Name, ref: '8.205', attrs: {ie_type: 299}}
+  - id: Error-Indication-Report
+    name: Error Indication Report
+    presence: C
+    type: Error Indication Report
+    ref: 7.5.8.4
+    condition: Table 7.5.8.1-1
+    attrs: {ie_type: 99}
+    children:
+      - {id: Remote-F-TEID, name: Remote F-TEID, presence: M, type: F-TEID, ref: 8.2.3, attrs: {ie_type: 21}}
+  - id: Load-Control-Information
+    name: Load Control Information
+    presence: O
+    type: Load Control Information
+    ref: 7.5.3.3
+    attrs: {ie_type: 51}
+    children:
+      - {id: Load-Control-Sequence-Number, name: Load Control Sequence Number, presence: M, type: Sequence Number, ref: 8.2.33, attrs: {ie_type: 52}}
+      - {id: Load-Metric, name: Load Metric, presence: M, type: Metric, ref: 8.2.34, attrs: {ie_type: 53}}
+  - id: Overload-Control-Information
+    name: Overload Control Information
+    presence: O
+    type: Overload Control Information
+    ref: 7.5.3.4
+    attrs: {ie_type: 54}
+    children:
+      - {id: Overload-Control-Sequence-Number, name: Overload Control Sequence Number, presence: M, type: Sequence Number, ref: 8.2.33, attrs: {ie_type: 52}}
+      - {id: Overload-Reduction-Metric, name: Overload Reduction Metric, presence: M, type: Metric, ref: 8.2.34, attrs: {ie_type: 53}}
+      - {id: Period-of-Validity, name: Period of Validity, presence: M, type: Timer, attrs: {ie_type: 55}}
+      - {id: Overload-Control-Information-Flags, name: Overload Control Information Flags, presence: C, type: OCI Flags, ref: 8.2.76, condition: Table 7.5.3.4-1, attrs: {ie_type: 110}}
+  - {id: Additional-Usage-Reports-Information, name: Additional Usage Reports Information, presence: C, type: Additional Usage Reports Information, ref: 8.2.91, condition: Table 7.5.8.1-1, attrs: {ie_type: 126}}
+  - {id: PFCPSRReq-Flags, name: PFCPSRReq-Flags, presence: C, type: PFCPSRReq-Flags, ref: 8.2.119, condition: Table 7.5.8.1-1, attrs: {ie_type: 161}}
+  - {id: Old-CP-F-SEID, name: Old CP F-SEID, presence: C, type: F-SEID, condition: Table 7.5.8.1-1, attrs: {ie_type: 57}}
+  - {id: SMF-Change-Reason, name: SMF Change Reason, presence: O, type: SMF Change Reason, ref: 8.2.267, attrs: {ie_type: 382}}
+  - id: Packet-Rate-Status-Report
+    name: Packet Rate Status Report
+    presence: C
+    type: Packet Rate Status Report
+    ref: 7.5.7.1
+    condition: Table 7.5.8.1-1
+    attrs: {ie_type: 252}
+    children:
+      - {id: QER-ID, name: QER ID, presence: M, type: QER ID, ref: 8.2.75, attrs: {ie_type: 109}}
+      - {id: Packet-Rate-Status, name: Packet Rate Status, presence: M, type: Packet Rate Status, ref: 8.2.139, attrs: {ie_type: 193}}
+  - id: TSC-Management-Information
+    name: TSC Management Information
+    presence: C
+    type: TSC Management Information
+    ref: 7.5.8.5
+    condition: Table 7.5.8.1-1
+    attrs: {ie_type: 201}
+    children:
+      - {id: Port-Management-Information-Container, name: Port Management Information Container, presence: O, type: Port Management Information Container, ref: 8.2.144, attrs: {ie_type: 202}}
+      - {id: User-Plane-Node-Management-Information-Container, name: User Plane Node Management Information Container, presence: O, type: User Plane Node Management Information Container, ref: 8.2.182, attrs: {ie_type: 266}}
+      - {id: NW-TT-Port-Number, name: NW-TT Port Number, presence: C, type: NW-TT Port Number, ref: 8.2.142, condition: Table 7.5.8.5-1, attrs: {ie_type: 197}}
+  - id: Session-Report
+    name: Session Report
+    presence: C
+    type: Session Report
+    ref: 7.5.8.6
+    condition: Table 7.5.8.1-1
+    attrs: {ie_type: 214}
+    children:
+      - {id: SRR-ID, name: SRR ID, presence: M, type: SRR ID, ref: 8.2.151, attrs: {ie_type: 215}}
+      - id: Access-Availability-Report
+        name: Access Availability Report
+        presence: C
+        type: Access Availability Report
+        ref: 7.5.8.6
+        condition: Table 7.5.8.6-1
+        attrs: {ie_type: 218}
+        children:
+          - {id: Access-Availability-Information, name: Access Availability Information, presence: M, type: Access Availability Information, ref: 8.2.153, attrs: {ie_type: 219}}
+      - id: QoS-Monitoring-Report
+        name: QoS Monitoring Report
+        presence: C
+        type: QoS Monitoring Report
+        ref: 7.5.8.6
+        condition: Table 7.5.8.6-1
+        attrs: {ie_type: 247}
+        children:
+          - {id: QFI, name: QFI, presence: M, type: QFI, ref: 8.2.89, attrs: {ie_type: 124}}
+          - {id: QoS-Monitoring-Measurement, name: QoS Monitoring Measurement, presence: M, type: QoS Monitoring Measurement, ref: 8.2.171, attrs: {ie_type: 248}}
+          - id: Redundant-N3-N9-Transmission-Information
+            name: Redundant N3/N9 Transmission Information
+            presence: C
+            type: Redundant N3/N9 Transmission Information
+            ref: 7.5.8.6
+            condition: Table 7.5.8.6-3
+            attrs: {ie_type: 399}
+            children:
+              - id: Local-N3-N9-Tunnel-Information
+                name: Local N3/N9 Tunnel Information
+                presence: M
+                type: Local N3/N9 Tunnel Information
+                ref: 7.5.8.6
+                attrs: {ie_type: 400}
+                children:
+                  - {id: F-TEID, name: F-TEID, presence: M, type: F-TEID, ref: 8.2.3, attrs: {ie_type: 21}}
+                  - {id: Network-Instance, name: Network Instance, presence: O, type: Network Instance, ref: 8.2.4, attrs: {ie_type: 22}}
+              - id: Remote-N3-N9-Tunnel-Information
+                name: Remote N3/N9 Tunnel Information
+                presence: M
+                type: Remote N3/N9 Tunnel Information
+                ref: 7.5.8.6
+                attrs: {ie_type: 401}
+                children:
+                  - {id: F-TEID, name: F-TEID, presence: M, type: F-TEID, ref: 8.2.3, attrs: {ie_type: 21}}
+                  - {id: Network-Instance, name: Network Instance, presence: O, type: Network Instance, ref: 8.2.4, attrs: {ie_type: 22}}
+          - {id: Time-Stamp, name: Time Stamp, presence: M, type: Time Stamp, ref: 8.2.114, attrs: {ie_type: 156}}
+          - {id: Start-Time, name: Start Time, presence: O, type: Start Time, ref: 8.2.52, attrs: {ie_type: 75}}
+      - id: Traffic-Parameter-Measurement-Report
+        name: Traffic Parameter Measurement Report
+        presence: C
+        type: Traffic Parameter Measurement Report
+        ref: 7.5.8.6
+        condition: Table 7.5.8.6-1
+        attrs: {ie_type: 324}
+        children:
+          - {id: QFI, name: QFI, presence: M, type: QFI, ref: 8.2.89, attrs: {ie_type: 124}}
+          - {id: N6-Jitter-Measurement, name: N6 Jitter Measurement, presence: C, type: N6 Jitter Measurement, ref: 8.2.222, condition: Table 7.5.8.6-4, attrs: {ie_type: 327}}
+          - {id: UL-Periodicity, name: UL Periodicity, presence: C, type: UL Periodicity, ref: 8.2.224, condition: Table 7.5.8.6-4, attrs: {ie_type: 329}}
+          - {id: Time-Stamp, name: Time Stamp, presence: M, type: Time Stamp, ref: 8.2.114, attrs: {ie_type: 156}}
+          - {id: Start-Time, name: Start Time, presence: O, type: Start Time, ref: 8.2.52, attrs: {ie_type: 75}}
+  - {id: Cause, name: Cause, presence: O, type: Cause, ref: 8.2.1, attrs: {ie_type: 19}}
+generated: {tool_rev: tlv-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

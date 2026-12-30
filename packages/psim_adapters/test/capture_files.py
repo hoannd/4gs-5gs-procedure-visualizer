@@ -8,6 +8,9 @@ from ipaddress import ip_address
 RAW_IP = 101
 UDP = 17
 TCP = 6
+SCTP = 132
+NGAP_PORT = 38412
+_IPV6_FRAGMENT = 44
 IP_IN_IP = 4
 ICMP = 1
 
@@ -105,3 +108,82 @@ def build_block(order: str, kind: int, body: bytes) -> bytes:
         + body
         + struct.pack(f"{order}I", length)
     )
+
+
+def split_ipv4(packet: bytes, size: int) -> list[bytes]:
+    """Split a packet of `build_ipv4` into IP fragments."""
+    head, data = packet[:20], packet[20:]
+    fragments = []
+    for offset in range(0, len(data), size):
+        part = data[offset : offset + size]
+        more = 0x2000 if offset + size < len(data) else 0
+        fragments.append(
+            head[:2]
+            + struct.pack(">H", 20 + len(part))
+            + head[4:6]
+            + struct.pack(">H", more | offset // 8)
+            + head[8:]
+            + part
+        )
+    return fragments
+
+
+def split_ipv6(packet: bytes, size: int, identification: int) -> list[bytes]:
+    """Split a packet of `build_ipv6` into IP fragments."""
+    head, data = packet[:40], packet[40:]
+    fragments = []
+    for offset in range(0, len(data), size):
+        part = data[offset : offset + size]
+        more = offset + size < len(data)
+        fragments.append(
+            head[:4]
+            + struct.pack(">HB", 8 + len(part), _IPV6_FRAGMENT)
+            + head[7:]
+            + struct.pack(">BBHI", UDP, 0, offset | more, identification)
+            + part
+        )
+    return fragments
+
+
+def build_ngap_frame(messages: Sequence[bytes], *, tsn: int = 1) -> bytes:
+    """Build an IPv4 packet with one SCTP DATA chunk for each message."""
+    chunks = b"".join(
+        struct.pack(">BBHIHHI", 0, 3, 16 + len(item), tsn + number, 1, 0, 60)
+        + item
+        + bytes(-len(item) % 4)
+        for number, item in enumerate(messages)
+    )
+    head = struct.pack(">HHII", NGAP_PORT, NGAP_PORT, 1, 0)
+    return build_ipv4("192.0.2.1", "192.0.2.2", head + chunks, SCTP)
+
+
+def build_ngap_downlink(ue: int, nas: bytes) -> bytes:
+    """Build a Downlink NAS Transport. Both IDs of the UE are `ue`."""
+    ies = b"".join(
+        struct.pack(">HBB", number, 0, len(value)) + value
+        for number, value in (
+            (10, bytes([0, ue])),
+            (85, bytes([0, ue])),
+            (38, bytes([len(nas)]) + nas),
+        )
+    )
+    content = b"\x00" + struct.pack(">H", 3) + ies
+    return bytes([0, 4, 0x40, len(content)]) + content
+
+
+def build_security_mode_command(sequence: int, *, algorithms: int) -> bytes:
+    """Build a protected NAS-5GS Security Mode Command of the key set 0."""
+    message = bytes.fromhex("7e005d") + bytes([algorithms])
+    message += bytes.fromhex("0002e0e0")
+    return _protect_nas(3, sequence, message)
+
+
+def build_ciphered_nas(sequence: int) -> bytes:
+    """Build a NAS-5GS message that nobody can read."""
+    return _protect_nas(2, sequence, bytes.fromhex("c35a96e10f7bd8"))
+
+
+def _protect_nas(header_type: int, sequence: int, message: bytes) -> bytes:
+    # The code for the integrity changes with the sequence number.
+    code = bytes([0xA1, 0xB2, 0xC3, sequence])
+    return bytes([0x7E, header_type]) + code + bytes([sequence]) + message

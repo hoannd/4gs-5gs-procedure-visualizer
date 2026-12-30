@@ -3,20 +3,21 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-016 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-29 |
 | Work package | R1-23a (`PSIM-168`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả bảy điểm ngày 2026-12-29 |
+| Bản vá của SAD | SAD-PSIM-001 bản 1.20, gom chung cho đợt 1 của R1; văn bản ở Bảng 5 và Hình 2 |
 
 ## 1. Bối cảnh
 
-R1-23a làm gói phát hành theo bố cục ở mục 7.2 của IMP-PSIM-001 bản 1.4, thêm danh sách thành phần (SBOM) có gói hệ thống, văn bản licence, và Keycloak tuỳ chọn. Khi viết mã, có bảy điểm mà SAD-PSIM-001 bản 1.18 và IMP chưa nêu, hoặc nêu nhưng mã phải làm khác. Tài liệu này ghi bảy điểm đó để Owner quyết định. Chưa điểm nào được coi là đã chốt.
+R1-23a làm gói phát hành theo bố cục ở mục 7.2 của IMP-PSIM-001 bản 1.4, thêm danh sách thành phần (SBOM) có gói hệ thống, văn bản licence, và Keycloak tuỳ chọn. Khi viết mã, có bảy điểm mà SAD-PSIM-001 bản 1.18 và IMP chưa nêu, hoặc nêu nhưng mã phải làm khác. Tài liệu này ghi bảy điểm đó. Owner đã duyệt cả bảy điểm ngày 2026-12-29.
 
 Cách tìm ra các điểm: tôi build gói, cài nó lên một máy giả lập không có Internet, thêm Keycloak, nâng cấp, rồi lùi. Mỗi chỗ phải chọn thành một điểm ở đây.
 
-## 2. Quyết định đề xuất
+## 2. Quyết định
 
 Phần này nêu đường đi của gói trên máy chủ, rồi nêu từng điểm. Hình 1 vẽ đường đi đó. Cách đọc: đi từ trên xuống; mã K trên mũi tên là điểm ở Bảng 1.
 
@@ -36,9 +37,9 @@ flowchart TD
     R -->|"Không, sau nâng cấp"| W["upgrade.sh --back"]
 ```
 
-Theo Hình 1, máy mới và máy cũ đi hai đường nhưng cùng kết thúc ở một phép kiểm. Bảng 1 nêu bảy điểm. Cách đọc: cột "SAD hoặc IMP nói" là chữ hiện có; cột "Mã đang làm" là đề xuất; cột cuối cho biết đổi về sau có dễ không.
+Theo Hình 1, máy mới và máy cũ đi hai đường nhưng cùng kết thúc ở một phép kiểm. Bảng 1 nêu bảy điểm. Cách đọc: cột "SAD hoặc IMP nói" là chữ hiện có; cột "Mã đang làm" là quyết định; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Bảy điểm chờ Owner duyệt**
+**Bảng 1 - Bảy điểm đã duyệt**
 
 | Mã | SAD hoặc IMP nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
@@ -100,7 +101,7 @@ Bảng 4 nêu những gì gói chưa làm. Cách đọc: cột cuối là nơi x
 
 Theo Bảng 4, giới hạn quan trọng nhất là chưa có đăng nhập. Vì vậy API vẫn từ chối trace thật, như ở R0.
 
-## 6. Hệ quả nếu được duyệt
+## 6. Hệ quả
 
 Phần này ghi sẵn văn bản cần đổi, để người vá tài liệu không phải đoán. Bản vá của SAD đi cùng bản 1.20 chung của đợt 1; pull request của R1-23a không sửa SAD. Bảng 5 nêu bảy chỗ của SAD-PSIM-001. Cách đọc: mỗi dòng là một chỗ; cột cuối là văn bản mới, và nơi đặt nó.
 
@@ -151,7 +152,7 @@ flowchart TD
 
 Hình 2 là thiết kế đích. Script hiện chưa làm bốn việc trong hình: kiểm image của các bản pin cũ, chạy một trace nhỏ, kiểm chuỗi audit, và ghi audit event. Hai việc cuối chờ audit log của R1-03b.
 
-Ba điểm K-4, K-6 và K-7 không cần sửa SAD. Chúng chạm hai tài liệu khác, và phần đó cũng chờ Owner duyệt:
+Ba điểm K-4, K-6 và K-7 không cần sửa SAD. Chúng chạm hai tài liệu khác, và cần một bản vá riêng:
 
 - **IMP-PSIM-001:** Bảng 17 thêm dòng image `psim-keycloak`. Mục 7.2 thêm `README.md` và `env/images.env`, đổi `keycloak` thành `psim-keycloak`, và ghi rằng `psim-agent` có từ R3. Các lệnh ở mục 8.3 đổi theo Bảng 2 của `deploy/README.md`.
 - **NC-PSIM-001:** dòng "Binary" thêm `psim-keycloak`.

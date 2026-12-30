@@ -1,0 +1,182 @@
+{
+ "schema_version": 1,
+ "key": "345.1",
+ "parent": "345.0",
+ "frame": {
+  "number": 345,
+  "ts": 1798539503130562803,
+  "len": 122,
+  "cap_len": 122,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "nas-eps",
+  "msg_type": "nas-eps.ServiceRequest",
+  "msg_name": "Service Request",
+  "interface": "NAS",
+  "src_node": "ue",
+  "dst_node": "MME",
+  "src": "10.40.0.20:57318",
+  "dst": "10.40.0.12:36412"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 122,
+   "bytes": "Xs+EOT4n7jJlaa5zCABFAgBsACJAAECEJXsKKAAUCigADN/mjjyQbQtiAAAAAAADAEtQott1AAEACQAAABIADEA3AAAGAAgAAgACABoABQTHA15BAEMABgAA8RAABwBkQAgAAPEQABmwEACGQAFAAGAABgBAwAAADgA="
+  },
+  {
+   "id": 1,
+   "name": "Bitstring tvb (4 bytes)",
+   "length": 4,
+   "bytes": "ABmwEA=="
+  },
+  {
+   "id": 2,
+   "name": "Unaligned OCTET STRING (1 byte)",
+   "length": 1,
+   "bytes": "AQ=="
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 80,
+  "length": 4
+ },
+ "carrier": [
+  {
+   "label": "Frame 345: Packet, 122 bytes on wire (976 bits), 122 bytes captured (976 bits) on interface br-lab4g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 122,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: ee:32:65:69:ae:73 (ee:32:65:69:ae:73), Dst: 5e:cf:84:39:3e:27 (5e:cf:84:39:3e:27)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.40.0.20, Dst: 10.40.0.12",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Stream Control Transmission Protocol, Src Port: 57318 (57318), Dst Port: 36412 (36412)",
+   "field": "sctp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 28,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "Non-Access-Stratum (NAS)PDU",
+   "field": "nas-eps",
+   "kind": "proto",
+   "source": 0,
+   "offset": 80,
+   "length": 4,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "1100 .... = Security header type: Security header for the SERVICE REQUEST message (12)",
+     "field": "nas-eps.security_header_type",
+     "kind": "field",
+     "source": 0,
+     "offset": 80,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": ".... 0111 = Protocol discriminator: EPS mobility management messages (0x7)",
+     "field": "gsm_a.L3_protocol_discriminator",
+     "kind": "field",
+     "source": 0,
+     "offset": 80,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "KSI and sequence number",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 81,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "000. .... = NAS key set identifier:  (0)",
+       "field": "nas-eps.emm.nas_key_set_id",
+       "kind": "field",
+       "source": 0,
+       "offset": 81,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "...0 0011 = Sequence number (short): 3",
+       "field": "nas-eps.seq_no_short",
+       "kind": "field",
+       "source": 0,
+       "offset": 81,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "Short MAC - Message authentication code (short)",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 82,
+     "length": 2,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Message authentication code (short): 0x5e41",
+       "field": "nas-eps.emm.short_mac",
+       "kind": "field",
+       "source": 0,
+       "offset": 82,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

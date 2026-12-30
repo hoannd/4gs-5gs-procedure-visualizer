@@ -5,6 +5,7 @@ of the core has them (SAD-PSIM-001, principle N5).
 """
 
 from collections.abc import Iterator
+from functools import cached_property
 from typing import Annotated, Final, Self
 
 from pydantic import Field, model_validator
@@ -70,4 +71,9 @@ class DissectionRules(Contract):
 
     def find_protocol(self, name: str) -> PDUProtocol | None:
         """Return the rules of a protocol, or None for another layer."""
-        return next((p for p in self.protocols if p.name == name), None)
+        return self._by_name.get(name)
+
+    # S4 asks for each layer of each frame.
+    @cached_property
+    def _by_name(self) -> dict[str, PDUProtocol]:
+        return {protocol.name: protocol for protocol in self.protocols}

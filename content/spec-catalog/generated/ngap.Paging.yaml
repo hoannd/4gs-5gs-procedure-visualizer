@@ -1,0 +1,169 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: ngap.Paging
+protocol: ngap
+name: PAGING
+release: Rel-19
+direction: AMF to NG-RAN node
+source: {doc: TS 38.413, version: 19.4.0, clause: 9.2.4.1, kind: asn1, file: asn1/38413-j40.asn}
+ies:
+  - id: UEPagingIdentity
+    name: UE Paging Identity
+    presence: M
+    type: UEPagingIdentity
+    ref: 9.3.3.18
+    attrs: {ie_id: 115, criticality: ignore}
+    children:
+      - id: fiveG-S-TMSI
+        name: fiveG-S-TMSI
+        presence: C
+        type: FiveG-S-TMSI
+        condition: CHOICE in UEPagingIdentity
+        children:
+          - {id: aMFSetID, name: AMF Set ID, presence: M, type: AMFSetID, ref: 9.3.3.12}
+          - {id: aMFPointer, name: AMF Pointer, presence: M, type: AMFPointer, ref: 9.3.3.19}
+          - {id: fiveG-TMSI, name: fiveG-TMSI, presence: M, type: FiveG-TMSI}
+  - {id: PagingDRX, name: Paging DRX, presence: O, type: PagingDRX, ref: 9.3.1.90, attrs: {ie_id: 50, criticality: ignore}}
+  - id: TAIListForPaging
+    name: TAIListForPaging
+    presence: M
+    type: TAIListForPaging
+    attrs: {ie_id: 103, criticality: ignore}
+    children:
+      - id: TAIListForPagingItem
+        name: TAIListForPagingItem
+        presence: M
+        type: TAIListForPagingItem
+        children:
+          - id: tAI
+            name: TAI
+            presence: M
+            type: TAI
+            ref: 9.3.3.11
+            children:
+              - {id: pLMNIdentity, name: PLMN Identity, presence: M, type: PLMNIdentity, ref: 9.3.3.5}
+              - {id: tAC, name: TAC, presence: M, type: TAC, ref: 9.3.3.10}
+  - {id: PagingPriority, name: Paging Priority, presence: O, type: PagingPriority, ref: 9.3.1.78, attrs: {ie_id: 52, criticality: ignore}}
+  - id: UERadioCapabilityForPaging
+    name: UE Radio Capability for Paging
+    presence: O
+    type: UERadioCapabilityForPaging
+    ref: 9.3.1.68
+    attrs: {ie_id: 118, criticality: ignore}
+    children:
+      - {id: uERadioCapabilityForPagingOfNR, name: uERadioCapabilityForPagingOfNR, presence: O, type: UERadioCapabilityForPagingOfNR}
+      - {id: uERadioCapabilityForPagingOfEUTRA, name: uERadioCapabilityForPagingOfEUTRA, presence: O, type: UERadioCapabilityForPagingOfEUTRA}
+      - id: iE-Extensions
+        name: iE-Extensions
+        presence: O
+        type: ProtocolExtensionContainer
+        children:
+          - {id: UERadioCapabilityForPagingOfNB-IoT, name: UERadioCapabilityForPagingOfNB-IoT, presence: O, type: UERadioCapabilityForPagingOfNB-IoT, attrs: {ie_id: 214, criticality: ignore}}
+  - {id: PagingOrigin, name: Paging Origin, presence: O, type: PagingOrigin, ref: 9.3.3.22, attrs: {ie_id: 51, criticality: ignore}}
+  - id: AssistanceDataForPaging
+    name: Assistance Data for Paging
+    presence: O
+    type: AssistanceDataForPaging
+    ref: 9.3.1.69
+    attrs: {ie_id: 11, criticality: ignore}
+    children:
+      - id: assistanceDataForRecommendedCells
+        name: Assistance Data for Recommended Cells
+        presence: O
+        type: AssistanceDataForRecommendedCells
+        ref: 9.3.1.70
+        children:
+          - id: recommendedCellsForPaging
+            name: Recommended Cells for Paging
+            presence: M
+            type: RecommendedCellsForPaging
+            ref: 9.3.1.71
+            children:
+              - {id: recommendedCellList, name: recommendedCellList, presence: M, type: RecommendedCellList}
+      - id: pagingAttemptInformation
+        name: Paging Attempt Information
+        presence: O
+        type: PagingAttemptInformation
+        ref: 9.3.1.72
+        children:
+          - {id: pagingAttemptCount, name: pagingAttemptCount, presence: M, type: PagingAttemptCount}
+          - {id: intendedNumberOfPagingAttempts, name: intendedNumberOfPagingAttempts, presence: M, type: IntendedNumberOfPagingAttempts}
+          - {id: nextPagingAreaScope, name: nextPagingAreaScope, presence: O, type: NextPagingAreaScope}
+      - id: iE-Extensions
+        name: iE-Extensions
+        presence: O
+        type: ProtocolExtensionContainer
+        children:
+          - id: NPN-PagingAssistanceInformation
+            name: NPN Paging Assistance Information
+            presence: O
+            type: NPN-PagingAssistanceInformation
+            ref: 9.3.1.183
+            attrs: {ie_id: 260, criticality: ignore}
+            children:
+              - {id: pNI-NPN-PagingAssistance, name: pNI-NPN-PagingAssistance, presence: C, type: Allowed-PNI-NPN-List, ref: 9.3.3.45, condition: CHOICE in NPN-PagingAssistanceInformation}
+          - id: PagingAssisDataforCEcapabUE
+            name: PagingAssisDataforCEcapabUE
+            presence: O
+            type: PagingAssisDataforCEcapabUE
+            attrs: {ie_id: 207, criticality: ignore}
+            children:
+              - {id: eUTRA-CGI, name: E-UTRA CGI, presence: M, type: EUTRA-CGI, ref: 9.3.1.9}
+              - {id: coverageEnhancementLevel, name: coverageEnhancementLevel, presence: M, type: CoverageEnhancementLevel}
+  - id: NB-IoT-Paging-eDRXInfo
+    name: NB-IoT-Paging-eDRXInfo
+    presence: O
+    type: NB-IoT-Paging-eDRXInfo
+    attrs: {ie_id: 203, criticality: ignore}
+    children:
+      - {id: nB-IoT-Paging-eDRXCycle, name: nB-IoT-Paging-eDRXCycle, presence: M, type: NB-IoT-Paging-eDRXCycle}
+      - {id: nB-IoT-Paging-TimeWindow, name: nB-IoT-Paging-TimeWindow, presence: O, type: NB-IoT-Paging-TimeWindow}
+  - {id: NB-IoT-PagingDRX, name: NB-IoT Paging DRX, presence: O, type: NB-IoT-PagingDRX, ref: 9.3.1.139, attrs: {ie_id: 202, criticality: ignore}}
+  - {id: Enhanced-CoverageRestriction, name: Enhanced Coverage Restriction, presence: O, type: Enhanced-CoverageRestriction, ref: 9.3.1.140, attrs: {ie_id: 205, criticality: ignore}}
+  - id: WUS-Assistance-Information
+    name: WUS Assistance Information
+    presence: O
+    type: WUS-Assistance-Information
+    ref: 9.3.1.143
+    attrs: {ie_id: 208, criticality: ignore}
+    children:
+      - {id: pagingProbabilityInformation, name: pagingProbabilityInformation, presence: M, type: PagingProbabilityInformation}
+  - id: EUTRA-PagingeDRXInformation
+    name: E-UTRA Paging eDRX Information
+    presence: O
+    type: EUTRA-PagingeDRXInformation
+    ref: 9.3.1.154
+    attrs: {ie_id: 223, criticality: ignore}
+    children:
+      - {id: eUTRA-paging-eDRX-Cycle, name: eUTRA-paging-eDRX-Cycle, presence: M, type: EUTRA-Paging-eDRX-Cycle}
+      - {id: eUTRA-paging-Time-Window, name: eUTRA-paging-Time-Window, presence: O, type: EUTRA-Paging-Time-Window}
+  - {id: CEmodeBrestricted, name: CE-mode-B Restricted, presence: O, type: CEmodeBrestricted, ref: 9.3.1.155, attrs: {ie_id: 222, criticality: ignore}}
+  - id: NR-PagingeDRXInformation
+    name: NR Paging eDRX Information
+    presence: O
+    type: NR-PagingeDRXInformation
+    ref: 9.3.1.227
+    attrs: {ie_id: 332, criticality: ignore}
+    children:
+      - {id: nR-paging-eDRX-Cycle, name: nR-paging-eDRX-Cycle, presence: M, type: NR-Paging-eDRX-Cycle}
+      - {id: nR-paging-Time-Window, name: nR-paging-Time-Window, presence: O, type: NR-Paging-Time-Window}
+  - {id: PagingCause, name: PagingCause, presence: O, type: PagingCause, attrs: {ie_id: 342, criticality: ignore}}
+  - id: PEIPSassistanceInformation
+    name: PEIPS Assistance Information
+    presence: O
+    type: PEIPSassistanceInformation
+    ref: 9.3.1.232
+    attrs: {ie_id: 344, criticality: ignore}
+    children:
+      - {id: cNsubgroupID, name: cNsubgroupID, presence: M, type: CNsubgroupID}
+  - id: LPWUSPSAssistanceInformation
+    name: LP-WUSPS Assistance Information
+    presence: O
+    type: LPWUSPSAssistanceInformation
+    ref: 9.3.1.279
+    attrs: {ie_id: 477, criticality: ignore}
+    children:
+      - {id: lPWUScNsubgroupID, name: lPWUScNsubgroupID, presence: M, type: LPWUSCNsubgroupID}
+  - {id: LPWUSDisableIndication, name: LPWUSDisableIndication, presence: O, type: LPWUSDisableIndication, attrs: {ie_id: 495, criticality: ignore}}
+generated: {tool_rev: asn1-1 pycrate-0.8.1, at: '2026-12-29T00:00:00Z', reviewed: false}

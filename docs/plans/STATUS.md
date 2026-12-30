@@ -51,33 +51,33 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-01a Khởi động R1: issue, milestone, STATUS.md (`PSIM-78`) | Xong | `chore/PSIM-78-start-r1` | #176 | 2026-12-29 16:02 | 2026-12-29 19:17 | 1 | 0 |
 | R1-01b Áp bản pin Wireshark 4.6.11 (`PSIM-79`) | Xong | `chore/PSIM-78-start-r1` | #176 | 2026-12-29 16:02 | 2026-12-29 19:17 | 1 | 0 |
 | R1-01c Vá SAD cho K-07, K-09, K-10 (`PSIM-80`) | Xong | `docs/PSIM-80-close-review-findings` | #180 | 2026-12-29 16:09 | 2026-12-29 20:48 | 1 | 0 |
-| R1-02a Trace lab của 1a, 2a, 4a, 5a và 5g/1b (`PSIM-81`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-02b Lab 4G hai eNB: 6a, 8a, 9a (`PSIM-82`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-02c Trace nhiều thuê bao, hai thế hệ (`PSIM-83`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-02d Trace thử giải mã: NAS mã hoá, SBI qua TLS (`PSIM-84`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-02a Trace lab của 1a, 2a, 4a, 5a và 5g/1b (`PSIM-81`) | Xong | `test/PSIM-81-add-basic-lab-traces` | #188 | 2026-12-29 17:24 | 2026-12-29 20:50 | 1 | 0 |
+| R1-02b Lab 4G hai eNB: 6a, 8a, 9a (`PSIM-82`) | Xong | `test/PSIM-82-add-mobility-traces` | #192 | 2026-12-29 19:30 | 2026-12-30 00:24 | 1 | 0 |
+| R1-02c Trace nhiều thuê bao, hai thế hệ (`PSIM-83`) | Xong | `test/PSIM-83-add-multi-ue-traces` | #193 | 2026-12-29 19:32 | 2026-12-30 00:41 | 1 | 0 |
+| R1-02d Trace thử giải mã: NAS mã hoá, SBI qua TLS (`PSIM-84`) | Xong | `test/PSIM-84-add-decipher-traces` | #194 | 2026-12-29 19:33 | — | 1 | 0 |
 | R1-02e Khảo sát bảy biến thể lab chưa chắc (`PSIM-85`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-03a Vai và hàm chính sách (`PSIM-86`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-03b Audit log chỉ cho thêm, có chuỗi hash (`PSIM-87`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-03c API kiểm token OIDC, Keycloak cho dev (`PSIM-88`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-03a Vai và hàm chính sách (`PSIM-86`) | Xong | `feat/PSIM-86-add-role-policy` | #175 | 2026-12-29 15:13 | 2026-12-29 19:17 | 1 | 0 |
+| R1-03b Audit log chỉ cho thêm, có chuỗi hash (`PSIM-87`) | Xong | `feat/PSIM-87-add-audit-log` | #191 | 2026-12-29 19:27 | 2026-12-30 00:23 | 1 | 0 |
+| R1-03c API kiểm token OIDC, Keycloak cho dev (`PSIM-88`) | Xong | `feat/PSIM-88-validate-oidc-tokens` | #197 | 2026-12-29 19:46 | — | 1 | 0 |
 | R1-03d Web đăng nhập bằng PKCE (`PSIM-89`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-03e Phần API còn lại của ADR-PSIM-009 (`PSIM-90`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-04a Lệnh psim backup (`PSIM-91`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-04b Lệnh psim restore, cảnh báo và runbook (`PSIM-92`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-05a Gộp nhiều điểm bắt, chỉnh lệch đồng hồ (`PSIM-93`) | Xong | `feat/PSIM-93-align-capture-clocks` | #185 | 2026-12-29 16:23 | — | 1 | 0 |
-| R1-05b Bỏ mảnh IP của user plane, Probe gán đúng NAS (`PSIM-94`) | Đang làm | `test/PSIM-94-update-golden-3a` | #189 | 2026-12-29 19:10 | — | 1 | 0 |
-| R1-05c Bản nháp Topology Map (`PSIM-95`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-06a S3 đọc NAS dùng EEA0 và NEA0 (`PSIM-96`) | Xong | `test/PSIM-96-update-golden-null-nas` | #184 | 2026-12-29 16:23 | — | 1 | 0 |
+| R1-05a Gộp nhiều điểm bắt, chỉnh lệch đồng hồ (`PSIM-93`) | Xong | `feat/PSIM-93-align-capture-clocks` | #185 | 2026-12-29 16:23 | 2026-12-29 20:50 | 1 | 0 |
+| R1-05b Bỏ mảnh IP của user plane, Probe gán đúng NAS (`PSIM-94`) | Xong | `test/PSIM-94-update-golden-3a` | #189 | 2026-12-29 19:10 | — | 1 | 0 |
+| R1-05c Bản nháp Topology Map (`PSIM-95`) | Xong | `feat/PSIM-95-draft-topology-map` | #208 | 2026-12-30 00:40 | — | 1 | 0 |
+| R1-06a S3 đọc NAS dùng EEA0 và NEA0 (`PSIM-96`) | Xong | `test/PSIM-96-update-golden-null-nas` | #184 | 2026-12-29 16:23 | 2026-12-29 20:49 | 1 | 0 |
 | R1-06b Trạng thái CIPHERED và Security Context (`PSIM-97`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-07a TLS với key log (`PSIM-98`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-07b HTTP/2: HPACK thiếu và multipart (`PSIM-99`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-08a Adapter 4G cho case 1 đến 5 (`PSIM-100`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-08b Adapter 5GS cho case 1 đến 5: N2, N1, N4 (`PSIM-101`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-08a Adapter 4G cho case 1 đến 5 (`PSIM-100`) | Xong | `test/PSIM-100-update-golden-4g-basic-cases` | #205 | 2026-12-30 00:25 | 2026-12-30 01:18 | 1 | 0 |
+| R1-08b Adapter 5GS cho case 1 đến 5: N2, N1, N4 (`PSIM-101`) | Xong | `test/PSIM-101-update-golden-5gs-basic-cases` | #206 | 2026-12-30 00:26 | 2026-12-30 01:42 | 1 | 0 |
 | R1-08c SBI: bảng operation và notification (`PSIM-102`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-08d Message của di động (`PSIM-103`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-08e Các trường còn thiếu của Message Record (`PSIM-104`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-08f Adapter của X2AP và XnAP (`PSIM-105`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-09a Sửa M-2: bỏ bộ lọc dài (`PSIM-106`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-09b Sửa M-1: tách HTTP/2 không đọc PDML (`PSIM-107`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-09a Sửa M-2: bỏ bộ lọc dài (`PSIM-106`) | Xong | `perf/PSIM-106-drop-long-frame-filter` | #186 | 2026-12-29 16:29 | 2026-12-29 20:50 | 1 | 0 |
+| R1-09b Sửa M-1: tách HTTP/2 không đọc PDML (`PSIM-107`) | Xong | `perf/PSIM-107-split-http2-from-fields` | #209 | 2026-12-30 01:04 | — | 1 | 0 |
 | R1-09c Sửa M-3: hai làn và chia làn TCP (`PSIM-108`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-09d Sửa M-4: file tạm và giới hạn bộ nhớ (`PSIM-109`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-09e Đo QR-02 trên file 1 GB (`PSIM-110`) | Chưa bắt đầu | — | — | — | — | — | — |
@@ -99,11 +99,11 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-13d Bật bộ lọc riêng tư ở S9 và ở log (`PSIM-126`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-14a Trạng thái duyệt của pack (`PSIM-127`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-14b Một tài khoản Reviewer, quyền raw, gỡ pack (`PSIM-128`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-15a Bổ sung kho spec (`PSIM-129`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-15b Bộ sinh spec cho ASN.1 (`PSIM-130`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-15c Bộ sinh spec cho OpenAPI (`PSIM-131`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-15d Bộ đọc bảng NAS (`PSIM-132`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-15e Bộ đọc bảng GTPv2-C, PFCP và Diameter (`PSIM-133`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-15a Bổ sung kho spec (`PSIM-129`) | Xong | `docs/PSIM-129-extend-spec-sources` | #178 | 2026-12-29 16:05 | 2026-12-29 19:18 | 1 | 0 |
+| R1-15b Bộ sinh spec cho ASN.1 (`PSIM-130`) | Xong | `feat/PSIM-130-generate-asn1-spec` | #195 | 2026-12-29 19:35 | 2026-12-30 01:16 | 1 | 0 |
+| R1-15c Bộ sinh spec cho OpenAPI (`PSIM-131`) | Xong | `feat/PSIM-131-generate-openapi-spec` | #198 | 2026-12-29 19:47 | 2026-12-30 07:28 | 1 | 0 |
+| R1-15d Bộ đọc bảng NAS (`PSIM-132`) | Xong | `feat/PSIM-132-read-nas-tables` | #196 | 2026-12-29 19:39 | 2026-12-30 01:23 | 1 | 0 |
+| R1-15e Bộ đọc bảng GTPv2-C, PFCP và Diameter (`PSIM-133`) | Xong | `feat/PSIM-133-read-tlv-tables` | #199 | 2026-12-29 19:49 | — | 1 | 0 |
 | R1-15f File ghi đè, cờ reviewed, báo cáo thay đổi (`PSIM-134`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-15g S8 ghép IE của spec với cây (`PSIM-135`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-16a Nội dung 4g/4a, 4g/1a, 5g/4a, đo công thật (`PSIM-136`) | Chưa bắt đầu | — | — | — | — | — | — |
@@ -138,7 +138,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-22a Phép thử bất biến, pipeline nightly (`PSIM-165`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-22b Đầu cuối cho Viewer (`PSIM-166`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-22c Đầu cuối cho Studio, đo lại QR-02 (`PSIM-167`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-23a Gói phát hành, SBOM, licence (`PSIM-168`) | Xong | `build/PSIM-168-complete-release-bundle` | #182 | 2026-12-29 16:22 | — | 1 | 0 |
+| R1-23a Gói phát hành, SBOM, licence (`PSIM-168`) | Xong | `build/PSIM-168-complete-release-bundle` | #182 | 2026-12-29 16:22 | 2026-12-29 20:49 | 1 | 0 |
 | R1-23b Máy staging thật (`PSIM-169`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-23c Cài prod lần đầu (`PSIM-170`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-24a Nhận trace thật đầu tiên (`PSIM-171`) | Chưa bắt đầu | — | — | — | — | — | — |

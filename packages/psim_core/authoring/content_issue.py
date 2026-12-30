@@ -35,6 +35,7 @@ class ContentRule(StrEnum):
     MEANING_TIMER = "meaning-timer"
     MEANING_SIGNATURE = "meaning-signature"
     MEANING_SAME_AS = "meaning-same-as"
+    MEANING_SPEC = "meaning-spec"
     MEANING_VERIFICATION = "meaning-verification"
     STABILITY_STEP = "stability-step"
 

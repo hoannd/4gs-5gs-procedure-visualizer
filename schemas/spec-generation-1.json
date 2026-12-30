@@ -1,0 +1,586 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://psim.example/schemas/spec-generation-1.json",
+  "$defs": {
+    "asn1_yaml": {
+      "additionalProperties": false,
+      "description": "The file `content/spec-catalog/generators/asn1.yaml`.",
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "documents": {
+          "items": {
+            "$ref": "#/$defs/ASN1Document"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "documents"
+      ],
+      "title": "ASN1Catalog",
+      "type": "object"
+    },
+    "ASN1Document": {
+      "additionalProperties": false,
+      "description": "One document with ASN.1 modules, and the messages to take from it.",
+      "properties": {
+        "doc": {
+          "pattern": "^TS [0-9]{2}\\.[0-9]{3}$",
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "protocol": {
+          "type": "string"
+        },
+        "module": {
+          "type": "string"
+        },
+        "codes": {
+          "type": "string"
+        },
+        "reference": {
+          "type": "string"
+        },
+        "message_clause": {
+          "pattern": "^[0-9A-Z]+(\\.[0-9]+)*$",
+          "type": "string"
+        },
+        "ie_clause": {
+          "pattern": "^[0-9A-Z]+(\\.[0-9]+)*$",
+          "type": "string"
+        },
+        "messages": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "doc",
+        "file",
+        "text",
+        "protocol",
+        "module",
+        "reference",
+        "message_clause",
+        "ie_clause",
+        "messages"
+      ],
+      "title": "ASN1Document",
+      "type": "object"
+    },
+    "avp_yaml": {
+      "additionalProperties": false,
+      "description": "The file `content/spec-catalog/generators/avp.yaml`.",
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "documents": {
+          "items": {
+            "$ref": "#/$defs/AVPDocument"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "documents"
+      ],
+      "title": "AVPCatalog",
+      "type": "object"
+    },
+    "AVPCommand": {
+      "additionalProperties": false,
+      "description": "One command, and the clause that defines it.",
+      "properties": {
+        "spec_key": {
+          "pattern": "^[a-z0-9-]+\\.[A-Za-z0-9_.]+$",
+          "type": "string"
+        },
+        "clause": {
+          "pattern": "^[0-9A-Z]+(\\.[0-9]+)*$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "spec_key",
+        "clause"
+      ],
+      "title": "AVPCommand",
+      "type": "object"
+    },
+    "AVPDocument": {
+      "additionalProperties": false,
+      "description": "One document that defines commands as lists of AVPs.",
+      "properties": {
+        "doc": {
+          "pattern": "^TS [0-9]{2}\\.[0-9]{3}$",
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        },
+        "protocol": {
+          "type": "string"
+        },
+        "more": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "vendor_id": {
+          "type": "integer"
+        },
+        "value_types": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "messages": {
+          "items": {
+            "$ref": "#/$defs/AVPCommand"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "doc",
+        "file",
+        "protocol",
+        "vendor_id",
+        "messages"
+      ],
+      "title": "AVPDocument",
+      "type": "object"
+    },
+    "DifferenceKind": {
+      "description": "What differs between the spec and the second source.",
+      "enum": [
+        "added",
+        "removed",
+        "presence",
+        "type",
+        "code"
+      ],
+      "title": "DifferenceKind",
+      "type": "string"
+    },
+    "ExplainedDifferences": {
+      "additionalProperties": false,
+      "description": "One reason, and all the differences that have it.",
+      "properties": {
+        "reason": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "differences": {
+          "items": {
+            "$ref": "#/$defs/SpecDifference"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "reason",
+        "differences"
+      ],
+      "title": "ExplainedDifferences",
+      "type": "object"
+    },
+    "HTTPMethod": {
+      "description": "Method of a service operation.",
+      "enum": [
+        "GET",
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE"
+      ],
+      "title": "HTTPMethod",
+      "type": "string"
+    },
+    "layer3_yaml": {
+      "additionalProperties": false,
+      "description": "The file `content/spec-catalog/generators/layer3.yaml`.",
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "documents": {
+          "items": {
+            "$ref": "#/$defs/Layer3Document"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "documents"
+      ],
+      "title": "Layer3Catalog",
+      "type": "object"
+    },
+    "Layer3Document": {
+      "additionalProperties": false,
+      "description": "One document with the message content tables of layer 3 (TS 24.007).",
+      "properties": {
+        "doc": {
+          "pattern": "^TS [0-9]{2}\\.[0-9]{3}$",
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        },
+        "protocol": {
+          "type": "string"
+        },
+        "messages": {
+          "items": {
+            "$ref": "#/$defs/TableMessage"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "doc",
+        "file",
+        "protocol",
+        "messages"
+      ],
+      "title": "Layer3Document",
+      "type": "object"
+    },
+    "openapi_yaml": {
+      "additionalProperties": false,
+      "description": "The file `content/spec-catalog/generators/openapi.yaml`.\n\nThe names of the operations are in the protocol adapter (C.5.4).",
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "adapter": {
+          "type": "string"
+        },
+        "services": {
+          "items": {
+            "$ref": "#/$defs/OpenAPIService"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "parts": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "notifications": {
+          "items": {
+            "$ref": "#/$defs/OpenAPINotification"
+          },
+          "type": "array"
+        },
+        "problem": {
+          "$ref": "#/$defs/OpenAPIProblem"
+        }
+      },
+      "required": [
+        "schema_version",
+        "adapter",
+        "services",
+        "parts",
+        "notifications",
+        "problem"
+      ],
+      "title": "OpenAPICatalog",
+      "type": "object"
+    },
+    "OpenAPINotification": {
+      "additionalProperties": false,
+      "description": "A request to an address that the other side gave before.\n\n`method` and `path` are those of the operation that gave the address.\n`callback` is the name in the OpenAPI file.",
+      "properties": {
+        "operation": {
+          "pattern": "^[A-Za-z0-9_]+$",
+          "type": "string"
+        },
+        "method": {
+          "$ref": "#/$defs/HTTPMethod"
+        },
+        "path": {
+          "pattern": "^/",
+          "type": "string"
+        },
+        "callback": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "operation",
+        "method",
+        "path",
+        "callback"
+      ],
+      "title": "OpenAPINotification",
+      "type": "object"
+    },
+    "OpenAPIProblem": {
+      "additionalProperties": false,
+      "description": "The type that all responses with an error have.",
+      "properties": {
+        "file": {
+          "type": "string"
+        },
+        "type": {
+          "pattern": "^[A-Za-z0-9_]+$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "file",
+        "type"
+      ],
+      "title": "OpenAPIProblem",
+      "type": "object"
+    },
+    "OpenAPIService": {
+      "additionalProperties": false,
+      "description": "One OpenAPI file, and the network function that has the service.",
+      "properties": {
+        "file": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "producer": {
+          "type": "string"
+        },
+        "depth": {
+          "default": 3,
+          "ge": 0,
+          "le": 3,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "file",
+        "producer"
+      ],
+      "title": "OpenAPIService",
+      "type": "object"
+    },
+    "SpecDifference": {
+      "additionalProperties": false,
+      "description": "One place where a generated entry and the second source differ.\n\n`ie` is the path of IDs from the message to the IE. It is empty for the\nmessage itself. `spec` and `reference` are the two values.",
+      "properties": {
+        "spec_key": {
+          "pattern": "^[a-z0-9-]+\\.[A-Za-z0-9_.]+$",
+          "type": "string"
+        },
+        "ie": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/DifferenceKind"
+        },
+        "spec": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reference": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "spec_key",
+        "ie",
+        "kind"
+      ],
+      "title": "SpecDifference",
+      "type": "object"
+    },
+    "differences_yaml": {
+      "additionalProperties": false,
+      "description": "A file `content/spec-catalog/differences/<generator>.yaml`.",
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "reference": {
+          "type": "string"
+        },
+        "explained": {
+          "items": {
+            "$ref": "#/$defs/ExplainedDifferences"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "reference",
+        "explained"
+      ],
+      "title": "SpecDifferences",
+      "type": "object"
+    },
+    "tlv_yaml": {
+      "additionalProperties": false,
+      "description": "The file `content/spec-catalog/generators/tlv.yaml`.",
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "documents": {
+          "items": {
+            "$ref": "#/$defs/TLVDocument"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "documents"
+      ],
+      "title": "TLVCatalog",
+      "type": "object"
+    },
+    "TLVDocument": {
+      "additionalProperties": false,
+      "description": "One document with a table of all IE types and a table per message.",
+      "properties": {
+        "doc": {
+          "pattern": "^TS [0-9]{2}\\.[0-9]{3}$",
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        },
+        "protocol": {
+          "type": "string"
+        },
+        "type_clause": {
+          "pattern": "^[0-9A-Z]+(\\.[0-9]+)*$",
+          "type": "string"
+        },
+        "aliases": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "messages": {
+          "items": {
+            "$ref": "#/$defs/TLVMessage"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "doc",
+        "file",
+        "protocol",
+        "type_clause",
+        "messages"
+      ],
+      "title": "TLVDocument",
+      "type": "object"
+    },
+    "TLVMessage": {
+      "additionalProperties": false,
+      "description": "One message with a table of IEs that have a type code.",
+      "properties": {
+        "spec_key": {
+          "pattern": "^[a-z0-9-]+\\.[A-Za-z0-9_.]+$",
+          "type": "string"
+        },
+        "clause": {
+          "pattern": "^[0-9A-Z]+(\\.[0-9]+)*$",
+          "type": "string"
+        },
+        "reference": {
+          "pattern": "^\\w+\\.\\w+$",
+          "type": "string"
+        },
+        "aliases": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "spec_key",
+        "clause",
+        "reference"
+      ],
+      "title": "TLVMessage",
+      "type": "object"
+    },
+    "TableMessage": {
+      "additionalProperties": false,
+      "description": "One message, and the clause that has its table of IEs.",
+      "properties": {
+        "spec_key": {
+          "pattern": "^[a-z0-9-]+\\.[A-Za-z0-9_.]+$",
+          "type": "string"
+        },
+        "clause": {
+          "pattern": "^[0-9A-Z]+(\\.[0-9]+)*$",
+          "type": "string"
+        },
+        "reference": {
+          "pattern": "^\\w+\\.\\w+$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "spec_key",
+        "clause",
+        "reference"
+      ],
+      "title": "TableMessage",
+      "type": "object"
+    }
+  }
+}

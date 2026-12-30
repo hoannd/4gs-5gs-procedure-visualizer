@@ -3,6 +3,7 @@
 import re
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
+from functools import cache
 from typing import Final
 
 from psim_core.decoding.message_ends import (
@@ -204,13 +205,20 @@ def join_first_values(values: FieldValues, fields: Sequence[str]) -> str | None:
 
 
 def _cut_value(value: str, pattern: str | None) -> str | None:
-    if _BYTES.fullmatch(value):
+    # S4 calls this for each value of a JSON body and each pattern, so the
+    # third character is looked at first.
+    if value[2:3] == ":" and _BYTES.fullmatch(value):
         # The dissector writes bytes with colons in one output only.
         value = value.replace(":", "")
     if pattern is None:
         return value
-    match = re.search(pattern, value)
+    match = _compile_pattern(pattern).search(value)
     return match[1] if match else None
+
+
+@cache
+def _compile_pattern(pattern: str) -> re.Pattern[str]:
+    return re.compile(pattern)
 
 
 def _name_cause(source: CauseSource, field: str, value: str) -> str:

@@ -1,0 +1,107 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: diameter.s6a.UpdateLocationRequest
+protocol: diameter
+name: Update-Location-Request (ULR)
+release: Rel-19
+direction:
+source: {doc: TS 29.272, version: 19.6.0, clause: 7.2.3, kind: ie_table, file: docs/29272-j60.docx}
+ies:
+  - {id: Session-Id, name: Session-Id, presence: M, type: UTF8String, attrs: {avp_code: 263}}
+  - {id: DRMP, name: DRMP, presence: O, type: Enumerated, attrs: {avp_code: 301}}
+  - {id: Vendor-Specific-Application-Id, name: Vendor-Specific-Application-Id, presence: O, type: Grouped, attrs: {avp_code: 260}}
+  - {id: Auth-Session-State, name: Auth-Session-State, presence: M, type: Enumerated, attrs: {avp_code: 277}}
+  - {id: Origin-Host, name: Origin-Host, presence: M, type: DiameterIdentity, attrs: {avp_code: 264}}
+  - {id: Origin-Realm, name: Origin-Realm, presence: M, type: DiameterIdentity, attrs: {avp_code: 296}}
+  - {id: Destination-Host, name: Destination-Host, presence: O, type: DiameterIdentity, attrs: {avp_code: 293}}
+  - {id: Destination-Realm, name: Destination-Realm, presence: M, type: DiameterIdentity, attrs: {avp_code: 283}}
+  - {id: User-Name, name: User-Name, presence: M, type: UTF8String, attrs: {avp_code: 1}}
+  - {id: OC-Supported-Features, name: OC-Supported-Features, presence: O, type: Grouped, attrs: {avp_code: 621}}
+  - {id: Supported-Features, name: Supported-Features, presence: O, type: Grouped, attrs: {avp_code: 628, vendor_id: 10415, repeat: '*'}}
+  - id: Terminal-Information
+    name: Terminal-Information
+    presence: O
+    type: Grouped
+    ref: 7.3.3
+    attrs: {avp_code: 1401, vendor_id: 10415}
+    children:
+      - {id: IMEI, name: IMEI, presence: O, type: UTF8String, ref: 7.3.4, attrs: {avp_code: 1402, vendor_id: 10415}}
+      - {id: 3GPP2-MEID, name: 3GPP2-MEID, presence: O, type: OctetString, ref: 7.3.6, attrs: {avp_code: 1471, vendor_id: 10415}}
+      - {id: Software-Version, name: Software-Version, presence: O, type: UTF8String, ref: 7.3.5, attrs: {avp_code: 1403, vendor_id: 10415}}
+  - {id: RAT-Type, name: RAT-Type, presence: M, type: Enumerated, attrs: {avp_code: 1032, vendor_id: 10415}}
+  - {id: ULR-Flags, name: ULR-Flags, presence: M, type: Unsigned32, ref: 7.3.7, attrs: {avp_code: 1405, vendor_id: 10415}}
+  - {id: UE-SRVCC-Capability, name: UE-SRVCC-Capability, presence: O, type: Enumerated, ref: 7.3.130, attrs: {avp_code: 1615, vendor_id: 10415}}
+  - {id: Visited-PLMN-Id, name: Visited-PLMN-Id, presence: M, type: OctetString, ref: 7.3.9, attrs: {avp_code: 1407, vendor_id: 10415}}
+  - {id: SGSN-Number, name: SGSN-Number, presence: O, type: OctetString, ref: 7.3.102, attrs: {avp_code: 1489, vendor_id: 10415}}
+  - {id: Homogeneous-Support-of-IMS-Voice-Over-PS-Sessions, name: Homogeneous-Support-of-IMS-Voice-Over-PS-Sessions, presence: O, type: Enumerated, ref: 7.3.107, attrs: {avp_code: 1493, vendor_id: 10415}}
+  - {id: GMLC-Address, name: GMLC-Address, presence: O, type: Address, attrs: {avp_code: 2405, vendor_id: 10415}}
+  - id: Active-APN
+    name: Active-APN
+    presence: O
+    type: Grouped
+    ref: 7.3.127
+    attrs: {avp_code: 1612, vendor_id: 10415, repeat: '*'}
+    children:
+      - {id: Context-Identifier, name: Context-Identifier, presence: M, type: Unsigned32, ref: 7.3.27, attrs: {avp_code: 1423, vendor_id: 10415}}
+      - {id: Service-Selection, name: Service-Selection, presence: O, type: UTF8String, attrs: {avp_code: 493}}
+      - id: MIP6-Agent-Info
+        name: MIP6-Agent-Info
+        presence: O
+        type: Grouped
+        attrs: {avp_code: 486}
+        children:
+          - {id: MIP-Home-Agent-Address, name: MIP-Home-Agent-Address, presence: O, type: Address, attrs: {avp_code: 334, repeat: '*2'}}
+          - {id: MIP-Home-Agent-Host, name: MIP-Home-Agent-Host, presence: O, type: Grouped, attrs: {avp_code: 348}}
+          - {id: MIP6-Home-Link-Prefix, name: MIP6-Home-Link-Prefix, presence: O, type: OctetString, attrs: {avp_code: 125}}
+      - {id: Visited-Network-Identifier, name: Visited-Network-Identifier, presence: O, type: OctetString, attrs: {avp_code: 600, vendor_id: 10415}}
+      - id: Specific-APN-Info
+        name: Specific-APN-Info
+        presence: O
+        type: Grouped
+        ref: 7.3.82
+        attrs: {avp_code: 1472, vendor_id: 10415, repeat: '*'}
+        children:
+          - {id: Service-Selection, name: Service-Selection, presence: M, type: UTF8String, attrs: {avp_code: 493}}
+          - id: MIP6-Agent-Info
+            name: MIP6-Agent-Info
+            presence: M
+            type: Grouped
+            attrs: {avp_code: 486}
+            children:
+              - {id: MIP-Home-Agent-Address, name: MIP-Home-Agent-Address, presence: O, type: Address, attrs: {avp_code: 334, repeat: '*2'}}
+              - {id: MIP-Home-Agent-Host, name: MIP-Home-Agent-Host, presence: O, type: Grouped, attrs: {avp_code: 348}}
+              - {id: MIP6-Home-Link-Prefix, name: MIP6-Home-Link-Prefix, presence: O, type: OctetString, attrs: {avp_code: 125}}
+          - {id: Visited-Network-Identifier, name: Visited-Network-Identifier, presence: O, type: OctetString, attrs: {avp_code: 600, vendor_id: 10415}}
+  - id: Equivalent-PLMN-List
+    name: Equivalent-PLMN-List
+    presence: O
+    type: Grouped
+    ref: 7.3.151
+    attrs: {avp_code: 1637, vendor_id: 10415}
+    children:
+      - {id: Visited-PLMN-Id, name: Visited-PLMN-Id, presence: M, type: OctetString, ref: 7.3.9, attrs: {avp_code: 1407, vendor_id: 10415, repeat: 1*}}
+  - {id: MME-Number-for-MT-SMS, name: MME-Number-for-MT-SMS, presence: O, type: OctetString, ref: 7.3.159, attrs: {avp_code: 1645, vendor_id: 10415}}
+  - {id: SMS-Register-Request, name: SMS-Register-Request, presence: O, type: Enumerated, ref: 7.3.162, attrs: {avp_code: 1648, vendor_id: 10415}}
+  - {id: SGs-MME-Identity, name: SGs-MME-Identity, presence: O, type: UTF8String, ref: 7.3.175, attrs: {avp_code: 1664, vendor_id: 10415}}
+  - {id: Coupled-Node-Diameter-ID, name: Coupled-Node-Diameter-ID, presence: O, type: DiameterIdentity, ref: 7.3.177, attrs: {avp_code: 1666, vendor_id: 10415}}
+  - id: Adjacent-PLMNs
+    name: Adjacent-PLMNs
+    presence: O
+    type: Grouped
+    ref: 7.3.186
+    attrs: {avp_code: 1672, vendor_id: 10415}
+    children:
+      - {id: Visited-PLMN-Id, name: Visited-PLMN-Id, presence: M, type: OctetString, ref: 7.3.9, attrs: {avp_code: 1407, vendor_id: 10415, repeat: 1*}}
+  - id: Supported-Services
+    name: Supported-Services
+    presence: O
+    type: Grouped
+    attrs: {avp_code: 3143, vendor_id: 10415}
+    children:
+      - {id: Supported-Monitoring-Events, name: Supported-Monitoring-Events, presence: O}
+  - {id: SF-ULR-Timestamp, name: SF-ULR-Timestamp, presence: O, type: Time, ref: 7.3.254, attrs: {avp_code: 1729, vendor_id: 10415}}
+  - {id: SF-Provisional-Indication, name: SF-Provisional-Indication, presence: O, type: Enumerated, ref: 7.3.255, attrs: {avp_code: 1730, vendor_id: 10415}}
+  - {id: Proxy-Info, name: Proxy-Info, presence: O, type: Grouped, attrs: {avp_code: 284, repeat: '*'}}
+  - {id: Route-Record, name: Route-Record, presence: O, type: DiameterIdentity, attrs: {avp_code: 282, repeat: '*'}}
+generated: {tool_rev: avp-tables-1, at: '2026-12-29T00:00:00Z', reviewed: false}

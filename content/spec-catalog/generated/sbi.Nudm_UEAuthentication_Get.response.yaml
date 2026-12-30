@@ -1,0 +1,58 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: sbi.Nudm_UEAuthentication_Get.response
+protocol: sbi
+name: Nudm_UEAuthentication_Get Response
+release: Rel-19
+direction: UDM to NF Service Consumer
+source: {doc: TS 29.503, version: 19.7.0, clause: null, kind: openapi, file: openapi/TS29503_Nudm_UEAU.yaml}
+ies:
+  - {id: authType, name: authType, presence: M, type: AuthType, attrs: {json_type: string}}
+  - {id: supportedFeatures, name: supportedFeatures, presence: O, type: SupportedFeatures, attrs: {json_type: string}}
+  - id: authenticationVector
+    name: authenticationVector
+    presence: O
+    type: AuthenticationVector
+    attrs: {json_type: object}
+    children:
+      - id: AvEapAkaPrime
+        name: AvEapAkaPrime
+        presence: C
+        type: AvEapAkaPrime
+        condition: one form, by oneOf
+        attrs: {branch: oneOf}
+        children:
+          - {id: avType, name: avType, presence: M, type: AvType, attrs: {json_type: string}}
+          - {id: rand, name: rand, presence: M, type: Rand, attrs: {json_type: string}}
+          - {id: xres, name: xres, presence: M, type: Xres, attrs: {json_type: string}}
+          - {id: autn, name: autn, presence: M, type: Autn, attrs: {json_type: string}}
+          - {id: ckPrime, name: ckPrime, presence: M, type: CkPrime, attrs: {json_type: string}}
+          - {id: ikPrime, name: ikPrime, presence: M, type: IkPrime, attrs: {json_type: string}}
+      - id: Av5GHeAka
+        name: Av5GHeAka
+        presence: C
+        type: Av5GHeAka
+        condition: one form, by oneOf
+        attrs: {branch: oneOf}
+        children:
+          - {id: avType, name: avType, presence: M, type: AvType, attrs: {json_type: string}}
+          - {id: rand, name: rand, presence: M, type: Rand, attrs: {json_type: string}}
+          - {id: xresStar, name: xresStar, presence: M, type: XresStar, attrs: {json_type: string}}
+          - {id: autn, name: autn, presence: M, type: Autn, attrs: {json_type: string}}
+          - {id: kausf, name: kausf, presence: M, type: Kausf, attrs: {json_type: string}}
+  - {id: supi, name: supi, presence: O, type: Supi, attrs: {json_type: string}}
+  - {id: akmaInd, name: akmaInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+  - {id: authAaa, name: authAaa, presence: O, type: boolean, attrs: {json_type: boolean}}
+  - {id: routingId, name: routingId, presence: O, type: string, attrs: {json_type: string}}
+  - id: pvsInfo
+    name: pvsInfo
+    presence: O
+    type: array(ServerAddressingInfo)
+    attrs: {json_type: array}
+    children:
+      - {id: ipv4Addresses, name: ipv4Addresses, presence: C, type: array(Ipv4Addr), condition: required in one form, attrs: {json_type: array}}
+      - {id: ipv6Addresses, name: ipv6Addresses, presence: C, type: array(Ipv6Addr), condition: required in one form, attrs: {json_type: array}}
+      - {id: fqdnList, name: fqdnList, presence: C, type: array(Fqdn), condition: required in one form, attrs: {json_type: array}}
+  - {id: mskInd, name: mskInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+generated: {tool_rev: openapi-1, at: '2026-12-29T00:00:00Z', reviewed: false}

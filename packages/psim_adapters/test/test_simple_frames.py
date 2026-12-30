@@ -8,8 +8,10 @@ from psim_adapters.wireshark.simple_frames import (
 )
 from psim_core.decoding.raw_pdu import FieldRequest
 from psim_core.model.dissection_rules import DissectionRules
+from psim_core.model.frame_lists import FrameLists
 from psim_core.test.dissection_samples import RULES
 
+NO_LISTS = FrameLists(schema_version=1)
 REQUEST = FieldRequest(
     carrier=("ip.src",),
     by_protocol={"link": ("link.type", "shared.id"), "inner": ("inner.main",)},
@@ -25,7 +27,7 @@ PLAIN = {
 
 
 def test_given_request_when_listed_then_fields_of_rules_too() -> None:
-    fields = list_fields(RULES, REQUEST)
+    fields = list_fields(RULES, REQUEST, NO_LISTS)
 
     assert len(set(fields)) == len(fields)
     assert {"frame.number", "ip.src", "shared.id", "inner.header"} <= set(
@@ -34,7 +36,7 @@ def test_given_request_when_listed_then_fields_of_rules_too() -> None:
 
 
 def test_given_one_pdu_in_each_layer_when_read_then_nested() -> None:
-    pdus = read_simple_frame(PLAIN, RULES, REQUEST)
+    pdus = read_simple_frame(PLAIN, RULES, REQUEST, NO_LISTS)
 
     assert pdus is not None
     outer, inner = pdus
@@ -45,6 +47,18 @@ def test_given_one_pdu_in_each_layer_when_read_then_nested() -> None:
     assert inner.carrier == {"ip.src": ("192.0.2.1",)}
 
 
+def test_given_ciphered_layer_when_read_then_no_field_of_the_guess() -> None:
+    row = PLAIN | {"inner.header": ("2", "0"), "inner.main": ("5", "6")}
+
+    pdus = read_simple_frame(row, RULES, REQUEST, NO_LISTS)
+
+    assert pdus is not None
+    assert [(p.is_ciphered, p.fields) for p in pdus] == [
+        (False, {"link.type": ("1",)}),
+        (True, {}),
+    ]
+
+
 @pytest.mark.parametrize(
     "changes",
     [
@@ -52,7 +66,16 @@ def test_given_one_pdu_in_each_layer_when_read_then_nested() -> None:
         pytest.param(
             {"inner.main": ("5",), "inner.session": ("7",)}, id="session"
         ),
-        pytest.param({"inner.header": ("2", "0")}, id="ciphered"),
+        pytest.param(
+            {"inner.header": ("0", "2")}, id="ciphered_after_plain_header"
+        ),
+        pytest.param(
+            {
+                "inner.header": ("2", "2"),
+                "frame.protocols": ("eth:ip:link:inner:inner",),
+            },
+            id="two_ciphered",
+        ),
         pytest.param({"shared.id": ("1",)}, id="field_of_either_pdu"),
         pytest.param({"_ws.malformed": ("",)}, id="malformed"),
         pytest.param(
@@ -72,7 +95,7 @@ def test_given_one_pdu_in_each_layer_when_read_then_nested() -> None:
 def test_given_unclear_frame_when_read_then_tree_is_needed(
     changes: dict[str, tuple[str, ...]],
 ) -> None:
-    assert read_simple_frame(PLAIN | changes, RULES, REQUEST) is None
+    assert read_simple_frame(PLAIN | changes, RULES, REQUEST, NO_LISTS) is None
 
 
 @pytest.mark.parametrize(
@@ -81,7 +104,7 @@ def test_given_unclear_frame_when_read_then_tree_is_needed(
 def test_given_no_pdu_when_read_then_empty(layers: str) -> None:
     row = {"frame.number": ("7",), "frame.protocols": (layers,)}
 
-    assert read_simple_frame(row, RULES, REQUEST) == ()
+    assert read_simple_frame(row, RULES, REQUEST, NO_LISTS) == ()
 
 
 @pytest.mark.parametrize(("count", "is_simple"), [(2, True), (3, False)])
@@ -97,4 +120,6 @@ def test_given_dissector_that_repeats_layer_when_read_then_one_pdu(
         "link.type": ("1",),
     }
 
-    assert (read_simple_frame(row, rules, REQUEST) is not None) is is_simple
+    assert (
+        read_simple_frame(row, rules, REQUEST, NO_LISTS) is not None
+    ) is is_simple

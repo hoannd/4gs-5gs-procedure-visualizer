@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 from psim_core.model.content_files import InterfaceRule
 from psim_core.model.dissection_rules import DissectionRules
+from psim_core.model.frame_lists import FrameLists
 from psim_core.model.protocol_adapter import AdapterTransport, ProtocolAdapter
 
 
@@ -14,6 +15,8 @@ class DecodingRules:
 
     adapter_rev: str
     dissection: DissectionRules
+    # These have no effect on the result, so `adapter_rev` does not cover them.
+    frame_lists: FrameLists
     adapters: tuple[ProtocolAdapter, ...]
     # The first rule that fits two nodes counts.
     interfaces: tuple[InterfaceRule, ...]

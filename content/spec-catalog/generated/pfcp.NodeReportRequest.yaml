@@ -1,0 +1,96 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: pfcp.NodeReportRequest
+protocol: pfcp
+name: PFCP Node Report Request
+release: Rel-19
+direction:
+source: {doc: TS 29.244, version: 19.6.0, clause: 7.4.5.1, kind: ie_table, file: docs/29244-j60.docx}
+ies:
+  - {id: Node-ID, name: Node ID, presence: M, type: Node ID, ref: 8.2.38, attrs: {ie_type: 60}}
+  - {id: Node-Report-Type, name: Node Report Type, presence: M, type: Node Report Type, ref: 8.2.69, attrs: {ie_type: 101}}
+  - {id: Vendor-Specific-Node-Report-Type, name: Vendor-Specific Node Report Type, presence: C, type: Vendor-Specific Node Report Type, ref: 8.2.217, condition: Table 7.4.5.1.1-1, attrs: {ie_type: 320}}
+  - id: User-Plane-Path-Failure-Report
+    name: User Plane Path Failure Report
+    presence: C
+    type: User Plane Path Failure Report
+    ref: 7.4.5.1.2
+    condition: Table 7.4.5.1.1-1
+    attrs: {ie_type: 102}
+    children:
+      - {id: Remote-GTP-U-Peer, name: Remote GTP-U Peer, presence: M, type: Remote GTP-U Peer, ref: 8.2.70, attrs: {ie_type: 103}}
+  - id: User-Plane-Path-Recovery-Report
+    name: User Plane Path Recovery Report
+    presence: C
+    type: User Plane Path Recovery Report
+    ref: 7.4.5.1.3
+    condition: Table 7.4.5.1.1-1
+    attrs: {ie_type: 187}
+    children:
+      - {id: Remote-GTP-U-Peer, name: Remote GTP-U Peer, presence: M, type: Remote GTP-U Peer, ref: 8.2.70, attrs: {ie_type: 103}}
+  - id: Clock-Drift-Report
+    name: Clock Drift Report
+    presence: C
+    type: Clock Drift Report
+    ref: 7.4.5.1.4
+    condition: Table 7.4.5.1.1-1
+    attrs: {ie_type: 205}
+    children:
+      - {id: Time-Domain-Number, name: Time Domain Number, presence: M, type: Time Domain Number, ref: 8.2.146, attrs: {ie_type: 206}}
+      - {id: Time-Offset-Measurement, name: Time Offset Measurement, presence: O, type: Time Offset Measurement, ref: 8.2.149, attrs: {ie_type: 209}}
+      - {id: Cumulative-rateRatio-Measurement, name: Cumulative rateRatio Measurement, presence: O, type: Cumulative rateRatio Measurement, ref: 8.2.150, attrs: {ie_type: 210}}
+      - {id: Time-Stamp, name: Time Stamp, presence: O, type: Time Stamp, ref: 8.2.114, attrs: {ie_type: 156}}
+      - {id: Network-Instance, name: Network Instance, presence: C, type: Network Instance, ref: 8.2.4, condition: Table 7.4.5.1.4-1, attrs: {ie_type: 22}}
+      - {id: APN-DNN, name: APN/DNN, presence: C, type: APN/DNN, ref: 8.2.117, condition: Table 7.4.5.1.4-1, attrs: {ie_type: 159}}
+      - {id: S-NSSAI, name: S-NSSAI, presence: C, type: S-NSSAI, ref: 8.2.176, condition: Table 7.4.5.1.4-1, attrs: {ie_type: 257}}
+  - id: GTP-U-Path-QoS-Report
+    name: GTP-U Path QoS Report
+    presence: C
+    type: GTP-U Path QoS Report
+    ref: 7.4.5.1.5
+    condition: Table 7.4.5.1.1-1
+    attrs: {ie_type: 239}
+    children:
+      - {id: Remote-GTP-U-Peer, name: Remote GTP-U Peer, presence: M, type: Remote GTP-U Peer, ref: 8.2.70, attrs: {ie_type: 103}}
+      - {id: GTP-U-Path-Interface-Type, name: GTP-U Path Interface Type, presence: C, type: GTP-U Path Interface Type, ref: 8.2.166, condition: Table 7.4.5.1.5-1, attrs: {ie_type: 241}}
+      - {id: QoS-Report-Trigger, name: QoS Report Trigger, presence: M, type: QoS Report Trigger, ref: 8.2.165, attrs: {ie_type: 237}}
+      - {id: Time-Stamp, name: Time Stamp, presence: M, type: Time Stamp, ref: 8.2.114, attrs: {ie_type: 156}}
+      - {id: Start-Time, name: Start Time, presence: C, type: Start Time, ref: 8.2.52, condition: Table 7.4.5.1.5-1, attrs: {ie_type: 75}}
+      - id: QoS-Information
+        name: QoS Information
+        presence: M
+        type: QoS Information
+        ref: 7.4.5.1.6
+        attrs: {ie_type: 240}
+        children:
+          - {id: Average-Packet-Delay, name: Average Packet Delay, presence: M, type: Average Packet Delay, ref: 8.2.162, attrs: {ie_type: 234}}
+          - {id: Minimum-Packet-Delay, name: Minimum Packet Delay, presence: C, type: Minimum Packet Delay, ref: 8.2.163, condition: Table 7.4.5.1.6-1, attrs: {ie_type: 235}}
+          - {id: Maximum-Packet-Delay, name: Maximum Packet Delay, presence: C, type: Maximum Packet Delay, ref: 8.2.164, condition: Table 7.4.5.1.6-1, attrs: {ie_type: 236}}
+          - {id: DSCP, name: DSCP, presence: C, type: Transport Level Marking, ref: 8.2.12, condition: Table 7.4.5.1.6-1, attrs: {ie_type: 30}}
+  - id: Peer-UP-Restart-Report
+    name: Peer UP Restart Report
+    presence: C
+    type: Peer UP Restart Report
+    ref: 7.4.5.1.7
+    condition: Table 7.4.5.1.1-1
+    attrs: {ie_type: 315}
+    children:
+      - {id: Remote-GTP-U-Peer, name: Remote GTP-U Peer, presence: M, type: Remote GTP-U Peer, ref: 8.2.70, attrs: {ie_type: 103}}
+  - id: N6-Delay-Measurement-Report
+    name: N6 Delay Measurement Report
+    presence: C
+    type: N6 Delay Measurement Report
+    ref: 7.4.5.1.8
+    condition: Table 7.4.5.1.1-1
+    attrs: {ie_type: 356}
+    children:
+      - {id: Measurement-Endpoint-Address, name: Measurement Endpoint Address, presence: M, type: Measurement Endpoint Address, ref: 8.2.248, attrs: {ie_type: 358}}
+      - {id: Network-Instance, name: Network Instance, presence: M, type: Network Instance, ref: 8.2.4, attrs: {ie_type: 22}}
+      - {id: Measurement-Reporting-Type, name: Measurement Reporting Type, presence: M, type: Measurement Reporting Type, ref: 8.2.262, attrs: {ie_type: 375}}
+      - {id: Time-Stamp, name: Time Stamp, presence: M, type: Time Stamp, ref: 8.2.114, attrs: {ie_type: 156}}
+      - {id: Start-Time, name: Start Time, presence: C, type: Start Time, ref: 8.2.52, condition: Table 7.4.5.1.8-1, attrs: {ie_type: 75}}
+      - {id: N6-Delay-Measurement-Information, name: N6 Delay Measurement Information, presence: C, type: N6 Delay Measurement Information, ref: 8.2.247, condition: Table 7.4.5.1.8-1, attrs: {ie_type: 357}}
+      - {id: N6-Delay-Measurement-Failure-Information, name: N6 Delay Measurement Failure Information, presence: C, type: N6 Delay Measurement Failure Information, ref: 8.2.263, condition: Table 7.4.5.1.8-1, attrs: {ie_type: 376}}
+      - {id: Measurement-EndPoint-Port-Number, name: Measurement EndPoint Port Number, presence: O, type: Measurement EndPoint Port Number, ref: 8.2.265, attrs: {ie_type: 379}}
+generated: {tool_rev: tlv-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

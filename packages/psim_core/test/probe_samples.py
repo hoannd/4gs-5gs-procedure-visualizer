@@ -4,6 +4,7 @@ from psim_core.decoding.ports.for_decoding_probe_frames import (
     Endpoint,
     ProbeFrame,
 )
+from psim_core.model.node_type_rules import NodeTypeRules
 from psim_core.model.probe_rules import ProbeRules
 from psim_core.model.trace_reports import Transport
 
@@ -12,6 +13,7 @@ RULES = ProbeRules.from_document(
         "schema_version": 1,
         "user_plane": {"name": "drop-user", "drop": "user"},
         "preferences": {},
+        "decipher_preferences": {"nas.read_null": "TRUE"},
         "signalling": [
             {"name": "radio", "count_field": "radio.code"},
             {"name": "web", "count_field": "web.type"},
@@ -25,6 +27,12 @@ RULES = ProbeRules.from_document(
                 "ciphered_headers": ["2", "4"],
                 "message_type_field": "nas.type",
                 "security_mode_command": "0x5d",
+                "key_set_field": "nas.key_set",
+                "request_key_set_fields": ["nas.key_set"],
+                "temporary_id_fields": [
+                    ["radio.group", "radio.tmsi"],
+                    ["nas.group", "nas.tmsi"],
+                ],
                 "ciphering_field": "nas.enc",
                 "ciphering_prefix": "NEA",
                 "null_ciphering": "0",
@@ -40,6 +48,67 @@ RULES = ProbeRules.from_document(
             "client_hello": "1",
             "server_name_field": "secure.name",
         },
+    }
+)
+
+
+def _hint(text: str, *types: str) -> dict[str, object]:
+    return {"types": list(types), "reason": {"vi": text, "en": text}}
+
+
+NODE_RULES = NodeTypeRules.from_document(
+    {
+        "schema_version": 1,
+        "connections": [
+            {
+                "field": "radio.code",
+                "client": _hint("opens", "mast"),
+                "server": _hint("accepts", "core"),
+                "either": _hint("one end", "mast", "core"),
+            }
+        ],
+        "messages": [
+            {
+                "when": {"web.path": "/shop-.*"},
+                "receiver": _hint("gets shop", "shop"),
+            },
+            {
+                "when": {"web.path": "/bank-.*"},
+                "receiver": _hint("gets bank", "bank"),
+            },
+            {
+                "when": {"ask.app": "7", "ask.code": "1|2"},
+                "sender": _hint("asks", "core"),
+                "receiver": _hint("is asked", "store"),
+            },
+        ],
+        "chains": [
+            {
+                "when": {"tunnel.type": "32"},
+                "first": _hint("starts", "core"),
+                "middle": _hint("sends on", "gate"),
+                "last": _hint("ends", "exit"),
+            }
+        ],
+        "sessions": [
+            {
+                "when": {"plane.type": "50"},
+                "receiver_by_sender": {
+                    "gate": _hint("of gate", "gate"),
+                    "shop": _hint("of shop", "worker"),
+                },
+                "lone": {
+                    "present": "radio.code",
+                    "absent": "tunnel.type",
+                    "sender": _hint("lone sender", "shop"),
+                    "receiver": _hint("lone receiver", "worker"),
+                },
+                "unknown": {
+                    "sender": _hint("a sender", "shop", "gate"),
+                    "receiver": _hint("a receiver", "worker", "gate"),
+                },
+            }
+        ],
     }
 )
 NODE = Endpoint("192.0.2.1", 40000)

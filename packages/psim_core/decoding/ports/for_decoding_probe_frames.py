@@ -1,6 +1,6 @@
 """Port to the program that reads the fields of the stage Probe."""
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import NamedTuple, Protocol
@@ -37,15 +37,25 @@ class ProbeFrame:
     has_payload: bool
     # Whether a dissector knows the protocol of the payload.
     is_decoded: bool
-    # Values of the fields of the rules. A field without a value is absent.
+    # Values of the wanted fields. A field without a value is absent.
     fields: Mapping[str, tuple[str, ...]]
+    # The same values by signalling message, when the frame has NAS messages
+    # and names more than one UE. Otherwise there is nothing to divide.
+    messages: tuple[Mapping[str, tuple[str, ...]], ...] = ()
 
 
 class ForDecodingProbeFrames(Protocol):
     """Read the merged trace once for the stage S2."""
 
-    def decode(self, trace: Path, rules: ProbeRules) -> Iterable[ProbeFrame]:
+    def decode(
+        self, trace: Path, rules: ProbeRules, more_fields: Sequence[str] = ()
+    ) -> Iterable[ProbeFrame]:
         """Return the frames that have a port number, in their order.
+
+        Args:
+            trace: The merged trace.
+            rules: The Probe rules, with the fields that a frame gets.
+            more_fields: Other fields that a frame gets.
 
         Raises:
             ToolError: The decoder failed, or it does not know a field.

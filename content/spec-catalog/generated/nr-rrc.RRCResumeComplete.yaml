@@ -1,0 +1,47 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: nr-rrc.RRCResumeComplete
+protocol: nr-rrc
+name: RRCResumeComplete
+release: Rel-19
+direction: UE to Network
+source: {doc: TS 38.331, version: 19.5.0, clause: 6.2.2, kind: asn1, file: asn1/38331-j50.asn}
+ies:
+  - {id: rrc-TransactionIdentifier, name: rrc-TransactionIdentifier, presence: M, type: RRC-TransactionIdentifier, ref: 6.3.4}
+  - id: criticalExtensions
+    name: criticalExtensions
+    presence: M
+    type: CHOICE
+    children:
+      - id: rrcResumeComplete
+        name: rrcResumeComplete
+        presence: C
+        type: RRCResumeComplete-IEs
+        condition: CHOICE in criticalExtensions
+        children:
+          - {id: dedicatedNAS-Message, name: dedicatedNAS-Message, presence: O, type: DedicatedNAS-Message, ref: 6.3.2}
+          - {id: selectedPLMN-Identity, name: selectedPLMN-Identity, presence: O, type: INTEGER}
+          - id: uplinkTxDirectCurrentList
+            name: uplinkTxDirectCurrentList
+            presence: O
+            type: UplinkTxDirectCurrentList
+            ref: 6.3.2
+            children:
+              - {id: UplinkTxDirectCurrentCell, name: UplinkTxDirectCurrentCell, presence: M, type: UplinkTxDirectCurrentCell}
+          - {id: lateNonCriticalExtension, name: lateNonCriticalExtension, presence: O, type: OCTET STRING}
+          - id: nonCriticalExtension
+            name: nonCriticalExtension
+            presence: O
+            type: RRCResumeComplete-v1610-IEs
+            children:
+              - {id: idleMeasAvailable-r16, name: idleMeasAvailable-r16, presence: O, type: ENUMERATED}
+              - {id: measResultIdleEUTRA-r16, name: measResultIdleEUTRA-r16, presence: O, type: MeasResultIdleEUTRA-r16}
+              - {id: measResultIdleNR-r16, name: measResultIdleNR-r16, presence: O, type: MeasResultIdleNR-r16}
+              - {id: scg-Response-r16, name: scg-Response-r16, presence: O, type: CHOICE}
+              - {id: ue-MeasurementsAvailable-r16, name: ue-MeasurementsAvailable-r16, presence: O, type: UE-MeasurementsAvailable-r16}
+              - {id: mobilityHistoryAvail-r16, name: mobilityHistoryAvail-r16, presence: O, type: ENUMERATED}
+              - {id: mobilityState-r16, name: mobilityState-r16, presence: O, type: ENUMERATED}
+              - {id: needForGapsInfoNR-r16, name: needForGapsInfoNR-r16, presence: O, type: NeedForGapsInfoNR-r16}
+              - {id: nonCriticalExtension, name: nonCriticalExtension, presence: O, type: RRCResumeComplete-v1640-IEs}
+generated: {tool_rev: asn1-1 pycrate-0.8.1, at: '2026-12-29T00:00:00Z', reviewed: false}

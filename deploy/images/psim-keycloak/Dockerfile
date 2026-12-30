@@ -11,4 +11,5 @@ ENV KC_DB=postgres \
     KC_HTTP_RELATIVE_PATH=/auth
 RUN /opt/keycloak/bin/kc.sh build
 COPY --chmod=0555 start_keycloak.sh check_keycloak.sh /opt/psim/
+COPY --chmod=0444 psim-realm.json /opt/psim/
 ENTRYPOINT ["/opt/psim/start_keycloak.sh"]

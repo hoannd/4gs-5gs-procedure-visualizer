@@ -22,6 +22,7 @@ dev = [
     "mypy==2.5.0",
     "pip-audit==2.10.1",
     "pre-commit==4.7.0",
+    "pycrate==0.8.1",
     "pytest==9.2.0",
     "ruamel-yaml==0.19.1",
     "ruff==0.17.8",
@@ -47,7 +48,7 @@ psim-worker = { workspace = true }
 [tool.ruff]
 target-version = "py314"
 line-length = 80 # PY-FMT-02
-src = ["packages", "apps/api", "apps/worker", "tools/ci", "tools/deploy", "tools/doctor", "tools/evidence", "tools/field-check", "tools/large-trace", "tools/naming", "tools/plan", "tools/schemas", "tools/spec-check", "tools/web"]
+src = ["packages", "apps/api", "apps/worker", "tools/ci", "tools/deploy", "tools/doctor", "tools/evidence", "tools/field-check", "tools/large-trace", "tools/naming", "tools/plan", "tools/schemas", "tools/spec-catalog", "tools/spec-check", "tools/web"]
 extend-exclude = ["*.md", "*_gen.py", "tools/nas-decipher"]
 force-exclude = true
 
@@ -99,6 +100,10 @@ ignore = [
     "S101",    # pytest uses assert.
 ]
 
+# pycrate gives the parts of a type only in attributes with an underscore.
+"tools/spec-catalog/asn1_*.py" = ["SLF001"]
+"tools/spec-catalog/*_reference.py" = ["SLF001"]
+
 # Alembic writes the first version of these files.
 "packages/psim_adapters/postgres/migrations/versions/*" = [
     "E501",
@@ -112,9 +117,9 @@ convention = "google"
 [tool.mypy] # PY-TOL-02
 strict = true
 python_version = "3.14"
-mypy_path = ["packages", "apps/api", "apps/worker", "tools/ci", "tools/deploy", "tools/doctor", "tools/evidence", "tools/field-check", "tools/large-trace", "tools/naming", "tools/plan", "tools/schemas", "tools/spec-check", "tools/web"]
+mypy_path = ["packages", "apps/api", "apps/worker", "tools/ci", "tools/deploy", "tools/doctor", "tools/evidence", "tools/field-check", "tools/large-trace", "tools/naming", "tools/plan", "tools/schemas", "tools/spec-catalog", "tools/spec-check", "tools/web"]
 explicit_package_bases = true
-files = ["packages", "apps/api", "apps/worker", "tools/ci", "tools/deploy", "tools/doctor", "tools/evidence", "tools/field-check", "tools/large-trace", "tools/naming", "tools/plan", "tools/schemas", "tools/spec-check", "tools/web"]
+files = ["packages", "apps/api", "apps/worker", "tools/ci", "tools/deploy", "tools/doctor", "tools/evidence", "tools/field-check", "tools/large-trace", "tools/naming", "tools/plan", "tools/schemas", "tools/spec-catalog", "tools/spec-check", "tools/web"]
 warn_unreachable = true
 enable_error_code = [
     "exhaustive-match", # PY-ERR-06
@@ -124,13 +129,22 @@ enable_error_code = [
     "truthy-bool",
 ]
 
+[[tool.mypy.overrides]]
+module = ["pycrate_asn1c.*", "pycrate_asn1dir.*", "pycrate_diameter.*", "pycrate_mobile.*"] # no types
+ignore_missing_imports = true
+follow_imports = "skip"
+
 [tool.pytest.ini_options]
 testpaths = ["packages", "apps/api", "apps/worker"]
-pythonpath = ["tools/ci", "tools/deploy", "tools/doctor", "tools/evidence", "tools/field-check", "tools/large-trace", "tools/naming", "tools/plan", "tools/schemas", "tools/spec-check", "tools/web"]
+pythonpath = ["tools/ci", "tools/deploy", "tools/doctor", "tools/evidence", "tools/field-check", "tools/large-trace", "tools/naming", "tools/plan", "tools/schemas", "tools/spec-catalog", "tools/spec-check", "tools/web"]
 python_files = ["test_*.py", "it_*.py", "e2e_*.py", "bench_*.py"]
 addopts = ["-ra", "--import-mode=importlib"]
 strict = true
-filterwarnings = ["error"] # CORE-07: a warning is an error
+filterwarnings = [
+    "error", # CORE-07: a warning is an error
+    # The code of pycrate has old escapes. Python says so at the first import.
+    "ignore:.*is an invalid escape sequence:SyntaxWarning",
+]
 markers = [
     "integration: needs a real tool or service, runs in test-integration",
     "e2e: end-to-end test",

@@ -47,6 +47,7 @@ def test_given_adapters_when_read_then_only_files_of_adapter_rev(
     tmp_path: Path,
 ) -> None:
     names = ["s1.yaml", "sbi/paths.yaml", "privacy.yaml", "correlation/a.yaml"]
+    names.append("frame-lists.yaml")
     for name in names:
         path = tmp_path / "adapters" / name
         path.parent.mkdir(parents=True, exist_ok=True)

@@ -1,7 +1,14 @@
 """Read the trees of some frames with `tshark -T pdml` (SAD C.4.5)."""
 
 import re
-from collections.abc import Collection, Container, Iterable, Iterator, Mapping
+from collections.abc import (
+    Collection,
+    Container,
+    Iterable,
+    Iterator,
+    Mapping,
+    Sequence,
+)
 from pathlib import Path
 from typing import Final
 from xml.etree import ElementTree
@@ -20,9 +27,13 @@ from psim_core.decoding.dissection_tree import DissectionNode
 from psim_core.model.errors import ToolError
 from psim_core.model.message_detail import NodeKind, NodeQuality
 
-# tshark compares each frame with each range of a filter. Above this number,
-# it is faster to write all trees and to skip here what is not wanted.
-_FILTER_RANGES_MAX: Final = 1_000
+# Above this number, the filter gets near the limit of Linux for one argument
+# (128 KiB). Then tshark writes all trees, and the unwanted ones are skipped
+# here.
+_FILTER_RANGES_MAX: Final = 5_000
+# tshark compares a frame with each range in a group, but only when the frame
+# is not after the group.
+_FILTER_GROUP_SIZE: Final = 50
 _PACKET_START: Final = "<packet>\n"
 _PACKET_END: Final = "</packet>\n"
 _NUMBER_LINE: Final = re.compile(
@@ -34,17 +45,26 @@ _SUMMARY_LAYER: Final = "geninfo"
 
 
 def read_trees(
-    trace: Path, frames: Collection[int], profile: Mapping[str, bytes]
+    trace: Path,
+    frames: Collection[int],
+    profile: Mapping[str, bytes] | None = None,
+    options: Sequence[str] = ("-C", PROFILE_NAME),
 ) -> Iterator[tuple[int, tuple[DissectionNode, ...]]]:
     """Return the number and the layers of each wanted frame, in order.
 
     tshark still reads the whole trace, because a message can start in an
     earlier frame.
 
+    Args:
+        trace: The file to read.
+        frames: Numbers of the wanted frames.
+        profile: Files of the profile `psim`, for the option `-C psim`.
+        options: More options of tshark.
+
     Raises:
         ToolError: tshark failed, or its answer is not complete.
     """
-    options = ["-C", PROFILE_NAME, "-T", "pdml"]
+    options = [*options, "-T", "pdml"]
     ranges = list_frame_ranges(frames)
     if len(ranges) <= _FILTER_RANGES_MAX:
         options += ["-Y", build_frame_filter(ranges)]
@@ -111,13 +131,28 @@ def list_frame_ranges(frames: Collection[int]) -> list[tuple[int, int]]:
     return ranges
 
 
-def build_frame_filter(ranges: Iterable[tuple[int, int]]) -> str:
-    """Return a display filter for the frames in the ranges."""
+def build_frame_filter(ranges: Sequence[tuple[int, int]]) -> str:
+    """Return a display filter for the frames in the ranges.
+
+    A flat list would cost each frame one comparison for each range.
+    """
+    groups = [
+        ranges[start : start + _FILTER_GROUP_SIZE]
+        for start in range(0, len(ranges), _FILTER_GROUP_SIZE)
+    ]
+    return " or ".join(_build_group_filter(group) for group in groups)
+
+
+def _build_group_filter(ranges: Sequence[tuple[int, int]]) -> str:
     items = (
         str(first) if first == last else f"{first}..{last}"
         for first, last in ranges
     )
-    return f"frame.number in {{{', '.join(items)}}}"
+    return (
+        f"(frame.number >= {ranges[0][0]} and "
+        f"frame.number <= {ranges[-1][1]} and "
+        f"frame.number in {{{', '.join(items)}}})"
+    )
 
 
 def _parse_packet(text: str) -> ElementTree.Element:

@@ -10,6 +10,7 @@ IMP-PSIM-001, table 33.
 import argparse
 import hashlib
 import json
+import marshal
 import resource
 import sys
 import time
@@ -29,6 +30,7 @@ from psim_adapters.filesystem.filesystem_artifacts_adapter import (
 from psim_adapters.parquet_file import connect
 from psim_adapters.pipeline_factory import read_decoding_setup
 from psim_adapters.wireshark.decoding_setup import DecodingSetup
+from psim_adapters.wireshark.listed_frames import NUMBER_FIELD
 from psim_adapters.wireshark.pdml_reader import list_frame_ranges
 from psim_adapters.wireshark.programs import (
     PROFILE_NAME,
@@ -37,7 +39,6 @@ from psim_adapters.wireshark.programs import (
 )
 from psim_adapters.wireshark.sharkd_session import SharkdSession
 from psim_adapters.wireshark.simple_frames import (
-    NUMBER_FIELD,
     list_fields,
     read_simple_frame,
 )
@@ -153,7 +154,9 @@ def _run_tshark(
     bench: Bench, trace: Path, options: Sequence[str] = ()
 ) -> float:
     fields = list_fields(
-        bench.setup.rules.dissection, build_field_request(bench.setup)
+        bench.setup.rules.dissection,
+        build_field_request(bench.setup),
+        bench.setup.rules.frame_lists,
     )
     command = build_reading_command(
         trace, ["-C", PROFILE_NAME, *options, "-T", "fields"]
@@ -225,6 +228,7 @@ def count_frames(trace: Path) -> int:
 def measure_rows(bench: Bench) -> dict[str, Any]:
     """Count the frames whose tree S4 reads in its second pass."""
     rules = bench.setup.rules.dissection
+    frame_lists = bench.setup.rules.frame_lists
     request = build_field_request(bench.setup)
     unclear: list[int] = []
     protocols: Counter[str] = Counter()
@@ -232,16 +236,16 @@ def measure_rows(bench: Bench) -> dict[str, Any]:
     start = time.perf_counter()
     for row in read_field_rows(
         bench.trace,
-        list_fields(rules, request),
+        list_fields(rules, request, frame_lists),
         ("-C", PROFILE_NAME),
         profile=bench.profile,
     ):
-        pdus = read_simple_frame(row, rules, request)
+        pdus = read_simple_frame(row, rules, request, frame_lists)
         if pdus == ():
             continue
         frame_count += 1
         # S4 keeps these rows in a temporary file until the second pass.
-        waiting_bytes += len(json.dumps(row)) + 1
+        waiting_bytes += len(marshal.dumps(row))
         if pdus is None:
             unclear.append(int(row[NUMBER_FIELD][0]))
             layers = row["frame.protocols"][0].split(":")
@@ -263,7 +267,7 @@ def measure_index(bench: Bench) -> dict[str, Any]:
     builder = MessageRecordBuilder(
         rules.adapters, MessageEndsFinder(topology, rules.interfaces)
     )
-    reader = TsharkPDUReader(rules.dissection, bench.profile)
+    reader = TsharkPDUReader(rules.dissection, rules.frame_lists, bench.profile)
     index = DuckDBMessagesAdapter(FilesystemArtifactsAdapter(bench.work_dir))
     start = time.perf_counter()
     pdus = reader.read(bench.trace, build_field_request(bench.setup))

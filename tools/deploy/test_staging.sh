@@ -20,6 +20,7 @@ name="psim-staging-$$"
 finish() {
   docker rm --force --volumes "$name" > /dev/null 2>&1 || true
   docker network rm "$name" > /dev/null 2>&1 || true
+  rm --recursive --force "${passwords:-}"
 }
 trap finish EXIT
 docker network create --internal "$name" > /dev/null
@@ -112,4 +113,7 @@ curl --fail --silent --insecure --noproxy "$address" --output /dev/null \
   "https://$address/auth/realms/master/protocol/openid-connect/token" \
   < <(printf %s "$password") || { echo "the administrator cannot log in" >&2; exit 1; }
 
-PSIM_E2E_URL="https://$address" "$@"
+passwords="$(mktemp --directory)"
+"$(dirname "${BASH_SOURCE[0]}")/add_test_identities.sh" "$passwords/test" \
+  docker exec --interactive "$name" "${compose[@]}" exec -T keycloak
+PSIM_E2E_URL="https://$address" PSIM_E2E_PASSWORD_FILE="$passwords/test" "$@"
