@@ -39,6 +39,7 @@ from psim_core.detection.instance_ranking import RankedInstance
 from psim_core.intake.usecases.ingest_trace_use_case import UploadedFile
 from psim_core.model import DecodeInputs, TopologyMap
 from psim_core.model.artifact_paths import (
+    CURRENT_FILE_PATH,
     get_ingest_report_path,
     get_probe_report_path,
 )
@@ -48,6 +49,7 @@ from psim_core.model.node_type_rules import (
     NodeTypeRules,
 )
 from psim_core.model.probe_rules import PROBE_RULES_FILE, ProbeRules
+from psim_core.model.publication import CurrentPublication
 from psim_core.model.trace_reports import ClockSource, IngestReport, ProbeReport
 from psim_core.model.vocabulary import (
     InputKind,
@@ -468,7 +470,8 @@ def run_bind(
         )
 
 
-def run_publish(  # noqa: PLR0913, PLR0917 - one for each option
+def run_publish(  # noqa: PLR0913 - one for each option
+    *,
     data_dir: DataDirectory,
     instance_id: InstanceArgument,
     content_rev: BuiltContentRevision,
@@ -494,6 +497,21 @@ def run_publish(  # noqa: PLR0913, PLR0917 - one for each option
             "person looked at, such as 4g/3a/main/s2. Repeat it for more.",
         ),
     ] = None,
+    label: Annotated[
+        str | None,
+        typer.Option(
+            help="Text for the list of the packs. All viewers see it, so it "
+            "must not name a subscriber."
+        ),
+    ] = None,
+    make_default: Annotated[
+        bool,
+        typer.Option(
+            "--make-default",
+            help="Show this pack first, also when the variant has another "
+            "good pack.",
+        ),
+    ] = False,
 ) -> None:
     """Run S9 and print the `pack_id`."""
     request = PublicationRequest(
@@ -502,10 +520,21 @@ def run_publish(  # noqa: PLR0913, PLR0917 - one for each option
         prepared_by=prepared_by,
         approved_by=approved_by,
         confirmed_steps=frozenset(confirm or ()),
+        label=label,
+        make_default=make_default,
     )
     with open_publish_use_case(data_dir) as use_case:
         result = use_case.execute(request)
     _show_result(Stage.PUBLISH, result)
+    current = CurrentPublication.from_json(
+        (data_dir / CURRENT_FILE_PATH).read_bytes()
+    )
+    if current.content_rev != content_rev:
+        typer.echo(
+            f"psim publish: the viewers see the content {current.content_rev}; "
+            f"`psim content activate {content_rev}` changes that",
+            err=True,
+        )
 
 
 def run_detail(

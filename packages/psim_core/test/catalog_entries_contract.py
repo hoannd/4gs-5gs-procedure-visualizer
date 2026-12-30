@@ -132,6 +132,7 @@ class CatalogEntriesContract:
             lambda: entries.retrieve_correlation(CORRELATION.correlation_rev),
             lambda: entries.retrieve_detection(DETECTION.detection_rev),
             lambda: entries.retrieve_instance(INSTANCE_ID),
+            lambda: entries.retrieve_pack(PACK.pack_id),
             lambda: entries.store_pack_status(
                 PACK.pack_id, PackStatus.PUBLISHED
             ),
@@ -306,6 +307,7 @@ class CatalogEntriesContract:
 
         old = PACK.model_copy(update={"status": PackStatus.SUPERSEDED})
         assert list(entries.retrieve_packs(TRACE_ID)) == [old, newer]
+        assert entries.retrieve_pack(PACK.pack_id) == old
         assert not entries.retrieve_packs(f"sha256:{'0' * 64}")
         with pytest.raises(ConflictError):
             entries.store_pack(PACK.model_copy(update={"prepared_by": "x"}))

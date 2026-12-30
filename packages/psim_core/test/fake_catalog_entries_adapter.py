@@ -229,6 +229,9 @@ class FakeCatalogEntriesAdapter:
         pack = _get(self._packs, pack_id)
         self._packs[pack_id] = pack.model_copy(update={"status": status})
 
+    def retrieve_pack(self, pack_id: str) -> CatalogedPack:
+        return _get(self._packs, pack_id)
+
     def retrieve_packs(self, trace_id: str) -> Sequence[CatalogedPack]:
         packs = (
             pack

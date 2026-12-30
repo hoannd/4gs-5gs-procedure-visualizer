@@ -201,6 +201,7 @@ def test_given_same_inputs_when_run_twice_then_files_are_equal(
             for root in PACK_ROOTS
             for name in ("pack.json", "bindings.json", *messages)
         ),
+        ".locks/publish",
         "publish/current.json",
         "publish/evidence/index.json",
         f"publish/scenario/{CONTENT_REV}/index.json",

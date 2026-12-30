@@ -47,6 +47,14 @@ class ForStoringArtifacts(Protocol):
         """Tell whether the store has the file or the directory."""
         ...
 
+    def lock(self, path: PurePosixPath) -> AbstractContextManager[None]:
+        """Hold a part of the store for one writer. Another writer waits.
+
+        Readers do not wait. The lock ends with the block, or with the
+        program.
+        """
+        ...
+
     def remove(self, path: PurePosixPath) -> None:
         """Delete a file or a directory. A missing one is not an error."""
         ...

@@ -8,15 +8,12 @@ from typing import Final
 from psim_core.model import (
     Binding,
     DecodeManifest,
-    EvidenceIndex,
     EvidencePack,
     MessageDetail,
     MessageKey,
     Trace,
 )
 from psim_core.model.artifact_paths import (
-    CURRENT_FILE_PATH,
-    EVIDENCE_INDEX_PATH,
     PACK_FILE,
     get_message_detail_path,
     get_pack_directory,
@@ -35,10 +32,7 @@ from psim_core.model.identifiers import (
     parse_run_counter,
     shorten_trace_id,
 )
-from psim_core.model.publication import (
-    MIN_APP_VERSION,
-    CurrentPublication,
-)
+from psim_core.model.publication import check_committed
 from psim_core.model.scenario import (
     BuiltVariant,
     MessageStep,
@@ -58,17 +52,24 @@ from psim_core.ports.for_storing_artifacts import ForStoringArtifacts
 from psim_core.ports.for_storing_catalog_entries import (
     ForStoringCatalogEntries,
 )
-from psim_core.publication.evidence_index import add_pack
+from psim_core.publication.evidence_index import add_pack, add_variants
 from psim_core.publication.pack_builder import (
     PackContents,
     build_pack_files,
     check_pack_files,
 )
+from psim_core.publication.pack_history import (
+    find_replaced_pack,
+    store_binding_status,
+)
+from psim_core.publication.publication_pointers import (
+    PUBLISH_ROOT,
+    PublicationPointers,
+)
 
 _SCENARIO: Final = PurePosixPath("scenario")
-# A build of files without a commit. Another build can replace it.
-_UNCOMMITTED: Final = "-dirty"
 _PACK_VERSION: Final = 1
+_LABEL_LENGTH_MAX: Final = 80
 # The reviewer confirms each binding with one of these (table C8-2).
 _WEAK_METHODS: Final = frozenset(
     {
@@ -93,6 +94,10 @@ class PublicationRequest:
     # The steps with a weak binding or a conflict of roles that the person
     # looked at.
     confirmed_steps: frozenset[str] = frozenset()
+    # Text for the list of the packs of the variant. All viewers see it.
+    label: str | None = None
+    # Show this pack first, also when the variant has another good pack.
+    make_default: bool = False
 
 
 class PublishPackUseCase:
@@ -114,9 +119,12 @@ class PublishPackUseCase:
         self._entries = entries
         self._artifacts = artifacts
         self._time = time
+        self._pointers = PublicationPointers(artifacts)
 
     def execute(self, request: PublicationRequest) -> StageResult:
         """Publish the bindings that S7 made.
+
+        The active content changes only with the first publication.
 
         Returns:
             The `pack_id`.
@@ -128,6 +136,10 @@ class PublishPackUseCase:
                 roles is not confirmed.
             ConflictError: A file of the pack changed after its approval.
         """
+        with self._artifacts.lock(PUBLISH_ROOT):
+            return self._execute(request)
+
+    def _execute(self, request: PublicationRequest) -> StageResult:
         manifest = self._entries.retrieve_instance_manifest(request.instance_id)
         trace = self._entries.retrieve_trace(manifest.inputs.trace_id)
         _check_request(request, trace)
@@ -136,7 +148,7 @@ class PublishPackUseCase:
         was_cached = pack is not None and pack.status is PackStatus.PUBLISHED
         if pack is None:
             pack = self._close_pack(request, manifest, trace, packs)
-        self._publish(pack)
+        self._publish(pack, request)
         return StageResult(pack.pack_id, was_cached)
 
     def _close_pack(
@@ -266,7 +278,9 @@ class PublishPackUseCase:
                 return pack.pack_id
         return None
 
-    def _publish(self, pack: CatalogedPack) -> None:
+    def _publish(
+        self, pack: CatalogedPack, request: PublicationRequest
+    ) -> None:
         """Do the steps of figure B7-2, the pointers last."""
         if not self._artifacts.exists(get_spec_directory(pack.content_rev)):
             raise InputDataError(
@@ -281,16 +295,14 @@ class PublishPackUseCase:
             raise ConflictError(
                 f"the publish root has another pack with the ID {pack.pack_id}"
             )
-        self._move_pointers(summary)
+        replaced = find_replaced_pack(self._entries, pack)
+        self._move_pointers(summary, replaced, request)
         self._entries.store_pack_status(pack.pack_id, PackStatus.PUBLISHED)
-        self._change_bindings(pack, ReviewStatus.PUBLISHED)
-        if pack.supersedes is None:
+        store_binding_status(self._entries, pack, ReviewStatus.PUBLISHED)
+        if replaced is None:
             return
-        self._entries.store_pack_status(pack.supersedes, PackStatus.SUPERSEDED)
-        manifest = self._entries.retrieve_manifest(pack.manifest_id)
-        for older in self._entries.retrieve_packs(manifest.inputs.trace_id):
-            if older.pack_id == pack.supersedes:
-                self._change_bindings(older, ReviewStatus.SUPERSEDED)
+        self._entries.store_pack_status(replaced.pack_id, PackStatus.SUPERSEDED)
+        store_binding_status(self._entries, replaced, ReviewStatus.SUPERSEDED)
 
     def _read_pack(
         self, directory: PurePosixPath
@@ -310,45 +322,29 @@ class PublishPackUseCase:
         check_pack_files(summary, others)
         return summary, files
 
-    def _move_pointers(self, pack: EvidencePack) -> None:
+    def _move_pointers(
+        self,
+        pack: EvidencePack,
+        replaced: CatalogedPack | None,
+        request: PublicationRequest,
+    ) -> None:
         scenarios = ScenarioIndex.from_json(
             self._content.retrieve(pack.content_rev, _SCENARIO / "index.json")
         )
-        index = None
-        if self._artifacts.exists(EVIDENCE_INDEX_PATH):
-            index = EvidenceIndex.from_json(
-                self._artifacts.retrieve(EVIDENCE_INDEX_PATH)
-            )
-        changed = add_pack(
-            index, pack, (item.variant for item in scenarios.variants)
+        index = add_pack(
+            add_variants(
+                self._pointers.read_index(),
+                (item.variant for item in scenarios.variants),
+            ),
+            pack,
+            replaced.pack_id if replaced else None,
+            label=request.label,
+            make_default=request.make_default,
         )
-        if changed == index and self._artifacts.exists(CURRENT_FILE_PATH):
-            current = CurrentPublication.from_json(
-                self._artifacts.retrieve(CURRENT_FILE_PATH)
-            )
-            if current.evidence_version == changed.version:
-                return
-        self._artifacts.store(EVIDENCE_INDEX_PATH, changed.to_json())
-        self._artifacts.store(
-            CURRENT_FILE_PATH,
-            CurrentPublication(
-                schema_version=1,
-                content_rev=pack.content_rev,
-                evidence_version=changed.version,
-                min_app_version=MIN_APP_VERSION,
-            ).to_json(),
-        )
-
-    def _change_bindings(
-        self, pack: CatalogedPack, status: ReviewStatus
-    ) -> None:
-        self._entries.store_bindings(
-            [
-                binding.model_copy(update={"review_status": status})
-                for binding in self._entries.retrieve_bindings(
-                    pack.instance_id, pack.content_rev
-                )
-            ]
+        # A pack of an older build must not bring back the older content.
+        current = self._pointers.read_current()
+        self._pointers.move(
+            index, current.content_rev if current else pack.content_rev
         )
 
 
@@ -358,10 +354,12 @@ def _check_request(request: PublicationRequest, trace: Trace) -> None:
             "the trace is from a real network, and the privacy filter that "
             "its pack needs arrives with R1-13"
         )
-    if request.content_rev.endswith(_UNCOMMITTED):
+    check_committed(request.content_rev)
+    if request.label is not None and not (
+        request.label.strip() and len(request.label) <= _LABEL_LENGTH_MAX
+    ):
         raise InputDataError(
-            f"{request.content_rev} is a build without a commit, so it can "
-            "change; commit the content and build it again"
+            f"write a label of 1 to {_LABEL_LENGTH_MAX} characters"
         )
     for role, name in (
         ("prepared", request.prepared_by),

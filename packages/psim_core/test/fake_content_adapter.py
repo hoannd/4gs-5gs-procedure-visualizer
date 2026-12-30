@@ -1,12 +1,12 @@
 from pathlib import PurePosixPath
 
-from psim_core.test.fake_artifacts_adapter import FakeArtifactsAdapter
+from psim_core.ports.for_storing_artifacts import ForStoringArtifacts
 
 
 class FakeContentAdapter:
     """Read the builds that a fake store of artifacts has."""
 
-    def __init__(self, artifacts: FakeArtifactsAdapter) -> None:
+    def __init__(self, artifacts: ForStoringArtifacts) -> None:
         self._artifacts = artifacts
 
     def retrieve(self, content_rev: str, path: PurePosixPath) -> bytes:
