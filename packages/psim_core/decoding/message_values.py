@@ -14,6 +14,8 @@ from psim_core.decoding.message_ends import (
 from psim_core.decoding.raw_pdu import FieldValues
 from psim_core.model.message_record import CauseClass, MessageIdentifier
 from psim_core.model.protocol_adapter import (
+    TEMPLATE_NAME,
+    TEMPLATE_VALUE,
     CauseSource,
     IdentifierScope,
     IdentifierSource,
@@ -65,24 +67,20 @@ class MessageValues:
         """
         found = [
             identifier
-            for kind, source in self.adapter.ids.items()
-            for identifier in self._read_identifiers(
-                kind,
-                IdentifierSource(field=source)
-                if isinstance(source, str)
-                else source,
-            )
+            for kind in self.adapter.ids
+            for source in self.adapter.list_sources(kind)
+            for identifier in self._read_identifiers(kind, source)
         ]
         found += [
             MessageIdentifier(
                 kind=kind,
                 value=value,
-                scope=self._find_scope(
-                    source.scope
-                    if isinstance(
-                        source := self.adapter.ids.get(kind), IdentifierSource
-                    )
-                    else None
+                scope=next(
+                    (
+                        self._find_scope(source.scope)
+                        for source in self.adapter.list_sources(kind)
+                    ),
+                    None,
                 ),
             )
             for kind, value in parameters.items()
@@ -99,6 +97,9 @@ class MessageValues:
             text = _cut_value(value, source.pattern)
             if text is None or text in (source.omit or ()):
                 continue
+            text = self._fill_template(source, text)
+            if text is None:
+                continue
             address = self._find_partner(source.with_, index, len(values))
             role = self._find_partner(source.role_from, index, len(values))
             if role is not None:
@@ -110,6 +111,20 @@ class MessageValues:
                 role=role or source.role,
                 scope=address or self._find_scope(source.scope),
             )
+
+    def _fill_template(
+        self, source: IdentifierSource, value: str
+    ) -> str | None:
+        """Return the value with the other fields, None if one is missing."""
+        if source.template is None:
+            return value
+        names = {TEMPLATE_VALUE: value}
+        for field in source.template_fields:
+            found = self.fields.get(field)
+            if not found:
+                return None
+            names[field] = found[0]
+        return TEMPLATE_NAME.sub(lambda match: names[match[1]], source.template)
 
     def _find_partner(
         self, field: str | None, index: int, count: int

@@ -18,9 +18,7 @@ def build_evidence(run: GoldenRun) -> dict[str, Any]:
 
     A trace whose variant has no content yet has only level 3.
     """
-    document: dict[str, Any] = {}
-    if run.timeline is not None:
-        document["ue_contexts"] = _build_contexts(run.timeline)
+    document: dict[str, Any] = {"ue_contexts": _build_contexts(run.timeline)}
     if run.evidence is not None:
         document |= _build_levels_4_to_6(run.evidence)
     return document

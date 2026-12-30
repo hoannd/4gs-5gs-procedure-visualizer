@@ -349,6 +349,20 @@ def test_given_identifier_without_rule_when_correlated_then_no_ue() -> None:
     assert result.quality.orphan_messages == 1
 
 
+def test_given_nested_identifier_without_rule_when_correlated_then_no_ue() -> (
+    None
+):
+    result = _correlate(
+        build_message(1, "core.Test"),
+        build_message(
+            1, "core.Inner", sub=1, parent_sub=0, ids=[_id("color", "3")]
+        ),
+    )
+
+    assert _list_owners(result) == {"1.0": None, "1.1": None}
+    assert result.quality.orphan_messages == 1
+
+
 def test_given_subscribers_when_correlated_then_history_has_no_value() -> None:
     records = [
         build_message(1, "radio.Hello", ids=[_id("number", "99942")]),
