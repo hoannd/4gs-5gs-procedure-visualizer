@@ -71,7 +71,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-07a TLS với key log (`PSIM-98`) | Xong | `test/PSIM-98-update-golden-tls-key-log` | #211 | 2026-12-30 02:07 | — | 1 | 0 |
 | R1-07b HTTP/2: HPACK thiếu và multipart (`PSIM-99`) | Xong | `test/PSIM-99-update-golden-http2-gaps` | #213 | 2026-12-30 05:11 | — | 1 | 0 |
 | R1-08a Adapter 4G cho case 1 đến 5 (`PSIM-100`) | Xong | `test/PSIM-100-update-golden-4g-basic-cases` | #205 | 2026-12-30 00:25 | 2026-12-30 01:18 | 1 | 0 |
-| R1-08b Adapter 5GS cho case 1 đến 5: N2, N1, N4 (`PSIM-101`) | Xong | `test/PSIM-101-update-golden-5gs-basic-cases` | #206 | 2026-12-30 00:26 | — | 1 | 0 |
+| R1-08b Adapter 5GS cho case 1 đến 5: N2, N1, N4 (`PSIM-101`) | Xong | `test/PSIM-101-update-golden-5gs-basic-cases` | #206 | 2026-12-30 00:26 | 2026-12-30 01:42 | 1 | 0 |
 | R1-08c SBI: bảng operation và notification (`PSIM-102`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-08d Message của di động (`PSIM-103`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-08e Các trường còn thiếu của Message Record (`PSIM-104`) | Chưa bắt đầu | — | — | — | — | — | — |
@@ -100,9 +100,9 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-14a Trạng thái duyệt của pack (`PSIM-127`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-14b Một tài khoản Reviewer, quyền raw, gỡ pack (`PSIM-128`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-15a Bổ sung kho spec (`PSIM-129`) | Xong | `docs/PSIM-129-extend-spec-sources` | #178 | 2026-12-29 16:05 | 2026-12-29 19:18 | 1 | 0 |
-| R1-15b Bộ sinh spec cho ASN.1 (`PSIM-130`) | Xong | `feat/PSIM-130-generate-asn1-spec` | #195 | 2026-12-29 19:35 | — | 1 | 0 |
-| R1-15c Bộ sinh spec cho OpenAPI (`PSIM-131`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-15d Bộ đọc bảng NAS (`PSIM-132`) | Xong | `feat/PSIM-132-read-nas-tables` | #196 | 2026-12-29 19:39 | — | 1 | 0 |
+| R1-15b Bộ sinh spec cho ASN.1 (`PSIM-130`) | Xong | `feat/PSIM-130-generate-asn1-spec` | #195 | 2026-12-29 19:35 | 2026-12-30 01:16 | 1 | 0 |
+| R1-15c Bộ sinh spec cho OpenAPI (`PSIM-131`) | Xong | `feat/PSIM-131-generate-openapi-spec` | #198 | 2026-12-29 19:47 | — | 1 | 0 |
+| R1-15d Bộ đọc bảng NAS (`PSIM-132`) | Xong | `feat/PSIM-132-read-nas-tables` | #196 | 2026-12-29 19:39 | 2026-12-30 01:23 | 1 | 0 |
 | R1-15e Bộ đọc bảng GTPv2-C, PFCP và Diameter (`PSIM-133`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-15f File ghi đè, cờ reviewed, báo cáo thay đổi (`PSIM-134`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-15g S8 ghép IE của spec với cây (`PSIM-135`) | Chưa bắt đầu | — | — | — | — | — | — |

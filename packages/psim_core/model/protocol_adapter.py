@@ -81,12 +81,15 @@ class MessageRule(Contract):
     set: TypedMessage
 
 
+OperationName = Annotated[str, Field(pattern=r"^[A-Za-z0-9_]+$")]
+
+
 class ServiceOperation(Contract):
     """Method and path of a service operation."""
 
     method: HTTPMethod
     path: Annotated[str, Field(pattern=r"^/")]
-    operation: Annotated[str, Field(pattern=r"^[A-Za-z0-9_]+$")]
+    operation: OperationName
     ids: tuple[str, ...] = ()
 
 

@@ -3,18 +3,20 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-028 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-29 |
-| Work package | R1-15b (`PSIM-130`) |
+| Work package | R1-15b (`PSIM-130`), R1-15c (`PSIM-131`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
-| Bản vá của SAD | Văn bản ở Bảng 5; gom vào một bản vá chung, không sửa SAD ở pull request này |
+| Approver | Platform Architect (Hoan), duyệt cả mười lăm điểm ngày 2026-12-29 |
+| Bản vá của SAD | Văn bản ở Bảng 5 và Bảng 8; gom vào một bản vá chung, không sửa SAD ở pull request này |
 | Nguồn | SAD-PSIM-001 bản 1.18, chương D.5; IMP-PSIM-001 bản 1.4, Bảng 46 |
 
 ## 1. Bối cảnh
 
-Chương D.5 của SAD mô tả bốn bộ sinh cho Message Spec Catalog. R1-15b viết khung chung và bộ sinh đầu tiên, cho các giao thức ASN.1. Khi viết, có chín điểm mà SAD để ngỏ, hoặc nói khác với luật đang có trong repo. Tài liệu này ghi chín điểm đó, để Owner duyệt.
+Chương D.5 của SAD mô tả bốn bộ sinh cho Message Spec Catalog. R1-15b viết khung chung và bộ sinh đầu tiên, cho các giao thức ASN.1. Khi viết, có chín điểm mà SAD để ngỏ, hoặc nói khác với luật đang có trong repo. Tài liệu này ghi chín điểm đó.
+
+R1-15c viết bộ sinh thứ hai, cho OpenAPI, và thêm sáu điểm. Chúng nằm ở mục 7, vì chúng chỉ chạm giao thức SBI. Owner đã duyệt cả mười lăm điểm ngày 2026-12-29. Mục 1 đến mục 6 nói về khung chung và ASN.1.
 
 Cách tìm ra: tôi viết mã theo chữ của SAD, chạy nó trên file thật của 3GPP, rồi ghi lại mỗi chỗ phải chọn. Mọi con số dưới đây là kết quả của `make spec-generate` và `make content-build` ngày 2026-12-29.
 
@@ -38,11 +40,11 @@ flowchart TB
 
 Hình 1 cho thấy pipeline có hai lệnh, không phải một. Lý do là CI không có file của 3GPP, nên CI chỉ kiểm và xuất bản kết quả đã có trong Git.
 
-## 2. Quyết định đề xuất
+## 2. Quyết định
 
-Bảng 1 nêu chín điểm. Cách đọc: cột "Mã đang làm" là đề xuất; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu chín điểm. Cách đọc: cột "Mã đang làm" là quyết định đã duyệt; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Chín điểm chờ duyệt**
+**Bảng 1 - Chín điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
@@ -113,7 +115,7 @@ Theo Bảng 4, G-6 là điểm có thể cần xem lại. Nếu tab Spec phải 
 
 Các phần sau thuộc work package khác, và khung đã chừa chỗ cho chúng:
 
-- **R1-15c, R1-15d và R1-15e:** ba bộ sinh còn lại, dùng cùng lệnh và cùng phép so.
+- **R1-15d và R1-15e:** hai bộ sinh còn lại, dùng cùng lệnh và cùng phép so.
 - **R1-15f:** file ghi đè, cờ `reviewed`, báo cáo thay đổi, và chuyển entry viết tay sang file ghi đè. Con trỏ từ một container tới entry của giao thức bên trong cũng nằm ở đó, khi module không ghi kiểu.
 - **R1-15g:** `field_hints`. Bộ sinh không ghi tên field của tshark, vì tên đó phải được kiểm trên bản Wireshark đã pin.
 
@@ -138,3 +140,88 @@ Pull request này không sửa SAD. Bảng 5 ghi đủ văn bản để người
 | G-9 | D.5.6, đoạn "Trong R0 chưa có bộ sinh" | Thêm vào cuối | Khi một message có cả entry viết tay và entry sinh ra, build báo lỗi nếu hai bên khác nhau về mã, presence hoặc kiểu. |
 
 Theo Bảng 5, bản vá chạm ba part: B04, B06 và D05. Lược đồ ở Z.2.6 không đổi, vì `attrs` đã nhận trường thêm. Lược đồ của hai loại file mới nằm ở `schemas/spec-generation-1.json`; Z.2.12 cần thêm một dòng trỏ tới nó.
+
+## 7. Bộ sinh cho OpenAPI
+
+Mục này nói về R1-15c. Nó cần một mục riêng vì nguồn của SBI khác ASN.1 ở hai chỗ: file OpenAPI không có tên service operation, và nó chỉ nói một thuộc tính có bắt buộc hay không.
+
+Hình 2 vẽ cách một tên trong bảng operation thành entry. Cách đọc: đi từ trên xuống; bên trái là phần do Content Author viết, bên phải là file của 3GPP.
+
+```mermaid
+flowchart TB
+    TABLE["Bảng operation trong content/adapters/sbi.yaml"] --> FIND{"File OpenAPI có method và path này?"}
+    API["12 file OpenAPI của service"] --> FIND
+    FIND -->|"Có"| MANY{"Tên này có nhiều path?"}
+    FIND -->|"Không, là notification"| CALL["Lấy từ callback - G-11"]
+    FIND -->|"Không"| STOP["Dừng, in path"]
+    CALL --> TREE
+    MANY -->|"Một"| TREE["Cây thuộc tính của request và response"]
+    MANY -->|"Nhiều"| BRANCH["Mỗi path là một nhánh - G-12"]
+    BRANCH --> TREE
+    TREE --> ENTRY["Hai entry cho mỗi tên"]
+```
+
+**Hình 2 - Từ bảng operation tới entry của SBI**
+
+Hình 2 cho thấy tên chỉ được gán ở một chỗ, là bảng operation. R1-08c dùng cùng bảng và cùng module đọc file, `tools/spec-catalog/openapi_files.py`.
+
+Bảng 6 nêu sáu điểm. Cách đọc như Bảng 1.
+
+**Bảng 6 - Sáu điểm đã duyệt của bộ sinh OpenAPI**
+
+| Mã | SAD nói | Mã đang làm | Đổi về sau |
+|---|---|---|---|
+| G-10 | D.5.4: presence lấy từ danh sách `required`. Entry viết tay của R0 thì phân biệt C và O | Có trong `required` là `M`, còn lại là `O`. Một thuộc tính chỉ bắt buộc ở một dạng của object là `C`. Khi entry viết tay ghi `C` và entry sinh ra ghi `O`, build không báo lỗi; mọi cặp khác vẫn là lỗi | Dễ |
+| G-11 | D.5.4 không nói về notification | Entry của notification lấy từ `callbacks` của operation đã nhận địa chỉ. Danh sách ở `generators/openapi.yaml`, hiện có hai | Dễ |
+| G-12 | Một khoá cho một operation. Không nói khi một tên có nhiều path | Vẫn một khoá, đúng với `msg_type` của trace. Mỗi path là một nhánh có presence `C`. Các nhánh của `oneOf`, `anyOf` cũng ở dạng này. `attrs.branch` cho biết đó là nhánh, không phải một tầng của JSON | Trung bình: tab Spec và S8 dựa vào nó |
+| G-13 | Một IE cho mỗi phần của multipart | Thuộc tính của phần JSON nằm ngay ở mức đầu, như entry viết tay. Mỗi phần nhị phân là một IE, `attrs.contains` trỏ tới giao thức bên trong. Tham số của path và query, và header của response, là IE có `attrs.in` | Dễ |
+| G-14 | Mở ba tầng | Ba tầng, trừ hai service của NRF chỉ mở một tầng. Hồ sơ của network function rất lớn: mở ba tầng thì riêng NRF nặng 2 MB | Dễ, một số trong `generators/openapi.yaml` |
+| G-15 | Response lỗi dùng chung một entry, không nêu khoá | Khoá là `sbi.ProblemDetails` | Dễ |
+
+Theo Bảng 6, hai điểm đáng đọc kỹ là G-10 và G-12. Với G-10, tab Spec của SBI sẽ hiện `O` ở nơi spec ghi `C`, trừ hai entry viết tay. Bảng D5-7 xử lý hai giá trị này như nhau, nên cách ghép không đổi. Với G-12, R1-15g phải bỏ qua các IE có `attrs.branch` khi so đường đi trong cây JSON.
+
+Bảng 7 nêu kết quả đo ngày 2026-12-29. Cách đọc như Bảng 2; cột "Mọi mức" đếm cả các nhánh.
+
+**Bảng 7 - Entry sinh từ các file OpenAPI**
+
+| Nguồn | Entry | IE ở mức đầu | Mọi mức |
+|---|---|---|---|
+| TS 29.502, Nsmf_PDUSession | 6 | 264 | 1.252 |
+| TS 29.503, ba service của UDM | 18 | 135 | 2.745 |
+| TS 29.504, UDR | 4 | 18 | 1.990 |
+| TS 29.507, Npcf_AMPolicyControl | 6 | 105 | 1.020 |
+| TS 29.509, AUSF | 2 | 4 | 52 |
+| TS 29.510, hai service của NRF | 16 | 704 | 3.587 |
+| TS 29.512, Npcf_SMPolicyControl | 4 | 108 | 913 |
+| TS 29.518, Namf_Communication | 6 | 53 | 792 |
+| TS 29.521, BSF | 2 | 49 | 79 |
+| TS 29.571, kiểu lỗi chung | 1 | 13 | 44 |
+| Tổng | 65 | 1.453 | 12.474 |
+
+Theo Bảng 7, mỗi tên trong bảng operation và mỗi notification có hai entry, và có thêm một entry lỗi. Chúng nặng 1,5 MB. Vì vậy `make content-build` chậm hơn, từ khoảng 5 giây lên khoảng 12 giây cho một lần build trên máy cloud. Clause chỉ có cho TS 29.502, vì kho spec chưa có bản Word của các TS còn lại.
+
+Có ba phép so cho kết quả:
+
+- **Với hai entry viết tay của R0:** khớp về tên, kiểu và presence, theo quy tắc G-10.
+- **Với bảng của TS 29.502:** tôi so một lần năm bảng 6.1.6.2.2-1 đến 6.1.6.2.6-1, gồm 249 thuộc tính. Hai bên có cùng danh sách thuộc tính, và mọi `M` khớp. Kiểu chỉ khác về cách viết ở sáu chỗ: khoảng trắng, và chữ hoa đầu của hai tên. Phép so này không nằm trong repo.
+- **Với bảng operation của `sbi.yaml`:** 11 chỗ lệch, có lý do ở `differences/openapi.yaml`. Chín dòng của UDR ghi phiên bản 1 của API, còn Release 19 là phiên bản 2. Một path là do Open5GS chọn. Một notification chưa có trong bảng.
+
+Entry không có lời mô tả của file nguồn. Bộ sinh không đọc các trường đó, và một phép thử giữ điều này. Tôi cũng so một lần mọi giá trị trong entry với mọi lời mô tả của file nguồn. Chỉ có hai giá trị trùng, và cả hai là tên kiểu.
+
+Phương án khác của G-10 là đọc cột P trong bảng của spec, để phân biệt `C` với `O`. Cách đó cần thêm bản Word của tám TS vào kho spec và một bộ đọc bảng thứ hai cho SBI. Nó có thể làm sau, không đổi dạng của entry. Phương án khác của G-12 là một khoá cho mỗi path; khi đó adapter phải đặt tên message chi tiết hơn tên service operation mà scenario dùng.
+
+Bảng 8 ghi văn bản cần vá, dùng như Bảng 5.
+
+**Bảng 8 - Văn bản cần vá trong SAD cho SBI**
+
+| Mã | Chỗ | Cách đổi | Văn bản mới |
+|---|---|---|---|
+| G-10 | D.5.4, việc 3 "Dựng cây thuộc tính" | Thêm vào cuối | Có trong `required` là `M`, còn lại là `O`. Thuộc tính chỉ bắt buộc ở một dạng của object là `C`. OpenAPI không phân biệt được tuỳ chọn với có điều kiện. |
+| G-11 | D.5.4, sau việc 4 | Thêm một đoạn | Notification lấy từ `callbacks` của operation đã nhận địa chỉ. Tên của nó do Content Author gán, ở `content/spec-catalog/generators/openapi.yaml`. |
+| G-12 | D.5.4, sau đoạn "Mỗi operation cho ít nhất hai entry" | Thêm một đoạn | Khi một tên có nhiều path, entry có một nhánh cho mỗi path. Một nhánh là một IE có presence `C` và `attrs.branch`; nó không phải một tầng của JSON. Các nhánh của `oneOf` và `anyOf` cũng vậy. |
+| G-12 | Bảng D5-6, dòng SBI | Thay cột cuối | Đường đi trong cây thuộc tính, bỏ qua IE có `attrs.branch` hoặc `attrs.in` |
+| G-13 | D.5.4, việc 4 "Xử lý multipart" | Thay câu đầu | Thuộc tính của phần JSON nằm ở mức đầu của entry; mỗi phần nhị phân là một IE. Tham số của path và query, và header của response, là IE có `attrs.in`. |
+| G-14 | D.5.4, đoạn cuối | Thêm vào cuối | Hai service của NRF chỉ mở một tầng, vì hồ sơ của network function rất lớn. |
+| G-15 | D.5.4, câu "Response lỗi dùng chung một entry" | Thêm vào cuối | Khoá của nó là `sbi.ProblemDetails`. |
+
+Theo Bảng 8, bản vá này chỉ chạm part D05, cùng part với Bảng 5.

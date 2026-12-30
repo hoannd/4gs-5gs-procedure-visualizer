@@ -53,6 +53,7 @@ from psim_core.model.spec_entry import SpecEntry
 from psim_core.model.spec_generation import (
     ASN1Catalog,
     Layer3Catalog,
+    OpenAPICatalog,
     SpecDifferences,
 )
 from psim_core.model.spec_sources import SpecSources
@@ -83,6 +84,7 @@ _CONTRACTS: Final[tuple[tuple[str, type[BaseModel]], ...]] = (
     (f"{_GENERATED}/*.yaml", SpecEntry),
     ("spec-catalog/generators/asn1.yaml", ASN1Catalog),
     ("spec-catalog/generators/layer3.yaml", Layer3Catalog),
+    ("spec-catalog/generators/openapi.yaml", OpenAPICatalog),
     ("spec-catalog/differences/*.yaml", SpecDifferences),
 )
 

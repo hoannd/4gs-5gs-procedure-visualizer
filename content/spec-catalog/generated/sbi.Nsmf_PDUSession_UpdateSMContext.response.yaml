@@ -1,0 +1,119 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: sbi.Nsmf_PDUSession_UpdateSMContext.response
+protocol: sbi
+name: Nsmf_PDUSession_UpdateSMContext Response
+release: Rel-19
+direction: SMF to NF Service Consumer
+source: {doc: TS 29.502, version: 19.8.0, clause: 6.1.6.2.5, kind: openapi, file: openapi/TS29502_Nsmf_PDUSession.yaml}
+ies:
+  - {id: upCnxState, name: upCnxState, presence: O, type: UpCnxState, attrs: {json_type: string}}
+  - {id: hoState, name: hoState, presence: O, type: HoState, attrs: {json_type: string}}
+  - {id: releaseEbiList, name: releaseEbiList, presence: O, type: array(EpsBearerId), attrs: {json_type: array}}
+  - id: allocatedEbiList
+    name: allocatedEbiList
+    presence: O
+    type: array(EbiArpMapping)
+    ref: 6.1.6.2.34
+    attrs: {json_type: array}
+    children:
+      - {id: epsBearerId, name: epsBearerId, presence: M, type: EpsBearerId, attrs: {json_type: integer}}
+      - id: arp
+        name: arp
+        presence: M
+        type: Arp
+        attrs: {json_type: object}
+        children:
+          - {id: priorityLevel, name: priorityLevel, presence: M, type: ArpPriorityLevel, attrs: {json_type: integer}}
+          - {id: preemptCap, name: preemptCap, presence: M, type: PreemptionCapability, attrs: {json_type: string}}
+          - {id: preemptVuln, name: preemptVuln, presence: M, type: PreemptionVulnerability, attrs: {json_type: string}}
+  - id: modifiedEbiList
+    name: modifiedEbiList
+    presence: O
+    type: array(EbiArpMapping)
+    ref: 6.1.6.2.34
+    attrs: {json_type: array}
+    children:
+      - {id: epsBearerId, name: epsBearerId, presence: M, type: EpsBearerId, attrs: {json_type: integer}}
+      - id: arp
+        name: arp
+        presence: M
+        type: Arp
+        attrs: {json_type: object}
+        children:
+          - {id: priorityLevel, name: priorityLevel, presence: M, type: ArpPriorityLevel, attrs: {json_type: integer}}
+          - {id: preemptCap, name: preemptCap, presence: M, type: PreemptionCapability, attrs: {json_type: string}}
+          - {id: preemptVuln, name: preemptVuln, presence: M, type: PreemptionVulnerability, attrs: {json_type: string}}
+  - id: n1SmMsg
+    name: n1SmMsg
+    presence: O
+    type: RefToBinaryData
+    attrs: {json_type: object}
+    children:
+      - {id: contentId, name: contentId, presence: M, type: string, attrs: {json_type: string}}
+  - id: n2SmInfo
+    name: n2SmInfo
+    presence: O
+    type: RefToBinaryData
+    attrs: {json_type: object}
+    children:
+      - {id: contentId, name: contentId, presence: M, type: string, attrs: {json_type: string}}
+  - {id: n2SmInfoType, name: n2SmInfoType, presence: O, type: N2SmInfoType, attrs: {json_type: string}}
+  - {id: epsBearerSetup, name: epsBearerSetup, presence: O, type: array(EpsBearerContainer), attrs: {json_type: array}}
+  - {id: dataForwarding, name: dataForwarding, presence: O, type: boolean, attrs: {json_type: boolean}}
+  - id: n3DlForwardingTnlList
+    name: n3DlForwardingTnlList
+    presence: O
+    type: array(IndirectDataForwardingTunnelInfo)
+    ref: 6.1.6.2.44
+    attrs: {json_type: array}
+    children:
+      - {id: ipv4Addr, name: ipv4Addr, presence: O, type: Ipv4Addr, attrs: {json_type: string}}
+      - {id: ipv6Addr, name: ipv6Addr, presence: O, type: Ipv6Addr, attrs: {json_type: string}}
+      - {id: gtpTeid, name: gtpTeid, presence: M, type: Teid, attrs: {json_type: string}}
+      - {id: drbId, name: drbId, presence: O, type: DrbId, attrs: {json_type: integer}}
+      - {id: additionalTnlNb, name: additionalTnlNb, presence: O, type: AdditionalTnlNb, attrs: {json_type: integer}}
+  - id: n3UlForwardingTnlList
+    name: n3UlForwardingTnlList
+    presence: O
+    type: array(IndirectDataForwardingTunnelInfo)
+    ref: 6.1.6.2.44
+    attrs: {json_type: array}
+    children:
+      - {id: ipv4Addr, name: ipv4Addr, presence: O, type: Ipv4Addr, attrs: {json_type: string}}
+      - {id: ipv6Addr, name: ipv6Addr, presence: O, type: Ipv6Addr, attrs: {json_type: string}}
+      - {id: gtpTeid, name: gtpTeid, presence: M, type: Teid, attrs: {json_type: string}}
+      - {id: drbId, name: drbId, presence: O, type: DrbId, attrs: {json_type: integer}}
+      - {id: additionalTnlNb, name: additionalTnlNb, presence: O, type: AdditionalTnlNb, attrs: {json_type: integer}}
+  - id: n9UlForwardingTunnel
+    name: n9UlForwardingTunnel
+    presence: O
+    type: TunnelInfo
+    ref: 6.1.6.2.28
+    attrs: {json_type: object}
+    children:
+      - {id: ipv4Addr, name: ipv4Addr, presence: O, type: Ipv4Addr, attrs: {json_type: string}}
+      - {id: ipv6Addr, name: ipv6Addr, presence: O, type: Ipv6Addr, attrs: {json_type: string}}
+      - {id: gtpTeid, name: gtpTeid, presence: M, type: Teid, attrs: {json_type: string}}
+      - {id: anType, name: anType, presence: O, type: AccessType, attrs: {json_type: string}}
+  - {id: cause, name: cause, presence: O, type: Cause, attrs: {json_type: string}}
+  - {id: maAcceptedInd, name: maAcceptedInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+  - {id: supportedFeatures, name: supportedFeatures, presence: O, type: SupportedFeatures, attrs: {json_type: string}}
+  - {id: forwardingFTeid, name: forwardingFTeid, presence: O, type: Bytes, attrs: {json_type: string}}
+  - {id: forwardingBearerContexts, name: forwardingBearerContexts, presence: O, type: array(ForwardingBearerContainer), attrs: {json_type: array}}
+  - {id: selectedSmfId, name: selectedSmfId, presence: O, type: NfInstanceId, attrs: {json_type: string}}
+  - {id: selectedOldSmfId, name: selectedOldSmfId, presence: O, type: NfInstanceId, attrs: {json_type: string}}
+  - {id: interPlmnApiRoot, name: interPlmnApiRoot, presence: O, type: Uri, attrs: {json_type: string}}
+  - id: anchorSmfFeatures
+    name: anchorSmfFeatures
+    presence: O
+    type: AnchorSmfFeatures
+    ref: 6.1.6.2.71
+    attrs: {json_type: object}
+    children:
+      - {id: psetrSupportInd, name: psetrSupportInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+  - {id: pduSessionPrio, name: pduSessionPrio, presence: O, type: PduSessionPriority, attrs: {json_type: integer}}
+  - {id: binaryDataN1SmMessage, name: binaryDataN1SmMessage, presence: O, type: binary, attrs: {content_type: application/vnd.3gpp.5gnas, contains: nas-5gs}}
+  - {id: binaryDataN2SmInformation, name: binaryDataN2SmInformation, presence: O, type: binary, attrs: {content_type: application/vnd.3gpp.ngap, contains: ngap.InformationElement}}
+generated: {tool_rev: openapi-1, at: '2026-12-28T00:00:00Z', reviewed: false}

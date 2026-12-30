@@ -1,0 +1,324 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: sbi.Namf_Communication_N1N2MessageTransfer
+protocol: sbi
+name: Namf_Communication_N1N2MessageTransfer Request
+release: Rel-19
+direction: NF Service Consumer to AMF
+source: {doc: TS 29.518, version: 19.8.0, clause: null, kind: openapi, file: openapi/TS29518_Namf_Communication.yaml}
+ies:
+  - {id: ueContextId, name: ueContextId, presence: M, type: string, attrs: {json_type: string, in: path}}
+  - id: n1MessageContainer
+    name: n1MessageContainer
+    presence: O
+    type: N1MessageContainer
+    attrs: {json_type: object}
+    children:
+      - {id: n1MessageClass, name: n1MessageClass, presence: M, type: N1MessageClass, attrs: {json_type: string}}
+      - id: n1MessageContent
+        name: n1MessageContent
+        presence: M
+        type: RefToBinaryData
+        attrs: {json_type: object}
+        children:
+          - {id: contentId, name: contentId, presence: M, type: string, attrs: {json_type: string}}
+      - {id: nfId, name: nfId, presence: O, type: NfInstanceId, attrs: {json_type: string}}
+      - {id: serviceInstanceId, name: serviceInstanceId, presence: O, type: string, attrs: {json_type: string}}
+  - id: n2InfoContainer
+    name: n2InfoContainer
+    presence: O
+    type: N2InfoContainer
+    attrs: {json_type: object}
+    children:
+      - {id: n2InformationClass, name: n2InformationClass, presence: M, type: N2InformationClass, attrs: {json_type: string}}
+      - id: smInfo
+        name: smInfo
+        presence: O
+        type: N2SmInformation
+        attrs: {json_type: object}
+        children:
+          - {id: pduSessionId, name: pduSessionId, presence: M, type: PduSessionId, attrs: {json_type: integer}}
+          - id: n2InfoContent
+            name: n2InfoContent
+            presence: O
+            type: N2InfoContent
+            attrs: {json_type: object}
+            children:
+              - {id: ngapMessageType, name: ngapMessageType, presence: O, type: Uinteger, attrs: {json_type: integer}}
+              - {id: ngapIeType, name: ngapIeType, presence: O, type: NgapIeType, attrs: {json_type: string}}
+              - {id: ngapData, name: ngapData, presence: M, type: RefToBinaryData, attrs: {json_type: object}}
+          - id: sNssai
+            name: sNssai
+            presence: O
+            type: Snssai
+            attrs: {json_type: object}
+            children:
+              - {id: sst, name: sst, presence: M, type: integer, attrs: {json_type: integer}}
+              - {id: sd, name: sd, presence: O, type: string, attrs: {json_type: string}}
+          - id: homePlmnSnssai
+            name: homePlmnSnssai
+            presence: O
+            type: Snssai
+            attrs: {json_type: object}
+            children:
+              - {id: sst, name: sst, presence: M, type: integer, attrs: {json_type: integer}}
+              - {id: sd, name: sd, presence: O, type: string, attrs: {json_type: string}}
+          - id: iwkSnssai
+            name: iwkSnssai
+            presence: O
+            type: Snssai
+            attrs: {json_type: object}
+            children:
+              - {id: sst, name: sst, presence: M, type: integer, attrs: {json_type: integer}}
+              - {id: sd, name: sd, presence: O, type: string, attrs: {json_type: string}}
+          - {id: subjectToHo, name: subjectToHo, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - id: ranInfo
+        name: ranInfo
+        presence: O
+        type: N2RanInformation
+        attrs: {json_type: object}
+        children:
+          - id: n2InfoContent
+            name: n2InfoContent
+            presence: M
+            type: N2InfoContent
+            attrs: {json_type: object}
+            children:
+              - {id: ngapMessageType, name: ngapMessageType, presence: O, type: Uinteger, attrs: {json_type: integer}}
+              - {id: ngapIeType, name: ngapIeType, presence: O, type: NgapIeType, attrs: {json_type: string}}
+              - {id: ngapData, name: ngapData, presence: M, type: RefToBinaryData, attrs: {json_type: object}}
+      - id: nrppaInfo
+        name: nrppaInfo
+        presence: O
+        type: NrppaInformation
+        attrs: {json_type: object}
+        children:
+          - {id: nfId, name: nfId, presence: M, type: NfInstanceId, attrs: {json_type: string}}
+          - id: nrppaPdu
+            name: nrppaPdu
+            presence: M
+            type: N2InfoContent
+            attrs: {json_type: object}
+            children:
+              - {id: ngapMessageType, name: ngapMessageType, presence: O, type: Uinteger, attrs: {json_type: integer}}
+              - {id: ngapIeType, name: ngapIeType, presence: O, type: NgapIeType, attrs: {json_type: string}}
+              - {id: ngapData, name: ngapData, presence: M, type: RefToBinaryData, attrs: {json_type: object}}
+          - {id: serviceInstanceId, name: serviceInstanceId, presence: O, type: string, attrs: {json_type: string}}
+      - id: pwsInfo
+        name: pwsInfo
+        presence: O
+        type: PwsInformation
+        attrs: {json_type: object}
+        children:
+          - {id: messageIdentifier, name: messageIdentifier, presence: M, type: Uint16, attrs: {json_type: integer}}
+          - {id: serialNumber, name: serialNumber, presence: M, type: Uint16, attrs: {json_type: integer}}
+          - id: pwsContainer
+            name: pwsContainer
+            presence: M
+            type: N2InfoContent
+            attrs: {json_type: object}
+            children:
+              - {id: ngapMessageType, name: ngapMessageType, presence: O, type: Uinteger, attrs: {json_type: integer}}
+              - {id: ngapIeType, name: ngapIeType, presence: O, type: NgapIeType, attrs: {json_type: string}}
+              - {id: ngapData, name: ngapData, presence: M, type: RefToBinaryData, attrs: {json_type: object}}
+          - id: bcEmptyAreaList
+            name: bcEmptyAreaList
+            presence: O
+            type: array(GlobalRanNodeId)
+            attrs: {json_type: array}
+            children:
+              - {id: plmnId, name: plmnId, presence: M, type: PlmnId, attrs: {json_type: object}}
+              - {id: n3IwfId, name: n3IwfId, presence: C, type: N3IwfId, condition: required in one form, attrs: {json_type: string}}
+              - {id: gNbId, name: gNbId, presence: C, type: GNbId, condition: required in one form, attrs: {json_type: object}}
+              - {id: ngeNbId, name: ngeNbId, presence: C, type: NgeNbId, condition: required in one form, attrs: {json_type: string}}
+              - {id: wagfId, name: wagfId, presence: C, type: WAgfId, condition: required in one form, attrs: {json_type: string}}
+              - {id: tngfId, name: tngfId, presence: C, type: TngfId, condition: required in one form, attrs: {json_type: string}}
+              - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+              - {id: eNbId, name: eNbId, presence: C, type: ENbId, condition: required in one form, attrs: {json_type: string}}
+          - {id: sendRanResponse, name: sendRanResponse, presence: O, type: boolean, attrs: {json_type: boolean}}
+          - {id: omcId, name: omcId, presence: O, type: OmcIdentifier, attrs: {json_type: string}}
+          - {id: nfId, name: nfId, presence: O, type: NfInstanceId, attrs: {json_type: string}}
+      - id: v2xInfo
+        name: v2xInfo
+        presence: O
+        type: V2xInformation
+        attrs: {json_type: object}
+        children:
+          - id: n2Pc5Pol
+            name: n2Pc5Pol
+            presence: O
+            type: N2InfoContent
+            attrs: {json_type: object}
+            children:
+              - {id: ngapMessageType, name: ngapMessageType, presence: O, type: Uinteger, attrs: {json_type: integer}}
+              - {id: ngapIeType, name: ngapIeType, presence: O, type: NgapIeType, attrs: {json_type: string}}
+              - {id: ngapData, name: ngapData, presence: M, type: RefToBinaryData, attrs: {json_type: object}}
+      - id: proseInfo
+        name: proseInfo
+        presence: O
+        type: ProSeInformation
+        attrs: {json_type: object}
+        children:
+          - id: n2Pc5ProSePol
+            name: n2Pc5ProSePol
+            presence: O
+            type: N2InfoContent
+            attrs: {json_type: object}
+            children:
+              - {id: ngapMessageType, name: ngapMessageType, presence: O, type: Uinteger, attrs: {json_type: integer}}
+              - {id: ngapIeType, name: ngapIeType, presence: O, type: NgapIeType, attrs: {json_type: string}}
+              - {id: ngapData, name: ngapData, presence: M, type: RefToBinaryData, attrs: {json_type: object}}
+      - id: tssInfo
+        name: tssInfo
+        presence: O
+        type: TssInformation
+        attrs: {json_type: object}
+        children:
+          - {id: nfId, name: nfId, presence: O, type: NfInstanceId, attrs: {json_type: string}}
+          - id: tssContainer
+            name: tssContainer
+            presence: M
+            type: array(N2InfoContent)
+            attrs: {json_type: array}
+            children:
+              - {id: ngapMessageType, name: ngapMessageType, presence: O, type: Uinteger, attrs: {json_type: integer}}
+              - {id: ngapIeType, name: ngapIeType, presence: O, type: NgapIeType, attrs: {json_type: string}}
+              - {id: ngapData, name: ngapData, presence: M, type: RefToBinaryData, attrs: {json_type: object}}
+          - id: tssRspPerNgranList
+            name: tssRspPerNgranList
+            presence: O
+            type: array(TssRspPerNgran)
+            attrs: {json_type: array}
+            children:
+              - {id: ngranId, name: ngranId, presence: M, type: GlobalRanNodeId, attrs: {json_type: object}}
+              - {id: ngranFailureInfo, name: ngranFailureInfo, presence: O, type: NgranFailureInfo, attrs: {json_type: string}}
+              - {id: tssContainer, name: tssContainer, presence: O, type: N2InfoContent, attrs: {json_type: object}}
+      - id: rslpInfo
+        name: rslpInfo
+        presence: O
+        type: RslpInformation
+        attrs: {json_type: object}
+        children:
+          - id: n2Pc5RslpPol
+            name: n2Pc5RslpPol
+            presence: O
+            type: N2InfoContent
+            attrs: {json_type: object}
+            children:
+              - {id: ngapMessageType, name: ngapMessageType, presence: O, type: Uinteger, attrs: {json_type: integer}}
+              - {id: ngapIeType, name: ngapIeType, presence: O, type: NgapIeType, attrs: {json_type: string}}
+              - {id: ngapData, name: ngapData, presence: M, type: RefToBinaryData, attrs: {json_type: object}}
+      - id: a2xInfo
+        name: a2xInfo
+        presence: O
+        type: A2xInformation
+        attrs: {json_type: object}
+        children:
+          - id: n2Pc5Pol
+            name: n2Pc5Pol
+            presence: O
+            type: N2InfoContent
+            attrs: {json_type: object}
+            children:
+              - {id: ngapMessageType, name: ngapMessageType, presence: O, type: Uinteger, attrs: {json_type: integer}}
+              - {id: ngapIeType, name: ngapIeType, presence: O, type: NgapIeType, attrs: {json_type: string}}
+              - {id: ngapData, name: ngapData, presence: M, type: RefToBinaryData, attrs: {json_type: object}}
+  - id: mtData
+    name: mtData
+    presence: O
+    type: RefToBinaryData
+    attrs: {json_type: object}
+    children:
+      - {id: contentId, name: contentId, presence: M, type: string, attrs: {json_type: string}}
+  - {id: skipInd, name: skipInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+  - {id: lastMsgIndication, name: lastMsgIndication, presence: O, type: boolean, attrs: {json_type: boolean}}
+  - {id: pduSessionId, name: pduSessionId, presence: O, type: PduSessionId, attrs: {json_type: integer}}
+  - {id: lcsCorrelationId, name: lcsCorrelationId, presence: O, type: CorrelationID, attrs: {json_type: string}}
+  - {id: servingLMFIdentification, name: servingLMFIdentification, presence: O, type: LMFIdentification, attrs: {json_type: string}}
+  - {id: ppi, name: ppi, presence: O, type: Ppi, attrs: {json_type: integer}}
+  - id: arp
+    name: arp
+    presence: O
+    type: Arp
+    attrs: {json_type: object}
+    children:
+      - {id: priorityLevel, name: priorityLevel, presence: M, type: ArpPriorityLevel, attrs: {json_type: integer}}
+      - {id: preemptCap, name: preemptCap, presence: M, type: PreemptionCapability, attrs: {json_type: string}}
+      - {id: preemptVuln, name: preemptVuln, presence: M, type: PreemptionVulnerability, attrs: {json_type: string}}
+  - {id: 5qi, name: 5qi, presence: O, type: 5Qi, attrs: {json_type: integer}}
+  - {id: n1n2FailureTxfNotifURI, name: n1n2FailureTxfNotifURI, presence: O, type: Uri, attrs: {json_type: string}}
+  - {id: smfReallocationInd, name: smfReallocationInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+  - id: areaOfValidity
+    name: areaOfValidity
+    presence: O
+    type: AreaOfValidity
+    attrs: {json_type: object}
+    children:
+      - id: taiList
+        name: taiList
+        presence: M
+        type: array(Tai)
+        attrs: {json_type: array}
+        children:
+          - id: plmnId
+            name: plmnId
+            presence: M
+            type: PlmnId
+            attrs: {json_type: object}
+            children:
+              - {id: mcc, name: mcc, presence: M, type: Mcc, attrs: {json_type: string}}
+              - {id: mnc, name: mnc, presence: M, type: Mnc, attrs: {json_type: string}}
+          - {id: tac, name: tac, presence: M, type: Tac, attrs: {json_type: string}}
+          - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+      - id: taiRangeList
+        name: taiRangeList
+        presence: O
+        type: array(TaiRange)
+        attrs: {json_type: array}
+        children:
+          - id: plmnId
+            name: plmnId
+            presence: M
+            type: PlmnId
+            attrs: {json_type: object}
+            children:
+              - {id: mcc, name: mcc, presence: M, type: Mcc, attrs: {json_type: string}}
+              - {id: mnc, name: mnc, presence: M, type: Mnc, attrs: {json_type: string}}
+          - id: tacRangeList
+            name: tacRangeList
+            presence: M
+            type: array(TacRange)
+            attrs: {json_type: array}
+            children:
+              - {id: start, name: start, presence: C, type: string, condition: required in one form, attrs: {json_type: string}}
+              - {id: end, name: end, presence: C, type: string, condition: required in one form, attrs: {json_type: string}}
+              - {id: pattern, name: pattern, presence: C, type: string, condition: required in one form, attrs: {json_type: string}}
+          - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+  - {id: supportedFeatures, name: supportedFeatures, presence: O, type: SupportedFeatures, attrs: {json_type: string}}
+  - id: oldGuami
+    name: oldGuami
+    presence: O
+    type: Guami
+    attrs: {json_type: object}
+    children:
+      - id: plmnId
+        name: plmnId
+        presence: M
+        type: PlmnIdNid
+        attrs: {json_type: object}
+        children:
+          - {id: mcc, name: mcc, presence: M, type: Mcc, attrs: {json_type: string}}
+          - {id: mnc, name: mnc, presence: M, type: Mnc, attrs: {json_type: string}}
+          - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+      - {id: amfId, name: amfId, presence: M, type: AmfId, attrs: {json_type: string}}
+  - {id: maAcceptedInd, name: maAcceptedInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+  - {id: extBufSupport, name: extBufSupport, presence: O, type: boolean, attrs: {json_type: boolean}}
+  - {id: targetAccess, name: targetAccess, presence: O, type: AccessType, attrs: {json_type: string}}
+  - {id: nfId, name: nfId, presence: O, type: NfInstanceId, attrs: {json_type: string}}
+  - {id: pruInd, name: pruInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+  - {id: pduSessionPrio, name: pduSessionPrio, presence: O, type: PduSessionPriority, attrs: {json_type: integer}}
+  - {id: binaryDataN1Message, name: binaryDataN1Message, presence: O, type: binary, attrs: {content_type: application/vnd.3gpp.5gnas, contains: nas-5gs}}
+  - {id: binaryDataN2Information, name: binaryDataN2Information, presence: O, type: binary, attrs: {content_type: application/vnd.3gpp.ngap, contains: ngap.InformationElement}}
+  - {id: binaryMtData, name: binaryMtData, presence: O, type: binary, attrs: {content_type: application/vnd.3gpp.5gnas, contains: nas-5gs}}
+generated: {tool_rev: openapi-1, at: '2026-12-29T00:00:00Z', reviewed: false}

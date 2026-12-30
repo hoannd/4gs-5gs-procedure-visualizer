@@ -1,0 +1,11 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: sbi.Npcf_SMPolicyControl_Delete.response
+protocol: sbi
+name: Npcf_SMPolicyControl_Delete Response
+release: Rel-19
+direction: PCF to NF Service Consumer
+source: {doc: TS 29.512, version: 19.7.0, clause: null, kind: openapi, file: openapi/TS29512_Npcf_SMPolicyControl.yaml}
+ies: []
+generated: {tool_rev: openapi-1, at: '2026-12-29T00:00:00Z', reviewed: false}
