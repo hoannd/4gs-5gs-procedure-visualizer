@@ -3,12 +3,12 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-051 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-30 |
 | Work package | R1-08e (`PSIM-104`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả bảy điểm ngày 2026-12-30 |
 | Bản vá của SAD | Chưa làm; văn bản ở Mục 6 |
 | Nguồn | SAD-PSIM-001 bản 1.21, mục C.4.7, C.5.1, C.6.4, Z.1, Z.2.3 và Z.2.7; ADR-PSIM-012, 037 và 047; TS 36.413 bản 19.2.0, clause 8.7.1; TS 38.413 bản 19.4.0, clause 8.7.4 |
 
@@ -42,11 +42,11 @@ flowchart TD
 
 Theo Hình 1, S4 không cần thêm lượt đọc nào. Bước quét header đã có từ ADR-PSIM-037, để chia trace thành nhiều phần.
 
-## 2. Bảy điểm đề xuất
+## 2. Quyết định
 
-Bảng 1 nêu bảy điểm. Cách đọc: cột "SAD nói" là điều có ở SAD 1.21; cột "Mã đang làm" là đề xuất, chưa được coi là đã chốt cho tới khi Owner duyệt.
+Bảng 1 nêu bảy điểm. Cách đọc: cột "SAD nói" là điều có ở SAD 1.21; cột "Mã đang làm" là quyết định mà Owner đã duyệt ngày 2026-12-30.
 
-**Bảng 1 - Bảy điểm chờ duyệt**
+**Bảng 1 - Bảy quyết định**
 
 | Mã | SAD nói | Mã đang làm |
 |---|---|---|
