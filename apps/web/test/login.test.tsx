@@ -120,7 +120,10 @@ describe("Required login", () => {
     expect(renewals.slice(0, 2)).toEqual([null, "refresh-1"]);
     // No refresh token goes out twice.
     expect(new Set(renewals).size).toBe(renewals.length);
-    expect(server.findSent(SESSION_PATH)[0]?.token).toBe("Bearer access-2");
+    // The header asks the API for the roles, which takes a token too.
+    expect(server.findSent(SESSION_PATH)[0]?.token).toMatch(
+      /^Bearer access-[23]$/,
+    );
   });
 
   it.each([

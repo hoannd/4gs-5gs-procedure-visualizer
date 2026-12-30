@@ -4,10 +4,12 @@ import { Link, NavLink } from "react-router";
 import { LANGUAGES, type Language, useTranslation } from "../ui/messages";
 import { type Theme, usePreferences } from "../ui/preferences";
 import { LoginControl } from "./LoginControl";
+import { useStudioAccess } from "./use-login";
 
 export function AppHeader() {
   const { messages } = useTranslation();
   const { language, theme } = usePreferences();
+  const hasStudio = useStudioAccess();
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -19,9 +21,10 @@ export function AppHeader() {
       <Link to="/" className="app-name">
         {messages.appName}
       </Link>
-      <nav aria-label={messages.generations}>
+      <nav aria-label={messages.mainPages}>
         <NavLink to="/h/4g">4G EPS</NavLink>
         <NavLink to="/h/5g">5GS</NavLink>
+        {hasStudio && <NavLink to="/studio/traces">Studio</NavLink>}
       </nav>
       <label>
         {messages.language}

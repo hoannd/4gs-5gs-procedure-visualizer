@@ -39,11 +39,16 @@ from psim_core.model import (
     KeyReference,
     MessageKey,
     ProcedureInstance,
+    TopologyMap,
     Trace,
     UEContext,
 )
 from psim_core.model.access import TracePerson
-from psim_core.model.catalog import CatalogedPack
+from psim_core.model.catalog import (
+    CatalogedManifest,
+    CatalogedPack,
+    SavedTopology,
+)
 from psim_core.model.errors import NotFoundError
 from psim_core.model.identifiers import parse_message_key, parse_run_counter
 from psim_core.model.jobs import JobError, JobId, JobOutcome
@@ -86,6 +91,13 @@ class PostgresCatalogEntriesAdapter:
         """Return one trace."""
         with self._begin() as connection:
             return read_trace(connection, trace_id)
+
+    def retrieve_traces(self) -> Sequence[Trace]:
+        """Return all traces in the order of their IDs."""
+        query = select(tables.trace).order_by(tables.trace.c.trace_id)
+        with self._begin() as connection:
+            rows = connection.execute(query).mappings().all()
+        return [Trace.from_document(dict(row)) for row in rows]
 
     def store_trace_person(self, trace_id: str, person: TracePerson) -> None:
         """Put a person on the list of a trace."""
@@ -130,6 +142,33 @@ class PostgresCatalogEntriesAdapter:
             row = read_row(connection, tables.trace_probe, trace_id)
         return ProbeReference(
             probe_key=row["probe_key"], draft_key=row["draft_key"]
+        )
+
+    def store_topology(self, saved: SavedTopology) -> None:
+        """Keep the edited Topology Map. It replaces that of its trace."""
+        trace_id = saved.topology.trace
+        values = {
+            "document": saved.topology.model_dump(mode="json"),
+            "saved_by": saved.saved_by,
+            "saved_at": saved.saved_at,
+        }
+        statement = (
+            insert(tables.trace_topology)
+            .values(trace_id=trace_id, **values)
+            .on_conflict_do_update(index_elements=["trace_id"], set_=values)
+        )
+        with self._begin() as connection:
+            read_row(connection, tables.trace, trace_id)
+            connection.execute(statement)
+
+    def retrieve_topology(self, trace_id: str) -> SavedTopology:
+        """Return the Topology Map that a person saved last for a trace."""
+        with self._begin() as connection:
+            row = read_row(connection, tables.trace_topology, trace_id)
+        return SavedTopology(
+            topology=TopologyMap.from_document(row["document"]),
+            saved_by=row["saved_by"],
+            saved_at=row["saved_at"],
         )
 
     def store_key_reference(self, key: KeyReference) -> None:
@@ -178,6 +217,27 @@ class PostgresCatalogEntriesAdapter:
         with self._begin() as connection:
             row = read_row(connection, tables.decode_manifest, manifest_id)
         return DecodeManifest.from_document(row["document"])
+
+    def retrieve_trace_manifests(
+        self, trace_id: str
+    ) -> Sequence[CatalogedManifest]:
+        """Return the manifests of a trace, the newest one first."""
+        table = tables.decode_manifest
+        query = (
+            select(table.c.document, table.c.created_by, table.c.created_at)
+            .where(table.c.trace_id == trace_id)
+            .order_by(table.c.created_at.desc(), table.c.manifest_id)
+        )
+        with self._begin() as connection:
+            rows = connection.execute(query).mappings().all()
+        return [
+            CatalogedManifest(
+                manifest=DecodeManifest.from_document(row["document"]),
+                created_by=row["created_by"],
+                created_at=row["created_at"],
+            )
+            for row in rows
+        ]
 
     def retrieve_instance_manifest(self, instance_id: str) -> DecodeManifest:
         """Return the Decode Manifest behind a Procedure Instance."""

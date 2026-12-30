@@ -397,6 +397,14 @@ e2e-other-login:
 	PSIM_E2E_PASSWORD_FILE="$${PSIM_E2E_PASSWORD_FILE-$(abspath $(DEV_PASSWORD))}" \
 	  $(E2E) run test -- --trace off --grep @viewer-login
 
+# R1-22c puts this test into the CI, with the other steps of Studio.
+.PHONY: e2e-studio
+e2e-studio: e2e-setup ## Test the screens of Studio on the PSIM that `make up` started
+	$(E2E) run format:check
+	$(E2E) run types
+	PSIM_E2E_PASSWORD_FILE="$${PSIM_E2E_PASSWORD_FILE-$(abspath $(DEV_PASSWORD))}" \
+	  $(E2E) run test:studio -- --trace off
+
 # The Viewer in the static mode, on the packs that `make lab-evidence` made.
 .PHONY: e2e-viewer
 e2e-viewer: e2e-setup ## Test the web application on the packs of the lab traces

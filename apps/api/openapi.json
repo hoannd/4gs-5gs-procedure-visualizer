@@ -38,6 +38,40 @@
         }
       }
     },
+    "/api/v1/me": {
+      "get": {
+        "summary": "Get Person",
+        "description": "Tell the web application which screens the caller can use.\n\nOnly the API knows the claim with the roles. To hide a screen is no\nprotection: each endpoint asks the policy.",
+        "operationId": "get_person_api_v1_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/viewer-session": {
       "get": {
         "summary": "Check Viewer Session",
@@ -264,15 +298,20 @@
         "summary": "Create Trace",
         "description": "Queue S1 for the uploads. S2 follows by itself.",
         "operationId": "create_trace_api_v1_traces_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/NewTrace"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "202": {
@@ -295,12 +334,69 @@
               }
             }
           }
-        },
+        }
+      },
+      "get": {
+        "summary": "List Traces",
+        "description": "Return the traces that the caller may see, the last one first.",
+        "operationId": "list_traces_api_v1_traces_get",
         "security": [
           {
             "HTTPBearer": []
           }
-        ]
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TracePage"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/traces/{trace_id}": {
@@ -632,7 +728,176 @@
         }
       }
     },
+    "/api/v1/traces/{trace_id}/topology": {
+      "get": {
+        "summary": "Get Topology",
+        "description": "Return the Topology Map that a person saved last, if there is one.",
+        "operationId": "get_topology_api_v1_traces__trace_id__topology_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "trace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Trace Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopologyView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Put Topology",
+        "description": "Save the Topology Map. It changes no manifest and starts no job.",
+        "operationId": "put_topology_api_v1_traces__trace_id__topology_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "trace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Trace Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewTopology"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopologyView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/traces/{trace_id}/manifests": {
+      "get": {
+        "summary": "List Manifests",
+        "description": "Return the manifests of a trace, the newest one first.",
+        "operationId": "list_manifests_api_v1_traces__trace_id__manifests_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "trace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Trace Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManifestPage"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
       "post": {
         "summary": "Create Manifest",
         "description": "Queue S2 with the given keys. S3 to S6 follow by themselves.",
@@ -1522,6 +1787,17 @@
         "title": "CipheredReason",
         "description": "Why the content of a message is not known."
       },
+      "ClockSource": {
+        "type": "string",
+        "enum": [
+          "reference",
+          "declared",
+          "estimated",
+          "unknown"
+        ],
+        "title": "ClockSource",
+        "description": "How S1 got the clock offset of a capture point (C.2.2)."
+      },
       "ClosingReason": {
         "type": "string",
         "enum": [
@@ -2048,6 +2324,127 @@
         "title": "FieldProblem",
         "description": "One wrong field of a request. The value stays out."
       },
+      "IngestReport": {
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Schema Version"
+          },
+          "trace_id": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Trace Id"
+          },
+          "ingest_key": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{12}$",
+            "title": "Ingest Key"
+          },
+          "user_plane_filter": {
+            "type": "string",
+            "title": "User Plane Filter"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/IngestedFile"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Files"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schema_version",
+          "trace_id",
+          "ingest_key",
+          "user_plane_filter",
+          "files"
+        ],
+        "title": "IngestReport",
+        "description": "The file `ingest-report.json`: result of S1."
+      },
+      "IngestedFile": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "capture_point": {
+            "type": "string",
+            "title": "Capture Point"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256"
+          },
+          "clock_offset_ns": {
+            "type": "integer",
+            "title": "Clock Offset Ns"
+          },
+          "clock_source": {
+            "$ref": "#/components/schemas/ClockSource",
+            "default": "unknown"
+          },
+          "clock_compared_with": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clock Compared With"
+          },
+          "common_packets": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Common Packets",
+            "default": 0
+          },
+          "interface_ids": {
+            "items": {
+              "type": "integer",
+              "minimum": 0.0
+            },
+            "type": "array",
+            "title": "Interface Ids"
+          },
+          "packets": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Packets"
+          },
+          "kept_packets": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Kept Packets"
+          },
+          "cut_packets": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Cut Packets"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "capture_point",
+          "sha256",
+          "clock_offset_ns",
+          "interface_ids",
+          "packets",
+          "kept_packets",
+          "cut_packets"
+        ],
+        "title": "IngestedFile",
+        "description": "One uploaded file and its part of the merged trace."
+      },
       "InputKind": {
         "type": "string",
         "enum": [
@@ -2378,6 +2775,126 @@
         ],
         "title": "LinkedMessageView",
         "description": "A message of a UE, and the rule that linked it."
+      },
+      "ManifestLine": {
+        "properties": {
+          "manifest_id": {
+            "type": "string",
+            "title": "Manifest Id"
+          },
+          "created_by": {
+            "type": "string",
+            "title": "Created By"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "topology_rev": {
+            "type": "string",
+            "title": "Topology Rev"
+          },
+          "wireshark": {
+            "type": "string",
+            "title": "Wireshark"
+          },
+          "deciphered": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deciphered"
+          },
+          "ciphered": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ciphered"
+          },
+          "detection_rev": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detection Rev"
+          },
+          "signature_rev": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signature Rev"
+          },
+          "variants": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Variants"
+          }
+        },
+        "type": "object",
+        "required": [
+          "manifest_id",
+          "created_by",
+          "created_at",
+          "topology_rev",
+          "wireshark",
+          "deciphered",
+          "ciphered",
+          "detection_rev",
+          "signature_rev",
+          "variants"
+        ],
+        "title": "ManifestLine",
+        "description": "A manifest in the list of its trace, and what it gave."
+      },
+      "ManifestPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ManifestLine"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "ManifestPage",
+        "description": "Some manifests of a trace, the newest one first."
       },
       "ManifestView": {
         "properties": {
@@ -2988,6 +3505,24 @@
         "title": "NewNode",
         "description": "One node of the Topology Map."
       },
+      "NewTopology": {
+        "properties": {
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/NewNode"
+            },
+            "type": "array",
+            "title": "Nodes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nodes"
+        ],
+        "title": "NewTopology",
+        "description": "The nodes that a person gives for a trace."
+      },
       "NewTrace": {
         "properties": {
           "trace_class": {
@@ -3111,6 +3646,40 @@
         "title": "ObservedHint",
         "description": "One rule that fits the node."
       },
+      "PersonView": {
+        "properties": {
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "roles": {
+            "items": {
+              "$ref": "#/components/schemas/Role"
+            },
+            "type": "array",
+            "title": "Roles"
+          }
+        },
+        "type": "object",
+        "required": [
+          "subject",
+          "name",
+          "roles"
+        ],
+        "title": "PersonView",
+        "description": "The person behind a token, as PSIM knows this person."
+      },
       "ProbeInputs": {
         "properties": {
           "trace_id": {
@@ -3212,6 +3781,9 @@
       },
       "ProbeView": {
         "properties": {
+          "ingest": {
+            "$ref": "#/components/schemas/IngestReport"
+          },
           "report": {
             "$ref": "#/components/schemas/ProbeReport"
           },
@@ -3221,11 +3793,12 @@
         },
         "type": "object",
         "required": [
+          "ingest",
           "report",
           "topology_draft"
         ],
         "title": "ProbeView",
-        "description": "What the last job of S2 found in a trace."
+        "description": "What S1 and the last job of S2 found in a trace."
       },
       "Problem": {
         "properties": {
@@ -3501,6 +4074,32 @@
         "title": "Role",
         "description": "Role of a user (G.1.2)."
       },
+      "SavedTopology": {
+        "properties": {
+          "topology": {
+            "$ref": "#/components/schemas/TopologyMap"
+          },
+          "saved_by": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Saved By"
+          },
+          "saved_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Saved At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "topology",
+          "saved_by",
+          "saved_at"
+        ],
+        "title": "SavedTopology",
+        "description": "The Topology Map that a person edits, before a manifest has it."
+      },
       "Stage": {
         "type": "string",
         "enum": [
@@ -3677,6 +4276,15 @@
             },
             "type": "array",
             "title": "Nodes"
+          },
+          "known_types": {
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
+            },
+            "type": "array",
+            "title": "Known Types",
+            "default": []
           }
         },
         "additionalProperties": false,
@@ -3723,6 +4331,119 @@
         "title": "TopologyDraftInputs",
         "description": "All inputs that change the draft."
       },
+      "TopologyMap": {
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Schema Version"
+          },
+          "trace": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Trace"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/TopologyNode"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Nodes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schema_version",
+          "trace",
+          "nodes"
+        ],
+        "title": "TopologyMap",
+        "description": "The Topology Map of a trace, and the file `topology.json`."
+      },
+      "TopologyNode": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              {
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                },
+                "type": "array",
+                "minItems": 2,
+                "uniqueItems": true
+              }
+            ],
+            "title": "Type"
+          },
+          "group": {
+            "type": "string",
+            "title": "Group"
+          },
+          "addresses": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9]{1,3}(\\.[0-9]{1,3}){3}(:[0-9]{1,5})?$"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]*:[0-9a-f:]+$"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^\\[[0-9a-f:]+\\](:[0-9]{1,5})?$"
+                }
+              ]
+            },
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "title": "Addresses"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "type",
+          "addresses"
+        ],
+        "title": "TopologyNode",
+        "description": "One node with one or more functions."
+      },
+      "TopologyView": {
+        "properties": {
+          "saved": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SavedTopology"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "saved"
+        ],
+        "title": "TopologyView",
+        "description": "The saved Topology Map. None until a person saves one."
+      },
       "TraceClass": {
         "type": "string",
         "enum": [
@@ -3731,6 +4452,35 @@
         ],
         "title": "TraceClass",
         "description": "Origin of a trace. It decides which AI model may read it (AD-18)."
+      },
+      "TracePage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TraceView"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "TracePage",
+        "description": "Some traces, the one that came last first."
       },
       "TracePersonView": {
         "properties": {

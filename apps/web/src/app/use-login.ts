@@ -1,8 +1,11 @@
-import { useQuery } from "@tanstack/react-query";
+import { skipToken, useQuery } from "@tanstack/react-query";
+import { useMemo } from "react";
 
+import { ApiClient } from "../data/api-client";
 import { readAppConfig } from "../data/app-config";
 import { LoginError } from "../data/login-error";
 import { openLogin } from "../data/login-flow";
+import { readPerson } from "../data/studio-api";
 
 /** The configuration of the operator. It never changes in an open page. */
 export function useAppConfig() {
@@ -40,4 +43,28 @@ export function useLogin() {
     refetchOnMount: false,
     retryOnMount: false,
   });
+}
+
+/** The API in the name of the person, or null without a login. */
+export function useOwnApi(): ApiClient | null {
+  const { data: config } = useAppConfig();
+  const { data: login } = useLogin();
+  const settings = config?.login;
+  const session = login?.session;
+  return useMemo(
+    () =>
+      settings && session ? new ApiClient(settings.apiRoot, session) : null,
+    [settings, session],
+  );
+}
+
+/** Whether to show the way to Studio. The API protects what is there. */
+export function useStudioAccess(): boolean {
+  const api = useOwnApi();
+  const { data: person } = useQuery({
+    queryKey: ["person"],
+    queryFn: api ? () => readPerson(api) : skipToken,
+    staleTime: Infinity,
+  });
+  return person?.roles.includes("trace_custodian") ?? false;
 }
