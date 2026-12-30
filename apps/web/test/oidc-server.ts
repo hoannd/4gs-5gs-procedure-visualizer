@@ -26,6 +26,10 @@ interface ServerOptions {
   /** Status of the API when the browser asks for the files. */
   sessionStatus?: number;
   isOffline?: boolean;
+  /** Roles that the API finds in the token. */
+  roles?: string[];
+  /** Answers of the API to the other requests. */
+  api?: (request: Request) => Promise<Response>;
 }
 
 interface SentRequest {
@@ -64,6 +68,13 @@ export function serveWithLogin(options: ServerOptions) {
     });
     if (url.pathname === "/api/v1/viewer-session") {
       return new Response(null, { status: options.sessionStatus ?? 204 });
+    }
+    if (url.pathname === "/api/v1/me") {
+      const roles = options.roles ?? ["viewer"];
+      return Response.json({ subject: "u1", name: "lan", roles });
+    }
+    if (options.api && url.pathname.startsWith("/api/v1/")) {
+      return options.api(new Request(url, init));
     }
     if (options.isOffline) {
       throw new TypeError("Failed to fetch");

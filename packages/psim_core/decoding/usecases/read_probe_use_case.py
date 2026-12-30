@@ -4,13 +4,14 @@ from typing import NamedTuple
 
 from psim_core.model.access import Action
 from psim_core.model.artifact_paths import (
+    get_ingest_report_path,
     get_probe_report_path,
     get_topology_draft_path,
 )
 from psim_core.model.audit import AuditObject, Caller
 from psim_core.model.errors import NotFoundError
 from psim_core.model.topology_draft import TopologyDraft
-from psim_core.model.trace_reports import ProbeReport
+from psim_core.model.trace_reports import IngestReport, ProbeReport
 from psim_core.model.vocabulary import AuditObjectKind
 from psim_core.policy.access_guard import AccessGuard
 from psim_core.policy.trace_access import read_trace_access
@@ -21,14 +22,15 @@ from psim_core.ports.for_storing_catalog_entries import (
 
 
 class ProbeDetails(NamedTuple):
-    """The last Probe report of a trace, and the nodes that S2 suggests."""
+    """The report of S1, the last one of S2, and the nodes that it suggests."""
 
+    ingest: IngestReport
     report: ProbeReport
     topology_draft: TopologyDraft
 
 
 class ReadProbeUseCase:
-    """Return the files that the last job of S2 wrote."""
+    """Return what a person must know before a Decode Manifest (E.5.1)."""
 
     def __init__(
         self,
@@ -42,7 +44,7 @@ class ReadProbeUseCase:
         self._guard = guard
 
     def execute(self, trace_id: str, caller: Caller) -> ProbeDetails:
-        """Return the report and the draft.
+        """Return the two reports and the draft.
 
         Raises:
             NotFoundError: The trace does not exist, or the caller may not
@@ -59,6 +61,7 @@ class ReadProbeUseCase:
             found = self._entries.retrieve_probe_reference(trace_id)
         except NotFoundError:
             raise NotFoundError("the trace has no Probe report yet") from None
+        ingest = self._artifacts.retrieve(get_ingest_report_path(trace_id))
         report = self._artifacts.retrieve(
             get_probe_report_path(trace_id, found.probe_key)
         )
@@ -66,5 +69,7 @@ class ReadProbeUseCase:
             get_topology_draft_path(trace_id, found.probe_key, found.draft_key)
         )
         return ProbeDetails(
-            ProbeReport.from_json(report), TopologyDraft.from_json(draft)
+            IngestReport.from_json(ingest),
+            ProbeReport.from_json(report),
+            TopologyDraft.from_json(draft),
         )

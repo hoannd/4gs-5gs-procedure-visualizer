@@ -17,7 +17,11 @@ from psim_core.model import (
     UEContext,
 )
 from psim_core.model.access import TracePerson
-from psim_core.model.catalog import CatalogedPack
+from psim_core.model.catalog import (
+    CatalogedManifest,
+    CatalogedPack,
+    SavedTopology,
+)
 from psim_core.model.jobs import JobId, JobOutcome
 from psim_core.model.review import BindingReview
 from psim_core.model.trace_reports import ProbeReference
@@ -45,6 +49,10 @@ class ForStoringCatalogEntries(Protocol):
         """Return one trace."""
         ...
 
+    def retrieve_traces(self) -> Sequence[Trace]:
+        """Return all traces in the order of their IDs."""
+        ...
+
     def store_trace_person(self, trace_id: str, person: TracePerson) -> None:
         """Put a person on the list of a trace.
 
@@ -69,6 +77,14 @@ class ForStoringCatalogEntries(Protocol):
         """Return which files S2 wrote last for a trace."""
         ...
 
+    def store_topology(self, saved: SavedTopology) -> None:
+        """Keep the edited Topology Map. It replaces that of its trace."""
+        ...
+
+    def retrieve_topology(self, trace_id: str) -> SavedTopology:
+        """Return the Topology Map that a person saved last for a trace."""
+        ...
+
     def store_key_reference(self, key: KeyReference) -> None:
         """Add the kind and the scope of a key, never its value."""
         ...
@@ -85,6 +101,12 @@ class ForStoringCatalogEntries(Protocol):
 
     def retrieve_manifest(self, manifest_id: str) -> DecodeManifest:
         """Return one Decode Manifest."""
+        ...
+
+    def retrieve_trace_manifests(
+        self, trace_id: str
+    ) -> Sequence[CatalogedManifest]:
+        """Return the manifests of a trace, the newest one first."""
         ...
 
     def retrieve_instance_manifest(self, instance_id: str) -> DecodeManifest:

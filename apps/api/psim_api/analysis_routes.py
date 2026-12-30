@@ -4,14 +4,15 @@ Lists of UEs and messages have the real identifiers of the trace. The use
 cases give them only to its Trace Custodians and Reviewers.
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from http import HTTPStatus
-from typing import Annotated, Final
+from typing import Annotated
 
 from fastapi import APIRouter, Query, Response
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from psim_api.job_views import PREFIX, JobView, build_job_view
+from psim_api.paging import PageParameters
 from psim_api.problems import Problem
 from psim_api.services import CallerParameter, Services, ServicesParameter
 from psim_core.correlation.usecases.list_contexts_use_case import (
@@ -25,6 +26,10 @@ from psim_core.correlation.usecases.read_ue_timeline_use_case import (
     ReadUETimelineUseCase,
     TimelineQuery,
 )
+from psim_core.decoding.usecases.list_manifests_use_case import (
+    ListManifestsUseCase,
+    ManifestSummary,
+)
 from psim_core.decoding.usecases.queue_decipher_use_case import (
     QueueDecipherUseCase,
 )
@@ -35,6 +40,12 @@ from psim_core.decoding.usecases.read_manifest_use_case import (
     ReadManifestUseCase,
 )
 from psim_core.decoding.usecases.read_probe_use_case import ReadProbeUseCase
+from psim_core.decoding.usecases.read_topology_use_case import (
+    ReadTopologyUseCase,
+)
+from psim_core.decoding.usecases.save_topology_use_case import (
+    SaveTopologyUseCase,
+)
 from psim_core.detection.usecases.list_instances_use_case import (
     InstanceQuery,
     ListInstancesUseCase,
@@ -58,15 +69,12 @@ from psim_core.model import (
     TopologyMap,
     UEContext,
 )
+from psim_core.model.catalog import SavedTopology
 from psim_core.model.jobs import JobId
 from psim_core.model.link_rules import LinkRuleKind, LinkStrength
-from psim_core.model.paging import PageRequest
 from psim_core.model.topology_draft import TopologyDraft
-from psim_core.model.trace_reports import ProbeReport
+from psim_core.model.trace_reports import IngestReport, ProbeReport
 from psim_core.model.vocabulary import InputKind
-
-_PAGE_SIZE: Final = 100
-_PAGE_LIMIT: Final = 500
 
 router = APIRouter(
     prefix=PREFIX,
@@ -75,8 +83,9 @@ router = APIRouter(
 
 
 class ProbeView(BaseModel):
-    """What the last job of S2 found in a trace."""
+    """What S1 and the last job of S2 found in a trace."""
 
+    ingest: IngestReport
     report: ProbeReport
     # The nodes that S2 suggests. A person corrects them for the manifest.
     topology_draft: TopologyDraft
@@ -94,12 +103,39 @@ class NewNode(BaseModel):
     addresses: list[str]
 
 
-class NewManifest(BaseModel):
-    """The choices of a person for a new Decode Manifest."""
+class NewTopology(BaseModel):
+    """The nodes that a person gives for a trace."""
 
     model_config = ConfigDict(extra="forbid")
 
     nodes: list[NewNode]
+
+    def build_map(self, trace_id: str) -> TopologyMap:
+        """Return the Topology Map of a trace.
+
+        Raises:
+            InputDataError: A node breaks the contract.
+        """
+        return TopologyMap.from_document(
+            {
+                "schema_version": 1,
+                "trace": trace_id,
+                "nodes": [
+                    node.model_dump(exclude_none=True) for node in self.nodes
+                ],
+            }
+        )
+
+
+class TopologyView(BaseModel):
+    """The saved Topology Map. None until a person saves one."""
+
+    saved: SavedTopology | None
+
+
+class NewManifest(NewTopology):
+    """The choices of a person for a new Decode Manifest."""
+
     # Keys that the Key Store has already, never their values.
     key_ids: list[str] = Field(default_factory=list)
     # Ports of this trace, such as `tcp.port==8080,http2`.
@@ -112,6 +148,32 @@ class ManifestView(BaseModel):
     manifest: DecodeManifest
     correlation: CorrelationRun | None
     detection: DetectionRun | None
+
+
+class ManifestLine(BaseModel):
+    """A manifest in the list of its trace, and what it gave."""
+
+    manifest_id: str
+    created_by: str
+    created_at: AwareDatetime
+    topology_rev: str
+    wireshark: str
+    # NAS messages that S3 could read, and that nobody could read. None until
+    # S4 is complete.
+    deciphered: int | None
+    ciphered: int | None
+    # The current detection. None until S6 is complete.
+    detection_rev: str | None
+    signature_rev: str | None
+    # Number of instances by variant.
+    variants: Mapping[str, int]
+
+
+class ManifestPage(BaseModel):
+    """Some manifests of a trace, the newest one first."""
+
+    items: Sequence[ManifestLine]
+    next_cursor: str | None
 
 
 class ContextPage(BaseModel):
@@ -157,20 +219,6 @@ class InstancePage(BaseModel):
     next_cursor: str | None
 
 
-class PageParameters(BaseModel):
-    """Which page of a list to return."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    limit: int = Field(default=_PAGE_SIZE, ge=1, le=_PAGE_LIMIT)
-    # `next_cursor` of the page before.
-    cursor: str | None = None
-
-    def build_page(self) -> PageRequest:
-        """Return the page in the form of the use cases."""
-        return PageRequest(self.limit, self.cursor)
-
-
 class ContextParameters(PageParameters):
     """Filters of the UEs. Times are nanoseconds since the epoch."""
 
@@ -208,8 +256,54 @@ def get_probe(
     use_case = ReadProbeUseCase(
         services.entries, services.artifacts, services.guard
     )
-    report, draft = use_case.execute(trace_id, caller)
-    return ProbeView(report=report, topology_draft=draft)
+    details = use_case.execute(trace_id, caller)
+    return ProbeView(
+        ingest=details.ingest,
+        report=details.report,
+        topology_draft=details.topology_draft,
+    )
+
+
+@router.get("/traces/{trace_id}/topology")
+def get_topology(
+    caller: CallerParameter, trace_id: str, services: ServicesParameter
+) -> TopologyView:
+    """Return the Topology Map that a person saved last, if there is one."""
+    use_case = ReadTopologyUseCase(services.entries, services.guard)
+    return TopologyView(saved=use_case.execute(trace_id, caller))
+
+
+@router.put("/traces/{trace_id}/topology")
+def put_topology(
+    caller: CallerParameter,
+    trace_id: str,
+    topology: NewTopology,
+    services: ServicesParameter,
+) -> TopologyView:
+    """Save the Topology Map. It changes no manifest and starts no job."""
+    use_case = SaveTopologyUseCase(
+        services.entries, services.guard, services.time
+    )
+    saved = use_case.execute(topology.build_map(trace_id), caller)
+    return TopologyView(saved=saved)
+
+
+@router.get("/traces/{trace_id}/manifests")
+def list_manifests(
+    caller: CallerParameter,
+    trace_id: str,
+    query: Annotated[PageParameters, Query()],
+    services: ServicesParameter,
+) -> ManifestPage:
+    """Return the manifests of a trace, the newest one first."""
+    use_case = ListManifestsUseCase(
+        services.entries, services.artifacts, services.guard
+    )
+    page = use_case.execute(trace_id, query.build_page(), caller)
+    return ManifestPage(
+        items=[_build_manifest_line(item) for item in page.items],
+        next_cursor=page.next_cursor,
+    )
 
 
 @router.post("/traces/{trace_id}/manifests", status_code=HTTPStatus.ACCEPTED)
@@ -221,20 +315,14 @@ def create_manifest(
     services: ServicesParameter,
 ) -> JobView:
     """Queue S2 with the given keys. S3 to S6 follow by themselves."""
-    topology = TopologyMap.from_document(
-        {
-            "schema_version": 1,
-            "trace": trace_id,
-            "nodes": [
-                node.model_dump(exclude_none=True) for node in manifest.nodes
-            ],
-        }
-    )
     use_case = QueueDecipherUseCase(
         services.jobs, services.entries, services.guard
     )
     job_id = use_case.execute(
-        topology, manifest.key_ids, manifest.decode_as, caller
+        manifest.build_map(trace_id),
+        manifest.key_ids,
+        manifest.decode_as,
+        caller,
     )
     return _accept(job_id, response, services)
 
@@ -405,6 +493,28 @@ def get_instance(
     """Return one Procedure Instance."""
     use_case = ReadInstanceUseCase(services.entries, services.guard)
     return use_case.execute(instance_id, caller)
+
+
+def _build_manifest_line(item: ManifestSummary) -> ManifestLine:
+    manifest, report, detection = (
+        item.entry.manifest,
+        item.report,
+        item.detection,
+    )
+    return ManifestLine(
+        manifest_id=manifest.manifest_id,
+        created_by=item.entry.created_by,
+        created_at=item.entry.created_at,
+        topology_rev=manifest.inputs.topology_rev,
+        wireshark=manifest.inputs.tools.wireshark.version,
+        deciphered=(
+            sum(nas.deciphered for nas in report.nas) if report else None
+        ),
+        ciphered=(sum(nas.ciphered for nas in report.nas) if report else None),
+        detection_rev=(detection.detection_rev if detection else None),
+        signature_rev=(detection.inputs.signature_rev if detection else None),
+        variants=item.variants,
+    )
 
 
 def _accept(job_id: JobId, response: Response, services: Services) -> JobView:

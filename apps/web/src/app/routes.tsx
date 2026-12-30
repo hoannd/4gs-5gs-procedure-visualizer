@@ -4,16 +4,19 @@ import { Navigate, Outlet, type RouteObject, useParams } from "react-router";
 import { CALLBACK_PATH } from "../data/login-flow";
 import { useTranslation } from "../ui/messages";
 import { type Generation, usePreferences } from "../ui/preferences";
-import { App } from "./App";
+import { App, PublishedPages } from "./App";
 import { RouteError } from "./ErrorMessage";
 import { NotFoundPage } from "./NotFoundPage";
-import { useLogin } from "./use-login";
+import { useAppConfig, useLogin } from "./use-login";
 
 const HomePage = lazy(async () => ({
   default: (await import("../home/HomePage")).HomePage,
 }));
 const ScenarioPage = lazy(async () => ({
   default: (await import("../scenario/ScenarioPage")).ScenarioPage,
+}));
+const StudioRoutes = lazy(async () => ({
+  default: (await import("../studio/StudioRoutes")).StudioRoutes,
 }));
 
 function isGeneration(value: string | undefined): value is Generation {
@@ -54,6 +57,11 @@ function ScenarioRoute() {
   );
 }
 
+function StudioRoute() {
+  const { data: config } = useAppConfig();
+  return <StudioRoutes hasLogin={config?.login != null} />;
+}
+
 function PageLoader() {
   const { messages } = useTranslation();
   return (
@@ -64,8 +72,9 @@ function PageLoader() {
 }
 
 /**
- * The routes of table E1-2 that exist in the static mode. The comparison
- * `/c/`, Studio and Live come with their own work packages.
+ * The routes of table E1-2 that exist. The comparison `/c/` and Live come with
+ * their own work packages. Studio needs a login, so it never opens in the
+ * static mode.
  */
 export const ROUTES: RouteObject[] = [
   {
@@ -76,14 +85,20 @@ export const ROUTES: RouteObject[] = [
         element: <PageLoader />,
         errorElement: <RouteError />,
         children: [
-          { path: "/", element: <LastHome /> },
           { path: `/${CALLBACK_PATH}`, element: <LoginReturn /> },
-          { path: "/h/:generation", element: <HomeRoute /> },
+          { path: "/studio/*", element: <StudioRoute /> },
           {
-            path: "/s/:generation/:variantId/:screenKey",
-            element: <ScenarioRoute />,
+            element: <PublishedPages />,
+            children: [
+              { path: "/", element: <LastHome /> },
+              { path: "/h/:generation", element: <HomeRoute /> },
+              {
+                path: "/s/:generation/:variantId/:screenKey",
+                element: <ScenarioRoute />,
+              },
+              { path: "*", element: <NotFoundPage /> },
+            ],
           },
-          { path: "*", element: <NotFoundPage /> },
         ],
       },
     ],

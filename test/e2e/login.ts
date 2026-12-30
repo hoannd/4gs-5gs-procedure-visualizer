@@ -35,6 +35,21 @@ export async function fillLoginPage(
   await page.locator("#kc-login").click();
 }
 
+/** Open a page of Studio, which always needs a login. */
+export async function openStudio(
+  page: Page,
+  path: string,
+  username: string,
+): Promise<void> {
+  test.skip(!PASSWORD_FILE, "no test user for the login");
+  const isRequired = await isLoginRequired(page.request);
+  await page.goto(path);
+  if (!isRequired) {
+    await page.getByRole("button", { name: "Đăng nhập" }).click();
+  }
+  await fillLoginPage(page, username);
+}
+
 /** Open a page as a person does, through the login when there is one. */
 export async function openPage(page: Page, path: string): Promise<void> {
   const isRequired = await isLoginRequired(page.request);
