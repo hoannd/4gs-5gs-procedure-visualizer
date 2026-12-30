@@ -275,6 +275,7 @@ image-worker-dev: ## Build the image where tshark and sharkd run
 	docker image inspect $(RUNTIME_WIRESHARK_IMAGE) >/dev/null 2>&1 \
 	  || $(MAKE) image-wireshark
 	docker build --tag $(WORKER_DEV_IMAGE) --target dev \
+	  --build-arg NODE_IMAGE=$(NODE_IMAGE) \
 	  --build-arg RUNTIME_WIRESHARK_IMAGE=$(RUNTIME_WIRESHARK_IMAGE) \
 	  --build-arg UV_IMAGE=$(UV_IMAGE) \
 	  --build-arg PYTHON_URL=$(PYTHON_URL) \

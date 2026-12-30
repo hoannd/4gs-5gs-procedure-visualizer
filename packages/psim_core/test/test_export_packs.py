@@ -74,7 +74,7 @@ def _store_spec_entry(stages: EvidenceStages) -> None:
     entry = {
         "schema_version": 1,
         "spec_key": SPEC_KEY,
-        "protocol": "s1ap",
+        "protocol": SPEC_KEY.partition(".")[0],
         "name": "UE CONTEXT RELEASE REQUEST",
         "release": "Rel-19",
         "source": {

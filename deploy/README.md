@@ -108,4 +108,24 @@ After a withdrawal from Table 4, read the last line of the output: it names the 
 
 The false values of a trace come from its secret in `data/keys/pseudonyms/`. When that file is lost and the trace has packs, `psim publish` stops. Then run `psim key renew-pseudonyms <trace> --reason=<text>`: the next packs of the trace get other false values than its older ones. A trace that still has its secret keeps it.
 
-`make test-staging` does all of this page on a simulated server without Internet. `make test-staging BUNDLE=<directory>` takes a bundle that is there already.
+## A copy for a computer without a network
+
+`psim pack export` writes the content that the viewers see now, and its packs, into one ZIP file. A person unpacks it on another computer and runs `start.py`, which needs Python 3.8 or newer; the `README.md` in the file tells how. Make the file in the data directory, which is `/srv/psim/data/` on the server, and move it away from there:
+
+```bash
+sudo docker compose --env-file /srv/psim/psim.env exec worker psim pack export /data/portable/psim.zip
+sudo mv /srv/psim/data/portable/psim.zip .
+```
+
+Table 5 shows the options. Without them, the file has all packs that no newer pack replaced.
+
+**Table 5 - Options of `psim pack export`**
+
+| Option | Result |
+|---|---|
+| `--pack <pack>` | Only this pack goes along. Repeat the option for more packs |
+| `--without-spec` | The tab Spec has the name of the message, the clause and a link, but not the IEs |
+
+Use `--without-spec` of Table 5 for a file that leaves the organization, because the question about the copyright of the 3GPP content is open. The command refuses a pack with real values. It cannot take back a file: a pack that you withdraw later stays in the copies. The names of the people who prepared and approved a pack are in the file too.
+
+`make test-staging` does this page, except the last section, on a simulated server without Internet. `make test-staging BUNDLE=<directory>` takes a bundle that is there already.
