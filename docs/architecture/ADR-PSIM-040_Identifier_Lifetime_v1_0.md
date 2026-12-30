@@ -3,12 +3,12 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-040 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-30 |
 | Work package | R1-10b (`PSIM-112`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả sáu điểm ngày 2026-12-30 |
 | Bản vá của SAD | Chưa làm; văn bản ở Mục 6 |
 | Nguồn | SAD-PSIM-001 bản 1.20, mục C.6.2, C.6.3, C.6.4 và Z.2.7; ADR-PSIM-036; TS 24.301 bản 19.8.0, clause 5.4.1.4; TS 29.274 bản 19.6.0, clause 4.1 |
 
@@ -16,7 +16,7 @@
 
 Mạng dùng lại các số. Một TEID, một GUTI hay một số kết nối S1 hôm nay của UE A có thể là của UE B sau đó. Mục C.6.4 của SAD đòi luật kết thúc và luật thay thế, để S5 không nối nhầm hai UE. ADR-PSIM-036 để phần này lại cho R1-10b.
 
-Khi viết các luật đó, tôi thấy SAD chưa trả lời sáu câu hỏi. Tài liệu này nêu câu trả lời mà mã đang dùng. Cả sáu điểm **chờ duyệt**.
+Khi viết các luật đó, tôi thấy SAD chưa trả lời sáu câu hỏi. Tài liệu này nêu câu trả lời mà mã đang dùng. Owner đã duyệt cả sáu điểm ngày 2026-12-30.
 
 Cách kiểm: tôi chạy S1 đến S4 trên các trace lab bằng Wireshark 4.6.11. Sau đó tôi nối mỗi trace với một bản sao của chính nó. Bản sao có thuê bao khác, nhưng dùng lại mọi TEID, GUTI và số kết nối. Kết quả đúng là số UE gấp đôi, và không UE Context nào có message của cả hai bản.
 
@@ -34,11 +34,11 @@ flowchart LR
 
 Theo Hình 1, một số rời khỏi UE A theo ba đường. Hai đường đầu cần trace có message kết thúc. Đường thứ ba chỉ cần message cấp số cho UE B, nên nó vẫn đúng khi trace thiếu message kết thúc.
 
-## 2. Sáu điểm chờ duyệt
+## 2. Sáu điểm đã duyệt
 
-Bảng 1 nêu sáu điểm. Cách đọc: cột "SAD nói" là điều có ở SAD 1.20; cột "Mã đang làm" là đề xuất; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu sáu điểm. Cách đọc: cột "SAD nói" là điều có ở SAD 1.20; cột "Mã đang làm" là điều đã duyệt; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Sáu điểm chờ duyệt**
+**Bảng 1 - Sáu điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
@@ -106,7 +106,7 @@ Theo Bảng 3, mỗi phương án bị loại đều có một trường hợp t
 
 ## 6. Văn bản cần đổi trong SAD
 
-Bảng 4 nêu các câu cần đổi, để người viết bản vá SAD chép vào khi tài liệu này được duyệt. Cách đọc: "Thêm" nghĩa là giữ câu cũ và viết câu mới ngay sau nó.
+Bảng 4 nêu các câu cần đổi, để người viết bản vá SAD chép vào. Cách đọc: "Thêm" nghĩa là giữ câu cũ và viết câu mới ngay sau nó.
 
 **Bảng 4 - Câu cần đổi trong SAD**
 
