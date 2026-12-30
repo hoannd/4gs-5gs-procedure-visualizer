@@ -2,9 +2,11 @@
 
 from datetime import timedelta
 from pathlib import Path
+from typing import Any
 
 import pytest
 
+from psim_core.detection.signature_set import SignatureSet
 from psim_core.model import (
     BindingsDocument,
     EvidenceIndex,
@@ -40,7 +42,11 @@ from psim_core.test.fake_catalog_entries_adapter import (
     FakeCatalogEntriesAdapter,
 )
 from psim_core.test.pipeline_samples import INPUTS, PLAIN_MANIFEST
-from psim_core.test.signalling_samples import build_step
+from psim_core.test.signalling_samples import (
+    build_chain,
+    build_signature,
+    build_step,
+)
 
 MANIFEST_ID = PLAIN_MANIFEST.manifest_id
 STEP = "4g/3a/main"
@@ -76,6 +82,63 @@ def test_given_index_when_correlated_and_detected_then_one_instance(
     assert [item.message_key for item in instance.message_keys] == [
         f"{frame}.0" for frame in range(1, 6)
     ]
+
+
+@pytest.mark.parametrize(
+    ("changes", "outcome"),
+    [
+        ({}, "success::normal"),
+        (
+            {"required": [{"ref": "x", "msg_type": "radio.X"}]},
+            "incomplete::required-missing",
+        ),
+    ],
+)
+def test_given_chain_when_detected_then_one_parent_and_its_children(
+    stages: EvidenceStages, changes: dict[str, Any], outcome: str
+) -> None:
+    parts: dict[str, Any] = {"expected": [], "exclude": [], "required": []}
+    asking = build_signature(
+        **parts
+        | {
+            "family": "4g/asking",
+            "start": {"any": [{"ref": "ask", "msg_type": "radio.Ask"}]},
+            "end": {"any": [{"ref": "rsp", "msg_type": "core.Response"}]},
+        }
+        | changes
+    )
+    leaving = build_signature(
+        **parts
+        | {
+            "family": "4g/leaving",
+            "start": {"any": [{"ref": "order", "msg_type": "radio.Order"}]},
+        },
+        variants=[{"variant": "4g/3b", "signature": "x"}],
+    )
+    chain = build_chain(
+        [
+            {"ref": "a", "family": "4g/asking"},
+            {"ref": "b", "family": "4g/leaving", "within": "5s"},
+        ]
+    )
+    stages.signatures = SignatureSet("3" * 12, (asking, leaving, chain))
+
+    correlation_rev = stages.correlate.execute(MANIFEST_ID).identifier
+    detection_rev = stages.detect.execute(correlation_rev).identifier
+    found = stages.entries.retrieve_instances(detection_rev)
+
+    assert [(item.family, item.parent) for item in found] == [
+        ("4g/asking", found[1].instance_id),
+        ("4g/both", None),
+        ("4g/leaving", found[1].instance_id),
+    ]
+    first, parent, last = found
+    assert parent.variant_key == "4g/5a"
+    assert parent.children == (first.instance_id, last.instance_id)
+    assert (parent.t_start, parent.t_end) == (first.t_start, last.t_end)
+    assert parent.message_keys == (*first.message_keys, *last.message_keys)
+    assert parent.outcome == first.outcome == outcome
+    assert parent.confidence.classification == 1
 
 
 def test_given_finished_stage_when_run_again_then_cached(

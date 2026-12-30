@@ -1,13 +1,21 @@
 """Stage S6: find the procedures of each UE."""
 
+from collections.abc import Sequence
+from dataclasses import dataclass
 from typing import Final
 
-from psim_core.detection.instance_builder import UEMessages, build_instance
+from psim_core.detection.chain_finder import Chain, find_chains
+from psim_core.detection.instance_builder import (
+    UEMessages,
+    build_instance,
+    build_parent,
+)
 from psim_core.detection.ports.for_storing_instances import (
     ForStoringInstances,
 )
 from psim_core.detection.signature_matcher import Candidate, find_candidates
 from psim_core.detection.signature_set import SignatureSet
+from psim_core.detection.ue_history import UEHistory, get_place
 from psim_core.model import (
     DecodeManifest,
     DetectionRun,
@@ -70,7 +78,7 @@ class DetectProceduresUseCase:
             NotFoundError: The correlation does not exist.
             InputDataError: A signature has a part that is not available yet.
         """
-        self._signatures.list_simple()
+        self._signatures.check()
         correlation = self._entries.retrieve_correlation(correlation_rev)
         manifest = self._entries.retrieve_manifest(
             correlation.inputs.manifest_id
@@ -122,30 +130,71 @@ class DetectProceduresUseCase:
         messages: dict[str, list[MessageRecord]] = {
             context.ue_id: [] for context in contexts
         }
+        trace_end = 0
         for record in self._index.retrieve(manifest):
+            trace_end = max(trace_end, record.ts)
             ue_id = timeline[record.key].ue_id
             if ue_id is not None:
                 messages[ue_id].append(record)
-        found: list[tuple[Candidate, UEMessages]] = []
+        found: list[_Finding] = []
         for context in contexts:
-            records = sorted(messages[context.ue_id], key=_get_place)
-            ue = UEMessages(context, records, timeline)
-            found += [
-                (candidate, ue)
-                for signature in self._signatures.list_simple()
-                for candidate in find_candidates(signature, records)
-            ]
+            history = UEHistory(messages[context.ue_id], trace_end)
+            ue = UEMessages(context, history, timeline)
+            candidates = find_candidates(
+                self._signatures.list_simple(), history
+            )
+            chains = find_chains(
+                self._signatures.list_composite(), candidates, history
+            )
+            found += [_Finding(item, (item,), ue) for item in candidates]
+            found += [_Finding(item, item.parts, ue) for item in chains]
         found.sort(
             key=lambda item: (
-                *_get_place(item[0].start),
-                item[0].signature.family,
+                *get_place(item.parts[0].start),
+                item.source.signature.family,
             )
         )
-        return [
-            build_instance(revision, number, candidate, ue)
-            for number, (candidate, ue) in enumerate(found, start=1)
-        ]
+        return _build_instances(revision, found)
 
 
-def _get_place(record: MessageRecord) -> tuple[int, int, int]:
-    return record.ts, record.frame, record.sub
+@dataclass(frozen=True, slots=True)
+class _Finding:
+    """A run of one family, or a chain of runs, that becomes an instance."""
+
+    source: Candidate | Chain
+    parts: tuple[Candidate, ...]
+    ue: UEMessages
+
+
+def _build_instances(
+    revision: str, found: Sequence[_Finding]
+) -> list[ProcedureInstance]:
+    run = revision.removeprefix("dt-")
+    names = {
+        id(item.source): f"pi-{run}-{number}"
+        for number, item in enumerate(found, start=1)
+    }
+    parents = {
+        id(part): names[id(item.source)]
+        for item in found
+        if isinstance(item.source, Chain)
+        for part in item.parts
+    }
+    instances = {
+        id(item.source): build_instance(
+            names[id(item.source)],
+            revision,
+            item.source,
+            item.ue,
+            parents.get(id(item.source)),
+        )
+        for item in found
+        if isinstance(item.source, Candidate)
+    }
+    for item in found:
+        if isinstance(item.source, Chain):
+            children = [instances[id(part)] for part in item.parts]
+            instances[id(item.source)] = build_parent(
+                names[id(item.source)], item.source, children, item.ue
+            )
+    return [instances[id(item.source)] for item in found]

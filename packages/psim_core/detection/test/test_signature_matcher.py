@@ -3,11 +3,13 @@ from typing import Any
 
 import pytest
 
-from psim_core.detection.signature_matcher import find_candidates
+from psim_core.detection.signature_matcher import Candidate, find_candidates
 from psim_core.detection.signature_set import SignatureSet
+from psim_core.detection.ue_history import UEHistory
 from psim_core.detection.variant_scores import score_variants
+from psim_core.model import MessageRecord
 from psim_core.model.errors import InputDataError
-from psim_core.model.signature import SignatureFile
+from psim_core.model.signature import SignatureFile, SimpleSignature
 from psim_core.test.signalling_samples import (
     RELEASE,
     build_message,
@@ -18,8 +20,28 @@ from psim_core.test.signalling_samples import (
 SIGNATURE = build_signature()
 
 
+def _find(
+    signature: SimpleSignature, records: list[MessageRecord]
+) -> list[Candidate]:
+    return find_candidates([signature], _build_history(records))
+
+
+def _build_history(records: list[MessageRecord]) -> UEHistory:
+    return UEHistory(records, max(record.ts for record in records))
+
+
+def _score(
+    candidate: Candidate, interfaces: set[str]
+) -> list[tuple[str, float]]:
+    history = _build_history([record for _, record in candidate.matches])
+    return [
+        (variant.variant, score)
+        for variant, score in score_variants(candidate, interfaces, history)
+    ]
+
+
 def test_given_normal_release_when_searched_then_one_success() -> None:
-    (candidate,) = find_candidates(SIGNATURE, build_release())
+    (candidate,) = _find(SIGNATURE, build_release())
 
     assert candidate.outcome == "success::normal"
     assert [(ref, r.key) for ref, r in candidate.matches] == [
@@ -80,7 +102,7 @@ def test_given_normal_release_when_searched_then_one_success() -> None:
 def test_given_messages_when_searched_then_outcomes(
     records: list[Any], outcomes: list[str]
 ) -> None:
-    found = find_candidates(SIGNATURE, records)
+    found = _find(SIGNATURE, records)
 
     assert [item.outcome for item in found] == outcomes
 
@@ -91,7 +113,7 @@ def test_given_missing_required_message_when_ended_then_incomplete() -> None:
     )
     records = [build_release()[0], build_release()[4]]
 
-    (candidate,) = find_candidates(signature, records)
+    (candidate,) = _find(signature, records)
 
     assert candidate.outcome == "incomplete::required-missing"
 
@@ -100,9 +122,7 @@ def test_given_second_session_when_searched_then_its_messages_join() -> None:
     release = build_release()
     more = release[1].model_copy(update={"frame": 20})
 
-    (candidate,) = find_candidates(
-        SIGNATURE, [*release[:2], more, *release[2:]]
-    )
+    (candidate,) = _find(SIGNATURE, [*release[:2], more, *release[2:]])
 
     assert [ref for ref, _ in candidate.matches].count("req") == 2
 
@@ -124,11 +144,9 @@ def test_given_second_session_when_searched_then_its_messages_join() -> None:
 def test_given_release_when_scored_then_best_variant_first(
     records: list[Any], expected: list[tuple[str, float]]
 ) -> None:
-    (candidate,) = find_candidates(SIGNATURE, records)
+    (candidate,) = _find(SIGNATURE, records)
 
-    scores = score_variants(candidate, {"Radio", "Core"})
-
-    assert [(v.variant, score) for v, score in scores] == expected
+    assert _score(candidate, {"Radio", "Core"}) == expected
 
 
 def test_given_hidden_interface_when_scored_then_test_does_not_count() -> None:
@@ -143,10 +161,10 @@ def test_given_hidden_interface_when_scored_then_test_does_not_count() -> None:
         variants=[{"variant": "4g/3a", "signature": "x", "when": tests}]
     )
     records = [r for r in build_release() if r.interface == "Radio"]
-    (candidate,) = find_candidates(signature, records)
+    (candidate,) = _find(signature, records)
 
-    assert score_variants(candidate, {"Radio"})[0][1] == 1.0
-    assert score_variants(candidate, {"Radio", "Core"})[0][1] == 0.5
+    assert _score(candidate, {"Radio"})[0][1] == 1.0
+    assert _score(candidate, {"Radio", "Core"})[0][1] == 0.5
 
 
 _ASK = {"ref": "ask", "msg_type": "radio.Ask"}
@@ -157,9 +175,11 @@ _ASK = {"ref": "ask", "msg_type": "radio.Ask"}
     [
         {"window": None},
         {"variants": None},
-        {"start": {"any": [_ASK | {"count": 2}]}},
+        {"required": [{"ref": "x", "msg_type": "radio.X", "last": True}]},
         {"start": {"any": [_ASK | {"fallback": True}]}},
-        {"start": {"any": [_ASK | {"ue_state": "idle"}]}},
+        {"exclude": [{"msg_type": "radio.X", "count": 2}]},
+        {"exclude": [{"msg_type": "radio.X", "after": "ask"}]},
+        {"ue_state_after": ["idle", "connected"]},
         {"required": [{"msg_type": "radio.Order"}]},
         {"required": [{"ref": "x", "msg_type": "radio.X", "after": "gone"}]},
         {
@@ -201,23 +221,36 @@ def test_given_part_of_later_release_when_listed_then_refused(
     signature = SignatureFile.model_validate_json(json.dumps(document)).root
 
     with pytest.raises(InputDataError, match="4g/release"):
-        SignatureSet("2" * 12, (signature,)).list_simple()
+        SignatureSet("2" * 12, (signature,)).check()
 
 
-def test_given_no_or_composite_signature_when_listed_then_refused() -> None:
-    composite = SignatureFile.model_validate_json(
-        json.dumps(
+def test_given_no_signature_when_checked_then_refused() -> None:
+    with pytest.raises(InputDataError):
+        SignatureSet("2" * 12, ()).check()
+
+
+def test_given_all_parts_when_checked_then_accepted() -> None:
+    neighbour = {"protocol": "radio", "within": "1s"}
+    signature = build_signature(
+        required=[{"ref": "order", "msg_type": "radio.Order", "count": 2}],
+        end={
+            "any": [
+                {"ref": "done", "msg_type": "radio.Done", "last": True},
+                {"ref": "order", "msg_type": "radio.Order", "fallback": True},
+            ]
+        },
+        exclude=[
+            {"msg_type": "radio.X", "ue_state": "idle"}
+            | {"without_prior": neighbour, "without_next": neighbour}
+        ],
+        ue_state_after=["idle", "registered"],
+        variants=[
             {
-                "family": "4g/both",
-                "sequence": [
-                    {"ref": "a", "family": "4g/release"},
-                    {"ref": "b", "family": "4g/release"},
-                ],
-                "variants": [{"variant": "4g/5a", "signature": "x"}],
+                "variant": "4g/3a",
+                "signature": "x",
+                "when": [{"ue_state": "idle", "weight": 1}],
             }
-        )
-    ).root
+        ],
+    )
 
-    for signatures in ((), (composite,)):
-        with pytest.raises(InputDataError):
-            SignatureSet("2" * 12, signatures).list_simple()
+    SignatureSet("2" * 12, (signature,)).check()

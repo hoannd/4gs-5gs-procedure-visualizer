@@ -145,6 +145,8 @@ class SimpleSignature(_Signature):
     start: ConditionChoice
     required: tuple[MessageCondition, ...] = ()
     end: ConditionChoice
+    # What a run that reached its end leaves the UE in (ADR-PSIM-045).
+    ue_state_after: Omittable[NonEmptyTuple[TrackedState]] = None
     variants: Omittable[NonEmptyTuple[SignedVariant]] = None
 
 
