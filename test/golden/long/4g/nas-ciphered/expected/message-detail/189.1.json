@@ -1,0 +1,158 @@
+{
+ "schema_version": 1,
+ "key": "189.1",
+ "parent": "189.0",
+ "frame": {
+  "number": 189,
+  "ts": 1798540190704659891,
+  "len": 258,
+  "cap_len": 258,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "nas-eps",
+  "msg_type": "nas.ciphered",
+  "msg_name": "Ciphered NAS message",
+  "interface": "NAS",
+  "src_node": "MME",
+  "dst_node": "ue",
+  "src": "10.40.0.12:36412",
+  "dst": "10.40.0.20:48029"
+ },
+ "cipher_state": "ciphered",
+ "cipher_note": "nas_no_key",
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 258,
+   "bytes": "5ir2kkRwDlPBtXQaCABFAgD0HI1AAECECIgKKAAMCigAFI48u50DsKwEAAAAAAMAABDmiCNfAAGgAAAAAAAAAwDCDkvc4gABAAMAAAASAAkAgK0AAAcAAAACAAEACAACAAEAQgAKGAX14QBgBfXhAAAYAFMAADQATkUACSAPgAooAAYAAAH8PyfnoQI4ArDBlEvuexx/kr86ySqKA1omSbbc+k7BVrf++CNhxc/gkopCvySUSxtQYMfqPNjLybr4bkx+GeRdtQBrAAUcAA4AAABJACDBqeqwHN/2HZHQm92Wxr8S0hKbePMKKhAI50KFHGO/2gDAQAg1NJAGmP//UwAA"
+  },
+  {
+   "id": 1,
+   "name": "Bitstring tvb (2 bytes)",
+   "length": 2,
+   "bytes": "4AA="
+  },
+  {
+   "id": 2,
+   "name": "Bitstring tvb (2 bytes)",
+   "length": 2,
+   "bytes": "4AA="
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 136,
+  "length": 63
+ },
+ "carrier": [
+  {
+   "label": "Frame 189: Packet, 258 bytes on wire (2064 bits), 258 bytes captured (2064 bits) on interface br-lab4g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 258,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: 0e:53:c1:b5:74:1a (0e:53:c1:b5:74:1a), Dst: e6:2a:f6:92:44:70 (e6:2a:f6:92:44:70)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.40.0.12, Dst: 10.40.0.20",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Stream Control Transmission Protocol, Src Port: 36412 (36412), Dst Port: 48029 (48029)",
+   "field": "sctp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 44,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "Non-Access-Stratum (NAS)PDU",
+   "field": "nas-eps",
+   "kind": "proto",
+   "source": 0,
+   "offset": 136,
+   "length": 63,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "0010 .... = Security header type: Integrity protected and ciphered (2)",
+     "field": "nas-eps.security_header_type",
+     "kind": "field",
+     "source": 0,
+     "offset": 136,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": ".... 0111 = Protocol discriminator: EPS mobility management messages (0x7)",
+     "field": "gsm_a.L3_protocol_discriminator",
+     "kind": "field",
+     "source": 0,
+     "offset": 136,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Message authentication code: 0xe7a10238",
+     "field": "nas-eps.msg_auth_code",
+     "kind": "field",
+     "source": 0,
+     "offset": 137,
+     "length": 4,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Sequence number: 2",
+     "field": "nas-eps.seq_no",
+     "kind": "field",
+     "source": 0,
+     "offset": 141,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Ciphered message: b0c1944bee7b1c7f92bf3ac92a8a035a2649b6dcfa4ec156b7fef82361c5cfe0928a42bf24944b1b5060c7ea3cd8cbc9baf86e4c7e19e45db5",
+     "field": "nas-eps.ciphered_msg",
+     "kind": "field",
+     "source": 0,
+     "offset": 142,
+     "length": 57,
+     "quality": "ok",
+     "spec_ie": null
+    }
+   ]
+  }
+ ]
+}

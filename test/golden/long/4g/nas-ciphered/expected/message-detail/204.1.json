@@ -1,0 +1,152 @@
+{
+ "schema_version": 1,
+ "key": "204.1",
+ "parent": "204.0",
+ "frame": {
+  "number": 204,
+  "ts": 1798540195578543795,
+  "len": 122,
+  "cap_len": 122,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "nas-eps",
+  "msg_type": "nas.ciphered",
+  "msg_name": "Ciphered NAS message",
+  "interface": "NAS",
+  "src_node": "ue",
+  "dst_node": "MME",
+  "src": "10.40.0.20:48029",
+  "dst": "10.40.0.12:36412"
+ },
+ "cipher_state": "ciphered",
+ "cipher_note": "nas_no_key",
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 122,
+   "bytes": "DlPBtXQa5ir2kkRwCABFAgBsABVAAECEJYgKKAAUCigADLudjjxhM5+GAAAAAAADAEvmiCNiAAEABgAAABIADUA3AAAFAAAAAgABAAgAAgABABoADg0nVrS59wJlICUEym1eAGRACAAA8RAAGbAQAENABgAA8RAABwA="
+  },
+  {
+   "id": 1,
+   "name": "Bitstring tvb (4 bytes)",
+   "length": 4,
+   "bytes": "ABmwEA=="
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 86,
+  "length": 13
+ },
+ "carrier": [
+  {
+   "label": "Frame 204: Packet, 122 bytes on wire (976 bits), 122 bytes captured (976 bits) on interface br-lab4g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 122,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: e6:2a:f6:92:44:70 (e6:2a:f6:92:44:70), Dst: 0e:53:c1:b5:74:1a (0e:53:c1:b5:74:1a)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.40.0.20, Dst: 10.40.0.12",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Stream Control Transmission Protocol, Src Port: 48029 (48029), Dst Port: 36412 (36412)",
+   "field": "sctp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 28,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "Non-Access-Stratum (NAS)PDU",
+   "field": "nas-eps",
+   "kind": "proto",
+   "source": 0,
+   "offset": 86,
+   "length": 13,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "0010 .... = Security header type: Integrity protected and ciphered (2)",
+     "field": "nas-eps.security_header_type",
+     "kind": "field",
+     "source": 0,
+     "offset": 86,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": ".... 0111 = Protocol discriminator: EPS mobility management messages (0x7)",
+     "field": "gsm_a.L3_protocol_discriminator",
+     "kind": "field",
+     "source": 0,
+     "offset": 86,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Message authentication code: 0x56b4b9f7",
+     "field": "nas-eps.msg_auth_code",
+     "kind": "field",
+     "source": 0,
+     "offset": 87,
+     "length": 4,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Sequence number: 2",
+     "field": "nas-eps.seq_no",
+     "kind": "field",
+     "source": 0,
+     "offset": 91,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Ciphered message: 65202504ca6d5e",
+     "field": "nas-eps.ciphered_msg",
+     "kind": "field",
+     "source": 0,
+     "offset": 92,
+     "length": 7,
+     "quality": "ok",
+     "spec_ie": null
+    }
+   ]
+  }
+ ]
+}
