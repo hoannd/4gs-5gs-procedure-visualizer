@@ -15,15 +15,30 @@ schema_version: 1
 # ciphered          Header values that mean a ciphered payload (tables C3-3
 #                   and C3-6). `drop_content` removes what Wireshark reads
 #                   after the header, because that is a guess (ADR-PSIM-002).
+# unknown           How Wireshark shows an information element that it cannot
+#                   name (table C4-7). `remarks` are fields of its remarks.
+#                   For S1AP and NGAP it only shows the number: the pinned
+#                   version has a name for each number up to `last`.
 protocols:
-  - {name: s1ap, message_fields: [s1ap.procedureCode]}
+  - name: s1ap
+    message_fields: [s1ap.procedureCode]
+    unknown: {numbers: {field: s1ap.id, last: 354}}
   - {name: x2ap, message_fields: [x2ap.procedureCode]}
-  - {name: ngap, message_fields: [ngap.procedureCode], repeats_layer: true}
+  - name: ngap
+    message_fields: [ngap.procedureCode]
+    repeats_layer: true
+    unknown: {numbers: {field: ngap.id, last: 443}}
   - {name: xnap, message_fields: [xnap.procedureCode], repeats_layer: true}
-  - {name: gtpv2, message_fields: [gtpv2.message_type]}
+  - name: gtpv2
+    message_fields: [gtpv2.message_type]
+    unknown: {remarks: [gtpv2.ie_data_not_dissected]}
   - {name: gtp, message_fields: [gtp.message], required_field: gtp.message}
-  - {name: pfcp, message_fields: [pfcp.msg_type]}
-  - {name: diameter, message_fields: [diameter.cmd.code]}
+  - name: pfcp
+    message_fields: [pfcp.msg_type]
+    unknown: {remarks: [pfcp.ie_not_decoded, pfcp.ie_not_decoded_null]}
+  - name: diameter
+    message_fields: [diameter.cmd.code]
+    unknown: {remarks: [diameter.avp.code.unknown]}
   - {name: http2, message_fields: [http2.type], required_field: http2.type}
   - name: nas-eps
     message_fields: [nas-eps.nas_msg_emm_type, nas-eps.nas_msg_esm_type]
@@ -32,6 +47,7 @@ protocols:
     ciphered:
       header_field: nas-eps.security_header_type
       values: ["2", "4", "5"]
+    unknown: {remarks: [nas-eps.extraneous_data]}
   - name: nas-5gs
     message_fields: [nas-5gs.mm.message_type, nas-5gs.sm.message_type]
     nested_fields: [nas-5gs.sm.message_type]
@@ -41,3 +57,4 @@ protocols:
       header_field: nas-5gs.security_header_type
       values: ["2", "4"]
       drop_content: true
+    unknown: {remarks: [nas-5gs.extraneous_data]}

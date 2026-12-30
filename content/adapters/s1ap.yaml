@@ -31,6 +31,9 @@ message:
     "11,0": {type: s1ap.DownlinkNASTransport, kind: indication}
     "12,0": {type: s1ap.InitialUEMessage, kind: indication}
     "13,0": {type: s1ap.UplinkNASTransport, kind: indication}
+    # A Reset ends the connections of all UEs that it lists.
+    "14,0": {type: s1ap.Reset, kind: request, multi_ue: true}
+    "14,1": {type: s1ap.ResetAcknowledge, kind: response, multi_ue: true}
     "17,0": {type: s1ap.S1SetupRequest, kind: request}
     "17,1": {type: s1ap.S1SetupResponse, kind: response}
     "17,2": {type: s1ap.S1SetupFailure, kind: reject}

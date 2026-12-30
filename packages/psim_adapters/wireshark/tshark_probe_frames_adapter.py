@@ -8,6 +8,8 @@ from tempfile import TemporaryFile
 from typing import Final
 
 from psim_adapters.filesystem.temporary_area import TemporaryArea
+from psim_adapters.wireshark.frame_transports import SCTP, TCP, UDP
+from psim_adapters.wireshark.pcapng_writer import copy_transport
 from psim_adapters.wireshark.pdml_reader import read_trees
 from psim_adapters.wireshark.programs import KEY_LOG_FILE, PROFILE_NAME
 from psim_adapters.wireshark.tshark_fields import FieldRow, read_field_rows
@@ -37,6 +39,12 @@ _FIELDS: Final = (
     "tcp.flags.ack",
     "sctp.chunk_type",
 )
+# The numbers of the transports in an IP header.
+_IP_PROTOCOLS: Final = {
+    Transport.SCTP: SCTP,
+    Transport.UDP: UDP,
+    Transport.TCP: TCP,
+}
 _CHUNK_DATA: Final = "0"
 _CHUNK_INIT: Final = "1"
 _TRUE: Final = "True"
@@ -47,7 +55,7 @@ class TsharkProbeFramesAdapter:
     """Adapter of ForDecodingProbeFrames."""
 
     def __init__(self, area: TemporaryArea) -> None:
-        """Take the place for the rows of the first pass."""
+        """Take the place for the temporary files."""
         self._area = area
 
     def decode(
@@ -56,8 +64,29 @@ class TsharkProbeFramesAdapter:
         rules: ProbeRules,
         more_fields: Sequence[str] = (),
         key_log: bytes | None = None,
+        transport: Transport | None = None,
     ) -> Iterator[ProbeFrame]:
-        """Return the frames that have a port number, in their order."""
+        """Return the frames that have a port number, in their order.
+
+        For one transport, tshark reads a smaller file. It keeps a state for
+        each frame, so its memory depends on the number of frames.
+        """
+        if transport is None:
+            yield from self._decode_file(trace, rules, more_fields, key_log)
+            return
+        with self._area.open_directory() as directory:
+            path = directory / "transport.pcapng"
+            numbers = copy_transport(trace, path, _IP_PROTOCOLS[transport])
+            for frame in self._decode_file(path, rules, more_fields, key_log):
+                yield replace(frame, number=numbers[frame.number - 1])
+
+    def _decode_file(
+        self,
+        trace: Path,
+        rules: ProbeRules,
+        more_fields: Sequence[str],
+        key_log: bytes | None,
+    ) -> Iterator[ProbeFrame]:
         wanted = tuple(dict.fromkeys((*rules.list_fields(), *more_fields)))
         fields = tuple(dict.fromkeys((*_FIELDS, *wanted)))
         options = [

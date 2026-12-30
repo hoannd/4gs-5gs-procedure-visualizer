@@ -119,6 +119,19 @@
   legacy: false
   reserved_on: 2026-12-30
   issued_on: 2026-12-30
+- id: ADR-PSIM-049
+  type: ADR
+  project: PSIM
+  title: S3 chỉ đọc các frame SCTP
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-049_Sctp_Frames_For_Decipher_v1_0.md
+  legacy: false
+  reserved_on: 2026-12-30
+  issued_on: 2026-12-30
 - id: ADR-PSIM-039
   type: ADR
   project: PSIM
@@ -517,6 +530,19 @@
   legacy: false
   reserved_on: 2026-12-28
   issued_on: 2026-12-28
+- id: ADR-PSIM-051
+  type: ADR
+  project: PSIM
+  title: Bản trùng, bản gửi lại và ba cờ của Message Record
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-051_Repeated_Messages_And_Flags_v1_0.md
+  legacy: false
+  reserved_on: 2026-12-30
+  issued_on: 2026-12-30
 - id: ADR-PSIM-043
   type: ADR
   project: PSIM

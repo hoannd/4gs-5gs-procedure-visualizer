@@ -84,6 +84,8 @@ class TypedMessage(Contract):
     kind: MessageKind
     # The words for a person. Without it, they come from the standard name.
     name: Omittable[str] = None
+    # The message can list several UEs, so it does not link their numbers.
+    multi_ue: Omittable[bool] = None
 
 
 class MessageRule(Contract):
