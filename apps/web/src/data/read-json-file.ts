@@ -1,3 +1,4 @@
+import { LoginError } from "./login-error";
 import { StaticFileError } from "./static-file-error";
 
 async function fetchFile(
@@ -13,6 +14,9 @@ async function fetchFile(
   }
   if (response.ok) {
     return response;
+  }
+  if (response.status === 401) {
+    throw new LoginError("expired");
   }
   throw new StaticFileError(
     response.status >= 500 ? "unreachable" : "broken",

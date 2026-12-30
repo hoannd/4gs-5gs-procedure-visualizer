@@ -5,6 +5,14 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 import { type APIRequestContext, expect, test } from "@playwright/test";
 
+import {
+  fillLoginPage,
+  isLoginRequired,
+  openPage,
+  PASSWORD_FILE,
+  readPassword,
+} from "./login";
+
 const API = "/api/v1";
 const PART_SIZE = 20_000;
 const LAB = new URL("../golden/lab/", import.meta.url);
@@ -15,9 +23,6 @@ const FILES = [
   { path: "5g/3a/lab-5g-3a.pcapng", capture_point: "amf", frames: 859 },
 ];
 
-// The users and the clients of tools/deploy/add_test_identities.sh. A server
-// with other users does not have them, so the tests with a login skip there.
-const PASSWORD_FILE = process.env.PSIM_E2E_PASSWORD_FILE;
 const TOKENS = "/auth/realms/psim/protocol/openid-connect/token";
 const CUSTODIAN = "test-trace_custodian";
 // PSIM accepts a token some seconds longer, because no two clocks are equal.
@@ -46,14 +51,13 @@ async function logIn(
   username: string,
   client = "psim-e2e",
 ): Promise<{ Authorization: string }> {
-  const password = await readFile(PASSWORD_FILE ?? "", "utf8");
   const response = await request.post(TOKENS, {
     form: {
       grant_type: "password",
       client_id: client,
       scope: "openid",
       username,
-      password: password.trim(),
+      password: await readPassword(),
     },
   });
   // The answer has a token, so it does not go into the message of a failure.
@@ -129,16 +133,98 @@ test("given the proxy when a person opens a variant then its diagram shows", asy
     if (message.type() === "error") faults.push(message.text());
   });
 
-  await page.goto("/h/4g");
+  await openPage(page, "/h/4g");
   await page.getByRole("link", { name: "4g/3a" }).click();
 
   await expect(page.locator("svg").first()).toBeVisible();
   await expect(page).toHaveURL(/\/s\/4g\/3a\//);
-  // The server must know the path of a screen, not only the browser.
+  // The server must know the path of a screen, not only the browser. After a
+  // login, the reload also shows that nobody has to log in twice.
   await page.reload();
   await expect(page.locator("svg").first()).toBeVisible();
   // For example, a rule of the Content-Security-Policy that is too strict.
   expect(faults).toEqual([]);
+});
+
+// `make e2e` runs these tests a second time, with the other mode.
+test.describe("published files @viewer-login", () => {
+  const PATHS = ["/static/current.json", "/static/evidence/index.json"];
+
+  test("given no login when a file is asked then the mode decides", async ({
+    request,
+  }) => {
+    const expected = (await isLoginRequired(request)) ? 401 : 200;
+
+    for (const path of [...PATHS, "/STATIC/current.json"]) {
+      const response = await request.get(path);
+      expect(response.status(), path).toBe(expected);
+    }
+    const forged = await request.get("/static/current.json", {
+      headers: { Cookie: "psim_viewer=wrong" },
+    });
+    expect(forged.status()).toBe(expected);
+  });
+
+  test("given the open mode when a page opens then it asks for no login", async ({
+    page,
+  }) => {
+    test.skip(await isLoginRequired(page.request), "a login is required");
+
+    await page.goto("/h/4g");
+
+    await expect(page.getByRole("link", { name: "4g/3a" })).toBeVisible();
+  });
+
+  test("given a login when it starts and ends then the files open and close", async ({
+    page,
+  }) => {
+    test.skip(!PASSWORD_FILE, "PSIM_E2E_PASSWORD_FILE names no file");
+    const isRequired = await isLoginRequired(page.request);
+    await page.goto("/s/4g/3a/main?step=s2");
+    if (!isRequired) {
+      await page.getByRole("button", { name: "Đăng nhập" }).click();
+    }
+
+    await fillLoginPage(page, "test-viewer");
+
+    await expect(page.getByText("test-viewer")).toBeVisible();
+    // The person comes back to the same step, and the code is gone.
+    await expect(page).toHaveURL(/\/s\/4g\/3a\/main\?step=s2$/);
+    await expect(page.locator("svg").first()).toBeVisible();
+    for (const path of PATHS) {
+      const response = await page.request.get(path);
+      expect(response.status()).toBe(200);
+      expect(response.headers()["cache-control"]).toBe(
+        isRequired ? "private, no-cache" : "no-cache",
+      );
+    }
+    const cookies = await page
+      .context()
+      .cookies(new URL("/static/", page.url()).href);
+    const cookie = cookies.find(({ name }) => name === "psim_viewer");
+    if (isRequired) {
+      expect(cookie).toMatchObject({
+        path: "/static/",
+        httpOnly: true,
+        sameSite: "Strict",
+        secure: page.url().startsWith("https:"),
+      });
+    } else {
+      expect(cookie).toBeUndefined();
+    }
+
+    await page.getByRole("button", { name: "Đăng xuất" }).click();
+
+    if (isRequired) {
+      // The session at Keycloak is over too, so it asks for the password.
+      await expect(page.locator("#password")).toBeVisible();
+    } else {
+      await expect(page.getByRole("link", { name: "4g/3a" })).toBeVisible();
+      await expect(page.getByText("test-viewer")).toHaveCount(0);
+    }
+    const after = await page.request.get("/static/current.json");
+    expect(after.status()).toBe(isRequired ? 401 : 200);
+  });
 });
 
 test("given no token when the API is called then 401", async ({ request }) => {

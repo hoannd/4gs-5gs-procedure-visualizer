@@ -47,7 +47,16 @@ After step 4 of Table 2, `/srv/psim` has its own copy of the Compose files, so t
 
 ## Login
 
-The API answers only a person with a token of an OIDC server. Without such a server it refuses everybody, but the published packs stay open to read.
+The API answers only a person with a token of an OIDC server, and by default the proxy also gives the published packs only to a person who logged in and has a role. Table 3 shows the two values of `PSIM_VIEWER_LOGIN` in `psim.env`. Start PSIM again after a change.
+
+**Table 3 - Who may read the published packs**
+
+| Value | Who reads | Use it when |
+|---|---|---|
+| `required`, the default | A person with a role of PSIM | A pack comes from a real network, or you do not know |
+| `open` | Everybody who reaches the server | All packs come from lab traces |
+
+With `required` from Table 3 and no OIDC server, nobody can read the packs, and `install.sh` tells you so. A server of release 0.1 has no login: before its upgrade, choose Keycloak or `open`.
 
 Use the Keycloak of the release for now. An OIDC server of the organization has its settings in `psim.env`, `PSIM_OIDC_ISSUER` and the three after it, but the container of the API has no way out of the server and cannot get its public keys yet (ADR-PSIM-027, table 4).
 

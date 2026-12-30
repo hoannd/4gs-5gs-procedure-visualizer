@@ -353,6 +353,21 @@ e2e: e2e-setup ## Run the smoke test on the PSIM that `make up` started
 	$(E2E) run types
 	PSIM_E2E_PASSWORD_FILE="$${PSIM_E2E_PASSWORD_FILE-$(abspath $(DEV_PASSWORD))}" \
 	  $(E2E) run test -- --trace off
+ifndef PSIM_E2E_URL
+	$(MAKE) e2e-other-login
+endif
+
+# The proxy of this machine gets the other value of PSIM_VIEWER_LOGIN for the
+# tests of the published files, and then its own value again.
+.PHONY: e2e-other-login
+e2e-other-login:
+	start_proxy() { $(DEV_COMPOSE) up --detach --wait --no-deps proxy; }; \
+	mode="$$($(DEV_COMPOSE) exec -T proxy printenv PSIM_VIEWER_LOGIN)"; \
+	if [[ "$$mode" == open ]]; then other=required; else other=open; fi; \
+	trap start_proxy EXIT; \
+	PSIM_VIEWER_LOGIN="$$other" start_proxy; \
+	PSIM_E2E_PASSWORD_FILE="$${PSIM_E2E_PASSWORD_FILE-$(abspath $(DEV_PASSWORD))}" \
+	  $(E2E) run test -- --trace off --grep @viewer-login
 
 # The Viewer in the static mode, on the packs that `make lab-evidence` made.
 .PHONY: e2e-viewer
@@ -451,4 +466,5 @@ measure: ## Measure the pipeline, option ARGS="<measurement> <trace>"
 # WEB_DATA_DIR=.data/lab), or PSIM_E2E_URL names another machine.
 .PHONY: measure-popup
 measure-popup: e2e-setup ## Measure the time to open the popup (QR-01)
-	$(E2E) run measure:popup -- --trace off
+	PSIM_E2E_PASSWORD_FILE="$${PSIM_E2E_PASSWORD_FILE-$(abspath $(DEV_PASSWORD))}" \
+	  $(E2E) run measure:popup -- --trace off

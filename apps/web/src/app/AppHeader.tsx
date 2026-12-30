@@ -3,6 +3,7 @@ import { Link, NavLink } from "react-router";
 
 import { LANGUAGES, type Language, useTranslation } from "../ui/messages";
 import { type Theme, usePreferences } from "../ui/preferences";
+import { LoginControl } from "./LoginControl";
 
 export function AppHeader() {
   const { messages } = useTranslation();
@@ -52,6 +53,7 @@ export function AppHeader() {
           <option value="dark">{messages.themeDark}</option>
         </select>
       </label>
+      <LoginControl />
     </header>
   );
 }

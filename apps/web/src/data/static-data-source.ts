@@ -12,10 +12,17 @@ const PATH_PART = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 export class StaticDataSource implements ViewerDataSource {
   readonly #root: URL;
   readonly #queryClient: QueryClient;
+  readonly #openFiles: () => Promise<void>;
 
-  constructor(root: URL, queryClient: QueryClient) {
+  /** `openFiles` runs before each request, for a proxy that needs a login. */
+  constructor(
+    root: URL,
+    queryClient: QueryClient,
+    openFiles: () => Promise<void> = () => Promise.resolve(),
+  ) {
     this.#root = root;
     this.#queryClient = queryClient;
+    this.#openFiles = openFiles;
   }
 
   readCurrent: ViewerDataSource["readCurrent"] = () =>
@@ -62,6 +69,7 @@ export class StaticDataSource implements ViewerDataSource {
     if (!path.split("/").every((part) => PATH_PART.test(part))) {
       throw new StaticFileError("broken", path);
     }
+    await this.#openFiles();
     const file = await readJsonFile(new URL(path, this.#root), path, cache);
     const version = "schema_version" in file ? file.schema_version : null;
     if (version !== SCHEMA_VERSION) {
