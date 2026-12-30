@@ -3,26 +3,26 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-043 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-30 |
 | Work package | R1-16a (`PSIM-136`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
-| Bản vá của SAD | Văn bản ở Bảng 4; chưa sửa SAD |
+| Approver | Platform Architect (Hoan), duyệt cả bảy điểm ngày 2026-12-30 |
+| Bản vá của SAD | Văn bản ở Bảng 4; gom vào một bản vá chung, không sửa SAD ở pull request này |
 | Nguồn | SAD-PSIM-001 bản 1.20, mục C.7, D.1, D.3, D.4, D.6, E.3 và Z.3; ADR-PSIM-008; ADR-PSIM-013 |
 
 ## 1. Bối cảnh
 
-R1-16a viết nội dung của 4g/1a, 4g/4a và 5g/4a. Khi viết, có bảy điểm mà SAD để ngỏ, hoặc hai chỗ của SAD nói khác nhau. Tài liệu này ghi bảy điểm đó, cách nội dung đang làm, và lý do. Chưa điểm nào được chốt; Owner quyết định.
+R1-16a viết nội dung của 4g/1a, 4g/4a và 5g/4a. Khi viết, có bảy điểm mà SAD để ngỏ, hoặc hai chỗ của SAD nói khác nhau. Tài liệu này ghi bảy điểm đó, cách nội dung đang làm, và lý do. Owner đã duyệt cả bảy điểm ngày 2026-12-30.
 
 Cách tìm ra: mỗi bước được so với clause đang mở trong kho spec, rồi được so với message của trace lab. Sau đó chín stage chạy trên ba trace lab. Clause và phiên bản của từng bước nằm ở `verification.yaml`, cạnh file biến thể.
 
-## 2. Đề xuất
+## 2. Quyết định
 
-Bảng 1 nêu bảy điểm. Cách đọc: cột "SAD nói" trích bản 1.20; cột "Nội dung đang làm" là điều được đề xuất; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu bảy điểm. Cách đọc: cột "SAD nói" trích bản 1.20; cột "Nội dung đang làm" là điều đã duyệt; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Bảy điểm được đề xuất**
+**Bảng 1 - Bảy điểm đã duyệt**
 
 | Mã | SAD nói | Nội dung đang làm | Đổi về sau |
 |---|---|---|---|
@@ -97,7 +97,7 @@ Bảng 3 so các phương án của những điểm có lựa chọn thật.
 
 Theo Bảng 3, C-6 là điểm duy nhất mà phương án khác cũng hợp lý về kết quả; khác biệt chỉ là thời điểm.
 
-## 6. Bản vá của SAD khi được duyệt
+## 6. Bản vá của SAD
 
 Bảng 4 nêu văn bản vá. Cách đọc: mỗi dòng là một chỗ của SAD 1.20.
 

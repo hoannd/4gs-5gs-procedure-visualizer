@@ -163,4 +163,4 @@ Bảng 3 nêu hai loại giờ đó. Cách đọc: dấu "—" nghĩa là chưa 
 | 5g/4a, 5GS | 16 | Tính chung ở dòng cuối | — |
 | Cả ba | 60 | 0,4 giờ: đọc spec, soạn, thử trên trace lab, soát và sửa | — |
 
-Theo Bảng 3, ba biến thể được soạn cùng một lượt, nên không có giờ soạn riêng của từng biến thể. Con số cần cho bảy đợt sau là giờ duyệt, và nó được điền khi Owner duyệt xong.
+Theo Bảng 3, ba biến thể được soạn cùng một lượt, nên không có giờ soạn riêng của từng biến thể. Con số cần cho bảy đợt sau là giờ duyệt, Owner đã duyệt nội dung cả ba ngày 2026-12-30, và chưa cho số giờ đọc.
