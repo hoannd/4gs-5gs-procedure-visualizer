@@ -3,7 +3,9 @@
 from pathlib import PurePosixPath
 from typing import Final
 
-from psim_core.binding.screen_binder import BoundStep, ScreenBinder
+from psim_core.binding.bound_step import BoundStep
+from psim_core.binding.hidden_traffic import find_hidden_traffic
+from psim_core.binding.variant_binder import TraceEvidence, VariantBinder
 from psim_core.model import (
     Binding,
     ContentRevision,
@@ -13,10 +15,12 @@ from psim_core.model import (
     TopologyMap,
 )
 from psim_core.model.artifact_paths import (
+    DECODE_REPORT_FILE,
     TOPOLOGY_FILE,
     get_manifest_directory,
 )
 from psim_core.model.errors import NotFoundError
+from psim_core.model.run_records import DecodeReport
 from psim_core.model.scenario import (
     BuiltVariant,
     MessageStep,
@@ -82,30 +86,31 @@ class BindInstanceUseCase:
             )
         )
         manifest = self._entries.retrieve_instance_manifest(instance_id)
+        directory = get_manifest_directory(
+            manifest.inputs.trace_id, manifest.manifest_id
+        )
         topology = TopologyMap.from_json(
-            self._artifacts.retrieve(
-                get_manifest_directory(
-                    manifest.inputs.trace_id, manifest.manifest_id
-                )
-                / TOPOLOGY_FILE
-            )
+            self._artifacts.retrieve(directory / TOPOLOGY_FILE)
+        )
+        report = DecodeReport.from_json(
+            self._artifacts.retrieve(directory / DECODE_REPORT_FILE)
         )
         records, interfaces = self._read_messages(manifest, instance)
-        signed_keys = {item.message_key for item in instance.message_keys}
-        bindings = []
-        for screen in variant.screens:
-            steps = ScreenBinder(
-                screen, topology, records, signed_keys, interfaces
-            ).bind()
-            bindings += [
-                _build_binding(
-                    instance,
-                    content_rev,
-                    f"{variant.variant}/{screen.key}/{bound.step.id}",
-                    bound,
+        evidence = TraceEvidence(
+            topology=topology,
+            records=records,
+            signed_keys={item.message_key for item in instance.message_keys},
+            interfaces=interfaces,
+            hidden_traffic=tuple(
+                find_hidden_traffic(
+                    report.tls, topology, instance.t_start, instance.t_end
                 )
-                for bound in steps
-            ]
+            ),
+        )
+        bindings = [
+            _build_binding(instance, content_rev, variant.variant, bound)
+            for bound in VariantBinder(variant.screens, evidence).bind()
+        ]
         self._entries.store_bindings(bindings)
         return StageResult(instance_id, was_cached=False)
 
@@ -170,12 +175,12 @@ class BindInstanceUseCase:
 def _build_binding(
     instance: ProcedureInstance,
     content_rev: str,
-    step_id: str,
+    variant: str,
     bound: BoundStep,
 ) -> Binding:
     return Binding(
         instance_id=instance.instance_id,
-        step_id=step_id,
+        step_id=f"{variant}/{bound.screen}/{bound.step.id}",
         content_rev=content_rev,
         state=bound.state,
         message_keys=tuple(record.key for record in bound.messages),

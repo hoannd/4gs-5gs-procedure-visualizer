@@ -509,6 +509,31 @@
       "title": "RunRecord",
       "type": "object"
     },
+    "TLSActivity": {
+      "additionalProperties": false,
+      "description": "A time in which a TLS connection carried data, without a long pause.",
+      "properties": {
+        "first_ts": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "last_ts": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "frames": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "first_ts",
+        "last_ts",
+        "frames"
+      ],
+      "title": "TLSActivity",
+      "type": "object"
+    },
     "TLSConnectionReport": {
       "additionalProperties": false,
       "description": "Result of one TLS connection.",
@@ -533,6 +558,15 @@
         },
         "reason": {
           "$ref": "#/$defs/TLSReason"
+        },
+        "interface": {
+          "type": "string"
+        },
+        "activity": {
+          "items": {
+            "$ref": "#/$defs/TLSActivity"
+          },
+          "type": "array"
         }
       },
       "required": [

@@ -101,6 +101,7 @@ nas:
 # secrets           What the messages above TLS need. The two secrets of the
 #                   handshake of TLS 1.3 open only the certificates.
 tls:
+  interface: SBI
   record_field: tls.record.content_type
   protected_field: tls.record.opaque_type
   data_record: "23"

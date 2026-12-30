@@ -143,6 +143,7 @@ def test_given_same_ids_at_other_node_when_probed_then_not_mixed() -> None:
     other = _nas(2, "2")
     moved = ProbeFrame(
         number=2,
+        ts=other.ts,
         transport=other.transport,
         source=SERVER,
         destination=CORE,

@@ -116,6 +116,8 @@ class TLSVersionRule(Contract):
 class TLSRules(Contract):
     """How to find the TLS connections (table C3-9)."""
 
+    # Interface of the messages in the connections (table C5-6).
+    interface: NonEmptyText
     record_field: FieldName
     # A ciphered record of TLS 1.3 has this field. It has the first field too
     # when the decoder opened it.

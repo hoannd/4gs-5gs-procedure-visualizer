@@ -26,6 +26,7 @@ from psim_core.detection.usecases.detect_procedures_use_case import (
 )
 from psim_core.model import DecodeManifest, MessageDetail, MessageKey
 from psim_core.model.artifact_paths import (
+    DECODE_REPORT_FILE,
     TOPOLOGY_FILE,
     get_manifest_directory,
     get_scenario_directory,
@@ -58,6 +59,7 @@ from psim_core.test.fake_time_adapter import FakeTimeAdapter
 from psim_core.test.fake_timelines_adapter import FakeTimelinesAdapter
 from psim_core.test.pipeline_samples import INPUTS, PLAIN_MANIFEST
 from psim_core.test.signalling_samples import (
+    build_decode_report,
     build_link_rules,
     build_release,
     build_screen,
@@ -265,6 +267,7 @@ def build_fake_stages(directory: Path) -> EvidenceStages:
     index.store(PLAIN_MANIFEST, build_release())
     place = get_manifest_directory(INPUTS.trace_id, PLAIN_MANIFEST.manifest_id)
     artifacts.store(place / TOPOLOGY_FILE, build_topology().to_json())
+    artifacts.store(place / DECODE_REPORT_FILE, build_decode_report().to_json())
     store_content(artifacts)
     return EvidenceStages(
         index=index,
