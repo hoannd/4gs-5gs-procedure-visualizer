@@ -1,0 +1,1815 @@
+{
+ "schema_version": 1,
+ "key": "912.0",
+ "parent": null,
+ "frame": {
+  "number": 912,
+  "ts": 1798538010385343512,
+  "len": 230,
+  "cap_len": 230,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "ngap",
+  "msg_type": "ngap.InitialContextSetupRequest",
+  "msg_name": "Initial Context Setup Request",
+  "interface": "N2",
+  "src_node": "AMF",
+  "dst_node": "gNB",
+  "src": "10.50.0.5:38412",
+  "dst": "10.50.0.30:39058"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 230,
+   "bytes": "0uTOkoQJVuyokbrVCABFAgDYFPhAAECEECIKMgAFCjIAHpYMmJKqO8ryAAAAAAMAABCLRaRfAAGgAAAAAAAAAwClYqQFZwADAAIAAAA8AA4AgJAAAAgACgACAAMAVQACAAMAHAAHAADxEAIAQAAAAAIAAQB3AAkcAA4ABwADgAAAXgAgQeHHq2OxrYfsnOs0V1+y5ixv0fZMkqq3l5Cf4JIOamEAIkAIQ3CBYSX//1IAJkAvLn4BM60ewAF+AEIBAXcAC/IA8RACAEDAAAASVAdAAPEQAAABFQIBASECAQBeAZIAAAA="
+  },
+  {
+   "id": 1,
+   "name": "Bitstring tvb (2 bytes)",
+   "length": 2,
+   "bytes": "AEA="
+  },
+  {
+   "id": 2,
+   "name": "Bitstring tvb (1 byte)",
+   "length": 1,
+   "bytes": "AA=="
+  },
+  {
+   "id": 3,
+   "name": "Bitstring tvb (2 bytes)",
+   "length": 2,
+   "bytes": "4AA="
+  },
+  {
+   "id": 4,
+   "name": "Bitstring tvb (2 bytes)",
+   "length": 2,
+   "bytes": "4AA="
+  },
+  {
+   "id": 5,
+   "name": "Bitstring tvb (2 bytes)",
+   "length": 2,
+   "bytes": "4AA="
+  },
+  {
+   "id": 6,
+   "name": "Bitstring tvb (2 bytes)",
+   "length": 2,
+   "bytes": "4AA="
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 78,
+  "length": 149
+ },
+ "carrier": [
+  {
+   "label": "Packet comments",
+   "field": "pkt_comment",
+   "kind": "proto",
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Frame 912: Packet, 230 bytes on wire (1840 bits), 230 bytes captured (1840 bits) on interface br-lab5g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 230,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: 56:ec:a8:91:ba:d5 (56:ec:a8:91:ba:d5), Dst: d2:e4:ce:92:84:09 (d2:e4:ce:92:84:09)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.50.0.5, Dst: 10.50.0.30",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Stream Control Transmission Protocol, Src Port: 38412 (38412), Dst Port: 39058 (39058)",
+   "field": "sctp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 44,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "NG Application Protocol (InitialContextSetupRequest)",
+   "field": "ngap",
+   "kind": "proto",
+   "source": 0,
+   "offset": 78,
+   "length": 149,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "NGAP-PDU: initiatingMessage (0)",
+     "field": "ngap.NGAP_PDU",
+     "kind": "field",
+     "source": 0,
+     "offset": 78,
+     "length": 149,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "initiatingMessage",
+       "field": "ngap.initiatingMessage_element",
+       "kind": "field",
+       "source": 0,
+       "offset": 78,
+       "length": 149,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "procedureCode: id-InitialContextSetup (14)",
+         "field": "ngap.procedureCode",
+         "kind": "field",
+         "source": 0,
+         "offset": 79,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "criticality: reject (0)",
+         "field": "ngap.criticality",
+         "kind": "field",
+         "source": 0,
+         "offset": 80,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "value",
+         "field": "ngap.initiatingMessagevalue_element",
+         "kind": "field",
+         "source": 0,
+         "offset": 83,
+         "length": 144,
+         "quality": "ok",
+         "spec_ie": null,
+         "children": [
+          {
+           "label": "InitialContextSetupRequest",
+           "field": "ngap.InitialContextSetupRequest_element",
+           "kind": "field",
+           "source": 0,
+           "offset": 83,
+           "length": 144,
+           "quality": "ok",
+           "spec_ie": null,
+           "children": [
+            {
+             "label": "protocolIEs: 8 items",
+             "field": "ngap.protocolIEs",
+             "kind": "field",
+             "source": 0,
+             "offset": 86,
+             "length": 141,
+             "quality": "ok",
+             "spec_ie": null,
+             "children": [
+              {
+               "label": "Item 0: id-AMF-UE-NGAP-ID",
+               "field": null,
+               "kind": "field",
+               "source": 0,
+               "offset": 86,
+               "length": 6,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "ProtocolIE-Field",
+                 "field": "ngap.ProtocolIE_Field_element",
+                 "kind": "field",
+                 "source": 0,
+                 "offset": 86,
+                 "length": 6,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "id: id-AMF-UE-NGAP-ID (10)",
+                   "field": "ngap.id",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 86,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "criticality: reject (0)",
+                   "field": "ngap.criticality",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 88,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "value",
+                   "field": "ngap.ie_field_value_element",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 90,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "AMF-UE-NGAP-ID: 3",
+                     "field": "ngap.AMF_UE_NGAP_ID",
+                     "kind": "field",
+                     "source": 0,
+                     "offset": 90,
+                     "length": 2,
+                     "quality": "ok",
+                     "spec_ie": null
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "label": "Item 1: id-RAN-UE-NGAP-ID",
+               "field": null,
+               "kind": "field",
+               "source": 0,
+               "offset": 92,
+               "length": 6,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "ProtocolIE-Field",
+                 "field": "ngap.ProtocolIE_Field_element",
+                 "kind": "field",
+                 "source": 0,
+                 "offset": 92,
+                 "length": 6,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "id: id-RAN-UE-NGAP-ID (85)",
+                   "field": "ngap.id",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 92,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "criticality: reject (0)",
+                   "field": "ngap.criticality",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 94,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "value",
+                   "field": "ngap.ie_field_value_element",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 96,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "RAN-UE-NGAP-ID: 3",
+                     "field": "ngap.RAN_UE_NGAP_ID",
+                     "kind": "field",
+                     "source": 0,
+                     "offset": 96,
+                     "length": 2,
+                     "quality": "ok",
+                     "spec_ie": null
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "label": "Item 2: id-GUAMI",
+               "field": null,
+               "kind": "field",
+               "source": 0,
+               "offset": 98,
+               "length": 11,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "ProtocolIE-Field",
+                 "field": "ngap.ProtocolIE_Field_element",
+                 "kind": "field",
+                 "source": 0,
+                 "offset": 98,
+                 "length": 11,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "id: id-GUAMI (28)",
+                   "field": "ngap.id",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 98,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "criticality: reject (0)",
+                   "field": "ngap.criticality",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 100,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "value",
+                   "field": "ngap.ie_field_value_element",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 102,
+                   "length": 7,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "GUAMI",
+                     "field": "ngap.GUAMI_element",
+                     "kind": "field",
+                     "source": 0,
+                     "offset": 102,
+                     "length": 7,
+                     "quality": "ok",
+                     "spec_ie": null,
+                     "children": [
+                      {
+                       "label": "pLMNIdentity: 00f110",
+                       "field": "ngap.pLMNIdentity",
+                       "kind": "field",
+                       "source": 0,
+                       "offset": 103,
+                       "length": 3,
+                       "quality": "ok",
+                       "spec_ie": null,
+                       "children": [
+                        {
+                         "label": "Mobile Country Code (MCC): Test network (001)",
+                         "field": "e212.guami.mcc",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 103,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "Mobile Network Code (MNC): Test network (01)",
+                         "field": "e212.guami.mnc",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 104,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        }
+                       ]
+                      },
+                      {
+                       "label": "aMFRegionID: 02 [bit length 8, 0000 0010 decimal value 2]",
+                       "field": "ngap.aMFRegionID",
+                       "kind": "field",
+                       "source": 0,
+                       "offset": 106,
+                       "length": 1,
+                       "quality": "ok",
+                       "spec_ie": null
+                      },
+                      {
+                       "label": "aMFSetID: 0040 [bit length 10, 6 LSB pad bits, 0000 0000  01.. .... decimal value 1]",
+                       "field": "ngap.aMFSetID",
+                       "kind": "field",
+                       "source": 1,
+                       "offset": 0,
+                       "length": 2,
+                       "quality": "ok",
+                       "spec_ie": null
+                      },
+                      {
+                       "label": "aMFPointer: 00 [bit length 6, 2 LSB pad bits, 0000 00.. decimal value 0]",
+                       "field": "ngap.aMFPointer",
+                       "kind": "field",
+                       "source": 2,
+                       "offset": 0,
+                       "length": 1,
+                       "quality": "ok",
+                       "spec_ie": null
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "label": "Item 3: id-AllowedNSSAI",
+               "field": null,
+               "kind": "field",
+               "source": 0,
+               "offset": 109,
+               "length": 6,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "ProtocolIE-Field",
+                 "field": "ngap.ProtocolIE_Field_element",
+                 "kind": "field",
+                 "source": 0,
+                 "offset": 109,
+                 "length": 6,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "id: id-AllowedNSSAI (0)",
+                   "field": "ngap.id",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 109,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "criticality: reject (0)",
+                   "field": "ngap.criticality",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 111,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "value",
+                   "field": "ngap.ie_field_value_element",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 113,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "AllowedNSSAI: 1 item",
+                     "field": "ngap.AllowedNSSAI",
+                     "kind": "field",
+                     "source": 0,
+                     "offset": 113,
+                     "length": 2,
+                     "quality": "ok",
+                     "spec_ie": null,
+                     "children": [
+                      {
+                       "label": "Item 0",
+                       "field": null,
+                       "kind": "field",
+                       "source": 0,
+                       "offset": 113,
+                       "length": 2,
+                       "quality": "ok",
+                       "spec_ie": null,
+                       "children": [
+                        {
+                         "label": "AllowedNSSAI-Item",
+                         "field": "ngap.AllowedNSSAI_Item_element",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 113,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null,
+                         "children": [
+                          {
+                           "label": "s-NSSAI",
+                           "field": "ngap.s_NSSAI_element",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 113,
+                           "length": 2,
+                           "quality": "ok",
+                           "spec_ie": null,
+                           "children": [
+                            {
+                             "label": "sST: 01",
+                             "field": "ngap.sST",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 114,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "label": "Item 4: id-UESecurityCapabilities",
+               "field": null,
+               "kind": "field",
+               "source": 0,
+               "offset": 115,
+               "length": 13,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "ProtocolIE-Field",
+                 "field": "ngap.ProtocolIE_Field_element",
+                 "kind": "field",
+                 "source": 0,
+                 "offset": 115,
+                 "length": 13,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "id: id-UESecurityCapabilities (119)",
+                   "field": "ngap.id",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 115,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "criticality: reject (0)",
+                   "field": "ngap.criticality",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 117,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "value",
+                   "field": "ngap.ie_field_value_element",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 119,
+                   "length": 9,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "UESecurityCapabilities",
+                     "field": "ngap.UESecurityCapabilities_element",
+                     "kind": "field",
+                     "source": 0,
+                     "offset": 119,
+                     "length": 8,
+                     "quality": "ok",
+                     "spec_ie": null,
+                     "children": [
+                      {
+                       "label": "nRencryptionAlgorithms: e000 [bit length 16, 1110 0000  0000 0000 decimal value 57344]",
+                       "field": "ngap.nRencryptionAlgorithms",
+                       "kind": "field",
+                       "source": 3,
+                       "offset": 0,
+                       "length": 2,
+                       "quality": "ok",
+                       "spec_ie": null,
+                       "children": [
+                        {
+                         "label": "1... .... .... .... = 128-NEA1: Supported",
+                         "field": "ngap.NrencryptionAlgorithms.nea1",
+                         "kind": "field",
+                         "source": 3,
+                         "offset": 0,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": ".1.. .... .... .... = 128-NEA2: Supported",
+                         "field": "ngap.NrencryptionAlgorithms.nea2",
+                         "kind": "field",
+                         "source": 3,
+                         "offset": 0,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "..1. .... .... .... = 128-NEA3: Supported",
+                         "field": "ngap.NrencryptionAlgorithms.nea3",
+                         "kind": "field",
+                         "source": 3,
+                         "offset": 0,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "...0 0000 0000 0000 = Reserved: 0x0000",
+                         "field": "ngap.NrencryptionAlgorithms.reserved",
+                         "kind": "field",
+                         "source": 3,
+                         "offset": 0,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        }
+                       ]
+                      },
+                      {
+                       "label": "nRintegrityProtectionAlgorithms: e000 [bit length 16, 1110 0000  0000 0000 decimal value 57344]",
+                       "field": "ngap.nRintegrityProtectionAlgorithms",
+                       "kind": "field",
+                       "source": 4,
+                       "offset": 0,
+                       "length": 2,
+                       "quality": "ok",
+                       "spec_ie": null,
+                       "children": [
+                        {
+                         "label": "1... .... .... .... = 128-NIA1: Supported",
+                         "field": "ngap.NrintegrityProtectionAlgorithms.nia1",
+                         "kind": "field",
+                         "source": 4,
+                         "offset": 0,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": ".1.. .... .... .... = 128-NIA2: Supported",
+                         "field": "ngap.NrintegrityProtectionAlgorithms.nia2",
+                         "kind": "field",
+                         "source": 4,
+                         "offset": 0,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "..1. .... .... .... = 128-NIA3: Supported",
+                         "field": "ngap.NrintegrityProtectionAlgorithms.nia3",
+                         "kind": "field",
+                         "source": 4,
+                         "offset": 0,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "...0 0000 0000 0000 = Reserved: 0x0000",
+                         "field": "ngap.NrintegrityProtectionAlgorithms.reserved",
+                         "kind": "field",
+                         "source": 4,
+                         "offset": 0,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        }
+                       ]
+                      },
+                      {
+                       "label": "eUTRAencryptionAlgorithms: e000 [bit length 16, 1110 0000  0000 0000 decimal value 57344]",
+                       "field": "ngap.eUTRAencryptionAlgorithms",
+                       "kind": "field",
+                       "source": 5,
+                       "offset": 0,
+                       "length": 2,
+                       "quality": "ok",
+                       "spec_ie": null,
+                       "children": [
+                        {
+                         "label": "1... .... .... .... = 128-EEA1: Supported",
+                         "field": "ngap.EUTRAencryptionAlgorithms.eea1",
+                         "kind": "field",
+                         "source": 5,
+                         "offset": 0,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": ".1.. .... .... .... = 128-EEA2: Supported",
+                         "field": "ngap.EUTRAencryptionAlgorithms.eea2",
+                         "kind": "field",
+                         "source": 5,
+                         "offset": 0,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "..1. .... .... .... = 128-EEA3: Supported",
+                         "field": "ngap.EUTRAencryptionAlgorithms.eea3",
+                         "kind": "field",
+                         "source": 5,
+                         "offset": 0,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "...0 0000 0000 0000 = Reserved: 0x0000",
+                         "field": "ngap.EUTRAencryptionAlgorithms.reserved",
+                         "kind": "field",
+                         "source": 5,
+                         "offset": 0,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        }
+                       ]
+                      },
+                      {
+                       "label": "eUTRAintegrityProtectionAlgorithms: e000 [bit length 16, 1110 0000  0000 0000 decimal value 57344]",
+                       "field": "ngap.eUTRAintegrityProtectionAlgorithms",
+                       "kind": "field",
+                       "source": 6,
+                       "offset": 0,
+                       "length": 2,
+                       "quality": "ok",
+                       "spec_ie": null,
+                       "children": [
+                        {
+                         "label": "1... .... .... .... = 128-EIA1: Supported",
+                         "field": "ngap.EUTRAintegrityProtectionAlgorithms.eia1",
+                         "kind": "field",
+                         "source": 6,
+                         "offset": 0,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": ".1.. .... .... .... = 128-EIA2: Supported",
+                         "field": "ngap.EUTRAintegrityProtectionAlgorithms.eia2",
+                         "kind": "field",
+                         "source": 6,
+                         "offset": 0,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "..1. .... .... .... = 128-EIA3: Supported",
+                         "field": "ngap.EUTRAintegrityProtectionAlgorithms.eia3",
+                         "kind": "field",
+                         "source": 6,
+                         "offset": 0,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": ".... ..0. .... .... = EIA7: Not supported",
+                         "field": "ngap.EUTRAintegrityProtectionAlgorithms.eia7",
+                         "kind": "field",
+                         "source": 6,
+                         "offset": 0,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "...0 00.0 0000 0000 = Reserved: 0x0000",
+                         "field": "ngap.EUTRAintegrityProtectionAlgorithms.reserved",
+                         "kind": "field",
+                         "source": 6,
+                         "offset": 0,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "label": "Item 5: id-SecurityKey",
+               "field": null,
+               "kind": "field",
+               "source": 0,
+               "offset": 128,
+               "length": 36,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "ProtocolIE-Field",
+                 "field": "ngap.ProtocolIE_Field_element",
+                 "kind": "field",
+                 "source": 0,
+                 "offset": 128,
+                 "length": 36,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "id: id-SecurityKey (94)",
+                   "field": "ngap.id",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 128,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "criticality: reject (0)",
+                   "field": "ngap.criticality",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 130,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "value",
+                   "field": "ngap.ie_field_value_element",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 132,
+                   "length": 32,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "SecurityKey: <masked> [bit length 256]",
+                     "field": "ngap.SecurityKey",
+                     "kind": "field",
+                     "source": 0,
+                     "offset": 132,
+                     "length": 32,
+                     "quality": "ok",
+                     "spec_ie": null
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "label": "Item 6: id-MaskedIMEISV",
+               "field": null,
+               "kind": "field",
+               "source": 0,
+               "offset": 164,
+               "length": 12,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "ProtocolIE-Field",
+                 "field": "ngap.ProtocolIE_Field_element",
+                 "kind": "field",
+                 "source": 0,
+                 "offset": 164,
+                 "length": 12,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "id: id-MaskedIMEISV (34)",
+                   "field": "ngap.id",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 164,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "criticality: ignore (1)",
+                   "field": "ngap.criticality",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 166,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "value",
+                   "field": "ngap.ie_field_value_element",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 168,
+                   "length": 8,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "MaskedIMEISV: 4370816125ffff52 [bit length 64, 0100 0011  0111 0000  1000 0001  0110 0001  0010 0101  1111 1111  1111 1111  0101 0010 decimal value 4859526252182110034]",
+                     "field": "ngap.MaskedIMEISV",
+                     "kind": "field",
+                     "source": 0,
+                     "offset": 168,
+                     "length": 8,
+                     "quality": "ok",
+                     "spec_ie": null
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "label": "Item 7: id-NAS-PDU",
+               "field": null,
+               "kind": "field",
+               "source": 0,
+               "offset": 176,
+               "length": 51,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "ProtocolIE-Field",
+                 "field": "ngap.ProtocolIE_Field_element",
+                 "kind": "field",
+                 "source": 0,
+                 "offset": 176,
+                 "length": 51,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "id: id-NAS-PDU (38)",
+                   "field": "ngap.id",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 176,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "criticality: ignore (1)",
+                   "field": "ngap.criticality",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 178,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "value",
+                   "field": "ngap.ie_field_value_element",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 180,
+                   "length": 47,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "NAS-PDU: 7e0133ad1ec0017e0042010177000bf200f110020040c000001254074000f11000000115020101210201005e0192",
+                     "field": "ngap.NAS_PDU",
+                     "kind": "field",
+                     "source": 0,
+                     "offset": 181,
+                     "length": 46,
+                     "quality": "ok",
+                     "spec_ie": null,
+                     "children": [
+                      {
+                       "label": "Non-Access-Stratum 5GS (NAS)PDU",
+                       "field": "nas-5gs",
+                       "kind": "proto",
+                       "source": 0,
+                       "offset": 181,
+                       "length": 46,
+                       "quality": "ok",
+                       "spec_ie": null,
+                       "children": [
+                        {
+                         "label": "Security protected NAS 5GS message",
+                         "field": null,
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 181,
+                         "length": 7,
+                         "quality": "ok",
+                         "spec_ie": null,
+                         "children": [
+                          {
+                           "label": "Extended protocol discriminator: 5G mobility management messages (126)",
+                           "field": "nas-5gs.epd",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 181,
+                           "length": 1,
+                           "quality": "ok",
+                           "spec_ie": null
+                          },
+                          {
+                           "label": "0000 .... = Spare Half Octet: 0",
+                           "field": "nas-5gs.spare_half_octet",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 182,
+                           "length": 1,
+                           "quality": "ok",
+                           "spec_ie": null
+                          },
+                          {
+                           "label": ".... 0001 = Security header type: Integrity protected (1)",
+                           "field": "nas-5gs.security_header_type",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 182,
+                           "length": 1,
+                           "quality": "ok",
+                           "spec_ie": null
+                          },
+                          {
+                           "label": "Message authentication code: 0x33ad1ec0",
+                           "field": "nas-5gs.msg_auth_code",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 183,
+                           "length": 4,
+                           "quality": "ok",
+                           "spec_ie": null
+                          },
+                          {
+                           "label": "Sequence number: 1",
+                           "field": "nas-5gs.seq_no",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 187,
+                           "length": 1,
+                           "quality": "ok",
+                           "spec_ie": null
+                          }
+                         ]
+                        },
+                        {
+                         "label": "Plain NAS 5GS Message",
+                         "field": null,
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 188,
+                         "length": 39,
+                         "quality": "ok",
+                         "spec_ie": null,
+                         "children": [
+                          {
+                           "label": "Extended protocol discriminator: 5G mobility management messages (126)",
+                           "field": "nas-5gs.epd",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 188,
+                           "length": 1,
+                           "quality": "ok",
+                           "spec_ie": null
+                          },
+                          {
+                           "label": "0000 .... = Spare Half Octet: 0",
+                           "field": "nas-5gs.spare_half_octet",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 189,
+                           "length": 1,
+                           "quality": "ok",
+                           "spec_ie": null
+                          },
+                          {
+                           "label": ".... 0000 = Security header type: Plain NAS message, not security protected (0)",
+                           "field": "nas-5gs.security_header_type",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 189,
+                           "length": 1,
+                           "quality": "ok",
+                           "spec_ie": null
+                          },
+                          {
+                           "label": "Message type: Registration accept (0x42)",
+                           "field": "nas-5gs.mm.message_type",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 190,
+                           "length": 1,
+                           "quality": "ok",
+                           "spec_ie": null
+                          },
+                          {
+                           "label": "5GS registration result",
+                           "field": null,
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 191,
+                           "length": 2,
+                           "quality": "ok",
+                           "spec_ie": null,
+                           "children": [
+                            {
+                             "label": "Length: 1",
+                             "field": "gsm_a.len",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 191,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".0.. .... = Disaster roaming registration result: No additional information",
+                             "field": "nas-5gs.mm.reg_res.disaster_roaming_reg_res",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 192,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "..0. .... = Emergency registered: Not registered for emergency services",
+                             "field": "nas-5gs.mm.reg_res.emergency_reg",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 192,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "...0 .... = NSSAA Performed: Network slice-specific authentication and authorization is not to be performed",
+                             "field": "nas-5gs.mm.reg_res.nssaa_perf",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 192,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".... 0... = SMS over NAS: Not Allowed",
+                             "field": "nas-5gs.mm.reg_res.sms_all",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 192,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".... .001 = 5GS registration result: 3GPP access (1)",
+                             "field": "nas-5gs.mm.reg_res.res",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 192,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            }
+                           ]
+                          },
+                          {
+                           "label": "5GS mobile identity - 5G-GUTI",
+                           "field": null,
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 193,
+                           "length": 14,
+                           "quality": "ok",
+                           "spec_ie": null,
+                           "children": [
+                            {
+                             "label": "Element ID: 0x77",
+                             "field": "nas-5gs.mm.elem_id",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 193,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "Length: 11",
+                             "field": "gsm_a.len",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 194,
+                             "length": 2,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "1... .... = Spare: 1",
+                             "field": "nas-5gs.spare_b7",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 196,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".1.. .... = Spare: 1",
+                             "field": "nas-5gs.spare_b6",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 196,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "..1. .... = Spare: 1",
+                             "field": "nas-5gs.spare_b5",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 196,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "...1 .... = Spare: 1",
+                             "field": "nas-5gs.spare_b4",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 196,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".... 0... = Spare: 0",
+                             "field": "nas-5gs.spare_b3",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 196,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".... .010 = Type of identity: 5G-GUTI (2)",
+                             "field": "nas-5gs.mm.type_id",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 196,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "Mobile Country Code (MCC): Test network (001)",
+                             "field": "e212.guami.mcc",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 197,
+                             "length": 2,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "Mobile Network Code (MNC): Test network (01)",
+                             "field": "e212.guami.mnc",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 198,
+                             "length": 2,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "AMF Region ID: 2",
+                             "field": "nas-5gs.amf_region_id",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 200,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "0000 0000 01.. .... = AMF Set ID: 1",
+                             "field": "nas-5gs.amf_set_id",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 201,
+                             "length": 2,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "..00 0000 = AMF Pointer: 0",
+                             "field": "nas-5gs.amf_pointer",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 202,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "5G-TMSI: 3221225490 (0xc0000012)",
+                             "field": "nas-5gs.5g_tmsi",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 203,
+                             "length": 4,
+                             "quality": "ok",
+                             "spec_ie": null
+                            }
+                           ]
+                          },
+                          {
+                           "label": "5GS tracking area identity list",
+                           "field": null,
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 207,
+                           "length": 9,
+                           "quality": "ok",
+                           "spec_ie": null,
+                           "children": [
+                            {
+                             "label": "Element ID: 0x54",
+                             "field": "nas-5gs.mm.elem_id",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 207,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "Length: 7",
+                             "field": "gsm_a.len",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 208,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "Partial tracking area list  1",
+                             "field": null,
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 209,
+                             "length": 7,
+                             "quality": "ok",
+                             "spec_ie": null,
+                             "children": [
+                              {
+                               "label": ".10. .... = Type of list: list of TAIs belonging to different PLMNs (2)",
+                               "field": "nas-5gs.mm.tal_t_li",
+                               "kind": "field",
+                               "source": 0,
+                               "offset": 209,
+                               "length": 1,
+                               "quality": "ok",
+                               "spec_ie": null
+                              },
+                              {
+                               "label": "...0 0000 = Number of elements: 1 element (0)",
+                               "field": "nas-5gs.mm.tal_num_e",
+                               "kind": "field",
+                               "source": 0,
+                               "offset": 209,
+                               "length": 1,
+                               "quality": "ok",
+                               "spec_ie": null
+                              },
+                              {
+                               "label": "Mobile Country Code (MCC): Test network (001)",
+                               "field": "e212.5gstai.mcc",
+                               "kind": "field",
+                               "source": 0,
+                               "offset": 210,
+                               "length": 2,
+                               "quality": "ok",
+                               "spec_ie": null
+                              },
+                              {
+                               "label": "Mobile Network Code (MNC): Test network (01)",
+                               "field": "e212.5gstai.mnc",
+                               "kind": "field",
+                               "source": 0,
+                               "offset": 211,
+                               "length": 2,
+                               "quality": "ok",
+                               "spec_ie": null
+                              },
+                              {
+                               "label": "TAC: 1",
+                               "field": "nas-5gs.tac",
+                               "kind": "field",
+                               "source": 0,
+                               "offset": 213,
+                               "length": 3,
+                               "quality": "ok",
+                               "spec_ie": null
+                              }
+                             ]
+                            }
+                           ]
+                          },
+                          {
+                           "label": "NSSAI - Allowed NSSAI",
+                           "field": null,
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 216,
+                           "length": 4,
+                           "quality": "ok",
+                           "spec_ie": null,
+                           "children": [
+                            {
+                             "label": "Element ID: 0x15",
+                             "field": "nas-5gs.mm.elem_id",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 216,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "Length: 2",
+                             "field": "gsm_a.len",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 217,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "S-NSSAI 1",
+                             "field": null,
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 218,
+                             "length": 2,
+                             "quality": "ok",
+                             "spec_ie": null,
+                             "children": [
+                              {
+                               "label": "Length: 1",
+                               "field": "nas-5gs.mm.length",
+                               "kind": "field",
+                               "source": 0,
+                               "offset": 218,
+                               "length": 1,
+                               "quality": "ok",
+                               "spec_ie": null
+                              },
+                              {
+                               "label": "Slice/service type (SST): eMBB (1)",
+                               "field": "nas-5gs.mm.sst",
+                               "kind": "field",
+                               "source": 0,
+                               "offset": 219,
+                               "length": 1,
+                               "quality": "ok",
+                               "spec_ie": null
+                              }
+                             ]
+                            }
+                           ]
+                          },
+                          {
+                           "label": "5GS network feature support",
+                           "field": null,
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 220,
+                           "length": 4,
+                           "quality": "ok",
+                           "spec_ie": null,
+                           "children": [
+                            {
+                             "label": "Element ID: 0x21",
+                             "field": "nas-5gs.mm.elem_id",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 220,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "Length: 2",
+                             "field": "gsm_a.len",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 221,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "0... .... = MPS indicator (MPSI): Access identity 1 not valid in RPLMN or equivalent PLMN",
+                             "field": "nas-5gs.nw_feat_sup.mpsi",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 222,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".0.. .... = Interworking without N26 (IWK N26): Not supported",
+                             "field": "nas-5gs.nw_feat_sup.iwk_n26",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 222,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "..00 .... = Emergency service fallback indicator (EMF): Emergency services fallback not supported (0)",
+                             "field": "nas-5gs.nw_feat_sup.emf",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 222,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".... 00.. = Emergency service support indicator (EMC): Emergency services not supported (0)",
+                             "field": "nas-5gs.nw_feat_sup.emc",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 222,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".... ..0. = IMS voice over PS session over non-3GPP access indicator (IMS-VoPS-N3GPP): Not supported",
+                             "field": "nas-5gs.nw_feat_sup.vops_n3gpp",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 222,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".... ...1 = IMS voice over PS session indicator (IMS VoPS): Supported",
+                             "field": "nas-5gs.nw_feat_sup.vops_3gpp",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 222,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "0... .... = User plane CIoT 5GS optimization (5G-UP CIoT): Not supported",
+                             "field": "nas-5gs.nw_feat_sup.5g_ciot_up",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 223,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".0.. .... = IP header compression for control plane CIoT 5GS optimization (5G-IPHC-CP CIoT): Not supported",
+                             "field": "nas-5gs.nw_feat_sup.5g_iphc_cp_ciot",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 223,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "..0. .... = N3 data transfer (N3 data): Not supported",
+                             "field": "nas-5gs.nw_feat_sup.n3_data",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 223,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "...0 .... = Control plane CIoT 5GS optimization (5G-CP CIoT): Not supported",
+                             "field": "nas-5gs.nw_feat_sup.5g_cp_ciot",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 223,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".... 00.. = Restriction on enhanced coverage (RestrictEC): WB-N1: Both CE mode A and CE mode B are not restricted / NB-N1: Use of enhanced coverage is not restricted (0)",
+                             "field": "nas-5gs.nw_feat_sup.restrict_ec",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 223,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".... ..0. = MCS indicator (MCSI): Access identity 2 not valid",
+                             "field": "nas-5gs.nw_feat_sup.mcsi",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 223,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": ".... ...0 = Emergency services over non-3GPP access (EMCN3): Not supported",
+                             "field": "nas-5gs.nw_feat_sup.emcn3",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 223,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            }
+                           ]
+                          },
+                          {
+                           "label": "GPRS Timer 3 - T3512 value",
+                           "field": null,
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 224,
+                           "length": 3,
+                           "quality": "ok",
+                           "spec_ie": null,
+                           "children": [
+                            {
+                             "label": "Element ID: 0x5e",
+                             "field": "gsm_a.gm.elem_id",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 224,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "Length: 1",
+                             "field": "gsm_a.len",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 225,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "GPRS Timer: 540 sec",
+                             "field": "gsm_a.gm.gmm.gprs_timer3",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 226,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null,
+                             "children": [
+                              {
+                               "label": "100. .... = Unit: value is incremented in multiples of 30 seconds (4)",
+                               "field": "gsm_a.gm.gmm.gprs_timer3_unit",
+                               "kind": "field",
+                               "source": 0,
+                               "offset": 226,
+                               "length": 1,
+                               "quality": "ok",
+                               "spec_ie": null
+                              },
+                              {
+                               "label": "...1 0010 = Timer value: 18",
+                               "field": "gsm_a.gm.gmm.gprs_timer3_value",
+                               "kind": "field",
+                               "source": 0,
+                               "offset": 226,
+                               "length": 1,
+                               "quality": "ok",
+                               "spec_ie": null
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
