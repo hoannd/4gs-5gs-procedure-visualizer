@@ -3,12 +3,12 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-042 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-30 |
 | Work package | R1-10c (`PSIM-113`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả bảy điểm ngày 2026-12-30 |
 | Bản vá của SAD | Chưa làm; văn bản ở Mục 6 |
 | Nguồn | SAD-PSIM-001 bản 1.20, mục C.6.1, C.6.4, C.6.5 và Z.2.7; ADR-PSIM-036; ADR-PSIM-040; ADR-PSIM-041; TS 24.501 bản 19.9.0, clause 5.4.4.4 và 5.5.1.2.4; TS 29.500 bản 19.7.1, clause 5.2.3.3.4; kiểu `SupiOrSuci` trong file OpenAPI của TS 29.571 bản 19.8.0 |
 
@@ -16,7 +16,7 @@
 
 Stage S5 cho biết message nào thuộc về UE nào. Sau R1-10b, 4G cho đúng số UE, nhưng 5GS còn hai lỗi. Một UE bị tách làm hai ở ba trace. Và khi mạng dùng lại các số, message của hai UE bị trộn. R1-10c sửa cả hai, theo mục C.6.5 của SAD.
 
-Khi làm, có bảy điểm mà SAD để ngỏ. Tài liệu này nêu câu trả lời mà mã đang dùng, và chờ Owner duyệt.
+Khi làm, có bảy điểm mà SAD để ngỏ. Tài liệu này nêu câu trả lời mà mã đang dùng. Owner đã duyệt cả bảy điểm ngày 2026-12-30.
 
 Cách kiểm: tôi chạy S1 đến S5 trên tám trace 5GS của lab không mã hoá, bằng Wireshark 4.6.11. Sau đó tôi làm hai phép thử. Phép thứ nhất nối trace với một bản sao có thuê bao khác, nhưng dùng lại mọi số. Phép thứ hai bỏ từng giao diện khỏi trace, để xem đường nối nào còn lại.
 
@@ -35,11 +35,11 @@ flowchart LR
 
 Theo Hình 1, N2, SBI và PFCP nối thành một vòng. Mất một cạnh của vòng thì UE vẫn là một context.
 
-## 2. Bảy điểm chờ duyệt
+## 2. Bảy điểm đã duyệt
 
-Bảng 1 nêu bảy điểm. Cách đọc: cột "SAD nói" là điều có ở SAD 1.20; cột "Mã đang làm" là đề xuất; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu bảy điểm. Cách đọc: cột "SAD nói" là điều có ở SAD 1.20; cột "Mã đang làm" là điều đã duyệt; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Bảy điểm chờ duyệt**
+**Bảng 1 - Bảy điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
@@ -114,7 +114,7 @@ Theo Bảng 4, phương án của L-4 có thể thêm về sau, khi có một tr
 ## 5. Hệ quả và giới hạn
 
 - `adapter_rev` và `link_rules_rev` đổi, nên `manifest_id`, `correlation_rev` và mã instance của mọi trace đổi. Kết quả cũ không bị ghi đè.
-- Trong `expected/`, `ids` của NAS có thêm `suci` và `supi`, và `fiveg_tmsi` có phạm vi AMF. Không field nào khác của message đổi. Hai trace 3a chỉ đổi mã băm.
+- Trong `expected/`, `ids` của NAS có thêm `suci` và `supi`, và `fiveg_tmsi` có phạm vi AMF. Không field nào khác của message đổi. Hai trace 3a chỉ đổi mã băm. Owner cho cập nhật `expected/` ngày 2026-12-30, cùng pull request với mã.
 - Golden mức 3 chạy cho mọi trace 5GS không mã hoá, gồm cả `three-ues`, và phép thử dùng lại số cũng vậy.
 - **NAS bị mã hoá.** S5 vẫn có thể nối nhầm khi AMF cấp lại một 5G-GUTI, như Bảng 3 cho thấy.
 - **Hai UE có cùng địa chỉ IP, và các request của chúng xen kẽ.** Khi đó phiên PFCP của UE trước có thể vào UE sau.
