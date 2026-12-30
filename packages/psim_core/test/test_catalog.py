@@ -8,15 +8,18 @@ from pydantic import BaseModel, ValidationError
 from psim_core.model.errors import InputDataError
 from psim_core.model.identifiers import parse_run_counter
 from psim_core.model.jobs import (
+    DecipherRequest,
     IngestRequest,
     JobError,
     JobId,
     JobOutcome,
     JobRequest,
+    Requester,
     UploadReference,
 )
 from psim_core.model.uploads import UploadRequest
 from psim_core.model.vocabulary import (
+    ActorMethod,
     BindingState,
     ClosingReason,
     InstanceOrigin,
@@ -26,6 +29,7 @@ from psim_core.model.vocabulary import (
 )
 from psim_core.test.catalog_entries_contract import CONTEXT, INSTANCE
 from psim_core.test.catalog_samples import TRACE, TRACE_ID, build_binding
+from psim_core.test.pipeline_samples import TOPOLOGY
 
 OTHER_RUN = "0" * 12
 INGEST = IngestRequest(
@@ -104,7 +108,9 @@ def test_given_wrong_entity_when_built_then_refused(
         type(entity)(**values | change)
 
 
-@pytest.mark.parametrize("stage", [s for s in Stage if s is not Stage.INGEST])
+@pytest.mark.parametrize(
+    "stage", [s for s in Stage if s not in {Stage.INGEST, Stage.DECIPHER}]
+)
 def test_given_stage_when_requested_then_scope_must_fit(stage: Stage) -> None:
     instance_id = INSTANCE.instance_id
     needs_instance = stage in {Stage.BIND, Stage.DETAIL, Stage.PUBLISH}
@@ -129,6 +135,25 @@ def test_given_ingest_when_requested_then_uploads_and_no_trace() -> None:
         JobRequest(stage=Stage.INGEST)
     with pytest.raises(ValidationError):
         JobRequest(stage=Stage.INGEST, ingest=INGEST, trace_id=TRACE_ID)
+
+
+def test_given_decipher_when_requested_then_choices_for_the_same_trace() -> (
+    None
+):
+    choices = DecipherRequest(
+        topology=TOPOLOGY.model_copy(update={"trace": TRACE_ID}),
+        requester=Requester(subject="custodian01", method=ActorMethod.OIDC),
+    )
+    for stage in (Stage.PROBE, Stage.DECIPHER):
+        JobRequest(stage=stage, trace_id=TRACE_ID, decipher=choices)
+    other = f"sha256:{'0' * 64}"
+    for stage, trace_id, decipher in (
+        (Stage.DECIPHER, TRACE_ID, None),
+        (Stage.DECIPHER, other, choices),
+        (Stage.INDEX, TRACE_ID, choices),
+    ):
+        with pytest.raises(ValidationError):
+            JobRequest(stage=stage, trace_id=trace_id, decipher=decipher)
 
 
 def test_given_outcome_when_built_then_result_or_error() -> None:
