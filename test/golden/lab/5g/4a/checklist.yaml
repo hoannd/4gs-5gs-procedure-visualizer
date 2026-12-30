@@ -133,7 +133,7 @@ procedure:
         pfcp.msg_type: ["52"]
         pfcp.seid: ["0x000000000000000e"]
         pfcp.seqno: ["9"]
-    - step: s12
+    - step: s12a
       frame: 900
       from: UPF
       to: SMF

@@ -33,7 +33,7 @@ screens:
         text: >-
           UE đang idle nên không có đường dữ liệu vô tuyến. UE phải xin mạng nối
           lại trước khi gửi được gói đầu tiên.
-        spec_ref: {doc: TS 24.501, clause: 5.6.1.2.1}
+        spec_ref: {doc: TS 24.501, clause: 5.6.1.1}
         counterpart: 4g/4a/main/s1
 
       - id: s2
@@ -58,7 +58,7 @@ screens:
         label: Service Request
         text: >-
           UE xin nối lại và nêu phiên PDU nào có dữ liệu. Ở 4G, mạng dựng lại mọi
-          bearer. Ở 5GS, mạng chỉ bật những phiên mà UE cần.
+          bearer. Ở 5GS, mạng chỉ bật những phiên mà UE nêu.
         match: {msg_type: nas-5gs.ServiceRequest}
         spec: nas-5gs.ServiceRequest
         spec_ref: {doc: TS 23.502, clause: 4.2.3.2, step: 1}
@@ -67,7 +67,9 @@ screens:
           - ie: 5G-S-TMSI
             why: Số tạm của UE. AMF dùng nó để tìm lại context của UE.
           - ie: Uplink data status
-            why: Các phiên PDU mà UE có dữ liệu cần gửi.
+            why: >-
+              Các phiên PDU cần bật lại: phiên có dữ liệu cần gửi và phiên
+              always-on. Khi NAS bị mã hoá, đọc IE này cần có key.
           - ie: Service type
             why: Lý do UE xin nối lại, ví dụ có dữ liệu, hoặc trả lời paging.
 
@@ -162,8 +164,9 @@ screens:
         interface: N1
         label: Service Accept
         text: >-
-          AMF trả lời UE bằng một message NAS. 4G không có bước này: ở đó, UE
-          biết yêu cầu thành công khi đường vô tuyến được dựng.
+          AMF trả lời UE bằng một message NAS. Ở 4G,
+          trường hợp này không có message trả lời: UE biết yêu cầu thành công khi
+          đường vô tuyến được dựng.
         match: {msg_type: nas-5gs.ServiceAccept}
         spec: nas-5gs.ServiceAccept
         spec_ref: {doc: TS 23.502, clause: 4.2.3.2, step: 12}

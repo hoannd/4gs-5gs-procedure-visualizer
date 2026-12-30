@@ -49,8 +49,8 @@ screens:
         label: Attach Request, PDN Connectivity Request
         text: >-
           UE xin đăng ký và xin luôn một phiên PDN trong cùng message, để bớt một
-          lượt trao đổi. UE chưa có khoá chung với mạng, nên message này không
-          được mã hoá.
+          lượt trao đổi. Attach Request không bao giờ được mã hoá, để MME nào
+          cũng đọc được.
         match: {msg_type: nas-eps.AttachRequest}
         spec: nas-eps.AttachRequest
         spec_ref: {doc: TS 23.401, clause: 5.3.2.1, step: 1}
@@ -58,8 +58,8 @@ screens:
           - ie: EPS mobile identity
             expect: IMSI
             why: >-
-              Cho mạng biết UE là ai. IMSI là dấu hiệu của biến thể 1a; UE đã
-              từng vào mạng thì gửi GUTI.
+              Cho mạng biết UE là ai. IMSI là dấu hiệu của biến thể 1a. UE còn giữ
+              GUTI hợp lệ thì thường gửi GUTI.
           - ie: UE network capability
             why: Các thuật toán bảo mật mà UE có. MME chọn từ danh sách này ở s8.
           - ie: ESM message container
@@ -209,8 +209,9 @@ screens:
         interface: NAS
         label: ESM Information Response
         text: >-
-          Bước này chỉ có khi có s10. UE cho biết nó muốn vào mạng dữ liệu nào.
-          Không có thông tin này thì MME dùng APN mặc định của thuê bao.
+          Bước này chỉ có khi có s10. UE gửi tên mạng dữ liệu mà nó
+          muốn, các yêu cầu cho P-GW, hoặc cả hai. Không có tên này thì MME dùng
+          APN mặc định của thuê bao.
         optional: true
         match: {msg_type: nas-eps.ESMInformationResponse}
         spec: nas-eps.ESMInformationResponse
@@ -246,7 +247,9 @@ screens:
           - ie: User-Name
             why: Mang IMSI của thuê bao.
           - ie: ULR-Flags
-            why: Cho HSS biết đây là lần attach đầu, và MME cần dữ liệu thuê bao.
+            why: >-
+              Các cờ của request. Một cờ báo cho HSS rằng UE đang attach, không
+              phải chỉ đổi vùng.
 
       - id: s2
         kind: message
@@ -302,6 +305,8 @@ screens:
         key_ies:
           - ie: Sender F-TEID for Control Plane
             why: Địa chỉ và TEID của S-GW, để P-GW trả lời.
+          - ie: Bearer Contexts to be created
+            why: Mang TEID của S-GW cho dữ liệu downlink trên S5.
 
       - id: s5
         kind: message
@@ -445,8 +450,8 @@ screens:
             why: Số tạm của UE. Nó giữ kín IMSI trên đường vô tuyến.
           - ie: TAI list
             why: >-
-              Các vùng mà UE được đi lại không cần báo mạng. Ra khỏi danh sách,
-              UE phải cập nhật vị trí.
+              Các vùng mà UE đi lại không phải báo mạng vì đổi vùng. Ra khỏi danh
+              sách, UE phải cập nhật vị trí.
           - ie: ESM message container
             why: Chứa yêu cầu mở bearer mặc định, có địa chỉ IP của UE.
 
@@ -470,9 +475,9 @@ screens:
         interface: S1-MME
         label: UE Capability Info Indication
         text: >-
-          Khi MME chưa có khả năng vô tuyến của UE, eNB hỏi UE rồi gửi cho MME
-          giữ. Lần sau MME đưa lại cho eNB, nên UE không phải gửi lại. Bước này
-          không có khi MME đã có dữ liệu đó.
+          Khi UE attach, MME bỏ dữ liệu cũ về khả năng vô tuyến của UE. eNB vì vậy
+          hỏi UE rồi gửi cho MME giữ. Ở lần nối lại sau, MME đưa dữ liệu này cho
+          eNB. Bước này vắng mặt khi eNB không gửi dữ liệu đó trong lúc attach.
         optional: true
         match: {msg_type: s1ap.UECapabilityInfoIndication}
         spec: s1ap.UECapabilityInfoIndication
@@ -562,7 +567,7 @@ screens:
         at: ue
         label: UE đã đăng ký và connected
         text: >-
-          MME biết UE đang ở đâu và có phiên PDN cho UE. UE giữ trạng thái này
-          cho tới khi ngừng dùng dữ liệu hoặc rời mạng.
+          MME biết UE đang ở đâu và có phiên PDN cho UE. Khi UE ngừng
+          dùng dữ liệu, kết nối được giải phóng nhưng đăng ký vẫn còn.
         set: {emm: EMM-REGISTERED, ecm: ECM-CONNECTED, rrc: RRC-CONNECTED}
         spec_ref: {doc: TS 23.401, clause: 4.6.2.2}

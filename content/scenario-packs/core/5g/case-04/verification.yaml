@@ -1,12 +1,13 @@
 # The clause that was open when each step was written (SAD-PSIM-001, D.6.4).
 # The Author Agent compared the steps. The Owner approves the content (D-5).
 - step: 5g/4a/main/s1
-  step_hash: '245547f7aec5'
-  spec: {doc: TS 24.501, version: 19.9.0, clause: 5.6.1.2.1}
+  step_hash: 'ebd0ce5f49e4'
+  spec: {doc: TS 24.501, version: 19.9.0, clause: 5.6.1.1}
   verified_by: Author Agent (Claude)
   verified_on: '2026-12-30'
   note: >-
-    Khớp. Clause nêu Uplink data status khi UE có dữ liệu cần gửi.
+    Khớp. Mục b của clause nêu UE đang idle xin lại user plane của phiên
+    PDU. Uplink data status được so với clause 5.6.1.2.1.
 - step: 5g/4a/main/s2
   step_hash: 'a235c0316e77'
   spec: {doc: TS 38.331, version: 19.5.0, clause: 5.3.3.1}

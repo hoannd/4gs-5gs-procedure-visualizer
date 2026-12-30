@@ -28,8 +28,9 @@
   verified_by: Author Agent (Claude)
   verified_on: '2026-12-30'
   note: >-
-    Khớp. Clause trỏ tới 5.3.10.2 cho EPS AKA, nơi có message này. TS
-    29.272 V19.6.0, clause 5.2.3.1.1 nêu các AVP.
+    Khớp. Clause trỏ tới 5.3.10.2 cho EPS AKA, và 5.3.10.2 trỏ tới TS
+    33.401, là spec chưa có trong kho. Message được so với TS 29.272
+    V19.6.0, clause 5.2.3.1.1.
 - step: 4g/1a/security/s5
   step_hash: '7ef3e6873e6c'
   spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 5a}
@@ -185,7 +186,8 @@
   verified_on: '2026-12-30'
   note: >-
     Khớp. Clause 5.3.2.1 không có bước riêng cho message này. Clause 5.11.2
-    nêu MME không gửi khả năng vô tuyến khi attach, nên eNB hỏi UE.
+    nêu MME không gửi khả năng vô tuyến khi attach, nên eNB hỏi UE. Bảng
+    D3-5 của SAD để bước này là tuỳ chọn.
 - step: 4g/1a/completion/s5
   step_hash: '9ee73bfca6f4'
   spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 20}
