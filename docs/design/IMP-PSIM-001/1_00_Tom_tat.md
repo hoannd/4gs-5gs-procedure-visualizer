@@ -8,7 +8,7 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Tóm tắt và mục lục |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.6 |
+| Version | 1.7 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -44,6 +44,7 @@ Bảng dưới đây là bản ghi của cả bộ tài liệu, vì part này đ
 | 1.4 | 2026-12-29 | Author Agent (Claude) | **Bản ghi các quyết định của cổng G0.** Bảng 31, Bảng 34, Bảng 40 và mục 4.1 ghi câu trả lời của Owner. Work package không đổi | Cổng G0 | Platform Architect (Hoan) |
 | 1.5 | 2026-12-30 | Author Agent (Claude) | **Bản vá theo ADR-PSIM-016 và ADR-PSIM-020.** Bảng 17, mục 7.2, mục 8.3 và mục 8.5 theo gói phát hành thật (1_02, 1_06, 1_08); Bảng 47: thêm phần việc cho R1-18b (1_13) | ADR-PSIM-016, ADR-PSIM-020 | Platform Architect (Hoan) |
 | 1.6 | 2026-12-30 | Author Agent (Claude) | **Bản vá theo ADR-PSIM-033.** Thêm work package R1-06c, nối lại NAS sau idle, nên R1 có 98 work package (1_05, 1_11, 1_12). Phạm vi và các việc khác không đổi | ADR-PSIM-033 | Platform Architect (Hoan) |
+| 1.7 | 2026-12-30 | Author Agent (Claude) | **Hai work package mới sau phép đo QR-02.** Thêm R1-09f và R1-09g, giảm bộ nhớ của S3 và S2, nên R1 có 100 work package (1_05, 1_11, 1_12). Phạm vi và các việc khác không đổi | TST-PSIM-004 bản 1.1 | Platform Architect (Hoan) |
 
 ---
 

@@ -34,7 +34,7 @@ Theo Bảng 1, R0-01 mở đường cho R0-02 và R0-05. Hai step đó chạy so
 
 ## Work package của R1
 
-R1 bắt đầu ngày 2026-12-29. Mục này theo dõi 98 work package của IMP-PSIM-001 Mục 13, để ước lượng R2 bằng thời gian thật. R0 không ghi thời gian, nên R1 có thêm ba cột.
+R1 bắt đầu ngày 2026-12-29. Mục này theo dõi 100 work package của IMP-PSIM-001 Mục 13, để ước lượng R2 bằng thời gian thật. R0 không ghi thời gian, nên R1 có thêm ba cột.
 
 Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 
@@ -82,6 +82,8 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-09c Sửa M-3: hai làn và chia làn TCP (`PSIM-108`) | Xong | `perf/PSIM-108-split-trace-in-parts` | #215 | 2026-12-30 08:15 | 2026-12-30 08:52 | 1 | 0 |
 | R1-09d Sửa M-4: file tạm và giới hạn bộ nhớ (`PSIM-109`) | Xong | `perf/PSIM-109-limit-temporary-files-and-memory` | #218 | 2026-12-30 10:08 | 2026-12-30 11:33 | 1 | 0 |
 | R1-09e Đo QR-02 trên file 1 GB (`PSIM-110`) | Xong | `test/PSIM-110-measure-qr-02` | #224 | 2026-12-30 13:04 | 2026-12-30 13:33 | 1 | 0 |
+| R1-09f S3 chỉ đọc frame SCTP (`PSIM-227`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-09g S2 đọc trace theo nhiều phần (`PSIM-228`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-10a Identity graph (`PSIM-111`) | Xong | `test/PSIM-111-update-golden-identity-graph` | #212 | 2026-12-30 02:09 | 2026-12-30 08:50 | 1 | 0 |
 | R1-10b Luật kết thúc và luật thay thế (`PSIM-112`) | Xong | `test/PSIM-112-update-golden-identity-lifetime` | #216 | 2026-12-30 09:07 | 2026-12-30 10:09 | 1 | 0 |
 | R1-10c Tương quan 5GS qua SBI và PFCP (`PSIM-113`) | Xong | `test/PSIM-113-update-golden-5gs-correlation` | #220 | 2026-12-30 11:29 | 2026-12-30 11:58 | 1 | 0 |
@@ -147,7 +149,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-25a Báo cáo nghiệm thu R1 (`PSIM-173`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-25b Work package của R2, bản 0.2.0-rc.1 (`PSIM-174`) | Chưa bắt đầu | — | — | — | — | — | — |
 
-Theo Bảng 2, mã và số issue đi cùng thứ tự, trừ R1-06c, vì việc này được thêm sau khi mở R1. `make check` so các mã này với Mục 13 của IMP-PSIM-001: thiếu một mã hoặc thừa một mã thì phép thử trượt. Việc nào phải chờ việc nào nằm ở cột "Chờ" của Mục 13, không ở đây.
+Theo Bảng 2, mã và số issue đi cùng thứ tự, trừ R1-06c, R1-09f và R1-09g, vì ba việc này được thêm sau khi mở R1. `make check` so các mã này với Mục 13 của IMP-PSIM-001: thiếu một mã hoặc thừa một mã thì phép thử trượt. Việc nào phải chờ việc nào nằm ở cột "Chờ" của Mục 13, không ở đây.
 
 ## Giờ công của nội dung
 

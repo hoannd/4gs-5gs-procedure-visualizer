@@ -8,7 +8,7 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Work package của R1 |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.6 |
+| Version | 1.7 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -35,6 +35,7 @@
 | 1.4 | 2026-12-29 | Author Agent (Claude) | Bảng 40: các câu của cổng G0 đã có trả lời | Cổng G0 | Platform Architect (Hoan) |
 | 1.5 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-016, ADR-PSIM-020 | Platform Architect (Hoan) |
 | 1.6 | 2026-12-30 | Author Agent (Claude) | Số work package của R1 là 98; thêm R1-06c vào Bảng 38 và Bảng 40 | ADR-PSIM-033 | Platform Architect (Hoan) |
+| 1.7 | 2026-12-30 | Author Agent (Claude) | Số work package của R1 là 100; thêm R1-09f và R1-09g vào Bảng 38 và Bảng 40 | TST-PSIM-004 bản 1.1 | Platform Architect (Hoan) |
 
 ---
 
@@ -48,7 +49,7 @@ Mục này tách hai mươi lăm step của R1 trong PLAN-PSIM-001 thành các p
 
 Mục này nêu kết quả và các điểm chính, để người đọc không phải đi qua tám bảng chi tiết.
 
-- R1 có **98 work package**. Trong đó 82 việc Claude Code làm một mình, 12 việc cần Owner duyệt nội dung hoặc dán nhãn, 2 việc Owner làm với Claude Code giúp, và 2 việc của Trace Custodian.
+- R1 có **100 work package**. Trong đó 84 việc Claude Code làm một mình, 12 việc cần Owner duyệt nội dung hoặc dán nhãn, 2 việc Owner làm với Claude Code giúp, và 2 việc của Trace Custodian.
 - Chuỗi dài nhất có **16 work package** nối tiếp nhau. Thêm phiên chạy song song không rút ngắn chuỗi này.
 - QR-02 giữ mức 10 phút cho 1 GB, theo quyết định của Owner ngày 2026-12-29. Năm việc R1-09a đến R1-09e đi tới mức đó, và được làm sớm.
 - Việc sửa lần mở popup đầu tiên là R1-19a, và được làm sớm.
@@ -73,7 +74,7 @@ Bảng 36 so R0 với R1 để kiểm cỡ. Cách đọc: cột R0 là số đ�
 
 | Đại lượng | R0 | R1 |
 |---|---|---|
-| Số work package | 19 | 98 |
+| Số work package | 19 | 100 |
 | Tháng công theo WBS | 13,5 | 37,1 |
 | Tháng công cho mỗi work package | 0,71 | 0,38 |
 | Số phiên cho mỗi work package | 1 | 1, là giả định |
@@ -83,7 +84,7 @@ Bảng 36 so R0 với R1 để kiểm cỡ. Cách đọc: cột R0 là số đ�
 
 Theo Bảng 36, một work package của R1 bằng khoảng một nửa cỡ của R0. Có hai lý do để tách nhỏ hơn. Một số pull request của R0 dài hơn mười nghìn dòng, nên khó đọc kỹ. Ngoài ra, R1 có nhiều chỗ chờ trace và chờ duyệt, nên việc nhỏ dễ xếp lại hơn.
 
-Bảng 36 cũng cho thấy khoảng một nửa số pull request của R0 là bản vá sau khi duyệt hoặc cập nhật golden. Với 98 work package, tỉ lệ 2,2 sẽ thành hơn hai trăm lần merge. Vì vậy R1 theo ba luật về cách làm:
+Bảng 36 cũng cho thấy khoảng một nửa số pull request của R0 là bản vá sau khi duyệt hoặc cập nhật golden. Với 100 work package, tỉ lệ 2,2 sẽ thành hơn hai trăm lần merge. Vì vậy R1 theo ba luật về cách làm:
 
 - Mỗi pull request có tối đa khoảng 3.000 dòng viết tay, không tính file sinh ra và golden.
 - Bản vá SAD được gom theo nhóm việc, không tách theo từng ADR.
@@ -93,7 +94,7 @@ Tóm lại, cỡ được suy từ số đếm thật, còn lịch thì chưa c�
 
 ### 13.3 Bức tranh chung
 
-Mục này xếp 98 work package thành tám nhóm, để tám bảng chi tiết dễ theo dõi. Bảng 37 liệt kê các nhóm. Cách đọc: cột "Kết quả" là điều nhìn thấy được khi cả nhóm xong.
+Mục này xếp 100 work package thành tám nhóm, để tám bảng chi tiết dễ theo dõi. Bảng 37 liệt kê các nhóm. Cách đọc: cột "Kết quả" là điều nhìn thấy được khi cả nhóm xong.
 
 **Bảng 37 – Tám nhóm work package của R1**
 
@@ -101,7 +102,7 @@ Mục này xếp 98 work package thành tám nhóm, để tám bảng chi tiết
 |---|---|---|---|---|
 | Khởi động và trace | R1-01, R1-02 | 8 | Có trace lab để thử, hoặc có lý do rõ khi thiếu | Bảng 41 |
 | Nền tảng | R1-03, R1-04 | 7 | Có đăng nhập, audit và sao lưu | Bảng 42 |
-| Đọc trace | R1-05, R1-06, R1-07, R1-09 | 13 | File 1 GB xong S4 dưới 10 phút | Bảng 43 |
+| Đọc trace | R1-05, R1-06, R1-07, R1-09 | 15 | File 1 GB xong S4 dưới 10 phút | Bảng 43 |
 | Message và tương quan | R1-08, R1-10 | 10 | Mỗi message có tên và đúng UE | Bảng 44 |
 | Nhận diện, bind, riêng tư, duyệt | R1-11 đến R1-14 | 14 | Pack đủ kiểm, đã thay định danh, đã duyệt | Bảng 45 |
 | Spec, nội dung, nhãn | R1-15, R1-16, R1-17 | 20 | 23 biến thể P1 có nội dung và nhãn | Bảng 46 |
@@ -143,7 +144,7 @@ Theo Hình 15, nhóm "Message và tương quan" là chỗ hẹp: cả nội dung
 
 ### 13.4 Thứ tự, chỗ khác plan, và quyết định
 
-Mục này xếp 98 việc thành một thứ tự làm, rồi ghi các quyết định của Owner. Chi tiết của từng mã nằm ở tám bảng, từ Mục 13.5.
+Mục này xếp 100 việc thành một thứ tự làm, rồi ghi các quyết định của Owner. Chi tiết của từng mã nằm ở tám bảng, từ Mục 13.5.
 
 #### Thứ tự làm
 
@@ -156,11 +157,11 @@ Bảng 38 xếp work package thành sáu đợt. Cách đọc: một việc nằ
 | 1 | Khởi động, trace đầu tiên, sửa M-2, popup | 18 | R1-01a, 01b, 01c, 02a, 02b, 02c, 02d, 03a, 05a, 05b, 06a, 09a, 15a, 16i, 17a, 18a, 19a, 23a |
 | 2 | Adapter, audit, HTTP/2 mới, bộ sinh spec | 26 | R1-02e, 03b, 03c, 03d, 03e, 04a, 05c, 06b, 07a, 07b, 09b, 09c, 08a, 08b, 08d, 08e, 10a, 15b, 15c, 15d, 15e, 15f, 18b, 19c, 19d, 20a |
 | 3 | QR-02, tương quan, đợt nội dung đầu | 22 | R1-04b, 06c, 09d, 09e, 08c, 08f, 10b, 10c, 10d, 11a, 11b, 13a, 13b, 15g, 16a, 16b, 16c, 16d, 16e, 18d, 19e, 23b |
-| 4 | Nhận diện, bind, riêng tư, các biến thể còn lại | 17 | R1-11c, 11d, 12a, 12c, 13c, 13d, 14a, 16f, 16g, 16h, 17b, 17c, 18c, 19b, 20b, 21a, 21c |
-| 5 | Duyệt, Studio, golden đủ sáu mức, production | 11 | R1-12b, 12d, 14b, 17d, 18e, 21b, 21d, 22a, 22b, 23c, 24a |
+| 4 | Nhận diện, bind, riêng tư, các biến thể còn lại | 18 | R1-09f, 11c, 11d, 12a, 12c, 13c, 13d, 14a, 16f, 16g, 16h, 17b, 17c, 18c, 19b, 20b, 21a, 21c |
+| 5 | Duyệt, Studio, golden đủ sáu mức, production | 12 | R1-09g, 12b, 12d, 14b, 17d, 18e, 21b, 21d, 22a, 22b, 23c, 24a |
 | 6 | Đo lại, nghiệm thu, chuẩn bị R2 | 4 | R1-22c, 24b, 25a, 25b |
 
-Theo Bảng 38, 44 trong 98 việc nằm ở hai đợt đầu, nên R1 mở rộng ngay từ đầu rồi hẹp dần. Hình 16 vẽ chuỗi dài nhất. Cách đọc: mỗi khối chờ khối trước; trễ một khối là trễ cả R1.
+Theo Bảng 38, 44 trong 100 việc nằm ở hai đợt đầu, nên R1 mở rộng ngay từ đầu rồi hẹp dần. Hình 16 vẽ chuỗi dài nhất. Cách đọc: mỗi khối chờ khối trước; trễ một khối là trễ cả R1.
 
 **Hình 16 – Chuỗi dài nhất của R1, mười sáu work package**
 
@@ -219,6 +220,7 @@ Bảng 40 ghi câu trả lời của Owner cho phần này. Cách đọc: cột 
 |---|---|---|
 | 97 work package và thứ tự ở Bảng 38 | Duyệt | Đã chốt 2026-12-29 |
 | Thêm R1-06c, nối lại NAS sau idle | Duyệt, theo điểm N-3 của ADR-PSIM-031 | Đã chốt 2026-12-30 |
+| Thêm R1-09f và R1-09g, giảm bộ nhớ của S3 và S2 | Duyệt, theo Mục 9.4 của TST-PSIM-004 bản 1.1 | Đã chốt 2026-12-30 |
 | Biến thể không bắt được trace ở lab (W-10) | Được tính "xong, chờ trace", tối đa bảy biến thể; báo cáo R1 nêu tên từng biến thể | Đã chốt 2026-12-29 |
 | Lùi lớp sai lệch sang R2, và cho phép lùi X2AP, XnAP (W-5, W-8) | Đồng ý | Đã chốt 2026-12-29 |
 | Sửa lần mở popup đầu trong R1 (W-11) | Có, ở R1-19a | Đã chốt 2026-12-29 |
@@ -230,7 +232,7 @@ Theo Bảng 40, cách chia việc đã chốt. Hai dòng cuối và câu "R0 đ�
 
 #### Kết luận
 
-Tóm lại, R1 là 98 việc nhỏ, mỗi việc có một phép kiểm, và xếp được thành sáu đợt không có vòng. Rủi ro kỹ thuật lớn nhất là R1-09b; rủi ro phạm vi lớn nhất là bảy biến thể chưa chắc có trace. Khi Owner cho phép bắt đầu R1, việc đầu tiên là R1-01a: mở issue cho từng dòng.
+Tóm lại, R1 là 100 việc nhỏ, mỗi việc có một phép kiểm, và xếp được thành sáu đợt không có vòng. Rủi ro kỹ thuật lớn nhất là R1-09b; rủi ro phạm vi lớn nhất là bảy biến thể chưa chắc có trace. Khi Owner cho phép bắt đầu R1, việc đầu tiên là R1-01a: mở issue cho từng dòng.
 
 ---
 
