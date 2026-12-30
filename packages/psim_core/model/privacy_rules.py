@@ -5,6 +5,7 @@ so no code of the core has them (SAD-PSIM-001, principle N5). The decisions
 are in ADR-PSIM-054.
 """
 
+import re
 from collections import Counter
 from collections.abc import Iterator, Mapping
 from enum import StrEnum
@@ -14,7 +15,12 @@ from typing import Annotated, Final, Self
 from pydantic import AfterValidator, Field, model_validator
 from pydantic_core import PydanticCustomError
 
-from psim_core.model.contract import Contract, FirstVersion, NonEmptyTuple
+from psim_core.model.contract import (
+    Contract,
+    FirstVersion,
+    NonEmptyTuple,
+    Omittable,
+)
 from psim_core.model.protocol_adapter import FieldName
 
 PRIVACY_RULES_FILE: Final = "adapters/privacy.yaml"
@@ -45,6 +51,11 @@ class ValueKind(StrEnum):
     ABSOLUTE_TIME = "absolute_time"
     # Secret in each profile, also in `raw`.
     KEY = "key"
+    # What people send to each other. It leaves each pack, also a `raw` one.
+    CONTENT = "content"
+
+
+REMOVED_KINDS: Final = frozenset({ValueKind.KEY, ValueKind.CONTENT})
 
 
 def _check_network(text: str) -> str:
@@ -128,6 +139,34 @@ class FieldChoice(Contract):
     kinds: Annotated[Mapping[str, ValueKind], Field(min_length=1)]
 
 
+class TextDigits(StrEnum):
+    """How a text writes a number."""
+
+    DECIMAL = "decimal"
+    HEXADECIMAL = "hexadecimal"
+
+
+def _check_pattern(text: str) -> str:
+    try:
+        groups = re.compile(text).groupindex.keys()
+    except re.error as err:
+        raise PydanticCustomError("text_form", "not a pattern") from err
+    if groups not in ({"value"}, {"value", "country", "network"}):
+        raise PydanticCustomError("text_form", "a pattern has wrong groups")
+    return text
+
+
+class TextForm(Contract):
+    """How a value looks inside a longer text."""
+
+    kind: ValueKind
+    # The group `value` changes. The others are the PLMN of an MSIN.
+    pattern: Annotated[str, AfterValidator(_check_pattern)]
+    digits: TextDigits = TextDigits.DECIMAL
+    # The length of the ID of a cell or a station.
+    bits: Omittable[int] = None
+
+
 class IdentifierKinds(Contract):
     """What the identifiers of the protocol adapters are."""
 
@@ -164,6 +203,17 @@ class PrivacyRules(Contract):
         Annotated[str, Field(pattern=r"^[1-9][0-9]?$")]
     ]
     networks: NonEmptyTuple[NetworkFields]
+    # Fields with an MSIN. The PLMN is in the fields beside them.
+    without_network: tuple[FieldName, ...] = ()
+    # The length of an ID that has spare bits before it.
+    bit_lengths: Mapping[FieldName, int] = Field(default_factory=dict)
+    # Generated fields with the path and the value of a member in the label.
+    member_paths: tuple[FieldName, ...] = ()
+    # From a member to the one beside it that has its number of bits.
+    member_bit_lengths: Mapping[MemberName, MemberName] = Field(
+        default_factory=dict
+    )
+    texts: tuple[TextForm, ...] = ()
     fields: Mapping[ValueKind, NonEmptyTuple[FieldName]]
     choices: tuple[FieldChoice, ...] = ()
     members: Mapping[ValueKind, NonEmptyTuple[MemberName]]
@@ -196,7 +246,9 @@ class PrivacyRules(Contract):
             path: The names from the top of the body, with `/` between them.
         """
         parts = [
-            part for part in path.split("/") if part and not part.isdecimal()
+            part
+            for part in path.split("/")
+            if part and part != "[]" and not part.isdecimal()
         ]
         kinds = {
             name: kind for kind, names in self.members.items() for name in names
@@ -211,6 +263,9 @@ class PrivacyRules(Contract):
         for network in self.networks:
             yield network.country
             yield network.network
+        yield from self.without_network
+        yield from self.bit_lengths
+        yield from self.member_paths
         for names in self.fields.values():
             yield from names
         for choice in self.choices:
