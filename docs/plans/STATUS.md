@@ -137,7 +137,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-20b Hoạt cảnh của story, bảng case (`PSIM-160`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-21a Worker và API cho S3 đến S6 (`PSIM-161`) | Xong | `feat/PSIM-161-run-analysis-stages` | #244 | 2026-12-30 22:08 | 2026-12-30 22:45 | 1 | 0 |
 | R1-21b Worker và API cho S7 đến S9 (`PSIM-162`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-21c Studio: tải trace, Probe, Topology Map (`PSIM-163`) | Đang làm | `feat/PSIM-163-add-studio-upload` | #247 | 2026-12-30 23:26 | — | 1 | 0 |
+| R1-21c Studio: tải trace, Probe, Topology Map (`PSIM-163`) | Xong | `feat/PSIM-163-add-studio-upload` | #247 | 2026-12-30 23:26 | 2026-12-31 00:03 | 1 | 0 |
 | R1-21d Studio: chọn instance, duyệt, xuất bản (`PSIM-164`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-22a Phép thử bất biến, pipeline nightly (`PSIM-165`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-22b Đầu cuối cho Viewer (`PSIM-166`) | Chưa bắt đầu | — | — | — | — | — | — |
