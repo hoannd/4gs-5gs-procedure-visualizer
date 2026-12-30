@@ -20,6 +20,8 @@ from psim_core.authoring.content_set import (
 from psim_core.authoring.map_rules import list_map_issues
 from psim_core.authoring.story_rules import list_story_reference_issues
 from psim_core.model.content_files import LifelinesFile, TopologyFile
+from psim_core.model.privacy_rules import PrivacyRules
+from psim_core.model.protocol_adapter import ProtocolAdapter
 from psim_core.model.scenario import (
     ActionStep,
     MessageStep,
@@ -55,6 +57,7 @@ def list_reference_issues(content: ContentSet) -> Iterator[ContentIssue]:
     yield from list_map_issues(content)
     yield from list_story_reference_issues(content)
     yield from _check_signature_types(content)
+    yield from _check_privacy_rules(content)
     for file in content.list_files(ScenarioVariant):
         yield from _check_screens(file, content)
         yield from _check_message_references(file, content)
@@ -98,6 +101,28 @@ def _check_file_names(content: ContentSet) -> Iterator[ContentIssue]:
             yield signature.report(
                 ContentRule.REFERENCE_NAME, ("family",), message
             )
+
+
+def _check_privacy_rules(content: ContentSet) -> Iterator[ContentIssue]:
+    """Compare the catalogue with the identifiers of the adapters."""
+    rule = ContentRule.REFERENCE_PRIVACY
+    adapters = content.list_files(ProtocolAdapter)
+    for file in content.list_files(PrivacyRules):
+        known = file.model.identifiers.list_names()
+        used: set[str] = set()
+        for adapter in adapters:
+            names = adapter.model.list_identifier_names()
+            used.update(names)
+            for name in names:
+                if name not in known:
+                    message = (
+                        f"{file.path.name} does not say if {name} is masked"
+                    )
+                    yield adapter.report(rule, ("ids", name), message)
+        for name in known:
+            if name not in used:
+                message = f"no adapter declares {name}"
+                yield file.report(rule, ("identifiers",), message)
 
 
 def _check_lifelines_file(content: ContentSet) -> Iterator[ContentIssue]:

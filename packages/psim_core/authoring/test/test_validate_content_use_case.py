@@ -23,6 +23,7 @@ from psim_core.test.fake_content_sources_adapter import (
     FakeContentSourcesAdapter,
     load_example_content,
 )
+from psim_core.test.privacy_samples import PRIVACY_DOCUMENT
 from psim_core.test.sad_contract import load_yaml_example
 
 CORE = "scenario-packs/core"
@@ -724,3 +725,33 @@ def test_given_entry_for_each_direction_when_checked_then_no_error() -> None:
         files[_get_generated_path(key)] = entry | {"spec_key": key}
 
     assert not _validate(files).has_errors
+
+
+def _build_catalogue(files: Files) -> Any:
+    """Return a privacy catalogue that fits the adapters of the example."""
+    names = {
+        name
+        for path, document in files.items()
+        if path.startswith("adapters/") and "adapter" in document
+        for name in document["ids"]
+    }
+    document = copy.deepcopy(PRIVACY_DOCUMENT)
+    return document | {"identifiers": {"masked": {}, "kept": sorted(names)}}
+
+
+def test_given_identifier_when_catalogue_lacks_it_then_reported() -> None:
+    files = load_example_content()
+    catalogue = _build_catalogue(files)
+    files["adapters/privacy.yaml"] = catalogue
+    assert not _validate(files).has_errors
+
+    lost = catalogue["identifiers"]["kept"].pop()
+    catalogue["identifiers"]["kept"].append("unknown")
+
+    issues = [
+        item
+        for item in _validate(files).issues
+        if item.rule is ContentRule.REFERENCE_PRIVACY
+    ]
+    assert any(lost in item.message for item in issues)
+    assert any("declares unknown" in item.message for item in issues)

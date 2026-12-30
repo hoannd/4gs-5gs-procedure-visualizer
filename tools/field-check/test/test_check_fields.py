@@ -3,9 +3,11 @@ import pytest
 from catalogue import Code, Field, Preference
 from check_fields import (
     ABSENT,
+    PRESENT,
     check_code,
     check_fields,
     check_preference,
+    check_presence,
     parse_fields,
     parse_preferences,
     parse_values,
@@ -148,3 +150,15 @@ def test_given_names_when_selected_then_protocol_and_single_fields() -> None:
 def test_given_unknown_protocol_when_selected_then_error() -> None:
     with pytest.raises(FieldCheckError, match="nosuch"):
         select_fields(["nosuch"], [CAUSE], parse_fields(FIELDS_OUTPUT))
+
+
+def test_given_privacy_catalogue_when_checked_then_lost_field_is_error() -> (
+    None
+):
+    fields = parse_fields(FIELDS_OUTPUT)
+
+    found, lost = check_presence(["gtpv2.cause", "gtpv2.cuase"], fields)
+
+    assert found.got == PRESENT
+    assert lost.got.startswith(f"{ABSENT}, similar: gtpv2.cause")
+    assert not lost.is_only_warning

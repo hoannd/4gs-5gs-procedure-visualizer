@@ -27,6 +27,7 @@ class ContentRule(StrEnum):
     REFERENCE_MAP = "reference-map"
     REFERENCE_STORY = "reference-story"
     REFERENCE_NAME = "reference-name"
+    REFERENCE_PRIVACY = "reference-privacy"
     MEANING_INTERFACE = "meaning-interface"
     MEANING_STATE = "meaning-state"
     MEANING_STORY = "meaning-story"

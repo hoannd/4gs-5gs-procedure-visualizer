@@ -23,6 +23,7 @@ from psim_core.model.errors import InputDataError
 from psim_core.model.frame_lists import FRAME_LISTS_FILE, FrameLists
 from psim_core.model.identifiers import compute_files_rev
 from psim_core.model.link_rules import LinkRules
+from psim_core.model.privacy_rules import PRIVACY_RULES_FILE
 from psim_core.model.probe_rules import PROBE_RULES_FILE
 from psim_core.model.protocol_adapter import ProtocolAdapter
 from psim_core.model.signature import SignatureFile
@@ -35,9 +36,10 @@ _OTHER_DIRECTORIES: Final = frozenset(
 _LINK_RULES_DIRECTORY: Final = f"{_ADAPTER_DIRECTORY}/correlation"
 _SIGNATURE_DIRECTORY: Final = "signatures"
 _FAILURES_SUFFIX: Final = ".failures.yaml"
-_PRIVACY_FILE: Final = "privacy.yaml"
 # Files without an effect on the result of S4.
-_OTHER_FILES: Final = frozenset({_PRIVACY_FILE, Path(FRAME_LISTS_FILE).name})
+_OTHER_FILES: Final = frozenset(
+    {Path(PRIVACY_RULES_FILE).name, Path(FRAME_LISTS_FILE).name}
+)
 _INTERFACES_FILE: Final = "interfaces.yaml"
 # The other files of the directory are protocol adapters.
 _RULE_FILES: Final = frozenset(
