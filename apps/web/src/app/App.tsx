@@ -6,6 +6,7 @@ import {
 import { useState } from "react";
 import { Outlet } from "react-router";
 
+import { ApiContext } from "../data/api-client";
 import type { AppConfig } from "../data/app-config";
 import { LoginError } from "../data/login-error";
 import type { LoginSession } from "../data/login-session";
@@ -15,7 +16,7 @@ import { StaticFileError } from "../data/static-file-error";
 import { useTranslation } from "../ui/messages";
 import { AppHeader } from "./AppHeader";
 import { ErrorMessage } from "./ErrorMessage";
-import { useAppConfig, useLogin } from "./use-login";
+import { useAppConfig, useLogin, useOwnApi } from "./use-login";
 
 function createQueryClient(): QueryClient {
   return new QueryClient({
@@ -52,14 +53,32 @@ function ConfiguredApp() {
   const { messages } = useTranslation();
   const { data: config, error: configError } = useAppConfig();
   const { data: login, error: loginError } = useLogin();
+  const api = useOwnApi();
   if (config && login) {
-    return <PublishedApp config={config} session={login.session} />;
+    return (
+      <ApiContext value={api}>
+        <Outlet />
+      </ApiContext>
+    );
   }
   const error = configError ?? loginError;
   if (error) {
     return <ErrorMessage error={error} />;
   }
   return <p role="status">{messages.loading}</p>;
+}
+
+/**
+ * The frame of the Viewer pages, which need a publication. Studio does not:
+ * on a new server, it makes the first one.
+ */
+export function PublishedPages() {
+  const { data: config } = useAppConfig();
+  const { data: login } = useLogin();
+  // `ConfiguredApp` shows this page only when it has both.
+  return (
+    config && login && <PublishedApp config={config} session={login.session} />
+  );
 }
 
 interface PublishedAppProps {

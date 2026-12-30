@@ -25,6 +25,7 @@ const USES = {
   home: ["data", "schema", "ui"],
   scenario: ["data", "popup", "render", "schema", "ui"],
   popup: ["data", "schema", "ui"],
+  studio: ["data", "schema", "ui"],
   data: ["schema"],
   render: ["schema"],
   ui: ["schema"],
@@ -123,6 +124,7 @@ export default defineConfig(
     rules: {
       "@typescript-eslint/naming-convention": "off",
       "@typescript-eslint/consistent-indexed-object-style": "off",
+      "@typescript-eslint/no-duplicate-type-constituents": "off",
     },
   },
   {
