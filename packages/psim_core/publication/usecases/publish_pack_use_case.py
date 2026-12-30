@@ -29,6 +29,7 @@ from psim_core.model.errors import (
     InputDataError,
     NotFoundError,
 )
+from psim_core.model.evidence_pack import ROLE_CONFLICT
 from psim_core.model.identifiers import (
     parse_message_key,
     parse_run_counter,
@@ -89,7 +90,8 @@ class PublicationRequest:
     content_rev: str
     prepared_by: str
     approved_by: str
-    # The steps with a weak binding that the person looked at.
+    # The steps with a weak binding or a conflict of roles that the person
+    # looked at.
     confirmed_steps: frozenset[str] = frozenset()
 
 
@@ -122,7 +124,8 @@ class PublishPackUseCase:
         Raises:
             NotFoundError: The instance or the build does not exist.
             InputDataError: The trace is from a real network, a stage before
-                this one is not complete, or a weak binding is not confirmed.
+                this one is not complete, or a weak binding or a conflict of
+                roles is not confirmed.
             ConflictError: A file of the pack changed after its approval.
         """
         manifest = self._entries.retrieve_instance_manifest(request.instance_id)
@@ -401,13 +404,18 @@ def _check_confirmations(
     if unknown:
         raise InputDataError(f"no such step: {', '.join(sorted(unknown))}")
     missing = [
-        f"{item.step_id} ({item.method})"
+        f"{item.step_id} ({item.reason if has_conflict else item.method})"
         for item in bindings
-        if item.method in _WEAK_METHODS and item.step_id not in confirmed
+        if (
+            (has_conflict := (item.reason or "").startswith(ROLE_CONFLICT))
+            or item.method in _WEAK_METHODS
+        )
+        and item.step_id not in confirmed
     ]
     if missing:
         raise InputDataError(
-            f"look at these weak bindings and confirm them: "
+            "look at these steps with a weak binding or a conflict of "
+            "roles, and confirm them: "
             f"{', '.join(missing)}"
         )
 

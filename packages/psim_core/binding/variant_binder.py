@@ -13,13 +13,13 @@ from psim_core.binding.bound_step import BoundStep
 from psim_core.binding.hidden_traffic import HiddenTraffic
 from psim_core.binding.step_matcher import MatchStrength, StepMatcher
 from psim_core.model import MessageRecord, TopologyMap
+from psim_core.model.evidence_pack import ROLE_CONFLICT
 from psim_core.model.scenario import BuiltScreen, MessageStep
 from psim_core.model.vocabulary import BindingMethod, CipherState
 
 # Two capture points can have clocks that differ by this much (10 ms).
 _CLOCK_TOLERANCE: Final = 10_000_000
-# Codes of table E4-6 that leave the step to a person.
-ROLE_CONFLICT: Final = "role_conflict"
+# The code of table E4-6 that leaves the step to a person.
 _NOT_ASSIGNED: Final = "ciphered_not_assigned"
 
 type _Place = tuple[int, int, int]
@@ -168,7 +168,7 @@ class VariantBinder:
                 number,
                 BindingMethod.NONE,
                 alternatives=strangers,
-                reason=f"{ROLE_CONFLICT}:{lifeline}",
+                reason=f"{ROLE_CONFLICT}{lifeline}",
             )
             return
         weak = self._find(step, records, MatchStrength.WEAK)

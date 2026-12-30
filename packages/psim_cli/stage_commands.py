@@ -490,8 +490,8 @@ def run_publish(  # noqa: PLR0913, PLR0917 - one for each option
         list[str] | None,
         typer.Option(
             metavar="STEP",
-            help="Step with a weak binding that the person looked at, such "
-            "as 4g/3a/main/s2. Repeat it for more.",
+            help="Step with a weak binding or a conflict of roles that the "
+            "person looked at, such as 4g/3a/main/s2. Repeat it for more.",
         ),
     ] = None,
 ) -> None:
