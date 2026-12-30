@@ -17,7 +17,7 @@ Tên và quy ước mã: docs/standards/, file NC-PSIM-001. Chỗ không theo qu
 - `make field-check`: so tshark của bản pin với SAD. `ARGS="<giao thức hoặc field>"` in riêng phần đó.
 - `make trace-check`: so trace lab với phiếu và bảng kiểm, cần image như trên.
 - `make large-trace`: tạo trace 1 GB để đo ở `.data/large-trace/`, ngoài Git, và so mã băm. `SIZE_MB=20` cho file nhỏ hơn.
-- `make measure ARGS="<phép đo> <trace>"`: một số đo của pipeline, một dòng JSON; không chạy việc khác cùng lúc. `make measure-popup`: thời gian mở popup trên bản đang chạy. Kết quả R0: docs/test/TST-PSIM-004.
+- `make measure ARGS="<phép đo> <trace>"`: một số đo của pipeline, một dòng JSON; không chạy việc khác cùng lúc. `index` nhận `--processes <n>`. `make measure-popup`: thời gian mở popup trên bản đang chạy. Kết quả R0: docs/test/TST-PSIM-004.
 - `make bundle RELEASE=<version>`: gói phát hành ở `.data/releases/`, cần cây Git sạch và `deploy/release-notes/v<version>.md`. Bố cục và cách cài: `deploy/README.md`.
 - `make check`: format, lint, kiểu, luật import, test đơn vị. Chạy trước khi báo xong.
 - `make help` liệt kê mọi lệnh.
