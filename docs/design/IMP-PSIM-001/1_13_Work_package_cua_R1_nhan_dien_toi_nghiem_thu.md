@@ -8,7 +8,7 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Work package của R1, từ nhận diện tới nghiệm thu |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.7 |
+| Version | 1.8 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -36,6 +36,7 @@
 | 1.5 | 2026-12-30 | Author Agent (Claude) | Bảng 47: R1-18b có thêm ô tìm, bộ lọc và khung khi rê chuột | ADR-PSIM-016, ADR-PSIM-020 | Platform Architect (Hoan) |
 | 1.6 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-033 | Platform Architect (Hoan) |
 | 1.7 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | TST-PSIM-004 bản 1.1 | Platform Architect (Hoan) |
+| 1.8 | 2026-12-30 | Author Agent (Claude) | Bảng 45: thêm R1-13e; Bảng 48: R1-24a chờ R1-13e | ADR-PSIM-054, Mục 6 | Platform Architect (Hoan) |
 
 ---
 
@@ -65,10 +66,11 @@ Nhóm này làm ra Evidence Pack mà người học tin được. Bảng 45 đi 
 | R1-13b | C | Lớp một: thay giá trị ở nhãn và ở byte của Message Detail | C.9.4 | `make test-component`: cây IE và tab Hex cho cùng một giá trị giả, với IMSI dạng BCD, dạng văn bản và SUPI trong JSON | R1-13a |
 | R1-13c | C | Lớp hai: quét mọi cách mã hoá, dừng khi thấy giá trị thật; dịch thời gian | C.9.4 | `make test-component`: bỏ một field khỏi danh mục thì pack không được tạo; khoảng cách giữa các message giữ nguyên tới nano giây | R1-13b |
 | R1-13d | C | Bật bộ lọc ở S9 và ở log; hết ngoại lệ `raw` của trace lab (ADR-PSIM-014, U-7) | C.9.3, C.9.5 | `make lab-evidence`: mọi pack là `pseudonymized`. `make test-golden`: quét mọi file và log không thấy định danh nào của SIM thử, kể cả ở byte | R1-13c, R1-12c |
+| R1-13e | C | Lệnh xoá trace: xoá file gốc, file gộp, file dẫn xuất, Message Index, key, bí mật của bí danh và pack `raw`; giữ pack `pseudonymized` đã xuất bản; ghi audit. Việc tự xoá theo hạn giữ không thuộc việc này | C.1.5, C.9.4, G.1.3, G.2.2 | `make test-database`: sau khi xoá, trace chỉ còn dòng `purged`, audit event và pack `pseudonymized`; ngắt giữa chừng rồi chạy lại thì xoá tiếp; chạy thêm một lần không gây lỗi | R1-13a, R1-12c, R1-03b |
 | R1-14a | C | Trạng thái duyệt: gửi, trả lại, duyệt, xuất bản; danh sách kiểm; audit event kèm `self_approved` | C.8.5, G.1.4 | `make test-database`: pack chưa duyệt không xuất bản được; duyệt pack của chính mình ghi `self_approved: true` | R1-12c, R1-03b |
 | R1-14b | C | Đúng một tài khoản Reviewer, công tắc `PSIM_FOUR_EYES`, quyền `raw`, và lệnh gỡ pack có audit | G.1.2 | `make test-database`: tài khoản Reviewer thứ hai bị từ chối; bật công tắc thì người chuẩn bị không duyệt được pack của mình | R1-14a, R1-13d |
 
-Theo Bảng 45, ngoại lệ cho pack `raw` của trace lab kết thúc ở R1-13d. Pack chưa duyệt bị chặn từ R1-14a. Hai việc R1-13a và R1-03b cần một ADR trước khi viết mã; hướng đã duyệt ở W-6 và W-7 của Bảng 39.
+Theo Bảng 45, ngoại lệ cho pack `raw` của trace lab kết thúc ở R1-13d. R1-13e phải xong trước khi nhận trace thật, vì trace thật chỉ được giữ 6 tháng. Pack chưa duyệt bị chặn từ R1-14a. Hai việc R1-13a và R1-03b cần một ADR trước khi viết mã; hướng đã duyệt ở W-6 và W-7 của Bảng 39.
 
 ### 13.10 Spec, nội dung và nhãn
 
@@ -142,7 +144,7 @@ Nhóm cuối đưa R1 ra production. Bảng 48 gồm các phép kiểm toàn h�
 | R1-23a | C | Gói phát hành theo bố cục của Mục 7.2; SBOM của gói hệ thống; licence; tuỳ chọn Keycloak | G.2.6, B.6.4 | `make bundle RELEASE=<bản thử>`: mọi file trong `manifest.json` khớp mã băm; SBOM có gói hệ thống của từng image; `make test-staging` đạt với gói này | R1-01a |
 | R1-23b | O, C giúp | Máy staging thật: cài gói, và chốt cách cập nhật máy này vì GitHub Actions không tới được nó | G.2.1 | `make e2e` và `make measure-popup` với `PSIM_E2E_URL` trỏ tới máy staging đều đạt | R1-23a, R1-03d, R1-04b, OW-07 |
 | R1-23c | O, C giúp | Cài `prod` lần đầu, theo mười hai bước của Hình 11 | G.2.2, G.2.4 | Phép thử khói đạt; `psim backup` có biên bản đầu tiên; `psim restore` lên một máy trống đạt | R1-23b, R1-14b, OW-02 |
-| R1-24a | T | Nhận trace thật đầu tiên. Cho phép `trace_class` là `real` trên `prod` | C.9, G.1.2 | Lệnh quét của R1-13c trên pack từ trace thật không thấy định danh; `psim backup` đã đạt trong 24 giờ trước đó | R1-23c, R1-13d, R1-05b, OW-01, OW-04 |
+| R1-24a | T | Nhận trace thật đầu tiên. Cho phép `trace_class` là `real` trên `prod` | C.9, G.1.2 | Lệnh quét của R1-13c trên pack từ trace thật không thấy định danh; `psim backup` đã đạt trong 24 giờ trước đó | R1-23c, R1-13d, R1-13e, R1-05b, OW-01, OW-04 |
 | R1-24b | T | Số đo 4 của Bảng 33, và đo lại Bảng 5 của TST-PSIM-004 trên trace thật | C.4.6 | `make measure` trên `prod` cho tỉ lệ frame nhiều PDU; chỉ các con số rời máy | R1-24a |
 | R1-25a | C | Báo cáo nghiệm thu R1: tiêu chí của Bảng G3-8, số đo của Bảng G3-5, danh sách "chờ trace" | G.3.3, G.3.6 | `make measure-popup` trên mạng của Owner cho phân vị 95 dưới 300 ms; mỗi tiêu chí trong báo cáo có lệnh và đầu ra | R1-22b, R1-22c, R1-23c, R1-12d |
 | R1-25b | C | Work package của R2; bản `0.2.0-rc.1` | G.4.2 | Phép thử của R1-01a đạt với bảng của R2; `make test-staging` đạt với gói build từ tag | R1-25a |

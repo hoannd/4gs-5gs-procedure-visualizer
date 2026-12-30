@@ -21,7 +21,7 @@
   document_class: Plan
   id_state: Issued
   document_status: Approved
-  current_version: "1.7"
+  current_version: "1.8"
   owner: Platform Architect
   location: docs/design/IMP-PSIM-001/
   parts: 13

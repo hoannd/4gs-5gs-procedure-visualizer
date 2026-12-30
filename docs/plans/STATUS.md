@@ -34,7 +34,7 @@ Theo Bảng 1, R0-01 mở đường cho R0-02 và R0-05. Hai step đó chạy so
 
 ## Work package của R1
 
-R1 bắt đầu ngày 2026-12-29. Mục này theo dõi 100 work package của IMP-PSIM-001 Mục 13, để ước lượng R2 bằng thời gian thật. R0 không ghi thời gian, nên R1 có thêm ba cột.
+R1 bắt đầu ngày 2026-12-29. Mục này theo dõi 101 work package của IMP-PSIM-001 Mục 13, để ước lượng R2 bằng thời gian thật. R0 không ghi thời gian, nên R1 có thêm ba cột.
 
 Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 
@@ -100,6 +100,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-13b Lớp một: thay giá trị ở nhãn và ở byte (`PSIM-124`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-13c Lớp hai: quét mọi cách mã hoá, dịch thời gian (`PSIM-125`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-13d Bật bộ lọc riêng tư ở S9 và ở log (`PSIM-126`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-13e Lệnh xoá trace (`PSIM-238`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-14a Trạng thái duyệt của pack (`PSIM-127`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-14b Một tài khoản Reviewer, quyền raw, gỡ pack (`PSIM-128`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-15a Bổ sung kho spec (`PSIM-129`) | Xong | `docs/PSIM-129-extend-spec-sources` | #178 | 2026-12-29 16:05 | 2026-12-29 19:18 | 1 | 0 |
@@ -149,7 +150,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-25a Báo cáo nghiệm thu R1 (`PSIM-173`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-25b Work package của R2, bản 0.2.0-rc.1 (`PSIM-174`) | Chưa bắt đầu | — | — | — | — | — | — |
 
-Theo Bảng 2, mã và số issue đi cùng thứ tự, trừ R1-06c, R1-09f và R1-09g, vì ba việc này được thêm sau khi mở R1. `make check` so các mã này với Mục 13 của IMP-PSIM-001: thiếu một mã hoặc thừa một mã thì phép thử trượt. Việc nào phải chờ việc nào nằm ở cột "Chờ" của Mục 13, không ở đây.
+Theo Bảng 2, mã và số issue đi cùng thứ tự, trừ R1-06c, R1-09f, R1-09g và R1-13e, vì bốn việc này được thêm sau khi mở R1. `make check` so các mã này với Mục 13 của IMP-PSIM-001: thiếu một mã hoặc thừa một mã thì phép thử trượt. Việc nào phải chờ việc nào nằm ở cột "Chờ" của Mục 13, không ở đây.
 
 ## Giờ công của nội dung
 
