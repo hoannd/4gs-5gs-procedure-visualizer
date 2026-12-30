@@ -19,9 +19,9 @@ from psim_adapters.filesystem.filesystem_keys_adapter import (
 from psim_adapters.filesystem.filesystem_traces_adapter import (
     FilesystemTracesAdapter,
 )
-from psim_adapters.filesystem.temporary_area import TemporaryArea
 from psim_adapters.input_files import read_input_file
 from psim_adapters.system_time_adapter import SystemTimeAdapter
+from psim_adapters.wireshark.part_decoding import DecodingProcesses
 from psim_adapters.wireshark.pcapng_derived_traces_adapter import (
     PcapngDerivedTracesAdapter,
 )
@@ -57,14 +57,14 @@ class EarlyStages:
         self,
         work_dir: Path,
         content: Path,
-        area: TemporaryArea,
+        processes: DecodingProcesses,
         inputs: DecodeInputs,
     ) -> None:
         """Take the places, and the inputs of the manifest."""
         self._root = work_dir / _STAGES_DIRECTORY
         self._inputs = inputs
-        self._area = area
-        self._decoder = _TimedDecoder(area)
+        self._area = processes.area
+        self._decoder = _TimedDecoder(processes)
         self._traces = FilesystemTracesAdapter(self._root / "vault")
         self._artifacts = FilesystemArtifactsAdapter(self._root)
         self._rules = read_input_file(content / PROBE_RULES_FILE, ProbeRules)
@@ -131,7 +131,7 @@ class EarlyStages:
     def _describe(self, seconds: float) -> dict[str, Any]:
         return {
             "seconds": round(seconds, 2),
-            # Both passes of tshark end before the first frame comes.
+            # All passes of tshark end before the first frame comes.
             "tshark_seconds": round(self._decoder.waiting_seconds, 2),
             "frames_with_port": self._decoder.frame_count,
         }

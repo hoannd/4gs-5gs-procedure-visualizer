@@ -23,6 +23,7 @@ from psim_adapters.test.capture_files import (
     split_ipv4,
 )
 from psim_adapters.test.worker.golden_traces import ROOT, RULES
+from psim_adapters.wireshark.part_decoding import DecodingProcesses
 from psim_adapters.wireshark.pcapng_derived_traces_adapter import (
     PcapngDerivedTracesAdapter,
 )
@@ -65,8 +66,8 @@ COMMAND = build_ngap_frame(
 class _Decoder(TsharkProbeFramesAdapter):
     """Note the wanted transports. It can read all frames in any case."""
 
-    def __init__(self, area: TemporaryArea, *, is_whole: bool) -> None:
-        super().__init__(area)
+    def __init__(self, processes: DecodingProcesses, *, is_whole: bool) -> None:
+        super().__init__(processes)
         self._is_whole = is_whole
         self.transports: list[Transport | None] = []
 
@@ -88,11 +89,12 @@ def _decipher(
 ) -> tuple[bytes, DecipherReport, list[Transport | None]]:
     """Run S2 and S3, and return the derived trace and the report."""
     area = TemporaryArea(directory / "temporary")
+    processes = DecodingProcesses(1, area)
     probe_inputs = ProbeInputs.from_decode_inputs(INPUTS, RULES.compute_rev())
     report = build_probe_report(
         probe_inputs,
         RULES,
-        TsharkProbeFramesAdapter(area).decode(trace, RULES),
+        TsharkProbeFramesAdapter(processes).decode(trace, RULES),
         {},
     )
     traces = FilesystemTracesAdapter(directory / "vault")
@@ -106,7 +108,7 @@ def _decipher(
         report.to_json(),
     )
     time = FakeTimeAdapter(CREATED_AT)
-    decoder = _Decoder(area, is_whole=is_whole)
+    decoder = _Decoder(processes, is_whole=is_whole)
     manifest_id = (
         DecipherTraceUseCase(
             decoder,

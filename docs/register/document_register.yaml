@@ -132,6 +132,18 @@
   legacy: false
   reserved_on: 2026-12-30
   issued_on: 2026-12-30
+- id: ADR-PSIM-053
+  type: ADR
+  project: PSIM
+  title: S2 đọc một trace lớn theo nhiều phần
+  document_class: Design
+  id_state: Reserved
+  document_status: Proposed
+  current_version: "0.1"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-053_Probe_In_Parts_v0_1.md
+  legacy: false
+  reserved_on: 2026-12-30
 - id: ADR-PSIM-039
   type: ADR
   project: PSIM

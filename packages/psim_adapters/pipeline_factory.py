@@ -237,7 +237,9 @@ def build_probe_use_case(
         ToolError: tshark is not installed.
     """
     return ProbeTraceUseCase(
-        decoder=TsharkProbeFramesAdapter(get_temporary_area(data_dir)),
+        decoder=TsharkProbeFramesAdapter(
+            _share_processes(read_concurrency(), data_dir)
+        ),
         traces=FilesystemTracesAdapter(data_dir / "vault"),
         artifacts=FilesystemArtifactsAdapter(data_dir),
         keys=FilesystemKeysAdapter(data_dir / KEYS_DIRECTORY),
@@ -312,7 +314,9 @@ def open_decipher_use_case(
         artifacts = FilesystemArtifactsAdapter(data_dir)
         time = SystemTimeAdapter()
         yield DecipherTraceUseCase(
-            decoder=TsharkProbeFramesAdapter(get_temporary_area(data_dir)),
+            decoder=TsharkProbeFramesAdapter(
+                _share_processes(read_concurrency(), data_dir)
+            ),
             writer=PcapngDerivedTracesAdapter(get_temporary_area(data_dir)),
             traces=FilesystemTracesAdapter(data_dir / "vault"),
             entries=PostgresCatalogEntriesAdapter(engine),

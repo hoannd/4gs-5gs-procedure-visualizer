@@ -4,6 +4,7 @@ import multiprocessing
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from concurrent.futures import Future, ProcessPoolExecutor
 from concurrent.futures.process import BrokenProcessPool
+from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from pathlib import Path
 from threading import BoundedSemaphore
@@ -64,7 +65,7 @@ class RecordSource:
 
 
 class DecodingProcesses:
-    """What all Index passes of one program share."""
+    """What all jobs of one program share that read a trace in parts."""
 
     def __init__(self, count: int, area: TemporaryArea) -> None:
         """Take the largest number of processes, and a place for the parts."""
@@ -83,37 +84,55 @@ class DecodingProcesses:
         Raises:
             ToolError: tshark failed, or a process ended too early.
         """
+        with self.open_pool(len(parts), _keep_source, source) as pool:
+            summaries = self.run(pool, _read_part, [(p,) for p in parts])
+            if any(
+                summary.has_tunnel and not part.has_connections
+                for part, summary in zip(parts, summaries, strict=True)
+            ):
+                return None
+            numbers = _number_connections(parts, summaries)
+            files = self.run(
+                pool,
+                _build_part,
+                list(zip(parts, summaries, numbers, strict=True)),
+            )
+        return _read_records(files)
+
+    @contextmanager
+    def open_pool[Source](
+        self, part_count: int, keep: Callable[[Source], None], source: Source
+    ) -> Iterator[ProcessPoolExecutor]:
+        """Give processes for the parts of one trace.
+
+        Args:
+            part_count: The number of parts.
+            keep: Each process calls it once with the source.
+            source: What the work on each part needs.
+
+        Raises:
+            ToolError: A process ended too early.
+        """
         # A fork of a program with threads can stop for ever.
         context = multiprocessing.get_context("forkserver")
         try:
             with ProcessPoolExecutor(
-                min(self.count, len(parts)),
+                min(self.count, part_count),
                 context,
-                initializer=_keep_source,
+                initializer=keep,
                 initargs=(source,),
             ) as pool:
-                summaries = self._run(pool, _read_part, [(p,) for p in parts])
-                if any(
-                    summary.has_tunnel and not part.has_connections
-                    for part, summary in zip(parts, summaries, strict=True)
-                ):
-                    return None
-                numbers = _number_connections(parts, summaries)
-                files = self._run(
-                    pool,
-                    _build_part,
-                    list(zip(parts, summaries, numbers, strict=True)),
-                )
+                yield pool
         except BrokenProcessPool:
-            raise ToolError("a process of the Index pass ended") from None
-        return _read_records(files)
+            raise ToolError("a process for a part of a trace ended") from None
 
-    def _run[Result](
+    def run[Result](
         self,
         pool: ProcessPoolExecutor,
         work: Callable[..., Result],
         tasks: Iterable[tuple[object, ...]],
     ) -> list[Result]:
+        """Return the result of each task, in the order of the tasks."""
         futures: list[Future[Result]] = []
         try:
             for task in tasks:
