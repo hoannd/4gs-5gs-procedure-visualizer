@@ -1,0 +1,312 @@
+# Both calls of UpdateSMContext have one name. The state of the user plane and
+# the type of the N2 information tell them apart. See ADR-PSIM-043.
+variant: 5g/4a
+title: Service Request do UE khởi tạo
+summary: >-
+  UE đang idle và có dữ liệu cần gửi. UE xin AMF nối lại và nêu phiên PDU cần
+  dùng. Mạng bật lại user plane của phiên đó. Địa chỉ IP không đổi.
+scope: P1
+spec_refs:
+  - {doc: TS 23.502, clause: 4.2.3.2, title: UE Triggered Service Request}
+signature: 5g/4a
+counterpart: 4g/4a
+before: {rm: RM-REGISTERED, cm: CM-IDLE, rrc: RRC_IDLE}
+after: {rm: RM-REGISTERED, cm: CM-CONNECTED, rrc: RRC_CONNECTED}
+tunnels:
+  before: {n3_tunnel: released}
+  after: {n3_tunnel: established}
+
+screens:
+  - key: main
+    title: Service Request
+    lifelines: [ue, gnb, amf, smf, upf]
+    phases:
+      - {key: request, title: UE xin nối lại, from: s1, to: s4}
+      - {key: activation, title: Xin thông tin của user plane, from: s5, to: s6}
+      - {key: radio, title: Dựng lại đường vô tuyến, from: s7, to: s10}
+      - {key: user_plane, title: Mở chiều downlink, from: s11, to: s15}
+    steps:
+      - id: s1
+        kind: action
+        at: ue
+        label: Có dữ liệu uplink cần gửi
+        text: >-
+          UE đang idle nên không có đường dữ liệu vô tuyến. UE phải xin mạng nối
+          lại trước khi gửi được gói đầu tiên.
+        spec_ref: {doc: TS 24.501, clause: 5.6.1.1}
+        counterpart: 4g/4a/main/s1
+
+      - id: s2
+        kind: message
+        from: ue
+        to: gnb
+        interface: Uu
+        label: RRC Setup
+        text: >-
+          UE và gNB lập kết nối RRC bằng ba message. Bước này gộp cả ba. Message
+          cuối mang theo Service Request.
+        observable: false
+        spec: nr-rrc.RRCSetup
+        spec_ref: {doc: TS 38.331, clause: 5.3.3.1}
+        counterpart: 4g/4a/main/s2
+
+      - id: s3
+        kind: message
+        from: ue
+        to: amf
+        interface: N1
+        label: Service Request
+        text: >-
+          UE xin nối lại và nêu phiên PDU nào có dữ liệu. Ở 4G, mạng dựng lại mọi
+          bearer. Ở 5GS, mạng chỉ bật những phiên mà UE nêu.
+        match: {msg_type: nas-5gs.ServiceRequest}
+        spec: nas-5gs.ServiceRequest
+        spec_ref: {doc: TS 23.502, clause: 4.2.3.2, step: 1}
+        counterpart: 4g/4a/main/s3
+        key_ies:
+          - ie: 5G-S-TMSI
+            why: Số tạm của UE. AMF dùng nó để tìm lại context của UE.
+          - ie: Uplink data status
+            why: >-
+              Các phiên PDU cần bật lại: phiên có dữ liệu cần gửi và phiên
+              always-on. Khi NAS bị mã hoá, đọc IE này cần có key.
+          - ie: Service type
+            why: Lý do UE xin nối lại, ví dụ có dữ liệu, hoặc trả lời paging.
+
+      - id: s4
+        kind: message
+        from: gnb
+        to: amf
+        interface: N2
+        label: Initial UE Message
+        text: >-
+          gNB chuyển Service Request tới AMF đã cấp số tạm cho UE. Đây là message
+          đầu tiên của một kết nối N2 mới cho UE này.
+        match: {msg_type: ngap.InitialUEMessage}
+        spec: ngap.InitialUEMessage
+        spec_ref: {doc: TS 23.502, clause: 4.2.3.2, step: 2}
+        counterpart: 4g/4a/main/s4
+        key_ies:
+          - ie: RAN UE NGAP ID
+            why: Số mà gNB đặt cho UE trên kết nối N2 mới.
+          - ie: NAS-PDU
+            why: Chứa Service Request của s3.
+          - ie: User Location Information
+            why: Vị trí hiện tại của UE.
+
+      - id: s5
+        kind: message
+        from: amf
+        to: smf
+        interface: SBI
+        label: Nsmf_PDUSession_UpdateSMContext Request
+        text: >-
+          AMF không quản lý phiên, nên nó nhờ SMF bật lại user plane. AMF gửi một
+          request cho mỗi phiên PDU mà UE đã nêu.
+        match:
+          msg_type: sbi.Nsmf_PDUSession_UpdateSMContext
+          where: {attrs.up_cnx_state: ACTIVATING}
+          multi: true
+        spec: sbi.Nsmf_PDUSession_UpdateSMContext
+        spec_ref: {doc: TS 23.502, clause: 4.2.3.2, step: 4}
+        key_ies:
+          - ie: upCnxState
+            expect: ACTIVATING
+            why: Yêu cầu bật user plane. Lần gọi thứ hai, ở s11, không có giá trị này.
+
+      - id: s6
+        kind: message
+        from: smf
+        to: amf
+        interface: SBI
+        label: Nsmf_PDUSession_UpdateSMContext Response
+        text: >-
+          SMF gửi thông tin mà gNB cần để nối tới UPF. AMF chuyển phần này cho
+          gNB mà không đọc nó. User plane chưa chạy, vì còn thiếu TEID của gNB.
+        match:
+          msg_type: sbi.Nsmf_PDUSession_UpdateSMContext.response
+          where: {attrs.up_cnx_state: ACTIVATING}
+          multi: true
+        spec: sbi.Nsmf_PDUSession_UpdateSMContext.response
+        spec_ref: {doc: TS 23.502, clause: 4.2.3.2, step: 11}
+        key_ies:
+          - ie: n2SmInfo
+            why: Phần dành cho gNB, có địa chỉ và TEID của UPF cùng với QoS.
+          - ie: n2SmInfoType
+            expect: PDU_RES_SETUP_REQ
+            why: Cho biết phần trên là yêu cầu dựng tài nguyên cho phiên.
+
+      - id: s7
+        kind: message
+        from: amf
+        to: gnb
+        interface: N2
+        label: Initial Context Setup Request
+        text: >-
+          gNB đã xoá mọi thông tin về UE khi UE về idle. AMF gửi lại khoá, và
+          chuyển phần thông tin của SMF cho từng phiên PDU.
+        match: {msg_type: ngap.InitialContextSetupRequest}
+        spec: ngap.InitialContextSetupRequest
+        spec_ref: {doc: TS 23.502, clause: 4.2.3.2, step: 12}
+        counterpart: 4g/4a/main/s6
+        key_ies:
+          - ie: PDUSessionResourceSetupListCxtReq
+            why: >-
+              Các phiên PDU cần dựng. Mỗi phiên có địa chỉ và TEID của UPF cho
+              chiều uplink.
+          - ie: Security Key
+            why: gNB dùng khoá này để tạo khoá cho đường vô tuyến.
+
+      - id: s8
+        kind: message
+        from: amf
+        to: ue
+        interface: N1
+        label: Service Accept
+        text: >-
+          AMF trả lời UE bằng một message NAS. Ở 4G,
+          trường hợp này không có message trả lời: UE biết yêu cầu thành công khi
+          đường vô tuyến được dựng.
+        match: {msg_type: nas-5gs.ServiceAccept}
+        spec: nas-5gs.ServiceAccept
+        spec_ref: {doc: TS 23.502, clause: 4.2.3.2, step: 12}
+        key_ies:
+          - ie: PDU session status
+            why: Các phiên còn sống ở mạng. UE xoá phiên mà mạng không còn giữ.
+          - ie: PDU session reactivation result
+            why: Phiên nào không bật lại được user plane.
+
+      - id: s9
+        kind: message
+        from: gnb
+        to: ue
+        interface: Uu
+        label: AS Security Mode Command, RRC Reconfiguration
+        text: >-
+          gNB bật bảo mật vô tuyến, rồi dựng bearer vô tuyến cho từng phiên. Khi
+          xong, UE gửi được dữ liệu uplink.
+        observable: false
+        spec: nr-rrc.RRCReconfiguration
+        spec_ref: {doc: TS 23.502, clause: 4.2.3.2, step: 13}
+        counterpart: 4g/4a/main/s7
+
+      - id: s10
+        kind: message
+        from: gnb
+        to: amf
+        interface: N2
+        label: Initial Context Setup Response
+        text: >-
+          gNB báo các phiên đã dựng xong và cho TEID của mình. AMF phải chuyển
+          TEID này cho SMF, vì chỉ SMF điều khiển UPF.
+        match: {msg_type: ngap.InitialContextSetupResponse}
+        spec: ngap.InitialContextSetupResponse
+        spec_ref: {doc: TS 23.502, clause: 4.2.3.2, step: 14}
+        counterpart: 4g/4a/main/s8
+        key_ies:
+          - ie: PDUSessionResourceSetupListCxtRes
+            why: >-
+              Các phiên đã dựng. Mỗi phiên có địa chỉ và TEID của gNB cho chiều
+              downlink.
+
+      - id: s11
+        kind: message
+        from: amf
+        to: smf
+        interface: SBI
+        label: Nsmf_PDUSession_UpdateSMContext Request
+        text: >-
+          Đây là lần gọi thứ hai của cùng một operation. Lần đầu lấy địa chỉ của
+          UPF cho gNB. Lần này đưa địa chỉ của gNB cho SMF.
+        match:
+          msg_type: sbi.Nsmf_PDUSession_UpdateSMContext
+          where: {attrs.n2_sm_info_type: PDU_RES_SETUP_RSP}
+          multi: true
+        spec: sbi.Nsmf_PDUSession_UpdateSMContext
+        spec_ref: {doc: TS 23.502, clause: 4.2.3.2, step: 15}
+        counterpart: 4g/4a/main/s9
+        key_ies:
+          - ie: n2SmInfo
+            why: Phần mà gNB gửi cho SMF, có địa chỉ và TEID của gNB.
+          - ie: n2SmInfoType
+            expect: PDU_RES_SETUP_RSP
+            why: Cho biết phần trên là câu trả lời của gNB.
+
+      - id: s12
+        kind: message
+        from: smf
+        to: upf
+        interface: N4
+        label: PFCP Session Modification Request
+        text: >-
+          Khi UE idle, UPF giữ gói downlink hoặc bỏ chúng. SMF giờ đổi luật để
+          UPF chuyển gói tới địa chỉ của gNB.
+        match: {msg_type: pfcp.SessionModificationRequest, multi: true}
+        spec: pfcp.SessionModificationRequest
+        spec_ref: {doc: TS 23.502, clause: 4.2.3.2, step: 18a}
+        key_ies:
+          - ie: Update FAR
+            why: Luật chuyển gói mà SMF sửa. Ở đây là luật của chiều downlink.
+          - ie: Apply Action
+            why: Việc UPF làm với gói downlink. FORW là chuyển gói đi.
+
+      - id: s12a
+        kind: message
+        from: upf
+        to: smf
+        interface: N4
+        label: PFCP Session Modification Response
+        text: >-
+          UPF đã áp dụng luật mới. Các gói mà UPF đang giữ, nếu có, giờ được gửi
+          tới gNB.
+        match: {msg_type: pfcp.SessionModificationResponse, multi: true}
+        spec: pfcp.SessionModificationResponse
+        spec_ref: {doc: TS 23.502, clause: 4.2.3.2, step: 18b}
+        key_ies:
+          - ie: Cause
+            expect: Request accepted(success)
+            why: Cho SMF biết UPF có nhận thay đổi hay không.
+
+      - id: s13
+        kind: message
+        from: smf
+        to: amf
+        interface: SBI
+        label: Nsmf_PDUSession_UpdateSMContext Response
+        text: >-
+          SMF báo user plane của phiên đã chạy. AMF ghi nhận phiên này đang được
+          dùng.
+        match:
+          msg_type: sbi.Nsmf_PDUSession_UpdateSMContext.response
+          where: {attrs.up_cnx_state: ACTIVATED}
+          multi: true
+        spec: sbi.Nsmf_PDUSession_UpdateSMContext.response
+        spec_ref: {doc: TS 23.502, clause: 4.2.3.2, step: 19}
+        counterpart: 4g/4a/main/s10
+        key_ies:
+          - ie: upCnxState
+            expect: ACTIVATED
+            why: Trạng thái mới của user plane.
+
+      - id: s14
+        kind: tunnel
+        between: [gnb, upf]
+        name: n3_tunnel
+        event: established
+        label: Tunnel N3 được thiết lập lại
+        text: >-
+          Đường dữ liệu giờ đủ cả hai chiều. Phiên PDU không hề mất khi UE idle,
+          nên UE dùng tiếp địa chỉ IP cũ.
+        spec_ref: {doc: TS 23.502, clause: 4.2.3.2, step: 18a}
+        counterpart: 4g/4a/main/s11
+
+      - id: s15
+        kind: state
+        at: ue
+        label: UE chuyển sang trạng thái connected
+        text: >-
+          UE có lại kết nối báo hiệu và user plane của phiên đã nêu. Phiên khác
+          của UE, nếu có, vẫn chưa bật.
+        set: {cm: CM-CONNECTED, rrc: RRC_CONNECTED}
+        spec_ref: {doc: TS 23.502, clause: 4.2.3.2}
+        counterpart: 4g/4a/main/s12

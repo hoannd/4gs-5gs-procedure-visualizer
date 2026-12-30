@@ -1,0 +1,37 @@
+# SAD-PSIM-001, C.7.9, tables Z3-10 and Z3-11. The timers of NAS are in
+# TS 24.301, table 10.2-2: the network sends the message again four times and
+# stops at the fifth expiry. The network operator sets the timer of GTPv2-C.
+family: 4g/attach
+failures:
+  - id: 4g/attach/reject
+    kind: reject
+    when:
+      any:
+        - {msg_type: nas-eps.AttachReject}
+        - {msg_type: nas-eps.AuthenticationReject}
+        - {msg_type: nas-eps.SecurityModeReject}
+        - {msg_type: s1ap.InitialContextSetupFailure}
+        # The network can go on after these two.
+        - {msg_type: nas-eps.AuthenticationFailure, final: false}
+        - {msg_type: gtpv2.IdentificationResponse, where: {cause_class: reject}, final: false}
+    reason: "{msg_type}:{cause}"
+  - id: 4g/attach/cause
+    kind: cause
+    when:
+      any:
+        - {msg_type: gtpv2.CreateSessionResponse, where: {cause_class: reject}}
+        - {msg_type: diameter.s6a.UpdateLocationAnswer, where: {cause_class: reject}}
+        - {msg_type: diameter.s6a.AuthenticationInformationAnswer, where: {cause_class: reject}}
+        - {msg_type: diameter.gx.CreditControlAnswer, where: {cause_class: reject}}
+    reason: "{msg_type}:{cause}"
+  - id: 4g/attach/timeout
+    kind: timeout
+    when:
+      any:
+        - {request: nas-eps.AuthenticationRequest, response: nas-eps.AuthenticationResponse, timer: T3460, limit: 6s, attempts: 5}
+        - {request: nas-eps.SecurityModeCommand, response: nas-eps.SecurityModeComplete, timer: T3460, limit: 6s, attempts: 5}
+        - {request: nas-eps.IdentityRequest, response: nas-eps.IdentityResponse, timer: T3470, limit: 6s, attempts: 5}
+        - {request: nas-eps.AttachAccept, response: nas-eps.AttachComplete, timer: T3450, limit: 6s, attempts: 5}
+        - {request: gtpv2.CreateSessionRequest, response: gtpv2.CreateSessionResponse, timer: T3-RESPONSE, limit: 3s, attempts: 3}
+        - {request: gtpv2.ModifyBearerRequest, response: gtpv2.ModifyBearerResponse, timer: T3-RESPONSE, limit: 3s, attempts: 3}
+    reason: "{request}:no-response"

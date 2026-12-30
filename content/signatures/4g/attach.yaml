@@ -1,0 +1,56 @@
+# SAD-PSIM-001, Z.3.1, tables Z3-1 and Z3-8. The scenarios of 1c, 1d, 11a and
+# 11b come later. S6 needs all variants of the family to tell them apart.
+family: 4g/attach
+start:
+  any:
+    - {ref: att_req, msg_type: nas-eps.AttachRequest}
+required:
+  - {ref: att_acc, msg_type: nas-eps.AttachAccept, after: att_req}
+expected:
+  - {ref: ident_req, msg_type: gtpv2.IdentificationRequest, interface: S10}
+  - {ref: ident_rsp, msg_type: gtpv2.IdentificationResponse, interface: S10, after: ident_req}
+  - {ref: id_req, msg_type: nas-eps.IdentityRequest}
+  - {ref: air, msg_type: diameter.s6a.AuthenticationInformationRequest, interface: S6a}
+  - {ref: auth_req, msg_type: nas-eps.AuthenticationRequest}
+  - {ref: smc, msg_type: nas-eps.SecurityModeCommand}
+  - {ref: ulr, msg_type: diameter.s6a.UpdateLocationRequest, interface: S6a}
+  - {ref: ula, msg_type: diameter.s6a.UpdateLocationAnswer, interface: S6a, after: ulr}
+  - {ref: cs_req, msg_type: gtpv2.CreateSessionRequest, interface: S11}
+  - {ref: cs_rsp, msg_type: gtpv2.CreateSessionResponse, interface: S11, after: cs_req}
+  - {ref: ics_req, msg_type: s1ap.InitialContextSetupRequest}
+  - {ref: ics_rsp, msg_type: s1ap.InitialContextSetupResponse, after: ics_req}
+  - {ref: mb_req, msg_type: gtpv2.ModifyBearerRequest, interface: S11, after: ics_rsp}
+end:
+  any:
+    - {ref: att_cpl, msg_type: nas-eps.AttachComplete, after: att_acc}
+window: 30s
+variants:
+  - variant: 4g/1a
+    signature: 4g/1a
+    when:
+      - {on: att_req, where: {attrs.id_type: imsi}, weight: 2}
+      - {absent: ident_req, weight: 1}
+  - variant: 4g/1c
+    signature: 4g/1c
+    when:
+      - {on: att_req, where: {attrs.id_type: guti}, weight: 2}
+      - {present: id_req, weight: 3}
+      - {absent: ident_req, weight: 1}
+  - variant: 4g/1d
+    signature: 4g/1d
+    when:
+      - {on: att_req, where: {attrs.id_type: guti}, weight: 2}
+      - {absent: auth_req, weight: 1}
+      - {absent: ulr, weight: 1}
+  - variant: 4g/11a
+    signature: 4g/11a
+    when:
+      - {present: ident_req, weight: 3}
+      - {on: ident_rsp, where: {cause_class: accept}, weight: 2}
+  - variant: 4g/11b
+    signature: 4g/11b
+    when:
+      - {present: ident_req, weight: 3}
+      - {on: ident_rsp, where: {cause_class: reject}, weight: 2}
+      - {present: id_req, weight: 2}
+failures: [4g/attach/reject, 4g/attach/cause, 4g/attach/timeout]

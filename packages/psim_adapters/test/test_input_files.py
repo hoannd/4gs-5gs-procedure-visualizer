@@ -21,7 +21,13 @@ def test_given_real_content_when_read_then_stages_accept_it() -> None:
 
     rules.check()
     families = {item.family for item in signatures.list_simple()}
-    assert families == {"4g/s1-release", "5g/an-release"}
+    assert families == {
+        "4g/attach",
+        "4g/s1-release",
+        "4g/service-request",
+        "5g/an-release",
+        "5g/service-request",
+    }
 
 
 def test_given_other_comment_when_read_then_other_revision(

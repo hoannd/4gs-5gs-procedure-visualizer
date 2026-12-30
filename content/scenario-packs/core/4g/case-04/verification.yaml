@@ -1,0 +1,100 @@
+# The clause that was open when each step was written (SAD-PSIM-001, D.6.4).
+# The Author Agent compared the steps. The Owner approves the content (D-5).
+- step: 4g/4a/main/s1
+  step_hash: '1c79b8aaced1'
+  spec: {doc: TS 24.301, version: 19.8.0, clause: 5.6.1.1}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. Mục b của clause nêu UE đang idle có dữ liệu chờ gửi. Bước 1 của
+    TS 23.401, clause 5.3.4.1 chỉ nêu message.
+- step: 4g/4a/main/s2
+  step_hash: 'd5e23a011739'
+  spec: {doc: TS 36.331, version: 19.5.0, clause: 5.3.3.1}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. Clause nêu ba message của việc lập kết nối RRC và message NAS đi
+    kèm message cuối.
+- step: 4g/4a/main/s3
+  step_hash: '70edc81a0f18'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.4.1, step: 1}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. Việc MME không trả lời bằng NAS được so với TS 24.301 V19.8.0,
+    clause 5.6.1.4.1. Độ dài của mã xác thực được so với clause 9.9.3.28.
+- step: 4g/4a/main/s4
+  step_hash: '6a19a1cd8e14'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.4.1, step: 2}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. S-TMSI là IE có điều kiện theo TS 36.413 V19.2.0, clause 8.6.2.1.
+- step: 4g/4a/main/s5
+  step_hash: 'b0af43a09e30'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.4.1, step: 3}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. Bước 3 cho phép MME xác thực; spec không bắt buộc.
+- step: 4g/4a/main/s5a
+  step_hash: 'b9e8edd2e901'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.4.1, step: 3}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. Cùng bước 3 với s5. Security Mode của trường hợp này không được
+    vẽ.
+- step: 4g/4a/main/s6
+  step_hash: '87f9d9361e00'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.4.1, step: 4}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp.
+- step: 4g/4a/main/s7
+  step_hash: '55bd74ef6298'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.4.1, step: 5}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. TS 36.331 V19.5.0, clause 5.3.4.1 và 5.3.5.1 nêu hai message mà
+    bước này gộp.
+- step: 4g/4a/main/s8
+  step_hash: '0a0fbf1720c4'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.4.1, step: 7}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. Clause gọi message là Initial Context Setup Complete; TS 36.413
+    V19.2.0 gọi là Initial Context Setup Response.
+- step: 4g/4a/main/s9
+  step_hash: 'e3720d819d7d'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.4.1, step: 8}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. Mỗi kết nối PDN một request. MME cũng có thể gửi Modify Access
+    Bearers Request cho cả UE; nội dung chưa có trường hợp này.
+- step: 4g/4a/main/s10
+  step_hash: '74e661a9f5ea'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.4.1, step: 12}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. Các bước 9 đến 11 tới P-GW là có điều kiện, nên không được vẽ.
+- step: 4g/4a/main/s11
+  step_hash: 'ce6ac3555888'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.4.1, step: 8}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. Từ bước 8, S-GW gửi được dữ liệu downlink.
+- step: 4g/4a/main/s12
+  step_hash: '6f027ed47214'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 4.6.3.2}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. ECM-CONNECTED gồm kết nối RRC và kết nối S1-MME.
