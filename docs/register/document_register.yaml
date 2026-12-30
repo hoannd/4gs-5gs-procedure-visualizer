@@ -614,7 +614,7 @@
   title: "Studio: tải trace, đọc báo cáo Probe và sửa Topology Map"
   document_class: Design
   id_state: Issued
-  document_status: Proposed
+  document_status: Approved
   current_version: "1.0"
   owner: Platform Architect
   location: docs/architecture/ADR-PSIM-060_Studio_Upload_And_Topology_v1_0.md
