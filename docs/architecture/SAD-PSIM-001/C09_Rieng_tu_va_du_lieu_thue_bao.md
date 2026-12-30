@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Riêng tư và dữ liệu thuê bao |
-| Version | 1.21 |
+| Version | 1.22 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -52,6 +52,7 @@
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 | 1.21 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
+| 1.22 | 2026-12-30 | Author Agent (Claude) | Bảng C9-7 mới; field, trạm và key trong Bảng C9-1 và C9-2; dải địa chỉ mặc định; nơi giữ bí mật của trace ở R1 | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
 
 ---
 ## C.9 Riêng tư và dữ liệu thuê bao
@@ -76,21 +77,21 @@ Bảng C9-1 nêu bảy loại. Cách đọc: cột "Trong pack `pseudonymized`" 
 |---|---|---|---|
 | A. Định danh thuê bao | IMSI, SUPI, MSISDN, IMEI | Thay bằng giá trị giả | Giữ |
 | B. Định danh tạm và địa chỉ của UE | GUTI, TMSI, địa chỉ IP của UE | Thay bằng giá trị giả | Giữ |
-| C. Vị trí | Mã cell; với 5GS là NR cell identity | Thay mã cell; giữ mã vùng và PLMN | Giữ |
+| C. Vị trí | Mã cell, với 5GS là NR cell identity; mã eNB và mã gNB | Thay mã cell và mã trạm; giữ mã vùng và PLMN | Giữ |
 | D. Nội dung liên lạc | Payload user plane; SMS trong NAS; dữ liệu người dùng trong container | Xoá | Xoá |
 | E. Dữ liệu của mạng | Địa chỉ IP và tên của node; cấu hình | Thay địa chỉ bằng tên node | Giữ |
-| F. Key và vector xác thực | KASME trong câu trả lời của HSS; key trong câu trả lời của AUSF; key của trạm trong Initial Context Setup | Xoá | Xoá |
+| F. Key | KASME trong câu trả lời của HSS; key trong câu trả lời của AUSF; key của trạm trong Initial Context Setup; K và OPc trong câu trả lời của UDR | Xoá | Xoá |
 | G. Thời gian tuyệt đối | Thời điểm của từng frame | Dịch đi một khoảng; giữ khoảng cách giữa các frame | Giữ |
 
 Theo Bảng C9-1, hai loại bị xoá ở cả hai chế độ: nội dung liên lạc, và key. Chế độ `raw` không có nghĩa là mọi thứ. Nó có nghĩa là danh tính và vị trí được giữ, cho người có lý do chính đáng để thấy.
 
-Loại F cần được nhấn mạnh, vì nó dễ bị bỏ sót. Mục C.3.9 đặt quy tắc rằng key không bao giờ nằm trong Evidence Pack. Nhưng một số message của chính procedure mang key ở dạng rõ: câu trả lời xác thực của HSS trên S6a mang KASME; câu trả lời của AUSF mang key cho AMF; message thiết lập context trên S1AP và NGAP mang key của trạm. Nếu các message đó được bind, cây IE của chúng sẽ đưa key vào pack. Privacy filter vì vậy xoá các trường này ở mọi chế độ. Đây là điểm mà chương này bổ sung cho mục C.3.9.
+Loại F cần được nhấn mạnh, vì nó dễ bị bỏ sót. Mục C.3.9 đặt quy tắc rằng key không bao giờ nằm trong Evidence Pack. Nhưng một số message của chính procedure mang key ở dạng rõ: câu trả lời xác thực của HSS trên S6a mang KASME; câu trả lời của AUSF mang key cho AMF; message thiết lập context trên S1AP và NGAP mang key của trạm. Nếu các message đó được bind, cây IE của chúng sẽ đưa key vào pack. Privacy filter vì vậy xoá các trường này ở mọi chế độ. Đây là điểm mà chương này bổ sung cho mục C.3.9. RAND, AUTN, RES và XRES được giữ.
 
 Loại D đã được xử lý phần lớn ở stage Ingest: gói G-PDU của user plane bị bỏ trước khi trace được lưu, theo mục C.2.2. Phần còn lại là nội dung đi trong signalling: tin nhắn SMS mang trong NAS, và dữ liệu người dùng đi trong container của control plane. Privacy filter thay phần giá trị của các IE đó bằng một dấu "đã xoá", và giữ độ dài.
 
 ### C.9.2 Danh mục định danh cần bảo vệ
 
-Mục này liệt kê cụ thể các định danh thuộc loại A, B và C, nơi chúng xuất hiện, và giá trị giả trông ra sao.
+Mục này liệt kê cụ thể các định danh thuộc loại A, B và C, các key thuộc loại F, nơi chúng xuất hiện, và giá trị giả trông ra sao.
 
 Bảng C9-2 là danh mục. Cách đọc: cột "Xuất hiện ở" dùng các field của Phụ lục Z.1 làm ví dụ, không liệt kê hết; cột "Giá trị giả" nêu phần nào được giữ để giá trị vẫn có nghĩa với người đọc.
 
@@ -98,16 +99,20 @@ Bảng C9-2 là danh mục. Cách đọc: cột "Xuất hiện ở" dùng các f
 
 | Định danh | Xuất hiện ở | Giá trị giả |
 |---|---|---|
-| IMSI, SUPI | `e212.imsi`; `diameter.User-Name`; path và body của SBI | Giữ MCC và MNC; thay phần còn lại bằng chữ số; cùng độ dài |
+| IMSI, SUPI | `e212.imsi`, gồm cả ở PFCP; `e212.assoc.imsi`; `diameter.User-Name`; path và body của SBI | Giữ MCC và MNC; thay phần còn lại bằng chữ số; cùng độ dài |
 | MSISDN, GPSI | `e164.msisdn`; `diameter.Subscription-Id-Data` | Giữ mã quốc gia; thay phần còn lại; cùng độ dài |
-| IMEI, IMEISV, PEI | `gtpv2.mei`; `gsm_a.imeisv`; `nas-5gs.mm.imeisv` | Thay toàn bộ bằng chữ số; cùng độ dài |
+| IMEI, IMEISV, PEI | `gtpv2.mei`; `gsm_a.imeisv`; `nas-5gs.mm.imeisv`; `pfcp.user_id.imei`; `diameter.IMEI`; `s1ap.Masked_IMEISV`; `ngap.MaskedIMEISV` | Thay toàn bộ bằng chữ số; cùng độ dài; IMEISV đã che một phần thì thay theo IMEISV giả, và giữ bốn số đã che |
 | SUCI có che | `nas-5gs.mm.suci.scheme_output` | Thay phần đầu ra của scheme bằng byte giả; giữ scheme và PLMN |
-| GUTI, 5G-GUTI, TMSI | `nas-eps.emm.m_tmsi`; `s1ap.m_TMSI`; `nas-5gs.5g_tmsi`; `ngap.fiveG_TMSI` | Thay phần TMSI; giữ định danh của MME hoặc AMF |
-| Địa chỉ IP của UE | `gtpv2.pdn_addr_and_prefix.ipv4`; `diameter.Framed-IP-Address`; `pfcp.ue_ip_addr_ipv4`; `nas-5gs.sm.pdu_addr_inf_ipv4` | Thay bằng địa chỉ trong một dải dành riêng do Admin cấu hình |
-| Mã cell | `gtpv2.ecgi_eci`; `ngap.NRCellIdentity` | Thay bằng mã giả; cùng độ dài |
-| Địa chỉ IP của node | Header IP; F-TEID; địa chỉ lớp truyền tải trong S1AP và NGAP | Thay bằng địa chỉ giả, một địa chỉ cho mỗi node; tóm tắt hiện tên node |
+| GUTI, 5G-GUTI, TMSI | `nas-eps.emm.m_tmsi`; `s1ap.m_TMSI`; `nas-5gs.5g_tmsi`; `ngap.fiveG_TMSI`; `3gpp.tmsi` | Thay phần TMSI; giữ định danh của MME hoặc AMF |
+| Địa chỉ IP của UE | `gtpv2.pdn_addr_and_prefix.ipv4`; `diameter.Framed-IP-Address`; `pfcp.ue_ip_addr_ipv4`; `nas-5gs.sm.pdu_addr_inf_ipv4` | Thay bằng địa chỉ trong một dải dành riêng do Admin cấu hình; mặc định `248.0.0.0/5` và `2001:db8::/32` |
+| Mã cell, mã eNB và mã gNB | `gtpv2.ecgi_eci`; `ngap.NRCellIdentity`; `s1ap.CellIdentity`; `lte-rrc.cellIdentity`; `nrCellId` trong JSON; `s1ap.macroENB_ID`; `ngap.gNB_ID` | Thay bằng mã giả; cùng độ dài; hai cell của một trạm giữ chung mã trạm giả |
+| Địa chỉ IP của node | Header IP; F-TEID; địa chỉ lớp truyền tải trong S1AP và NGAP | Thay bằng địa chỉ giả, một địa chỉ cho mỗi node; mặc định trong dải `240.0.0.0/5` và `3fff::/20`; tóm tắt hiện tên node |
 | Tên máy của node | `diameter.Origin-Host`; `http2.headers.authority`; SNI của TLS | Thay bằng tên node của Topology Map |
-| URI có định danh | Path của SBI; địa chỉ callback; URI của SIP ở Extension Pack | Thay phần định danh bên trong; giữ cấu trúc của URI |
+| URI có định danh | Path của SBI, ở `http2.headers.path` và `http2.headers.location`; địa chỉ callback, ở `callbackReference`, `deregCallbackUri`, `notificationUri` và `monitoredResourceUris` của JSON; URI của SIP ở Extension Pack | Thay phần định danh bên trong; giữ cấu trúc của URI |
+| Số rút ra từ định danh, để tính lúc paging | `s1ap.UEIdentityIndexValue`; `ngap.uEIdentityIndexValue` | Ghi đè bằng một mẫu cố định |
+| K và OPc của SIM | `encPermanentKey` và `encOpcKey` trong câu trả lời của UDR | Xoá, ở mọi chế độ |
+| Key của phiên | `diameter.KASME`; `kausf` và `kseaf` trong JSON; `s1ap.SecurityKey`; `ngap.SecurityKey` | Xoá, ở mọi chế độ |
+| Key trong handover và khi đổi MME | `s1ap.nextHopParameter`; `ngap.nextHopNH`; `gtpv2.mm_context_kasme`; `gtpv2.mm_context_nh` | Xoá, ở mọi chế độ |
 
 Theo Bảng C9-2, mỗi giá trị giả giữ lại phần không chỉ ra một người: PLMN của IMSI, định danh MME trong GUTI, cấu trúc của URI. Người xem vẫn đọc được message như một message thật: một IMSI vẫn có 15 chữ số và vẫn thuộc đúng mạng.
 
@@ -192,7 +197,7 @@ Mục này nêu cách một giá trị thật thành một giá trị giả, và
 flowchart LR
   V["Giá trị thật<br/>ví dụ một IMSI"]
   T["Loại định danh"]
-  S["Bí mật của trace<br/>giữ trong Key Store"]
+  S["Bí mật của trace<br/>không nằm trong pack"]
   H["Hàm băm có khoá"]
   F["Định dạng lại: giữ phần cố định,<br/>lấy chữ số từ kết quả băm, cùng độ dài"]
   P["Giá trị giả"]
@@ -203,9 +208,30 @@ flowchart LR
   F --> P
 ```
 
-Theo Hình C9-2, ánh xạ có ba tính chất. Nó xác định: cùng đầu vào cho cùng đầu ra, nên mọi pack của cùng một trace dùng cùng giá trị giả cho cùng một UE. Nó tách theo trace: mỗi trace có một bí mật riêng, nên cùng một thuê bao ở hai trace có hai giá trị giả khác nhau, và hai pack từ hai trace không nối được với nhau. Nó không cần bảng tra: pack không chứa ánh xạ, và không file nào ngoài Key Store giữ được cách đảo ngược.
+Theo Hình C9-2, ánh xạ có ba tính chất. Nó xác định: cùng đầu vào cho cùng đầu ra, nên mọi pack của cùng một trace dùng cùng giá trị giả cho cùng một UE. Nó tách theo trace: mỗi trace có một bí mật riêng, nên cùng một thuê bao ở hai trace có hai giá trị giả khác nhau, và hai pack từ hai trace không nối được với nhau. Nó không cần bảng tra: pack không chứa ánh xạ, và không file nào ngoài bí mật của trace giữ được cách đảo ngược.
 
-Bí mật của trace được xoá cùng trace, ở trạng thái `purged` của Hình C1-2. Sau đó không ai, kể cả Admin, tính lại được giá trị giả từ giá trị thật. Các pack `pseudonymized` đã xuất bản còn lại, và từ đó chúng không còn nối được với trace.
+Bảng C9-7 nêu quy tắc cho từng loại định danh. Cách đọc: "Dạng chung" là đầu vào của hàm băm có khoá, HMAC-SHA256; hai field có cùng dạng chung sẽ có cùng giá trị giả.
+
+**Bảng C9-7 – Quy tắc thay cho từng loại định danh**
+
+| Loại | Dạng chung | Phần giữ | Phần thay |
+|---|---|---|---|
+| IMSI, SUPI, MSIN, SUCI không che | Toàn bộ chữ số của IMSI | MCC và MNC | Mọi chữ số của MSIN |
+| SUCI có che | Byte đầu ra của scheme | Scheme, PLMN, routing indicator | Đầu ra của scheme |
+| MSISDN, GPSI | Số E.164 đầy đủ | Mã quốc gia | Phần còn lại |
+| IMEI, IMEISV, PEI | 14 chữ số đầu | Không giữ gì | Mọi chữ số; số kiểm tra của IMEI được tính lại |
+| M-TMSI, 5G-TMSI | Số 32 bit | MME hoặc AMF trong GUTI | 32 bit |
+| Mã cell, mã trạm | Dãy bit của mã | Độ dài | Mọi bit, theo cách giữ phần đầu chung |
+| Địa chỉ IP của UE | Địa chỉ | Không giữ gì | Cả địa chỉ, trong dải ở Bảng C9-2 |
+| Địa chỉ IP của node | Địa chỉ | Không giữ gì | Cả địa chỉ, trong dải ở Bảng C9-2 |
+
+Theo Bảng C9-7, một IMEI 15 số và một IMEISV 16 số của cùng một máy cho cùng 14 số giả đầu. Người xem vẫn thấy đó là một thiết bị. Ba quy tắc cần giải thích thêm:
+
+- **MNC dài hai hay ba chữ số.** PSIM lấy độ dài này từ PLMN mà tshark đọc được trong trace, và dùng một độ dài cho mỗi PLMN. Khi không biết, nó coi MNC có hai chữ số. Khi đó chữ số thứ ba bị thay, và không chữ số nào của thuê bao bị lộ.
+- **Giữ phần đầu chung của mã cell.** Mỗi bit giả phụ thuộc vào các bit thật đứng trước nó. Vì vậy PSIM không cần biết mã gNB dài bao nhiêu bit.
+- **Hai giá trị thật cho cùng một giá trị giả.** Trường hợp này rất hiếm trong một pack, vì một pack chỉ có vài định danh. Khi nó xảy ra trong một pack, S9 phải dừng.
+
+Bí mật của trace được xoá cùng trace, ở trạng thái `purged` của Hình C1-2. Sau đó không ai, kể cả Admin, tính lại được giá trị giả từ giá trị thật. Các pack `pseudonymized` đã xuất bản còn lại, và từ đó chúng không còn nối được với trace. Ở R1, bí mật là một file quyền 0600 ở `/data/keys/pseudonyms/`, chưa mã hoá. Từ R2, nó nằm trong Key Store.
 
 **Áp lên Message Detail.** Một message detail có hai nơi chứa giá trị: nhãn của các node, và byte của các data source. Cả hai phải được xử lý, và phải khớp nhau. Bảng C9-4 nêu cách xử lý. Cách đọc: mỗi dòng là một nơi; cột cuối là dấu vết để lại cho giao diện.
 
@@ -250,7 +276,7 @@ Theo Hình C9-3, lớp thứ hai dùng một lợi thế của kiến trúc: sta
 
 Lớp thứ hai cũng chạy trên chú thích, vì chú thích là văn bản tự do. Đây là phép kiểm mà annotation editor dùng, ở mục E.5.5.
 
-Danh mục field là dữ liệu, ở `content/adapters/`, cùng nơi với adapter. CI kiểm rằng mọi field của danh mục tồn tại trong bản Wireshark được pin, như với adapter ở Hình Z1-1. Mỗi lần lớp thứ hai dừng một pack là một mục việc: bổ sung danh mục.
+Danh mục field là dữ liệu, ở `content/adapters/`, cùng nơi với adapter. File là `content/adapters/privacy.yaml`. CI cũng kiểm rằng mọi định danh của adapter có trong danh mục. CI kiểm rằng mọi field của danh mục tồn tại trong bản Wireshark được pin, như với adapter ở Hình Z1-1. Mỗi lần lớp thứ hai dừng một pack là một mục việc: bổ sung danh mục.
 
 **Thời gian.** Ở chế độ `pseudonymized`, mọi thời điểm tuyệt đối của một pack được dịch đi cùng một khoảng, tính từ bí mật của trace. Khoảng cách giữa các message được giữ nguyên tới nano giây, nên độ trễ và thứ tự không đổi. Thời điểm gốc không suy lại được từ pack.
 

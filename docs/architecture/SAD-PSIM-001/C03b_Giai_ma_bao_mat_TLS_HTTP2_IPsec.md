@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — TLS, HTTP/2, IPsec, quản lý key |
-| Version | 1.21 |
+| Version | 1.22 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -52,6 +52,7 @@
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 | 1.21 | 2026-12-30 | Author Agent (Claude) | Trạng thái và lý do của kết nối TLS; HTTP/2 mất header; Key Store ở R1 | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
+| 1.22 | 2026-12-30 | Author Agent (Claude) | Lý do của message không đọc được nằm ở `nas-notes.json` | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
 
 ---
 ## C.3 Giải mã bảo mật: NAS, TLS, HTTP/2 và IPsec (tiếp theo)
@@ -225,6 +226,8 @@ Bảng C3-13 nêu những gì vẫn biết được về một message không gi
 | Lưu lượng trong ESP | Hai đầu; SPI; thời điểm; kích thước | Giao thức và nội dung bên trong |
 
 Theo Bảng C3-13, mức thông tin còn lại rất khác nhau. Với NAS, vẫn biết chính xác có một message, ở đâu và khi nào. Với SBI trong TLS, không biết ranh giới của từng message. Sự khác nhau này dẫn tới hai cách gán.
+
+S3 ghi lý do của từng message vào `nas-notes.json`. S4 và S8 đọc file này.
 
 **Gán theo vị trí, cho NAS.** Một message NAS `ciphered` có bản ghi riêng trong Message Index, với `msg_type` là `nas.ciphered`. Binder gán nó cho một bước của scenario theo vị trí, như đã nêu dưới Bảng B5-4: đúng giao diện, đúng chiều, nằm giữa hai bước đã khớp chắc chắn. Binding có `method` là `positional`. Reviewer phải xác nhận từng binding loại này.
 

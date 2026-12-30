@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Mô hình dữ liệu miền |
-| Version | 1.21 |
+| Version | 1.22 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -52,6 +52,7 @@
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Cây thư mục: nội dung của `ingest-report.json` | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 | 1.21 | 2026-12-30 | Author Agent (Claude) | Báo cáo Probe và bản nháp Topology Map trong kho file; `temporary/`; bảng `trace_person`; phạm vi của `adapter_rev` và mã băm của ví dụ | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
+| 1.22 | 2026-12-30 | Author Agent (Claude) | Cây thư mục có `nas-notes.json` và `keys/pseudonyms/` | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
 
 ---
 ## B.5 Mô hình dữ liệu miền
@@ -268,6 +269,7 @@ Bố cục thư mục của các kho file như sau. Tên thư mục chứa đị
 │   ├── merged.pcapng             # trace đã gộp; trace_id tính từ dãy gói của file này
 │   └── derived/<manifest_id>.pcapng
 ├── keys/<key_id>.enc             # Key Store, mã hoá khi lưu
+├── keys/pseudonyms/              # bí mật của từng trace ở R1, theo mục C.9.4
 ├── evidence/<trace_id>/
 │   ├── ingest-report.json        # kết quả của S1: từng file gốc, số gói giữ lại, số gói bị cắt, độ lệch đồng hồ, nguồn của độ lệch và số gói chung
 │   ├── probe/<probe_key>/
@@ -278,6 +280,7 @@ Bố cục thư mục của các kho file như sau. Tên thư mục chứa đị
 │   ├── manifest.json             # Decode Manifest: chỉ có đầu vào
 │   ├── topology.json             # Topology Map đã dùng; topology_rev tính từ file này
 │   ├── decipher-report.json      # phần NAS, TLS và trace dẫn xuất, do S3 ghi
+│   ├── nas-notes.json            # lý do của từng message NAS không đọc được, do S3 ghi
 │   ├── decode-report.json        # kết quả của S2 đến S4: NAS, TLS, số đếm
 │   ├── run.json                  # ghi chép của lần chạy: thời điểm, image; không so tái lập
 │   ├── index/part-*.parquet      # Message Index

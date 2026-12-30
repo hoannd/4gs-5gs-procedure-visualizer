@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Pipeline, Decode Manifest, nhận trace |
-| Version | 1.21 |
+| Version | 1.22 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -52,6 +52,7 @@
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Mục C.2.2: cách ước lượng lệch đồng hồ, luật cho mảnh IP; Bảng C1-2: khoá của S3 | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 | 1.21 | 2026-12-30 | Author Agent (Claude) | Bản nháp Topology Map ở S2 và các trạng thái của nó; chia trace theo kết nối và theo dải frame; trạng thái TLS trong Decode Report | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
+| 1.22 | 2026-12-30 | Author Agent (Claude) | Hình C2-2 và luật nhận kiểu đầu vào; S2 đọc trace theo nhiều phần; `nas-notes.json` ở Bảng C1-1 | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
 
 ---
 ## C.1 Tổng quan pipeline và Decode Manifest
@@ -96,7 +97,7 @@ Bảng C1-1 nêu hợp đồng của từng stage. Cách đọc: cột "Lệnh" 
 |---|---|---|---|
 | S1 Ingest | File tải lên; Topology Map nếu có | `merged.pcapng`; `ingest-report.json`; bản ghi `trace` | `psim ingest` |
 | S2 Probe | Trace đã gộp; file luật `probe.yaml`; file luật `node-types.yaml` | `probe-report.json`: giao thức và cổng, thuật toán NAS theo UE, kết nối TLS; `topology-draft.json`: loại node gợi ý cho từng địa chỉ | `psim probe` |
-| S3 Decipher | Trace đã gộp; `probe-report.json`; key từ Key Store; khai báo của Trace Custodian | `manifest.json`; trace dẫn xuất; `decipher-report.json`, gồm phần NAS và TLS | `psim decipher` |
+| S3 Decipher | Trace đã gộp; `probe-report.json`; key từ Key Store; khai báo của Trace Custodian | `manifest.json`; trace dẫn xuất; `decipher-report.json`, gồm phần NAS và TLS; `nas-notes.json` | `psim decipher` |
 | S4 Index pass | Trace dẫn xuất; protocol adapter; Topology Map | Message Index dạng Parquet; `decode-report.json`, gồm phần của S3 và phần chất lượng | `psim index` |
 | S5 Correlate | Message Index; luật liên kết | UE Context, UE Timeline, `correlation.json`, dưới một `correlation_rev` | `psim correlate` |
 | S6 Detect | UE Timeline; signature | Procedure Instance kèm outcome, `detection.json`, dưới một `detection_rev` | `psim detect` |
@@ -447,26 +448,19 @@ Việc nhận diện chạy sau S6, khi đã biết trace có bao nhiêu UE và 
 
 ```mermaid
 flowchart TD
-  A["Kết quả của S5 và S6"]
-  B{"Có đúng một UE có signalling?"}
-  C{"Các instance thuộc cùng một case?"}
-  D{"Số instance không vượt số procedure của case?"}
-  L["Kiểu trace dài"]
-  P["Kiểu một PCAP mỗi case"]
-  P2["Studio đề xuất gắn thẳng vào biến thể đó"]
-  L2["Studio liệt kê UE và instance để Trace Custodian chọn"]
+  A["Kết quả của S5 và S6, bỏ instance con"]
+  B{"Có đúng một UE?"}
+  C{"Có case nào quay lại sau một case khác?"}
+  L["Trace dài: hiện danh sách instance"]
+  P["Một PCAP mỗi case: mở biến thể cuối"]
   A --> B
   B -->|"Không"| L
   B -->|"Có"| C
-  C -->|"Không"| L
-  C -->|"Có"| D
-  D -->|"Không"| L
-  D -->|"Có"| P
-  P --> P2
-  L --> L2
+  C -->|"Có"| L
+  C -->|"Không"| P
 ```
 
-Theo Hình C2-2, một trace được coi là "một PCAP mỗi case" khi nó chỉ kể một câu chuyện: một UE, một case. Phép thử thứ ba cho phép nhiều instance vì một case có thể gồm nhiều procedure; ví dụ case 1 của 5GS có Registration rồi PDU Session Establishment.
+Theo Hình C2-2, một trace là "một PCAP mỗi case" khi nó có một UE, và không case nào quay lại sau một case khác. Các case ở trước case cuối là phần đưa UE tới trạng thái đầu.
 
 Hai điểm bổ sung. Tên file không được dùng làm căn cứ, vì tên file không đáng tin. Kết quả nhận diện là một gợi ý: Trace Custodian có thể đổi kiểu trong Studio mà không phải chạy lại stage nào.
 
@@ -486,6 +480,6 @@ Bảng C2-3 nêu ba biện pháp theo thứ tự áp dụng. Cách đọc: biệ
 
 Theo Bảng C2-3, làn TCP không bao giờ bị cắt theo thời gian. Lý do: TLS, HPACK và reassembly của HTTP/2 đều có trạng thái theo kết nối, và một kết nối SBI có thể sống suốt cả trace. Vì vậy làn TCP được chia theo kết nối: mọi frame của một kết nối nằm trong một phần.
 
-PSIM đọc header của từng frame và tự ghi các file tạm. Cách chia chỉ phụ thuộc vào trace, nên kết quả giống nhau với mọi số tiến trình. Số frame và số kết nối trong file tạm được đổi về số của trace gốc, nên message key không đổi. Trace tới 50 000 frame được đọc nguyên. Mục C.4.6 mô tả chi tiết và nêu số đo cần lấy ở R0.
+PSIM đọc header của từng frame và tự ghi các file tạm. Cách chia chỉ phụ thuộc vào trace, nên kết quả giống nhau với mọi số tiến trình. Số frame và số kết nối trong file tạm được đổi về số của trace gốc, nên message key không đổi. Trace tới 50 000 frame được đọc nguyên. S2 dùng cùng cách chia, rồi trộn các frame lại theo số frame trước khi phân tích, vì kết quả của nó phụ thuộc thứ tự. Mục C.4.6 mô tả chi tiết và nêu số đo cần lấy ở R0.
 
 Tóm lại, stage S1 biến các file tải lên thành một trace đã gộp, đã chỉnh đồng hồ, đã lọc user plane, có Topology Map và có `trace_id`. Chương C.4 mô tả engine giải mã đọc trace này; chương C.3 mô tả việc giải mã bảo mật diễn ra trước đó.

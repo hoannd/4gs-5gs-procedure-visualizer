@@ -9,7 +9,7 @@ Khối dưới đây theo định dạng lõi của PROP-FM-001 §6.2. File này
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Khung quản trị bộ tài liệu |
-| Version | 1.21 |
+| Version | 1.22 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -52,6 +52,7 @@ Khối dưới đây theo định dạng lõi của PROP-FM-001 §6.2. File này
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Thêm dòng REV-1 vào decision log, dòng 1.19 vào Bảng 0-5; cập nhật Bảng 0-1, Bảng 0-8, phép kiểm C6 và registry | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Thêm sáu dòng ADR-16 đến ADR-25 vào decision log, dòng 1.20 vào Bảng 0-5; cập nhật Bảng 0-1 và tên Bảng C3-7 trong registry | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 | 1.21 | 2026-12-30 | Author Agent (Claude) | Thêm hai mươi dòng ADR-26 đến ADR-45 vào decision log, dòng 1.21 vào Bảng 0-5; cập nhật Bảng 0-1 và tên Bảng Z2-1 trong registry | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
+| 1.22 | 2026-12-30 | Author Agent (Claude) | Thêm tám dòng ADR-46 đến ADR-54 vào decision log, dòng 1.22 vào Bảng 0-5; cập nhật Bảng 0-1; thêm Bảng C9-7 vào registry | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
 
 ---
 
@@ -73,8 +74,8 @@ Bảng 0-1 liệt kê các trường và giá trị dùng chung của bộ tài 
 |---|---|---|
 | Document ID | SAD-PSIM-001 | Giống nhau. Anh đã chốt ở X-7 ngày 2026-11-28 |
 | Document Class | Design | Giống nhau |
-| Version | 1.21 | Giống nhau; cả bộ có một phiên bản, theo PROP-FM-001 §7.4 |
-| Status | Approved | Giống nhau; Anh duyệt bản 1.0, bản 1.1 và các thay đổi của bản 1.2 ngày 2026-12-25; các thay đổi của bản 1.3, bản 1.4, bản 1.5, bản 1.6, bản 1.7, bản 1.8, bản 1.9, bản 1.10, bản 1.11, bản 1.12, bản 1.13, bản 1.14 và bản 1.15 ngày 2026-12-28; các thay đổi của bản 1.16, bản 1.17, bản 1.18 và bản 1.19 ngày 2026-12-29; các quyết định của bản 1.20 cùng ngày, và lời văn của bản đó ngày 2026-12-30, khi merge; các quyết định của bản 1.21 ngày 2026-12-29 và 2026-12-30, còn lời văn của bản này được duyệt khi merge, theo PF-6 |
+| Version | 1.22 | Giống nhau; cả bộ có một phiên bản, theo PROP-FM-001 §7.4 |
+| Status | Approved | Giống nhau; Anh duyệt bản 1.0, bản 1.1 và các thay đổi của bản 1.2 ngày 2026-12-25; các thay đổi của bản 1.3, bản 1.4, bản 1.5, bản 1.6, bản 1.7, bản 1.8, bản 1.9, bản 1.10, bản 1.11, bản 1.12, bản 1.13, bản 1.14 và bản 1.15 ngày 2026-12-28; các thay đổi của bản 1.16, bản 1.17, bản 1.18 và bản 1.19 ngày 2026-12-29; các quyết định của bản 1.20 cùng ngày, và lời văn của bản đó ngày 2026-12-30, khi merge; các quyết định của bản 1.21 ngày 2026-12-29 và 2026-12-30, và lời văn của bản đó ngày 2026-12-30, khi merge; các quyết định của bản 1.22 ngày 2026-12-30, còn lời văn của bản này được duyệt khi merge, theo PF-6 |
 | Part | Vị trí đọc, dạng n of 50 | Đổi theo file |
 | Sections In This Part | Dải mục con của file | Đổi theo file |
 | Depends On | Các part phải viết trước, ghi bằng mã file | Đổi theo file |
@@ -265,6 +266,14 @@ Bảng 0-4 liệt kê các quyết định. Cách đọc: cột "Giá trị đã
 | ADR-43 | Nội dung của ba biến thể đầu của R1 | Duyệt cả bảy điểm C-1 đến C-7 của ADR-PSIM-043, và nội dung 3GPP của 4g/1a, 4g/4a và 5g/4a | 2026-12-30 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
 | ADR-44 | Message của di động: handover, S10 và GTP-U | Duyệt cả tám điểm M-1 đến M-8 của ADR-PSIM-044 | 2026-12-30 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
 | ADR-45 | Ngôn ngữ signature đầy đủ và signature ghép | Duyệt cả tám điểm S-1 đến S-8 của ADR-PSIM-045 | 2026-12-30 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-46 | Chọn biến thể và điểm tin cậy | Duyệt cả tám điểm T-1 đến T-8 của ADR-PSIM-046 | 2026-12-30 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-47 | Tương quan khi đổi MME hoặc AMF, và luật yếu | Duyệt cả tám điểm H-1 đến H-8 của ADR-PSIM-047 | 2026-12-30 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-48 | Nhận kiểu đầu vào và xếp hạng instance | Duyệt cả sáu điểm V-1 đến V-6 của ADR-PSIM-048 | 2026-12-30 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-49 | S3 chỉ đọc frame SCTP | Duyệt cả bốn điểm R-1 đến R-4 của ADR-PSIM-049 | 2026-12-30 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-51 | Bản trùng, bản gửi lại và cờ của Message Record | Duyệt cả bảy điểm D-1 đến D-7 của ADR-PSIM-051 | 2026-12-30 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-52 | Lý do của NAS còn mã hoá | Duyệt cả sáu điểm C-1 đến C-6 của ADR-PSIM-052 | 2026-12-30 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-53 | S2 đọc trace theo nhiều phần | Duyệt cả năm điểm T-1 đến T-5 của ADR-PSIM-053 | 2026-12-30 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-54 | Định danh giả và bí mật theo trace | Duyệt cả tám điểm P-1 đến P-8 của ADR-PSIM-054 | 2026-12-30 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
 | APR-1 | Nội dung của SAD-PSIM-001 và IMP-PSIM-001 | Duyệt toàn bộ nội dung bản 0.2 của hai tài liệu; phát hành thành bản 1.0 theo PROP-FM-001 §7.3 | 2026-12-25 | Lời nhắn của Owner: "Duyệt toàn bộ nội dung của hai tài liệu IMP-PSIM-001 và SAD-PSIM-001" |
 
 Bảng 0-4 có một chỗ cần nói rõ cách tôi hiểu. Ở X-4, Anh duyệt quy trình "tôi đề xuất story, Anh duyệt trước khi tôi viết band F". Cùng lúc, Anh yêu cầu viết đủ 50 part rồi mới giao. Tôi hiểu như sau: story của từng miền được viết ngay trong các part của band F và mang nhãn **Đề xuất — chờ duyệt**. Khi Anh sửa story, tôi patch các part đó.
@@ -319,8 +328,9 @@ Bảng 0-5 ghi các phiên bản của cả bộ tài liệu. Cách đọc: mỗ
 | 1.19 | 2026-12-29 | Vá ba phát hiện K-07, K-09 và K-10 của REV-PSIM-001: chặng nối của story, FR-20 theo khả năng của lab, các lỗi nhỏ. 7 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | K-07, K-09, K-10 |
 | 1.20 | 2026-12-30 | Vá theo sáu ADR của đợt 1 giai đoạn R1: gói phát hành và Keycloak, vai và quyền, độ chính xác, tương tác trên diagram, lệch đồng hồ và mảnh IP, NAS dùng thuật toán null; thêm lúc tải popup theo R1-19a. 13 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | ADR-PSIM-016, 017, 019, 020, 024, 025; R1-19a |
 | 1.21 | 2026-12-30 | Vá theo hai mươi ADR của đợt 2 và đợt 3 giai đoạn R1: audit log và đăng nhập, bộ sinh Spec Entry, TLS và HTTP/2, đọc trace lớn, bản nháp Topology Map, NAS sau idle, tên message, tương quan UE, signature ghép, nội dung của ba biến thể. 25 part đổi nội dung, 2 part chỉ đổi mã băm của ví dụ, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | ADR-PSIM-026 đến 045 |
+| 1.22 | 2026-12-30 | Vá theo tám ADR duyệt sau bản 1.21: điểm tin cậy, tương quan khi đổi MME và AMF, kiểu đầu vào, S2 và S3 đọc trace lớn, bản trùng và bản gửi lại, lý do của NAS còn mã hoá, định danh giả. 15 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | ADR-PSIM-046 đến 049, 051 đến 054 |
 
-Theo Bảng 0-5, bộ tài liệu có hai mươi bốn phiên bản. Bản 1.0 là đường gốc để implement; mọi thay đổi sau đó là một bản vá 1.1 trở đi. Bản 0.2 đi theo cách patch-don't-rewrite: mỗi part ghi thay đổi của riêng nó ở một dòng của Revision History, và bản ghi của cả bộ nằm ở `A01`.
+Theo Bảng 0-5, bộ tài liệu có hai mươi lăm phiên bản. Bản 1.0 là đường gốc để implement; mọi thay đổi sau đó là một bản vá 1.1 trở đi. Bản 0.2 đi theo cách patch-don't-rewrite: mỗi part ghi thay đổi của riêng nó ở một dòng của Revision History, và bản ghi của cả bộ nằm ở `A01`.
 
 ## 7. Sáu phép kiểm tuân thủ
 
@@ -538,6 +548,7 @@ Bảng 0-7 là registry. Cách đọc: tìm theo ID; cột cuối là file cần
 | Hình C9-3 | Hai lớp của privacy filter | `C09_Rieng_tu_va_du_lieu_thue_bao.md` |
 | Bảng C9-5 | Lối ra của dữ liệu và quy tắc | `C09_Rieng_tu_va_du_lieu_thue_bao.md` |
 | Bảng C9-6 | Quy tắc chọn model theo loại trace | `C09_Rieng_tu_va_du_lieu_thue_bao.md` |
+| Bảng C9-7 | Quy tắc thay cho từng loại định danh | `C09_Rieng_tu_va_du_lieu_thue_bao.md` |
 | Bảng C10-1 | Cấu hình của một phiên live | `C10_Live_capture.md` |
 | Hình C10-1 | Pipeline tăng dần của một phiên live | `C10_Live_capture.md` |
 | Bảng C10-2 | Các stage ở chế độ lô và chế độ live | `C10_Live_capture.md` |
