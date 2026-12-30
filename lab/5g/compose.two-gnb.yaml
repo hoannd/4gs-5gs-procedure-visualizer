@@ -1,0 +1,19 @@
+# Second file for the lab 5GS with two gNBs of UERANSIM, for 9a and 11a. The
+# second gNB is in another tracking area, and starts out of the range of the UE.
+services:
+  gnb2:
+    image: psim-lab/ueransim:3.4.0-psim1
+    command: [nr-gnb, -c, /etc/lab/two-gnb/gnb2.yaml]
+    volumes: ["${LAB_CONFIG:-./config}:/etc/lab:ro"]
+    restart: on-failure
+    depends_on: [amf]
+    networks:
+      core: {ipv4_address: 10.50.0.31}
+      radio: {ipv4_address: 10.50.2.32}
+
+  ue:
+    command: [sh, /lab/start_ue.sh]
+    environment: ["LAB_HIDDEN_GNBS=10.50.2.32"]
+    volumes:
+      - ${LAB_CONFIG:-./config}:/etc/lab:ro
+      - ./start_ue.sh:/lab/start_ue.sh:ro

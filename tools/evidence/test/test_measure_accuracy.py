@@ -280,6 +280,8 @@ def test_given_coverage_when_read_then_53_variants_with_their_labels() -> None:
         for line in (GOLDEN / "COVERAGE.md").read_text().splitlines()
         if line.startswith(("| 4g/", "| 5g/"))
         for cells in [[cell.strip() for cell in line.strip("|").split("|")]]
+        # The table of the variants that wait for a trace has four columns.
+        if len(cells) == 6
     }
     labelled = {
         key: cells[4]

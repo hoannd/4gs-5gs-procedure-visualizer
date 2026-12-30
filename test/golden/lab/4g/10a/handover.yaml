@@ -1,0 +1,42 @@
+# Handover sheet (IMP-PSIM-001, section 9.7). Made from the output of
+# lab/run_lab.sh: actions.txt, the SHA-256 file and lab/4g/.
+schema_version: 1
+variant: 4g/10a
+source: lab
+captured_on: "2026-12-30"
+captured_by: Claude, with lab/cloud/run_uml.sh on a cloud machine
+files:
+  - name: lab-4g-10a.pcapng
+    source_sha256: e013cda4ec636e7371382753010f8af086513b0f44b933d90c33c9e455df15d2
+    point: core network of the lab
+    interface: br-lab4g
+    filter: "sctp or udp port 2123 or udp port 8805 or port 3868 or udp port 2152"
+    started_before_nf: true
+software:
+  core: "Open5GS 2.8.0, with one change of PSIM, see notes"
+  ran: "srsRAN 4G 26.10 (srsENB), with one change of PSIM, see notes"
+  ue: "srsRAN 4G 26.10 (srsUE), with one change of PSIM, see notes"
+topology: topology.yaml
+ports: {sbi: null, nonstandard: []}
+nas_algorithms: {ciphering: EEA0, integrity: EIA2}
+keys: {nas: none, tls: none}
+# The radio is about 50 times slower than real time, and the eNB and the UE count
+# radio time. Thus 1 s is about 50 s on the clock of the trace.
+timers: {enb_inactivity_s: 1, t3412_s: 540}
+# Times are UTC, from the same clock as the time of the packets. "ok" is the
+# moment when the script saw the result in a log, up to some seconds late.
+actions:
+  - {at: "2026-12-30T08:56:31.423Z", do: "Start the capture, then the core network and the eNB"}
+  - {at: "2026-12-30T08:57:24.152Z", do: "ok: the eNB is connected to the MME"}
+  - {at: "2026-12-30T08:57:24.220Z", do: "Start the UE; it attaches (variant 1a)"}
+  - {at: "2026-12-30T08:58:08.197Z", do: "ok: the UE has an IP address"}
+  - {at: "2026-12-30T08:58:08.274Z", do: "Ping the data network from the UE, 4 packets"}
+  - {at: "2026-12-30T08:58:18.100Z", do: "The operator removes the connected UE at the MME (variant 10a)"}
+  - {at: "2026-12-30T08:58:24.360Z", do: "ok: the core network released the UE"}
+  - {at: "2026-12-30T08:58:27.494Z", do: "Stop the capture"}
+notes:
+  - The file also has the attach and the data traffic before 10a. They give the identity of the UE.
+  - Open5GS has no operator command that removes a UE. The patch lab/images/open5gs/operator-detach.patch adds it to the MME. The patch only starts the procedure; the code of Open5GS makes the messages.
+  - srsUE has no Tracking Area Update. The patch lab/images/srsran-4g/tracking-area-update.patch adds it. No other procedure changes.
+  - The original srsENB drops a NAS message that comes just before the release of the UE. The same patch keeps the message.
+  - The order and the content of the messages are correct. Do not use the time between radio messages as an example of a real network.

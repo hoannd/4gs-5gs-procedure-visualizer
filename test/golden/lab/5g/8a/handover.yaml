@@ -1,0 +1,40 @@
+# Handover sheet (IMP-PSIM-001, section 9.7). Made from the output of
+# lab/run_lab.sh: actions.txt, the SHA-256 file and lab/5g/.
+schema_version: 1
+variant: 5g/8a
+source: lab
+captured_on: "2026-12-30"
+captured_by: Claude, with lab/cloud/run_uml.sh on a cloud machine
+files:
+  - name: lab-5g-8a.pcapng
+    source_sha256: be2366311ec80b3c1f31018a440b53dd278910d6c032ac38a3f6a1c36eaf0345
+    point: core network of the lab
+    interface: br-lab5g
+    filter: "sctp or udp port 8805 or tcp port 7777 or udp port 2152"
+    started_before_nf: true
+software:
+  core: Open5GS 2.8.0
+  ran: "PacketRusher 2.0.0 (two gNBs), with one change of PSIM, see notes"
+  ue: "PacketRusher 2.0.0 (UE), with one change of PSIM, see notes"
+topology: topology.yaml
+ports: {sbi: 7777, nonstandard: []}
+nas_algorithms: {ciphering: NEA0, integrity: NIA2}
+keys: {nas: none, tls: none}
+timers: {t3512_s: 540}
+# Times are UTC, from the same clock as the time of the packets. "ok" is the
+# moment when the script saw the result in a log, up to some seconds late.
+actions:
+  - {at: "2026-12-30T08:49:36.072Z", do: "Start the capture, then the core network"}
+  - {at: "2026-12-30T08:51:08.948Z", do: "Start PacketRusher: two gNBs connect to the AMF, then the UE registers and sets up a PDU session (variants 1a and 1b)"}
+  - {at: "2026-12-30T08:51:29.527Z", do: "ok: the UE has an IP address"}
+  - {at: "2026-12-30T08:51:29.632Z", do: "Ping the data network from the UE, 4 packets"}
+  - {at: "2026-12-30T08:51:43.732Z", do: "Command ng-handover at PacketRusher: gNB 1 asks for a handover to gNB 2; the UE is connected (variant 8a)"}
+  - {at: "2026-12-30T08:51:49.827Z", do: "ok: gNB 1 released the UE"}
+  - {at: "2026-12-30T08:51:49.855Z", do: "Command mobility-update at PacketRusher: the UE sends the update in the new tracking area"}
+  - {at: "2026-12-30T08:51:54.670Z", do: "ok: the UE sent the update"}
+  - {at: "2026-12-30T08:52:00.830Z", do: "Stop the capture"}
+notes:
+  - PacketRusher makes the messages of the two gNBs and the UE. It has no radio, thus a command starts the handover, and a second command starts the update. gNB 1 is in tracking area 1 and gNB 2 in tracking area 2.
+  - PacketRusher does not send Uplink RAN Status Transfer, and the SMF makes no tunnel for indirect forwarding. Thus the trace does not have the steps preparation/s9, execution/s3, execution/s4 and execution/s15.
+  - PacketRusher has no registration of the type mobility. The patch lab/images/packetrusher/mobility-update.patch adds it, and lets gNB 2 have its own tracking area. PSIM wrote the content of this one Registration Request; the AMF of Open5GS made the answer.
+  - Open5GS has the change of lab/images/open5gs/operator-detach.patch. This variant does not use it.
