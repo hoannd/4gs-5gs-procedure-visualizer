@@ -237,13 +237,6 @@ class PrivacyRules(Contract):
         """Return each field of the catalogue, once and in a fixed order."""
         return tuple(dict.fromkeys(self._iterate_fields()))
 
-    def find_field_kind(self, name: str) -> ValueKind | None:
-        """Return the kind of a field, without the fields with a choice."""
-        for kind, names in self.fields.items():
-            if name in names:
-                return kind
-        return None
-
     def find_member_kind(self, path: str) -> ValueKind | None:
         """Return the kind of a member of a JSON body.
 

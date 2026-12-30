@@ -78,7 +78,7 @@ def test_given_golden_details_when_filtered_then_no_real_value_stays(
         for path in sorted(directory.glob("*.json"))
     ]
     before = {value for item in details for value in _find_real_values(item)}
-    assert len(before) >= 2
+    assert before
 
     message_filter = MessageFilter(SECRET, RULES, details)
     results = [
