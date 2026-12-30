@@ -3,12 +3,12 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-052 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-30 |
 | Work package | R1-06b (`PSIM-97`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả sáu điểm ngày 2026-12-30 |
 | Bản vá của SAD | Chưa làm; văn bản ở Mục 6 |
 | Nguồn | SAD-PSIM-001 bản 1.21, mục C.3.4, C.3.5, C.3.10, C.5.1, E.4.6 và Z.2.3; ADR-PSIM-002, 025, 033 và 048 |
 
@@ -41,11 +41,11 @@ flowchart TD
 
 Theo Hình 1, S4 và S8 đọc cùng một file, nên một message luôn có cùng một lý do ở bảng message và ở popup.
 
-## 2. Quyết định đề xuất
+## 2. Quyết định
 
-Bảng 1 nêu sáu điểm. Cách đọc: cột "SAD nói" là điều có ở SAD 1.21; cột "Mã đang làm" là đề xuất, và chưa điểm nào được chốt.
+Bảng 1 nêu sáu điểm. Cách đọc: cột "SAD nói" là điều có ở SAD 1.21; cột "Mã đang làm" là quyết định mà Owner đã duyệt ngày 2026-12-30.
 
-**Bảng 1 - Sáu điểm đề xuất**
+**Bảng 1 - Sáu quyết định**
 
 | Mã | SAD nói | Mã đang làm |
 |---|---|---|
@@ -112,7 +112,7 @@ Vì các giới hạn trên, `nas_no_context` không có nghĩa là trace bị h
 
 ## 6. Văn bản cần đổi trong SAD
 
-Bảng 4 nêu các câu cần đổi khi ADR này được duyệt. Cách đọc: "Thêm" nghĩa là giữ câu cũ và viết câu mới ngay sau nó.
+Bảng 4 nêu các câu cần đổi, để người viết bản vá SAD chép vào. Cách đọc: "Thêm" nghĩa là giữ câu cũ và viết câu mới ngay sau nó.
 
 **Bảng 4 - Câu cần đổi trong SAD**
 
