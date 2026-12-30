@@ -23,7 +23,13 @@ from psim_core.model.privacy_rules import (
     TextForm,
     ValueKind,
 )
+from psim_core.publication.false_times import (
+    find_times,
+    shift_ntp_time,
+    shift_times,
+)
 from psim_core.publication.pseudonyms import PseudonymMapper
+from psim_core.publication.real_values import RealValue
 
 REMOVED_TEXT: Final = "[removed]"
 
@@ -36,6 +42,7 @@ _MASKED_DEVICE: Final = re.compile(r"[0-9]{10}[fF]{4}[0-9]{2}")
 _ADDRESS_HEX: Final = re.compile(r"(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{32})")
 _HEX_DIGITS: Final = re.compile(r"[0-9a-fA-F]+")
 _PORT: Final = re.compile(r":[0-9]+$")
+_NTP_LABEL: Final = re.compile(r"([0-9a-f]{8}) \(")
 
 
 @dataclass(frozen=True, slots=True)
@@ -105,6 +112,8 @@ class FalseValueReader:
         self._ue_addresses = ue_addresses
         self._forms = [(re.compile(item.pattern), item) for item in rules.texts]
         self._real_values: dict[tuple[ValueKind, str], str] = {}
+        self._seen: dict[RealValue, None] = {}
+        self._time_shift = mapper.compute_time_shift()
         self._readers: dict[
             ValueKind, Callable[[str, ValueHints], FalseValue | None]
         ] = {
@@ -117,7 +126,16 @@ class FalseValueReader:
             ValueKind.UE_ADDRESS: self._read_ue_address,
             ValueKind.NODE_ADDRESS: self._read_node_address,
             ValueKind.NODE_NAME: self._read_node_name,
+            ValueKind.ABSOLUTE_TIME: self._read_time,
         }
+
+    def shift_frame_time(self, ts: int) -> int:
+        """Return the false time of a frame, in nanoseconds."""
+        return ts - self._time_shift * 1_000_000_000
+
+    def list_real_values(self) -> tuple[RealValue, ...]:
+        """Return each real value that got a false one until now."""
+        return tuple(self._seen)
 
     def read(
         self, kind: ValueKind, text: str, hints: ValueHints = NO_HINTS
@@ -136,19 +154,34 @@ class FalseValueReader:
 
     def find_spans(self, text: str) -> list[TextSpan]:
         """Return the values inside a longer text, from left to right."""
-        spans: list[TextSpan] = []
+        found: list[tuple[int, int, str, tuple[int, int]]] = []
         for pattern, form in self._forms:
             for match in pattern.finditer(text):
                 start, end = match.span("value")
-                if any(start < span.end and span.start < end for span in spans):
+                if any(
+                    start < last and first < end for first, last, *_ in found
+                ):
                     continue
                 value = self._read_match(match, form)
                 real = match["value"]
                 false = REMOVED_TEXT if value is None else value.texts[real]
-                first, last = match.span()
-                whole = text[first:start] + false + text[end:last]
-                spans.append(TextSpan(start, end, false, (match[0], whole)))
-        return sorted(spans, key=lambda span: span.start)
+                found.append((start, end, false, match.span()))
+        found.sort()
+
+        def rewrite(place: tuple[int, int]) -> str:
+            # The words around one value can have another value in them.
+            index, stop = place
+            parts = []
+            for start, end, false, _ in found:
+                if index <= start and end <= stop:
+                    parts += [text[index:start], false]
+                    index = end
+            return "".join([*parts, text[index:stop]])
+
+        return [
+            TextSpan(start, end, false, (text[slice(*place)], rewrite(place)))
+            for start, end, false, place in found
+        ]
 
     def _read_match(
         self, match: re.Match[str], form: TextForm
@@ -240,7 +273,8 @@ class FalseValueReader:
             false = self._mapper.map_cell(real, length)
         except InputDataError:
             return None
-        # The map is one to one, so there is no pair to remember.
+        # The map is one to one, so no other cell can have this value.
+        self._seen[RealValue(ValueKind.CELL, str(real), length)] = None
         return _pair_numbers(text, real, false, length)
 
     def _read_ue_address(self, text: str, _: ValueHints) -> FalseValue | None:
@@ -296,6 +330,23 @@ class FalseValueReader:
         pairs = {name: false, text: false + text[len(name) :]}
         return FalseValue(pairs)
 
+    def _read_time(self, text: str, _: ValueHints) -> FalseValue | None:
+        times = list(find_times(text))
+        if not times:
+            # A small number is no time, such as a duration. Other texts have
+            # an unknown form.
+            return FalseValue({text: text}) if _DIGITS.fullmatch(text) else None
+        shift = self._time_shift
+        data = shift_ntp_time(times[0].moment, shift)
+        false = shift_times(text, shift)
+        texts = {text: false}
+        label = _NTP_LABEL.match(text)
+        if label and bytes.fromhex(label[1]) == data[0]:
+            # The dissector shows the bytes too: `eeddfc3e (Dec 29, ...)`.
+            texts[text] = data[1].hex() + false[len(label[1]) :]
+            texts[label[1]] = data[1].hex()
+        return FalseValue(texts, data=data)
+
     def _map(
         self, kind: ValueKind, real: str, mapping: Callable[[str], str]
     ) -> str | None:
@@ -307,6 +358,7 @@ class FalseValueReader:
         return false
 
     def _remember(self, kind: ValueKind, real: str, false: str) -> None:
+        self._seen[RealValue(kind, real)] = None
         if self._real_values.setdefault((kind, false), real) != real:
             # The values stay out of the message: a log must not have them.
             raise InputDataError(

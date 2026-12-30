@@ -194,3 +194,13 @@ def test_given_wrong_number_when_mapped_then_refused() -> None:
         MAPPER.map_concealed_subscriber(b"")
     with pytest.raises(InputDataError):
         PseudonymMapper(b"short", PRIVACY_RULES, [])
+
+
+def test_given_traces_when_time_shift_computed_then_fixed_and_years() -> None:
+    year = 365 * 24 * 3600
+
+    assert MAPPER.compute_time_shift() == 310571074
+    assert OTHER_TRACE.compute_time_shift() != MAPPER.compute_time_shift()
+    for secret in range(50):
+        mapper = PseudonymMapper(bytes([secret]) * 32, PRIVACY_RULES, [])
+        assert year <= mapper.compute_time_shift() < 10 * year
