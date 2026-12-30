@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Chiến lược kiểm thử |
-| Version | 1.21 |
+| Version | 1.22 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -52,6 +52,7 @@
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Mục G.3.3: file nhãn, hai số đo mới, cách ghép, mẫu số và cổng | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 | 1.21 | 2026-12-30 | Author Agent (Claude) | Mức so golden của biến thể chưa có nội dung | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
+| 1.22 | 2026-12-30 | Author Agent (Claude) | Instance con không khớp nhãn thì không tính; phép đo trên trace ghép | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
 
 ---
 ## G.3 Chiến lược kiểm thử và nghiệm thu
@@ -237,13 +238,13 @@ Bảng G3-5 nêu các số đo. Cách đọc: cột "Mức đề xuất" là m�
 
 Theo Bảng G3-5, hai số đo có mức đề xuất là 0, và đó là hai lỗi nặng nhất. Gộp hai thuê bao thành một làm mọi kết luận phía sau sai, và làm bằng chứng của người này hiện dưới procedure của người kia. Báo sai lệch trên một trace tốt làm người dùng thôi tin vào lớp sai lệch. Thiết kế đã nghiêng về phía an toàn ở cả hai: luật liên kết yếu không tự gộp UE, theo mục C.6.2; và engine chỉ báo khi trace đủ để khẳng định, theo mục C.11.6.
 
-**Ghép procedure thật với instance.** Một instance ứng với một procedure thật khi hơn một nửa số message của instance là message của đúng UE đó, trong khoảng từ đầu tới cuối procedure. Mỗi bên được ghép tối đa một lần, và cặp trùng nhiều nhất được ghép trước. Biến thể không tham gia phép ghép, để một lần nhầm biến thể hiện trong ma trận nhầm lẫn.
+**Ghép procedure thật với instance.** Một instance ứng với một procedure thật khi hơn một nửa số message của instance là message của đúng UE đó, trong khoảng từ đầu tới cuối procedure. Mỗi bên được ghép tối đa một lần, và cặp trùng nhiều nhất được ghép trước. Biến thể không tham gia phép ghép, để một lần nhầm biến thể hiện trong ma trận nhầm lẫn. Instance con không khớp nhãn nào thì không tính.
 
 **Mẫu số.** Các số đo "Đúng biến thể" và "Đúng outcome" chia cho số instance đã ghép. Instance thừa đã bị trừ ở "Độ đúng", nên không bị trừ lần nữa.
 
 **Binding được tính.** Chỉ binding của instance có đúng biến thể được tính. Khi biến thể sai, mọi bước có nhãn bị tính là không có binding. Một binding đúng khi mọi message của nó nằm trong nhãn của bước.
 
-**Lệnh và cổng.** `make accuracy` chạy S1 tới S7 trên mọi trace có nhãn và in báo cáo. Bình thường lệnh chỉ báo cáo. Với `ARGS="--require <nhóm>"`, lệnh trượt khi một mức của nhóm đó không đạt hoặc chưa có dữ liệu.
+**Lệnh và cổng.** `make accuracy` chạy S1 tới S7 trên mọi trace có nhãn và in báo cáo. Bình thường lệnh chỉ báo cáo. Với `ARGS="--require <nhóm>"`, lệnh trượt khi một mức của nhóm đó không đạt hoặc chưa có dữ liệu. Phép đo thứ hai dùng một trace ghép có UE biết trước, bằng `make accuracy LARGE_MB=20`.
 
 Bảy điểm về cách tính này được chốt ở ADR-PSIM-019.
 

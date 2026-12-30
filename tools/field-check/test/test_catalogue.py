@@ -67,7 +67,7 @@ def test_given_the_sad_when_read_then_whole_catalogue() -> None:
         encoding="utf-8"
     )
 
-    assert len({field.name for field in list_fields(fields_part)}) == 348
+    assert len({field.name for field in list_fields(fields_part)}) == 378
     assert Code("s1ap.procedureCode", 9, "id-InitialContextSetup") in (
         list_codes(fields_part)
     )

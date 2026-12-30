@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Danh mục field tshark |
-| Version | 1.21 |
+| Version | 1.22 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -52,6 +52,7 @@
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Ba tên field của NAS nằm trong danh sách bearer và PDU session | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 | 1.21 | 2026-12-30 | Author Agent (Claude) | Hai mươi field mới, kiểm trên bản pin 4.6.11 | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
+| 1.22 | 2026-12-30 | Author Agent (Claude) | Ba mươi field mới, kiểm trên bản pin 4.6.11; giá trị "Riêng tư" ở Bảng Z1-1 | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
 
 ---
 ## Z.1 Danh mục field tshark theo giao thức
@@ -60,7 +61,7 @@ Phụ lục này liệt kê các field của Wireshark mà protocol adapter dùn
 
 Phụ lục có bốn mục. Mục đầu nêu cách danh mục được sinh và kiểm. Hai mục tiếp liệt kê field của 4G và của 5GS. Mục cuối nêu danh sách khởi đầu cho các miền mở rộng.
 
-Một điều cần nói rõ ngay: mọi bảng trong phụ lục này được sinh bằng script từ tshark 4.2.2, là bản có trong môi trường soạn thảo. Bản pin của dự án là 4.6.11. Danh mục vì vậy là bản nháp có căn cứ, không phải bản cuối. **Đã kiểm** ngày 2026-12-25 trên tshark 4.6.11 build từ mã nguồn: cả 325 tên field của phụ lục này đều còn và giữ nguyên kiểu, và mọi mã ở các bảng giá trị đều khớp. Con số 322 ở các bản trước bỏ sót ba tên bắt đầu bằng `_ws`. Bản 1.20 thêm ba tên cho NAS nằm trong danh sách, nên phụ lục nay có 328 tên. Ba tên này lấy từ `tshark -G fields` của bản 4.6.11. Hai tên hiển thị ở Bảng Z1-2 được sửa theo bản pin. Kết quả đầy đủ nằm ở TST-PSIM-001. Mục Z.1.1 nêu cách sinh lại trên bản pin.
+Một điều cần nói rõ ngay: mọi bảng trong phụ lục này được sinh bằng script từ tshark 4.2.2, là bản có trong môi trường soạn thảo. Bản pin của dự án là 4.6.11. Danh mục vì vậy là bản nháp có căn cứ, không phải bản cuối. **Đã kiểm** ngày 2026-12-25 trên tshark 4.6.11 build từ mã nguồn: cả 325 tên field của phụ lục này đều còn và giữ nguyên kiểu, và mọi mã ở các bảng giá trị đều khớp. Con số 322 ở các bản trước bỏ sót ba tên bắt đầu bằng `_ws`. Bản 1.20 thêm ba tên cho NAS nằm trong danh sách, bản 1.21 thêm hai mươi tên, và bản 1.22 thêm ba mươi tên, nên phụ lục nay có 378 tên. Các tên thêm này lấy từ `tshark -G fields` của bản 4.6.11. Hai tên hiển thị ở Bảng Z1-2 được sửa theo bản pin. Kết quả đầy đủ nằm ở TST-PSIM-001. Mục Z.1.1 nêu cách sinh lại trên bản pin.
 
 ### Z.1.1 Cách sinh danh mục từ bản Wireshark được pin
 
@@ -106,6 +107,7 @@ Bảng Z1-1 giải thích cột "Dùng cho" của các bảng trong phụ lục.
 | Mạng, kết nối, topology | Tìm hai đầu của message | `src_ip`, `conn_id`, `src_node` và các trường tương tự |
 | Bản trùng, gửi lại | Áp dụng Bảng C5-2 | `dup_of`, `retrans_of`, `flags` |
 | Chất lượng | Đặt cờ chất lượng | `decode_quality`, `flags` |
+| Riêng tư | Thay hoặc xoá giá trị khi đóng pack, theo Bảng C9-2 | Không vào Message Record |
 
 Theo Bảng Z1-1, một field có thể có nhiều cách dùng. Ví dụ, security header type của NAS vừa là khoá để nhận ra Service Request, vừa là đầu vào của Probe.
 
@@ -190,6 +192,14 @@ Bảng Z1-3 liệt kê field của S1AP.
 | `s1ap.tAC` | UINT16 | tAC | Thuộc tính |
 | `s1ap.CSFallbackIndicator` | UINT32 | CSFallbackIndicator | Thuộc tính |
 | `s1ap.Direct_Forwarding_Path_Availability` | UINT32 | Direct-Forwarding-Path-Availability | Thuộc tính |
+| `s1ap.id` | UINT32 | id | Chất lượng: IE không đọc được |
+| `s1ap.CellIdentity` | UINT32 | cell-ID | Riêng tư |
+| `s1ap.macroENB_ID` | BYTES | macroENB-ID | Riêng tư |
+| `lte-rrc.cellIdentity` | BYTES | cellIdentity | Riêng tư |
+| `s1ap.Masked_IMEISV` | BYTES | Masked-IMEISV | Riêng tư |
+| `s1ap.UEIdentityIndexValue` | BYTES | UEIdentityIndexValue | Riêng tư |
+| `s1ap.SecurityKey` | BYTES | SecurityKey | Riêng tư: key |
+| `s1ap.nextHopParameter` | BYTES | nextHopParameter | Riêng tư: key |
 
 Theo Bảng Z1-3, năm field cause ứng với năm nhóm cause của S1AP. Một message chỉ mang một nhóm; adapter ghi tên nhóm và giá trị vào `cause`.
 
@@ -234,6 +244,11 @@ Bảng Z1-4 liệt kê field của NAS-EPS. Một số field có tiền tố `gs
 | `nas-eps.emm.nas_key_set_id` | UINT8 | NAS key set identifier | Probe |
 | `gsm_a.dtap.rand` | BYTES | RAND value | Probe |
 | `gsm_a.dtap.autn` | BYTES | AUTN value | Probe |
+| `e212.gummei.mcc` | STRING | Mobile Country Code (MCC) | Định danh, phần PLMN của GUTI |
+| `e212.gummei.mnc` | STRING | Mobile Network Code (MNC) | Định danh, phần PLMN của GUTI |
+| `nas-eps.extraneous_data` | NONE | Extraneous Data, dissector bug or later version spec (report to wireshark.org) | Chất lượng: IE không đọc được |
+| `e212.assoc.imsi` | STRING | Association IMSI | Riêng tư |
+| `3gpp.tmsi` | UINT32 | TMSI/P-TMSI/M-TMSI/5G-TMSI | Riêng tư |
 
 Theo Bảng Z1-4, nhóm thuộc tính có ghi "discriminator" là nhóm quan trọng nhất cho stage Detect. Ví dụ, `nas-eps.emm.switch_off` phân biệt hai biến thể detach.
 
@@ -265,6 +280,9 @@ Bảng Z1-5 liệt kê field của GTPv2-C. IMSI của GTPv2-C dùng field `e212
 | `gtpv2.tai_tac` | UINT16 | Tracking Area Code | Thuộc tính |
 | `gtpv2.ecgi_eci` | UINT32 | ECI (E-UTRAN Cell Identifier) | Thuộc tính |
 | `gtpv2.p` | UINT8 | Piggybacking flag (P) | Message đi kèm |
+| `gtpv2.ie_data_not_dissected` | NONE | IE data not dissected yet | Chất lượng: IE không đọc được |
+| `gtpv2.mm_context_kasme` | BYTES | Kasme | Riêng tư: key |
+| `gtpv2.mm_context_nh` | BYTES | NH (Next Hop) | Riêng tư: key |
 
 Theo Bảng Z1-5, ba field của F-TEID luôn đi cùng nhau: giá trị TEID, địa chỉ, và loại giao diện. Một message có thể mang nhiều F-TEID; đây là một nguồn của vấn đề căn hàng ở mục C.4.5.
 
@@ -300,6 +318,8 @@ Bảng Z1-6 liệt kê field của Diameter. Tên field của AVP đến từ t�
 | `diameter.Event-Trigger` | INT32 | Event-Trigger | Thuộc tính |
 | `diameter.RAND` | BYTES | RAND | Probe: ghép vector xác thực |
 | `diameter.KASME` | BYTES | KASME | Probe: đề xuất key |
+| `diameter.avp.code.unknown` | NONE | Unknown AVP, if you know what this is you can add it to dictionary.xml | Chất lượng: IE không đọc được |
+| `diameter.IMEI` | STRING | IMEI | Riêng tư |
 
 Theo Bảng Z1-6, hai field cuối chỉ dành cho Probe, theo mục C.3.3. Chúng được đánh dấu nhạy cảm.
 
@@ -464,6 +484,12 @@ Bảng Z1-9 liệt kê field của NGAP.
 | `ngap.NRCellIdentity` | UINT40 | nRCellIdentity | Thuộc tính |
 | `ngap.qosFlowIdentifier` | UINT32 | qosFlowIdentifier | Thuộc tính |
 | `ngap.DirectForwardingPathAvailability` | UINT32 | DirectForwardingPathAvailability | Thuộc tính |
+| `ngap.id` | UINT32 | id | Chất lượng: IE không đọc được |
+| `ngap.gNB_ID` | BYTES | gNB-ID | Riêng tư |
+| `ngap.MaskedIMEISV` | BYTES | MaskedIMEISV | Riêng tư |
+| `ngap.uEIdentityIndexValue` | UINT32 | uEIdentityIndexValue | Riêng tư |
+| `ngap.SecurityKey` | BYTES | SecurityKey | Riêng tư: key |
+| `ngap.nextHopNH` | BYTES | nextHopNH | Riêng tư: key |
 
 Theo Bảng Z1-9, ba field có ghi "RRC_INACTIVE" phục vụ các biến thể 3c, 4c, 4d và 7b, theo quyết định Q11.
 
@@ -517,6 +543,9 @@ Bảng Z1-10 liệt kê field của NAS-5GS.
 | `nas-5gs.mm.nas_key_set_id` | UINT8 | NAS key set identifier | Probe |
 | `nas-5gs.mm.nas_key_set_id.h1` | UINT8 | NAS key set identifier | Probe |
 | `nas-5gs.mm.abba_contents` | BYTES | ABBA Contents | Probe |
+| `e212.guami.mcc` | STRING | Mobile Country Code (MCC) | Định danh, phần PLMN của 5G-GUTI |
+| `e212.guami.mnc` | STRING | Mobile Network Code (MNC) | Định danh, phần PLMN của 5G-GUTI |
+| `nas-5gs.extraneous_data` | NONE | Extraneous Data, dissector bug or later version spec (report to wireshark.org) | Chất lượng: IE không đọc được |
 
 Theo Bảng Z1-10, NAS-5GS không có field IMSI. Định danh thuê bao nằm trong SUCI; khi SUCI dùng null scheme, phần MSIN đọc được ở `nas-5gs.mm.suci.msin`.
 
@@ -591,6 +620,9 @@ Bảng Z1-12 liệt kê field của PFCP.
 | `pfcp.apply_action.drop` | BOOLEAN | DROP (Drop) | Thuộc tính |
 | `pfcp.smreq_flags.sndem` | BOOLEAN | SNDEM (Send End Marker Packets) | Thuộc tính: discriminator |
 | `pfcp.report_type.dldr` | BOOLEAN | DLDR (Downlink Data Report) | Thuộc tính: discriminator |
+| `pfcp.ie_not_decoded` | NONE | IE not decoded yet(WS:IE id too large) | Chất lượng: IE không đọc được |
+| `pfcp.ie_not_decoded_null` | NONE | IE not decoded yet | Chất lượng: IE không đọc được |
+| `pfcp.user_id.imei` | STRING | IMEI | Riêng tư |
 
 Theo Bảng Z1-12, các cờ của Apply Action là discriminator chính cho các bước chuyển giữa trạng thái idle và connected: bật buffer khi giải phóng kết nối, bật forward khi khôi phục.
 
