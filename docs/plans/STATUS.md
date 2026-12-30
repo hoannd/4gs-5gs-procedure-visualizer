@@ -106,7 +106,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-15e Bộ đọc bảng GTPv2-C, PFCP và Diameter (`PSIM-133`) | Xong | `feat/PSIM-133-read-tlv-tables` | #199 | 2026-12-29 19:49 | 2026-12-30 07:53 | 1 | 0 |
 | R1-15f File ghi đè, cờ reviewed, báo cáo thay đổi (`PSIM-134`) | Xong | `feat/PSIM-134-add-spec-overrides` | #214 | 2026-12-30 08:13 | 2026-12-30 08:51 | 1 | 0 |
 | R1-15g S8 ghép IE của spec với cây (`PSIM-135`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-16a Nội dung 4g/4a, 4g/1a, 5g/4a, đo công thật (`PSIM-136`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-16a Nội dung 4g/4a, 4g/1a, 5g/4a, đo công thật (`PSIM-136`) | Xong | `test/PSIM-136-update-golden-first-r1-variants` | #221 | 2026-12-30 11:39 | — | 1 | 0 |
 | R1-16b Nội dung 5g/1a, 5g/1b (`PSIM-137`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-16c Nội dung 4g/2a, 5g/2a (`PSIM-138`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-16d Nội dung 5a và 9a, hai thế hệ (`PSIM-139`) | Chưa bắt đầu | — | — | — | — | — | — |
@@ -147,3 +147,20 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-25b Work package của R2, bản 0.2.0-rc.1 (`PSIM-174`) | Chưa bắt đầu | — | — | — | — | — | — |
 
 Theo Bảng 2, mã và số issue đi cùng thứ tự. `make check` so các mã này với Mục 13 của IMP-PSIM-001: thiếu một mã hoặc thừa một mã thì phép thử trượt. Việc nào phải chờ việc nào nằm ở cột "Chờ" của Mục 13, không ở đây.
+
+## Giờ công của nội dung
+
+R1-16a đo công thật cho nội dung, để Owner biết trước công duyệt của R1-16b đến R1-16h. Người soạn là Claude, nên giờ soạn là giờ máy chạy, lấy từ đồng hồ của phiên. Giờ duyệt là giờ của Owner, và chỉ Owner cho được số này.
+
+Bảng 3 nêu hai loại giờ đó. Cách đọc: dấu "—" nghĩa là chưa có số.
+
+**Bảng 3 - Giờ soạn và giờ duyệt của R1-16a**
+
+| Biến thể | Số bước | Giờ soạn | Giờ duyệt |
+|---|---|---|---|
+| 4g/4a, ngắn | 13 | Tính chung ở dòng cuối | — |
+| 4g/1a, dài | 31 | Tính chung ở dòng cuối | — |
+| 5g/4a, 5GS | 16 | Tính chung ở dòng cuối | — |
+| Cả ba | 60 | 0,4 giờ: đọc spec, soạn, thử trên trace lab, soát và sửa | — |
+
+Theo Bảng 3, ba biến thể được soạn cùng một lượt, nên không có giờ soạn riêng của từng biến thể. Con số cần cho bảy đợt sau là giờ duyệt, Owner đã duyệt nội dung cả ba ngày 2026-12-30, và chưa cho số giờ đọc.

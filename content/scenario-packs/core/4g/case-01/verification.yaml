@@ -1,0 +1,235 @@
+# The clause that was open when each step was written (SAD-PSIM-001, D.6.4).
+# The Author Agent compared the steps. The Owner approves the content (D-5).
+- step: 4g/1a/security/s1
+  step_hash: 'd5e23a011739'
+  spec: {doc: TS 36.331, version: 19.5.0, clause: 5.3.3.1}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. Clause nêu ba message của việc lập kết nối RRC.
+- step: 4g/1a/security/s2
+  step_hash: '5eb3860bcc32'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 1}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. Việc Attach Request không được mã hoá được so với TS 24.301
+    V19.8.0, clause 4.4.5.
+- step: 4g/1a/security/s3
+  step_hash: '54926bb71a14'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 2}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp.
+- step: 4g/1a/security/s4
+  step_hash: '473532a9892c'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 5a}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. Clause trỏ tới 5.3.10.2 cho EPS AKA, và 5.3.10.2 trỏ tới TS
+    33.401, là spec chưa có trong kho. Message được so với TS 29.272
+    V19.6.0, clause 5.2.3.1.1.
+- step: 4g/1a/security/s5
+  step_hash: '7ef3e6873e6c'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 5a}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. Cùng nguồn với s4.
+- step: 4g/1a/security/s6
+  step_hash: '821e70e343c9'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 5a}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. So thêm với TS 24.301 V19.8.0, clause 5.4.2.2.
+- step: 4g/1a/security/s7
+  step_hash: 'd2e967e3835c'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 5a}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. So thêm với TS 24.301 V19.8.0, clause 5.4.2.3 và 5.4.2.4.
+- step: 4g/1a/security/s8
+  step_hash: 'da7452fedb4e'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 5a}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. So thêm với clause 5.3.10.4.2 và với TS 24.301 V19.8.0, clause
+    5.4.3.2.
+- step: 4g/1a/security/s9
+  step_hash: '5f91fc171dc1'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 5a}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. So thêm với TS 24.301 V19.8.0, clause 5.4.3.3.
+- step: 4g/1a/security/s10
+  step_hash: '7cea217d5336'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 6}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. Bước 6 có điều kiện, khi UE đã đặt cờ Ciphered Options Transfer.
+    Bước 6 đứng trước bước 8. Trace lab có thứ tự ngược lại; xem
+    ADR-PSIM-043.
+- step: 4g/1a/security/s11
+  step_hash: 'ccdcb547aef0'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 6}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. Cùng nguồn với s10. TS 24.301 V19.8.0, clause 6.6.1.2 nêu hai
+    message.
+- step: 4g/1a/session/s1
+  step_hash: 'fb662e31eefb'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 8}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. Bước 8 có điều kiện; với IMSI ở MME mới thì điều kiện luôn đúng.
+- step: 4g/1a/session/s2
+  step_hash: 'f7c659bc0c6c'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 11}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. Bước 9 và 10 là xoá vị trí ở MME cũ, không có trong lần attach
+    đầu.
+- step: 4g/1a/session/s3
+  step_hash: '8e33ed8470fb'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 12}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp.
+- step: 4g/1a/session/s4
+  step_hash: '37c11da492b1'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 13}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. S-GW giữ dữ liệu downlink từ bước này tới bước 23.
+- step: 4g/1a/session/s5
+  step_hash: '9a5148aef3cb'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 14}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. Bước 14 chỉ có khi mạng dùng chính sách động. TS 29.212 V19.1.0,
+    clause 4.5.1 nêu giá trị INITIAL_REQUEST.
+- step: 4g/1a/session/s6
+  step_hash: 'f8609d0c4ccc'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 14}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. Cùng nguồn với s5.
+- step: 4g/1a/session/s7
+  step_hash: 'c620d80de7cd'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 15}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. Clause 5.3.1.1 nêu các cách cấp địa chỉ; biến thể này vẽ cách
+    P-GW tự cấp.
+- step: 4g/1a/session/s8
+  step_hash: 'f1841bfcd62e'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 15}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp.
+- step: 4g/1a/session/s9
+  step_hash: 'c620d80de7cd'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 15}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. Sau bước 15, hai đầu của S5 bearer đã có TEID của nhau.
+- step: 4g/1a/session/s10
+  step_hash: 'bb66453e1b16'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 16}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp.
+- step: 4g/1a/completion/s1
+  step_hash: '77310b54dc40'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 17}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp.
+- step: 4g/1a/completion/s2
+  step_hash: '59aa105dc829'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 17}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. MME gửi Attach Accept trong Initial Context Setup Request của s1.
+- step: 4g/1a/completion/s3
+  step_hash: '90ca5941d50a'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 18}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. Gộp bước 18 và 19. Clause 5.3.10.4.1 nêu AS Security Mode
+    Command.
+- step: 4g/1a/completion/s4
+  step_hash: '43f2235da1ca'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.11.2}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. Clause 5.3.2.1 không có bước riêng cho message này. Clause 5.11.2
+    nêu MME không gửi khả năng vô tuyến khi attach, nên eNB hỏi UE. Bảng
+    D3-5 của SAD để bước này là tuỳ chọn.
+- step: 4g/1a/completion/s5
+  step_hash: '9ee73bfca6f4'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 20}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. Clause cho phép bước này đến trước hoặc sau Attach Complete.
+- step: 4g/1a/completion/s6
+  step_hash: 'caed9e60850d'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 22}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. Gộp bước 21 và 22: UE gửi, eNB chuyển trong Uplink NAS Transport.
+    Việc MME gửi lại Attach Accept được so với TS 24.301 V19.8.0, clause
+    5.5.1.2.
+- step: 4g/1a/completion/s7
+  step_hash: '0ab389dfe495'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 23}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. MME gửi sau khi có đủ bước 20 và 22.
+- step: 4g/1a/completion/s8
+  step_hash: 'ba186d02fbec'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 24}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp.
+- step: 4g/1a/completion/s9
+  step_hash: '1146d9c096b8'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 23}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. S-GW biết TEID của eNB từ bước 23.
+- step: 4g/1a/completion/s10
+  step_hash: '3d655b3c143f'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 4.6.2.2}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. Clause nêu EMM-REGISTERED sau khi attach thành công.
+    ECM-CONNECTED theo clause 4.6.3.2.
