@@ -3,7 +3,7 @@
 name: psim-lab-5g
 
 x-core: &core
-  image: psim-lab/open5gs:2.8.0
+  image: psim-lab/open5gs:2.8.0-psim1
   volumes: ["${LAB_CONFIG:-./config}:/etc/lab:ro"]
   restart: on-failure
   depends_on:
@@ -92,7 +92,7 @@ services:
 
   # A host in the data network. The UE pings it, and it can ping the UE.
   dn:
-    image: psim-lab/open5gs:2.8.0
+    image: psim-lab/open5gs:2.8.0-psim1
     init: true
     command: [sh, -c, "ip route add 10.46.0.0/16 via 10.50.1.7 && exec sleep infinity"]
     cap_add: [NET_ADMIN]

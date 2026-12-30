@@ -1,0 +1,14 @@
+# Third file for the lab 5GS, after compose.two-gnb.yaml, for 11a: gnb2 connects
+# to a second AMF. The other network functions serve both AMFs.
+services:
+  amf2:
+    image: psim-lab/open5gs:2.8.0-psim1
+    command: [open5gs-amfd, -c, /etc/lab/two-amf/amf2.yaml]
+    volumes: ["${LAB_CONFIG:-./config}:/etc/lab:ro"]
+    restart: on-failure
+    depends_on:
+      capture: {condition: service_healthy}
+    networks: {core: {ipv4_address: 10.50.0.6}}
+
+  gnb2:
+    depends_on: [amf2]

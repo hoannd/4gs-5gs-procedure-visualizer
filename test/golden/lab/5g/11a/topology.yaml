@@ -1,0 +1,17 @@
+# Topology Map of the 5GS lab. There is no field "trace" yet: the stage S1
+# computes trace_id (SAD-PSIM-001, sections B.5.6 and C.2.3).
+schema_version: 1
+nodes:
+  - {name: gNB, type: gnb, addresses: ["10.50.0.30"]}
+  - {name: gNB 2, type: gnb, addresses: ["10.50.0.31"]}
+  - {name: AMF, type: amf, addresses: ["10.50.0.5"]}
+  - {name: AMF 2, type: amf, addresses: ["10.50.0.6"]}
+  - {name: SMF, type: smf, addresses: ["10.50.0.4"]}
+  - {name: UPF, type: upf, addresses: ["10.50.0.7"]}
+  - {name: NRF, type: nrf, addresses: ["10.50.0.10"]}
+  - {name: AUSF, type: ausf, addresses: ["10.50.0.11"]}
+  - {name: UDM, type: udm, addresses: ["10.50.0.13"]}
+  - {name: PCF, type: pcf, addresses: ["10.50.0.14"]}
+  - {name: NSSF, type: nssf, addresses: ["10.50.0.15"]}
+  - {name: BSF, type: bsf, addresses: ["10.50.0.16"]}
+  - {name: UDR, type: udr, addresses: ["10.50.0.20"]}
