@@ -24,7 +24,7 @@ from psim_core.ports.for_storing_catalog_entries import (
 from psim_core.ports.for_storing_timelines import ForStoringTimelines
 
 # Raise this number when the algorithm gives other results.
-ENGINE_REV: Final = 2
+ENGINE_REV: Final = 3
 
 
 class CorrelateMessagesUseCase:

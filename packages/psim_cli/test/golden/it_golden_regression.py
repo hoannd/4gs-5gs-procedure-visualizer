@@ -9,6 +9,7 @@ from typing import NamedTuple
 
 import pytest
 
+from psim_adapters.input_files import read_link_rules
 from psim_adapters.wireshark.pcapng_reader import read_frames
 from psim_cli.test.golden.golden_evidence import (
     build_evidence,
@@ -30,6 +31,8 @@ from psim_cli.test.golden.golden_run import (
     run_pipeline,
     write_expected,
 )
+from psim_core.correlation.ue_correlation import correlate_messages
+from psim_core.model import MessageRecord
 from psim_core.model.identifiers import compute_trace_id
 
 pytestmark = pytest.mark.integration
@@ -49,6 +52,7 @@ WITHOUT_CONTENT = (
     "lab/5g/4a",
     "lab/5g/5a",
     "long/4g/one-ue",
+    "long/4g/three-ues",
     "long/5g/one-ue",
 )
 # The work package R1-08c gives the SBI messages of these traces their names.
@@ -73,6 +77,18 @@ WITH_CORRELATION = (
     *WITH_CONTENT,
     *(name for name in WITHOUT_CONTENT if "/4g/" in name),
 )
+# The numbers of the 5GS get their rules with the work package R1-10c.
+WITH_REUSE = tuple(name for name in WITH_CORRELATION if "/4g/" in name)
+# These name a subscriber, or are unique for all time (RFC 6733, 8.8).
+UNIQUE_IDS = {
+    "imsi",
+    "subscription_id",
+    "msisdn",
+    "mei",
+    "imeisv",
+    "diameter_session_id",
+}
+FRAMES_OF_A_COPY = 1_000_000
 needs_content = pytest.mark.parametrize("golden", WITH_CONTENT, indirect=True)
 needs_correlation = pytest.mark.parametrize(
     "golden", WITH_CORRELATION, indirect=True
@@ -178,10 +194,12 @@ def test_given_every_message_when_indexed_then_type_and_ends_are_known(
 def test_given_null_algorithm_when_deciphered_then_each_nas_is_open(
     golden: Golden,
 ) -> None:
-    (context,) = golden.run.decode_report.nas
+    contexts = golden.run.decode_report.nas
 
-    assert context.ciphering in {"EEA0", "NEA0"}
-    assert (context.deciphered > 0, context.ciphered) == (True, 0)
+    assert contexts
+    for context in contexts:
+        assert context.ciphering in {"EEA0", "NEA0"}
+        assert (context.deciphered > 0, context.ciphered) == (True, 0)
     assert not [
         key
         for key, record in golden.run.records.items()
@@ -207,7 +225,9 @@ def test_given_null_algorithm_when_deciphered_then_frames_keep_their_shape(
         sum(a != b for a, b in zip(old.data, new.data, strict=True))
         for old, new in zip(merged, derived, strict=True)
     ]
-    assert sum(changed) == golden.run.decode_report.nas[0].deciphered
+    assert sum(changed) == sum(
+        context.deciphered for context in golden.run.decode_report.nas
+    )
 
 
 def test_given_checklist_when_indexed_then_messages_are_those_of_the_person(
@@ -230,7 +250,7 @@ def test_given_checklist_when_indexed_then_messages_are_those_of_the_person(
 
 
 @needs_correlation
-def test_given_checklist_when_correlated_then_messages_belong_to_one_ue(
+def test_given_checklist_when_correlated_then_one_context_for_each_ue(
     golden: Golden,
 ) -> None:
     run = golden.run
@@ -238,15 +258,45 @@ def test_given_checklist_when_correlated_then_messages_belong_to_one_ue(
     owners = {item.message_key: item.ue_id for item in run.timeline}
 
     assert owners.keys() == run.records.keys()
-    procedure = {
-        owners[run.find_message(message).key]
-        for message in run.list_messages()
-        if not message["message"].endswith(DATA_PART)
-    }
-    assert len(procedure) == 1
-    # A lab trace here has one UE, so each identifier leads to it.
+    contexts: dict[str | None, set[str | None]] = {}
+    for procedure in run.list_procedures():
+        # A trace with one UE gives it no name.
+        contexts.setdefault(procedure.get("ue"), set()).update(
+            owners[run.find_message(message).key]
+            for message in procedure["messages"]
+            if not message["message"].endswith(DATA_PART)
+        )
+    assert {len(found) for found in contexts.values()} == {1}
+    in_checklist = {ue_id for found in contexts.values() for ue_id in found}
+    assert len(in_checklist) == len(contexts)
+    # The checklist names each UE of the trace, so each identifier leads to
+    # one of them.
     named = {owners[key] for key, record in run.records.items() if record.ids}
-    assert named == procedure
+    assert named == in_checklist
+
+
+@pytest.mark.parametrize("golden", WITH_REUSE, indirect=True)
+def test_given_numbers_again_for_other_ues_when_correlated_then_apart(
+    golden: Golden,
+) -> None:
+    # The same trace comes a second time, with other subscribers. The network
+    # gives each TEID, GUTI and connection number of the first ones again.
+    first = list(golden.run.records.values())
+    records = [*first, *_give_numbers_again(first)]
+    rules = read_link_rules(GOLDEN.parents[1] / "content")
+
+    result = correlate_messages(records, rules, "cr-111111111111")
+
+    copies: dict[str, set[bool]] = {}
+    for item in result.timeline:
+        if item.ue_id is not None:
+            is_copy = int(item.message_key.split(".")[0]) > FRAMES_OF_A_COPY
+            copies.setdefault(item.ue_id, set()).add(is_copy)
+    assert golden.run.timeline is not None
+    ues = {item.ue_id for item in golden.run.timeline} - {None}
+    assert len(result.contexts) == 2 * len(ues)
+    assert [ue_id for ue_id, found in copies.items() if len(found) > 1] == []
+    assert result.quality.correlation_conflicts == 0
 
 
 @needs_content
@@ -297,3 +347,25 @@ def _map_checklist(run: GoldenRun) -> dict[str, str]:
         if not message["message"].endswith(DATA_PART)
         for record in (run.find_message(message),)
     }
+
+
+def _give_numbers_again(records: list[MessageRecord]) -> list[MessageRecord]:
+    times = [record.ts for record in records]
+    delay = max(times) - min(times) + 5_000_000_000
+    return [
+        record.model_copy(
+            update={
+                "frame": record.frame + FRAMES_OF_A_COPY,
+                "parent_frame": record.parent_frame
+                and record.parent_frame + FRAMES_OF_A_COPY,
+                "ts": record.ts + delay,
+                "ids": tuple(
+                    item.model_copy(update={"value": f"{item.value}-again"})
+                    if item.kind in UNIQUE_IDS
+                    else item
+                    for item in record.ids
+                ),
+            }
+        )
+        for record in records
+    ]

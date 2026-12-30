@@ -2,7 +2,7 @@
 
 from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from psim_core.correlation.identity_graph import IdentityGraph, LinkEvent
 from psim_core.correlation.link_rule_set import Handle, LinkRuleSet
@@ -10,9 +10,12 @@ from psim_core.correlation.message_groups import MessageUnit, list_units
 from psim_core.model import MessageKey, MessageRecord, UEContext
 from psim_core.model.catalog import UEIdentifier
 from psim_core.model.link_rules import LinkRuleKind, LinkStrength
-from psim_core.model.message_record import MessageFlag
+from psim_core.model.message_record import MessageFlag, MessageIdentifier
 from psim_core.model.run_records import CorrelationCounts
 from psim_core.model.timeline import TimelineEntry
+
+# An identifier in one message.
+type _IdentifierKey = tuple[MessageKey, MessageIdentifier]
 
 
 @dataclass(frozen=True, slots=True)
@@ -22,6 +25,14 @@ class Correlation:
     contexts: tuple[UEContext, ...]
     timeline: tuple[TimelineEntry, ...]
     quality: CorrelationCounts
+
+
+@dataclass(slots=True)
+class _History:
+    """What happened to one UE Context, in the form of its fields."""
+
+    merges: list[str] = field(default_factory=list)
+    conflicts: list[str] = field(default_factory=list)
 
 
 def correlate_messages(
@@ -38,10 +49,7 @@ def correlate_messages(
     """
     ordered = sorted(records, key=lambda r: (r.ts, r.frame, r.sub))
     units = list_units(ordered)
-    graph = IdentityGraph()
-    links: dict[MessageKey, LinkRuleKind] = {}
-    for unit in units:
-        links |= _add_unit(graph, unit, rules)
+    graph, links, lifetimes = _build_graph(units, rules)
     owners = {
         record.key: graph.find(unit.key)
         for unit in units
@@ -57,23 +65,24 @@ def correlate_messages(
     ue_ids = {
         root: f"{prefix}-{number}" for number, root in enumerate(members, 1)
     }
-    merges: defaultdict[MessageKey, list[str]] = defaultdict(list)
+    histories: defaultdict[MessageKey, _History] = defaultdict(_History)
     for event in graph.merges:
-        merges[graph.find(event.first)].append(_describe(event, event.second))
+        histories[graph.find(event.first)].merges.append(
+            _describe(event, event.second)
+        )
     conflicts = _list_conflicts(graph)
-    refusals: defaultdict[MessageKey, list[str]] = defaultdict(list)
     for event in conflicts:
         # One message can name two subscribers, so both ends can be one UE.
         ends = {(event.first, event.second), (event.second, event.first)}
         for own, other in ends:
-            refusals[own].append(_describe(event, ue_ids[other]))
+            histories[own].conflicts.append(_describe(event, ue_ids[other]))
     contexts = tuple(
         _build_context(
             ue_ids[root],
             correlation_rev,
             found,
-            merged_from=merges[root],
-            conflicts=refusals[root],
+            histories[root],
+            lifetimes,
         )
         for root, found in members.items()
     )
@@ -97,20 +106,82 @@ def correlate_messages(
     )
 
 
+def _build_graph(
+    units: Sequence[MessageUnit], rules: LinkRuleSet
+) -> tuple[
+    IdentityGraph, dict[MessageKey, LinkRuleKind], dict[_IdentifierKey, int]
+]:
+    """Add all units, and end the values that they end.
+
+    Returns:
+        The graph, how each message came to its UE, and the lifetime of each
+        identifier that does not have its value in the first one.
+    """
+    units_by_key = {unit.key: unit for unit in units}
+    graph = IdentityGraph(rules.replaced_kinds)
+    links: dict[MessageKey, LinkRuleKind] = {}
+    lifetimes: dict[_IdentifierKey, int] = {}
+    for unit in units:
+        handles = _list_handles(unit, rules)
+        links |= _add_unit(graph, unit, handles)
+        for key, handle in handles:
+            number = graph.get_lifetime_number(handle)
+            # Nearly all values have one lifetime, so only the others count.
+            if number:
+                lifetimes[key, handle.identifier] = number
+        request = units_by_key.get(unit.request_key or "")
+        _end_values(graph, unit, request, rules)
+    return graph, links, lifetimes
+
+
+def _end_values(
+    graph: IdentityGraph,
+    unit: MessageUnit,
+    request: MessageUnit | None,
+    rules: LinkRuleSet,
+) -> None:
+    """Obey the rules of kind `expire` and `replace` for one unit."""
+    endings = [
+        ending
+        for record in unit.records
+        for ending in rules.list_endings(record)
+    ]
+    if not endings:
+        return
+    named = [
+        handle
+        for source in (unit, request)
+        if source is not None
+        for _, handle in _list_handles(source, rules)
+    ]
+    for ending in endings:
+        if ending.keeps_newest:
+            graph.keep_newest_value(unit.key, ending)
+        else:
+            graph.end_values(named, ending)
+
+
+def _list_handles(
+    unit: MessageUnit, rules: LinkRuleSet
+) -> list[tuple[MessageKey, Handle]]:
+    return [
+        (record.key, handle)
+        for record in unit.records
+        for handle in rules.list_handles(record)
+    ]
+
+
 def _add_unit(
-    graph: IdentityGraph, unit: MessageUnit, rules: LinkRuleSet
+    graph: IdentityGraph,
+    unit: MessageUnit,
+    handles: Sequence[tuple[MessageKey, Handle]],
 ) -> dict[MessageKey, LinkRuleKind]:
     """Add a unit with its links, the strongest one first.
 
     Returns:
         How each message of the unit came to its UE.
     """
-    graph.add_unit(unit.key)
-    handles = [
-        (record.key, handle)
-        for record in unit.records
-        for handle in rules.list_handles(record)
-    ]
+    graph.add_unit(unit.key, unit.records[0].ts)
     found: dict[MessageKey, LinkRuleKind] = {}
 
     def add(items: Sequence[tuple[MessageKey, Handle]]) -> None:
@@ -126,7 +197,11 @@ def _add_unit(
             LinkRuleKind.REQUEST_RESPONSE.value,
             unit.key,
         )
-    add([item for item in handles if not item[1].is_permanent])
+    others = [item for item in handles if not item[1].is_permanent]
+    # A number that this message gives can be the old number of another UE.
+    # So all other links tell the UE first.
+    add([item for item in others if not item[1].is_assigned])
+    add([item for item in others if item[1].is_assigned])
     default = (
         LinkRuleKind.SAME_MESSAGE if handles else LinkRuleKind.REQUEST_RESPONSE
     )
@@ -175,14 +250,14 @@ def _build_context(
     ue_id: str,
     correlation_rev: str,
     members: Sequence[MessageRecord],
-    *,
-    merged_from: Sequence[str],
-    conflicts: Sequence[str],
+    history: _History,
+    lifetimes: Mapping[_IdentifierKey, int],
 ) -> UEContext:
-    identifiers: dict[tuple[str, str, str | None], UEIdentifier] = {}
+    identifiers: dict[tuple[str, str, str | None, int], UEIdentifier] = {}
     for record in members:
         for item in record.ids:
-            key = (item.kind, item.value, item.scope)
+            number = lifetimes.get((record.key, item), 0)
+            key = (item.kind, item.value, item.scope, number)
             known = identifiers.get(key)
             identifiers[key] = (
                 known.model_copy(update={"valid_to": record.ts})
@@ -204,6 +279,6 @@ def _build_context(
         first_ts=members[0].ts,
         last_ts=members[-1].ts,
         interfaces=dict(sorted(interfaces.items())),
-        merged_from=tuple(merged_from),
-        conflicts=tuple(conflicts),
+        merged_from=tuple(history.merges),
+        conflicts=tuple(history.conflicts),
     )

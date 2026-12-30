@@ -1,0 +1,253 @@
+{
+ "schema_version": 1,
+ "key": "557.1",
+ "parent": "557.0",
+ "frame": {
+  "number": 557,
+  "ts": 1798540538890717758,
+  "len": 122,
+  "cap_len": 122,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "nas-eps",
+  "msg_type": "nas-eps.AttachComplete",
+  "msg_name": "Attach Complete",
+  "interface": "NAS",
+  "src_node": "ue",
+  "dst_node": "MME",
+  "src": "10.40.0.20:55660",
+  "dst": "10.40.0.12:36412"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 122,
+   "bytes": "qr2igfU5dv2P+gguCABFAgBsACRAAECEJXkKKAAUCigADNlsjjwPd1F9AAAAAAADAEtdFaVEAAEABwAAABIADUA3AAAFAAAAAgACAAgAAgABABoADg0XWFzdvAMHQwADUgDCAGRACAAA8RAAGbAQAENABgAA8RAABwA="
+  },
+  {
+   "id": 1,
+   "name": "Bitstring tvb (4 bytes)",
+   "length": 4,
+   "bytes": "ABmwEA=="
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 86,
+  "length": 13
+ },
+ "carrier": [
+  {
+   "label": "Packet comments",
+   "field": "pkt_comment",
+   "kind": "proto",
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Frame 557: Packet, 122 bytes on wire (976 bits), 122 bytes captured (976 bits) on interface br-lab4g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 122,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: 76:fd:8f:fa:08:2e (76:fd:8f:fa:08:2e), Dst: aa:bd:a2:81:f5:39 (aa:bd:a2:81:f5:39)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.40.0.20, Dst: 10.40.0.12",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Stream Control Transmission Protocol, Src Port: 55660 (55660), Dst Port: 36412 (36412)",
+   "field": "sctp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 28,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "Non-Access-Stratum (NAS)PDU",
+   "field": "nas-eps",
+   "kind": "proto",
+   "source": 0,
+   "offset": 86,
+   "length": 13,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "0001 .... = Security header type: Integrity protected (1)",
+     "field": "nas-eps.security_header_type",
+     "kind": "field",
+     "source": 0,
+     "offset": 86,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": ".... 0111 = Protocol discriminator: EPS mobility management messages (0x7)",
+     "field": "gsm_a.L3_protocol_discriminator",
+     "kind": "field",
+     "source": 0,
+     "offset": 86,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Message authentication code: 0x585cddbc",
+     "field": "nas-eps.msg_auth_code",
+     "kind": "field",
+     "source": 0,
+     "offset": 87,
+     "length": 4,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Sequence number: 3",
+     "field": "nas-eps.seq_no",
+     "kind": "field",
+     "source": 0,
+     "offset": 91,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "0000 .... = Security header type: Plain NAS message, not security protected (0)",
+     "field": "nas-eps.security_header_type",
+     "kind": "field",
+     "source": 0,
+     "offset": 92,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": ".... 0111 = Protocol discriminator: EPS mobility management messages (0x7)",
+     "field": "gsm_a.L3_protocol_discriminator",
+     "kind": "field",
+     "source": 0,
+     "offset": 92,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "NAS EPS Mobility Management Message Type: Attach complete (0x43)",
+     "field": "nas-eps.nas_msg_emm_type",
+     "kind": "field",
+     "source": 0,
+     "offset": 93,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "ESM message container",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 94,
+     "length": 5,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Length: 3",
+       "field": "gsm_a.len",
+       "kind": "field",
+       "source": 0,
+       "offset": 94,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "ESM message container contents: 5200c2",
+       "field": "nas-eps.emm.esm_msg_cont",
+       "kind": "field",
+       "source": 0,
+       "offset": 96,
+       "length": 3,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "0101 .... = EPS bearer identity: EPS bearer identity value 5 (5)",
+         "field": "nas-eps.bearer_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 96,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0010 = Protocol discriminator: EPS session management messages (0x2)",
+         "field": "gsm_a.L3_protocol_discriminator",
+         "kind": "field",
+         "source": 0,
+         "offset": 96,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Procedure transaction identity: 0",
+         "field": "nas-eps.esm.proc_trans_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 97,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "NAS EPS session management messages: Activate default EPS bearer context accept (0xc2)",
+         "field": "nas-eps.nas_msg_esm_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 98,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -76,3 +76,73 @@
   right: {adapter: pfcp, id: fteid}
   match: [value, address]
   strength: strong
+
+# The life of a number (SAD-PSIM-001, C.6.4). A rule of kind `assign` names
+# the messages with which a node gives a number to a UE. If another UE had the
+# number, that UE loses it, even if the trace does not have the message that
+# ended it. A rule of kind `expire` ends the values that its message, or the
+# request of that message, names. The time in `after` is for messages that the
+# trace has in the wrong order.
+
+# After S1 Release, the UE comes back with two new numbers. The TEID of the
+# S-GW lives as long as the bearer, so this rule does not name `s1u_teid`.
+- rule: s1-connection-released
+  kind: expire
+  on: s1ap.UEContextReleaseComplete
+  expire: [mme_ue_s1ap_id, enb_ue_s1ap_id]
+  after: 1s
+- rule: s1-connection-given-by-enb
+  kind: assign
+  on: [s1ap.InitialUEMessage, s1ap.HandoverRequestAcknowledge, s1ap.PathSwitchRequest]
+  id: enb_ue_s1ap_id
+# The first downlink message has the number of the MME for the first time. In
+# the messages after it, the number belongs to the same UE, so the rule has no
+# effect. The target eNB of a handover gets a number of the MME too. The TEID
+# of the S-GW tells the UE of that message.
+- rule: s1-connection-given-by-mme
+  kind: assign
+  on: [s1ap.DownlinkNASTransport, s1ap.InitialContextSetupRequest, s1ap.HandoverRequest]
+  id: mme_ue_s1ap_id
+- rule: s1u-teid-given-by-enb
+  kind: assign
+  on: [s1ap.InitialContextSetupResponse, s1ap.ERABSetupResponse, s1ap.HandoverRequestAcknowledge, s1ap.PathSwitchRequest]
+  id: s1u_teid
+
+# The UE has the new GUTI when it says so. Until then, both are valid.
+- rule: guti-given
+  kind: assign
+  on: [nas-eps.AttachAccept, nas-eps.TrackingAreaUpdateAccept, nas-eps.GUTIReallocationCommand]
+  id: m_tmsi
+- rule: guti-replaced
+  kind: replace
+  on: [nas-eps.AttachComplete, nas-eps.TrackingAreaUpdateComplete]
+  id: m_tmsi
+
+# Sessions. S11 has one pair of TEIDs for all PDN connections of the UE, so
+# the end of one session does not end them. On S5/S8, each session has a pair.
+- rule: gtp-teid-given-in-request
+  kind: assign
+  on: [gtpv2.CreateSessionRequest, gtpv2.ModifyBearerRequest]
+  id: fteid
+  roles: [s11_mme, s5c_sgw, s5u_sgw]
+- rule: gtp-teid-given-in-response
+  kind: assign
+  on: gtpv2.CreateSessionResponse
+  id: fteid
+  roles: [s11_sgw, s1u_sgw, s5c_pgw, s5u_pgw]
+- rule: gtp-teid-of-dedicated-bearer
+  kind: assign
+  on: [gtpv2.CreateBearerRequest, gtpv2.CreateBearerResponse]
+  id: fteid
+  roles: [s1u_sgw, s5u_sgw, s5u_pgw]
+- rule: s10-teid-given
+  kind: assign
+  on: [gtpv2.ContextRequest, gtpv2.ContextResponse, gtpv2.ForwardRelocationRequest, gtpv2.ForwardRelocationResponse]
+  id: fteid
+  roles: [s10_mme]
+- rule: s5-session-deleted
+  kind: expire
+  on: gtpv2.DeleteSessionResponse
+  expire: [teid]
+  roles: [s5c_sgw, s5c_pgw]
+  after: 1s
