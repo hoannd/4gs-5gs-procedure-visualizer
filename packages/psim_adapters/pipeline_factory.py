@@ -3,6 +3,7 @@
 import os
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
+from functools import cache
 from pathlib import Path
 
 from sqlalchemy import make_url
@@ -35,6 +36,7 @@ from psim_adapters.postgres.postgres_catalog_entries_adapter import (
 )
 from psim_adapters.system_time_adapter import SystemTimeAdapter
 from psim_adapters.wireshark.decoding_setup import DecodingSetup
+from psim_adapters.wireshark.part_decoding import DecodingProcesses
 from psim_adapters.wireshark.pcapng_derived_traces_adapter import (
     PcapngDerivedTracesAdapter,
 )
@@ -103,6 +105,26 @@ def get_variable(name: str) -> str:
     if not value:
         raise InputDataError(f"set the environment variable {name}")
     return value
+
+
+def read_concurrency() -> int:
+    """Return the number of parallel jobs and processes (table G2-3).
+
+    Raises:
+        InputDataError: The variable is not a number above 0.
+    """
+    text = os.environ.get("PSIM_WORKER_CONCURRENCY")
+    if not text:
+        return max(1, (os.cpu_count() or 1) - 2)
+    if not (text.isascii() and text.isdigit() and int(text) > 0):
+        raise InputDataError("PSIM_WORKER_CONCURRENCY is not a number above 0")
+    return int(text)
+
+
+@cache
+def _share_processes(count: int) -> DecodingProcesses:
+    # The jobs of one worker share the limit.
+    return DecodingProcesses(count)
 
 
 def read_database_url() -> str:
@@ -269,7 +291,10 @@ def open_index_use_case(
         artifacts = FilesystemArtifactsAdapter(data_dir)
         yield RunIndexPassUseCase(
             decoder=TsharkMessageRecordsAdapter(
-                setup, FilesystemTracesAdapter(data_dir / "vault"), artifacts
+                setup,
+                FilesystemTracesAdapter(data_dir / "vault"),
+                artifacts,
+                _share_processes(read_concurrency()),
             ),
             index=DuckDBMessagesAdapter(artifacts),
             entries=PostgresCatalogEntriesAdapter(engine),

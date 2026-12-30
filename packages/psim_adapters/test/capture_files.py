@@ -13,6 +13,10 @@ NGAP_PORT = 38412
 _IPV6_FRAGMENT = 44
 IP_IN_IP = 4
 ICMP = 1
+# Flags of a DATA chunk: it has the start of the message, the end, or both.
+_FIRST = 2
+_LAST = 1
+_WHOLE = 3
 
 
 def build_pcap(
@@ -110,6 +114,23 @@ def build_block(order: str, kind: int, body: bytes) -> bytes:
     )
 
 
+def build_pcapng(packets: Sequence[bytes], *, secrets: bytes = b"") -> bytes:
+    """Build a PCAPNG file with one packet each second."""
+    head = struct.pack("<IHHq", 0x1A2B3C4D, 1, 0, -1)
+    blocks = [
+        build_block("<", 0x0A0D0D0A, head),
+        build_block("<", 1, struct.pack("<HHI", RAW_IP, 0, 0)),
+    ]
+    if secrets:
+        blocks.append(build_block("<", 10, secrets))
+    for second, packet in enumerate(packets, start=1):
+        units = divmod(second * 10**6, 1 << 32)
+        size = len(packet)
+        body = struct.pack("<IIIII", 0, *units, size, size) + packet
+        blocks.append(build_block("<", 6, body))
+    return b"".join(blocks)
+
+
 def split_ipv4(packet: bytes, size: int) -> list[bytes]:
     """Split a packet of `build_ipv4` into IP fragments."""
     head, data = packet[:20], packet[20:]
@@ -148,11 +169,27 @@ def split_ipv6(packet: bytes, size: int, identification: int) -> list[bytes]:
 def build_ngap_frame(messages: Sequence[bytes], *, tsn: int = 1) -> bytes:
     """Build an IPv4 packet with one SCTP DATA chunk for each message."""
     chunks = b"".join(
-        struct.pack(">BBHIHHI", 0, 3, 16 + len(item), tsn + number, 1, 0, 60)
-        + item
-        + bytes(-len(item) % 4)
+        _build_data_chunk(item, tsn + number, _WHOLE)
         for number, item in enumerate(messages)
     )
+    return _build_sctp(chunks)
+
+
+def build_ngap_fragments(message: bytes, *, tsn: int = 1) -> list[bytes]:
+    """Build two IPv4 packets with one half of a message in each."""
+    half = len(message) // 2
+    return [
+        _build_sctp(_build_data_chunk(message[:half], tsn, _FIRST)),
+        _build_sctp(_build_data_chunk(message[half:], tsn + 1, _LAST)),
+    ]
+
+
+def _build_data_chunk(data: bytes, tsn: int, flags: int) -> bytes:
+    head = struct.pack(">BBHIHHI", 0, flags, 16 + len(data), tsn, 1, 0, 60)
+    return head + data + bytes(-len(data) % 4)
+
+
+def _build_sctp(chunks: bytes) -> bytes:
     head = struct.pack(">HHII", NGAP_PORT, NGAP_PORT, 1, 0)
     return build_ipv4("192.0.2.1", "192.0.2.2", head + chunks, SCTP)
 

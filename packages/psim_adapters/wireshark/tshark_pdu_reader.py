@@ -2,12 +2,17 @@
 
 import marshal
 from collections.abc import Iterator, Mapping
+from dataclasses import dataclass, field
 from pathlib import Path
 from tempfile import TemporaryFile
 from typing import IO, Final
 
 from psim_adapters.wireshark.listed_frames import NUMBER_FIELD
 from psim_adapters.wireshark.pdml_reader import read_trees
+from psim_adapters.wireshark.pdu_carriers import (
+    CONNECTION_FIELD,
+    PORT_FIELDS,
+)
 from psim_adapters.wireshark.programs import PROFILE_NAME
 from psim_adapters.wireshark.simple_frames import (
     has_layer,
@@ -22,9 +27,25 @@ from psim_core.model.errors import ToolError
 from psim_core.model.frame_lists import FrameLists
 
 _TRANSPORTS: Final = ("sctp", "tcp", "udp")
+_OPTIONS: Final = ("-C", PROFILE_NAME)
 
 # Bytes for the length of a row in the temporary file.
 _SIZE_LENGTH: Final = 4
+
+
+@dataclass(slots=True)
+class RowSummary:
+    """What the first pass tells about the frames."""
+
+    frame_count: int = 0
+    # The frames that need their tree.
+    unclear: set[int] = field(default_factory=set)
+    # The second pass does not dissect these transports.
+    unused: list[str] = field(default_factory=lambda: list(_TRANSPORTS))
+    # The first frame of each TCP connection, by the number of tshark.
+    connections: dict[str, int] = field(default_factory=dict)
+    # Whether a frame has a transport inside another one.
+    has_tunnel: bool = False
 
 
 class TsharkPDUReader:
@@ -47,52 +68,82 @@ class TsharkPDUReader:
         Raises:
             ToolError: tshark failed, or it does not know a field.
         """
-        fields = list_fields(self._rules, request, self._frame_lists)
-        options = ("-C", PROFILE_NAME)
-        unclear: set[int] = set()
-        # The second pass does not dissect the other transports.
-        unused = list(_TRANSPORTS)
         # The rows wait in a file, because the second pass can only start
         # when the first one has found all frames for it.
         with TemporaryFile() as rows:
-            for row in read_field_rows(
-                trace, fields, options, profile=self._profile
-            ):
-                pdus = self._read_simple(row, request)
-                if pdus == ():
-                    continue
-                if pdus is None:
-                    unclear.add(int(row[NUMBER_FIELD][0]))
-                    unused = [n for n in unused if not has_layer(row, n)]
-                _write_row(rows, row)
+            summary = self.write_rows(trace, request, rows)
             rows.seek(0)
-            trees = (
-                read_trees(
-                    trace,
-                    unclear,
-                    self._profile,
-                    [
-                        *options,
-                        *(f"--disable-protocol={name}" for name in unused),
-                    ],
-                )
-                if unclear
-                else iter(())
+            yield from self.read_pdus(trace, request, rows, summary)
+
+    def write_rows(
+        self, trace: Path, request: FieldRequest, target: IO[bytes]
+    ) -> RowSummary:
+        """Run the first pass, and keep the rows of the frames with a PDU.
+
+        Raises:
+            ToolError: tshark failed, or it does not know a field.
+        """
+        fields = list_fields(self._rules, request, self._frame_lists)
+        summary = RowSummary()
+        for row in read_field_rows(
+            trace, fields, _OPTIONS, profile=self._profile
+        ):
+            summary.frame_count += 1
+            number = int(row[NUMBER_FIELD][0])
+            if CONNECTION_FIELD in row:
+                for connection in row[CONNECTION_FIELD]:
+                    summary.connections.setdefault(connection, number)
+            summary.has_tunnel |= sum(name in row for name in PORT_FIELDS) > 1
+            pdus = self._read_simple(row, request)
+            if pdus == ():
+                continue
+            if pdus is None:
+                summary.unclear.add(number)
+                summary.unused = [
+                    name for name in summary.unused if not has_layer(row, name)
+                ]
+            _write_row(target, row)
+        return summary
+
+    def read_pdus(
+        self,
+        trace: Path,
+        request: FieldRequest,
+        rows: IO[bytes],
+        summary: RowSummary,
+    ) -> Iterator[RawPDU]:
+        """Return the PDUs of the rows, with the second pass if necessary.
+
+        Raises:
+            ToolError: tshark failed.
+        """
+        trees = (
+            read_trees(
+                trace,
+                summary.unclear,
+                self._profile,
+                [
+                    *_OPTIONS,
+                    *(f"--disable-protocol={name}" for name in summary.unused),
+                ],
             )
-            for row in _read_rows(rows):
-                pdus = self._read_simple(row, request)
-                if pdus is None:
-                    number, layers = next(trees, (0, ()))
-                    if row[NUMBER_FIELD] != (str(number),):
-                        raise ToolError("tshark lost a frame")
-                    pdus = tuple(
-                        build_raw_pdu(number, pdu, request)
-                        for pdu in split_frame(layers, self._rules)
-                    )
-                yield from pdus
-            # Read to the end, so that a late failure of tshark is seen.
-            for _ in trees:
-                pass
+            if summary.unclear
+            else iter(())
+        )
+        for row in _read_rows(rows):
+            pdus = self._read_simple(row, request)
+            if pdus is None:
+                number, layers = next(trees, (0, ()))
+                if row[NUMBER_FIELD] != (str(number),):
+                    raise ToolError("tshark lost a frame")
+                pdus = tuple(
+                    build_raw_pdu(number, pdu, request)
+                    for pdu in split_frame(layers, self._rules)
+                )
+            yield from pdus
+        # Read to the end, so that a late failure of tshark is seen.
+        for _ in trees:
+            pass
 
     def _read_simple(
         self, row: FieldRow, request: FieldRequest

@@ -2,7 +2,6 @@
 
 import argparse
 import logging
-import os
 import sys
 from functools import partial
 from pathlib import Path
@@ -19,6 +18,7 @@ from psim_adapters.pipeline_factory import (
     open_detail_use_case,
     open_index_use_case,
     open_ingest_use_case,
+    read_concurrency,
     read_database_url,
     read_decoding_setup,
 )
@@ -35,7 +35,7 @@ from psim_core.intake.usecases.record_uploader_use_case import (
     RecordUploaderUseCase,
 )
 from psim_core.model.artifact_paths import UPLOADS_DIRECTORY
-from psim_core.model.errors import InputDataError, PsimError
+from psim_core.model.errors import PsimError
 from psim_core.model.node_type_rules import (
     NODE_TYPE_RULES_FILE,
     NodeTypeRules,
@@ -57,7 +57,7 @@ def _run_worker() -> None:
     )
     # Without this check, a wrong field name gives an empty Message Index.
     read_decoding_setup(content_dir).check()
-    concurrency = _read_concurrency()
+    concurrency = read_concurrency()
     url = read_database_url()
     engine = build_engine(url)
     try:
@@ -91,16 +91,6 @@ def _run_worker() -> None:
             app.run_worker(concurrency=concurrency)
     finally:
         engine.dispose()
-
-
-def _read_concurrency() -> int:
-    """Return the number of parallel jobs (table G2-3)."""
-    text = os.environ.get("PSIM_WORKER_CONCURRENCY")
-    if not text:
-        return max(1, (os.cpu_count() or 1) - 2)
-    if not (text.isascii() and text.isdigit() and int(text) > 0):
-        raise InputDataError("PSIM_WORKER_CONCURRENCY is not a number above 0")
-    return int(text)
 
 
 def _check_worker() -> int:
