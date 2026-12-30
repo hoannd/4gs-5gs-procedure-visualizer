@@ -1,0 +1,22 @@
+# Additions to the generated entry of the same name (SAD-PSIM-001, D.5.6). It has
+# no text of the spec.
+schema_version: 1
+spec_key: ngap.UEContextReleaseCommand
+ies:
+  - ie: UE-NGAP-IDs
+    name: UE NGAP IDs
+  - ie: UE-NGAP-IDs/uE-NGAP-ID-pair
+    name: UE NGAP ID pair
+  - ie: UE-NGAP-IDs/uE-NGAP-ID-pair/aMF-UE-NGAP-ID
+    field_hints: [ngap.AMF_UE_NGAP_ID]
+  - ie: UE-NGAP-IDs/uE-NGAP-ID-pair/rAN-UE-NGAP-ID
+    field_hints: [ngap.RAN_UE_NGAP_ID]
+  - ie: UE-NGAP-IDs/aMF-UE-NGAP-ID
+    field_hints: [ngap.AMF_UE_NGAP_ID]
+  - ie: Cause
+    field_hints:
+      - ngap.radioNetwork
+      - ngap.transport
+      - ngap.nas
+      - ngap.protocol
+      - ngap.misc

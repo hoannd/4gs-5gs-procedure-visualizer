@@ -15,6 +15,10 @@ from psim_core.authoring.content_set import (
     list_steps,
 )
 from psim_core.authoring.source_document import Location
+from psim_core.authoring.spec_overrides import (
+    apply_override,
+    compute_entry_hash,
+)
 from psim_core.authoring.story_rules import list_story_state_issues
 from psim_core.model.content_files import (
     InterfaceRules,
@@ -37,7 +41,8 @@ from psim_core.model.signature import (
     CompositeSignature,
     SimpleSignature,
 )
-from psim_core.model.spec_entry import SpecEntry, SpecIE
+from psim_core.model.spec_entry import SpecEntry
+from psim_core.model.spec_override import SpecOverride
 from psim_core.model.spec_sources import SpecSources
 
 
@@ -47,6 +52,7 @@ def list_meaning_issues(content: ContentSet) -> Iterator[ContentIssue]:
     yield from _check_verifications(content)
     yield from _check_entry_versions(content)
     yield from _check_written_entries(content)
+    yield from _check_overrides(content)
     yield from _check_message_entries(content)
     yield from list_story_state_issues(content)
     for file in content.list_files(ScenarioVariant):
@@ -327,39 +333,38 @@ def _check_entry_versions(content: ContentSet) -> Iterator[ContentIssue]:
 
 
 def _check_written_entries(content: ContentSet) -> Iterator[ContentIssue]:
-    """Compare each entry that a person wrote with the generated one (D.5.6)."""
+    """Refuse a second entry for a message that has a generated one."""
     written, generated = content.split_spec_entries()
-    entries = {file.model.spec_key: file.model for file in generated}
+    keys = {file.model.spec_key for file in generated}
     for file in written:
-        entry = entries.get(file.model.spec_key)
-        if entry is not None:
-            ies = entry.ies
-            if entry.source.kind == "openapi":
-                ies = _copy_conditions(file.model.ies, ies)
-            yield from _compare_ies(file, ("ies",), file.model.ies, ies)
+        key = file.model.spec_key
+        if key in keys:
+            message = f"{key} has a generated entry, so write an override"
+            yield file.report(ContentRule.MEANING_SPEC, ("spec_key",), message)
 
 
-def _copy_conditions(
-    written: Sequence[SpecIE], generated: Sequence[SpecIE]
-) -> tuple[SpecIE, ...]:
-    """Return the generated IEs with C where the person found a condition.
-
-    An OpenAPI file only says if a property is mandatory. The condition of an
-    optional property is in the text of the spec.
-    """
-    known = {ie.id: ie for ie in written}
-    result = []
-    for ie in generated:
-        other = known.get(ie.id)
-        if other is None:
-            result.append(ie)
+def _check_overrides(content: ContentSet) -> Iterator[ContentIssue]:
+    """Compare each override with its generated entry (D.5.6)."""
+    rule = ContentRule.MEANING_SPEC
+    _, generated = content.split_spec_entries()
+    entries = {file.model.spec_key: file.model for file in generated}
+    for file in content.list_files(SpecOverride):
+        key = file.model.spec_key
+        if key not in entries:
+            message = f"no generator makes {key}"
+            yield file.report(rule, ("spec_key",), message)
             continue
-        children = _copy_conditions(other.children, ie.children)
-        is_condition = (other.presence, ie.presence) == ("C", "O")
-        presence = "C" if is_condition else ie.presence
-        changes = {"children": children, "presence": presence}
-        result.append(ie.model_copy(update=changes))
-    return tuple(result)
+        entry, faults = apply_override(entries[key], file.model)
+        for fault in faults:
+            yield file.report(rule, fault.location, fault.message)
+        if file.model.review is not None and not entry.generated.reviewed:
+            message = (
+                f"{key} is not the entry of this review, compare it with the "
+                f"spec again: its hash is {compute_entry_hash(entry)}"
+            )
+            yield file.report(
+                rule, ("review", "entry_hash"), message, Severity.WARNING
+            )
 
 
 def _check_message_entries(content: ContentSet) -> Iterator[ContentIssue]:
@@ -395,48 +400,3 @@ def _iterate_message_types(
         yield ("message", "types", key), item.type
     for index, rule in enumerate(adapter.message.rules):
         yield ("message", "rules", index), rule.set.type
-
-
-def _compare_ies(
-    file: ContentFile[SpecEntry],
-    location: Location,
-    written: Sequence[SpecIE],
-    generated: Sequence[SpecIE],
-) -> Iterator[ContentIssue]:
-    """Return the IEs that differ in presence, type or attributes.
-
-    The generated entry can have more IEs, because a person stops earlier.
-    """
-    known = {ie.id: ie for ie in generated}
-    for index, ie in enumerate(written):
-        place = (*location, index)
-        other = known.get(ie.id)
-        if other is None:
-            message = f"the generated entry has no IE {ie.id} here"
-            yield file.report(ContentRule.MEANING_SPEC, place, message)
-            continue
-        for name, value, expected in (
-            ("presence", ie.presence, other.presence),
-            ("type", ie.type, other.type),
-            ("attrs", *_list_shared_attributes(ie, other)),
-        ):
-            if value != expected:
-                message = (
-                    f"{name} of {ie.id} is {value} here "
-                    f"and {expected} in the generated entry"
-                )
-                yield file.report(
-                    ContentRule.MEANING_SPEC, (*place, name), message
-                )
-        yield from _compare_ies(
-            file, (*place, "children"), ie.children, other.children
-        )
-
-
-def _list_shared_attributes(
-    written: SpecIE, generated: SpecIE
-) -> tuple[dict[str, object], dict[str, object]]:
-    """Return the attributes that the person wrote, with both values."""
-    left = {} if written.attrs is None else written.attrs.model_dump()
-    right = {} if generated.attrs is None else generated.attrs.model_dump()
-    return left, {name: right.get(name) for name in left}

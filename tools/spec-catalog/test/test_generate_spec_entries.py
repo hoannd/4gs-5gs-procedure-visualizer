@@ -1,4 +1,7 @@
 import json
+import re
+from collections.abc import Iterator
+from itertools import takewhile
 from pathlib import Path
 
 import pytest
@@ -13,8 +16,16 @@ from psim_adapters.filesystem.filesystem_content_sources_adapter import (
 from psim_core.authoring.content_set import load_content
 from psim_core.model.spec_entry import SpecEntry
 from psim_core.model.spec_generation import DifferenceKind, SpecDifference
+from psim_core.test.sad_contract import SAD
 
 CONTENT = Path(__file__).resolve().parents[3] / "content"
+_CODED_NAME = re.compile(r"`([a-z0-9-]+\.[A-Za-z0-9.]+)`")
+_OPERATION = re.compile(
+    r"\b(?P<service>N[a-z0-9]+_[A-Za-z0-9]+_)?(?P<name>[A-Z][A-Za-z0-9]+)\b"
+)
+# RFC 6733 defines these messages, and the store has only 3GPP files. No
+# scenario uses them (ADR-PSIM-029, T-3).
+_NO_SPEC = "diameter.base."
 
 
 def _entry(**changes: object) -> SpecEntry:
@@ -134,3 +145,45 @@ def test_given_real_content_when_read_then_adapter_messages_have_entries() -> (
     assert issues == []
     assert types
     assert types - entries.keys() == set(), json.dumps(sorted(entries))
+
+
+def _read_first_cells(table: str) -> list[str]:
+    """Return the first cell of each row of a table in annex Z.3."""
+    (path,) = SAD.glob("Z03_*.md")
+    text = path.read_text(encoding="utf-8").partition(f"**{table} ")[2]
+    rows = takewhile(lambda line: line[:1] == "|", text.splitlines()[2:])
+    return [row.split("|")[1] for row in rows][2:]
+
+
+def _list_operations(cell: str) -> Iterator[str]:
+    """Return the full names. A row writes the service only once."""
+    service = ""
+    for match in _OPERATION.finditer(cell):
+        service = match["service"] or service
+        yield f"sbi.{service}{match['name']}"
+
+
+def test_given_registers_of_sad_when_read_then_messages_have_entries() -> None:
+    """Tables Z3-3, Z3-5 and Z3-6 name the messages of all variants."""
+    content, _ = load_content(FilesystemContentSourcesAdapter(CONTENT))
+    entries = content.map_spec_entries()
+    # A detach has one entry for each side that starts it.
+    known = entries.keys() | {key.rpartition(".")[0] for key in entries}
+    coded = {
+        name
+        for table in ("Bảng Z3-3", "Bảng Z3-5")
+        for cell in _read_first_cells(table)
+        for name in _CODED_NAME.findall(cell)
+    }
+    operations = {
+        name
+        for cell in _read_first_cells("Bảng Z3-6")
+        for name in _list_operations(cell)
+    }
+
+    assert len(coded) > 200
+    assert {
+        name for name in coded - known if not name.startswith(_NO_SPEC)
+    } == (set())
+    assert len(operations) > 15
+    assert operations - known == set()

@@ -1,0 +1,17 @@
+# Written by hand from the clause below (SAD-PSIM-001, D.5.6), because no
+# generator reads this document. It has names, codes and presence only, and no
+# text of the spec.
+# The table of the message gives clause 8.7 for the last but one IE. The
+# document defines this IE in clause 8.8.
+schema_version: 1
+spec_key: gtp.ErrorIndication
+protocol: gtp
+name: Error Indication
+release: Rel-19
+source: {doc: TS 29.281, version: 19.2.0, clause: 7.3.1, kind: manual, file: docs/29281-j20.docx}
+ies:
+  - {id: Tunnel-Endpoint-Identifier-Data-I, name: Tunnel Endpoint Identifier Data I, presence: M, type: Tunnel Endpoint Identifier Data I, ref: "8.3", attrs: {ie_type: 16}}
+  - {id: GTP-U-Peer-Address, name: GTP-U Peer Address, presence: M, type: GSN Address, ref: "8.4", attrs: {ie_type: 133}}
+  - {id: Recovery-Time-Stamp, name: Recovery Time Stamp, presence: O, type: Recovery Time Stamp, ref: "8.8", attrs: {ie_type: 231}}
+  - {id: Private-Extension, name: Private Extension, presence: O, type: Private Extension, ref: "8.6", attrs: {ie_type: 255}}
+generated: {tool_rev: manual, at: "2026-12-30T00:00:00Z", reviewed: false}

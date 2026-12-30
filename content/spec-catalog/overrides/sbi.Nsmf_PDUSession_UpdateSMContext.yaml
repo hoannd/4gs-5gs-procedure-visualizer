@@ -1,0 +1,72 @@
+# Additions to the generated entry of the same name (SAD-PSIM-001, D.5.6). It has
+# no text of the spec.
+schema_version: 1
+spec_key: sbi.Nsmf_PDUSession_UpdateSMContext
+exceptions:
+  - reason: The OpenAPI file says only whether a property is mandatory. The
+      table of the document has the condition.
+    presence: C
+    condition: Table 6.1.6.2.4-1
+    ies:
+      - pei
+      - servingNfId
+      - smContextStatusUri
+      - guami
+      - servingNetwork
+      - backupAmfInfo
+      - anType
+      - additionalAnType
+      - anTypeToReactivate
+      - ratType
+      - presenceInLadn
+      - ueLocation
+      - ueTimeZone
+      - upCnxState
+      - hoState
+      - toBeSwitched
+      - failedToBeSwitched
+      - n1SmMsg
+      - n2SmInfo
+      - n2SmInfoType
+      - targetId
+      - targetServingNfId
+      - dataForwarding
+      - n9ForwardingTunnel
+      - n9DlForwardingTnlList
+      - n9UlForwardingTnlList
+      - n9DlForwardingTunnel
+      - epsBearerSetup
+      - revokeEbiList
+      - release
+      - ngApCause
+      - 5gMmCauseValue
+      - sNssai
+      - traceData
+      - anTypeCanBeChanged
+      - n2SmInfoExt1
+      - n2SmInfoTypeExt1
+      - maReleaseInd
+      - maNwUpgradeInd
+      - maRequestInd
+      - exemptionInd
+      - supportedFeatures
+      - moExpDataCounter
+      - extendedNasSmTimerInd
+      - forwardingFTeid
+      - forwardingBearerContexts
+      - ddnFailureSubs
+      - secondaryRatUsageDataReportContainer
+      - pcfUeCallbackInfo
+      - geoSatelliteId
+      - servingSatelliteId
+      - altSnssai
+      - altHplmnSnssai
+      - nsReplTerminInd
+      - sliceAreaRestrictInd
+      - qosMonitoringPdSupported
+      - qosMonitoringCongestionSupported
+      - availBitRateMonSupported
+      - ueLevelMeasConfig
+      - udmGroupId
+      - amfResynchedInd
+      - localOffloadingMgtAllowedInd

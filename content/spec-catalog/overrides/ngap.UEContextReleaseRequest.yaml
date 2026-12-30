@@ -1,0 +1,23 @@
+# Additions to the generated entry of the same name (SAD-PSIM-001, D.5.6). It has
+# no text of the spec.
+schema_version: 1
+spec_key: ngap.UEContextReleaseRequest
+ies:
+  - ie: AMF-UE-NGAP-ID
+    field_hints: [ngap.AMF_UE_NGAP_ID]
+  - ie: RAN-UE-NGAP-ID
+    field_hints: [ngap.RAN_UE_NGAP_ID]
+  - ie: PDUSessionResourceListCxtRelReq
+    name: PDU Session Resource List
+  - ie: PDUSessionResourceListCxtRelReq/PDUSessionResourceItemCxtRelReq
+    name: PDU Session Resource Item
+  - ie:
+      PDUSessionResourceListCxtRelReq/PDUSessionResourceItemCxtRelReq/pDUSessionID
+    field_hints: [ngap.pDUSessionID]
+  - ie: Cause
+    field_hints:
+      - ngap.radioNetwork
+      - ngap.transport
+      - ngap.nas
+      - ngap.protocol
+      - ngap.misc

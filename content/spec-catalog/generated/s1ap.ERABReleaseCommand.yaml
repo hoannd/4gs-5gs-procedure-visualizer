@@ -51,5 +51,5 @@ ies:
               - {id: nas, name: nas, presence: C, type: CauseNas, condition: CHOICE in Cause}
               - {id: protocol, name: protocol, presence: C, type: CauseProtocol, condition: CHOICE in Cause}
               - {id: misc, name: misc, presence: C, type: CauseMisc, condition: CHOICE in Cause}
-  - {id: NAS-PDU, name: NAS-PDU, presence: O, type: NAS-PDU, ref: 9.2.3.5, attrs: {ie_id: 26, criticality: ignore}}
+  - {id: NAS-PDU, name: NAS-PDU, presence: O, type: NAS-PDU, ref: 9.2.3.5, attrs: {ie_id: 26, criticality: ignore, contains: nas-eps}}
 generated: {tool_rev: asn1-1 pycrate-0.8.1, at: '2026-12-29T00:00:00Z', reviewed: false}

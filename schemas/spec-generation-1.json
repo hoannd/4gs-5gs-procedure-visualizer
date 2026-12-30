@@ -59,6 +59,12 @@
           "pattern": "^[0-9A-Z]+(\\.[0-9]+)*$",
           "type": "string"
         },
+        "containers": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
         "messages": {
           "items": {
             "type": "string"
@@ -184,6 +190,31 @@
       "title": "DifferenceKind",
       "type": "string"
     },
+    "EntryReview": {
+      "additionalProperties": false,
+      "description": "The person who compared the entry with the spec.",
+      "properties": {
+        "reviewed_by": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "reviewed_on": {
+          "format": "date",
+          "type": "string"
+        },
+        "entry_hash": {
+          "pattern": "^[0-9a-f]{12}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reviewed_by",
+        "reviewed_on",
+        "entry_hash"
+      ],
+      "title": "EntryReview",
+      "type": "object"
+    },
     "ExplainedDifferences": {
       "additionalProperties": false,
       "description": "One reason, and all the differences that have it.",
@@ -218,6 +249,44 @@
       ],
       "title": "HTTPMethod",
       "type": "string"
+    },
+    "IEOverride": {
+      "additionalProperties": false,
+      "description": "Additions to one IE. No field here can change the structure.",
+      "properties": {
+        "ie": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "ref": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "field_hints": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "children": {
+          "items": {
+            "$ref": "#/$defs/SpecIE"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "ie"
+      ],
+      "title": "IEOverride",
+      "type": "object"
     },
     "layer3_yaml": {
       "additionalProperties": false,
@@ -392,6 +461,44 @@
       "title": "OpenAPIService",
       "type": "object"
     },
+    "PresenceException": {
+      "additionalProperties": false,
+      "description": "IEs whose presence the source of the generator does not give.\n\nThis is the only way to change a presence. The report of the changes\nshows each exception with its reason.",
+      "properties": {
+        "reason": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "presence": {
+          "enum": [
+            "M",
+            "O",
+            "C"
+          ],
+          "type": "string"
+        },
+        "condition": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "ies": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "reason",
+        "presence",
+        "ies"
+      ],
+      "title": "PresenceException",
+      "type": "object"
+    },
     "SpecDifference": {
       "additionalProperties": false,
       "description": "One place where a generated entry and the second source differ.\n\n`ie` is the path of IDs from the message to the IE. It is empty for the\nmessage itself. `spec` and `reference` are the two values.",
@@ -459,6 +566,162 @@
         "explained"
       ],
       "title": "SpecDifferences",
+      "type": "object"
+    },
+    "SpecIE": {
+      "additionalProperties": false,
+      "description": "One IE. `presence` is mandatory, optional or conditional.",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "presence": {
+          "enum": [
+            "M",
+            "O",
+            "C"
+          ],
+          "type": "string"
+        },
+        "type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "condition": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "attrs": {
+          "$ref": "#/$defs/SpecIEAttributes"
+        },
+        "field_hints": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "children": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/SpecIE"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "presence"
+      ],
+      "title": "SpecIE",
+      "type": "object"
+    },
+    "SpecIEAttributes": {
+      "additionalProperties": true,
+      "description": "Properties that only some protocols have (table Z2-3).",
+      "properties": {
+        "iei": {
+          "type": "string"
+        },
+        "format": {
+          "type": "string"
+        },
+        "length": {
+          "type": "string"
+        },
+        "ie_id": {
+          "type": "integer"
+        },
+        "criticality": {
+          "enum": [
+            "reject",
+            "ignore",
+            "notify"
+          ],
+          "type": "string"
+        },
+        "json_type": {
+          "type": "string"
+        },
+        "instance": {
+          "type": "integer"
+        },
+        "ie_type": {
+          "type": "integer"
+        }
+      },
+      "title": "SpecIEAttributes",
+      "type": "object"
+    },
+    "override_yaml": {
+      "additionalProperties": false,
+      "description": "A file `content/spec-catalog/overrides/<spec_key>.yaml`.",
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "spec_key": {
+          "pattern": "^[a-z0-9-]+\\.[A-Za-z0-9_.]+$",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "direction": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "ies": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/IEOverride"
+          },
+          "type": "array"
+        },
+        "exceptions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/PresenceException"
+          },
+          "type": "array"
+        },
+        "review": {
+          "$ref": "#/$defs/EntryReview"
+        }
+      },
+      "required": [
+        "schema_version",
+        "spec_key"
+      ],
+      "title": "SpecOverride",
       "type": "object"
     },
     "tlv_yaml": {

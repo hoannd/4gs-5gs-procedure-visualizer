@@ -21,6 +21,7 @@ from psim_core.authoring.source_document import (
     Location,
     SourceDocument,
 )
+from psim_core.authoring.spec_overrides import apply_override
 from psim_core.model.content_files import (
     InterfaceRules,
     LifelinesFile,
@@ -58,6 +59,7 @@ from psim_core.model.spec_generation import (
     SpecDifferences,
     TLVCatalog,
 )
+from psim_core.model.spec_override import SpecOverride
 from psim_core.model.spec_sources import SpecSources
 
 _PACK: Final = "scenario-packs/core"
@@ -84,6 +86,7 @@ _CONTRACTS: Final[tuple[tuple[str, type[BaseModel]], ...]] = (
     ("spec-catalog/sources.yaml", SpecSources),
     ("spec-catalog/entries/*.yaml", SpecEntry),
     (f"{_GENERATED}/*.yaml", SpecEntry),
+    ("spec-catalog/overrides/*.yaml", SpecOverride),
     ("spec-catalog/generators/asn1.yaml", ASN1Catalog),
     ("spec-catalog/generators/layer3.yaml", Layer3Catalog),
     ("spec-catalog/generators/tlv.yaml", TLVCatalog),
@@ -189,14 +192,20 @@ class ContentSet:
         return {file.model.variant: file for file in files}
 
     def map_spec_entries(self) -> dict[str, SpecEntry]:
-        """Return the Spec Entry of each key.
+        """Return the complete Spec Entry of each key.
 
-        An entry that a person wrote comes before the generated one.
+        A generated entry has the additions of its override. An entry that a
+        person wrote is for a message without a generator.
         """
         written, generated = self.split_spec_entries()
-        return {
-            file.model.spec_key: file.model for file in (*generated, *written)
+        overrides = {
+            file.model.spec_key: file.model
+            for file in self.list_files(SpecOverride)
         }
+        entries = {file.model.spec_key: file.model for file in generated}
+        for key in entries.keys() & overrides.keys():
+            entries[key], _ = apply_override(entries[key], overrides[key])
+        return entries | {file.model.spec_key: file.model for file in written}
 
     def split_spec_entries(
         self,

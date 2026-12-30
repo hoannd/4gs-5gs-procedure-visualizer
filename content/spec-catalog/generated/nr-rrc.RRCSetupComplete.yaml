@@ -35,7 +35,7 @@ ies:
             type: SEQUENCE OF
             children:
               - {id: S-NSSAI, name: S-NSSAI, presence: M, type: S-NSSAI, ref: 6.3.2}
-          - {id: dedicatedNAS-Message, name: dedicatedNAS-Message, presence: M, type: DedicatedNAS-Message, ref: 6.3.2}
+          - {id: dedicatedNAS-Message, name: dedicatedNAS-Message, presence: M, type: DedicatedNAS-Message, ref: 6.3.2, attrs: {contains: nas-5gs}}
           - id: ng-5G-S-TMSI-Value
             name: ng-5G-S-TMSI-Value
             presence: O

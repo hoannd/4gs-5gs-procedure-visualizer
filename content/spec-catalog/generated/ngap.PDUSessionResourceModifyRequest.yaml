@@ -23,7 +23,7 @@ ies:
         type: PDUSessionResourceModifyItemModReq
         children:
           - {id: pDUSessionID, name: PDU Session ID, presence: M, type: PDUSessionID, ref: 9.3.1.50}
-          - {id: nAS-PDU, name: NAS-PDU, presence: O, type: NAS-PDU, ref: 9.3.3.4}
+          - {id: nAS-PDU, name: NAS-PDU, presence: O, type: NAS-PDU, ref: 9.3.3.4, attrs: {contains: nas-5gs}}
           - id: pDUSessionResourceModifyRequestTransfer
             name: PDU Session Resource Modify Request Transfer
             presence: M

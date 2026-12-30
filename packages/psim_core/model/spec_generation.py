@@ -42,6 +42,8 @@ class ASN1Document(Contract):
     reference: str
     message_clause: ClausePrefix
     ie_clause: ClausePrefix
+    # Types that carry a message of a different protocol, and that protocol.
+    containers: Mapping[str, str] = Field(default_factory=dict)
     messages: NonEmptyTuple[str]
 
 

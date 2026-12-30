@@ -158,7 +158,7 @@ ies:
       - {id: nextHopChainingCount, name: nextHopChainingCount, presence: M, type: NextHopChainingCount}
       - {id: nextHopNH, name: nextHopNH, presence: M, type: SecurityKey, ref: 9.3.1.87}
   - {id: NewSecurityContextInd, name: NewSecurityContextInd, presence: O, type: NewSecurityContextInd, attrs: {ie_id: 41, criticality: reject}}
-  - {id: NASC, name: NASC, presence: O, type: NAS-PDU, ref: 9.3.3.4, attrs: {ie_id: 37, criticality: reject}}
+  - {id: NASC, name: NASC, presence: O, type: NAS-PDU, ref: 9.3.3.4, attrs: {ie_id: 37, criticality: reject, contains: nas-5gs}}
   - id: PDUSessionResourceSetupListHOReq
     name: PDUSessionResourceSetupListHOReq
     presence: M

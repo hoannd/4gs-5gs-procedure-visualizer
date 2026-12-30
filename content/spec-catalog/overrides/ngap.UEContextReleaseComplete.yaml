@@ -1,0 +1,22 @@
+# Additions to the generated entry of the same name (SAD-PSIM-001, D.5.6). It has
+# no text of the spec.
+schema_version: 1
+spec_key: ngap.UEContextReleaseComplete
+ies:
+  - ie: AMF-UE-NGAP-ID
+    field_hints: [ngap.AMF_UE_NGAP_ID]
+  - ie: RAN-UE-NGAP-ID
+    field_hints: [ngap.RAN_UE_NGAP_ID]
+  - ie: InfoOnRecommendedCellsAndRANNodesForPaging
+    name: Information on Recommended Cells and RAN Nodes for Paging
+    ref: 9.3.1.100
+  - ie: PDUSessionResourceListCxtRelCpl
+    name: PDU Session Resource List
+  - ie: PDUSessionResourceListCxtRelCpl/PDUSessionResourceItemCxtRelCpl
+    name: PDU Session Resource Item
+  - ie:
+      PDUSessionResourceListCxtRelCpl/PDUSessionResourceItemCxtRelCpl/pDUSessionID
+    field_hints: [ngap.pDUSessionID]
+  - ie: PagingAssisDataforCEcapabUE
+    name: Paging Assistance Data for CE Capable UE
+    ref: 9.3.1.141
