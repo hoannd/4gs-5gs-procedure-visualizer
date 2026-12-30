@@ -3,16 +3,18 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | TST-PSIM-004 |
-| Version | 1.0 |
-| Status | Approved |
-| Date | 2026-12-29 |
-| Work package | R0-15 (`PSIM-24`) |
+| Version | 1.1 |
+| Status | Draft |
+| Date | 2026-12-30 |
+| Work package | R0-15 (`PSIM-24`); R1-09e (`PSIM-110`) cho Mục 9 |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), duyệt ở cổng G0 ngày 2026-12-29 |
+| Approver | Platform Architect (Hoan). Bản 1.0 được duyệt ở cổng G0 ngày 2026-12-29; bản 1.1 chờ duyệt |
 
 ## 1. Tóm tắt
 
 Báo cáo này trả lời hai câu hỏi của cổng G0: R0 có đạt tiêu chí không, và mục tiêu QR-02 nên giữ hay sửa. Nó dựa trên chín số đo của IMP-PSIM-001, Bảng 33, và trên các phép thử của repo.
+
+Mục 1 đến 8 giữ nguyên số đo của R0, vì cổng G0 đã dựa vào chúng. Bản 1.1 thêm Mục 9: QR-02 được đo lại trên trace 1 GB, sau khi R1 sửa bốn nguyên nhân chậm. Trên máy cloud bốn nhân, S4 nay mất từ 312 đến 345 giây, dưới mức 600 giây. Vì vậy dòng QR-02 của Bảng 1 chỉ còn đúng cho R0.
 
 Bảng 1 nêu kết luận. Cách đọc: mỗi dòng là một câu hỏi của cổng G0; cột cuối là mục có bằng chứng.
 
@@ -265,3 +267,101 @@ Mục này gom những gì cần Owner quyết, và những gì R0-18 phải x�
 Theo Bảng 12, không điểm nào chặn cổng G0. Owner đóng cổng ngày 2026-12-29: R0 đạt với số đo 4 để lại, QR-02 giữ nguyên (mục 4.3), và Wireshark giữ 4.6.11 cho R1. Báo cáo này chỉ đo trên 4.6.11, nên các con số còn dùng được cho R1.
 
 Tóm lại, R0 chứng minh rằng đường đi từ trace tới popup chạy đúng và lặp lại được. Nó cũng cho thấy một chỗ phải sửa trước khi nhận trace lớn: cách S4 đọc SBI.
+
+## 9. Đo lại QR-02 ở R1
+
+R0 để lại một điểm chưa đạt: S4 cần khoảng 80 phút cho trace 1 GB. R1-09a đến R1-09d đã sửa bốn nguyên nhân của Bảng 7. Mục này cho biết mức 10 phút đã đạt chưa, con số dao động bao nhiêu, và stage nào nay tốn nhiều bộ nhớ nhất.
+
+### 9.1 Cách đo lại
+
+Phần này nêu điều kiện đo, để so được với Mục 2. Trace là file 1 GB của Bảng 2, và mã băm của nó đã được kiểm. Máy là một máy cloud bốn nhân Intel Xeon 2,1 GHz, 15 GB bộ nhớ, tức cùng cỡ với máy của R0. `/tmp` là 2 GB như worker thật. Các lượt chạy nối tiếp nhau, không có việc nào khác chạy cùng lúc.
+
+Mỗi phép đo được lặp lại, vì R1-09c và R1-09d đã thấy hai máy cloud chênh nhau gần hai lần. Các lượt của S2, S3 và S4 được xếp xen kẽ, để một lúc máy chậm không rơi hết vào một stage. Có hai loại phép đo:
+
+- **S4** gọi cùng đường mã với sản phẩm: `make measure ARGS="index <trace>"`.
+- **S2 và S3** chạy trọn stage bằng `make measure ARGS="probe <trace>"`, rồi `make measure ARGS="decipher <trace>"`. Trước đây `probe` chỉ đo lượt đọc của tshark, nên số 466 giây của ADR-PSIM-039 không so trực tiếp được với bảng dưới đây.
+
+Hai phép đo S2 và S3 không dùng database. Chúng bỏ qua việc ghi catalog, vốn chỉ là vài dòng. Tóm lại, các số dưới đây là của mã sản phẩm, trên một máy bốn nhân, với một trace ghép từ lab.
+
+### 9.2 S4 so với mức 10 phút
+
+Phần này trả lời câu hỏi chính. Bảng 13 nêu mọi lượt chạy của S4 trong buổi đo này. Cách đọc: mỗi dòng là một cách chạy; các lượt được ghi theo thứ tự thời gian.
+
+**Bảng 13 - Thời gian của S4 trên trace 1 GB**
+
+| Cách chạy | Các lượt, giây | Trung bình | Tổng bộ nhớ lúc cao nhất |
+|---|---|---|---|
+| 4 tiến trình, mã `main` tại `7cecb2a` | 315, 316, 312, 325, 345 | 323 | 2,7 GB |
+| 4 tiến trình, mã `main` tại `1ae08aa` | 319 | — | 2,7 GB |
+| 4 tiến trình, trên trace mà S3 tạo ra | 342 | — | 2,8 GB |
+| 2 tiến trình | 455 | — | 1,6 GB |
+
+Theo Bảng 13, mọi lượt đều dưới 600 giây. Lượt chậm nhất với bốn tiến trình là 345 giây, hơn lượt nhanh nhất khoảng 10 phần trăm. Dòng thứ hai có thêm adapter mới của R1-08d. Dòng thứ ba sát sản phẩm nhất, vì S4 thật đọc trace dẫn xuất của S3; nó có nhiều message hơn, 2 229 444 thay cho 2 205 852, vì NAS bên trong đã mở được.
+
+Dao động giữa các máy lớn hơn nhiều. Bảng 14 gom ba buổi đo của R1 trên cùng trace và cùng số tiến trình. Cách đọc: mỗi dòng là một máy cloud khác nhau; cột cuối so lượt chậm nhất với mức 600 giây.
+
+**Bảng 14 - Dao động của S4 giữa các máy cloud, 4 tiến trình**
+
+| Buổi đo | Số lượt | Thời gian | Còn dư so với 600 giây |
+|---|---|---|---|
+| R1-09c, ADR-PSIM-037 | 1 | 267 giây | 56% |
+| R1-09d, ADR-PSIM-039 | 3 | 484 đến 504 giây | 16% |
+| R1-09e, báo cáo này | 6 | 312 đến 345 giây | 43% |
+
+Theo Bảng 14, cả ba máy đều đạt, nhưng máy chậm mất gần gấp đôi máy nhanh. Mã giữa ba buổi đo cũng khác nhau, nhưng R1-09d đã chạy hai bản mã trên cùng một máy và thấy chúng ngang nhau. Vì vậy khác biệt chủ yếu đến từ máy. Một lần đo trên cloud chỉ đủ để thấy chênh lệch lớn, không đủ để phát hiện mã chậm đi 20 phần trăm.
+
+Hình 3 vẽ một lượt chạy của S4 theo thời gian. Cách đọc: từ trái sang phải; số trong khối lấy từ việc quan sát tiến trình tshark mỗi hai giây.
+
+```mermaid
+flowchart LR
+    A["Chia trace thành các phần<br/>khoảng 42 giây, một nhân"] --> B["Đọc các phần bằng tshark<br/>và tạo record<br/>khoảng 220 giây, bốn nhân"]
+    B --> C["Tạo nốt record, ghi Message Index<br/>khoảng 55 giây"]
+```
+
+**Hình 3 - Thời gian của S4 trên trace 1 GB với bốn tiến trình**
+
+Theo Hình 3, khối giữa chiếm khoảng 70 phần trăm thời gian. Đó là phần ngắn lại khi có thêm nhân. Với hai tiến trình, khối giữa mất khoảng 360 giây, còn hai khối kia gần như không đổi.
+
+Từ hai điểm đó có thể ước tính cho máy tám nhân, nơi worker mặc định chạy sáu tiến trình: khoảng 270 giây trên máy của buổi này, và khoảng 420 giây trên máy chậm như của R1-09d. Đây là **ước tính** từ hai điểm đo, chưa phải số đo. Có một điều cần để ý: trên máy bốn nhân, mặc định là hai tiến trình. Máy chậm như của R1-09d khi đó cần khoảng 700 giây, tức vượt mức. QR-02 nói về máy tám nhân, nên điều này không làm QR-02 trượt, nhưng nó cho biết không nên dùng máy bốn nhân cho trace 1 GB.
+
+### 9.3 S2 và S3 trên trace 1 GB
+
+QR-02 chỉ nói về S4. Người dùng lại phải chờ cả S2 và S3 trước đó, nên phần này đo hai stage này. Bảng 15 nêu kết quả. Cách đọc: "Riêng tshark" là thời gian tới khi frame đầu tiên ra khỏi tshark; phần còn lại là mã Python và việc ghi file.
+
+**Bảng 15 - Thời gian và bộ nhớ của S2, S3 và S4**
+
+| Stage | Các lượt, giây | Riêng tshark, giây | Tổng bộ nhớ lúc cao nhất | Số nhân dùng được |
+|---|---|---|---|---|
+| S2 Probe | 384, 379 | 241, 234 | 10,8 GB | 1 |
+| S3 Decipher | 349, 332 | 239, 232 | 10,9 GB | 1 |
+| S4 Index, 4 tiến trình | Bảng 13 | — | 2,7 GB | 4 |
+
+Theo Bảng 15, S2 và S3 mỗi stage nay chậm hơn S4, và dùng bộ nhớ gấp bốn lần. Ba stage nối tiếp mất khoảng 17 phút trên máy này. Gần hết bộ nhớ thuộc về một tshark đọc nguyên trace: 10,7 GB. Vì vậy một máy 16 GB chỉ xử lý được một trace 1 GB mỗi lúc, và thêm nhân không làm hai stage này nhanh hơn.
+
+S3 đọc lại cả trace, trong khi nó chỉ sửa message NAS nằm trong SCTP. Để biết việc đó tốn bao nhiêu, tôi lọc riêng các frame SCTP của trace 1 GB và chạy lại hai stage. Bảng 16 nêu kết quả. Cách đọc: cột "Cả trace" là trung bình của Bảng 15; phần lọc có 1 195 328 frame, mất 3 giây để tạo.
+
+**Bảng 16 - Chạy trên riêng các frame SCTP**
+
+| Stage | Cả trace | Chỉ frame SCTP | Kết quả |
+|---|---|---|---|
+| S3 Decipher | 341 giây, 10,9 GB | 46 giây, 0,5 GB | Giống nhau: 40 security context, 51 116 message được mở |
+| S2 Probe | 382 giây, 10,8 GB | 54 giây, 0,5 GB | Không so được: S2 còn phải tìm giao thức trên TCP và UDP |
+
+Theo Bảng 16, S3 có thể nhanh hơn khoảng bảy lần và dùng ít bộ nhớ hơn khoảng hai mươi lần, mà không cần chạy song song. Phép so ở dòng đầu gồm thuật toán và số message của từng context. Nó chưa so từng byte của trace dẫn xuất, và trace lab không có SCTP nằm trong tunnel. Con số 40 nhỏ vì các phiên của một site dùng lại cùng mã UE, nên S3 gộp chúng thành một context; mạng thật sẽ có nhiều context hơn. Với S2, bảng chỉ cho thấy làn SCTP không phải chỗ tốn bộ nhớ: phần đó nằm ở TCP, như Bảng 4 đã nêu.
+
+### 9.4 Kết luận và đề xuất
+
+Mục này nêu điều đã rõ và điều cần Owner quyết. Bảng 17 liệt kê. Cách đọc: cột "Trạng thái" cho biết dòng nào đã có số đo, dòng nào là đề xuất chưa được duyệt.
+
+**Bảng 17 - Kết luận và đề xuất của R1-09e**
+
+| Mã | Nội dung | Căn cứ | Trạng thái |
+|---|---|---|---|
+| Đ-1 | QR-02 đạt trên máy cloud bốn nhân, với bốn tiến trình. Đo lại trên máy tám nhân khi có staging | Bảng 13, Bảng 14 | Đã đo; phần tám nhân còn chờ |
+| Đ-2 | Thêm một work package: S3 chỉ đọc các frame SCTP. Trace có SCTP trong tunnel vẫn đọc nguyên | Bảng 16 | Đề xuất |
+| Đ-3 | Thêm một work package: S2 đọc trace theo nhiều phần, dùng cách chia của S4. Kết quả phải giống nhau với mọi số tiến trình | Bảng 15; cách chia đã chạy ở S4 | Đề xuất; chưa thử |
+| Đ-4 | Cho tới khi có Đ-2 và Đ-3, mỗi lúc chỉ nạp một trace 1 GB trên máy 16 GB | Bảng 15 | Đề xuất cho người vận hành |
+
+Theo Bảng 17, tôi đề xuất làm Đ-2 trước: thay đổi nhỏ, và lợi ích đã đo được. Đ-3 lớn hơn, vì S2 theo dõi kết nối TCP và security context theo thứ tự frame, nên các phần phải được trộn lại đúng thứ tự trước khi phân tích. Cả hai cần một ADR, và không việc nào chặn các work package khác của R1.
+
+**Tổng kết §9.** R1 đã đưa S4 từ khoảng 80 phút, là số ước tính, xuống khoảng 5 phút rưỡi trên cùng cỡ máy. Mức của QR-02 đạt với phần dư ít nhất 16 phần trăm trên máy chậm nhất đã gặp. Chỗ yếu tiếp theo của trace lớn là S2 và S3, không còn là S4.

@@ -71,7 +71,7 @@ def build_timeline_query(ue_prefix: str) -> str:
     """Return the SQL that gives each message of an index to its UE.
 
     Args:
-        ue_prefix: Start of the UE IDs, such as `ue-88b53325b9e3-`.
+        ue_prefix: Start of the UE IDs, such as `ue-c7527bbeeec0-`.
     """
     # Each site has its own networks, and its sessions follow each other.
     networks = ", ".join(

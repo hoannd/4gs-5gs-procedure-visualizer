@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Popup message |
-| Version | 1.20 |
+| Version | 1.21 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -51,6 +51,7 @@
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Mục E.4.6: năm lý do của NO_PACKET | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
+| 1.21 | 2026-12-30 | Author Agent (Claude) | Hai lý do mới của TLS ở Bảng E4-6 | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 
 ---
 ## E.4 Popup message
@@ -316,6 +317,8 @@ Theo Hình E4-4, một bước NO_PACKET mở thẳng vào tab Spec. Người xe
 | `nas_fragmented` | CIPHERED | Message NAS nằm trên nhiều frame; chưa hỗ trợ giải mã |
 | `tls_no_secret` | CIPHERED | Kết nối TLS không có secret trong key log |
 | `tls_no_handshake` | CIPHERED | Trace không có phần đầu của kết nối TLS |
+| `tls_no_client_hello` | CIPHERED | Trace có phần mở kết nối, nhưng thiếu Client Hello của TLS |
+| `tls_verify_failed` | CIPHERED | Có secret, nhưng không đọc được message của kết nối TLS |
 
 Theo Bảng E4-6, năm lý do của NO_PACKET khác nhau về ý nghĩa. Ba lý do đầu nói về giới hạn của trace. Lý do `same_node` là bình thường: message không đi ra mạng nên không trace nào có nó. Lý do `not_found` thì khác: giao diện có, mà message không có. Với một bước không phải `optional`, đó có thể là một sai lệch thật, và deviation engine báo nó. Popup vì vậy vẽ `not_found` nổi hơn bốn lý do kia.
 

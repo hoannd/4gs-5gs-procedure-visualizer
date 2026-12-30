@@ -25,12 +25,12 @@ from tempfile import TemporaryDirectory, gettempdir
 from threading import Event, Thread
 from typing import Any, Final, Self
 
+from early_stages import EarlyStages
 from psim_adapters.duckdb_messages_adapter import DuckDBMessagesAdapter
 from psim_adapters.filesystem.filesystem_artifacts_adapter import (
     FilesystemArtifactsAdapter,
 )
 from psim_adapters.filesystem.temporary_area import TemporaryArea
-from psim_adapters.input_files import read_input_file
 from psim_adapters.parquet_file import connect
 from psim_adapters.pipeline_factory import read_decoding_setup
 from psim_adapters.wireshark.decoding_setup import DecodingSetup
@@ -61,14 +61,11 @@ from psim_adapters.wireshark.tshark_fields import (
 from psim_adapters.wireshark.tshark_message_records_adapter import (
     build_field_request,
 )
-from psim_adapters.wireshark.tshark_probe_frames_adapter import (
-    TsharkProbeFramesAdapter,
-)
 from psim_core.decoding.message_details import list_frames
 from psim_core.model import DecodeInputs, DecodeManifest
 from psim_core.model.artifact_paths import get_index_directory
+from psim_core.model.decode_manifest import DECODING_ENGINE_REV
 from psim_core.model.errors import PsimError
-from psim_core.model.probe_rules import PROBE_RULES_FILE, ProbeRules
 from split_trace import split_trace
 from trace_sites import build_timeline_query, build_topology
 
@@ -135,7 +132,7 @@ class Bench:
                 "nas_decipher": dict.fromkeys(
                     ("version", "pycrate", "cryptomobile"), "none"
                 ),
-                "engine_rev": 1,
+                "engine_rev": DECODING_ENGINE_REV,
             },
             "profile": self.setup.profile.describe().model_dump(mode="json"),
             "user_plane_filter": "none",
@@ -354,15 +351,20 @@ def measure_timeline(bench: Bench) -> dict[str, Any]:
 
 
 def measure_probe(bench: Bench) -> dict[str, Any]:
-    """Read the whole trace in one process, as stages S2 and S3 do."""
-    rules = read_input_file(bench.content / PROBE_RULES_FILE, ProbeRules)
-    start = time.perf_counter()
-    frames = TsharkProbeFramesAdapter(bench.area).decode(bench.trace, rules)
-    count = sum(1 for _ in frames)
-    return {
-        "seconds": round(time.perf_counter() - start, 2),
-        "frames_with_port": count,
-    }
+    """Run the whole S2 on a copy of the trace, and keep its report."""
+    return _open_early_stages(bench).probe(bench.trace)
+
+
+def measure_decipher(bench: Bench) -> dict[str, Any]:
+    """Run the whole S3 on the copy and the report of `measure_probe`."""
+    trace_id = bench.build_manifest().inputs.trace_id
+    topology = build_topology(bench.golden, trace_id)
+    return _open_early_stages(bench).decipher(topology)
+
+
+def _open_early_stages(bench: Bench) -> EarlyStages:
+    inputs = bench.build_manifest().inputs
+    return EarlyStages(bench.work_dir, bench.content, bench.area, inputs)
 
 
 def measure_detail(bench: Bench) -> dict[str, Any]:
@@ -438,6 +440,7 @@ _MEASUREMENTS: Final[dict[str, Callable[[Bench], dict[str, Any]]]] = {
     "index": measure_index,
     "timeline": measure_timeline,
     "probe": measure_probe,
+    "decipher": measure_decipher,
     "detail": measure_detail,
     "sharkd": measure_sharkd,
 }

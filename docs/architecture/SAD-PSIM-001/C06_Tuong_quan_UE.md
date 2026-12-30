@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Tương quan UE |
-| Version | 1.20 |
+| Version | 1.21 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -51,6 +51,7 @@
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
+| 1.21 | 2026-12-30 | Author Agent (Claude) | Luật nối, luật kết thúc, luật cấp; mâu thuẫn; tương quan 5GS qua SBI và PFCP | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 
 ---
 ## C.6 Tương quan UE xuyên giao diện
@@ -120,14 +121,14 @@ Bảng C6-3 liệt kê năm loại luật. Cách đọc: cột "Độ mạnh" ch
 | Loại | Phát biểu | Ví dụ | Độ mạnh |
 |---|---|---|---|
 | Cùng message | Các định danh trong cùng một message, hoặc trong message và PDU lồng của nó, thuộc cùng một UE | Initial UE Message mang eNB UE S1AP ID và, trong NAS, IMSI hoặc GUTI | Mạnh |
-| Request và response | Định danh trong response thuộc cùng UE với định danh trong request có cùng `txn` | Create Session Response mang TEID của S-GW; request mang IMSI | Mạnh |
+| Request và response | Định danh trong response thuộc cùng UE với định danh trong request có cùng `txn`. Chỉ áp dụng cho message ngoài cùng | Create Session Response mang TEID của S-GW; request mang IMSI | Mạnh |
 | Địa chỉ hoá | TEID hoặc SEID ở header là định danh mà bên nhận đã cấp trước đó | Modify Bearer Request có TEID ở header bằng TEID mà S-GW đã cấp | Mạnh |
 | Cùng giá trị qua hai giao diện | Một định danh user plane xuất hiện ở hai giao thức, với cùng giá trị và cùng phạm vi | TEID của S1-U trong S1AP bằng TEID trong Modify Bearer Request | Mạnh |
 | Kề nhau về thời gian | Hai message không có định danh chung, nhưng theo procedure thì message sau là hệ quả của message trước | Một truy vấn tới NRF nằm giữa request và response của một UE | Yếu |
 
 Hai loại đầu nằm trong mã của stage Correlate, không nằm ở `content/`. Chúng chỉ dùng cấu trúc chung của Message Record, là message lồng nhau và `txn` với hai đầu đảo chiều, nên không cần tên giao thức nào. Ba loại sau là dữ liệu khai báo. Điều này theo ADR-PSIM-014, điểm U-2.
 
-Theo Bảng C6-3, bốn loại đầu dựa trên giá trị, và một loại dựa trên thời gian. Loại thứ năm chỉ được dùng khi không có căn cứ nào khác, và liên kết của nó được đánh dấu riêng.
+Theo Bảng C6-3, bốn loại đầu dựa trên giá trị, và một loại dựa trên thời gian. Loại thứ năm chỉ được dùng khi không có căn cứ nào khác, và liên kết của nó được đánh dấu riêng. Luật có `permanent: true` nói rằng giá trị là tên của một thuê bao. Hai giá trị khác nhau là hai thuê bao. Các luật như vậy có chung một đầu thành một nhóm. Luật `shared_value` chỉ nối khi trace có cả hai đầu của luật. Luật `addressed` có thể nêu `roles`, để chỉ đọc định danh có vai đó hoặc không có vai. Định danh thiếu phạm vi không được dùng để nối, trừ khi luật chỉ so giá trị.
 
 Ví dụ dưới đây là ba luật ở dạng khai báo, theo lược đồ ở mục Z.2.7. Luật đầu nối S1AP với GTPv2-C qua TEID của S1-U. Luật thứ hai nêu khi nào một định danh hết hiệu lực.
 
@@ -142,15 +143,16 @@ Ví dụ dưới đây là ba luật ở dạng khai báo, theo lược đồ �
 - rule: s1ap-context-released
   kind: expire
   on: s1ap.UEContextReleaseComplete
-  expire: [mme_ue_s1ap_id, enb_ue_s1ap_id, s1u_teid]
+  expire: [mme_ue_s1ap_id, enb_ue_s1ap_id]
+  after: 1s
 
 - rule: guti-reallocated
   kind: replace
-  on: [nas-eps.AttachAccept, nas-eps.TrackingAreaUpdateAccept, nas-eps.GUTIReallocationCommand]
-  id: guti
+  on: [nas-eps.AttachComplete, nas-eps.TrackingAreaUpdateComplete]
+  id: m_tmsi
 ```
 
-Ví dụ cho thấy ba động từ của ngôn ngữ luật: nối, kết thúc và thay thế. Luật kết thúc và luật thay thế quan trọng ngang luật nối. Không có chúng, một định danh được tái dùng sẽ nối nhầm hai UE.
+Ví dụ cho thấy ba trong bốn động từ của ngôn ngữ luật: nối, kết thúc và thay thế. Động từ thứ tư là cấp (`assign`): message cấp một số cho một UE, và UE khác đang giữ số đó mất nó. Luật kết thúc chỉ áp dụng cho các giá trị có trong message kết thúc và trong request của nó. Luật kết thúc và luật thay thế quan trọng ngang luật nối. Không có chúng, một định danh được tái dùng sẽ nối nhầm hai UE.
 
 Hình C6-1 vẽ identity graph của một UE sau một lần Attach. Cách đọc: mỗi ô là một định danh; mỗi cạnh là một liên kết, với nhãn là message làm căn cứ.
 
@@ -183,8 +185,6 @@ flowchart LR
 Theo Hình C6-1, có nhiều đường nối hai định danh bất kỳ. Ví dụ, cặp ID của S1AP nối với phiên GTP qua IMSI, và cũng qua TEID của S1-U. Sự dư thừa này có ích: khi NAS bị mã hoá và không thấy GUTI, đường qua TEID vẫn còn.
 
 ### C.6.3 Thuật toán identity graph theo thời gian
-
-**Phạm vi của R0.** Đồ thị đầy đủ có từ R1. Ở R0, S5 chỉ nhận trace có một thuê bao. Các luật ở `content/adapters/correlation/` lúc này chỉ cho biết định danh nào là của thuê bao. Nếu S5 thấy hai thuê bao, nó dừng và báo lỗi, không ghép đại. Điều này theo ADR-PSIM-014, điểm U-1.
 
 Mục này nêu cách dựng đồ thị. Điểm khác với một đồ thị thường là thời gian: một định danh chỉ thuộc về một UE trong một khoảng, và sau đó có thể thuộc về UE khác.
 
@@ -225,12 +225,12 @@ Năm tính chất của thuật toán:
 - **Một lượt.** Mỗi message được xử lý một lần. Việc gộp dùng cấu trúc union-find, nên chi phí gần như tuyến tính theo số message.
 - **Xác định.** Message được duyệt theo `ts`, rồi `frame`, rồi `sub`. Số thứ tự của UE Context được cấp theo message đầu tiên của nó. Cùng Message Index và cùng bộ luật cho cùng kết quả. Đây là điều kiện của khoá cache ở Bảng C1-2.
 - **Có căn cứ.** Mỗi liên kết ghi message key đã tạo ra nó, và loại luật. Studio hiện được vì sao hai message thuộc cùng một UE.
-- **Không gộp khi mâu thuẫn.** Hai context có hai IMSI khác nhau không bao giờ được gộp. Một xung đột như vậy là dấu hiệu của luật sai hoặc của định danh bị tái dùng mà luật kết thúc chưa bắt được. Nó được ghi lại và hiện cho Trace Custodian.
+- **Không gộp khi mâu thuẫn.** Hai context có hai IMSI khác nhau không bao giờ được gộp. Một xung đột như vậy là dấu hiệu của luật sai hoặc của định danh bị tái dùng mà luật kết thúc chưa bắt được. Nó được ghi lại và hiện cho Trace Custodian. Sau mâu thuẫn, định danh thuộc về UE có message mới nhất. Mỗi cặp UE và mỗi luật được đếm một lần.
 - **Liên kết yếu đi sau.** Luật kề nhau về thời gian được áp ở một lượt thứ hai, sau khi mọi liên kết mạnh đã xong. Nó chỉ gán message còn mồ côi, và không bao giờ gộp hai context.
 
-Message không có định danh nào của UE, ví dụ S1 Setup hoặc heartbeat của PFCP, không thuộc UE Context nào. Chúng được gán cho node, và hiện ở một timeline riêng của node.
+Message không có định danh nào của UE, ví dụ S1 Setup hoặc heartbeat của PFCP, không thuộc UE Context nào. Chúng được gán cho node, và hiện ở một timeline riêng của node. Message chỉ có định danh mà không luật nào đọc cũng không thuộc UE Context nào, và được đếm là mồ côi.
 
-Giả định AS-08 coi độ lệch đồng hồ giữa các điểm bắt là hằng số và đã được chỉnh ở stage S1. Nếu phần lệch còn lại lớn hơn khoảng cách giữa một request và response của nó, thứ tự duyệt có thể sai. Thuật toán chịu được điều này với luật nối, vì luật nối không phụ thuộc thứ tự. Nó không chịu được với luật kết thúc. Vì vậy luật kết thúc có một khoảng trễ nhỏ: định danh chỉ hết hiệu lực sau message kết thúc một khoảng thời gian cấu hình được.
+Giả định AS-08 coi độ lệch đồng hồ giữa các điểm bắt là hằng số và đã được chỉnh ở stage S1. Nếu phần lệch còn lại lớn hơn khoảng cách giữa một request và response của nó, thứ tự duyệt có thể sai. Thuật toán chịu được điều này với luật nối, vì luật nối không phụ thuộc thứ tự. Nó không chịu được với luật kết thúc. Vì vậy luật kết thúc có một khoảng trễ nhỏ: định danh chỉ hết hiệu lực sau message kết thúc một khoảng thời gian cấu hình được. Khoảng này là trường `after` của luật; giá trị hiện dùng là 1 giây.
 
 ### C.6.4 Trường hợp khó: tái dùng TEID, đổi GUTI, handover, đổi MME hoặc AMF
 
@@ -245,9 +245,9 @@ Bảng C6-4 liệt kê các tình huống. Cách đọc: cột "Đường nối"
 | UE về idle rồi quay lại | Cặp ID của S1AP hoặc NGAP đổi hoàn toàn | S-TMSI trong Initial UE Message nối với GUTI đã biết; hoặc TEID của S1-U trong Initial Context Setup nối với phiên GTP |
 | GUTI được cấp trong message bị mã hoá | Không biết GUTI mới, nên lần quay lại sau không nối được qua S-TMSI | TEID của S1-U; với 5GS: TEID của N3 và PDU session ID |
 | GUTI được cấp lại | GUTI cũ có thể được cấp cho UE khác | Luật thay thế: GUTI cũ hết hiệu lực khi message cấp GUTI mới được xác nhận |
-| TEID được tái dùng | Cùng giá trị, cùng node, hai phiên khác nhau | Luật kết thúc khi phiên bị xoá; một lần cấp mới luôn mở khoảng hiệu lực mới |
+| TEID được tái dùng | Cùng giá trị, cùng node, hai phiên khác nhau | Luật kết thúc khi phiên bị xoá; một lần cấp mới luôn mở khoảng hiệu lực mới. TEID của S11 chỉ đổi chủ khi được cấp lại, vì mọi kết nối PDN của UE dùng chung nó |
 | Handover X2 hoặc Xn | eNB mới cấp ID mới | Path Switch Request mang ID của MME đã biết; với Xn, mang ID của AMF đã biết |
-| Handover S1 hoặc N2 | Kết nối phía đích mở trước khi UE đến | Handover Request mang TEID uplink của S-GW hoặc UPF, là TEID đã biết của phiên |
+| Handover S1 hoặc N2 | Kết nối phía đích mở trước khi UE đến | Handover Request mang TEID uplink của S-GW hoặc UPF, là TEID đã biết của phiên; End Marker nối theo TEID và địa chỉ của bên nhận |
 | Đổi MME | MME mới cấp ID và TEID mới | Forward Relocation Request hoặc Context Response trên S10 mang IMSI |
 | Đổi AMF | AMF mới cấp ID mới | Message chuyển UE context trên SBI mang SUPI |
 | Đổi S-GW | TEID của S11 và S5 đổi | Create Session Request tới S-GW mới mang IMSI và TEID của P-GW đã biết |
@@ -293,18 +293,18 @@ Bảng C6-5 nêu các nguồn định danh trên SBI và PFCP. Cách đọc: c�
 
 | Định danh | Lấy từ | Ghi chú |
 |---|---|---|
-| SUPI | Tham số trong path, ví dụ sau tên service của UDM; thuộc tính `supi` trong body | Nguồn chính trên SBI |
-| SUCI | Thuộc tính `supiOrSuci` trong request tới AUSF | Adapter của NAS dựng cùng chuỗi này từ các field của SUCI, để so bằng |
+| SUPI | Tham số trong path, ví dụ sau tên service của UDM; thuộc tính `supi` trong body; NAS, khi SUCI dùng null scheme | Nguồn chính trên SBI |
+| SUCI | Thuộc tính `supiOrSuci` trong request tới AUSF | Adapter của NAS dựng cùng chuỗi này từ các field của SUCI, để so bằng. Trường `template` của adapter khai cách ghép |
 | SUPI sau xác thực | Thuộc tính `supi` trong response của AUSF | Nối SUCI với SUPI |
 | SM context | Header `Location` của response tạo SM context; rồi tham số trong path của các request sau | Phạm vi là SMF |
 | PDU session ID | Thuộc tính `pduSessionId` | Phạm vi là một UE; chỉ dùng cùng SUPI |
-| Thông tin tương quan | Header `3gpp-Sbi-Correlation-Info`, khi network function có gửi | Mang định danh của UE cho request không có định danh nào khác |
-| Địa chỉ callback | Thuộc tính chứa URI trong request đăng ký | Nối notification với đăng ký của nó, theo mục C.5.4 |
+| Thông tin tương quan | Header `3gpp-Sbi-Correlation-Info`, khi network function có gửi | Mang định danh của UE cho request không có định danh nào khác. Chỉ phần `imsi-` được đọc |
+| Địa chỉ callback | Thuộc tính chứa URI trong request đăng ký. Loại định danh là `callback_uri`; `role` là tên notification. Địa chỉ của một node thì không lưu | Nối notification với đăng ký của nó, theo mục C.5.4. Đăng ký mới với cùng địa chỉ lấy nó cho UE mới |
 | SEID của hai phía | IE F-SEID trong request và response thiết lập phiên PFCP | Phạm vi là địa chỉ của node cấp |
-| Địa chỉ IP của UE | `pfcp.ue_ip_addr_ipv4`; `nas-5gs.sm.pdu_addr_inf_ipv4` | Nối PFCP với NAS |
+| Địa chỉ IP của UE | `pfcp.ue_ip_addr_ipv4`; `nas-5gs.sm.pdu_addr_inf_ipv4`; thuộc tính `ipv4Address` trên SBI | Nối PFCP với NAS và SBI. Lần cấp mới lấy địa chỉ cho UE mới |
 | TEID của N3 | `pfcp.f_teid.teid` kèm địa chỉ; `ngap.gTP_TEID` kèm địa chỉ | Nối PFCP với NGAP |
 
-Theo Bảng C6-5, response trên SBI không cần định danh riêng: nó thuộc cùng UE với request của nó, theo luật "request và response". Tương tự, phần NAS nằm trong multipart thuộc cùng UE với message SBI chứa nó.
+Theo Bảng C6-5, response trên SBI không cần định danh riêng: nó thuộc cùng UE với request của nó, theo luật "request và response". Tương tự, phần NAS nằm trong multipart thuộc cùng UE với message SBI chứa nó. Sau idle, 5G-S-TMSI trong NGAP nối với 5G-GUTI mà AMF đã cấp trong NAS.
 
 Ba giới hạn cần nói rõ:
 
@@ -325,7 +325,7 @@ Stage ghi hai bảng, ở dạng Parquet, vào thư mục `correlate/<correlatio
 | Bảng | Cột | Ý nghĩa |
 |---|---|---|
 | `contexts.parquet` | `ue` | Mã của UE Context, dạng `ue-<cr12>-<n>`, theo Bảng B5-3 |
-| | `identifiers` | Danh sách định danh: loại, giá trị, phạm vi, thời điểm bắt đầu và kết thúc hiệu lực, message key làm căn cứ |
+| | `identifiers` | Danh sách định danh: loại, giá trị, phạm vi, thời điểm bắt đầu và kết thúc hiệu lực, message key làm căn cứ. Một số được cấp hai lần cho cùng UE có hai dòng |
 | | `first_ts`, `last_ts` | Khoảng thời gian có message |
 | | `interfaces` | Các giao diện có message của UE này, kèm số message |
 | | `merged_from`, `conflicts` | Lịch sử gộp; các xung đột đã ghi |

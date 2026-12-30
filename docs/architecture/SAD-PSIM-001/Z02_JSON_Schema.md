@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — JSON Schema |
-| Version | 1.20 |
+| Version | 1.21 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -51,11 +51,12 @@
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
+| 1.21 | 2026-12-30 | Author Agent (Claude) | Lược đồ adapter, luật liên kết, báo cáo và signature theo các ADR; dòng "File ghi đè" ở Bảng Z2-1; sáu dòng mới ở Bảng Z2-5 | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 
 ---
 ## Z.2 JSON Schema
 
-Phụ lục này chứa mười lăm lược đồ chính thức: sáu lược đồ của bản 0.1, bảy lược đồ thêm ở bản 0.2, và hai lược đồ thêm ở bản 1.3. Chúng phủ dữ liệu mà các thành phần trao đổi với nhau, và các file YAML do người soạn. Các chương trước mô tả từng loại bằng bảng và ví dụ; phụ lục này là bản mà máy kiểm được. Khi một bảng ở chương khác và lược đồ ở đây khác nhau, lược đồ ở đây đúng, và bảng cần được sửa.
+Phụ lục này nêu mười sáu lược đồ chính thức: sáu lược đồ của bản 0.1, bảy lược đồ thêm ở bản 0.2, hai lược đồ thêm ở bản 1.3, và một lược đồ thêm ở bản 1.21. Chúng phủ dữ liệu mà các thành phần trao đổi với nhau, và các file YAML do người soạn. Các chương trước mô tả từng loại bằng bảng và ví dụ; phụ lục này là bản mà máy kiểm được. Khi một bảng ở chương khác và lược đồ ở đây khác nhau, lược đồ ở đây đúng, và bảng cần được sửa.
 
 Phụ lục phục vụ ba nhóm. Người viết backend viết model Pydantic theo các lược đồ này. File trong `schemas/` được xuất từ model, theo điểm I-4 đã chốt ở D-1, và CI kiểm rằng file xuất ra nhận và từ chối đúng các ví dụ của Bảng Z2-4 và Bảng Z2-8. Người viết frontend dùng nó để sinh kiểu TypeScript. Content Author gặp nó gián tiếp, qua thông báo lỗi của lệnh `psim scenario validate`.
 
@@ -67,9 +68,9 @@ Về cách trình bày: lược đồ được in ở dạng YAML, vì YAML ng�
 
 **Bản YAML.** Mọi file YAML của dự án được đọc theo YAML 1.2. **Đã kiểm** bằng Python: thư viện PyYAML theo bản 1.1, nên nó đọc khoá `on` thành `True` và khoá `no` thành `False`; nội dung dùng cả hai khoá này. Thư viện `ruamel.yaml` đọc theo bản 1.2 và giữ chúng là chuỗi. Bảng B6-2 vì vậy ghi `ruamel.yaml`. Một điểm nữa thuộc về người viết: số clause như `5.3` là một số thực trong mọi bản YAML, nên phải đặt trong dấu nháy; lược đồ bắt lỗi này, vì nó đòi kiểu chuỗi.
 
-Bảng Z2-1 liệt kê mười lăm lược đồ. Cách đọc: cột "Viết bởi" và "Đọc bởi" cho biết lược đồ là hợp đồng giữa ai với ai.
+Bảng Z2-1 liệt kê mười sáu lược đồ. Cách đọc: cột "Viết bởi" và "Đọc bởi" cho biết lược đồ là hợp đồng giữa ai với ai.
 
-**Bảng Z2-1 – Mười lăm lược đồ và vai trò của chúng**
+**Bảng Z2-1 – Mười sáu lược đồ và vai trò của chúng**
 
 | Mục | Lược đồ | File được kiểm | Viết bởi | Đọc bởi |
 |---|---|---|---|---|
@@ -79,7 +80,7 @@ Bảng Z2-1 liệt kê mười lăm lược đồ. Cách đọc: cột "Viết b
 | Z.2.4 | Binding và Evidence Pack | `pack.json`, `bindings.json`, `annotations.json`, `evidence/index.json` | Stage S7 và S9 | Frontend |
 | Z.2.5 | Message Detail | `messages/<frame>.<sub>.json` | Stage S8 | Popup |
 | Z.2.6 | Spec Entry | `spec/<spec_key>.json` | Pipeline sinh của chương D.5 | Tab Spec của popup |
-| Z.2.7 | Topology Map | Topology Map của trace, và `topology.json` | Stage S1 gợi ý; Trace Custodian sửa | Stage S4 |
+| Z.2.7 | Topology Map | Topology Map của trace, và `topology.json` | Stage S2 gợi ý; Trace Custodian sửa | Stage S4 |
 | Z.2.7 | Protocol adapter | `content/adapters/*.yaml` | Người viết adapter | Stage S4 |
 | Z.2.7 | Luật liên kết | `content/adapters/correlation/*.yaml` | Người viết adapter | Stage S5 |
 | Z.2.8 | Bản ghi của các lần chạy | `decipher-report.json`, `decode-report.json`, `run.json`, `correlation.json`, `detection.json` | Stage S2 đến S6 | Studio; Reviewer |
@@ -88,8 +89,9 @@ Bảng Z2-1 liệt kê mười lăm lược đồ. Cách đọc: cột "Viết b
 | Z.2.10 | File dùng chung của nội dung | `lifelines.yaml`, `topology-4g.yaml`, `topology-5g.yaml`, `story.yaml`, `states.yaml`, `verification.yaml`, `pack.yaml`, `interfaces.yaml` | Content Author; lệnh `psim scenario verify` với `verification.yaml` | Lệnh build; CI |
 | Z.2.12 | Nguồn spec | `content/spec-catalog/sources.yaml` | Content Author | `make spec-check`; lệnh build |
 | Z.2.12 | Nội dung đã build | `scenario/<content_rev>/`, `spec/<content_rev>/index.json`, và `current.json` | Lệnh build; bước xuất bản với `current.json` | Frontend |
+| Z.2.12 | File ghi đè | `content/spec-catalog/overrides/*.yaml` | Content Author | Lệnh build |
 
-Theo Bảng Z2-1, mỗi file có đúng một bên viết. Đây là hệ quả của việc pipeline chia thành stage có hợp đồng, ở Bảng C1-1. Từ dòng Topology Map đến dòng Z.2.10 là phần thêm ở bản 0.2: ba loại file cấu hình của pipeline, bốn bản ghi do máy viết, và các file do Content Author viết. Hai dòng Z.2.12 được thêm ở bản 1.3.
+Theo Bảng Z2-1, mỗi file có đúng một bên viết. Đây là hệ quả của việc pipeline chia thành stage có hợp đồng, ở Bảng C1-1. Từ dòng Topology Map đến dòng Z.2.10 là phần thêm ở bản 0.2: ba loại file cấu hình của pipeline, bốn bản ghi do máy viết, và các file do Content Author viết. Hai dòng đầu của Z.2.12 được thêm ở bản 1.3; dòng "File ghi đè" được thêm ở bản 1.21, theo ADR-PSIM-038.
 
 Hình Z2-1 vẽ cách các loại dữ liệu trỏ tới nhau. Cách đọc: mũi tên đi từ dữ liệu chứa tham chiếu tới dữ liệu được tham chiếu; nhãn là trường mang tham chiếu.
 
@@ -927,10 +929,10 @@ Một IE có ba trường chung cho mọi giao thức: `name`, `presence` và `t
 | NAS | Bảng nội dung message của TS 24.301 và TS 24.501 | `iei`, `format`, `length` |
 | ASN.1: S1AP, NGAP, X2AP, XnAP | Module ASN.1 của spec | `ie_id`, `criticality` |
 | GTPv2-C, PFCP | Bảng IE của TS 29.274 và TS 29.244 | `ie_type`, và `instance` với GTPv2-C. `type` giữ tên của kiểu, để người đọc |
-| Diameter | Định nghĩa command của spec | Mã AVP trong `type` |
+| Diameter | Định nghĩa command của spec | `avp_code`, `vendor_id`, `repeat`. `type` giữ kiểu giá trị |
 | SBI | File OpenAPI của 3GPP | `json_type` |
 
-Theo Bảng Z2-3, `presence` được quy về ba giá trị: bắt buộc, tuỳ chọn và có điều kiện. Với giá trị thứ ba, trường `condition` giữ điều kiện ở dạng tham chiếu, không chép lời của spec, theo ràng buộc CR-04.
+Theo Bảng Z2-3, `presence` được quy về ba giá trị: bắt buộc, tuỳ chọn và có điều kiện. Với giá trị thứ ba, trường `condition` giữ điều kiện ở dạng tham chiếu, không chép lời của spec, theo ràng buộc CR-04. Với NAS, tham chiếu đó là clause nêu điều kiện, ví dụ `clause 8.2.1.2`.
 
 Ví dụ dưới đây là Spec Entry của UE Context Release Request. Mã IE trong ví dụ đã được **Đã kiểm** với bảng giá trị của tshark 4.2.2: 0, 8 và 2. Số clause và phiên bản tài liệu là giá trị minh hoạ, chưa đối chiếu với bản Release 19.
 
@@ -1114,6 +1116,39 @@ properties:
           start: {type: array, minItems: 1, items: {type: string}}
           body: {type: array, minItems: 1, items: {type: string}}
           last: {$ref: "#/$defs/field"}
+      lost:
+        type: object
+        required: [field, value, body_field]
+        additionalProperties: false
+        properties:
+          field: {$ref: "#/$defs/field"}
+          value: {type: string, minLength: 1}
+          body_field: {$ref: "#/$defs/field"}
+      notifications:
+        type: object
+        required: [header, name_field, value_field, authority_field, body_field, types]
+        additionalProperties: false
+        properties:
+          header: {type: string, pattern: "^[a-z0-9-]+$"}
+          name_field: {$ref: "#/$defs/field"}
+          value_field: {$ref: "#/$defs/field"}
+          authority_field: {$ref: "#/$defs/field"}
+          body_field: {$ref: "#/$defs/field"}
+          types:
+            type: array
+            minItems: 1
+            items:
+              type: object
+              required: [operation, method, after, uri, callbacks]
+              additionalProperties: false
+              properties:
+                operation: {type: string, pattern: "^[A-Za-z0-9_]+$"}
+                method: {enum: [GET, POST, PUT, PATCH, DELETE]}
+                after: {type: array, minItems: 1, items: {type: string, pattern: "^[A-Za-z0-9_]+$"}}
+                uri: {type: string, pattern: "^/"}
+                endings: {type: array, items: {type: string, pattern: "^/"}}
+                callbacks: {type: array, minItems: 1, items: {type: string}}
+                id: {type: string}
   ids: {type: object, additionalProperties: {$ref: "#/$defs/id_source"}}
   txn: {type: array, minItems: 1, items: {$ref: "#/$defs/field"}}
   cause:
@@ -1147,7 +1182,17 @@ properties:
       type: object
       required: [field, adapter]
       additionalProperties: false
-      properties: {field: {$ref: "#/$defs/field"}, adapter: {type: string}}
+      properties:
+        field: {$ref: "#/$defs/field"}
+        adapter: {type: string}
+        elements:
+          type: object
+          required: [field, pattern, names]
+          additionalProperties: false
+          properties:
+            field: {$ref: "#/$defs/field"}
+            pattern: {type: string, minLength: 1}
+            names: {type: object, minProperties: 1, additionalProperties: {type: string}}
   direction:
     type: object
     required: [uplink, downlink]
@@ -1169,27 +1214,34 @@ $defs:
   id_source:
     oneOf:
       - {$ref: "#/$defs/field"}
-      - type: object
-        required: [field]
-        additionalProperties: false
-        properties:
-          field: {$ref: "#/$defs/field"}
-          with: {$ref: "#/$defs/field"}
-          role: {type: string}
-          role_from: {$ref: "#/$defs/field"}
-          roles: {type: object, additionalProperties: {type: string}}
-          occurrence: {type: integer, minimum: 1}
-          pattern: {type: string, minLength: 1}
-          prefix: {type: string}
-          omit: {type: array, items: {type: string}}
-          scope:
-            oneOf:
-              - {enum: [sender, receiver, server]}
-              - type: object
-                required: [node]
-                additionalProperties: false
-                properties:
-                  node: {type: string, pattern: "^[a-z][a-z0-9_]*$"}
+      - {$ref: "#/$defs/id_source_object"}
+      - {type: array, minItems: 1, items: {$ref: "#/$defs/id_source_object"}}
+  id_source_object:
+    type: object
+    required: [field]
+    additionalProperties: false
+    properties:
+      field: {$ref: "#/$defs/field"}
+      with: {$ref: "#/$defs/field"}
+      with_form: {enum: [address_bytes]}
+      role: {type: string}
+      role_from: {$ref: "#/$defs/field"}
+      roles: {type: object, additionalProperties: {type: string}}
+      occurrence: {type: integer, minimum: 1}
+      pattern: {type: string, minLength: 1}
+      template:
+        type: string
+        pattern: "^([^{}]|\\{[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*\\})*\\{value\\}([^{}]|\\{[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*\\})*$"
+      prefix: {type: string}
+      omit: {type: array, items: {type: string}}
+      scope:
+        oneOf:
+          - {enum: [sender, receiver, server]}
+          - type: object
+            required: [node]
+            additionalProperties: false
+            properties:
+              node: {type: string, pattern: "^[a-z][a-z0-9_]*$"}
 ```
 
 Ví dụ S1AP chỉ dùng một phần của lược đồ. Bảng Z2-5 nêu các phần còn lại và adapter cần chúng. Cách đọc: cột "Dùng ở" dẫn tới dòng của Bảng C5-3 hoặc Bảng C5-4 đã mô tả nhu cầu đó bằng lời.
@@ -1203,12 +1255,18 @@ Ví dụ S1AP chỉ dùng một phần của lược đồ. Bảng Z2-5 nêu cá
 | `message.ciphered` | Tên của message bị mã hoá | NAS-EPS, NAS-5GS: `nas.ciphered` |
 | `message.keyless` | Tên của message không có field khoá | NGAP trong thân SBI; SBI khi HPACK thiếu |
 | `message.parts` | Cách ghép HEADERS với DATA: field loại frame, giá trị bắt đầu, giá trị của body, và cờ kết thúc | SBI |
+| `message.lost` | Dấu hiệu của một header không đọc được: field tên header, giá trị báo mất, và field của body | SBI |
+| `message.notifications` | Cách nhận ra notification: header, các field cần đọc, và địa chỉ callback đã học | SBI, theo mục C.5.4 |
+| `nested[].elements` | Tên của phần PDU lồng, lấy từ mã của phần JSON quanh nó | NGAP trong thân SBI |
 | `message.operations` | Bảng method và path sang tên service operation; `ids` là các tham số trong path thành định danh | SBI, theo Bảng C5-5 |
 | `ids.*.role_from` | Field cho biết vai trò của định danh | GTPv2-C: loại giao diện của F-TEID |
 | `ids.*.occurrence` | Lần xuất hiện thứ mấy của field, khi hai ID dùng chung tên field | X2AP; PFCP: SEID ở header và ở F-SEID |
 | `ids.*.roles` | Tên của các giá trị vai trò | GTPv2-C: loại giao diện 10 thành `s11_mme` |
 | `ids.*.scope` | Đầu đã cấp định danh: bên gửi, bên nhận, bên trả lời, hoặc một loại node | S1AP, NGAP, GTPv2-C, PFCP, SBI |
 | `ids.*.pattern`, `attrs.*.pattern` | Biểu thức chính quy; nhóm đầu tiên là giá trị được lấy | SBI: một thuộc tính JSON, hoặc đoạn cuối của `Location` |
+| `ids.*.template` | Cách ghép một định danh từ nhiều field; `{value}` là giá trị của `field` | NAS-5GS: chuỗi SUCI |
+| `ids.*.with_form` | Dạng của giá trị ở `with`; `address_bytes` là địa chỉ ở dạng byte | S1AP: địa chỉ của tunnel chuyển dữ liệu |
+| `ids.*` là một danh sách | Nhiều nguồn cho cùng một loại định danh | S1AP: ba nguồn của `s1u_teid` |
 | `ids.*.prefix` | Chuỗi thêm vào trước giá trị | S1AP, NGAP: `0x` của TEID |
 | `ids.*.omit` | Các giá trị nghĩa là chưa có định danh | GTPv2-C: TEID bằng 0; PFCP: SEID bằng 0 |
 | `txn` | Các field tạo thành khoá giao dịch; bỏ trống thì S5 ghép theo cặp ID của UE và mã procedure | GTPv2-C, Diameter, PFCP, SBI |
@@ -1218,7 +1276,7 @@ Ví dụ S1AP chỉ dùng một phần của lược đồ. Bảng Z2-5 nêu cá
 
 Theo Bảng Z2-5, mọi điểm riêng mà chương C.5 nêu bằng lời đều có chỗ khai trong file. Không adapter nào cần mã riêng. Việc ghép HEADERS với body của SBI cũng chỉ đọc phần `message.parts`. Phần lớn trường của `ids` có chung một mục đích: hai giao thức nói về cùng một thứ thì phải ghi cùng một giá trị.
 
-**Luật liên kết.** Ba luật ở mục C.6.2 khớp với lược đồ này. Mỗi loại luật của Bảng C6-3 là một giá trị của `kind`; hai giá trị cuối là luật kết thúc và luật thay thế.
+**Luật liên kết.** Ba luật ở mục C.6.2 khớp với lược đồ này. Mỗi loại luật của Bảng C6-3 là một giá trị của `kind`; ba giá trị cuối là luật kết thúc, luật thay thế và luật cấp.
 
 ```yaml
 $schema: https://json-schema.org/draft/2020-12/schema
@@ -1232,7 +1290,7 @@ items:
   additionalProperties: false
   properties:
     rule: {type: string, pattern: "^[a-z0-9-]+$"}
-    kind: {enum: [same_message, request_response, addressed, shared_value, adjacent, expire, replace]}
+    kind: {enum: [same_message, request_response, addressed, shared_value, adjacent, expire, replace, assign]}
     adapters: {type: array, minItems: 1, items: {type: string}}
     ids: {type: array, minItems: 1, items: {type: string}}
     left: {$ref: "#/$defs/side"}
@@ -1243,6 +1301,9 @@ items:
     id: {type: string}
     within: {type: string, pattern: "^[0-9]+(ms|s|m|h)$"}
     strength: {enum: [strong, weak]}
+    roles: {type: array, minItems: 1, items: {type: string}}
+    permanent: {type: boolean}
+    after: {type: string, pattern: "^[0-9]+(ms|s|m|h)$"}
   allOf:
     - if: {properties: {kind: {enum: [same_message, request_response, addressed]}}}
       then: {required: [adapters, ids, strength]}
@@ -1253,6 +1314,8 @@ items:
     - if: {properties: {kind: {const: expire}}}
       then: {required: ["on", expire]}
     - if: {properties: {kind: {const: replace}}}
+      then: {required: ["on", id]}
+    - if: {properties: {kind: {const: assign}}}
       then: {required: ["on", id]}
 $defs:
   msg_type: {type: string, pattern: "^[a-z0-9-]+\\.[A-Za-z0-9_.]+$"}
@@ -1323,6 +1386,7 @@ $defs:
             sni: {type: string}
             version: {type: string}
             state: {enum: [decryptable, no_handshake, no_secret, failed, decrypted, cleartext]}
+            reason: {enum: [tls_no_handshake, tls_no_client_hello, tls_no_secret, tls_verify_failed]}
       derived_trace:
         type: object
         required: [id, file]
@@ -1367,6 +1431,7 @@ $defs:
             sni: {type: string}
             version: {type: string}
             state: {enum: [decryptable, no_handshake, no_secret, failed, decrypted, cleartext]}
+            reason: {enum: [tls_no_handshake, tls_no_client_hello, tls_no_secret, tls_verify_failed]}
       derived_trace:
         type: object
         required: [id, file]
@@ -1443,9 +1508,9 @@ Ví dụ của `correlation.json`, cho manifest ở mục C.1.4:
 ```json
 {
   "schema_version": 1,
-  "correlation_rev": "cr-88b53325b9e3",
+  "correlation_rev": "cr-c7527bbeeec0",
   "inputs": {
-    "manifest_id": "mf-a367cd6467a8",
+    "manifest_id": "mf-eb691c2e8adc",
     "link_rules_rev": "34008f5ecc0e",
     "engine_rev": 1,
     "manual_links": []
@@ -1463,9 +1528,9 @@ Và `detection.json` của lần phát hiện chạy trên kết quả đó:
 ```json
 {
   "schema_version": 1,
-  "detection_rev": "dt-836107c15578",
+  "detection_rev": "dt-2086d6d72593",
   "inputs": {
-    "correlation_rev": "cr-88b53325b9e3",
+    "correlation_rev": "cr-c7527bbeeec0",
     "signature_rev": "86e6b1399f29",
     "engine_rev": 1,
     "overrides": {}
@@ -1492,7 +1557,7 @@ required: [family]
 additionalProperties: false
 oneOf:
   - {required: [start, end], not: {required: [sequence]}}
-  - {required: [sequence, variants], not: {anyOf: [{required: [start]}, {required: [end]}, {required: [required]}]}}
+  - {required: [sequence, variants], not: {anyOf: [{required: [start]}, {required: [end]}, {required: [required]}, {required: [ue_state_after]}]}}
 properties:
   family: {$ref: "#/$defs/family"}
   start: {$ref: "#/$defs/any_of"}
@@ -1501,6 +1566,7 @@ properties:
   end: {$ref: "#/$defs/any_of"}
   exclude: {type: array, items: {$ref: "#/$defs/condition"}}
   window: {$ref: "#/$defs/duration"}
+  ue_state_after: {type: array, minItems: 1, items: {$ref: "#/$defs/ue_state"}}
   sequence:
     type: array
     minItems: 2
@@ -1611,13 +1677,13 @@ Bảng Z3-1, Bảng Z3-4, Bảng Z3-8 và Bảng Z3-9 mô tả nhiều điều k
 
 | Từ khoá | Ý nghĩa | Cần cho |
 |---|---|---|
-| `after` | Message phải đến sau message mang `ref` này | Mọi họ |
-| `count` | Số lần message phải có mặt | UpdateSMContext hai lần, ở `5g/service-request` |
-| `ue_state` | Trạng thái của UE ngay trước message, theo bộ theo dõi ở mục C.7.3 | Delete Session Request khi UE đang idle, ở `4g/detach` |
+| `after` | Message phải đến sau message mang `ref` này. `after` cần message đầu tiên | Mọi họ |
+| `count` | Số lần message phải có mặt. Điều kiện chỉ được coi là đủ khi có đủ `count` | UpdateSMContext hai lần, ở `5g/service-request` |
+| `ue_state` | Trạng thái của UE ngay trước message, theo bộ theo dõi ở mục C.7.3. Trạng thái chưa biết không loại message nào | Delete Session Request khi UE đang idle, ở `4g/detach` |
 | `without_prior` | Trong khoảng `within` trước đó không có message này, hoặc không có message nào của giao thức này | "Không có message NAS đi trước", ở `4g/detach` và `5g/deregistration` |
-| `without_next` | Trong khoảng `within` sau đó không có message này | Paging không có Service Request theo sau, ở `4g/service-request` |
-| `fallback` | Mục này chỉ được dùng khi hết `window` mà không lựa chọn nào khác khớp | "Accept khi không có Complete", ở `4g/tau` và `5g/registration` |
-| `last` | Lấy lần khớp cuối cùng trong `window`, không phải lần đầu | "Response cuối của việc giải phóng", ở `5g/deregistration` |
+| `without_next` | Trong khoảng `within` sau đó không có message này. Điều kiện chỉ đúng khi trace còn kéo dài hết `within` | Paging không có Service Request theo sau, ở `4g/service-request` |
+| `fallback` | Mục này chỉ được dùng khi hết `window` mà không lựa chọn nào khác khớp. `fallback` cũng dùng khi trace hết, hoặc khi có một `start` mới. Instance dừng ở message của `fallback`; message sau đó bị bỏ. Chỉ đặt trong `end` | "Accept khi không có Complete", ở `4g/tau` và `5g/registration` |
+| `last` | Lấy lần khớp cuối cùng trong `window`, không phải lần đầu. Chỉ đặt trong `end`. Khi họ có `last`, một message `start` lặp lại thì nhập vào instance đang mở | "Response cuối của việc giải phóng", ở `5g/deregistration` |
 | `start_ref` | Thành phần của signature ghép phải được mở bằng lựa chọn `start` này | Detach không có message NAS, ở 10c |
 | `before` | Có hoặc không có message này trong khoảng thời gian trước khi instance mở | "Paging trong 10 giây trước", ở 4a và 4b |
 | `any` trong `when` | Một trong các phép thử đúng là đủ | "Report hoặc Path Switch Request", ở 4c |
@@ -1986,7 +2052,7 @@ Bảng Z2-7 nối từng định nghĩa với file của nó. Cách đọc: cộ
 | `pack_yaml` | `pack.yaml` của pack lõi | D.1.1 | — |
 | `interfaces_yaml` | `content/adapters/interfaces.yaml` | D.1.4 | Loại node có trong `lifelines.yaml` |
 
-Hai file luật `content/adapters/probe.yaml` và `content/adapters/dissection.yaml` không có dòng ở Bảng Z2-7. Hợp đồng của chúng là hai model `ProbeRules` và `DissectionRules` trong `psim_core.model`, và lệnh build kiểm chúng bằng hai model đó. tshark của bản pin từ chối một tên field không có thật.
+Hai file luật `content/adapters/probe.yaml` và `content/adapters/dissection.yaml` không có dòng ở Bảng Z2-7. Hợp đồng của chúng là hai model `ProbeRules` và `DissectionRules` trong `psim_core.model`, và lệnh build kiểm chúng bằng hai model đó. File `content/adapters/topology/node-types.yaml` cũng vậy, với model `NodeTypeRules`. tshark của bản pin từ chối một tên field không có thật.
 
 Theo Bảng Z2-7, lược đồ chỉ là lớp kiểm đầu. Nó bắt lỗi gõ và lỗi cấu trúc; lỗi tham chiếu và lỗi nghĩa vẫn cần mã, như với file biến thể. Trong `interfaces_yaml`, `between` nêu các cặp loại node mà giao diện nối, không kể chiều; `among` nêu một nhóm loại node mà hai loại bất kỳ nối được với nhau, ví dụ các chức năng trên một bus dịch vụ.
 
@@ -2065,7 +2131,7 @@ properties:
 
 Có ba điều lược đồ này không kiểm được, và mã kiểm: một file không được liệt kê hai lần; mọi file của một tài liệu có cùng phiên bản; đường dẫn không ra ngoài thư mục spec.
 
-**Nội dung đã build.** Lược đồ này nằm ở file `schemas/built-content-1.json` của repo, do lệnh `make schemas` xuất từ mô hình. Nó không được chép vào đây, vì phần lớn trùng với mục Z.2.1. Bảng Z2-9 nêu bốn định nghĩa của nó. Cách đọc: cột cuối là phần khác với file mà người soạn viết.
+**Nội dung đã build.** Lược đồ này nằm ở file `schemas/built-content-1.json` của repo, do lệnh `make schemas` xuất từ mô hình. Nó không được chép vào đây, vì phần lớn trùng với mục Z.2.1. Cũng vậy, lược đồ của danh sách message, file chỗ lệch và file ghi đè của Spec Catalog nằm ở `schemas/spec-generation-1.json`, theo ADR-PSIM-028 và ADR-PSIM-038. Bảng Z2-9 nêu bốn định nghĩa của nó. Cách đọc: cột cuối là phần khác với file mà người soạn viết.
 
 **Bảng Z2-9 – Bốn định nghĩa của lược đồ nội dung đã build**
 
@@ -2078,4 +2144,4 @@ Có ba điều lược đồ này không kiểm được, và mã kiểm: một 
 
 Theo Bảng Z2-9, frontend đọc một biến thể mà không phải nạp thêm file nào khác, đúng như mục D.1.7 yêu cầu.
 
-Tóm lại, mười lăm lược đồ này là hợp đồng dữ liệu của hệ thống, và đã được kiểm bằng máy với ví dụ thật của tài liệu. Chương D.2 tiếp theo, theo thứ tự tạo, quay lại nội dung: story và bản đồ Home.
+Tóm lại, mười sáu lược đồ này là hợp đồng dữ liệu của hệ thống, và đã được kiểm bằng máy với ví dụ thật của tài liệu. Chương D.2 tiếp theo, theo thứ tự tạo, quay lại nội dung: story và bản đồ Home.

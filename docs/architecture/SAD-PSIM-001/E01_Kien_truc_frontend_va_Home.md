@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Kiến trúc frontend và Home |
-| Version | 1.20 |
+| Version | 1.21 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -51,6 +51,7 @@
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Mục E.2.3: cách diễn chặng nối | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Bảng E1-1: lúc tải popup; mục E.1.4: lúc tải trước; Bảng E1-5: tiêu điểm khi dùng bàn phím | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
+| 1.21 | 2026-12-30 | Author Agent (Claude) | Các trường của `config.json`; cookie của phiên xem; Viewer khi API ngừng | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 
 ---
 ## E.1 Kiến trúc frontend
@@ -279,7 +280,7 @@ Tên message, tên IE, tên giao diện và tên node không được dịch. Ch
 
 Cùng một bản build chạy ở hai chế độ đầu của Bảng B3-3. Mục này nêu cách ứng dụng biết mình đang ở chế độ nào, và mỗi chế độ có gì.
 
-Ứng dụng đọc một file cấu hình nhỏ khi khởi động, đặt cạnh trang gốc. File này ghi địa chỉ của static root, địa chỉ của API nếu có, và địa chỉ của dịch vụ đăng nhập nếu có. Đổi chế độ là đổi file này; không cần build lại. Tên file là `config.json`. Trường `static_root` là địa chỉ của static root; một địa chỉ tương đối được tính từ trang gốc. Hai trường cho API và đăng nhập được thêm khi có API, theo ADR-PSIM-006. Hình E1-3 vẽ việc khởi động. Cách đọc: đi từ trên xuống.
+Ứng dụng đọc một file cấu hình nhỏ khi khởi động, đặt cạnh trang gốc. File này ghi địa chỉ của static root, địa chỉ của API nếu có, và địa chỉ của dịch vụ đăng nhập nếu có. Đổi chế độ là đổi file này; không cần build lại. Tên file là `config.json`. Trường `static_root` là địa chỉ của static root; một địa chỉ tương đối được tính từ trang gốc. Các trường còn lại là `api_root`, `viewer_login`, `oidc_issuer` và `oidc_client_id`. Trong bản cài đặt, proxy viết file này từ biến môi trường. Hình E1-3 vẽ việc khởi động. Cách đọc: đi từ trên xuống.
 
 **Hình E1-3 – Khởi động và chọn chế độ**
 
@@ -300,7 +301,7 @@ flowchart TD
   E -->|"Không"| G
 ```
 
-Theo Hình E1-3, việc API ngừng không làm Viewer ngừng. Người xem vẫn đi qua story và mở popup của các pack đã xuất bản. Chỉ các chức năng tạo dữ liệu mới mất. Đây là một lợi ích vận hành của AD-12.
+Theo Hình E1-3, việc API ngừng không làm Viewer ngừng. Người xem vẫn đi qua story và mở popup của các pack đã xuất bản. Chỉ các chức năng tạo dữ liệu mới mất. Đây là một lợi ích vận hành của AD-12. Điều này đúng khi `PSIM_VIEWER_LOGIN` là `open`; với `required`, API ngừng thì proxy không cho đọc file.
 
 Bảng E1-6 nêu chức năng theo chế độ. Cách đọc: dấu gạch nghĩa là không có.
 
@@ -317,7 +318,7 @@ Bảng E1-6 nêu chức năng theo chế độ. Cách đọc: dấu gạch nghĩ
 
 Theo Bảng E1-6, ở chế độ online, người chưa đăng nhập thấy đúng thứ mà chế độ static cho thấy. Việc có đòi đăng nhập ngay cả để xem hay không là quyết định triển khai, đặt ở proxy, không ở ứng dụng; mục G.1.2 nêu các lựa chọn.
 
-Đăng nhập dùng OIDC, theo luồng dành cho ứng dụng chạy trong trình duyệt. Token được giữ trong bộ nhớ của trang, không lưu ở kho lưu trữ của trình duyệt. Vai của người dùng lấy từ token; giao diện ẩn các mục mà vai không được dùng, và API kiểm lại ở mọi lời gọi. Việc ẩn ở giao diện chỉ để tiện cho người dùng; nó không phải biện pháp bảo mật.
+Đăng nhập dùng OIDC, theo luồng dành cho ứng dụng chạy trong trình duyệt. Token được giữ trong bộ nhớ của trang, không lưu ở kho lưu trữ của trình duyệt. Khi proxy đòi đăng nhập để xem, token truy cập cũng nằm trong cookie `psim_viewer`. Cookie này là `HttpOnly`, `SameSite=Strict`, và chỉ được gửi tới `/static/`. Sau khi tải lại, trang xin token mới từ phiên của IdP; trang không xin token khi không ai dùng nó. Vai của người dùng lấy từ token; giao diện ẩn các mục mà vai không được dùng, và API kiểm lại ở mọi lời gọi. Việc ẩn ở giao diện chỉ để tiện cho người dùng; nó không phải biện pháp bảo mật.
 
 Tóm lại, frontend là một ứng dụng một trang chia theo tính năng, với URL làm nguồn sự thật cho lựa chọn, một lớp truy cập dữ liệu có hai hiện thực, và ngân sách hiệu năng cho từng phần. Nó chạy đủ cho người xem chỉ với file tĩnh. Chương E.2 mô tả màn hình đầu tiên trong số đó.
 
