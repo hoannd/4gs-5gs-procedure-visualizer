@@ -233,8 +233,15 @@ class ContentSet:
             names |= {item.type for item in (message.types or {}).values()}
             names |= {rule.set.type for rule in message.rules}
             # C.5.3: the answer has the name of the operation and a suffix.
-            for item in message.operations or ():
-                name = f"{adapter.adapter}.{item.operation}"
+            notifications = message.notifications
+            for operation in (
+                *(line.operation for line in message.operations or ()),
+                *(
+                    rule.operation
+                    for rule in (notifications.types if notifications else ())
+                ),
+            ):
+                name = f"{adapter.adapter}.{operation}"
                 names |= {name, f"{name}.response"}
         return names
 

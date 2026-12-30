@@ -8,6 +8,90 @@ release: Rel-19
 direction: NF Service Consumer to UDM
 source: {doc: TS 29.503, version: 19.7.0, clause: null, kind: openapi, file: openapi/TS29503_Nudm_SDM.yaml}
 ies:
+  - id: GET /shared-data
+    name: GET /shared-data
+    presence: C
+    condition: one form, by path
+    attrs: {branch: path}
+    children:
+      - {id: shared-data-ids, name: shared-data-ids, presence: M, type: SharedDataIds, attrs: {json_type: array, in: query}}
+      - {id: supportedFeatures, name: supportedFeatures, presence: O, type: SupportedFeatures, attrs: {json_type: string, in: query}}
+      - {id: supported-features, name: supported-features, presence: O, type: SupportedFeatures, attrs: {json_type: string, in: query}}
+  - id: GET /multiple-identifiers
+    name: GET /multiple-identifiers
+    presence: C
+    condition: one form, by path
+    attrs: {branch: path}
+    children:
+      - {id: supported-features, name: supported-features, presence: O, type: SupportedFeatures, attrs: {json_type: string, in: query}}
+      - {id: gpsi-list, name: gpsi-list, presence: O, type: array(Gpsi), attrs: {json_type: array, in: query}}
+      - {id: supi-list, name: supi-list, presence: O, type: array(Supi), attrs: {json_type: array, in: query}}
+      - {id: af-id, name: af-id, presence: O, type: string, attrs: {json_type: string, in: query}}
+      - id: app-port-id
+        name: app-port-id
+        presence: O
+        type: AppPortId
+        attrs: {json_type: object, in: query}
+        children:
+          - {id: destinationPort, name: destinationPort, presence: O, type: Uint16, attrs: {json_type: integer}}
+          - {id: originatorPort, name: originatorPort, presence: O, type: Uint16, attrs: {json_type: integer}}
+      - {id: mtc-provider-info, name: mtc-provider-info, presence: O, type: MtcProviderInformation, attrs: {json_type: string, in: query}}
+      - {id: requested-gpsi-type, name: requested-gpsi-type, presence: O, type: GpsiType, attrs: {json_type: string, in: query}}
+  - id: GET /{supi}
+    name: GET /{supi}
+    presence: C
+    condition: one form, by path
+    attrs: {branch: path}
+    children:
+      - {id: supi, name: supi, presence: M, type: Supi, attrs: {json_type: string, in: path}}
+      - {id: dataset-names, name: dataset-names, presence: M, type: DatasetNames, attrs: {json_type: array, in: query}}
+      - id: plmn-id
+        name: plmn-id
+        presence: O
+        type: PlmnIdNid
+        attrs: {json_type: object, in: query}
+        children:
+          - {id: mcc, name: mcc, presence: M, type: Mcc, attrs: {json_type: string}}
+          - {id: mnc, name: mnc, presence: M, type: Mnc, attrs: {json_type: string}}
+          - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+      - id: adjacent-plmns
+        name: adjacent-plmns
+        presence: O
+        type: array(PlmnId)
+        attrs: {json_type: array, in: query}
+        children:
+          - {id: mcc, name: mcc, presence: M, type: Mcc, attrs: {json_type: string}}
+          - {id: mnc, name: mnc, presence: M, type: Mnc, attrs: {json_type: string}}
+      - id: single-nssai
+        name: single-nssai
+        presence: O
+        type: Snssai
+        attrs: {json_type: object, in: query}
+        children:
+          - {id: sst, name: sst, presence: M, type: integer, attrs: {json_type: integer}}
+          - {id: sd, name: sd, presence: O, type: string, attrs: {json_type: string}}
+      - {id: dnn, name: dnn, presence: O, type: Dnn, attrs: {json_type: string, in: query}}
+      - {id: uc-purpose, name: uc-purpose, presence: O, type: UcPurpose, attrs: {json_type: string, in: query}}
+      - {id: disaster-roaming-ind, name: disaster-roaming-ind, presence: O, type: boolean, attrs: {json_type: boolean, in: query}}
+      - {id: supported-features, name: supported-features, presence: O, type: SupportedFeatures, attrs: {json_type: string, in: query}}
+  - id: GET /{supi}/nssai
+    name: GET /{supi}/nssai
+    presence: C
+    condition: one form, by path
+    attrs: {branch: path}
+    children:
+      - {id: supi, name: supi, presence: M, type: Supi, attrs: {json_type: string, in: path}}
+      - {id: supported-features, name: supported-features, presence: O, type: SupportedFeatures, attrs: {json_type: string, in: query}}
+      - id: plmn-id
+        name: plmn-id
+        presence: O
+        type: PlmnIdNid
+        attrs: {json_type: object, in: query}
+        children:
+          - {id: mcc, name: mcc, presence: M, type: Mcc, attrs: {json_type: string}}
+          - {id: mnc, name: mnc, presence: M, type: Mnc, attrs: {json_type: string}}
+          - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+      - {id: disaster-roaming-ind, name: disaster-roaming-ind, presence: O, type: boolean, attrs: {json_type: boolean, in: query}}
   - id: GET /{supi}/am-data
     name: GET /{supi}/am-data
     presence: C

@@ -4,6 +4,7 @@ import re
 import zipfile
 from collections import defaultdict
 from collections.abc import Iterable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import IO, Final
@@ -84,9 +85,16 @@ class ClauseIndex:
 
     def __init__(self, clauses: Iterable[Clause]) -> None:
         """Take the clauses of one document."""
+        # Titles as the document has them.
+        self._titles: set[str] = set()
         self._clauses: dict[str, list[Clause]] = defaultdict(list)
         for clause in clauses:
+            self._titles.add(clause.title)
             self._clauses[normalize_name(clause.title)].append(clause)
+
+    def has_title(self, title: str) -> bool:
+        """Tell whether a clause has exactly this title."""
+        return title in self._titles
 
     def find(self, name: str, prefix: str) -> Clause | None:
         """Return the one clause below `prefix` with this title.
@@ -101,10 +109,22 @@ class ClauseIndex:
         return found[0] if len(found) == 1 else None
 
 
-def read_clauses(document: Path) -> ClauseIndex:
-    """Return the clauses of one Word file."""
+@contextmanager
+def _open_paragraphs(document: Path) -> Iterator[Iterator[tuple[bool, str]]]:
     with (
         zipfile.ZipFile(document) as archive,
         archive.open("word/document.xml") as body,
     ):
-        return ClauseIndex(list_clauses(_iterate_paragraphs(body)))
+        yield _iterate_paragraphs(body)
+
+
+def read_clauses(document: Path) -> ClauseIndex:
+    """Return the clauses of one Word file."""
+    with _open_paragraphs(document) as paragraphs:
+        return ClauseIndex(list_clauses(paragraphs))
+
+
+def read_text(document: Path) -> str:
+    """Return the text of one Word file, one paragraph in each line."""
+    with _open_paragraphs(document) as paragraphs:
+        return "\n".join(text for _, text in paragraphs)

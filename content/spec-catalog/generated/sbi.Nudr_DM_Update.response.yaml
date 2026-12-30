@@ -128,6 +128,21 @@ ies:
       - {id: udrRestartInd, name: udrRestartInd, presence: O, type: boolean, attrs: {json_type: boolean}}
       - {id: lastSynchronizationTime, name: lastSynchronizationTime, presence: O, type: DateTime, attrs: {json_type: string}}
       - {id: ueSnpnSubscriptionInd, name: ueSnpnSubscriptionInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+  - id: PATCH /subscription-data/{ueId}/context-data/amf-3gpp-access
+    name: PATCH /subscription-data/{ueId}/context-data/amf-3gpp-access
+    presence: C
+    type: PatchResult
+    condition: one form, by path
+    attrs: {branch: path}
+    children:
+      - id: report
+        name: report
+        presence: M
+        type: array(ReportItem)
+        attrs: {json_type: array}
+        children:
+          - {id: path, name: path, presence: M, type: string, attrs: {json_type: string}}
+          - {id: reason, name: reason, presence: O, type: string, attrs: {json_type: string}}
   - id: PUT /subscription-data/{ueId}/context-data/smf-registrations/{pduSessionId}
     name: PUT /subscription-data/{ueId}/context-data/smf-registrations/{pduSessionId}
     presence: C

@@ -148,7 +148,9 @@ def _divide_fields(
             owners[0][field.name] = values
             continue
         if field.label is not None:
-            labels = _divide_names(row, lists.names, len(owners))
+            labels = _divide_names(
+                row, lists.names, lists.names.name_field, len(owners)
+            )
             owners = [
                 pdu
                 for pdu, names in zip(owners, labels, strict=True)
@@ -159,18 +161,18 @@ def _divide_fields(
         for pdu, value in zip(owners, values, strict=True):
             pdu[field.name] = (*pdu.get(field.name, ()), value)
     wanted = request.by_protocol.get(protocol.name, ())
-    name_field = lists.names.name_field
-    if (
-        name_field in wanted
-        and name_field in row
-        and not _add_names(
-            row, lists.names, _find_owners(pdus, kinds, lists.names.kinds)
-        )
+    name_fields = (lists.names.name_field, lists.names.value_field)
+    named = _find_owners(pdus, kinds, lists.names.kinds)
+    if any(
+        name in wanted
+        and name in row
+        and not _add_names(row, lists.names, name, named)
+        for name in name_fields
     ):
         return None
     known = {
         kind_field,
-        name_field,
+        *name_fields,
         lists.body.field,
         *(f.name for f in lists.fields),
     }
@@ -191,20 +193,30 @@ def _find_owners(
 
 
 def _add_names(
-    row: FieldValues, names: ListedNames, owners: Sequence[_Values]
+    row: FieldValues,
+    names: ListedNames,
+    field: str,
+    owners: Sequence[_Values],
 ) -> bool:
-    """Give each PDU its names, or return False when they do not fit."""
-    labels = _divide_names(row, names, len(owners))
+    """Give each PDU its names, or their values.
+
+    Returns:
+        False when they do not fit.
+    """
+    labels = _divide_names(row, names, field, len(owners))
     for pdu, found in zip(owners, labels, strict=True):
-        pdu[names.name_field] = found
+        pdu[field] = found
     return any(labels)
 
 
 def _divide_names(
-    row: FieldValues, names: ListedNames, owner_count: int
+    row: FieldValues, names: ListedNames, field: str, owner_count: int
 ) -> list[tuple[str, ...]]:
-    """Return the names in each PDU, or none when the numbers do not fit."""
-    found = row.get(names.name_field, ())
+    """Return the names in each PDU, or none when the numbers do not fit.
+
+    `field` is that of the names, or that of their values.
+    """
+    found = row.get(field, ())
     counts = [int(count) for count in row.get(names.count_field, ())]
     if len(counts) != owner_count or sum(counts) != len(found):
         return [()] * owner_count

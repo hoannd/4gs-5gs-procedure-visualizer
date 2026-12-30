@@ -20,7 +20,7 @@ from psim_core.model.contract import (
     Omittable,
 )
 from psim_core.model.identifiers import MessageType
-from psim_core.model.protocol_adapter import HTTPMethod, OperationName
+from psim_core.model.protocol_adapter import OperationName
 
 # Start of a clause number, such as 9.1.
 ClausePrefix = Annotated[str, Field(pattern=r"^[0-9A-Z]+(\.[0-9]+)*$")]
@@ -138,6 +138,17 @@ class AVPCatalog(Contract):
     documents: NonEmptyTuple[AVPDocument]
 
 
+class UnnamedOperations(Contract):
+    """Operations that get no name, and the reason.
+
+    Without a list, these are all other operations of the file.
+    """
+
+    reason: Annotated[str, Field(min_length=1)]
+    # Method and path, such as `GET /items/{itemId}`.
+    operations: tuple[str, ...] = ()
+
+
 class OpenAPIService(Contract):
     """One OpenAPI file, and the network function that has the service."""
 
@@ -147,19 +158,9 @@ class OpenAPIService(Contract):
     producer: str
     # Levels to open below an IE. A deeper type has only its name.
     depth: Annotated[int, REFUSE_BOOL, Field(ge=0, le=3)] = 3
-
-
-class OpenAPINotification(Contract):
-    """A request to an address that the other side gave before.
-
-    `method` and `path` are those of the operation that gave the address.
-    `callback` is the name in the OpenAPI file.
-    """
-
-    operation: OperationName
-    method: HTTPMethod
-    path: Annotated[str, Field(pattern=r"^/")]
-    callback: str
+    unnamed: tuple[UnnamedOperations, ...] = ()
+    # Callbacks of the operations with a name, and the reason of each.
+    unnamed_callbacks: Mapping[str, str] = Field(default_factory=dict)
 
 
 class OpenAPIProblem(Contract):
@@ -172,7 +173,8 @@ class OpenAPIProblem(Contract):
 class OpenAPICatalog(Contract):
     """The file `content/spec-catalog/generators/openapi.yaml`.
 
-    The names of the operations are in the protocol adapter (C.5.4).
+    The names of the operations and of the notifications are in the protocol
+    adapter (C.5.4).
     """
 
     schema_version: FirstVersion
@@ -181,7 +183,10 @@ class OpenAPICatalog(Contract):
     services: NonEmptyTuple[OpenAPIService]
     # Media type of a binary part, and the protocol or the message in it.
     parts: Mapping[str, str]
-    notifications: tuple[OpenAPINotification, ...]
+    # The document that has the names of the operations. For a service that it
+    # does not describe in full, the titles of another document.
+    names: str
+    titles: Mapping[str, str] = Field(default_factory=dict)
     problem: OpenAPIProblem
 
 

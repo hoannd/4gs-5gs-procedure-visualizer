@@ -10,6 +10,7 @@ from psim_adapters.wireshark.part_decoding import (
 )
 from psim_adapters.wireshark.pdu_carriers import CARRIER_FIELDS
 from psim_adapters.wireshark.trace_lanes import PartSizes
+from psim_core.decoding.notifications import NotificationNamer
 from psim_core.decoding.raw_pdu import FieldRequest
 from psim_core.model import DecodeManifest, MessageRecord, TopologyMap
 from psim_core.model.artifact_paths import (
@@ -51,7 +52,11 @@ class TsharkMessageRecordsAdapter:
             build_field_request(self._setup),
         )
         trace = self._traces.retrieve_derived(trace_id, manifest.manifest_id)
-        return decode_trace(source, trace, self._processes, self._sizes)
+        # A notification and the request that gave its address can be in two
+        # parts, so this step sees the records of all parts.
+        return NotificationNamer(self._setup.rules.adapters).name(
+            decode_trace(source, trace, self._processes, self._sizes)
+        )
 
 
 def build_field_request(setup: DecodingSetup) -> FieldRequest:

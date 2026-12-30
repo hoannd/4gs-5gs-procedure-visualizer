@@ -12,7 +12,7 @@
  "summary": {
   "protocol": "ngap",
   "msg_type": "ngap.InformationElement",
-  "msg_name": "N2 Information Element",
+  "msg_name": "PDU Session Resource Setup Request Transfer",
   "interface": "SBI",
   "src_node": "SMF",
   "dst_node": "AMF",

@@ -115,8 +115,38 @@ WEB = {
                 "path": "/n-shop/v1/orders/{order}/change",
                 "operation": "Nshop_Change",
                 "ids": ["order"],
-            }
+            },
+            {
+                "method": "POST",
+                "path": "/n-shop/v1/orders",
+                "operation": "Nshop_Create",
+            },
         ],
+        "notifications": {
+            "header": "x-callback",
+            "name_field": "web.name",
+            "value_field": "web.value",
+            "authority_field": "web.authority",
+            "body_field": "web.json",
+            "types": [
+                {
+                    "operation": "Nshop_Notify",
+                    "method": "POST",
+                    "after": ["Nshop_Create"],
+                    "uri": "/notifyUri",
+                    "endings": ["/update", "/stop"],
+                    "callbacks": ["Nshop_onChange"],
+                    "id": "callback",
+                },
+                {
+                    "operation": "Nshop_NodeNotify",
+                    "method": "POST",
+                    "after": ["Nshop_Create"],
+                    "uri": "/nodeUri",
+                    "callbacks": ["Nshop_onNode"],
+                },
+            ],
+        },
         "parts": {
             "field": "web.frame",
             "start": ["1"],
@@ -130,6 +160,17 @@ WEB = {
     "txn": ["web.connection", "web.stream"],
     "cause": {"fields": ["web.status"], "accept": ["200"]},
     "attrs": {"state": {"field": "web.json", "pattern": "^/state:(.*)$"}},
+    "nested": [
+        {
+            "field": "web.part",
+            "adapter": "outer",
+            "elements": {
+                "field": "web.json",
+                "pattern": "^/kind[0-9]?:(.+)$",
+                "names": {"SETUP": "Setup Element"},
+            },
+        }
+    ],
 }
 
 
@@ -447,6 +488,117 @@ def test_given_path_outside_the_table_when_built_then_path_is_kept() -> None:
 
     assert record.msg_type == "web.unknown"
     assert record.attrs == {"method": "POST", "path": "/n-shop/x"}
+
+
+def _notify(headers: Mapping[str, str], path: str) -> CarriedPDU:
+    return _carry(
+        "web",
+        {
+            **REQUEST,
+            "web.end": "1",
+            "web.path": path,
+            "web.authority": "Radio.test:5000",
+            "web.name": tuple(headers),
+            "web.value": tuple(headers.values()),
+        },
+    )
+
+
+@pytest.mark.parametrize(
+    "value", ["Nshop_Notify", "nshop_ONCHANGE; apiversion=2"]
+)
+def test_given_header_of_notification_when_built_then_it_gives_the_name(
+    value: str,
+) -> None:
+    record = _build_one(
+        _notify({"a": "", "x-callback": value}, "/own/1/stop?a=b")
+    )
+
+    assert (record.msg_type, record.msg_name) == (
+        "web.Nshop_Notify",
+        "Nshop_Notify Request",
+    )
+    assert record.attrs == {}
+    (address,) = record.ids
+    assert (address.kind, address.value, address.role) == (
+        "callback",
+        "radio.test:5000/own/1",
+        "Nshop_Notify",
+    )
+
+
+def test_given_notification_to_a_node_when_built_then_no_identifier() -> None:
+    record = _build_one(_notify({"x-callback": "Nshop_onNode"}, "/own"))
+
+    assert (record.msg_type, record.ids) == ("web.Nshop_NodeNotify", ())
+
+
+@pytest.mark.parametrize(
+    ("headers", "quality"),
+    [
+        ({"x-callback": "Nshop_Other"}, DecodeQuality.FULL),
+        ({"?": "?"}, DecodeQuality.PARTIAL),
+    ],
+)
+def test_given_header_without_a_rule_when_built_then_name_is_unknown(
+    headers: Mapping[str, str], quality: DecodeQuality
+) -> None:
+    record = _build_one(_notify(headers, "/own"))
+
+    assert (record.msg_type, record.decode_quality) == ("web.unknown", quality)
+    assert record.attrs == {
+        "method": "POST",
+        "path": "/own",
+        "authority": "Radio.test:5000",
+    } | ({"callback": "Nshop_Other"} if "x-callback" in headers else {})
+
+
+def test_given_request_with_addresses_when_built_then_those_of_a_ue() -> None:
+    body = (
+        "/notifyUri:http://Radio.test:5000/own/1",
+        "/nodeUri:http://radio.test:5000/node",
+        "/notifyUri:none",
+    )
+    record = _build_one(
+        _carry(
+            "web",
+            {
+                **REQUEST,
+                "web.end": "1",
+                "web.path": "/n-shop/v1/orders",
+                "web.json": body,
+            },
+        )
+    )
+
+    assert [(i.kind, i.value, i.role) for i in record.ids] == [
+        ("callback", "radio.test:5000/own/1", "Nshop_Notify")
+    ]
+
+
+@pytest.mark.parametrize(
+    ("body", "name", "code"),
+    [
+        (("/kind:SETUP",), "Setup Element", "SETUP"),
+        (("/kind:OTHER",), "A", "OTHER"),
+        (("/kind:SETUP", "/kind2:OTHER"), "A", None),
+        ((), "A", None),
+    ],
+)
+def test_given_element_in_a_body_when_built_then_body_gives_its_name(
+    body: tuple[str, ...], name: str, code: str | None
+) -> None:
+    records = _build(
+        _carry("web", {**REQUEST, "web.end": "1", "web.json": body}),
+        _carry("outer", {"outer.tunnel": "7"}, place=(1, 1, 0)),
+    )
+
+    element = records["1.1"]
+    assert (element.msg_type, element.msg_name, element.msg_code) == (
+        "outer.Part",
+        name,
+        code,
+    )
 
 
 def test_given_start_of_connection_lost_when_built_then_flag_says_so() -> None:

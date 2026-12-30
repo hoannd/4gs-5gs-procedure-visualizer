@@ -55,6 +55,7 @@ LISTS = FrameLists.from_document(
                 "names": {
                     "kinds": ["1", "9"],
                     "name_field": "batch.name",
+                    "value_field": "batch.value",
                     "count_field": "batch.count",
                 },
                 "body": {
@@ -78,6 +79,7 @@ REQUEST = FieldRequest(
             "batch.path",
             "batch.place",
             "batch.name",
+            "batch.value",
             "batch.other",
             "text.line",
         ),
@@ -106,6 +108,7 @@ TWO_MESSAGES: Row = {
     "batch.end": ("False", "True", "False", "True"),
     "batch.path": ("/a", "/b"),
     "batch.name": ("path", "path", "place"),
+    "batch.value": ("/a", "/b", ""),
     "batch.count": ("1", "2"),
     FIRST_COUNT: ("1",),
 }
@@ -229,6 +232,12 @@ def test_given_names_wanted_when_read_then_each_pdu_has_its_own() -> None:
         ("path", "place"),
         None,
     ]
+    assert [p.fields.get("batch.value") for p in pdus] == [
+        ("/a",),
+        None,
+        ("/b", ""),
+        None,
+    ]
 
 
 def test_given_protocols_in_body_when_read_then_body_is_parent() -> None:
@@ -297,6 +306,11 @@ def test_given_remark_on_body_when_read_then_only_body_is_partial() -> None:
             TWO_MESSAGES,
             {"batch.place": ("/new",), "batch.count": ("1", "1")},
             id="names_do_not_fit",
+        ),
+        pytest.param(
+            TWO_MESSAGES,
+            {"batch.value": ("/a", "/b")},
+            id="name_without_value",
         ),
         pytest.param(
             WITH_INNER,

@@ -147,6 +147,25 @@ ies:
       - {id: udrRestartInd, name: udrRestartInd, presence: O, type: boolean, attrs: {json_type: boolean}}
       - {id: lastSynchronizationTime, name: lastSynchronizationTime, presence: O, type: DateTime, attrs: {json_type: string}}
       - {id: ueSnpnSubscriptionInd, name: ueSnpnSubscriptionInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+  - id: PATCH /subscription-data/{ueId}/context-data/amf-3gpp-access
+    name: PATCH /subscription-data/{ueId}/context-data/amf-3gpp-access
+    presence: C
+    type: array(PatchItem)
+    condition: one form, by path
+    attrs: {branch: path}
+    children:
+      - {id: ueId, name: ueId, presence: M, type: VarUeId, attrs: {json_type: string, in: path}}
+      - {id: supported-features, name: supported-features, presence: O, type: SupportedFeatures, attrs: {json_type: string, in: query}}
+      - id: body
+        name: body
+        presence: M
+        type: array(PatchItem)
+        attrs: {json_type: array, branch: body}
+        children:
+          - {id: op, name: op, presence: M, type: PatchOperation, attrs: {json_type: string}}
+          - {id: path, name: path, presence: M, type: string, attrs: {json_type: string}}
+          - {id: from, name: from, presence: O, type: string, attrs: {json_type: string}}
+          - {id: value, name: value, presence: O, type: any}
   - id: PUT /subscription-data/{ueId}/context-data/smf-registrations/{pduSessionId}
     name: PUT /subscription-data/{ueId}/context-data/smf-registrations/{pduSessionId}
     presence: C
