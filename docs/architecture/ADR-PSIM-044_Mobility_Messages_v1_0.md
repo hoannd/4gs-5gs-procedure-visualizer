@@ -3,18 +3,18 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-044 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-30 |
 | Work package | R1-08d (`PSIM-103`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả tám điểm ngày 2026-12-30 |
 | Bản vá của SAD | Chưa làm; văn bản ở Mục 6 |
 | Nguồn | SAD-PSIM-001 bản 1.20, mục C.2.2, C.5.2, C.5.3, C.5.5, C.6.4, Z.1, Z.2.7 và Z.3; ADR-PSIM-033; ADR-PSIM-038; ADR-PSIM-040; TS 29.281 bản 19.2.0, clause 7.2.1, 7.2.2, 7.2.3, 7.3.1 và 7.3.2; TS 29.274 bản 19.6.0, Bảng 6.1-1 và clause 7.3.8, 7.3.10, 7.3.11, 7.3.16, 7.3.17 |
 
 ## 1. Bối cảnh
 
-Khi UE đổi trạm phát, mạng gửi các message mà PSIM chưa đọc hết. R1-08d thêm chúng: handover trên S1AP và NGAP, GTPv2-C giữa hai MME trên S10, và End Marker của GTP-U. Các case 6, 8, 9 và 11 cần các message này. Khi làm, có tám điểm mà SAD để ngỏ hoặc nói khác. Tài liệu này nêu câu trả lời mà mã đang dùng, để Owner quyết định.
+Khi UE đổi trạm phát, mạng gửi các message mà PSIM chưa đọc hết. R1-08d thêm chúng: handover trên S1AP và NGAP, GTPv2-C giữa hai MME trên S10, và End Marker của GTP-U. Các case 6, 8, 9 và 11 cần các message này. Khi làm, có tám điểm mà SAD để ngỏ hoặc nói khác. Tài liệu này nêu câu trả lời mà mã đang dùng. Owner đã duyệt cả tám điểm ngày 2026-12-30.
 
 Cách kiểm: tôi chạy S1 đến S5 và S8 trên ba trace lab 4g/6a, 4g/8a và 4g/9a, bằng Wireshark 4.6.11. Lab chưa có trace S10 và chưa có trace handover 5GS. Vì vậy tôi viết thêm 41 frame tổng hợp, và đọc chúng bằng cùng bản tshark.
 
@@ -32,11 +32,11 @@ flowchart LR
 
 Theo Hình 1, mỗi End Marker đi trên một tunnel. S5 phải biết tunnel đó là của UE nào, kể cả khi tunnel chỉ có trong lúc handover.
 
-## 2. Tám điểm cần quyết định
+## 2. Tám điểm đã duyệt
 
-Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" là điều có ở SAD 1.20; cột "Mã đang làm" là điều cần duyệt; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" là điều có ở SAD 1.20; cột "Mã đang làm" là điều đã duyệt; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Tám điểm cần quyết định**
+**Bảng 1 - Tám điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
@@ -103,7 +103,7 @@ Theo Bảng 4, phương án của M-1 và M-7 có thể chọn lại về sau m�
 ## 5. Hệ quả và giới hạn
 
 - `engine_rev`, `adapter_rev` và `link_rules_rev` đổi, nên `manifest_id` và mã instance của mọi trace đổi. Kết quả cũ không bị ghi đè.
-- Trong `expected/`, ba trace 6a, 8a và 9a là mới. Hai trace 3a chỉ đổi `manifest_id` và `instance_id`. Các trace khác không đổi.
+- Trong `expected/`, ba trace 6a, 8a và 9a là mới. Hai trace 3a chỉ đổi `manifest_id` và `instance_id`. Các trace khác không đổi. Owner cho cập nhật `expected/` cùng pull request với mã, chỉ cho pull request này, ngày 2026-12-30.
 - **Signature của Attach và TAU phải nêu giao diện NAS.** Theo M-7, bản sao của Attach Request trên S10 có cùng tên. Nếu signature không nêu giao diện, một lần Attach có thể thành hai. R1-11b và R1-16h phải theo điều này.
 - **NGAP không có vai cho tunnel chuyển tiếp.** Các tunnel này có chung một field với tunnel thường. Vì vậy `n3_teid` không cho biết loại.
 - **Tunnel Status, mã 253, chưa có tên.** TS 29.281 có message này, nhưng bản tshark được pin chưa đặt tên cho nó. Nó sẽ là `gtp.unknown`.
