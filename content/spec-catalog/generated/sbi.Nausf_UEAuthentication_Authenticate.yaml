@@ -60,4 +60,63 @@ ies:
       - {id: authCtxId, name: authCtxId, presence: M, type: string, attrs: {json_type: string, in: path}}
       - {id: resStar, name: resStar, presence: M, type: ResStar, attrs: {json_type: string}}
       - {id: supportedFeatures, name: supportedFeatures, presence: O, type: SupportedFeatures, attrs: {json_type: string}}
+  - id: DELETE /ue-authentications/{authCtxId}/5g-aka-confirmation
+    name: DELETE /ue-authentications/{authCtxId}/5g-aka-confirmation
+    presence: C
+    condition: one form, by path
+    attrs: {branch: path}
+    children:
+      - {id: authCtxId, name: authCtxId, presence: M, type: string, attrs: {json_type: string, in: path}}
+  - id: POST /ue-authentications/{authCtxId}/eap-session
+    name: POST /ue-authentications/{authCtxId}/eap-session
+    presence: C
+    type: EapSession
+    condition: one form, by path
+    attrs: {branch: path}
+    children:
+      - {id: authCtxId, name: authCtxId, presence: M, type: string, attrs: {json_type: string, in: path}}
+      - {id: eapPayload, name: eapPayload, presence: M, type: EapPayload, attrs: {json_type: string}}
+      - {id: kSeaf, name: kSeaf, presence: O, type: Kseaf, attrs: {json_type: string}}
+      - id: _links
+        name: _links
+        presence: O
+        type: map(LinksValueSchema)
+        attrs: {json_type: object}
+        children:
+          - id: array(Link)
+            name: array(Link)
+            presence: C
+            type: array(Link)
+            condition: one form, by oneOf
+            attrs: {branch: oneOf}
+            children:
+              - {id: href, name: href, presence: O, type: Uri, attrs: {json_type: string}}
+          - id: Link
+            name: Link
+            presence: C
+            type: Link
+            condition: one form, by oneOf
+            attrs: {branch: oneOf}
+            children:
+              - {id: href, name: href, presence: O, type: Uri, attrs: {json_type: string}}
+      - {id: authResult, name: authResult, presence: O, type: AuthResult, attrs: {json_type: string}}
+      - {id: supi, name: supi, presence: O, type: Supi, attrs: {json_type: string}}
+      - {id: supportedFeatures, name: supportedFeatures, presence: O, type: SupportedFeatures, attrs: {json_type: string}}
+      - id: pvsInfo
+        name: pvsInfo
+        presence: O
+        type: array(ServerAddressingInfo)
+        attrs: {json_type: array}
+        children:
+          - {id: ipv4Addresses, name: ipv4Addresses, presence: C, type: array(Ipv4Addr), condition: required in one form, attrs: {json_type: array}}
+          - {id: ipv6Addresses, name: ipv6Addresses, presence: C, type: array(Ipv6Addr), condition: required in one form, attrs: {json_type: array}}
+          - {id: fqdnList, name: fqdnList, presence: C, type: array(Fqdn), condition: required in one form, attrs: {json_type: array}}
+      - {id: msk, name: msk, presence: O, type: Msk, attrs: {json_type: string}}
+  - id: DELETE /ue-authentications/{authCtxId}/eap-session
+    name: DELETE /ue-authentications/{authCtxId}/eap-session
+    presence: C
+    condition: one form, by path
+    attrs: {branch: path}
+    children:
+      - {id: authCtxId, name: authCtxId, presence: M, type: string, attrs: {json_type: string, in: path}}
 generated: {tool_rev: openapi-1, at: '2026-12-29T00:00:00Z', reviewed: false}

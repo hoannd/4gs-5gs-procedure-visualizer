@@ -59,6 +59,7 @@ INDEX_FILE: Final = "message-index.jsonl"
 DETAIL_DIRECTORY: Final = "message-detail"
 _KEY_LABEL: Final = re.compile(r"^(SecurityKey): [0-9a-f]+")
 _NAME_SEPARATOR: Final = ","
+_NOTE: Final = " ("
 # A checklist writes the name of the UE for a person.
 _NODE_NAMES: Final = {"UE": UE_NODE}
 # What level 1 compares: the fields that table G3-4 names, and those that
@@ -128,9 +129,11 @@ class GoldenRun:
         """Return the record of one message of the checklist.
 
         One frame can have a message inside another one, so the name and the
-        two ends decide. After a comma, the name has words for a person.
+        two ends decide. After a comma, or in brackets, the name has words for
+        a person.
         """
         name, separator, _ = message["message"].partition(_NAME_SEPARATOR)
+        name = name.partition(_NOTE)[0]
         ends = tuple(
             _NODE_NAMES.get(message[end], message[end])
             for end in ("from", "to")
@@ -144,7 +147,7 @@ class GoldenRun:
                 record.msg_name.startswith(name)
                 if separator
                 # The standard name can end with a note in brackets.
-                else record.msg_name.partition(" (")[0] == name
+                else record.msg_name.partition(_NOTE)[0] == name
             )
         }
         # NAS-5GS can repeat a whole message in a container of itself. The

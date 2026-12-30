@@ -93,6 +93,55 @@ class ServiceOperation(Contract):
     ids: tuple[str, ...] = ()
 
 
+class NotificationRule(Contract):
+    """A request to an address that its receiver gave in another request."""
+
+    operation: OperationName
+    method: HTTPMethod
+    # The operations whose request gives the address, and the place of the
+    # address in the body. The sender can add one of the endings to it.
+    after: NonEmptyTuple[OperationName]
+    uri: Annotated[str, Field(pattern=r"^/")]
+    endings: tuple[Annotated[str, Field(pattern=r"^/")], ...] = ()
+    # Values of the header that names a notification.
+    callbacks: NonEmptyTuple[str]
+    # Kind of the identifier that has the address, in both requests. Without
+    # it, the address is not one of a UE, and only the header gives the name.
+    id: Omittable[str] = None
+
+
+class NotificationMapping(Contract):
+    """How a notification gets its name. Its path has no pattern."""
+
+    # The header that names a notification, in small letters.
+    header: Annotated[str, Field(pattern=r"^[a-z0-9-]+$")]
+    name_field: FieldName
+    value_field: FieldName
+    # The first part of the address of a request. The path is the rest.
+    authority_field: FieldName
+    # A body has this field for each value, as `/place:value`.
+    body_field: FieldName
+    types: NonEmptyTuple[NotificationRule]
+
+    @model_validator(mode="after")
+    def _check_operations(self) -> Self:
+        names = [rule.operation for rule in self.types]
+        # The header can also have the name of the operation.
+        values = [
+            value
+            for rule in self.types
+            for value in {
+                name.casefold() for name in (rule.operation, *rule.callbacks)
+            }
+        ]
+        if len({*names}) < len(names) or len({*values}) < len(values):
+            raise PydanticCustomError(
+                "notification_mapping",
+                "an operation or a value of the header is there twice",
+            )
+        return self
+
+
 class MessageParts(Contract):
     """How a protocol divides one message into several PDUs."""
 
@@ -136,6 +185,8 @@ class MessageMapping(Contract):
     ] = None
     rules: tuple[MessageRule, ...] = ()
     operations: Omittable[tuple[ServiceOperation, ...]] = None
+    # Only with `operations`.
+    notifications: Omittable[NotificationMapping] = None
     # A message whose content is ciphered, and one without any key field.
     ciphered: Omittable[TypedMessage] = None
     keyless: Omittable[TypedMessage] = None
@@ -155,6 +206,10 @@ class MessageMapping(Contract):
             raise PydanticCustomError(
                 "message_mapping",
                 "operations need the fields of method, path and status",
+            )
+        if self.notifications is not None and self.operations is None:
+            raise PydanticCustomError(
+                "message_mapping", "notifications need operations"
             )
         return self
 
@@ -211,11 +266,23 @@ class MappedAttribute(Contract):
     pattern: Omittable[ValuePattern] = None
 
 
+class ElementNames(Contract):
+    """Names for a nested PDU without a message type of its own.
+
+    The message around it says what the PDU is, in a value of `field`.
+    """
+
+    field: FieldName
+    pattern: ValuePattern
+    names: Annotated[Mapping[str, str], Field(min_length=1)]
+
+
 class NestedPDU(Contract):
     """Field that holds a PDU of another adapter."""
 
     field: FieldName
     adapter: str
+    elements: Omittable[ElementNames] = None
 
 
 class MessageDirection(Contract):
@@ -223,6 +290,23 @@ class MessageDirection(Contract):
 
     uplink: tuple[str, ...]
     downlink: tuple[str, ...]
+
+
+def _iterate_message_fields(message: MessageMapping) -> Iterator[str]:
+    yield from message.key
+    for rule in message.rules:
+        yield from rule.when
+    if message.parts is not None:
+        yield message.parts.field
+        yield message.parts.last
+    if message.lost is not None:
+        yield message.lost.field
+        yield message.lost.body_field
+    if message.notifications is not None:
+        yield message.notifications.name_field
+        yield message.notifications.value_field
+        yield message.notifications.authority_field
+        yield message.notifications.body_field
 
 
 class ProtocolAdapter(Contract):
@@ -246,15 +330,10 @@ class ProtocolAdapter(Contract):
         return tuple(dict.fromkeys(self._iterate_fields()))
 
     def _iterate_fields(self) -> Iterator[str]:
-        yield from self.message.key
-        for rule in self.message.rules:
-            yield from rule.when
-        if self.message.parts is not None:
-            yield self.message.parts.field
-            yield self.message.parts.last
-        if self.message.lost is not None:
-            yield self.message.lost.field
-            yield self.message.lost.body_field
+        yield from _iterate_message_fields(self.message)
+        for nested in self.nested:
+            if nested.elements is not None:
+                yield nested.elements.field
         for source in self.ids.values():
             if isinstance(source, str):
                 yield source

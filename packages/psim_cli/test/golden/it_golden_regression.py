@@ -1,7 +1,6 @@
 """Compare the pipeline with the expected results of the golden traces."""
 
 import os
-import re
 import warnings
 from collections.abc import Iterator
 from pathlib import Path
@@ -51,10 +50,7 @@ WITHOUT_CONTENT = (
     "long/4g/one-ue",
     "long/5g/one-ue",
 )
-# The work package R1-08c gives the SBI messages of these traces their names.
-# Until then, only the traces with content compare them with the checklist.
-SBI = "sbi"
-SERVICE_OPERATION = re.compile(r"N[a-z0-9]+_")
+UNKNOWN_NAME = "unknown"
 # A checklist names both parts of a message in two frames.
 DATA_PART = "(DATA)"
 CIPHERED_TYPE = "nas.ciphered"
@@ -66,7 +62,6 @@ SCORE_TOLERANCE = 0.01
 class Golden(NamedTuple):
     run: GoldenRun
     expected: Path
-    has_sbi_names: bool
 
 
 WITH_CORRELATION = (
@@ -99,11 +94,7 @@ def golden(
             write_expected(run, expected)
             if run.timeline is not None:
                 write_expected_evidence(run, expected)
-        yield Golden(
-            run,
-            expected,
-            has_sbi_names=request.param in WITH_CONTENT,
-        )
+        yield Golden(run, expected)
 
 
 @pytest.fixture
@@ -164,10 +155,7 @@ def test_given_every_message_when_indexed_then_type_and_ends_are_known(
     unknown = [
         record.key
         for record in golden.run.records.values()
-        if (
-            record.msg_type.endswith(".unknown")
-            and (golden.has_sbi_names or record.protocol != SBI)
-        )
+        if UNKNOWN_NAME in record.msg_type.split(".")
         or None in {record.src_node, record.dst_node, record.interface}
     ]
 
@@ -216,10 +204,6 @@ def test_given_checklist_when_indexed_then_messages_are_those_of_the_person(
     run = golden.run
 
     for message in run.list_messages():
-        if not golden.has_sbi_names and SERVICE_OPERATION.match(
-            message["message"]
-        ):
-            continue
         if message["message"].endswith(DATA_PART):
             # The frame has only the body of a message that started before.
             assert run.find_records(message["frame"]) == []

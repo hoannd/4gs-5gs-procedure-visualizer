@@ -1134,6 +1134,11 @@ sources:
     file: openapi/TS29486_VAE_VRUZoneManagement.yaml
     sha256: '73ac7f4caddb06e99390e93d5a8e3aaf2cab6758496043cdb08ffb0e0cb9f535'
     fetched_on: '2026-12-29'
+  - doc: TS 29.500
+    version: 19.7.1
+    file: docs/29500-j71.docx
+    sha256: 'be77f8dd72acfdfe2422c86a59a266b916a5ecb2ac788a0ec51d018db7780061'
+    fetched_on: '2026-12-30'
   - doc: TS 29.502
     version: 19.8.0
     file: docs/29502-j80.docx
@@ -1239,6 +1244,11 @@ sources:
     file: openapi/TS29509_Nausf_UPUProtection.yaml
     sha256: '6c2060be540b75aa208ed19fbfadccc5d630999ed26acc3c4100f7bd8b6cc1c8'
     fetched_on: '2026-12-29'
+  - doc: TS 29.510
+    version: 19.8.0
+    file: docs/29510-j80.docx
+    sha256: '29bd7b825077a48b1d724017c919f800683271266daad694fbcfcdcfd831c46f'
+    fetched_on: '2026-12-30'
   - doc: TS 29.510
     version: 19.8.0
     file: openapi/TS29510_Nnrf_AccessToken.yaml

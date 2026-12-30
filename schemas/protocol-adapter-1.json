@@ -51,6 +51,34 @@
       "title": "CauseSource",
       "type": "object"
     },
+    "ElementNames": {
+      "additionalProperties": false,
+      "description": "Names for a nested PDU without a message type of its own.\n\nThe message around it says what the PDU is, in a value of `field`.",
+      "properties": {
+        "field": {
+          "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+          "type": "string"
+        },
+        "pattern": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "names": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "minProperties": 1,
+          "type": "object"
+        }
+      },
+      "required": [
+        "field",
+        "pattern",
+        "names"
+      ],
+      "title": "ElementNames",
+      "type": "object"
+    },
     "HTTPMethod": {
       "description": "Method of a service operation.",
       "enum": [
@@ -261,6 +289,9 @@
           },
           "type": "array"
         },
+        "notifications": {
+          "$ref": "#/$defs/NotificationMapping"
+        },
         "ciphered": {
           "$ref": "#/$defs/TypedMessage"
         },
@@ -348,6 +379,9 @@
         },
         "adapter": {
           "type": "string"
+        },
+        "elements": {
+          "$ref": "#/$defs/ElementNames"
         }
       },
       "required": [
@@ -370,6 +404,101 @@
         "node"
       ],
       "title": "NodeScope",
+      "type": "object"
+    },
+    "NotificationMapping": {
+      "additionalProperties": false,
+      "description": "How a notification gets its name. Its path has no pattern.",
+      "properties": {
+        "header": {
+          "pattern": "^[a-z0-9-]+$",
+          "type": "string"
+        },
+        "name_field": {
+          "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+          "type": "string"
+        },
+        "value_field": {
+          "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+          "type": "string"
+        },
+        "authority_field": {
+          "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+          "type": "string"
+        },
+        "body_field": {
+          "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+          "type": "string"
+        },
+        "types": {
+          "items": {
+            "$ref": "#/$defs/NotificationRule"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "header",
+        "name_field",
+        "value_field",
+        "authority_field",
+        "body_field",
+        "types"
+      ],
+      "title": "NotificationMapping",
+      "type": "object"
+    },
+    "NotificationRule": {
+      "additionalProperties": false,
+      "description": "A request to an address that its receiver gave in another request.",
+      "properties": {
+        "operation": {
+          "pattern": "^[A-Za-z0-9_]+$",
+          "type": "string"
+        },
+        "method": {
+          "$ref": "#/$defs/HTTPMethod"
+        },
+        "after": {
+          "items": {
+            "pattern": "^[A-Za-z0-9_]+$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "uri": {
+          "pattern": "^/",
+          "type": "string"
+        },
+        "endings": {
+          "default": [],
+          "items": {
+            "pattern": "^/",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "callbacks": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "operation",
+        "method",
+        "after",
+        "uri",
+        "callbacks"
+      ],
+      "title": "NotificationRule",
       "type": "object"
     },
     "ServiceOperation": {

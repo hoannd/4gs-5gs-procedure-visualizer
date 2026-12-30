@@ -1,10 +1,10 @@
 # Protocol adapter of the service-based interface: HTTP/2 with JSON
 # (SAD-PSIM-001, C.5.3 and C.5.4). Each field name is one of annex Z.1.
 #
-# Nobody has compared the names and the paths of `operations` with the OpenAPI
-# files of 3GPP yet. The work package that generates the table does that
-# (SAD, D.5.4). Until then the table has the operations of table Z3-6 and
-# those of the lab trace.
+# `make spec-generate` compares each line of `operations` and `notifications`
+# with the OpenAPI files of 3GPP, and each name with TS 23.502 or TS 29.510.
+# An operation without a name is in spec-catalog/generators/openapi.yaml, with
+# the reason (ADR-PSIM-041).
 adapter: sbi
 transport: tcp
 detect: http2
@@ -25,7 +25,8 @@ message:
   # The method or the path of a request is lost.
   keyless: {type: http2.request.unknown, kind: request, name: Unknown request}
   # The name of a parameter in a path is the kind of the identifier. `ids`
-  # lists those that go into the record.
+  # lists those that go into the record. The first line that fits counts, so a
+  # path with a fixed word is before one with a parameter in its place.
   operations:
     # AMF
     - {method: POST, path: "/namf-comm/v1/ue-contexts/{supi}/n1-n2-messages", operation: Namf_Communication_N1N2MessageTransfer, ids: [supi]}
@@ -35,27 +36,43 @@ message:
     - {method: POST, path: "/nsmf-pdusession/v1/sm-contexts", operation: Nsmf_PDUSession_CreateSMContext}
     - {method: POST, path: "/nsmf-pdusession/v1/sm-contexts/{sm_context_ref}/modify", operation: Nsmf_PDUSession_UpdateSMContext, ids: [sm_context_ref]}
     - {method: POST, path: "/nsmf-pdusession/v1/sm-contexts/{sm_context_ref}/release", operation: Nsmf_PDUSession_ReleaseSMContext, ids: [sm_context_ref]}
-    # AUSF. The confirmation is the second exchange of the same operation.
+    # AUSF. The confirmation is the second exchange of the same operation, and
+    # DELETE removes the result (TS 29.509, 5.2.2.2).
     - {method: POST, path: "/nausf-auth/v1/ue-authentications", operation: Nausf_UEAuthentication_Authenticate}
     - {method: PUT, path: "/nausf-auth/v1/ue-authentications/{auth_context_id}/5g-aka-confirmation", operation: Nausf_UEAuthentication_Authenticate, ids: [auth_context_id]}
+    - {method: DELETE, path: "/nausf-auth/v1/ue-authentications/{auth_context_id}/5g-aka-confirmation", operation: Nausf_UEAuthentication_Authenticate, ids: [auth_context_id]}
+    - {method: POST, path: "/nausf-auth/v1/ue-authentications/{auth_context_id}/eap-session", operation: Nausf_UEAuthentication_Authenticate, ids: [auth_context_id]}
+    - {method: DELETE, path: "/nausf-auth/v1/ue-authentications/{auth_context_id}/eap-session", operation: Nausf_UEAuthentication_Authenticate, ids: [auth_context_id]}
     # UDM
     - {method: POST, path: "/nudm-ueau/v1/{supi_or_suci}/security-information/generate-auth-data", operation: Nudm_UEAuthentication_Get, ids: [supi_or_suci]}
     - {method: POST, path: "/nudm-ueau/v1/{supi}/auth-events", operation: Nudm_UEAuthentication_ResultConfirmation, ids: [supi]}
+    - {method: PUT, path: "/nudm-ueau/v1/{supi}/auth-events/{auth_event_id}", operation: Nudm_UEAuthentication_ResultConfirmation, ids: [supi]}
+    # Open5GS leaves out the last part of the path.
+    - {method: PUT, path: "/nudm-ueau/v1/{supi}/auth-events", operation: Nudm_UEAuthentication_ResultConfirmation, ids: [supi]}
     - {method: PUT, path: "/nudm-uecm/v1/{supi}/registrations/amf-3gpp-access", operation: Nudm_UECM_Registration, ids: [supi]}
     - {method: PUT, path: "/nudm-uecm/v1/{supi}/registrations/smf-registrations/{pdu_session_id}", operation: Nudm_UECM_Registration, ids: [supi, pdu_session_id]}
     - {method: PATCH, path: "/nudm-uecm/v1/{supi}/registrations/amf-3gpp-access", operation: Nudm_UECM_Update, ids: [supi]}
+    - {method: PATCH, path: "/nudm-uecm/v1/{supi}/registrations/smf-registrations/{pdu_session_id}", operation: Nudm_UECM_Update, ids: [supi, pdu_session_id]}
     - {method: DELETE, path: "/nudm-uecm/v1/{supi}/registrations/smf-registrations/{pdu_session_id}", operation: Nudm_UECM_Deregistration, ids: [supi, pdu_session_id]}
+    - {method: GET, path: "/nudm-sdm/v2/shared-data", operation: Nudm_SDM_Get}
+    - {method: GET, path: "/nudm-sdm/v2/multiple-identifiers", operation: Nudm_SDM_Get}
+    - {method: GET, path: "/nudm-sdm/v2/{supi}", operation: Nudm_SDM_Get, ids: [supi]}
+    - {method: GET, path: "/nudm-sdm/v2/{supi}/nssai", operation: Nudm_SDM_Get, ids: [supi]}
     - {method: GET, path: "/nudm-sdm/v2/{supi}/am-data", operation: Nudm_SDM_Get, ids: [supi]}
     - {method: GET, path: "/nudm-sdm/v2/{supi}/smf-select-data", operation: Nudm_SDM_Get, ids: [supi]}
     - {method: GET, path: "/nudm-sdm/v2/{supi}/ue-context-in-smf-data", operation: Nudm_SDM_Get, ids: [supi]}
     - {method: GET, path: "/nudm-sdm/v2/{supi}/sm-data", operation: Nudm_SDM_Get, ids: [supi]}
     - {method: POST, path: "/nudm-sdm/v2/{supi}/sdm-subscriptions", operation: Nudm_SDM_Subscribe, ids: [supi]}
     - {method: DELETE, path: "/nudm-sdm/v2/{supi}/sdm-subscriptions/{subscription_id}", operation: Nudm_SDM_Unsubscribe, ids: [supi]}
+    - {method: PATCH, path: "/nudm-sdm/v2/{supi}/sdm-subscriptions/{subscription_id}", operation: Nudm_SDM_ModifySubscription, ids: [supi]}
     # UDR
     - {method: GET, path: "/nudr-dr/v1/subscription-data/{supi}/authentication-data/authentication-subscription", operation: Nudr_DM_Query, ids: [supi]}
     - {method: PUT, path: "/nudr-dr/v1/subscription-data/{supi}/authentication-data/authentication-status", operation: Nudr_DM_Update, ids: [supi]}
+    - {method: DELETE, path: "/nudr-dr/v1/subscription-data/{supi}/authentication-data/authentication-status", operation: Nudr_DM_Delete, ids: [supi]}
     - {method: PUT, path: "/nudr-dr/v1/subscription-data/{supi}/context-data/amf-3gpp-access", operation: Nudr_DM_Update, ids: [supi]}
+    - {method: PATCH, path: "/nudr-dr/v1/subscription-data/{supi}/context-data/amf-3gpp-access", operation: Nudr_DM_Update, ids: [supi]}
     - {method: PUT, path: "/nudr-dr/v1/subscription-data/{supi}/context-data/smf-registrations/{pdu_session_id}", operation: Nudr_DM_Update, ids: [supi, pdu_session_id]}
+    - {method: DELETE, path: "/nudr-dr/v1/subscription-data/{supi}/context-data/smf-registrations/{pdu_session_id}", operation: Nudr_DM_Delete, ids: [supi, pdu_session_id]}
     - {method: GET, path: "/nudr-dr/v1/subscription-data/{supi}/{plmn_id}/provisioned-data/am-data", operation: Nudr_DM_Query, ids: [supi]}
     - {method: GET, path: "/nudr-dr/v1/subscription-data/{supi}/{plmn_id}/provisioned-data/smf-selection-subscription-data", operation: Nudr_DM_Query, ids: [supi]}
     - {method: GET, path: "/nudr-dr/v1/subscription-data/{supi}/{plmn_id}/provisioned-data/sm-data", operation: Nudr_DM_Query, ids: [supi]}
@@ -66,18 +83,77 @@ message:
     - {method: POST, path: "/npcf-am-policy-control/v1/policies/{am_policy_id}/update", operation: Npcf_AMPolicyControl_Update, ids: [am_policy_id]}
     - {method: DELETE, path: "/npcf-am-policy-control/v1/policies/{am_policy_id}", operation: Npcf_AMPolicyControl_Delete, ids: [am_policy_id]}
     - {method: POST, path: "/npcf-smpolicycontrol/v1/sm-policies", operation: Npcf_SMPolicyControl_Create}
+    - {method: POST, path: "/npcf-smpolicycontrol/v1/sm-policies/{sm_policy_id}/update", operation: Npcf_SMPolicyControl_Update, ids: [sm_policy_id]}
     - {method: POST, path: "/npcf-smpolicycontrol/v1/sm-policies/{sm_policy_id}/delete", operation: Npcf_SMPolicyControl_Delete, ids: [sm_policy_id]}
     # BSF
     - {method: POST, path: "/nbsf-management/v1/pcfBindings", operation: Nbsf_Management_Register}
-    # NRF. The path of the notification is the choice of Open5GS.
+    - {method: DELETE, path: "/nbsf-management/v1/pcfBindings/{binding_id}", operation: Nbsf_Management_Deregister}
+    # NRF
     - {method: PUT, path: "/nnrf-nfm/v1/nf-instances/{nf_instance_id}", operation: Nnrf_NFManagement_NFRegister}
     - {method: PATCH, path: "/nnrf-nfm/v1/nf-instances/{nf_instance_id}", operation: Nnrf_NFManagement_NFUpdate}
     - {method: DELETE, path: "/nnrf-nfm/v1/nf-instances/{nf_instance_id}", operation: Nnrf_NFManagement_NFDeregister}
     - {method: GET, path: "/nnrf-nfm/v1/nf-instances", operation: Nnrf_NFManagement_NFListRetrieval}
     - {method: GET, path: "/nnrf-nfm/v1/nf-instances/{nf_instance_id}", operation: Nnrf_NFManagement_NFProfileRetrieval}
     - {method: POST, path: "/nnrf-nfm/v1/subscriptions", operation: Nnrf_NFManagement_NFStatusSubscribe}
-    - {method: POST, path: "/nnrf-nfm/v1/nf-status-notify", operation: Nnrf_NFManagement_NFStatusNotify}
+    - {method: PATCH, path: "/nnrf-nfm/v1/subscriptions/{subscription_id}", operation: Nnrf_NFManagement_NFStatusSubscribe}
+    - {method: DELETE, path: "/nnrf-nfm/v1/subscriptions/{subscription_id}", operation: Nnrf_NFManagement_NFStatusUnsubscribe}
     - {method: GET, path: "/nnrf-disc/v1/nf-instances", operation: Nnrf_NFDiscovery}
+  # The receiver of a notification selects its path. So the name comes from the
+  # header, or from an address that the request of `after` has at `uri`.
+  notifications:
+    header: 3gpp-sbi-callback
+    name_field: http2.header.name
+    value_field: http2.header.value
+    authority_field: http2.headers.authority
+    body_field: json.path_with_value
+    # The header can have the name of the operation, or one of `callbacks`
+    # (TS 29.500, annex B). Capital letters do not count.
+    types:
+      - operation: Namf_Communication_N1N2TransferFailureNotification
+        method: POST
+        after: [Namf_Communication_N1N2MessageTransfer]
+        uri: /n1n2FailureTxfNotifURI
+        callbacks: [Namf_Communication_onN1N2TransferFailure]
+        id: callback_uri
+      - operation: Nsmf_PDUSession_SMContextStatusNotify
+        method: POST
+        after: [Nsmf_PDUSession_CreateSMContext]
+        uri: /smContextStatusUri
+        callbacks: [Nsmf_PDUSession_smContextStatusNotification]
+        id: callback_uri
+      - operation: Nudm_UECM_DeregistrationNotification
+        method: POST
+        after: [Nudm_UECM_Registration]
+        uri: /deregCallbackUri
+        callbacks: [Nudm_UECM_deregistrationNotification]
+        id: callback_uri
+      - operation: Nudm_SDM_Notification
+        method: POST
+        after: [Nudm_SDM_Subscribe]
+        uri: /callbackReference
+        callbacks: [Nudm_SDM_datachangeNotification]
+        id: callback_uri
+      # The PCF adds the ending to the address.
+      - operation: Npcf_AMPolicyControl_UpdateNotify
+        method: POST
+        after: [Npcf_AMPolicyControl_Create]
+        uri: /notificationUri
+        endings: [/update, /terminate]
+        callbacks: [Npcf_AMPolicyControl_policyUpdateNotification, Npcf_AMPolicyControl_policyAssocitionTerminationRequestNotification]
+        id: callback_uri
+      - operation: Npcf_SMPolicyControl_UpdateNotify
+        method: POST
+        after: [Npcf_SMPolicyControl_Create]
+        uri: /notificationUri
+        endings: [/update, /terminate]
+        callbacks: [Npcf_SMPolicyControl_SmPolicyUpdateNotification, Npcf_SMPolicyControl_SmPolicyControlTerminationRequestNotification]
+        id: callback_uri
+      # This address is one of a node, so it is not an identifier of a UE.
+      - operation: Nnrf_NFManagement_NFStatusNotify
+        method: POST
+        after: [Nnrf_NFManagement_NFStatusSubscribe]
+        uri: /nfStatusNotificationUri
+        callbacks: [Nnrf_NFManagement_onNFStatusEvent]
 ids:
   # A pattern reads one attribute of the JSON body, or a part of a URI.
   supi: {field: json.path_with_value, pattern: "^/supi:(.+)$"}
@@ -119,4 +195,48 @@ attrs:
   problem_cause: {field: json.path_with_value, pattern: "^/cause:(.+)$"}
 nested:
   - {field: mime_multipart.header.content-id, adapter: nas-5gs}
-  - {field: mime_multipart.header.content-id, adapter: ngap}
+  - field: mime_multipart.header.content-id
+    adapter: ngap
+    # An element of N2 has no code that says what it is. The JSON part does
+    # (TS 29.502, 6.1.6.3.12, and TS 29.518, 6.1.6.3.17).
+    elements:
+      field: json.path_with_value
+      pattern: "/(?:n2SmInfoType(?:Ext[0-9]+)?|ngapIeType):(.+)$"
+      names:
+        PDU_RES_SETUP_REQ: PDU Session Resource Setup Request Transfer
+        PDU_RES_REL_CMD: PDU Session Resource Release Command Transfer
+        PDU_RES_MOD_REQ: PDU Session Resource Modify Request Transfer
+        HANDOVER_CMD: Handover Command Transfer
+        HANDOVER_REQUIRED: Handover Required Transfer
+        HANDOVER_PREP_FAIL: Handover Preparation Unsuccessful Transfer
+        SRC_TO_TAR_CONTAINER: Source to Target Transparent Container
+        TAR_TO_SRC_CONTAINER: Target to Source Transparent Container
+        TAR_TO_SRC_FAIL_CONTAINER: Target to Source Failure Transparent Container
+        RAN_STATUS_TRANS_CONTAINER: RAN Status Transfer Transparent Container
+        SON_CONFIG_TRANSFER: SON Configuration Transfer
+        NRPPA_PDU: NRPPa PDU
+        UE_RADIO_CAPABILITY: UE Radio Capability
+        RIM_INFO_TRANSFER: RIM Information Transfer
+        SECONDARY_RAT_USAGE: Secondary RAT Data Usage Report Transfer
+        PC5_QOS_PARA: PC5 QoS Parameters
+        EARLY_STATUS_TRANS_CONTAINER: Early Status Transfer Transparent Container
+        UE_RADIO_CAPABILITY_FOR_PAGING: UE Radio Capability for Paging
+        PDU_RES_SETUP_RSP: PDU Session Resource Setup Response Transfer
+        PDU_RES_SETUP_FAIL: PDU Session Resource Setup Unsuccessful Transfer
+        PDU_RES_REL_RSP: PDU Session Resource Release Response Transfer
+        PDU_RES_MOD_RSP: PDU Session Resource Modify Response Transfer
+        PDU_RES_MOD_FAIL: PDU Session Resource Modify Unsuccessful Transfer
+        PDU_RES_NTY: PDU Session Resource Notify Transfer
+        PDU_RES_NTY_REL: PDU Session Resource Notify Released Transfer
+        PDU_RES_MOD_IND: PDU Session Resource Modify Indication Transfer
+        PDU_RES_MOD_CFM: PDU Session Resource Modify Confirm Transfer
+        PATH_SWITCH_REQ: Path Switch Request Transfer
+        PATH_SWITCH_SETUP_FAIL: Path Switch Request Setup Failed Transfer
+        PATH_SWITCH_REQ_ACK: Path Switch Request Acknowledge Transfer
+        PATH_SWITCH_REQ_FAIL: Path Switch Request Unsuccessful Transfer
+        HANDOVER_REQ_ACK: Handover Request Acknowledge Transfer
+        HANDOVER_RES_ALLOC_FAIL: Handover Resource Allocation Unsuccessful Transfer
+        PDU_RES_MOD_IND_FAIL: PDU Session Resource Modify Indication Unsuccessful Transfer
+        UE_CONTEXT_RESUME_REQ: UE Context Resume Request Transfer
+        UE_CONTEXT_RESUME_RSP: UE Context Resume Response Transfer
+        UE_CONTEXT_SUSPEND_REQ: UE Context Suspend Request Transfer

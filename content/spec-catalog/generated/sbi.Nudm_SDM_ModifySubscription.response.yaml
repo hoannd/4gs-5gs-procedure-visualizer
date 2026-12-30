@@ -1,0 +1,182 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: sbi.Nudm_SDM_ModifySubscription.response
+protocol: sbi
+name: Nudm_SDM_ModifySubscription Response
+release: Rel-19
+direction: UDM to NF Service Consumer
+source: {doc: TS 29.503, version: 19.7.0, clause: null, kind: openapi, file: openapi/TS29503_Nudm_SDM.yaml}
+ies:
+  - id: SdmSubscription
+    name: SdmSubscription
+    presence: C
+    type: SdmSubscription
+    condition: one form, by oneOf
+    attrs: {branch: oneOf}
+    children:
+      - {id: nfInstanceId, name: nfInstanceId, presence: M, type: NfInstanceId, attrs: {json_type: string}}
+      - {id: implicitUnsubscribe, name: implicitUnsubscribe, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: expires, name: expires, presence: O, type: DateTime, attrs: {json_type: string}}
+      - {id: callbackReference, name: callbackReference, presence: M, type: Uri, attrs: {json_type: string}}
+      - {id: amfServiceName, name: amfServiceName, presence: O, type: ServiceName, attrs: {json_type: string}}
+      - {id: monitoredResourceUris, name: monitoredResourceUris, presence: M, type: array(Uri), attrs: {json_type: array}}
+      - id: singleNssai
+        name: singleNssai
+        presence: O
+        type: Snssai
+        attrs: {json_type: object}
+        children:
+          - {id: sst, name: sst, presence: M, type: integer, attrs: {json_type: integer}}
+          - {id: sd, name: sd, presence: O, type: string, attrs: {json_type: string}}
+      - {id: dnn, name: dnn, presence: O, type: Dnn, attrs: {json_type: string}}
+      - {id: subscriptionId, name: subscriptionId, presence: O, type: string, attrs: {json_type: string}}
+      - id: plmnId
+        name: plmnId
+        presence: O
+        type: PlmnId
+        attrs: {json_type: object}
+        children:
+          - {id: mcc, name: mcc, presence: M, type: Mcc, attrs: {json_type: string}}
+          - {id: mnc, name: mnc, presence: M, type: Mnc, attrs: {json_type: string}}
+      - {id: immediateReport, name: immediateReport, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - id: report
+        name: report
+        presence: O
+        type: ImmediateReport
+        children:
+          - id: SubscriptionDataSets
+            name: SubscriptionDataSets
+            presence: C
+            type: SubscriptionDataSets
+            condition: one form, by oneOf
+            attrs: {branch: oneOf}
+            children:
+              - {id: amData, name: amData, presence: O, type: AccessAndMobilitySubscriptionData, attrs: {json_type: object}}
+              - {id: smfSelData, name: smfSelData, presence: O, type: SmfSelectionSubscriptionData, attrs: {json_type: object}}
+              - {id: uecAmfData, name: uecAmfData, presence: O, type: UeContextInAmfData, attrs: {json_type: object}}
+              - {id: uecSmfData, name: uecSmfData, presence: O, type: UeContextInSmfData, attrs: {json_type: object}}
+              - {id: uecSmsfData, name: uecSmsfData, presence: O, type: UeContextInSmsfData, attrs: {json_type: object}}
+              - {id: smsSubsData, name: smsSubsData, presence: O, type: SmsSubscriptionData, attrs: {json_type: object}}
+              - {id: smData, name: smData, presence: O, type: SmSubsData}
+              - {id: traceData, name: traceData, presence: O, type: TraceData, attrs: {json_type: object}}
+              - {id: smsMngData, name: smsMngData, presence: O, type: SmsManagementSubscriptionData, attrs: {json_type: object}}
+              - {id: lcsPrivacyData, name: lcsPrivacyData, presence: O, type: LcsPrivacyData, attrs: {json_type: object}}
+              - {id: lcsMoData, name: lcsMoData, presence: O, type: LcsMoData, attrs: {json_type: object}}
+              - {id: lcsSubscriptionData, name: lcsSubscriptionData, presence: O, type: LcsSubscriptionData, attrs: {json_type: object}}
+              - {id: v2xData, name: v2xData, presence: O, type: V2xSubscriptionData, attrs: {json_type: object}}
+              - {id: lcsBroadcastAssistanceTypesData, name: lcsBroadcastAssistanceTypesData, presence: O, type: LcsBroadcastAssistanceTypesData, attrs: {json_type: object}}
+              - {id: proseData, name: proseData, presence: O, type: ProseSubscriptionData, attrs: {json_type: object}}
+              - {id: mbsData, name: mbsData, presence: O, type: MbsSubscriptionData, attrs: {json_type: object}}
+              - {id: ucData, name: ucData, presence: O, type: UcSubscriptionData, attrs: {json_type: object}}
+              - {id: a2xData, name: a2xData, presence: O, type: A2xSubscriptionData, attrs: {json_type: object}}
+              - {id: rangingSlPrivacyData, name: rangingSlPrivacyData, presence: O, type: RangingSlPrivacyData, attrs: {json_type: object}}
+          - id: array(SharedData)
+            name: array(SharedData)
+            presence: C
+            type: array(SharedData)
+            condition: one form, by oneOf
+            attrs: {branch: oneOf}
+            children:
+              - {id: sharedDataId, name: sharedDataId, presence: M, type: SharedDataId, attrs: {json_type: string}}
+              - {id: sharedAmData, name: sharedAmData, presence: O, type: AccessAndMobilitySubscriptionData, attrs: {json_type: object}}
+              - {id: sharedSmsSubsData, name: sharedSmsSubsData, presence: O, type: SmsSubscriptionData, attrs: {json_type: object}}
+              - {id: sharedSmsMngSubsData, name: sharedSmsMngSubsData, presence: O, type: SmsManagementSubscriptionData, attrs: {json_type: object}}
+              - {id: sharedDnnConfigurations, name: sharedDnnConfigurations, presence: O, type: map(DnnConfiguration), attrs: {json_type: object}}
+              - {id: sharedTraceData, name: sharedTraceData, presence: O, type: TraceData, attrs: {json_type: object}}
+              - {id: sharedSnssaiInfos, name: sharedSnssaiInfos, presence: O, type: map(SnssaiInfo), attrs: {json_type: object}}
+              - {id: sharedVnGroupDatas, name: sharedVnGroupDatas, presence: O, type: map(VnGroupData), attrs: {json_type: object}}
+              - {id: treatmentInstructions, name: treatmentInstructions, presence: O, type: map(SharedDataTreatmentInstruction), attrs: {json_type: object}}
+              - {id: sharedSmSubsData, name: sharedSmSubsData, presence: O, type: SessionManagementSubscriptionData, attrs: {json_type: object}}
+              - {id: sharedEcsAddrConfigInfo, name: sharedEcsAddrConfigInfo, presence: O, type: EcsAddrConfigInfo, attrs: {json_type: object}}
+              - {id: sharedMonitoringSuspension, name: sharedMonitoringSuspension, presence: O, type: MonitoringSuspension, attrs: {json_type: object}}
+      - {id: supportedFeatures, name: supportedFeatures, presence: O, type: SupportedFeatures, attrs: {json_type: string}}
+      - id: contextInfo
+        name: contextInfo
+        presence: O
+        type: ContextInfo
+        attrs: {json_type: object}
+        children:
+          - {id: origHeaders, name: origHeaders, presence: O, type: array(string), attrs: {json_type: array}}
+          - {id: requestHeaders, name: requestHeaders, presence: O, type: array(string), attrs: {json_type: array}}
+      - {id: nfChangeFilter, name: nfChangeFilter, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: uniqueSubscription, name: uniqueSubscription, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: resetIds, name: resetIds, presence: O, type: array(string), attrs: {json_type: array}}
+      - id: ueConSmfDataSubFilter
+        name: ueConSmfDataSubFilter
+        presence: O
+        type: UeContextInSmfDataSubFilter
+        attrs: {json_type: object}
+        children:
+          - {id: dnnList, name: dnnList, presence: O, type: array(Dnn), attrs: {json_type: array}}
+          - id: snssaiList
+            name: snssaiList
+            presence: O
+            type: array(Snssai)
+            attrs: {json_type: array}
+            children:
+              - {id: sst, name: sst, presence: M, type: integer, attrs: {json_type: integer}}
+              - {id: sd, name: sd, presence: O, type: string, attrs: {json_type: string}}
+          - {id: emergencyInd, name: emergencyInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - id: adjacentPlmns
+        name: adjacentPlmns
+        presence: O
+        type: array(PlmnId)
+        attrs: {json_type: array}
+        children:
+          - {id: mcc, name: mcc, presence: M, type: Mcc, attrs: {json_type: string}}
+          - {id: mnc, name: mnc, presence: M, type: Mnc, attrs: {json_type: string}}
+      - {id: disasterRoamingInd, name: disasterRoamingInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: dataRestorationCallbackUri, name: dataRestorationCallbackUri, presence: O, type: Uri, attrs: {json_type: string}}
+      - {id: udrRestartInd, name: udrRestartInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: lastSynchronizationTime, name: lastSynchronizationTime, presence: O, type: DateTime, attrs: {json_type: string}}
+      - id: expectedUeBehaviourThresholds
+        name: expectedUeBehaviourThresholds
+        presence: O
+        type: map(ExpectedUeBehaviourThreshold)
+        attrs: {json_type: object}
+        children:
+          - {id: expectedUeBehaviourDatasets, name: expectedUeBehaviourDatasets, presence: O, type: array(ExpectedUeBehaviourDataset), attrs: {json_type: array}}
+          - id: singleNssais
+            name: singleNssais
+            presence: O
+            type: array(Snssai)
+            attrs: {json_type: array}
+            children:
+              - {id: sst, name: sst, presence: M, type: integer, attrs: {json_type: integer}}
+              - {id: sd, name: sd, presence: O, type: string, attrs: {json_type: string}}
+          - {id: dnns, name: dnns, presence: O, type: array(Dnn), attrs: {json_type: array}}
+          - {id: confidenceLevel, name: confidenceLevel, presence: O, type: string, attrs: {json_type: string}}
+          - {id: accuracyLevel, name: accuracyLevel, presence: O, type: string, attrs: {json_type: string}}
+      - id: guami
+        name: guami
+        presence: O
+        type: Guami
+        attrs: {json_type: object}
+        children:
+          - id: plmnId
+            name: plmnId
+            presence: M
+            type: PlmnIdNid
+            attrs: {json_type: object}
+            children:
+              - {id: mcc, name: mcc, presence: M, type: Mcc, attrs: {json_type: string}}
+              - {id: mnc, name: mnc, presence: M, type: Mnc, attrs: {json_type: string}}
+              - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+          - {id: amfId, name: amfId, presence: M, type: AmfId, attrs: {json_type: string}}
+  - id: PatchResult
+    name: PatchResult
+    presence: C
+    type: PatchResult
+    condition: one form, by oneOf
+    attrs: {branch: oneOf}
+    children:
+      - id: report
+        name: report
+        presence: M
+        type: array(ReportItem)
+        attrs: {json_type: array}
+        children:
+          - {id: path, name: path, presence: M, type: string, attrs: {json_type: string}}
+          - {id: reason, name: reason, presence: O, type: string, attrs: {json_type: string}}
+generated: {tool_rev: openapi-1, at: '2026-12-29T00:00:00Z', reviewed: false}

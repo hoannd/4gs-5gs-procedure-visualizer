@@ -1,0 +1,11 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: sbi.Namf_Communication_N1N2TransferFailureNotification.response
+protocol: sbi
+name: Namf_Communication_N1N2TransferFailureNotification Response
+release: Rel-19
+direction: NF Service Consumer to AMF
+source: {doc: TS 29.518, version: 19.8.0, clause: null, kind: openapi, file: openapi/TS29518_Namf_Communication.yaml}
+ies: []
+generated: {tool_rev: openapi-1, at: '2026-12-29T00:00:00Z', reviewed: false}

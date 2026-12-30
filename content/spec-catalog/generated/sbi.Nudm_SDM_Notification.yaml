@@ -1,0 +1,46 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: sbi.Nudm_SDM_Notification
+protocol: sbi
+name: Nudm_SDM_Notification Request
+release: Rel-19
+direction: UDM to NF Service Consumer
+source: {doc: TS 29.503, version: 19.7.0, clause: null, kind: openapi, file: openapi/TS29503_Nudm_SDM.yaml}
+ies:
+  - id: notifyItems
+    name: notifyItems
+    presence: M
+    type: array(NotifyItem)
+    attrs: {json_type: array}
+    children:
+      - {id: resourceId, name: resourceId, presence: M, type: Uri, attrs: {json_type: string}}
+      - id: changes
+        name: changes
+        presence: M
+        type: array(ChangeItem)
+        attrs: {json_type: array}
+        children:
+          - {id: op, name: op, presence: M, type: ChangeType, attrs: {json_type: string}}
+          - {id: path, name: path, presence: M, type: string, attrs: {json_type: string}}
+          - {id: from, name: from, presence: O, type: string, attrs: {json_type: string}}
+          - {id: origValue, name: origValue, presence: O, type: any}
+          - {id: newValue, name: newValue, presence: O, type: any}
+  - {id: subscriptionId, name: subscriptionId, presence: O, type: string, attrs: {json_type: string}}
+  - id: oldGuami
+    name: oldGuami
+    presence: O
+    type: Guami
+    attrs: {json_type: object}
+    children:
+      - id: plmnId
+        name: plmnId
+        presence: M
+        type: PlmnIdNid
+        attrs: {json_type: object}
+        children:
+          - {id: mcc, name: mcc, presence: M, type: Mcc, attrs: {json_type: string}}
+          - {id: mnc, name: mnc, presence: M, type: Mnc, attrs: {json_type: string}}
+          - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+      - {id: amfId, name: amfId, presence: M, type: AmfId, attrs: {json_type: string}}
+generated: {tool_rev: openapi-1, at: '2026-12-29T00:00:00Z', reviewed: false}
