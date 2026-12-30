@@ -69,7 +69,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-06a S3 đọc NAS dùng EEA0 và NEA0 (`PSIM-96`) | Xong | `test/PSIM-96-update-golden-null-nas` | #184 | 2026-12-29 16:23 | 2026-12-29 20:49 | 1 | 0 |
 | R1-06b Trạng thái CIPHERED và Security Context (`PSIM-97`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-07a TLS với key log (`PSIM-98`) | Xong | `test/PSIM-98-update-golden-tls-key-log` | #211 | 2026-12-30 02:07 | 2026-12-30 08:19 | 1 | 0 |
-| R1-07b HTTP/2: HPACK thiếu và multipart (`PSIM-99`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-07b HTTP/2: HPACK thiếu và multipart (`PSIM-99`) | Xong | `test/PSIM-99-update-golden-http2-gaps` | #213 | 2026-12-30 05:11 | 2026-12-30 09:20 | 1 | 0 |
 | R1-08a Adapter 4G cho case 1 đến 5 (`PSIM-100`) | Xong | `test/PSIM-100-update-golden-4g-basic-cases` | #205 | 2026-12-30 00:25 | 2026-12-30 01:18 | 1 | 0 |
 | R1-08b Adapter 5GS cho case 1 đến 5: N2, N1, N4 (`PSIM-101`) | Xong | `test/PSIM-101-update-golden-5gs-basic-cases` | #206 | 2026-12-30 00:26 | 2026-12-30 01:42 | 1 | 0 |
 | R1-08c SBI: bảng operation và notification (`PSIM-102`) | Chưa bắt đầu | — | — | — | — | — | — |

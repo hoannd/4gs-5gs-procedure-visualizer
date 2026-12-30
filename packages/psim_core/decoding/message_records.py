@@ -2,7 +2,7 @@
 
 import re
 from collections.abc import Iterable, Iterator, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Final
 
 from psim_core.decoding.message_ends import (
@@ -59,7 +59,18 @@ class _Identity:
     code: str | None
     parameters: Mapping[str, str] = field(default_factory=dict)
     attributes: Mapping[str, str] = field(default_factory=dict)
+    # Without its method, its path or its request, a message has no operation.
     is_complete: bool = True
+    # The reason is a header that the trace does not give.
+    is_header_lost: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class _Request:
+    """A request that waits for its response."""
+
+    identity: _Identity
+    sender: str | None
 
 
 @dataclass(slots=True)
@@ -72,6 +83,7 @@ class _OpenMessage:
     ends: MessageEnds
     quality: DecodeQuality
     is_malformed: bool
+    has_lost_header: bool = False
     body: RawPDU | None = None
 
 
@@ -105,7 +117,7 @@ class MessageRecordBuilder:
         # The messages that wait for a part, by transaction and sender.
         self._open: dict[tuple[str, str, str | None], _OpenMessage] = {}
         # The requests that wait for their response, by transaction.
-        self._requests: dict[tuple[str, str], _Identity] = {}
+        self._requests: dict[tuple[str, str], _Request] = {}
 
     def build(self, pdus: Iterable[CarriedPDU]) -> Iterator[MessageRecord]:
         """Return a record for each message.
@@ -237,7 +249,7 @@ class MessageRecordBuilder:
             _identify(pdu, fields, adapter)
             if table is None
             else self._identify_operation(
-                fields, adapter, table, (pdu.protocol, transaction)
+                item, fields, adapter, table, (pdu.protocol, transaction)
             )
         )
         return _OpenMessage(
@@ -251,10 +263,12 @@ class MessageRecordBuilder:
                 else DecodeQuality.PARTIAL
             ),
             is_malformed=pdu.is_malformed,
+            has_lost_header=_has_lost_header(adapter, fields),
         )
 
     def _identify_operation(
         self,
+        item: CarriedPDU,
         fields: FieldValues,
         adapter: ProtocolAdapter,
         table: ServiceOperationTable,
@@ -264,14 +278,28 @@ class MessageRecordBuilder:
         method, path, status = (
             fields.get(name, (None,))[0] for name in adapter.message.key
         )
-        if status is not None:
-            request = self._requests.pop(place, None)
-            return _identify_response(adapter, request, status)
+        sender = item.carrier.sender
+        request = self._requests.get(place)
+        # The other end answers, also when the status is lost.
+        if status is not None or (
+            request is not None and request.sender != sender
+        ):
+            self._requests.pop(place, None)
+            return _identify_response(
+                adapter, request.identity if request else None, status
+            )
         if method is None or path is None:
-            identity = _identify_keyless(adapter)
+            identity = replace(
+                _identify_keyless(adapter),
+                attributes={
+                    name: value
+                    for name, value in ((_METHOD, method), (_PATH, path))
+                    if value is not None
+                },
+            )
         else:
             identity = _identify_request(adapter, table, method, path)
-        self._requests[place] = identity
+        self._requests[place] = _Request(identity, sender)
         return identity
 
     def _build_joined(
@@ -291,10 +319,36 @@ class MessageRecordBuilder:
             ),
             parent=None,
             attributes=identity.attributes,
-            quality=message.quality,
+            quality=(
+                DecodeQuality.PARTIAL
+                if _is_body_unread(message, adapter)
+                else message.quality
+            ),
             is_malformed=message.is_malformed,
+            has_lost_header=(
+                message.has_lost_header or identity.is_header_lost
+            ),
             body=message.body,
         )
+
+
+def _has_lost_header(adapter: ProtocolAdapter, fields: FieldValues) -> bool:
+    lost = adapter.message.lost
+    return lost is not None and lost.value in fields.get(lost.field, ())
+
+
+def _is_body_unread(message: _OpenMessage, adapter: ProtocolAdapter) -> bool:
+    """Tell whether the message has a body that the decoder did not read.
+
+    The type of a body is in a header, so this can happen when one is lost.
+    """
+    lost = adapter.message.lost
+    return (
+        lost is not None
+        and message.has_lost_header
+        and message.body is not None
+        and lost.body_field not in message.fields
+    )
 
 
 def _join_part(message: _OpenMessage, pdu: RawPDU, *, is_body: bool) -> None:
@@ -355,6 +409,7 @@ def _identify_keyless(adapter: ProtocolAdapter) -> _Identity:
         message or _build_unknown_message(adapter.adapter),
         None,
         is_complete=False,
+        is_header_lost=adapter.message.operations is not None,
     )
 
 
@@ -385,12 +440,21 @@ def _identify_request(
 
 
 def _identify_response(
-    adapter: ProtocolAdapter, request: _Identity | None, status: str
+    adapter: ProtocolAdapter, request: _Identity | None, status: str | None
 ) -> _Identity:
     is_accepted = adapter.cause is not None and status in adapter.cause.accept
-    kind = MessageKind.RESPONSE if is_accepted else MessageKind.REJECT
+    # Without a status, nobody knows whether it is a refusal.
+    kind = (
+        MessageKind.RESPONSE
+        if is_accepted or status is None
+        else MessageKind.REJECT
+    )
     if request is None:
-        return _Identity(_build_unknown_message(adapter.adapter, kind), status)
+        return _Identity(
+            _build_unknown_message(adapter.adapter, kind),
+            status,
+            is_complete=False,
+        )
     name = request.message.type.partition(".")[2]
     return _Identity(
         TypedMessage(
@@ -400,7 +464,8 @@ def _identify_response(
         ),
         status,
         # Without its request, nobody knows what the response answers.
-        is_complete=request.is_complete,
+        is_complete=request.is_complete and status is not None,
+        is_header_lost=request.is_header_lost or status is None,
     )
 
 
@@ -436,6 +501,7 @@ def _build_record(  # noqa: PLR0913 - the parts of one record
     attributes: Mapping[str, str],
     quality: DecodeQuality,
     is_malformed: bool,
+    has_lost_header: bool = False,
     body: RawPDU | None = None,
 ) -> MessageRecord:
     pdu, carrier, ends = item.pdu, item.carrier, values.ends
@@ -446,11 +512,7 @@ def _build_record(  # noqa: PLR0913 - the parts of one record
             (MessageFlag.MALFORMED, is_malformed),
             (MessageFlag.TRUNCATED, carrier.is_truncated),
             (MessageFlag.RETRANS, carrier.is_retransmission),
-            (
-                MessageFlag.HPACK_MISSING,
-                adapter.message.operations is not None
-                and not identity.is_complete,
-            ),
+            (MessageFlag.HPACK_MISSING, has_lost_header),
         )
         if is_set
     ]

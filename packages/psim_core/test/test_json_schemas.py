@@ -20,6 +20,20 @@ CONTENT_SCHEMAS = {
     "signature-family-1.json",
     "spec-entry-1.json",
 }
+# ADR-PSIM-035 adds the rule for a lost header. Annex Z.2 gets it with the next
+# version of the SAD, and then this goes away.
+SAD_SCHEMAS["protocol-adapter-1.json"]["properties"]["message"]["properties"][
+    "lost"
+] = {
+    "type": "object",
+    "required": ["field", "value", "body_field"],
+    "additionalProperties": False,
+    "properties": {
+        "field": {"$ref": "#/$defs/field"},
+        "value": {"type": "string", "minLength": 1},
+        "body_field": {"$ref": "#/$defs/field"},
+    },
+}
 # Z.2.12 of the SAD names the first file, but does not repeat its text.
 # ADR-PSIM-028 adds the second one.
 NEW_SCHEMAS = {"built-content-1.json", "spec-generation-1.json"}
