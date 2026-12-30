@@ -9,7 +9,11 @@ from psim_adapters.procrastinate_jobs_adapter import (
     RUN_STAGE_TASK,
     ProcrastinateJobsAdapter,
 )
-from psim_core.model.errors import NotFoundError, TemporaryError
+from psim_core.model.errors import (
+    ConflictError,
+    NotFoundError,
+    TemporaryError,
+)
 from psim_core.model.jobs import JobId, JobRequest
 from psim_core.model.vocabulary import JobState, Stage
 from psim_core.test.catalog_entries_contract import INSTANCE_ID
@@ -146,6 +150,29 @@ def test_given_other_job_of_worker_when_used_then_not_found(
     with pytest.raises(NotFoundError):
         jobs.retrieve(job_id)
     assert not jobs.cancel(job_id)
+
+
+def test_given_jobs_of_two_traces_when_removed_then_only_ended_ones(
+    jobs: ProcrastinateJobsAdapter,
+) -> None:
+    waiting, cancelled, other = (
+        jobs.enqueue(request) for request in (INDEX, DETAIL, OTHER)
+    )
+    jobs.cancel(cancelled)
+
+    listed = jobs.retrieve_trace_jobs(TRACE_ID)
+
+    assert [(job.job_id, job.state) for job in listed] == [
+        (waiting, JobState.QUEUED),
+        (cancelled, JobState.CANCELLED),
+    ]
+    with pytest.raises(ConflictError):
+        jobs.remove(waiting)
+    jobs.remove(cancelled)
+    jobs.remove(cancelled)
+    (left,) = jobs.retrieve_trace_jobs(TRACE_ID)
+    assert left.job_id == waiting
+    assert jobs.retrieve(other).request == OTHER
 
 
 def test_given_lost_server_when_queued_then_temporary_error(

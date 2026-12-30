@@ -29,6 +29,7 @@ class Action(StrEnum):
     LIST_TRACES = "list_traces"
     RUN_PIPELINE = "run_pipeline"
     DOWNLOAD_TRACE = "download_trace"
+    PURGE_TRACE = "purge_trace"
     MANAGE_KEYS = "manage_keys"
     EDIT_BINDINGS = "edit_bindings"
     SUBMIT_REVIEW = "submit_review"
@@ -108,6 +109,11 @@ _POLICY: Final[Mapping[Action, Mapping[Role, _Rule]]] = {
     },
     Action.RUN_PIPELINE: {Role.TRACE_CUSTODIAN: _Rule.VISIBLE},
     Action.DOWNLOAD_TRACE: {Role.TRACE_CUSTODIAN: _Rule.LISTED},
+    # Only who sent the trace, or an Admin on request (C.1.5).
+    Action.PURGE_TRACE: {
+        Role.TRACE_CUSTODIAN: _Rule.LISTED,
+        Role.ADMIN: _Rule.ALWAYS,
+    },
     Action.MANAGE_KEYS: {Role.TRACE_CUSTODIAN: _Rule.LISTED},
     Action.EDIT_BINDINGS: _VISIBLE_TO_BOTH,
     # Not in the table. Figure C8-2 and table B7-3 give it to the custodian.

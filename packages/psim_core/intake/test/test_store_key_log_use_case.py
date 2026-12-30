@@ -9,7 +9,12 @@ from psim_core.model.errors import (
     NotFoundError,
 )
 from psim_core.model.jobs import Requester
-from psim_core.model.vocabulary import ActorMethod, KeyKind, TraceClass
+from psim_core.model.vocabulary import (
+    ActorMethod,
+    KeyKind,
+    TraceClass,
+    TraceStatus,
+)
 from psim_core.policy.access_guard import AccessGuard
 from psim_core.test.audit_samples import NOW
 from psim_core.test.catalog_samples import TRACE, TRACE_ID
@@ -80,3 +85,13 @@ def test_given_unknown_trace_when_key_stored_then_not_found() -> None:
 
     with pytest.raises(NotFoundError):
         world.use_case.execute(f"sha256:{'0' * 64}", "k-1", KEY_LOG, PERSON)
+
+
+def test_given_purged_trace_when_key_stored_then_refused() -> None:
+    world = _World()
+    world.entries.store_trace_status(TRACE_ID, TraceStatus.PURGED)
+
+    with pytest.raises(ConflictError, match="was deleted"):
+        world.use_case.execute(TRACE_ID, "k-1", KEY_LOG, PERSON)
+
+    assert world.keys.values == {}

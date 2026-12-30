@@ -93,6 +93,10 @@ class ForStoringCatalogEntries(Protocol):
         """Return the kind and the scope of one key."""
         ...
 
+    def retrieve_trace_keys(self, trace_id: str) -> Sequence[KeyReference]:
+        """Return the keys that belong to this trace only, by their IDs."""
+        ...
+
     def store_manifest(
         self, manifest: DecodeManifest, created_by: str, created_at: datetime
     ) -> None:
@@ -218,10 +222,29 @@ class ForStoringCatalogEntries(Protocol):
         """Return the packs of a trace in the order of their numbers."""
         ...
 
+    def purge_trace(
+        self, trace_id: str, kept_packs: Sequence[CatalogedPack]
+    ) -> None:
+        """Delete the rows of a trace in one step, and set it to `purged`.
+
+        The row of the trace stays, and the rows of the packs that the caller
+        names. The outcomes of its jobs go before this, and the audit log
+        is not a part of it.
+
+        Args:
+            trace_id: The trace.
+            kept_packs: Packs that stay, as they are from now on.
+        """
+        ...
+
     def store_job_outcome(self, outcome: JobOutcome) -> None:
         """Keep the outcome of a job. It replaces that of an older run."""
         ...
 
     def retrieve_job_outcome(self, job_id: JobId) -> JobOutcome:
         """Return the outcome of the last run of a job."""
+        ...
+
+    def remove_job_outcome(self, job_id: JobId) -> None:
+        """Delete the outcome of a job. A missing one is not an error."""
         ...

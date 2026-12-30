@@ -2,7 +2,12 @@
 
 from dataclasses import dataclass
 
-from psim_core.model.artifact_paths import get_published_pack_directory
+from psim_core.model import EvidencePack
+from psim_core.model.artifact_paths import (
+    PACK_FILE,
+    get_pack_directory,
+    get_published_pack_directory,
+)
 from psim_core.model.catalog import CatalogedPack
 from psim_core.model.errors import InputDataError
 from psim_core.model.vocabulary import PackStatus, ReviewStatus
@@ -64,9 +69,12 @@ class WithdrawPackUseCase:
             was_cached = pack.status is PackStatus.WITHDRAWN and not is_visible
             if not was_cached:
                 self._withdraw(pack)
-            variant = self._entries.retrieve_instance(
-                pack.instance_id
-            ).variant_key
+            # The instance can be gone with its trace.
+            variant = EvidencePack.from_json(
+                self._artifacts.retrieve(
+                    get_pack_directory(pack_id) / PACK_FILE
+                )
+            ).variant
             index = self._pointers.read_index()
             packs = index.variants.get(variant) if index else None
         return PackWithdrawal(

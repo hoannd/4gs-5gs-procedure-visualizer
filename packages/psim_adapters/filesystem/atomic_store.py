@@ -1,7 +1,8 @@
 """Write files and directories in one operation (SAD B.4.5).
 
 New data goes into a staging directory on the same disk. A rename then moves
-it to its place, so a reader sees all of it or nothing.
+it to its place, so a reader sees all of it or nothing. A file that goes takes
+the opposite way.
 """
 
 import errno
@@ -12,13 +13,12 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path, PurePosixPath
 from typing import Final
-from uuid import uuid4
 
-from psim_core.model.errors import InputDataError, TemporaryError
+from psim_adapters.filesystem.temporary_area import TemporaryArea
+from psim_core.model.errors import InputDataError
 
 _STAGING: Final = ".staging"
 _LOCKS: Final = ".locks"
-_DISK_FULL: Final = frozenset({errno.ENOSPC, errno.EDQUOT})
 _PLACE_TAKEN: Final = frozenset({errno.ENOTEMPTY, errno.EEXIST})
 
 
@@ -28,6 +28,7 @@ class AtomicStore:
     def __init__(self, root: Path) -> None:
         """Use a root directory. The first write creates it."""
         self._root = root
+        self._staging = TemporaryArea(root / _STAGING)
 
     def resolve(self, path: PurePosixPath) -> Path:
         """Return the place of a path on the disk.
@@ -72,7 +73,7 @@ class AtomicStore:
             was faster.
         """
         target = self.resolve(path)
-        with self._stage() as staging:
+        with self._staging.open_directory() as staging:
             staged = staging / "file"
             staged.touch(mode)
             staged.write_bytes(data)
@@ -108,7 +109,7 @@ class AtomicStore:
         self, path: PurePosixPath, write: Callable[[Path], object]
     ) -> None:
         target = self.resolve(path)
-        with self._stage() as staging:
+        with self._staging.open_directory() as staging:
             staged = staging / "file"
             write(staged)
             _sync(staged)
@@ -123,7 +124,7 @@ class AtomicStore:
         A directory that is already in this place stays.
         """
         target = self.resolve(path)
-        with self._stage() as staging:
+        with self._staging.open_directory() as staging:
             staged = staging / "directory"
             staged.mkdir()
             yield staged
@@ -138,13 +139,26 @@ class AtomicStore:
             _sync(target.parent)
 
     def remove(self, path: PurePosixPath) -> None:
-        """Delete a file or a directory. A missing one is not an error."""
+        """Delete a file or a directory. A missing one is not an error.
+
+        It also deletes what a program left behind when it was killed: the
+        rest of an older deletion, or of a write that did not end.
+        """
         target = self.resolve(path)
-        with self._stage() as staging:
+        with self._staging.open_directory() as staging:
+            removed = staging / "removed"
             try:
-                target.rename(staging / "removed")
-            except FileNotFoundError:
-                return
+                target.rename(removed)
+            except FileNotFoundError, NotADirectoryError:
+                pass
+            else:
+                _sync(target.parent)
+                # Here a failure is an error. The area itself ignores it.
+                if removed.is_dir():
+                    shutil.rmtree(removed)
+                else:
+                    removed.unlink()
+        self._staging.remove_abandoned()
 
     @contextmanager
     def lock(self, path: PurePosixPath) -> Iterator[None]:
@@ -162,19 +176,6 @@ class AtomicStore:
             yield
         finally:
             os.close(descriptor)
-
-    @contextmanager
-    def _stage(self) -> Iterator[Path]:
-        staging = self._root / _STAGING / uuid4().hex
-        try:
-            staging.mkdir(parents=True)
-            yield staging
-        except OSError as err:
-            if err.errno in _DISK_FULL:
-                raise TemporaryError("the disk is full") from err
-            raise
-        finally:
-            shutil.rmtree(staging, ignore_errors=True)
 
 
 def _sync(path: Path) -> None:

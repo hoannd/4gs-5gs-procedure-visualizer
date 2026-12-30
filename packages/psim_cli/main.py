@@ -14,6 +14,7 @@ from psim_cli import (
     scenario_commands,
     spec_commands,
     stage_commands,
+    trace_commands,
 )
 from psim_core.model.errors import PsimError
 
@@ -33,6 +34,7 @@ app.add_typer(pack_commands.app, name="pack")
 app.add_typer(review_commands.app, name="review")
 app.add_typer(scenario_commands.app, name="scenario")
 app.add_typer(spec_commands.app, name="spec")
+app.add_typer(trace_commands.app, name="trace")
 
 
 def main() -> None:
