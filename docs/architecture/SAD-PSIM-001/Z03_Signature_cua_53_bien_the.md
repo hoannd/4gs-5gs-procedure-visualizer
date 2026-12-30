@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Signature của 53 biến thể |
-| Version | 1.19 |
+| Version | 1.20 |
 | Status | Approved |
-| Date | 2026-12-29 |
+| Date | 2026-12-30 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -50,6 +50,7 @@
 | 1.17 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-001 | Platform Architect (Hoan) |
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
+| 1.20 | 2026-12-30 | Author Agent (Claude) | Bảng Z3-3: thêm `nas-eps.EMMInformation` | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 
 ---
 ## Z.3 Danh mục signature của 53 biến thể
@@ -60,7 +61,7 @@ Từ bản 0.2, mọi signature theo một cú pháp duy nhất, có lược đ�
 
 Phụ lục có bốn mục. Hai mục đầu liệt kê các họ của 4G và của 5GS, kèm sổ tên chuẩn của message. Mục thứ ba là bảng discriminator. Mục cuối là failure signature, theo quyết định X-9.
 
-Cần nói rõ hai mức tin cậy. Mức thứ nhất là tên message. Hai bảng tên chuẩn, Bảng Z3-3 và Bảng Z3-5, được sinh bằng script và đối chiếu với `tshark -G values` của bản 4.2.2: mỗi tên chuẩn ứng với một mã có thật. Các tên thêm ở bản 1.11 được đối chiếu với bản pin 4.6.11. Script cũng quét mọi khối YAML của bộ tài liệu này và xác nhận rằng mọi tên message của S1AP, X2AP, NGAP, XnAP, NAS, GTPv2-C, PFCP và Diameter dùng trong đó đều có trong sổ. Đây là phần **Đã kiểm**. Mức thứ hai là cấu trúc của signature: message nào bắt buộc, khoảng thời gian bao lâu, trọng số bao nhiêu. Phần này là thiết kế, chưa chạy trên trace, và có nhãn **Đề xuất — chờ duyệt**. Nó sẽ được chỉnh ở R1, theo kết quả đo ở mục G.3.3.
+Cần nói rõ hai mức tin cậy. Mức thứ nhất là tên message. Hai bảng tên chuẩn, Bảng Z3-3 và Bảng Z3-5, được sinh bằng script và đối chiếu với `tshark -G values` của bản 4.2.2: mỗi tên chuẩn ứng với một mã có thật. Các tên thêm ở bản 1.11 và bản 1.20 được đối chiếu với bản pin 4.6.11. Script cũng quét mọi khối YAML của bộ tài liệu này và xác nhận rằng mọi tên message của S1AP, X2AP, NGAP, XnAP, NAS, GTPv2-C, PFCP và Diameter dùng trong đó đều có trong sổ. Đây là phần **Đã kiểm**. Mức thứ hai là cấu trúc của signature: message nào bắt buộc, khoảng thời gian bao lâu, trọng số bao nhiêu. Phần này là thiết kế, chưa chạy trên trace, và có nhãn **Đề xuất — chờ duyệt**. Nó sẽ được chỉnh ở R1, theo kết quả đo ở mục G.3.3.
 
 Phụ lục dùng khái niệm họ procedure của mục C.7.1. Hình Z3-1 vẽ các họ của 4G và các biến thể mà chúng cho ra. Cách đọc: ô chữ nhật là họ đơn; ô bo góc là signature ghép; mũi tên đi từ họ tới biến thể hoặc tới signature ghép dùng nó.
 
@@ -243,6 +244,7 @@ Bảng Z3-3 là sổ tên chuẩn của các message 4G dùng trong signature v�
 | `nas-eps.SecurityModeComplete` | 94 | Security mode complete |
 | `nas-eps.SecurityModeReject` | 95 | Security mode reject |
 | `nas-eps.GUTIReallocationCommand` | 80 | GUTI reallocation command |
+| `nas-eps.EMMInformation` | 97 | EMM information |
 | `nas-eps.PDNConnectivityRequest` | 208 | PDN connectivity request |
 | `nas-eps.PDNConnectivityReject` | 209 | PDN connectivity reject |
 | `nas-eps.ActivateDefaultEPSBearerContextRequest` | 193 | Activate default EPS bearer context request |

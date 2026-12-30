@@ -8,9 +8,9 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Triển khai ứng dụng |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.4 |
+| Version | 1.5 |
 | Status | Approved |
-| Date | 2026-12-29 |
+| Date | 2026-12-30 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -25,7 +25,7 @@
 | Depends On | 1_06 |
 | Creation Order | 7 of 13 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.18 |
+| Parent Version | 1.20 |
 
 ## Revision History
 
@@ -38,6 +38,7 @@
 | 1.2 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-009 | Platform Architect (Hoan) |
 | 1.3 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | R0-18; Owner approval 2026-12-29 | Platform Architect (Hoan) |
 | 1.4 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
+| 1.5 | 2026-12-30 | Author Agent (Claude) | Mục 8.3: các lệnh cài đặt thật; mục 8.5: thứ tự nâng cấp và lệnh lùi | ADR-PSIM-016, ADR-PSIM-020 | Platform Architect (Hoan) |
 
 ---
 
@@ -113,25 +114,22 @@ flowchart TD
 
 Theo Hình 11, hệ thống chỉ mở cho người dùng, và chỉ nhận trace thật đầu tiên, sau khi một lần phục hồi thử đã đạt. Hai lệnh `psim backup` và `psim restore` là hạng mục N6 của R1. SAD mục G.2.4 nói điều này rõ: một bản sao lưu chưa từng được phục hồi thử là một giả định.
 
-Các lệnh dưới đây ứng với bước 1 đến bước 10. Đường dẫn `/srv/psim` và người dùng 10001 lấy từ ví dụ Compose của SAD; tên các script là đề xuất.
+Các lệnh dưới đây ứng với bước 1 đến bước 10. Đường dẫn `/srv/psim` lấy từ ví dụ Compose của SAD; các script nằm trong gói, theo ADR-PSIM-016.
 
 ```bash
-cd /srv/psim/psim-release-<version>
+cd psim-release-<version>                                       # nơi đã chép gói
 sha256sum -c CHECKSUMS.sha256                                   # bước 1
-./scripts/preflight.sh                                          # bước 2
-for f in images/*.tar; do docker load -i "$f"; done             # bước 3
-install -d -o 10001 -g 10001 /srv/psim/data/{vault,keys,evidence,packs,publish}   # bước 4
-install -d -m 0700 /srv/psim/secrets
-./scripts/install.sh --generate-secrets                         # bước 5
-cp env/psim.env.example /srv/psim/psim.env                      # bước 6: rồi điền file
-docker compose -f compose/compose.yaml --env-file /srv/psim/psim.env up -d postgres          # bước 7
-docker compose -f compose/compose.yaml --env-file /srv/psim/psim.env run --rm api alembic upgrade head
-./scripts/install.sh --activate-content content/                # bước 8
-docker compose -f compose/compose.yaml --env-file /srv/psim/psim.env up -d       # bước 9
-./scripts/smoke.sh                                              # bước 10
+sudo ./scripts/preflight.sh /srv/psim                           # bước 2
+for file in images/*.tar; do sudo docker load --input "$file"; done   # bước 3
+sudo ./scripts/install.sh /srv/psim <tên máy>                   # bước 4, 5, 8 và phần đầu của bước 6
+sudo editor /srv/psim/psim.env                                  # bước 6: sửa tham số khi cần
+sudo docker compose --env-file /srv/psim/psim.env up --detach --wait   # bước 7 và bước 9
+sudo ./scripts/smoke.sh /srv/psim                               # bước 10, phần chạy trên máy chủ
 ```
 
-Ở bước 6, hai tham số bắt buộc phải điền là `PSIM_PUBLIC_URL` và `PSIM_OIDC_ISSUER`. Hai công tắc `PSIM_LIVE_ENABLED` và `PSIM_MCP_ENABLED` ở trạng thái tắt trong một bản cài mới. Danh sách đầy đủ nằm ở Bảng G2-3 của SAD. Ở bước 8, việc kích hoạt là đổi con trỏ `current.json`, theo SAD mục B.7.4. SAD nói việc đó làm bằng một lệnh nhưng không đặt tên cho lệnh; script ở trên là chỗ giữ tạm, cho tới khi E12 đặt tên.
+Một lần chạy `install.sh` làm nhiều bước của Hình 11. Nó tạo thư mục, sinh secret, tạo `psim.env`, và chép file Compose vào thư mục cài đặt. Nó ghi `COMPOSE_FILE` vào `psim.env`, nên lệnh hằng ngày chỉ cần `--env-file`. Thêm `--keycloak` khi tổ chức chưa có IdP. Máy mới nhận nội dung của gói ngay ở lần chạy này. Máy đã có nội dung thì giữ nguyên, trừ khi người vận hành dùng `--content`. Migration chạy mỗi lần khởi động, trước `api` và `worker`. Phần còn lại của bước 10 là phép thử với trình duyệt, chạy bằng `make e2e` từ máy phát triển. Các phép thử gửi trace cần tài khoản thử, nên chúng bị bỏ qua trên máy chủ thật; `make test-staging` chạy đủ chúng.
+
+Ở bước 6, hai tham số cần có là `PSIM_PUBLIC_URL`, mà `install.sh` điền theo tên máy, và `PSIM_OIDC_ISSUER`. Hai công tắc `PSIM_LIVE_ENABLED` và `PSIM_MCP_ENABLED` ở trạng thái tắt trong một bản cài mới. Danh sách đầy đủ nằm ở Bảng G2-3 của SAD. Việc kích hoạt nội dung là đổi con trỏ `current.json`, theo SAD mục B.7.4. Hướng dẫn đầy đủ cho người vận hành là `README.md` của gói.
 
 ### 8.4 Triển khai theo release
 
@@ -152,8 +150,8 @@ Theo Bảng 21, R1 là lần đầu trace thật có thể vào hệ thống. **
 
 Plan không thêm gì vào thiết kế của SAD ở ba việc này; nó chỉ nêu nơi chúng thành việc làm:
 
-- **Nâng cấp** theo thủ tục ở Hình G2-3 của SAD: sao lưu, nạp image, kiểm trước, cho `worker` xử lý xong job, chạy migration, khởi động, kiểm nhanh. Script `upgrade.sh` của gói phát hành làm đúng trình tự đó.
-- **Lùi** là phục hồi bản sao lưu, không phải chạy migration ngược. Migration của database chỉ đi tới.
+- **Nâng cấp** theo thủ tục ở Hình G2-3 của SAD: kiểm trước, nạp image, dừng `api` và cho `worker` xử lý xong job, sao lưu, chạy migration, khởi động, kiểm nhanh. Script `upgrade.sh` của gói phát hành làm đúng trình tự đó. Bốn việc nhỏ của hình chưa có trong script: kiểm image của các bản pin cũ, chạy một trace nhỏ, kiểm chuỗi audit, và ghi audit event.
+- **Lùi** là phục hồi bản sao lưu, không phải chạy migration ngược. Lệnh `upgrade.sh --back` làm việc này. Migration của database chỉ đi tới.
 - **Sao lưu** có mục tiêu mà SAD đề xuất: mất tối đa một ngày dữ liệu, phục hồi trong một ngày làm việc. Phần tối thiểu là N6, ở R1: sao lưu hằng ngày bốn loại dữ liệu, biên bản, `psim restore`, và cảnh báo. Phần đầy đủ là N4, ở R2, với lịch phục hồi thử mỗi quý.
 
 Ba runbook nằm ở `docs/guides/`, mỗi runbook một file `GUIDE-PSIM-<nnn>`. Runbook cài đặt và runbook phục hồi được viết ở R1, cùng N6, vì R1 là lần đầu cần chúng. Runbook nâng cấp được viết cùng N5, ở R2. Cả ba được chạy thử trên staging trước khi dùng.

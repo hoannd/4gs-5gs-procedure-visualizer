@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Danh mục field tshark |
-| Version | 1.19 |
+| Version | 1.20 |
 | Status | Approved |
-| Date | 2026-12-29 |
+| Date | 2026-12-30 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -50,6 +50,7 @@
 | 1.17 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-001 | Platform Architect (Hoan) |
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Ghi chú dưới Bảng Z1-16: giữ 4.6.11 nên tiền tố `isakmp` còn đúng | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
+| 1.20 | 2026-12-30 | Author Agent (Claude) | Ba tên field của NAS nằm trong danh sách bearer và PDU session | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 
 ---
 ## Z.1 Danh mục field tshark theo giao thức
@@ -58,7 +59,7 @@ Phụ lục này liệt kê các field của Wireshark mà protocol adapter dùn
 
 Phụ lục có bốn mục. Mục đầu nêu cách danh mục được sinh và kiểm. Hai mục tiếp liệt kê field của 4G và của 5GS. Mục cuối nêu danh sách khởi đầu cho các miền mở rộng.
 
-Một điều cần nói rõ ngay: mọi bảng trong phụ lục này được sinh bằng script từ tshark 4.2.2, là bản có trong môi trường soạn thảo. Bản pin của dự án là 4.6.11. Danh mục vì vậy là bản nháp có căn cứ, không phải bản cuối. **Đã kiểm** ngày 2026-12-25 trên tshark 4.6.11 build từ mã nguồn: cả 325 tên field của phụ lục này đều còn và giữ nguyên kiểu, và mọi mã ở các bảng giá trị đều khớp. Con số 322 ở các bản trước bỏ sót ba tên bắt đầu bằng `_ws`. Hai tên hiển thị ở Bảng Z1-2 được sửa theo bản pin. Kết quả đầy đủ nằm ở TST-PSIM-001. Mục Z.1.1 nêu cách sinh lại trên bản pin.
+Một điều cần nói rõ ngay: mọi bảng trong phụ lục này được sinh bằng script từ tshark 4.2.2, là bản có trong môi trường soạn thảo. Bản pin của dự án là 4.6.11. Danh mục vì vậy là bản nháp có căn cứ, không phải bản cuối. **Đã kiểm** ngày 2026-12-25 trên tshark 4.6.11 build từ mã nguồn: cả 325 tên field của phụ lục này đều còn và giữ nguyên kiểu, và mọi mã ở các bảng giá trị đều khớp. Con số 322 ở các bản trước bỏ sót ba tên bắt đầu bằng `_ws`. Bản 1.20 thêm ba tên cho NAS nằm trong danh sách, nên phụ lục nay có 328 tên. Ba tên này lấy từ `tshark -G fields` của bản 4.6.11. Hai tên hiển thị ở Bảng Z1-2 được sửa theo bản pin. Kết quả đầy đủ nằm ở TST-PSIM-001. Mục Z.1.1 nêu cách sinh lại trên bản pin.
 
 ### Z.1.1 Cách sinh danh mục từ bản Wireshark được pin
 
@@ -172,6 +173,7 @@ Bảng Z1-3 liệt kê field của S1AP.
 | `s1ap.transportLayerAddressIPv4` | IPv4 | transportLayerAddress(IPv4) | Định danh của S1-U |
 | `s1ap.e_RAB_ID` | UINT32 | e-RAB-ID | Định danh |
 | `s1ap.NAS_PDU` | BYTES | NAS-PDU | PDU lồng; đầu vào của Probe |
+| `s1ap.nAS_PDU` | BYTES | nAS-PDU | PDU lồng trong danh sách bearer; đầu vào của Decipher |
 | `s1ap.radioNetwork` | UINT32 | radioNetwork | Cause |
 | `s1ap.transport` | UINT32 | transport | Cause |
 | `s1ap.nas` | UINT32 | nas | Cause |
@@ -430,6 +432,8 @@ Bảng Z1-9 liệt kê field của NGAP.
 | `ngap.gTP_TEID` | BYTES | gTP-TEID | Định danh của N3 |
 | `ngap.TransportLayerAddressIPv4` | IPv4 | TransportLayerAddress (IPv4) | Định danh của N3 |
 | `ngap.NAS_PDU` | BYTES | NAS-PDU | PDU lồng; đầu vào của Probe |
+| `ngap.nAS_PDU` | BYTES | nAS-PDU | PDU lồng trong danh sách PDU session; đầu vào của Decipher |
+| `ngap.pDUSessionNAS_PDU` | BYTES | pDUSessionNAS-PDU | PDU lồng trong danh sách PDU session; đầu vào của Decipher |
 | `ngap.radioNetwork` | UINT32 | radioNetwork | Cause |
 | `ngap.transport` | UINT32 | transport | Cause |
 | `ngap.nas` | UINT32 | nas | Cause |

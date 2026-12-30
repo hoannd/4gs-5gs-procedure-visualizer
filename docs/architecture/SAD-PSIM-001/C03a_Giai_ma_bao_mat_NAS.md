@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Giải mã NAS |
-| Version | 1.19 |
+| Version | 1.20 |
 | Status | Approved |
-| Date | 2026-12-29 |
+| Date | 2026-12-30 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -50,6 +50,7 @@
 | 1.17 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-001 | Platform Architect (Hoan) |
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
+| 1.20 | 2026-12-30 | Author Agent (Claude) | Mục C.3.2, C.3.4 và C.3.5: S3 tự đổi nhãn NAS của ngữ cảnh null; nơi lấy byte của PDU; command gửi lại; frame có message của hai UE | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 
 ---
 ## C.3 Giải mã bảo mật: NAS, TLS, HTTP/2 và IPsec
@@ -133,9 +134,9 @@ Muốn xử lý NAS, pipeline phải biết mỗi UE dùng thuật toán nào. S
 | ABBA | — | `nas-5gs.mm.abba_contents` |
 | UE trên giao diện vô tuyến | `s1ap.MME_UE_S1AP_ID`, `s1ap.ENB_UE_S1AP_ID` | `ngap.AMF_UE_NGAP_ID`, `ngap.RAN_UE_NGAP_ID` |
 
-Theo Bảng C3-2, Probe gắn mỗi Security Mode Command với một UE bằng cặp định danh của S1AP hoặc NGAP. Stage Correlate chưa chạy ở thời điểm này, nên Probe chỉ dùng một liên kết tạm: mọi message NAS đi trên cùng một kết nối signalling của UE thuộc cùng một ngữ cảnh.
+Theo Bảng C3-2, Probe gắn mỗi Security Mode Command với một UE bằng cặp định danh của S1AP hoặc NGAP. Stage Correlate chưa chạy ở thời điểm này, nên Probe chỉ dùng một liên kết tạm: mọi message NAS đi trên cùng một kết nối signalling của UE thuộc cùng một ngữ cảnh. Khi một frame có message của hai UE, Probe đọc cây của riêng frame đó và chia field theo từng message S1AP hoặc NGAP. Mỗi NAS thuộc về UE của message chứa nó. Luật này được chốt ở ADR-PSIM-024, điểm N-8.
 
-**Ngữ cảnh bảo mật NAS.** Đây là đơn vị mà chương này làm việc. Một ngữ cảnh bắt đầu ở một Security Mode Command và kéo dài tới Security Mode Command kế tiếp của cùng UE, hoặc tới cuối trace. Một UE có thể có nhiều ngữ cảnh trong một trace, ví dụ sau một lần xác thực lại. Mỗi ngữ cảnh có thuật toán riêng, key riêng và bộ đếm riêng.
+**Ngữ cảnh bảo mật NAS.** Đây là đơn vị mà chương này làm việc. Một ngữ cảnh bắt đầu ở một Security Mode Command và kéo dài tới Security Mode Command kế tiếp của cùng UE, hoặc tới cuối trace. Command gửi lại không mở ngữ cảnh mới. Một command là gửi lại khi nó có cùng thuật toán và cùng định danh bộ key với command trước, và chưa có message mã hoá nào sau command trước. Bản sao từ điểm bắt thứ hai cũng không mở ngữ cảnh mới; Probe nhận ra nó vì PDU giống từng byte. Luật này được chốt ở ADR-PSIM-024, điểm N-9. Một UE có thể có nhiều ngữ cảnh trong một trace, ví dụ sau một lần xác thực lại. Mỗi ngữ cảnh có thuật toán riêng, key riêng và bộ đếm riêng.
 
 **Khi trace không có Security Mode Command.** Trace có thể bắt đầu sau khi UE đã attach. Khi đó Probe thử ba cách, theo thứ tự:
 
@@ -143,7 +144,9 @@ Theo Bảng C3-2, Probe gắn mỗi Security Mode Command với một UE bằng 
 2. **Kiểm bằng key.** Nếu có key, `nas-decipher` thử từng thuật toán toàn vẹn và so mã MAC. Mã MAC khớp thì thuật toán và key đều đúng.
 3. **Phép thử plain.** `nas-decipher` thử đọc mọi message được đánh dấu "ciphered" của UE như NAS plain, bằng pycrate. Nếu tất cả đều đọc được trọn vẹn, ngữ cảnh được coi là dùng thuật toán null.
 
-Kết quả được ghi vào Decode Report, ở nhóm `nas`, kèm nguồn: `smc`, `declared`, `verified` hoặc `inferred`. Riêng thuật toán do người khai là một đầu vào, nên nó còn nằm trong `nas_declared` của Decode Manifest. Reviewer thấy nguồn này khi duyệt binding. Một ngữ cảnh có nguồn `inferred` được hiện kèm cảnh báo.
+Ba cách này được làm ở R2, cùng `nas-decipher`. Trước đó, message của ngữ cảnh không rõ thuật toán ở lại `ciphered`, và báo cáo Probe đếm chúng.
+
+Kết quả được ghi vào Decode Report, ở nhóm `nas`, kèm nguồn: `smc`, `declared`, `verified` hoặc `inferred`. Số `deciphered` của một ngữ cảnh đếm mọi message mà S3 đã mở, gồm cả message chỉ đổi nhãn. Số `ciphered` đếm phần còn lại. Message chỉ đổi nhãn có `cipher_state` là `plain`, theo Bảng C3-1. Riêng thuật toán do người khai là một đầu vào, nên nó còn nằm trong `nas_declared` của Decode Manifest. Reviewer thấy nguồn này khi duyệt binding. Một ngữ cảnh có nguồn `inferred` được hiện kèm cảnh báo.
 
 **Vì sao không dựa vào `null_decipher` của Wireshark.** Wireshark có sẵn preference để thử đọc payload "ciphered" như plain, một cho 4G và một cho 5GS. Pipeline không dùng nó để quyết định message nào là plain, vì ba lý do:
 
@@ -151,7 +154,7 @@ Kết quả được ghi vào Decode Report, ở nhóm `nas`, kèm nguồn: `smc
 - Quyết định "payload này là plain" phải có căn cứ và phải được ghi lại. Một phép đoán bên trong dissector không để lại dấu vết.
 - Phép đoán có thể sai. **Đã kiểm**: với preference bật, một payload ngẫu nhiên không được giải mã, nhưng một payload có vài byte đầu giống NAS thì được giải mã thành một cây IE sai.
 
-Thay vào đó, `nas-decipher` đổi nhãn security header của các message thuộc ngữ cảnh null, như mục C.3.5. Sau bước này Wireshark không cần đoán.
+Thay vào đó, stage Decipher đổi nhãn security header của các message thuộc ngữ cảnh null, như mục C.3.5. Mã của S3 tự làm việc này, và không cần `nas-decipher`. Sau bước này Wireshark không cần đoán.
 
 Vì vậy profile `psim` tắt `nas-eps.null_decipher`, ở Bảng C4-2. Riêng `nas-5gs.null_decipher` được bật, theo ADR-PSIM-002, vì bản pin cần nó để đọc NAS message container. Mục C.3.4 nêu luật đi kèm; luật đó giữ nguyên cả ba lý do trên.
 
@@ -263,7 +266,7 @@ Trường hợp thứ hai tạo ra một lớp mã hoá mà security header khô
 
 Theo Bảng C3-6, bật preference mang lại nội dung của container, nhưng kèm hai rủi ro.
 
-**Rủi ro thứ nhất: message chưa được giải mã.** Dòng thứ ba cho thấy Wireshark cũng thử đọc payload của mọi message còn header loại 2 hoặc 4. Payload đó có thể là bản mã, nên cây có thể sai. Luật để chặn: **sau stage Decipher, một PDU NAS-5GS còn header loại 2 hoặc 4 là chưa giải mã; adapter và Detail pass bỏ mọi thứ Wireshark đọc được sau security header của nó.** Bản ghi của PDU đó có `cipher_state` là `ciphered`. Luật này không phải là đoán: `nas-decipher` đổi nhãn mọi message mà nó đã mở và đã kiểm, theo Bảng C3-7, nên nhãn còn lại cho biết message nào chưa mở.
+**Rủi ro thứ nhất: message chưa được giải mã.** Dòng thứ ba cho thấy Wireshark cũng thử đọc payload của mọi message còn header loại 2 hoặc 4. Payload đó có thể là bản mã, nên cây có thể sai. Luật để chặn: **sau stage Decipher, một PDU NAS-5GS còn header loại 2 hoặc 4 là chưa giải mã; adapter và Detail pass bỏ mọi thứ Wireshark đọc được sau security header của nó.** Bản ghi của PDU đó có `cipher_state` là `ciphered`. Luật này không phải là đoán: stage Decipher đổi nhãn mọi message mà nó đã mở và có căn cứ, theo Bảng C3-7, nên nhãn còn lại cho biết message nào chưa mở.
 
 **Rủi ro thứ hai: container chưa được giải mã.** Dòng thứ hai cho thấy, khi không có key, Wireshark vẫn vẽ một cây con cho container, và cây đó sai. Pipeline chặn rủi ro này ở hai nơi. Message Record của message bên trong được ghi với `cipher_state` là `ciphered`, dựa trên ngữ cảnh chứ không dựa trên cây. Detail pass thay cây con của container bằng một node duy nhất, ghi "nội dung đã mã hoá".
 
@@ -286,7 +289,7 @@ flowchart TD
   D -->|"Không"| F
 ```
 
-Theo Hình C3-6, không nhánh nào để phép thử của Wireshark quyết định một payload là plain. Quyết định đó vẫn thuộc `nas-decipher`, theo từng ngữ cảnh, và vẫn được ghi trong Decode Report.
+Theo Hình C3-6, không nhánh nào để phép thử của Wireshark quyết định một payload là plain. Quyết định đó vẫn thuộc stage Decipher, theo từng ngữ cảnh, và vẫn được ghi trong Decode Report.
 
 Message bên trong container có bản ghi riêng trong Message Index, theo Bảng C4-4. Lý do: bước của scenario trỏ tới Registration Request đầy đủ, không trỏ tới Security Mode Complete chứa nó.
 
@@ -323,13 +326,13 @@ flowchart TD
   O -->|"báo cáo"| M
 ```
 
-Theo Hình C3-3, `nas-decipher` nhận hai đầu vào từ worker: một file công việc không chứa key, và key qua một kênh riêng. Key không bao giờ nằm trên dòng lệnh, vì dòng lệnh hiện trong danh sách tiến trình.
+Theo Hình C3-3, `nas-decipher` nhận hai đầu vào từ worker: một file công việc không chứa key, và key qua một kênh riêng. Hình này áp dụng cho ngữ cảnh có key. Với ngữ cảnh null, S3 tự đổi nhãn qua port `ForWritingDerivedTraces`, và Decode Manifest ghi `nas_decipher` là `none` khi công cụ đó không chạy. Key không bao giờ nằm trên dòng lệnh, vì dòng lệnh hiện trong danh sách tiến trình.
 
-**Tìm byte của PDU NAS.** Probe xuất giá trị của `s1ap.NAS_PDU` hoặc `ngap.NAS_PDU` cho từng frame, ở dạng hex. `nas-decipher` tìm đúng dãy byte đó trong frame và làm việc tại chỗ. Cách này tránh việc phải tự phân tích SCTP và S1AP. Khi một PDU NAS bị chia qua hai frame, dãy byte không tìm thấy; message đó ở lại trạng thái `ciphered` với lý do `fragmented`. Trường hợp này hiếm, vì message NAS thường ngắn.
+**Tìm byte của PDU NAS.** Khi có ngữ cảnh cần xử lý, S3 đọc lại trace đã gộp để lấy byte của từng PDU, ở dạng hex. Byte nằm ở `s1ap.NAS_PDU` hoặc `ngap.NAS_PDU`. Với NAS trong danh sách bearer hoặc PDU session, byte nằm ở `s1ap.nAS_PDU`, `ngap.nAS_PDU` hoặc `ngap.pDUSessionNAS_PDU`. Báo cáo Probe không lưu các byte này, vì chúng có định danh thuê bao. S3 tìm đúng dãy byte đó trong frame và làm việc tại chỗ. Cách này tránh việc phải tự phân tích SCTP và S1AP. Khi một PDU NAS bị chia qua hai frame, dãy byte không tìm thấy; message đó ở lại trạng thái `ciphered` với lý do `nas_fragmented`. Trường hợp này hiếm, vì message NAS thường ngắn.
 
-**Quy tắc ghi.** Bảng C3-7 nêu những gì `nas-decipher` sửa trong một frame. Cách đọc: mọi thay đổi giữ nguyên độ dài.
+**Quy tắc ghi.** Bảng C3-7 nêu những gì stage Decipher sửa trong một frame. Cách đọc: mọi thay đổi giữ nguyên độ dài.
 
-**Bảng C3-7 – Quy tắc sửa frame của nas-decipher**
+**Bảng C3-7 – Quy tắc sửa frame của stage Decipher**
 
 | Trường hợp | Sửa gì | Không sửa gì |
 |---|---|---|

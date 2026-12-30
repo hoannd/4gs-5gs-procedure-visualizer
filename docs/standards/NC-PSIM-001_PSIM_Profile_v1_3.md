@@ -8,9 +8,9 @@
 | Document Class | Standard |
 | Title | PSIM profile của bộ quy ước đặt tên và viết mã |
 | Short Name | PSIM Profile |
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Approved |
-| Date | 2026-12-28 |
+| Date | 2026-12-30 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -30,6 +30,7 @@
 | 1.0 | 2026-12-25 | Author Agent (Claude) | Phê duyệt lần đầu. Quy tắc và giá trị không đổi so với bản 0.1; chỉ các câu nói về trạng thái duyệt được sửa | Owner approval 2026-12-25 | Platform Architect (Hoan) |
 | 1.1 | 2026-12-28 | Author Agent (Claude) | Thêm job `test-unit-web` vào Bảng 8; Appendix A ghi chỗ ghim phiên bản công cụ | ADR-PSIM-006 | Platform Architect (Hoan) |
 | 1.2 | 2026-12-28 | Author Agent (Claude) | Licence của `tools/nas-decipher` là GPL-2.0-only | ADR-PSIM-003 | Platform Architect (Hoan) |
+| 1.3 | 2026-12-30 | Author Agent (Claude) | Bảng 9: thêm binary `psim-keycloak` | ADR-PSIM-016 | Platform Architect (Hoan) |
 
 ---
 
@@ -311,7 +312,7 @@ Bảng 9 là cột PSIM của Bảng 4 trong NC-CUDP-008 Part 1. Nó trả lời
 | Project token | `psim` |
 | Org token, org domain, region | Chưa cần. Chúng chỉ dùng cho tên cluster và label của Kubernetes |
 | Profile của binary | Không có; tên binary là `psim-<unit>` |
-| Binary | `psim`, `psim-api`, `psim-worker`, `psim-proxy`; từ R3 thêm `psim-agent` |
+| Binary | `psim`, `psim-api`, `psim-worker`, `psim-proxy`, `psim-keycloak`; từ R3 thêm `psim-agent` |
 | Environment | `dev`, `test`, `staging`, `prod` |
 | Registry | `ghcr.io/hoannd`; đường dẫn là `ghcr.io/hoannd/psim/<binary>` |
 | Base image | `ghcr.io/hoannd/psim/base/runtime-wireshark` |

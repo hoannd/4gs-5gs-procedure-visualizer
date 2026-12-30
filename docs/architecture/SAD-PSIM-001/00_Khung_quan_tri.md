@@ -9,9 +9,9 @@ Khối dưới đây theo định dạng lõi của PROP-FM-001 §6.2. File này
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Khung quản trị bộ tài liệu |
-| Version | 1.19 |
+| Version | 1.20 |
 | Status | Approved |
-| Date | 2026-12-29 |
+| Date | 2026-12-30 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(không áp dụng; file quản trị của bộ tài liệu)* |
@@ -50,6 +50,7 @@ Khối dưới đây theo định dạng lõi của PROP-FM-001 §6.2. File này
 | 1.17 | 2026-12-29 | Author Agent (Claude) | Thêm dòng ADR-1b vào decision log, dòng 1.17 vào Bảng 0-5; cập nhật Bảng 0-1 và số phép thử của lược đồ | ADR-PSIM-001 | Platform Architect (Hoan) |
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Thêm dòng G0-1 đến G0-5 vào decision log, dòng 1.18 vào Bảng 0-5; cập nhật Bảng 0-1 | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Thêm dòng REV-1 vào decision log, dòng 1.19 vào Bảng 0-5; cập nhật Bảng 0-1, Bảng 0-8, phép kiểm C6 và registry | K-07, K-09, K-10 | Platform Architect (Hoan) |
+| 1.20 | 2026-12-30 | Author Agent (Claude) | Thêm sáu dòng ADR-16 đến ADR-25 vào decision log, dòng 1.20 vào Bảng 0-5; cập nhật Bảng 0-1 và tên Bảng C3-7 trong registry | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 
 ---
 
@@ -71,8 +72,8 @@ Bảng 0-1 liệt kê các trường và giá trị dùng chung của bộ tài 
 |---|---|---|
 | Document ID | SAD-PSIM-001 | Giống nhau. Anh đã chốt ở X-7 ngày 2026-11-28 |
 | Document Class | Design | Giống nhau |
-| Version | 1.19 | Giống nhau; cả bộ có một phiên bản, theo PROP-FM-001 §7.4 |
-| Status | Approved | Giống nhau; Anh duyệt bản 1.0, bản 1.1 và các thay đổi của bản 1.2 ngày 2026-12-25; các thay đổi của bản 1.3, bản 1.4, bản 1.5, bản 1.6, bản 1.7, bản 1.8, bản 1.9, bản 1.10, bản 1.11, bản 1.12, bản 1.13, bản 1.14 và bản 1.15 ngày 2026-12-28; các thay đổi của bản 1.16, bản 1.17, bản 1.18 và bản 1.19 ngày 2026-12-29 |
+| Version | 1.20 | Giống nhau; cả bộ có một phiên bản, theo PROP-FM-001 §7.4 |
+| Status | Approved | Giống nhau; Anh duyệt bản 1.0, bản 1.1 và các thay đổi của bản 1.2 ngày 2026-12-25; các thay đổi của bản 1.3, bản 1.4, bản 1.5, bản 1.6, bản 1.7, bản 1.8, bản 1.9, bản 1.10, bản 1.11, bản 1.12, bản 1.13, bản 1.14 và bản 1.15 ngày 2026-12-28; các thay đổi của bản 1.16, bản 1.17, bản 1.18 và bản 1.19 ngày 2026-12-29; các quyết định của bản 1.20 cùng ngày, còn lời văn của bản này được duyệt khi merge, theo PF-6 |
 | Part | Vị trí đọc, dạng n of 50 | Đổi theo file |
 | Sections In This Part | Dải mục con của file | Đổi theo file |
 | Depends On | Các part phải viết trước, ghi bằng mã file | Đổi theo file |
@@ -237,6 +238,12 @@ Bảng 0-4 liệt kê các quyết định. Cách đọc: cột "Giá trị đã
 | G0-4 | Khoá của Key Store, sao lưu, tiêu chí R1 (PD-06, PD-12, PD-11) | Theo cột "Đề xuất" của Bảng G5-3. Với PD-11, chỉ phần của R1 | 2026-12-29 | Owner viết "ba câu còn lại: theo đề xuất trong SAD" trong project chat |
 | G0-5 | Môi trường phát triển của R1 | Gia hạn EXC-013, dùng máy cloud, tới cổng G1 | 2026-12-29 | Owner chọn "Gia hạn tới cổng G1" trên thẻ quyết định |
 | REV-1 | Ba phát hiện K-07, K-09, K-10 | FR-20 đổi thành "biến thể mà lab làm được"; story có bảy chặng nối và hai luật kiểm; các lỗi nhỏ được sửa | 2026-12-29 | Work package R1-01c, Owner duyệt cùng Mục 13 của IMP-PSIM-001; nội dung bản vá được duyệt khi merge, theo PF-6 |
+| ADR-16 | Gói phát hành và Keycloak tuỳ chọn | Duyệt cả bảy điểm K-1 đến K-7 của ADR-PSIM-016 | 2026-12-29 | Owner chọn "Duyệt cả bảy điểm" trên thẻ quyết định |
+| ADR-17 | Vai và hàm chính sách về quyền | Duyệt cả năm điểm P-1 đến P-5 của ADR-PSIM-017 | 2026-12-29 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-19 | Cách tính số đo độ chính xác | Duyệt cả bảy điểm A-1 đến A-7 của ADR-PSIM-019 | 2026-12-29 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-20 | Tương tác trên sequence diagram | Duyệt cả tám điểm KB-1 đến KB-8 của ADR-PSIM-020 | 2026-12-29 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-24 | Gộp nhiều điểm bắt, lệch đồng hồ và mảnh IP | Duyệt cả chín điểm N-1 đến N-9 của ADR-PSIM-024 | 2026-12-29 | Owner duyệt trên hai thẻ quyết định; ghi ở đầu ADR |
+| ADR-25 | Đọc NAS dùng thuật toán null | Duyệt cả sáu điểm N-1 đến N-6 của ADR-PSIM-025 | 2026-12-29 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
 | APR-1 | Nội dung của SAD-PSIM-001 và IMP-PSIM-001 | Duyệt toàn bộ nội dung bản 0.2 của hai tài liệu; phát hành thành bản 1.0 theo PROP-FM-001 §7.3 | 2026-12-25 | Lời nhắn của Owner: "Duyệt toàn bộ nội dung của hai tài liệu IMP-PSIM-001 và SAD-PSIM-001" |
 
 Bảng 0-4 có một chỗ cần nói rõ cách tôi hiểu. Ở X-4, Anh duyệt quy trình "tôi đề xuất story, Anh duyệt trước khi tôi viết band F". Cùng lúc, Anh yêu cầu viết đủ 50 part rồi mới giao. Tôi hiểu như sau: story của từng miền được viết ngay trong các part của band F và mang nhãn **Đề xuất — chờ duyệt**. Khi Anh sửa story, tôi patch các part đó.
@@ -289,8 +296,9 @@ Bảng 0-5 ghi các phiên bản của cả bộ tài liệu. Cách đọc: mỗ
 | 1.17 | 2026-12-29 | Vá theo mục 4 của ADR-PSIM-001: cấm `reason` rỗng của binding. 1 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | ADR-PSIM-001, mục 4 |
 | 1.18 | 2026-12-29 | Ghi các quyết định của cổng G0. Thiết kế không đổi. 5 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | Cổng G0 |
 | 1.19 | 2026-12-29 | Vá ba phát hiện K-07, K-09 và K-10 của REV-PSIM-001: chặng nối của story, FR-20 theo khả năng của lab, các lỗi nhỏ. 7 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | K-07, K-09, K-10 |
+| 1.20 | 2026-12-30 | Vá theo sáu ADR của đợt 1 giai đoạn R1: gói phát hành và Keycloak, vai và quyền, độ chính xác, tương tác trên diagram, lệch đồng hồ và mảnh IP, NAS dùng thuật toán null; thêm lúc tải popup theo R1-19a. 13 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | ADR-PSIM-016, 017, 019, 020, 024, 025; R1-19a |
 
-Theo Bảng 0-5, bộ tài liệu có hai mươi hai phiên bản. Bản 1.0 là đường gốc để implement; mọi thay đổi sau đó là một bản vá 1.1 trở đi. Bản 0.2 đi theo cách patch-don't-rewrite: mỗi part ghi thay đổi của riêng nó ở một dòng của Revision History, và bản ghi của cả bộ nằm ở `A01`.
+Theo Bảng 0-5, bộ tài liệu có hai mươi ba phiên bản. Bản 1.0 là đường gốc để implement; mọi thay đổi sau đó là một bản vá 1.1 trở đi. Bản 0.2 đi theo cách patch-don't-rewrite: mỗi part ghi thay đổi của riêng nó ở một dòng của Revision History, và bản ghi của cả bộ nằm ở `A01`.
 
 ## 7. Sáu phép kiểm tuân thủ
 
@@ -439,7 +447,7 @@ Bảng 0-7 là registry. Cách đọc: tìm theo ID; cột cuối là file cần
 | Bảng C3-6 | Hành vi của Wireshark 4.6.11 với NAS message container | `C03a_Giai_ma_bao_mat_NAS.md` |
 | Hình C3-6 | Cách đọc một PDU NAS-5GS trong trace dẫn xuất | `C03a_Giai_ma_bao_mat_NAS.md` |
 | Hình C3-3 | Luồng của nas-decipher | `C03a_Giai_ma_bao_mat_NAS.md` |
-| Bảng C3-7 | Quy tắc sửa frame của nas-decipher | `C03a_Giai_ma_bao_mat_NAS.md` |
+| Bảng C3-7 | Quy tắc sửa frame của stage Decipher | `C03a_Giai_ma_bao_mat_NAS.md` |
 | Bảng C3-8 | Các dòng của key log theo phiên bản TLS | `C03b_Giai_ma_bao_mat_TLS_HTTP2_IPsec.md` |
 | Bảng C3-9 | Điều kiện để giải mã một kết nối TLS | `C03b_Giai_ma_bao_mat_TLS_HTTP2_IPsec.md` |
 | Bảng C3-10 | Mức độ thiếu header của HTTP/2 và kết quả | `C03b_Giai_ma_bao_mat_TLS_HTTP2_IPsec.md` |
