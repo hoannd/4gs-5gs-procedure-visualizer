@@ -550,10 +550,10 @@
   title: Nhận kiểu đầu vào và xếp hạng instance
   document_class: Design
   id_state: Issued
-  document_status: Draft
-  current_version: "0.1"
+  document_status: Approved
+  current_version: "1.0"
   owner: Platform Architect
-  location: docs/architecture/ADR-PSIM-048_Input_Kind_And_Instance_Order_v0_1.md
+  location: docs/architecture/ADR-PSIM-048_Input_Kind_And_Instance_Order_v1_0.md
   legacy: false
   reserved_on: 2026-12-30
   issued_on: 2026-12-30

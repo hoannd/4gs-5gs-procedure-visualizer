@@ -3,28 +3,28 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-048 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-30 |
 | Work package | R1-11c (`PSIM-117`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả sáu điểm ngày 2026-12-30 |
 | Bản vá của SAD | Chưa làm; văn bản ở Mục 6 |
 | Nguồn | SAD-PSIM-001 bản 1.21, mục C.2.4, C.7.6, E.5.3; IMP-PSIM-001 Mục 13, Bảng 45, dòng R1-11c |
 
 ## 1. Bối cảnh
 
-Hệ thống tự nhận hai kiểu trace: "một PCAP mỗi case" và "trace dài" (quyết định Q6). Kiểu này quyết định Studio mở thẳng một instance, hay hiện một danh sách để chọn. Tài liệu này nêu sáu điểm cần Owner duyệt, vì SAD và IMP chưa khớp nhau ở đây.
+Hệ thống tự nhận hai kiểu trace: "một PCAP mỗi case" và "trace dài" (quyết định Q6). Kiểu này quyết định Studio mở thẳng một instance, hay hiện một danh sách để chọn. Tài liệu này nêu sáu điểm mà SAD và IMP chưa khớp nhau hoặc còn để ngỏ. Owner đã duyệt cả sáu điểm ngày 2026-12-30.
 
 Chỗ không khớp: Hình C2-2 của SAD đòi mọi instance thuộc cùng một case. IMP đòi mọi trace theo biến thể trong bộ golden là "một PCAP mỗi case". Nhưng một trace 4a luôn có Attach (1a) và S1 Release (3a) ở trước, vì UE phải vào idle rồi mới gửi Service Request. Nếu theo đúng Hình C2-2, trace 4a là "trace dài".
 
 Cách kiểm: tôi chạy S1 đến S6 trên cả 21 trace lab, bằng Wireshark 4.6.11 và signature hiện có trên main.
 
-## 2. Quyết định đề xuất
+## 2. Quyết định
 
-Bảng 1 nêu sáu điểm. Cách đọc: cột "SAD nói" là câu hiện tại; cột "Mã đang làm" là đề xuất; cột cuối là lý do ngắn nhất.
+Bảng 1 nêu sáu điểm. Cách đọc: cột "SAD nói" là câu hiện tại; cột "Mã đang làm" là câu trả lời đã duyệt; cột cuối là lý do ngắn nhất.
 
-**Bảng 1 - Sáu điểm chờ duyệt**
+**Bảng 1 - Sáu điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm | Lý do |
 |---|---|---|---|
@@ -117,7 +117,7 @@ Theo Bảng 3, cái giá của V-2 là: một trace có hàng chục instance c�
 
 ## 6. Văn bản cần đổi trong SAD
 
-Bảng 4 nêu các câu cần đổi, để người viết bản vá SAD chép vào sau khi Owner duyệt.
+Bảng 4 nêu các câu cần đổi, để người viết bản vá SAD chép vào.
 
 **Bảng 4 - Câu cần đổi trong SAD**
 
