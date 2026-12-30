@@ -3,12 +3,12 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-037 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-30 |
 | Work package | R1-09c (`PSIM-108`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả sáu điểm ngày 2026-12-30 |
 | Bản vá của SAD | Mục C.2.5, C.4.6 và Bảng G2-3, chưa làm; lời văn ở Mục 6 |
 | Nguồn | SAD-PSIM-001 bản 1.19, mục C.2.5 và C.4.6; TST-PSIM-004, Bảng 7, dòng M-3; IMP-PSIM-001 bản 1.4, Bảng 43 |
 
@@ -41,11 +41,11 @@ flowchart TD
 
 Theo Hình 1, chỉ trace lớn mới được chia. Đường đọc nguyên trace vẫn còn, và nó là mốc để so kết quả.
 
-## 2. Các điểm cần duyệt
+## 2. Các điểm đã duyệt
 
-Bảng 1 nêu sáu điểm. Cách đọc: cột "Mã đang làm" là đề xuất; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu sáu điểm. Cách đọc: cột "Mã đang làm" là cách đã được duyệt; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Sáu điểm cần duyệt**
+**Bảng 1 - Sáu điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
