@@ -61,6 +61,11 @@ OUTER = {
             "prefix": "0x",
             "omit": ["00000000"],
         },
+        "raw_tunnel": {
+            "field": "outer.raw_tunnel",
+            "with": "outer.raw_address",
+            "with_form": "address_bytes",
+        },
         "first": {"field": "outer.list", "occurrence": 1, "scope": "sender"},
         "to": {"field": "outer.to", "scope": "receiver"},
         "plan": {
@@ -276,6 +281,32 @@ def test_given_identifier_rules_when_built_then_values_and_scopes() -> None:
         ("to", "8", None, CORE),
         ("plan", "x", "gold", None),
         ("plan", "y", "9", None),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("address", "scope"),
+    [
+        ("c0000208", "192.0.2.8"),
+        ("c0:00:02:08", "192.0.2.8"),
+        ("20010db8" + "0" * 23 + "1", "2001:db8::1"),
+        # A node with both versions gives IPv4 first.
+        ("c0000208" + "20010db8" + "0" * 23 + "1", "192.0.2.8"),
+        ("c000", None),
+    ],
+)
+def test_given_bytes_of_address_when_built_then_scope_is_readable(
+    address: str, scope: str | None
+) -> None:
+    record = _build_one(
+        _carry(
+            "outer",
+            {"outer.raw_tunnel": "7", "outer.raw_address": address},
+        )
+    )
+
+    assert [(i.kind, i.value, i.scope) for i in record.ids] == [
+        ("raw_tunnel", "7", scope)
     ]
 
 

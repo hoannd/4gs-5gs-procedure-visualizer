@@ -1,0 +1,17 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: gtpv2.ForwardAccessContextNotification
+protocol: gtpv2
+name: Forward Access Context Notification
+release: Rel-19
+direction:
+source: {doc: TS 29.274, version: 19.6.0, clause: 7.3.10, kind: ie_table, file: docs/29274-j60.docx}
+ies:
+  - {id: RAB-Contexts, name: RAB Contexts, presence: C, type: RAB Context, ref: '8.54', condition: Table 7.3.10-1, attrs: {instance: 0, ie_type: 124}}
+  - {id: Source-RNC-PDCP-context-Info, name: Source RNC PDCP context Info, presence: C, type: Source RNC PDCP context Info, ref: '8.55', condition: Table 7.3.10-1, attrs: {instance: 0, ie_type: 125}}
+  - {id: PDU-Numbers, name: PDU Numbers, presence: C, type: PDU Numbers, ref: '8.40', condition: Table 7.3.10-1, attrs: {instance: 0, ie_type: 110}}
+  - {id: E-UTRAN-Transparent-Container, name: E-UTRAN Transparent Container, presence: C, type: F-Container, ref: '8.48', condition: Table 7.3.10-1, attrs: {instance: 0, ie_type: 118}}
+  - {id: E-UTRAN-Transparent-Container-2, name: E-UTRAN Transparent Container, presence: C, type: F-Container, ref: '8.48', condition: Table 7.3.10-1, attrs: {instance: 1, ie_type: 118}}
+  - {id: Private-Extension, name: Private Extension, presence: O, type: Private Extension, ref: '8.67', attrs: {ie_type: 255}}
+generated: {tool_rev: tlv-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

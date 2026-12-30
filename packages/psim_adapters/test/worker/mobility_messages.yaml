@@ -1,0 +1,221 @@
+# One message of each kind that a move of the UE needs and that no lab trace has:
+# failures, X2 and Xn path switch, handover in the 5GS, S10 and GTP-U.
+#
+# pycrate 0.8.1 encoded S1AP, NGAP and RRC, so the bytes come from another
+# program than the one that reads them. GTPv2-C and GTP-U are written by hand
+# from TS 29.274 and TS 29.281. All identifiers are test values: PLMN 001 01,
+# subscriber 0000000001 and the addresses of RFC 5737. The two containers in
+# Forward Relocation are those of the lab trace 4g/6a. The MM Context, which
+# is mandatory there, is left out, because it has keys.
+messages:
+  - type: s1ap.HandoverPreparationFailure
+    from: MME
+    to: eNB
+    data: "400000150000030000000200070008000200030002000200c0"
+  - type: s1ap.HandoverFailure
+    from: eNB 2
+    to: MME
+    data: "4001000f000002000000020007000200020180"
+  - type: s1ap.HandoverCancel
+    from: eNB
+    to: MME
+    data: "00040015000003000000020007000800020003000200020120"
+  - type: s1ap.HandoverCancelAcknowledge
+    from: MME
+    to: eNB
+    data: "2004000f000002000000020007000800020003"
+  - type: s1ap.PathSwitchRequest
+    from: eNB 2
+    to: MME
+    data: >-
+      000300410000060008000200040016000f000017000a0a1fc000020c0000003100580002
+      0007006400080000f1100019b010004300060000f1100008006b00051c000e0000
+  - type: s1ap.PathSwitchRequestAcknowledge
+    from: MME
+    to: eNB 2
+    data: >-
+      200300340000030000000200070008000200040028002108000000000000000000000000
+      0000000000000000000000000000000000000000
+  - type: s1ap.PathSwitchRequestFailure
+    from: MME
+    to: eNB 2
+    data: "400300140000030000000200070008000200040002000126"
+  # The second bearer forwards data in both directions, each to its own address.
+  - type: s1ap.HandoverRequestAcknowledge
+    from: eNB 2
+    to: MME
+    data: >-
+      2001004600000300000002000700080002000400120033010014400b00a1f0c000020c00
+      0000310014401f78c1f0c000020c000000320f80c000020d000000330f80c000020e0000
+      0034
+  - type: ngap.HandoverRequired
+    from: gNB
+    to: AMF
+    data: >-
+      000c0054000007000a00020007005500020003001d000100000f000204000069000e0000
+      f1100000000800f110000008003d000500000501400065001b1a000200000000f1100000
+      000100000000f1100000000100800009
+  - type: ngap.HandoverRequest
+    from: AMF
+    to: gNB 2
+    data: >-
+      000d0080ad00000a000a00020008001d000100000f00020400006e0008080f4240200f42
+      40007700091c000e000000000000005d0021080000000000000000000000000000000000
+      00000000000000000000000000000000490027000005002021000003008b000a01f0c000
+      02290000004100860001000088000700010000091c000000000200010065001b1a000200
+      000000f1100000000100000000f1100000000100800009001c00070000f110020040
+  - type: ngap.HandoverRequestAcknowledge
+    from: gNB 2
+    to: AMF
+    data: >-
+      200d0038000004000a000200080055000200040035001b000005174007c0c00002200000
+      005101f0c0000220000000520001006a0006050003001000
+  - type: ngap.HandoverCommand
+    from: AMF
+    to: gNB
+    data: >-
+      200c0031000005000a00020007005500020003001d000100003b000f0000050b400f80c0
+      00022900000042006a0006050003001000
+  - type: ngap.UplinkRANStatusTransfer
+    from: gNB
+    to: AMF
+    data: "0031001f000003000a000200070055000200030054000c000000000100000000010000"
+  - type: ngap.DownlinkRANStatusTransfer
+    from: AMF
+    to: gNB 2
+    data: "0007001f000003000a000200080055000200040054000c000000000100000000010000"
+  - type: ngap.HandoverNotify
+    from: gNB 2
+    to: AMF
+    data: >-
+      000b0022000003000a000200080055000200040079000f4000f110000000010000f11000
+      0008
+  - type: ngap.HandoverPreparationFailure
+    from: AMF
+    to: gNB
+    data: "400c0015000003000a00020007005500020003000f000201c0"
+  - type: ngap.HandoverFailure
+    from: gNB 2
+    to: AMF
+    data: "400d000f000002000a00020008000f00020340"
+  - type: ngap.HandoverCancel
+    from: gNB
+    to: AMF
+    data: "000a0015000003000a00020007005500020003000f00020280"
+  - type: ngap.HandoverCancelAcknowledge
+    from: AMF
+    to: gNB
+    data: "200a000f000002000a00020007005500020003"
+  - type: ngap.PathSwitchRequest
+    from: gNB 2
+    to: AMF
+    data: >-
+      001900430000050055000200040064000200070079000f4000f110000000010000f11000
+      0008007700091c000e000000000000004c00100000050c001fc0000220000000510002
+  - type: ngap.PathSwitchRequestAcknowledge
+    from: AMF
+    to: gNB 2
+    data: >-
+      2019004c000005000a00020007005500020004005d002108000000000000000000000000
+      0000000000000000000000000000000000000000004d000e0000050a401fc00002290000
+      0041000000020001
+  - type: ngap.PathSwitchRequestFailure
+    from: AMF
+    to: gNB 2
+    data: "40190019000003000a0002000700550002000400450006000005020000"
+  - type: gtpv2.IdentificationRequest
+    from: MME 2
+    to: MME
+    data: >-
+      48800039000000000000010075000a0000f110000201c000001774001f000017a1b2c3d4
+      050741010bf600f110000201c000001702e0e000040201d011
+  - type: gtpv2.IdentificationResponse
+    from: MME
+    to: MME 2
+    data: "4881001a00000000000001000200020010000100080000010100000000f1"
+  - type: gtpv2.ContextRequest
+    from: MME 2
+    to: MME
+    data: >-
+      4882003d000000000000020075000a0000f110000201c0000017740016000117a1b2c3d4
+      050748010bf600f110000201c0000017570009008c00000061c0000202
+  - type: gtpv2.ContextResponse
+    from: MME
+    to: MME 2
+    data: >-
+      4883006d00000061000002000200020010000100080000010100000000f16d0035004700
+      090008696e7465726e65744900010005570009008700000071c00002165d001200490001
+      0005570009008100000072c0000215570009008c00000062c0000201570009018b000000
+      73c0000215
+  - type: gtpv2.ContextAcknowledge
+    from: MME 2
+    to: MME
+    data: "4884000e0000006200000200020002001000"
+  - type: gtpv2.ForwardRelocationRequest
+    from: MME
+    to: MME 2
+    data: >-
+      488500fa00000000000003000100080000010100000000f1570009008c00000062c00002
+      016d0035004700090008696e7465726e65744900010005570009008700000071c0000216
+      5d0012004900010005570009008100000072c0000215570009018b00000073c000021576
+      008f000340720a100b818000018000f30208000015800004068b0200009e000290094000
+      0000464235b6f83ea06505e465141d39cb9987a0bcb833321834c00026408000f804008c
+      00000002002018003800cd80c0a300841400670dfbc46606500f00080000400c14ca2d5c
+      e1863536600e068b400f893000004e400245000000f1100019c0200000f1100019b01100
+      0083
+  - type: gtpv2.ForwardRelocationResponse
+    from: MME 2
+    to: MME
+    data: >-
+      4886006b0000006200000300020002001000570009008c00000063c00002025d00120049
+      00010005570009009300000033c000020c76003600030033018900d88000002034581000
+      02f000b0023374670dfb19af00080000400c14ca2d5c00179706664306980004c810001f
+      081100
+  - type: gtpv2.ForwardRelocationCompleteNotification
+    from: MME 2
+    to: MME
+    data: "488700080000006200000400"
+  - type: gtpv2.ForwardRelocationCompleteAcknowledge
+    from: MME
+    to: MME 2
+    data: "4888000e0000006300000400020002001000"
+  - type: gtpv2.ForwardAccessContextNotification
+    from: MME
+    to: MME 2
+    data: "488900080000006300000500"
+  - type: gtpv2.ForwardAccessContextAcknowledge
+    from: MME 2
+    to: MME
+    data: "488a000e0000006200000500020002001000"
+  - type: gtpv2.RelocationCancelRequest
+    from: MME
+    to: MME 2
+    data: "488b001400000063000006000100080000010100000000f1"
+  - type: gtpv2.RelocationCancelResponse
+    from: MME 2
+    to: MME
+    data: "488c000e0000006200000600020002001000"
+  - type: gtp.EndMarker
+    from: S-GW
+    to: eNB
+    data: "30fe000000000031"
+  - type: gtp.EndMarker
+    from: UPF
+    to: gNB
+    data: "30fe000000000051"
+  - type: gtp.ErrorIndication
+    from: eNB
+    to: S-GW
+    data: "321a001000000000000100001000000031850004c000020b"
+  - type: gtp.EchoRequest
+    from: S-GW
+    to: eNB
+    data: "320100040000000000010000"
+  - type: gtp.EchoResponse
+    from: eNB
+    to: S-GW
+    data: "3202000600000000000100000e00"
+  - type: gtp.SupportedExtensionHeadersNotification
+    from: eNB
+    to: S-GW
+    data: "321f000800000000000100008d024085"

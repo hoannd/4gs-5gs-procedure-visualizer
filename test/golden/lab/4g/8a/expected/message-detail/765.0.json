@@ -1,0 +1,530 @@
+{
+ "schema_version": 1,
+ "key": "765.0",
+ "parent": null,
+ "frame": {
+  "number": 765,
+  "ts": 1798547088505491124,
+  "len": 118,
+  "cap_len": 118,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "s1ap",
+  "msg_type": "s1ap.ENBStatusTransfer",
+  "msg_name": "eNB Status Transfer",
+  "interface": "S1-MME",
+  "src_node": "eNB",
+  "dst_node": "MME",
+  "src": "10.40.0.20:33553",
+  "dst": "10.40.0.12:36412"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 118,
+   "bytes": "UlrDAv3SToXVgzG5CABFAgBoAD1AAECEJWQKKAAUCigADIMRjjxNXLYAAAAAAAMAABB4hzt0AAGgAAAAAAAAAwA4EmIA+gABAAgAAAASABhAJAAAAwAAAAIAAQAIAAIAAQBaABEAAABZQAsFAAElAAAAASUAAA=="
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 78,
+  "length": 40
+ },
+ "carrier": [
+  {
+   "label": "Frame 765: Packet, 118 bytes on wire (944 bits), 118 bytes captured (944 bits) on interface br-lab4g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 118,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: 4e:85:d5:83:31:b9 (4e:85:d5:83:31:b9), Dst: 52:5a:c3:02:fd:d2 (52:5a:c3:02:fd:d2)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.40.0.20, Dst: 10.40.0.12",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Stream Control Transmission Protocol, Src Port: 33553 (33553), Dst Port: 36412 (36412)",
+   "field": "sctp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 44,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "S1 Application Protocol",
+   "field": "s1ap",
+   "kind": "proto",
+   "source": 0,
+   "offset": 78,
+   "length": 40,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "S1AP-PDU: initiatingMessage (0)",
+     "field": "s1ap.S1AP_PDU",
+     "kind": "field",
+     "source": 0,
+     "offset": 78,
+     "length": 40,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "initiatingMessage",
+       "field": "s1ap.initiatingMessage_element",
+       "kind": "field",
+       "source": 0,
+       "offset": 78,
+       "length": 40,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "procedureCode: id-eNBStatusTransfer (24)",
+         "field": "s1ap.procedureCode",
+         "kind": "field",
+         "source": 0,
+         "offset": 79,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "criticality: ignore (1)",
+         "field": "s1ap.criticality",
+         "kind": "field",
+         "source": 0,
+         "offset": 80,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "value",
+         "field": "s1ap.initiatingMessagevalue_element",
+         "kind": "field",
+         "source": 0,
+         "offset": 82,
+         "length": 36,
+         "quality": "ok",
+         "spec_ie": null,
+         "children": [
+          {
+           "label": "ENBStatusTransfer",
+           "field": "s1ap.ENBStatusTransfer_element",
+           "kind": "field",
+           "source": 0,
+           "offset": 82,
+           "length": 36,
+           "quality": "ok",
+           "spec_ie": null,
+           "children": [
+            {
+             "label": "protocolIEs: 3 items",
+             "field": "s1ap.protocolIEs",
+             "kind": "field",
+             "source": 0,
+             "offset": 85,
+             "length": 33,
+             "quality": "ok",
+             "spec_ie": null,
+             "children": [
+              {
+               "label": "Item 0: id-MME-UE-S1AP-ID",
+               "field": null,
+               "kind": "field",
+               "source": 0,
+               "offset": 85,
+               "length": 6,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "ProtocolIE-Field",
+                 "field": "s1ap.ProtocolIE_Field_element",
+                 "kind": "field",
+                 "source": 0,
+                 "offset": 85,
+                 "length": 6,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "id: id-MME-UE-S1AP-ID (0)",
+                   "field": "s1ap.id",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 85,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "criticality: reject (0)",
+                   "field": "s1ap.criticality",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 87,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "value",
+                   "field": "s1ap.ie_field_value_element",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 89,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "MME-UE-S1AP-ID: 1",
+                     "field": "s1ap.MME_UE_S1AP_ID",
+                     "kind": "field",
+                     "source": 0,
+                     "offset": 89,
+                     "length": 2,
+                     "quality": "ok",
+                     "spec_ie": null
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "label": "Item 1: id-eNB-UE-S1AP-ID",
+               "field": null,
+               "kind": "field",
+               "source": 0,
+               "offset": 91,
+               "length": 6,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "ProtocolIE-Field",
+                 "field": "s1ap.ProtocolIE_Field_element",
+                 "kind": "field",
+                 "source": 0,
+                 "offset": 91,
+                 "length": 6,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "id: id-eNB-UE-S1AP-ID (8)",
+                   "field": "s1ap.id",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 91,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "criticality: reject (0)",
+                   "field": "s1ap.criticality",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 93,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "value",
+                   "field": "s1ap.ie_field_value_element",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 95,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "ENB-UE-S1AP-ID: 1",
+                     "field": "s1ap.ENB_UE_S1AP_ID",
+                     "kind": "field",
+                     "source": 0,
+                     "offset": 95,
+                     "length": 2,
+                     "quality": "ok",
+                     "spec_ie": null
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "label": "Item 2: id-eNB-StatusTransfer-TransparentContainer",
+               "field": null,
+               "kind": "field",
+               "source": 0,
+               "offset": 97,
+               "length": 21,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "ProtocolIE-Field",
+                 "field": "s1ap.ProtocolIE_Field_element",
+                 "kind": "field",
+                 "source": 0,
+                 "offset": 97,
+                 "length": 21,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "id: id-eNB-StatusTransfer-TransparentContainer (90)",
+                   "field": "s1ap.id",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 97,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "criticality: reject (0)",
+                   "field": "s1ap.criticality",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 99,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "value",
+                   "field": "s1ap.ie_field_value_element",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 101,
+                   "length": 17,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "ENB-StatusTransfer-TransparentContainer",
+                     "field": "s1ap.ENB_StatusTransfer_TransparentContainer_element",
+                     "kind": "field",
+                     "source": 0,
+                     "offset": 101,
+                     "length": 17,
+                     "quality": "ok",
+                     "spec_ie": null,
+                     "children": [
+                      {
+                       "label": "bearers-SubjectToStatusTransferList: 1 item",
+                       "field": "s1ap.bearers_SubjectToStatusTransferList",
+                       "kind": "field",
+                       "source": 0,
+                       "offset": 103,
+                       "length": 15,
+                       "quality": "ok",
+                       "spec_ie": null,
+                       "children": [
+                        {
+                         "label": "Item 0: id-Bearers-SubjectToStatusTransfer-Item",
+                         "field": null,
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 103,
+                         "length": 15,
+                         "quality": "ok",
+                         "spec_ie": null,
+                         "children": [
+                          {
+                           "label": "ProtocolIE-SingleContainer",
+                           "field": "s1ap.ProtocolIE_SingleContainer_element",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 103,
+                           "length": 15,
+                           "quality": "ok",
+                           "spec_ie": null,
+                           "children": [
+                            {
+                             "label": "id: id-Bearers-SubjectToStatusTransfer-Item (89)",
+                             "field": "s1ap.id",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 103,
+                             "length": 2,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "criticality: ignore (1)",
+                             "field": "s1ap.criticality",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 105,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "value",
+                             "field": "s1ap.ie_field_value_element",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 107,
+                             "length": 11,
+                             "quality": "ok",
+                             "spec_ie": null,
+                             "children": [
+                              {
+                               "label": "Bearers-SubjectToStatusTransfer-Item",
+                               "field": "s1ap.Bearers_SubjectToStatusTransfer_Item_element",
+                               "kind": "field",
+                               "source": 0,
+                               "offset": 107,
+                               "length": 11,
+                               "quality": "ok",
+                               "spec_ie": null,
+                               "children": [
+                                {
+                                 "label": "e-RAB-ID: 5",
+                                 "field": "s1ap.e_RAB_ID",
+                                 "kind": "field",
+                                 "source": 0,
+                                 "offset": 107,
+                                 "length": 1,
+                                 "quality": "ok",
+                                 "spec_ie": null
+                                },
+                                {
+                                 "label": "uL-COUNTvalue",
+                                 "field": "s1ap.uL_COUNTvalue_element",
+                                 "kind": "field",
+                                 "source": 0,
+                                 "offset": 108,
+                                 "length": 5,
+                                 "quality": "ok",
+                                 "spec_ie": null,
+                                 "children": [
+                                  {
+                                   "label": "pDCP-SN: 293",
+                                   "field": "s1ap.pDCP_SN",
+                                   "kind": "field",
+                                   "source": 0,
+                                   "offset": 109,
+                                   "length": 2,
+                                   "quality": "ok",
+                                   "spec_ie": null
+                                  },
+                                  {
+                                   "label": "hFN: 0",
+                                   "field": "s1ap.hFN",
+                                   "kind": "field",
+                                   "source": 0,
+                                   "offset": 111,
+                                   "length": 2,
+                                   "quality": "ok",
+                                   "spec_ie": null
+                                  }
+                                 ]
+                                },
+                                {
+                                 "label": "dL-COUNTvalue",
+                                 "field": "s1ap.dL_COUNTvalue_element",
+                                 "kind": "field",
+                                 "source": 0,
+                                 "offset": 113,
+                                 "length": 5,
+                                 "quality": "ok",
+                                 "spec_ie": null,
+                                 "children": [
+                                  {
+                                   "label": "pDCP-SN: 293",
+                                   "field": "s1ap.pDCP_SN",
+                                   "kind": "field",
+                                   "source": 0,
+                                   "offset": 114,
+                                   "length": 2,
+                                   "quality": "ok",
+                                   "spec_ie": null
+                                  },
+                                  {
+                                   "label": "hFN: 0",
+                                   "field": "s1ap.hFN",
+                                   "kind": "field",
+                                   "source": 0,
+                                   "offset": 116,
+                                   "length": 2,
+                                   "quality": "ok",
+                                   "spec_ie": null
+                                  }
+                                 ]
+                                }
+                               ]
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

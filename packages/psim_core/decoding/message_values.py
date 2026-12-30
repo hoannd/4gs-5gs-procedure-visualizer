@@ -4,6 +4,7 @@ import re
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from functools import cache
+from ipaddress import ip_address
 from typing import Final
 
 from psim_core.decoding.message_ends import (
@@ -21,12 +22,15 @@ from psim_core.model.protocol_adapter import (
     IdentifierSource,
     MappedAttribute,
     NodeScope,
+    PartnerForm,
     ProtocolAdapter,
 )
 from psim_core.model.vocabulary import MessageKind
 
 _HEX_NUMBER: Final = re.compile(r"0x[0-9a-fA-F]+")
 _BYTES: Final = re.compile(r"[0-9a-f]{2}(:[0-9a-f]{2})+")
+_IPV4_BYTES: Final = 4
+_IPV6_BYTES: Final = 16
 _BOOLEANS: Final = {"True": "1", "False": "0"}
 
 
@@ -101,6 +105,8 @@ class MessageValues:
             if text is None:
                 continue
             address = self._find_partner(source.with_, index, len(values))
+            if source.with_form is PartnerForm.ADDRESS_BYTES:
+                address = _read_address(address)
             role = self._find_partner(source.role_from, index, len(values))
             if role is not None:
                 role = normalize_value(role)
@@ -211,6 +217,19 @@ class MessageValues:
         return (
             CauseClass.ACCEPT if value in source.accept else CauseClass.REJECT
         )
+
+
+def _read_address(value: str | None) -> str | None:
+    """Return the first IP address in the bytes of a transport address.
+
+    A node with both versions gives 4 bytes of IPv4, and then 16 of IPv6.
+    """
+    if value is None:
+        return None
+    data = bytes.fromhex(value.replace(":", ""))
+    if len(data) in {_IPV4_BYTES, _IPV4_BYTES + _IPV6_BYTES}:
+        return str(ip_address(data[:_IPV4_BYTES]))
+    return str(ip_address(data)) if len(data) == _IPV6_BYTES else None
 
 
 def join_first_values(values: FieldValues, fields: Sequence[str]) -> str | None:

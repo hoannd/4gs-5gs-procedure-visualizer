@@ -28,6 +28,10 @@ message:
     "134": {type: gtpv2.ForwardRelocationResponse, kind: response}
     "135": {type: gtpv2.ForwardRelocationCompleteNotification, kind: request}
     "136": {type: gtpv2.ForwardRelocationCompleteAcknowledge, kind: response}
+    "137": {type: gtpv2.ForwardAccessContextNotification, kind: request}
+    "138": {type: gtpv2.ForwardAccessContextAcknowledge, kind: response}
+    "139": {type: gtpv2.RelocationCancelRequest, kind: request}
+    "140": {type: gtpv2.RelocationCancelResponse, kind: response}
     "166": {type: gtpv2.CreateIndirectDataForwardingTunnelRequest, kind: request}
     "167": {type: gtpv2.CreateIndirectDataForwardingTunnelResponse, kind: response}
     "168": {type: gtpv2.DeleteIndirectDataForwardingTunnelRequest, kind: request}
@@ -62,6 +66,7 @@ ids:
       "19": forwarding_dl_enb
       "20": forwarding_ul_enb
       "23": forwarding_sgw
+      "28": forwarding_ul_sgw
   # A request has the address 0.0.0.0 when the P-GW must choose one.
   ue_ip: {field: gtpv2.pdn_addr_and_prefix.ipv4, omit: ["0.0.0.0"]}
 txn: [gtpv2.seq]
@@ -76,3 +81,6 @@ attrs:
   handover_indication: gtpv2.hi
   operation_indication: gtpv2.oi
   scope_indication: gtpv2.si
+nested:
+  # On S10, the new MME sends the whole NAS request of the UE to the old MME.
+  - {field: gtpv2.complete_req_msg_type, adapter: nas-eps}

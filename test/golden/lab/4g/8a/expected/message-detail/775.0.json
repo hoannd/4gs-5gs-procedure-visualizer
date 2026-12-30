@@ -1,0 +1,198 @@
+{
+ "schema_version": 1,
+ "key": "775.0",
+ "parent": null,
+ "frame": {
+  "number": 775,
+  "ts": 1798547092078308020,
+  "len": 50,
+  "cap_len": 50,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "gtp",
+  "msg_type": "gtp.EndMarker",
+  "msg_name": "End Marker",
+  "interface": "S1-U",
+  "src_node": "SGW-U",
+  "dst_node": "eNB",
+  "src": "10.40.0.6:2152",
+  "dst": "10.40.0.20:2152"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 50,
+   "bytes": "ToXVgzG5TlqvRu5LCABFAAAkURhAAEAR1UcKKAAGCigAFAhoCGgAEBSLMP4AAAAAAAE="
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 42,
+  "length": 8
+ },
+ "carrier": [
+  {
+   "label": "Frame 775: Packet, 50 bytes on wire (400 bits), 50 bytes captured (400 bits) on interface br-lab4g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 50,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: 4e:5a:af:46:ee:4b (4e:5a:af:46:ee:4b), Dst: 4e:85:d5:83:31:b9 (4e:85:d5:83:31:b9)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.40.0.6, Dst: 10.40.0.20",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "User Datagram Protocol, Src Port: 2152, Dst Port: 2152",
+   "field": "udp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 8,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "GPRS Tunneling Protocol",
+   "field": "gtp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 42,
+   "length": 8,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "Flags: 0x30",
+     "field": "gtp.flags",
+     "kind": "field",
+     "source": 0,
+     "offset": 42,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "001. .... = Version: GTP release 99 version (1)",
+       "field": "gtp.flags.version",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "...1 .... = Protocol type: GTP (1)",
+       "field": "gtp.flags.payload",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0... = Reserved: 0",
+       "field": "gtp.flags.reserved",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .0.. = Is Next Extension Header present?: No",
+       "field": "gtp.flags.e",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ..0. = Is Sequence Number present?: No",
+       "field": "gtp.flags.s",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ...0 = Is N-PDU number present?: No",
+       "field": "gtp.flags.pn",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "Message Type: End Marker (0xfe)",
+     "field": "gtp.message",
+     "kind": "field",
+     "source": 0,
+     "offset": 43,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Length: 0",
+     "field": "gtp.length",
+     "kind": "field",
+     "source": 0,
+     "offset": 44,
+     "length": 2,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "TEID: 0x00000001 (1)",
+     "field": "gtp.teid",
+     "kind": "field",
+     "source": 0,
+     "offset": 46,
+     "length": 4,
+     "quality": "ok",
+     "spec_ie": null
+    }
+   ]
+  }
+ ]
+}

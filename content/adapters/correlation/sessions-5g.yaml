@@ -94,6 +94,13 @@
   right: {adapter: pfcp, id: fteid}
   match: [value, address]
   strength: strong
+# An End Marker has the TEID of the node that gets it.
+- rule: n3-teid-in-gtp-u
+  kind: shared_value
+  left: {adapter: gtp, id: teid}
+  right: {adapter: ngap, id: n3_teid}
+  match: [value, address]
+  strength: strong
 
 # The address of the UE. PFCP does not name the subscriber, so this link is
 # the first one between a new PFCP session and its UE. Two data networks can
