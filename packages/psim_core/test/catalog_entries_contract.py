@@ -12,11 +12,13 @@ from psim_core.model.access import TracePerson
 from psim_core.model.catalog import CatalogedManifest, SavedTopology
 from psim_core.model.errors import ConflictError, NotFoundError
 from psim_core.model.jobs import JobError, JobId, JobOutcome
+from psim_core.model.review import BindingReview, ReviewPerson
 from psim_core.model.topology_map import TopologyMap, TopologyNode
 from psim_core.model.trace_reports import ProbeReference
 from psim_core.model.vocabulary import (
     InstanceOrigin,
     PackStatus,
+    ReviewState,
     ReviewStatus,
     Role,
     TraceStatus,
@@ -45,6 +47,13 @@ DETECTION = build_detection(CORRELATION)
 INSTANCE = build_instance(DETECTION, CONTEXT)
 INSTANCE_ID = INSTANCE.instance_id
 PACK = build_pack(INSTANCE)
+REVIEW = BindingReview(
+    instance_id=INSTANCE_ID,
+    content_rev="c0ffee1",
+    state=ReviewState.SUBMITTED,
+    prepared_by=ReviewPerson(subject="0b7c-41", name="custodian01"),
+    submitted_at=CREATED_AT,
+)
 PROBE = ProbeReference(probe_key="4" * 12, draft_key="5" * 12)
 
 
@@ -374,6 +383,34 @@ class CatalogEntriesContract:
         assert not entries.retrieve_packs(f"sha256:{'0' * 64}")
         with pytest.raises(ConflictError):
             entries.store_pack(PACK.model_copy(update={"prepared_by": "x"}))
+
+    def test_given_review_when_other_person_changed_it_then_conflict(
+        self, entries: ForStoringCatalogEntries
+    ) -> None:
+        with pytest.raises(NotFoundError):
+            entries.store_review(REVIEW, None)
+        store_instance(entries)
+        with pytest.raises(NotFoundError):
+            entries.retrieve_review(INSTANCE_ID, "c0ffee1")
+        entries.store_review(REVIEW, None)
+        returned = REVIEW.model_copy(
+            update={
+                "state": ReviewState.RETURNED,
+                "decided_by": ReviewPerson(subject="reviewer02"),
+                "decided_at": CREATED_AT + timedelta(hours=1),
+                "comment": "wrong message",
+                "confirmed_steps": ("4g/3a/main/s1",),
+            }
+        )
+
+        entries.store_review(returned, REVIEW)
+
+        assert entries.retrieve_review(INSTANCE_ID, "c0ffee1") == returned
+        for older in (None, REVIEW):
+            with pytest.raises(ConflictError):
+                entries.store_review(REVIEW, older)
+        entries.store_review(REVIEW, returned)
+        assert entries.retrieve_review(INSTANCE_ID, "c0ffee1") == REVIEW
 
     def test_given_binding_with_alternatives_when_read_then_they_stay(
         self, entries: ForStoringCatalogEntries

@@ -72,9 +72,14 @@ def test_given_lab_trace_when_run_then_nine_stages_in_order(
         "detect",
         "bind",
         "detail",
+        "review",
+        "review",
         "publish",
     ]
-    assert "--approved-by=reviewer02" in psim.calls[-1]
+    submit, approve, publish = psim.calls[-3:]
+    assert (submit[1], submit[-1]) == ("submit", "--by=publish_lab_evidence.py")
+    assert approve[1] == "approve"
+    assert approve[-1] == publish[-1] == "--by=reviewer02"
     topology = golden.parents[1] / "data" / "topology" / "4g-3a.json"
     assert json.loads(topology.read_text())["trace"] == "ingest-id"
     assert capsys.readouterr().out == "publish-id\n"

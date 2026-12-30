@@ -30,9 +30,11 @@ from psim_core.model.vocabulary import PackStatus
 from psim_core.publication.pack_builder import check_pack_files
 from psim_core.test.evidence_stages import (
     CONTENT_REV,
+    CUSTODIAN,
+    REVIEWER,
     EvidenceStages,
+    build_approval,
     build_fake_stages,
-    build_request,
     store_content,
 )
 from psim_core.test.pipeline_samples import INPUTS, PLAIN_MANIFEST
@@ -61,6 +63,7 @@ class Stopper:
             (Path, "rename"),
             (Path, "replace"),
             (PostgresCatalogEntriesAdapter, "store_bindings"),
+            (PostgresCatalogEntriesAdapter, "store_review"),
             (PostgresCatalogEntriesAdapter, "store_pack"),
             (PostgresCatalogEntriesAdapter, "store_pack_status"),
         ):
@@ -163,16 +166,28 @@ def _view(data: Path) -> View:
 
 def _publish(stages: EvidenceStages, content_rev: str) -> str:
     instance_id = stages.prepare_pack(PLAIN_MANIFEST.manifest_id, content_rev)
-    return stages.publish.execute(
-        build_request(instance_id, content_rev=content_rev)
-    ).identifier
+    pack_id = stages.approve_pack(instance_id, content_rev=content_rev)
+    return stages.publish_pack(pack_id).identifier
 
 
 def _publish_first(stages: EvidenceStages) -> Callable[[], object]:
     _publish(stages, CONTENT_REV)
     instance_id = stages.prepare_pack(PLAIN_MANIFEST.manifest_id, OTHER_REV)
-    request = build_request(instance_id, content_rev=OTHER_REV)
-    return lambda: stages.publish.execute(request)
+    pack_id = stages.approve_pack(instance_id, content_rev=OTHER_REV)
+    return lambda: stages.publish_pack(pack_id)
+
+
+def _approve_first(stages: EvidenceStages) -> Callable[[], object]:
+    _publish(stages, CONTENT_REV)
+    instance_id = stages.prepare_pack(PLAIN_MANIFEST.manifest_id, OTHER_REV)
+    stages.submit.execute(instance_id, OTHER_REV, CUSTODIAN)
+    request = build_approval(instance_id, content_rev=OTHER_REV)
+
+    def change() -> None:
+        pack_id = stages.approve.execute(request, REVIEWER).identifier
+        stages.publish_pack(pack_id)
+
+    return change
 
 
 def _publish_both(stages: EvidenceStages) -> Callable[[], object]:
@@ -189,11 +204,12 @@ def _publish_one(stages: EvidenceStages) -> Callable[[], object]:
 @pytest.mark.parametrize(
     ("prepare", "steps_min", "statuses"),
     [
-        (_publish_first, 8, [PackStatus.SUPERSEDED, PackStatus.PUBLISHED]),
+        (_approve_first, 8, [PackStatus.SUPERSEDED, PackStatus.PUBLISHED]),
+        (_publish_first, 5, [PackStatus.SUPERSEDED, PackStatus.PUBLISHED]),
         (_publish_both, 6, [PackStatus.PUBLISHED, PackStatus.WITHDRAWN]),
         (_publish_one, 1, [PackStatus.PUBLISHED]),
     ],
-    ids=["publish", "withdraw", "activate"],
+    ids=["approve", "publish", "withdraw", "activate"],
 )
 def test_given_change_when_stopped_at_any_step_then_viewers_see_full_files(
     build_stages: Callable[[int], tuple[Path, EvidenceStages]],

@@ -23,6 +23,7 @@ from psim_adapters.postgres.catalog_rows import (
     read_instances,
     read_key,
     read_pack,
+    read_review,
     read_row,
     read_trace,
     sort_contexts,
@@ -49,9 +50,10 @@ from psim_core.model.catalog import (
     CatalogedPack,
     SavedTopology,
 )
-from psim_core.model.errors import NotFoundError
+from psim_core.model.errors import ConflictError, NotFoundError
 from psim_core.model.identifiers import parse_message_key, parse_run_counter
 from psim_core.model.jobs import JobError, JobId, JobOutcome
+from psim_core.model.review import BindingReview
 from psim_core.model.trace_reports import ProbeReference
 from psim_core.model.vocabulary import PackStatus, TraceStatus
 
@@ -424,6 +426,44 @@ class PostgresCatalogEntriesAdapter:
             read_row(connection, tables.procedure_instance, instance_id)
             keys = connection.scalars(query).all()
         return sorted(keys, key=parse_message_key)
+
+    def store_review(
+        self, review: BindingReview, replaces: BindingReview | None
+    ) -> None:
+        """Change the review of a binding set."""
+        table = tables.binding_review
+        values = review.model_dump() | {
+            "confirmed_steps": list(review.confirmed_steps)
+        }
+        statement = (
+            insert(table)
+            .values(values)
+            .on_conflict_do_update(
+                index_elements=["instance_id", "content_rev"], set_=values
+            )
+        )
+        with self._begin() as connection:
+            # The lock makes the comparison and the change one step.
+            lock_row(connection, tables.procedure_instance, review.instance_id)
+            read_row(connection, tables.content_revision, review.content_rev)
+            known = read_review(
+                connection, review.instance_id, review.content_rev
+            )
+            if known != replaces:
+                raise ConflictError(
+                    f"somebody else changed the review of {review.instance_id}"
+                )
+            connection.execute(statement)
+
+    def retrieve_review(
+        self, instance_id: str, content_rev: str
+    ) -> BindingReview:
+        """Return the review of the bindings of an instance."""
+        with self._begin() as connection:
+            review = read_review(connection, instance_id, content_rev)
+        if review is None:
+            raise NotFoundError(f"the catalog has no review of {instance_id}")
+        return review
 
     def store_pack(self, pack: CatalogedPack) -> None:
         """Add an Evidence Pack. The status of a pack that is there stays."""

@@ -19,7 +19,6 @@ from psim_core.test.evidence_stages import (
     CONTENT_REV,
     EvidenceStages,
     build_fake_stages,
-    build_request,
     store_content,
 )
 from psim_core.test.pipeline_samples import INPUTS, PLAIN_MANIFEST
@@ -39,8 +38,8 @@ def _publish(
 ) -> str:
     store_content(stages.artifacts, content_rev)
     instance_id = stages.prepare_pack(MANIFEST_ID, content_rev)
-    request = build_request(instance_id, content_rev=content_rev, **changes)
-    return stages.publish.execute(request).identifier
+    pack_id = stages.approve_pack(instance_id, content_rev=content_rev)
+    return stages.publish_pack(pack_id, **changes).identifier
 
 
 def _read_index(stages: EvidenceStages) -> EvidenceIndex:
@@ -89,7 +88,13 @@ def test_given_only_pack_when_withdrawn_then_viewers_do_not_see_it(
     assert stages.withdraw.execute(pack_id).was_cached
     assert _read_index(stages) == index
     with pytest.raises(InputDataError, match="withdrawn"):
-        _publish(stages)
+        stages.publish_pack(pack_id)
+    # The same bindings need a new review, which gives a new pack.
+    assert _publish(stages) != pack_id
+    assert _read_statuses(stages) == [
+        PackStatus.WITHDRAWN,
+        PackStatus.PUBLISHED,
+    ]
 
 
 def test_given_newer_pack_when_withdrawn_then_older_one_returns(
@@ -146,7 +151,7 @@ def test_given_replaced_pack_gone_when_publication_goes_on_then_it_stays_gone(
     stages.entries.store_pack_status(second, PackStatus.APPROVED)
     stages.withdraw.execute(first)
 
-    assert _publish(stages, OTHER_REV) == second
+    assert stages.publish_pack(second).identifier == second
 
     assert _read_statuses(stages) == [
         PackStatus.WITHDRAWN,

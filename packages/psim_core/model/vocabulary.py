@@ -87,6 +87,27 @@ class ReviewStatus(StrEnum):
     SUPERSEDED = "superseded"
 
 
+class ReviewState(StrEnum):
+    """Where the review of a binding set is (figure C8-2)."""
+
+    SUBMITTED = "submitted"
+    RETURNED = "returned"
+    APPROVED = "approved"
+
+
+class ReviewCheck(StrEnum):
+    """Questions that the reviewer answers, in the order of table C8-5."""
+
+    VARIANT = "variant"
+    WEAK_BINDINGS = "weak_bindings"
+    ROLES = "roles"
+    MISSING_PACKETS = "missing_packets"
+    NAS_ALGORITHMS = "nas_algorithms"
+    ANNOTATIONS = "annotations"
+    PRIVACY_PROFILE = "privacy_profile"
+    OUTCOME = "outcome"
+
+
 class PackStatus(StrEnum):
     """Life cycle of a closed Evidence Pack."""
 
