@@ -32,6 +32,7 @@ from psim_core.model.evidence_pack import (
 from psim_core.model.link_rules import LinkRules
 from psim_core.model.message_detail import MessageDetail
 from psim_core.model.message_record import MessageRecord
+from psim_core.model.nas_notes import NASNotes
 from psim_core.model.protocol_adapter import ProtocolAdapter
 from psim_core.model.publication import CurrentPublication
 from psim_core.model.run_records import (
@@ -88,6 +89,7 @@ _GROUPS: Final[Mapping[str, Mapping[str, type[BaseModel]]]] = {
     "run-records-1": {
         "decipher_report": DecipherReport,
         "decode_report": DecodeReport,
+        "nas_notes": NASNotes,
         "run_json": RunRecord,
         "correlation_json": CorrelationRun,
         "detection_json": DetectionRun,

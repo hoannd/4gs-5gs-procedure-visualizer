@@ -39,7 +39,7 @@ from psim_adapters.wireshark.tshark_message_records_adapter import (
 from psim_core.model import MessageRecord, TopologyMap
 from psim_core.model.message_record import MessageFlag
 from psim_core.model.vocabulary import DecodeQuality
-from psim_core.test.pipeline_samples import PLAIN_MANIFEST
+from psim_core.test.pipeline_samples import NAS_NOTES, PLAIN_MANIFEST
 
 pytestmark = pytest.mark.integration
 
@@ -56,6 +56,7 @@ SOURCE = RecordSource(
     ),
     dict(SETUP.profile.files),
     build_field_request(SETUP),
+    NAS_NOTES,
 )
 WHOLE = PartSizes()
 PARTS = PartSizes(undivided_frames=0, range_frames=3, connection_bytes=100)

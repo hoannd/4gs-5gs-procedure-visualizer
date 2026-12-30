@@ -17,10 +17,16 @@ from psim_core.decoding.message_tree import (
     build_message_trees,
 )
 from psim_core.model import DecodeManifest, MessageDetail, MessageKey
+from psim_core.model.artifact_paths import (
+    NAS_NOTES_FILE,
+    get_manifest_directory,
+)
 from psim_core.model.errors import NotFoundError
 from psim_core.model.message_detail import FrameInfo
 from psim_core.model.message_record import MessageRecord
+from psim_core.model.nas_notes import NASNotes
 from psim_core.ports.for_indexing_messages import ForIndexingMessages
+from psim_core.ports.for_storing_artifacts import ForStoringArtifacts
 from psim_core.ports.for_storing_catalog_entries import (
     ForStoringCatalogEntries,
 )
@@ -34,12 +40,13 @@ _CAPTURED_LENGTH: Final = "frame.cap_len"
 class SharkdMessageDetailsAdapter:
     """Adapter of ForDecodingMessageDetails."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913, PLR0917 - the stores of four stages
         self,
         setup: DecodingSetup,
         traces: ForStoringTraces,
         index: ForIndexingMessages,
         entries: ForStoringCatalogEntries,
+        artifacts: ForStoringArtifacts,
         cutter: TraceCutter,
     ) -> None:
         """Take the content, and the stores with the results of S1 to S4."""
@@ -48,6 +55,7 @@ class SharkdMessageDetailsAdapter:
         self._traces = traces
         self._index = index
         self._entries = entries
+        self._artifacts = artifacts
 
     def decode(
         self, manifest: DecodeManifest, keys: Iterable[MessageKey]
@@ -69,13 +77,21 @@ class SharkdMessageDetailsAdapter:
         entry = self._entries.retrieve_trace(trace_id)
         reader = SharkdFrameReader(self._setup.build_profile(manifest))
         trace = self._traces.retrieve_derived(trace_id, manifest.manifest_id)
+        notes = NASNotes.from_json(
+            self._artifacts.retrieve(
+                get_manifest_directory(trace_id, manifest.manifest_id)
+                / NAS_NOTES_FILE
+            )
+        )
         waiting = _MessageQueue(records)
         with self._cutter.open(trace, entry.frame_count, records) as file:
             for frame in reader.read(
                 file.path, list_frames(records), file.numbers
             ):
                 trees = build_message_trees(
-                    check_frame(frame), self._setup.rules.dissection
+                    check_frame(frame),
+                    self._setup.rules.dissection,
+                    notes.select_frame(frame.number),
                 )
                 for record, found, start in waiting.add(frame, trees):
                     info = _build_frame_info(

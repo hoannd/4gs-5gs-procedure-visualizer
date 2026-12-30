@@ -187,6 +187,7 @@ def test_given_same_inputs_when_run_twice_then_files_are_equal(
         f"{directory}/manifest.json",
         f"{directory}/topology.json",
         f"{directory}/decipher-report.json",
+        f"{directory}/nas-notes.json",
         f"{directory}/decode-report.json",
         f"{directory}/index/part-0000.parquet",
         f"{directory}/correlate/{correlation.name}/contexts.parquet",

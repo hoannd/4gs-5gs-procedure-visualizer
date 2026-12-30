@@ -58,6 +58,7 @@ from psim_core.model.artifact_paths import (
 )
 from psim_core.model.run_records import DecodeReport
 from psim_core.model.timeline import TimelineEntry
+from psim_core.model.vocabulary import CipherState
 
 GOLDEN: Final = Path(__file__).resolve().parents[4] / "test/golden"
 # A fixed name, so that the pack does not depend on the commit.
@@ -71,6 +72,8 @@ _NAME_SEPARATOR: Final = ","
 _NOTE: Final = " ("
 # A checklist writes the name of the UE for a person, such as "UE 2".
 _UE_NAME: Final = re.compile(r"UE( [0-9]+)?")
+# The person read this message with the key, which the pipeline does not have.
+CIPHERED_NOTE: Final = " (ciphered)"
 # What level 1 compares: the fields that table G3-4 names, and those that
 # the stages S5 to S7 read too.
 _INDEX_FIELDS: Final = (
@@ -88,8 +91,8 @@ _INDEX_FIELDS: Final = (
     "decode_quality",
     "flags",
 )
-# Few messages are there twice, so only these have the fields.
-_REPEAT_FIELDS: Final = ("dup_of", "retrans_of")
+# Few messages are there twice or are ciphered, so only these have the fields.
+_RARE_FIELDS: Final = ("cipher_reason", "dup_of", "retrans_of")
 
 
 @dataclass(frozen=True, slots=True)
@@ -154,8 +157,10 @@ class GoldenRun:
         One frame can have a message inside another one, so the name and the
         two ends decide. After a comma, or in brackets, the name has words for
         a person. A frame of SCTP can also have one such message for each of
-        several UEs, and the checklist does not say which one it means.
+        several UEs, and the checklist does not say which one it means. The
+        same is true for several ciphered messages in a frame.
         """
+        is_ciphered = message["message"].endswith(CIPHERED_NOTE)
         name, separator, _ = message["message"].partition(_NAME_SEPARATOR)
         name = name.partition(_NOTE)[0]
         ends = tuple(
@@ -168,7 +173,9 @@ class GoldenRun:
             if (record.src_node, record.dst_node) == ends
             and record.msg_name is not None
             and (
-                record.msg_name.startswith(name)
+                record.cipher_state is CipherState.CIPHERED
+                if is_ciphered
+                else record.msg_name.startswith(name)
                 if separator
                 # The standard name can end with a note in brackets.
                 else record.msg_name.partition(_NOTE)[0] == name
@@ -411,8 +418,8 @@ def build_index_lines(records: Mapping[str, MessageRecord]) -> dict[str, Any]:
             **{name: document[name] for name in _INDEX_FIELDS},
             **{
                 name: document[name]
-                for name in _REPEAT_FIELDS
-                if document[name] is not None
+                for name in _RARE_FIELDS
+                if document.get(name) is not None
             },
         }
     return lines

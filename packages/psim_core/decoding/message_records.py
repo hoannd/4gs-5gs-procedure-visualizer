@@ -33,6 +33,7 @@ from psim_core.model.message_record import (
     MessageIdentifier,
     MessageRecord,
 )
+from psim_core.model.nas_notes import CipheredReason
 from psim_core.model.protocol_adapter import (
     AdapterTransport,
     MessageMapping,
@@ -647,7 +648,7 @@ def _build_record(  # noqa: PLR0913 - the parts of one record
         MessageFlag.RETRANS: carrier.is_retransmission,
         MessageFlag.MULTI_UE: bool(identity.message.multi_ue),
     }
-    optional: dict[str, int] = {}
+    optional: dict[str, int | CipheredReason] = {}
     if carrier.capture_point is not None:
         optional["capture_point"] = carrier.capture_point
     parent_frame, parent_sub = (parent and parent.key) or (pdu.frame, None)
@@ -657,6 +658,8 @@ def _build_record(  # noqa: PLR0913 - the parts of one record
         optional["body_sub"] = body.sub
     if length is not None:
         optional["len"] = length
+    if pdu.cipher_reason is not None:
+        optional["cipher_reason"] = pdu.cipher_reason
     record = MessageRecord(
         frame=pdu.frame,
         sub=pdu.sub,

@@ -27,7 +27,9 @@ def test_given_copy_when_decoded_then_error_names_the_field(
         ],
     )
     unused: Any = None
-    adapter = SharkdMessageDetailsAdapter(unused, unused, index, unused, unused)
+    adapter = SharkdMessageDetailsAdapter(
+        unused, unused, index, unused, unused, unused
+    )
 
     with pytest.raises(NotFoundError, match=r"2\.0 is a copy .* dup_of"):
         list(adapter.decode(PLAIN_MANIFEST, ["1.0", "2.0"]))

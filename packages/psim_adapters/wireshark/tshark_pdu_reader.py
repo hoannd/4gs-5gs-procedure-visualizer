@@ -1,7 +1,7 @@
 """The Index pass: read the fields of each PDU with tshark (SAD C.4.3)."""
 
 import marshal
-from collections.abc import Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from tempfile import TemporaryFile
@@ -25,6 +25,7 @@ from psim_core.decoding.raw_pdu import FieldRequest, RawPDU, build_raw_pdu
 from psim_core.model.dissection_rules import DissectionRules
 from psim_core.model.errors import ToolError
 from psim_core.model.frame_lists import FrameLists
+from psim_core.model.nas_notes import NO_NOTES, FrameNotes
 
 _TRANSPORTS: Final = ("sctp", "tcp", "udp")
 _OPTIONS: Final = ("-C", PROFILE_NAME)
@@ -56,11 +57,20 @@ class TsharkPDUReader:
         rules: DissectionRules,
         frame_lists: FrameLists,
         profile: Mapping[str, bytes],
+        find_notes: Callable[[int], FrameNotes] = lambda _: NO_NOTES,
     ) -> None:
-        """Take the rules, and the files of the profile for one manifest."""
+        """Take the rules, and what belongs to one manifest.
+
+        Args:
+            rules: The protocols that have PDUs.
+            frame_lists: The rules to divide the values of a frame.
+            profile: The files of the profile.
+            find_notes: Returns the notes of S3 about a frame of the trace.
+        """
         self._rules = rules
         self._frame_lists = frame_lists
         self._profile = profile
+        self._find_notes = find_notes
 
     def read(
         self, trace: Path, request: FieldRequest, directory: Path
@@ -145,7 +155,9 @@ class TsharkPDUReader:
                     raise ToolError("tshark lost a frame")
                 pdus = tuple(
                     build_raw_pdu(number, pdu, request)
-                    for pdu in split_frame(layers, self._rules)
+                    for pdu in split_frame(
+                        layers, self._rules, self._find_notes(number)
+                    )
                 )
             yield from pdus
         # Read to the end, so that a late failure of tshark is seen.
@@ -155,7 +167,13 @@ class TsharkPDUReader:
     def _read_simple(
         self, row: FieldRow, request: FieldRequest
     ) -> tuple[RawPDU, ...] | None:
-        return read_simple_frame(row, self._rules, request, self._frame_lists)
+        return read_simple_frame(
+            row,
+            self._rules,
+            request,
+            self._frame_lists,
+            self._find_notes(int(row[NUMBER_FIELD][0])),
+        )
 
 
 def _write_row(file: IO[bytes], row: FieldRow) -> None:

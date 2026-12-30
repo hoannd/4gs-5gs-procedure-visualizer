@@ -19,6 +19,7 @@ from psim_core.model.message_detail import (
     NodeQuality,
     PDURange,
 )
+from psim_core.model.nas_notes import NO_NOTES, FrameNotes
 from psim_core.model.vocabulary import DecodeQuality
 
 
@@ -52,12 +53,14 @@ class MessageTree:
 
 
 def build_message_trees(
-    frame: DissectedFrame, rules: DissectionRules
+    frame: DissectedFrame,
+    rules: DissectionRules,
+    notes: FrameNotes = NO_NOTES,
 ) -> tuple[MessageTree, ...]:
     """Return one tree for each PDU, in the order of the sub index."""
     return tuple(
         _build_message_tree(frame, pdu)
-        for pdu in split_frame(frame.layers, rules)
+        for pdu in split_frame(frame.layers, rules, notes)
     )
 
 

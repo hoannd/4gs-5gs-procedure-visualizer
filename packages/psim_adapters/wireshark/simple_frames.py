@@ -14,9 +14,11 @@ from psim_adapters.wireshark.listed_frames import (
     read_length,
     read_listed_frame,
 )
+from psim_core.decoding.dissection_tree import explain_ciphered
 from psim_core.decoding.raw_pdu import FieldRequest, FieldValues, RawPDU
 from psim_core.model.dissection_rules import DissectionRules, PDUProtocol
 from psim_core.model.frame_lists import FrameLists
+from psim_core.model.nas_notes import NO_NOTES, FrameNotes
 from psim_core.model.vocabulary import DecodeQuality
 
 MALFORMED_FIELD: Final = "_ws.malformed"
@@ -53,6 +55,7 @@ def read_simple_frame(
     rules: DissectionRules,
     request: FieldRequest,
     frame_lists: FrameLists,
+    notes: FrameNotes = NO_NOTES,
 ) -> tuple[RawPDU, ...] | None:
     """Return the PDUs of a frame, or None when they need its tree.
 
@@ -61,6 +64,7 @@ def read_simple_frame(
         rules: The protocols that have PDUs.
         request: The fields that the caller wants.
         frame_lists: The rules to divide the values of a frame.
+        notes: What S3 knows about the ciphered parts of the frame.
     """
     layers = _list_layers(row)
     protocols = [
@@ -105,12 +109,16 @@ def read_simple_frame(
             sub=sub,
             parent_sub=sub - 1 if sub else None,
             protocol=protocol.name,
-            is_ciphered=_has_ciphered_header(row, protocol),
+            is_ciphered=(is_ciphered := _has_ciphered_header(row, protocol)),
             is_malformed=False,
             decode_quality=DecodeQuality.FULL,
             carrier=_select(row, request.carrier),
             fields=_select_fields(row, protocol, request),
             length=read_length(row, protocol),
+            # All PDUs of a simple frame are in one signalling message.
+            cipher_reason=(
+                explain_ciphered(notes.find_reason(0)) if is_ciphered else None
+            ),
         )
         for sub, protocol in enumerate(protocols)
     )
@@ -150,6 +158,13 @@ def _can_repeat(
     if messages > 1:
         return True
     ciphered = protocol.ciphered
+    if (
+        ciphered is not None
+        and ciphered.guards_inner_layer
+        and len(row.get(build_length_field(protocol), ())) > 1
+    ):
+        # A container has no message type when its content is ciphered.
+        return True
     if (
         ciphered is not None
         and ciphered.drop_content

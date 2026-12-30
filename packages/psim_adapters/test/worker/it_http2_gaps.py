@@ -27,6 +27,7 @@ from psim_core.decoding.notifications import NotificationNamer
 from psim_core.model import MessageRecord, TopologyMap
 from psim_core.model.message_record import MessageFlag
 from psim_core.model.vocabulary import DecodeQuality, MessageKind
+from psim_core.test.pipeline_samples import NAS_NOTES
 
 pytestmark = pytest.mark.integration
 
@@ -67,7 +68,9 @@ def _read_records(
     topology = TopologyMap.from_json(
         json.dumps(nodes | {"trace": f"sha256:{'0' * 64}"}).encode()
     )
-    source = RecordSource(rules, topology, FILES, build_field_request(SETUP))
+    source = RecordSource(
+        rules, topology, FILES, build_field_request(SETUP), NAS_NOTES
+    )
     processes = DecodingProcesses(
         2, TemporaryArea(Path(gettempdir(), "psim-test"))
     )

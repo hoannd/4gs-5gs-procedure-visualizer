@@ -67,6 +67,9 @@ class NASRules(Contract):
     # The first bytes of a message whose header says "ciphered", and those
     # that say the opposite (table C3-7), both as hex digits.
     plain_starts: Mapping[HexText, HexText]
+    # The first bytes of each message whose header says "ciphered", also of
+    # those that S3 cannot change.
+    ciphered_starts: NonEmptyTuple[HexText]
 
     @model_validator(mode="after")
     def _check_plain_starts(self) -> Self:
@@ -77,7 +80,17 @@ class NASRules(Contract):
                     "{ciphered} and {plain} have different lengths",
                     {"ciphered": ciphered, "plain": plain},
                 )
+            if ciphered not in self.ciphered_starts:
+                raise PydanticCustomError(
+                    "ciphered_start",
+                    "{ciphered} is not one of the ciphered starts",
+                    {"ciphered": ciphered},
+                )
         return self
+
+    def is_ciphered(self, data: bytes) -> bool:
+        """Tell whether the header of a message says "ciphered"."""
+        return data.startswith(tuple(map(bytes.fromhex, self.ciphered_starts)))
 
     def build_plain_message(self, data: bytes) -> bytes | None:
         """Return the message with a header that says "not ciphered".

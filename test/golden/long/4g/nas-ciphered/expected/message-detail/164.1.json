@@ -1,0 +1,242 @@
+{
+ "schema_version": 1,
+ "key": "164.1",
+ "parent": "164.0",
+ "frame": {
+  "number": 164,
+  "ts": 1798540188269349043,
+  "len": 122,
+  "cap_len": 122,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "nas-eps",
+  "msg_type": "nas-eps.AuthenticationRequest",
+  "msg_name": "Authentication Request",
+  "interface": "NAS",
+  "src_node": "MME",
+  "dst_node": "ue",
+  "src": "10.40.0.12:36412",
+  "dst": "10.40.0.20:48029"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 122,
+   "bytes": "5ir2kkRwDlPBtXQaCABFAgBsHIpAAECECRMKKAAMCigAFI48u50DsKwEAAAAAAADAEwOS9zfAAEAAAAAABIAC0A4AAADAAAAAgABAAgAAgABABoAJSQHUgBNgNHus8eSSXkgD8Cv4mR8EIyUDa97I4AA2VyYg9Z4rXE="
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 86,
+  "length": 36
+ },
+ "carrier": [
+  {
+   "label": "Frame 164: Packet, 122 bytes on wire (976 bits), 122 bytes captured (976 bits) on interface br-lab4g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 122,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: 0e:53:c1:b5:74:1a (0e:53:c1:b5:74:1a), Dst: e6:2a:f6:92:44:70 (e6:2a:f6:92:44:70)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.40.0.12, Dst: 10.40.0.20",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Stream Control Transmission Protocol, Src Port: 36412 (36412), Dst Port: 48029 (48029)",
+   "field": "sctp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 28,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "Non-Access-Stratum (NAS)PDU",
+   "field": "nas-eps",
+   "kind": "proto",
+   "source": 0,
+   "offset": 86,
+   "length": 36,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "0000 .... = Security header type: Plain NAS message, not security protected (0)",
+     "field": "nas-eps.security_header_type",
+     "kind": "field",
+     "source": 0,
+     "offset": 86,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": ".... 0111 = Protocol discriminator: EPS mobility management messages (0x7)",
+     "field": "gsm_a.L3_protocol_discriminator",
+     "kind": "field",
+     "source": 0,
+     "offset": 86,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "NAS EPS Mobility Management Message Type: Authentication request (0x52)",
+     "field": "nas-eps.nas_msg_emm_type",
+     "kind": "field",
+     "source": 0,
+     "offset": 87,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "0000 .... = Spare half octet: 0",
+     "field": "nas-eps.emm.spare_half_octet",
+     "kind": "field",
+     "source": 0,
+     "offset": 88,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": ".... 0... = Type of security context flag (TSC): Native security context (for KSIasme or KSIamf)",
+     "field": "nas-eps.emm.tsc",
+     "kind": "field",
+     "source": 0,
+     "offset": 88,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": ".... .000 = NAS key set identifier:  (0) ASME",
+     "field": "nas-eps.emm.nas_key_set_id",
+     "kind": "field",
+     "source": 0,
+     "offset": 88,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Authentication Parameter RAND - EPS challenge",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 89,
+     "length": 16,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "RAND value: 4d80d1eeb3c7924979200fc0afe2647c",
+       "field": "gsm_a.dtap.rand",
+       "kind": "field",
+       "source": 0,
+       "offset": 89,
+       "length": 16,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "Authentication Parameter AUTN (UMTS and EPS authentication challenge) - EPS challenge",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 105,
+     "length": 17,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Length: 16",
+       "field": "gsm_a.len",
+       "kind": "field",
+       "source": 0,
+       "offset": 105,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "AUTN value: 8c940daf7b238000d95c9883d678ad71",
+       "field": "gsm_a.dtap.autn",
+       "kind": "field",
+       "source": 0,
+       "offset": 106,
+       "length": 16,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "SQN xor AK: 8c940daf7b23",
+         "field": "gsm_a.dtap.autn.sqn_xor_ak",
+         "kind": "field",
+         "source": 0,
+         "offset": 106,
+         "length": 6,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "AMF: 8000",
+         "field": "gsm_a.dtap.autn.amf",
+         "kind": "field",
+         "source": 0,
+         "offset": 112,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "MAC: d95c9883d678ad71",
+         "field": "gsm_a.dtap.autn.mac",
+         "kind": "field",
+         "source": 0,
+         "offset": 114,
+         "length": 8,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

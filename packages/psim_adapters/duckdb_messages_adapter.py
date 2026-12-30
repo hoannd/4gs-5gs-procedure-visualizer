@@ -47,6 +47,7 @@ _COLUMNS: Final = {
     "cause_class": TEXT,
     "attrs": "STRUCT(name VARCHAR, value VARCHAR)[]",
     "cipher_state": TEXT,
+    "cipher_reason": TEXT,
     "decode_quality": TEXT,
     "flags": "VARCHAR[]",
     "dup_of": TEXT,

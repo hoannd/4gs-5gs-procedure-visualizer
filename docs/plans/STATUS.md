@@ -67,7 +67,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-05b Bỏ mảnh IP của user plane, Probe gán đúng NAS (`PSIM-94`) | Xong | `test/PSIM-94-update-golden-3a` | #189 | 2026-12-29 19:10 | 2026-12-30 00:21 | 1 | 0 |
 | R1-05c Bản nháp Topology Map (`PSIM-95`) | Xong | `feat/PSIM-95-draft-topology-map` | #208 | 2026-12-30 00:40 | 2026-12-30 01:20 | 1 | 0 |
 | R1-06a S3 đọc NAS dùng EEA0 và NEA0 (`PSIM-96`) | Xong | `test/PSIM-96-update-golden-null-nas` | #184 | 2026-12-29 16:23 | 2026-12-29 20:49 | 1 | 0 |
-| R1-06b Trạng thái CIPHERED và Security Context (`PSIM-97`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-06b Trạng thái CIPHERED và Security Context (`PSIM-97`) | Xong | `test/PSIM-97-update-golden-nas-ciphered` | #237 | 2026-12-30 17:30 | — | 1 | 0 |
 | R1-06c Nối lại NAS sau idle (`PSIM-204`) | Xong | `test/PSIM-204-update-golden-nas-after-idle` | #207 | 2026-12-30 00:35 | 2026-12-30 07:36 | 1 | 0 |
 | R1-07a TLS với key log (`PSIM-98`) | Xong | `test/PSIM-98-update-golden-tls-key-log` | #211 | 2026-12-30 02:07 | 2026-12-30 08:19 | 1 | 0 |
 | R1-07b HTTP/2: HPACK thiếu và multipart (`PSIM-99`) | Xong | `test/PSIM-99-update-golden-http2-gaps` | #213 | 2026-12-30 05:11 | 2026-12-30 09:20 | 1 | 0 |

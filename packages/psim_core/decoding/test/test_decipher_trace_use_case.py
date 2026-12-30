@@ -23,6 +23,7 @@ from psim_core.model.decode_manifest import (
     build_key_log_scope,
 )
 from psim_core.model.errors import InputDataError, NotFoundError
+from psim_core.model.nas_notes import NASNotes
 from psim_core.model.run_records import DecipherReport
 from psim_core.model.stage_inputs import ProbeInputs
 from psim_core.model.trace_reports import Transport
@@ -92,6 +93,11 @@ class _World:
         report = build_probe_report(PROBE_INPUTS, RULES, frames, {})
         self.artifacts.store(PROBE_PATH, report.to_json())
 
+    def read_notes(self) -> list[tuple[int, int | None, str | None]]:
+        path = DIRECTORY / "nas-notes.json"
+        notes = NASNotes.from_json(self.artifacts.retrieve(path)).notes
+        return [(note.frame, note.message, note.reason) for note in notes]
+
     def read_report(self) -> DecipherReport:
         path = DIRECTORY / "decipher-report.json"
         return DecipherReport.from_json(self.artifacts.retrieve(path))
@@ -116,6 +122,7 @@ def _nas(
         "nas.header": " ".join(pdu[1] for pdu in pdus),
         "nas.pdu": " ".join(pdus),
     }
+    fields["radio.code"] = "4"
     if algorithm is not None:
         fields |= {"nas.type": "0x5d", "nas.enc": algorithm, "nas.int": "2"}
     return build_frame(number, fields=fields)
@@ -161,6 +168,7 @@ def test_given_trace_without_keys_when_run_then_all_files_exist(
         "probe-report.json",
         "manifest.json",
         "topology.json",
+        "nas-notes.json",
         "decipher-report.json",
         "run.json",
     }
@@ -171,7 +179,8 @@ def test_given_trace_without_keys_when_run_then_all_files_exist(
     stored = world.artifacts.retrieve(DIRECTORY / "decipher-report.json")
     report = DecipherReport.from_json(stored)
     assert report.derived_trace.id == TRACE_ID
-    assert report.nas == PROBE_REPORT.nas
+    # The Probe report has no protocol of the rules that carries NAS.
+    assert report.nas == ()
     assert report.tls == PROBE_REPORT.tls
     assert world.traces.retrieve_derived(TRACE_ID, MANIFEST_ID) == MERGED
     assert world.decoder.calls == []
@@ -195,6 +204,7 @@ def test_given_null_algorithm_when_run_then_only_headers_change(
                 "radio.node_id": "1",
                 "nas.header": "2",
                 "nas.item_pdu": "a207",
+                "radio.code": "4",
             },
         ),
     )
@@ -238,6 +248,7 @@ def test_given_ue_after_idle_when_run_then_its_messages_are_opened(
                 "nas.group": "1",
                 "nas.tmsi": "77",
                 "nas.pdu": "a103",
+                "radio.code": "4",
             },
         ),
         _nas(4, "a204", ids="2/2"),
@@ -256,6 +267,8 @@ def test_given_ue_after_idle_when_run_then_its_messages_are_opened(
     (context,) = world.read_report().nas
     assert (context.deciphered, context.ciphered) == (2, 0)
     assert context.last_frame == 4
+    # A container in the first message has the old context.
+    assert world.read_notes()[2] == (3, None, None)
 
 
 def test_given_nas_in_tunnel_when_run_then_all_frames_are_read(
@@ -267,10 +280,7 @@ def test_given_nas_in_tunnel_when_run_then_all_frames_are_read(
         _nas(2, "a202"),
         _nas(3, "a203"),
     )
-    code = {"radio.code": ("4",)}
-    world.set_frames(
-        *(replace(m, fields={**m.fields, **code}) for m in messages)
-    )
+    world.set_frames(*messages)
     world.decoder.tunnelled = frozenset({3})
 
     world.use_case.execute(INPUTS, TOPOLOGY, "custodian01")
@@ -309,6 +319,20 @@ def test_given_real_algorithm_when_run_then_its_messages_stay(
         ("nas-0002", "NEA2", 0, 1),
         ("nas-0003", "NEA1", 0, 1),
     ]
+    assert [c.ciphered_reasons for c in world.read_report().nas] == [
+        {},
+        {"nas_no_key": 1},
+        {"nas_no_key": 1},
+    ]
+    assert world.read_notes() == [
+        (1, None, "nas_no_context"),
+        (2, None, None),
+        (3, None, "nas_no_key"),
+        (4, None, "nas_no_key"),
+        (5, None, None),
+        (7, None, "nas_no_key"),
+        (8, None, "nas_no_key"),
+    ]
 
 
 def test_given_message_in_two_frames_when_run_then_reason_is_counted(
@@ -325,6 +349,63 @@ def test_given_message_in_two_frames_when_run_then_reason_is_counted(
     (context,) = world.read_report().nas
     assert (context.deciphered, context.ciphered) == (1, 1)
     assert context.ciphered_reasons == {"nas_fragmented": 1}
+    assert world.read_notes() == [
+        (2, None, None),
+        (5, None, None),
+        (6, None, "nas_fragmented"),
+    ]
+
+
+def test_given_partly_ciphered_message_when_run_then_it_stays(
+    world: _World,
+) -> None:
+    world.add_trace()
+    world.set_frames(_nas(2, "a302", algorithm="0"), _nas(5, "a505"))
+
+    world.use_case.execute(INPUTS, TOPOLOGY, "custodian01")
+
+    (context,) = world.read_report().nas
+    assert (context.deciphered, context.ciphered) == (0, 1)
+    assert context.ciphered_reasons == {"nas_partly_ciphered": 1}
+    assert world.read_notes()[1] == (5, None, "nas_partly_ciphered")
+
+
+def test_given_no_null_algorithm_when_run_then_notes_without_new_trace(
+    world: _World,
+) -> None:
+    world.add_trace()
+    world.set_frames(
+        _nas(1, "a301", algorithm="2"), _nas(2, "a202"), _nas(3, "a203")
+    )
+    world.decoder.tunnelled = frozenset({3})
+
+    world.use_case.execute(INPUTS, TOPOLOGY, "custodian01")
+
+    assert world.read_report().derived_trace.id == TRACE_ID
+    assert world.traces.retrieve_derived(TRACE_ID, MANIFEST_ID) == MERGED
+    # Frame 3 is in a tunnel, so S3 reads all frames.
+    assert world.decoder.transports == [Transport.SCTP, None]
+    assert [frame for frame, _, _ in world.read_notes()] == [1, 2, 3]
+
+
+def test_given_two_ues_in_one_frame_when_run_then_a_note_for_each(
+    world: _World,
+) -> None:
+    world.add_trace()
+    parts = _nas(6, "a206"), _nas(6, "a207", ids="2/2")
+    world.set_frames(
+        _nas(1, "a301", algorithm="0"),
+        _nas(2, "a302", ids="2/2", algorithm="2"),
+        replace(parts[0], messages=tuple(part.fields for part in parts)),
+    )
+
+    world.use_case.execute(INPUTS, TOPOLOGY, "custodian01")
+
+    # The writer does not find the bytes of frame 6.
+    assert world.read_notes()[2:] == [
+        (6, 0, "nas_fragmented"),
+        (6, 1, "nas_no_key"),
+    ]
 
 
 def test_given_complete_result_when_run_again_then_nothing_changes(

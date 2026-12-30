@@ -556,6 +556,19 @@
   legacy: false
   reserved_on: 2026-12-30
   issued_on: 2026-12-30
+- id: ADR-PSIM-052
+  type: ADR
+  project: PSIM
+  title: Lý do của NAS còn mã hoá và luật cho NAS message container
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-052_Ciphered_NAS_Reasons_v1_0.md
+  legacy: false
+  reserved_on: 2026-12-30
+  issued_on: 2026-12-30
 - id: ADR-PSIM-043
   type: ADR
   project: PSIM

@@ -21,6 +21,17 @@
       "title": "CipherState",
       "type": "string"
     },
+    "CipheredReason": {
+      "description": "Why the content of a message is not known.",
+      "enum": [
+        "nas_no_key",
+        "nas_no_context",
+        "nas_fragmented",
+        "nas_partly_ciphered"
+      ],
+      "title": "CipheredReason",
+      "type": "string"
+    },
     "DecodeQuality": {
       "description": "Whether the dissector read the whole PDU (B.5.3).",
       "enum": [
@@ -289,6 +300,9 @@
     },
     "cipher_state": {
       "$ref": "#/$defs/CipherState"
+    },
+    "cipher_reason": {
+      "$ref": "#/$defs/CipheredReason"
     },
     "decode_quality": {
       "$ref": "#/$defs/DecodeQuality"

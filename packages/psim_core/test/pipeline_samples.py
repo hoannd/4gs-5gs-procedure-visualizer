@@ -3,6 +3,7 @@
 from psim_core.model import DecodeManifest, MessageRecord, TopologyMap
 from psim_core.model.artifact_paths import get_probe_report_path
 from psim_core.model.decode_manifest import DECODING_ENGINE_REV
+from psim_core.model.nas_notes import NASNotes
 from psim_core.model.run_records import (
     AlgorithmSource,
     NASContextReport,
@@ -72,3 +73,8 @@ def build_records() -> list[MessageRecord]:
             {"frame": 1540, "sub": 0},
         )
     ]
+
+
+NAS_NOTES = NASNotes(
+    schema_version=1, manifest_id=PLAIN_MANIFEST.manifest_id, notes=()
+)

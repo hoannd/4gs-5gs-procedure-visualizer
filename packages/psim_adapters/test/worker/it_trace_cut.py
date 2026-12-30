@@ -22,7 +22,7 @@ from psim_adapters.wireshark.tshark_message_records_adapter import (
 from psim_core.decoding.message_details import list_frames
 from psim_core.decoding.message_tree import build_message_trees
 from psim_core.model import MessageRecord, TopologyMap
-from psim_core.test.pipeline_samples import PLAIN_MANIFEST
+from psim_core.test.pipeline_samples import NAS_NOTES, PLAIN_MANIFEST
 
 pytestmark = pytest.mark.integration
 
@@ -42,7 +42,7 @@ def _read_records(trace: Path, area: TemporaryArea) -> list[MessageRecord]:
         }
     )
     source = RecordSource(
-        SETUP.rules, topology, PROFILE, build_field_request(SETUP)
+        SETUP.rules, topology, PROFILE, build_field_request(SETUP), NAS_NOTES
     )
     processes = DecodingProcesses(1, area)
     return list(decode_trace(source, trace, processes, PartSizes()))

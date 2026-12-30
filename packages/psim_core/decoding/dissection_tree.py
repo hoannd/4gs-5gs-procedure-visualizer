@@ -13,6 +13,7 @@ from psim_core.model.dissection_rules import (
     PDUProtocol,
 )
 from psim_core.model.message_detail import NodeKind, NodeQuality
+from psim_core.model.nas_notes import NO_NOTES, CipheredReason, FrameNotes
 from psim_core.model.vocabulary import DecodeQuality
 
 CIPHERED_LABEL = "Ciphered message"
@@ -52,6 +53,8 @@ class SplitPDU:
     own_nodes: tuple[DissectionNode, ...]
     # Whether an information element has a number but no name.
     has_unknown_element: bool = False
+    # Set only for a ciphered PDU.
+    cipher_reason: CipheredReason | None = None
 
     @property
     def decode_quality(self) -> DecodeQuality:
@@ -76,20 +79,32 @@ class SplitPDU:
 
 
 def split_frame(
-    layers: Sequence[DissectionNode], rules: DissectionRules
+    layers: Sequence[DissectionNode],
+    rules: DissectionRules,
+    notes: FrameNotes = NO_NOTES,
 ) -> tuple[SplitPDU, ...]:
     """Return the PDUs in the order of the tree, from outside to inside.
 
     Args:
         layers: The top nodes of the frame.
         rules: The protocols that have PDUs.
+        notes: What S3 knows about the ciphered parts of the frame.
     """
     splitter = _Splitter(rules)
+    # Why a ciphered part of each PDU is not readable.
+    reasons: list[CipheredReason | None] = []
+    # The number of layers with a PDU until now.
+    place = 0
     for layer in layers:
-        layer = _drop_ciphered_content(layer, rules)  # noqa: PLW2901
+        reason = notes.find_reason(place)
+        layer = _drop_ciphered_content(  # noqa: PLW2901
+            layer, rules, is_readable=reason is None
+        )
         count = len(splitter.pdus)
         splitter.visit(layer, None)
         if len(splitter.pdus) > count:
+            place += 1
+            reasons += [reason] * (len(splitter.pdus) - count)
             continue
         if layer.quality is NodeQuality.MALFORMED and splitter.pdus:
             # The dissector of the last PDU stopped, and this is its remark.
@@ -97,20 +112,35 @@ def split_frame(
         else:
             splitter.carrier.append(layer)
     return tuple(
-        SplitPDU(
-            sub=sub,
-            parent_sub=pdu.parent_sub,
-            protocol=pdu.protocol.name,
-            root=pdu.root,
-            is_ciphered=_is_ciphered(pdu),
-            is_malformed=any(
-                node.quality is NodeQuality.MALFORMED for node in pdu.own_nodes
-            ),
-            carrier=pdu.carrier,
-            own_nodes=tuple(pdu.own_nodes),
-            has_unknown_element=_has_unknown_element(pdu),
-        )
+        _close_pdu(sub, pdu, reasons[sub])
         for sub, pdu in enumerate(splitter.pdus)
+    )
+
+
+def explain_ciphered(reason: CipheredReason | None) -> CipheredReason:
+    """Return the reason for a PDU whose header says "ciphered"."""
+    # S3 changes the header of each message that it opens. So without a
+    # reason, S3 did not see this one.
+    return reason or CipheredReason.NO_CONTEXT
+
+
+def _close_pdu(
+    sub: int, pdu: _OpenPDU, reason: CipheredReason | None
+) -> SplitPDU:
+    is_ciphered = _is_ciphered(pdu)
+    return SplitPDU(
+        sub=sub,
+        parent_sub=pdu.parent_sub,
+        protocol=pdu.protocol.name,
+        root=pdu.root,
+        is_ciphered=is_ciphered,
+        is_malformed=any(
+            node.quality is NodeQuality.MALFORMED for node in pdu.own_nodes
+        ),
+        carrier=pdu.carrier,
+        own_nodes=tuple(pdu.own_nodes),
+        has_unknown_element=_has_unknown_element(pdu),
+        cipher_reason=explain_ciphered(reason) if is_ciphered else None,
     )
 
 
@@ -186,6 +216,9 @@ def _is_ciphered(pdu: _OpenPDU) -> bool:
     ciphered = pdu.protocol.ciphered
     if ciphered is None:
         return False
+    # The content of a container has no header that a person can read.
+    if pdu.root.quality is NodeQuality.CIPHERED:
+        return True
     # The outer header comes first. A second one is of the plain message.
     header = next(_iterate_values(pdu.own_nodes, ciphered.header_field), None)
     return header in ciphered.values
@@ -199,9 +232,20 @@ def _has_unknown_element(pdu: _OpenPDU) -> bool:
 
 
 def _drop_ciphered_content(
-    node: DissectionNode, rules: DissectionRules
+    node: DissectionNode,
+    rules: DissectionRules,
+    *,
+    is_readable: bool,
+    outer: str | None = None,
 ) -> DissectionNode:
-    """Put one node in the place of content that the dissector guessed."""
+    """Put one node in the place of content that the dissector guessed.
+
+    Args:
+        node: A layer, or a node inside it.
+        rules: The protocols that have PDUs.
+        is_readable: Whether a container in the layer has clear text.
+        outer: The protocol of the PDU around the node.
+    """
     protocol = (
         rules.find_protocol(node.field) if node.kind is NodeKind.PROTO else None
     )
@@ -209,10 +253,32 @@ def _drop_ciphered_content(
     if (
         protocol is not None
         and protocol.ciphered is not None
+        and protocol.ciphered.guards_inner_layer
+        and protocol.name == outer
+        and not is_readable
+    ):
+        # The layer stays, so the message keeps its place in the frame.
+        return replace(
+            node,
+            label=CIPHERED_LABEL,
+            children=(),
+            quality=NodeQuality.CIPHERED,
+        )
+    if (
+        protocol is not None
+        and protocol.ciphered is not None
         and protocol.ciphered.drop_content
     ):
         children = _cut_after_header(node, protocol.ciphered)
-    children = tuple(_drop_ciphered_content(child, rules) for child in children)
+    children = tuple(
+        _drop_ciphered_content(
+            child,
+            rules,
+            is_readable=is_readable,
+            outer=outer if protocol is None else protocol.name,
+        )
+        for child in children
+    )
     # Two nodes are equal only when they are the same object.
     return (
         node if children == node.children else replace(node, children=children)

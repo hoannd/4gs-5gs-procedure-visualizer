@@ -15,6 +15,9 @@ schema_version: 1
 # ciphered          Header values that mean a ciphered payload (tables C3-3
 #                   and C3-6). `drop_content` removes what Wireshark reads
 #                   after the header, because that is a guess (ADR-PSIM-002).
+#                   `guards_inner_layer`: a layer of the protocol inside
+#                   another one is a NAS message container. Its content stays
+#                   only when S3 knows that it is in clear text.
 # unknown           How Wireshark shows an information element that it cannot
 #                   name (table C4-7). `remarks` are fields of its remarks.
 #                   For S1AP and NGAP it only shows the number: the pinned
@@ -57,4 +60,5 @@ protocols:
       header_field: nas-5gs.security_header_type
       values: ["2", "4"]
       drop_content: true
+      guards_inner_layer: true
     unknown: {remarks: [nas-5gs.extraneous_data]}

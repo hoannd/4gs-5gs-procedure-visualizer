@@ -9,6 +9,7 @@ from psim_adapters.wireshark.simple_frames import (
 from psim_core.decoding.raw_pdu import FieldRequest
 from psim_core.model.dissection_rules import DissectionRules
 from psim_core.model.frame_lists import FrameLists
+from psim_core.model.nas_notes import CipheredReason, FrameNotes
 from psim_core.test.dissection_samples import RULES
 
 NO_LISTS = FrameLists(schema_version=1)
@@ -72,6 +73,20 @@ def test_given_ciphered_layer_when_read_then_no_field_of_the_guess() -> None:
         (True, {}),
     ]
     assert pdus[1].length == 20
+    assert [pdu.cipher_reason for pdu in pdus] == [
+        None,
+        CipheredReason.NO_CONTEXT,
+    ]
+
+
+def test_given_note_when_ciphered_layer_is_read_then_reason_of_note() -> None:
+    row = PLAIN | {"inner.header": ("2",)}
+    notes = FrameNotes({0: CipheredReason.NO_KEY})
+
+    pdus = read_simple_frame(row, RULES, REQUEST, NO_LISTS, notes)
+
+    assert pdus is not None
+    assert [pdu.cipher_reason for pdu in pdus] == [None, CipheredReason.NO_KEY]
 
 
 @pytest.mark.parametrize(
@@ -90,6 +105,11 @@ def test_given_ciphered_layer_when_read_then_no_field_of_the_guess() -> None:
                 "frame.protocols": ("eth:ip:link:inner:inner",),
             },
             id="two_ciphered",
+        ),
+        pytest.param(
+            # The bytes of the container have no message type.
+            {"inner.header": ("1", "7"), "len(inner)": ("20", "13")},
+            id="container",
         ),
         pytest.param({"shared.id": ("1",)}, id="field_of_either_pdu"),
         pytest.param({"_ws.malformed": ("",)}, id="malformed"),

@@ -4,6 +4,7 @@ from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, field
 
 from psim_core.decoding.dissection_tree import SplitPDU
+from psim_core.model.nas_notes import CipheredReason
 from psim_core.model.vocabulary import DecodeQuality
 
 type FieldValues = Mapping[str, tuple[str, ...]]
@@ -36,6 +37,8 @@ class RawPDU:
     # Bytes of the PDU, with the PDUs inside it.
     length: int | None = None
     has_unknown_element: bool = False
+    # Set only for a ciphered PDU.
+    cipher_reason: CipheredReason | None = None
 
 
 def build_raw_pdu(frame: int, pdu: SplitPDU, request: FieldRequest) -> RawPDU:
@@ -53,6 +56,7 @@ def build_raw_pdu(frame: int, pdu: SplitPDU, request: FieldRequest) -> RawPDU:
         fields=dict(_iterate_values(names, pdu.list_values)),
         length=pdu.root.length,
         has_unknown_element=pdu.has_unknown_element,
+        cipher_reason=pdu.cipher_reason,
     )
 
 

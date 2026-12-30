@@ -400,6 +400,7 @@ def open_detail_use_case(
                 FilesystemTracesAdapter(data_dir / "vault"),
                 DuckDBMessagesAdapter(artifacts),
                 entries,
+                artifacts,
                 TraceCutter(get_temporary_area(data_dir)),
             ),
             entries=entries,

@@ -43,6 +43,9 @@ signalling:
 #                   when the algorithm is null (table C3-7). In NAS-EPS, one
 #                   byte has the header type and the protocol discriminator 7.
 #                   In NAS-5GS, the second byte has the header type.
+# ciphered_starts   First bytes of each message with a ciphered_headers type.
+#                   The decoder can guess more headers in ciphered bytes, so
+#                   S3 counts the messages by their own bytes.
 # temporary_id_fields  The S-TMSI or the 5G-S-TMSI. A UE sends it when it comes
 #                   back from idle, and S3 finds the old context with it. A
 #                   Service Request of NAS-EPS has no ID, so S1AP gives it.
@@ -66,6 +69,7 @@ nas:
     integrity_prefix: EIA
     pdu_fields: [s1ap.NAS_PDU, s1ap.nAS_PDU]
     plain_starts: {"27": "17", "47": "37"}
+    ciphered_starts: ["27", "47", "57"]
   - rat: 5gs
     ue_ref_prefix: ngap
     ue_id_fields: [ngap.AMF_UE_NGAP_ID, ngap.RAN_UE_NGAP_ID]
@@ -86,6 +90,7 @@ nas:
     integrity_prefix: NIA
     pdu_fields: [ngap.NAS_PDU, ngap.nAS_PDU, ngap.pDUSessionNAS_PDU]
     plain_starts: {"7e02": "7e01", "7e04": "7e03"}
+    ciphered_starts: ["7e02", "7e04"]
 
 # Tables C3-8 and C3-9. A Server Hello of TLS 1.3 names its version in an
 # extension, and its old version field says TLS 1.2. The names of the secrets

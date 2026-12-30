@@ -118,7 +118,7 @@ def test_given_two_installations_when_deciphered_then_files_are_equal(
 
     first, second = inputs / "first", inputs / "second"
     assert list_differences(first, second) == []
-    assert len(list_files(first)) == 7
+    assert len(list_files(first)) == 8
     run_path = first / get_manifest_directory(TRACE_ID, MANIFEST_ID) / RUN_FILE
     record = RunRecord.from_json(run_path.read_bytes())
     assert record.image == "image-first"

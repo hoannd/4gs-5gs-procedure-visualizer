@@ -150,9 +150,9 @@ def test_given_two_orders_when_run_then_same_trace_and_files(
     assert trace_ids[0] == trace_ids[1]
     assert list_differences(first, second) == []
     # Two originals, the merged and the derived trace, the manifest, the
-    # Topology Map and its draft, the reports of the four stages and the
-    # Message Index.
-    assert len(list_files(first)) == 12
+    # Topology Map and its draft, the reports of the four stages, the notes on
+    # the NAS messages and the Message Index.
+    assert len(list_files(first)) == 13
 
 
 def test_given_no_inputs_when_deciphered_then_manifest_repeats_run(

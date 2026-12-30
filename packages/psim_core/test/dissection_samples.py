@@ -27,6 +27,7 @@ RULES = DissectionRules.from_document(
                     "header_field": "inner.header",
                     "values": ["2"],
                     "drop_content": True,
+                    "guards_inner_layer": True,
                 },
                 "unknown": {"remarks": ["inner.strange"]},
             },

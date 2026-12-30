@@ -3,9 +3,12 @@
 from collections import Counter
 from collections.abc import Iterator
 from pathlib import Path
-from typing import Final
 
-from psim_core.decoding.nas_contexts import NASContext, NASContexts
+from psim_core.decoding.nas_contexts import (
+    NASContext,
+    NASContexts,
+    NASMessage,
+)
 from psim_core.decoding.ports.for_decoding_probe_frames import (
     ForDecodingProbeFrames,
 )
@@ -18,11 +21,13 @@ from psim_core.model import DecodeInputs, DecodeManifest, TopologyMap
 from psim_core.model.artifact_paths import (
     DECIPHER_REPORT_FILE,
     MANIFEST_FILE,
+    NAS_NOTES_FILE,
     TOPOLOGY_FILE,
     get_manifest_directory,
 )
 from psim_core.model.decode_manifest import build_key_log_scope
-from psim_core.model.errors import InputDataError
+from psim_core.model.errors import InputDataError, ToolError
+from psim_core.model.nas_notes import CipheredReason, NASNote, NASNotes
 from psim_core.model.probe_rules import ProbeRules
 from psim_core.model.run_records import (
     DecipherReport,
@@ -40,9 +45,6 @@ from psim_core.ports.for_storing_catalog_entries import (
 )
 from psim_core.ports.for_storing_traces import ForStoringTraces
 
-# A message in more than one frame (table E4-6).
-_FRAGMENTED: Final = "nas_fragmented"
-
 
 class _Reading:
     """What one reading of the trace finds."""
@@ -51,8 +53,60 @@ class _Reading:
         self.contexts = NASContexts(rules.nas)
         # The messages to open, by context.
         self.opened: Counter[str] = Counter()
+        # Why S3 left messages ciphered, by context.
+        self.left: dict[str, Counter[CipheredReason]] = {}
+        # What S4 and S8 must know, by frame and place in the frame.
+        self.notes: dict[tuple[int, int | None], CipheredReason | None] = {}
         # The frames with each protocol that carries NAS messages.
         self.carriers: Counter[str] = Counter()
+
+    def note(self, frame: int, message: NASMessage) -> None:
+        """Keep why nobody can read a ciphered part of the message."""
+        reason = _find_reason(message)
+        key = (frame, message.place)
+        # A frame can have several PDUs in one signalling message.
+        self.notes[key] = self.notes.get(key) or reason
+        context = message.context
+        if context is not None and message.is_ciphered and reason is not None:
+            self.left.setdefault(context.name, Counter())[reason] += 1
+
+    def note_missed(self, change: FrameChange) -> None:
+        """Keep that the bytes of a message are not in one frame."""
+        reason = CipheredReason.FRAGMENTED
+        self.notes[change.frame, change.message] = reason
+        self.left.setdefault(change.context, Counter())[reason] += 1
+        self.opened[change.context] -= 1
+
+    def build_reports(self) -> tuple[NASContextReport, ...]:
+        """Return the contexts, with the counts after S3."""
+        return tuple(
+            report.model_copy(
+                update={
+                    "deciphered": self.opened[report.context],
+                    "ciphered": report.ciphered - self.opened[report.context],
+                    "ciphered_reasons": {
+                        reason.value: count
+                        for reason, count in sorted(
+                            self.left.get(report.context, {}).items()
+                        )
+                    },
+                }
+            )
+            for report in self.contexts.build_reports()
+        )
+
+    def build_notes(self, manifest_id: str) -> NASNotes:
+        """Return the notes in the order of the trace."""
+        return NASNotes(
+            schema_version=1,
+            manifest_id=manifest_id,
+            notes=tuple(
+                NASNote(frame=frame, reason=reason)
+                if place is None
+                else NASNote(frame=frame, message=place, reason=reason)
+                for (frame, place), reason in self.notes.items()
+            ),
+        )
 
 
 class DecipherTraceUseCase:
@@ -121,12 +175,13 @@ class DecipherTraceUseCase:
         with self._recorder.record(manifest, Stage.DECIPHER):
             self._artifacts.store(directory / MANIFEST_FILE, manifest.to_json())
             self._artifacts.store(directory / TOPOLOGY_FILE, topology.to_json())
-            report = self._make_derived_trace(
+            report, notes = self._make_derived_trace(
                 manifest,
                 retrieve_probe_report(
                     self._artifacts, inputs, self._rules.compute_rev()
                 ),
             )
+            self._artifacts.store(directory / NAS_NOTES_FILE, notes.to_json())
             self._artifacts.store(report_path, report.to_json())
         return StageResult(manifest.manifest_id, was_cached=False)
 
@@ -161,31 +216,29 @@ class DecipherTraceUseCase:
 
     def _make_derived_trace(
         self, manifest: DecodeManifest, probe: ProbeReport
-    ) -> DecipherReport:
+    ) -> tuple[DecipherReport, NASNotes]:
         trace_id = manifest.inputs.trace_id
         manifest_id = manifest.manifest_id
         merged = self._traces.retrieve(trace_id)
         null_algorithms = self._rules.list_null_algorithms()
-        if any(
-            context.ciphering in null_algorithms and context.ciphered
-            for context in probe.nas
-        ):
-            derived_id, nas = self._open_messages(
+        if any(context.ciphering in null_algorithms for context in probe.nas):
+            derived_id, reading = self._open_messages(
                 manifest, merged, probe, Transport.SCTP
             )
         else:
             self._traces.store_derived(trace_id, manifest_id, merged)
             derived_id = trace_id
-            nas = probe.nas
-        return DecipherReport(
+            reading = self._read_notes(merged, probe)
+        report = DecipherReport(
             schema_version=1,
             manifest_id=manifest_id,
-            nas=nas,
+            nas=reading.build_reports(),
             tls=probe.tls,
             derived_trace=DerivedTrace(
                 id=derived_id, file=f"derived/{manifest_id}.pcapng"
             ),
         )
+        return report, reading.build_notes(manifest_id)
 
     def _open_messages(
         self,
@@ -193,8 +246,8 @@ class DecipherTraceUseCase:
         merged: Path,
         probe: ProbeReport,
         transport: Transport | None,
-    ) -> tuple[str, tuple[NASContextReport, ...]]:
-        """Store the derived trace, and return its ID and the contexts.
+    ) -> tuple[str, _Reading]:
+        """Store the derived trace, and return its ID and what S3 read.
 
         S2 read all frames, so it knows how many carry NAS messages. When
         the frames of one transport are fewer, the others are in a tunnel
@@ -214,15 +267,23 @@ class DecipherTraceUseCase:
                 )
         if not is_complete:
             return self._open_messages(manifest, merged, probe, None)
-        missed = Counter(change.context for change in derived.missed)
-        return derived.trace_id, tuple(
-            _add_counts(
-                context,
-                reading.opened[context.context],
-                missed[context.context],
-            )
-            for context in reading.contexts.build_reports()
-        )
+        for change in derived.missed:
+            reading.note_missed(change)
+        return derived.trace_id, reading
+
+    def _read_notes(self, merged: Path, probe: ProbeReport) -> _Reading:
+        """Read a trace in which S3 opens no message."""
+        reading = _Reading(self._rules)
+        carriers = self._count_carriers(probe)
+        if not carriers:
+            return reading
+        for transport in (Transport.SCTP, None):
+            reading = _Reading(self._rules)
+            for _ in self._list_changes(merged, reading, transport):
+                raise ToolError("S3 found a null algorithm that S2 did not")
+            if reading.carriers == carriers:
+                break
+        return reading
 
     def _count_carriers(self, probe: ProbeReport) -> Counter[str]:
         names = {item.name for item in self._rules.list_nas_carriers()}
@@ -235,7 +296,7 @@ class DecipherTraceUseCase:
     def _list_changes(
         self, merged: Path, reading: _Reading, transport: Transport | None
     ) -> Iterator[FrameChange]:
-        """Yield the messages to open, and count them by context.
+        """Yield the messages to open, and note what is known of each one.
 
         The contexts have more messages than in the Probe report: only this
         reading shows the temporary ID that joins two connections of a UE.
@@ -247,6 +308,7 @@ class DecipherTraceUseCase:
                 if carrier.count_field in frame.fields:
                     reading.carriers[carrier.name] += 1
             for message in reading.contexts.add(frame):
+                reading.note(frame.number, message)
                 context = message.context
                 if context is None or not context.is_null:
                     continue
@@ -259,6 +321,7 @@ class DecipherTraceUseCase:
                         new=plain,
                         context=context.name,
                         comment=_describe_change(context),
+                        message=message.place,
                     )
 
 
@@ -270,15 +333,17 @@ def _describe_change(context: NASContext) -> str:
     )
 
 
-def _add_counts(
-    context: NASContextReport, wanted: int, missed: int
-) -> NASContextReport:
-    """Return the report of a context after S3 opened its messages."""
-    opened = wanted - missed
-    return context.model_copy(
-        update={
-            "deciphered": opened,
-            "ciphered": context.ciphered - opened,
-            "ciphered_reasons": {_FRAGMENTED: missed} if missed else {},
-        }
-    )
+def _find_reason(message: NASMessage) -> CipheredReason | None:
+    """Return why a ciphered part of the message is not readable."""
+    context = message.context or message.named_context
+    if context is None:
+        return CipheredReason.NO_CONTEXT
+    if not context.is_null:
+        return CipheredReason.NO_KEY
+    if not message.is_ciphered:
+        return None
+    if message.context is None:
+        # S3 opens only the messages of a connection with both IDs.
+        return CipheredReason.NO_CONTEXT
+    is_changed = context.rules.build_plain_message(message.data) is not None
+    return None if is_changed else CipheredReason.PARTLY_CIPHERED
