@@ -43,6 +43,8 @@ documents:
       - HandoverCancelAcknowledge
       - E-RABReleaseCommand
       - E-RABReleaseResponse
+      - Reset
+      - ResetAcknowledge
       - S1SetupRequest
       - S1SetupResponse
       - S1SetupFailure
@@ -105,6 +107,8 @@ documents:
       - DownlinkRANStatusTransfer
       - RRCInactiveTransitionReport
       - HandoverCancelAcknowledge
+      - NGReset
+      - NGResetAcknowledge
       - NGSetupRequest
       - NGSetupResponse
       - NGSetupFailure

@@ -1,0 +1,25 @@
+global:
+  max: {ue: 16}
+mme:
+  freeDiameter: /etc/lab/two-mme/mme2.conf
+  s1ap:
+    server: [{address: 10.40.0.13}]
+  gtpc:
+    server: [{address: 10.40.0.13}]
+    client:
+      sgwc: [{address: 10.40.0.3}]
+      smf: [{address: 10.40.0.4}]
+  gummei:
+    - plmn_id: {mcc: "001", mnc: "01"}
+      mme_gid: 2
+      mme_code: 2
+  tai:
+    - plmn_id: {mcc: "001", mnc: "01"}
+      tac: 8
+  security:
+    integrity_order: [EIA2, EIA1, EIA0]
+    ciphering_order: [EEA0, EEA1, EEA2]
+  network_name: {full: PSIM Lab, short: PSIM}
+  mme_name: psim-lab-mme-2
+  time:
+    t3412: {value: 540}

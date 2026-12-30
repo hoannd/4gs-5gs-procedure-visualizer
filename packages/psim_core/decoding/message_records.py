@@ -97,6 +97,9 @@ class _OpenMessage:
     quality: DecodeQuality
     is_malformed: bool
     has_lost_header: bool = False
+    has_unknown_element: bool = False
+    # Bytes of all parts, or None when one is not known.
+    length: int | None = None
     body: RawPDU | None = None
 
 
@@ -169,7 +172,9 @@ class MessageRecordBuilder:
                 yield from self._add_part(item, adapter, adapter.message.parts)
         # The trace ended before these messages.
         for (protocol, _, _), message in self._open.items():
-            yield self._build_joined(message, self._adapters[protocol])
+            yield self._build_joined(
+                message, self._adapters[protocol], is_complete=False
+            )
 
     def _build_whole(
         self, item: CarriedPDU, adapter: ProtocolAdapter
@@ -200,7 +205,11 @@ class MessageRecordBuilder:
             parent=parent,
             attributes=attributes,
             quality=pdu.decode_quality,
-            is_malformed=pdu.is_malformed,
+            length=pdu.length,
+            flags={
+                MessageFlag.MALFORMED: pdu.is_malformed,
+                MessageFlag.UNKNOWN_IE: pdu.has_unknown_element,
+            },
         )
 
     def _name_element(
@@ -326,6 +335,8 @@ class MessageRecordBuilder:
             ),
             is_malformed=pdu.is_malformed,
             has_lost_header=_has_lost_header(adapter, fields),
+            has_unknown_element=pdu.has_unknown_element,
+            length=pdu.length,
         )
 
     def _identify_operation(
@@ -371,7 +382,11 @@ class MessageRecordBuilder:
         return identity
 
     def _build_joined(
-        self, message: _OpenMessage, adapter: ProtocolAdapter
+        self,
+        message: _OpenMessage,
+        adapter: ProtocolAdapter,
+        *,
+        is_complete: bool = True,
     ) -> MessageRecord:
         identity = message.identity
         rules = self._notifications.get(message.start.pdu.protocol)
@@ -404,10 +419,15 @@ class MessageRecordBuilder:
                 if _is_body_unread(message, adapter)
                 else message.quality
             ),
-            is_malformed=message.is_malformed,
-            has_lost_header=(
-                message.has_lost_header or identity.is_header_lost
-            ),
+            length=message.length,
+            flags={
+                MessageFlag.MALFORMED: message.is_malformed,
+                MessageFlag.UNREASSEMBLED: not is_complete,
+                MessageFlag.HPACK_MISSING: (
+                    message.has_lost_header or identity.is_header_lost
+                ),
+                MessageFlag.UNKNOWN_IE: message.has_unknown_element,
+            },
             body=message.body,
         )
 
@@ -439,6 +459,12 @@ def _join_part(message: _OpenMessage, pdu: RawPDU, *, is_body: bool) -> None:
     if pdu.decode_quality is DecodeQuality.PARTIAL:
         message.quality = DecodeQuality.PARTIAL
     message.is_malformed |= pdu.is_malformed
+    message.has_unknown_element |= pdu.has_unknown_element
+    message.length = (
+        None
+        if message.length is None or pdu.length is None
+        else message.length + pdu.length
+    )
 
 
 def _build_part_context(
@@ -609,22 +635,18 @@ def _build_record(  # noqa: PLR0913 - the parts of one record
     parent: _Context | None,
     attributes: Mapping[str, str],
     quality: DecodeQuality,
-    is_malformed: bool,
-    has_lost_header: bool = False,
+    length: int | None,
+    flags: Mapping[MessageFlag, bool],
     body: RawPDU | None = None,
 ) -> MessageRecord:
     pdu, carrier, ends = item.pdu, item.carrier, values.ends
     cause, cause_class = values.read_cause()
-    flags = [
-        flag
-        for flag, is_set in (
-            (MessageFlag.MALFORMED, is_malformed),
-            (MessageFlag.TRUNCATED, carrier.is_truncated),
-            (MessageFlag.RETRANS, carrier.is_retransmission),
-            (MessageFlag.HPACK_MISSING, has_lost_header),
-        )
-        if is_set
-    ]
+    found = {
+        **flags,
+        MessageFlag.TRUNCATED: carrier.is_truncated,
+        MessageFlag.RETRANS: carrier.is_retransmission,
+        MessageFlag.MULTI_UE: bool(identity.message.multi_ue),
+    }
     optional: dict[str, int] = {}
     if carrier.capture_point is not None:
         optional["capture_point"] = carrier.capture_point
@@ -633,6 +655,8 @@ def _build_record(  # noqa: PLR0913 - the parts of one record
         optional["parent_frame"] = parent_frame
     if body is not None:
         optional["body_sub"] = body.sub
+    if length is not None:
+        optional["len"] = length
     record = MessageRecord(
         frame=pdu.frame,
         sub=pdu.sub,
@@ -668,7 +692,8 @@ def _build_record(  # noqa: PLR0913 - the parts of one record
             CipherState.CIPHERED if pdu.is_ciphered else CipherState.PLAIN
         ),
         decode_quality=quality,
-        flags=tuple(flags),
+        # In the order of the contract.
+        flags=tuple(flag for flag in MessageFlag if found.get(flag)),
         body_frame=None if body is None else body.frame,
     )
     # A field of the contract without a value must stay out.

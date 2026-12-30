@@ -16,7 +16,7 @@ from psim_adapters.test.capture_files import (
     split_ipv4,
 )
 from psim_adapters.wireshark.pcapng_reader import read_content, read_frames
-from psim_adapters.wireshark.trace_lanes import PartSizes
+from psim_adapters.wireshark.trace_lanes import PartSizes, read_lanes
 from psim_adapters.wireshark.trace_parts import (
     TracePart,
     split_trace,
@@ -49,7 +49,7 @@ def _split(
 ) -> tuple[TracePart, ...]:
     trace = tmp_path / "trace.pcapng"
     trace.write_bytes(build_pcapng(packets, secrets=b"keys"))
-    parts = split_trace(trace, tmp_path, sizes)
+    parts = split_trace(trace, tmp_path, read_lanes(trace, sizes))
     for part in parts:
         # The file has the frames that the numbers name, and all other blocks.
         assert [frame.data for frame in read_frames(part.path)] == [

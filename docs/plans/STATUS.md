@@ -55,7 +55,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-02b Lab 4G hai eNB: 6a, 8a, 9a (`PSIM-82`) | Xong | `test/PSIM-82-add-mobility-traces` | #192 | 2026-12-29 19:30 | 2026-12-30 00:24 | 1 | 0 |
 | R1-02c Trace nhiều thuê bao, hai thế hệ (`PSIM-83`) | Xong | `test/PSIM-83-add-multi-ue-traces` | #193 | 2026-12-29 19:32 | 2026-12-30 00:41 | 1 | 0 |
 | R1-02d Trace thử giải mã: NAS mã hoá, SBI qua TLS (`PSIM-84`) | Xong | `test/PSIM-84-add-decipher-traces` | #194 | 2026-12-29 19:33 | 2026-12-30 00:52 | 1 | 0 |
-| R1-02e Khảo sát bảy biến thể lab chưa chắc (`PSIM-85`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-02e Khảo sát bảy biến thể lab chưa chắc (`PSIM-85`) | Xong | `test/PSIM-85-survey-uncertain-variants` | #234 | 2026-12-30 16:40 | 2026-12-30 17:19 | 1 | 0 |
 | R1-03a Vai và hàm chính sách (`PSIM-86`) | Xong | `feat/PSIM-86-add-role-policy` | #175 | 2026-12-29 15:13 | 2026-12-29 19:17 | 1 | 0 |
 | R1-03b Audit log chỉ cho thêm, có chuỗi hash (`PSIM-87`) | Xong | `feat/PSIM-87-add-audit-log` | #191 | 2026-12-29 19:27 | 2026-12-30 00:23 | 1 | 0 |
 | R1-03c API kiểm token OIDC, Keycloak cho dev (`PSIM-88`) | Xong | `feat/PSIM-88-validate-oidc-tokens` | #197 | 2026-12-29 19:46 | 2026-12-30 01:41 | 1 | 0 |
@@ -75,7 +75,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-08b Adapter 5GS cho case 1 đến 5: N2, N1, N4 (`PSIM-101`) | Xong | `test/PSIM-101-update-golden-5gs-basic-cases` | #206 | 2026-12-30 00:26 | 2026-12-30 01:42 | 1 | 0 |
 | R1-08c SBI: bảng operation và notification (`PSIM-102`) | Xong | `test/PSIM-102-update-golden-sbi-names` | #219 | 2026-12-30 10:14 | 2026-12-30 11:07 | 1 | 0 |
 | R1-08d Message của di động (`PSIM-103`) | Xong | `test/PSIM-103-update-golden-mobility` | #223 | 2026-12-30 12:24 | 2026-12-30 12:51 | 1 | 0 |
-| R1-08e Các trường còn thiếu của Message Record (`PSIM-104`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-08e Các trường còn thiếu của Message Record (`PSIM-104`) | Xong | `test/PSIM-104-update-golden-message-record` | #233 | 2026-12-30 16:27 | 2026-12-30 16:52 | 1 | 0 |
 | R1-08f Adapter của X2AP và XnAP (`PSIM-105`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-09a Sửa M-2: bỏ bộ lọc dài (`PSIM-106`) | Xong | `perf/PSIM-106-drop-long-frame-filter` | #186 | 2026-12-29 16:29 | 2026-12-29 20:50 | 1 | 0 |
 | R1-09b Sửa M-1: tách HTTP/2 không đọc PDML (`PSIM-107`) | Xong | `perf/PSIM-107-split-http2-from-fields` | #209 | 2026-12-30 01:04 | 2026-12-30 07:37 | 1 | 0 |

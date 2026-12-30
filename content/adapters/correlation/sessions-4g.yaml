@@ -109,6 +109,13 @@
   on: s1ap.UEContextReleaseComplete
   expire: [mme_ue_s1ap_id, enb_ue_s1ap_id]
   after: 1s
+# The Acknowledge can come without its list, so the request has the rule. A
+# Reset of the whole interface lists no UE, and ends nothing here.
+- rule: s1-connections-reset
+  kind: expire
+  on: s1ap.Reset
+  expire: [mme_ue_s1ap_id, enb_ue_s1ap_id]
+  after: 1s
 - rule: s1-connection-given-by-enb
   kind: assign
   on: [s1ap.InitialUEMessage, s1ap.HandoverRequestAcknowledge, s1ap.PathSwitchRequest]

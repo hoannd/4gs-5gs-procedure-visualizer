@@ -31,7 +31,7 @@ from psim_adapters.test.worker.golden_traces import (
 from psim_adapters.wireshark.part_decoding import DecodingProcesses
 from psim_adapters.wireshark.probe_frame_reader import ProbeFrameReader
 from psim_adapters.wireshark.probe_parts import read_parts
-from psim_adapters.wireshark.trace_lanes import PartSizes
+from psim_adapters.wireshark.trace_lanes import PartSizes, read_lanes
 from psim_adapters.wireshark.trace_parts import split_trace
 from psim_adapters.wireshark.tshark_probe_frames_adapter import (
     TsharkProbeFramesAdapter,
@@ -120,7 +120,7 @@ def _fits(trace: Path, sizes: PartSizes) -> bool:
     return (
         read_parts(
             ProbeFrameReader(RULES, (), None),
-            split_trace(trace, directory, sizes),
+            split_trace(trace, directory, read_lanes(trace, sizes)),
             _allow(2, trace.parent),
         )
         is not None
@@ -260,7 +260,9 @@ def test_given_part_that_tshark_cannot_read_when_probed_then_error(
     tmp_path: Path,
 ) -> None:
     trace = _write_trace(tmp_path, [COMMAND] * 3)
-    parts = split_trace(trace, tmp_path, PartSizes(0, range_frames=1))
+    parts = split_trace(
+        trace, tmp_path, read_lanes(trace, PartSizes(0, range_frames=1))
+    )
     parts[1].path.write_bytes(b"damaged")
 
     with pytest.raises(ToolError, match="did not read each frame"):

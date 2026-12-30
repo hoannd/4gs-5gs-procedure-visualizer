@@ -16,6 +16,7 @@ from itertools import islice
 from pathlib import Path
 from typing import Final
 
+from psim_adapters.wireshark.frame_copies import FrameCopies
 from psim_adapters.wireshark.frame_transports import (
     SCTP,
     TCP,
@@ -23,7 +24,10 @@ from psim_adapters.wireshark.frame_transports import (
     find_transport,
     list_data_chunks,
 )
-from psim_adapters.wireshark.pcapng_reader import read_blocks_and_frames
+from psim_adapters.wireshark.pcapng_reader import (
+    INTERFACE_BLOCK,
+    read_blocks_and_frames,
+)
 
 # Numbers of 4 bytes, enough for a frame number.
 NUMBERS: Final = "I"
@@ -226,6 +230,7 @@ class TraceLanes:
 
     ranges: RangeLane
     connections: ConnectionLane
+    copies: FrameCopies
     frame_count: int
 
 
@@ -236,9 +241,12 @@ def read_lanes(trace: Path, sizes: PartSizes) -> TraceLanes:
         ToolError: The trace is not a complete PCAPNG file.
     """
     ranges, connections = RangeLane(sizes), ConnectionLane(sizes)
+    copies = FrameCopies()
+    interface_count = 0
     frame_count = 0
-    for _, frame in read_blocks_and_frames(trace):
+    for block, frame in read_blocks_and_frames(trace):
         if frame is None:
+            interface_count += block.kind == INTERFACE_BLOCK
             continue
         frame_count += 1
         transport = find_transport(frame.data, frame.link_type)
@@ -246,4 +254,7 @@ def read_lanes(trace: Path, sizes: PartSizes) -> TraceLanes:
             connections.add(frame_count, transport, len(frame.data))
         else:
             ranges.add(frame_count, transport, frame.data)
-    return TraceLanes(ranges, connections, frame_count)
+        # A trace of one capture point has no copies.
+        if transport is not None and interface_count > 1:
+            copies.add(frame_count, transport, frame)
+    return TraceLanes(ranges, connections, copies, frame_count)

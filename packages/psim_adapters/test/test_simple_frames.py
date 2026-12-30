@@ -47,8 +47,22 @@ def test_given_one_pdu_in_each_layer_when_read_then_nested() -> None:
     assert inner.carrier == {"ip.src": ("192.0.2.1",)}
 
 
+def test_given_lengths_when_read_then_bytes_of_each_pdu() -> None:
+    row = PLAIN | {"len(link)": ("30",), "len(inner)": ("20",)}
+
+    pdus = read_simple_frame(row, RULES, REQUEST, NO_LISTS)
+
+    assert pdus is not None
+    assert [pdu.length for pdu in pdus] == [30, 20]
+
+
 def test_given_ciphered_layer_when_read_then_no_field_of_the_guess() -> None:
-    row = PLAIN | {"inner.header": ("2", "0"), "inner.main": ("5", "6")}
+    row = PLAIN | {
+        "inner.header": ("2", "0"),
+        "inner.main": ("5", "6"),
+        "inner.strange": ("",),
+        "len(inner)": ("20", "13"),
+    }
 
     pdus = read_simple_frame(row, RULES, REQUEST, NO_LISTS)
 
@@ -57,6 +71,7 @@ def test_given_ciphered_layer_when_read_then_no_field_of_the_guess() -> None:
         (False, {"link.type": ("1",)}),
         (True, {}),
     ]
+    assert pdus[1].length == 20
 
 
 @pytest.mark.parametrize(
@@ -78,6 +93,8 @@ def test_given_ciphered_layer_when_read_then_no_field_of_the_guess() -> None:
         ),
         pytest.param({"shared.id": ("1",)}, id="field_of_either_pdu"),
         pytest.param({"_ws.malformed": ("",)}, id="malformed"),
+        pytest.param({"inner.strange": ("",)}, id="element_without_name"),
+        pytest.param({"link.id": ("3", "10")}, id="number_without_name"),
         pytest.param(
             {"frame.protocols": ("eth:ip:link:inner:link:inner",)},
             id="repeated_layer",

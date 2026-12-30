@@ -50,6 +50,11 @@ OUTER = {
             "2,0": {"type": "outer.CarryDown", "kind": "indication"},
             "3,0": {"type": "outer.StopRequest", "kind": "request"},
             "3,2": {"type": "outer.StopFailure", "kind": "reject"},
+            "4,0": {
+                "type": "outer.Reset",
+                "kind": "request",
+                "multi_ue": True,
+            },
         },
         "keyless": {"type": "outer.Part", "kind": "indication", "name": "A"},
     },
@@ -194,6 +199,8 @@ def _carry(  # noqa: PLR0913 - one for each part of a PDU
     ends: tuple[str, str] = (RADIO, CORE),
     ciphered: bool = False,
     malformed: bool = False,
+    unknown: bool = False,
+    length: int | None = None,
     **carrier: Any,
 ) -> CarriedPDU:
     frame, sub, parent = place
@@ -213,6 +220,8 @@ def _carry(  # noqa: PLR0913 - one for each part of a PDU
                 name: (value,) if isinstance(value, str) else value
                 for name, value in fields.items()
             },
+            length=length,
+            has_unknown_element=unknown,
         ),
         PDUCarrier(
             ts=frame * 1000,
@@ -460,6 +469,26 @@ def test_given_damaged_and_repeated_frame_when_built_then_flags() -> None:
         MessageFlag.RETRANS,
     }
     assert record.decode_quality is DecodeQuality.PARTIAL
+
+
+def test_given_message_about_many_ues_when_built_then_flags_in_order() -> None:
+    record = _build_one(
+        _carry(
+            "outer",
+            {"outer.code": "4", "outer.half": "0", "outer.list": ("5", "6")},
+            unknown=True,
+            length=12,
+            is_retransmission=True,
+        )
+    )
+
+    assert record.msg_type == "outer.Reset"
+    assert record.flags == (
+        MessageFlag.RETRANS,
+        MessageFlag.MULTI_UE,
+        MessageFlag.UNKNOWN_IE,
+    )
+    assert record.len == 12
 
 
 def test_given_address_without_node_when_built_then_ends_are_unknown() -> None:
@@ -766,11 +795,34 @@ def test_given_other_header_lost_when_built_then_body_decides(
     assert record.flags == (MessageFlag.HPACK_MISSING,)
 
 
+BODY = {**STREAM, "web.frame": "0", "web.end": "0", "web.json": "/a:b"}
+
+
 def test_given_trace_that_ends_early_when_built_then_message_is_there() -> None:
-    record = _build_one(_carry("web", REQUEST))
+    record = _build_one(
+        _carry("web", REQUEST, length=30),
+        _carry("web", BODY, place=(2, 0, None), length=9),
+    )
 
     assert record.msg_type == "web.Nshop_Change"
-    assert record.body_frame is None
+    assert record.flags == (MessageFlag.UNREASSEMBLED,)
+    assert record.len == 39
+
+
+@pytest.mark.parametrize(("last", "length"), [(5, 44), (None, None)])
+def test_given_message_in_parts_when_built_then_length_of_all_parts(
+    last: int | None, length: int | None
+) -> None:
+    end = {**BODY, "web.end": "1"}
+
+    record = _build_one(
+        _carry("web", REQUEST, length=30),
+        _carry("web", BODY, place=(2, 0, None), length=9, unknown=True),
+        _carry("web", end, place=(3, 0, None), length=last),
+    )
+
+    assert record.len == length
+    assert record.flags == (MessageFlag.UNKNOWN_IE,)
 
 
 def test_given_body_without_start_when_built_then_only_nested_message() -> None:

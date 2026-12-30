@@ -1,0 +1,118 @@
+diff --git a/internal/common/tools/tools.go b/internal/common/tools/tools.go
+index e5dbf5d..509c174 100644
+--- a/internal/common/tools/tools.go
++++ b/internal/common/tools/tools.go
+@@ -17,6 +17,7 @@ import (
+ 	ueCtx "my5G-RANTester/internal/control_test_engine/ue/context"
+ 	"net"
+ 	"net/netip"
++	"os"
+ 	"strconv"
+ 	"sync"
+ 	"time"
+@@ -55,6 +56,10 @@ func CreateGnbs(ctx context.Context, count int, cfg config.Config, wg *sync.Wait
+ 		// and check that the incremented IPs, still belong to the interfaces' subnet
+ 		if i < count {
+ 			cfg.GNodeB.PlmnList.GnbId, _ = basePLMN.GNBIDAt(i)
++			// PSIM lab: the other gNBs can be in another tracking area.
++			if tac := os.Getenv("PSIM_OTHER_TAC"); tac != "" {
++				cfg.GNodeB.PlmnList.Tac = tac
++			}
+ 		}
+ 		// Setup retries may have consumed addresses beyond the configured start.
+ 		// Allocate after the settled endpoints, preserving the configured ports.
+@@ -226,6 +231,8 @@ func SimulateSingleUE(simConfig UESimulationConfig, wg *sync.WaitGroup) *UESimul
+ 					endIteration()
+ 				case action == "idle" && status.Ready:
+ 					pending = append(pending, procedures.UeTesterMessage{Type: procedures.Idle})
++				case action == "mobility-update" && status.Ready:
++					pending = append(pending, procedures.UeTesterMessage{Type: procedures.MobilityUpdate})
+ 				case action == "reconnect" && status.State == "idle" && !status.Connected:
+ 					pending = append(pending, procedures.UeTesterMessage{Type: procedures.ServiceRequest})
+ 				case (action == "xn-handover" || action == "ng-handover") && (target == nil || target == source):
+diff --git a/internal/control/control.go b/internal/control/control.go
+index 6475541..ea7cf8e 100644
+--- a/internal/control/control.go
++++ b/internal/control/control.go
+@@ -47,7 +47,7 @@ type Response struct {
+ func (request Request) Validate() error {
+ 	handover := false
+ 	switch request.Action {
+-	case "inspect", "wait", "register", "deregister", "idle", "reconnect":
++	case "inspect", "wait", "register", "deregister", "idle", "reconnect", "mobility-update":
+ 	case "xn-handover", "ng-handover":
+ 		handover = true
+ 	default:
+diff --git a/internal/control_test_engine/procedures/UeTesterMessage.go b/internal/control_test_engine/procedures/UeTesterMessage.go
+index 50238e7..64de70c 100644
+--- a/internal/control_test_engine/procedures/UeTesterMessage.go
++++ b/internal/control_test_engine/procedures/UeTesterMessage.go
+@@ -19,6 +19,7 @@ const (
+ 	Idle              UeTesterMessageType = 6
+ 	ServiceRequest    UeTesterMessageType = 7
+ 	Control           UeTesterMessageType = 8
++	MobilityUpdate    UeTesterMessageType = 9
+ )
+ 
+ type UeTesterMessage struct {
+diff --git a/internal/control_test_engine/ue/nas/message/nas_control/mm_5gs/registration-request.go b/internal/control_test_engine/ue/nas/message/nas_control/mm_5gs/registration-request.go
+index 49264fe..20be188 100644
+--- a/internal/control_test_engine/ue/nas/message/nas_control/mm_5gs/registration-request.go
++++ b/internal/control_test_engine/ue/nas/message/nas_control/mm_5gs/registration-request.go
+@@ -58,6 +58,18 @@ func GetRegistrationRequest(registrationType uint8, requestedNSSAI *ie.NSSAI, up
+ 	return encodePlain(msg)
+ }
+ 
++// GetMobilityUpdateRequest is a change of PSIM for its lab. The UE is connected
++// and its user plane is active, so there is no Uplink Data Status, and no NAS
++// message container.
++func GetMobilityUpdateRequest(ue *context.UEContext) []byte {
++	return encodePlain(&nas.RegReq{
++		RegType5GS: &ie.RegType5GS{Value: ie.RegType_MobilityRegUpdating, FOR_Pending: true},
++		Ngksi:      &ue.UeSecurity.NgKsi, MobileId5GS: ue.Get5gGuti(),
++		UESecCapability: ue.GetUeSecurityCapability(),
++		PDUSessStatus:   &ie.PDUSessStatus{Psi: sessionStatus(ue)},
++	})
++}
++
+ func sessionStatus(ue *context.UEContext) ie.Psi {
+ 	var psi ie.Psi
+ 	for i, session := range ue.PduSession {
+diff --git a/internal/control_test_engine/ue/nas/trigger/trigger.go b/internal/control_test_engine/ue/nas/trigger/trigger.go
+index 5ce37b9..81fcea8 100644
+--- a/internal/control_test_engine/ue/nas/trigger/trigger.go
++++ b/internal/control_test_engine/ue/nas/trigger/trigger.go
+@@ -48,6 +48,20 @@ func InitRegistration(ue *context.UEContext) {
+ 	ue.SetStateMM_DEREGISTERED()
+ }
+ 
++// InitMobilityUpdate is a change of PSIM for its lab. A connected UE that came to
++// a tracking area out of its registration area sends a Registration Request of
++// the type "mobility registration updating" (TS 24.501, 5.5.1.3.2).
++func InitMobilityUpdate(ue *context.UEContext) {
++	log.Info("[UE] Initiating Mobility Registration Update")
++	request, err := nas_control.EncodeNasPduWithSecurity(ue, mm_5gs.GetMobilityUpdateRequest(ue),
++		nas.SecHdrTypeIntegrityProtectedAndCiphered, true, false)
++	if err != nil {
++		log.Errorf("[UE][NAS] Unable to encode the Mobility Registration Update: %s", err)
++		return
++	}
++	sender.SendToGnb(ue, request)
++}
++
+ func InitPduSessionRequest(ue *context.UEContext) {
+ 	log.Info("[UE] Initiating New PDU Session")
+ 
+diff --git a/internal/control_test_engine/ue/ue.go b/internal/control_test_engine/ue/ue.go
+index fea0b6c..1c13861 100644
+--- a/internal/control_test_engine/ue/ue.go
++++ b/internal/control_test_engine/ue/ue.go
+@@ -203,6 +203,8 @@ func ueMgrHandler(msg procedures.UeTesterMessage, ue *context.UEContext) bool {
+ 		loop = false
+ 	case procedures.Kill:
+ 		loop = false
++	case procedures.MobilityUpdate:
++		trigger.InitMobilityUpdate(ue)
+ 	case procedures.Control:
+ 		ue.ReportStatus(msg.Control)
+ 	}

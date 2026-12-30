@@ -59,6 +59,12 @@ class SharkdMessageDetailsAdapter:
             raise NotFoundError(
                 f"the Message Index has no message {', '.join(missing)}"
             )
+        # sharkd dissects a packet of SCTP or TCP only the first time.
+        if copies := sorted(r.key for r in records if r.dup_of is not None):
+            raise NotFoundError(
+                f"{', '.join(copies)} is a copy from another capture point: "
+                "read the message in its field dup_of"
+            )
         trace_id = manifest.inputs.trace_id
         entry = self._entries.retrieve_trace(trace_id)
         reader = SharkdFrameReader(self._setup.build_profile(manifest))

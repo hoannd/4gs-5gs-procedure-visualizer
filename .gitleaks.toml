@@ -1,0 +1,13 @@
+[extend]
+useDefault = true
+
+# The name of a message, such as `s1ap.ResetAcknowledge`, is not a key. All
+# default rules stay, and a key in the same folder is still found.
+[[rules]]
+id = "generic-api-key"
+[[rules.allowlists]]
+description = "Names of messages in the spec catalog"
+condition = "AND"
+regexTarget = "line"
+regexes = ['''^\s*spec_key: [a-z0-9-]+\.[A-Za-z]+$''']
+paths = ['''^content/spec-catalog/generated/[^/]+\.yaml$''']

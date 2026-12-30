@@ -49,6 +49,35 @@ def list_helper_fields(
     )
 
 
+def build_length_field(protocol: PDUProtocol) -> str:
+    """Return an expression for the bytes of each layer of a protocol."""
+    return f"len({protocol.name})"
+
+
+def _read_lengths(
+    row: FieldValues, protocol: PDUProtocol, count: int
+) -> tuple[int | None, ...]:
+    """Return the bytes of each PDU, or None for each when it is not clear.
+
+    A layer without a PDU, such as the start of an HTTP/2 connection, comes
+    before the PDUs.
+    """
+    values = row.get(build_length_field(protocol), ())[-count:]
+    if len(values) != count:
+        return (None,) * count
+    return tuple(int(value) for value in values)
+
+
+def read_length(row: FieldValues, protocol: PDUProtocol) -> int | None:
+    """Return the bytes of the only PDU of a protocol.
+
+    The dissector can find more layers in its content, which are a guess when
+    the content is ciphered. So the first layer is the PDU.
+    """
+    values = row.get(build_length_field(protocol), ())
+    return int(values[0]) if values else None
+
+
 def read_listed_frame(  # noqa: PLR0913 - all that is known of a frame
     row: FieldValues,
     layers: Sequence[str],
@@ -90,6 +119,10 @@ def read_listed_frame(  # noqa: PLR0913 - all that is known of a frame
     ):
         return None
 
+    lengths = _read_lengths(row, outer, len(pdus))
+    for protocol in inner:
+        lengths += (read_length(row, protocol),)
+
     def build(
         sub: int, parent: int | None, name: str, values: FieldValues
     ) -> RawPDU:
@@ -110,6 +143,7 @@ def read_listed_frame(  # noqa: PLR0913 - all that is known of a frame
                 for n in request.by_protocol.get(name, ())
                 if n in values
             },
+            length=lengths[sub],
         )
 
     return (

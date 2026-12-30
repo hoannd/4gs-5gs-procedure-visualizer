@@ -91,6 +91,27 @@ def test_given_index_when_correlated_and_detected_then_one_instance(
     ]
 
 
+def test_given_two_capture_points_when_detected_then_copies_are_skipped(
+    stages: EvidenceStages,
+) -> None:
+    records = build_release()
+    copies = [
+        record.model_copy(
+            update={"frame": record.frame + 10, "dup_of": record.key}
+        )
+        for record in records
+    ]
+    stages.index.store(PLAIN_MANIFEST, [*records, *copies])
+
+    instance = stages.entries.retrieve_instance(
+        stages.find_instance(MANIFEST_ID)
+    )
+
+    assert [item.message_key for item in instance.message_keys] == [
+        record.key for record in records
+    ]
+
+
 @pytest.mark.parametrize(
     ("changes", "outcome"),
     [

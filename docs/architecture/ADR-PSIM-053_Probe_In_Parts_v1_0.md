@@ -3,13 +3,13 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-053 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-30 |
 | Work package | R1-09g (`PSIM-228`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
-| Bản vá của SAD | Chưa làm; văn bản đề xuất ở Mục 6 |
+| Approver | Platform Architect (Hoan), duyệt cả năm điểm ngày 2026-12-30 |
+| Bản vá của SAD | Chưa làm; văn bản ở Mục 6 |
 | Nguồn | SAD-PSIM-001 bản 1.21, mục C.2.5, C.3.2, C.4.6 và G.2.3; TST-PSIM-004 bản 1.1, Mục 9; IMP-PSIM-001 bản 1.7, Bảng 43; ADR-PSIM-037; ADR-PSIM-049 |
 
 ## 1. Bối cảnh
@@ -36,11 +36,11 @@ flowchart TD
 
 Theo Hình 1, phần phân tích không đổi: nó nhận cùng một dãy frame ở cả hai đường. Đường đọc nguyên trace vẫn còn, và nó là mốc để so kết quả.
 
-## 2. Các điểm đề xuất
+## 2. Các điểm đã duyệt
 
-Bảng 1 nêu năm điểm. Cách đọc: cột "Mã đang làm" là cách đề xuất; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu năm điểm. Cách đọc: cột "Mã đang làm" là cách đã được duyệt; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Năm điểm đề xuất**
+**Bảng 1 - Năm điểm đã duyệt**
 
 | Mã | SAD hoặc IMP nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
@@ -77,7 +77,7 @@ Bảng 3 so kết quả giữa hai cách đọc. Cách đọc: cột "Khác nhau
 
 | Phép so | Phạm vi | Khác nhau |
 |---|---|---|
-| Từng frame mà S2 nhận | 21 trace trong `test/golden/`, dải 60 frame | 0 |
+| Từng frame mà S2 nhận | 27 trace trong `test/golden/`, dải 60 frame | 0 |
 | Báo cáo Probe và bản nháp Topology Map, từng byte, với 1, 2 và 4 tiến trình | Năm trace golden, có một trace TLS với key log | 0 |
 | Từng frame, trên chín trace tự tạo | Mảnh SCTP, chunk gửi lại, lỗi ICMP, tunnel IP trong IP và VXLAN | 0 |
 | Báo cáo Probe và bản nháp Topology Map, mã băm, so với mã của `main` | Trace tổng hợp 1 GB, với 1, 2 và 4 tiến trình | 0 |
@@ -111,7 +111,7 @@ Mục này nêu điều người vận hành và người đọc sau cần biế
 
 ## 6. Văn bản cần đổi trong SAD
 
-Mục này dành cho người viết bản vá SAD, đối chiếu với SAD 1.21. Bảng 5 nêu các câu cần đổi. Cách đọc: "Thêm" nghĩa là giữ câu cũ và viết câu mới ngay sau nó. Bản vá chỉ được viết khi ADR này được duyệt.
+Mục này dành cho người viết bản vá SAD, đối chiếu với SAD 1.21. Bảng 5 nêu các câu cần đổi. Cách đọc: "Thêm" nghĩa là giữ câu cũ và viết câu mới ngay sau nó.
 
 **Bảng 5 - Câu cần đổi trong SAD**
 

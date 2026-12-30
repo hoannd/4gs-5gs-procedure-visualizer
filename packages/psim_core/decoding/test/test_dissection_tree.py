@@ -1,3 +1,5 @@
+import pytest
+
 from psim_core.decoding.dissection_tree import (
     CIPHERED_LABEL,
     DissectionNode,
@@ -5,6 +7,7 @@ from psim_core.decoding.dissection_tree import (
     split_frame,
 )
 from psim_core.model.message_detail import NodeKind, NodeQuality
+from psim_core.model.vocabulary import DecodeQuality
 from psim_core.test.dissection_samples import RULES, build_field, build_layer
 
 
@@ -114,3 +117,34 @@ def test_given_remark_after_pdu_when_split_then_pdu_is_malformed() -> None:
     pdus = _split(build_layer("link"), build_layer("link"), remark)
 
     assert [pdu.is_malformed for pdu in pdus] == [False, True]
+
+
+@pytest.mark.parametrize(
+    ("number", "remark", "unknown"),
+    [
+        ("9", "", [False, False]),
+        # The dissector names the numbers from 0 to 9.
+        ("10", "", [True, False]),
+        ("9", "inner.strange", [False, True]),
+    ],
+)
+def test_given_element_without_name_when_split_then_its_pdu_is_partial(
+    number: str, remark: str, unknown: list[bool]
+) -> None:
+    pdus = _split(
+        build_layer(
+            "link",
+            build_field("link.type", "1"),
+            build_field("link.id", number),
+            build_layer(
+                "inner",
+                build_field("inner.main", "5"),
+                build_field("_ws.expert", "", build_field(remark, "")),
+            ),
+        )
+    )
+
+    assert [pdu.has_unknown_element for pdu in pdus] == unknown
+    assert [
+        pdu.decode_quality is DecodeQuality.PARTIAL for pdu in pdus
+    ] == unknown

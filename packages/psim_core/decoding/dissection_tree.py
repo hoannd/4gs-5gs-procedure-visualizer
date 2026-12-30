@@ -50,11 +50,13 @@ class SplitPDU:
     carrier: tuple[DissectionNode, ...]
     # The nodes of the PDU without those of the PDUs inside it.
     own_nodes: tuple[DissectionNode, ...]
+    # Whether an information element has a number but no name.
+    has_unknown_element: bool = False
 
     @property
     def decode_quality(self) -> DecodeQuality:
         """Tell whether the dissector understood each node of the PDU."""
-        is_complete = not any(
+        is_complete = not self.has_unknown_element and not any(
             node.quality in {NodeQuality.MALFORMED, NodeQuality.UNKNOWN}
             for node in self.own_nodes
         )
@@ -106,6 +108,7 @@ def split_frame(
             ),
             carrier=pdu.carrier,
             own_nodes=tuple(pdu.own_nodes),
+            has_unknown_element=_has_unknown_element(pdu),
         )
         for sub, pdu in enumerate(splitter.pdus)
     )
@@ -186,6 +189,13 @@ def _is_ciphered(pdu: _OpenPDU) -> bool:
     # The outer header comes first. A second one is of the plain message.
     header = next(_iterate_values(pdu.own_nodes, ciphered.header_field), None)
     return header in ciphered.values
+
+
+def _has_unknown_element(pdu: _OpenPDU) -> bool:
+    unknown = pdu.protocol.unknown
+    return unknown is not None and unknown.are_in(
+        lambda field: _iterate_values(pdu.own_nodes, field)
+    )
 
 
 def _drop_ciphered_content(

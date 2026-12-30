@@ -26,8 +26,21 @@ def test_given_ciphered_rule_when_listed_then_header_field_too() -> None:
         "inner.main",
         "inner.session",
         "inner.header",
+        "inner.strange",
     )
+    link = RULES.find_protocol("link")
+    assert link is not None
+    assert link.list_fields() == ("link.type", "link.id")
     assert RULES.find_protocol("ip") is None
+
+
+def test_given_unknown_rule_without_content_when_read_then_refused() -> None:
+    protocol = {"name": "a", "message_fields": ["a.type"], "unknown": {}}
+
+    with pytest.raises(InputDataError, match="unknown_elements"):
+        DissectionRules.from_document(
+            {"schema_version": 1, "protocols": [protocol]}
+        )
 
 
 def test_given_files_when_hashed_then_rev_is_start_of_hash() -> None:

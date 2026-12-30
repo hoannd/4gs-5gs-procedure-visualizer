@@ -10,7 +10,7 @@ from psim_adapters.wireshark.part_decoding import DecodingProcesses
 from psim_adapters.wireshark.pcapng_writer import copy_transport
 from psim_adapters.wireshark.probe_frame_reader import ProbeFrameReader
 from psim_adapters.wireshark.probe_parts import read_parts
-from psim_adapters.wireshark.trace_lanes import PartSizes
+from psim_adapters.wireshark.trace_lanes import PartSizes, read_lanes
 from psim_adapters.wireshark.trace_parts import split_trace
 from psim_core.decoding.ports.for_decoding_probe_frames import ProbeFrame
 from psim_core.model.probe_rules import ProbeRules
@@ -58,7 +58,9 @@ class TsharkProbeFramesAdapter:
                 for frame in reader.read(path, directory):
                     yield replace(frame, number=numbers[frame.number - 1])
                 return
-            parts = split_trace(trace, directory, self._sizes)
+            parts = split_trace(
+                trace, directory, read_lanes(trace, self._sizes)
+            )
             frames = read_parts(reader, parts, self._processes)
             if frames is None:
                 frames = reader.read(trace, directory)

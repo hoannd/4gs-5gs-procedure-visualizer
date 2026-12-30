@@ -28,7 +28,7 @@ from psim_adapters.wireshark.part_decoding import (
     RecordSource,
     decode_trace,
 )
-from psim_adapters.wireshark.trace_lanes import PartSizes
+from psim_adapters.wireshark.trace_lanes import PartSizes, read_lanes
 from psim_adapters.wireshark.trace_parts import split_trace
 from psim_adapters.wireshark.tshark_message_records_adapter import (
     build_field_request,
@@ -165,7 +165,7 @@ def test_given_connection_in_udp_tunnel_when_decoded_then_not_in_parts(
     trace = _write_trace(tmp_path, [message, tunnel, tunnel])
     sizes = PartSizes(0, range_frames=1)
     (tmp_path / "parts").mkdir()
-    parts = split_trace(trace, tmp_path / "parts", sizes)
+    parts = split_trace(trace, tmp_path / "parts", read_lanes(trace, sizes))
 
     assert _allow(2, tmp_path).decode(SOURCE, parts) is None
     assert _decode(trace, sizes) == _decode(trace, WHOLE)
@@ -175,7 +175,9 @@ def test_given_part_that_tshark_cannot_read_when_decoded_then_error(
     tmp_path: Path,
 ) -> None:
     trace = _write_trace(tmp_path, [build_ngap_frame([b"a"])] * 3)
-    parts = split_trace(trace, tmp_path, PartSizes(0, range_frames=1))
+    parts = split_trace(
+        trace, tmp_path, read_lanes(trace, PartSizes(0, range_frames=1))
+    )
     parts[1].path.write_bytes(b"damaged")
 
     with pytest.raises(ToolError, match="did not read each frame"):

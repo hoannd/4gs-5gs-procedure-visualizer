@@ -1,0 +1,43 @@
+# Handover sheet (IMP-PSIM-001, section 9.7). Made from the output of
+# lab/run_lab.sh: actions.txt, the SHA-256 file and lab/5g/.
+schema_version: 1
+variant: 5g/9a
+source: lab
+captured_on: "2026-12-30"
+captured_by: Claude, with lab/cloud/run_uml.sh on a cloud machine
+files:
+  - name: lab-5g-9a.pcapng
+    source_sha256: 583887e41e463a468a4a9bb307721efc60e1a2957667cabca1f6c4b42a2313a5
+    point: core network of the lab
+    interface: br-lab5g
+    filter: "sctp or udp port 8805 or tcp port 7777 or udp port 2152"
+    started_before_nf: true
+software:
+  core: Open5GS 2.8.0
+  ran: "UERANSIM 3.4.0 (gNB), with one change of PSIM, see notes"
+  ue: UERANSIM 3.4.0 (UE)
+topology: topology.yaml
+ports: {sbi: 7777, nonstandard: []}
+nas_algorithms: {ciphering: NEA0, integrity: NIA2}
+keys: {nas: none, tls: none}
+timers: {t3512_s: 540}
+# Times are UTC, from the same clock as the time of the packets. "ok" is the
+# moment when the script saw the result in a log, up to some seconds late.
+actions:
+  - {at: "2026-12-30T08:44:18.808Z", do: "Start the capture, then the core network and the gNB"}
+  - {at: "2026-12-30T08:45:07.741Z", do: "ok: the gNB is connected to the AMF"}
+  - {at: "2026-12-30T08:45:07.852Z", do: "Start the UE; it registers and sets up a PDU session (variants 1a and 1b)"}
+  - {at: "2026-12-30T08:45:20.987Z", do: "ok: the UE has an IP address"}
+  - {at: "2026-12-30T08:45:21.061Z", do: "Ping the data network from the UE, 4 packets"}
+  - {at: "2026-12-30T08:45:28.961Z", do: "Command ue-release at the gNB: it asks for the release of the UE context (variant 3a)"}
+  - {at: "2026-12-30T08:45:38.451Z", do: "ok: the UE is idle"}
+  - {at: "2026-12-30T08:45:40.877Z", do: "gNB 1 goes out of range and gNB 2 comes into range; the UE is idle (variant 9a)"}
+  - {at: "2026-12-30T08:45:49.123Z", do: "ok: the UE sent the update"}
+  - {at: "2026-12-30T08:45:51.545Z", do: "Command ue-release at gNB 2: it asks for the release, because the AMF does not start it (end of variant 9a)"}
+  - {at: "2026-12-30T08:46:03.324Z", do: "ok: the UE is idle again"}
+  - {at: "2026-12-30T08:46:06.380Z", do: "Stop the capture"}
+notes:
+  - The file also has the registration and the release before 9a. They give the identity of the UE.
+  - gNB 1 is in tracking area 1 and gNB 2 in tracking area 2. The AMF gives a registration area with one tracking area, thus the idle UE sends the update at gNB 2. Entries in the neighbour table of the UE make a gNB go out of range.
+  - Open5GS has the change of lab/images/open5gs/operator-detach.patch. This variant does not use it.
+  - The gNB of UERANSIM has no inactivity timer. A command starts 3a, and lab/images/ueransim/Dockerfile changes the cause of that command from "unspecified" to "user-inactivity".

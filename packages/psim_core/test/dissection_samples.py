@@ -8,7 +8,11 @@ RULES = DissectionRules.from_document(
     {
         "schema_version": 1,
         "protocols": [
-            {"name": "link", "message_fields": ["link.type"]},
+            {
+                "name": "link",
+                "message_fields": ["link.type"],
+                "unknown": {"numbers": {"field": "link.id", "last": 9}},
+            },
             {
                 "name": "shell",
                 "message_fields": ["shell.type"],
@@ -24,6 +28,7 @@ RULES = DissectionRules.from_document(
                     "values": ["2"],
                     "drop_content": True,
                 },
+                "unknown": {"remarks": ["inner.strange"]},
             },
         ],
     }

@@ -1,5 +1,9 @@
 # Open5GS 2.8.0: EPC and 5GC network functions for the lab.
 # Build context: lab/images
+# One change from the source, thus the tag "-psim1": the file
+# /tmp/psim-deregister makes the AMF or the MME deregister the connected UEs.
+# Open5GS has no such command, and variant 10a needs it. Without the file, the
+# programs work as the original.
 FROM ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09 AS build
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive \
     apt-get install -y --no-install-recommends \
@@ -17,6 +21,9 @@ RUN --mount=type=secret,id=ca sh /usr/local/bin/fetch_source.sh \
  && meson setup build --prefix=/opt/open5gs --buildtype=release \
  && ninja -C build \
  && ninja -C build install
+COPY open5gs/operator-detach.patch /tmp/
+RUN cd /src && git apply /tmp/operator-detach.patch \
+ && ninja -C build && ninja -C build install
 
 FROM ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive \

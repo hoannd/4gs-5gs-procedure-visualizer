@@ -1,0 +1,23 @@
+# Third file for the lab 4G, after compose.two-enb.yaml, for 11a: enb2 connects
+# to a second MME. Open5GS 2.8.0 has no S10 interface, so this lab does not give
+# the trace of 11a. Refer to test/golden/COVERAGE.md, table 4.
+services:
+  mme2:
+    image: psim-lab/open5gs:2.8.0-psim1
+    command: [open5gs-mmed, -c, /etc/lab/two-mme/mme2.yaml]
+    volumes: ["${LAB_CONFIG:-./config}:/etc/lab:ro"]
+    restart: on-failure
+    depends_on:
+      capture: {condition: service_healthy}
+    networks: {core: {ipv4_address: 10.40.0.13}}
+
+  enb2:
+    depends_on: [mme2, mixer]
+
+  ue:
+    command:
+      - srsue
+      - /etc/lab/ue.conf
+      - --rf.device_args=tx_port=tcp://10.40.2.21:2001,rx_port=tcp://10.40.2.24:2003,id=ue,base_srate=1.92e6
+      # The UE detaches after this time, and attaches again after the same time.
+      - --sim.airplane_t_on_ms=${LAB_UE_OFF_AFTER_MS:-30000}
