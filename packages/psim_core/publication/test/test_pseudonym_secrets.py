@@ -12,6 +12,7 @@ from psim_core.model.vocabulary import (
     TraceStatus,
 )
 from psim_core.policy.access_guard import AccessGuard
+from psim_core.policy.reviewer_rule import ReviewerRule
 from psim_core.publication.pseudonym_secrets import open_secret
 from psim_core.publication.usecases.renew_pseudonym_secret_use_case import (
     RenewPseudonymSecretUseCase,
@@ -33,6 +34,7 @@ from psim_core.test.fake_catalog_entries_adapter import (
 from psim_core.test.fake_pseudonym_secrets_adapter import (
     FakePseudonymSecretsAdapter,
 )
+from psim_core.test.fake_reviewer_adapter import FakeReviewerAdapter
 from psim_core.test.fake_time_adapter import FakeTimeAdapter
 
 CORRELATION = build_correlation()
@@ -72,7 +74,11 @@ class _World:
         self.use_case = RenewPseudonymSecretUseCase(
             self.secrets,
             self.entries,
-            AccessGuard(self.events, FakeTimeAdapter(NOW)),
+            AccessGuard(
+                self.events,
+                FakeTimeAdapter(NOW),
+                ReviewerRule(FakeReviewerAdapter()),
+            ),
         )
 
 

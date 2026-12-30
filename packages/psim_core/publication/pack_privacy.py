@@ -1,6 +1,7 @@
 """The privacy filter at S9: what goes into a pack, and its other texts.
 
-S9 has no way around this filter (ADR-PSIM-061).
+S9 has no way around this filter (ADR-PSIM-061). With the profile `raw`, only
+the keys and the contents of a user go (ADR-PSIM-065).
 """
 
 from collections.abc import Mapping, Sequence
@@ -45,14 +46,16 @@ class PackPrivacy:
         packs: Sequence[CatalogedPack],
         instance: ProcedureInstance,
         details: Mapping[MessageKey, MessageDetail],
+        profile: PrivacyProfile,
     ) -> FilteredDetails:
-        """Return the messages with false values, and the scanner.
+        """Return the messages as the profile shows them, and the scanner.
 
         Args:
             trace_id: The trace of the pack.
             packs: All packs of the trace, with each status.
             instance: The instance of the pack. Its UE is the own one.
             details: The messages of the pack with their real values.
+            profile: `raw` keeps the identifiers.
 
         Raises:
             InputDataError: The secret of the trace is lost, or a real value
@@ -60,7 +63,7 @@ class PackPrivacy:
         """
         return filter_details(
             details,
-            PrivacyProfile.PSEUDONYMIZED,
+            profile,
             secret=open_secret(self._secrets, trace_id, packs),
             rules=self._rules,
             identifiers=self._read_identifiers(instance),

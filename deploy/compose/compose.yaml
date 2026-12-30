@@ -62,6 +62,7 @@ services:
       <<: *database
       PSIM_DATA_DIR: /data
       PSIM_UPLOAD_MAX_GB: ${PSIM_UPLOAD_MAX_GB:-50}
+      PSIM_FOUR_EYES: ${PSIM_FOUR_EYES:-off}
       PSIM_OIDC_ISSUER: ${PSIM_OIDC_ISSUER:-}
       PSIM_OIDC_AUDIENCE: ${PSIM_OIDC_AUDIENCE:-}
       PSIM_OIDC_JWKS_URL: ${PSIM_OIDC_JWKS_URL:-}
@@ -99,6 +100,8 @@ services:
       <<: *database
       PSIM_DATA_DIR: /data
       PSIM_IMAGE: ${PSIM_WORKER_IMAGE}
+      # The commands `psim` run in this container.
+      PSIM_FOUR_EYES: ${PSIM_FOUR_EYES:-off}
       PSIM_WORKER_CONCURRENCY: ${PSIM_WORKER_CONCURRENCY:-}
     volumes:
       - ${PSIM_INSTALL_DIR}/data:/data

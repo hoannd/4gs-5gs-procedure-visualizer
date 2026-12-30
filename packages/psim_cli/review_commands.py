@@ -22,7 +22,7 @@ from psim_cli.stage_commands import (
     InstanceArgument,
 )
 from psim_core.model.review import BindingReview
-from psim_core.model.vocabulary import ReviewCheck, Role
+from psim_core.model.vocabulary import PrivacyProfile, ReviewCheck, Role
 from psim_core.publication.usecases.approve_pack_use_case import (
     ApprovalRequest,
 )
@@ -131,6 +131,20 @@ def approve(  # noqa: PLR0913 - one for each option
             "looked at, such as 4g/3a/main/s2. Repeat it for more.",
         ),
     ] = None,
+    privacy_profile: Annotated[
+        PrivacyProfile,
+        typer.Option(
+            help="`raw` keeps the real identifiers. Nobody can publish such "
+            "a pack, and only people with the permission `raw` open it."
+        ),
+    ] = PrivacyProfile.PSEUDONYMIZED,
+    reason: Annotated[
+        str | None,
+        typer.Option(
+            help="Why the pack must be `raw`. It stays in the audit log, so "
+            "it must not name a subscriber."
+        ),
+    ] = None,
     person: PersonOption,
     content_dir: ContentDirectory = DEFAULT_CONTENT_DIRECTORY,
 ) -> None:
@@ -140,8 +154,14 @@ def approve(  # noqa: PLR0913 - one for each option
         content_rev=content_rev,
         checks=frozenset(check or ()),
         confirmed_steps=frozenset(confirm or ()),
+        privacy_profile=privacy_profile,
+        raw_reason=reason,
     )
-    caller = build_caller(person, Role.REVIEWER)
+    caller = build_caller(
+        person,
+        Role.REVIEWER,
+        raw_permission=privacy_profile is PrivacyProfile.RAW,
+    )
     with open_approve_use_case(data_dir, content_dir) as use_case:
         result = use_case.execute(request, caller)
     typer.echo(result.identifier)
@@ -180,7 +200,9 @@ def _collect_facts(sheet: ReviewSheet) -> dict[ReviewCheck, list[str]]:
         ]
         or ["none"],
         ReviewCheck.ANNOTATIONS: ["none: this version has no annotations"],
-        ReviewCheck.PRIVACY_PROFILE: [sheet.privacy_profile],
+        ReviewCheck.PRIVACY_PROFILE: [
+            f"{sheet.privacy_profile}, or raw with --privacy-profile"
+        ],
         ReviewCheck.OUTCOME: [instance.outcome],
     }
 

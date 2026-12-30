@@ -8,6 +8,7 @@ from psim_core.model.errors import (
 )
 from psim_core.model.vocabulary import AuditResult, Role, TraceClass
 from psim_core.policy.access_guard import AccessGuard
+from psim_core.policy.reviewer_rule import ReviewerRule
 from psim_core.test.audit_samples import (
     ENTRY,
     NOW,
@@ -16,6 +17,7 @@ from psim_core.test.audit_samples import (
 )
 from psim_core.test.catalog_samples import TRACE_ID
 from psim_core.test.fake_audit_events_adapter import FakeAuditEventsAdapter
+from psim_core.test.fake_reviewer_adapter import FakeReviewerAdapter
 from psim_core.test.fake_time_adapter import FakeTimeAdapter
 
 LAB = TraceAccess(trace_id=TRACE_ID, trace_class=TraceClass.LAB)
@@ -29,7 +31,9 @@ def events() -> FakeAuditEventsAdapter:
 
 @pytest.fixture
 def guard(events: FakeAuditEventsAdapter) -> AccessGuard:
-    return AccessGuard(events, FakeTimeAdapter(NOW))
+    return AccessGuard(
+        events, FakeTimeAdapter(NOW), ReviewerRule(FakeReviewerAdapter())
+    )
 
 
 def test_given_permission_when_checked_then_role_and_no_event(

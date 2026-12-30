@@ -131,6 +131,24 @@ def test_given_proposal_of_raw_when_asked_then_only_custodian() -> None:
             authorize(_build_identity(role), action, OWN_TRACE)
 
 
+@pytest.mark.parametrize(
+    ("action", "owner"),
+    [
+        (Action.WITHDRAW_PACK, Role.REVIEWER),
+        (Action.SET_DEFAULT_PACK, Role.REVIEWER),
+        (Action.ACTIVATE_CONTENT, Role.ADMIN),
+        (Action.CHANGE_REVIEWER, Role.ADMIN),
+    ],
+)
+def test_given_action_without_trace_when_asked_then_one_role(
+    action: Action, owner: Role
+) -> None:
+    assert authorize(_build_identity(owner), action) is owner
+    for role in set(Role) - {owner}:
+        with pytest.raises(AccessDeniedError):
+            authorize(_build_identity(role), action)
+
+
 def test_given_purge_when_asked_then_listed_custodian_or_admin() -> None:
     action = Action.PURGE_TRACE
     custodian = _build_identity(Role.TRACE_CUSTODIAN)

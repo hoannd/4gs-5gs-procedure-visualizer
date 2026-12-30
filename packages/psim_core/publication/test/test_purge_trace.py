@@ -197,7 +197,7 @@ def test_given_published_pack_when_purged_then_only_pack_and_status_stay(
     # The viewers still read the pack, and a person can still withdraw it.
     assert world.list_published() == {pack_id: "published"}
     assert world.stages.artifacts.exists(get_published_pack_directory(pack_id))
-    assert world.stages.withdraw.execute(pack_id).variant == VARIANT
+    assert world.stages.withdraw_pack(pack_id).variant == VARIANT
     # Then nobody needs its copy, and the same command deletes it.
     world.use_case.execute(TRACE_ID, REASON, ADMIN)
     assert not world.stages.artifacts.exists(get_pack_directory(pack_id))

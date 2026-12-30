@@ -36,9 +36,13 @@ class Action(StrEnum):
     RETURN_REVIEW = "return_review"
     APPROVE_PACK = "approve_pack"
     PUBLISH_PACK = "publish_pack"
+    WITHDRAW_PACK = "withdraw_pack"
+    SET_DEFAULT_PACK = "set_default_pack"
+    ACTIVATE_CONTENT = "activate_content"
     PROPOSE_RAW_PROFILE = "propose_raw_profile"
     CHOOSE_RAW_PROFILE = "choose_raw_profile"
     READ_AUDIT_LOG = "read_audit_log"
+    CHANGE_REVIEWER = "change_reviewer"
 
 
 class TracePerson(Contract):
@@ -121,9 +125,16 @@ _POLICY: Final[Mapping[Action, Mapping[Role, _Rule]]] = {
     Action.RETURN_REVIEW: {Role.REVIEWER: _Rule.VISIBLE},
     Action.APPROVE_PACK: {Role.REVIEWER: _Rule.VISIBLE},
     Action.PUBLISH_PACK: {Role.REVIEWER: _Rule.VISIBLE},
+    # Each viewer sees a published pack, so it is no secret, and its trace can
+    # be gone. A pack with a fault must not wait for the list of the trace.
+    Action.WITHDRAW_PACK: {Role.REVIEWER: _Rule.ALWAYS},
+    Action.SET_DEFAULT_PACK: {Role.REVIEWER: _Rule.ALWAYS},
+    # A step of the installation, without data of a trace.
+    Action.ACTIVATE_CONTENT: {Role.ADMIN: _Rule.ALWAYS},
     Action.PROPOSE_RAW_PROFILE: {Role.TRACE_CUSTODIAN: _Rule.VISIBLE},
     Action.CHOOSE_RAW_PROFILE: {Role.REVIEWER: _Rule.RAW},
     Action.READ_AUDIT_LOG: {Role.ADMIN: _Rule.ALWAYS},
+    Action.CHANGE_REVIEWER: {Role.ADMIN: _Rule.ALWAYS},
 }
 
 

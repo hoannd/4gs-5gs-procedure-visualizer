@@ -39,6 +39,7 @@ from psim_core.model.vocabulary import ActorMethod, ReviewCheck, Role
 from psim_core.pipeline.run_recorder import RunRecorder
 from psim_core.pipeline.stage_result import StageResult
 from psim_core.policy.access_guard import AccessGuard
+from psim_core.policy.reviewer_rule import ReviewerRule
 from psim_core.ports.for_indexing_messages import ForIndexingMessages
 from psim_core.ports.for_retrieving_content import ForRetrievingContent
 from psim_core.ports.for_storing_artifacts import ForStoringArtifacts
@@ -46,8 +47,10 @@ from psim_core.ports.for_storing_audit_events import ForStoringAuditEvents
 from psim_core.ports.for_storing_catalog_entries import (
     ForStoringCatalogEntries,
 )
+from psim_core.ports.for_storing_reviewer import ForStoringReviewer
 from psim_core.ports.for_storing_timelines import ForStoringTimelines
 from psim_core.publication.pack_privacy import PackPrivacy
+from psim_core.publication.pack_withdrawer import PackWithdrawal
 from psim_core.publication.ports.for_storing_pseudonym_secrets import (
     ForStoringPseudonymSecrets,
 )
@@ -92,6 +95,7 @@ from psim_core.test.fake_messages_adapter import FakeMessagesAdapter
 from psim_core.test.fake_pseudonym_secrets_adapter import (
     FakePseudonymSecretsAdapter,
 )
+from psim_core.test.fake_reviewer_adapter import FakeReviewerAdapter
 from psim_core.test.fake_time_adapter import FakeTimeAdapter
 from psim_core.test.fake_timelines_adapter import FakeTimelinesAdapter
 from psim_core.test.message_filter_samples import FILTER_RULES
@@ -163,6 +167,8 @@ class EvidenceStages:
         default_factory=FakePseudonymSecretsAdapter
     )
     privacy: PrivacyRules = FILTER_RULES
+    reviewers: ForStoringReviewer = field(default_factory=FakeReviewerAdapter)
+    has_four_eyes: bool = False
 
     @property
     def _recorder(self) -> RunRecorder:
@@ -215,7 +221,11 @@ class EvidenceStages:
     @property
     def guard(self) -> AccessGuard:
         """Return the policy with the audit log."""
-        return AccessGuard(self.events, self.time)
+        return AccessGuard(
+            self.events,
+            self.time,
+            ReviewerRule(self.reviewers, self.has_four_eyes),
+        )
 
     @property
     def pack_privacy(self) -> PackPrivacy:
@@ -269,17 +279,17 @@ class EvidenceStages:
     @property
     def withdraw(self) -> WithdrawPackUseCase:
         """Return the use case that takes a pack away."""
-        return WithdrawPackUseCase(self.entries, self.artifacts)
+        return WithdrawPackUseCase(self.entries, self.artifacts, self.guard)
 
     @property
     def set_default(self) -> SetDefaultPackUseCase:
         """Return the use case that chooses the first pack."""
-        return SetDefaultPackUseCase(self.artifacts)
+        return SetDefaultPackUseCase(self.artifacts, self.guard)
 
     @property
     def activate(self) -> ActivateContentUseCase:
         """Return the use case that shows a build of the content."""
-        return ActivateContentUseCase(self.content, self.artifacts)
+        return ActivateContentUseCase(self.content, self.artifacts, self.guard)
 
     def find_instance(self, manifest_id: str) -> str:
         """Run S5 and S6, and return the only instance."""
@@ -309,6 +319,10 @@ class EvidenceStages:
             PublicationRequest(pack_id, **changes), REVIEWER
         )
 
+    def withdraw_pack(self, pack_id: str) -> PackWithdrawal:
+        """Take a pack away from the viewers."""
+        return self.withdraw.execute(pack_id, "a wrong message", REVIEWER)
+
 
 def build_person(name: str, *roles: Role) -> Caller:
     """Build a person who works on the server."""
@@ -320,6 +334,7 @@ def build_person(name: str, *roles: Role) -> Caller:
 
 CUSTODIAN: Final = build_person("custodian01", Role.TRACE_CUSTODIAN)
 REVIEWER: Final = build_person("reviewer02", Role.REVIEWER)
+ADMIN: Final = build_person("admin03", Role.ADMIN)
 
 
 def build_approval(instance_id: str, **changes: Any) -> ApprovalRequest:

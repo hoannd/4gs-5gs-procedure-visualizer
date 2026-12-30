@@ -6,7 +6,9 @@ from psim_core.model.access import Action, TraceAccess, authorize
 from psim_core.model.audit import AuditEntry, AuditObject, Caller
 from psim_core.model.errors import AccessDeniedError
 from psim_core.model.jobs import Requester
-from psim_core.model.vocabulary import AuditResult, Role
+from psim_core.model.review import ReviewPerson
+from psim_core.model.vocabulary import AuditObjectKind, AuditResult, Role
+from psim_core.policy.reviewer_rule import DECISIONS, ReviewerRule
 from psim_core.ports.for_reading_time import ForReadingTime
 from psim_core.ports.for_storing_audit_events import ForStoringAuditEvents
 
@@ -15,11 +17,15 @@ class AccessGuard:
     """What a use case needs for its permission and its audit event."""
 
     def __init__(
-        self, events: ForStoringAuditEvents, time: ForReadingTime
+        self,
+        events: ForStoringAuditEvents,
+        time: ForReadingTime,
+        reviewer_rule: ReviewerRule,
     ) -> None:
-        """Take the audit log and the clock."""
+        """Take the audit log, the clock and the rule for the reviewers."""
         self._events = events
         self._time = time
+        self._reviewer_rule = reviewer_rule
 
     def check(
         self,
@@ -34,16 +40,67 @@ class AccessGuard:
 
         Raises:
             HiddenTraceError: The caller may not know that the trace exists.
-            AccessDeniedError: No role of the caller allows the action.
+            AccessDeniedError: No role of the caller allows the action, or
+                another account is the reviewer.
             TemporaryError: The caller is refused, but the log is not there.
         """
         try:
             role = authorize(caller.identity, action, trace)
+            # Each role may read a published pack, also this one.
+            if (
+                role is Role.REVIEWER
+                and action is not Action.VIEW_PUBLISHED_PACK
+            ):
+                self._reviewer_rule.check(
+                    ReviewPerson.from_requester(caller.identity)
+                )
         except AccessDeniedError:
             refused = _build_requester(caller, None)
             self.record(refused, action, target, result=AuditResult.DENIED)
             raise
         return _build_requester(caller, role)
+
+    def claim_reviewer(self, requester: Requester) -> None:
+        """Make a reviewer who decides something the only one.
+
+        `record` does it too. A use case calls it when it changes something
+        before its event.
+
+        Raises:
+            AccessDeniedError: Another account was faster.
+        """
+        person = ReviewPerson.from_requester(requester)
+        if self._reviewer_rule.claim(person, self._time.read()):
+            self.record(
+                requester,
+                "claim_reviewer_role",
+                AuditObject(
+                    kind=AuditObjectKind.ACCOUNT, object_id=requester.subject
+                ),
+            )
+
+    def check_two_people(
+        self,
+        requester: Requester,
+        preparer: ReviewPerson,
+        approver: ReviewPerson,
+        target: AuditObject,
+    ) -> None:
+        """Refuse an approval that PSIM_FOUR_EYES does not allow.
+
+        Raises:
+            SamePersonError: The preparer is the approver. The log has it.
+        """
+        try:
+            self._reviewer_rule.check_two_people(preparer, approver)
+        except AccessDeniedError:
+            self.record(
+                requester,
+                Action.APPROVE_PACK,
+                target,
+                result=AuditResult.DENIED,
+            )
+            raise
 
     def record(  # noqa: PLR0913 - the fields of table G1-6
         self,
@@ -59,7 +116,15 @@ class AccessGuard:
 
         Raises:
             TemporaryError: The log cannot take the event now.
+            AccessDeniedError: It is a decision of a reviewer, and another
+                account became the reviewer a moment ago.
         """
+        if (
+            requester.role is Role.REVIEWER
+            and action in DECISIONS
+            and result is AuditResult.OK
+        ):
+            self.claim_reviewer(requester)
         self._events.store(
             AuditEntry(
                 at=self._time.read(),

@@ -35,6 +35,9 @@ from psim_adapters.postgres.postgres_audit_events_adapter import (
 from psim_adapters.postgres.postgres_catalog_entries_adapter import (
     PostgresCatalogEntriesAdapter,
 )
+from psim_adapters.postgres.postgres_reviewer_adapter import (
+    PostgresReviewerAdapter,
+)
 from psim_adapters.procrastinate_jobs_adapter import (
     ProcrastinateJobsAdapter,
     open_jobs_adapter,
@@ -47,6 +50,7 @@ from psim_core.model.catalog import SavedTopology
 from psim_core.model.decode_manifest import KeyReference
 from psim_core.model.errors import ConflictError, PsimError
 from psim_core.model.jobs import JobId, JobOutcome, JobRequest
+from psim_core.model.review import ReviewPerson
 from psim_core.model.trace_reports import ProbeReference
 from psim_core.model.vocabulary import (
     KeyKind,
@@ -81,6 +85,7 @@ TABLES_LEFT: Final = {
     "evidence_pack",
     "audit_event",
     "content_revision",
+    "reviewer_account",
 }
 
 
@@ -229,6 +234,10 @@ class _World:
                     created_at=CREATED_AT,
                 )
             )
+        # An account of the installation, not data of the trace.
+        PostgresReviewerAdapter(self.engine).store(
+            ReviewPerson(subject="reviewer02"), CREATED_AT
+        )
 
     def _make_raw(
         self, artifacts: FilesystemArtifactsAdapter, pack_id: str

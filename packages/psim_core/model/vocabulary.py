@@ -236,5 +236,7 @@ class AuditObjectKind(StrEnum):
     INSTANCE = "instance"
     BINDING_SET = "binding_set"
     PACK = "pack"
+    CONTENT = "content"
+    ACCOUNT = "account"
     TOKEN = "token"  # noqa: S105 - a name, not a secret
     SYSTEM = "system"

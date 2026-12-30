@@ -60,6 +60,7 @@ from psim_core.model.vocabulary import (
 )
 from psim_core.pipeline.run_recorder import RunRecorder
 from psim_core.policy.access_guard import AccessGuard
+from psim_core.policy.reviewer_rule import ReviewerRule
 from psim_core.test.catalog_entries_contract import (
     INSTANCE,
     INSTANCE_ID,
@@ -93,6 +94,7 @@ from psim_core.test.fake_message_records_adapter import (
 )
 from psim_core.test.fake_messages_adapter import FakeMessagesAdapter
 from psim_core.test.fake_probe_frames_adapter import FakeProbeFramesAdapter
+from psim_core.test.fake_reviewer_adapter import FakeReviewerAdapter
 from psim_core.test.fake_time_adapter import FakeTimeAdapter
 from psim_core.test.fake_timelines_adapter import FakeTimelinesAdapter
 from psim_core.test.fake_traces_adapter import FakeTracesAdapter
@@ -215,7 +217,11 @@ class _World:
             self.jobs,
             self.entries,
             RecordUploaderUseCase(
-                self.entries, AccessGuard(self.events, time), time
+                self.entries,
+                AccessGuard(
+                    self.events, time, ReviewerRule(FakeReviewerAdapter())
+                ),
+                time,
             ),
             StageFactories(
                 open_ingest=lambda: nullcontext(self._ingest),

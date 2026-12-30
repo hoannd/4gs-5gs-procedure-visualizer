@@ -102,7 +102,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-13d Bật bộ lọc riêng tư ở S9 và ở log (`PSIM-126`) | Xong | `test/PSIM-126-update-golden-filtered-packs` | #248 | 2026-12-30 23:59 | 2026-12-31 00:37 | 1 | 0 |
 | R1-13e Lệnh xoá trace (`PSIM-238`) | Xong | `feat/PSIM-238-purge-traces` | #252 | 2026-12-31 01:12 | — | 1 | 0 |
 | R1-14a Trạng thái duyệt của pack (`PSIM-127`) | Xong | `feat/PSIM-127-review-packs` | #249 | 2026-12-31 00:03 | 2026-12-31 05:50 | 1 | 0 |
-| R1-14b Một tài khoản Reviewer, quyền raw, gỡ pack (`PSIM-128`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-14b Một tài khoản Reviewer, quyền raw, gỡ pack (`PSIM-128`) | Đang làm | `feat/PSIM-128-check-pack-roles` | — | — | — | 1 | 0 |
 | R1-15a Bổ sung kho spec (`PSIM-129`) | Xong | `docs/PSIM-129-extend-spec-sources` | #178 | 2026-12-29 16:05 | 2026-12-29 19:18 | 1 | 0 |
 | R1-15b Bộ sinh spec cho ASN.1 (`PSIM-130`) | Xong | `feat/PSIM-130-generate-asn1-spec` | #195 | 2026-12-29 19:35 | 2026-12-30 01:16 | 1 | 0 |
 | R1-15c Bộ sinh spec cho OpenAPI (`PSIM-131`) | Xong | `feat/PSIM-131-generate-openapi-spec` | #198 | 2026-12-29 19:47 | 2026-12-30 07:28 | 1 | 0 |

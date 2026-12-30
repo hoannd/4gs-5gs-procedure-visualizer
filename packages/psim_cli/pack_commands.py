@@ -7,12 +7,14 @@ import typer
 from psim_adapters.filesystem.filesystem_artifacts_adapter import (
     FilesystemArtifactsAdapter,
 )
-from psim_adapters.pipeline_factory import open_withdraw_use_case
-from psim_cli.content_options import DEFAULT_DATA_DIRECTORY, DataDirectory
-from psim_core.publication.publication_pointers import PublicationPointers
-from psim_core.publication.usecases.set_default_pack_use_case import (
-    SetDefaultPackUseCase,
+from psim_adapters.pipeline_factory import (
+    open_set_default_use_case,
+    open_withdraw_use_case,
 )
+from psim_cli.caller_options import PersonOption, build_caller
+from psim_cli.content_options import DEFAULT_DATA_DIRECTORY, DataDirectory
+from psim_core.model.vocabulary import Role
+from psim_core.publication.publication_pointers import PublicationPointers
 
 app = typer.Typer(
     help="List, choose and withdraw the published packs.",
@@ -52,12 +54,15 @@ def list_packs(data_dir: DataDirectory = DEFAULT_DATA_DIRECTORY) -> None:
 
 @app.command()
 def set_default(
-    pack_id: PackArgument, data_dir: DataDirectory = DEFAULT_DATA_DIRECTORY
+    *,
+    pack_id: PackArgument,
+    data_dir: DataDirectory = DEFAULT_DATA_DIRECTORY,
+    person: PersonOption,
 ) -> None:
     """Show this pack first when a viewer opens its variant."""
-    result = SetDefaultPackUseCase(
-        FilesystemArtifactsAdapter(data_dir)
-    ).execute(pack_id)
+    caller = build_caller(person, Role.REVIEWER)
+    with open_set_default_use_case(data_dir) as use_case:
+        result = use_case.execute(pack_id, caller)
     typer.echo(result.identifier)
     if result.was_cached:
         typer.echo("the pack is the default already, nothing to do", err=True)
@@ -65,14 +70,25 @@ def set_default(
 
 @app.command()
 def withdraw(
-    pack_id: PackArgument, data_dir: DataDirectory = DEFAULT_DATA_DIRECTORY
+    *,
+    pack_id: PackArgument,
+    data_dir: DataDirectory = DEFAULT_DATA_DIRECTORY,
+    reason: Annotated[
+        str,
+        typer.Option(
+            help="Why the pack must go. It stays in the audit log, so it "
+            "must not name a subscriber."
+        ),
+    ],
+    person: PersonOption,
 ) -> None:
     """Take a pack away from the viewers. The Evidence Store keeps its copy.
 
     To publish the same bindings again, send them to a new review.
     """
+    caller = build_caller(person, Role.REVIEWER)
     with open_withdraw_use_case(data_dir) as use_case:
-        result = use_case.execute(pack_id)
+        result = use_case.execute(pack_id, reason, caller)
     typer.echo(result.pack_id)
     if result.was_cached:
         typer.echo("the pack is withdrawn already, nothing to do", err=True)
