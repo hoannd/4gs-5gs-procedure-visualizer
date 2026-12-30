@@ -596,6 +596,19 @@
   legacy: false
   reserved_on: 2026-12-30
   issued_on: 2026-12-30
+- id: ADR-PSIM-054
+  type: ADR
+  project: PSIM
+  title: Giá trị giả của định danh thuê bao, và bí mật của từng trace
+  document_class: Design
+  id_state: Issued
+  document_status: Proposed
+  current_version: "0.1"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-054_Subscriber_Pseudonyms_v0_1.md
+  legacy: false
+  reserved_on: 2026-12-30
+  issued_on: 2026-12-30
 - id: ADR-PSIM-045
   type: ADR
   project: PSIM

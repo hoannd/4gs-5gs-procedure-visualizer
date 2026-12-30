@@ -96,7 +96,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-12b Cổng bind thử của nội dung, đo Bind (`PSIM-120`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-12c Xuất bản nhiều pack (`PSIM-121`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-12d Gói mang đi (`PSIM-122`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-13a Danh mục định danh và ánh xạ xác định (`PSIM-123`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-13a Danh mục định danh và ánh xạ xác định (`PSIM-123`) | Đang làm | `feat/PSIM-123-map-subscriber-identifiers` | — | — | — | 1 | 0 |
 | R1-13b Lớp một: thay giá trị ở nhãn và ở byte (`PSIM-124`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-13c Lớp hai: quét mọi cách mã hoá, dịch thời gian (`PSIM-125`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-13d Bật bộ lọc riêng tư ở S9 và ở log (`PSIM-126`) | Chưa bắt đầu | — | — | — | — | — | — |
