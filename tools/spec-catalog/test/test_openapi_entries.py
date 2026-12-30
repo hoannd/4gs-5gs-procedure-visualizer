@@ -1,5 +1,6 @@
 import hashlib
 import json
+import zipfile
 from pathlib import Path
 from typing import Any
 
@@ -8,13 +9,19 @@ import pytest
 import openapi_entries
 from generation import Generation
 from openapi_files import OpenAPIFiles, normalize_path
-from psim_core.model.errors import InputDataError, NotFoundError
+from psim_core.model.errors import (
+    ConflictError,
+    InputDataError,
+    NotFoundError,
+)
 from psim_core.model.protocol_adapter import ProtocolAdapter
 from psim_core.model.spec_entry import SpecIE
 from psim_core.model.spec_generation import DifferenceKind, OpenAPICatalog
 from psim_core.model.spec_sources import SpecSources
 from spec_store import SpecStore
 
+API_FILE = "openapi/TS99001_Sample.yaml"
+COMMON_FILE = "openapi/Common.yaml"
 PROSE = "This text belongs to the source file."
 
 API = """
@@ -150,24 +157,53 @@ UPDATE = {
     "path": "/sample/v1/items/{id}",
     "operation": "Sample_Update",
 }
+NOTIFY = {
+    "operation": "Sample_Notify",
+    "method": "POST",
+    "after": ["Sample_Update"],
+    "uri": "/notifyUri",
+    "callbacks": ["Sample_onChange"],
+}
+NO_CALLBACK = {"unnamed_callbacks": {"onChange": "not used"}}
+WORD = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+# The document of the stage 2 names, and that of one service.
+DOCUMENTS = {
+    "names": ("The service Sample_Update has Sample_Notify.", ""),
+    "titles": ("Sample_Hidden", "5.1\tRemoval"),
+}
+
+
+def _write_document(path: Path, text: str, title: str) -> None:
+    heading = title.replace("\t", "</w:t><w:tab/><w:t>")
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr(
+            "word/document.xml",
+            f'<w:document xmlns:w="{WORD}"><w:body><w:p><w:pPr>'
+            f'<w:pStyle w:val="Heading2"/></w:pPr><w:r><w:t>{heading}</w:t>'
+            f"</w:r></w:p><w:p><w:r><w:t>{text}</w:t></w:r></w:p>"
+            "</w:body></w:document>",
+        )
 
 
 @pytest.fixture
 def store(tmp_path: Path) -> SpecStore:
     (tmp_path / "openapi").mkdir()
-    sources = []
-    for name, text in (("Api", API), ("Common", COMMON)):
-        path = tmp_path / f"openapi/{name}.yaml"
-        path.write_text(text, encoding="utf-8")
-        sources.append(
-            {
-                "doc": "TS 99.001",
-                "version": "19.1.0",
-                "file": f"openapi/{name}.yaml",
-                "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-                "fetched_on": "2026-12-29",
-            }
-        )
+    for file, text in ((API_FILE, API), (COMMON_FILE, COMMON)):
+        (tmp_path / file).write_text(text, encoding="utf-8")
+    for name, (text, title) in DOCUMENTS.items():
+        _write_document(tmp_path / f"{name}.docx", text, title)
+    sources = [
+        {
+            "doc": "TS 99.001",
+            "version": "19.1.0",
+            "file": file,
+            "sha256": hashlib.sha256(
+                (tmp_path / file).read_bytes()
+            ).hexdigest(),
+            "fetched_on": "2026-12-29",
+        }
+        for file in (API_FILE, COMMON_FILE, "names.docx", "titles.docx")
+    ]
     return SpecStore(
         SpecSources.from_document(
             {"schema_version": 1, "baseline_release": 19, "sources": sources}
@@ -187,12 +223,19 @@ def _generate(
             "schema_version": 1,
             "adapter": "sample",
             "services": [
-                {"file": "openapi/Api.yaml", "producer": "SRV"} | service
+                {
+                    "file": API_FILE,
+                    "producer": "SRV",
+                    "unnamed": [{"reason": "not used"}],
+                }
+                | ({} if notifications else NO_CALLBACK)
+                | service
             ],
             "parts": {"application/sample": "inner.Message"},
-            "notifications": notifications,
+            "names": "names.docx",
+            "titles": {"Sample": "titles.docx"},
             "problem": {
-                "file": "openapi/Common.yaml",
+                "file": COMMON_FILE,
                 "type": "ProblemDetails",
             },
         }
@@ -205,7 +248,21 @@ def _generate(
             "message": {
                 "key": ["sample.method", "sample.path", "sample.status"],
                 "operations": operations,
-            },
+            }
+            | (
+                {
+                    "notifications": {
+                        "header": "x-callback",
+                        "name_field": "sample.name",
+                        "value_field": "sample.value",
+                        "authority_field": "sample.authority",
+                        "body_field": "sample.json",
+                        "types": notifications,
+                    }
+                }
+                if notifications
+                else {}
+            ),
             "ids": {},
         }
     )
@@ -232,7 +289,7 @@ def test_given_operation_when_generated_then_two_entries_and_problem(
         ("sample.ProblemDetails", None),
     ]
     source = result.entries[0].source
-    assert (source.kind, source.file) == ("openapi", "openapi/Api.yaml")
+    assert (source.kind, source.file) == ("openapi", API_FILE)
 
 
 def test_given_schema_when_generated_then_names_types_and_presence(
@@ -328,10 +385,7 @@ def test_given_two_paths_with_one_name_when_generated_then_branches(
 def test_given_notification_when_generated_then_from_callback(
     store: SpecStore,
 ) -> None:
-    notify = {"operation": "Sample_Notify", "callback": "onChange"}
-    notify |= {"method": "PUT", "path": "/sample/v2/items/{itemId}"}
-
-    result = _generate(store, UPDATE, notifications=(notify,))
+    result = _generate(store, UPDATE, notifications=(NOTIFY,))
 
     entry = next(
         item
@@ -343,32 +397,100 @@ def test_given_notification_when_generated_then_from_callback(
 
 
 def test_given_table_when_generated_then_differences(store: SpecStore) -> None:
-    notify = {"operation": "Sample_Notify", "callback": "onChange"}
-    notify |= {"method": "PUT", "path": "/sample/v2/items/{itemId}"}
     line = {"method": "POST", "path": "/own", "operation": "Sample_Notify"}
 
-    without = _generate(store, UPDATE, notifications=(notify,))
-    with_line = _generate(store, UPDATE, line, notifications=(notify,))
+    result = _generate(store, UPDATE, line)
 
-    version, added = without.differences
+    version, own = result.differences
     assert (version.kind, version.spec, version.reference) == (
         DifferenceKind.CODE,
         "/sample/v2",
         "/sample/v1",
     )
-    assert added.kind is DifferenceKind.ADDED
-    assert [(item.ie, item.kind) for item in with_line.differences[1:]] == [
-        ("POST /own", DifferenceKind.REMOVED)
-    ]
+    assert (own.ie, own.kind) == ("POST /own", DifferenceKind.REMOVED)
 
 
-def test_given_unknown_path_when_generated_then_error(
+THING = {
+    "method": "GET",
+    "path": "/sample/v2/things/{id}",
+    "operation": "Sample_Update",
+}
+PUT, DELETE = "PUT /items/{itemId}", "DELETE /items/{itemId}"
+
+
+@pytest.mark.parametrize(
+    ("operations", "changes", "message"),
+    [
+        pytest.param(
+            [UPDATE, THING],
+            {"unnamed": []},
+            f"{API_FILE}: no name for {DELETE}",
+            id="path_without_a_name",
+        ),
+        pytest.param(
+            [UPDATE, THING],
+            {"unnamed": [{"reason": "not used", "operations": [DELETE, PUT]}]},
+            f"{API_FILE}: {PUT} has a name, or is not in the file",
+            id="reason_for_a_path_with_a_name",
+        ),
+        pytest.param(
+            [
+                UPDATE | {"path": "/sample/v2/{any}/{id}"},
+                UPDATE,
+            ],
+            {},
+            f"{API_FILE}: {PUT} fits the line of PUT /sample/v2/{{any}}/{{id}}",
+            id="line_that_never_applies",
+        ),
+        pytest.param(
+            [UPDATE],
+            {"unnamed_callbacks": {}},
+            f"{API_FILE}: no name for the callback onChange",
+            id="callback_without_a_name",
+        ),
+        pytest.param(
+            [UPDATE],
+            {
+                "notifications": (NOTIFY,),
+                "unnamed_callbacks": {"onChange": "not used"},
+            },
+            f"{API_FILE}: the callback onChange has a name, or is unknown",
+            id="reason_for_a_callback_with_a_name",
+        ),
+        pytest.param(
+            [UPDATE],
+            {"notifications": (NOTIFY | {"callbacks": ["Sample_other"]},)},
+            "Sample_Notify needs the callback Sample_onChange",
+            id="other_value_of_the_header",
+        ),
+        pytest.param(
+            [UPDATE, THING | {"operation": "Sample_Hidden"}],
+            {},
+            "no 3GPP document has the name Sample_Hidden",
+            id="name_that_no_document_has",
+        ),
+    ],
+)
+def test_given_wrong_table_when_generated_then_error(
+    store: SpecStore,
+    operations: list[dict[str, Any]],
+    changes: dict[str, Any],
+    message: str,
+) -> None:
+    with pytest.raises(ConflictError) as error:
+        _generate(store, *operations, **changes)
+
+    assert str(error.value) == message
+
+
+def test_given_title_of_a_service_when_generated_then_name_is_known(
     store: SpecStore,
 ) -> None:
-    line = UPDATE | {"path": "/sample/v2/other"}
+    result = _generate(store, UPDATE, THING | {"operation": "Sample_Removal"})
 
-    with pytest.raises(NotFoundError, match="/sample/v2/other"):
-        _generate(store, line)
+    assert "sample.Sample_Removal" in {
+        entry.spec_key for entry in result.entries
+    }
 
 
 def test_given_descriptions_when_generated_then_not_in_entries(
@@ -383,7 +505,7 @@ def test_given_descriptions_when_generated_then_not_in_entries(
 def test_given_file_when_listed_then_each_method_of_each_path(
     store: SpecStore,
 ) -> None:
-    operations = OpenAPIFiles(store).list_operations("openapi/Api.yaml")
+    operations = OpenAPIFiles(store).list_operations(API_FILE)
 
     assert [(item.method, item.path) for item in operations] == [
         ("PUT", "/sample/v2/items/{itemId}"),
@@ -399,7 +521,7 @@ def test_given_bad_reference_when_resolved_then_error(
     store: SpecStore, name: str, error: type[Exception]
 ) -> None:
     files = OpenAPIFiles(store)
-    document = files.read("openapi/Common.yaml")
+    document = files.read(COMMON_FILE)
     node = document.get_child("components")
     reference = {"$ref": f"#/components/schemas/{name}"}
 

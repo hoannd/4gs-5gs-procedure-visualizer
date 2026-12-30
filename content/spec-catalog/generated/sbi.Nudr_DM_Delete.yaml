@@ -1,0 +1,26 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: sbi.Nudr_DM_Delete
+protocol: sbi
+name: Nudr_DM_Delete Request
+release: Rel-19
+direction: NF Service Consumer to UDR
+source: {doc: TS 29.504, version: 19.8.0, clause: null, kind: openapi, file: openapi/TS29504_Nudr_DR.yaml}
+ies:
+  - id: DELETE /subscription-data/{ueId}/authentication-data/authentication-status
+    name: DELETE /subscription-data/{ueId}/authentication-data/authentication-status
+    presence: C
+    condition: one form, by path
+    attrs: {branch: path}
+    children:
+      - {id: ueId, name: ueId, presence: M, type: Supi, attrs: {json_type: string, in: path}}
+  - id: DELETE /subscription-data/{ueId}/context-data/smf-registrations/{pduSessionId}
+    name: DELETE /subscription-data/{ueId}/context-data/smf-registrations/{pduSessionId}
+    presence: C
+    condition: one form, by path
+    attrs: {branch: path}
+    children:
+      - {id: ueId, name: ueId, presence: M, type: VarUeId, attrs: {json_type: string, in: path}}
+      - {id: pduSessionId, name: pduSessionId, presence: M, type: PduSessionId, attrs: {json_type: integer, in: path}}
+generated: {tool_rev: openapi-1, at: '2026-12-29T00:00:00Z', reviewed: false}

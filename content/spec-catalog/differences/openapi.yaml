@@ -17,13 +17,11 @@ explained:
       - {spec_key: sbi.Nudr_DM_Query, ie: "GET /nudr-dr/v1/subscription-data/{supi}/{plmn_id}/provisioned-data/sm-data", kind: code, spec: /nudr-dr/v2, reference: /nudr-dr/v1}
       - {spec_key: sbi.Nudr_DM_Query, ie: "GET /nudr-dr/v1/policy-data/ues/{supi}/am-data", kind: code, spec: /nudr-dr/v2, reference: /nudr-dr/v1}
       - {spec_key: sbi.Nudr_DM_Query, ie: "GET /nudr-dr/v1/policy-data/ues/{supi}/sm-data", kind: code, spec: /nudr-dr/v2, reference: /nudr-dr/v1}
+      - {spec_key: sbi.Nudr_DM_Delete, ie: "DELETE /nudr-dr/v1/subscription-data/{supi}/authentication-data/authentication-status", kind: code, spec: /nudr-dr/v2, reference: /nudr-dr/v1}
+      - {spec_key: sbi.Nudr_DM_Update, ie: "PATCH /nudr-dr/v1/subscription-data/{supi}/context-data/amf-3gpp-access", kind: code, spec: /nudr-dr/v2, reference: /nudr-dr/v1}
+      - {spec_key: sbi.Nudr_DM_Delete, ie: "DELETE /nudr-dr/v1/subscription-data/{supi}/context-data/smf-registrations/{pdu_session_id}", kind: code, spec: /nudr-dr/v2, reference: /nudr-dr/v1}
   - reason: >-
-      The receiver of a notification selects its path. This one is the choice
-      of Open5GS, so the entry comes from the callback in the OpenAPI file.
+      The path of the spec ends with the identifier of the event. Open5GS
+      leaves it out when it removes an authentication result.
     differences:
-      - {spec_key: sbi.Nnrf_NFManagement_NFStatusNotify, ie: "POST /nnrf-nfm/v1/nf-status-notify", kind: removed}
-  - reason: >-
-      The adapter does not know this notification before it learns the address
-      from an earlier request (work package R1-08c).
-    differences:
-      - {spec_key: sbi.Nudm_UECM_DeregistrationNotification, ie: "", kind: added}
+      - {spec_key: sbi.Nudm_UEAuthentication_ResultConfirmation, ie: "PUT /nudm-ueau/v1/{supi}/auth-events", kind: removed}

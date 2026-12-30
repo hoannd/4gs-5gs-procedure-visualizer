@@ -16,9 +16,23 @@ from psim_core.decoding.message_values import (
     join_first_values,
     normalize_value,
 )
+from psim_core.decoding.notifications import (
+    AUTHORITY,
+    CALLBACK,
+    METHOD,
+    PATH,
+    RESPONSE_SUFFIX,
+    UNKNOWN_SUFFIX,
+    NotificationRules,
+    build_operation_names,
+)
 from psim_core.decoding.raw_pdu import FieldValues, RawPDU
 from psim_core.decoding.service_operations import ServiceOperationTable
-from psim_core.model.message_record import MessageFlag, MessageRecord
+from psim_core.model.message_record import (
+    MessageFlag,
+    MessageIdentifier,
+    MessageRecord,
+)
 from psim_core.model.protocol_adapter import (
     AdapterTransport,
     MessageMapping,
@@ -32,14 +46,11 @@ from psim_core.model.vocabulary import (
     MessageKind,
 )
 
-_RESPONSE_SUFFIX: Final = ".response"
 _UNKNOWN_NAME: Final = "Unknown message"
 # A place between two words, such as in `UEContextRelease`.
 _WORD_BREAK: Final = re.compile(
     r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])"
 )
-_METHOD: Final = "method"
-_PATH: Final = "path"
 _VERSION: Final = "api_version"
 
 
@@ -59,6 +70,8 @@ class _Identity:
     code: str | None
     parameters: Mapping[str, str] = field(default_factory=dict)
     attributes: Mapping[str, str] = field(default_factory=dict)
+    # The address of a notification.
+    addresses: tuple[MessageIdentifier, ...] = ()
     # Without its method, its path or its request, a message has no operation.
     is_complete: bool = True
     # The reason is a header that the trace does not give.
@@ -96,6 +109,8 @@ class _Context:
     ends: MessageEnds
     # None when the message does not forward messages of a UE.
     is_uplink: bool | None
+    # The message in parts around the PDU, which can say what the PDU is.
+    message: _OpenMessage | None = None
 
 
 class MessageRecordBuilder:
@@ -111,6 +126,18 @@ class MessageRecordBuilder:
             name: ServiceOperationTable(adapter.message.operations)
             for name, adapter in self._adapters.items()
             if adapter.message.operations is not None
+        }
+        self._notifications = {
+            name: NotificationRules(adapter.message.notifications)
+            for name, adapter in self._adapters.items()
+            if adapter.message.notifications is not None
+        }
+        # The names of nested PDUs, by the protocol around and that inside.
+        self._elements = {
+            (name, nested.adapter): nested.elements
+            for name, adapter in self._adapters.items()
+            for nested in adapter.nested
+            if nested.elements is not None
         }
         # The PDUs of the current frame, by their sub index.
         self._contexts: dict[int, _Context] = {}
@@ -151,6 +178,8 @@ class MessageRecordBuilder:
         fields = {**pdu.carrier, **pdu.fields}
         identity = _identify(pdu, fields, adapter)
         parent, ends, is_uplink = self._find_place(item)
+        if not identity.is_complete:
+            identity = self._name_element(identity, adapter, parent)
         if parent is None or is_uplink is None:
             is_uplink = _find_direction(adapter, identity.code)
         self._contexts[pdu.sub] = _Context(
@@ -172,6 +201,39 @@ class MessageRecordBuilder:
             attributes=attributes,
             quality=pdu.decode_quality,
             is_malformed=pdu.is_malformed,
+        )
+
+    def _name_element(
+        self,
+        identity: _Identity,
+        adapter: ProtocolAdapter,
+        parent: _Context | None,
+    ) -> _Identity:
+        """Let the message around a PDU say which element the PDU is."""
+        if parent is None or parent.message is None:
+            return identity
+        outer = parent.message
+        elements = self._elements.get(
+            (outer.start.pdu.protocol, adapter.adapter)
+        )
+        if elements is None:
+            return identity
+        codes = {
+            match[1]
+            for value in outer.fields.get(elements.field, ())
+            if (match := re.search(elements.pattern, value))
+        }
+        # With several elements in one body, nobody knows which one this is.
+        if len(codes) != 1:
+            return identity
+        (code,) = codes
+        name = elements.names.get(code)
+        return replace(
+            identity,
+            code=code,
+            message=identity.message.model_copy(
+                update={} if name is None else {"name": name}
+            ),
         )
 
     def _build_unknown(self, item: CarriedPDU) -> MessageRecord:
@@ -293,12 +355,18 @@ class MessageRecordBuilder:
                 _identify_keyless(adapter),
                 attributes={
                     name: value
-                    for name, value in ((_METHOD, method), (_PATH, path))
+                    for name, value in ((METHOD, method), (PATH, path))
                     if value is not None
                 },
             )
         else:
-            identity = _identify_request(adapter, table, method, path)
+            identity = _identify_request(
+                adapter,
+                table,
+                self._notifications.get(item.pdu.protocol),
+                fields,
+                (method, path),
+            )
         self._requests[place] = _Request(identity, sender)
         return identity
 
@@ -306,6 +374,18 @@ class MessageRecordBuilder:
         self, message: _OpenMessage, adapter: ProtocolAdapter
     ) -> MessageRecord:
         identity = message.identity
+        rules = self._notifications.get(message.start.pdu.protocol)
+        if rules is not None and identity.message.kind is MessageKind.REQUEST:
+            identity = replace(
+                identity,
+                addresses=(
+                    *identity.addresses,
+                    *rules.list_given_addresses(
+                        identity.message.type.partition(".")[2],
+                        message.fields,
+                    ),
+                ),
+            )
         return _build_record(
             message.start,
             adapter,
@@ -368,7 +448,7 @@ def _build_part_context(
     if message is None:
         return _Context(None, ends, None)
     start = message.start.pdu
-    return _Context((start.frame, start.sub), message.ends, None)
+    return _Context((start.frame, start.sub), message.ends, None, message)
 
 
 def _identify(
@@ -416,26 +496,55 @@ def _identify_keyless(adapter: ProtocolAdapter) -> _Identity:
 def _identify_request(
     adapter: ProtocolAdapter,
     table: ServiceOperationTable,
-    method: str,
-    path: str,
+    notifications: NotificationRules | None,
+    fields: FieldValues,
+    target: tuple[str, str],
 ) -> _Identity:
+    method, path = target
+    attributes = {METHOD: method, PATH: path}
+    if notifications is not None:
+        authority = notifications.read_authority(fields)
+        callback = notifications.read_header(fields)
+        rule = notifications.find_by_header(callback)
+        # The path of a notification can look like one of the table.
+        if rule is not None:
+            return _Identity(
+                _build_request(adapter, rule.operation),
+                method,
+                addresses=notifications.list_used_addresses(
+                    rule, authority, path
+                ),
+            )
+        attributes |= {
+            name: value
+            for name, value in ((AUTHORITY, authority), (CALLBACK, callback))
+            if value is not None
+        }
     match = table.find(method, path)
     if match is None:
         return _Identity(
             _build_unknown_message(adapter.adapter, MessageKind.REQUEST),
             method,
-            attributes={_METHOD: method, _PATH: path},
+            attributes=attributes,
+            # The lost header can be the one that names a notification.
+            is_complete=notifications is None
+            or not _has_lost_header(adapter, fields),
         )
     operation = match.operation
     return _Identity(
-        TypedMessage(
-            type=f"{adapter.adapter}.{operation.operation}",
-            kind=MessageKind.REQUEST,
-            name=f"{operation.operation} Request",
-        ),
+        _build_request(adapter, operation.operation),
         f"{method} {operation.path}",
         {kind: match.parameters[kind] for kind in operation.ids},
         {_VERSION: match.api_version} if match.api_version else {},
+    )
+
+
+def _build_request(adapter: ProtocolAdapter, operation: str) -> TypedMessage:
+    names = build_operation_names(adapter.adapter, operation)
+    return TypedMessage(
+        type=names["msg_type"],
+        kind=MessageKind.REQUEST,
+        name=names["msg_name"],
     )
 
 
@@ -458,7 +567,7 @@ def _identify_response(
     name = request.message.type.partition(".")[2]
     return _Identity(
         TypedMessage(
-            type=f"{request.message.type}{_RESPONSE_SUFFIX}",
+            type=f"{request.message.type}{RESPONSE_SUFFIX}",
             kind=kind,
             name=f"{name} Response",
         ),
@@ -478,7 +587,7 @@ def _build_unknown_message(
     protocol: str, kind: MessageKind = MessageKind.INDICATION
 ) -> TypedMessage:
     return TypedMessage(
-        type=f"{protocol}.unknown", kind=kind, name=_UNKNOWN_NAME
+        type=f"{protocol}{UNKNOWN_SUFFIX}", kind=kind, name=_UNKNOWN_NAME
     )
 
 
@@ -543,7 +652,14 @@ def _build_record(  # noqa: PLR0913 - the parts of one record
         msg_name=identity.message.name or build_name(identity.message.type),
         msg_code=identity.code,
         kind=identity.message.kind,
-        ids=values.list_identifiers(identity.parameters),
+        ids=tuple(
+            dict.fromkeys(
+                (
+                    *values.list_identifiers(identity.parameters),
+                    *identity.addresses,
+                )
+            )
+        ),
         txn=values.read_transaction(),
         cause=cause,
         cause_class=cause_class,

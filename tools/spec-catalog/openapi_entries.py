@@ -4,15 +4,21 @@ The entry has names, types and presence only. This module does not read a
 description, a summary or an example of the file.
 """
 
+import json
 from collections import defaultdict
-from collections.abc import Iterable, Mapping, Set
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import Any, Final, Literal
 
 from generation import Generation
 from openapi_files import Node, OpenAPIFiles, Operation, normalize_path
-from psim_core.model.errors import NotFoundError
-from psim_core.model.protocol_adapter import ProtocolAdapter, ServiceOperation
+from operation_table import find_rule, list_table_errors
+from psim_core.model.errors import ConflictError
+from psim_core.model.protocol_adapter import (
+    NotificationRule,
+    ProtocolAdapter,
+    ServiceOperation,
+)
 from psim_core.model.spec_entry import (
     SpecEntry,
     SpecIE,
@@ -528,17 +534,10 @@ class _OperationIndex:
     ) -> tuple[Operation, OpenAPIService] | None:
         return self._known.get((method, normalize_path(path)))
 
-    def get(self, method: str, path: str) -> tuple[Operation, OpenAPIService]:
-        found = self.find(method, path)
-        if found is None:
-            raise NotFoundError(f"no OpenAPI file has {method} {path}")
-        return found
-
 
 def _read_table(
     table: Iterable[ServiceOperation],
     index: _OperationIndex,
-    notifications: Set[str],
     protocol: str,
 ) -> tuple[list[_Exchange], list[SpecDifference]]:
     """Return the operation of each line, and the lines that differ."""
@@ -551,10 +550,10 @@ def _read_table(
             kind=DifferenceKind.REMOVED,
         )
         found = index.find(line.method, line.path)
-        if found is None and line.operation in notifications:
+        if found is None:
             differences.append(difference)
             continue
-        operation, service = found or index.get(line.method, line.path)
+        operation, service = found
         exchanges.append(_Exchange(line.operation, operation, service))
         base = _get_base(line.path)
         if _get_base(operation.path) != base:
@@ -565,6 +564,36 @@ def _read_table(
             }
             differences.append(difference.model_copy(update=changes))
     return exchanges, differences
+
+
+def _list_notifications(
+    exchanges: Iterable[_Exchange],
+    rules: Iterable[NotificationRule],
+    files: OpenAPIFiles,
+) -> list[_Exchange]:
+    """Return each notification that a rule of the adapter names.
+
+    Two operations can ask for the same notification. It is there once.
+    """
+    rules = tuple(rules)
+    found: dict[str, _Exchange] = {}
+    for exchange in exchanges:
+        for _, callback in files.list_callbacks(exchange.operation):
+            rule = find_rule(rules, exchange.name, callback)
+            if rule is None:
+                continue
+            body = callback.node.value.get("requestBody")
+            key = json.dumps([rule.operation, callback.path, body])
+            found.setdefault(
+                key,
+                _Exchange(
+                    rule.operation,
+                    callback,
+                    exchange.service,
+                    is_notification=True,
+                ),
+            )
+    return list(found.values())
 
 
 def _get_base(path: str) -> str:
@@ -580,28 +609,20 @@ def generate(
     The differences are those between the table and the files.
 
     Raises:
-        PsimError: A file is absent, or a line of the table is in no file.
+        PsimError: A file is absent, or the table and the files do not have
+            the same operations.
     """
     files = OpenAPIFiles(store)
-    index = _OperationIndex(catalog, files)
-    table = adapter.message.operations or ()
+    errors = list_table_errors(catalog, adapter, files, store)
+    if errors:
+        raise ConflictError("\n".join(errors))
     exchanges, differences = _read_table(
-        table,
-        index,
-        {item.operation for item in catalog.notifications},
+        adapter.message.operations or (),
+        _OperationIndex(catalog, files),
         adapter.adapter,
     )
-    named = {line.operation for line in table}
-    for item in catalog.notifications:
-        operation, service = index.get(item.method, item.path)
-        callback = files.get_callback(operation, item.callback)
-        exchanges.append(
-            _Exchange(item.operation, callback, service, is_notification=True)
-        )
-        if item.operation not in named:
-            key = f"{adapter.adapter}.{item.operation}"
-            kind = DifferenceKind.ADDED
-            differences.append(SpecDifference(spec_key=key, ie="", kind=kind))
+    if (notifications := adapter.message.notifications) is not None:
+        exchanges += _list_notifications(exchanges, notifications.types, files)
     groups: dict[str, list[_Exchange]] = defaultdict(list)
     for exchange in exchanges:
         groups[exchange.name].append(exchange)

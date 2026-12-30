@@ -8,108 +8,225 @@ release: Rel-19
 direction: NRF to NF Service Consumer
 source: {doc: TS 29.510, version: 19.8.0, clause: null, kind: openapi, file: openapi/TS29510_Nnrf_NFManagement.yaml}
 ies:
-  - {id: Location, name: Location, presence: M, type: string, attrs: {json_type: string, in: header}}
-  - {id: Accept-Encoding, name: Accept-Encoding, presence: O, type: string, attrs: {json_type: string, in: header}}
-  - {id: Content-Encoding, name: Content-Encoding, presence: O, type: string, attrs: {json_type: string, in: header}}
-  - {id: nfStatusNotificationUri, name: nfStatusNotificationUri, presence: M, type: string, attrs: {json_type: string}}
-  - {id: reqNfInstanceId, name: reqNfInstanceId, presence: O, type: NfInstanceId, attrs: {json_type: string}}
-  - {id: sharedDataIds, name: sharedDataIds, presence: O, type: array(string), attrs: {json_type: array}}
-  - id: subscrCond
-    name: subscrCond
-    presence: O
-    type: SubscrCond
-    attrs: {json_type: object}
+  - id: POST /subscriptions
+    name: POST /subscriptions
+    presence: C
+    type: SubscriptionData
+    condition: one form, by path
+    attrs: {branch: path}
     children:
-      - {id: NfInstanceIdCond, name: NfInstanceIdCond, presence: C, type: NfInstanceIdCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
-      - {id: NfInstanceIdListCond, name: NfInstanceIdListCond, presence: C, type: NfInstanceIdListCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
-      - {id: NfTypeCond, name: NfTypeCond, presence: C, type: NfTypeCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
-      - {id: ServiceNameCond, name: ServiceNameCond, presence: C, type: ServiceNameCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
-      - {id: ServiceNameListCond, name: ServiceNameListCond, presence: C, type: ServiceNameListCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
-      - {id: AmfCond, name: AmfCond, presence: C, type: AmfCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
-      - {id: GuamiListCond, name: GuamiListCond, presence: C, type: GuamiListCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
-      - {id: NetworkSliceCond, name: NetworkSliceCond, presence: C, type: NetworkSliceCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
-      - {id: NfGroupCond, name: NfGroupCond, presence: C, type: NfGroupCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
-      - {id: NfGroupListCond, name: NfGroupListCond, presence: C, type: NfGroupListCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
-      - {id: NfSetCond, name: NfSetCond, presence: C, type: NfSetCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
-      - {id: NfServiceSetCond, name: NfServiceSetCond, presence: C, type: NfServiceSetCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
-      - {id: UpfCond, name: UpfCond, presence: C, type: UpfCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
-      - {id: ScpDomainCond, name: ScpDomainCond, presence: C, type: ScpDomainCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
-      - {id: NwdafCond, name: NwdafCond, presence: C, type: NwdafCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
-      - {id: NefCond, name: NefCond, presence: C, type: NefCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
-      - {id: DccfCond, name: DccfCond, presence: C, type: DccfCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
-  - {id: subscriptionId, name: subscriptionId, presence: O, type: string, attrs: {json_type: string}}
-  - {id: validityTime, name: validityTime, presence: O, type: DateTime, attrs: {json_type: string}}
-  - {id: reqNotifEvents, name: reqNotifEvents, presence: O, type: array(NotificationEventType), attrs: {json_type: array}}
-  - id: plmnId
-    name: plmnId
-    presence: O
-    type: PlmnId
-    attrs: {json_type: object}
-    children:
-      - {id: mcc, name: mcc, presence: M, type: Mcc, attrs: {json_type: string}}
-      - {id: mnc, name: mnc, presence: M, type: Mnc, attrs: {json_type: string}}
-  - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
-  - id: notifCondition
-    name: notifCondition
-    presence: O
-    type: NotifCondition
-    attrs: {json_type: object}
-    children:
-      - {id: monitoredAttributes, name: monitoredAttributes, presence: O, type: array(string), attrs: {json_type: array}}
-      - {id: unmonitoredAttributes, name: unmonitoredAttributes, presence: O, type: array(string), attrs: {json_type: array}}
-  - {id: reqNfType, name: reqNfType, presence: O, type: NFType, attrs: {json_type: string}}
-  - {id: reqNfFqdn, name: reqNfFqdn, presence: O, type: Fqdn, attrs: {json_type: string}}
-  - id: reqSnssais
-    name: reqSnssais
-    presence: O
-    type: array(ExtSnssai)
-    attrs: {json_type: array}
-    children:
-      - {id: sst, name: sst, presence: M, type: integer, attrs: {json_type: integer}}
-      - {id: sd, name: sd, presence: O, type: string, attrs: {json_type: string}}
-      - {id: sdRanges, name: sdRanges, presence: O, type: array(SdRange), attrs: {json_type: array}}
-      - {id: wildcardSd, name: wildcardSd, presence: O, type: boolean, attrs: {json_type: boolean}}
-  - id: reqPerPlmnSnssais
-    name: reqPerPlmnSnssais
-    presence: O
-    type: array(PlmnSnssai)
-    attrs: {json_type: array}
-    children:
-      - {id: plmnId, name: plmnId, presence: M, type: PlmnId, attrs: {json_type: object}}
-      - {id: sNssaiList, name: sNssaiList, presence: M, type: array(ExtSnssai), attrs: {json_type: array}}
+      - {id: Location, name: Location, presence: M, type: string, attrs: {json_type: string, in: header}}
+      - {id: Accept-Encoding, name: Accept-Encoding, presence: O, type: string, attrs: {json_type: string, in: header}}
+      - {id: Content-Encoding, name: Content-Encoding, presence: O, type: string, attrs: {json_type: string, in: header}}
+      - {id: nfStatusNotificationUri, name: nfStatusNotificationUri, presence: M, type: string, attrs: {json_type: string}}
+      - {id: reqNfInstanceId, name: reqNfInstanceId, presence: O, type: NfInstanceId, attrs: {json_type: string}}
+      - {id: sharedDataIds, name: sharedDataIds, presence: O, type: array(string), attrs: {json_type: array}}
+      - id: subscrCond
+        name: subscrCond
+        presence: O
+        type: SubscrCond
+        attrs: {json_type: object}
+        children:
+          - {id: NfInstanceIdCond, name: NfInstanceIdCond, presence: C, type: NfInstanceIdCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
+          - {id: NfInstanceIdListCond, name: NfInstanceIdListCond, presence: C, type: NfInstanceIdListCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
+          - {id: NfTypeCond, name: NfTypeCond, presence: C, type: NfTypeCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
+          - {id: ServiceNameCond, name: ServiceNameCond, presence: C, type: ServiceNameCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
+          - {id: ServiceNameListCond, name: ServiceNameListCond, presence: C, type: ServiceNameListCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
+          - {id: AmfCond, name: AmfCond, presence: C, type: AmfCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
+          - {id: GuamiListCond, name: GuamiListCond, presence: C, type: GuamiListCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
+          - {id: NetworkSliceCond, name: NetworkSliceCond, presence: C, type: NetworkSliceCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
+          - {id: NfGroupCond, name: NfGroupCond, presence: C, type: NfGroupCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
+          - {id: NfGroupListCond, name: NfGroupListCond, presence: C, type: NfGroupListCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
+          - {id: NfSetCond, name: NfSetCond, presence: C, type: NfSetCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
+          - {id: NfServiceSetCond, name: NfServiceSetCond, presence: C, type: NfServiceSetCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
+          - {id: UpfCond, name: UpfCond, presence: C, type: UpfCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
+          - {id: ScpDomainCond, name: ScpDomainCond, presence: C, type: ScpDomainCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
+          - {id: NwdafCond, name: NwdafCond, presence: C, type: NwdafCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
+          - {id: NefCond, name: NefCond, presence: C, type: NefCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
+          - {id: DccfCond, name: DccfCond, presence: C, type: DccfCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
+      - {id: subscriptionId, name: subscriptionId, presence: O, type: string, attrs: {json_type: string}}
+      - {id: validityTime, name: validityTime, presence: O, type: DateTime, attrs: {json_type: string}}
+      - {id: reqNotifEvents, name: reqNotifEvents, presence: O, type: array(NotificationEventType), attrs: {json_type: array}}
+      - id: plmnId
+        name: plmnId
+        presence: O
+        type: PlmnId
+        attrs: {json_type: object}
+        children:
+          - {id: mcc, name: mcc, presence: M, type: Mcc, attrs: {json_type: string}}
+          - {id: mnc, name: mnc, presence: M, type: Mnc, attrs: {json_type: string}}
       - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
-  - id: reqPlmnList
-    name: reqPlmnList
-    presence: O
-    type: array(PlmnId)
-    attrs: {json_type: array}
+      - id: notifCondition
+        name: notifCondition
+        presence: O
+        type: NotifCondition
+        attrs: {json_type: object}
+        children:
+          - {id: monitoredAttributes, name: monitoredAttributes, presence: O, type: array(string), attrs: {json_type: array}}
+          - {id: unmonitoredAttributes, name: unmonitoredAttributes, presence: O, type: array(string), attrs: {json_type: array}}
+      - {id: reqNfType, name: reqNfType, presence: O, type: NFType, attrs: {json_type: string}}
+      - {id: reqNfFqdn, name: reqNfFqdn, presence: O, type: Fqdn, attrs: {json_type: string}}
+      - id: reqSnssais
+        name: reqSnssais
+        presence: O
+        type: array(ExtSnssai)
+        attrs: {json_type: array}
+        children:
+          - {id: sst, name: sst, presence: M, type: integer, attrs: {json_type: integer}}
+          - {id: sd, name: sd, presence: O, type: string, attrs: {json_type: string}}
+          - {id: sdRanges, name: sdRanges, presence: O, type: array(SdRange), attrs: {json_type: array}}
+          - {id: wildcardSd, name: wildcardSd, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - id: reqPerPlmnSnssais
+        name: reqPerPlmnSnssais
+        presence: O
+        type: array(PlmnSnssai)
+        attrs: {json_type: array}
+        children:
+          - {id: plmnId, name: plmnId, presence: M, type: PlmnId, attrs: {json_type: object}}
+          - {id: sNssaiList, name: sNssaiList, presence: M, type: array(ExtSnssai), attrs: {json_type: array}}
+          - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+      - id: reqPlmnList
+        name: reqPlmnList
+        presence: O
+        type: array(PlmnId)
+        attrs: {json_type: array}
+        children:
+          - {id: mcc, name: mcc, presence: M, type: Mcc, attrs: {json_type: string}}
+          - {id: mnc, name: mnc, presence: M, type: Mnc, attrs: {json_type: string}}
+      - id: reqSnpnList
+        name: reqSnpnList
+        presence: O
+        type: array(PlmnIdNid)
+        attrs: {json_type: array}
+        children:
+          - {id: mcc, name: mcc, presence: M, type: Mcc, attrs: {json_type: string}}
+          - {id: mnc, name: mnc, presence: M, type: Mnc, attrs: {json_type: string}}
+          - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+      - {id: servingScope, name: servingScope, presence: O, type: array(string), attrs: {json_type: array}}
+      - {id: requesterFeatures, name: requesterFeatures, presence: O, type: SupportedFeatures, attrs: {json_type: string}}
+      - {id: nrfSupportedFeatures, name: nrfSupportedFeatures, presence: O, type: SupportedFeatures, attrs: {json_type: string}}
+      - {id: hnrfUri, name: hnrfUri, presence: O, type: Uri, attrs: {json_type: string}}
+      - {id: onboardingCapability, name: onboardingCapability, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: targetHni, name: targetHni, presence: O, type: Fqdn, attrs: {json_type: string}}
+      - {id: preferredLocality, name: preferredLocality, presence: O, type: string, attrs: {json_type: string}}
+      - id: extPreferredLocality
+        name: extPreferredLocality
+        presence: O
+        type: map(array(LocalityDescription))
+        attrs: {json_type: object}
+        children:
+          - {id: localityType, name: localityType, presence: M, type: LocalityType, attrs: {json_type: string}}
+          - {id: localityValue, name: localityValue, presence: M, type: string, attrs: {json_type: string}}
+          - {id: addlLocDescrItems, name: addlLocDescrItems, presence: O, type: array(LocalityDescriptionItem), attrs: {json_type: array}}
+      - {id: completeProfileSubscription, name: completeProfileSubscription, presence: O, type: boolean, attrs: {json_type: boolean}}
+  - id: PATCH /subscriptions/{subscriptionID}
+    name: PATCH /subscriptions/{subscriptionID}
+    presence: C
+    type: SubscriptionData
+    condition: one form, by path
+    attrs: {branch: path}
     children:
-      - {id: mcc, name: mcc, presence: M, type: Mcc, attrs: {json_type: string}}
-      - {id: mnc, name: mnc, presence: M, type: Mnc, attrs: {json_type: string}}
-  - id: reqSnpnList
-    name: reqSnpnList
-    presence: O
-    type: array(PlmnIdNid)
-    attrs: {json_type: array}
-    children:
-      - {id: mcc, name: mcc, presence: M, type: Mcc, attrs: {json_type: string}}
-      - {id: mnc, name: mnc, presence: M, type: Mnc, attrs: {json_type: string}}
+      - {id: Accept-Encoding, name: Accept-Encoding, presence: O, type: string, attrs: {json_type: string, in: header}}
+      - {id: Content-Encoding, name: Content-Encoding, presence: O, type: string, attrs: {json_type: string, in: header}}
+      - {id: nfStatusNotificationUri, name: nfStatusNotificationUri, presence: M, type: string, attrs: {json_type: string}}
+      - {id: reqNfInstanceId, name: reqNfInstanceId, presence: O, type: NfInstanceId, attrs: {json_type: string}}
+      - {id: sharedDataIds, name: sharedDataIds, presence: O, type: array(string), attrs: {json_type: array}}
+      - id: subscrCond
+        name: subscrCond
+        presence: O
+        type: SubscrCond
+        attrs: {json_type: object}
+        children:
+          - {id: NfInstanceIdCond, name: NfInstanceIdCond, presence: C, type: NfInstanceIdCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
+          - {id: NfInstanceIdListCond, name: NfInstanceIdListCond, presence: C, type: NfInstanceIdListCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
+          - {id: NfTypeCond, name: NfTypeCond, presence: C, type: NfTypeCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
+          - {id: ServiceNameCond, name: ServiceNameCond, presence: C, type: ServiceNameCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
+          - {id: ServiceNameListCond, name: ServiceNameListCond, presence: C, type: ServiceNameListCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
+          - {id: AmfCond, name: AmfCond, presence: C, type: AmfCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
+          - {id: GuamiListCond, name: GuamiListCond, presence: C, type: GuamiListCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
+          - {id: NetworkSliceCond, name: NetworkSliceCond, presence: C, type: NetworkSliceCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
+          - {id: NfGroupCond, name: NfGroupCond, presence: C, type: NfGroupCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
+          - {id: NfGroupListCond, name: NfGroupListCond, presence: C, type: NfGroupListCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
+          - {id: NfSetCond, name: NfSetCond, presence: C, type: NfSetCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
+          - {id: NfServiceSetCond, name: NfServiceSetCond, presence: C, type: NfServiceSetCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
+          - {id: UpfCond, name: UpfCond, presence: C, type: UpfCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
+          - {id: ScpDomainCond, name: ScpDomainCond, presence: C, type: ScpDomainCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
+          - {id: NwdafCond, name: NwdafCond, presence: C, type: NwdafCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
+          - {id: NefCond, name: NefCond, presence: C, type: NefCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
+          - {id: DccfCond, name: DccfCond, presence: C, type: DccfCond, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
+      - {id: subscriptionId, name: subscriptionId, presence: O, type: string, attrs: {json_type: string}}
+      - {id: validityTime, name: validityTime, presence: O, type: DateTime, attrs: {json_type: string}}
+      - {id: reqNotifEvents, name: reqNotifEvents, presence: O, type: array(NotificationEventType), attrs: {json_type: array}}
+      - id: plmnId
+        name: plmnId
+        presence: O
+        type: PlmnId
+        attrs: {json_type: object}
+        children:
+          - {id: mcc, name: mcc, presence: M, type: Mcc, attrs: {json_type: string}}
+          - {id: mnc, name: mnc, presence: M, type: Mnc, attrs: {json_type: string}}
       - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
-  - {id: servingScope, name: servingScope, presence: O, type: array(string), attrs: {json_type: array}}
-  - {id: requesterFeatures, name: requesterFeatures, presence: O, type: SupportedFeatures, attrs: {json_type: string}}
-  - {id: nrfSupportedFeatures, name: nrfSupportedFeatures, presence: O, type: SupportedFeatures, attrs: {json_type: string}}
-  - {id: hnrfUri, name: hnrfUri, presence: O, type: Uri, attrs: {json_type: string}}
-  - {id: onboardingCapability, name: onboardingCapability, presence: O, type: boolean, attrs: {json_type: boolean}}
-  - {id: targetHni, name: targetHni, presence: O, type: Fqdn, attrs: {json_type: string}}
-  - {id: preferredLocality, name: preferredLocality, presence: O, type: string, attrs: {json_type: string}}
-  - id: extPreferredLocality
-    name: extPreferredLocality
-    presence: O
-    type: map(array(LocalityDescription))
-    attrs: {json_type: object}
-    children:
-      - {id: localityType, name: localityType, presence: M, type: LocalityType, attrs: {json_type: string}}
-      - {id: localityValue, name: localityValue, presence: M, type: string, attrs: {json_type: string}}
-      - {id: addlLocDescrItems, name: addlLocDescrItems, presence: O, type: array(LocalityDescriptionItem), attrs: {json_type: array}}
-  - {id: completeProfileSubscription, name: completeProfileSubscription, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - id: notifCondition
+        name: notifCondition
+        presence: O
+        type: NotifCondition
+        attrs: {json_type: object}
+        children:
+          - {id: monitoredAttributes, name: monitoredAttributes, presence: O, type: array(string), attrs: {json_type: array}}
+          - {id: unmonitoredAttributes, name: unmonitoredAttributes, presence: O, type: array(string), attrs: {json_type: array}}
+      - {id: reqNfType, name: reqNfType, presence: O, type: NFType, attrs: {json_type: string}}
+      - {id: reqNfFqdn, name: reqNfFqdn, presence: O, type: Fqdn, attrs: {json_type: string}}
+      - id: reqSnssais
+        name: reqSnssais
+        presence: O
+        type: array(ExtSnssai)
+        attrs: {json_type: array}
+        children:
+          - {id: sst, name: sst, presence: M, type: integer, attrs: {json_type: integer}}
+          - {id: sd, name: sd, presence: O, type: string, attrs: {json_type: string}}
+          - {id: sdRanges, name: sdRanges, presence: O, type: array(SdRange), attrs: {json_type: array}}
+          - {id: wildcardSd, name: wildcardSd, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - id: reqPerPlmnSnssais
+        name: reqPerPlmnSnssais
+        presence: O
+        type: array(PlmnSnssai)
+        attrs: {json_type: array}
+        children:
+          - {id: plmnId, name: plmnId, presence: M, type: PlmnId, attrs: {json_type: object}}
+          - {id: sNssaiList, name: sNssaiList, presence: M, type: array(ExtSnssai), attrs: {json_type: array}}
+          - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+      - id: reqPlmnList
+        name: reqPlmnList
+        presence: O
+        type: array(PlmnId)
+        attrs: {json_type: array}
+        children:
+          - {id: mcc, name: mcc, presence: M, type: Mcc, attrs: {json_type: string}}
+          - {id: mnc, name: mnc, presence: M, type: Mnc, attrs: {json_type: string}}
+      - id: reqSnpnList
+        name: reqSnpnList
+        presence: O
+        type: array(PlmnIdNid)
+        attrs: {json_type: array}
+        children:
+          - {id: mcc, name: mcc, presence: M, type: Mcc, attrs: {json_type: string}}
+          - {id: mnc, name: mnc, presence: M, type: Mnc, attrs: {json_type: string}}
+          - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+      - {id: servingScope, name: servingScope, presence: O, type: array(string), attrs: {json_type: array}}
+      - {id: requesterFeatures, name: requesterFeatures, presence: O, type: SupportedFeatures, attrs: {json_type: string}}
+      - {id: nrfSupportedFeatures, name: nrfSupportedFeatures, presence: O, type: SupportedFeatures, attrs: {json_type: string}}
+      - {id: hnrfUri, name: hnrfUri, presence: O, type: Uri, attrs: {json_type: string}}
+      - {id: onboardingCapability, name: onboardingCapability, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: targetHni, name: targetHni, presence: O, type: Fqdn, attrs: {json_type: string}}
+      - {id: preferredLocality, name: preferredLocality, presence: O, type: string, attrs: {json_type: string}}
+      - id: extPreferredLocality
+        name: extPreferredLocality
+        presence: O
+        type: map(array(LocalityDescription))
+        attrs: {json_type: object}
+        children:
+          - {id: localityType, name: localityType, presence: M, type: LocalityType, attrs: {json_type: string}}
+          - {id: localityValue, name: localityValue, presence: M, type: string, attrs: {json_type: string}}
+          - {id: addlLocDescrItems, name: addlLocDescrItems, presence: O, type: array(LocalityDescriptionItem), attrs: {json_type: array}}
+      - {id: completeProfileSubscription, name: completeProfileSubscription, presence: O, type: boolean, attrs: {json_type: boolean}}
 generated: {tool_rev: openapi-1, at: '2026-12-29T00:00:00Z', reviewed: false}

@@ -4,27 +4,210 @@
 schema_version: 1
 adapter: sbi
 services:
-  - {file: openapi/TS29518_Namf_Communication.yaml, producer: AMF}
-  - {file: openapi/TS29502_Nsmf_PDUSession.yaml, text: docs/29502-j80.docx, producer: SMF}
-  - {file: openapi/TS29509_Nausf_UEAuthentication.yaml, producer: AUSF}
-  - {file: openapi/TS29503_Nudm_UEAU.yaml, producer: UDM}
-  - {file: openapi/TS29503_Nudm_UECM.yaml, producer: UDM}
-  - {file: openapi/TS29503_Nudm_SDM.yaml, producer: UDM}
-  - {file: openapi/TS29504_Nudr_DR.yaml, producer: UDR}
-  - {file: openapi/TS29507_Npcf_AMPolicyControl.yaml, producer: PCF}
-  - {file: openapi/TS29512_Npcf_SMPolicyControl.yaml, producer: PCF}
-  - {file: openapi/TS29521_Nbsf_Management.yaml, producer: BSF}
+  - file: openapi/TS29518_Namf_Communication.yaml
+    producer: AMF
+    unnamed:
+      - reason: Another AMF takes the UE over in a handover, which has no variant.
+        operations:
+          - "PUT /ue-contexts/{ueContextId}"
+          - "POST /ue-contexts/{ueContextId}/release"
+          - "POST /ue-contexts/{ueContextId}/assign-ebi"
+          - "POST /ue-contexts/{ueContextId}/relocate"
+          - "POST /ue-contexts/{ueContextId}/cancel-relocate"
+      - reason: No case has a message that the AMF sends for another network function, or one that is not about a UE.
+        operations:
+          - "POST /ue-contexts/{ueContextId}/n1-n2-messages/subscriptions"
+          - "DELETE /ue-contexts/{ueContextId}/n1-n2-messages/subscriptions/{subscriptionId}"
+          - "POST /non-ue-n2-messages/transfer"
+          - "POST /non-ue-n2-messages/subscriptions"
+          - "DELETE /non-ue-n2-messages/subscriptions/{n2NotifySubscriptionId}"
+          - "POST /subscriptions"
+          - "DELETE /subscriptions/{subscriptionId}"
+          - "PUT /subscriptions/{subscriptionId}"
+  - file: openapi/TS29502_Nsmf_PDUSession.yaml
+    text: docs/29502-j80.docx
+    producer: SMF
+    unnamed:
+      - reason: "Only a second SMF uses these: roaming, or an intermediate SMF (part F)."
+        operations:
+          - "POST /pdu-sessions"
+          - "POST /pdu-sessions/{pduSessionRef}/modify"
+          - "POST /pdu-sessions/{pduSessionRef}/release"
+          - "POST /pdu-sessions/{pduSessionRef}/retrieve"
+          - "POST /pdu-sessions/{pduSessionRef}/transfer-mo-data"
+      - reason: Small data in NAS is out of scope, and so is the move to another SMF.
+        operations:
+          - "POST /sm-contexts/{smContextRef}/retrieve"
+          - "POST /sm-contexts/{smContextRef}/send-mo-data"
+  - file: openapi/TS29509_Nausf_UEAuthentication.yaml
+    producer: AUSF
+    unnamed:
+      - reason: These are for a residential gateway, for ProSe, or for the lifetime of a key. No case has them.
+        operations:
+          - "POST /ue-authentications/deregister"
+          - "POST /rg-authentications"
+          - "POST /prose-authentications"
+          - "POST /prose-authentications/{authCtxId}/prose-auth"
+          - "DELETE /prose-authentications/{authCtxId}/prose-auth"
+  - file: openapi/TS29503_Nudm_UEAU.yaml
+    producer: UDM
+    unnamed:
+      - reason: These are for a residential gateway, for the HSS, for GBA or for ProSe. No case has them.
+        operations:
+          - "GET /{supiOrSuci}/security-information-rg"
+          - "POST /{supi}/hss-security-information/{hssAuthType}/generate-av"
+          - "POST /{supi}/gba-security-information/generate-av"
+          - "POST /{supiOrSuci}/prose-security-information/generate-av"
+    unnamed_callbacks:
+      dataRestorationNotification: The store of the operator lost data. No case has this.
+  - file: openapi/TS29503_Nudm_UECM.yaml
+    producer: UDM
+    unnamed:
+      - reason: Non-3GPP access, SMS and analytics are not in the eleven cases.
+        operations:
+          - "POST /{ueId}/registrations/send-routing-info-sm"
+          - "PUT /{ueId}/registrations/amf-non-3gpp-access"
+          - "PATCH /{ueId}/registrations/amf-non-3gpp-access"
+          - "GET /{ueId}/registrations/amf-non-3gpp-access"
+          - "PUT /{ueId}/registrations/smsf-3gpp-access"
+          - "DELETE /{ueId}/registrations/smsf-3gpp-access"
+          - "GET /{ueId}/registrations/smsf-3gpp-access"
+          - "PATCH /{ueId}/registrations/smsf-3gpp-access"
+          - "PUT /{ueId}/registrations/smsf-non-3gpp-access"
+          - "DELETE /{ueId}/registrations/smsf-non-3gpp-access"
+          - "GET /{ueId}/registrations/smsf-non-3gpp-access"
+          - "PATCH /{ueId}/registrations/smsf-non-3gpp-access"
+          - "PUT /{ueId}/registrations/ip-sm-gw"
+          - "DELETE /{ueId}/registrations/ip-sm-gw"
+          - "GET /{ueId}/registrations/ip-sm-gw"
+          - "GET /{ueId}/registrations/nwdaf-registrations"
+          - "PUT /{ueId}/registrations/nwdaf-registrations/{nwdafRegistrationId}"
+          - "DELETE /{ueId}/registrations/nwdaf-registrations/{nwdafRegistrationId}"
+          - "PATCH /{ueId}/registrations/nwdaf-registrations/{nwdafRegistrationId}"
+      - reason: No case has a step that reads or repairs the registration of a network function.
+        operations:
+          - "GET /{ueId}/registrations"
+          - "GET /{ueId}/registrations/amf-3gpp-access"
+          - "POST /{ueId}/registrations/amf-3gpp-access/dereg-amf"
+          - "POST /{ueId}/registrations/amf-3gpp-access/pei-update"
+          - "POST /{ueId}/registrations/amf-3gpp-access/roaming-info-update"
+          - "GET /{ueId}/registrations/smf-registrations"
+          - "GET /{ueId}/registrations/smf-registrations/{pduSessionId}"
+          - "POST /restore-pcscf"
+          - "GET /{ueId}/registrations/location"
+          - "GET /{ueId}/registrations/trigger-auth"
+    unnamed_callbacks:
+      pcscfRestorationNotification: A repair of the IMS, which is not in the eleven cases.
+      dataRestorationNotification: The store of the operator lost data. No case has this.
+      reauthNotification: The UDM asks for a new authentication. No case has this.
+      staleCheckNotification: The UDM looks for an old registration. No case has this.
+  - file: openapi/TS29503_Nudm_SDM.yaml
+    producer: UDM
+    unnamed:
+      - reason: The data is for a service that is not in the eleven cases.
+        operations:
+          - "GET /{supi}/ue-context-in-amf-data"
+          - "GET /{supi}/am-data/ecr-data"
+          - "GET /{supi}/ue-context-in-smsf-data"
+          - "GET /{supi}/trace-data"
+          - "GET /{supi}/sms-data"
+          - "GET /{supi}/sms-mng-data"
+          - "GET /{ueId}/lcs-privacy-data"
+          - "GET /{supi}/lcs-mo-data"
+          - "GET /{supi}/lcs-bca-data"
+          - "GET /{supi}/lcs-subscription-data"
+          - "GET /{supi}/v2x-data"
+          - "GET /{supi}/prose-data"
+          - "GET /{supi}/5mbs-data"
+          - "GET /{supi}/uc-data"
+          - "GET /{supi}/time-sync-data"
+          - "GET /{supi}/ranging-slpos-data"
+          - "GET /{supi}/a2x-data"
+          - "GET /{ueId}/rangingsl-privacy-data"
+      - reason: The UE confirms data of its home network, for roaming or for a change of its settings. No case has this.
+        operations:
+          - "PUT /{supi}/am-data/sor-ack"
+          - "PUT /{supi}/am-data/upu-ack"
+          - "PUT /{supi}/am-data/subscribed-snssais-ack"
+          - "PUT /{supi}/am-data/cag-ack"
+          - "POST /{supi}/am-data/update-sor"
+      - reason: The data belongs to a group or to many UEs, or it changes one identifier into another.
+        operations:
+          - "GET /{ueId}/id-translation-result"
+          - "POST /shared-data-subscriptions"
+          - "DELETE /shared-data-subscriptions/{subscriptionId}"
+          - "PATCH /shared-data-subscriptions/{subscriptionId}"
+          - "GET /group-data/group-identifiers"
+          - "GET /shared-data/{sharedDataId}"
+    unnamed_callbacks:
+      dataRestorationNotification: The store of the operator lost data. No case has this.
+  - file: openapi/TS29504_Nudr_DR.yaml
+    producer: UDR
+    unnamed:
+      # No scenario has a step on this interface, and the file has more than
+      # two hundred operations. So only those of the lab traces have a name.
+      - reason: Only the UDM, the PCF and the NEF use the store of the operator.
+    unnamed_callbacks:
+      staleCheckNotification: The UDM looks for an old registration. No case has this.
+  - file: openapi/TS29507_Npcf_AMPolicyControl.yaml
+    producer: PCF
+    unnamed:
+      - reason: A network function reads its own association again, for a repair only.
+        operations:
+          - "GET /policies/{polAssoId}"
+  - file: openapi/TS29512_Npcf_SMPolicyControl.yaml
+    producer: PCF
+    unnamed:
+      - reason: A network function reads its own association again, for a repair only.
+        operations:
+          - "GET /sm-policies/{smPolicyId}"
+  - file: openapi/TS29521_Nbsf_Management.yaml
+    producer: BSF
+    unnamed:
+      - reason: Only an application function or a second PCF looks for a binding or changes it. No case has this.
+        operations:
+          - "GET /pcfBindings"
+          - "PATCH /pcfBindings/{bindingId}"
+          - "POST /subscriptions"
+          - "PUT /subscriptions/{subId}"
+          - "DELETE /subscriptions/{subId}"
+          - "POST /pcf-ue-bindings"
+          - "GET /pcf-ue-bindings"
+          - "DELETE /pcf-ue-bindings/{bindingId}"
+          - "PATCH /pcf-ue-bindings/{bindingId}"
+          - "POST /pcf-mbs-bindings"
+          - "GET /pcf-mbs-bindings"
+          - "PATCH /pcf-mbs-bindings/{bindingId}"
+          - "DELETE /pcf-mbs-bindings/{bindingId}"
   # The profile of a network function is very large, and no step of a scenario
   # shows its details. So only one level is open.
-  - {file: openapi/TS29510_Nnrf_NFManagement.yaml, producer: NRF, depth: 1}
-  - {file: openapi/TS29510_Nnrf_NFDiscovery.yaml, producer: NRF, depth: 1}
+  - file: openapi/TS29510_Nnrf_NFManagement.yaml
+    producer: NRF
+    depth: 1
+    unnamed:
+      - reason: Shared data makes the profiles of network functions smaller. It is not about a UE.
+        operations:
+          - "GET /shared-data"
+          - "GET /shared-data/{sharedDataId}"
+          - "PUT /shared-data/{sharedDataId}"
+          - "PATCH /shared-data/{sharedDataId}"
+          - "DELETE /shared-data/{sharedDataId}"
+  - file: openapi/TS29510_Nnrf_NFDiscovery.yaml
+    producer: NRF
+    depth: 1
+    unnamed:
+      - reason: These store a search, or tell an SCP the domains. They are not about a UE.
+        operations:
+          - "GET /searches/{searchId}"
+          - "GET /searches/{searchId}/complete"
+          - "GET /scp-domain-routing-info"
+          - "POST /scp-domain-routing-info-subs"
+          - "DELETE /scp-domain-routing-info-subs/{subscriptionID}"
 # What a binary part has. The message inside depends on the exchange.
 parts:
   application/vnd.3gpp.5gnas: nas-5gs
   application/vnd.3gpp.ngap: ngap.InformationElement
-# The path of a notification is the choice of its receiver, so it comes from
-# the operation that gave the address.
-notifications:
-  - {operation: Nudm_UECM_DeregistrationNotification, method: PUT, path: "/nudm-uecm/v1/{ueId}/registrations/amf-3gpp-access", callback: deregistrationNotification}
-  - {operation: Nnrf_NFManagement_NFStatusNotify, method: POST, path: /nnrf-nfm/v1/subscriptions, callback: onNFStatusEvent}
+# The names are those of TS 23.502. It does not have two operations of the NRF.
+names: docs/23502-ja0.docx
+titles: {Nnrf_NFManagement: docs/29510-j80.docx}
 problem: {file: openapi/TS29571_CommonData.yaml, type: ProblemDetails}

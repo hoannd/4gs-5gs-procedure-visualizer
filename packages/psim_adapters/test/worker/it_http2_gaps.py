@@ -1,6 +1,7 @@
 """Compare the SBI of a cut lab trace with that of the whole trace (C.3.7)."""
 
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -19,6 +20,8 @@ from psim_adapters.wireshark.trace_parts import PartSizes
 from psim_adapters.wireshark.tshark_message_records_adapter import (
     build_field_request,
 )
+from psim_core.decoding.decoding_rules import DecodingRules
+from psim_core.decoding.notifications import NotificationNamer
 from psim_core.model import MessageRecord, TopologyMap
 from psim_core.model.message_record import MessageFlag
 from psim_core.model.vocabulary import DecodeQuality, MessageKind
@@ -30,6 +33,7 @@ SETUP = read_decoding_setup(ROOT / "content")
 PROFILE = WiresharkProfile.load(ROOT / "content")
 FILES = PROFILE.build_files(PROFILE.describe())
 SBI = "sbi"
+NOTIFICATION = "sbi.Nnrf_NFManagement_NFStatusNotify"
 SMALL_PARTS = PartSizes(
     undivided_frames=0, range_frames=60, connection_bytes=60_000
 )
@@ -37,6 +41,7 @@ UNKNOWN_TYPES = {
     "http2.request.unknown",
     "http2.request.unknown.response",
     "sbi.unknown",
+    "sbi.unknown.response",
 }
 
 # The time and the place of a message. Its frame number changes with a cut.
@@ -52,6 +57,7 @@ def _read_records(
     name: str,
     trace: Path,
     sizes: PartSizes = PartSizes(),  # noqa: B008
+    rules: DecodingRules = SETUP.rules,
 ) -> dict[_Place, MessageRecord]:
     nodes = YAML(typ="safe").load(
         (GOLDEN / name / "topology.yaml").read_text(encoding="utf-8")
@@ -59,10 +65,10 @@ def _read_records(
     topology = TopologyMap.from_json(
         json.dumps(nodes | {"trace": f"sha256:{'0' * 64}"}).encode()
     )
-    source = RecordSource(
-        SETUP.rules, topology, FILES, build_field_request(SETUP)
+    source = RecordSource(rules, topology, FILES, build_field_request(SETUP))
+    records = NotificationNamer(rules.adapters).name(
+        decode_trace(source, trace, DecodingProcesses(2), sizes)
     )
-    records = decode_trace(source, trace, DecodingProcesses(2), sizes)
     return {(r.ts, r.src_ip, r.src_port, r.sub): r for r in records}
 
 
@@ -139,7 +145,11 @@ def test_given_multipart_when_read_then_each_part_is_a_message() -> None:
         if parent is not None and parent.protocol == SBI:
             assert record.interface == parent.interface
             assert record.decode_quality is DecodeQuality.FULL
-            parts.setdefault(parent.key, []).append(record.protocol)
+            parts.setdefault(parent.key, []).append(
+                f"{record.protocol} {record.msg_name}"
+                if record.protocol == "ngap"
+                else record.protocol
+            )
 
     found = {
         (by_key[key].msg_type, tuple(protocols))
@@ -149,6 +159,47 @@ def test_given_multipart_when_read_then_each_part_is_a_message() -> None:
     # The JSON part is the SBI message itself.
     assert found == {
         ("sbi.Nsmf_PDUSession_CreateSMContext", ("nas-5gs",)),
-        ("sbi.Namf_Communication_N1N2MessageTransfer", ("nas-5gs", "ngap")),
-        ("sbi.Nsmf_PDUSession_UpdateSMContext", ("ngap",)),
+        (
+            "sbi.Namf_Communication_N1N2MessageTransfer",
+            (
+                "nas-5gs",
+                "ngap PDU Session Resource Setup Request Transfer",
+            ),
+        ),
+        (
+            "sbi.Nsmf_PDUSession_UpdateSMContext",
+            ("ngap PDU Session Resource Setup Response Transfer",),
+        ),
     }
+
+
+def _build_rules_without_header() -> DecodingRules:
+    """Return the rules for a node that sends no name of a notification."""
+    adapters = []
+    for adapter in SETUP.rules.adapters:
+        mapping = adapter.message.notifications
+        if mapping is None:
+            adapters.append(adapter)
+            continue
+        types = tuple(
+            rule.model_copy(update={"id": rule.id or "callback_uri"})
+            for rule in mapping.types
+        )
+        changed = mapping.model_copy(
+            update={"header": "no-such-header", "types": types}
+        )
+        message = adapter.message.model_copy(update={"notifications": changed})
+        adapters.append(adapter.model_copy(update={"message": message}))
+    return replace(SETUP.rules, adapters=tuple(adapters))
+
+
+def test_given_no_header_when_address_is_known_then_same_name() -> None:
+    name = "lab/5g/1a"
+    trace = _get_trace(name)
+
+    by_header = _read_records(name, trace)
+    by_address = _read_records(name, trace, rules=_build_rules_without_header())
+
+    types = {place: r.msg_type for place, r in by_header.items()}
+    assert {NOTIFICATION, f"{NOTIFICATION}.response"} <= set(types.values())
+    assert {place: r.msg_type for place, r in by_address.items()} == types

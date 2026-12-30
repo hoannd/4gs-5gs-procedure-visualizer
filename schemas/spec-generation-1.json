@@ -238,18 +238,6 @@
       "title": "ExplainedDifferences",
       "type": "object"
     },
-    "HTTPMethod": {
-      "description": "Method of a service operation.",
-      "enum": [
-        "GET",
-        "POST",
-        "PUT",
-        "PATCH",
-        "DELETE"
-      ],
-      "title": "HTTPMethod",
-      "type": "string"
-    },
     "IEOverride": {
       "additionalProperties": false,
       "description": "Additions to one IE. No field here can change the structure.",
@@ -344,7 +332,7 @@
     },
     "openapi_yaml": {
       "additionalProperties": false,
-      "description": "The file `content/spec-catalog/generators/openapi.yaml`.\n\nThe names of the operations are in the protocol adapter (C.5.4).",
+      "description": "The file `content/spec-catalog/generators/openapi.yaml`.\n\nThe names of the operations and of the notifications are in the protocol\nadapter (C.5.4).",
       "properties": {
         "schema_version": {
           "const": 1,
@@ -366,11 +354,14 @@
           },
           "type": "object"
         },
-        "notifications": {
-          "items": {
-            "$ref": "#/$defs/OpenAPINotification"
+        "names": {
+          "type": "string"
+        },
+        "titles": {
+          "additionalProperties": {
+            "type": "string"
           },
-          "type": "array"
+          "type": "object"
         },
         "problem": {
           "$ref": "#/$defs/OpenAPIProblem"
@@ -381,38 +372,10 @@
         "adapter",
         "services",
         "parts",
-        "notifications",
+        "names",
         "problem"
       ],
       "title": "OpenAPICatalog",
-      "type": "object"
-    },
-    "OpenAPINotification": {
-      "additionalProperties": false,
-      "description": "A request to an address that the other side gave before.\n\n`method` and `path` are those of the operation that gave the address.\n`callback` is the name in the OpenAPI file.",
-      "properties": {
-        "operation": {
-          "pattern": "^[A-Za-z0-9_]+$",
-          "type": "string"
-        },
-        "method": {
-          "$ref": "#/$defs/HTTPMethod"
-        },
-        "path": {
-          "pattern": "^/",
-          "type": "string"
-        },
-        "callback": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "operation",
-        "method",
-        "path",
-        "callback"
-      ],
-      "title": "OpenAPINotification",
       "type": "object"
     },
     "OpenAPIProblem": {
@@ -452,6 +415,19 @@
           "ge": 0,
           "le": 3,
           "type": "integer"
+        },
+        "unnamed": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/UnnamedOperations"
+          },
+          "type": "array"
+        },
+        "unnamed_callbacks": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
         }
       },
       "required": [
@@ -843,6 +819,28 @@
         "reference"
       ],
       "title": "TableMessage",
+      "type": "object"
+    },
+    "UnnamedOperations": {
+      "additionalProperties": false,
+      "description": "Operations that get no name, and the reason.\n\nWithout a list, these are all other operations of the file.",
+      "properties": {
+        "reason": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "operations": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "reason"
+      ],
+      "title": "UnnamedOperations",
       "type": "object"
     }
   }

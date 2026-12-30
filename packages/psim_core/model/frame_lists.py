@@ -39,6 +39,8 @@ class ListedNames(Contract):
     # Values of the message field. Only a PDU of these kinds has names.
     kinds: NonEmptyTuple[str]
     name_field: FieldName
+    # Each name has one value, which can be empty.
+    value_field: FieldName
     # Its value is the number of names in a PDU.
     count_field: FieldName
 
@@ -72,6 +74,7 @@ class ProtocolLists(Contract):
         return (
             *(field.name for field in self.fields),
             self.names.name_field,
+            self.names.value_field,
             self.names.count_field,
             self.body.end_field,
             self.body.field,

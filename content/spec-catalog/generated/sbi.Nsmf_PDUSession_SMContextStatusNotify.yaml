@@ -1,0 +1,111 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: sbi.Nsmf_PDUSession_SMContextStatusNotify
+protocol: sbi
+name: Nsmf_PDUSession_SMContextStatusNotify Request
+release: Rel-19
+direction: SMF to NF Service Consumer
+source: {doc: TS 29.502, version: 19.8.0, clause: 6.1.6.2.8, kind: openapi, file: openapi/TS29502_Nsmf_PDUSession.yaml}
+ies:
+  - id: statusInfo
+    name: statusInfo
+    presence: M
+    type: StatusInfo
+    ref: 6.1.6.2.29
+    attrs: {json_type: object}
+    children:
+      - {id: resourceStatus, name: resourceStatus, presence: M, type: ResourceStatus, attrs: {json_type: string}}
+      - {id: cause, name: cause, presence: O, type: Cause, attrs: {json_type: string}}
+      - {id: remoteError, name: remoteError, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - id: cnAssistedRanPara
+        name: cnAssistedRanPara
+        presence: O
+        type: CnAssistedRanPara
+        ref: 6.1.6.2.48
+        attrs: {json_type: object}
+        children:
+          - {id: stationaryIndication, name: stationaryIndication, presence: O, type: StationaryIndication, attrs: {json_type: string}}
+          - {id: communicationDurationTime, name: communicationDurationTime, presence: O, type: DurationSec, attrs: {json_type: integer}}
+          - {id: periodicTime, name: periodicTime, presence: O, type: DurationSec, attrs: {json_type: integer}}
+          - id: scheduledCommunicationTime
+            name: scheduledCommunicationTime
+            presence: O
+            type: ScheduledCommunicationTime
+            attrs: {json_type: object}
+            children:
+              - {id: daysOfWeek, name: daysOfWeek, presence: O, type: array(DayOfWeek), attrs: {json_type: array}}
+              - {id: timeOfDayStart, name: timeOfDayStart, presence: O, type: TimeOfDay, attrs: {json_type: string}}
+              - {id: timeOfDayEnd, name: timeOfDayEnd, presence: O, type: TimeOfDay, attrs: {json_type: string}}
+          - {id: scheduledCommunicationType, name: scheduledCommunicationType, presence: O, type: ScheduledCommunicationType, attrs: {json_type: string}}
+          - {id: trafficProfile, name: trafficProfile, presence: O, type: TrafficProfile, attrs: {json_type: string}}
+          - id: batteryIndication
+            name: batteryIndication
+            presence: O
+            type: BatteryIndication
+            attrs: {json_type: object}
+            children:
+              - {id: batteryInd, name: batteryInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+              - {id: replaceableInd, name: replaceableInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+              - {id: rechargeableInd, name: rechargeableInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: anType, name: anType, presence: O, type: AccessType, attrs: {json_type: string}}
+  - id: smallDataRateStatus
+    name: smallDataRateStatus
+    presence: O
+    type: SmallDataRateStatus
+    attrs: {json_type: object}
+    children:
+      - {id: remainPacketsUl, name: remainPacketsUl, presence: O, type: integer, attrs: {json_type: integer}}
+      - {id: remainPacketsDl, name: remainPacketsDl, presence: O, type: integer, attrs: {json_type: integer}}
+      - {id: validityTime, name: validityTime, presence: O, type: DateTime, attrs: {json_type: string}}
+      - {id: remainExReportsUl, name: remainExReportsUl, presence: O, type: integer, attrs: {json_type: integer}}
+      - {id: remainExReportsDl, name: remainExReportsDl, presence: O, type: integer, attrs: {json_type: integer}}
+  - id: apnRateStatus
+    name: apnRateStatus
+    presence: O
+    type: ApnRateStatus
+    attrs: {json_type: object}
+    children:
+      - {id: remainPacketsUl, name: remainPacketsUl, presence: O, type: integer, attrs: {json_type: integer}}
+      - {id: remainPacketsDl, name: remainPacketsDl, presence: O, type: integer, attrs: {json_type: integer}}
+      - {id: validityTime, name: validityTime, presence: O, type: DateTime, attrs: {json_type: string}}
+      - {id: remainExReportsUl, name: remainExReportsUl, presence: O, type: integer, attrs: {json_type: integer}}
+      - {id: remainExReportsDl, name: remainExReportsDl, presence: O, type: integer, attrs: {json_type: integer}}
+  - {id: ddnFailureStatus, name: ddnFailureStatus, presence: O, type: boolean, attrs: {json_type: boolean}}
+  - {id: notifyCorrelationIdsForddnFailure, name: notifyCorrelationIdsForddnFailure, presence: O, type: array(string), attrs: {json_type: array}}
+  - {id: newIntermediateSmfId, name: newIntermediateSmfId, presence: O, type: NfInstanceId, attrs: {json_type: string}}
+  - {id: newSmfId, name: newSmfId, presence: O, type: NfInstanceId, attrs: {json_type: string}}
+  - {id: newSmfSetId, name: newSmfSetId, presence: O, type: NfSetId, attrs: {json_type: string}}
+  - {id: oldSmfId, name: oldSmfId, presence: O, type: NfInstanceId, attrs: {json_type: string}}
+  - {id: oldSmContextRef, name: oldSmContextRef, presence: O, type: Uri, attrs: {json_type: string}}
+  - {id: altAnchorSmfUri, name: altAnchorSmfUri, presence: O, type: Uri, attrs: {json_type: string}}
+  - {id: altAnchorSmfId, name: altAnchorSmfId, presence: O, type: NfInstanceId, attrs: {json_type: string}}
+  - id: targetDnaiInfo
+    name: targetDnaiInfo
+    presence: O
+    type: TargetDnaiInfo
+    ref: 6.1.6.2.68
+    attrs: {json_type: object}
+    children:
+      - {id: targetDnai, name: targetDnai, presence: O, type: Dnai, attrs: {json_type: string}}
+      - {id: smfSelectionType, name: smfSelectionType, presence: M, type: SmfSelectionType, attrs: {json_type: string}}
+  - {id: oldPduSessionRef, name: oldPduSessionRef, presence: O, type: Uri, attrs: {json_type: string}}
+  - {id: interPlmnApiRoot, name: interPlmnApiRoot, presence: O, type: Uri, attrs: {json_type: string}}
+  - {id: targetDnai, name: targetDnai, presence: O, type: Dnai, attrs: {json_type: string}}
+  - id: oldGuami
+    name: oldGuami
+    presence: O
+    type: Guami
+    attrs: {json_type: object}
+    children:
+      - id: plmnId
+        name: plmnId
+        presence: M
+        type: PlmnIdNid
+        attrs: {json_type: object}
+        children:
+          - {id: mcc, name: mcc, presence: M, type: Mcc, attrs: {json_type: string}}
+          - {id: mnc, name: mnc, presence: M, type: Mnc, attrs: {json_type: string}}
+          - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+      - {id: amfId, name: amfId, presence: M, type: AmfId, attrs: {json_type: string}}
+generated: {tool_rev: openapi-1, at: '2026-12-28T00:00:00Z', reviewed: false}

@@ -138,25 +138,35 @@ class OpenAPIFiles:
                         item,
                     )
 
-    def get_callback(self, operation: Operation, name: str) -> Operation:
-        """Return the notification that the operation asks for.
+    def list_callbacks(
+        self, operation: Operation
+    ) -> list[tuple[str, Operation]]:
+        """Return the notifications that the operation asks for.
 
-        Raises:
-            NotFoundError: The operation has no such callback.
+        Each has the name of the callback. Its path is an expression for the
+        address, such as `{$request.body#/uri}`.
         """
         callbacks = operation.node.value.get("callbacks") or {}
-        if name not in callbacks:
-            raise NotFoundError(f"{operation.path} has no callback {name}")
-        callback = self.resolve(Node(operation.node.file, callbacks[name]))
-        for address, value in callback.value.items():
-            item = Node(callback.file, value)
-            for method in item.value:
-                if method.upper() in _METHODS:
-                    node = Node(item.file, item.value[method])
-                    return Operation(
-                        method.upper(), address, address, node, item
+        found = []
+        for name, reference in callbacks.items():
+            callback = self.resolve(Node(operation.node.file, reference))
+            for address, value in callback.value.items():
+                item = Node(callback.file, value)
+                found += [
+                    (
+                        name,
+                        Operation(
+                            method.upper(),
+                            address,
+                            address,
+                            Node(item.file, item.value[method]),
+                            item,
+                        ),
                     )
-        raise NotFoundError(f"the callback {name} has no method")
+                    for method in item.value
+                    if method.upper() in _METHODS
+                ]
+        return found
 
 
 def _get_base(document: Node) -> str:

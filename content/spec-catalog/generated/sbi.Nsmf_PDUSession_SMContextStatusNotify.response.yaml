@@ -1,0 +1,11 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: sbi.Nsmf_PDUSession_SMContextStatusNotify.response
+protocol: sbi
+name: Nsmf_PDUSession_SMContextStatusNotify Response
+release: Rel-19
+direction: NF Service Consumer to SMF
+source: {doc: TS 29.502, version: 19.8.0, clause: null, kind: openapi, file: openapi/TS29502_Nsmf_PDUSession.yaml}
+ies: []
+generated: {tool_rev: openapi-1, at: '2026-12-28T00:00:00Z', reviewed: false}
