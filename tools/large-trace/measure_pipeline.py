@@ -12,6 +12,7 @@ import hashlib
 import json
 import marshal
 import resource
+import shutil
 import sys
 import time
 from collections import Counter
@@ -20,13 +21,16 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 from statistics import quantiles
-from tempfile import TemporaryDirectory
-from typing import Any, Final
+from tempfile import TemporaryDirectory, gettempdir
+from threading import Event, Thread
+from typing import Any, Final, Self
 
 from psim_adapters.duckdb_messages_adapter import DuckDBMessagesAdapter
 from psim_adapters.filesystem.filesystem_artifacts_adapter import (
     FilesystemArtifactsAdapter,
 )
+from psim_adapters.filesystem.temporary_area import TemporaryArea
+from psim_adapters.input_files import read_input_file
 from psim_adapters.parquet_file import connect
 from psim_adapters.pipeline_factory import read_decoding_setup
 from psim_adapters.wireshark.decoding_setup import DecodingSetup
@@ -42,12 +46,14 @@ from psim_adapters.wireshark.programs import (
     open_program,
     run_program,
 )
+from psim_adapters.wireshark.sharkd_frame_reader import SharkdFrameReader
 from psim_adapters.wireshark.sharkd_session import SharkdSession
 from psim_adapters.wireshark.simple_frames import (
     list_fields,
     read_simple_frame,
 )
-from psim_adapters.wireshark.trace_parts import PartSizes
+from psim_adapters.wireshark.trace_cut import TraceCutter
+from psim_adapters.wireshark.trace_lanes import PartSizes
 from psim_adapters.wireshark.tshark_fields import (
     build_reading_command,
     read_field_rows,
@@ -55,9 +61,14 @@ from psim_adapters.wireshark.tshark_fields import (
 from psim_adapters.wireshark.tshark_message_records_adapter import (
     build_field_request,
 )
+from psim_adapters.wireshark.tshark_probe_frames_adapter import (
+    TsharkProbeFramesAdapter,
+)
+from psim_core.decoding.message_details import list_frames
 from psim_core.model import DecodeInputs, DecodeManifest
 from psim_core.model.artifact_paths import get_index_directory
 from psim_core.model.errors import PsimError
+from psim_core.model.probe_rules import PROBE_RULES_FILE, ProbeRules
 from split_trace import split_trace
 from trace_sites import build_timeline_query, build_topology
 
@@ -68,6 +79,7 @@ _MEGABYTE: Final = 10**6
 _KIBIBYTE: Final = 1024
 _FRAME_REQUESTS: Final = 200
 _QUERY_RUNS: Final = 20
+_WATCH_SECONDS: Final = 0.5
 _UE_PREFIX: Final = "ue-000000000000-"
 _TIMELINE_FILE: Final = "timeline.parquet"
 # Frames that a range shares with the one before it (SAD C.4.6).
@@ -93,9 +105,15 @@ class Bench:
     trace: Path
     setup: DecodingSetup
     golden: Path
+    content: Path
     work_dir: Path
     ranges: int
     processes: int
+
+    @property
+    def area(self) -> TemporaryArea:
+        """The place for the parts of the trace."""
+        return TemporaryArea(self.work_dir / "temporary")
 
     @property
     def profile(self) -> dict[str, bytes]:
@@ -268,11 +286,12 @@ def measure_index(bench: Bench) -> dict[str, Any]:
         bench.profile,
         build_field_request(bench.setup),
     )
-    processes = DecodingProcesses(bench.processes)
+    processes = DecodingProcesses(bench.processes, bench.area)
     index = DuckDBMessagesAdapter(FilesystemArtifactsAdapter(bench.work_dir))
     start = time.perf_counter()
     message_count = index.store(
-        manifest, decode_trace(source, bench.trace, processes, PartSizes())
+        manifest,
+        decode_trace(source, bench.trace, processes, PartSizes()),
     )
     seconds = time.perf_counter() - start
     files = Path(bench.find_index())
@@ -334,6 +353,56 @@ def measure_timeline(bench: Bench) -> dict[str, Any]:
     }
 
 
+def measure_probe(bench: Bench) -> dict[str, Any]:
+    """Read the whole trace in one process, as stages S2 and S3 do."""
+    rules = read_input_file(bench.content / PROBE_RULES_FILE, ProbeRules)
+    start = time.perf_counter()
+    frames = TsharkProbeFramesAdapter(bench.area).decode(bench.trace, rules)
+    count = sum(1 for _ in frames)
+    return {
+        "seconds": round(time.perf_counter() - start, 2),
+        "frames_with_port": count,
+    }
+
+
+def measure_detail(bench: Bench) -> dict[str, Any]:
+    """Decode the messages of one session in full, like stage S8.
+
+    The index comes from `measure_index`. A session has all procedures of
+    one UE, so it is larger than each of its instances.
+    """
+    index = bench.find_index()
+    timeline = build_timeline_query(_UE_PREFIX)
+    sessions = f"SELECT DISTINCT ue FROM ({timeline}) ORDER BY ue"  # noqa: S608 - a constant
+    query = f"SELECT frame, sub FROM ({timeline}) WHERE ue = $ue"  # noqa: S608 - a constant
+    with connect() as connection:
+        ues = connection.execute(sessions, {"index": index}).fetchall()
+        # One session in the middle of the trace.
+        (ue,) = ues[len(ues) // 2]
+        rows = connection.execute(query, {"index": index, "ue": ue}).fetchall()
+    keys = [f"{frame}.{sub}" for frame, sub in rows]
+    messages = DuckDBMessagesAdapter(FilesystemArtifactsAdapter(bench.work_dir))
+    records = list(messages.retrieve(bench.build_manifest(), keys))
+    cutter = TraceCutter(bench.area)
+    start = time.perf_counter()
+    with cutter.open(bench.trace, count_frames(bench.trace), records) as file:
+        cut_seconds = time.perf_counter() - start
+        reader = SharkdFrameReader(bench.profile)
+        count = sum(
+            frame.error is None
+            for frame in reader.read(
+                file.path, list_frames(records), file.numbers
+            )
+        )
+    return {
+        "seconds": round(time.perf_counter() - start, 2),
+        "cut_seconds": round(cut_seconds, 2),
+        "messages": len(records),
+        "decoded_frames": count,
+        "loaded_frames": None if file.numbers is None else len(file.numbers),
+    }
+
+
 def measure_sharkd(bench: Bench) -> dict[str, Any]:
     """Load the trace into sharkd and ask for frames in all parts of it."""
     frame_count = count_frames(bench.trace)
@@ -368,6 +437,8 @@ _MEASUREMENTS: Final[dict[str, Callable[[Bench], dict[str, Any]]]] = {
     "rows": measure_rows,
     "index": measure_index,
     "timeline": measure_timeline,
+    "probe": measure_probe,
+    "detail": measure_detail,
     "sharkd": measure_sharkd,
 }
 
@@ -376,6 +447,56 @@ def _get_peak_megabytes(who: int) -> int:
     # For the children, Linux gives the peak of the largest one.
     peak = resource.getrusage(who).ru_maxrss * _KIBIBYTE
     return round(peak / _MEGABYTE)
+
+
+class _PeakWatch:
+    """Find the peak memory and disk space of this and its programs.
+
+    Each process counts with its share of the pages that others use too.
+    The files in `/tmp` are in the memory of the worker as well.
+    """
+
+    def __init__(self, work_dir: Path) -> None:
+        self.programs_bytes = 0
+        self.disk_bytes = 0
+        self._work_dir = work_dir
+        self._disk_start = shutil.disk_usage(work_dir).used
+        self.tmp_bytes = 0
+        self._ended = Event()
+        self._thread = Thread(target=self._watch, daemon=True)
+
+    def __enter__(self) -> Self:
+        self._thread.start()
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        self._ended.set()
+        self._thread.join()
+
+    def _watch(self) -> None:
+        while not self._ended.wait(_WATCH_SECONDS):
+            self.programs_bytes = max(self.programs_bytes, _sum_memory())
+            used = shutil.disk_usage(gettempdir()).used
+            self.tmp_bytes = max(self.tmp_bytes, used)
+            # An open file without a name counts here too.
+            used = shutil.disk_usage(self._work_dir).used - self._disk_start
+            self.disk_bytes = max(self.disk_bytes, used)
+
+
+def _sum_memory() -> int:
+    total = 0
+    for path in Path("/proc").glob("[0-9]*/smaps_rollup"):
+        try:
+            text = path.read_text(encoding="ascii")
+        except OSError:
+            # The process has ended.
+            continue
+        total += sum(
+            int(line.split()[1])
+            for line in text.splitlines()
+            if line.startswith("Pss:")
+        )
+    return total * _KIBIBYTE
 
 
 def run(argv: Sequence[str]) -> int:
@@ -406,17 +527,22 @@ def run(argv: Sequence[str]) -> int:
             args.trace,
             read_decoding_setup(args.content),
             args.golden,
+            args.content,
             args.work_dir,
             args.ranges,
             args.processes,
         )
-        result = _MEASUREMENTS[args.measurement](bench)
+        with _PeakWatch(args.work_dir) as watch:
+            result = _MEASUREMENTS[args.measurement](bench)
         document = {
             "measurement": args.measurement,
             "trace": args.trace.name,
             "bytes": args.trace.stat().st_size,
             "frames": count_frames(args.trace),
             **result,
+            "total_peak_mb": round(watch.programs_bytes / _MEGABYTE),
+            "tmp_peak_mb": round(watch.tmp_bytes / _MEGABYTE),
+            "disk_peak_mb": round(watch.disk_bytes / _MEGABYTE),
             "tool_peak_mb": _get_peak_megabytes(resource.RUSAGE_CHILDREN),
             "python_peak_mb": _get_peak_megabytes(resource.RUSAGE_SELF),
         }

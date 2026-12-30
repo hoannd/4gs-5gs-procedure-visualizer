@@ -10,6 +10,7 @@ from psim_adapters.duckdb_messages_adapter import DuckDBMessagesAdapter
 from psim_adapters.filesystem.filesystem_artifacts_adapter import (
     FilesystemArtifactsAdapter,
 )
+from psim_adapters.filesystem.temporary_area import TemporaryArea
 from psim_adapters.pipeline_factory import read_decoding_setup
 from psim_adapters.test.capture_files import (
     TCP,
@@ -27,7 +28,8 @@ from psim_adapters.wireshark.part_decoding import (
     RecordSource,
     decode_trace,
 )
-from psim_adapters.wireshark.trace_parts import PartSizes, split_trace
+from psim_adapters.wireshark.trace_lanes import PartSizes
+from psim_adapters.wireshark.trace_parts import split_trace
 from psim_adapters.wireshark.tshark_message_records_adapter import (
     build_field_request,
 )
@@ -61,13 +63,17 @@ NAS = bytes.fromhex("7e0056000200002100000000000000000000000000000000")
 VXLAN_PORT = 4789
 
 
+def _allow(count: int, directory: Path) -> DecodingProcesses:
+    return DecodingProcesses(count, TemporaryArea(directory / "temporary"))
+
+
 def _write_index(
     directory: Path, trace: Path, processes: int, sizes: PartSizes
 ) -> bytes:
     index = DuckDBMessagesAdapter(FilesystemArtifactsAdapter(directory))
     index.store(
         PLAIN_MANIFEST,
-        decode_trace(SOURCE, trace, DecodingProcesses(processes), sizes),
+        decode_trace(SOURCE, trace, _allow(processes, directory), sizes),
     )
     (part,) = directory.rglob("part-*.parquet")
     return part.read_bytes()
@@ -80,7 +86,7 @@ def _write_trace(directory: Path, packets: Sequence[bytes]) -> Path:
 
 
 def _decode(trace: Path, sizes: PartSizes) -> list[MessageRecord]:
-    records = decode_trace(SOURCE, trace, DecodingProcesses(2), sizes)
+    records = decode_trace(SOURCE, trace, _allow(2, trace.parent), sizes)
     return sorted(records, key=lambda record: (record.frame, record.sub))
 
 
@@ -161,7 +167,7 @@ def test_given_connection_in_udp_tunnel_when_decoded_then_not_in_parts(
     (tmp_path / "parts").mkdir()
     parts = split_trace(trace, tmp_path / "parts", sizes)
 
-    assert DecodingProcesses(2).decode(SOURCE, parts) is None
+    assert _allow(2, tmp_path).decode(SOURCE, parts) is None
     assert _decode(trace, sizes) == _decode(trace, WHOLE)
 
 
@@ -173,4 +179,4 @@ def test_given_part_that_tshark_cannot_read_when_decoded_then_error(
     parts[1].path.write_bytes(b"damaged")
 
     with pytest.raises(ToolError, match="did not read each frame"):
-        DecodingProcesses(2).decode(SOURCE, parts)
+        _allow(2, tmp_path).decode(SOURCE, parts)

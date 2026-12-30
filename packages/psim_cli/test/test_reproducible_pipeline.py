@@ -19,6 +19,7 @@ from psim_adapters.filesystem.filesystem_content_adapter import (
 from psim_adapters.filesystem.filesystem_traces_adapter import (
     FilesystemTracesAdapter,
 )
+from psim_adapters.filesystem.temporary_area import TemporaryArea
 from psim_adapters.wireshark.pcapng_derived_traces_adapter import (
     PcapngDerivedTracesAdapter,
 )
@@ -109,7 +110,7 @@ def _run_stages(data_dir: Path, uploads: list[Path], day: int) -> str:
     manifest_id = (
         DecipherTraceUseCase(
             decoder,
-            PcapngDerivedTracesAdapter(),
+            PcapngDerivedTracesAdapter(TemporaryArea(data_dir / "temporary")),
             traces,
             entries,
             artifacts,

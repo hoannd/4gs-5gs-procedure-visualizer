@@ -3,10 +3,12 @@
 import json
 from dataclasses import replace
 from pathlib import Path
+from tempfile import gettempdir
 
 import pytest
 from ruamel.yaml import YAML
 
+from psim_adapters.filesystem.temporary_area import TemporaryArea
 from psim_adapters.pipeline_factory import read_decoding_setup
 from psim_adapters.test.worker.golden_traces import ROOT
 from psim_adapters.wireshark.part_decoding import (
@@ -16,7 +18,7 @@ from psim_adapters.wireshark.part_decoding import (
 )
 from psim_adapters.wireshark.profile import WiresharkProfile
 from psim_adapters.wireshark.programs import run_program
-from psim_adapters.wireshark.trace_parts import PartSizes
+from psim_adapters.wireshark.trace_lanes import PartSizes
 from psim_adapters.wireshark.tshark_message_records_adapter import (
     build_field_request,
 )
@@ -66,8 +68,11 @@ def _read_records(
         json.dumps(nodes | {"trace": f"sha256:{'0' * 64}"}).encode()
     )
     source = RecordSource(rules, topology, FILES, build_field_request(SETUP))
+    processes = DecodingProcesses(
+        2, TemporaryArea(Path(gettempdir(), "psim-test"))
+    )
     records = NotificationNamer(rules.adapters).name(
-        decode_trace(source, trace, DecodingProcesses(2), sizes)
+        decode_trace(source, trace, processes, sizes)
     )
     return {(r.ts, r.src_ip, r.src_port, r.sub): r for r in records}
 

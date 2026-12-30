@@ -25,12 +25,14 @@ from psim_adapters.filesystem.filesystem_keys_adapter import (
 from psim_adapters.filesystem.filesystem_traces_adapter import (
     FilesystemTracesAdapter,
 )
+from psim_adapters.filesystem.temporary_area import TemporaryArea
 from psim_adapters.input_files import (
     read_adapter_files,
     read_decoding_rules,
     read_link_rules,
     read_signatures,
 )
+from psim_adapters.machine_memory import read_memory_bytes
 from psim_adapters.postgres.database import build_engine
 from psim_adapters.postgres.postgres_audit_events_adapter import (
     PostgresAuditEventsAdapter,
@@ -49,6 +51,7 @@ from psim_adapters.wireshark.programs import read_wireshark_version
 from psim_adapters.wireshark.sharkd_message_details_adapter import (
     SharkdMessageDetailsAdapter,
 )
+from psim_adapters.wireshark.trace_cut import TraceCutter
 from psim_adapters.wireshark.tshark_message_records_adapter import (
     TsharkMessageRecordsAdapter,
 )
@@ -103,6 +106,10 @@ from psim_core.publication.usecases.publish_pack_use_case import (
 )
 
 KEYS_DIRECTORY: Final = "keys"
+_TEMPORARY_DIRECTORY: Final = "temporary"
+# The programs of Wireshark take about 2.3 GB for a million frames, and a
+# job that reads a larger trace whole borrows from the others.
+_PROCESS_BYTES: Final = 4 << 30
 
 
 def get_variable(name: str) -> str:
@@ -120,21 +127,29 @@ def get_variable(name: str) -> str:
 def read_concurrency() -> int:
     """Return the number of parallel jobs and processes (table G2-3).
 
+    Without a setting, two processors stay free, and each process has 4 GiB.
+
     Raises:
         InputDataError: The variable is not a number above 0.
     """
     text = os.environ.get("PSIM_WORKER_CONCURRENCY")
     if not text:
-        return max(1, (os.cpu_count() or 1) - 2)
+        processors = (os.cpu_count() or 1) - 2
+        return max(1, min(processors, read_memory_bytes() // _PROCESS_BYTES))
     if not (text.isascii() and text.isdigit() and int(text) > 0):
         raise InputDataError("PSIM_WORKER_CONCURRENCY is not a number above 0")
     return int(text)
 
 
+def get_temporary_area(data_dir: Path) -> TemporaryArea:
+    """Return the place for large temporary files, on the data disk."""
+    return TemporaryArea(data_dir / _TEMPORARY_DIRECTORY)
+
+
 @cache
-def _share_processes(count: int) -> DecodingProcesses:
+def _share_processes(count: int, data_dir: Path) -> DecodingProcesses:
     # The jobs of one worker share the limit.
-    return DecodingProcesses(count)
+    return DecodingProcesses(count, get_temporary_area(data_dir))
 
 
 def read_database_url() -> str:
@@ -175,7 +190,7 @@ def open_ingest_use_case(
     engine = build_engine(read_database_url())
     try:
         yield IngestTraceUseCase(
-            captures=WiresharkCapturesAdapter(),
+            captures=WiresharkCapturesAdapter(get_temporary_area(data_dir)),
             traces=FilesystemTracesAdapter(data_dir / "vault"),
             entries=PostgresCatalogEntriesAdapter(engine),
             artifacts=FilesystemArtifactsAdapter(data_dir),
@@ -216,7 +231,7 @@ def build_probe_use_case(
         ToolError: tshark is not installed.
     """
     return ProbeTraceUseCase(
-        decoder=TsharkProbeFramesAdapter(),
+        decoder=TsharkProbeFramesAdapter(get_temporary_area(data_dir)),
         traces=FilesystemTracesAdapter(data_dir / "vault"),
         artifacts=FilesystemArtifactsAdapter(data_dir),
         keys=FilesystemKeysAdapter(data_dir / KEYS_DIRECTORY),
@@ -291,8 +306,8 @@ def open_decipher_use_case(
         artifacts = FilesystemArtifactsAdapter(data_dir)
         time = SystemTimeAdapter()
         yield DecipherTraceUseCase(
-            decoder=TsharkProbeFramesAdapter(),
-            writer=PcapngDerivedTracesAdapter(),
+            decoder=TsharkProbeFramesAdapter(get_temporary_area(data_dir)),
+            writer=PcapngDerivedTracesAdapter(get_temporary_area(data_dir)),
             traces=FilesystemTracesAdapter(data_dir / "vault"),
             entries=PostgresCatalogEntriesAdapter(engine),
             artifacts=artifacts,
@@ -344,7 +359,7 @@ def open_index_use_case(
                 setup,
                 FilesystemTracesAdapter(data_dir / "vault"),
                 artifacts,
-                _share_processes(read_concurrency()),
+                _share_processes(read_concurrency(), data_dir),
             ),
             index=DuckDBMessagesAdapter(artifacts),
             entries=PostgresCatalogEntriesAdapter(engine),
@@ -375,6 +390,7 @@ def open_detail_use_case(
                 FilesystemTracesAdapter(data_dir / "vault"),
                 DuckDBMessagesAdapter(artifacts),
                 entries,
+                TraceCutter(get_temporary_area(data_dir)),
             ),
             entries=entries,
             artifacts=artifacts,

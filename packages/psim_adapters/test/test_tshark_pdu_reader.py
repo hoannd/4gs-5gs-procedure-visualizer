@@ -2,6 +2,7 @@
 
 from collections.abc import Iterator, Sequence
 from pathlib import Path
+from tempfile import gettempdir
 from typing import Any
 
 import pytest
@@ -52,7 +53,7 @@ def _replace_tshark(
 
 
 def _read(reader: TsharkPDUReader) -> list[tuple[int, int]]:
-    pdus = reader.read(Path("trace.pcapng"), REQUEST)
+    pdus = reader.read(Path("trace.pcapng"), REQUEST, Path(gettempdir()))
     return [(pdu.frame, pdu.sub) for pdu in pdus]
 
 

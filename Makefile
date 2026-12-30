@@ -467,8 +467,8 @@ endif
 # Nothing else may run on the machine at the same time.
 .PHONY: measure
 measure: ## Measure the pipeline, option ARGS="<measurement> <trace>"
-	@PSIM_WORKER_IMAGE=$(WORKER_DEV_IMAGE) tools/worker/run_in_worker.sh \
-	  python3 tools/large-trace/measure_pipeline.py $(ARGS) \
+	@PSIM_WORKER_IMAGE=$(WORKER_DEV_IMAGE) PSIM_WORKER_TMP_SIZE=2g \
+	  tools/worker/run_in_worker.sh python3 tools/large-trace/measure_pipeline.py $(ARGS) \
 	  --work-dir .data/measure
 
 # PSIM with the lab packs must run (`make up` with WEB_CONTENT=content and

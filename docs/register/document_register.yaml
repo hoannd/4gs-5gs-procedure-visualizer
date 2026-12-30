@@ -119,6 +119,19 @@
   legacy: false
   reserved_on: 2026-12-30
   issued_on: 2026-12-30
+- id: ADR-PSIM-039
+  type: ADR
+  project: PSIM
+  title: File tạm và bộ nhớ khi đọc trace lớn
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-039_Temporary_Files_And_Memory_v1_0.md
+  legacy: false
+  reserved_on: 2026-12-30
+  issued_on: 2026-12-30
 - id: ADR-PSIM-025
   type: ADR
   project: PSIM

@@ -14,6 +14,7 @@ from psim_adapters.input_files import read_input_file
 from psim_adapters.json_logging import configure_logging
 from psim_adapters.pipeline_factory import (
     build_probe_use_case,
+    get_temporary_area,
     get_variable,
     open_detail_use_case,
     open_index_use_case,
@@ -57,7 +58,12 @@ def _run_worker() -> None:
     )
     # Without this check, a wrong field name gives an empty Message Index.
     read_decoding_setup(content_dir).check()
+    # A worker that was killed left its files, and they can be large.
+    get_temporary_area(data_dir).remove_abandoned()
     concurrency = read_concurrency()
+    logging.getLogger(__name__).info(
+        "the worker runs up to %d jobs at the same time", concurrency
+    )
     url = read_database_url()
     engine = build_engine(url)
     try:
