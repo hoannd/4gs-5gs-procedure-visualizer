@@ -76,4 +76,28 @@ When the upgrade fails, the script writes the command that goes back, `upgrade.s
 
 To publish the content of a bundle on a server that has content already, run `sudo ./scripts/install.sh --content content /srv/psim`. It replaces the list of the packs, so do not use it on a server that published packs itself.
 
+A server that published packs itself keeps them. Copy the new build next to the old ones, and then activate it. `<revision>` is the name of the directory in `content/scenario/`:
+
+```bash
+sudo cp -r content/scenario/<revision> /srv/psim/data/publish/scenario/
+sudo cp -r content/spec/<revision> /srv/psim/data/publish/spec/
+sudo docker compose --env-file /srv/psim/psim.env exec worker psim content activate <revision>
+```
+
+The command checks all files of the build first, and the viewers see the new content when they load the page again. To go back, activate the older revision.
+
+## Published packs
+
+`psim publish` adds a pack, and a variant can have many. Table 4 shows the commands that change what the viewers see. Run each one with `sudo docker compose --env-file /srv/psim/psim.env exec worker` in front.
+
+**Table 4 - Commands for the published packs**
+
+| Command | Result |
+|---|---|
+| `psim pack list` | One line for each pack: variant, pack, default, status, outcome, privacy profile, content, label |
+| `psim pack set-default <pack>` | The variant shows this pack first |
+| `psim pack withdraw <pack>` | The pack leaves the server. The Evidence Store keeps its copy, and an older pack that it had replaced comes back |
+
+After a withdrawal from Table 4, read the last line of the output: it names the pack that the variant shows now. The same bindings cannot be published again.
+
 `make test-staging` does all of this page on a simulated server without Internet. `make test-staging BUNDLE=<directory>` takes a bundle that is there already.
