@@ -1,0 +1,44 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: ngap.NGReset
+protocol: ngap
+name: NG RESET
+release: Rel-19
+direction:
+source: {doc: TS 38.413, version: 19.4.0, clause: 9.2.6.11, kind: asn1, file: asn1/38413-j40.asn}
+ies:
+  - id: Cause
+    name: Cause
+    presence: M
+    type: Cause
+    ref: 9.3.1.2
+    attrs: {ie_id: 15, criticality: ignore}
+    children:
+      - {id: radioNetwork, name: radioNetwork, presence: C, type: CauseRadioNetwork, condition: CHOICE in Cause}
+      - {id: transport, name: transport, presence: C, type: CauseTransport, condition: CHOICE in Cause}
+      - {id: nas, name: nas, presence: C, type: CauseNas, condition: CHOICE in Cause}
+      - {id: protocol, name: protocol, presence: C, type: CauseProtocol, condition: CHOICE in Cause}
+      - {id: misc, name: misc, presence: C, type: CauseMisc, condition: CHOICE in Cause}
+  - id: ResetType
+    name: ResetType
+    presence: M
+    type: ResetType
+    attrs: {ie_id: 88, criticality: reject}
+    children:
+      - {id: nG-Interface, name: nG-Interface, presence: C, type: ResetAll, condition: CHOICE in ResetType}
+      - id: partOfNG-Interface
+        name: partOfNG-Interface
+        presence: C
+        type: UE-associatedLogicalNG-connectionList
+        ref: 9.3.3.25
+        condition: CHOICE in ResetType
+        children:
+          - id: UE-associatedLogicalNG-connectionItem
+            name: UE-associatedLogicalNG-connectionItem
+            presence: M
+            type: UE-associatedLogicalNG-connectionItem
+            children:
+              - {id: aMF-UE-NGAP-ID, name: AMF UE NGAP ID, presence: O, type: AMF-UE-NGAP-ID, ref: 9.3.3.1}
+              - {id: rAN-UE-NGAP-ID, name: RAN UE NGAP ID, presence: O, type: RAN-UE-NGAP-ID, ref: 9.3.3.2}
+generated: {tool_rev: asn1-1 pycrate-0.8.1, at: '2026-12-29T00:00:00Z', reviewed: false}

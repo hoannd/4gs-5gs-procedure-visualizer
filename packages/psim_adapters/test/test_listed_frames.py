@@ -253,6 +253,22 @@ def test_given_protocols_in_body_when_read_then_body_is_parent() -> None:
     assert pdus[3].fields == {"outer.id": ("8",)}
 
 
+def test_given_lengths_when_read_then_start_of_connection_is_no_pdu() -> None:
+    lengths = {
+        "len(batch)": ("24", "9", "40"),
+        "len(inner)": ("20",),
+        "len(outer)": ("10",),
+    }
+
+    assert [p.length for p in _read({**WITH_INNER, **lengths})] == [
+        9,
+        40,
+        20,
+        10,
+    ]
+    assert [p.length for p in _read(MESSAGE)] == [None, None]
+
+
 def test_given_remark_on_body_when_read_then_only_body_is_partial() -> None:
     row = {
         **MESSAGE,

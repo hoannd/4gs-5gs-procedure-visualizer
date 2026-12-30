@@ -6,9 +6,12 @@ here, with the identifiers that the protocol adapters give.
 
 from pathlib import Path
 
+import pytest
+
 from psim_adapters.input_files import read_link_rules
 from psim_core.correlation.ue_correlation import correlate_messages
 from psim_core.model import MessageRecord
+from psim_core.model.message_record import MessageFlag
 from psim_core.test.signalling_samples import build_message
 
 CONTENT = Path(__file__).resolve().parents[3] / "content"
@@ -265,3 +268,33 @@ def test_given_binding_of_pcf_when_deleted_then_ue_of_the_session() -> None:
     )
 
     assert list(owners.values()) == ["1", "1", "1", "2", "2", "2"]
+
+
+@pytest.mark.parametrize(
+    ("protocol", "reset", "core", "radio"),
+    [
+        ("s1ap", "s1ap.Reset", "mme_ue_s1ap_id", "enb_ue_s1ap_id"),
+        ("ngap", "ngap.NGReset", "amf_ue_ngap_id", "ran_ue_ngap_id"),
+    ],
+)
+def test_given_reset_when_numbers_come_again_then_other_ue(
+    protocol: str, reset: str, core: str, radio: str
+) -> None:
+    def build(frame: int, number: str) -> MessageRecord:
+        return _build(
+            frame,
+            f"{protocol}.UplinkNASTransport",
+            (core, number, "Core 1"),
+            (radio, number, "Radio 1"),
+        )
+
+    ended = _build(
+        3, reset, (core, "1", "Core 1"), (radio, "1", "Radio 1")
+    ).model_copy(update={"flags": (MessageFlag.MULTI_UE,)})
+
+    owners = _list_owners(
+        build(1, "1"), build(2, "2"), ended, build(5, "1"), build(6, "2")
+    )
+
+    # The reset lists only the first of the two connections.
+    assert owners == {1: "1", 2: "2", 3: None, 5: "3", 6: "2"}

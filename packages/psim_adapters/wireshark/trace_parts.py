@@ -12,7 +12,7 @@ from pathlib import Path
 
 from psim_adapters.wireshark.pcapng_reader import read_blocks_and_frames
 from psim_adapters.wireshark.pcapng_writer import write_block
-from psim_adapters.wireshark.trace_lanes import NUMBERS, PartSizes, read_lanes
+from psim_adapters.wireshark.trace_lanes import NUMBERS, TraceLanes
 
 
 @dataclass(frozen=True, slots=True)
@@ -34,21 +34,20 @@ class TracePart:
 
 
 def split_trace(
-    trace: Path, directory: Path, sizes: PartSizes
+    trace: Path, directory: Path, lanes: TraceLanes
 ) -> tuple[TracePart, ...]:
     """Write the parts of a trace. A small trace has none.
 
     Args:
         trace: A PCAPNG file.
         directory: An empty directory for the files.
-        sizes: When and how to divide.
+        lanes: The frames of the trace.
 
     Raises:
         ToolError: The trace is not a complete PCAPNG file.
     """
-    lanes = read_lanes(trace, sizes)
     frame_count = lanes.frame_count
-    if frame_count <= sizes.undivided_frames:
+    if frame_count <= lanes.ranges.sizes.undivided_frames:
         return ()
     contents = [*lanes.connections.divide(), *lanes.ranges.divide()]
     parts = tuple(

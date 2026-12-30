@@ -30,6 +30,9 @@ _SIGNATURE_PARTS["condition"]["properties"]["inside"] = {
 _SIGNATURE_PARTS["target"]["oneOf"][1]["properties"]["interface"] = {
     "type": "string"
 }
+# ADR-PSIM-051 adds the mark of a message about many UEs.
+_ADAPTER_PARTS = SAD_SCHEMAS["protocol-adapter-1.json"]["$defs"]
+_ADAPTER_PARTS["typed"]["properties"]["multi_ue"] = {"type": "boolean"}
 # Z.2.12 of the SAD names these files, but does not repeat their text.
 NEW_SCHEMAS = {"built-content-1.json", "spec-generation-1.json"}
 ROOTS = [

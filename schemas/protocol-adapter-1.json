@@ -560,6 +560,9 @@
         },
         "name": {
           "type": "string"
+        },
+        "multi_ue": {
+          "type": "boolean"
         }
       },
       "required": [

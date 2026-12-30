@@ -9,7 +9,9 @@ from typing import Final
 
 from psim_adapters.wireshark.listed_frames import (
     NUMBER_FIELD,
+    build_length_field,
     list_helper_fields,
+    read_length,
     read_listed_frame,
 )
 from psim_core.decoding.raw_pdu import FieldRequest, FieldValues, RawPDU
@@ -41,6 +43,7 @@ def list_fields(
     for protocol in rules.protocols:
         names += protocol.list_fields()
         names += request.by_protocol.get(protocol.name, ())
+    names += [build_length_field(protocol) for protocol in rules.protocols]
     names += list_helper_fields(rules, frame_lists)
     return tuple(dict.fromkeys(names))
 
@@ -73,6 +76,8 @@ def read_simple_frame(
         # The remark can belong to any layer. Only the tree shows which one.
         or ERROR_SEVERITY in row.get(SEVERITY_FIELD, ())
         or _repeats_carrier(layers, protocols[0].name)
+        # The same is true for an element that the dissector does not know.
+        or any(_has_unknown_element(row, p) for p in protocols)
     ):
         return None
     undecoded_count = row.get(GROUP_FIELD, ()).count(UNDECODED_GROUP)
@@ -105,6 +110,7 @@ def read_simple_frame(
             decode_quality=DecodeQuality.FULL,
             carrier=_select(row, request.carrier),
             fields=_select_fields(row, protocol, request),
+            length=read_length(row, protocol),
         )
         for sub, protocol in enumerate(protocols)
     )
@@ -172,6 +178,15 @@ def _has_ciphered_header(row: FieldValues, protocol: PDUProtocol) -> bool:
         return False
     headers = row.get(protocol.ciphered.header_field, ())
     return bool(headers) and headers[0] in protocol.ciphered.values
+
+
+def _has_unknown_element(row: FieldValues, protocol: PDUProtocol) -> bool:
+    return (
+        protocol.unknown is not None
+        # The content is then a guess, and it is dropped.
+        and not _drops_content(row, protocol)
+        and protocol.unknown.are_in(lambda name: row.get(name, ()))
+    )
 
 
 def _drops_content(row: FieldValues, protocol: PDUProtocol) -> bool:

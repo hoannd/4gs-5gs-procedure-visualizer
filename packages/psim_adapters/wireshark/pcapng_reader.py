@@ -13,7 +13,7 @@ from psim_core.model.errors import ToolError
 from psim_core.model.identifiers import CapturedFrame
 
 _SECTION_HEADER: Final = 0x0A0D0D0A
-_INTERFACE: Final = 0x00000001
+INTERFACE_BLOCK: Final = 0x00000001
 _ENHANCED_PACKET: Final = 0x00000006
 _DECRYPTION_SECRETS: Final = 0x0000000A
 # These two have a packet without its time or in an old form. The programs
@@ -55,7 +55,9 @@ def read_content(path: Path) -> CaptureContent:
         ToolError: The file is not a complete PCAPNG file.
     """
     kinds = [block.kind for block in read_blocks(path)]
-    return CaptureContent(kinds.count(_INTERFACE), _DECRYPTION_SECRETS in kinds)
+    return CaptureContent(
+        kinds.count(INTERFACE_BLOCK), _DECRYPTION_SECRETS in kinds
+    )
 
 
 def read_frames(path: Path) -> Iterator[CapturedFrame]:
@@ -82,7 +84,7 @@ def read_blocks_and_frames(
         if block.kind == _SECTION_HEADER:
             # Each section counts its interfaces from 0.
             first_of_section = len(interfaces)
-        elif block.kind == _INTERFACE:
+        elif block.kind == INTERFACE_BLOCK:
             interfaces.append(_parse_interface(block))
         elif block.kind == _ENHANCED_PACKET:
             frame = _parse_packet(block, interfaces, first_of_section)

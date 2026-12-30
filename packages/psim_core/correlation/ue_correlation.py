@@ -41,14 +41,18 @@ def correlate_messages(
 ) -> Correlation:
     """Give each message to the UE that its identifiers name.
 
-    The order of `records` has no effect on the result.
+    The order of `records` has no effect on the result. A copy of a message
+    from another capture point is not in it.
 
     Args:
         records: The Message Index.
         rules: They tell which identifiers two messages must share.
         correlation_rev: The run that the result belongs to.
     """
-    ordered = sorted(records, key=lambda r: (r.ts, r.frame, r.sub))
+    ordered = sorted(
+        (record for record in records if record.dup_of is None),
+        key=lambda r: (r.ts, r.frame, r.sub),
+    )
     units = list_units(ordered)
     graph, links, lifetimes = _build_graph(units, rules)
     owners = {
