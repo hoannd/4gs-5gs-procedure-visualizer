@@ -82,6 +82,15 @@ class NASContextReport(Contract):
     ciphered_reasons: Mapping[str, int] = Field(default_factory=dict)
 
 
+class TLSActivity(Contract):
+    """A time in which a TLS connection carried data, without a long pause."""
+
+    first_ts: Count
+    last_ts: Count
+    # Frames with at least one record with data.
+    frames: Count
+
+
 class TLSConnectionReport(Contract):
     """Result of one TLS connection."""
 
@@ -92,6 +101,9 @@ class TLSConnectionReport(Contract):
     version: Omittable[str] = None
     state: TLSState
     reason: Omittable[TLSReason] = None
+    # Interface of the messages that such a connection carries.
+    interface: Omittable[str] = None
+    activity: Omittable[tuple[TLSActivity, ...]] = None
 
 
 class DerivedTrace(Contract):

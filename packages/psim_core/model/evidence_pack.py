@@ -37,6 +37,8 @@ Outcome = Annotated[
 ]
 # A code of table E4-6 or the words of a reviewer, but never only spaces.
 BindingReason = Annotated[str, Field(pattern=r"\S")]
+# Two steps give two nodes to one lifeline. The code ends with the lifeline.
+ROLE_CONFLICT: Final = "role_conflict:"
 AnnotationTarget = Annotated[
     str, Field(pattern=r"^(pack|step:.+|message:[0-9]+\.[0-9]+)$")
 ]

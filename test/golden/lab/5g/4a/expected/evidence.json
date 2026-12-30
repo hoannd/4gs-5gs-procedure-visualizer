@@ -157,5 +157,193 @@
     "linking": 1.0
    }
   }
- ]
+ ],
+ "bindings": [
+  {
+   "step": "5g/4a/main/s2",
+   "state": "NO_PACKET",
+   "message_keys": [],
+   "method": "none",
+   "reason": "not_observable:Uu"
+  },
+  {
+   "step": "5g/4a/main/s3",
+   "state": "BOUND",
+   "message_keys": [
+    "882.1"
+   ],
+   "method": "anchor",
+   "reason": null
+  },
+  {
+   "step": "5g/4a/main/s4",
+   "state": "BOUND",
+   "message_keys": [
+    "882.0"
+   ],
+   "method": "typed",
+   "reason": null
+  },
+  {
+   "step": "5g/4a/main/s5",
+   "state": "BOUND",
+   "message_keys": [
+    "883.0"
+   ],
+   "method": "anchor",
+   "reason": null
+  },
+  {
+   "step": "5g/4a/main/s6",
+   "state": "BOUND",
+   "message_keys": [
+    "884.0"
+   ],
+   "method": "anchor",
+   "reason": null
+  },
+  {
+   "step": "5g/4a/main/s7",
+   "state": "BOUND",
+   "message_keys": [
+    "888.0"
+   ],
+   "method": "anchor",
+   "reason": null
+  },
+  {
+   "step": "5g/4a/main/s8",
+   "state": "BOUND",
+   "message_keys": [
+    "888.1"
+   ],
+   "method": "anchor",
+   "reason": null
+  },
+  {
+   "step": "5g/4a/main/s9",
+   "state": "NO_PACKET",
+   "message_keys": [],
+   "method": "none",
+   "reason": "not_observable:Uu"
+  },
+  {
+   "step": "5g/4a/main/s10",
+   "state": "BOUND",
+   "message_keys": [
+    "889.0"
+   ],
+   "method": "anchor",
+   "reason": null
+  },
+  {
+   "step": "5g/4a/main/s11",
+   "state": "BOUND",
+   "message_keys": [
+    "890.0"
+   ],
+   "method": "anchor",
+   "reason": null
+  },
+  {
+   "step": "5g/4a/main/s12",
+   "state": "BOUND",
+   "message_keys": [
+    "891.0"
+   ],
+   "method": "anchor",
+   "reason": null
+  },
+  {
+   "step": "5g/4a/main/s12a",
+   "state": "BOUND",
+   "message_keys": [
+    "892.0"
+   ],
+   "method": "anchor",
+   "reason": null
+  },
+  {
+   "step": "5g/4a/main/s13",
+   "state": "BOUND",
+   "message_keys": [
+    "893.0"
+   ],
+   "method": "anchor",
+   "reason": null
+  }
+ ],
+ "pack": {
+  "schema_version": 1,
+  "pack_id": "ep-e017fcff0d2b-1",
+  "variant": "5g/4a",
+  "instance_id": "pi-e9de68fa037d-2",
+  "outcome": "success::normal",
+  "content_rev": "c0ffee123456",
+  "manifest_id": "mf-9bca60276b42",
+  "trace_id12": "e017fcff0d2b",
+  "trace_class": "lab",
+  "privacy_profile": "raw",
+  "status": "approved",
+  "supersedes": null,
+  "prepared_by": "custodian01",
+  "approved_by": "reviewer02",
+  "approved_at": "2026-01-01T00:00:00Z",
+  "counts": {
+   "BOUND": 11,
+   "BOUND_MULTI": 0,
+   "CIPHERED": 0,
+   "NO_PACKET": 2
+  },
+  "files": [
+   {
+    "path": "bindings.json",
+    "sha256": "f235ece88bc0d2546cb826b0c2f09fa4982f2a92138ee0b5abcd0118d9632d68"
+   },
+   {
+    "path": "messages/882.0.json",
+    "sha256": "88a665fd46c5f5d4dbd05b167f47722cec4844d8bfac296fddad3c879de67139"
+   },
+   {
+    "path": "messages/882.1.json",
+    "sha256": "7a3394516492b0be7dc10e722915e1b2ac721ee9b69d1266a7ca1b336dfe5b32"
+   },
+   {
+    "path": "messages/883.0.json",
+    "sha256": "17e86ea341a534be15c1b58eb03c86f65a1d66384bc8b25ade91fd5e247e2d3a"
+   },
+   {
+    "path": "messages/884.0.json",
+    "sha256": "4e2682a188535807c6393461667e2fa8e957508d74a65dbe9234eabb702936d0"
+   },
+   {
+    "path": "messages/888.0.json",
+    "sha256": "85dc0e94aa662ee64d375c03219b458841a07692b0b102b5d3d9d47be43dbfce"
+   },
+   {
+    "path": "messages/888.1.json",
+    "sha256": "c0d4e37ef962547b67ff47e7f700f87820b1f46c02d14baaea0d1be030c4506a"
+   },
+   {
+    "path": "messages/889.0.json",
+    "sha256": "551cbb282fd8abf3059c6c06df04648fb0e534978b1feed4fb20f398ab865d87"
+   },
+   {
+    "path": "messages/890.0.json",
+    "sha256": "fce240b900085c29a1ecfeeeb5d7ab9d580948768ba90e87d141c0606076036b"
+   },
+   {
+    "path": "messages/891.0.json",
+    "sha256": "c121e77ae3e117f2224171fc255c46be8cce67bb687e5aaf2a41e93699806174"
+   },
+   {
+    "path": "messages/892.0.json",
+    "sha256": "470480c4dc0b863a9ee0a0fe812a2239395c5908e30f1c1acf844e463a107a26"
+   },
+   {
+    "path": "messages/893.0.json",
+    "sha256": "7c7f8df5ec9d84774577766e64497644b88cbaef2457a0b923ce699b0e5bc66d"
+   }
+  ]
+ }
 }

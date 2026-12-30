@@ -143,6 +143,7 @@ def test_given_same_ids_at_other_node_when_probed_then_not_mixed() -> None:
     other = _nas(2, "2")
     moved = ProbeFrame(
         number=2,
+        ts=other.ts,
         transport=other.transport,
         source=SERVER,
         destination=CORE,
@@ -352,3 +353,31 @@ def test_given_nas_without_carrier_when_rules_are_read_then_refused() -> None:
 
     with pytest.raises(InputDataError, match="nas_carrier"):
         ProbeRules.from_document(document)
+
+
+def test_given_data_after_a_pause_when_probed_then_two_activities() -> None:
+    data = {"secure.record": "23", "secure.protected": "aa"}
+    times = (0, 400_000_000, 1_300_000_000, 9_000_000_000)
+
+    report = _probe(
+        # A record of the handshake is no data.
+        build_frame(1, stream=0, ts=0, fields={"secure.record": "22"}),
+        *(
+            build_frame(number, stream=0, ts=ts, fields=data)
+            for number, ts in enumerate(times, start=2)
+        ),
+    )
+
+    (item,) = report.tls
+    assert item.interface == "Web"
+    assert [
+        (part.first_ts, part.last_ts, part.frames)
+        for part in item.activity or ()
+    ] == [(0, times[2], 3), (times[3], times[3], 1)]
+
+
+def test_given_clear_connection_when_probed_then_no_activity() -> None:
+    report = _probe(build_frame(1, stream=0, fields={"web.type": "1"}))
+
+    (item,) = report.tls
+    assert (item.interface, item.activity) == (None, None)

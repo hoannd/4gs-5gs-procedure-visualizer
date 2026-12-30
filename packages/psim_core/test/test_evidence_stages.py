@@ -15,10 +15,14 @@ from psim_core.model import (
     EvidenceIndex,
     EvidencePack,
     MessageDetail,
+    MessageRecord,
 )
 from psim_core.model.artifact_paths import (
     CURRENT_FILE_PATH,
+    DECODE_REPORT_FILE,
     EVIDENCE_INDEX_PATH,
+    TOPOLOGY_FILE,
+    get_index_directory,
     get_manifest_directory,
     get_pack_directory,
     get_published_pack_directory,
@@ -48,11 +52,15 @@ from psim_core.test.fake_catalog_entries_adapter import (
 from psim_core.test.fake_messages_adapter import FakeMessagesAdapter
 from psim_core.test.pipeline_samples import INPUTS, PLAIN_MANIFEST
 from psim_core.test.signalling_samples import (
+    RELEASE_STEPS,
     build_chain,
+    build_connection,
+    build_decode_report,
     build_message,
     build_release,
     build_signature,
     build_step,
+    build_topology,
 )
 
 MANIFEST_ID = PLAIN_MANIFEST.manifest_id
@@ -69,6 +77,14 @@ def _read_index(stages: EvidenceStages) -> EvidenceIndex:
     return EvidenceIndex.from_json(
         stages.artifacts.retrieve(EVIDENCE_INDEX_PATH)
     )
+
+
+def _replace_index(
+    stages: EvidenceStages, records: list[MessageRecord]
+) -> None:
+    # The store keeps the first result of the same inputs.
+    stages.artifacts.remove(get_index_directory(INPUTS.trace_id, MANIFEST_ID))
+    stages.index.store(PLAIN_MANIFEST, records)
 
 
 def _read_statuses(stages: EvidenceStages) -> list[PackStatus]:
@@ -101,7 +117,7 @@ def test_given_two_capture_points_when_detected_then_copies_are_skipped(
         )
         for record in records
     ]
-    stages.index.store(PLAIN_MANIFEST, [*records, *copies])
+    _replace_index(stages, [*records, *copies])
 
     instance = stages.entries.retrieve_instance(
         stages.find_instance(MANIFEST_ID)
@@ -430,3 +446,62 @@ def test_given_weak_binding_when_published_then_person_must_confirm(
     )
 
     assert _read_statuses(stages) == [PackStatus.PUBLISHED]
+
+
+def test_given_conflict_of_roles_when_published_then_person_must_confirm(
+    stages: EvidenceStages,
+) -> None:
+    *others, done = build_release()
+    moved = done.model_copy(update={"src_node": "Station2"})
+    _replace_index(stages, [*others, moved])
+    topology = build_topology()
+    station = topology.nodes[0].model_copy(
+        update={"name": "Station2", "addresses": ("192.0.2.9",)}
+    )
+    place = get_manifest_directory(INPUTS.trace_id, MANIFEST_ID)
+    stages.artifacts.store(
+        place / TOPOLOGY_FILE,
+        topology.model_copy(
+            update={"nodes": (*topology.nodes, station)}
+        ).to_json(),
+    )
+    store_content(
+        stages.artifacts, OTHER_REV, [RELEASE_STEPS[0], RELEASE_STEPS[5]]
+    )
+    instance_id = stages.prepare_pack(MANIFEST_ID, OTHER_REV)
+    with pytest.raises(InputDataError, match=r"\(role_conflict:station\)"):
+        stages.publish.execute(
+            build_request(instance_id, content_rev=OTHER_REV)
+        )
+
+    stages.publish.execute(
+        build_request(
+            instance_id,
+            content_rev=OTHER_REV,
+            confirmed_steps=frozenset({f"{STEP}/s6"}),
+        )
+    )
+
+    assert _read_statuses(stages) == [PackStatus.PUBLISHED]
+
+
+def test_given_tls_that_nobody_can_read_when_bound_then_step_has_its_reason(
+    stages: EvidenceStages,
+) -> None:
+    place = get_manifest_directory(INPUTS.trace_id, MANIFEST_ID)
+    stages.artifacts.store(
+        place / DECODE_REPORT_FILE,
+        build_decode_report(build_connection()).to_json(),
+    )
+    store_content(
+        stages.artifacts,
+        OTHER_REV,
+        [build_step(1, "office", "gate", {"msg_type": "core.Hidden"})],
+    )
+    instance_id = stages.find_instance(MANIFEST_ID)
+
+    stages.bind.execute(instance_id, OTHER_REV)
+
+    (binding,) = stages.entries.retrieve_bindings(instance_id, OTHER_REV)
+    assert (binding.state, binding.method) == ("CIPHERED", "window")
+    assert (binding.message_keys, binding.reason) == ((), "tls_no_secret")

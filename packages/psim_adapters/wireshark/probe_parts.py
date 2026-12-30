@@ -208,6 +208,7 @@ def _write_frames(file: BinaryIO, frames: Iterable[ProbeFrame]) -> None:
         data = marshal.dumps(
             (
                 frame.number,
+                frame.ts,
                 str(frame.transport),
                 tuple(frame.source),
                 tuple(frame.destination),
@@ -229,11 +230,18 @@ def _read_frames(
     while size := file.read(_SIZE_LENGTH):
         data = file.read(int.from_bytes(size))
         # Only a process of this program wrote the file.
-        number, transport, source, destination, stream, *rest = marshal.loads(  # noqa: S302
-            data
-        )
+        (
+            number,
+            ts,
+            transport,
+            source,
+            destination,
+            stream,
+            *rest,
+        ) = marshal.loads(data)  # noqa: S302
         yield ProbeFrame(
             number,
+            ts,
             Transport(transport),
             Endpoint(*source),
             Endpoint(*destination),

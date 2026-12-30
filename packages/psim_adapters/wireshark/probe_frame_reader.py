@@ -3,6 +3,7 @@
 import json
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
+from decimal import Decimal
 from pathlib import Path
 from tempfile import TemporaryFile
 from typing import Final
@@ -19,6 +20,7 @@ from psim_core.model.probe_rules import ProbeRules
 from psim_core.model.trace_reports import Transport
 
 _PROTOCOLS: Final = "frame.protocols"
+_TIME: Final = "frame.time_epoch"
 # The dissector names of the network and transport layers, not of a
 # signalling protocol. The names of those come with the rules.
 _NETWORKS: Final = ("ip", "ipv6")
@@ -27,6 +29,7 @@ _ERROR_MESSAGES: Final = frozenset({"icmp", "icmpv6"})
 _UNKNOWN_DATA: Final = "data"
 _FIELDS: Final = (
     "frame.number",
+    _TIME,
     _PROTOCOLS,
     *(f"{name}.{end}" for name in _NETWORKS for end in ("src", "dst")),
     *(f"{name}.{end}" for name in Transport for end in ("srcport", "dstport")),
@@ -196,6 +199,7 @@ def _parse_frame(row: FieldRow, wanted: Sequence[str]) -> ProbeFrame | None:
     streams = row.get("tcp.stream") if transport is Transport.TCP else None
     return ProbeFrame(
         number=int(row["frame.number"][0]),
+        ts=int(Decimal(row[_TIME][0]).scaleb(9)),
         transport=transport,
         source=ends[0],
         destination=ends[1],

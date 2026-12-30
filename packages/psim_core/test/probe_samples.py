@@ -44,6 +44,7 @@ RULES = ProbeRules.from_document(
             }
         ],
         "tls": {
+            "interface": "Web",
             "record_field": "secure.record",
             "protected_field": "secure.protected",
             "data_record": "23",
@@ -130,6 +131,7 @@ def build_frame(  # noqa: PLR0913 - each has a normal value
     source: Endpoint = NODE,
     destination: Endpoint = CORE,
     *,
+    ts: int | None = None,
     stream: int | None = None,
     transport: Transport | None = None,
     is_opening: bool = False,
@@ -140,6 +142,8 @@ def build_frame(  # noqa: PLR0913 - each has a normal value
     default = Transport.SCTP if stream is None else Transport.TCP
     return ProbeFrame(
         number=number,
+        # Without a time, the frames follow each other by 1 ms.
+        ts=number * 1_000_000 if ts is None else ts,
         transport=transport or default,
         source=source,
         destination=destination,

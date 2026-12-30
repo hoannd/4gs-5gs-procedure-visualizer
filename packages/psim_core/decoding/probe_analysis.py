@@ -2,7 +2,7 @@
 
 from collections import Counter
 from collections.abc import Iterable, Iterator, Mapping
-from typing import NamedTuple
+from typing import Final, NamedTuple
 
 from psim_core.decoding.nas_contexts import NASContexts
 from psim_core.decoding.ports.for_decoding_probe_frames import (
@@ -12,6 +12,7 @@ from psim_core.decoding.ports.for_decoding_probe_frames import (
 from psim_core.model.key_log import SecretLabels
 from psim_core.model.probe_rules import ProbeRules, TLSRules, TLSVersionRule
 from psim_core.model.run_records import (
+    TLSActivity,
     TLSConnectionReport,
     TLSReason,
     TLSState,
@@ -23,6 +24,9 @@ from psim_core.model.trace_reports import (
     Transport,
     UnknownPortReport,
 )
+
+# A longer silence on a connection starts a new activity (1 s).
+_PAUSE: Final = 1_000_000_000
 
 type _Values = Mapping[str, tuple[str, ...]]
 type _ConnectionKey = tuple[Transport, int | frozenset[Endpoint]]
@@ -63,7 +67,7 @@ def build_probe_report(
         unknown_ports=tuple(_list_unknown_ports(connections.values())),
         nas=nas.build_reports(),
         nas_without_context=nas.without_context,
-        tls=tuple(_list_tls(connections.values(), secrets)),
+        tls=tuple(_list_tls(connections.values(), rules.tls, secrets)),
     )
 
 
@@ -83,6 +87,7 @@ class _Connection:
         # The ends that sent data, and those whose messages are readable.
         self._data_senders: set[Endpoint] = set()
         self._readable_senders: set[Endpoint] = set()
+        self.activity: list[TLSActivity] = []
         self.has_client_hello = False
         self.client_random: str | None = None
         self.server_name: str | None = None
@@ -136,6 +141,7 @@ class _Connection:
         # A record that the decoder opened has both fields.
         if rules.data_record in records or len(protected) > len(records):
             self._data_senders.add(frame.source)
+            self._add_activity(frame.ts)
         messages = fields.get(rules.handshake_field, ())
         if rules.client_hello in messages:
             self.has_client_hello = True
@@ -147,6 +153,18 @@ class _Connection:
             )
         if rules.server_hello in messages:
             self.tls_version = self.tls_version or _find_version(fields, rules)
+
+    def _add_activity(self, ts: int) -> None:
+        last = self.activity[-1] if self.activity else None
+        if last is None or ts - last.last_ts > _PAUSE:
+            self.activity.append(TLSActivity(first_ts=ts, last_ts=ts, frames=1))
+            return
+        # The frames of two capture points can be a little out of order.
+        self.activity[-1] = TLSActivity(
+            first_ts=min(last.first_ts, ts),
+            last_ts=max(last.last_ts, ts),
+            frames=last.frames + 1,
+        )
 
 
 def _list_protocols(
@@ -201,7 +219,9 @@ class _TLSResult(NamedTuple):
 
 
 def _list_tls(
-    connections: Iterable[_Connection], secrets: SecretLabels
+    connections: Iterable[_Connection],
+    rules: TLSRules,
+    secrets: SecretLabels,
 ) -> Iterator[TLSConnectionReport]:
     for connection in connections:
         if connection.stream is None:
@@ -223,6 +243,8 @@ def _list_tls(
             "sni": connection.server_name,
             "version": None if version is None else version.name,
             "reason": result.reason,
+            "interface": rules.interface if connection.has_tls else None,
+            "activity": tuple(connection.activity) or None,
         }
         # A field of the contract without a value must stay out.
         yield report.model_copy(

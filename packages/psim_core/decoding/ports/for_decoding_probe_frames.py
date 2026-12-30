@@ -27,6 +27,8 @@ class ProbeFrame:
     """The part of a frame that Probe needs."""
 
     number: int
+    # Nanoseconds since the epoch.
+    ts: int
     transport: Transport
     source: Endpoint
     destination: Endpoint

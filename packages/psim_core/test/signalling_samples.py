@@ -5,13 +5,14 @@ from collections.abc import Mapping
 from typing import Any, Final
 
 from psim_core.model import LinkRules, MessageRecord, TopologyMap
+from psim_core.model.run_records import DecodeReport, TLSConnectionReport
 from psim_core.model.scenario import BuiltScreen
 from psim_core.model.signature import (
     CompositeSignature,
     SignatureFile,
     SimpleSignature,
 )
-from psim_core.test.pipeline_samples import INPUTS
+from psim_core.test.pipeline_samples import INPUTS, PLAIN_MANIFEST
 
 SECOND: Final = 1_000_000_000
 START: Final = 1_796_117_400 * SECOND
@@ -182,6 +183,36 @@ def build_topology() -> TopologyMap:
                     ("Gate", ["gate", "store"], "192.0.2.3"),
                 )
             ],
+        }
+    )
+
+
+def build_connection(**changes: Any) -> TLSConnectionReport:
+    """Build a TLS connection between Office and Gate that nobody can read."""
+    document = {
+        "stream": 1,
+        "client": "192.0.2.2:40000",
+        "server": "192.0.2.3:7777",
+        "state": "no_secret",
+        "reason": "tls_no_secret",
+        "interface": "Core",
+        "activity": [
+            {"first_ts": START, "last_ts": START + SECOND // 5, "frames": 4}
+        ],
+    }
+    return TLSConnectionReport.from_document(document | changes)
+
+
+def build_decode_report(*connections: TLSConnectionReport) -> DecodeReport:
+    """Build the report of S4 with these connections."""
+    return DecodeReport.from_document(
+        {
+            "schema_version": 1,
+            "manifest_id": PLAIN_MANIFEST.manifest_id,
+            "nas": [],
+            "tls": [item.model_dump(mode="json") for item in connections],
+            "derived_trace": {"id": f"sha256:{'0' * 64}", "file": "x.pcapng"},
+            "quality": {"frames": 5, "messages": 5, "malformed": 0},
         }
     )
 
