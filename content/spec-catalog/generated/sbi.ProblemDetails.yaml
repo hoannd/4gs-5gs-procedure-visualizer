@@ -1,0 +1,75 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: sbi.ProblemDetails
+protocol: sbi
+name: ProblemDetails
+release: Rel-19
+direction:
+source: {doc: TS 29.571, version: 19.8.0, clause: null, kind: openapi, file: openapi/TS29571_CommonData.yaml}
+ies:
+  - {id: type, name: type, presence: O, type: Uri, attrs: {json_type: string}}
+  - {id: title, name: title, presence: O, type: string, attrs: {json_type: string}}
+  - {id: status, name: status, presence: O, type: integer, attrs: {json_type: integer}}
+  - {id: detail, name: detail, presence: O, type: string, attrs: {json_type: string}}
+  - {id: instance, name: instance, presence: O, type: Uri, attrs: {json_type: string}}
+  - {id: cause, name: cause, presence: O, type: string, attrs: {json_type: string}}
+  - id: invalidParams
+    name: invalidParams
+    presence: O
+    type: array(InvalidParam)
+    attrs: {json_type: array}
+    children:
+      - {id: param, name: param, presence: M, type: string, attrs: {json_type: string}}
+      - {id: reason, name: reason, presence: O, type: string, attrs: {json_type: string}}
+  - {id: supportedFeatures, name: supportedFeatures, presence: O, type: SupportedFeatures, attrs: {json_type: string}}
+  - id: accessTokenError
+    name: accessTokenError
+    presence: O
+    type: AccessTokenErr
+    attrs: {json_type: object}
+    children:
+      - {id: error, name: error, presence: M, type: string, attrs: {json_type: string}}
+      - {id: error_description, name: error_description, presence: O, type: string, attrs: {json_type: string}}
+      - {id: error_uri, name: error_uri, presence: O, type: string, attrs: {json_type: string}}
+  - id: accessTokenRequest
+    name: accessTokenRequest
+    presence: O
+    type: AccessTokenReq
+    attrs: {json_type: object}
+    children:
+      - {id: grant_type, name: grant_type, presence: M, type: string, attrs: {json_type: string}}
+      - {id: nfInstanceId, name: nfInstanceId, presence: M, type: NfInstanceId, attrs: {json_type: string}}
+      - {id: nfType, name: nfType, presence: O, type: NFType, attrs: {json_type: string}}
+      - {id: targetNfType, name: targetNfType, presence: O, type: NFType, attrs: {json_type: string}}
+      - {id: scope, name: scope, presence: M, type: string, attrs: {json_type: string}}
+      - {id: targetNfInstanceId, name: targetNfInstanceId, presence: O, type: NfInstanceId, attrs: {json_type: string}}
+      - {id: requesterPlmn, name: requesterPlmn, presence: O, type: PlmnId, attrs: {json_type: object}}
+      - {id: requesterPlmnList, name: requesterPlmnList, presence: O, type: array(PlmnId), attrs: {json_type: array}}
+      - {id: requesterSnssaiList, name: requesterSnssaiList, presence: O, type: array(Snssai), attrs: {json_type: array}}
+      - {id: requesterFqdn, name: requesterFqdn, presence: O, type: Fqdn, attrs: {json_type: string}}
+      - {id: requesterSnpnList, name: requesterSnpnList, presence: O, type: array(PlmnIdNid), attrs: {json_type: array}}
+      - {id: targetPlmn, name: targetPlmn, presence: O, type: PlmnId, attrs: {json_type: object}}
+      - {id: targetSnpn, name: targetSnpn, presence: O, type: PlmnIdNid, attrs: {json_type: object}}
+      - {id: targetSnssaiList, name: targetSnssaiList, presence: O, type: array(Snssai), attrs: {json_type: array}}
+      - {id: targetNsiList, name: targetNsiList, presence: O, type: array(string), attrs: {json_type: array}}
+      - {id: targetNfSetId, name: targetNfSetId, presence: O, type: NfSetId, attrs: {json_type: string}}
+      - {id: targetNfServiceSetId, name: targetNfServiceSetId, presence: O, type: NfServiceSetId, attrs: {json_type: string}}
+      - {id: hnrfAccessTokenUri, name: hnrfAccessTokenUri, presence: O, type: Uri, attrs: {json_type: string}}
+      - {id: sourceNfInstanceId, name: sourceNfInstanceId, presence: O, type: NfInstanceId, attrs: {json_type: string}}
+      - {id: vendorId, name: vendorId, presence: O, type: VendorId, attrs: {json_type: string}}
+      - {id: analyticsIds, name: analyticsIds, presence: O, type: array(NwdafEvent), attrs: {json_type: array}}
+      - {id: requesterInterIndList, name: requesterInterIndList, presence: O, type: array(MlModelInterInd), attrs: {json_type: array}}
+      - {id: sourceVendorId, name: sourceVendorId, presence: O, type: VendorId, attrs: {json_type: string}}
+      - {id: afId, name: afId, presence: O, type: string, attrs: {json_type: string}}
+  - {id: nrfId, name: nrfId, presence: O, type: Fqdn, attrs: {json_type: string}}
+  - {id: supportedApiVersions, name: supportedApiVersions, presence: O, type: array(string), attrs: {json_type: array}}
+  - id: noProfileMatchInfo
+    name: noProfileMatchInfo
+    presence: O
+    type: NoProfileMatchInfo
+    attrs: {json_type: object}
+    children:
+      - {id: reason, name: reason, presence: M, type: NoProfileMatchReason, attrs: {json_type: string}}
+      - {id: queryParamCombinationList, name: queryParamCombinationList, presence: O, type: array(QueryParamCombination), attrs: {json_type: array}}
+generated: {tool_rev: openapi-1, at: '2026-12-29T00:00:00Z', reviewed: false}

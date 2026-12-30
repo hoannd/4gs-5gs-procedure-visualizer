@@ -1,0 +1,76 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: sbi.Nbsf_Management_Register.response
+protocol: sbi
+name: Nbsf_Management_Register Response
+release: Rel-19
+direction: BSF to NF Service Consumer
+source: {doc: TS 29.521, version: 19.7.0, clause: null, kind: openapi, file: openapi/TS29521_Nbsf_Management.yaml}
+ies:
+  - {id: Location, name: Location, presence: M, type: string, attrs: {json_type: string, in: header}}
+  - {id: supi, name: supi, presence: O, type: Supi, attrs: {json_type: string}}
+  - {id: gpsi, name: gpsi, presence: O, type: Gpsi, attrs: {json_type: string}}
+  - {id: ipv4Addr, name: ipv4Addr, presence: O, type: Ipv4Addr, attrs: {json_type: string}}
+  - {id: ipv6Prefix, name: ipv6Prefix, presence: O, type: Ipv6Prefix, attrs: {json_type: string}}
+  - {id: addIpv6Prefixes, name: addIpv6Prefixes, presence: O, type: array(Ipv6Prefix), attrs: {json_type: array}}
+  - {id: ipDomain, name: ipDomain, presence: O, type: string, attrs: {json_type: string}}
+  - {id: macAddr48, name: macAddr48, presence: O, type: MacAddr48, attrs: {json_type: string}}
+  - {id: addMacAddrs, name: addMacAddrs, presence: O, type: array(MacAddr48), attrs: {json_type: array}}
+  - {id: dnn, name: dnn, presence: M, type: Dnn, attrs: {json_type: string}}
+  - {id: pcfFqdn, name: pcfFqdn, presence: O, type: Fqdn, attrs: {json_type: string}}
+  - id: pcfIpEndPoints
+    name: pcfIpEndPoints
+    presence: O
+    type: array(IpEndPoint)
+    attrs: {json_type: array}
+    children:
+      - {id: ipv4Address, name: ipv4Address, presence: O, type: Ipv4Addr, attrs: {json_type: string}}
+      - {id: ipv6Address, name: ipv6Address, presence: O, type: Ipv6Addr, attrs: {json_type: string}}
+      - {id: transport, name: transport, presence: O, type: TransportProtocol, attrs: {json_type: string}}
+      - {id: port, name: port, presence: O, type: integer, attrs: {json_type: integer}}
+  - {id: pcfDiamHost, name: pcfDiamHost, presence: O, type: DiameterIdentity, attrs: {json_type: string}}
+  - {id: pcfDiamRealm, name: pcfDiamRealm, presence: O, type: DiameterIdentity, attrs: {json_type: string}}
+  - {id: pcfSmFqdn, name: pcfSmFqdn, presence: O, type: Fqdn, attrs: {json_type: string}}
+  - id: pcfSmIpEndPoints
+    name: pcfSmIpEndPoints
+    presence: O
+    type: array(IpEndPoint)
+    attrs: {json_type: array}
+    children:
+      - {id: ipv4Address, name: ipv4Address, presence: O, type: Ipv4Addr, attrs: {json_type: string}}
+      - {id: ipv6Address, name: ipv6Address, presence: O, type: Ipv6Addr, attrs: {json_type: string}}
+      - {id: transport, name: transport, presence: O, type: TransportProtocol, attrs: {json_type: string}}
+      - {id: port, name: port, presence: O, type: integer, attrs: {json_type: integer}}
+  - id: snssai
+    name: snssai
+    presence: M
+    type: Snssai
+    attrs: {json_type: object}
+    children:
+      - {id: sst, name: sst, presence: M, type: integer, attrs: {json_type: integer}}
+      - {id: sd, name: sd, presence: O, type: string, attrs: {json_type: string}}
+  - {id: suppFeat, name: suppFeat, presence: O, type: SupportedFeatures, attrs: {json_type: string}}
+  - {id: pcfId, name: pcfId, presence: O, type: NfInstanceId, attrs: {json_type: string}}
+  - {id: pcfSetId, name: pcfSetId, presence: O, type: NfSetId, attrs: {json_type: string}}
+  - {id: recoveryTime, name: recoveryTime, presence: O, type: DateTime, attrs: {json_type: string}}
+  - id: paraCom
+    name: paraCom
+    presence: O
+    type: ParameterCombination
+    attrs: {json_type: object}
+    children:
+      - {id: supi, name: supi, presence: O, type: Supi, attrs: {json_type: string}}
+      - {id: dnn, name: dnn, presence: O, type: Dnn, attrs: {json_type: string}}
+      - id: snssai
+        name: snssai
+        presence: O
+        type: Snssai
+        attrs: {json_type: object}
+        children:
+          - {id: sst, name: sst, presence: M, type: integer, attrs: {json_type: integer}}
+          - {id: sd, name: sd, presence: O, type: string, attrs: {json_type: string}}
+  - {id: bindLevel, name: bindLevel, presence: O, type: BindingLevel, attrs: {json_type: string}}
+  - {id: ipv4FrameRouteList, name: ipv4FrameRouteList, presence: O, type: array(Ipv4AddrMask), attrs: {json_type: array}}
+  - {id: ipv6FrameRouteList, name: ipv6FrameRouteList, presence: O, type: array(Ipv6Prefix), attrs: {json_type: array}}
+generated: {tool_rev: openapi-1, at: '2026-12-29T00:00:00Z', reviewed: false}

@@ -1,0 +1,107 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: sbi.Nudr_DM_Query
+protocol: sbi
+name: Nudr_DM_Query Request
+release: Rel-19
+direction: NF Service Consumer to UDR
+source: {doc: TS 29.504, version: 19.8.0, clause: null, kind: openapi, file: openapi/TS29504_Nudr_DR.yaml}
+ies:
+  - id: GET /subscription-data/{ueId}/authentication-data/authentication-subscription
+    name: GET /subscription-data/{ueId}/authentication-data/authentication-subscription
+    presence: C
+    condition: one form, by path
+    attrs: {branch: path}
+    children:
+      - {id: ueId, name: ueId, presence: M, type: Supi, attrs: {json_type: string, in: path}}
+      - {id: supported-features, name: supported-features, presence: O, type: SupportedFeatures, attrs: {json_type: string, in: query}}
+  - id: GET /subscription-data/{ueId}/{servingPlmnId}/provisioned-data/am-data
+    name: GET /subscription-data/{ueId}/{servingPlmnId}/provisioned-data/am-data
+    presence: C
+    condition: one form, by path
+    attrs: {branch: path}
+    children:
+      - {id: ueId, name: ueId, presence: M, type: VarUeId, attrs: {json_type: string, in: path}}
+      - {id: servingPlmnId, name: servingPlmnId, presence: M, type: VarPlmnId, attrs: {json_type: string, in: path}}
+      - {id: fields, name: fields, presence: O, type: array(string), attrs: {json_type: array, in: query}}
+      - {id: supported-features, name: supported-features, presence: O, type: SupportedFeatures, attrs: {json_type: string, in: query}}
+      - id: adjacent-plmns
+        name: adjacent-plmns
+        presence: O
+        type: array(PlmnId)
+        attrs: {json_type: array, in: query}
+        children:
+          - {id: mcc, name: mcc, presence: M, type: Mcc, attrs: {json_type: string}}
+          - {id: mnc, name: mnc, presence: M, type: Mnc, attrs: {json_type: string}}
+  - id: GET /subscription-data/{ueId}/{servingPlmnId}/provisioned-data/smf-selection-subscription-data
+    name: GET /subscription-data/{ueId}/{servingPlmnId}/provisioned-data/smf-selection-subscription-data
+    presence: C
+    condition: one form, by path
+    attrs: {branch: path}
+    children:
+      - {id: ueId, name: ueId, presence: M, type: VarUeId, attrs: {json_type: string, in: path}}
+      - {id: servingPlmnId, name: servingPlmnId, presence: M, type: VarPlmnId, attrs: {json_type: string, in: path}}
+      - {id: fields, name: fields, presence: O, type: array(string), attrs: {json_type: array, in: query}}
+      - {id: supported-features, name: supported-features, presence: O, type: SupportedFeatures, attrs: {json_type: string, in: query}}
+  - id: GET /subscription-data/{ueId}/{servingPlmnId}/provisioned-data/sm-data
+    name: GET /subscription-data/{ueId}/{servingPlmnId}/provisioned-data/sm-data
+    presence: C
+    condition: one form, by path
+    attrs: {branch: path}
+    children:
+      - {id: ueId, name: ueId, presence: M, type: VarUeId, attrs: {json_type: string, in: path}}
+      - {id: servingPlmnId, name: servingPlmnId, presence: M, type: VarPlmnId, attrs: {json_type: string, in: path}}
+      - id: single-nssai
+        name: single-nssai
+        presence: O
+        type: VarSnssai
+        attrs: {json_type: object, in: query}
+        children:
+          - {id: sst, name: sst, presence: M, type: integer, attrs: {json_type: integer}}
+          - {id: sd, name: sd, presence: O, type: string, attrs: {json_type: string}}
+      - {id: dnn, name: dnn, presence: O, type: Dnn, attrs: {json_type: string, in: query}}
+      - {id: fields, name: fields, presence: O, type: array(string), attrs: {json_type: array, in: query}}
+      - {id: supported-features, name: supported-features, presence: O, type: SupportedFeatures, attrs: {json_type: string, in: query}}
+  - id: GET /policy-data/ues/{ueId}/am-data
+    name: GET /policy-data/ues/{ueId}/am-data
+    presence: C
+    condition: one form, by path
+    attrs: {branch: path}
+    children:
+      - {id: ueId, name: ueId, presence: M, type: VarUeId, attrs: {json_type: string, in: path}}
+      - {id: supp-feat, name: supp-feat, presence: O, type: SupportedFeatures, attrs: {json_type: string, in: query}}
+  - id: GET /policy-data/ues/{ueId}/sm-data
+    name: GET /policy-data/ues/{ueId}/sm-data
+    presence: C
+    condition: one form, by path
+    attrs: {branch: path}
+    children:
+      - {id: ueId, name: ueId, presence: M, type: VarUeId, attrs: {json_type: string, in: path}}
+      - id: snssai
+        name: snssai
+        presence: O
+        type: Snssai
+        attrs: {json_type: object, in: query}
+        children:
+          - {id: sst, name: sst, presence: M, type: integer, attrs: {json_type: integer}}
+          - {id: sd, name: sd, presence: O, type: string, attrs: {json_type: string}}
+      - id: multi-pdu-sess-info
+        name: multi-pdu-sess-info
+        presence: O
+        type: array(PduSessionInfo)
+        attrs: {json_type: array, in: query}
+        children:
+          - id: snssai
+            name: snssai
+            presence: M
+            type: Snssai
+            attrs: {json_type: object}
+            children:
+              - {id: sst, name: sst, presence: M, type: integer, attrs: {json_type: integer}}
+              - {id: sd, name: sd, presence: O, type: string, attrs: {json_type: string}}
+          - {id: dnn, name: dnn, presence: M, type: Dnn, attrs: {json_type: string}}
+      - {id: dnn, name: dnn, presence: O, type: Dnn, attrs: {json_type: string, in: query}}
+      - {id: fields, name: fields, presence: O, type: array(string), attrs: {json_type: array, in: query}}
+      - {id: supp-feat, name: supp-feat, presence: O, type: SupportedFeatures, attrs: {json_type: string, in: query}}
+generated: {tool_rev: openapi-1, at: '2026-12-29T00:00:00Z', reviewed: false}

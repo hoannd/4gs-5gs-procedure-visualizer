@@ -1,0 +1,22 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: sbi.Nnrf_NFManagement_NFUpdate
+protocol: sbi
+name: Nnrf_NFManagement_NFUpdate Request
+release: Rel-19
+direction: NF Service Consumer to NRF
+source: {doc: TS 29.510, version: 19.8.0, clause: null, kind: openapi, file: openapi/TS29510_Nnrf_NFManagement.yaml}
+ies:
+  - {id: nfInstanceID, name: nfInstanceID, presence: M, type: NfInstanceId, attrs: {json_type: string, in: path}}
+  - id: body
+    name: body
+    presence: M
+    type: array(PatchItem)
+    attrs: {json_type: array, branch: body}
+    children:
+      - {id: op, name: op, presence: M, type: PatchOperation, attrs: {json_type: string}}
+      - {id: path, name: path, presence: M, type: string, attrs: {json_type: string}}
+      - {id: from, name: from, presence: O, type: string, attrs: {json_type: string}}
+      - {id: value, name: value, presence: O, type: any}
+generated: {tool_rev: openapi-1, at: '2026-12-29T00:00:00Z', reviewed: false}

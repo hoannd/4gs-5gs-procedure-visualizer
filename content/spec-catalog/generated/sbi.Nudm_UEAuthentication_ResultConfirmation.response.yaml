@@ -1,0 +1,24 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: sbi.Nudm_UEAuthentication_ResultConfirmation.response
+protocol: sbi
+name: Nudm_UEAuthentication_ResultConfirmation Response
+release: Rel-19
+direction: UDM to NF Service Consumer
+source: {doc: TS 29.503, version: 19.7.0, clause: null, kind: openapi, file: openapi/TS29503_Nudm_UEAU.yaml}
+ies:
+  - {id: Location, name: Location, presence: M, type: string, attrs: {json_type: string, in: header}}
+  - {id: nfInstanceId, name: nfInstanceId, presence: M, type: NfInstanceId, attrs: {json_type: string}}
+  - {id: success, name: success, presence: M, type: Success, attrs: {json_type: boolean}}
+  - {id: timeStamp, name: timeStamp, presence: M, type: DateTime, attrs: {json_type: string}}
+  - {id: authType, name: authType, presence: M, type: AuthType, attrs: {json_type: string}}
+  - {id: servingNetworkName, name: servingNetworkName, presence: M, type: ServingNetworkName, attrs: {json_type: string}}
+  - {id: authRemovalInd, name: authRemovalInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+  - {id: nfSetId, name: nfSetId, presence: O, type: NfSetId, attrs: {json_type: string}}
+  - {id: resetIds, name: resetIds, presence: O, type: array(string), attrs: {json_type: array}}
+  - {id: dataRestorationCallbackUri, name: dataRestorationCallbackUri, presence: O, type: Uri, attrs: {json_type: string}}
+  - {id: udrRestartInd, name: udrRestartInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+  - {id: lastSynchronizationTime, name: lastSynchronizationTime, presence: O, type: DateTime, attrs: {json_type: string}}
+  - {id: nswoInd, name: nswoInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+generated: {tool_rev: openapi-1, at: '2026-12-29T00:00:00Z', reviewed: false}

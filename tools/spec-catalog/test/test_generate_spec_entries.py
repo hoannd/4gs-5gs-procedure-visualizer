@@ -115,20 +115,20 @@ def test_given_old_file_when_written_then_only_new_files(
 def test_given_real_content_when_read_then_adapter_messages_have_entries() -> (
     None
 ):
-    """Each message of an adapter whose modules we read has an entry."""
+    """Each message of an adapter whose spec we read has an entry."""
     content, issues = load_content(FilesystemContentSourcesAdapter(CONTENT))
     entries = content.map_spec_entries()
     generated = {
         entry.protocol
         for entry in entries.values()
-        if entry.source.kind == "asn1"
+        if entry.source.kind in {"asn1", "openapi"}
     }
     # A single IE in the body of the SBI is not a message.
     types = {
         name
         for name in content.list_message_types()
         if name.split(".")[0] in generated
-        and not name.endswith(".InformationElement")
+        and not name.endswith((".InformationElement", ".unknown"))
     }
 
     assert issues == []

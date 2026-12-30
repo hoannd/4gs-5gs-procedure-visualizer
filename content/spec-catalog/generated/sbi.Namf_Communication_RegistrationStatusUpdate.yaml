@@ -1,0 +1,32 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: sbi.Namf_Communication_RegistrationStatusUpdate
+protocol: sbi
+name: Namf_Communication_RegistrationStatusUpdate Request
+release: Rel-19
+direction: NF Service Consumer to AMF
+source: {doc: TS 29.518, version: 19.8.0, clause: null, kind: openapi, file: openapi/TS29518_Namf_Communication.yaml}
+ies:
+  - {id: ueContextId, name: ueContextId, presence: M, type: string, attrs: {json_type: string, in: path}}
+  - {id: transferStatus, name: transferStatus, presence: M, type: UeContextTransferStatus, attrs: {json_type: string}}
+  - {id: toReleaseSessionList, name: toReleaseSessionList, presence: O, type: array(PduSessionId), attrs: {json_type: array}}
+  - {id: pcfReselectedInd, name: pcfReselectedInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+  - id: smfChangeInfoList
+    name: smfChangeInfoList
+    presence: O
+    type: array(SmfChangeInfo)
+    attrs: {json_type: array}
+    children:
+      - {id: pduSessionIdList, name: pduSessionIdList, presence: M, type: array(PduSessionId), attrs: {json_type: array}}
+      - {id: smfChangeInd, name: smfChangeInd, presence: M, type: SmfChangeIndication, attrs: {json_type: string}}
+  - {id: analyticsNotUsedList, name: analyticsNotUsedList, presence: O, type: array(Uri), attrs: {json_type: array}}
+  - id: toReleaseSessionInfo
+    name: toReleaseSessionInfo
+    presence: O
+    type: array(ReleaseSessionInfo)
+    attrs: {json_type: array}
+    children:
+      - {id: releaseSessionList, name: releaseSessionList, presence: M, type: array(PduSessionId), attrs: {json_type: array}}
+      - {id: releaseCause, name: releaseCause, presence: M, type: ReleaseCause, attrs: {json_type: string}}
+generated: {tool_rev: openapi-1, at: '2026-12-29T00:00:00Z', reviewed: false}
