@@ -50,6 +50,17 @@ describe("Viewer on the static files of 4g/3a", () => {
     expect(screen.getByText(/chưa có trace/)).toBeVisible();
   });
 
+  it("given the skip link, when it is used, then the route stays", async () => {
+    serveStaticRoot();
+    const router = openPage("/h/4g");
+    await screen.findByRole("link", { name: /4g\/3a/ });
+
+    await userEvent.click(screen.getByText("Tới nội dung chính"));
+
+    expect(screen.getByRole("main")).toHaveFocus();
+    expect(router.state.location.hash).toBe("");
+  });
+
   it("given the screen, when it opens, then the nine steps are in order", async () => {
     serveStaticRoot();
     openPage("/s/4g/3a/main");

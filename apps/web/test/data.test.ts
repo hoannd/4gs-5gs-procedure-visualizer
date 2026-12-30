@@ -65,6 +65,26 @@ describe("readAppConfig", () => {
     );
   });
 
+  it.each([
+    [undefined, true],
+    ["full", true],
+    ["reference", false],
+  ])("given spec details %s, then IEs: %s", async (value, hasSpecIEs) => {
+    serveStaticRoot({
+      "config.json": { static_root: "/static/", spec_details: value },
+    });
+
+    expect((await readAppConfig()).hasSpecIEs).toBe(hasSpecIEs);
+  });
+
+  it("given an unknown value, then the file is broken", async () => {
+    serveStaticRoot({
+      "config.json": { static_root: "/static/", spec_details: "some" },
+    });
+
+    await expect(readAppConfig()).rejects.toMatchObject({ problem: "broken" });
+  });
+
   it("given no static root, then the file is broken", async () => {
     serveStaticRoot({ "config.json": {} });
 

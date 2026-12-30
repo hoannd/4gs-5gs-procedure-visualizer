@@ -12,6 +12,7 @@
     "test": "playwright test",
     "test:studio": "playwright test --config playwright.studio.config.ts",
     "test:viewer": "playwright test --config playwright.viewer.config.ts",
+    "test:portable": "playwright test --config playwright.portable.config.ts",
     "measure:popup": "playwright test --config playwright.bench.config.ts"
   },
   "devDependencies": {

@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:portable": "PSIM_WEB_ROUTER=hash vite build --outDir dist-portable/site && cp portable/README.md portable/start.py dist-portable/",
     "preview": "vite preview",
     "schema": "node tool/generate-types.mjs",
     "schema:check": "node tool/generate-types.mjs --check",
