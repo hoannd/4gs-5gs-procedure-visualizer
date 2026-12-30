@@ -59,7 +59,7 @@ message:
 ids:
   amf_ue_ngap_id: {field: ngap.AMF_UE_NGAP_ID, scope: {node: amf}}
   ran_ue_ngap_id: {field: ngap.RAN_UE_NGAP_ID, scope: {node: gnb}}
-  fiveg_tmsi: ngap.fiveG_TMSI
+  fiveg_tmsi: {field: ngap.fiveG_TMSI, scope: {node: amf}}
   pdu_session_id: ngap.pDUSessionID
   n3_teid:
     field: ngap.gTP_TEID
