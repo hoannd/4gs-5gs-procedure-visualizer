@@ -3,12 +3,12 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-039 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-30 |
 | Work package | R1-09d (`PSIM-109`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả sáu điểm ngày 2026-12-30 |
 | Bản vá của SAD | Mục B.5.5, C.4.4, C.4.6, G.2.2 và G.2.3, chưa làm; lời văn ở Mục 6 |
 | Nguồn | SAD-PSIM-001 bản 1.20, mục C.4.4, C.4.6 và G.2.2; TST-PSIM-004, Bảng 5, Bảng 7 dòng M-4 và mục 9; ADR-PSIM-037, Mục 5; IMP-PSIM-001 bản 1.5, Bảng 43 |
 
@@ -32,11 +32,11 @@ flowchart LR
 
 Theo Hình 1, chỉ key và file cấu hình nhỏ còn ở `/tmp`. Mọi bản sao của trace nằm ở đĩa dữ liệu.
 
-## 2. Các điểm cần duyệt
+## 2. Các điểm đã duyệt
 
-Bảng 1 nêu sáu điểm. Cách đọc: cột "Mã đang làm" là đề xuất và đã có trong pull request; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu sáu điểm. Cách đọc: cột "Mã đang làm" là cách đã được duyệt; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Sáu điểm cần duyệt**
+**Bảng 1 - Sáu điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
