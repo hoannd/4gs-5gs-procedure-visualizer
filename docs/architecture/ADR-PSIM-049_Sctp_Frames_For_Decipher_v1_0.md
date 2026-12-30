@@ -3,12 +3,12 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-049 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-30 |
 | Work package | R1-09f (`PSIM-227`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả bốn điểm ngày 2026-12-30 |
 | Bản vá của SAD | Chưa làm; văn bản ở Mục 6 |
 | Nguồn | SAD-PSIM-001 bản 1.21, mục C.3.5, C.4.6 và G.2.3; TST-PSIM-004 bản 1.1, Mục 9; IMP-PSIM-001 bản 1.7, Bảng 43 |
 
@@ -32,11 +32,11 @@ flowchart TD
 
 Theo Hình 1, đường bên phải chỉ chạy khi cần. Trace dẫn xuất luôn có đủ mọi frame của trace gốc; file tạm chỉ dùng để tìm message.
 
-## 2. Các điểm chờ duyệt
+## 2. Các điểm đã duyệt
 
-Bảng 1 nêu bốn điểm. Cách đọc: cột "Mã đang làm" là đề xuất; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu bốn điểm. Cách đọc: cột "Mã đang làm" là cách đã được duyệt; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Bốn điểm chờ duyệt**
+**Bảng 1 - Bốn điểm đã duyệt**
 
 | Mã | SAD hoặc IMP nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
