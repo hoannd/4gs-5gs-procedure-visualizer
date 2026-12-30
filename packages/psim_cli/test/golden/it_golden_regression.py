@@ -38,13 +38,13 @@ from psim_core.model.message_record import MessageIdentifier
 
 pytestmark = pytest.mark.integration
 
-# The variants with a scenario and a signature run the nine stages. The others
-# run S1 to S5 and S8, for the levels 1 to 3.
+# The variants of the first tuple run the nine stages. Those of the second one
+# also have a signature, and run S6 for level 4. The others run S1 to S5 and
+# S8, for the levels 1 to 3.
 WITH_CONTENT = ("lab/4g/3a", "lab/5g/3a")
+WITH_SIGNATURE = ("lab/4g/1a", "lab/4g/4a", "lab/5g/4a")
 WITHOUT_CONTENT = (
-    "lab/4g/1a",
     "lab/4g/2a",
-    "lab/4g/4a",
     "lab/4g/5a",
     "lab/4g/6a",
     "lab/4g/8a",
@@ -52,7 +52,6 @@ WITHOUT_CONTENT = (
     "lab/5g/1a",
     "lab/5g/1b",
     "lab/5g/2a",
-    "lab/5g/4a",
     "lab/5g/5a",
     "long/4g/one-ue",
     "long/4g/three-ues",
@@ -64,7 +63,8 @@ UNKNOWN_NAME = "unknown"
 DATA_PART = "(DATA)"
 CIPHERED_TYPE = "nas.ciphered"
 LEVEL_3 = "ue_contexts"
-LEVELS_4_TO_6 = ("instances", "bindings", "pack")
+LEVEL_4 = "instances"
+LEVELS_5_AND_6 = ("bindings", "pack")
 SCORE_TOLERANCE = 0.01
 
 
@@ -91,9 +91,15 @@ UNIQUE_IDS = {
 SUPI_PART = re.compile(r"imsi-[0-9]+")
 FRAMES_OF_A_COPY = 1_000_000
 needs_content = pytest.mark.parametrize("golden", WITH_CONTENT, indirect=True)
+needs_signature = pytest.mark.parametrize(
+    "golden", [*WITH_CONTENT, *WITH_SIGNATURE], indirect=True
+)
 
 
-@pytest.fixture(scope="module", params=[*WITH_CONTENT, *WITHOUT_CONTENT])
+@pytest.fixture(
+    scope="module",
+    params=[*WITH_CONTENT, *WITH_SIGNATURE, *WITHOUT_CONTENT],
+)
 def golden(
     request: pytest.FixtureRequest, tmp_path_factory: pytest.TempPathFactory
 ) -> Iterator[Golden]:
@@ -105,7 +111,13 @@ def golden(
         directory,
         tmp_path_factory.mktemp("data"),
         server_url,
-        has_content=request.param in WITH_CONTENT,
+        last_level=(
+            6
+            if request.param in WITH_CONTENT
+            else 4
+            if request.param in WITH_SIGNATURE
+            else 3
+        ),
     ):
         expected = directory / "expected"
         if request.config.getoption("--update"):
@@ -150,19 +162,28 @@ def test_given_golden_trace_when_correlated_then_level_3_is_equal(
     assert actual[LEVEL_3] == expected[LEVEL_3]
 
 
-@needs_content
-@pytest.mark.parametrize("level", LEVELS_4_TO_6)
-def test_given_golden_trace_when_published_then_levels_4_to_6_are_equal(
-    golden: Golden, level: str
+@needs_signature
+def test_given_golden_trace_when_detected_then_level_4_is_equal(
+    golden: Golden,
 ) -> None:
     actual, scores = split_scores(build_evidence(golden.run))
     expected, expected_scores = split_scores(
         read_expected_evidence(golden.expected)
     )
 
+    assert actual[LEVEL_4] == expected[LEVEL_4]
+    assert scores == pytest.approx(expected_scores, abs=SCORE_TOLERANCE)
+
+
+@needs_content
+@pytest.mark.parametrize("level", LEVELS_5_AND_6)
+def test_given_golden_trace_when_published_then_levels_5_and_6_are_equal(
+    golden: Golden, level: str
+) -> None:
+    actual = build_evidence(golden.run)
+    expected = read_expected_evidence(golden.expected)
+
     assert actual[level] == expected[level]
-    if level == "instances":
-        assert scores == pytest.approx(expected_scores, abs=SCORE_TOLERANCE)
 
 
 def test_given_every_message_when_indexed_then_type_and_ends_are_known(
@@ -308,11 +329,11 @@ def test_given_checklist_when_bound_then_steps_have_messages_of_the_person(
 
 @needs_content
 def test_given_lab_trace_when_published_then_default_pack_of_its_variant(
-    evidence: Evidence,
+    golden: Golden, evidence: Evidence
 ) -> None:
     (instance,) = (
         item
-        for item in evidence.instances
+        for item in golden.run.instances or ()
         if item.instance_id == evidence.instance_id
     )
 

@@ -27,7 +27,8 @@ def _find(
 
 
 def _build_history(records: list[MessageRecord]) -> UEHistory:
-    return UEHistory(records, max(record.ts for record in records))
+    times = [record.ts for record in records]
+    return UEHistory(records, min(times), max(times))
 
 
 def _score(
@@ -191,26 +192,9 @@ _ASK = {"ref": "ask", "msg_type": "radio.Ask"}
                 }
             ]
         },
-        {
-            "variants": [
-                {
-                    "variant": "4g/3a",
-                    "signature": "x",
-                    "when": [
-                        {
-                            "present": {
-                                "msg_type": "radio.X",
-                                "before": "2s",
-                            },
-                            "weight": 1,
-                        }
-                    ],
-                }
-            ]
-        },
     ],
 )
-def test_given_part_of_later_release_when_listed_then_refused(
+def test_given_part_without_sense_when_checked_then_refused(
     changes: dict[str, Any],
 ) -> None:
     document = {

@@ -1,10 +1,14 @@
 """Procedure Instance of a closed candidate (SAD C.7.5 and C.7.7)."""
 
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Final
 
 from psim_core.detection.chain_finder import Chain
+from psim_core.detection.hidden_messages import (
+    is_on_absent_interface,
+    list_ciphered_refs,
+)
 from psim_core.detection.signature_matcher import SUCCESS, Candidate
 from psim_core.detection.ue_history import UEHistory
 from psim_core.detection.variant_scores import score_variants
@@ -16,8 +20,18 @@ from psim_core.model.catalog import (
     VariantScore,
 )
 from psim_core.model.link_rules import LinkStrength
+from psim_core.model.signature import (
+    MessageCondition,
+    SignedVariant,
+    SimpleSignature,
+    VariantTest,
+)
 from psim_core.model.timeline import TimelineEntry
-from psim_core.model.vocabulary import CipherState, InstanceOrigin
+from psim_core.model.vocabulary import (
+    CipherState,
+    ClosingReason,
+    InstanceOrigin,
+)
 
 # Table C7-5.
 _COMPLETENESS_WEIGHT: Final = 0.4
@@ -56,6 +70,11 @@ def build_instance(
     """
     interfaces = ue.context.interfaces.keys()
     (best, score), *others = score_variants(candidate, interfaces, ue.history)
+    conditions = _list_wanted_conditions(candidate.signature, best)
+    linking = sum(
+        ue.timeline[record.key].strength is LinkStrength.STRONG
+        for _, record in candidate.messages
+    ) / len(candidate.messages)
     t_start, t_end = candidate.start.ts, candidate.last.ts
     return ProcedureInstance(
         instance_id=instance_id,
@@ -70,21 +89,20 @@ def build_instance(
             )
             for variant, value in others
         ),
-        outcome=candidate.outcome,
-        confidence=_build_confidence(
-            candidate,
-            interfaces,
-            # A second variant with almost the same score is a doubt.
-            score - (others[0][1] / 2 if others else 0),
-            ue.timeline,
+        outcome=_explain_outcome(candidate, interfaces),
+        confidence=_weigh(
+            _compute_completeness(candidate, conditions, ue),
+            1.0 if candidate.closed_by is ClosingReason.END else 0.0,
+            _compute_classification(score, others[0][1] if others else None),
+            linking,
         ),
         t_start=t_start,
         t_end=t_end,
         message_keys=tuple(
             MatchedMessage(message_key=record.key, ref=ref)
-            for ref, record in candidate.matches
+            for ref, record in candidate.messages
         ),
-        coverage=_build_coverage(candidate, interfaces),
+        coverage=_build_coverage(candidate, conditions, interfaces),
         ciphered_count=_count_ciphered(ue, t_start, t_end),
         parent=parent,
         closed_by=candidate.closed_by,
@@ -108,7 +126,7 @@ def build_parent(
     """
     best, *others = chain.signature.variants
     # All conditions of a chain are met, so its variants are equal.
-    classification = 0.5 if others else 1.0
+    classification = _compute_classification(1.0, 1.0 if others else None)
     completeness = min(item.confidence.completeness for item in children)
     linking = min(item.confidence.linking for item in children)
     # The worst part tells how the whole chain went (C.7.8).
@@ -120,6 +138,7 @@ def build_parent(
         for item in reversed(children)
         for message in item.message_keys
     }
+    order = sorted(messages, key=ue.history.get_place_of)
     present = {name for item in children for name in item.coverage.present}
     absent = {name for item in children for name in item.coverage.absent}
     return ProcedureInstance(
@@ -139,13 +158,13 @@ def build_parent(
         ),
         t_start=t_start,
         t_end=t_end,
-        message_keys=tuple(
-            messages[record.key]
-            for record in ue.history.list_between(t_start, t_end)
-            if record.key in messages
-        ),
+        message_keys=tuple(messages[key] for key in order),
         coverage=InterfaceCoverage(
-            present=tuple(sorted(present)), absent=tuple(sorted(absent))
+            present=tuple(sorted(present)),
+            absent=tuple(sorted(absent)),
+            hidden_messages=sum(
+                item.coverage.hidden_messages for item in children
+            ),
         ),
         ciphered_count=_count_ciphered(ue, t_start, t_end),
         children=tuple(item.instance_id for item in children),
@@ -165,30 +184,93 @@ def _count_ciphered(ue: UEMessages, first: int, last: int) -> int:
     )
 
 
-def _build_confidence(
-    candidate: Candidate,
-    interfaces: Collection[str],
-    classification: float,
-    timeline: Mapping[str, TimelineEntry],
-) -> InstanceConfidence:
+def _explain_outcome(candidate: Candidate, interfaces: Collection[str]) -> str:
+    """Name the absent interface, if it hides the end (table C7-9)."""
+    if candidate.outcome == SUCCESS:
+        return SUCCESS
     signature = candidate.signature
-    visible = {
-        condition.ref
-        for condition in (*signature.required, *signature.expected)
-        if condition.interface is None or condition.interface in interfaces
+    if candidate.closed_by is ClosingReason.END:
+        missing = [c for c in signature.required if c.ref not in candidate.refs]
+    else:
+        missing = list(signature.end.any)
+    if missing and all(
+        is_on_absent_interface(item, interfaces) for item in missing
+    ):
+        return f"incomplete::interface-missing:{missing[0].interface}"
+    return candidate.outcome
+
+
+def _list_wanted_conditions(
+    signature: SimpleSignature, variant: SignedVariant
+) -> list[MessageCondition]:
+    """Return the conditions that a run of this variant should meet.
+
+    A family lists the messages of all its variants. A message that only
+    another variant asks for, or that this one must not have, is not missing.
+    """
+    wanted = _list_named_refs(variant.when or ())
+    foreign = {
+        ref
+        for other in signature.variants or ()
+        for ref in _list_named_refs(other.when or ())
+    } - wanted
+    foreign |= {
+        test.absent
+        for test in variant.when or ()
+        if isinstance(test.absent, str)
     }
-    completeness = (
-        len(visible & candidate.refs) / len(visible) if visible else 1.0
+    required = {condition.ref for condition in signature.required}
+    conditions = {
+        condition.ref: condition
+        for condition in (*signature.expected, *signature.required)
+        if condition.ref in required or condition.ref not in foreign
+    }
+    return list(conditions.values())
+
+
+def _list_named_refs(tests: Iterable[VariantTest]) -> set[str]:
+    """Return the messages that the tests ask for."""
+    names: set[str] = set()
+    for test in tests:
+        names |= {
+            name for name in (test.present, test.on) if isinstance(name, str)
+        }
+        names |= _list_named_refs(test.any or ())
+    return names
+
+
+def _compute_completeness(
+    candidate: Candidate,
+    conditions: Sequence[MessageCondition],
+    ue: UEMessages,
+) -> float:
+    visible = [
+        condition
+        for condition in conditions
+        if not is_on_absent_interface(condition, ue.context.interfaces.keys())
+    ]
+    if not visible:
+        return 1.0
+    ciphered = list_ciphered_refs(candidate, visible, ue.history)
+    found = sum(
+        1.0
+        if condition.ref in candidate.refs
+        # Something is in the place of the message, but nobody can read it.
+        else 0.5 * (condition.ref in ciphered)
+        for condition in visible
     )
-    ending = 1.0 if candidate.outcome == SUCCESS else 0.0
-    classification = max(classification, 0.0)
-    strong = sum(
-        timeline[record.key].strength is LinkStrength.STRONG
-        for _, record in candidate.matches
-    )
-    return _weigh(
-        completeness, ending, classification, strong / len(candidate.matches)
-    )
+    return found / len(visible)
+
+
+def _compute_classification(best: float, second: float | None) -> float:
+    """Lower the score of the variant when another one is almost as good.
+
+    With the same score, half of it stays. From a distance of 0.5, the
+    second variant is no doubt.
+    """
+    if second is None:
+        return best
+    return best * min(1.0, 0.5 + best - second)
 
 
 def _weigh(
@@ -210,7 +292,9 @@ def _weigh(
 
 
 def _build_coverage(
-    candidate: Candidate, interfaces: Collection[str]
+    candidate: Candidate,
+    conditions: Sequence[MessageCondition],
+    interfaces: Collection[str],
 ) -> InterfaceCoverage:
     signature = candidate.signature
     named = {
@@ -226,9 +310,14 @@ def _build_coverage(
     # The interfaces of the matched messages count too, because a condition
     # does not always name its interface.
     named |= {
-        record.interface for _, record in candidate.matches if record.interface
+        record.interface for _, record in candidate.messages if record.interface
     }
     return InterfaceCoverage(
         present=tuple(sorted(named.intersection(interfaces))),
         absent=tuple(sorted(named.difference(interfaces))),
+        hidden_messages=sum(
+            condition.count
+            for condition in conditions
+            if is_on_absent_interface(condition, interfaces)
+        ),
     )

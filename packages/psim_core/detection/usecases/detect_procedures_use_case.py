@@ -42,7 +42,7 @@ from psim_core.ports.for_storing_catalog_entries import (
 from psim_core.ports.for_storing_timelines import ForStoringTimelines
 
 # Raise this number when the algorithm gives other results.
-ENGINE_REV: Final = 1
+ENGINE_REV: Final = 2
 _INCOMPLETE: Final = "incomplete::"
 
 
@@ -130,15 +130,19 @@ class DetectProceduresUseCase:
         messages: dict[str, list[MessageRecord]] = {
             context.ue_id: [] for context in contexts
         }
-        trace_end = 0
+        times: list[int] = []
         for record in self._index.retrieve(manifest):
-            trace_end = max(trace_end, record.ts)
+            times.append(record.ts)
             ue_id = timeline[record.key].ue_id
             if ue_id is not None:
                 messages[ue_id].append(record)
         found: list[_Finding] = []
         for context in contexts:
-            history = UEHistory(messages[context.ue_id], trace_end)
+            history = UEHistory(
+                messages[context.ue_id],
+                trace_start=min(times),
+                trace_end=max(times),
+            )
             ue = UEMessages(context, history, timeline)
             candidates = find_candidates(
                 self._signatures.list_simple(), history

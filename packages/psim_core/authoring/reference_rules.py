@@ -332,6 +332,7 @@ def _list_signature_types(
         for neighbour in (condition.without_prior, condition.without_next):
             if neighbour is not None and neighbour.msg_type is not None:
                 names.add(neighbour.msg_type)
+        names.update(condition.inside or ())
     tests = [
         test
         for variant in signature.variants or ()
