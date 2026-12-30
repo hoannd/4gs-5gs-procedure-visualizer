@@ -40,9 +40,18 @@ from psim_core.ports.for_storing_catalog_entries import (
     ForStoringCatalogEntries,
 )
 from psim_core.ports.for_storing_timelines import ForStoringTimelines
+from psim_core.publication.usecases.activate_content_use_case import (
+    ActivateContentUseCase,
+)
 from psim_core.publication.usecases.publish_pack_use_case import (
     PublicationRequest,
     PublishPackUseCase,
+)
+from psim_core.publication.usecases.set_default_pack_use_case import (
+    SetDefaultPackUseCase,
+)
+from psim_core.publication.usecases.withdraw_pack_use_case import (
+    WithdrawPackUseCase,
 )
 from psim_core.test.catalog_samples import CREATED_AT, TRACE
 from psim_core.test.fake_artifacts_adapter import FakeArtifactsAdapter
@@ -174,6 +183,21 @@ class EvidenceStages:
             self.content, self.entries, self.artifacts, self.time
         )
 
+    @property
+    def withdraw(self) -> WithdrawPackUseCase:
+        """Return the use case that takes a pack away."""
+        return WithdrawPackUseCase(self.entries, self.artifacts)
+
+    @property
+    def set_default(self) -> SetDefaultPackUseCase:
+        """Return the use case that chooses the first pack."""
+        return SetDefaultPackUseCase(self.artifacts)
+
+    @property
+    def activate(self) -> ActivateContentUseCase:
+        """Return the use case that shows a build of the content."""
+        return ActivateContentUseCase(self.content, self.artifacts)
+
     def find_instance(self, manifest_id: str) -> str:
         """Run S5 and S6, and return the only instance."""
         correlation_rev = self.correlate.execute(manifest_id).identifier
@@ -248,7 +272,7 @@ def store_content(
                 "screens": [screen],
             }
         )
-    specs: dict[str, Any] = {"index.json": {}}
+    specs: dict[str, Any] = {"index.json": head | {"entries": []}}
     for directory, documents in (
         (get_scenario_directory(content_rev), files),
         (get_spec_directory(content_rev), specs),
@@ -257,10 +281,17 @@ def store_content(
             artifacts.store(directory / path, json.dumps(document).encode())
 
 
-def build_fake_stages(directory: Path) -> EvidenceStages:
-    """Build the stages on fakes, with the index and the content in place."""
-    artifacts = FakeArtifactsAdapter(directory)
-    entries = FakeCatalogEntriesAdapter()
+def build_fake_stages(
+    directory: Path,
+    artifacts: ForStoringArtifacts | None = None,
+    entries: ForStoringCatalogEntries | None = None,
+) -> EvidenceStages:
+    """Build the stages on fakes, with the index and the content in place.
+
+    A test of one real adapter gives it here.
+    """
+    artifacts = artifacts or FakeArtifactsAdapter(directory)
+    entries = entries or FakeCatalogEntriesAdapter()
     entries.store_trace(TRACE)
     entries.store_manifest(PLAIN_MANIFEST, "custodian01", CREATED_AT)
     index = FakeMessagesAdapter(artifacts)

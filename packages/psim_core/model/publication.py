@@ -5,9 +5,25 @@ from typing import Annotated, Final
 from pydantic import Field
 
 from psim_core.model.contract import Contract, FirstVersion
+from psim_core.model.errors import InputDataError
 
 # The first version of the web application that can read these files.
 MIN_APP_VERSION: Final = "0.1.0"
+# A build of files without a commit. Another build can replace it.
+_UNCOMMITTED: Final = "-dirty"
+
+
+def check_committed(content_rev: str) -> None:
+    """Refuse a build of the content that can still change.
+
+    Raises:
+        InputDataError: The build is from files without a commit.
+    """
+    if content_rev.endswith(_UNCOMMITTED):
+        raise InputDataError(
+            f"{content_rev} is a build without a commit, so it can "
+            "change; commit the content and build it again"
+        )
 
 
 class CurrentPublication(Contract):

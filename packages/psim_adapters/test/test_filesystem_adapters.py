@@ -293,3 +293,25 @@ def test_given_cut_secret_when_read_then_refused(tmp_path: Path) -> None:
 
     with pytest.raises(InputDataError, match="damaged"):
         secrets.create(TRACE_ID)
+
+
+def test_given_lock_when_second_writer_comes_then_it_waits(
+    artifacts: FilesystemArtifactsAdapter,
+) -> None:
+    root = PurePosixPath("publish")
+    counter = root / "counter"
+    artifacts.store(counter, b"0")
+    start = Barrier(4)
+
+    def count() -> None:
+        start.wait()
+        for _ in range(20):
+            with artifacts.lock(root):
+                number = int(artifacts.retrieve(counter))
+                artifacts.store(counter, str(number + 1).encode())
+
+    with ThreadPoolExecutor(4) as pool:
+        for task in [pool.submit(count) for _ in range(4)]:
+            task.result()
+
+    assert artifacts.retrieve(counter) == b"80"
