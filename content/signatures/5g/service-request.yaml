@@ -1,16 +1,18 @@
-# SAD-PSIM-001, table Z3-4. Table Z3-9 tells 4a and 4b apart by the messages
-# in the 10 s before. S6 reads such a test only after R1-11b, and stops now if
-# it finds one. So 4a is alone here until then. See ADR-PSIM-043.
+# SAD-PSIM-001, tables Z3-4 and Z3-9. The messages in the 10 s before tell 4a
+# and 4b apart. The scenario of 4b comes later.
 family: 5g/service-request
 start:
   any:
-    - {ref: srv_req, msg_type: nas-5gs.ServiceRequest}
+    # NAS can repeat the whole request in a container of itself. The real one
+    # is directly in a message of NGAP.
+    - {ref: srv_req, msg_type: nas-5gs.ServiceRequest, inside: [ngap.InitialUEMessage, ngap.UplinkNASTransport]}
 required:
   - {ref: ics_req, msg_type: ngap.InitialContextSetupRequest, after: srv_req}
 expected:
-  - {ref: srv_acc, msg_type: nas-5gs.ServiceAccept, after: srv_req}
-  - {ref: upd_req, msg_type: sbi.Nsmf_PDUSession_UpdateSMContext, interface: SBI}
-  - {ref: upd_rsp, msg_type: sbi.Nsmf_PDUSession_UpdateSMContext.response, interface: SBI, after: upd_req}
+  - {ref: srv_acc, msg_type: nas-5gs.ServiceAccept, inside: [ngap.InitialContextSetupRequest], after: srv_req}
+  # Once to ask for the connection, and once with the answer of the gNB.
+  - {ref: upd_req, msg_type: sbi.Nsmf_PDUSession_UpdateSMContext, interface: SBI, count: 2}
+  - {ref: upd_rsp, msg_type: sbi.Nsmf_PDUSession_UpdateSMContext.response, interface: SBI, after: upd_req, count: 2}
   - {ref: n4_req, msg_type: pfcp.SessionModificationRequest, interface: N4}
   - {ref: n4_rsp, msg_type: pfcp.SessionModificationResponse, interface: N4, after: n4_req}
 end:
@@ -18,5 +20,17 @@ end:
     - {ref: ics_rsp, msg_type: ngap.InitialContextSetupResponse, after: ics_req}
 window: 10s
 variants:
-  - {variant: 5g/4a, signature: 5g/4a}
+  - variant: 5g/4a
+    signature: 5g/4a
+    when:
+      - {absent: {msg_type: ngap.Paging, interface: N2, before: 10s}, weight: 1}
+      - {absent: {msg_type: pfcp.SessionReportRequest, interface: N4, before: 10s}, weight: 1}
+  - variant: 5g/4b
+    signature: 5g/4b
+    when:
+      - {present: {msg_type: ngap.Paging, interface: N2, before: 10s}, weight: 3}
+      - any:
+          - {present: {msg_type: pfcp.SessionReportRequest, interface: N4, before: 10s}}
+          - {present: {msg_type: sbi.Namf_Communication_N1N2MessageTransfer, interface: SBI, before: 10s}}
+        weight: 3
 failures: [5g/service-request/reject, 5g/service-request/cause, 5g/service-request/timeout]

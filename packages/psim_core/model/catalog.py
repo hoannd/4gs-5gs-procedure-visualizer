@@ -142,6 +142,8 @@ class InterfaceCoverage(Contract):
 
     present: UniqueTuple[str]
     absent: UniqueTuple[str]
+    # Messages of the signature on the absent interfaces (C.7.5).
+    hidden_messages: Count = 0
 
 
 class ProcedureInstance(Contract):

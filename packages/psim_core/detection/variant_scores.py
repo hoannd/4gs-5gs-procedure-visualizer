@@ -1,11 +1,15 @@
 """Choice of the variant of an instance (SAD C.7.3)."""
 
-from collections.abc import Collection
+from collections.abc import Collection, Mapping
 
+from psim_core.detection.hidden_messages import list_hidden_refs
 from psim_core.detection.signature_matcher import Candidate
-from psim_core.detection.signature_set import list_conditions
 from psim_core.detection.ue_history import UEHistory, get_place
-from psim_core.model.signature import SignedVariant, VariantTest
+from psim_core.model.signature import (
+    PriorMessage,
+    SignedVariant,
+    VariantTest,
+)
 
 
 def score_variants(
@@ -16,66 +20,75 @@ def score_variants(
     Args:
         candidate: The messages of the instance.
         interfaces: Interfaces on which the trace has messages of the UE.
-        history: The states of the UE.
+        history: The messages and the states of the UE.
 
     Two variants with one score stay in the order of the file.
     """
-    hidden = {
-        condition.ref
-        for condition in list_conditions(candidate.signature)
-        if condition.interface is not None
-        and condition.interface not in interfaces
-    }
+    judge = _Judge(candidate, interfaces, history)
     scores = [
-        (variant, _score(variant, candidate, hidden, history))
+        (variant, judge.score(variant))
         for variant in candidate.signature.variants or ()
     ]
     return sorted(scores, key=lambda item: -item[1])
 
 
-def _score(
-    variant: SignedVariant,
-    candidate: Candidate,
-    hidden: Collection[str | None],
-    history: UEHistory,
-) -> float:
-    if variant.when is None:
-        return 1.0
-    total = met = 0
-    for test in variant.when:
-        answer = _evaluate(test, candidate, hidden, history)
-        if answer is None:
-            continue
-        total += test.weight
-        met += test.weight if answer else 0
-    return met / total if total else 0.0
+class _Judge:
+    """Answer the tests of the variants for one candidate."""
 
+    def __init__(
+        self,
+        candidate: Candidate,
+        interfaces: Collection[str],
+        history: UEHistory,
+    ) -> None:
+        self._candidate = candidate
+        self._interfaces = interfaces
+        self._history = history
+        self._place = get_place(candidate.start)
+        self._hidden = list_hidden_refs(candidate, interfaces, history)
 
-def _evaluate(
-    test: VariantTest,
-    candidate: Candidate,
-    hidden: Collection[str | None],
-    history: UEHistory,
-) -> bool | None:
-    """Return None when the trace cannot answer the question."""
-    if test.any is not None:
-        answers = [
-            _evaluate(part, candidate, hidden, history) for part in test.any
-        ]
-        if True in answers:
-            return True
-        return None if None in answers else False
-    if test.ue_state is not None:
-        return history.test_state(test.ue_state, get_place(candidate.start))
-    present = test.present is not None
-    reference = test.present if present else test.absent or test.on
-    if reference in hidden:
-        return None
-    if test.on is not None:
-        where = test.where or {}
+    def score(self, variant: SignedVariant) -> float:
+        if variant.when is None:
+            return 1.0
+        total = met = 0
+        for test in variant.when:
+            answer = self._evaluate(test)
+            if answer is None:
+                continue
+            total += test.weight
+            met += test.weight if answer else 0
+        return met / total if total else 0.0
+
+    def _evaluate(self, test: VariantTest) -> bool | None:
+        """Return None when the trace cannot answer the question."""
+        if test.any is not None:
+            answers = [self._evaluate(part) for part in test.any]
+            if True in answers:
+                return True
+            return None if None in answers else False
+        if test.ue_state is not None:
+            return self._history.test_state(test.ue_state, self._place)
+        if test.absent is not None:
+            answer = self._has(test.absent)
+            return None if answer is None else not answer
+        if test.on is not None:
+            return self._has_value(test.on, test.where or {})
+        return self._has(test.present)
+
+    def _has_value(self, name: str, where: Mapping[str, str]) -> bool | None:
+        if name in self._hidden:
+            return None
         return any(
             record.meets(where)
-            for ref, record in candidate.matches
-            if ref == test.on
+            for ref, record in self._candidate.messages
+            if ref == name
         )
-    return (reference in candidate.refs) == present
+
+    def _has(self, target: str | PriorMessage | None) -> bool | None:
+        if isinstance(target, PriorMessage):
+            if target.interface not in {None, *self._interfaces}:
+                return None
+            return self._history.test_prior(target, self._place)
+        if target in self._hidden:
+            return None
+        return target in self._candidate.refs

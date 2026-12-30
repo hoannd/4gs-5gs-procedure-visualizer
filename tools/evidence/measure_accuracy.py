@@ -116,6 +116,7 @@ def _describe_instance(
         "score": instance.confidence.score,
         "messages": [names[item.message_key] for item in instance.message_keys],
         "bindings": bindings,
+        "is_part": instance.parent is not None,
     }
 
 

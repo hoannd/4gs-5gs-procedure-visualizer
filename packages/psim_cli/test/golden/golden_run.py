@@ -55,6 +55,8 @@ from psim_core.model.timeline import TimelineEntry
 GOLDEN: Final = Path(__file__).resolve().parents[4] / "test/golden"
 # A fixed name, so that the pack does not depend on the commit.
 CONTENT_REV: Final = "c0ffee123456"
+LEVEL_OF_CONTEXTS: Final = 3
+LEVEL_OF_INSTANCES: Final = 4
 INDEX_FILE: Final = "message-index.jsonl"
 DETAIL_DIRECTORY: Final = "message-detail"
 _KEY_LABEL: Final = re.compile(r"^(SecurityKey): [0-9a-f]+")
@@ -83,9 +85,8 @@ _INDEX_FIELDS: Final = (
 
 @dataclass(frozen=True, slots=True)
 class Evidence:
-    """What the stages S6 to S9 made for the variant of the checklist."""
+    """What the stages S7 to S9 made for the variant of the checklist."""
 
-    instances: Sequence[ProcedureInstance]
     instance_id: str
     pack: EvidencePack
     bindings: BindingsDocument
@@ -103,7 +104,9 @@ class GoldenRun:
     details: Mapping[str, MessageDetail]
     # Result of S5.
     timeline: Sequence[TimelineEntry]
-    # None when the variant has no content yet, so S6 to S9 did not run.
+    # Result of S6. None when it did not run.
+    instances: Sequence[ProcedureInstance] | None
+    # None when S7 to S9 did not run.
     evidence: Evidence | None
     decode_report: DecodeReport
     # Files of the vault: the input and the output of S3.
@@ -174,19 +177,21 @@ def run_pipeline(
     data_dir: Path,
     server_url: str,
     *,
-    has_content: bool,
+    last_level: int,
+    trace: Path | None = None,
 ) -> Iterator[GoldenRun]:
-    """Yield the result of the nine stages.
+    """Yield the result of the stages that the levels of table G3-4 need.
 
     Args:
         golden: Directory of the trace and its checklist.
         data_dir: Empty directory for the results.
         server_url: PostgreSQL server for the database of this run.
-        has_content: Whether the variant has a scenario and a signature.
-            Without them, S6, S7 and S9 do not run.
+        last_level: 3 when the variant has no signature yet, so S6, S7 and S9
+            do not run. 4 for S6 too, and 6 for all nine stages.
+        trace: Another file than that of the checklist, such as a part of it.
     """
     checklist = _load_yaml(golden / "checklist.yaml")
-    trace = golden / checklist["trace"]
+    trace = trace or golden / checklist["trace"]
     for url in create_database(server_url):
         migrate_database(url)
         environment = {
@@ -236,13 +241,16 @@ def run_pipeline(
                 FilesystemArtifactsAdapter(data_dir)
             ).retrieve(manifest, correlation_rev)
         )
-        evidence = None
-        if has_content:
-            evidence = _run_evidence_stages(
+        instance_id = evidence = None
+        if last_level > LEVEL_OF_CONTEXTS:
+            instance_id = _run_psim(
                 environment,
+                "detect",
                 correlation_rev,
-                checklist["procedure"]["variant"],
+                f"--variant={_list_procedures(checklist)[0]['variant']}",
             )
+        if instance_id is not None and last_level > LEVEL_OF_INSTANCES:
+            evidence = _run_evidence_stages(environment, instance_id)
         else:
             _run_psim(
                 environment,
@@ -267,6 +275,7 @@ def run_pipeline(
             times,
             details,
             timeline,
+            _read_instances(environment, instance_id) if instance_id else None,
             evidence,
             DecodeReport.from_json(
                 (directory / DECODE_REPORT_FILE).read_bytes()
@@ -277,7 +286,7 @@ def run_pipeline(
 
 
 def _run_evidence_stages(
-    environment: Mapping[str, str], correlation_rev: str, variant: str
+    environment: Mapping[str, str], instance_id: str
 ) -> Evidence:
     revision = f"--content-rev={CONTENT_REV}"
     for part in ("scenario", "spec"):
@@ -288,9 +297,6 @@ def _run_evidence_stages(
             revision,
             f"--content-dir={GOLDEN.parents[1] / 'content'}",
         )
-    instance_id = _run_psim(
-        environment, "detect", correlation_rev, f"--variant={variant}"
-    )
     _run_psim(environment, "bind", instance_id, revision)
     _run_psim(environment, "detail", instance_id)
     pack_id = _run_psim(
@@ -303,15 +309,7 @@ def _run_evidence_stages(
     )
     data_dir = Path(environment["PSIM_DATA_DIR"])
     pack = data_dir / get_published_pack_directory(pack_id)
-    engine = build_engine(environment["PSIM_DATABASE_URL"])
-    try:
-        entries = PostgresCatalogEntriesAdapter(engine)
-        instance = entries.retrieve_instance(instance_id)
-        instances = entries.retrieve_instances(instance.detection_rev)
-    finally:
-        engine.dispose()
     return Evidence(
-        instances=instances,
         instance_id=instance_id,
         pack=EvidencePack.from_json((pack / PACK_FILE).read_bytes()),
         bindings=BindingsDocument.from_json(
@@ -321,6 +319,19 @@ def _run_evidence_stages(
             (data_dir / EVIDENCE_INDEX_PATH).read_bytes()
         ),
     )
+
+
+def _read_instances(
+    environment: Mapping[str, str], instance_id: str
+) -> Sequence[ProcedureInstance]:
+    """Return all instances of the run that found this one."""
+    engine = build_engine(environment["PSIM_DATABASE_URL"])
+    try:
+        entries = PostgresCatalogEntriesAdapter(engine)
+        instance = entries.retrieve_instance(instance_id)
+        return entries.retrieve_instances(instance.detection_rev)
+    finally:
+        engine.dispose()
 
 
 def _run_psim(environment: Mapping[str, str], *arguments: str) -> str:

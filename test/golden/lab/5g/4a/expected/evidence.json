@@ -110,5 +110,52 @@
    "892.0",
    "893.0"
   ]
- }
+ },
+ "instances": [
+  {
+   "family": "5g/an-release",
+   "variant": "5g/3a",
+   "outcome": "success::normal",
+   "messages": [
+    "846.0 rel_req",
+    "847.0 upd_req",
+    "849.0 n4_req",
+    "850.0 n4_rsp",
+    "851.0 upd_rsp",
+    "855.0 rel_cmd",
+    "856.0 rel_cpl"
+   ],
+   "confidence": {
+    "score": 1.0,
+    "completeness": 1.0,
+    "ending": 1.0,
+    "classification": 1.0,
+    "linking": 1.0
+   }
+  },
+  {
+   "family": "5g/service-request",
+   "variant": "5g/4a",
+   "outcome": "success::normal",
+   "messages": [
+    "882.1 srv_req",
+    "883.0 upd_req",
+    "884.0 upd_rsp",
+    "888.0 ics_req",
+    "888.1 srv_acc",
+    "889.0 ics_rsp",
+    "890.0 upd_req",
+    "891.0 n4_req",
+    "892.0 n4_rsp",
+    "893.0 upd_rsp"
+   ],
+   "confidence": {
+    "score": 1.0,
+    "completeness": 1.0,
+    "ending": 1.0,
+    "classification": 1.0,
+    "linking": 1.0
+   }
+  }
+ ]
 }
