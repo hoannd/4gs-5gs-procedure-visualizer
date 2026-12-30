@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Giải mã NAS |
-| Version | 1.21 |
+| Version | 1.22 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -52,6 +52,7 @@
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Mục C.3.2, C.3.4 và C.3.5: S3 tự đổi nhãn NAS của ngữ cảnh null; nơi lấy byte của PDU; command gửi lại; frame có message của hai UE | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 | 1.21 | 2026-12-30 | Author Agent (Claude) | Nối ngữ cảnh NAS sau idle và sau handover | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
+| 1.22 | 2026-12-30 | Author Agent (Claude) | S3 chỉ đọc frame SCTP; container không rõ ngữ cảnh được coi là đã mã hoá | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
 
 ---
 ## C.3 Giải mã bảo mật: NAS, TLS, HTTP/2 và IPsec
@@ -269,7 +270,7 @@ Theo Bảng C3-6, bật preference mang lại nội dung của container, nhưng
 
 **Rủi ro thứ nhất: message chưa được giải mã.** Dòng thứ ba cho thấy Wireshark cũng thử đọc payload của mọi message còn header loại 2 hoặc 4. Payload đó có thể là bản mã, nên cây có thể sai. Luật để chặn: **sau stage Decipher, một PDU NAS-5GS còn header loại 2 hoặc 4 là chưa giải mã; adapter và Detail pass bỏ mọi thứ Wireshark đọc được sau security header của nó.** Bản ghi của PDU đó có `cipher_state` là `ciphered`. Luật này không phải là đoán: stage Decipher đổi nhãn mọi message mà nó đã mở và có căn cứ, theo Bảng C3-7, nên nhãn còn lại cho biết message nào chưa mở.
 
-**Rủi ro thứ hai: container chưa được giải mã.** Dòng thứ hai cho thấy, khi không có key, Wireshark vẫn vẽ một cây con cho container, và cây đó sai. Pipeline chặn rủi ro này ở hai nơi. Message Record của message bên trong được ghi với `cipher_state` là `ciphered`, dựa trên ngữ cảnh chứ không dựa trên cây. Detail pass thay cây con của container bằng một node duy nhất, ghi "nội dung đã mã hoá".
+**Rủi ro thứ hai: container chưa được giải mã.** Dòng thứ hai cho thấy, khi không có key, Wireshark vẫn vẽ một cây con cho container, và cây đó sai. Pipeline chặn rủi ro này ở hai nơi. Message Record của message bên trong được ghi với `cipher_state` là `ciphered`, dựa trên ngữ cảnh chứ không dựa trên cây. Khi S3 không biết ngữ cảnh, container được coi là đã mã hoá. Detail pass thay cây con của container bằng một node duy nhất, ghi "nội dung đã mã hoá".
 
 Hình C3-6 vẽ cách adapter và Detail pass đọc một PDU theo hai luật trên. Cách đọc: đi từ trên xuống; chỉ nhánh cuối dùng trọn cây của Wireshark.
 
@@ -329,7 +330,7 @@ flowchart TD
 
 Theo Hình C3-3, `nas-decipher` nhận hai đầu vào từ worker: một file công việc không chứa key, và key qua một kênh riêng. Hình này áp dụng cho ngữ cảnh có key. Với ngữ cảnh null, S3 tự đổi nhãn qua port `ForWritingDerivedTraces`, và Decode Manifest ghi `nas_decipher` là `none` khi công cụ đó không chạy. Key không bao giờ nằm trên dòng lệnh, vì dòng lệnh hiện trong danh sách tiến trình.
 
-**Tìm byte của PDU NAS.** Khi có ngữ cảnh cần xử lý, S3 đọc lại trace đã gộp để lấy byte của từng PDU, ở dạng hex. Byte nằm ở `s1ap.NAS_PDU` hoặc `ngap.NAS_PDU`. Với NAS trong danh sách bearer hoặc PDU session, byte nằm ở `s1ap.nAS_PDU`, `ngap.nAS_PDU` hoặc `ngap.pDUSessionNAS_PDU`. Báo cáo Probe không lưu các byte này, vì chúng có định danh thuê bao. S3 tìm đúng dãy byte đó trong frame và làm việc tại chỗ. Cách này tránh việc phải tự phân tích SCTP và S1AP. Khi một PDU NAS bị chia qua hai frame, dãy byte không tìm thấy; message đó ở lại trạng thái `ciphered` với lý do `nas_fragmented`. Trường hợp này hiếm, vì message NAS thường ngắn.
+**Tìm byte của PDU NAS.** Khi trace có NAS, S3 đọc lại trace đã gộp để lấy byte của từng PDU, ở dạng hex. S3 chỉ cho tshark đọc các frame có SCTP ngay sau header IP đầu tiên, vì mọi message NAS mà S3 mở đều nằm trong SCTP. Khi số frame S1AP hoặc NGAP khác với báo cáo Probe, trace có message trong tunnel, và S3 đọc lại mọi frame. Byte nằm ở `s1ap.NAS_PDU` hoặc `ngap.NAS_PDU`. Với NAS trong danh sách bearer hoặc PDU session, byte nằm ở `s1ap.nAS_PDU`, `ngap.nAS_PDU` hoặc `ngap.pDUSessionNAS_PDU`. Báo cáo Probe không lưu các byte này, vì chúng có định danh thuê bao. S3 tìm đúng dãy byte đó trong frame và làm việc tại chỗ. Cách này tránh việc phải tự phân tích SCTP và S1AP. Khi một PDU NAS bị chia qua hai frame, dãy byte không tìm thấy; message đó ở lại trạng thái `ciphered` với lý do `nas_fragmented`. Trường hợp này hiếm, vì message NAS thường ngắn.
 
 **Quy tắc ghi.** Bảng C3-7 nêu những gì stage Decipher sửa trong một frame. Cách đọc: mọi thay đổi giữ nguyên độ dài.
 

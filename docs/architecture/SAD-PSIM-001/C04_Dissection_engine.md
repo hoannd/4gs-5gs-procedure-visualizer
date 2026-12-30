@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Dissection engine |
-| Version | 1.21 |
+| Version | 1.22 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -52,6 +52,7 @@
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 | 1.21 | 2026-12-30 | Author Agent (Claude) | Ba mức tách PDU, lượt cấu trúc, cách chia trace thành nhiều phần, file cắt cho Detail pass | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
+| 1.22 | 2026-12-30 | Author Agent (Claude) | Khi nào S2 đọc nguyên trace; hai dòng của Bảng C4-5 | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
 
 ---
 ## C.4 Dissection engine: tshark và sharkd
@@ -389,7 +390,7 @@ Theo Hình C4-5, trace được chia theo hai chiều. Chiều thứ nhất là 
 
 **Số frame.** Dải thứ k bắt đầu ở frame `a` của trace gốc. Mỗi phần giữ một bảng số frame của trace gốc, nên message key không phụ thuộc cách chia. Mỗi dải bắt đầu bằng ba nhóm frame trước nó: 1 000 frame của làn ngay trước dải, để ghép mảnh; frame đầu tiên của mỗi DATA chunk được gửi lại trong dải, vì dissector chỉ đọc nội dung ở lần gửi đầu; và mười frame có dữ liệu đầu tiên của mỗi association trong dải, vì chúng cho biết loại node vô tuyến. Bản ghi của các frame này bị bỏ.
 
-**Tunnel.** Khi một dải có TCP hoặc SCTP nằm trong UDP, hệ thống bỏ kết quả chia và đọc nguyên trace bằng một tiến trình.
+**Tunnel.** Khi một dải có TCP hoặc SCTP nằm trong UDP, hệ thống bỏ kết quả chia và đọc nguyên trace bằng một tiến trình. S2 còn đọc nguyên trace khi một kết nối TCP có mặt ở hai phần, hoặc khi một association SCTP có mặt cả trong và ngoài tunnel.
 
 Một hệ quả: `sctp.assoc_index` do mỗi tiến trình tự đánh số, nên không dùng được làm định danh cho cả trace. Bước ghép đổi nó thành một định danh tính từ địa chỉ và cổng của hai đầu.
 
@@ -404,8 +405,9 @@ Bảng C4-5 tóm tắt các biện pháp. Cách đọc: cột "Trạng thái" ph
 | Lọc user plane ở S1 | Giảm số frame phải giải mã | Thiết kế |
 | Chỉ lấy field cần dùng ở Index pass | Đầu ra nhỏ hơn PDML hàng trăm lần | Đã kiểm tỉ lệ trên trace thử |
 | Hai làn theo giao thức truyền tải | Hai tiến trình song song | Đã đo trên trace tổng hợp 200 MB, ADR-PSIM-037 |
-| Cắt làn SCTP và UDP theo dải frame | Dùng hết số nhân | Đã đo trên trace tổng hợp 200 MB, ADR-PSIM-037 |
+| Cắt làn SCTP và UDP theo dải frame | Dùng hết số nhân | Đã đo trên trace tổng hợp 1 GB ở S2 và S4, ADR-PSIM-037 và ADR-PSIM-053 |
 | File cắt riêng cho Detail pass | Giới hạn bộ nhớ của sharkd | Đã đo trên trace tổng hợp 1 GB, ADR-PSIM-039 |
+| S3 chỉ đọc frame SCTP | Giới hạn bộ nhớ của tshark ở S3 | Đã đo trên trace tổng hợp 1 GB, ADR-PSIM-049 |
 | Giới hạn số tiến trình Wireshark đồng thời | Tránh hết bộ nhớ | Đã đo trên trace tổng hợp 1 GB, ADR-PSIM-039 |
 
 Theo Bảng C4-5, chưa biện pháp nào được đo trên trace thật. Trace thử chỉ gồm các frame GTPv2 nhỏ và giống nhau; message S1AP, NGAP và HTTP/2 tốn công giải mã hơn. Vì vậy các con số ở mục này chỉ dùng để so sánh hai cách làm, không dùng để dự đoán thời gian.
