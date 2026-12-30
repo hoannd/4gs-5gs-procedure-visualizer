@@ -1,0 +1,36 @@
+# The commands that `make spec-generate` takes from the Diameter documents
+# (SAD-PSIM-001, D.5.5): those of table Z3-3 for S6a and Gx. `more` has the
+# documents that define AVPs which a command uses.
+#
+# The commands of the base protocol are in RFC 6733, which is not in
+# sources.yaml, so they have no entry (ADR-PSIM-029).
+schema_version: 1
+documents:
+  - doc: TS 29.272
+    file: docs/29272-j60.docx
+    protocol: diameter
+    more: [docs/29212-j10.docx, docs/29214-j30.docx]
+    vendor_id: 10415
+    value_types: {Enumerate: Enumerated, Enumarated: Enumerated}
+    messages:
+      - {spec_key: diameter.s6a.UpdateLocationRequest, clause: "7.2.3"}
+      - {spec_key: diameter.s6a.UpdateLocationAnswer, clause: "7.2.4"}
+      - {spec_key: diameter.s6a.AuthenticationInformationRequest, clause: "7.2.5"}
+      - {spec_key: diameter.s6a.AuthenticationInformationAnswer, clause: "7.2.6"}
+      - {spec_key: diameter.s6a.CancelLocationRequest, clause: "7.2.7"}
+      - {spec_key: diameter.s6a.CancelLocationAnswer, clause: "7.2.8"}
+      - {spec_key: diameter.s6a.PurgeUERequest, clause: "7.2.13"}
+      - {spec_key: diameter.s6a.PurgeUEAnswer, clause: "7.2.14"}
+      - {spec_key: diameter.s6a.NotifyRequest, clause: "7.2.17"}
+      - {spec_key: diameter.s6a.NotifyAnswer, clause: "7.2.18"}
+  - doc: TS 29.212
+    file: docs/29212-j10.docx
+    protocol: diameter
+    more: [docs/29214-j30.docx, docs/29272-j60.docx]
+    vendor_id: 10415
+    value_types: {Enumerate: Enumerated, Enumarated: Enumerated}
+    messages:
+      - {spec_key: diameter.gx.CreditControlRequest, clause: "5.6.2"}
+      - {spec_key: diameter.gx.CreditControlAnswer, clause: "5.6.3"}
+      - {spec_key: diameter.gx.ReAuthRequest, clause: "5.6.4"}
+      - {spec_key: diameter.gx.ReAuthAnswer, clause: "5.6.5"}

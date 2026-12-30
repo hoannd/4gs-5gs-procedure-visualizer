@@ -1,0 +1,96 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: gtpv2.ModifyBearerRequest
+protocol: gtpv2
+name: Modify Bearer Request
+release: Rel-19
+direction:
+source: {doc: TS 29.274, version: 19.6.0, clause: 7.2.7, kind: ie_table, file: docs/29274-j60.docx}
+ies:
+  - {id: ME-Identity-MEI, name: ME Identity (MEI), presence: C, type: MEI, ref: '8.10', condition: Table 7.2.7-1, attrs: {instance: 0, ie_type: 75}}
+  - {id: User-Location-Information-ULI, name: User Location Information (ULI), presence: C, type: ULI, ref: '8.21', condition: Table 7.2.7-1, attrs: {instance: 0, ie_type: 86}}
+  - {id: Serving-Network, name: Serving Network, presence: C, type: Serving Network, ref: '8.18', condition: Table 7.2.7-1, attrs: {instance: 0, ie_type: 83}}
+  - {id: RAT-Type, name: RAT Type, presence: C, type: RAT Type, ref: '8.17', condition: Table 7.2.7-1, attrs: {instance: 0, ie_type: 82}}
+  - {id: Indication-Flags, name: Indication Flags, presence: C, type: Indication, ref: '8.12', condition: Table 7.2.7-1, attrs: {instance: 0, ie_type: 77}}
+  - {id: Sender-F-TEID-for-Control-Plane, name: Sender F-TEID for Control Plane, presence: C, type: F-TEID, ref: '8.22', condition: Table 7.2.7-1, attrs: {instance: 0, ie_type: 87}}
+  - {id: Aggregate-Maximum-Bit-Rate-APN-AMBR, name: Aggregate Maximum Bit Rate (APN-AMBR), presence: C, type: AMBR, ref: '8.7', condition: Table 7.2.7-1, attrs: {instance: 0, ie_type: 72}}
+  - {id: Delay-Downlink-Packet-Notification-Request, name: Delay Downlink Packet Notification Request, presence: C, type: Delay Value, ref: '8.27', condition: Table 7.2.7-1, attrs: {instance: 0, ie_type: 92}}
+  - id: Bearer-Contexts-to-be-modified
+    name: Bearer Contexts to be modified
+    presence: C
+    type: Bearer Context
+    ref: 7.2.7
+    condition: Table 7.2.7-1
+    attrs: {instance: 0, ie_type: 93}
+    children:
+      - {id: EPS-Bearer-ID, name: EPS Bearer ID, presence: M, type: EBI, ref: '8.8', attrs: {instance: 0, ie_type: 73}}
+      - {id: S1-eNodeB-F-TEID, name: S1 eNodeB F-TEID, presence: C, type: F-TEID, ref: '8.22', condition: Table 7.2.7-2, attrs: {instance: 0, ie_type: 87}}
+      - {id: S5-8-U-SGW-F-TEID, name: S5/8-U SGW F-TEID, presence: C, type: F-TEID, ref: '8.22', condition: Table 7.2.7-2, attrs: {instance: 1, ie_type: 87}}
+      - {id: S12-RNC-F-TEID, name: S12 RNC F-TEID, presence: C, type: F-TEID, ref: '8.22', condition: Table 7.2.7-2, attrs: {instance: 2, ie_type: 87}}
+      - {id: S4-U-SGSN-F-TEID, name: S4-U SGSN F-TEID, presence: C, type: F-TEID, ref: '8.22', condition: Table 7.2.7-2, attrs: {instance: 3, ie_type: 87}}
+      - {id: S11-U-MME-F-TEID, name: S11-U MME F-TEID, presence: C, type: F-TEID, ref: '8.22', condition: Table 7.2.7-2, attrs: {instance: 4, ie_type: 87}}
+  - id: Bearer-Contexts-to-be-removed
+    name: Bearer Contexts to be removed
+    presence: C
+    type: Bearer Context
+    ref: 7.2.7
+    condition: Table 7.2.7-1
+    attrs: {instance: 1, ie_type: 93}
+    children:
+      - {id: EPS-Bearer-ID, name: EPS Bearer ID, presence: M, type: EBI, ref: '8.8', attrs: {instance: 0, ie_type: 73}}
+  - {id: Recovery, name: Recovery, presence: C, type: Recovery, ref: '8.5', condition: Table 7.2.7-1, attrs: {instance: 0, ie_type: 3}}
+  - {id: UE-Time-Zone, name: UE Time Zone, presence: C, type: UE Time Zone, ref: '8.44', condition: Table 7.2.7-1, attrs: {instance: 0, ie_type: 114}}
+  - {id: MME-FQ-CSID, name: MME-FQ-CSID, presence: C, type: FQ-CSID, ref: '8.62', condition: Table 7.2.7-1, attrs: {instance: 0, ie_type: 132}}
+  - {id: SGW-FQ-CSID, name: SGW-FQ-CSID, presence: C, type: FQ-CSID, ref: '8.62', condition: Table 7.2.7-1, attrs: {instance: 1, ie_type: 132}}
+  - {id: User-CSG-Information-UCI, name: User CSG Information (UCI), presence: C, type: UCI, ref: '8.75', condition: Table 7.2.7-1, attrs: {instance: 0, ie_type: 145}}
+  - {id: UE-Local-IP-Address, name: UE Local IP Address, presence: C, type: IP Address, ref: '8.9', condition: Table 7.2.7-1, attrs: {instance: 1, ie_type: 74}}
+  - {id: UE-UDP-Port, name: UE UDP Port, presence: C, type: Port Number, ref: '8.56', condition: Table 7.2.7-1, attrs: {instance: 1, ie_type: 126}}
+  - {id: MME-S4-SGSN-LDN, name: MME/S4-SGSN LDN, presence: O, type: Local Distinguished Name (LDN), ref: '8.82', attrs: {instance: 0, ie_type: 151}}
+  - {id: SGW-LDN, name: SGW LDN, presence: O, type: Local Distinguished Name (LDN), ref: '8.82', attrs: {instance: 1, ie_type: 151}}
+  - {id: H-e-NB-Local-IP-Address, name: H(e)NB Local IP Address, presence: C, type: IP Address, ref: '8.9', condition: Table 7.2.7-1, attrs: {instance: 0, ie_type: 74}}
+  - {id: H-e-NB-UDP-Port, name: H(e)NB UDP Port, presence: C, type: Port Number, ref: '8.56', condition: Table 7.2.7-1, attrs: {instance: 0, ie_type: 126}}
+  - {id: MME-S4-SGSN-Identifier, name: MME/S4-SGSN Identifier, presence: C, type: IP Address, ref: '8.9', condition: Table 7.2.7-1, attrs: {instance: 2, ie_type: 74}}
+  - {id: CN-Operator-Selection-Entity, name: CN Operator Selection Entity, presence: C, type: CN Operator Selection Entity, ref: '8.104', condition: Table 7.2.7-1, attrs: {instance: 0, ie_type: 173}}
+  - {id: Presence-Reporting-Area-Information, name: Presence Reporting Area Information, presence: C, type: Presence Reporting Area Information, ref: '8.109', condition: Table 7.2.7-1, attrs: {instance: 0, ie_type: 178}}
+  - id: MME-S4-SGSNs-Overload-Control-Information
+    name: MME/S4-SGSN's Overload Control Information
+    presence: C
+    type: Overload Control Information
+    ref: 7.2.7
+    condition: Table 7.2.7-1
+    attrs: {instance: 0, ie_type: 180}
+    children:
+      - {id: Overload-Control-Sequence-Number, name: Overload Control Sequence Number, presence: M, type: Sequence Number, ref: '8.114', attrs: {instance: 0, ie_type: 183}}
+      - {id: Overload-Reduction-Metric, name: Overload Reduction Metric, presence: M, type: Metric, ref: '8.113', attrs: {instance: 0, ie_type: 182}}
+      - {id: Period-of-Validity, name: Period of Validity, presence: M, type: EPC Timer, ref: '8.87', attrs: {instance: 0, ie_type: 156}}
+  - id: SGWs-Overload-Control-Information
+    name: SGW's Overload Control Information
+    presence: O
+    type: Overload Control Information
+    ref: 7.2.7
+    attrs: {instance: 1, ie_type: 180}
+    children:
+      - {id: Overload-Control-Sequence-Number, name: Overload Control Sequence Number, presence: M, type: Sequence Number, ref: '8.114', attrs: {instance: 0, ie_type: 183}}
+      - {id: Overload-Reduction-Metric, name: Overload Reduction Metric, presence: M, type: Metric, ref: '8.113', attrs: {instance: 0, ie_type: 182}}
+      - {id: Period-of-Validity, name: Period of Validity, presence: M, type: EPC Timer, ref: '8.87', attrs: {instance: 0, ie_type: 156}}
+  - id: ePDGs-Overload-Control-Information
+    name: ePDG's Overload Control Information
+    presence: O
+    type: Overload Control Information
+    ref: 7.2.7
+    attrs: {instance: 2, ie_type: 180}
+    children:
+      - {id: Overload-Control-Sequence-Number, name: Overload Control Sequence Number, presence: M, type: Sequence Number, ref: '8.114', attrs: {instance: 0, ie_type: 183}}
+      - {id: Overload-Reduction-Metric, name: Overload Reduction Metric, presence: M, type: Metric, ref: '8.113', attrs: {instance: 0, ie_type: 182}}
+      - {id: Period-of-Validity, name: Period of Validity, presence: M, type: EPC Timer, ref: '8.87', attrs: {instance: 0, ie_type: 156}}
+  - {id: Serving-PLMN-Rate-Control, name: Serving PLMN Rate Control, presence: C, type: Serving PLMN Rate Control, ref: '8.129', condition: Table 7.2.7-1, attrs: {instance: 0, ie_type: 198}}
+  - {id: MO-Exception-Data-Counter, name: MO Exception Data Counter, presence: C, type: Counter, ref: '8.130', condition: Table 7.2.7-1, attrs: {instance: 0, ie_type: 199}}
+  - {id: IMSI, name: IMSI, presence: O, type: IMSI, ref: '8.3', attrs: {instance: 0, ie_type: 1}}
+  - {id: User-Location-Information-for-SGW, name: User Location Information for SGW, presence: C, type: ULI, ref: '8.21', condition: Table 7.2.7-1, attrs: {instance: 1, ie_type: 86}}
+  - {id: WLAN-Location-Information, name: WLAN Location Information, presence: C, type: TWAN Identifier, ref: '8.100', condition: Table 7.2.7-1, attrs: {instance: 0, ie_type: 169}}
+  - {id: WLAN-Location-Timestamp, name: WLAN Location Timestamp, presence: C, type: TWAN Identifier Timestamp, ref: '8.110', condition: Table 7.2.7-1, attrs: {instance: 0, ie_type: 179}}
+  - {id: Secondary-RAT-Usage-Data-Report, name: Secondary RAT Usage Data Report, presence: C, type: Secondary RAT Usage Data Report, ref: '8.132', condition: Table 7.2.7-1, attrs: {instance: 0, ie_type: 201}}
+  - {id: PSCell-ID, name: PSCell ID, presence: C, type: PSCell ID, ref: '8.148', condition: Table 7.2.7-1, attrs: {instance: 0, ie_type: 217}}
+  - {id: Private-Extension, name: Private Extension, presence: O, type: Private Extension, ref: '8.67', attrs: {ie_type: 255}}
+generated: {tool_rev: tlv-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

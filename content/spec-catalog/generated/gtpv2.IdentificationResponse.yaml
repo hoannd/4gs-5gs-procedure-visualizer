@@ -1,0 +1,21 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: gtpv2.IdentificationResponse
+protocol: gtpv2
+name: Identification Response
+release: Rel-19
+direction:
+source: {doc: TS 29.274, version: 19.6.0, clause: 7.3.9, kind: ie_table, file: docs/29274-j60.docx}
+ies:
+  - {id: Cause, name: Cause, presence: M, type: Cause, ref: '8.4', attrs: {instance: 0, ie_type: 2}}
+  - {id: IMSI, name: IMSI, presence: C, type: IMSI, ref: '8.3', condition: Table 7.3.9-1, attrs: {instance: 0, ie_type: 1}}
+  - {id: MME-SGSN-UE-MM-Context, name: MME/SGSN UE MM Context, presence: C, type: MM Context, ref: '8.38', condition: Table 7.3.9-1, attrs: {instance: 0, ie_type: 107}}
+  - {id: Trace-Information, name: Trace Information, presence: C, type: Trace Information, ref: '8.31', condition: Table 7.3.9-1, attrs: {instance: 0, ie_type: 96}}
+  - {id: UE-Usage-Type, name: UE Usage Type, presence: C, type: Integer Number, ref: '8.118', condition: Table 7.3.9-1, attrs: {instance: 0, ie_type: 187}}
+  - {id: Monitoring-Event-Information, name: Monitoring Event Information, presence: C, type: Monitoring Event Information, ref: '8.120', condition: Table 7.3.9-1, attrs: {instance: 0, ie_type: 189}}
+  - {id: Monitoring-Event-Extension-Information, name: Monitoring Event Extension Information, presence: C, type: Monitoring Event Extension Information, ref: '8.137', condition: Table 7.3.9-1, attrs: {instance: 0, ie_type: 206}}
+  - {id: Extended-Trace-Information, name: Extended Trace Information, presence: C, type: Extended Trace Information, ref: '8.136', condition: Table 7.3.9-1, attrs: {instance: 0, ie_type: 205}}
+  - {id: Trace-Collection-Entity-URI, name: Trace Collection Entity URI, presence: O, type: URI, ref: '8.154', attrs: {instance: 0, ie_type: 223}}
+  - {id: Private-Extension, name: Private Extension, presence: O, type: Private Extension, ref: '8.67', attrs: {ie_type: 255}}
+generated: {tool_rev: tlv-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

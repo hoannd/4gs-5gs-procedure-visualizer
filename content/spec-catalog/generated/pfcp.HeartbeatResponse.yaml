@@ -1,0 +1,12 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: pfcp.HeartbeatResponse
+protocol: pfcp
+name: Heartbeat Response
+release: Rel-19
+direction:
+source: {doc: TS 29.244, version: 19.6.0, clause: 7.4.2.2, kind: ie_table, file: docs/29244-j60.docx}
+ies:
+  - {id: Recovery-Time-Stamp, name: Recovery Time Stamp, presence: M, type: Recovery Time Stamp, ref: 8.2.65, attrs: {ie_type: 96}}
+generated: {tool_rev: tlv-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

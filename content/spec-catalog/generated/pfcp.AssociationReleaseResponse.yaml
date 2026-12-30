@@ -1,0 +1,13 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: pfcp.AssociationReleaseResponse
+protocol: pfcp
+name: PFCP Association Release Response
+release: Rel-19
+direction:
+source: {doc: TS 29.244, version: 19.6.0, clause: 7.4.4.6, kind: ie_table, file: docs/29244-j60.docx}
+ies:
+  - {id: Node-ID, name: Node ID, presence: M, type: Node ID, ref: 8.2.38, attrs: {ie_type: 60}}
+  - {id: Cause, name: Cause, presence: M, type: Cause, ref: 8.2.1, attrs: {ie_type: 19}}
+generated: {tool_rev: tlv-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

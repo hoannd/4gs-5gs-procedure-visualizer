@@ -1,0 +1,31 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: gtpv2.ContextRequest
+protocol: gtpv2
+name: Context Request
+release: Rel-19
+direction:
+source: {doc: TS 29.274, version: 19.6.0, clause: 7.3.5, kind: ie_table, file: docs/29274-j60.docx}
+ies:
+  - {id: IMSI, name: IMSI, presence: C, type: IMSI, ref: '8.3', condition: Table 7.3.5-1, attrs: {instance: 0, ie_type: 1}}
+  - {id: GUTI, name: GUTI, presence: C, type: GUTI, ref: '8.47', condition: Table 7.3.5-1, attrs: {instance: 0, ie_type: 117}}
+  - {id: Routeing-Area-Identity-RAI, name: Routeing Area Identity(RAI), presence: C, type: ULI, ref: '8.21', condition: Table 7.3.5-1, attrs: {instance: 0, ie_type: 86}}
+  - {id: Packet-TMSI-P-TMSI, name: Packet TMSI(P-TMSI), presence: C, type: P-TMSI, ref: '8.41', condition: Table 7.3.5-1, attrs: {instance: 0, ie_type: 111}}
+  - {id: P-TMSI-Signature, name: P-TMSI Signature, presence: C, type: P-TMSI Signature, ref: '8.42', condition: Table 7.3.5-1, attrs: {instance: 0, ie_type: 112}}
+  - {id: Complete-TAU-request-message, name: Complete TAU request message, presence: C, type: Complete Request Message, ref: '8.46', condition: Table 7.3.5-1, attrs: {instance: 0, ie_type: 116}}
+  - {id: S3-S16-S10-N26-Address-and-TEID-for-Control-Plane, name: S3/S16/S10/N26 Address and TEID for Control Plane, presence: C, type: F-TEID, ref: '8.22', condition: Table 7.3.5-1, attrs: {instance: 0, ie_type: 87}}
+  - {id: UDP-Source-Port-Number, name: UDP Source Port Number, presence: C, type: Port Number, ref: '8.56', condition: Table 7.3.5-1, attrs: {instance: 0, ie_type: 126}}
+  - {id: RAT-Type, name: RAT Type, presence: C, type: RAT Type, ref: '8.17', condition: Table 7.3.5-1, attrs: {instance: 0, ie_type: 82}}
+  - {id: Indication, name: Indication, presence: C, type: Indication, ref: '8.12', condition: Table 7.3.5-1, attrs: {instance: 0, ie_type: 77}}
+  - {id: Hop-Counter, name: Hop Counter, presence: O, type: Hop Counter, ref: '8.43', attrs: {instance: 0, ie_type: 113}}
+  - {id: Target-PLMN-ID, name: Target PLMN ID, presence: C, type: Serving Network, ref: '8.18', condition: Table 7.3.5-1, attrs: {instance: 0, ie_type: 83}}
+  - {id: MME-S4-SGSN-LDN, name: MME/S4-SGSN LDN, presence: O, type: Local Distinguished Name (LDN), ref: '8.82', attrs: {instance: 0, ie_type: 151}}
+  - {id: SGSN-node-name, name: SGSN node name, presence: C, type: FQDN, ref: '8.66', condition: Table 7.3.5-1, attrs: {instance: 0, ie_type: 136}}
+  - {id: MME-node-name, name: MME node name, presence: C, type: FQDN, ref: '8.66', condition: Table 7.3.5-1, attrs: {instance: 1, ie_type: 136}}
+  - {id: SGSN-Number, name: SGSN Number, presence: O, type: Node Number, ref: '8.106', attrs: {instance: 0, ie_type: 175}}
+  - {id: SGSN-Identifier, name: SGSN Identifier, presence: O, type: Node Identifier, ref: '8.107', attrs: {instance: 0, ie_type: 176}}
+  - {id: MME-Identifier, name: MME Identifier, presence: O, type: Node Identifier, ref: '8.107', attrs: {instance: 1, ie_type: 176}}
+  - {id: CIoT-Optimizations-Support-Indication, name: CIoT Optimizations Support Indication, presence: C, type: CIoT Optimizations Support Indication, ref: '8.125', condition: Table 7.3.5-1, attrs: {instance: 0, ie_type: 194}}
+  - {id: Private-Extension, name: Private Extension, presence: O, type: Private Extension, ref: '8.67', attrs: {ie_type: 255}}
+generated: {tool_rev: tlv-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}
