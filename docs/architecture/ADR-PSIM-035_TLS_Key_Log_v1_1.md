@@ -3,12 +3,12 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-035 |
-| Version | 0.2 |
-| Status | Proposed |
+| Version | 1.1 |
+| Status | Approved |
 | Date | 2026-12-30 |
 | Work package | R1-07a (`PSIM-98`): Mục 1 đến 6; R1-07b (`PSIM-99`): Mục 7 |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan): duyệt cả mười hai điểm ngày 2026-12-30 |
 | Bản vá của SAD | Một bản SAD sau bản 1.20; văn bản ở Mục 6 |
 | Nguồn | SAD-PSIM-001 mục C.3.6, C.3.9 và C.3.10, Bảng E4-6 |
 
@@ -16,7 +16,7 @@
 
 Trong 5GS, các network function gọi nhau bằng HTTP/2, và HTTP/2 có thể nằm trong TLS. Khi network function ghi key log, PSIM có thể mở TLS và đọc message. R1-07a làm việc này cho trace lab.
 
-SAD đã nêu cách làm. Khi viết mã và chạy trên trace lab `sbi-tls`, có tám điểm mà SAD để ngỏ, hoặc chữ của SAD cho kết quả không đúng. Tài liệu này ghi tám điểm đó để Owner quyết định. Mọi số đo ở đây là của Wireshark 4.6.11, trên trace đó và các bản cắt của nó.
+SAD đã nêu cách làm. Khi viết mã và chạy trên trace lab `sbi-tls`, có tám điểm mà SAD để ngỏ, hoặc chữ của SAD cho kết quả không đúng. Tài liệu này ghi tám điểm đó. Owner đã duyệt cả tám điểm ngày 2026-12-30. Mọi số đo ở đây là của Wireshark 4.6.11, trên trace đó và các bản cắt của nó.
 
 Hình 1 vẽ cách hệ thống xét một kết nối TLS. Cách đọc: đi từ trên xuống; mã K là điểm ở Bảng 1.
 
@@ -41,11 +41,11 @@ flowchart TD
 
 Theo Hình 1, hệ thống chỉ ghi `decrypted` khi đã thấy message thật. Có key mà không đọc được thì là `failed`. Mục 2 nêu từng điểm.
 
-## 2. Các điểm cần quyết định
+## 2. Quyết định đã duyệt
 
-Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" là chữ hiện có; cột "Mã đang làm" là đề xuất; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" là chữ hiện có; cột "Mã đang làm" là quyết định; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Tám điểm chờ Owner duyệt**
+**Bảng 1 - Tám điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
@@ -121,7 +121,7 @@ Theo Bảng 5, phép kiểm của R1-07a đạt.
 
 ## 5. Hệ quả và giới hạn
 
-- `manifest_id` của mọi trace đổi, vì `engine_rev` tăng lên 5 và `probe.yaml` đổi. File `expected/evidence.json` của hai trace 3a đổi theo. Chỉ các mã dẫn xuất từ manifest đổi; nội dung như cũ.
+- `manifest_id` của mọi trace đổi, vì `engine_rev` tăng lên 5 và `probe.yaml` đổi. File `expected/evidence.json` của hai trace 3a đổi theo. Owner cho phép đổi chúng cùng mã, chỉ trong PR 211 và PR 213. Chỉ các mã dẫn xuất từ manifest đổi; nội dung như cũ.
 - Khi trace có TLS trên cổng 7777, một kết nối **không TLS** bắt muộn trên cùng cổng đọc được ít hơn, theo Bảng 3.
 - Một kết nối chỉ có frame điều khiển, không có request, sẽ là `failed`, vì index không có message của nó.
 - Chỗ rơi gói ở giữa kết nối chưa được báo riêng.
@@ -165,11 +165,11 @@ Theo ba khối trên, lược đồ và danh mục field chỉ thêm giá trị 
 
 ## 7. Header của HTTP/2 bị mất, và multipart
 
-Mục này thuộc R1-07b và được thêm ở bản 0.2. Nó nêu bốn điểm về mục C.3.7 của SAD. Khi việc bắt gói bắt đầu muộn, bảng nén header (HPACK) không đủ, nên một số header không đọc được. Wireshark 4.6.11 ghi tên của header đó là `<unknown>`. Vì vậy PSIM biết chắc header nào bị mất, và không cần đoán.
+Mục này thuộc R1-07b và được thêm ở bản 1.1. Nó nêu bốn điểm về mục C.3.7 của SAD. Khi việc bắt gói bắt đầu muộn, bảng nén header (HPACK) không đủ, nên một số header không đọc được. Wireshark 4.6.11 ghi tên của header đó là `<unknown>`. Vì vậy PSIM biết chắc header nào bị mất, và không cần đoán.
 
 Bảng 7 nêu bốn điểm. Cách đọc như Bảng 1.
 
-**Bảng 7 - Bốn điểm về HTTP/2 chờ Owner duyệt**
+**Bảng 7 - Bốn điểm về HTTP/2 đã duyệt**
 
 | Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
