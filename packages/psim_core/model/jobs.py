@@ -11,8 +11,10 @@ from psim_core.model.contract import (
     Count,
     NonEmptyTuple,
     NonNegativeNumber,
+    UniqueTuple,
 )
-from psim_core.model.identifiers import InstanceId, TraceId
+from psim_core.model.identifiers import InstanceId, KeyId, TraceId
+from psim_core.model.topology_map import TopologyMap
 from psim_core.model.uploads import UploadId
 from psim_core.model.vocabulary import (
     ActorMethod,
@@ -25,7 +27,13 @@ from psim_core.model.vocabulary import (
 
 JobId = NewType("JobId", int)
 
+# Parameters of a job: the manifest for S4 and S5, and the correlation for S6.
+MANIFEST_PARAMETER: Final = "manifest_id"
+CORRELATION_PARAMETER: Final = "correlation_rev"
+
 _INSTANCE_STAGES: Final = frozenset({Stage.BIND, Stage.DETAIL, Stage.PUBLISH})
+# S2 runs again with the keys of the request before S3 (ADR-PSIM-058).
+_DECIPHER_STAGES: Final = frozenset({Stage.PROBE, Stage.DECIPHER})
 
 
 class UploadReference(Contract):
@@ -80,6 +88,21 @@ class IngestRequest(Contract):
         return self
 
 
+class DecipherRequest(Contract):
+    """What a person chose for a new Decode Manifest.
+
+    The worker adds the versions of its programs and rules. The Topology Map
+    has the nodes of the network, and no subscriber data.
+    """
+
+    topology: TopologyMap
+    # References only. The worker reads the values from the Key Store.
+    key_ids: UniqueTuple[KeyId] = ()
+    # Ports of this trace, in the form of `tshark -d`.
+    decode_as: UniqueTuple[str] = ()
+    requester: Requester
+
+
 class JobRequest(Contract):
     """One stage on one trace or on one Procedure Instance (C.1.2)."""
 
@@ -87,6 +110,8 @@ class JobRequest(Contract):
     # S1 calculates the trace ID, so its request has the uploads instead.
     trace_id: TraceId | None = None
     ingest: IngestRequest | None = None
+    # With it, S2 leads to S3 and the stages after it.
+    decipher: DecipherRequest | None = None
     instance_id: InstanceId | None = None
     # Identifiers only. A job is stored as clear text in the database.
     parameters: Mapping[str, str] = Field(default_factory=dict)
@@ -104,6 +129,16 @@ class JobRequest(Contract):
         if (self.stage is Stage.INGEST) == (self.trace_id is not None):
             raise PydanticCustomError(
                 "scope", "S2 to S9 need a trace, S1 takes none"
+            )
+        if self.decipher is None:
+            if self.stage is Stage.DECIPHER:
+                raise PydanticCustomError("scope", "S3 needs its choices")
+        elif (
+            self.stage not in _DECIPHER_STAGES
+            or self.decipher.topology.trace != self.trace_id
+        ):
+            raise PydanticCustomError(
+                "scope", "only S2 and S3 take a Topology Map, of their trace"
             )
         return self
 

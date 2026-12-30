@@ -1,18 +1,30 @@
 """Run the stage that a job asks for, and queue the stage after it."""
 
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
+from psim_core.correlation.usecases.correlate_messages_use_case import (
+    CorrelateMessagesUseCase,
+)
+from psim_core.decoding.usecases.build_decode_inputs_use_case import (
+    BuildDecodeInputsUseCase,
+)
+from psim_core.decoding.usecases.decipher_trace_use_case import (
+    DecipherTraceUseCase,
+)
 from psim_core.decoding.usecases.probe_trace_use_case import ProbeTraceUseCase
 from psim_core.decoding.usecases.run_detail_pass_use_case import (
     RunDetailPassUseCase,
 )
 from psim_core.decoding.usecases.run_index_pass_use_case import (
     RunIndexPassUseCase,
+)
+from psim_core.detection.usecases.detect_procedures_use_case import (
+    DetectProceduresUseCase,
 )
 from psim_core.intake.ports.for_storing_uploads import ForStoringUploads
 from psim_core.intake.usecases.ingest_trace_use_case import (
@@ -25,13 +37,17 @@ from psim_core.intake.usecases.record_uploader_use_case import (
 from psim_core.model.errors import InputDataError, NotFoundError, PsimError
 from psim_core.model.identifiers import shorten_trace_id
 from psim_core.model.jobs import (
+    CORRELATION_PARAMETER,
+    MANIFEST_PARAMETER,
+    DecipherRequest,
     IngestRequest,
     JobError,
     JobId,
     JobOutcome,
     JobRequest,
 )
-from psim_core.model.vocabulary import Stage
+from psim_core.model.trace_reports import ProbeReference
+from psim_core.model.vocabulary import Stage, TraceStatus
 from psim_core.ports.for_queueing_jobs import ForQueueingJobs
 from psim_core.ports.for_storing_catalog_entries import (
     ForStoringCatalogEntries,
@@ -41,11 +57,12 @@ _LOG: Final = logging.getLogger(__name__)
 _CONTEXTS: Final = {
     Stage.INGEST: "intake",
     Stage.PROBE: "decoding",
+    Stage.DECIPHER: "decoding",
     Stage.INDEX: "decoding",
+    Stage.CORRELATE: "correlation",
+    Stage.DETECT: "detection",
     Stage.DETAIL: "decoding",
 }
-# Parameter of the job of S4: which manifest of the trace to index.
-MANIFEST_PARAMETER: Final = "manifest_id"
 
 
 @dataclass(frozen=True, slots=True)
@@ -54,7 +71,16 @@ class StageFactories:
 
     open_ingest: Callable[[], AbstractContextManager[IngestTraceUseCase]]
     build_probe: Callable[[], ProbeTraceUseCase]
+    # The argument has the ports of the trace, as for `tshark -d`.
+    open_decode_inputs: Callable[
+        [Sequence[str]], AbstractContextManager[BuildDecodeInputsUseCase]
+    ]
+    open_decipher: Callable[[], AbstractContextManager[DecipherTraceUseCase]]
     open_index: Callable[[], AbstractContextManager[RunIndexPassUseCase]]
+    open_correlate: Callable[
+        [], AbstractContextManager[CorrelateMessagesUseCase]
+    ]
+    open_detect: Callable[[], AbstractContextManager[DetectProceduresUseCase]]
     open_detail: Callable[[], AbstractContextManager[RunDetailPassUseCase]]
 
 
@@ -144,24 +170,105 @@ class StageRunner:
                     request.ingest.requester,
                     len(request.ingest.files),
                 )
-            # The pipeline stops after S2: a person chooses the keys and the
-            # Topology Map for S3 (SAD E.5.1).
-            next_job_id = self._jobs.enqueue(
-                JobRequest(stage=Stage.PROBE, trace_id=trace_id)
+            return self._continue(
+                job_id,
+                trace_id,
+                JobRequest(stage=Stage.PROBE, trace_id=trace_id),
             )
-            return JobOutcome(
-                job_id=job_id, result=trace_id, next_job_id=next_job_id
-            )
-        if request.stage is Stage.PROBE and request.trace_id:
-            result = self._factories.build_probe().execute(request.trace_id)
-            return JobOutcome(job_id=job_id, result=result.identifier)
-        if request.stage is Stage.INDEX:
-            return JobOutcome(job_id=job_id, result=self._run_index(request))
+        if request.trace_id:
+            outcome = self._run_analysis(job_id, request.trace_id, request)
+            if outcome:
+                return outcome
         if request.stage is Stage.DETAIL and request.instance_id:
             with self._factories.open_detail() as use_case:
                 use_case.execute(request.instance_id)
             return JobOutcome(job_id=job_id, result=request.instance_id)
         raise InputDataError(f"the worker cannot run {request.stage} yet")
+
+    def _run_analysis(
+        self, job_id: JobId, trace_id: str, request: JobRequest
+    ) -> JobOutcome | None:
+        """Run one of S2 to S6. Return None for another stage.
+
+        The pipeline stops after S2 until a person gives the Topology Map
+        (SAD E.5.1), and after S6 until a person chooses an instance.
+        """
+        following: JobRequest | None = None
+
+        def follow(stage: Stage, parameter: str) -> JobRequest:
+            return JobRequest(
+                stage=stage, trace_id=trace_id, parameters={parameter: result}
+            )
+
+        match request.stage:
+            case Stage.PROBE:
+                result = self._run_probe(trace_id, request.decipher)
+                if request.decipher:
+                    following = request.model_copy(
+                        update={"stage": Stage.DECIPHER}
+                    )
+            case Stage.DECIPHER if request.decipher:
+                result = self._run_decipher(request.decipher)
+                following = follow(Stage.INDEX, MANIFEST_PARAMETER)
+            case Stage.INDEX:
+                result = _get_parameter(request, MANIFEST_PARAMETER)
+                with self._factories.open_index() as index:
+                    index.execute(result)
+                following = follow(Stage.CORRELATE, MANIFEST_PARAMETER)
+            case Stage.CORRELATE:
+                manifest_id = _get_parameter(request, MANIFEST_PARAMETER)
+                with self._factories.open_correlate() as correlate:
+                    result = correlate.execute(manifest_id).identifier
+                following = follow(Stage.DETECT, CORRELATION_PARAMETER)
+            case Stage.DETECT:
+                result = self._run_detect(trace_id, request)
+            case _:
+                return None
+        if following is None:
+            return JobOutcome(job_id=job_id, result=result)
+        return self._continue(job_id, result, following)
+
+    def _continue(
+        self, job_id: JobId, result: str, request: JobRequest
+    ) -> JobOutcome:
+        """Queue the next stage, and return the outcome of this one."""
+        next_job_id = self._jobs.enqueue(request)
+        return JobOutcome(job_id=job_id, result=result, next_job_id=next_job_id)
+
+    def _run_probe(
+        self, trace_id: str, decipher: DecipherRequest | None
+    ) -> str:
+        use_case = self._factories.build_probe()
+        probe_key = use_case.execute(
+            trace_id, decipher.key_ids if decipher else ()
+        ).identifier
+        draft = use_case.retrieve_draft(trace_id, probe_key)
+        self._entries.store_probe_reference(
+            trace_id,
+            ProbeReference(
+                probe_key=probe_key, draft_key=draft.inputs.compute_key()
+            ),
+        )
+        return probe_key
+
+    def _run_decipher(self, request: DecipherRequest) -> str:
+        with self._factories.open_decode_inputs(request.decode_as) as build:
+            inputs = build.execute(request.topology, request.key_ids)
+        with self._factories.open_decipher() as use_case:
+            return use_case.execute(
+                inputs, request.topology, request.requester.subject
+            ).identifier
+
+    def _run_detect(self, trace_id: str, request: JobRequest) -> str:
+        with self._factories.open_detect() as use_case:
+            revision = use_case.execute(
+                _get_parameter(request, CORRELATION_PARAMETER)
+            ).identifier
+        if self._entries.retrieve_trace(trace_id).status is (
+            TraceStatus.INGESTED
+        ):
+            self._entries.store_trace_status(trace_id, TraceStatus.DECODED)
+        return revision
 
     def _run_ingest(self, request: IngestRequest) -> str:
         files = [
@@ -172,15 +279,6 @@ class StageRunner:
             return use_case.execute(
                 files, request.trace_class, request.clock_offsets_ns
             ).identifier
-
-    def _run_index(self, request: JobRequest) -> str:
-        manifest_id = request.parameters.get(MANIFEST_PARAMETER)
-        if manifest_id is None:
-            raise InputDataError(
-                f"the job of S4 needs the parameter {MANIFEST_PARAMETER}"
-            )
-        with self._factories.open_index() as use_case:
-            return use_case.execute(manifest_id).identifier
 
     def _get_file(self, upload_id: str) -> Path:
         return self._uploads.retrieve_file(upload_id)
@@ -199,3 +297,12 @@ class StageRunner:
                 err.code,
                 extra={"job_id": job_id},
             )
+
+
+def _get_parameter(request: JobRequest, name: str) -> str:
+    value = request.parameters.get(name)
+    if value is None:
+        raise InputDataError(
+            f"the job of {request.stage} needs the parameter {name}"
+        )
+    return value

@@ -5,6 +5,7 @@ import logging
 from collections.abc import Iterator
 
 import pytest
+from procrastinate.jobs import Job
 
 from psim_adapters.json_logging import configure_logging
 
@@ -37,6 +38,28 @@ def test_given_fields_when_logged_then_one_line_of_json(
         "stage": "ingest",
         "message": "the stage starts",
     }
+
+
+def test_given_job_of_queue_when_logged_then_no_arguments(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    configure_logging()
+    job = Job(
+        id=7,
+        queue="default",
+        lock=None,
+        queueing_lock=None,
+        task_name="psim.run_stage",
+        task_kwargs={"request": {"address": "192.0.2.1"}},
+    )
+
+    logging.getLogger("procrastinate.worker").info(
+        "Starting job %s", job.call_string, extra={"job": job.log_context()}
+    )
+
+    output = capsys.readouterr().out
+    assert "192.0.2.1" not in output
+    assert json.loads(output)["message"] == "Starting job psim.run_stage[7]"
 
 
 def test_given_exception_when_logged_then_its_text_is_not_there(

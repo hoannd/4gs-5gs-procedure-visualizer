@@ -30,7 +30,7 @@ class JSONFormatter(logging.Formatter):
             value = getattr(record, name, None)
             if value is not None:
                 fields[name] = value
-        fields["message"] = record.getMessage()
+        fields["message"] = _hide_arguments(record)
         if record.exc_info and record.exc_info[0] is not None:
             kind, _, trace = record.exc_info
             fields["exception"] = kind.__name__
@@ -39,6 +39,20 @@ class JSONFormatter(logging.Formatter):
                 for frame in extract_tb(trace)
             ]
         return json.dumps(fields, ensure_ascii=False)
+
+
+def _hide_arguments(record: logging.LogRecord) -> str:
+    """Return the message without the arguments of a job.
+
+    Procrastinate writes them into its messages. They have the user and the
+    nodes of the network, which must not be in a log (table C9-5).
+    """
+    message = record.getMessage()
+    job = getattr(record, "job", None)
+    if not isinstance(job, dict) or not job.get("call_string"):
+        return message
+    name = f"{job.get('task_name')}[{job.get('id')}]"
+    return message.replace(job["call_string"], name)
 
 
 def configure_logging(level: int = logging.INFO) -> None:

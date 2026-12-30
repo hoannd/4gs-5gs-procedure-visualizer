@@ -21,9 +21,17 @@ class ForStoringTimelines(Protocol):
         ...
 
     def retrieve(
-        self, manifest: DecodeManifest, correlation_rev: str
+        self,
+        manifest: DecodeManifest,
+        correlation_rev: str,
+        ue_id: str | None = None,
     ) -> Iterable[TimelineEntry]:
         """Return the timeline in the order in which S5 wrote it.
+
+        Args:
+            manifest: The manifest that has the correlation.
+            correlation_rev: The correlation.
+            ue_id: The UE whose messages to return. None means all messages.
 
         Raises:
             NotFoundError: The manifest has no such correlation.
