@@ -8,6 +8,7 @@ from pydantic import Field
 
 from psim_core.model.contract import Contract, Count, Omittable, UniqueTuple
 from psim_core.model.identifiers import MessageKey, format_message_key
+from psim_core.model.nas_notes import CipheredReason
 from psim_core.model.vocabulary import (
     CipherState,
     DecodeQuality,
@@ -82,6 +83,8 @@ class MessageRecord(Contract):
     cause_class: CauseClass | None = None
     attrs: Mapping[str, str] = Field(default_factory=dict)
     cipher_state: CipherState
+    # Set only when nobody can read the message.
+    cipher_reason: Omittable[CipheredReason] = None
     decode_quality: DecodeQuality
     flags: UniqueTuple[MessageFlag] = ()
     dup_of: MessageKey | None = None

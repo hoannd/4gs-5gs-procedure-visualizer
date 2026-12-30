@@ -24,7 +24,7 @@ RULES = ProbeRules.from_document(
                 "ue_ref_prefix": "radio",
                 "ue_id_fields": ["radio.core_id", "radio.node_id"],
                 "header_field": "nas.header",
-                "ciphered_headers": ["2", "4"],
+                "ciphered_headers": ["2", "4", "5"],
                 "message_type_field": "nas.type",
                 "security_mode_command": "0x5d",
                 "key_set_field": "nas.key_set",
@@ -40,6 +40,7 @@ RULES = ProbeRules.from_document(
                 "integrity_prefix": "NIA",
                 "pdu_fields": ["nas.pdu", "nas.item_pdu"],
                 "plain_starts": {"a2": "a1", "a4": "a3"},
+                "ciphered_starts": ["a2", "a4", "a5"],
             }
         ],
         "tls": {

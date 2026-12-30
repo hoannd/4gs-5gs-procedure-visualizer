@@ -4,7 +4,7 @@ S2 reports the contexts, and S3 changes the messages of some of them. Both
 use `NASContexts`, so a message has the same context in both stages.
 """
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import NamedTuple
 
@@ -65,6 +65,12 @@ class NASMessage(NamedTuple):
     data: bytes
     # None when the trace does not show the context.
     context: NASContext | None
+    # The first message of a new connection has no context yet, but it can
+    # name an old one. A container in it is ciphered with that one.
+    named_context: NASContext | None
+    # Place of the signalling message in the frame, when it has several UEs.
+    place: int | None
+    is_ciphered: bool
 
 
 class NASContexts:
@@ -99,30 +105,46 @@ class NASContexts:
         """
         return tuple(
             message
-            for fields in frame.messages or (frame.fields,)
+            for place, fields in _list_places(frame)
             for rules in self._rules
-            if (headers := fields.get(rules.header_field))
-            for message in self._add_messages(frame, fields, rules, headers)
+            if rules.header_field in fields
+            for message in self._add_messages(frame, place, fields, rules)
         )
 
     def _add_messages(
         self,
         frame: ProbeFrame,
+        place: int | None,
         fields: _Values,
         rules: NASRules,
-        headers: tuple[str, ...],
     ) -> tuple[NASMessage, ...]:
         context = self._find_context(frame, fields, rules)
-        ciphered = sum(header in rules.ciphered_headers for header in headers)
+        pdus = tuple(map(bytes.fromhex, _list_pdus(fields, rules)))
+        ciphered = _count_ciphered(fields, rules)
         if context is None:
             self.without_context += ciphered
         else:
             context.last_frame = frame.number
             context.ciphered += ciphered
+        named = context or self._find_named_context(frame, fields, rules)
         return tuple(
-            NASMessage(bytes.fromhex(value), context)
-            for value in _list_pdus(fields, rules)
+            NASMessage(data, context, named, place, rules.is_ciphered(data))
+            for data in pdus
         )
+
+    def _find_named_context(
+        self, frame: ProbeFrame, fields: _Values, rules: NASRules
+    ) -> NASContext | None:
+        """Return the old context that a first message names."""
+        radio_id = _find_single(fields, rules.ue_id_fields[1])
+        if radio_id is None or fields.get(rules.ue_id_fields[0]):
+            return None
+        temporary_id = self._returning.get(
+            _build_waiting_key(frame, rules, radio_id)
+        )
+        if temporary_id is None:
+            return None
+        return self._current[self._connections[temporary_id]]
 
     def _find_context(
         self, frame: ProbeFrame, fields: _Values, rules: NASRules
@@ -132,15 +154,13 @@ class NASContexts:
         )
         if radio_id is None:
             return None
-        # Two network functions can give the same IDs to two UEs.
-        nodes = frozenset((frame.source.address, frame.destination.address))
-        waiting = (f"{rules.ue_ref_prefix}:{radio_id}", nodes)
+        waiting = _build_waiting_key(frame, rules, radio_id)
         if core_id is None:
             if not fields.get(rules.ue_id_fields[0]):
                 self._note_first_message(waiting, fields, rules)
             return None
         ue_ref = f"{rules.ue_ref_prefix}:{core_id}/{radio_id}"
-        key = (ue_ref, nodes)
+        key = (ue_ref, waiting[1])
         self._join_old_connection(
             key,
             self._returning.pop(waiting, None)
@@ -177,7 +197,7 @@ class NASContexts:
         }
         if needs_key_set and not key_sets:
             return None
-        is_ciphered = _has_ciphered(fields, rules)
+        is_ciphered = _count_ciphered(fields, rules) > 0
         for temporary_id in _list_temporary_ids(fields, rules):
             old = self._connections.get(temporary_id)
             if old is None:
@@ -237,6 +257,23 @@ class NASContexts:
         return tuple(context.build_report() for context in self._contexts)
 
 
+def _list_places(
+    frame: ProbeFrame,
+) -> Iterable[tuple[int | None, _Values]]:
+    """Return the values of a frame by signalling message, with its place."""
+    return (
+        enumerate(frame.messages) if frame.messages else [(None, frame.fields)]
+    )
+
+
+def _build_waiting_key(
+    frame: ProbeFrame, rules: NASRules, radio_id: str
+) -> _ConnectionKey:
+    # Two network functions can give the same IDs to two UEs.
+    nodes = frozenset((frame.source.address, frame.destination.address))
+    return f"{rules.ue_ref_prefix}:{radio_id}", nodes
+
+
 def _find_single(fields: _Values, name: str) -> str | None:
     """Return the value, or None when the message has none or more.
 
@@ -263,6 +300,18 @@ def _list_temporary_ids(
 def _has_ciphered(fields: _Values, rules: NASRules) -> bool:
     headers = fields.get(rules.header_field, ())
     return any(header in rules.ciphered_headers for header in headers)
+
+
+def _count_ciphered(fields: _Values, rules: NASRules) -> int:
+    """Count the messages whose own header says "ciphered".
+
+    S3 lets the decoder guess what is in a ciphered message, and the guess
+    can have more headers. So the bytes of the messages decide.
+    """
+    if pdus := _list_pdus(fields, rules):
+        return sum(rules.is_ciphered(bytes.fromhex(value)) for value in pdus)
+    headers = fields.get(rules.header_field, ())
+    return sum(header in rules.ciphered_headers for header in headers)
 
 
 def _list_pdus(fields: _Values, rules: NASRules) -> tuple[str, ...]:

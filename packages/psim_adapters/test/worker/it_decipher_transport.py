@@ -154,8 +154,9 @@ def test_given_golden_trace_when_deciphered_then_same_bytes(
     found = _decipher(trace, tmp_path / "sctp")
 
     assert found[:2] == whole[:2]
-    # The two traces with a real algorithm have nothing that S3 can open.
-    assert found[2] == ([] if "ciphered" in trace.name else [Transport.SCTP])
+    # Also for the two traces with a real algorithm: S3 opens nothing there,
+    # but it writes why.
+    assert found[2] == [Transport.SCTP]
 
 
 @pytest.mark.parametrize(

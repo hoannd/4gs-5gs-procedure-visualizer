@@ -36,6 +36,7 @@ from psim_core.decoding.repeated_messages import (
 )
 from psim_core.model import MessageRecord, TopologyMap
 from psim_core.model.errors import ToolError
+from psim_core.model.nas_notes import FrameNotes, NASNotes
 
 _ROWS_SUFFIX: Final = ".rows"
 _RECORDS_SUFFIX: Final = ".jsonl"
@@ -49,11 +50,20 @@ class RecordSource:
     topology: TopologyMap
     profile: Mapping[str, bytes]
     request: FieldRequest
+    notes: NASNotes
 
-    def build_reader(self) -> TsharkPDUReader:
-        """Return a reader with the rules and the profile."""
+    def build_reader(self, part: TracePart | None = None) -> TsharkPDUReader:
+        """Return a reader for the whole trace, or for one part of it."""
+
+        def find_notes(frame: int) -> FrameNotes:
+            number = frame if part is None else part.numbers[frame - 1]
+            return self.notes.select_frame(number)
+
         return TsharkPDUReader(
-            self.rules.dissection, self.rules.frame_lists, self.profile
+            self.rules.dissection,
+            self.rules.frame_lists,
+            self.profile,
+            find_notes,
         )
 
     def build_records(self, pdus: Iterable[RawPDU]) -> Iterator[MessageRecord]:
@@ -174,7 +184,7 @@ def _keep_source(source: RecordSource) -> None:
 def _read_part(part: TracePart) -> RowSummary:
     (source,) = _sources
     with part.path.with_suffix(_ROWS_SUFFIX).open("wb") as rows:
-        summary = source.build_reader().write_rows(
+        summary = source.build_reader(part).write_rows(
             part.path, source.request, rows
         )
     # tshark can end without an error after a part of a damaged file.
@@ -193,7 +203,7 @@ def _build_part(
         rows_path.open("rb") as rows,
         target.open("w", encoding="utf-8") as file,
     ):
-        pdus = source.build_reader().read_pdus(
+        pdus = source.build_reader(part).read_pdus(
             part.path, source.request, rows, summary
         )
         for record in source.build_records(_restore(pdus, part, numbers)):

@@ -35,6 +35,7 @@ from psim_adapters.wireshark.tshark_message_records_adapter import (
 )
 from psim_core.model import MessageRecord, TopologyMap
 from psim_core.model.vocabulary import DecodeQuality
+from psim_core.test.pipeline_samples import NAS_NOTES
 
 pytestmark = pytest.mark.integration
 
@@ -98,7 +99,7 @@ def records(
         }
     )
     source = RecordSource(
-        SETUP.rules, topology, FILES, build_field_request(SETUP)
+        SETUP.rules, topology, FILES, build_field_request(SETUP), NAS_NOTES
     )
     processes = DecodingProcesses(
         1, TemporaryArea(Path(gettempdir(), "psim-test"))

@@ -13,6 +13,17 @@
       "title": "AlgorithmSource",
       "type": "string"
     },
+    "CipheredReason": {
+      "description": "Why the content of a message is not known.",
+      "enum": [
+        "nas_no_key",
+        "nas_no_context",
+        "nas_fragmented",
+        "nas_partly_ciphered"
+      ],
+      "title": "CipheredReason",
+      "type": "string"
+    },
     "CorrelationCounts": {
       "additionalProperties": {
         "minimum": 0,
@@ -394,6 +405,63 @@
         "ciphered"
       ],
       "title": "NASContextReport",
+      "type": "object"
+    },
+    "NASNote": {
+      "additionalProperties": false,
+      "description": "What S3 knows about the NAS PDUs of one signalling message.",
+      "properties": {
+        "frame": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "message": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CipheredReason"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "frame",
+        "reason"
+      ],
+      "title": "NASNote",
+      "type": "object"
+    },
+    "nas_notes": {
+      "additionalProperties": false,
+      "description": "The file `nas-notes.json`, which S3 writes for S4 and S8.\n\nA PDU shows that it is ciphered with its header, but a container inside\na readable PDU has no header that tells it. Only S3 follows the security\ncontexts, so it says for each message what is known.",
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "manifest_id": {
+          "pattern": "^mf-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "notes": {
+          "items": {
+            "$ref": "#/$defs/NASNote"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "manifest_id",
+        "notes"
+      ],
+      "title": "NASNotes",
       "type": "object"
     },
     "RadioSystem": {

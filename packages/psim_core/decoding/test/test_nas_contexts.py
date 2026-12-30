@@ -233,9 +233,8 @@ def test_given_command_below_ciphered_header_when_followed_then_ignored() -> (
     None
 ):
     command = _command(2, algorithm="0")
-    guess = replace(
-        command, fields={**command.fields, "nas.header": ("2", "0")}
-    )
+    header = {"nas.header": ("2", "0"), "nas.pdu": ("a2ff",)}
+    guess = replace(command, fields={**command.fields, **header})
 
     assert _follow(_command(1), guess) == [("nas-0001", 1, 1)]
 
@@ -251,6 +250,7 @@ def _request(
             **frame.fields,
             "radio.core_id": ("2",),
             "nas.header": tuple(header.split()),
+            "nas.pdu": (f"a{header[0]}",),
         },
     )
 
@@ -285,7 +285,8 @@ def test_given_ciphered_request_when_algorithm_is_real_then_id_not_used() -> (
     None
 ):
     accept = _accept(2)
-    clear = replace(accept, fields={**accept.fields, "nas.header": ("1", "0")})
+    header = {"nas.header": ("1", "0"), "nas.pdu": ("a1",)}
+    clear = replace(accept, fields={**accept.fields, **header})
 
     assert _follow(
         _command(1, algorithm="2"),
@@ -307,3 +308,34 @@ def test_given_ids_of_another_ue_when_ue_arrives_then_its_own_context() -> None:
         _request(4),
         _ciphered(5, "2"),
     ) == [("nas-0001", 1, 2), ("nas-0002", 3, 0)]
+
+
+def test_given_guessed_headers_when_followed_then_message_counts_once() -> None:
+    # The decoder guesses a header in the ciphered bytes, also behind the
+    # readable header of the last message.
+    guess = {"nas.header": ("2", "4")}
+    ciphered = _ciphered(2)
+    readable = {**ciphered.fields, "nas.header": ("1", "0", "2")}
+
+    assert _follow(
+        _command(1),
+        replace(ciphered, fields={**ciphered.fields, **guess}),
+        replace(ciphered, fields={**readable, "nas.pdu": ("a1",)}),
+    ) == [("nas-0001", 1, 1)]
+
+
+@pytest.mark.parametrize(
+    ("tmsi", "context"), [("77", "nas-0001"), ("78", None)]
+)
+def test_given_first_message_when_followed_then_old_context_is_named(
+    tmsi: str, context: str | None
+) -> None:
+    contexts = NASContexts(RULES.nas)
+    for frame in (_command(1, algorithm="0"), _accept(2)):
+        contexts.add(frame)
+
+    (message,) = contexts.add(_first_message(3, tmsi))
+
+    assert message.context is None
+    named = message.named_context
+    assert (named and named.name) == context

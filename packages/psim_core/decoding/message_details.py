@@ -58,6 +58,7 @@ def build_message_detail(
             dst=_format_address(record.dst_ip, record.dst_port),
         ),
         cipher_state=record.cipher_state,
+        cipher_note=record.cipher_reason,
         decode_quality=record.decode_quality,
         flags=tuple(flag.value for flag in record.flags),
         sources=sources,

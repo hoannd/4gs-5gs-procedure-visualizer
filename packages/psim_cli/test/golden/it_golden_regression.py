@@ -18,6 +18,7 @@ from psim_cli.test.golden.golden_evidence import (
     write_expected_evidence,
 )
 from psim_cli.test.golden.golden_run import (
+    CIPHERED_NOTE,
     GOLDEN,
     Evidence,
     GoldenRun,
@@ -32,10 +33,12 @@ from psim_cli.test.golden.golden_run import (
     write_expected,
 )
 from psim_core.correlation.ue_correlation import correlate_messages
+from psim_core.decoding.message_ends import UE_NODE
 from psim_core.model import MessageRecord
 from psim_core.model.identifiers import compute_trace_id
 from psim_core.model.message_record import MessageIdentifier
-from psim_core.model.vocabulary import InputKind
+from psim_core.model.nas_notes import CipheredReason
+from psim_core.model.vocabulary import CipherState, InputKind
 
 pytestmark = pytest.mark.integration
 
@@ -59,6 +62,8 @@ WITHOUT_CONTENT = (
     "long/5g/one-ue",
     "long/5g/three-ues",
 )
+# The network ciphers the NAS messages, and the pipeline has no key.
+WITH_CIPHERED_NAS = ("long/4g/nas-ciphered", "long/5g/nas-ciphered")
 UNKNOWN_NAME = "unknown"
 # A checklist names both parts of a message in two frames.
 DATA_PART = "(DATA)"
@@ -91,6 +96,27 @@ UNIQUE_IDS = {
 # The address of a notification can have a SUPI in it.
 SUPI_PART = re.compile(r"imsi-[0-9]+")
 FRAMES_OF_A_COPY = 1_000_000
+NAS_PREFIX = "nas"
+needs_null_algorithm = pytest.mark.parametrize(
+    "golden",
+    [*WITH_CONTENT, *WITH_SIGNATURE, *WITHOUT_CONTENT],
+    indirect=True,
+)
+needs_ciphered_nas = pytest.mark.parametrize(
+    "golden", WITH_CIPHERED_NAS, indirect=True
+)
+# In the 4G trace with ciphered NAS, no case comes back. So S6 can't see that
+# the trace is long (ADR-PSIM-048, section 4).
+needs_clear_kind = pytest.mark.parametrize(
+    "golden",
+    [
+        *WITH_CONTENT,
+        *WITH_SIGNATURE,
+        *WITHOUT_CONTENT,
+        "long/5g/nas-ciphered",
+    ],
+    indirect=True,
+)
 needs_content = pytest.mark.parametrize("golden", WITH_CONTENT, indirect=True)
 needs_signature = pytest.mark.parametrize(
     "golden", [*WITH_CONTENT, *WITH_SIGNATURE], indirect=True
@@ -99,7 +125,12 @@ needs_signature = pytest.mark.parametrize(
 
 @pytest.fixture(
     scope="module",
-    params=[*WITH_CONTENT, *WITH_SIGNATURE, *WITHOUT_CONTENT],
+    params=[
+        *WITH_CONTENT,
+        *WITH_SIGNATURE,
+        *WITHOUT_CONTENT,
+        *WITH_CIPHERED_NAS,
+    ],
 )
 def golden(
     request: pytest.FixtureRequest, tmp_path_factory: pytest.TempPathFactory
@@ -176,6 +207,7 @@ def test_given_golden_trace_when_detected_then_level_4_is_equal(
     assert scores == pytest.approx(expected_scores, abs=SCORE_TOLERANCE)
 
 
+@needs_clear_kind
 def test_given_golden_trace_when_detected_then_input_kind_of_its_directory(
     golden: Golden,
 ) -> None:
@@ -221,6 +253,7 @@ def test_given_every_message_when_indexed_then_type_and_ends_are_known(
     assert unknown == []
 
 
+@needs_null_algorithm
 def test_given_null_algorithm_when_deciphered_then_each_nas_is_open(
     golden: Golden,
 ) -> None:
@@ -235,6 +268,62 @@ def test_given_null_algorithm_when_deciphered_then_each_nas_is_open(
         for key, record in golden.run.records.items()
         if record.msg_type == CIPHERED_TYPE
     ]
+
+
+@needs_ciphered_nas
+def test_given_no_key_when_indexed_then_each_ciphered_nas_has_reason(
+    golden: Golden,
+) -> None:
+    run = golden.run
+    ciphered = {
+        key: record
+        for key, record in run.records.items()
+        if record.cipher_state is CipherState.CIPHERED
+    }
+
+    assert ciphered.keys() == {
+        key
+        for key, record in run.records.items()
+        if record.msg_type == CIPHERED_TYPE
+    }
+    assert all(record.cipher_reason for record in ciphered.values())
+    for key in ciphered.keys() & run.details.keys():
+        assert run.details[key].cipher_note == ciphered[key].cipher_reason
+    (context,) = run.decode_report.nas
+    reasons = [record.cipher_reason for record in ciphered.values()]
+    assert context.deciphered == 0
+    assert context.ciphered_reasons == {
+        CipheredReason.NO_KEY: reasons.count(CipheredReason.NO_KEY)
+    }
+
+
+@needs_ciphered_nas
+def test_given_no_key_when_indexed_then_no_nas_has_a_wrong_type(
+    golden: Golden,
+) -> None:
+    run = golden.run
+    named: dict[int, list[str]] = {}
+    for message in run.list_messages():
+        time = run.frame_times[message["frame"]]
+        named.setdefault(time, []).append(message["message"])
+
+    readable = [
+        record
+        for record in run.records.values()
+        if record.protocol.startswith(NAS_PREFIX)
+        and UE_NODE in {record.src_node, record.dst_node}
+        and record.cipher_state is not CipherState.CIPHERED
+    ]
+
+    assert readable
+    # The person read each message of the UE, with the key if necessary.
+    for record in readable:
+        assert record.msg_name is not None
+        assert any(
+            record.msg_name in name
+            for name in named[record.ts]
+            if not name.endswith(CIPHERED_NOTE)
+        ), record.key
 
 
 def test_given_null_algorithm_when_deciphered_then_frames_keep_their_shape(
@@ -303,6 +392,9 @@ def test_given_checklist_when_correlated_then_one_context_for_each_ue(
     assert named == in_checklist
 
 
+# Only with NAS that S3 opens. The network gives a temporary identity in a
+# ciphered message, so S5 can't see that it goes to another UE.
+@needs_null_algorithm
 def test_given_numbers_again_for_other_ues_when_correlated_then_apart(
     golden: Golden,
 ) -> None:

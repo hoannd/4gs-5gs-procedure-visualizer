@@ -14,9 +14,11 @@ from psim_core.decoding.notifications import NotificationNamer
 from psim_core.decoding.raw_pdu import FieldRequest
 from psim_core.model import DecodeManifest, MessageRecord, TopologyMap
 from psim_core.model.artifact_paths import (
+    NAS_NOTES_FILE,
     TOPOLOGY_FILE,
     get_manifest_directory,
 )
+from psim_core.model.nas_notes import NASNotes
 from psim_core.ports.for_storing_artifacts import ForStoringArtifacts
 from psim_core.ports.for_storing_traces import ForStoringTraces
 
@@ -50,6 +52,9 @@ class TsharkMessageRecordsAdapter:
             ),
             self._setup.build_profile(manifest),
             build_field_request(self._setup),
+            NASNotes.from_json(
+                self._artifacts.retrieve(directory / NAS_NOTES_FILE)
+            ),
         )
         trace = self._traces.retrieve_derived(trace_id, manifest.manifest_id)
         # A notification and the request that gave its address can be in two

@@ -7,6 +7,7 @@ from psim_core.decoding.dissection_tree import (
     split_frame,
 )
 from psim_core.model.message_detail import NodeKind, NodeQuality
+from psim_core.model.nas_notes import CipheredReason, FrameNotes
 from psim_core.model.vocabulary import DecodeQuality
 from psim_core.test.dissection_samples import RULES, build_field, build_layer
 
@@ -104,6 +105,60 @@ def test_given_plain_header_when_split_then_content_stays() -> None:
     assert pdu.root is layer
     assert not pdu.is_ciphered
     assert pdu.list_values("inner.main") == ("5",)
+
+
+def _build_container(*content: DissectionNode) -> DissectionNode:
+    """Build a readable message with a whole message in one of its fields."""
+    return build_layer(
+        "inner",
+        build_field("inner.header", "1"),
+        build_field("inner.main", "5"),
+        build_field("", "", build_layer("inner", *content)),
+    )
+
+
+def test_given_unknown_context_when_split_then_container_is_ciphered() -> None:
+    # The decoder found two messages in the bytes.
+    guess = (
+        build_field("inner.main", "6"),
+        build_field("", "", build_field("inner.session", "7")),
+    )
+
+    _, outer, inner = _split(build_layer("link", _build_container(*guess)))
+
+    assert (outer.is_ciphered, outer.cipher_reason) == (False, None)
+    assert outer.list_values("inner.main") == ("5",)
+    assert (inner.is_ciphered, inner.parent_sub) == (True, outer.sub)
+    assert inner.cipher_reason is CipheredReason.NO_CONTEXT
+    assert inner.own_nodes == (inner.root,)
+    assert (inner.root.label, inner.root.children) == (CIPHERED_LABEL, ())
+    assert (inner.root.offset, inner.root.length) == (20, 10)
+
+
+def test_given_notes_when_split_then_each_message_has_its_own() -> None:
+    message = build_layer(
+        "link", _build_container(build_field("inner.main", "6"))
+    )
+    notes = FrameNotes({0: None, 1: CipheredReason.NO_KEY})
+
+    pdus = split_frame([build_layer("ip"), message, message], RULES, notes)
+
+    assert [pdu.cipher_reason for pdu in pdus] == [
+        *(None, None, None),
+        *(None, None, CipheredReason.NO_KEY),
+    ]
+    assert pdus[2].list_values("inner.main") == ("6",)
+
+
+def test_given_open_context_when_header_says_ciphered_then_no_context() -> None:
+    header = build_field("inner.header", "2")
+
+    (pdu,) = split_frame(
+        [build_layer("inner", header)], RULES, FrameNotes({None: None})
+    )
+
+    # S3 changes this header when it opens a message, so it did not see it.
+    assert pdu.cipher_reason is CipheredReason.NO_CONTEXT
 
 
 def test_given_remark_after_pdu_when_split_then_pdu_is_malformed() -> None:

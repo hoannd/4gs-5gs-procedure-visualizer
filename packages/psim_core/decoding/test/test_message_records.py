@@ -15,6 +15,7 @@ from psim_core.decoding.raw_pdu import RawPDU
 from psim_core.model import MessageRecord, TopologyMap
 from psim_core.model.content_files import InterfaceRules
 from psim_core.model.message_record import MessageFlag, Transport
+from psim_core.model.nas_notes import CipheredReason
 from psim_core.model.protocol_adapter import ProtocolAdapter
 from psim_core.model.vocabulary import CipherState, DecodeQuality, MessageKind
 
@@ -198,6 +199,7 @@ def _carry(  # noqa: PLR0913 - one for each part of a PDU
     place: tuple[int, int, int | None] = (1, 0, None),
     ends: tuple[str, str] = (RADIO, CORE),
     ciphered: bool = False,
+    reason: CipheredReason | None = None,
     malformed: bool = False,
     unknown: bool = False,
     length: int | None = None,
@@ -211,6 +213,7 @@ def _carry(  # noqa: PLR0913 - one for each part of a PDU
             parent_sub=parent,
             protocol=protocol,
             is_ciphered=ciphered,
+            cipher_reason=reason,
             is_malformed=malformed,
             decode_quality=(
                 DecodeQuality.PARTIAL if malformed else DecodeQuality.FULL
@@ -431,11 +434,19 @@ def test_given_rule_that_fits_when_built_then_rule_wins() -> None:
 
 
 def test_given_ciphered_message_when_built_then_no_type_is_guessed() -> None:
-    record = _build_one(_carry("inner", {"inner.type": "9"}, ciphered=True))
+    record = _build_one(
+        _carry(
+            "inner",
+            {"inner.type": "9"},
+            ciphered=True,
+            reason=CipheredReason.NO_KEY,
+        )
+    )
 
     assert record.msg_type == "inner.ciphered"
     assert record.msg_code is None
     assert record.cipher_state is CipherState.CIPHERED
+    assert record.cipher_reason is CipheredReason.NO_KEY
     assert record.decode_quality is DecodeQuality.FULL
 
 

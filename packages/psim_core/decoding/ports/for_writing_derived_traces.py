@@ -16,6 +16,8 @@ class FrameChange(NamedTuple):
     context: str
     # A person reads this comment in the derived trace.
     comment: str
+    # Place of the signalling message in the frame, when S3 divided it.
+    message: int | None = None
 
 
 class DerivedCapture(NamedTuple):

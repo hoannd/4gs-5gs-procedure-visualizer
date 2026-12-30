@@ -66,6 +66,7 @@ from psim_core.model import DecodeInputs, DecodeManifest
 from psim_core.model.artifact_paths import get_index_directory
 from psim_core.model.decode_manifest import DECODING_ENGINE_REV
 from psim_core.model.errors import PsimError
+from psim_core.model.nas_notes import NASNotes
 from split_trace import split_trace
 from trace_sites import build_timeline_query, build_topology
 
@@ -282,6 +283,8 @@ def measure_index(bench: Bench) -> dict[str, Any]:
         build_topology(bench.golden, manifest.inputs.trace_id),
         bench.profile,
         build_field_request(bench.setup),
+        # The notes have no effect on the time that S4 needs.
+        NASNotes(schema_version=1, manifest_id=manifest.manifest_id, notes=()),
     )
     processes = DecodingProcesses(bench.processes, bench.area)
     index = DuckDBMessagesAdapter(FilesystemArtifactsAdapter(bench.work_dir))

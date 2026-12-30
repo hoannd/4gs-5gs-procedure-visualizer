@@ -29,6 +29,9 @@ class CipheredHeader(Contract):
     values: NonEmptyTuple[str]
     # Whether the dissector reads on after the header, which is a guess.
     drop_content: bool = False
+    # Whether a layer of the protocol inside another one is a container that
+    # can be ciphered. No header says so, and S3 knows it (ADR-PSIM-052).
+    guards_inner_layer: bool = False
 
 
 class NumberedElements(Contract):
