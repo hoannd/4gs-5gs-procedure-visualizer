@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | ADR-PSIM-061 |
 | Version | 1.0 |
-| Status | Proposed |
+| Status | Approved |
 | Date | 2026-12-30 |
 | Work package | R1-13d (`PSIM-126`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả bảy điểm ngày 2026-12-31 |
 | Bản vá của SAD | Chưa làm; văn bản ở Mục 6 |
 | Nguồn | SAD-PSIM-001 bản 1.22, mục B.4.5, B.7.2, C.9.3, C.9.5 và G.1; ADR-PSIM-014 (U-7), 032, 054, 055, 057, 059 |
 
@@ -38,9 +38,9 @@ Theo Hình 1, không có đường nào từ message tới người xem mà khô
 
 ## 2. Quyết định
 
-Bảng 1 nêu bảy điểm. Cách đọc: cột "SAD nói" là điều có ở SAD 1.22; cột "Mã đang làm" là đề xuất, và chỉ thành quyết định khi Owner duyệt.
+Bảng 1 nêu bảy điểm. Cách đọc: cột "SAD nói" là điều có ở SAD 1.22; cột "Mã đang làm" là quyết định mà Owner đã duyệt ngày 2026-12-31.
 
-**Bảng 1 - Bảy điểm cần duyệt**
+**Bảng 1 - Bảy quyết định**
 
 | Mã | SAD nói | Mã đang làm |
 |---|---|---|
@@ -124,7 +124,7 @@ Giới hạn cần nhớ nhất là nhãn chỉ có ngày, vì nó phụ thuộc
 
 ## 6. Văn bản cần đổi trong SAD
 
-Bảng 5 nêu các câu cần đổi, để người viết bản vá SAD chép vào khi ADR được duyệt. Cách đọc: "Thêm" nghĩa là giữ câu cũ và viết câu mới ngay sau nó.
+Bảng 5 nêu các câu cần đổi, để người viết bản vá SAD chép vào. Cách đọc: "Thêm" nghĩa là giữ câu cũ và viết câu mới ngay sau nó.
 
 **Bảng 5 - Câu cần đổi trong SAD**
 
