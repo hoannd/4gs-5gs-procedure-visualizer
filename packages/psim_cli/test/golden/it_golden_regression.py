@@ -1,6 +1,7 @@
 """Compare the pipeline with the expected results of the golden traces."""
 
 import os
+import re
 import warnings
 from collections.abc import Iterator
 from pathlib import Path
@@ -33,12 +34,12 @@ from psim_cli.test.golden.golden_run import (
 from psim_core.correlation.ue_correlation import correlate_messages
 from psim_core.model import MessageRecord
 from psim_core.model.identifiers import compute_trace_id
+from psim_core.model.message_record import MessageIdentifier
 
 pytestmark = pytest.mark.integration
 
 # The variants with a scenario and a signature run the nine stages. The others
-# run S1 to S4 and S8, for the levels 1 and 2, and those of the 4G run S5 too,
-# for level 3. The 5GS follows with the work package R1-10c.
+# run S1 to S5 and S8, for the levels 1 to 3.
 WITH_CONTENT = ("lab/4g/3a", "lab/5g/3a")
 WITHOUT_CONTENT = (
     "lab/4g/1a",
@@ -53,6 +54,7 @@ WITHOUT_CONTENT = (
     "long/4g/one-ue",
     "long/4g/three-ues",
     "long/5g/one-ue",
+    "long/5g/three-ues",
 )
 UNKNOWN_NAME = "unknown"
 # A checklist names both parts of a message in two frames.
@@ -68,12 +70,6 @@ class Golden(NamedTuple):
     expected: Path
 
 
-WITH_CORRELATION = (
-    *WITH_CONTENT,
-    *(name for name in WITHOUT_CONTENT if "/4g/" in name),
-)
-# The numbers of the 5GS get their rules with the work package R1-10c.
-WITH_REUSE = tuple(name for name in WITH_CORRELATION if "/4g/" in name)
 # These name a subscriber, or are unique for all time (RFC 6733, 8.8).
 UNIQUE_IDS = {
     "imsi",
@@ -82,12 +78,16 @@ UNIQUE_IDS = {
     "mei",
     "imeisv",
     "diameter_session_id",
+    "supi",
+    "supi_or_suci",
+    "suci",
+    "suci_msin",
+    "pei",
 }
+# The address of a notification can have a SUPI in it.
+SUPI_PART = re.compile(r"imsi-[0-9]+")
 FRAMES_OF_A_COPY = 1_000_000
 needs_content = pytest.mark.parametrize("golden", WITH_CONTENT, indirect=True)
-needs_correlation = pytest.mark.parametrize(
-    "golden", WITH_CORRELATION, indirect=True
-)
 
 
 @pytest.fixture(scope="module", params=[*WITH_CONTENT, *WITHOUT_CONTENT])
@@ -103,13 +103,11 @@ def golden(
         tmp_path_factory.mktemp("data"),
         server_url,
         has_content=request.param in WITH_CONTENT,
-        has_correlation=request.param in WITH_CORRELATION,
     ):
         expected = directory / "expected"
         if request.config.getoption("--update"):
             write_expected(run, expected)
-            if run.timeline is not None:
-                write_expected_evidence(run, expected)
+            write_expected_evidence(run, expected)
         yield Golden(run, expected)
 
 
@@ -140,7 +138,6 @@ def test_given_golden_trace_when_decoded_in_full_then_level_2_is_equal(
             warnings.warn(f"new labels in message {key}", stacklevel=1)
 
 
-@needs_correlation
 def test_given_golden_trace_when_correlated_then_level_3_is_equal(
     golden: Golden,
 ) -> None:
@@ -228,28 +225,30 @@ def test_given_checklist_when_indexed_then_messages_are_those_of_the_person(
             # The frame has only the body of a message that started before.
             assert run.find_records(message["frame"]) == []
             continue
-        record = run.find_message(message)
-        names = list_field_names(run.details[record.key].model_dump())
-        assert message["fields"].keys() <= names
+        found = run.find_messages(message)
+        assert found
+        for record in found:
+            names = list_field_names(run.details[record.key].model_dump())
+            assert message["fields"].keys() <= names
 
 
-@needs_correlation
 def test_given_checklist_when_correlated_then_one_context_for_each_ue(
     golden: Golden,
 ) -> None:
     run = golden.run
-    assert run.timeline is not None
     owners = {item.message_key: item.ue_id for item in run.timeline}
 
     assert owners.keys() == run.records.keys()
-    contexts: dict[str | None, set[str | None]] = {}
+    # The contexts that each message can have, by the UE of the checklist. A
+    # trace with one UE gives it no name.
+    choices: dict[str | None, list[set[str | None]]] = {}
     for procedure in run.list_procedures():
-        # A trace with one UE gives it no name.
-        contexts.setdefault(procedure.get("ue"), set()).update(
-            owners[run.find_message(message).key]
+        choices.setdefault(procedure.get("ue"), []).extend(
+            {owners[record.key] for record in run.find_messages(message)}
             for message in procedure["messages"]
             if not message["message"].endswith(DATA_PART)
         )
+    contexts = {ue: set.intersection(*found) for ue, found in choices.items()}
     assert {len(found) for found in contexts.values()} == {1}
     in_checklist = {ue_id for found in contexts.values() for ue_id in found}
     assert len(in_checklist) == len(contexts)
@@ -259,7 +258,6 @@ def test_given_checklist_when_correlated_then_one_context_for_each_ue(
     assert named == in_checklist
 
 
-@pytest.mark.parametrize("golden", WITH_REUSE, indirect=True)
 def test_given_numbers_again_for_other_ues_when_correlated_then_apart(
     golden: Golden,
 ) -> None:
@@ -276,7 +274,6 @@ def test_given_numbers_again_for_other_ues_when_correlated_then_apart(
         if item.ue_id is not None:
             is_copy = int(item.message_key.split(".")[0]) > FRAMES_OF_A_COPY
             copies.setdefault(item.ue_id, set()).add(is_copy)
-    assert golden.run.timeline is not None
     ues = {item.ue_id for item in golden.run.timeline} - {None}
     assert len(result.contexts) == 2 * len(ues)
     assert [ue_id for ue_id, found in copies.items() if len(found) > 1] == []
@@ -333,6 +330,13 @@ def _map_checklist(run: GoldenRun) -> dict[str, str]:
     }
 
 
+def _rename(identifier: MessageIdentifier) -> str:
+    """Return the value for another subscriber, or the same number again."""
+    if identifier.kind in UNIQUE_IDS:
+        return f"{identifier.value}-again"
+    return SUPI_PART.sub(r"\g<0>-again", identifier.value)
+
+
 def _give_numbers_again(records: list[MessageRecord]) -> list[MessageRecord]:
     times = [record.ts for record in records]
     delay = max(times) - min(times) + 5_000_000_000
@@ -344,9 +348,7 @@ def _give_numbers_again(records: list[MessageRecord]) -> list[MessageRecord]:
                 and record.parent_frame + FRAMES_OF_A_COPY,
                 "ts": record.ts + delay,
                 "ids": tuple(
-                    item.model_copy(update={"value": f"{item.value}-again"})
-                    if item.kind in UNIQUE_IDS
-                    else item
+                    item.model_copy(update={"value": _rename(item)})
                     for item in record.ids
                 ),
             }

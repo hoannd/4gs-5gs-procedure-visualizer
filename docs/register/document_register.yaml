@@ -583,6 +583,19 @@
   legacy: false
   reserved_on: 2026-12-30
   issued_on: 2026-12-30
+- id: ADR-PSIM-042
+  type: ADR
+  project: PSIM
+  title: Tương quan UE của 5GS qua SBI và PFCP
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-042_5GS_Correlation_v1_0.md
+  legacy: false
+  reserved_on: 2026-12-30
+  issued_on: 2026-12-30
 - id: ADR-PSIM-041
   type: ADR
   project: PSIM

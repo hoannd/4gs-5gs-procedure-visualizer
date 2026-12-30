@@ -101,8 +101,8 @@ class GoldenRun:
     # Time of each frame of the checklist, in nanoseconds.
     frame_times: Mapping[int, int]
     details: Mapping[str, MessageDetail]
-    # Result of S5. None when the trace is not compared at level 3 yet.
-    timeline: Sequence[TimelineEntry] | None
+    # Result of S5.
+    timeline: Sequence[TimelineEntry]
     # None when the variant has no content yet, so S6 to S9 did not run.
     evidence: Evidence | None
     decode_report: DecodeReport
@@ -130,11 +130,17 @@ class GoldenRun:
         ]
 
     def find_message(self, message: Mapping[str, Any]) -> MessageRecord:
-        """Return the record of one message of the checklist.
+        """Return the record of one message of the checklist."""
+        (record,) = self.find_messages(message)
+        return record
+
+    def find_messages(self, message: Mapping[str, Any]) -> list[MessageRecord]:
+        """Return the records that one message of the checklist can be.
 
         One frame can have a message inside another one, so the name and the
         two ends decide. After a comma, or in brackets, the name has words for
-        a person.
+        a person. A frame of SCTP can also have one such message for each of
+        several UEs, and the checklist does not say which one it means.
         """
         name, separator, _ = message["message"].partition(_NAME_SEPARATOR)
         name = name.partition(_NOTE)[0]
@@ -156,12 +162,11 @@ class GoldenRun:
         }
         # NAS-5GS can repeat a whole message in a container of itself. The
         # checklist names the outer one.
-        (record,) = (
+        return [
             record
             for record in found.values()
             if record.parent_key not in found
-        )
-        return record
+        ]
 
 
 def run_pipeline(
@@ -170,7 +175,6 @@ def run_pipeline(
     server_url: str,
     *,
     has_content: bool,
-    has_correlation: bool,
 ) -> Iterator[GoldenRun]:
     """Yield the result of the nine stages.
 
@@ -180,7 +184,6 @@ def run_pipeline(
         server_url: PostgreSQL server for the database of this run.
         has_content: Whether the variant has a scenario and a signature.
             Without them, S6, S7 and S9 do not run.
-        has_correlation: Whether S5 runs.
     """
     checklist = _load_yaml(golden / "checklist.yaml")
     trace = golden / checklist["trace"]
@@ -227,17 +230,14 @@ def run_pipeline(
             for key, record in records.items()
             if record.ts in times.values()
         ]
-        timeline = None
-        correlation_rev = None
-        if has_correlation:
-            correlation_rev = _run_psim(environment, "correlate", manifest_id)
-            timeline = list(
-                DuckDBTimelinesAdapter(
-                    FilesystemArtifactsAdapter(data_dir)
-                ).retrieve(manifest, correlation_rev)
-            )
+        correlation_rev = _run_psim(environment, "correlate", manifest_id)
+        timeline = list(
+            DuckDBTimelinesAdapter(
+                FilesystemArtifactsAdapter(data_dir)
+            ).retrieve(manifest, correlation_rev)
+        )
         evidence = None
-        if has_content and correlation_rev is not None:
+        if has_content:
             evidence = _run_evidence_stages(
                 environment,
                 correlation_rev,

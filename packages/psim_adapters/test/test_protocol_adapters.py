@@ -23,6 +23,12 @@ LATER = {"x2ap", "xnap"}
 # them with the next version of the SAD, and then this set goes away.
 _NEW_FIELDS = {
     "diameter.Framed-IP-Address.IPv4",
+    # ADR-PSIM-042 adds the parts of a SUCI.
+    "e212.mcc",
+    "e212.mnc",
+    "nas-5gs.mm.suci.pki",
+    "nas-5gs.mm.suci.routing_indicator",
+    "nas-5gs.mm.suci.scheme_output",
     "gtpv2.pdn_addr_and_prefix.ipv4",
     "nas-5gs.sm.pdu_addr_inf_ipv4",
     "nas-eps.esm.pdn_ipv4",

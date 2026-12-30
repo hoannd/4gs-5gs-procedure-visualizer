@@ -109,6 +109,10 @@
           "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
           "type": "string"
         },
+        "template": {
+          "pattern": "^([^{}]|\\{[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*\\})*\\{value\\}([^{}]|\\{[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*\\})*$",
+          "type": "string"
+        },
         "with": {
           "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
           "type": "string"
@@ -592,6 +596,13 @@
           },
           {
             "$ref": "#/$defs/IdentifierSource"
+          },
+          {
+            "items": {
+              "$ref": "#/$defs/IdentifierSource"
+            },
+            "minItems": 1,
+            "type": "array"
           }
         ]
       },
