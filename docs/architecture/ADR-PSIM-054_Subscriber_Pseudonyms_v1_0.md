@@ -3,12 +3,12 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-054 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-30 |
 | Work package | R1-13a (`PSIM-123`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả tám điểm ngày 2026-12-30 |
 | Bản vá của SAD | Chưa làm; văn bản ở Mục 7 |
 | Nguồn | SAD-PSIM-001 bản 1.21, mục C.9.1 đến C.9.4, C.3.9, G.1.3 và G.2.4; IMP-PSIM-001 bản 1.7, W-6 ở Bảng 39 và Bảng 45; ADR-PSIM-035, 041, 042 và 047; TS 36.413 bản 19.2.0, clause 9.2.3.10; TS 38.413 bản 19.4.0, clause 9.3.1.54 và 9.3.3.23 |
 
@@ -16,7 +16,7 @@
 
 Evidence Pack mặc định không được chứa danh tính của thuê bao. PSIM thay mỗi định danh thật bằng một giá trị giả. Cùng một IMSI phải cho cùng một giá trị giả trong một trace, và một giá trị khác ở trace khác. Muốn vậy, mỗi trace cần một bí mật riêng.
 
-SAD đã nêu cách làm chung ở mục C.9. IMP giao cho R1-13a ba việc: danh mục định danh, ánh xạ, và nơi giữ bí mật. IMP đòi Owner duyệt nơi giữ bí mật trước khi viết mã. Hướng ở W-6 đã được đồng ý: một file quyền 0600 ở `/data/keys`, xoá cùng trace. Tài liệu này nêu chi tiết, và những điểm mà SAD để ngỏ. **Chưa có mã nào được viết.**
+SAD đã nêu cách làm chung ở mục C.9. IMP giao cho R1-13a ba việc: danh mục định danh, ánh xạ, và nơi giữ bí mật. IMP đòi Owner duyệt nơi giữ bí mật trước khi viết mã. Hướng ở W-6 đã được đồng ý: một file quyền 0600 ở `/data/keys`, xoá cùng trace. Tài liệu này nêu chi tiết, và những điểm mà SAD để ngỏ. Owner đã duyệt cả tám điểm trước khi mã được viết.
 
 Cách kiểm: tôi đọc 21 trace lab bằng tshark 4.6.11 của bản pin. Tôi tìm các giá trị thật của SIM thử ở mọi field, dưới dạng văn bản và dạng byte. Tôi cũng chạy thử công thức của ánh xạ bằng một script ngắn.
 
@@ -36,13 +36,13 @@ flowchart TD
 
 Theo Hình 1, bí mật chỉ đi vào một bước, và không đi ra. Không có bảng tra nào từ giá trị thật sang giá trị giả.
 
-## 2. Quyết định đề xuất
+## 2. Quyết định
 
-Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" là điều có ở SAD 1.21; cột "Đề xuất" chờ Owner duyệt; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" là điều có ở SAD 1.21; cột "Quyết định" là điều Owner đã duyệt; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Tám điểm chờ duyệt**
+**Bảng 1 - Tám điểm đã duyệt**
 
-| Mã | SAD nói | Đề xuất | Đổi về sau |
+| Mã | SAD nói | Quyết định | Đổi về sau |
 |---|---|---|---|
 | P-1 | C.9.4: bí mật nằm trong Key Store. Key Store tới R2 mới có | 32 byte ngẫu nhiên, ở `/data/keys/pseudonyms/<mã băm của trace>.secret`. File có quyền 0600, thư mục có quyền 0700, **chưa mã hoá**, cho cả trace `real`. Bí mật có port riêng, nên không lệnh `psim key` nào thấy nó. Ở R2, nó chuyển vào Key Store | Dễ |
 | P-2 | Bí mật được xoá cùng trace. Không nêu lúc tạo và lúc mất | S9 tạo bí mật khi trace cần giá trị giả lần đầu. `psim backup` không chép nó. Nếu bí mật mất mà trace đã có pack `pseudonymized`, S9 dừng. Người dùng phải yêu cầu bí mật mới, và việc đó vào audit log | Dễ |
@@ -109,7 +109,7 @@ Theo Bảng 3, dòng về K và OPc quan trọng nhất. Trong lab, UDR gửi ha
 
 Danh mục cũng gán loại cho các định danh mà S5 dùng để nối message: `guti`, `fiveg_guti`, `ue_context_id`, `supi_or_suci` và `callback_uri`. Lớp quét thứ hai của R1-13c cần chúng.
 
-Việc tìm này còn cho thấy một điều cho R1-13c. Nhiều field mang thời gian tuyệt đối, như `pfcp.recovery_time_stamp`, `ngap.timeStamp`, `gsm_a.dtap.time_zone_time`, header `date` và `ueLocationTimestamp`. Mã UUID mà Open5GS tạo cũng chứa thời điểm tạo. Nếu chỉ dịch thời gian của frame, người đọc vẫn suy ra được giờ thật. Danh mục sẽ có một loại riêng cho các field này; cách dịch thuộc R1-13c.
+Việc tìm này còn cho thấy một điều cho R1-13c. Nhiều field mang thời gian tuyệt đối, như `pfcp.recovery_time_stamp`, `ngap.timeStamp`, `gsm_a.dtap.time_zone_time`, header `date` và `ueLocationTimestamp`. Mã UUID mà Open5GS tạo và `diameter.Session-Id` cũng chứa thời điểm tạo. Nếu chỉ dịch thời gian của frame, người đọc vẫn suy ra được giờ thật. Danh mục sẽ có một loại riêng cho các field này; cách dịch thuộc R1-13c.
 
 ## 5. Các phương án khác
 
@@ -132,9 +132,11 @@ Theo Bảng 4, phương án thay thế đáng cân nhắc nhất là ở P-8. N�
 
 ## 6. Hệ quả, giới hạn và một việc còn thiếu
 
-Phần này nêu điều sẽ xảy ra nếu Owner duyệt.
+Phần này nêu điều xảy ra sau quyết định.
 
-- **Chưa có lệnh xoá trace.** SAD có trạng thái `purged`, nhưng không work package nào của R1 làm lệnh xoá. R1-13a chỉ có thể viết hàm xoá bí mật; chưa có gì gọi nó. Tôi đề xuất thêm một work package nhỏ cho lệnh xoá trace, xong trước R1-24a, vì trace thật có hạn giữ 6 tháng.
+- **Chưa có lệnh xoá trace.** SAD có trạng thái `purged`, nhưng không work package nào của R1 làm lệnh xoá. R1-13a chỉ có thể viết hàm xoá bí mật; chưa có gì gọi nó. Owner đã đồng ý ngày 2026-12-30 thêm một work package nhỏ cho lệnh xoá trace vào R1, xong trước R1-24a, vì trace thật có hạn giữ 6 tháng.
+- Chưa có lệnh nào yêu cầu bí mật mới. R1-13a viết use case của việc đó; lệnh `psim` tới cùng R1-13d, khi S9 bắt đầu dùng bí mật.
+- Chưa có lệnh `psim backup`. Work package làm lệnh đó phải bỏ qua `/data/keys/pseudonyms/`.
 - R1-13a không đổi pack nào. Pack của trace lab vẫn là `raw` cho tới R1-13d.
 - Phép thử golden cần kết quả lặp lại được. Nó sẽ đặt sẵn một bí mật thử vào thư mục dữ liệu tạm. Chương trình không có option nào để chọn bí mật.
 - Lab chưa có MSISDN, SUCI có che, IPv6 và message Paging mang số ở Bảng 3. Các loại này chỉ được thử bằng giá trị tự tạo.
@@ -144,7 +146,7 @@ Các giới hạn này không chặn R1-13a, nhưng lệnh xoá trace phải có
 
 ## 7. Văn bản cần đổi trong SAD
 
-Bảng 5 nêu các câu cần đổi khi ADR này được duyệt. Cách đọc: "Thêm" nghĩa là giữ câu cũ và viết câu mới ngay sau nó.
+Bảng 5 nêu các câu cần đổi. Cách đọc: "Thêm" nghĩa là giữ câu cũ và viết câu mới ngay sau nó.
 
 **Bảng 5 - Câu cần đổi trong SAD**
 
