@@ -1,0 +1,16 @@
+# Links that the EPS and the 5GS share (SAD-PSIM-001, C.6.5).
+
+# The SEID in the header is one that the receiver gave earlier, in F-SEID.
+- rule: pfcp-session
+  kind: addressed
+  adapters: [pfcp]
+  ids: [seid, fseid]
+  strength: strong
+
+# A Session-Id is unique with no regard to the node (RFC 6733, 8.8).
+- rule: diameter-session
+  kind: shared_value
+  left: {adapter: diameter, id: diameter_session_id}
+  right: {adapter: diameter, id: diameter_session_id}
+  match: [value]
+  strength: strong

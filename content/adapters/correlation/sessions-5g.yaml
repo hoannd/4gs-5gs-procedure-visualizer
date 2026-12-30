@@ -1,0 +1,67 @@
+# Links between the interfaces of the 5GS (SAD-PSIM-001, C.6.5). These rules
+# are enough for one UE that stays connected. The return from idle, the
+# address of the UE and the notifications arrive with R1-10c.
+- rule: n2-connection-of-amf
+  kind: shared_value
+  left: {adapter: ngap, id: amf_ue_ngap_id}
+  right: {adapter: ngap, id: amf_ue_ngap_id}
+  match: [value, scope]
+  strength: strong
+- rule: n2-connection-of-gnb
+  kind: shared_value
+  left: {adapter: ngap, id: ran_ue_ngap_id}
+  right: {adapter: ngap, id: ran_ue_ngap_id}
+  match: [value, scope]
+  strength: strong
+
+# The resources of the SBI. The node that answers gives the number.
+- rule: suci-in-sbi
+  kind: shared_value
+  left: {adapter: sbi, id: supi_or_suci}
+  right: {adapter: sbi, id: supi_or_suci}
+  match: [value]
+  strength: strong
+- rule: supi-in-place-of-suci
+  kind: shared_value
+  left: {adapter: sbi, id: supi}
+  right: {adapter: sbi, id: supi_or_suci}
+  match: [value]
+  strength: strong
+- rule: authentication-context
+  kind: shared_value
+  left: {adapter: sbi, id: auth_context_id}
+  right: {adapter: sbi, id: auth_context_id}
+  match: [value, scope]
+  strength: strong
+- rule: sm-context
+  kind: shared_value
+  left: {adapter: sbi, id: sm_context_ref}
+  right: {adapter: sbi, id: sm_context_ref}
+  match: [value, scope]
+  strength: strong
+- rule: am-policy
+  kind: shared_value
+  left: {adapter: sbi, id: am_policy_id}
+  right: {adapter: sbi, id: am_policy_id}
+  match: [value, scope]
+  strength: strong
+- rule: sm-policy
+  kind: shared_value
+  left: {adapter: sbi, id: sm_policy_id}
+  right: {adapter: sbi, id: sm_policy_id}
+  match: [value, scope]
+  strength: strong
+
+# The tunnel on N3. An NGAP message is on N2, or inside an SBI message.
+- rule: n3-teid-in-ngap
+  kind: shared_value
+  left: {adapter: ngap, id: n3_teid}
+  right: {adapter: ngap, id: n3_teid}
+  match: [value, address]
+  strength: strong
+- rule: n3-teid-of-upf
+  kind: shared_value
+  left: {adapter: ngap, id: n3_teid}
+  right: {adapter: pfcp, id: fteid}
+  match: [value, address]
+  strength: strong

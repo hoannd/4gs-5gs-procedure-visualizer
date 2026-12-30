@@ -35,7 +35,8 @@ from psim_core.model.identifiers import compute_trace_id
 pytestmark = pytest.mark.integration
 
 # The variants with a scenario and a signature run the nine stages. The others
-# run S1 to S4 and S8, for the levels 1 and 2.
+# run S1 to S4 and S8, for the levels 1 and 2, and those of the 4G run S5 too,
+# for level 3. The 5GS follows with the work package R1-10c.
 WITH_CONTENT = ("lab/4g/3a", "lab/5g/3a")
 WITHOUT_CONTENT = (
     "lab/4g/1a",
@@ -57,7 +58,8 @@ SERVICE_OPERATION = re.compile(r"N[a-z0-9]+_")
 # A checklist names both parts of a message in two frames.
 DATA_PART = "(DATA)"
 CIPHERED_TYPE = "nas.ciphered"
-LEVELS = ("ue_contexts", "instances", "bindings", "pack")
+LEVEL_3 = "ue_contexts"
+LEVELS_4_TO_6 = ("instances", "bindings", "pack")
 SCORE_TOLERANCE = 0.01
 
 
@@ -67,7 +69,14 @@ class Golden(NamedTuple):
     has_sbi_names: bool
 
 
+WITH_CORRELATION = (
+    *WITH_CONTENT,
+    *(name for name in WITHOUT_CONTENT if "/4g/" in name),
+)
 needs_content = pytest.mark.parametrize("golden", WITH_CONTENT, indirect=True)
+needs_correlation = pytest.mark.parametrize(
+    "golden", WITH_CORRELATION, indirect=True
+)
 
 
 @pytest.fixture(scope="module", params=[*WITH_CONTENT, *WITHOUT_CONTENT])
@@ -83,12 +92,13 @@ def golden(
         tmp_path_factory.mktemp("data"),
         server_url,
         has_content=request.param in WITH_CONTENT,
+        has_correlation=request.param in WITH_CORRELATION,
     ):
         expected = directory / "expected"
         if request.config.getoption("--update"):
             write_expected(run, expected)
-            if run.evidence is not None:
-                write_expected_evidence(run.evidence, expected)
+            if run.timeline is not None:
+                write_expected_evidence(run, expected)
         yield Golden(
             run,
             expected,
@@ -123,12 +133,22 @@ def test_given_golden_trace_when_decoded_in_full_then_level_2_is_equal(
             warnings.warn(f"new labels in message {key}", stacklevel=1)
 
 
-@needs_content
-@pytest.mark.parametrize("level", LEVELS)
-def test_given_golden_trace_when_published_then_levels_3_to_6_are_equal(
-    golden: Golden, evidence: Evidence, level: str
+@needs_correlation
+def test_given_golden_trace_when_correlated_then_level_3_is_equal(
+    golden: Golden,
 ) -> None:
-    actual, scores = split_scores(build_evidence(evidence))
+    actual = build_evidence(golden.run)
+    expected = read_expected_evidence(golden.expected)
+
+    assert actual[LEVEL_3] == expected[LEVEL_3]
+
+
+@needs_content
+@pytest.mark.parametrize("level", LEVELS_4_TO_6)
+def test_given_golden_trace_when_published_then_levels_4_to_6_are_equal(
+    golden: Golden, level: str
+) -> None:
+    actual, scores = split_scores(build_evidence(golden.run))
     expected, expected_scores = split_scores(
         read_expected_evidence(golden.expected)
     )
@@ -209,17 +229,24 @@ def test_given_checklist_when_indexed_then_messages_are_those_of_the_person(
         assert message["fields"].keys() <= names
 
 
-@needs_content
+@needs_correlation
 def test_given_checklist_when_correlated_then_messages_belong_to_one_ue(
-    golden: Golden, evidence: Evidence
+    golden: Golden,
 ) -> None:
     run = golden.run
-    owners = {item.message_key: item.ue_id for item in evidence.timeline}
+    assert run.timeline is not None
+    owners = {item.message_key: item.ue_id for item in run.timeline}
 
     assert owners.keys() == run.records.keys()
-    procedure = {owners[key] for key in _map_checklist(run).values()}
-    assert procedure == {owner for owner in owners.values() if owner}
+    procedure = {
+        owners[run.find_message(message).key]
+        for message in run.list_messages()
+        if not message["message"].endswith(DATA_PART)
+    }
     assert len(procedure) == 1
+    # A lab trace here has one UE, so each identifier leads to it.
+    named = {owners[key] for key, record in run.records.items() if record.ids}
+    assert named == procedure
 
 
 @needs_content

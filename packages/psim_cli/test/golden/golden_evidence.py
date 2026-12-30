@@ -1,26 +1,43 @@
 """Levels 3 to 6 of the comparison with `expected/` (table G3-4 of the SAD)."""
 
 import json
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any, Final
 
-from psim_cli.test.golden.golden_run import Evidence
+from psim_cli.test.golden.golden_run import Evidence, GoldenRun
+from psim_core.model.timeline import TimelineEntry
 
 EVIDENCE_FILE: Final = "evidence.json"
 # A person gives this time, so it is an input and not a result (G.3.2).
 _APPROVED_AT: Final = "2026-01-01T00:00:00Z"
 
 
-def build_evidence(evidence: Evidence) -> dict[str, Any]:
-    """Return what the levels 3 to 6 compare, by the name of the level."""
+def build_evidence(run: GoldenRun) -> dict[str, Any]:
+    """Return what the levels 3 to 6 compare, by the name of the level.
+
+    A trace whose variant has no content yet has only level 3.
+    """
+    document: dict[str, Any] = {}
+    if run.timeline is not None:
+        document["ue_contexts"] = _build_contexts(run.timeline)
+    if run.evidence is not None:
+        document |= _build_levels_4_to_6(run.evidence)
+    return document
+
+
+def _build_contexts(timeline: Iterable[TimelineEntry]) -> dict[str, list[str]]:
     contexts: dict[str, list[str]] = {}
-    for entry in evidence.timeline:
+    for entry in timeline:
         if entry.ue_id is not None:
             # The rest of the ID comes from the revisions of the inputs.
             number = entry.ue_id.rpartition("-")[2]
             contexts.setdefault(number, []).append(entry.message_key)
+    return contexts
+
+
+def _build_levels_4_to_6(evidence: Evidence) -> dict[str, Any]:
     return {
-        "ue_contexts": contexts,
         "instances": [
             {
                 "family": item.family,
@@ -62,9 +79,9 @@ def split_scores(evidence: dict[str, Any]) -> tuple[Any, list[float]]:
     return evidence | {"instances": instances}, scores
 
 
-def write_expected_evidence(evidence: Evidence, expected: Path) -> None:
+def write_expected_evidence(run: GoldenRun, expected: Path) -> None:
     """Write the file of this run in the place of the expected file."""
-    text = json.dumps(build_evidence(evidence), ensure_ascii=False, indent=1)
+    text = json.dumps(build_evidence(run), ensure_ascii=False, indent=1)
     (expected / EVIDENCE_FILE).write_text(text + "\n", encoding="utf-8")
 
 

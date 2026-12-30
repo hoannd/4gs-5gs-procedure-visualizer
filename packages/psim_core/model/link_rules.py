@@ -83,6 +83,8 @@ class LinkRule(Contract):
     kind: LinkRuleKind
     adapters: Omittable[NonEmptyTuple[str]] = None
     ids: Omittable[NonEmptyTuple[str]] = None
+    # Only the identifiers with one of these roles, or with no role.
+    roles: Omittable[NonEmptyTuple[str]] = None
     left: Omittable[LinkSide] = None
     right: Omittable[LinkSide] = None
     match: Omittable[NonEmptyTuple[LinkMatch]] = None
@@ -93,6 +95,8 @@ class LinkRule(Contract):
         None
     )
     strength: Omittable[LinkStrength] = None
+    # The value names one subscriber, so two values are two subscribers.
+    permanent: Omittable[bool] = None
 
     @model_validator(mode="after")
     def _check_kind(self) -> Self:
@@ -109,6 +113,14 @@ class LinkRule(Contract):
         ):
             raise PydanticCustomError(
                 "link_rule", "a link by time is always weak"
+            )
+        if self.permanent and self.match != (LinkMatch.VALUE,):
+            raise PydanticCustomError(
+                "link_rule", "a permanent identifier is equal by value alone"
+            )
+        if self.roles and self.kind is not LinkRuleKind.ADDRESSED:
+            raise PydanticCustomError(
+                "link_rule", "only a rule of kind addressed has roles"
             )
         return self
 

@@ -82,9 +82,8 @@ _INDEX_FIELDS: Final = (
 
 @dataclass(frozen=True, slots=True)
 class Evidence:
-    """What the stages S5 to S9 made for the variant of the checklist."""
+    """What the stages S6 to S9 made for the variant of the checklist."""
 
-    timeline: Sequence[TimelineEntry]
     instances: Sequence[ProcedureInstance]
     instance_id: str
     pack: EvidencePack
@@ -101,7 +100,9 @@ class GoldenRun:
     # Time of each frame of the checklist, in nanoseconds.
     frame_times: Mapping[int, int]
     details: Mapping[str, MessageDetail]
-    # None when the variant has no content yet, so S5 to S9 did not run.
+    # Result of S5. None when the trace is not compared at level 3 yet.
+    timeline: Sequence[TimelineEntry] | None
+    # None when the variant has no content yet, so S6 to S9 did not run.
     evidence: Evidence | None
     decode_report: DecodeReport
     # Files of the vault: the input and the output of S3.
@@ -157,7 +158,12 @@ class GoldenRun:
 
 
 def run_pipeline(
-    golden: Path, data_dir: Path, server_url: str, *, has_content: bool
+    golden: Path,
+    data_dir: Path,
+    server_url: str,
+    *,
+    has_content: bool,
+    has_correlation: bool,
 ) -> Iterator[GoldenRun]:
     """Yield the result of the nine stages.
 
@@ -166,7 +172,8 @@ def run_pipeline(
         data_dir: Empty directory for the results.
         server_url: PostgreSQL server for the database of this run.
         has_content: Whether the variant has a scenario and a signature.
-            Without them, only S1 to S4 and S8 run.
+            Without them, S6, S7 and S9 do not run.
+        has_correlation: Whether S5 runs.
     """
     checklist = _load_yaml(golden / "checklist.yaml")
     trace = golden / checklist["trace"]
@@ -213,10 +220,21 @@ def run_pipeline(
             for key, record in records.items()
             if record.ts in times.values()
         ]
+        timeline = None
+        correlation_rev = None
+        if has_correlation:
+            correlation_rev = _run_psim(environment, "correlate", manifest_id)
+            timeline = list(
+                DuckDBTimelinesAdapter(
+                    FilesystemArtifactsAdapter(data_dir)
+                ).retrieve(manifest, correlation_rev)
+            )
         evidence = None
-        if has_content:
+        if has_content and correlation_rev is not None:
             evidence = _run_evidence_stages(
-                environment, manifest, checklist["procedure"]["variant"]
+                environment,
+                correlation_rev,
+                checklist["procedure"]["variant"],
             )
         else:
             _run_psim(
@@ -241,6 +259,7 @@ def run_pipeline(
             records,
             times,
             details,
+            timeline,
             evidence,
             DecodeReport.from_json(
                 (directory / DECODE_REPORT_FILE).read_bytes()
@@ -251,7 +270,7 @@ def run_pipeline(
 
 
 def _run_evidence_stages(
-    environment: Mapping[str, str], manifest: DecodeManifest, variant: str
+    environment: Mapping[str, str], correlation_rev: str, variant: str
 ) -> Evidence:
     revision = f"--content-rev={CONTENT_REV}"
     for part in ("scenario", "spec"):
@@ -262,7 +281,6 @@ def _run_evidence_stages(
             revision,
             f"--content-dir={GOLDEN.parents[1] / 'content'}",
         )
-    correlation_rev = _run_psim(environment, "correlate", manifest.manifest_id)
     instance_id = _run_psim(
         environment, "detect", correlation_rev, f"--variant={variant}"
     )
@@ -286,11 +304,6 @@ def _run_evidence_stages(
     finally:
         engine.dispose()
     return Evidence(
-        timeline=list(
-            DuckDBTimelinesAdapter(
-                FilesystemArtifactsAdapter(data_dir)
-            ).retrieve(manifest, correlation_rev)
-        ),
         instances=instances,
         instance_id=instance_id,
         pack=EvidencePack.from_json((pack / PACK_FILE).read_bytes()),
