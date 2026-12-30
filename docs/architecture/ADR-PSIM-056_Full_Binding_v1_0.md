@@ -3,18 +3,18 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-056 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-30 |
 | Work package | R1-12a (`PSIM-119`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả sáu điểm ngày 2026-12-30 |
 | Bản vá của SAD | Chưa làm; văn bản ở Mục 6 |
 | Nguồn | SAD-PSIM-001 bản 1.21, mục B.5.3, C.3.6, C.8.1, C.8.2, C.8.5, E.4.6 và Z.2.8; ADR-PSIM-014, 035, 043 và 052 |
 
 ## 1. Bối cảnh
 
-Stage S7 Bind nối mỗi bước của màn hình với message trong trace. Trước work package này, S7 chỉ gán được message mà PSIM đọc được, và chỉ thử trên biến thể có một màn hình. SAD đã nêu hai pha cho message mã hoá, nhưng để ngỏ sáu điểm. Tài liệu này nêu cách mã đang làm ở sáu điểm đó, để Owner duyệt hoặc đổi.
+Stage S7 Bind nối mỗi bước của màn hình với message trong trace. Trước work package này, S7 chỉ gán được message mà PSIM đọc được, và chỉ thử trên biến thể có một màn hình. SAD đã nêu hai pha cho message mã hoá, nhưng để ngỏ sáu điểm. Tài liệu này nêu cách mã đang làm ở sáu điểm đó.
 
 Cách kiểm: tôi chạy S1 đến S7 trên sáu trace lab bằng Wireshark 4.6.11 của bản pin. Ba trace có message đọc được, và ba trace có message mã hoá mà PSIM không có key. Với ba trace sau, bảng kiểm được viết khi có key, nên nó cho biết message thật của từng bước.
 
@@ -36,9 +36,9 @@ flowchart TD
 
 Theo Hình 1, thứ tự các pha giữ như SAD. Phần mới là phép kiểm vai ở pha 3, vòng lặp ở pha 4, và việc cả biến thể đi qua các pha cùng một lần.
 
-## 2. Quyết định cần duyệt
+## 2. Quyết định
 
-Bảng 1 nêu sáu điểm. Cách đọc: cột "SAD nói" là điều có ở SAD 1.21; cột "Mã đang làm" là điều tôi đề xuất.
+Bảng 1 nêu sáu điểm. Cách đọc: cột "SAD nói" là điều có ở SAD 1.21; cột "Mã đang làm" là quyết định mà Owner đã duyệt ngày 2026-12-30.
 
 **Bảng 1 - Sáu quyết định**
 
