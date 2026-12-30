@@ -100,4 +100,12 @@ The command checks all files of the build first, and the viewers see the new con
 
 After a withdrawal from Table 4, read the last line of the output: it names the pack that the variant shows now. The same bindings cannot be published again.
 
+`psim publish` replaces each identifier of a subscriber with a false one, and stops when a real one stays in a message, a label or a reason. A server of an older release can have packs with the privacy profile `raw`. The web application does not open them, and `psim publish` stops until they are gone:
+
+1. Run `psim pack list` and note each pack that is `raw`.
+2. Run `psim pack withdraw <pack>` for each one. An older `raw` pack can come back, so look at the list again.
+3. Copy a new build of the content to the server, as above, bind the instance to it, and publish the new pack.
+
+The false values of a trace come from its secret in `data/keys/pseudonyms/`. When that file is lost and the trace has packs, `psim publish` stops. Then run `psim key renew-pseudonyms <trace> --reason=<text>`: the next packs of the trace get other false values than its older ones. A trace that still has its secret keeps it.
+
 `make test-staging` does all of this page on a simulated server without Internet. `make test-staging BUNDLE=<directory>` takes a bundle that is there already.
