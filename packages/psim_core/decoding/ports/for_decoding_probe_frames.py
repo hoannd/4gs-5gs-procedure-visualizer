@@ -45,7 +45,7 @@ class ProbeFrame:
 
 
 class ForDecodingProbeFrames(Protocol):
-    """Read the merged trace once for the stage S2."""
+    """Read the merged trace for the stages S2 and S3."""
 
     def decode(
         self,
@@ -53,14 +53,20 @@ class ForDecodingProbeFrames(Protocol):
         rules: ProbeRules,
         more_fields: Sequence[str] = (),
         key_log: bytes | None = None,
+        transport: Transport | None = None,
     ) -> Iterable[ProbeFrame]:
         """Return the frames that have a port number, in their order.
+
+        A frame has its number in the trace, with any choice of `transport`.
 
         Args:
             trace: The merged trace.
             rules: The Probe rules, with the fields that a frame gets.
             more_fields: Other fields that a frame gets.
             key_log: Secrets of TLS connections (C.3.6).
+            transport: Read only the frames with this transport directly
+                above their first IP header. This needs much less memory,
+                but it leaves out what is in a tunnel.
 
         Raises:
             ToolError: The decoder failed, or it does not know a field.

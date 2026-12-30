@@ -40,8 +40,10 @@ class NASRules(Contract):
     """How to find the NAS security contexts of one system (table C3-2)."""
 
     rat: RadioSystem
-    # The two IDs of a UE on the signalling connection, network side first.
+    # The signalling protocol that carries the NAS messages. The name of a UE
+    # starts with it.
     ue_ref_prefix: NonEmptyText
+    # The two IDs of a UE on the signalling connection, network side first.
     ue_id_fields: tuple[FieldName, FieldName]
     header_field: FieldName
     ciphered_headers: NonEmptyTuple[str]
@@ -129,6 +131,23 @@ class ProbeRules(Contract):
     signalling: NonEmptyTuple[SignallingProtocol]
     nas: tuple[NASRules, ...]
     tls: TLSRules
+
+    @model_validator(mode="after")
+    def _check_nas_carriers(self) -> Self:
+        names = {protocol.name for protocol in self.signalling}
+        for nas in self.nas:
+            if nas.ue_ref_prefix not in names:
+                raise PydanticCustomError(
+                    "nas_carrier",
+                    "{name} is not a signalling protocol of the rules",
+                    {"name": nas.ue_ref_prefix},
+                )
+        return self
+
+    def list_nas_carriers(self) -> tuple[SignallingProtocol, ...]:
+        """Return the protocols that carry the NAS messages."""
+        names = {nas.ue_ref_prefix for nas in self.nas}
+        return tuple(item for item in self.signalling if item.name in names)
 
     def compute_rev(self) -> str:
         """Return the hash of the rules. Comments do not change it."""

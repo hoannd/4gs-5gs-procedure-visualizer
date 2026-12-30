@@ -5,7 +5,9 @@ from psim_core.decoding.ports.for_decoding_probe_frames import (
     ProbeFrame,
 )
 from psim_core.decoding.probe_analysis import build_probe_report
+from psim_core.model.errors import InputDataError
 from psim_core.model.key_log import SecretLabels
+from psim_core.model.probe_rules import ProbeRules
 from psim_core.model.trace_reports import ProbeReport, Transport
 from psim_core.test.pipeline_samples import PROBE_INPUTS
 from psim_core.test.probe_samples import CORE, NODE, RULES, build_frame
@@ -342,3 +344,11 @@ def test_given_key_log_when_probed_then_state_has_reason(
     (item,) = _probe(*frames, secrets={"aa": frozenset(labels)}).tls
 
     assert (item.version, item.state, item.reason) == (version, state, reason)
+
+
+def test_given_nas_without_carrier_when_rules_are_read_then_refused() -> None:
+    document = RULES.model_dump(mode="json")
+    document["nas"][0]["ue_ref_prefix"] = "unknown"
+
+    with pytest.raises(InputDataError, match="nas_carrier"):
+        ProbeRules.from_document(document)

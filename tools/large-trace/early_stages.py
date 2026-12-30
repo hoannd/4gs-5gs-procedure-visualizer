@@ -41,6 +41,7 @@ from psim_core.model.artifact_paths import (
 from psim_core.model.node_type_rules import NODE_TYPE_RULES_FILE, NodeTypeRules
 from psim_core.model.probe_rules import PROBE_RULES_FILE, ProbeRules
 from psim_core.model.run_records import DecipherReport
+from psim_core.model.trace_reports import Transport
 from psim_core.pipeline.run_recorder import RunRecorder
 from psim_core.ports.for_storing_catalog_entries import (
     ForStoringCatalogEntries,
@@ -148,10 +149,13 @@ class _TimedDecoder(TsharkProbeFramesAdapter):
         rules: ProbeRules,
         more_fields: Sequence[str] = (),
         key_log: bytes | None = None,
+        transport: Transport | None = None,
     ) -> Iterator[ProbeFrame]:
         start = time.perf_counter()
         self.frame_count = 0
-        for frame in super().decode(trace, rules, more_fields, key_log):
+        for frame in super().decode(
+            trace, rules, more_fields, key_log, transport
+        ):
             if not self.frame_count:
                 self.waiting_seconds = time.perf_counter() - start
             self.frame_count += 1
