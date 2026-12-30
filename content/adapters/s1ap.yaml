@@ -46,7 +46,7 @@ message:
 ids:
   mme_ue_s1ap_id: {field: s1ap.MME_UE_S1AP_ID, scope: {node: mme}}
   enb_ue_s1ap_id: {field: s1ap.ENB_UE_S1AP_ID, scope: {node: enb}}
-  m_tmsi: s1ap.m_TMSI
+  m_tmsi: {field: s1ap.m_TMSI, scope: {node: mme}}
   imsi: s1ap.iMSI
   erab_id: s1ap.e_RAB_ID
   # Wireshark writes this TEID without 0x, and the one of GTPv2-C with it.

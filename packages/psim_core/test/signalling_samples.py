@@ -124,16 +124,30 @@ def build_signature(**changes: Any) -> SimpleSignature:
 
 
 def build_link_rules(**changes: Any) -> LinkRules:
-    """Build one file with one rule: the number names the subscriber."""
-    rule = {
+    """Build one file with two rules: a subscriber, and a connection.
+
+    Args:
+        changes: Other fields for the rule of the subscriber.
+    """
+    subscriber = {
         "rule": "number",
         "kind": "shared_value",
         "left": {"adapter": "radio", "id": "number"},
         "right": {"adapter": "core", "id": "number"},
         "match": ["value"],
         "strength": "strong",
+        "permanent": True,
     }
-    return LinkRules.model_validate_json(_to_json([rule | changes]))
+    connection = {
+        "rule": "link",
+        "kind": "addressed",
+        "adapters": ["radio", "core"],
+        "ids": ["link"],
+        "strength": "strong",
+    }
+    return LinkRules.model_validate_json(
+        _to_json([subscriber | changes, connection])
+    )
 
 
 def build_topology() -> TopologyMap:

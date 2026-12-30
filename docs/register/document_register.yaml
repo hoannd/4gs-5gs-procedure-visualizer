@@ -492,6 +492,19 @@
   legacy: false
   reserved_on: 2026-12-28
   issued_on: 2026-12-28
+- id: ADR-PSIM-036
+  type: ADR
+  project: PSIM
+  title: Identity graph cho nhiều UE
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-036_Identity_Graph_v1_0.md
+  legacy: false
+  reserved_on: 2026-12-30
+  issued_on: 2026-12-30
 - id: ADR-PSIM-015
   type: ADR
   project: PSIM

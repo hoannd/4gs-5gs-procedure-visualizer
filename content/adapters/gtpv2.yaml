@@ -46,6 +46,8 @@ ids:
   fteid:
     field: gtpv2.f_teid_gre_key
     with: gtpv2.f_teid_ipv4
+    # The MME gives the address of the P-GW before the P-GW gives a TEID.
+    omit: ["0x00000000"]
     role_from: gtpv2.f_teid_interface_type
     roles:
       "0": s1u_enb

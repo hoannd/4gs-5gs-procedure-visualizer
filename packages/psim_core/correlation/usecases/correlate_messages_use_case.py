@@ -3,7 +3,7 @@
 from typing import Final
 
 from psim_core.correlation.link_rule_set import LinkRuleSet
-from psim_core.correlation.single_ue_correlation import correlate_single_ue
+from psim_core.correlation.ue_correlation import correlate_messages
 from psim_core.model import CorrelationRun
 from psim_core.model.artifact_paths import (
     CORRELATION_FILE,
@@ -24,7 +24,7 @@ from psim_core.ports.for_storing_catalog_entries import (
 from psim_core.ports.for_storing_timelines import ForStoringTimelines
 
 # Raise this number when the algorithm gives other results.
-ENGINE_REV: Final = 1
+ENGINE_REV: Final = 2
 
 
 class CorrelateMessagesUseCase:
@@ -56,8 +56,7 @@ class CorrelateMessagesUseCase:
         Raises:
             NotFoundError: The manifest does not exist, or S4 is not
                 complete.
-            InputDataError: The trace has two subscribers, or a link rule is
-                not available yet.
+            InputDataError: A link rule is not available yet.
         """
         self._rules.check()
         manifest = self._entries.retrieve_manifest(manifest_id)
@@ -82,7 +81,7 @@ class CorrelateMessagesUseCase:
             )
             return StageResult(revision, was_cached=True)
         with self._recorder.record(manifest, Stage.CORRELATE):
-            result = correlate_single_ue(
+            result = correlate_messages(
                 list(self._index.retrieve(manifest)), self._rules, revision
             )
             run = CorrelationRun.from_inputs(inputs, result.quality)

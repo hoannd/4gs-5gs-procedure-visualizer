@@ -155,6 +155,13 @@
           "minItems": 1,
           "type": "array"
         },
+        "roles": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
         "left": {
           "$ref": "#/$defs/LinkSide"
         },
@@ -200,6 +207,9 @@
         },
         "strength": {
           "$ref": "#/$defs/LinkStrength"
+        },
+        "permanent": {
+          "type": "boolean"
         }
       },
       "required": [
