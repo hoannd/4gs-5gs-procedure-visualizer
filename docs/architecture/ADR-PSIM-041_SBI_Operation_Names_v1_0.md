@@ -3,18 +3,18 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-041 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-30 |
 | Work package | R1-08c (`PSIM-102`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả bảy điểm ngày 2026-12-30 |
 | Bản vá của SAD | Văn bản ở Bảng 6; gom vào một bản vá chung, không sửa SAD ở pull request này |
 | Nguồn | SAD-PSIM-001 bản 1.20, mục C.5.3, C.5.4, C.6 và Z.3; ADR-PSIM-028; ADR-PSIM-035; các clause ở Bảng 5 |
 
 ## 1. Bối cảnh
 
-Trace 5GS chỉ có method và path của một request SBI. Scenario thì gọi message bằng tên service operation. Mục C.5.4 của SAD nêu cách nối hai thứ đó: một bảng tra, và hai cách nhận ra notification. R1-08c làm bảng này và hai cách này. Khi làm, có bảy điểm mà SAD để ngỏ hoặc nói khác. Tài liệu này ghi bảy điểm đó và chờ Owner duyệt.
+Trace 5GS chỉ có method và path của một request SBI. Scenario thì gọi message bằng tên service operation. Mục C.5.4 của SAD nêu cách nối hai thứ đó: một bảng tra, và hai cách nhận ra notification. R1-08c làm bảng này và hai cách này. Khi làm, có bảy điểm mà SAD để ngỏ hoặc nói khác. Tài liệu này ghi bảy điểm đó. Owner đã duyệt cả bảy điểm ngày 2026-12-30.
 
 Cách tìm ra: tôi chạy S1 tới S4 trên mười trace 5GS của `test/golden/`, liệt kê mọi request chưa có tên, rồi so bảng với file OpenAPI của kho spec. Mọi con số dưới đây đến từ `make spec-generate`, `make test-golden` và `make measure` ngày 2026-12-30.
 
@@ -37,11 +37,11 @@ flowchart TB
 
 Theo Hình 1, một tên luôn đến từ một căn cứ có trong trace. Khi không có căn cứ, hoặc có hai căn cứ khác nhau, message giữ tên `sbi.unknown`.
 
-## 2. Đề xuất
+## 2. Quyết định
 
-Bảng 1 nêu bảy điểm. Cách đọc: cột "Mã đang làm" là điều chờ duyệt; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu bảy điểm. Cách đọc: cột "Mã đang làm" là điều đã duyệt; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Bảy điểm chờ duyệt**
+**Bảng 1 - Bảy điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
@@ -102,7 +102,7 @@ Theo Bảng 3, các phép kiểm đạt, và S4 chậm thêm khoảng 2%. `make 
 | Tên của phần NGAP trong thân SBI | 2 | S-7 |
 | `manifest_id` và `instance_id` của hai pack 3a | 4 đến 6 | Nội dung của `content/adapters/` đổi |
 
-Theo Bảng 4, không có message nào mất, thêm, hoặc đổi từ một tên đúng sang tên khác. File `expected/` chưa được sửa; nó chờ Owner cho phép.
+Theo Bảng 4, không có message nào mất, thêm, hoặc đổi từ một tên đúng sang tên khác. Owner cho cập nhật `expected/` ngày 2026-12-30, ở một pull request riêng.
 
 ## 4. Căn cứ
 
