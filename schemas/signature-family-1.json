@@ -101,6 +101,14 @@
         "interface": {
           "type": "string"
         },
+        "inside": {
+          "items": {
+            "pattern": "^[a-z0-9-]+\\.[A-Za-z0-9_.]+$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
         "after": {
           "pattern": "^[a-z][a-z0-9_]*$",
           "type": "string"
@@ -164,6 +172,14 @@
         },
         "interface": {
           "type": "string"
+        },
+        "inside": {
+          "items": {
+            "pattern": "^[a-z0-9-]+\\.[A-Za-z0-9_.]+$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
         },
         "after": {
           "pattern": "^[a-z][a-z0-9_]*$",
@@ -256,6 +272,9 @@
             }
           },
           "type": "object"
+        },
+        "interface": {
+          "type": "string"
         },
         "before": {
           "pattern": "^[0-9]+(ms|s|m|h)$",

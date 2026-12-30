@@ -70,5 +70,72 @@
    "446.0",
    "447.0"
   ]
- }
+ },
+ "instances": [
+  {
+   "family": "4g/attach",
+   "variant": "4g/1a",
+   "outcome": "success::normal",
+   "messages": [
+    "162.1 att_req",
+    "163.0 air",
+    "167.1 auth_req",
+    "171.1 smc",
+    "174.0 ulr",
+    "175.0 ula",
+    "184.0 cs_req",
+    "199.0 cs_rsp",
+    "200.0 ics_req",
+    "200.1 att_acc",
+    "213.0 ics_rsp",
+    "217.1 att_cpl",
+    "218.0 mb_req"
+   ],
+   "confidence": {
+    "score": 1.0,
+    "completeness": 1.0,
+    "ending": 1.0,
+    "classification": 1.0,
+    "linking": 1.0
+   }
+  },
+  {
+   "family": "4g/s1-release",
+   "variant": "4g/3a",
+   "outcome": "success::normal",
+   "messages": [
+    "388.0 rel_req",
+    "389.0 rab_req",
+    "392.0 rab_rsp",
+    "393.0 rel_cmd",
+    "394.0 rel_cpl"
+   ],
+   "confidence": {
+    "score": 1.0,
+    "completeness": 1.0,
+    "ending": 1.0,
+    "classification": 1.0,
+    "linking": 1.0
+   }
+  },
+  {
+   "family": "4g/service-request",
+   "variant": "4g/4a",
+   "outcome": "success::normal",
+   "messages": [
+    "429.1 srv_req",
+    "430.0 ics_req",
+    "440.0 ics_rsp",
+    "443.0 mb_req",
+    "447.0 mb_rsp"
+   ],
+   "confidence": {
+    "score": 1.0,
+    "completeness": 1.0,
+    "ending": 1.0,
+    "classification": 1.0,
+    "linking": 1.0
+   }
+  }
+ ]
 }

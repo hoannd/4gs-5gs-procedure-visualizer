@@ -47,5 +47,34 @@
    "211.0",
    "212.0"
   ]
- }
+ },
+ "instances": [
+  {
+   "family": "4g/attach",
+   "variant": "4g/1a",
+   "outcome": "success::normal",
+   "messages": [
+    "157.1 att_req",
+    "158.0 air",
+    "162.1 auth_req",
+    "166.1 smc",
+    "169.0 ulr",
+    "170.0 ula",
+    "183.0 cs_req",
+    "195.0 cs_rsp",
+    "196.0 ics_req",
+    "196.1 att_acc",
+    "205.0 ics_rsp",
+    "207.1 att_cpl",
+    "208.0 mb_req"
+   ],
+   "confidence": {
+    "score": 1.0,
+    "completeness": 1.0,
+    "ending": 1.0,
+    "classification": 1.0,
+    "linking": 1.0
+   }
+  }
+ ]
 }

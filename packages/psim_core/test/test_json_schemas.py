@@ -19,6 +19,17 @@ CONTENT_SCHEMAS = {
     "signature-family-1.json",
     "spec-entry-1.json",
 }
+# ADR-PSIM-046 adds the message around a message, and the interface of an
+# earlier message. Annex Z.2 gets them with the next version of the SAD.
+_SIGNATURE_PARTS = SAD_SCHEMAS["signature-family-1.json"]["$defs"]
+_SIGNATURE_PARTS["condition"]["properties"]["inside"] = {
+    "type": "array",
+    "minItems": 1,
+    "items": {"$ref": "#/$defs/msg_type"},
+}
+_SIGNATURE_PARTS["target"]["oneOf"][1]["properties"]["interface"] = {
+    "type": "string"
+}
 # Z.2.12 of the SAD names these files, but does not repeat their text.
 NEW_SCHEMAS = {"built-content-1.json", "spec-generation-1.json"}
 ROOTS = [

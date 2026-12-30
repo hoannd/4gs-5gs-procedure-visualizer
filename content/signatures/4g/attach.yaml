@@ -5,7 +5,7 @@ start:
   any:
     - {ref: att_req, msg_type: nas-eps.AttachRequest}
 required:
-  - {ref: att_acc, msg_type: nas-eps.AttachAccept, after: att_req}
+  - {ref: att_acc, msg_type: nas-eps.AttachAccept, inside: [s1ap.InitialContextSetupRequest], after: att_req}
 expected:
   - {ref: ident_req, msg_type: gtpv2.IdentificationRequest, interface: S10}
   - {ref: ident_rsp, msg_type: gtpv2.IdentificationResponse, interface: S10, after: ident_req}

@@ -30,7 +30,8 @@ _COLUMNS: Final = {
     "t_start": "BIGINT",
     "t_end": "BIGINT",
     "message_keys": "STRUCT(message_key VARCHAR, ref VARCHAR)[]",
-    "coverage": "STRUCT(present VARCHAR[], absent VARCHAR[])",
+    "coverage": "STRUCT(present VARCHAR[], absent VARCHAR[], "
+    "hidden_messages UINTEGER)",
     "ciphered_count": "UINTEGER",
     "parent": TEXT,
     "children": "VARCHAR[]",

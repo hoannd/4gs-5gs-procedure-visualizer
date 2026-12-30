@@ -79,6 +79,28 @@ def test_given_small_set_when_measured_then_numbers_are_those_by_hand() -> None:
     assert accuracy.confusion.total() == 4
 
 
+def test_given_part_of_larger_instance_when_unmatched_then_not_counted() -> (
+    None
+):
+    directory = EXAMPLE / "small-set"
+    document = json.loads((directory / "result.json").read_text())
+    # The last instance is not a real procedure. The others are.
+    for item in document["instances"]:
+        item["is_part"] = True
+    accuracy = Accuracy()
+
+    accuracy.add(
+        "small-set",
+        read_labels(directory / "labels.yaml", SCHEMA),
+        Result.from_document(document),
+    )
+
+    (precision,) = (
+        item for item in accuracy.measure() if item.name == "precision"
+    )
+    assert (precision.count, precision.total) == (4, 4)
+
+
 def test_given_small_set_when_run_then_report_has_counts_and_wrong_cases(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
