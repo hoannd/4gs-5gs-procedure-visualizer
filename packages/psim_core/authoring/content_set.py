@@ -34,6 +34,7 @@ from psim_core.model.dissection_rules import (
     DISSECTION_RULES_FILE,
     DissectionRules,
 )
+from psim_core.model.frame_lists import FRAME_LISTS_FILE, FrameLists
 from psim_core.model.link_rules import LinkRules
 from psim_core.model.node_type_rules import (
     NODE_TYPE_RULES_FILE,
@@ -74,6 +75,7 @@ _CONTRACTS: Final[tuple[tuple[str, type[BaseModel]], ...]] = (
     ("adapters/interfaces.yaml", InterfaceRules),
     (PROBE_RULES_FILE, ProbeRules),
     (DISSECTION_RULES_FILE, DissectionRules),
+    (FRAME_LISTS_FILE, FrameLists),
     (NODE_TYPE_RULES_FILE, NodeTypeRules),
     ("adapters/correlation/*.yaml", LinkRules),
     ("adapters/*.yaml", ProtocolAdapter),
