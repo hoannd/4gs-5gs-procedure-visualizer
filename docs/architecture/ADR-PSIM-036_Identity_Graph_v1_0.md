@@ -3,12 +3,12 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-036 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-30 |
 | Work package | R1-10a (`PSIM-111`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả sáu điểm ngày 2026-12-30 |
 | Bản vá của SAD | Chưa làm; văn bản ở Mục 6 |
 | Nguồn | SAD-PSIM-001 bản 1.19, mục C.6.1 đến C.6.6 và Z.2.7; IMP-PSIM-001 bản 1.4, Bảng 44; ADR-PSIM-014, điểm U-1 và U-2 |
 
@@ -16,7 +16,7 @@
 
 Stage S5 cho biết message nào thuộc về UE nào. Ở R0, S5 chỉ nhận trace có một thuê bao. R1-10a bỏ giới hạn này: S5 dựng identity graph theo Hình C6-2 của SAD, và một trace có thể có nhiều UE.
 
-Cách làm: tôi viết thuật toán theo mục C.6.3, viết luật liên kết cho 4G, rồi chạy S1 đến S5 trên 18 trace lab bằng Wireshark 4.6.11. SAD không trả lời sáu câu hỏi mà mã phải trả lời. Tài liệu này ghi sáu điểm đó, và chờ Owner duyệt.
+Cách làm: tôi viết thuật toán theo mục C.6.3, viết luật liên kết cho 4G, rồi chạy S1 đến S5 trên 18 trace lab bằng Wireshark 4.6.11. SAD không trả lời sáu câu hỏi mà mã phải trả lời. Tài liệu này ghi sáu điểm đó. Owner đã duyệt cả sáu ngày 2026-12-30.
 
 Hình 1 vẽ việc xử lý một message. Cách đọc: đi từ trên xuống; liên kết mạnh nhất được thử trước, và mã G ở mỗi ô là điểm của Bảng 1.
 
@@ -34,11 +34,11 @@ flowchart TD
 
 Theo Hình 1, message đã vào đúng thuê bao trước khi một liên kết yếu hơn được thử. Vì vậy một số TEID bị dùng lại không kéo message sang UE khác khi message có IMSI.
 
-## 2. Sáu điểm đề xuất
+## 2. Sáu điểm đã duyệt
 
-Bảng 1 nêu sáu điểm. Cách đọc: cột "SAD nói" là điều có ở SAD 1.19; cột "Mã đang làm" là đề xuất; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu sáu điểm. Cách đọc: cột "SAD nói" là điều có ở SAD 1.19; cột "Mã đang làm" là điều đã duyệt; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Sáu điểm chờ duyệt**
+**Bảng 1 - Sáu điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
@@ -102,7 +102,7 @@ Theo Bảng 3, các phương án bị loại không làm mã ngắn hơn nhiều
 
 ## 6. Văn bản cần đổi trong SAD
 
-Bảng 4 nêu các câu cần đổi, để người viết bản vá SAD chép vào sau khi điểm tương ứng được duyệt. Cách đọc: "Thêm" nghĩa là giữ câu cũ và viết câu mới ngay sau nó.
+Bảng 4 nêu các câu cần đổi, để người viết bản vá SAD chép vào. Cách đọc: "Thêm" nghĩa là giữ câu cũ và viết câu mới ngay sau nó.
 
 **Bảng 4 - Câu cần đổi trong SAD**
 
