@@ -6,6 +6,9 @@ from typing import Any
 
 import pytest
 
+from psim_core.correlation.usecases.retrieve_node_timelines_use_case import (
+    RetrieveNodeTimelinesUseCase,
+)
 from psim_core.detection.signature_set import SignatureSet
 from psim_core.model import (
     BindingsDocument,
@@ -38,12 +41,16 @@ from psim_core.test.evidence_stages import (
     build_request,
     store_content,
 )
+from psim_core.test.fake_artifacts_adapter import FakeArtifactsAdapter
 from psim_core.test.fake_catalog_entries_adapter import (
     FakeCatalogEntriesAdapter,
 )
+from psim_core.test.fake_messages_adapter import FakeMessagesAdapter
 from psim_core.test.pipeline_samples import INPUTS, PLAIN_MANIFEST
 from psim_core.test.signalling_samples import (
     build_chain,
+    build_message,
+    build_release,
     build_signature,
     build_step,
 )
@@ -151,6 +158,23 @@ def test_given_finished_stage_when_run_again_then_cached(
     assert not detected.was_cached
     assert stages.correlate.execute(MANIFEST_ID).was_cached
     assert stages.detect.execute(correlated.identifier).was_cached
+
+
+def test_given_correlation_when_nodes_read_then_messages_of_no_ue(
+    stages: EvidenceStages, tmp_path: Path
+) -> None:
+    test = build_message(9, "core.Test", at=60)
+    stages.index = FakeMessagesAdapter(
+        FakeArtifactsAdapter(tmp_path / "with-test")
+    )
+    stages.index.store(PLAIN_MANIFEST, [*build_release(), test])
+    correlated = stages.correlate.execute(MANIFEST_ID)
+
+    nodes = RetrieveNodeTimelinesUseCase(
+        stages.index, stages.timelines, stages.entries
+    ).execute(correlated.identifier)
+
+    assert nodes == {"Gate": ("9.0",), "Office": ("9.0",)}
 
 
 def test_given_instance_when_bound_then_every_step_has_a_state(

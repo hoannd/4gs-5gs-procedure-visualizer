@@ -154,6 +154,31 @@ def test_given_two_traces_when_measured_then_counts_are_added(
     assert "8/10" in capsys.readouterr().out
 
 
+def test_given_named_trace_when_measured_then_no_other_one(
+    results: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    document = json.loads((results / "small-set/result.json").read_text())
+    monkeypatch.setattr(measure_accuracy, "run_psim", lambda *_: "")
+    monkeypatch.setattr(measure_accuracy, "build_environment", lambda _: {})
+    monkeypatch.setattr(measure_accuracy, "run_pipeline", lambda *_: document)
+
+    code = measure_accuracy.run(
+        [
+            f"--golden={GOLDEN}",
+            f"--trace={results / 'small-set'}",
+            f"--data-dir={tmp_path / 'data'}",
+            "--content-rev=c0ffee1",
+        ]
+    )
+
+    assert code == 0
+    assert "4/5" in capsys.readouterr().out
+    assert (tmp_path / "data/results/small-set/result.json").exists()
+
+
 def test_given_message_outside_index_when_measured_then_missed(
     results: Path,
 ) -> None:

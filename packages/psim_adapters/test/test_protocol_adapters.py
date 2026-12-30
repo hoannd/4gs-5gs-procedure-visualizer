@@ -19,6 +19,14 @@ CONTENT = Path(__file__).resolve().parents[3] / "content"
 RULES = read_decoding_rules(CONTENT)
 # The work package R1-08 brings the adapters of these protocols.
 LATER = {"x2ap", "xnap"}
+# ADR-PSIM-047 adds the network of a GUTI and of a 5G-GUTI. Annex Z.1 gets
+# them with the next version of the SAD, and then this set goes away.
+_NEW_FIELDS = {
+    "e212.guami.mcc",
+    "e212.guami.mnc",
+    "e212.gummei.mcc",
+    "e212.gummei.mnc",
+}
 _REGISTER_NAME = re.compile(
     r"`((?:s1ap|x2ap|ngap|xnap|nas-eps|nas-5gs|gtpv2|gtp|pfcp|diameter)"
     r"\.[A-Za-z0-9.]+)`"
@@ -67,7 +75,7 @@ def test_given_fields_of_adapters_when_compared_then_z1_has_them() -> None:
         if name not in catalogue
     }
 
-    assert missing == set()
+    assert missing == _NEW_FIELDS
 
 
 def test_given_content_when_read_then_revision_covers_each_rule_file() -> None:

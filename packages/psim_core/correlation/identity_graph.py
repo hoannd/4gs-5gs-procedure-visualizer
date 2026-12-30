@@ -86,9 +86,12 @@ class IdentityGraph:
         self.merges: list[LinkEvent] = []
         self.conflicts: list[LinkEvent] = []
 
-    def add_unit(self, unit: MessageKey, ts: int) -> None:
-        """Open a context for a unit. A later link can join it to others."""
+    def move_to(self, ts: int) -> None:
+        """Set the time of the message that comes next."""
         self._now = ts
+
+    def add_unit(self, unit: MessageKey) -> None:
+        """Open a context for a unit. A later link can join it to others."""
         self._parents[unit] = unit
         self._places[unit] = len(self._places)
         self._contexts[unit] = _Context()

@@ -22,6 +22,7 @@ from psim_adapters.pipeline_factory import (
     open_detect_use_case,
     open_index_use_case,
     open_ingest_use_case,
+    open_node_timelines_use_case,
     open_publish_use_case,
 )
 from psim_cli.content_options import (
@@ -328,6 +329,13 @@ def run_correlate(
     manifest_id: Annotated[
         str, typer.Argument(help="Answer of `psim decipher`.")
     ],
+    *,
+    nodes: Annotated[
+        bool,
+        typer.Option(
+            "--nodes", help="List the messages of each node, of no UE."
+        ),
+    ] = False,
     content_dir: ContentDirectory = DEFAULT_CONTENT_DIRECTORY,
 ) -> None:
     """Run S5, print the `correlation_rev`, and list the UEs."""
@@ -349,6 +357,11 @@ def run_correlate(
         f"{quality.correlation_conflicts} conflicts",
         err=True,
     )
+    if nodes:
+        with open_node_timelines_use_case(data_dir) as use_case:
+            timelines = use_case.execute(result.identifier)
+        for node, keys in timelines.items():
+            typer.echo(f"{node}: {' '.join(keys)}", err=True)
 
 
 def run_detect(

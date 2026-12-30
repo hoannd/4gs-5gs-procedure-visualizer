@@ -17,8 +17,8 @@
   strength: strong
 
 # The UE comes back from idle. The MME gave the number in NAS, and the eNB
-# sends it in the first message of the new connection. The old GUTI in a NAS
-# request can come from another MME, so no rule reads it.
+# sends it in the first message of the new connection. The number in a NAS
+# request can come from another MME, so only the rule for the GUTI reads it.
 - rule: s-tmsi-from-nas-to-s1ap
   kind: shared_value
   left:
@@ -33,6 +33,16 @@
   left: {adapter: s1ap, id: m_tmsi}
   right: {adapter: s1ap, id: m_tmsi}
   match: [value, scope]
+  strength: strong
+
+# The UE goes to another MME, and shows the GUTI of the old one. The new MME
+# sends the same NAS request to the old MME on S10. So this value joins the
+# connection at the new MME, S10, and the connection at the old MME.
+- rule: guti-in-nas
+  kind: shared_value
+  left: {adapter: nas-eps, id: guti}
+  right: {adapter: nas-eps, id: guti}
+  match: [value]
   strength: strong
 
 # The control plane of GTPv2-C: the TEID in the header is one that the
@@ -130,6 +140,14 @@
   kind: replace
   on: [nas-eps.AttachComplete, nas-eps.TrackingAreaUpdateComplete]
   id: m_tmsi
+- rule: full-guti-given
+  kind: assign
+  on: [nas-eps.AttachAccept, nas-eps.TrackingAreaUpdateAccept, nas-eps.GUTIReallocationCommand]
+  id: guti
+- rule: full-guti-replaced
+  kind: replace
+  on: [nas-eps.AttachComplete, nas-eps.TrackingAreaUpdateComplete]
+  id: guti
 
 # Sessions. S11 has one pair of TEIDs for all PDN connections of the UE, so
 # the end of one session does not end them. On S5/S8, each session has a pair.
