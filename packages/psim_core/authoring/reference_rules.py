@@ -78,10 +78,11 @@ def _check_file_names(content: ContentSet) -> Iterator[ContentIssue]:
             yield topology.report(
                 ContentRule.REFERENCE_NAME, ("generation",), message
             )
-    for entry in (
+    entries: list[ContentFile[SpecEntry] | ContentFile[SpecOverride]] = [
         *content.list_files(SpecEntry),
         *content.list_files(SpecOverride),
-    ):
+    ]
+    for entry in entries:
         name = f"{entry.model.spec_key}.yaml"
         if entry.path.name != name:
             message = f"the file must be {name}"
