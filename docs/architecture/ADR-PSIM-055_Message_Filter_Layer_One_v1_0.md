@@ -3,12 +3,12 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-055 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-30 |
 | Work package | R1-13b (`PSIM-124`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả bảy điểm ngày 2026-12-30 |
 | Bản vá của SAD | Chưa làm; văn bản ở Mục 5 |
 | Nguồn | SAD-PSIM-001 bản 1.21, mục C.9.1, C.9.2 và C.9.4; IMP-PSIM-001 bản 1.8, Bảng 45; ADR-PSIM-054 |
 
@@ -37,13 +37,13 @@ flowchart TD
 
 Theo Hình 1, nhãn được viết lại sau cùng. Vì vậy một nhãn có chép byte dưới dạng hex luôn khớp với tab Hex.
 
-## 2. Quyết định đề nghị duyệt
+## 2. Quyết định
 
-Bảng 1 nêu bảy điểm. Cách đọc: cột "SAD nói" là điều có ở SAD 1.21; cột "Đề nghị" là điều mã đang làm; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu bảy điểm. Owner đã duyệt cả bảy. Cách đọc: cột "SAD nói" là điều có ở SAD 1.21; cột "Quyết định" là điều mã đang làm; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Bảy điểm chờ duyệt**
+**Bảng 1 - Bảy điểm đã duyệt**
 
-| Mã | SAD nói | Đề nghị | Đổi về sau |
+| Mã | SAD nói | Quyết định | Đổi về sau |
 |---|---|---|---|
 | L-1 | Bảng C9-4: mọi nơi khác không đổi | **Khác SAD.** Che mọi byte mà không node nào của message mô tả: header Ethernet, IP, SCTP, TCP, và message khác trong cùng frame. Pack `raw` giữ các header, và vẫn che message khác | Dễ, trừ pack đã xuất bản |
 | L-2 | Không nêu | Sửa cả bản chép của giá trị ở khối byte khác. Không tìm được bản chép thì che cả vùng gốc, ví dụ header HTTP/2 đã nén | Dễ |
@@ -53,7 +53,7 @@ Bảng 1 nêu bảy điểm. Cách đọc: cột "SAD nói" là điều có ở 
 | L-6 | Xoá loại D: SMS và dữ liệu người dùng trong container | Thêm loại `content` vào danh mục, với bảy field ở Bảng 2. Xoá ở cả hai chế độ, cùng mọi node con | Dễ |
 | L-7 | Không nêu | Giữ `Origin-Realm` và `Destination-Realm`, vì realm là tên của mạng, như PLMN | Dễ |
 
-Theo Bảng 1, L-1 và L-3 cần đọc kỹ nhất, vì chúng đổi điều người xem thấy.
+Theo Bảng 1, L-1 và L-3 quan trọng nhất, vì chúng đổi điều người xem thấy.
 
 **Vì sao che header (L-1).** Có ba lý do:
 
@@ -98,7 +98,7 @@ Các giới hạn này không chặn R1-13b. R1-13c phải xong trước khi nh�
 
 ## 5. Văn bản cần đổi trong SAD
 
-Bảng 3 nêu các câu cần đổi khi các điểm trên được duyệt. Cách đọc: "Thêm" nghĩa là giữ câu cũ và viết câu mới ngay sau nó.
+Bảng 3 nêu các câu cần đổi theo các điểm trên. Cách đọc: "Thêm" nghĩa là giữ câu cũ và viết câu mới ngay sau nó.
 
 **Bảng 3 - Câu cần đổi trong SAD**
 
