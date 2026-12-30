@@ -8,15 +8,17 @@ import type {
   JobView,
   SavedTopology,
   TopologyDraft,
+  TraceView,
 } from "../schema/api.gen";
 import { ApiProblem } from "./ApiProblem";
-import { useFormats } from "./format";
+import { findName, useFormats } from "./format";
 import { fillIn, useStudioMessages } from "./studio-messages";
 import { buildNodes, buildRows } from "./topology-rows";
 import { TopologyEditor } from "./TopologyEditor";
 
 interface DecodePanelProps {
   api: ApiClient;
+  trace: TraceView;
   draft: TopologyDraft;
   saved: SavedTopology | null;
   /** What the newest manifest used. A new one starts with the same. */
@@ -29,6 +31,7 @@ interface DecodePanelProps {
 /** All that a person decides before the decoding (SAD-PSIM-001, E.5.1). */
 export function DecodePanel({
   api,
+  trace,
   draft,
   saved: firstSaved,
   last,
@@ -37,7 +40,7 @@ export function DecodePanel({
 }: DecodePanelProps) {
   const messages = useStudioMessages();
   const formats = useFormats();
-  const traceId = draft.inputs.trace_id;
+  const traceId = trace.trace_id;
   const [rows, setRows] = useState(() =>
     buildRows(draft, firstSaved?.topology ?? null),
   );
@@ -111,7 +114,7 @@ export function DecodePanel({
             {isSaved
               ? fillIn(
                   messages.saved,
-                  saved.saved_by,
+                  findName(trace, saved.saved_by),
                   formats.time(saved.saved_at),
                 )
               : messages.notSaved}

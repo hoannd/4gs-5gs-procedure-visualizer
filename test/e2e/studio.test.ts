@@ -15,19 +15,16 @@ const PART_BYTES = 4 * 1024 ** 2;
 const PIPELINE_MS = 180_000;
 
 /**
- * Make the lab trace large enough for four parts. The new blocks have a type
- * that each reader of pcapng leaves out, so the packets stay the same.
+ * Make the lab trace large enough for four parts. Wireshark leaves the new
+ * blocks out, so the packets stay the same.
  */
 async function buildLargeTrace(): Promise<Buffer> {
-  const customBlock = 0x00000bad;
-  const head = 12;
+  // The draft of pcapng keeps the types with the first bit for local use.
+  const localBlock = 0x80000abc;
   const size = 2 * 1024 ** 2;
   const block = Buffer.alloc(size);
-  block.writeUInt32LE(customBlock, 0);
+  block.writeUInt32LE(localBlock, 0);
   block.writeUInt32LE(size, 4);
-  // The number that IANA keeps for examples (RFC 5612).
-  block.writeUInt32LE(32473, 8);
-  block.fill("lab", head, size - 4);
   block.writeUInt32LE(size, size - 4);
   return Buffer.concat([
     await readFile(LAB_TRACE),
@@ -87,9 +84,12 @@ async function decode(page: Page): Promise<void> {
   const { job_id: jobId } = (await response.json()) as { job_id: number };
   await expect(page).toHaveURL(new RegExp(`job=${String(jobId)}$`));
   const jobs = page.getByRole("region", { name: "Tiến độ xử lý" });
-  await expect(jobs.locator('li[data-state="succeeded"]')).toHaveCount(5, {
-    timeout: PIPELINE_MS,
-  });
+  // The last stage is over, or one before it failed.
+  const end = jobs
+    .locator('li:last-child[data-state="succeeded"]')
+    .or(jobs.getByRole("alert"));
+  await expect(end).toBeVisible({ timeout: PIPELINE_MS });
+  await expect(jobs.getByRole("alert")).toBeHidden();
 }
 
 test("a break in the upload loses nothing, and a new name of a node gives a new manifest", async ({
@@ -125,7 +125,9 @@ test("a break in the upload loses nothing, and a new name of a node gives a new 
   await page.context().setOffline(false);
 
   const report = page.getByRole("link", { name: "Mở báo cáo của trace" });
-  await expect(report).toBeVisible({ timeout: PIPELINE_MS });
+  const alert = page.getByRole("alert");
+  await expect(report.or(alert)).toBeVisible({ timeout: PIPELINE_MS });
+  await expect(alert).toBeHidden();
   expect(uploads).toBe(1);
   // Each part came to the API one time, also the one before the break.
   expect(sent.filter(({ status }) => status !== null)).toEqual(

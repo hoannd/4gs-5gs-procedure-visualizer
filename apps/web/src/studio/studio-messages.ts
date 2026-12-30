@@ -87,10 +87,9 @@ const VI = {
   forecast: "Dự báo",
   forecastText:
     "{} trên {} message NAS có bảo mật ({}%) sẽ không đọc được nếu không thêm key.",
-  forecastNone: "Không có message NAS nào bị mã hoá.",
+  forecastNone: "Mọi message NAS đều đọc được mà không cần key.",
   forecastTLS:
     "{} trên {} kết nối TLS không mở được, vì chưa có key log hoặc trace thiếu phần đầu của kết nối.",
-  overview: "Tổng quan",
   files: "Số file",
   timeRange: "Khoảng thời gian",
   keptPackets: "Gói còn lại sau khi lọc user plane",
@@ -128,6 +127,7 @@ const VI = {
   cipheredMessages: "Message bị mã hoá",
   tls: "TLS",
   noTls: "Không có kết nối TLS nào.",
+  clearConnections: "{} kết nối khác không mã hoá.",
   client: "Bên mở",
   server: "Bên nhận",
   serverName: "Tên server",
@@ -287,10 +287,9 @@ const EN: StudioMessages = {
   forecast: "Forecast",
   forecastText:
     "{} of {} protected NAS messages ({}%) will not be readable without a key.",
-  forecastNone: "No NAS message is ciphered.",
+  forecastNone: "Every NAS message is readable without a key.",
   forecastTLS:
     "{} of {} TLS connections cannot be opened, because there is no key log or the trace does not have the start of the connection.",
-  overview: "Overview",
   files: "Files",
   timeRange: "Time range",
   keptPackets: "Packets without the user plane",
@@ -328,6 +327,7 @@ const EN: StudioMessages = {
   cipheredMessages: "Ciphered messages",
   tls: "TLS",
   noTls: "There is no TLS connection.",
+  clearConnections: "{} other connections are not ciphered.",
   client: "Client",
   server: "Server",
   serverName: "Server name",

@@ -1,3 +1,4 @@
+import type { TraceView } from "../schema/api.gen";
 import type { Language } from "../ui/messages";
 import { usePreferences } from "../ui/preferences";
 
@@ -24,7 +25,7 @@ function createFormats(locale: string): Formats {
     signDisplay: "exceptZero",
   });
   const time = new Intl.DateTimeFormat(locale, {
-    dateStyle: "short",
+    dateStyle: "medium",
     timeStyle: "medium",
   });
   return {
@@ -58,4 +59,10 @@ export function useFormats(): Formats {
 /** Return the first characters of an ID, which are enough for a person. */
 export function shortenId(id: string): string {
   return id.replace(/^[a-z0-9]+:/, "").slice(0, 12);
+}
+
+/** Return the name of a person of the trace, as the other fields have IDs. */
+export function findName(trace: TraceView, subject: string): string {
+  const person = trace.people.find((item) => item.subject === subject);
+  return person?.name ?? subject;
 }

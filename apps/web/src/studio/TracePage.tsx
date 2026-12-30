@@ -88,6 +88,7 @@ export function TracePage({ api, traceId }: TracePageProps) {
       ) : (
         <DecodePanel
           api={api}
+          trace={trace.data}
           draft={probe.topology_draft}
           saved={saved}
           last={last}
@@ -95,7 +96,11 @@ export function TracePage({ api, traceId }: TracePageProps) {
             setParameters({ job: String(job.job_id) });
           }}
           renderReport={(onDeclare) => (
-            <ProbeSection probe={probe} onDeclare={onDeclare} />
+            <ProbeSection
+              trace={trace.data}
+              probe={probe}
+              onDeclare={onDeclare}
+            />
           )}
         />
       )}
@@ -110,7 +115,7 @@ export function TracePage({ api, traceId }: TracePageProps) {
           }
         />
       )}
-      <ManifestTable api={api} traceId={traceId} />
+      <ManifestTable api={api} trace={trace.data} />
     </div>
   );
 }

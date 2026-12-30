@@ -6,6 +6,7 @@ import type {
   ProbeReport,
   ProbeView,
   TLSConnectionReport,
+  TraceView,
   UnknownPortReport,
 } from "../schema/api.gen";
 import { type Formats, useFormats } from "./format";
@@ -16,20 +17,21 @@ import {
 } from "./studio-messages";
 
 interface ProbeSectionProps {
+  trace: TraceView;
   probe: ProbeView;
   /** Called with a Decode As rule for a port. */
   onDeclare: (rule: string) => void;
 }
 
 /** The Probe report: how well PSIM will read this trace (table E5-2). */
-export function ProbeSection({ probe, onDeclare }: ProbeSectionProps) {
+export function ProbeSection({ trace, probe, onDeclare }: ProbeSectionProps) {
   const messages = useStudioMessages();
   const { ingest, report } = probe;
   return (
     <section aria-labelledby="probe-title">
       <h2 id="probe-title">{messages.probeTitle}</h2>
       <Forecast report={report} />
-      <Overview files={ingest.files} />
+      <Overview trace={trace} files={ingest.files} />
       <FileTable files={ingest.files} />
       <ProtocolTable report={report} />
       <UnknownPorts ports={report.unknown_ports} onDeclare={onDeclare} />
@@ -52,6 +54,11 @@ function isNullCiphering({ ciphering }: NASContextReport): boolean {
   return /\D0$/.test(ciphering);
 }
 
+/** The report also lists each connection in clear text. */
+function isTLS({ state }: TLSConnectionReport): boolean {
+  return state !== "cleartext";
+}
+
 /** The conclusion of the report, so it comes first. */
 function Forecast({ report }: { report: ProbeReport }) {
   const messages = useStudioMessages();
@@ -62,6 +69,7 @@ function Forecast({ report }: { report: ProbeReport }) {
     report.nas.filter(isNullCiphering).map((item) => item.ciphered),
   );
   const lost = total - readable;
+  const protectedCount = report.tls.filter(isTLS).length;
   const closed = report.tls.filter(
     ({ state }) =>
       state === "no_secret" || state === "no_handshake" || state === "failed",
@@ -84,7 +92,7 @@ function Forecast({ report }: { report: ProbeReport }) {
           {fillIn(
             messages.forecastTLS,
             formats.number(closed),
-            formats.number(report.tls.length),
+            formats.number(protectedCount),
           )}
         </p>
       )}
@@ -92,13 +100,22 @@ function Forecast({ report }: { report: ProbeReport }) {
   );
 }
 
-function Overview({ files }: { files: readonly IngestedFile[] }) {
+interface OverviewProps {
+  trace: TraceView;
+  files: readonly IngestedFile[];
+}
+
+function Overview({ trace, files }: OverviewProps) {
   const messages = useStudioMessages();
   const formats = useFormats();
   return (
     <dl className="facts">
       <dt>{messages.files}</dt>
       <dd>{formats.number(files.length)}</dd>
+      <dt>{messages.timeRange}</dt>
+      <dd>
+        {formats.traceTime(trace.first_ts)} – {formats.traceTime(trace.last_ts)}
+      </dd>
       <dt>{messages.keptPackets}</dt>
       <dd>
         {fillIn(
@@ -335,27 +352,37 @@ function TLSTable({
   connections: readonly TLSConnectionReport[];
 }) {
   const messages = useStudioMessages();
+  const formats = useFormats();
+  const shown = connections.filter(isTLS);
+  const clearCount = connections.length - shown.length;
   return (
-    <Table
-      title={messages.tls}
-      heads={[
-        messages.client,
-        messages.server,
-        messages.serverName,
-        messages.version,
-        messages.status,
-      ]}
-      empty={messages.noTls}
-    >
-      {connections.map((item) => (
-        <tr key={item.stream}>
-          <td>{item.client}</td>
-          <td>{item.server}</td>
-          <td>{item.sni}</td>
-          <td>{item.version}</td>
-          <td>{messages[`tls${item.state}`]}</td>
-        </tr>
-      ))}
-    </Table>
+    <>
+      <Table
+        title={messages.tls}
+        heads={[
+          messages.client,
+          messages.server,
+          messages.serverName,
+          messages.version,
+          messages.status,
+        ]}
+        empty={messages.noTls}
+      >
+        {shown.map((item) => (
+          <tr key={item.stream}>
+            <td>{item.client}</td>
+            <td>{item.server}</td>
+            <td>{item.sni}</td>
+            <td>{item.version}</td>
+            <td>{messages[`tls${item.state}`]}</td>
+          </tr>
+        ))}
+      </Table>
+      {clearCount > 0 && (
+        <p className="muted">
+          {fillIn(messages.clearConnections, formats.number(clearCount))}
+        </p>
+      )}
+    </>
   );
 }

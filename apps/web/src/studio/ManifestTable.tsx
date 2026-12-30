@@ -2,22 +2,23 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 
 import type { ApiClient } from "../data/api-client";
 import { listManifests } from "../data/studio-api";
-import type { ManifestLine } from "../schema/api.gen";
+import type { ManifestLine, TraceView } from "../schema/api.gen";
 import { useTranslation } from "../ui/messages";
 import { ApiProblem } from "./ApiProblem";
-import { shortenId, useFormats } from "./format";
+import { findName, shortenId, useFormats } from "./format";
 import { type StudioMessages, useStudioMessages } from "./studio-messages";
 
 interface ManifestTableProps {
   api: ApiClient;
-  traceId: string;
+  trace: TraceView;
 }
 
 /** The manifests of a trace, the newest first, and what each one gave. */
-export function ManifestTable({ api, traceId }: ManifestTableProps) {
+export function ManifestTable({ api, trace }: ManifestTableProps) {
   const messages = useStudioMessages();
   const { messages: common } = useTranslation();
   const formats = useFormats();
+  const traceId = trace.trace_id;
   const { data, error, refetch, hasNextPage, fetchNextPage, isFetching } =
     useInfiniteQuery({
       queryKey: ["manifests", traceId],
@@ -61,7 +62,7 @@ export function ManifestTable({ api, traceId }: ManifestTableProps) {
                     </code>
                   </td>
                   <td>{formats.time(line.created_at)}</td>
-                  <td>{line.created_by}</td>
+                  <td>{findName(trace, line.created_by)}</td>
                   <td>{line.wireshark}</td>
                   <td className="number">{show(line.deciphered)}</td>
                   <td className="number">{show(line.ciphered)}</td>
