@@ -13,7 +13,7 @@ from psim_adapters.test.capture_files import (
     build_ipv6,
     build_ngap_downlink,
     build_ngap_frame,
-    build_pcap,
+    build_pcapng,
     build_security_mode_command,
     build_udp,
 )
@@ -25,6 +25,7 @@ from psim_adapters.test.worker.golden_traces import (
     TRACE_TLS,
     load_checklist,
 )
+from psim_adapters.wireshark.part_decoding import DecodingProcesses
 from psim_adapters.wireshark.programs import run_program
 from psim_adapters.wireshark.tshark_fields import read_field_rows
 from psim_adapters.wireshark.tshark_probe_frames_adapter import (
@@ -40,11 +41,11 @@ from psim_core.test.pipeline_samples import PROBE_INPUTS
 
 pytestmark = pytest.mark.integration
 
-AREA = TemporaryArea(Path(gettempdir(), "psim-test"))
+PROCESSES = DecodingProcesses(2, TemporaryArea(Path(gettempdir(), "psim-test")))
 
 
 def _probe(trace: Path, key_log: bytes | None = None) -> ProbeReport:
-    frames = TsharkProbeFramesAdapter(AREA).decode(
+    frames = TsharkProbeFramesAdapter(PROCESSES).decode(
         trace, RULES, key_log=key_log
     )
     secrets = {} if key_log is None else read_secret_labels(key_log)
@@ -140,10 +141,10 @@ def test_given_tunnel_and_icmp_error_when_decoded_then_right_addresses(
     error = bytes([3, 3, 0, 0, 0, 0, 0, 0]) + inner
     unreachable = build_ipv4("192.0.2.2", "192.0.2.1", error, ICMP)
     ipv6 = build_ipv6("2001:db8::1", "2001:db8::2", build_udp(1, 2, b"data"))
-    path = tmp_path / "packets.pcap"
-    path.write_bytes(build_pcap([tunnel, unreachable, ipv6]))
+    path = tmp_path / "packets.pcapng"
+    path.write_bytes(build_pcapng([tunnel, unreachable, ipv6]))
 
-    frames = list(TsharkProbeFramesAdapter(AREA).decode(path, RULES))
+    frames = list(TsharkProbeFramesAdapter(PROCESSES).decode(path, RULES))
 
     assert [(f.number, str(f.source), str(f.destination)) for f in frames] == [
         (1, "192.0.2.1:40000", "192.0.2.2:9"),
@@ -161,9 +162,9 @@ def test_given_two_ues_in_one_frame_when_probed_then_each_has_its_nas(
         build_ngap_downlink(ue, build_ciphered_nas(sequence))
         for ue, sequence in ((2, 1), (1, 1), (2, 2))
     ]
-    path = tmp_path / "two.pcap"
+    path = tmp_path / "two.pcapng"
     path.write_bytes(
-        build_pcap(
+        build_pcapng(
             [build_ngap_frame(commands), build_ngap_frame(others, tsn=3)]
         )
     )
@@ -184,9 +185,9 @@ def test_given_ciphered_bytes_like_command_when_read_then_no_new_context(
     # Header type 2, and below it bytes that look like a command with NEA0.
     guess = build_security_mode_command(1, algorithms=0x02)
     guess = guess[:1] + b"\x02" + guess[2:]
-    path = tmp_path / "guess.pcap"
+    path = tmp_path / "guess.pcapng"
     path.write_bytes(
-        build_pcap(
+        build_pcapng(
             [
                 build_ngap_frame([build_ngap_downlink(1, command)]),
                 build_ngap_frame(
@@ -202,7 +203,7 @@ def test_given_ciphered_bytes_like_command_when_read_then_no_new_context(
     rules = RULES.build_decipher_rules()
     contexts = NASContexts(rules.nas)
 
-    frames = list(TsharkProbeFramesAdapter(AREA).decode(path, rules))
+    frames = list(TsharkProbeFramesAdapter(PROCESSES).decode(path, rules))
     for frame in frames:
         contexts.add(frame)
 
@@ -223,9 +224,9 @@ def test_given_command_sent_again_when_probed_then_one_context(
         build_security_mode_command(1, algorithms=0x22),
         build_ciphered_nas(3),
     ]
-    path = tmp_path / "again.pcap"
+    path = tmp_path / "again.pcapng"
     path.write_bytes(
-        build_pcap(
+        build_pcapng(
             [
                 build_ngap_frame([build_ngap_downlink(1, nas)], tsn=number)
                 for number, nas in enumerate(messages, start=1)
@@ -244,7 +245,7 @@ def test_given_unknown_field_when_decoded_then_tool_error() -> None:
     rules = RULES.model_copy(update={"tls": tls})
 
     with pytest.raises(ToolError, match="no_such_field"):
-        list(TsharkProbeFramesAdapter(AREA).decode(TRACE_4G, rules))
+        list(TsharkProbeFramesAdapter(PROCESSES).decode(TRACE_4G, rules))
 
 
 def _find_client_hellos() -> dict[int, tuple[int, str]]:

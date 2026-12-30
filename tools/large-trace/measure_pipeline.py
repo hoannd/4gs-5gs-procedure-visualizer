@@ -351,7 +351,7 @@ def measure_timeline(bench: Bench) -> dict[str, Any]:
 
 
 def measure_probe(bench: Bench) -> dict[str, Any]:
-    """Run the whole S2 on a copy of the trace, and keep its report."""
+    """Run the whole S2 with `--processes`, and keep its report."""
     return _open_early_stages(bench).probe(bench.trace)
 
 
@@ -364,7 +364,8 @@ def measure_decipher(bench: Bench) -> dict[str, Any]:
 
 def _open_early_stages(bench: Bench) -> EarlyStages:
     inputs = bench.build_manifest().inputs
-    return EarlyStages(bench.work_dir, bench.content, bench.area, inputs)
+    processes = DecodingProcesses(bench.processes, bench.area)
+    return EarlyStages(bench.work_dir, bench.content, processes, inputs)
 
 
 def measure_detail(bench: Bench) -> dict[str, Any]:
