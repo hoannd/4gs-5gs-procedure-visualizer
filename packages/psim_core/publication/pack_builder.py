@@ -21,14 +21,13 @@ from psim_core.model.artifact_paths import (
     PACK_MESSAGES_DIRECTORY,
 )
 from psim_core.model.catalog import CatalogedPack
-from psim_core.model.errors import ConflictError
+from psim_core.model.errors import ConflictError, InputDataError
 from psim_core.model.evidence_pack import (
     BindingCounts,
     PackBinding,
     PackFile,
 )
 from psim_core.model.identifiers import shorten_trace_id
-from psim_core.model.message_detail import PrivacyMark
 from psim_core.model.vocabulary import BindingState
 
 
@@ -48,7 +47,12 @@ class PackContents:
 def build_pack_files(
     pack: CatalogedPack, contents: PackContents
 ) -> dict[PurePosixPath, bytes]:
-    """Return the files of a pack by their place in its directory."""
+    """Return the files of a pack by their place in its directory.
+
+    Raises:
+        InputDataError: A message did not go through the privacy filter with
+            the profile of the pack.
+    """
     document = BindingsDocument(
         schema_version=1,
         pack_id=pack.pack_id,
@@ -56,11 +60,12 @@ def build_pack_files(
         bindings=tuple(map(_build_pack_binding, contents.bindings)),
     )
     files = {PurePosixPath(BINDINGS_FILE): document.to_json()}
-    mark = PrivacyMark(profile=pack.privacy_profile)
     for key, detail in contents.details.items():
-        files[PurePosixPath(PACK_MESSAGES_DIRECTORY, f"{key}.json")] = (
-            detail.model_copy(update={"privacy": mark}).to_json()
-        )
+        mark = detail.privacy
+        if mark is None or mark.profile is not pack.privacy_profile:
+            raise InputDataError(f"message {key} is not {pack.privacy_profile}")
+        path = PurePosixPath(PACK_MESSAGES_DIRECTORY, f"{key}.json")
+        files[path] = detail.to_json()
     states = Counter(item.state for item in contents.bindings)
     summary = EvidencePack(
         schema_version=1,

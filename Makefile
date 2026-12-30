@@ -44,6 +44,7 @@ lint:
 	$(UV_RUN) ruff check
 	$(UV_RUN) shellcheck --external-sources $(SHELL_SCRIPTS)
 	$(UV_RUN) python tools/naming/check_core_vocabulary.py packages/psim_core
+	$(UV_RUN) python tools/privacy/check_log_calls.py packages apps
 
 .PHONY: types
 types:
@@ -372,8 +373,17 @@ e2e: e2e-setup ## Run the smoke test on the PSIM that `make up` started
 	PSIM_E2E_WORKER="$(if $(PSIM_E2E_URL),,$(DEV_COMPOSE) exec -T worker)" \
 	  $(E2E) run test -- --trace off
 ifndef PSIM_E2E_URL
+	$(MAKE) e2e-log
 	$(MAKE) e2e-other-login
 endif
+
+# The test sent these traces, and asked for a UE by its identifier. The logs
+# must not show that (SAD-PSIM-001, C.9.5).
+.PHONY: e2e-log
+e2e-log: ## Look for identifiers of the lab traces in the logs of `make up`
+	$(DEV_COMPOSE) logs --no-color --no-log-prefix api worker proxy \
+	  | $(UV_RUN) python tools/privacy/scan_log.py \
+	    --expect "the stage is complete" $(LAB_TRACES)
 
 # The proxy of this machine gets the other value of PSIM_VIEWER_LOGIN for the
 # tests of the published files, and then its own value again.

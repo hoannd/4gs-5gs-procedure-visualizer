@@ -77,3 +77,20 @@ def test_given_exception_when_logged_then_its_text_is_not_there(
     fields = json.loads(output)
     assert fields["exception"] == "ValueError"
     assert fields["code"][0].startswith("test_json_logging.py:")
+
+
+def test_given_long_number_in_message_when_logged_then_hidden(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    configure_logging()
+
+    # A library can write its own messages, and no check sees them before.
+    logging.getLogger("library").warning(
+        "no answer to imsi-001010000000001, +84900000001 after 1500 ms, "
+        "id 00101000000000a1"
+    )
+
+    assert json.loads(capsys.readouterr().out)["message"] == (
+        "no answer to imsi-<number>, +<number> after 1500 ms, "
+        "id 00101000000000a1"
+    )
