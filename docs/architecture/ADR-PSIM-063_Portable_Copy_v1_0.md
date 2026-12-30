@@ -41,20 +41,20 @@ Bảng 1 nêu sáu điểm chờ duyệt. Cách đọc: cột "SAD nói" là đi
 
 | Mã | SAD nói | Mã đang làm |
 |---|---|---|
-| U-1 | Một file nén, mở bằng một web server tối giản | File ZIP có thư mục `site/` và chương trình `start.py`. Máy người học cần Python 3.8 trở lên. `start.py` chỉ nghe ở `127.0.0.1` |
-| U-2 | Bản build có chế độ đặt route sau dấu thăng | Gói dùng chế độ đó. Image worker mang sẵn bản build này, nên máy chủ làm được gói mà không cần Internet |
-| U-3 | Lệnh từ chối khi có pack `raw` được chọn | Mặc định lấy mọi pack chưa bị thay. `--pack` chọn từng pack. Lệnh kiểm cả chỉ mục, `pack.json` và mã băm của từng file |
-| U-4 | Tuỳ chọn bỏ thư mục `spec/`; tab Spec chỉ còn tên message, số clause và link | `--without-spec` giữ `spec/`, nhưng xoá mọi IE khỏi từng entry. Còn lại tên message, tài liệu, phiên bản và clause |
-| U-5 | Không nêu | File của pack được chép nguyên, nên tên người chuẩn bị và người duyệt đi theo gói |
-| U-6 | Đóng gói mang đi là một sự kiện của audit | Lệnh chưa kiểm vai và chưa ghi audit. R1-14b làm, cùng với `psim pack withdraw` |
+| PC-1 | Một file nén, mở bằng một web server tối giản | File ZIP có thư mục `site/` và chương trình `start.py`. Máy người học cần Python 3.8 trở lên. `start.py` chỉ nghe ở `127.0.0.1` |
+| PC-2 | Bản build có chế độ đặt route sau dấu thăng | Gói dùng chế độ đó. Image worker mang sẵn bản build này, nên máy chủ làm được gói mà không cần Internet |
+| PC-3 | Lệnh từ chối khi có pack `raw` được chọn | Mặc định lấy mọi pack chưa bị thay. `--pack` chọn từng pack. Lệnh kiểm cả chỉ mục, `pack.json` và mã băm của từng file |
+| PC-4 | Tuỳ chọn bỏ thư mục `spec/`; tab Spec chỉ còn tên message, số clause và link | `--without-spec` giữ `spec/`, nhưng xoá mọi IE khỏi từng entry. Còn lại tên message, tài liệu, phiên bản và clause |
+| PC-5 | Không nêu | File của pack được chép nguyên, nên tên người chuẩn bị và người duyệt đi theo gói |
+| PC-6 | Đóng gói mang đi là một sự kiện của audit | Lệnh chưa kiểm vai và chưa ghi audit. R1-14b làm, cùng với `psim pack withdraw` |
 
-Theo Bảng 1, U-4 và U-5 là hai điểm cần xem kỹ nhất, vì chúng quyết định thứ gì ra khỏi tổ chức. U-1 đặt một yêu cầu lên máy của người học.
+Theo Bảng 1, PC-4 và PC-5 là hai điểm cần xem kỹ nhất, vì chúng quyết định thứ gì ra khỏi tổ chức. PC-1 đặt một yêu cầu lên máy của người học.
 
 Lý do của các điểm khó thấy:
 
-- **U-1.** Trình duyệt không cho một trang mở thẳng từ file nạp mã và dữ liệu. Vì vậy cần một web server. `start.py` chỉ dùng thư viện chuẩn, và tự đặt kiểu của file `.js`, vì Windows có thể khai kiểu khác và trang sẽ trống.
-- **U-3.** Pack đã bị thay không có ích cho người học. Deep link tới nó cũng không dùng chung được giữa máy chủ và gói.
-- **U-4.** Số clause chỉ có trong Spec Entry. Nếu bỏ cả thư mục thì tab Spec không còn gì để hiện. File `config.json` của gói có trường `spec_details` để web biết rằng danh sách IE bị bỏ. Web không đoán điều đó từ danh sách rỗng, vì mười entry của catalog thật sự không có IE.
+- **PC-1.** Trình duyệt không cho một trang mở thẳng từ file nạp mã và dữ liệu. Vì vậy cần một web server. `start.py` chỉ dùng thư viện chuẩn, và tự đặt kiểu của file `.js`, vì Windows có thể khai kiểu khác và trang sẽ trống.
+- **PC-3.** Pack đã bị thay không có ích cho người học. Deep link tới nó cũng không dùng chung được giữa máy chủ và gói.
+- **PC-4.** Số clause chỉ có trong Spec Entry. Nếu bỏ cả thư mục thì tab Spec không còn gì để hiện. File `config.json` của gói có trường `spec_details` để web biết rằng danh sách IE bị bỏ. Web không đoán điều đó từ danh sách rỗng, vì mười entry của catalog thật sự không có IE.
 
 ## 3. Phép thử
 
@@ -96,11 +96,11 @@ Bảng 3 nêu các phương án không chọn. Cách đọc: mỗi dòng là m�
 
 | Mã | Phương án khác | Vì sao không chọn |
 |---|---|---|
-| U-1 | Gộp mọi thứ vào một file HTML mở thẳng | Không cần Python, nhưng cần một cách nạp dữ liệu thứ hai trong web, và file lớn dần theo số pack |
-| U-1 | Kèm một web server đã biên dịch cho từng hệ điều hành | Không cần Python, nhưng gói mang mã chạy cho ba hệ điều hành, và nhiều tổ chức chặn file đó |
-| U-2 | Lấy bản build từ image proxy | Bản đó chỉ chạy ở gốc của một máy chủ |
-| U-4 | Bỏ hẳn thư mục `spec/` | Tab Spec mất cả số clause, trái với phương án C của Bảng D5-8 |
-| U-5 | Xoá tên người khỏi pack | Mã băm của pack sai, nên không còn kiểm được rằng gói giống bản đã duyệt |
+| PC-1 | Gộp mọi thứ vào một file HTML mở thẳng | Không cần Python, nhưng cần một cách nạp dữ liệu thứ hai trong web, và file lớn dần theo số pack |
+| PC-1 | Kèm một web server đã biên dịch cho từng hệ điều hành | Không cần Python, nhưng gói mang mã chạy cho ba hệ điều hành, và nhiều tổ chức chặn file đó |
+| PC-2 | Lấy bản build từ image proxy | Bản đó chỉ chạy ở gốc của một máy chủ |
+| PC-4 | Bỏ hẳn thư mục `spec/` | Tab Spec mất cả số clause, trái với phương án C của Bảng D5-8 |
+| PC-5 | Xoá tên người khỏi pack | Mã băm của pack sai, nên không còn kiểm được rằng gói giống bản đã duyệt |
 
 Theo Bảng 3, phương án một file HTML là hướng đáng xem lại nếu người học thường không có Python.
 
@@ -124,12 +124,12 @@ Bảng 4 nêu các câu cần đổi, để người viết bản vá chép vào
 
 | Điểm | Vị trí | Đổi thành |
 |---|---|---|
-| U-1, U-2 | SAD mục B.7.4, đoạn "Gói mang đi" | Thêm: "Lệnh là `psim pack export`. File ZIP có `site/`, dùng bản build đặt route sau dấu thăng, và `start.py`, chương trình mở gói bằng Python 3.8 trở lên ở `127.0.0.1`." |
-| U-3 | SAD mục B.7.4, đoạn "Gói mang đi" | Thêm: "Pack đã bị thay không vào gói. Mã băm của mọi file được kiểm trước khi file ZIP xuất hiện." |
-| U-4 | SAD mục D.5.8, đoạn "Theo Bảng D5-8" | Đổi "một tuỳ chọn bỏ thư mục `spec/`" thành "một tuỳ chọn bỏ mọi IE khỏi các Spec Entry" |
-| U-4 | SAD mục E.4.5 | Thêm: "Khi `config.json` có `spec_details` là `reference`, tab chỉ hiện tên message, nguồn, clause và link tới tài liệu ở 3GPP." |
-| U-5 | SAD Bảng C9-5, dòng "Gói mang đi" | Thêm: "Tên người chuẩn bị và người duyệt đi theo pack." |
-| U-2 | SAD mục G.2.2, image worker | Thêm: "Image có bản build web cho gói mang đi, ở `/opt/psim/portable`." |
-| U-4 | IMP mục 7.1, đoạn "Theo Bảng 19" | Đổi "tuỳ chọn bỏ thư mục `spec/`" thành "tuỳ chọn bỏ mọi IE khỏi các Spec Entry" |
+| PC-1, PC-2 | SAD mục B.7.4, đoạn "Gói mang đi" | Thêm: "Lệnh là `psim pack export`. File ZIP có `site/`, dùng bản build đặt route sau dấu thăng, và `start.py`, chương trình mở gói bằng Python 3.8 trở lên ở `127.0.0.1`." |
+| PC-3 | SAD mục B.7.4, đoạn "Gói mang đi" | Thêm: "Pack đã bị thay không vào gói. Mã băm của mọi file được kiểm trước khi file ZIP xuất hiện." |
+| PC-4 | SAD mục D.5.8, đoạn "Theo Bảng D5-8" | Đổi "một tuỳ chọn bỏ thư mục `spec/`" thành "một tuỳ chọn bỏ mọi IE khỏi các Spec Entry" |
+| PC-4 | SAD mục E.4.5 | Thêm: "Khi `config.json` có `spec_details` là `reference`, tab chỉ hiện tên message, nguồn, clause và link tới tài liệu ở 3GPP." |
+| PC-5 | SAD Bảng C9-5, dòng "Gói mang đi" | Thêm: "Tên người chuẩn bị và người duyệt đi theo pack." |
+| PC-2 | SAD mục G.2.2, image worker | Thêm: "Image có bản build web cho gói mang đi, ở `/opt/psim/portable`." |
+| PC-4 | IMP mục 7.1, đoạn "Theo Bảng 19" | Đổi "tuỳ chọn bỏ thư mục `spec/`" thành "tuỳ chọn bỏ mọi IE khỏi các Spec Entry" |
 
-Theo Bảng 4, hai câu cũ bị đổi, đều vì U-4; các dòng khác chỉ thêm. Lược đồ ở Phụ lục Z.2 không đổi.
+Theo Bảng 4, hai câu cũ bị đổi, đều vì PC-4; các dòng khác chỉ thêm. Lược đồ ở Phụ lục Z.2 không đổi.
