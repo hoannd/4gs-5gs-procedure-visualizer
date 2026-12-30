@@ -111,13 +111,14 @@
   project: PSIM
   title: Đọc TLS của SBI bằng key log
   document_class: Design
-  id_state: Reserved
-  document_status: Draft
-  current_version: "0.1"
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
   owner: Platform Architect
-  location: docs/architecture/ADR-PSIM-035_TLS_Key_Log_v0_1.md
+  location: docs/architecture/ADR-PSIM-035_TLS_Key_Log_v1_0.md
   legacy: false
   reserved_on: 2026-12-30
+  issued_on: 2026-12-30
 - id: TST-PSIM-001
   type: TST
   project: PSIM
