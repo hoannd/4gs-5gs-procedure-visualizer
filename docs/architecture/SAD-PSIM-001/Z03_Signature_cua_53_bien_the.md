@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Signature của 53 biến thể |
-| Version | 1.20 |
+| Version | 1.21 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -51,6 +51,7 @@
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Bảng Z3-3: thêm `nas-eps.EMMInformation` | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
+| 1.21 | 2026-12-30 | Author Agent (Claude) | Bảy tên mới ở Bảng Z3-3; signature ghép và ba họ của nội dung đợt đầu | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 
 ---
 ## Z.3 Danh mục signature của 53 biến thể
@@ -61,7 +62,7 @@ Từ bản 0.2, mọi signature theo một cú pháp duy nhất, có lược đ�
 
 Phụ lục có bốn mục. Hai mục đầu liệt kê các họ của 4G và của 5GS, kèm sổ tên chuẩn của message. Mục thứ ba là bảng discriminator. Mục cuối là failure signature, theo quyết định X-9.
 
-Cần nói rõ hai mức tin cậy. Mức thứ nhất là tên message. Hai bảng tên chuẩn, Bảng Z3-3 và Bảng Z3-5, được sinh bằng script và đối chiếu với `tshark -G values` của bản 4.2.2: mỗi tên chuẩn ứng với một mã có thật. Các tên thêm ở bản 1.11 và bản 1.20 được đối chiếu với bản pin 4.6.11. Script cũng quét mọi khối YAML của bộ tài liệu này và xác nhận rằng mọi tên message của S1AP, X2AP, NGAP, XnAP, NAS, GTPv2-C, PFCP và Diameter dùng trong đó đều có trong sổ. Đây là phần **Đã kiểm**. Mức thứ hai là cấu trúc của signature: message nào bắt buộc, khoảng thời gian bao lâu, trọng số bao nhiêu. Phần này là thiết kế, chưa chạy trên trace, và có nhãn **Đề xuất — chờ duyệt**. Nó sẽ được chỉnh ở R1, theo kết quả đo ở mục G.3.3.
+Cần nói rõ hai mức tin cậy. Mức thứ nhất là tên message. Hai bảng tên chuẩn, Bảng Z3-3 và Bảng Z3-5, được sinh bằng script và đối chiếu với `tshark -G values` của bản 4.2.2: mỗi tên chuẩn ứng với một mã có thật. Các tên thêm ở bản 1.11, bản 1.20 và bản 1.21 được đối chiếu với bản pin 4.6.11. Script cũng quét mọi khối YAML của bộ tài liệu này và xác nhận rằng mọi tên message của S1AP, X2AP, NGAP, XnAP, NAS, GTPv2-C, PFCP và Diameter dùng trong đó đều có trong sổ. Đây là phần **Đã kiểm**. Mức thứ hai là cấu trúc của signature: message nào bắt buộc, khoảng thời gian bao lâu, trọng số bao nhiêu. Phần này là thiết kế, chưa chạy trên trace, và có nhãn **Đề xuất — chờ duyệt**. Nó sẽ được chỉnh ở R1, theo kết quả đo ở mục G.3.3.
 
 Phụ lục dùng khái niệm họ procedure của mục C.7.1. Hình Z3-1 vẽ các họ của 4G và các biến thể mà chúng cho ra. Cách đọc: ô chữ nhật là họ đơn; ô bo góc là signature ghép; mũi tên đi từ họ tới biến thể hoặc tới signature ghép dùng nó.
 
@@ -287,8 +288,15 @@ Bảng Z3-3 là sổ tên chuẩn của các message 4G dùng trong signature v�
 | `gtpv2.ForwardRelocationResponse` | 134 | Forward Relocation Response |
 | `gtpv2.ForwardRelocationCompleteNotification` | 135 | Forward Relocation Complete Notification |
 | `gtpv2.ForwardRelocationCompleteAcknowledge` | 136 | Forward Relocation Complete Acknowledge |
+| `gtpv2.ForwardAccessContextNotification` | 137 | Forward Access Context Notification |
+| `gtpv2.ForwardAccessContextAcknowledge` | 138 | Forward Access Context Acknowledge |
+| `gtpv2.RelocationCancelRequest` | 139 | Relocation Cancel Request |
+| `gtpv2.RelocationCancelResponse` | 140 | Relocation Cancel Response |
 | `gtp.EndMarker` | 254 | End Marker |
 | `gtp.ErrorIndication` | 26 | Error indication |
+| `gtp.EchoRequest` | 1 | Echo request |
+| `gtp.EchoResponse` | 2 | Echo response |
+| `gtp.SupportedExtensionHeadersNotification` | 31 | Supported extension header notification |
 | `diameter.s6a.AuthenticationInformationRequest`, `diameter.s6a.AuthenticationInformationAnswer` | 318; application 16777251 | 3GPP-Authentication-Information; 3GPP S6a/S6d |
 | `diameter.s6a.UpdateLocationRequest`, `diameter.s6a.UpdateLocationAnswer` | 316; application 16777251 | 3GPP-Update-Location; 3GPP S6a/S6d |
 | `diameter.s6a.CancelLocationRequest`, `diameter.s6a.CancelLocationAnswer` | 317; application 16777251 | 3GPP-Cancel-Location; 3GPP S6a/S6d |
@@ -402,7 +410,7 @@ variants:
 
 Ba lựa chọn `start` ứng với ba tình huống. Khi NAS đọc được, instance bắt đầu ở message của UE. Khi NAS bị mã hoá nhưng SBI đọc được, nó bắt đầu ở lời gọi của AMF tới SMF. Khi cả hai không đọc được, nó bắt đầu ở message N2, là message không bao giờ bị mã hoá. Trong trường hợp cuối, instance chỉ có hai message, và điểm tin cậy phản ánh điều đó.
 
-Năm signature ghép của 5GS giống Bảng Z3-2, với tên họ của 5GS: `registration` thay cho `tau`, `an-release` thay cho `s1-release`, `handover-n2` và `handover-xn` thay cho hai họ handover, và `deregistration` thay cho `detach`. Điều kiện về loại cập nhật thành điều kiện về loại đăng ký: periodic cho 5a, mobility cho 8a, 8b và 9a. Khoảng cách tối đa giữ nguyên.
+Năm signature ghép của 5GS giống Bảng Z3-2, với tên họ của 5GS: `registration` thay cho `tau`, `an-release` thay cho `s1-release`, `handover-n2` và `handover-xn` thay cho hai họ handover, và `deregistration` thay cho `detach`. Điều kiện về loại cập nhật thành điều kiện về loại đăng ký: periodic cho 5a, mobility cho 8a, 8b và 9a. Khoảng cách tối đa giữ nguyên, trừ 5a và 9a là 10 giây.
 
 Bảng Z3-5 là sổ tên chuẩn của các message 5GS có mã. Cách đọc: giống Bảng Z3-3.
 
@@ -580,7 +588,7 @@ Bảng Z3-8 nêu discriminator của 4G. Cách đọc: mỗi điều kiện có 
 | service-request | 4b | Có Paging trong 10 giây trước (3); có Downlink Data Notification trong 10 giây trước (3) |
 | tau | 5b | `attrs.update_type` là periodic (2); `attrs.active_flag` là 1 (2); có Initial Context Setup Request (2) |
 
-Theo Bảng Z3-8, điều kiện vắng mặt ở dòng 3b có trọng số 3, khác với quy ước. Lý do: UE Context Release Request đi trên S1-MME, là giao diện mà họ này luôn có; sự vắng mặt của nó vì vậy là chắc. Các biến thể của signature ghép, là 5a, 9a, 8a, 8b và 10c, không có trong bảng: điều kiện của chúng nằm ở chuỗi, theo Bảng Z3-2.
+Theo Bảng Z3-8, điều kiện vắng mặt ở dòng 3b có trọng số 3, khác với quy ước. Lý do: UE Context Release Request đi trên S1-MME, là giao diện mà họ này luôn có; sự vắng mặt của nó vì vậy là chắc. Các biến thể của signature ghép, là 5a, 9a, 8a, 8b và 10c, không có trong bảng: điều kiện của chúng nằm ở chuỗi, theo Bảng Z3-2. Trước R1-11b, họ `service-request` chỉ có 4a.
 
 Hai cặp 2b với 10a, và 2c với 10b, có cùng điều kiện. Chúng luôn hoà điểm; instance được ghi với cả hai biến thể, theo mục C.7.3.
 

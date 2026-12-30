@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Phát hiện procedure và biến thể |
-| Version | 1.20 |
+| Version | 1.21 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -51,6 +51,7 @@
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
+| 1.21 | 2026-12-30 | Author Agent (Claude) | `ue_state_after`, luật mở ứng viên, bốn luật cho signature ghép | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 
 ---
 ## C.7 Phát hiện procedure và biến thể
@@ -118,6 +119,7 @@ Bảng C7-1 nêu các phần của một signature. Cách đọc: cột "Vai tr�
 | `window` | Khoảng thời gian tối đa từ đầu tới cuối | Đóng ứng viên khi quá hạn |
 | `variants` | Danh sách biến thể và các discriminator | Phân loại sau khi đóng |
 | `failures` | Các failure signature áp dụng | Xác định outcome, ở mục C.7.9 |
+| `ue_state_after` | Trạng thái của UE sau khi instance kết thúc với `success` | Cho bộ theo dõi trạng thái ở mục C.7.3; signature ghép không có trường này |
 
 Theo Bảng C7-1, có hai kiểu danh sách. `start` và `end` là danh sách lựa chọn: một mục khớp là đủ, nên chúng luôn viết dưới khoá `any`. `required`, `expected` và `exclude` là danh sách thường: mỗi mục được xét riêng. Bản 0.1 viết `start` theo hai cách; bản 0.2 chỉ giữ cách này, và lược đồ từ chối cách kia.
 
@@ -169,7 +171,7 @@ Theo Hình C7-1, một ứng viên luôn kết thúc, và lý do kết thúc đ�
 Bộ máy xử lý timeline của một UE theo năm quy tắc:
 
 1. **Duyệt theo thời gian.** Message được xét theo thứ tự `ts`, `frame`, `sub`. Bản ghi có `dup_of` bị bỏ qua.
-2. **Mở theo `start`.** Signature được đánh chỉ mục theo loại message của `start`. Một message khớp `start` của một họ mở một ứng viên của họ đó, trừ khi họ đó đang có ứng viên mở mà message này khớp được.
+2. **Mở theo `start`.** Signature được đánh chỉ mục theo loại message của `start`. Một message khớp `start` của một họ mở một ứng viên của họ đó, trừ khi họ đó đang có ứng viên mở mà message này khớp được. Khi họ có `last`, message `start` lặp lại nhập vào ứng viên đang mở.
 3. **Tiêu thụ không độc quyền.** Một message có thể thuộc nhiều ứng viên của các họ khác nhau. Ví dụ, UE Context Release Command thuộc họ `s1-release`, và cũng là bước cuối của họ `detach`. Việc chọn giữa các họ diễn ra khi đóng, ở mục C.7.4.
 4. **Bỏ qua message lạ.** Message không khớp điều kiện nào thì không ảnh hưởng tới ứng viên. Nó không làm hỏng việc so khớp. Deviation engine, ở chương C.11, mới là nơi xét các message nằm ngoài scenario.
 5. **Thứ tự lỏng.** Chỉ các ràng buộc `after` được kiểm. Hai message không có ràng buộc với nhau được phép đến theo thứ tự bất kỳ. Lý do: thứ tự giữa hai giao diện phụ thuộc đồng hồ của hai điểm bắt, theo giả định AS-08.
@@ -177,7 +179,7 @@ Bộ máy xử lý timeline của một UE theo năm quy tắc:
 Hai luật thêm theo ADR-PSIM-014, điểm U-3:
 
 - **`exclude` nhìn lùi.** Message của họ khác có thể tới trước message `start`. Vì vậy `exclude` được xét từ một `window` trước `start` cho tới message cuối của ứng viên.
-- **Không bỏ qua phần lạ.** Khi signature có một phần mà bộ máy chưa hỗ trợ, stage dừng và nêu tên phần đó. Ở R0, bộ máy chưa hỗ trợ `count`, `ue_state`, `without_prior`, `without_next`, `fallback`, `last` và signature ghép từ nhiều họ. R1 thêm chúng.
+- **Không bỏ qua phần lạ.** Khi signature có một phần mà bộ máy chưa hỗ trợ, stage dừng và nêu tên phần đó. Tới R1-11b, bộ máy chưa hỗ trợ `before`.
 
 Hai luật này giữ cho một biến thể không bị chọn sai mà không ai biết.
 
@@ -286,6 +288,13 @@ variants:
 
 Bộ máy chạy hai lượt. Lượt đầu tìm instance của các họ đơn. Lượt thứ hai tìm các chuỗi instance khớp một signature ghép. Một instance con vẫn được giữ nguyên, với trường `parent` trỏ tới instance cha.
 
+Ở lượt thứ hai, bộ máy chỉ xét instance gần nhất của họ đứng trước, không tìm lùi xa hơn. Bốn luật áp cho lượt này, theo ADR-PSIM-045:
+
+- `where` và `ue_state` của một phần xét trên message mở đầu của phần đó.
+- `within` đo từ message cuối của phần trước tới message đầu của phần sau. Mọi phần trừ phần đầu phải có `within`.
+- Một instance có nhiều nhất một cha. Khi hai chuỗi muốn cùng một instance, chuỗi bắt đầu sớm hơn được chọn, rồi tới chuỗi dài hơn.
+- Signature ghép không có `window`, `expected`, `exclude`, và `variants` không có `when`. S6 từ chối các phần này, để không phần nào bị bỏ qua mà không ai biết.
+
 Cách này dẫn tới một câu hỏi: một S1 Release nằm sau một periodic TAU có phải là bằng chứng cho biến thể 3a không? Về mặt giao thức thì có. Hệ thống liệt kê instance đó ở cả hai nơi, và ghi rõ nó là con của một instance 5a. Trace Custodian quyết định dùng nó cho biến thể nào. Một instance có thể được đóng gói thành nhiều Evidence Pack, cho nhiều biến thể.
 
 Hình C7-2 minh hoạ một đoạn timeline và các instance tìm được. Cách đọc: trục ngang là thời gian; mỗi thanh là một instance.
@@ -325,7 +334,7 @@ Không phải instance nào cũng chắc như nhau. Mục này nêu cách tính 
 | Phân loại | Điểm của biến thể được chọn, theo mục C.7.3; giảm khi biến thể đứng thứ hai có điểm gần bằng | 0,3 |
 | Liên kết | Tỉ lệ message của instance có `strength` là `strong` trong UE Timeline | 0,1 |
 
-Theo Bảng C7-5, độ đủ được tính so với cái có thể thấy, không so với cái lý tưởng. Một instance trong trace chỉ có S1-MME vẫn có thể đạt điểm cao, nếu mọi message S1AP và NAS của nó có mặt. Số message mà trace không thể có được ghi riêng, ở trường `coverage` của instance, để Trace Custodian biết instance đó sẽ cho bao nhiêu bước NO_PACKET.
+Theo Bảng C7-5, độ đủ được tính so với cái có thể thấy, không so với cái lý tưởng. Một instance trong trace chỉ có S1-MME vẫn có thể đạt điểm cao, nếu mọi message S1AP và NAS của nó có mặt. Số message mà trace không thể có được ghi riêng, ở trường `coverage` của instance, để Trace Custodian biết instance đó sẽ cho bao nhiêu bước NO_PACKET. Với instance ghép, độ đủ và liên kết là giá trị thấp nhất của các con.
 
 Message bị mã hoá ảnh hưởng tới điểm theo một cách có kiểm soát. Một message `required` là NAS, không đọc được, nhưng có một bản ghi `nas.ciphered` đúng vị trí, được tính nửa điểm cho độ đủ. Điều này phản ánh đúng mức chắc chắn: có một message ở đó, nhưng không biết chắc nó là message nào.
 

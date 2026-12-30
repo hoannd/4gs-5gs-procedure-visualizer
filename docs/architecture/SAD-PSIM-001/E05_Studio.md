@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Studio |
-| Version | 1.20 |
+| Version | 1.21 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -51,6 +51,7 @@
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
+| 1.21 | 2026-12-30 | Author Agent (Claude) | Studio lấy bản nháp Topology Map từ S2 | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 
 ---
 ## E.5 Studio
@@ -135,7 +136,7 @@ File được tải theo từng phần, tiếp tục được sau khi đứt m�
 
 Theo Bảng E5-2, dòng "dự báo" là kết luận của cả trang. Một trace có 40 phần trăm message NAS bị mã hoá và không có key sẽ cho các màn hình đầy bước CIPHERED. Trace Custodian biết điều đó ở đây, không phải sau khi bind.
 
-**Topology.** Studio hiện bản nháp Topology Map do S1 gợi ý, theo Bảng C2-2: một bảng địa chỉ, với tên node và loại node. Trace Custodian sửa tên, sửa loại, gộp nhiều địa chỉ vào một node, và đặt nhóm. Mỗi dòng ghi lý do của gợi ý, ví dụ "nhận kết nối SCTP mang S1AP". Địa chỉ chưa có loại được xếp lên đầu.
+**Topology.** Studio hiện bản nháp Topology Map do S2 gợi ý, theo Bảng C2-2: một bảng địa chỉ, với tên node và loại node. Trace Custodian sửa tên, sửa loại, gộp nhiều địa chỉ vào một node, và đặt nhóm. Mỗi dòng ghi lý do của gợi ý, ví dụ "nhận kết nối SCTP mang S1AP". Địa chỉ chưa có loại được xếp lên đầu.
 
 **Khai Decode Manifest.** Từ góc nhìn của người dùng, Decode Manifest là tổng của những gì họ vừa khai: cổng, thuật toán, key được gán, và Topology Map. Màn hình cuối của bước này tóm tắt chúng, cùng phiên bản Wireshark và profile, là hai thứ người dùng không sửa được. Nút "giải mã" tạo một job chạy S3 đến S6.
 

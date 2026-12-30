@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Message Spec Catalog |
-| Version | 1.20 |
+| Version | 1.21 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -51,6 +51,7 @@
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
+| 1.21 | 2026-12-30 | Author Agent (Claude) | Bộ sinh Spec Entry từ ASN.1, OpenAPI và bảng của spec; file ghi đè và cờ `reviewed` | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 
 ---
 ## D.5 Message Spec Catalog
@@ -128,18 +129,20 @@ Có ba cách lấy. Bảng D5-2 so sánh. Cách đọc: cột "Vai trò đề xu
 | Lấy từ định nghĩa message của pycrate | Có sẵn ở dạng máy đọc; pycrate đã là third party của dự án | Không có số clause; không phân biệt tuỳ chọn với có điều kiện; release do pycrate quyết định | Đối chiếu |
 | Soạn tay | Kiểm soát hoàn toàn | Chậm; dễ sai; khó cập nhật | Chỉ cho phần ghi đè |
 
-Theo Bảng D5-2, hai nguồn đầu được dùng cùng nhau. Bộ sinh đọc bảng của spec, rồi so danh sách IE với pycrate. Mọi chỗ khác nhau được ghi vào một báo cáo. Chỗ khác nhau có thể là lỗi của bộ đọc bảng, hoặc là khác biệt thật về release; cả hai đều đáng biết.
+Theo Bảng D5-2, hai nguồn đầu được dùng cùng nhau. Bộ sinh đọc bảng của spec, rồi so IEI, format, độ dài cố định và thứ tự các IE bắt buộc với pycrate. Mọi chỗ khác nhau được ghi vào một báo cáo. Chỗ khác nhau có thể là lỗi của bộ đọc bảng, hoặc là khác biệt thật về release; cả hai đều đáng biết.
 
 **Đã kiểm** khả năng của pycrate 0.8.1 với Attach Request. Định nghĩa của nó liệt kê các IE theo thứ tự, mỗi IE có một lớp format và một cờ tuỳ chọn. Sáu IE đầu, trong đó có EPS attach type, EPS mobile identity, UE network capability và ESM message container, là bắt buộc. Các IE sau, bắt đầu từ Old P-TMSI signature, là tuỳ chọn. Tên lớp format, ví dụ `Type1V`, `Type4LV`, `Type6LVE`, `Type3TV` và `Type4TLV`, ứng với cột format của spec.
 
 **Độ sâu.** Bảng của message chỉ cho mức IE. Cấu trúc bên trong của một IE, ví dụ các trường của EPS mobile identity, được spec vẽ bằng hình bố trí bit; hình không đọc được bằng máy. Vì vậy catalog có hai mức cho NAS:
 
-- Mức IE được sinh tự động cho mọi message.
+- Mức IE được sinh tự động cho mọi message. Khi clause của một IE có bảng nội dung riêng, các dòng của bảng đó là con của IE.
 - Mức trường con chỉ có cho các IE xuất hiện trong `key_ies` của một step, và do Content Author soạn trong file ghi đè.
 
 Cách chia này đặt công soạn tay vào đúng chỗ người xem nhìn. Một IE không được step nào nhắc tới vẫn có tên, presence và clause; người xem theo clause để đọc phần còn lại trong spec.
 
 Message session management lồng trong message mobility management có entry riêng, theo đúng cách Message Index tách chúng ở Bảng C4-4.
+
+Detach request và Detach accept của EPS có một bảng cho mỗi bên bắt đầu detach. Mỗi bảng là một entry, với đuôi `.UEOriginating` hoặc `.UETerminated` sau tên message.
 
 ### D.5.3 Nguồn cho giao thức ASN.1: S1AP, NGAP, X2AP, XnAP, RRC
 
@@ -161,11 +164,14 @@ Các giao thức S1AP, NGAP, X2AP và XnAP có cùng kiểu định nghĩa. Mỗ
 
 Theo Bảng D5-3, bốn cột này ứng trực tiếp với các trường `attrs.ie_id`, `attrs.criticality`, `presence` và `type` của Spec Entry. Ví dụ ở Phụ lục Z.2.6 dùng ba dòng đầu. Bộ sinh cho các giao thức ASN.1 vì vậy là bộ sinh đơn giản nhất trong bốn bộ.
 
-Ba điểm cần quyết định khi sinh:
+Sáu điểm cần quyết định khi sinh:
 
 - **Phiên bản của module.** pycrate mang theo module của một phiên bản spec do nó chọn. Catalog cần module của release làm chuẩn. Bộ sinh vì vậy lấy module từ file spec của đúng phiên bản, và dùng trình biên dịch ASN.1 của pycrate để biên dịch. Module có sẵn trong pycrate chỉ dùng để thử bộ sinh.
-- **Độ sâu.** Một kiểu ASN.1 có thể lồng nhiều tầng. Bộ sinh mở kiểu của mỗi IE tới ba tầng, và dừng ở kiểu nguyên thuỷ. Kiểu lặp lại nhiều nơi, ví dụ Cause, được ghi một lần và được tham chiếu.
-- **Transparent container.** Một số IE chứa message của giao thức khác, ví dụ RRC container trong message handover. Entry của message ngoài chỉ ghi tên của container và trỏ tới entry của giao thức trong.
+- **Độ sâu.** Một kiểu ASN.1 có thể lồng nhiều tầng. Bộ sinh mở kiểu của mỗi IE tới ba tầng, và dừng ở kiểu nguyên thuỷ. Kiểu lặp lại được mở ở mỗi nơi dùng nó.
+- **Transparent container.** Một số IE chứa message của giao thức khác, ví dụ RRC container trong message handover. Entry của message ngoài chỉ ghi tên của container và trỏ tới entry của giao thức trong. `containers` trong file danh sách message ghi kiểu nào chứa message của giao thức nào; `attrs.contains` của IE mang tên giao thức đó.
+- **Phần mở rộng.** IE trong phần mở rộng là con của `iE-Extensions`. Phần mở rộng rỗng và chỗ dự phòng được bỏ. Khi module ghi nội dung của một OCTET STRING, `attrs.contains` mang tên kiểu của nội dung.
+- **CHOICE.** Mỗi nhánh có presence `C`, và `condition` nêu tên của CHOICE.
+- **Clause.** Module không có số clause. Bộ sinh lấy clause, tên dễ đọc và chiều gửi từ heading của file Word cùng phiên bản. Khi không có đúng một heading khớp, trường đó để trống.
 
 **RRC.** Message RRC đi trên giao diện vô tuyến, và các bước RRC của scenario có `observable: false`, theo Bảng D1-5. Chính vì chúng luôn ở trạng thái NO_PACKET, tab Spec là nội dung duy nhất của popup cho các bước đó. Catalog vì vậy có entry cho các message RRC mà scenario nhắc tới, sinh từ module ASN.1 của TS 36.331 và TS 38.331. Message RRC có cấu trúc khác: chúng không phải danh sách IE có mã, mà là một cây kiểu lồng nhau. Bộ sinh ghi chúng thành cây `children`, với `presence` lấy từ từ khoá tuỳ chọn của ASN.1.
 
@@ -179,17 +185,21 @@ Message của SBI là JSON trên HTTP/2. 3GPP mô tả chúng bằng OpenAPI. M�
 
 1. **Liệt kê operation.** Mỗi cặp path và method là một operation. Danh sách này cũng là đầu vào của bảng đặt tên service operation ở mục C.5.4; hai thứ dùng chung một lần đọc file.
 2. **Giải tham chiếu.** Lược đồ của body thường trỏ sang file khác, nhất là file kiểu dữ liệu chung. Bộ sinh theo mọi tham chiếu cho tới khi gặp kiểu nguyên thuỷ.
-3. **Dựng cây thuộc tính.** Mỗi thuộc tính của lược đồ thành một IE của entry: tên, kiểu JSON, và presence lấy từ danh sách `required`. Các từ khoá kết hợp lược đồ được trải ra thành các nhánh.
-4. **Xử lý multipart.** Operation mang cả JSON và phần nhị phân được ghi với một IE cho mỗi phần; phần nhị phân trỏ tới entry của NAS hoặc NGAP tương ứng.
+3. **Dựng cây thuộc tính.** Mỗi thuộc tính của lược đồ thành một IE của entry: tên, kiểu JSON, và presence lấy từ danh sách `required`. Các từ khoá kết hợp lược đồ được trải ra thành các nhánh. Có trong `required` là `M`, còn lại là `O`. Thuộc tính chỉ bắt buộc ở một dạng của object là `C`. OpenAPI không phân biệt được tuỳ chọn với có điều kiện.
+4. **Xử lý multipart.** Thuộc tính của phần JSON nằm ở mức đầu của entry; mỗi phần nhị phân là một IE. Tham số của path và query, và header của response, là IE có `attrs.in`. Phần nhị phân trỏ tới entry của NAS hoặc NGAP tương ứng.
 
-Mỗi operation cho ít nhất hai entry: một cho request, một cho response thành công. Response lỗi dùng chung một entry, vì 3GPP dùng một kiểu chung để báo lỗi. Khoá của entry theo cách đặt tên ở mục C.5.3, ví dụ `sbi.Nsmf_PDUSession_CreateSMContext` và `sbi.Nsmf_PDUSession_CreateSMContext.response`.
+Notification lấy từ `callbacks` của operation đã nhận địa chỉ. Tên của nó do Content Author gán, ở `content/spec-catalog/generators/openapi.yaml`.
+
+Mỗi operation cho ít nhất hai entry: một cho request, một cho response thành công. Response lỗi dùng chung một entry, vì 3GPP dùng một kiểu chung để báo lỗi. Khoá của nó là `sbi.ProblemDetails`. Khoá của các entry khác theo cách đặt tên ở mục C.5.3, ví dụ `sbi.Nsmf_PDUSession_CreateSMContext` và `sbi.Nsmf_PDUSession_CreateSMContext.response`.
+
+Khi một tên có nhiều path, entry có một nhánh cho mỗi path. Một nhánh là một IE có presence `C` và `attrs.branch`; nó không phải một tầng của JSON. Các nhánh của `oneOf` và `anyOf` cũng vậy.
 
 Hai giới hạn:
 
 - **Tên service operation không có trong OpenAPI.** File chỉ có path, method và một mã operation nội bộ. Tên theo cách gọi của spec stage 2 do Content Author gán, như mục C.5.4 đã nêu.
 - **Lời mô tả không được chép.** File OpenAPI có trường mô tả cho nhiều thuộc tính. Bộ sinh không đưa các trường đó vào entry, theo mục D.5.8. Entry chỉ có tên, kiểu và presence.
 
-Cây thuộc tính của một message SBI có thể rất sâu. Bộ sinh mở tới ba tầng, như với ASN.1; các tầng sâu hơn được ghi dưới dạng tham chiếu tới tên kiểu, và tab Spec mở chúng khi người xem bấm.
+Cây thuộc tính của một message SBI có thể rất sâu. Bộ sinh mở tới ba tầng, như với ASN.1; các tầng sâu hơn được ghi dưới dạng tham chiếu tới tên kiểu, và tab Spec mở chúng khi người xem bấm. Hai service của NRF chỉ mở một tầng, vì hồ sơ của network function rất lớn.
 
 ### D.5.5 Nguồn cho GTPv2-C, PFCP và Diameter
 
@@ -202,22 +212,30 @@ Bảng D5-4 nêu nguồn và các cột có trong nguồn. Cách đọc: cột "
 | Giao thức | Nguồn | Dữ liệu có trong nguồn | Ánh xạ presence |
 |---|---|---|---|
 | GTPv2-C | Bảng IE của từng message trong TS 29.274 | Tên IE, presence, điều kiện, loại IE, instance | M thành M; C và CO thành C; O thành O |
-| PFCP | Bảng IE của từng message trong TS 29.244 | Tên IE, presence, điều kiện, giao diện áp dụng, loại IE | Như trên |
+| PFCP | Bảng IE của từng message trong TS 29.244 | Tên IE, presence, điều kiện, giao diện áp dụng (chưa lưu), loại IE | Như trên |
 | Diameter | Định nghĩa command trong TS 29.272, TS 29.212 và TS 29.214 | Danh sách AVP theo cú pháp của Diameter: cố định, bắt buộc, tuỳ chọn, lặp | Cố định và bắt buộc thành M; tuỳ chọn thành O |
 
 Theo Bảng D5-4, GTPv2-C và PFCP có một cột mà NAS không có: instance, hoặc giao diện áp dụng. Cùng một loại IE xuất hiện nhiều lần trong một message với ý nghĩa khác nhau. Ví dụ, một Create Session Request mang nhiều F-TEID; instance phân biệt chúng. Spec Entry giữ instance trong `attrs`, và mục D.5.7 dùng nó để ghép.
+
+Một IE có nhiều dòng với presence khác nhau được ghi là `C`. `condition` là số của bảng có điều kiện.
+
+Tên của một loại IE có thể khác nhau giữa bảng message và bảng mã. File danh sách message ghi từng cặp tên, và bộ sinh dừng khi gặp một tên chưa biết.
 
 IE có cấu trúc nhóm, ví dụ Bearer Context của GTPv2-C hoặc Create PDR của PFCP, có bảng riêng trong spec. Bộ sinh ghi chúng thành `children`.
 
 Như với NAS, pycrate là nguồn đối chiếu. **Đã kiểm** trong mã pycrate 0.8.1: mỗi message của GTPv2-C có hai bảng, một cho IE bắt buộc và một cho IE tuỳ chọn, với khoá là cặp loại IE và instance; chú thích trong mã ghi số bảng của spec. Message của PFCP có hai tập tương tự. Bộ sinh so danh sách của mình với các bảng này và báo chỗ lệch.
 
-Với Diameter, định nghĩa command là văn bản có cú pháp chặt, nên đọc được bằng một bộ phân tích nhỏ. Định nghĩa của từng AVP, gồm mã và kiểu, đã có trong từ điển Diameter của Wireshark; **Đã kiểm**: bản 4.2.2 cài kèm các file từ điển dạng XML. Bộ sinh dùng từ điển đó cho mã AVP, và dùng spec cho việc AVP nào thuộc command nào.
+Với Diameter, định nghĩa command là văn bản có cú pháp chặt, nên đọc được bằng một bộ phân tích nhỏ. Định nghĩa của từng AVP, gồm mã và kiểu, đã có trong từ điển Diameter của Wireshark; **Đã kiểm**: bản 4.2.2 cài kèm các file từ điển dạng XML. Từ điển đó đặt tên cho các field `diameter.*`; bộ sinh không dùng nó. Bộ sinh dùng spec cho cả mã AVP lẫn việc AVP nào thuộc command nào.
 
 Pack lõi chỉ cần ba application của Diameter: S6a, Gx và, cho biến thể có liên quan, Rx. Các application về charging thuộc Extension Pack, ở chương F.6.
 
+Mã AVP lấy từ bảng AVP của ba tài liệu trên. AVP định nghĩa ở tài liệu khác lấy mã từ từ điển của pycrate. Command của base protocol nằm trong RFC 6733 và chưa có entry.
+
+GTP-U có hai message trong catalog: End Marker và Error Indication. Chúng được viết tay từ TS 29.281.
+
 ### D.5.6 Lược đồ Spec Entry và pipeline sinh
 
-Bốn bộ sinh cho ra cùng một loại đầu ra. Mục này nêu pipeline chung, do lệnh `psim spec build` chạy.
+Bốn bộ sinh cho ra cùng một loại đầu ra. Mục này nêu pipeline chung, do hai lệnh `make spec-generate` và `psim spec build` chạy.
 
 Lược đồ của Spec Entry đã có ở Phụ lục Z.2.6. Điểm chính: mỗi IE có ba trường chung, là `name`, `presence` và `type`, và một nhóm `attrs` cho phần riêng của họ giao thức, theo Bảng Z2-3. Nhờ vậy tab Spec chỉ cần một cách vẽ cho mọi giao thức, với vài cột thay đổi theo họ.
 
@@ -232,20 +250,24 @@ Bảng D5-5 nêu các bước của pipeline. Cách đọc: cột "Đầu ra" l�
 | 3. Đối chiếu | So entry thô với pycrate, nơi có | Báo cáo chỗ lệch |
 | 4. Ghi đè | Áp file ghi đè: tên dễ đọc, trường con, `field_hints`, cờ `reviewed` | Entry hoàn chỉnh |
 | 5. Kiểm | Kiểm theo lược đồ; kiểm rằng mọi `spec` và mọi `ie` mà Scenario Pack tham chiếu đều tồn tại | Danh sách lỗi, hoặc không có |
-| 6. So với bản trước | Liệt kê IE được thêm, bị bỏ, đổi presence | Báo cáo thay đổi, cho người review |
+| 6. So với bản trước | Liệt kê entry và IE được thêm, bị bỏ, đổi presence, kiểu hoặc mã, so với một commit; và mọi ngoại lệ. Lệnh: `make spec-changes` | Báo cáo thay đổi, cho người review |
 | 7. Ghi | Ghi vào `spec/<content_rev>/`, cùng một file chỉ mục | Catalog đã xuất bản |
 
 Theo Bảng D5-5, bước 5 nối catalog với Scenario Pack. Đây là mặt còn lại của quy tắc tham chiếu ở Bảng D1-8: scenario không được trỏ tới IE không có trong catalog, và catalog không được mất một IE mà scenario đang dùng.
 
-Trong R0 chưa có bộ sinh. Người soạn viết từng Spec Entry bằng tay ở `content/spec-catalog/entries/<spec_key>.yaml`, với `source.kind` là `manual`. Lệnh `psim spec build` khi đó chỉ làm bước 5 và bước 7 của Bảng D5-5. Các bước còn lại có từ R1.
+Bước 1 đến bước 3 cần file của 3GPP, nên chúng chạy bằng `make spec-generate` trên máy có kho spec. Kết quả nằm trong Git, ở `content/spec-catalog/generated/`. `psim spec build` làm các bước còn lại, nên CI không cần file của 3GPP.
+
+Entry viết tay ở `content/spec-catalog/entries/` chỉ dùng cho message không có bộ sinh. Khi một message có cả hai, build báo lỗi.
 
 Khoá của message RRC có đầu là `lte-rrc.` cho TS 36.331 và `nr-rrc.` cho TS 38.331. Một đầu chung không dùng được, vì có tên message nằm ở cả hai spec, ví dụ SecurityModeCommand.
 
-Ba quy tắc của pipeline:
+Năm quy tắc của pipeline:
 
-- **File khai nguồn là dữ liệu.** Một file ở `content/spec-catalog/` ghi, cho mỗi tài liệu, số TS, phiên bản chính xác và hash mong đợi. Đổi release là đổi file này và chạy lại.
-- **File ghi đè không sửa cấu trúc.** Nó thêm được tên, trường con và gợi ý. Nó không đổi được presence hay bỏ một IE. Muốn sửa cấu trúc thì phải sửa bộ sinh, hoặc ghi một ngoại lệ có lý do; ngoại lệ hiện trong báo cáo.
-- **Cờ `reviewed` trung thực.** Một entry vừa sinh có `reviewed` là `false`. Nó thành `true` khi một người đã đối chiếu entry với spec và ghi tên trong file ghi đè. Tab Spec hiện một dấu cho entry chưa được đối chiếu, theo Phụ lục Z.2.6.
+- **File khai nguồn là dữ liệu.** Một file ở `content/spec-catalog/` ghi, cho mỗi tài liệu, số TS, phiên bản chính xác và hash mong đợi. Đổi release là đổi file này và chạy lại. Danh sách message của mỗi bộ sinh cũng là dữ liệu, ở `content/spec-catalog/generators/`.
+- **File ghi đè không sửa cấu trúc.** Nó thêm được tên, trường con và gợi ý. Nó không đổi được presence hay bỏ một IE. Muốn sửa cấu trúc thì phải sửa bộ sinh, hoặc ghi một ngoại lệ có lý do; ngoại lệ hiện trong báo cáo. Mỗi file ở `content/spec-catalog/overrides/<spec_key>.yaml` thuộc về một entry. Lược đồ của nó không có presence, kiểu và mã. Ngoại lệ chỉ đổi được presence, kèm lý do và nơi ghi điều kiện.
+- **Cờ `reviewed` trung thực.** Một entry vừa sinh có `reviewed` là `false`. Nó thành `true` khi một người đã đối chiếu entry với spec và ghi tên trong file ghi đè. Tab Spec hiện một dấu cho entry chưa được đối chiếu, theo Phụ lục Z.2.6. File ghi đè cũng ghi hash của entry lúc đối chiếu. Khi entry đổi, cờ về `false` và build cảnh báo.
+- **Chỗ lệch phải có lý do.** Mỗi chỗ lệch với pycrate có một dòng ở `content/spec-catalog/differences/`. Lệnh sinh dừng khi một chỗ lệch thiếu lý do, hoặc khi một lý do không còn chỗ lệch.
+- **Không message nào bị quên.** Khi một họ message đã có entry sinh ra, mỗi message của họ đó trong adapter phải có entry; thiếu thì build báo lỗi.
 
 Catalog dùng chung `content_rev` với Scenario Pack. Lý do: hai thứ tham chiếu nhau, và phải được xuất bản cùng nhau để không lệch.
 
@@ -262,12 +284,12 @@ Khó khăn là hai phía dùng hai bộ tên. Spec gọi IE là "MME UE S1AP ID"
 | Họ | Khoá ghép trong cây giải mã | Khoá tương ứng trong Spec Entry |
 |---|---|---|
 | S1AP, NGAP, X2AP, XnAP | Giá trị của field `id` trong node của từng IE, ví dụ `s1ap.id` và `ngap.id` | `attrs.ie_id` |
-| GTPv2-C | `gtpv2.ie_type` và `gtpv2.instance` | `attrs.ie_type` và `attrs.instance` |
+| GTPv2-C | `gtpv2.ie_type` và `gtpv2.instance` | `attrs.ie_type` và `attrs.instance`. Với MM Context, mã 103 đến 108 đều ghép với cùng một IE |
 | PFCP | `pfcp.ie_type` | `attrs.ie_type` |
-| Diameter | `diameter.avp.code` và `diameter.avp.vendorId` | Mã AVP trong `type` |
+| Diameter | `diameter.avp.code` và `diameter.avp.vendorId` | `attrs.avp_code` và `attrs.vendor_id` |
 | NAS, IE tuỳ chọn | Giá trị của field element ID, ví dụ `nas-eps.emm.elem_id` và `nas-5gs.mm.elem_id` | `attrs.iei` |
 | NAS, IE bắt buộc | Thứ tự trong message | Thứ tự trong `ies` |
-| SBI | Đường đi trong cây JSON, từ `json.key` | Đường đi trong cây thuộc tính |
+| SBI | Đường đi trong cây JSON, từ `json.key` | Đường đi trong cây thuộc tính, bỏ qua IE có `attrs.branch` hoặc `attrs.in` |
 | RRC và phần lồng sâu của ASN.1 | Tên field, theo `field_hints` | `field_hints` |
 
 Theo Bảng D5-6, bảy trong tám dòng ghép theo cấu trúc, không theo tên. Chỉ dòng cuối dựa vào `field_hints`. Với các giao thức ASN.1, gợi ý đó sinh được theo quy tắc: Wireshark đặt tên field từ tên kiểu ASN.1, đổi dấu gạch nối thành gạch dưới. Ví dụ đã kiểm: kiểu MME-UE-S1AP-ID thành field `s1ap.MME_UE_S1AP_ID`.

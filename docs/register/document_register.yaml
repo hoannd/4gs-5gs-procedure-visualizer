@@ -7,7 +7,7 @@
   document_class: Design
   id_state: Issued
   document_status: Approved
-  current_version: "1.20"
+  current_version: "1.21"
   owner: Platform Architect
   location: docs/architecture/SAD-PSIM-001/
   parts: 50
@@ -21,7 +21,7 @@
   document_class: Plan
   id_state: Issued
   document_status: Approved
-  current_version: "1.5"
+  current_version: "1.6"
   owner: Platform Architect
   location: docs/design/IMP-PSIM-001/
   parts: 13
@@ -252,10 +252,10 @@
   title: Báo cáo số đo và nghiệm thu R0
   document_class: Test
   id_state: Issued
-  document_status: Approved
-  current_version: "1.0"
+  document_status: Draft
+  current_version: "1.1"
   owner: Platform Architect
-  location: docs/test/TST-PSIM-004_R0_Measurement_And_Acceptance_Report_v1_0.md
+  location: docs/test/TST-PSIM-004_R0_Measurement_And_Acceptance_Report_v1_1.md
   legacy: false
   reserved_on: 2026-12-29
   issued_on: 2026-12-29
@@ -563,10 +563,10 @@
   title: Tương quan UE khi di động, và đo tương quan
   document_class: Design
   id_state: Issued
-  document_status: Proposed
-  current_version: "0.1"
+  document_status: Approved
+  current_version: "1.0"
   owner: Platform Architect
-  location: docs/architecture/ADR-PSIM-047_Mobility_Correlation_v0_1.md
+  location: docs/architecture/ADR-PSIM-047_Mobility_Correlation_v1_0.md
   legacy: false
   reserved_on: 2026-12-30
   issued_on: 2026-12-30

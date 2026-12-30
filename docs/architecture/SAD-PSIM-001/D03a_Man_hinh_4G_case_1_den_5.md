@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Màn hình 4G, case 1 đến 5 |
-| Version | 1.20 |
+| Version | 1.21 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -51,6 +51,7 @@
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
+| 1.21 | 2026-12-30 | Author Agent (Claude) | Bảng của 4g/1a và 4g/4a theo nội dung đã duyệt | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 
 ---
 ## D.3 Đặc tả màn hình 4G EPS: 24 biến thể
@@ -149,7 +150,7 @@ Theo Hình D3-1, mỗi case có đúng một câu hỏi phân biệt. Các mục
 
 Case 1 là lần bật máy đầu tiên: UE từ trạng thái off thành connected, và có một phiên PDN mặc định. Đây là procedure dài nhất của 4G, vì nó chạm tới mọi node. Ba biến thể khác nhau ở cách mạng nhận ra UE.
 
-**Biến thể 1a.** UE gửi IMSI. Mạng chạy đủ xác thực, cập nhật vị trí và tạo phiên. Phạm vi P1. Trạng thái đi từ `off` sang `connected`. Có ba màn hình: `security`, `session` và `completion`. Lifeline: `ue`, `enb`, `mme`, `hss`, `sgw`, `pgw`, `pcrf`.
+**Biến thể 1a.** UE gửi IMSI. Mạng chạy đủ xác thực, cập nhật vị trí và tạo phiên. Phạm vi P1. Trạng thái đi từ `off` sang `connected`. Có ba màn hình: `security`, `session` và `completion`. Lifeline: `ue`, `enb`, `mme`, `sgw`, `pgw`, `hss`, `pcrf`.
 
 Bảng D3-3 liệt kê các bước của màn hình `security`. Cách đọc: theo Bảng D3-2.
 
@@ -314,7 +315,8 @@ Case 4 là việc quay lại hoạt động: UE từ `idle` sang `connected`, v�
 | s2 | M | ue → enb | Uu | RRC Connection Setup | kq |
 | s3 | M | ue → mme | NAS | Service Request | Header loại 12; theo Bảng C3-3 |
 | s4 | M | enb → mme | S1-MME | Initial UE Message | Mang s3 và S-TMSI |
-| s5 | M | mme → ue | NAS | Authentication Request và Response | tc |
+| s5 | M | mme → ue | NAS | Authentication Request | tc |
+| s5a | M | ue → mme | NAS | Authentication Response | tc |
 | s6 | M | mme → enb | S1-MME | Initial Context Setup Request | Mang TEID uplink của S-GW |
 | s7 | M | enb → ue | Uu | AS Security Mode Command và RRC Connection Reconfiguration | kq |
 | s8 | M | enb → mme | S1-MME | Initial Context Setup Response | Mang TEID downlink của eNB |
@@ -323,7 +325,7 @@ Case 4 là việc quay lại hoạt động: UE từ `idle` sang `connected`, v�
 | s11 | U | enb, sgw | — | S1 bearer được thiết lập lại | |
 | s12 | S | ue | — | ECM-CONNECTED, RRC-CONNECTED | |
 
-Theo Bảng D3-11, Service Request không có message trả lời ở tầng NAS. Việc S1 bearer được dựng, ở bước s6 đến s8, chính là câu trả lời. Đây là điểm mà người mới học hay hỏi, và là một chỗ tốt cho lời giải thích của Content Author. Bước s5 gom hai message tuỳ chọn; khi soạn YAML, nó được tách thành hai step.
+Theo Bảng D3-11, Service Request không có message trả lời ở tầng NAS. Việc S1 bearer được dựng, ở bước s6 đến s8, chính là câu trả lời. Đây là điểm mà người mới học hay hỏi, và là một chỗ tốt cho lời giải thích của Content Author. Hai bước s5 và s5a là một cặp tuỳ chọn: MME có thể bỏ qua xác thực.
 
 **Biến thể 4b.** Mạng có dữ liệu downlink cho UE đang idle. Phạm vi P2. Luồng là 4a, với một phần đứng trước. Bảng D3-12 nêu phần thêm.
 

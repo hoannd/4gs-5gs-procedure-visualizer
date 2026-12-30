@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Technology stack và third party |
-| Version | 1.20 |
+| Version | 1.21 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -51,6 +51,7 @@
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Bản pin của R1 giữ 4.6.11 | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Bảng B6-2: phiên bản của Keycloak; Bảng B6-4: Syft | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
+| 1.21 | 2026-12-30 | Author Agent (Claude) | `oauth4webapi`, PyJWT; phạm vi dùng của pycrate | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 
 ---
 ## B.6 Technology stack và third party
@@ -136,6 +137,7 @@ Bảng B6-2 nêu dòng phiên bản của từng thành phần. Cách đọc: c�
 | Frontend | TypeScript, React, Vite và các thư viện ở Hình B6-1 | Bản stable khi khởi tạo; riêng TypeScript là 6.0.x | Khoá bằng lockfile. **Đã kiểm** ngày 2026-12-28: `typescript-eslint` 8.77.0 chỉ nhận TypeScript dưới 6.1.0, nên bản 7.1.2 chưa dùng được, theo ADR-PSIM-006 |
 | Build frontend | Node.js | 26 LTS | **Đã kiểm** ngày 2026-11-27: v26 là dòng LTS mới nhất |
 | Xác thực | Keycloak | 26.8.4 | Chỉ cần khi tổ chức chưa có IdP. **Đã kiểm** ngày 2026-12-29: chạy được với hệ file chỉ đọc khi image đã được dựng trước bằng `kc.sh build` |
+| Xác thực | `oauth4webapi` | 3.8.9 | Licence MIT; đăng nhập OIDC trong trình duyệt |
 | Đọc YAML của `content/` | `ruamel.yaml`, ở chế độ YAML 1.2 | 0.19.x | **Đã kiểm** với 0.19.1: PyYAML theo YAML 1.1 đổi khoá `on` và `no` không có dấu nháy thành giá trị đúng, sai; `ruamel.yaml` thì không |
 | Đóng gói | Docker Engine, Docker Compose | Bản stable của bản phân phối | — |
 | Kiểm thử | pytest, Vitest, Playwright | Bản stable khi khởi tạo | Khoá bằng lockfile |
@@ -163,6 +165,7 @@ Bảng B6-3 liệt kê các third party nằm trong sản phẩm. Cách đọc: 
 | PostgreSQL | Catalog, queue, audit | PostgreSQL License | Một điểm lỗi; cần sao lưu |
 | DuckDB | Truy vấn Parquet | MIT | Định dạng nội bộ đổi theo bản; chỉ dùng Parquet làm định dạng lưu |
 | FastAPI, Pydantic, SQLAlchemy, Alembic, Typer, Uvicorn | Khung ứng dụng | MIT hoặc BSD | Thấp |
+| PyJWT 2.15.1, với cryptography | Kiểm token OIDC | MIT; cryptography là Apache-2.0 hoặc BSD-3-Clause | Lỗi ở đây là lỗi bảo mật, nên theo dõi bằng `make scan-deps` |
 | React, Vite, React Router, TanStack, Zustand | Khung giao diện | MIT | Thấp |
 | Keycloak | IdP | Apache-2.0 | Thêm một dịch vụ có trạng thái |
 | Caddy | Reverse proxy | Apache-2.0 | Thấp |
@@ -194,7 +197,7 @@ Hình B6-2 vẽ ranh giới giữa các tiến trình. Cách đọc: khung trái
 flowchart LR
   subgraph OWN["Tiến trình của dự án"]
     WK["Pipeline worker"]
-    LG["pycrate và psycopg dùng như thư viện - LGPL"]
+    LG["psycopg dùng như thư viện - LGPL"]
   end
   subgraph G1["Tiến trình Wireshark - GPL"]
     TS["tshark"]
@@ -214,7 +217,7 @@ Theo Hình B6-2, mã của dự án không link với mã GPL. Bốn quy tắc g
 
 - **Wireshark** chỉ được gọi như chương trình ngoài. Dự án không dùng libwireshark, không viết plugin dissector bằng C trong lõi.
 - **`nas-decipher`** là một công cụ riêng, có repo con riêng dưới `tools/nas-decipher`. Vì nó import CryptoMobile, licence của nó là GPL-2.0-only, theo ADR-PSIM-003. Phần đầu của các file CryptoMobile ghi GPL phiên bản 2 và không có câu "or any later version", nên GPL-3.0 không hợp. Bản build không gồm phần `pycomp128`, vì licence của COMP128 phiên bản 2 và 3 không rõ. Trước khi phân phối ra ngoài, Owner quyết định có hỏi tác giả CryptoMobile về ý định của lời ghi đó hay không. Pipeline worker chỉ gọi nó qua dòng lệnh.
-- **pycrate** theo LGPL nên được dùng như thư viện, không sửa mã. Nếu cần sửa, bản sửa được công bố theo LGPL.
+- **pycrate** theo LGPL nên được dùng như thư viện, không sửa mã. Nếu cần sửa, bản sửa được công bố theo LGPL. Chỉ `tools/nas-decipher` và `tools/spec-catalog` dùng pycrate. Các gói của sản phẩm không import nó.
 - **psycopg** theo LGPL, và theo cùng quy tắc với pycrate: dùng như thư viện, không sửa mã.
 
 Một migration của `psim_adapters` chứa bản chép lược đồ SQL của Procrastinate, licence MIT. File đó giữ nguyên lời licence. Khi đổi bản Procrastinate, dự án viết một migration mới từ các file nâng cấp của nó; một phép thử báo lỗi khi bản chép lệch với gói đã cài.

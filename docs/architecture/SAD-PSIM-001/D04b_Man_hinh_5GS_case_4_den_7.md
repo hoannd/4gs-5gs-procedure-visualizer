@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Màn hình 5GS, case 4 đến 7 |
-| Version | 1.20 |
+| Version | 1.21 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -51,6 +51,7 @@
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
+| 1.21 | 2026-12-30 | Author Agent (Claude) | Bảng của 5g/4a theo nội dung đã duyệt | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 
 ---
 ## D.4 Đặc tả màn hình 5GS: 29 biến thể (tiếp theo)
@@ -114,12 +115,13 @@ Case 4 là việc UE quay lại hoạt động. Kết quả của cả bốn bi�
 | s9 | M | gnb → ue | Uu | AS Security Mode Command và RRC Reconfiguration | kq |
 | s10 | M | gnb → amf | N2 | Initial Context Setup Response | Mang TEID downlink của gNB |
 | s11 | M | amf → smf | SBI | Nsmf_PDUSession_UpdateSMContext, request | Chuyển TEID của gNB |
-| s12 | M | smf → upf | N4 | PFCP Session Modification | x2; UPF chuyển từ buffer sang forward |
+| s12 | M | smf → upf | N4 | PFCP Session Modification Request | UPF chuyển từ buffer sang forward |
+| s12a | M | upf → smf | N4 | PFCP Session Modification Response | |
 | s13 | M | smf → amf | SBI | Nsmf_PDUSession_UpdateSMContext, response | |
 | s14 | U | gnb, upf | — | Tunnel N3 được thiết lập lại | |
 | s15 | S | ue | — | CM-CONNECTED, RRC_CONNECTED | |
 
-Theo Bảng D4-10, có hai điểm khác với 4G ở Bảng D3-11. Thứ nhất, Service Request của 5GS có message trả lời ở tầng NAS, là Service Accept. Thứ hai, operation UpdateSMContext được gọi hai lần: lần đầu để lấy thông tin tunnel phía lõi, lần sau để giao thông tin tunnel phía gNB. Hai lần gọi có cùng tên; stage Bind phân biệt chúng theo thứ tự, và hai step có cùng `match` nằm ở hai phía của điểm neo Initial Context Setup.
+Theo Bảng D4-10, có hai điểm khác với 4G ở Bảng D3-11. Thứ nhất, Service Request của 5GS có message trả lời ở tầng NAS, là Service Accept. Thứ hai, operation UpdateSMContext được gọi hai lần: lần đầu để lấy thông tin tunnel phía lõi, lần sau để giao thông tin tunnel phía gNB. Hai lần gọi có cùng tên; stage Bind phân biệt chúng, vì hai step khác nhau ở `where`.
 
 Bước s12 là discriminator ở tầng N4 đã nêu ở Bảng Z1-12: cờ forward của Apply Action được bật.
 

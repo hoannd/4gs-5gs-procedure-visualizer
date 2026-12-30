@@ -3,12 +3,12 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-047 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-30 |
 | Work package | R1-10d (`PSIM-114`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả tám điểm ngày 2026-12-30 |
 | Bản vá của SAD | Chưa làm; văn bản ở Mục 6 |
 | Nguồn | SAD-PSIM-001 bản 1.20, mục C.6.3, C.6.4, C.6.5, G.3.3 và Z.2.7; ADR-PSIM-036, 040, 042 và 044; TS 23.401 bản 19.6.0, clause 5.3.3.1; TS 29.274 bản 19.6.0, clause 7.3.5; TS 23.502 bản 19.10.0, clause 4.2.2.2.2 và 5.2.2.2; file OpenAPI `TS29518_Namf_Communication` |
 
@@ -16,7 +16,7 @@
 
 Stage S5 cho biết message nào thuộc về UE nào. Sau R1-10c, S5 đúng trên mọi trace lab, nhưng còn thiếu bốn phần của mục C.6.3 và C.6.4: UE đổi MME hoặc AMF, message nêu nhiều UE, timeline của node, và luật yếu ở lượt hai. Tài liệu này nêu cách mã làm bốn phần đó, và cách đo S5 khi trace có nhiều UE.
 
-Khi làm, có tám điểm mà SAD để ngỏ. Mỗi điểm là một đề xuất, cho tới khi Owner duyệt.
+Khi làm, có tám điểm mà SAD để ngỏ. Tài liệu này nêu câu trả lời mà mã đang dùng. Owner đã duyệt cả tám điểm ngày 2026-12-30.
 
 Cách kiểm: tôi chạy S1 đến S5 trên 18 trace của lab bằng Wireshark 4.6.11. Tôi làm lại phép thử với một bản sao của trace, có thuê bao khác nhưng dùng lại mọi số. Sau đó tôi đo S5 trên một file ghép 20 MB có 158 UE biết trước. Lab không có hai MME hay hai AMF, nên phần đổi node chỉ được thử bằng message giả.
 
@@ -34,11 +34,11 @@ flowchart LR
 
 Theo Hình 1, GUTI đầy đủ là đường nối duy nhất giữa kết nối S1 mới và S10. IMSI trên S10 chỉ nối phần sau của hình. Vì vậy câu của SAD, "Context Response trên S10 mang IMSI", đúng nhưng chưa đủ.
 
-## 2. Tám điểm cần duyệt
+## 2. Tám điểm đã duyệt
 
-Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" là điều có ở SAD 1.20; cột "Mã đang làm" là đề xuất; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" là điều có ở SAD 1.20; cột "Mã đang làm" là điều đã duyệt; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Tám điểm cần duyệt**
+**Bảng 1 - Tám điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
@@ -122,7 +122,7 @@ Theo Bảng 5, H-4 có thể nới về sau, khi có nhãn để đo số liên 
 
 Phần này nêu điều người dùng của S5 cần biết trước khi tin kết quả.
 
-- `ENGINE_REV` của S5 lên 4, nên mọi trace có `correlation_rev` mới.
+- `ENGINE_REV` của S5 lên 4, nên mọi trace có `correlation_rev` mới. Owner cho cập nhật `expected/` ngày 2026-12-30, cùng pull request với mã.
 - Lab chưa có trace đổi MME, đổi AMF, và handover của 5GS. Khi có trace thật của lab, phải chạy lại phép thử.
 - S4 chưa gắn cờ `multi_ue` và chưa đọc message Reset. Đó là việc của R1-08e. Cho tới lúc đó, H-3 chỉ chạy trong test, và R1-08e phải thêm luật `expire` cho Reset.
 - NAS bị mã hoá thì không thấy GUTI được cấp. Khi đó H-1 và H-2 chỉ còn GUTI mà UE tự gửi.

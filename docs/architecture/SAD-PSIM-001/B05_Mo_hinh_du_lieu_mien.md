@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Mô hình dữ liệu miền |
-| Version | 1.20 |
+| Version | 1.21 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -51,6 +51,7 @@
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Cây thư mục: nội dung của `ingest-report.json` | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
+| 1.21 | 2026-12-30 | Author Agent (Claude) | Báo cáo Probe và bản nháp Topology Map trong kho file; `temporary/`; bảng `trace_person`; phạm vi của `adapter_rev` và mã băm của ví dụ | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 
 ---
 ## B.5 Mô hình dữ liệu miền
@@ -142,14 +143,14 @@ Bảng B5-3 liệt kê các định danh. Cách đọc: cột "Cách sinh" cho b
 | Định danh | Dạng | Cách sinh | Ví dụ |
 |---|---|---|---|
 | `trace_id` | `sha256:` kèm 64 ký tự hex | Hash của dãy gói tin trong trace đã gộp, không phải hash của file | `sha256:3f9a…`; dạng rút gọn là 12 ký tự đầu |
-| `manifest_id` | `mf-` kèm 12 ký tự hex | Hash của khối `inputs` trong Decode Manifest | `mf-a367cd6467a8` |
+| `manifest_id` | `mf-` kèm 12 ký tự hex | Hash của khối `inputs` trong Decode Manifest | `mf-eb691c2e8adc` |
 | Mã phiên bản cấu hình: `adapter_rev`, `topology_rev`, `link_rules_rev`, `signature_rev` | 12 ký tự hex | Hash của các file cấu hình tương ứng | `394fd9ea2f67` |
-| `correlation_rev` | `cr-` kèm 12 ký tự hex | Hash của đầu vào của stage Correlate | `cr-88b53325b9e3` |
-| `detection_rev` | `dt-` kèm 12 ký tự hex | Hash của đầu vào của stage Detect | `dt-836107c15578` |
+| `correlation_rev` | `cr-` kèm 12 ký tự hex | Hash của đầu vào của stage Correlate | `cr-c7527bbeeec0` |
+| `detection_rev` | `dt-` kèm 12 ký tự hex | Hash của đầu vào của stage Detect | `dt-2086d6d72593` |
 | Message key | `<frame>.<sub>` | Số frame trong trace đã gộp, và chỉ số PDU trong frame, bắt đầu từ 0 | `1532.0` |
 | Message key đầy đủ | `<trace12>:<frame>.<sub>` | Ghép với `trace_id` rút gọn | `3f9a0c11d2e7:1532.0` |
-| `ue_id` | `ue-<cr12>-<n>` | 12 ký tự hex của `correlation_rev`, và bộ đếm trong lần tương quan đó | `ue-88b53325b9e3-17` |
-| `instance_id` | `pi-<dt12>-<n>`; instance khai bằng tay là `pi-<dt12>-m<n>` | 12 ký tự hex của `detection_rev`, và bộ đếm trong lần phát hiện đó | `pi-836107c15578-204` |
+| `ue_id` | `ue-<cr12>-<n>` | 12 ký tự hex của `correlation_rev`, và bộ đếm trong lần tương quan đó | `ue-c7527bbeeec0-17` |
+| `instance_id` | `pi-<dt12>-<n>`; instance khai bằng tay là `pi-<dt12>-m<n>` | 12 ký tự hex của `detection_rev`, và bộ đếm trong lần phát hiện đó | `pi-2086d6d72593-204` |
 | `variant_key` | `<thế hệ>/<biến thể>` | Người soạn đặt, theo A.5.1 | `4g/6a` |
 | `step_id` | `<variant_key>/<màn hình>/<bước>` | Người soạn đặt | `4g/6a/completion/s22` |
 | `spec_key` | `<giao thức>.<message>`, cùng dạng với `msg_type`; RRC dùng `lte-rrc.` và `nr-rrc.` | Sinh khi build Spec Catalog | `gtpv2.ModifyBearerRequest` |
@@ -269,8 +270,10 @@ Bố cục thư mục của các kho file như sau. Tên thư mục chứa đị
 ├── keys/<key_id>.enc             # Key Store, mã hoá khi lưu
 ├── evidence/<trace_id>/
 │   ├── ingest-report.json        # kết quả của S1: từng file gốc, số gói giữ lại, số gói bị cắt, độ lệch đồng hồ, nguồn của độ lệch và số gói chung
-│   └── probe/<probe_key>/
-│       └── probe-report.json     # kết quả của S2; probe_key là khoá cache của S2
+│   ├── probe/<probe_key>/
+│   │   └── probe-report.json     # kết quả của S2; probe_key là khoá cache của S2
+│   └── topology/<draft_key>/
+│       └── topology-draft.json   # bản nháp Topology Map; draft_key đổi khi luật gợi ý đổi
 ├── evidence/<trace_id>/<manifest_id>/
 │   ├── manifest.json             # Decode Manifest: chỉ có đầu vào
 │   ├── topology.json             # Topology Map đã dùng; topology_rev tính từ file này
@@ -286,6 +289,7 @@ Bố cục thư mục của các kho file như sau. Tên thư mục chứa đị
 │   └── detect/<detection_rev>/
 │       ├── detection.json        # đầu vào và số đếm của lần phát hiện
 │       └── instances.parquet     # Procedure Instance
+├── temporary/                    # file tạm lớn của worker; trống khi không có job
 ├── packs/<pack_id>/              # Evidence Pack
 │   ├── pack.json
 │   ├── bindings.json
@@ -307,6 +311,7 @@ Bảng B5-7 liệt kê các bảng chính của PostgreSQL. Cách đọc: cột 
 | Bảng | Khoá | Nội dung |
 |---|---|---|
 | `trace` | `trace_id` | Thông tin trace, `trace_class`, trạng thái; `merged_sha256`, là hash của file để kiểm file còn nguyên |
+| `trace_person` | `trace_id`, mã người, vai | Người của một trace, gồm mã, tên đăng nhập, vai và thời điểm vào danh sách |
 | `decode_manifest` | `manifest_id` | Tham số giải mã; người tạo và thời điểm tạo |
 | `decode_manifest_key` | `manifest_id`, `key_id` | Các key mà một manifest dùng; tham chiếu tới `key_ref` |
 | `key_ref` | `key_id` | Loại key, phạm vi áp dụng; không chứa giá trị key |
@@ -321,7 +326,7 @@ Bảng B5-7 liệt kê các bảng chính của PostgreSQL. Cách đọc: cột 
 | `evidence_pack` | `pack_id` | Phiên bản, privacy profile, trạng thái |
 | `content_revision` | `content_rev` | Các bản nội dung đã build; danh mục biến thể và bước |
 | `job_outcome` | `job_id` | Kết quả của lần chạy cuối của một job: định danh kết quả và job kế tiếp, hoặc mã lỗi và lời giải thích |
-| `audit_event` | `event_id` | Ai làm gì, khi nào, trên đối tượng nào |
+| `audit_event` | `event_id` | Ai làm gì, khi nào, trên đối tượng nào, theo Bảng G1-6; `event_id` là `seq` của bảng đó |
 
 Theo Bảng B5-7, bảng `key_ref` chỉ giữ siêu dữ liệu. Giá trị của key không bao giờ vào PostgreSQL, không vào Decode Manifest, và không vào Evidence Pack; ba nơi này chỉ giữ `key_id`.
 
@@ -351,7 +356,7 @@ Bảng B5-8 nêu công thức của từng mã. Cách đọc: cột giữa là t
 |---|---|---|
 | `trace_id` | Dãy gói của `merged.pcapng`: với mỗi gói là thời điểm theo nano giây, số interface, link type, độ dài gốc, độ dài đã bắt, và các byte | Section Header, tên hệ điều hành, tên công cụ ghi file, comment, tuỳ chọn của interface |
 | `topology_rev` | JSON chuẩn hoá của Topology Map | Comment và thứ tự khoá của file YAML |
-| `adapter_rev` | Các file của adapter trong `content/adapters/`: bảng field, ánh xạ, bảng tra path, file luật `probe.yaml` của S1 và S2, và file luật `dissection.yaml` của S4 và S8 | Profile của Wireshark, đã có `profile.hash`; luật liên kết; danh mục riêng tư |
+| `adapter_rev` | Các file của adapter trong `content/adapters/`: bảng field, ánh xạ, bảng tra path, file luật `probe.yaml` của S1 và S2, và file luật `dissection.yaml` của S4 và S8 | Profile của Wireshark, đã có `profile.hash`; luật liên kết; danh mục riêng tư; file `frame-lists.yaml`, vì nó chỉ đổi tốc độ của S4; luật gợi ý loại node, `topology/node-types.yaml` |
 | `link_rules_rev` | Các file luật liên kết của chương C.6 | Mọi file khác |
 | `signature_rev` | Các file trong `content/signatures/` | Mọi file khác |
 | `manifest_id` | Khối `inputs` của `manifest.json` | Chính `manifest_id`; mọi kết quả của S2 đến S6; digest của image; thời điểm |
@@ -414,7 +419,7 @@ def tree_rev(root: Path) -> str:
 - Trường hợp "máy khác" được mô phỏng bằng cách sửa Section Header; tôi chưa chạy trên hai máy thật. Phép thử đó thuộc R0.
 - Chạy lại ngày 2026-12-25 trên bản pin 4.6.11, build từ mã nguồn: cùng hai file gốc cho cùng `trace_id` như trên 4.2.2, trong khi SHA-256 của hai file gộp khác nhau. Đây là một trường hợp thật của "phiên bản công cụ khác".
 
-Các giá trị `mf-a367cd6467a8`, `cr-88b53325b9e3` và `dt-836107c15578` trong bộ tài liệu được tính thật bằng đoạn mã này, từ ví dụ ở mục C.1.4 và mục Z.2.8.
+Các giá trị `mf-eb691c2e8adc`, `cr-c7527bbeeec0` và `dt-2086d6d72593` trong bộ tài liệu được tính thật bằng đoạn mã này, từ ví dụ ở mục C.1.4 và mục Z.2.8.
 
 Có một giới hạn cần nhớ. `key_id` là số cấp trong một hệ thống, nên cùng một key có thể mang hai `key_id` trên hai hệ thống, và khi đó `manifest_id` khác nhau. Golden trace tránh điều này bằng cách khai `key_id` cố định trong gói của nó.
 

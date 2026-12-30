@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Rủi ro, điểm mở, quyết định |
-| Version | 1.20 |
+| Version | 1.21 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -51,6 +51,7 @@
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đóng PD-04, PD-06, PD-12 và phần R1 của PD-11; Hình G5-2 | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
+| 1.21 | 2026-12-30 | Author Agent (Claude) | Đóng PD-01; mười lăm quyết định còn chờ | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 
 ---
 ## G.5 Rủi ro, điểm mở và quyết định chờ duyệt
@@ -173,7 +174,7 @@ Bảng G5-3 liệt kê chúng. Cách đọc: cột "Cần trước" là thời �
 
 | Mã | Quyết định | Đề xuất của tôi | Cần trước | Nguồn |
 |---|---|---|---|---|
-| PD-01 | Quyền xem pack `pseudonymized`: mở trong mạng nội bộ, hay đòi đăng nhập | Đòi đăng nhập khi hệ thống có trace thật | R1 xuất bản | Bảng G1-3 |
+| PD-01 | Quyền xem pack `pseudonymized`: mở trong mạng nội bộ, hay đòi đăng nhập | **Anh đã chốt** ngày 2026-12-30: mặc định đòi đăng nhập; máy chỉ có trace lab được đặt `open` | Đã đóng | Bảng G1-3 |
 | PD-02 | Bản quyền của Message Spec Catalog: dùng nội bộ, xin phép, hay thu hẹp tab Spec | Chờ ý kiến pháp lý; trong lúc chờ, dùng nội bộ | R1 xuất bản | Bảng D5-8 |
 | PD-03 | Bố cục của bản đồ Home: hai thành phố, vị trí node, hành trình | Như chương D.2 | Biên soạn story ở R1 | D.2.1, D.2.2 |
 | PD-04 | Mục tiêu QR-02 sau số đo của R0: giữ, hay sửa | **Anh đã chốt** ngày 2026-12-29: giữ 10 phút cho 1 GB, đạt trong R1 | Đã đóng ở cổng G0 | C.4.6 |
@@ -194,14 +195,14 @@ Bảng G5-3 liệt kê chúng. Cách đọc: cột "Cần trước" là thời �
 | PD-19 | Mục tiêu độ trễ của live: 5 giây ở phân vị 95 | Giữ làm mục tiêu; xác nhận sau số đo | R3 | C.10.4 |
 | PD-20 | Thứ tự của R3 đến R5 | Như Bảng 6 của ASB-PSIM-001; đổi được | Cổng sau R2 | G.4.1 |
 
-Theo Bảng G5-3, bốn quyết định đã đóng: PD-08, và ba quyết định của cổng G0 là PD-04, PD-06 và PD-12. PD-11 đã đóng phần của R1. Mười sáu quyết định còn lại, tính cả PD-11, không cần cùng lúc. Hình G5-2 xếp chúng theo thời điểm. Cách đọc: mỗi ô là một mốc; các mã trong ô là quyết định cần có trước mốc đó.
+Theo Bảng G5-3, năm quyết định đã đóng: PD-01, PD-08, và ba quyết định của cổng G0 là PD-04, PD-06 và PD-12. PD-11 đã đóng phần của R1. Mười lăm quyết định còn lại, tính cả PD-11, không cần cùng lúc. Hình G5-2 xếp chúng theo thời điểm. Cách đọc: mỗi ô là một mốc; các mã trong ô là quyết định cần có trước mốc đó.
 
 **Hình G5-2 – Quyết định theo mốc của lộ trình**
 
 ```mermaid
 flowchart LR
   M0["Cổng G0, đã đóng:<br/>PD-04, PD-06, PD-12"]
-  M1["Trước khi R1 xuất bản:<br/>PD-01, PD-02, PD-03, PD-13"]
+  M1["Trước khi R1 xuất bản:<br/>PD-02, PD-03, PD-13"]
   M2["Trong R2:<br/>PD-05, PD-07, PD-09, PD-10, PD-14, PD-15"]
   M3["Cổng sau R2:<br/>PD-16, PD-20"]
   M4["Theo từng release sau:<br/>PD-17, PD-18, PD-19"]
@@ -215,7 +216,7 @@ flowchart LR
   MX -.-> M4
 ```
 
-Theo Hình G5-2, ba quyết định cần sớm nhất đã đóng ở cổng G0. Hai quyết định nặng nhất của R1 là PD-01 và PD-02. Cả hai chặn việc xuất bản, không chặn việc làm: nhóm làm được toàn bộ R1 trước khi chúng được đóng, nhưng không đưa được kết quả tới người xem.
+Theo Hình G5-2, ba quyết định cần sớm nhất đã đóng ở cổng G0. Quyết định nặng nhất còn lại của R1 là PD-02. Nó chặn việc xuất bản, không chặn việc làm: nhóm làm được toàn bộ R1 trước khi nó được đóng, nhưng không đưa được kết quả tới người xem.
 
 PD-16 là quyết định lớn nhất về phạm vi còn lại. Bảy story của band F là đề xuất của tôi, theo X-4. Anh có thể duyệt, sửa, hoặc bỏ từng pack; mỗi lựa chọn đổi trực tiếp các dòng X1 đến X10 của Bảng G4-2.
 

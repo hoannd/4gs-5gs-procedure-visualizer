@@ -19,43 +19,13 @@ CONTENT = Path(__file__).resolve().parents[3] / "content"
 RULES = read_decoding_rules(CONTENT)
 # The work package R1-08 brings the adapters of these protocols.
 LATER = {"x2ap", "xnap"}
-# ADR-PSIM-031 adds these fields for the IP address of the UE. Annex Z.1 gets
+# ADR-PSIM-047 adds the network of a GUTI and of a 5G-GUTI. Annex Z.1 gets
 # them with the next version of the SAD, and then this set goes away.
 _NEW_FIELDS = {
-    "diameter.Framed-IP-Address.IPv4",
-    # ADR-PSIM-047 adds the network of a GUTI and of a 5G-GUTI.
     "e212.guami.mcc",
     "e212.guami.mnc",
     "e212.gummei.mcc",
     "e212.gummei.mnc",
-    # ADR-PSIM-042 adds the parts of a SUCI.
-    "e212.mcc",
-    "e212.mnc",
-    "nas-5gs.mm.suci.pki",
-    "nas-5gs.mm.suci.routing_indicator",
-    "nas-5gs.mm.suci.scheme_output",
-    "gtpv2.pdn_addr_and_prefix.ipv4",
-    "nas-5gs.sm.pdu_addr_inf_ipv4",
-    "nas-eps.esm.pdn_ipv4",
-    # ADR-PSIM-044 adds the tunnels that forward data in a handover, and
-    # the tunnel of an Error Indication.
-    "gtp.gsn_ipv4",
-    "gtp.teid_data",
-    "s1ap.dL_gTP_TEID",
-    "s1ap.dL_transportLayerAddress",
-    "s1ap.transportLayerAddress",
-    "s1ap.uL_GTP_TEID",
-    "s1ap.uL_TransportLayerAddress",
-}
-# ADR-PSIM-044 adds these names to table Z3-3.
-_NEW_NAMES = {
-    "gtp.EchoRequest",
-    "gtp.EchoResponse",
-    "gtp.SupportedExtensionHeadersNotification",
-    "gtpv2.ForwardAccessContextAcknowledge",
-    "gtpv2.ForwardAccessContextNotification",
-    "gtpv2.RelocationCancelRequest",
-    "gtpv2.RelocationCancelResponse",
 }
 _REGISTER_NAME = re.compile(
     r"`((?:s1ap|x2ap|ngap|xnap|nas-eps|nas-5gs|gtpv2|gtp|pfcp|diameter)"
@@ -92,7 +62,6 @@ def test_given_registers_of_sad_when_compared_then_names_are_known() -> None:
     assert known - names == {
         # This message has no code, so the register names it only in its text.
         "nas-eps.ServiceRequest",
-        *_NEW_NAMES,
     }
 
 
