@@ -179,6 +179,17 @@ def test_given_message_with_two_subscribers_when_correlated_then_conflict() -> (
     assert result.quality.correlation_conflicts == 1
 
 
+def test_given_two_unknown_subscribers_in_one_message_then_first_has_it() -> (
+    None
+):
+    both = [_id("number", "42"), _id("number", "43")]
+
+    result = _correlate(build_message(1, "radio.Hello", ids=both))
+
+    assert _list_owners(result) == {"1.0": "1"}
+    assert result.quality.correlation_conflicts == 1
+
+
 def test_given_any_order_when_correlated_then_same_result() -> None:
     records = [*_build_two_subscribers(), *build_release()[2:3]]
     expected = _correlate(*records)
@@ -369,13 +380,22 @@ def test_given_subscribers_when_correlated_then_history_has_no_value() -> None:
         LinkRuleSet(
             "1" * 12,
             (
-                build_link_rules(
-                    kind="expire", on="radio.Done", expire=["number"]
+                LinkRules.model_validate_json(
+                    json.dumps(
+                        [
+                            {
+                                "rule": "ended",
+                                "kind": "expire",
+                                "on": "radio.Done",
+                                "expire": ["link"],
+                            }
+                        ]
+                    )
                 ),
             ),
         ),
     ],
-    ids=["none", "same_name", "weak", "later_kind"],
+    ids=["none", "same_name", "weak", "no_link"],
 )
 def test_given_rule_of_later_release_when_checked_then_refused(
     rules: LinkRuleSet,

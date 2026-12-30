@@ -25,7 +25,16 @@ CONTENT_SCHEMAS = {
 NEW_SCHEMAS = {"built-content-1.json", "spec-generation-1.json"}
 # ADR-PSIM-036 adds these fields. Section Z.2.7 gets them in the next version
 # of the SAD, and that version must empty this table.
-NEW_LINK_RULE_FIELDS = {"permanent", "roles"}
+# ADR-PSIM-040 adds the field `after` and the kind `assign`.
+NEW_LINK_RULE_FIELDS = {"permanent", "roles", "after"}
+_link_rule = SAD_SCHEMAS["link-rules-1.json"]["items"]
+_link_rule["properties"]["kind"]["enum"].append("assign")
+_link_rule["allOf"].append(
+    {
+        "if": {"properties": {"kind": {"const": "assign"}}},
+        "then": {"required": ["on", "id"]},
+    }
+)
 # ADR-PSIM-035 adds the reason of a TLS connection. Annex Z.2 gets it with the
 # next version of the SAD, and then this loop goes away.
 for _name in ("decipher_report", "decode_report"):

@@ -130,6 +130,21 @@
               "id"
             ]
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "assign"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "on",
+              "id"
+            ]
+          }
         }
       ],
       "description": "One rule. Its kind decides which fields it needs.",
@@ -205,6 +220,10 @@
           "pattern": "^[0-9]+(ms|s|m|h)$",
           "type": "string"
         },
+        "after": {
+          "pattern": "^[0-9]+(ms|s|m|h)$",
+          "type": "string"
+        },
         "strength": {
           "$ref": "#/$defs/LinkStrength"
         },
@@ -220,7 +239,7 @@
       "type": "object"
     },
     "LinkRuleKind": {
-      "description": "Kinds of rules (table C6-3), and the two rules that end a link.",
+      "description": "Kinds of rules (table C6-3), and those about the life of a value.\n\n`expire` and `replace` end a value, and `assign` starts a new one.",
       "enum": [
         "same_message",
         "request_response",
@@ -228,7 +247,8 @@
         "shared_value",
         "adjacent",
         "expire",
-        "replace"
+        "replace",
+        "assign"
       ],
       "title": "LinkRuleKind",
       "type": "string"

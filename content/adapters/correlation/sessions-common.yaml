@@ -14,3 +14,20 @@
   right: {adapter: diameter, id: diameter_session_id}
   match: [value]
   strength: strong
+
+# The life of a PFCP session. The user plane can give a TEID here before
+# another protocol names it, or after. Both name one tunnel (see `assign` in
+# sessions-4g.yaml).
+- rule: pfcp-session-given
+  kind: assign
+  on: [pfcp.SessionEstablishmentRequest, pfcp.SessionEstablishmentResponse]
+  id: fseid
+- rule: user-plane-teid-given
+  kind: assign
+  on: [pfcp.SessionEstablishmentRequest, pfcp.SessionEstablishmentResponse, pfcp.SessionModificationRequest, pfcp.SessionModificationResponse]
+  id: fteid
+- rule: pfcp-session-deleted
+  kind: expire
+  on: pfcp.SessionDeletionResponse
+  expire: [seid]
+  after: 1s
