@@ -164,6 +164,13 @@
   on: ngap.UEContextReleaseComplete
   expire: [amf_ue_ngap_id, ran_ue_ngap_id]
   after: 1s
+# The Acknowledge can come without its list, so the request has the rule. A
+# Reset of the whole interface lists no UE, and ends nothing here.
+- rule: n2-connections-reset
+  kind: expire
+  on: ngap.NGReset
+  expire: [amf_ue_ngap_id, ran_ue_ngap_id]
+  after: 1s
 - rule: n2-connection-given-by-gnb
   kind: assign
   on: [ngap.InitialUEMessage, ngap.HandoverRequestAcknowledge, ngap.PathSwitchRequest]

@@ -133,6 +133,8 @@ class DetectProceduresUseCase:
         times: list[int] = []
         for record in self._index.retrieve(manifest):
             times.append(record.ts)
+            if record.dup_of is not None:
+                continue
             ue_id = timeline[record.key].ue_id
             if ue_id is not None:
                 messages[ue_id].append(record)

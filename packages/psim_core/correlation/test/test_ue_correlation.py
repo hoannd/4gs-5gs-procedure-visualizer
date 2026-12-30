@@ -344,6 +344,13 @@ def test_given_message_about_many_ues_when_correlated_then_joins_none() -> None:
     assert _list_owners(result) == {"1.0": "1", "2.0": "2", "3.0": None}
 
 
+def test_given_copy_of_a_message_when_correlated_then_not_in_result() -> None:
+    first, *others = build_release()
+    copy = first.model_copy(update={"frame": 9, "dup_of": first.key})
+
+    assert _correlate(first, copy, *others) == _correlate(first, *others)
+
+
 def test_given_identifier_without_rule_when_correlated_then_no_ue() -> None:
     result = _correlate(build_message(1, "core.Test", ids=[_id("color", "3")]))
 

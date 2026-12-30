@@ -14,7 +14,7 @@ from psim_adapters.wireshark.pdu_carriers import (
     CONNECTION_FIELD,
     read_carrier,
 )
-from psim_adapters.wireshark.trace_lanes import PartSizes
+from psim_adapters.wireshark.trace_lanes import PartSizes, read_lanes
 from psim_adapters.wireshark.trace_parts import (
     TracePart,
     split_trace,
@@ -30,6 +30,10 @@ from psim_core.decoding.message_records import (
     MessageRecordBuilder,
 )
 from psim_core.decoding.raw_pdu import FieldRequest, RawPDU
+from psim_core.decoding.repeated_messages import (
+    add_frame_copies,
+    mark_repeated_messages,
+)
 from psim_core.model import MessageRecord, TopologyMap
 from psim_core.model.errors import ToolError
 
@@ -145,13 +149,17 @@ def decode_trace(
         ToolError: tshark failed, or the trace is not complete.
     """
     with processes.area.open_directory() as directory:
-        parts = split_trace(trace, directory, sizes)
+        lanes = read_lanes(trace, sizes)
+        parts = split_trace(trace, directory, lanes)
         records = processes.decode(source, parts) if parts else None
-        if records is not None:
-            yield from records
-            return
-        yield from source.build_records(
-            source.build_reader().read(trace, source.request, directory)
+        if records is None:
+            records = source.build_records(
+                source.build_reader().read(trace, source.request, directory)
+            )
+        # A message and its copy can be in two parts, so these steps see the
+        # records of all parts.
+        yield from add_frame_copies(
+            mark_repeated_messages(records), lanes.copies.find
         )
 
 

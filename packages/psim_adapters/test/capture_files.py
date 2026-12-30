@@ -114,19 +114,33 @@ def build_block(order: str, kind: int, body: bytes) -> bytes:
     )
 
 
-def build_pcapng(packets: Sequence[bytes], *, secrets: bytes = b"") -> bytes:
-    """Build a PCAPNG file with one packet each second."""
+def build_pcapng(
+    packets: Sequence[bytes],
+    *,
+    secrets: bytes = b"",
+    points: Sequence[int] | None = None,
+    times_us: Sequence[int] | None = None,
+) -> bytes:
+    """Build a PCAPNG file, normally with one packet each second.
+
+    `points` has the number of the interface of each packet.
+    """
+    if points is None:
+        points = [0] * len(packets)
+    if times_us is None:
+        times_us = [second * 10**6 for second in range(1, len(packets) + 1)]
     head = struct.pack("<IHHq", 0x1A2B3C4D, 1, 0, -1)
     blocks = [
         build_block("<", 0x0A0D0D0A, head),
-        build_block("<", 1, struct.pack("<HHI", RAW_IP, 0, 0)),
+        *[build_block("<", 1, struct.pack("<HHI", RAW_IP, 0, 0))]
+        * (max(points, default=0) + 1),
     ]
     if secrets:
         blocks.append(build_block("<", 10, secrets))
-    for second, packet in enumerate(packets, start=1):
-        units = divmod(second * 10**6, 1 << 32)
+    for packet, point, time in zip(packets, points, times_us, strict=True):
+        units = divmod(time, 1 << 32)
         size = len(packet)
-        body = struct.pack("<IIIII", 0, *units, size, size) + packet
+        body = struct.pack("<IIIII", point, *units, size, size) + packet
         blocks.append(build_block("<", 6, body))
     return b"".join(blocks)
 

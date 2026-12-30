@@ -88,6 +88,8 @@ _INDEX_FIELDS: Final = (
     "decode_quality",
     "flags",
 )
+# Few messages are there twice, so only these have the fields.
+_REPEAT_FIELDS: Final = ("dup_of", "retrans_of")
 
 
 @dataclass(frozen=True, slots=True)
@@ -407,6 +409,11 @@ def build_index_lines(records: Mapping[str, MessageRecord]) -> dict[str, Any]:
             "key": key,
             "parent": record.parent_key,
             **{name: document[name] for name in _INDEX_FIELDS},
+            **{
+                name: document[name]
+                for name in _REPEAT_FIELDS
+                if document[name] is not None
+            },
         }
     return lines
 

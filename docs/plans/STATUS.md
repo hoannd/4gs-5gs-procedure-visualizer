@@ -75,7 +75,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-08b Adapter 5GS cho case 1 đến 5: N2, N1, N4 (`PSIM-101`) | Xong | `test/PSIM-101-update-golden-5gs-basic-cases` | #206 | 2026-12-30 00:26 | 2026-12-30 01:42 | 1 | 0 |
 | R1-08c SBI: bảng operation và notification (`PSIM-102`) | Xong | `test/PSIM-102-update-golden-sbi-names` | #219 | 2026-12-30 10:14 | 2026-12-30 11:07 | 1 | 0 |
 | R1-08d Message của di động (`PSIM-103`) | Xong | `test/PSIM-103-update-golden-mobility` | #223 | 2026-12-30 12:24 | 2026-12-30 12:51 | 1 | 0 |
-| R1-08e Các trường còn thiếu của Message Record (`PSIM-104`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-08e Các trường còn thiếu của Message Record (`PSIM-104`) | Xong | `test/PSIM-104-update-golden-message-record` | #233 | 2026-12-30 16:27 | — | 1 | 0 |
 | R1-08f Adapter của X2AP và XnAP (`PSIM-105`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-09a Sửa M-2: bỏ bộ lọc dài (`PSIM-106`) | Xong | `perf/PSIM-106-drop-long-frame-filter` | #186 | 2026-12-29 16:29 | 2026-12-29 20:50 | 1 | 0 |
 | R1-09b Sửa M-1: tách HTTP/2 không đọc PDML (`PSIM-107`) | Xong | `perf/PSIM-107-split-http2-from-fields` | #209 | 2026-12-30 01:04 | 2026-12-30 07:37 | 1 | 0 |

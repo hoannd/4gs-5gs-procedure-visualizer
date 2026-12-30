@@ -22,6 +22,9 @@ message:
     "14,1": {type: ngap.InitialContextSetupResponse, kind: response}
     "14,2": {type: ngap.InitialContextSetupFailure, kind: reject}
     "15,0": {type: ngap.InitialUEMessage, kind: indication}
+    # A Reset ends the connections of all UEs that it lists.
+    "20,0": {type: ngap.NGReset, kind: request, name: NG Reset, multi_ue: true}
+    "20,1": {type: ngap.NGResetAcknowledge, kind: response, name: NG Reset Acknowledge, multi_ue: true}
     "21,0": {type: ngap.NGSetupRequest, kind: request}
     "21,1": {type: ngap.NGSetupResponse, kind: response}
     "21,2": {type: ngap.NGSetupFailure, kind: reject}

@@ -33,6 +33,9 @@ class RawPDU:
     # A field without a value is absent. A dissector can give a value twice.
     carrier: FieldValues
     fields: FieldValues
+    # Bytes of the PDU, with the PDUs inside it.
+    length: int | None = None
+    has_unknown_element: bool = False
 
 
 def build_raw_pdu(frame: int, pdu: SplitPDU, request: FieldRequest) -> RawPDU:
@@ -48,6 +51,8 @@ def build_raw_pdu(frame: int, pdu: SplitPDU, request: FieldRequest) -> RawPDU:
         decode_quality=pdu.decode_quality,
         carrier=dict(_iterate_values(request.carrier, pdu.list_carrier_values)),
         fields=dict(_iterate_values(names, pdu.list_values)),
+        length=pdu.root.length,
+        has_unknown_element=pdu.has_unknown_element,
     )
 
 
