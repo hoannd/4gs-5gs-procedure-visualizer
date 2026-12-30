@@ -88,25 +88,30 @@ The command checks all files of the build first, and the viewers see the new con
 
 ## Published packs
 
-`psim publish` adds a pack, and a variant can have many. Table 4 shows the commands that change what the viewers see. Run each one with `sudo docker compose --env-file /srv/psim/psim.env exec worker` in front.
+A custodian sends the bindings of an instance to a reviewer. The approval makes a pack, and `psim publish` shows it to the viewers. A variant can have many packs. Table 4 shows the commands for this, in the order of the work. Run each one with `sudo docker compose --env-file /srv/psim/psim.env exec worker` in front.
 
 **Table 4 - Commands for the published packs**
 
 | Command | Result |
 |---|---|
+| `psim review submit <instance> --content-rev=<build> --by=<name>` | The bindings wait for a reviewer, and `psim bind` does not change them |
+| `psim review show <instance> --content-rev=<build>` | The eight questions, the facts for each one, and the steps to confirm |
+| `psim review return <instance> --content-rev=<build> --comment=<text> --by=<name>` | The bindings go back to the custodian |
+| `psim review approve <instance> --content-rev=<build> --check=<question> --confirm=<step> --by=<name>` | The pack is closed, and its ID is the output. Repeat `--check` for all eight questions |
+| `psim publish <pack> --by=<name>` | The viewers see the pack. Options: `--label` and `--make-default` |
 | `psim pack list` | One line for each pack: variant, pack, default, status, outcome, privacy profile, content, label |
 | `psim pack set-default <pack>` | The variant shows this pack first |
 | `psim pack withdraw <pack>` | The pack leaves the server. The Evidence Store keeps its copy, and an older pack that it had replaced comes back |
 
-After a withdrawal from Table 4, read the last line of the output: it names the pack that the variant shows now. The same bindings cannot be published again.
+After a withdrawal from Table 4, read the last line of the output: it names the pack that the variant shows now. The withdrawn pack cannot be published again. Its bindings can go to a new review, which makes a new pack.
 
-`psim publish` replaces each identifier of a subscriber with a false one, and stops when a real one stays in a message, a label or a reason. A server of an older release can have packs with the privacy profile `raw`. The web application does not open them, and `psim publish` stops until they are gone:
+`psim review approve` replaces each identifier of a subscriber with a false one, and stops when a real one stays in a message, a name or a reason. `psim publish` does the same check on the label. A server of an older release can have packs with the privacy profile `raw`. The web application does not open them, and `psim publish` stops until they are gone:
 
 1. Run `psim pack list` and note each pack that is `raw`.
 2. Run `psim pack withdraw <pack>` for each one. An older `raw` pack can come back, so look at the list again.
-3. Copy a new build of the content to the server, as above, bind the instance to it, and publish the new pack.
+3. Send the bindings of each withdrawn pack to a new review, and publish the new pack.
 
-The false values of a trace come from its secret in `data/keys/pseudonyms/`. When that file is lost and the trace has packs, `psim publish` stops. Then run `psim key renew-pseudonyms <trace> --reason=<text>`: the next packs of the trace get other false values than its older ones. A trace that still has its secret keeps it.
+The false values of a trace come from its secret in `data/keys/pseudonyms/`. When that file is lost and the trace has packs, `psim review approve` stops, and so does `psim publish` with a label. Then run `psim key renew-pseudonyms <trace> --reason=<text>`: the next packs of the trace get other false values than its older ones. A trace that still has its secret keeps it.
 
 ## A copy for a computer without a network
 

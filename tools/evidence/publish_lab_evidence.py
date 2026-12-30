@@ -17,6 +17,8 @@ from typing import Any, Final
 
 from ruamel.yaml import YAML
 
+from psim_core.model.vocabulary import ReviewCheck
+
 TOOL_NAME: Final = "publish_lab_evidence.py"
 
 _CAPTURE_POINT: Final = "core"
@@ -86,14 +88,26 @@ def publish_trace(
     revision = f"--content-rev={content_rev}"
     run_psim(environment, "bind", instance_id, revision)
     run_psim(environment, "detail", instance_id)
-    return run_psim(
+    run_psim(
         environment,
-        "publish",
+        "review",
+        "submit",
         instance_id,
         revision,
-        f"--prepared-by={TOOL_NAME}",
-        f"--approved-by={approved_by}",
+        f"--by={TOOL_NAME}",
     )
+    # The person who starts the tool answers all questions with yes.
+    approver = f"--by={approved_by}"
+    pack_id = run_psim(
+        environment,
+        "review",
+        "approve",
+        instance_id,
+        revision,
+        *(f"--check={check}" for check in ReviewCheck),
+        approver,
+    )
+    return run_psim(environment, "publish", pack_id, approver)
 
 
 def run_psim(environment: Mapping[str, str], *arguments: str) -> str:

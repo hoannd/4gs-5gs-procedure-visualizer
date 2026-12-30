@@ -5,7 +5,7 @@ from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from functools import cache
 from pathlib import Path
-from typing import Final
+from typing import Final, NamedTuple
 
 from sqlalchemy import make_url
 from sqlalchemy.exc import ArgumentError
@@ -113,11 +113,23 @@ from psim_core.ports.for_storing_catalog_entries import (
     ForStoringCatalogEntries,
 )
 from psim_core.publication.pack_privacy import PackPrivacy
+from psim_core.publication.usecases.approve_pack_use_case import (
+    ApprovePackUseCase,
+)
 from psim_core.publication.usecases.publish_pack_use_case import (
     PublishPackUseCase,
 )
+from psim_core.publication.usecases.read_review_use_case import (
+    ReadReviewUseCase,
+)
 from psim_core.publication.usecases.renew_pseudonym_secret_use_case import (
     RenewPseudonymSecretUseCase,
+)
+from psim_core.publication.usecases.return_review_use_case import (
+    ReturnReviewUseCase,
+)
+from psim_core.publication.usecases.submit_review_use_case import (
+    SubmitReviewUseCase,
 )
 from psim_core.publication.usecases.withdraw_pack_use_case import (
     WithdrawPackUseCase,
@@ -538,34 +550,129 @@ def open_bind_use_case(data_dir: Path) -> Iterator[BindInstanceUseCase]:
         engine.dispose()
 
 
+class _ReviewPorts(NamedTuple):
+    """The adapters that the steps of a review share."""
+
+    content: FilesystemContentAdapter
+    entries: PostgresCatalogEntriesAdapter
+    artifacts: FilesystemArtifactsAdapter
+    guard: AccessGuard
+
+
 @contextmanager
-def open_publish_use_case(
+def _open_review_ports(data_dir: Path) -> Iterator[_ReviewPorts]:
+    engine = build_engine(read_database_url())
+    try:
+        yield _ReviewPorts(
+            content=FilesystemContentAdapter(data_dir),
+            entries=PostgresCatalogEntriesAdapter(engine),
+            artifacts=FilesystemArtifactsAdapter(data_dir),
+            guard=AccessGuard(
+                PostgresAuditEventsAdapter(engine), SystemTimeAdapter()
+            ),
+        )
+    finally:
+        engine.dispose()
+
+
+def _build_pack_privacy(
+    entries: ForStoringCatalogEntries, data_dir: Path, rules: PrivacyRules
+) -> PackPrivacy:
+    return PackPrivacy(
+        entries,
+        FilesystemPseudonymSecretsAdapter(data_dir / PSEUDONYMS_DIRECTORY),
+        rules,
+    )
+
+
+@contextmanager
+def open_submit_use_case(data_dir: Path) -> Iterator[SubmitReviewUseCase]:
+    """Give the use case that sends bindings to the reviewer.
+
+    Raises:
+        InputDataError: A setting is missing.
+    """
+    with _open_review_ports(data_dir) as ports:
+        yield SubmitReviewUseCase(
+            content=ports.content,
+            entries=ports.entries,
+            artifacts=ports.artifacts,
+            guard=ports.guard,
+            time=SystemTimeAdapter(),
+        )
+
+
+@contextmanager
+def open_read_review_use_case(data_dir: Path) -> Iterator[ReadReviewUseCase]:
+    """Give the use case that shows a review.
+
+    Raises:
+        InputDataError: A setting is missing.
+    """
+    with _open_review_ports(data_dir) as ports:
+        yield ReadReviewUseCase(
+            content=ports.content,
+            entries=ports.entries,
+            artifacts=ports.artifacts,
+            guard=ports.guard,
+        )
+
+
+@contextmanager
+def open_return_use_case(data_dir: Path) -> Iterator[ReturnReviewUseCase]:
+    """Give the use case that sends bindings back.
+
+    Raises:
+        InputDataError: A setting is missing.
+    """
+    with _open_review_ports(data_dir) as ports:
+        yield ReturnReviewUseCase(
+            entries=ports.entries,
+            artifacts=ports.artifacts,
+            guard=ports.guard,
+            time=SystemTimeAdapter(),
+        )
+
+
+@contextmanager
+def open_approve_use_case(
     data_dir: Path, content_dir: Path
-) -> Iterator[PublishPackUseCase]:
-    """Give the use case of S9, and close the database at the end.
+) -> Iterator[ApprovePackUseCase]:
+    """Give the use case that closes a pack.
 
     Raises:
         InputDataError: A setting or a file is missing or wrong.
     """
     rules = read_input_file(content_dir / PRIVACY_RULES_FILE, PrivacyRules)
-    engine = build_engine(read_database_url())
-    try:
-        entries = PostgresCatalogEntriesAdapter(engine)
-        yield PublishPackUseCase(
-            content=FilesystemContentAdapter(data_dir),
-            entries=entries,
-            artifacts=FilesystemArtifactsAdapter(data_dir),
+    with _open_review_ports(data_dir) as ports:
+        yield ApprovePackUseCase(
+            content=ports.content,
+            entries=ports.entries,
+            artifacts=ports.artifacts,
+            guard=ports.guard,
             time=SystemTimeAdapter(),
-            privacy=PackPrivacy(
-                entries,
-                FilesystemPseudonymSecretsAdapter(
-                    data_dir / PSEUDONYMS_DIRECTORY
-                ),
-                rules,
-            ),
+            privacy=_build_pack_privacy(ports.entries, data_dir, rules),
         )
-    finally:
-        engine.dispose()
+
+
+@contextmanager
+def open_publish_use_case(
+    data_dir: Path, content_dir: Path
+) -> Iterator[PublishPackUseCase]:
+    """Give the use case of S9.
+
+    Raises:
+        InputDataError: A setting or a file is missing or wrong.
+    """
+    rules = read_input_file(content_dir / PRIVACY_RULES_FILE, PrivacyRules)
+    with _open_review_ports(data_dir) as ports:
+        yield PublishPackUseCase(
+            content=ports.content,
+            entries=ports.entries,
+            artifacts=ports.artifacts,
+            guard=ports.guard,
+            privacy=_build_pack_privacy(ports.entries, data_dir, rules),
+        )
 
 
 @contextmanager

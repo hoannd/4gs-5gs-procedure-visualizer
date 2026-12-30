@@ -62,7 +62,7 @@ from psim_core.model.artifact_paths import (
 )
 from psim_core.model.run_records import DecodeReport
 from psim_core.model.timeline import TimelineEntry
-from psim_core.model.vocabulary import CipherState
+from psim_core.model.vocabulary import CipherState, ReviewCheck
 
 GOLDEN: Final = Path(__file__).resolve().parents[4] / "test/golden"
 # A fixed name, so that the pack does not depend on the commit.
@@ -374,14 +374,24 @@ def _run_evidence_stages(
     revision = f"--content-rev={CONTENT_REV}"
     _run_psim(environment, "bind", instance_id, revision)
     _run_psim(environment, "detail", instance_id)
-    pack_id = _run_psim(
+    _run_psim(
         environment,
-        "publish",
+        "review",
+        "submit",
         instance_id,
         revision,
-        "--prepared-by=custodian01",
-        "--approved-by=reviewer02",
+        "--by=custodian01",
     )
+    pack_id = _run_psim(
+        environment,
+        "review",
+        "approve",
+        instance_id,
+        revision,
+        *(f"--check={check}" for check in ReviewCheck),
+        "--by=reviewer02",
+    )
+    _run_psim(environment, "publish", pack_id, "--by=reviewer02")
     data_dir = Path(environment["PSIM_DATA_DIR"])
     pack = data_dir / get_published_pack_directory(pack_id)
     return Evidence(

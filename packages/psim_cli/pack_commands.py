@@ -79,7 +79,7 @@ def withdraw(
 ) -> None:
     """Take a pack away from the viewers. The Evidence Store keeps its copy.
 
-    The same bindings cannot be published again after that.
+    To publish the same bindings again, send them to a new review.
     """
     with open_withdraw_use_case(data_dir) as use_case:
         result = use_case.execute(pack_id)

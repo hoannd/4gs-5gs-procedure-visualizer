@@ -32,6 +32,7 @@ from psim_core.model.errors import (
     NotFoundError,
 )
 from psim_core.model.identifiers import parse_run_counter
+from psim_core.model.review import BindingReview
 from psim_core.model.vocabulary import ReviewStatus
 
 _CLOSED: Final = frozenset({ReviewStatus.PUBLISHED, ReviewStatus.SUPERSEDED})
@@ -295,6 +296,20 @@ def read_bindings(
             messages.c.content_rev == content_rev,
         ),
     )
+
+
+def read_review(
+    connection: Connection, instance_id: str, content_rev: str
+) -> BindingReview | None:
+    """Return the review of a binding set, or None."""
+    table = tables.binding_review
+    query = select(table).where(
+        table.c.instance_id == instance_id, table.c.content_rev == content_rev
+    )
+    row = connection.execute(query).mappings().one_or_none()
+    if row is None:
+        return None
+    return BindingReview.model_validate(dict(row), strict=False)
 
 
 def _read_bindings(

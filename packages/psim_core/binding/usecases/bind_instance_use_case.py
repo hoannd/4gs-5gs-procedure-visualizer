@@ -26,7 +26,7 @@ from psim_core.model.scenario import (
     MessageStep,
     ScenarioIndex,
 )
-from psim_core.model.vocabulary import ReviewStatus
+from psim_core.model.vocabulary import ReviewState, ReviewStatus
 from psim_core.pipeline.stage_result import StageResult
 from psim_core.ports.for_indexing_messages import ForIndexingMessages
 from psim_core.ports.for_reading_time import ForReadingTime
@@ -66,7 +66,8 @@ class BindInstanceUseCase:
     def execute(self, instance_id: str, content_rev: str) -> StageResult:
         """Bind all screens of the variant that S6 chose.
 
-        A binding that a person approved stays as it is.
+        Bindings that wait for a review, or that a person approved, stay
+        as they are.
 
         Returns:
             The `instance_id`.
@@ -78,7 +79,9 @@ class BindInstanceUseCase:
         instance = self._entries.retrieve_instance(instance_id)
         self._store_content_revision(content_rev)
         known = self._entries.retrieve_bindings(instance_id, content_rev)
-        if any(item.review_status is not ReviewStatus.DRAFT for item in known):
+        if any(
+            item.review_status is not ReviewStatus.DRAFT for item in known
+        ) or self._is_submitted(instance_id, content_rev):
             return StageResult(instance_id, was_cached=True)
         variant = BuiltVariant.from_json(
             self._content.retrieve(
@@ -113,6 +116,13 @@ class BindInstanceUseCase:
         ]
         self._entries.store_bindings(bindings)
         return StageResult(instance_id, was_cached=False)
+
+    def _is_submitted(self, instance_id: str, content_rev: str) -> bool:
+        try:
+            review = self._entries.retrieve_review(instance_id, content_rev)
+        except NotFoundError:
+            return False
+        return review.state is ReviewState.SUBMITTED
 
     def _read_messages(
         self, manifest: DecodeManifest, instance: ProcedureInstance

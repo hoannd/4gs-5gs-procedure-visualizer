@@ -44,7 +44,6 @@ from psim_core.test.evidence_stages import (
     CONTENT_REV,
     OUTER,
     EvidenceStages,
-    build_request,
     store_content,
 )
 from psim_core.test.fake_captures_adapter import FakeCapturesAdapter
@@ -139,7 +138,7 @@ def _run_stages(data_dir: Path, uploads: list[Path], day: int) -> str:
         time=time,
         image=f"image-{day}",
     )
-    stages.publish.execute(build_request(stages.prepare_pack(manifest_id)))
+    stages.publish_pack(stages.approve_pack(stages.prepare_pack(manifest_id)))
     return manifest_id
 
 

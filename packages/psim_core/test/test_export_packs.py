@@ -22,7 +22,6 @@ from psim_core.test.evidence_stages import (
     CONTENT_REV,
     EvidenceStages,
     build_fake_stages,
-    build_request,
     store_content,
 )
 from psim_core.test.pipeline_samples import PLAIN_MANIFEST
@@ -65,9 +64,8 @@ def export(
 def _publish(stages: EvidenceStages, content_rev: str = CONTENT_REV) -> str:
     store_content(stages.artifacts, content_rev)
     instance_id = stages.prepare_pack(PLAIN_MANIFEST.manifest_id, content_rev)
-    return stages.publish.execute(
-        build_request(instance_id, content_rev=content_rev)
-    ).identifier
+    pack_id = stages.approve_pack(instance_id, content_rev=content_rev)
+    return stages.publish_pack(pack_id).identifier
 
 
 def _store_spec_entry(stages: EvidenceStages) -> None:

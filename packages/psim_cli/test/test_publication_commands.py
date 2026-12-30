@@ -13,7 +13,6 @@ from psim_cli.main import app
 from psim_core.test.evidence_stages import (
     CONTENT_REV,
     build_fake_stages,
-    build_request,
     store_content,
 )
 from psim_core.test.pipeline_samples import PLAIN_MANIFEST
@@ -52,9 +51,8 @@ def test_given_published_pack_when_listed_then_one_line(data: Path) -> None:
     assert _run("pack", "list").stdout == ""
     stages = build_fake_stages(data, FilesystemArtifactsAdapter(data))
     instance_id = stages.prepare_pack(PLAIN_MANIFEST.manifest_id)
-    pack_id = stages.publish.execute(
-        build_request(instance_id, label="lab run")
-    ).identifier
+    pack_id = stages.approve_pack(instance_id)
+    stages.publish_pack(pack_id, label="lab run")
 
     result = _run("pack", "list")
 
@@ -82,7 +80,8 @@ def test_given_published_pack_when_exported_then_zip_and_its_content(
     (site / "index.html").write_text("<!doctype html>")
     stages = build_fake_stages(data, FilesystemArtifactsAdapter(data))
     instance_id = stages.prepare_pack(PLAIN_MANIFEST.manifest_id)
-    pack_id = stages.publish.execute(build_request(instance_id)).identifier
+    pack_id = stages.approve_pack(instance_id)
+    stages.publish_pack(pack_id)
     target = tmp_path / "copy.zip"
 
     result = _run(

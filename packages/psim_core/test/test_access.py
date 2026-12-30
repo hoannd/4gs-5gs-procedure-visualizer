@@ -37,7 +37,11 @@ ROWS = {
     "Tải trace gốc về": [Action.DOWNLOAD_TRACE],
     "Nhập key; gán key": [Action.MANAGE_KEYS],
     "Sửa binding; viết chú thích": [Action.EDIT_BINDINGS],
-    "Duyệt và xuất bản pack": [Action.PUBLISH_PACK],
+    "Duyệt và xuất bản pack": [
+        Action.RETURN_REVIEW,
+        Action.APPROVE_PACK,
+        Action.PUBLISH_PACK,
+    ],
     "Chọn chế độ `raw` cho một pack": [Action.CHOOSE_RAW_PROFILE],
     "Đọc toàn bộ audit log": [Action.READ_AUDIT_LOG],
 }

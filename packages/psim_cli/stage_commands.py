@@ -26,6 +26,7 @@ from psim_adapters.pipeline_factory import (
     open_publish_use_case,
     open_rank_use_case,
 )
+from psim_cli.caller_options import PersonOption, build_caller
 from psim_cli.content_options import (
     DEFAULT_CONTENT_DIRECTORY,
     ContentDirectory,
@@ -54,6 +55,7 @@ from psim_core.model.trace_reports import ClockSource, IngestReport, ProbeReport
 from psim_core.model.vocabulary import (
     InputKind,
     OutcomeCategory,
+    Role,
     Stage,
     TraceClass,
 )
@@ -106,7 +108,7 @@ _SUMMARIES: Final = {
     Stage.DETECT: "S6: find the procedures of each UE.",
     Stage.BIND: "S7: bind the steps of a scenario to messages.",
     Stage.DETAIL: "S8: decode the bound messages in full.",
-    Stage.PUBLISH: "S9: close and publish the Evidence Pack.",
+    Stage.PUBLISH: "S9: publish an approved Evidence Pack.",
 }
 
 
@@ -473,30 +475,9 @@ def run_bind(
 def run_publish(  # noqa: PLR0913 - one for each option
     *,
     data_dir: DataDirectory,
-    instance_id: InstanceArgument,
-    content_rev: BuiltContentRevision,
-    approved_by: Annotated[
-        str,
-        typer.Option(
-            help="Person who looked at the bindings and approves the pack."
-        ),
+    pack_id: Annotated[
+        str, typer.Argument(help="Answer of `psim review approve`.")
     ],
-    prepared_by: Annotated[
-        str,
-        typer.Option(
-            default_factory=getpass.getuser,
-            show_default="the user of the machine",
-            help="Person who made the bindings.",
-        ),
-    ],
-    confirm: Annotated[
-        list[str] | None,
-        typer.Option(
-            metavar="STEP",
-            help="Step with a weak binding or a conflict of roles that the "
-            "person looked at, such as 4g/3a/main/s2. Repeat it for more.",
-        ),
-    ] = None,
     label: Annotated[
         str | None,
         typer.Option(
@@ -512,6 +493,7 @@ def run_publish(  # noqa: PLR0913 - one for each option
             "good pack.",
         ),
     ] = False,
+    person: PersonOption,
     content_dir: ContentDirectory = DEFAULT_CONTENT_DIRECTORY,
 ) -> None:
     """Run S9 and print the `pack_id`.
@@ -520,17 +502,14 @@ def run_publish(  # noqa: PLR0913 - one for each option
     or a node.
     """
     request = PublicationRequest(
-        instance_id=instance_id,
-        content_rev=content_rev,
-        prepared_by=prepared_by,
-        approved_by=approved_by,
-        confirmed_steps=frozenset(confirm or ()),
-        label=label,
-        make_default=make_default,
+        pack_id=pack_id, label=label, make_default=make_default
     )
+    caller = build_caller(person, Role.REVIEWER)
     with open_publish_use_case(data_dir, content_dir) as use_case:
-        result = use_case.execute(request)
+        result = use_case.execute(request, caller)
     _show_result(Stage.PUBLISH, result)
+    with open_catalog() as entries:
+        content_rev = entries.retrieve_pack(pack_id).content_rev
     current = CurrentPublication.from_json(
         (data_dir / CURRENT_FILE_PATH).read_bytes()
     )
