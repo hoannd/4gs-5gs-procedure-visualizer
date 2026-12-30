@@ -1,0 +1,194 @@
+diff --git a/src/amf/init.c b/src/amf/init.c
+index 1ee5c9b..56d23d8 100644
+--- a/src/amf/init.c
++++ b/src/amf/init.c
+@@ -17,6 +17,8 @@
+  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  */
+ 
++#include <unistd.h>
++
+ #include "sbi-path.h"
+ #include "ngap-path.h"
+ #include "metrics.h"
+@@ -25,6 +27,9 @@
+ #include "metrics/prometheus/json_pager.h"
+ #include "gnb-info.h"
+ #include "ue-info.h"
++#include "nas-path.h"
++#include "nudm-build.h"
++#include "npcf-build.h"
+ 
+ static ogs_thread_t *thread;
+ static void amf_main(void *data);
+@@ -123,6 +128,48 @@ void amf_terminate(void)
+     amf_metrics_final();
+ }
+ 
++/*
++ * PSIM lab: the operator removes a UE. When the file below exists, the AMF
++ * starts the network-initiated deregistration, explicit, for each UE that is
++ * connected (TS 23.502, 4.2.2.3.3). The messages and their order come from
++ * amf_namf_callback_handle_dereg_notify(), without the notification of the UDM.
++ */
++#define PSIM_DEREGISTER_FILE "/tmp/psim-deregister"
++static ogs_timer_t *t_psim_operator = NULL;
++
++static void psim_check_operator(void *data)
++{
++    amf_ue_t *amf_ue = NULL, *next = NULL;
++    int r, state = AMF_NETWORK_INITIATED_EXPLICIT_DE_REGISTERED;
++
++    ogs_timer_start(t_psim_operator, ogs_time_from_msec(500));
++    if (unlink(PSIM_DEREGISTER_FILE) != 0) return;
++
++    ogs_list_for_each_safe(&amf_self()->amf_ue_list, next, amf_ue) {
++        if (!OGS_FSM_CHECK(&amf_ue->sm, gmm_state_registered) ||
++            !CM_CONNECTED(amf_ue)) continue;
++
++        ogs_info("[%s] Deregistration by the operator", amf_ue->supi);
++        r = nas_5gs_send_de_registration_request(
++                amf_ue, OpenAPI_deregistration_reason_NULL, 0);
++        ogs_expect(r == OGS_OK);
++
++        if (UDM_SDM_SUBSCRIBED(amf_ue)) {
++            r = amf_ue_sbi_discover_and_send(
++                    OpenAPI_service_name_nudm_sdm, NULL,
++                    amf_nudm_sdm_build_subscription_delete,
++                    amf_ue, state, NULL);
++            ogs_expect(r == OGS_OK);
++        } else if (PCF_AM_POLICY_ASSOCIATED(amf_ue)) {
++            r = amf_ue_sbi_discover_and_send(
++                    OpenAPI_service_name_npcf_am_policy_control, NULL,
++                    amf_npcf_am_policy_control_build_delete,
++                    amf_ue, state, NULL);
++            ogs_expect(r == OGS_OK);
++        }
++    }
++}
++
+ static void amf_main(void *data)
+ {
+     ogs_fsm_t amf_sm;
+@@ -130,6 +177,11 @@ static void amf_main(void *data)
+ 
+     ogs_fsm_init(&amf_sm, amf_state_initial, amf_state_final, 0);
+ 
++    t_psim_operator = ogs_timer_add(
++            ogs_app()->timer_mgr, psim_check_operator, NULL);
++    ogs_assert(t_psim_operator);
++    ogs_timer_start(t_psim_operator, ogs_time_from_msec(500));
++
+     for ( ;; ) {
+         ogs_pollset_poll(ogs_app()->pollset,
+                 ogs_timer_mgr_next(ogs_app()->timer_mgr));
+@@ -165,6 +217,7 @@ static void amf_main(void *data)
+         }
+     }
+ done:
++    ogs_timer_delete(t_psim_operator);
+ 
+     ogs_fsm_fini(&amf_sm, 0);
+ }
+diff --git a/src/mme/mme-init.c b/src/mme/mme-init.c
+index 8820493..3ee132e 100644
+--- a/src/mme/mme-init.c
++++ b/src/mme/mme-init.c
+@@ -17,6 +17,8 @@
+  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  */
+ 
++#include <unistd.h>
++
+ #include "ogs-sctp.h"
+ #include "ogs-gtp.h"
+ 
+@@ -33,6 +35,8 @@
+ #include "metrics/prometheus/json_pager.h"
+ #include "enb-info.h"
+ #include "ue-info.h"
++#include "nas-path.h"
++#include "mme-path.h"
+ 
+ static ogs_thread_t *thread;
+ static void mme_main(void *data);
+@@ -119,6 +123,43 @@ void mme_terminate(void)
+     mme_metrics_final();
+ }
+ 
++/*
++ * PSIM lab: the operator removes a UE. When the file below exists, the MME
++ * starts the MME-initiated Detach, explicit, for each UE that is connected
++ * (TS 23.401, 5.3.8.3). The messages and their order come from
++ * mme_s6a_handle_clr(), without the Cancel Location Request of the HSS.
++ */
++#define PSIM_DETACH_FILE "/tmp/psim-deregister"
++static ogs_timer_t *t_psim_operator = NULL;
++
++static void psim_check_operator(void *data)
++{
++    mme_ue_t *mme_ue = NULL, *next = NULL;
++    int r;
++
++    ogs_timer_start(t_psim_operator, ogs_time_from_msec(500));
++    if (unlink(PSIM_DETACH_FILE) != 0) return;
++
++    ogs_list_for_each_safe(&mme_self()->mme_ue_list, next, mme_ue) {
++        enb_ue_t *enb_ue = enb_ue_find_by_id(mme_ue->enb_ue_id);
++
++        if (!enb_ue || !OGS_FSM_CHECK(&mme_ue->sm, emm_state_registered))
++            continue;
++
++        ogs_info("[%s] Detach by the operator", mme_ue->imsi_bcd);
++        memset(&mme_ue->nas_eps.detach, 0, sizeof(ogs_nas_detach_type_t));
++        mme_ue->nas_eps.detach.value =
++            OGS_NAS_DETACH_TYPE_TO_UE_RE_ATTACH_NOT_REQUIRED;
++        mme_ue->nas_eps.type = MME_EPS_TYPE_DETACH_REQUEST_TO_UE;
++        mme_ue->detach_type = MME_DETACH_TYPE_MME_EXPLICIT;
++
++        MME_CLEAR_PAGING_INFO(mme_ue);
++        r = nas_eps_send_detach_request(mme_ue);
++        ogs_expect(r == OGS_OK);
++        mme_send_delete_session_or_detach(enb_ue, mme_ue);
++    }
++}
++
+ static void mme_main(void *data)
+ {
+     ogs_fsm_t mme_sm;
+@@ -126,6 +167,11 @@ static void mme_main(void *data)
+ 
+     ogs_fsm_init(&mme_sm, mme_state_initial, mme_state_final, 0);
+ 
++    t_psim_operator = ogs_timer_add(
++            ogs_app()->timer_mgr, psim_check_operator, NULL);
++    ogs_assert(t_psim_operator);
++    ogs_timer_start(t_psim_operator, ogs_time_from_msec(500));
++
+     for ( ;; ) {
+         ogs_pollset_poll(ogs_app()->pollset,
+                 ogs_timer_mgr_next(ogs_app()->timer_mgr));
+@@ -161,6 +207,7 @@ static void mme_main(void *data)
+         }
+     }
+ done:
++    ogs_timer_delete(t_psim_operator);
+ 
+     ogs_fsm_fini(&mme_sm, 0);
+ }
+diff --git a/src/mme/mme-path.c b/src/mme/mme-path.c
+index 3661e09..5fa6f0c 100644
+--- a/src/mme/mme-path.c
++++ b/src/mme/mme-path.c
+@@ -49,8 +49,9 @@ void mme_send_delete_session_or_detach(enb_ue_t *enb_ue, mme_ue_t *mme_ue)
+ 
+     /* MME Explicit Detach, ie: O&M Procedures */
+     case MME_DETACH_TYPE_MME_EXPLICIT:
+-        ogs_fatal("Not Implemented : MME_DETACH_TYPE_MME_EXPLICIT");
+-        ogs_assert_if_reached();
++        ogs_debug("Explicit MME Detach");
++        mme_gtp_send_delete_all_sessions(
++                enb_ue, mme_ue, OGS_GTP_DELETE_NO_ACTION);
+         break;
+ 
+     /* HSS Explicit Detach, ie: Subscription Withdrawl Cancel Location

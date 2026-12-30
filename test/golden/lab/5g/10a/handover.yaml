@@ -1,0 +1,38 @@
+# Handover sheet (IMP-PSIM-001, section 9.7). Made from the output of
+# lab/run_lab.sh: actions.txt, the SHA-256 file and lab/5g/.
+schema_version: 1
+variant: 5g/10a
+source: lab
+captured_on: "2026-12-30"
+captured_by: Claude, with lab/cloud/run_uml.sh on a cloud machine
+files:
+  - name: lab-5g-10a.pcapng
+    source_sha256: 40d8a8b5118b04e76476329165521a6a29261c87aaec7cb6a439efe2518de76c
+    point: core network of the lab
+    interface: br-lab5g
+    filter: "sctp or udp port 8805 or tcp port 7777 or udp port 2152"
+    started_before_nf: true
+software:
+  core: "Open5GS 2.8.0, with one change of PSIM, see notes"
+  ran: "UERANSIM 3.4.0 (gNB), with one change of PSIM, see notes"
+  ue: UERANSIM 3.4.0 (UE)
+topology: topology.yaml
+ports: {sbi: 7777, nonstandard: []}
+nas_algorithms: {ciphering: NEA0, integrity: NIA2}
+keys: {nas: none, tls: none}
+timers: {t3512_s: 540}
+# Times are UTC, from the same clock as the time of the packets. "ok" is the
+# moment when the script saw the result in a log, up to some seconds late.
+actions:
+  - {at: "2026-12-30T08:44:18.406Z", do: "Start the capture, then the core network and the gNB"}
+  - {at: "2026-12-30T08:45:05.837Z", do: "ok: the gNB is connected to the AMF"}
+  - {at: "2026-12-30T08:45:05.877Z", do: "Start the UE; it registers and sets up a PDU session (variants 1a and 1b)"}
+  - {at: "2026-12-30T08:45:19.809Z", do: "ok: the UE has an IP address"}
+  - {at: "2026-12-30T08:45:19.855Z", do: "Ping the data network from the UE, 4 packets"}
+  - {at: "2026-12-30T08:45:27.398Z", do: "The operator removes the connected UE at the AMF (variant 10a)"}
+  - {at: "2026-12-30T08:45:32.389Z", do: "ok: the core network released the UE"}
+  - {at: "2026-12-30T08:45:35.424Z", do: "Stop the capture"}
+notes:
+  - The file also has the registration and the data traffic before 10a. They give the identity of the UE.
+  - Open5GS has no operator command that removes a UE. The patch lab/images/open5gs/operator-detach.patch adds it to the AMF. The patch only starts the procedure; the code of Open5GS makes the messages.
+  - The gNB of UERANSIM has the change of lab/images/ueransim/Dockerfile. This variant does not use it.

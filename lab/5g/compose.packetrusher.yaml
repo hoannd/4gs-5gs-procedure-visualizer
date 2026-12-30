@@ -1,0 +1,18 @@
+# Second file for the lab 5GS with PacketRusher, for 6a and 8a. One container has
+# two gNBs, 10.50.0.30 and 10.50.0.31, and the UE. UERANSIM has no handover.
+services:
+  gnb: !reset null
+
+  ue:
+    image: psim-lab/packetrusher:2.0.0-psim1
+    command:
+      - sh
+      - -c
+      - >-
+        ip addr add 10.50.0.31/24 dev eth0 &&
+        exec packetrusher --config /etc/lab/packetrusher.yaml
+        --tunnel-backend userspace multi-ue -n 1 --number-of-gnbs 2 --tunnel
+        --control-socket /tmp/control.sock
+    environment: ["PSIM_OTHER_TAC=${LAB_OTHER_TAC:-}"]
+    networks: !override
+      core: {ipv4_address: 10.50.0.30}

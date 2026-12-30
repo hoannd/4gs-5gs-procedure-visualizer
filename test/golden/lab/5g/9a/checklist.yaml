@@ -1,0 +1,108 @@
+# Checklist of the trace, for the tests of the pipeline. See docs/test/TST-PSIM-006.
+# After a change, set status to draft again, until a person confirms the new
+# content.
+schema_version: 1
+trace: lab-5g-9a.pcapng
+status: draft
+prepared_by: Author Agent (Claude)
+confirmed_by: null
+confirmed_on: null
+frames: 1022
+# "several": frames with two or more PDUs, and their number.
+protocols:
+  ngap:
+    count_field: ngap.procedureCode
+    frames: 26
+    pdus: 27
+    several: {"688": 2}
+  pfcp:
+    count_field: pfcp.msg_type
+    frames: 39
+    pdus: 39
+    several: {}
+  http2:
+    count_field: http2.type
+    frames: 538
+    pdus: 674
+    several:
+      {
+        "4": 2, "6": 2, "15": 2, "17": 2, "33": 2, "56": 2, "58": 2,
+        "60": 2, "95": 2, "97": 2, "108": 2, "118": 2, "120": 2, "123": 2,
+        "129": 2, "165": 2, "171": 2, "172": 2, "173": 2, "174": 2, "175": 2,
+        "176": 2, "219": 3, "221": 2, "231": 2, "233": 2, "235": 2, "237": 2,
+        "241": 2, "242": 2, "297": 2, "299": 2, "304": 2, "306": 2, "314": 2,
+        "320": 2, "334": 2, "336": 2, "342": 2, "344": 2, "390": 2, "392": 2,
+        "398": 2, "403": 2, "410": 2, "411": 2, "453": 2, "521": 2, "524": 2,
+        "527": 2, "530": 2, "533": 2, "538": 2, "539": 2, "544": 2, "557": 2,
+        "561": 2, "570": 3, "572": 2, "581": 3, "600": 2, "601": 2, "602": 2,
+        "623": 3, "626": 2, "627": 2, "654": 2, "663": 3, "666": 2, "670": 2,
+        "693": 2, "695": 2, "704": 2, "722": 2, "735": 3, "737": 2, "751": 3,
+        "754": 2, "768": 2, "770": 2, "781": 2, "784": 2, "785": 2, "796": 2,
+        "799": 2, "802": 2, "805": 2, "808": 2, "811": 2, "814": 2, "817": 2,
+        "836": 2, "839": 2, "842": 2, "845": 2, "852": 2, "855": 2, "858": 2,
+        "861": 2, "865": 2, "884": 2, "887": 2, "890": 2, "891": 2, "898": 2,
+        "901": 2, "904": 2, "907": 2, "925": 2, "928": 2, "932": 2, "933": 2,
+        "938": 2, "943": 2, "944": 2, "949": 2, "957": 2, "972": 2, "975": 2,
+        "981": 2, "984": 2, "987": 2, "990": 2, "993": 2, "996": 2, "1007": 2,
+        "1010": 2, "1013": 2, "1016": 2
+      }
+# "step" is the step in SAD-PSIM-001, chapter D.4. A name before the step is the
+# name of the screen. The list has the order of the steps.
+procedure:
+  variant: 5g/9a
+  messages:
+    - step: s3
+      frame: 912
+      from: UE
+      to: AMF
+      message: "Registration Request, mobility"
+      fields:
+        nas-5gs.mm.message_type: ["0x41", "0x41"]
+        nas-5gs.mm.type_id: ["2", "2"]
+        nas-5gs.mm.5gs_reg_type: ["2", "2"]
+    - step: s4
+      frame: 912
+      from: gNB 2
+      to: AMF
+      message: Initial UE Message
+      fields:
+        ngap.procedureCode: ["15"]
+        ngap.NGAP_PDU: ["0"]
+        ngap.RAN_UE_NGAP_ID: ["1"]
+        ngap.tAC: ["2"]
+    - step: s7
+      frame: 913
+      from: AMF
+      to: UE
+      message: Registration Accept
+      fields:
+        nas-5gs.mm.message_type: ["0x42"]
+        nas-5gs.tac: ["2"]
+    - step: s8
+      frame: 916
+      from: UE
+      to: AMF
+      message: Registration Complete
+      fields:
+        nas-5gs.mm.message_type: ["0x43"]
+    - step: s9
+      frame: 965
+      from: AMF
+      to: gNB 2
+      message: UE Context Release Command
+      fields:
+        ngap.procedureCode: ["41"]
+        ngap.NGAP_PDU: ["0"]
+        ngap.AMF_UE_NGAP_ID: ["2"]
+        ngap.RAN_UE_NGAP_ID: ["1"]
+        ngap.radioNetwork: ["20"]
+    - step: s11
+      frame: 966
+      from: gNB 2
+      to: AMF
+      message: UE Context Release Complete
+      fields:
+        ngap.procedureCode: ["41"]
+        ngap.NGAP_PDU: ["1"]
+        ngap.AMF_UE_NGAP_ID: ["2"]
+        ngap.RAN_UE_NGAP_ID: ["1"]

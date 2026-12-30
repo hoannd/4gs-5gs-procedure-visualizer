@@ -29,10 +29,11 @@ if [[ ! -x $cache/linux-uml ]]; then
 fi
 
 if [[ ! -f $cache/disk.img ]]; then
-  images=(psim-lab/open5gs:2.8.0 psim-lab/ueransim:3.4.0-psim1
-    psim-lab/srsran-4g:26.10-psim2 psim-lab/capture:0.1.0 mongo:8.0.40)
+  images=(psim-lab/open5gs:2.8.0-psim1 psim-lab/ueransim:3.4.0-psim1
+    psim-lab/srsran-4g:26.10-psim2 psim-lab/capture:0.1.0
+    psim-lab/packetrusher:2.0.0-psim1 mongo:8.0.40)
   missing=()
-  for image in "${images[@]:0:4}"; do
+  for image in "${images[@]:0:5}"; do
     docker image inspect "$image" > /dev/null 2>&1 \
       || missing+=("$(basename "${image%:*}")")
   done
