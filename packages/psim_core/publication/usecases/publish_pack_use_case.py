@@ -62,6 +62,7 @@ from psim_core.publication.pack_history import (
     find_replaced_pack,
     store_binding_status,
 )
+from psim_core.publication.pack_privacy import PackPrivacy, check_texts
 from psim_core.publication.publication_pointers import (
     PUBLISH_ROOT,
     PublicationPointers,
@@ -113,12 +114,14 @@ class PublishPackUseCase:
         entries: ForStoringCatalogEntries,
         artifacts: ForStoringArtifacts,
         time: ForReadingTime,
+        privacy: PackPrivacy,
     ) -> None:
         """Take the ports that the stage needs."""
         self._content = content
         self._entries = entries
         self._artifacts = artifacts
         self._time = time
+        self._privacy = privacy
         self._pointers = PublicationPointers(artifacts)
 
     def execute(self, request: PublicationRequest) -> StageResult:
@@ -133,7 +136,8 @@ class PublishPackUseCase:
             NotFoundError: The instance or the build does not exist.
             InputDataError: The trace is from a real network, a stage before
                 this one is not complete, or a weak binding or a conflict of
-                roles is not confirmed.
+                roles is not confirmed. Or a real value would be in the pack
+                or in the label, or the publish root still has a raw pack.
             ConflictError: A file of the pack changed after its approval.
         """
         with self._artifacts.lock(PUBLISH_ROOT):
@@ -143,13 +147,48 @@ class PublishPackUseCase:
         manifest = self._entries.retrieve_instance_manifest(request.instance_id)
         trace = self._entries.retrieve_trace(manifest.inputs.trace_id)
         _check_request(request, trace)
+        self._check_publish_root()
         packs = self._entries.retrieve_packs(trace.trace_id)
         pack = _find_pack(packs, request)
         was_cached = pack is not None and pack.status is PackStatus.PUBLISHED
         if pack is None:
             pack = self._close_pack(request, manifest, trace, packs)
+        elif request.label is not None:
+            self._check_new_label(request, manifest, packs)
         self._publish(pack, request)
         return StageResult(pack.pack_id, was_cached)
+
+    def _check_publish_root(self) -> None:
+        """Refuse to go on next to a raw pack of an older version."""
+        index = self._pointers.read_index()
+        raw = [
+            pack.pack_id
+            for variant in (index.variants.values() if index else ())
+            for pack in variant.packs
+            if pack.privacy_profile is PrivacyProfile.RAW
+        ]
+        if raw:
+            raise InputDataError(
+                "the viewers can still read packs with real values; run "
+                f"`psim pack withdraw` for {', '.join(raw)}"
+            )
+
+    def _check_new_label(
+        self,
+        request: PublicationRequest,
+        manifest: DecodeManifest,
+        packs: Sequence[CatalogedPack],
+    ) -> None:
+        instance = self._entries.retrieve_instance(request.instance_id)
+        variant = self._read_variant(request.content_rev, instance.variant_key)
+        bindings = self._read_bindings(request, _map_steps(variant))
+        scanner = self._privacy.filter_messages(
+            manifest.inputs.trace_id,
+            packs,
+            instance,
+            self._read_details(manifest, bindings),
+        ).scanner
+        check_texts(scanner, {"label": request.label})
 
     def _close_pack(
         self,
@@ -163,7 +202,14 @@ class PublishPackUseCase:
         steps = _map_steps(variant)
         bindings = self._read_bindings(request, steps)
         _check_confirmations(bindings, request.confirmed_steps)
-        details = self._read_details(manifest, bindings)
+        filtered = self._privacy.filter_messages(
+            trace.trace_id,
+            packs,
+            instance,
+            self._read_details(manifest, bindings),
+        )
+        roles = _find_roles(steps, bindings, filtered.details)
+        check_texts(filtered.scanner, _list_texts(request, bindings, roles))
         approved = [
             binding.model_copy(
                 update={
@@ -181,9 +227,7 @@ class PublishPackUseCase:
             content_rev=request.content_rev,
             manifest_id=manifest.manifest_id,
             schema_version=_PACK_VERSION,
-            # The privacy filter arrives with R1-13. Until then a pack has
-            # the values of the trace, and it says so (ADR-PSIM-014).
-            privacy_profile=PrivacyProfile.RAW,
+            privacy_profile=PrivacyProfile.PSEUDONYMIZED,
             status=PackStatus.APPROVED,
             supersedes=self._find_older_pack(packs, instance),
             prepared_by=request.prepared_by,
@@ -195,9 +239,9 @@ class PublishPackUseCase:
             PackContents(
                 trace=trace,
                 instance=instance,
-                roles=_find_roles(steps, approved, details),
+                roles=roles,
                 bindings=approved,
-                details=details,
+                details=filtered.details,
             ),
         )
         directory = get_pack_directory(pack.pack_id)
@@ -289,6 +333,12 @@ class PublishPackUseCase:
         source = get_pack_directory(pack.pack_id)
         target = get_published_pack_directory(pack.pack_id)
         summary, files = self._read_pack(source)
+        # All viewers can read the publish root (SAD C.9.3).
+        if summary.privacy_profile is not PrivacyProfile.PSEUDONYMIZED:
+            raise InputDataError(
+                f"{pack.pack_id} has real values, so it is not published; "
+                "bind another build of the content for a new pack"
+            )
         with self._artifacts.store_directory(target) as staged:
             _write_files(staged, files)
         if self._read_pack(target) != (summary, files):
@@ -351,8 +401,8 @@ class PublishPackUseCase:
 def _check_request(request: PublicationRequest, trace: Trace) -> None:
     if trace.trace_class is not TraceClass.LAB:
         raise InputDataError(
-            "the trace is from a real network, and the privacy filter that "
-            "its pack needs arrives with R1-13"
+            "the trace is from a real network, and this release publishes "
+            "only packs of lab traces"
         )
     check_committed(request.content_rev)
     if request.label is not None and not (
@@ -437,6 +487,21 @@ def _find_roles(
             if node is not None:
                 roles.setdefault(lifeline, node)
     return dict(sorted(roles.items()))
+
+
+def _list_texts(
+    request: PublicationRequest,
+    bindings: Sequence[Binding],
+    roles: Mapping[str, str],
+) -> dict[str, str | None]:
+    """Return the texts of a pack that are not in its messages."""
+    return {
+        "label": request.label,
+        "prepared by": request.prepared_by,
+        "approved by": request.approved_by,
+        **{f"node of {role}": node for role, node in roles.items()},
+        **{f"reason of {item.step_id}": item.reason for item in bindings},
+    }
 
 
 def _write_files(directory: Path, files: Mapping[PurePosixPath, bytes]) -> None:

@@ -5,7 +5,7 @@ The test gives the stores, so the stages run on fakes or on real adapters.
 
 import json
 from collections.abc import Iterable, Iterator, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Final
 
@@ -32,6 +32,7 @@ from psim_core.model.artifact_paths import (
     get_scenario_directory,
     get_spec_directory,
 )
+from psim_core.model.privacy_rules import PrivacyRules
 from psim_core.pipeline.run_recorder import RunRecorder
 from psim_core.ports.for_indexing_messages import ForIndexingMessages
 from psim_core.ports.for_retrieving_content import ForRetrievingContent
@@ -40,6 +41,10 @@ from psim_core.ports.for_storing_catalog_entries import (
     ForStoringCatalogEntries,
 )
 from psim_core.ports.for_storing_timelines import ForStoringTimelines
+from psim_core.publication.pack_privacy import PackPrivacy
+from psim_core.publication.ports.for_storing_pseudonym_secrets import (
+    ForStoringPseudonymSecrets,
+)
 from psim_core.publication.usecases.activate_content_use_case import (
     ActivateContentUseCase,
 )
@@ -64,8 +69,12 @@ from psim_core.test.fake_message_details_adapter import (
     FakeMessageDetailsAdapter,
 )
 from psim_core.test.fake_messages_adapter import FakeMessagesAdapter
+from psim_core.test.fake_pseudonym_secrets_adapter import (
+    FakePseudonymSecretsAdapter,
+)
 from psim_core.test.fake_time_adapter import FakeTimeAdapter
 from psim_core.test.fake_timelines_adapter import FakeTimelinesAdapter
+from psim_core.test.message_filter_samples import FILTER_RULES
 from psim_core.test.pipeline_samples import INPUTS, PLAIN_MANIFEST
 from psim_core.test.signalling_samples import (
     build_decode_report,
@@ -127,6 +136,10 @@ class EvidenceStages:
     rules: LinkRuleSet = LINK_RULES
     signatures: SignatureSet = SIGNATURES
     image: str = "image"
+    secrets: ForStoringPseudonymSecrets = field(
+        default_factory=FakePseudonymSecretsAdapter
+    )
+    privacy: PrivacyRules = FILTER_RULES
 
     @property
     def _recorder(self) -> RunRecorder:
@@ -180,7 +193,11 @@ class EvidenceStages:
     def publish(self) -> PublishPackUseCase:
         """Return S9."""
         return PublishPackUseCase(
-            self.content, self.entries, self.artifacts, self.time
+            self.content,
+            self.entries,
+            self.artifacts,
+            self.time,
+            PackPrivacy(self.entries, self.secrets, self.privacy),
         )
 
     @property

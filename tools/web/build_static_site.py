@@ -16,6 +16,7 @@ from psim_core.model.errors import PsimError
 from psim_core.model.evidence_pack import EvidenceIndex, VariantPacks
 from psim_core.model.publication import MIN_APP_VERSION, CurrentPublication
 from psim_core.model.scenario import ScenarioIndex
+from psim_core.model.vocabulary import PrivacyProfile
 
 TOOL_NAME: Final = "build_static_site.py"
 
@@ -33,7 +34,8 @@ def build_static_site(
     """Replace the directory `site`. Without `app` it has only the data.
 
     Raises:
-        SiteError: An input is absent, or `site` is not from this tool.
+        SiteError: An input is absent, a pack is raw, or `site` is not from
+            this tool.
         InputDataError: The scenario index breaks its contract.
     """
     sources = [publish / part / content_rev for part in ("scenario", "spec")]
@@ -43,6 +45,8 @@ def build_static_site(
     index = ScenarioIndex.from_json(
         (publish / "scenario" / content_rev / "index.json").read_bytes()
     )
+    published = publish / "evidence"
+    evidence = _read_evidence(published / _INDEX_FILE)
 
     if site.exists():
         if not (site / _MARKER).is_file():
@@ -55,12 +59,8 @@ def build_static_site(
         shutil.copytree(source, static / source.parent.name / content_rev)
     (site / _MARKER).touch()
 
-    published = publish / "evidence"
-    if (published / _INDEX_FILE).is_file():
+    if evidence is not None:
         shutil.copytree(published, static / "evidence")
-        evidence = EvidenceIndex.from_json(
-            (published / _INDEX_FILE).read_bytes()
-        )
     else:
         evidence = _build_empty_index(index)
         (static / "evidence").mkdir()
@@ -72,6 +72,23 @@ def build_static_site(
         min_app_version=MIN_APP_VERSION,
     )
     (static / "current.json").write_bytes(current.to_json())
+
+
+def _read_evidence(path: Path) -> EvidenceIndex | None:
+    if not path.is_file():
+        return None
+    evidence = EvidenceIndex.from_json(path.read_bytes())
+    raw = [
+        pack.pack_id
+        for variant in evidence.variants.values()
+        for pack in variant.packs
+        if pack.privacy_profile is PrivacyProfile.RAW
+    ]
+    if raw:
+        raise SiteError(
+            f"a site must not have packs with real values: {', '.join(raw)}"
+        )
+    return evidence
 
 
 def _build_empty_index(index: ScenarioIndex) -> EvidenceIndex:

@@ -512,8 +512,13 @@ def run_publish(  # noqa: PLR0913 - one for each option
             "good pack.",
         ),
     ] = False,
+    content_dir: ContentDirectory = DEFAULT_CONTENT_DIRECTORY,
 ) -> None:
-    """Run S9 and print the `pack_id`."""
+    """Run S9 and print the `pack_id`.
+
+    The pack has false values in the place of those that name a subscriber
+    or a node.
+    """
     request = PublicationRequest(
         instance_id=instance_id,
         content_rev=content_rev,
@@ -523,7 +528,7 @@ def run_publish(  # noqa: PLR0913 - one for each option
         label=label,
         make_default=make_default,
     )
-    with open_publish_use_case(data_dir) as use_case:
+    with open_publish_use_case(data_dir, content_dir) as use_case:
         result = use_case.execute(request)
     _show_result(Stage.PUBLISH, result)
     current = CurrentPublication.from_json(
