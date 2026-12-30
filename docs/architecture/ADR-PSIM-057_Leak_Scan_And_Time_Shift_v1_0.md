@@ -3,12 +3,12 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-057 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-30 |
 | Work package | R1-13c (`PSIM-125`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả bảy điểm ngày 2026-12-30 |
 | Bản vá của SAD | Chưa làm; văn bản ở Mục 6 |
 | Nguồn | SAD-PSIM-001 bản 1.22, mục C.9.4 và Hình C9-3; IMP-PSIM-001 bản 1.8, Bảng 45; ADR-PSIM-054, ADR-PSIM-055 |
 
@@ -37,13 +37,13 @@ flowchart TD
 
 Theo Hình 1, lớp hai không sửa gì. Nó chỉ cho qua hoặc dừng.
 
-## 2. Bảy điểm cần duyệt
+## 2. Quyết định
 
-Bảng 1 nêu bảy điểm. Cách đọc: cột "SAD nói" là điều có ở SAD 1.22; cột "Đề xuất" là điều mã đang làm; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu bảy điểm. Cách đọc: cột "SAD nói" là điều có ở SAD 1.22; cột "Quyết định" là điều mã đang làm; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Bảy điểm cần duyệt**
+**Bảng 1 - Bảy điểm đã duyệt**
 
-| Mã | SAD nói | Đề xuất | Đổi về sau |
+| Mã | SAD nói | Quyết định | Đổi về sau |
 |---|---|---|---|
 | S-1 | Tìm các định danh của UE Context | Tìm thêm các giá trị mà lớp một đã thay, và địa chỉ hai đầu của mỗi message. Nhờ vậy lớp hai cũng tìm mã cell, địa chỉ và tên máy của node | Dễ |
 | S-2 | Chỉ nói về UE này | Tìm cả IMSI, MSISDN và IMEI của mọi UE khác trong trace. TMSI và địa chỉ của UE khác thì không, vì chúng ngắn và dễ trùng | Dễ |
