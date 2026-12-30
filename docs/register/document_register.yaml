@@ -544,6 +544,19 @@
   legacy: false
   reserved_on: 2026-12-28
   issued_on: 2026-12-28
+- id: ADR-PSIM-045
+  type: ADR
+  project: PSIM
+  title: Ngôn ngữ signature đầy đủ và signature ghép
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-045_Signature_Language_v1_0.md
+  legacy: false
+  reserved_on: 2026-12-30
+  issued_on: 2026-12-30
 - id: ADR-PSIM-036
   type: ADR
   project: PSIM

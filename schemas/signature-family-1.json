@@ -388,6 +388,19 @@
         "end": {
           "$ref": "#/$defs/ConditionChoice"
         },
+        "ue_state_after": {
+          "items": {
+            "enum": [
+              "idle",
+              "connected",
+              "registered",
+              "deregistered"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
         "variants": {
           "items": {
             "$ref": "#/$defs/SignedVariant"

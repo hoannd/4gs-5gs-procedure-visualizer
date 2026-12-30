@@ -34,6 +34,16 @@ SAD_SCHEMAS["protocol-adapter-1.json"]["properties"]["message"]["properties"][
         "body_field": {"$ref": "#/$defs/field"},
     },
 }
+# ADR-PSIM-045 adds the state that a procedure leaves the UE in. Annex Z.2 gets
+# it with the next version of the SAD, and then this goes away.
+SAD_SCHEMAS["signature-family-1.json"]["properties"]["ue_state_after"] = {
+    "type": "array",
+    "minItems": 1,
+    "items": {"$ref": "#/$defs/ue_state"},
+}
+SAD_SCHEMAS["signature-family-1.json"]["oneOf"][1]["not"]["anyOf"].append(
+    {"required": ["ue_state_after"]}
+)
 # ADR-PSIM-042 adds the template of an identifier, and a list of sources. Annex
 # Z.2 gets them with the next version of the SAD, and then this goes away.
 _ID_SOURCE = SAD_SCHEMAS["protocol-adapter-1.json"]["$defs"]["id_source"]

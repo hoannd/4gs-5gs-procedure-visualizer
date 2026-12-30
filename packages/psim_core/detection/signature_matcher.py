@@ -1,13 +1,22 @@
-"""Search for one simple signature in the timeline of a UE (SAD C.7.2)."""
+"""Search for simple signatures in the timeline of a UE (SAD C.7.2)."""
 
-from collections.abc import Sequence
+from collections import Counter
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Final
 
-from psim_core.detection.signature_set import list_conditions
+from psim_core.detection.signature_set import (
+    list_conditions,
+    needs_state,
+)
+from psim_core.detection.ue_history import UEHistory, get_place
 from psim_core.model import MessageRecord
 from psim_core.model.durations import parse_duration
-from psim_core.model.signature import MessageCondition, SimpleSignature
+from psim_core.model.signature import (
+    MessageCondition,
+    NamedCondition,
+    SimpleSignature,
+)
 from psim_core.model.vocabulary import ClosingReason
 
 SUCCESS: Final = "success::normal"
@@ -28,6 +37,17 @@ class Candidate:
     # Each message with the ref of its condition, in trace order.
     matches: list[tuple[str, MessageRecord]] = field(default_factory=list)
     closed_by: ClosingReason = ClosingReason.TRACE_END
+    # How many messages each ref needs.
+    counts: Mapping[str | None, int] = field(init=False)
+
+    def __post_init__(self) -> None:
+        """Read the counts from the signature."""
+        counts: dict[str | None, int] = {}
+        for condition in list_conditions(self.signature):
+            counts[condition.ref] = max(
+                condition.count, counts.get(condition.ref, 1)
+            )
+        self.counts = counts
 
     @property
     def last(self) -> MessageRecord:
@@ -36,8 +56,11 @@ class Candidate:
 
     @property
     def refs(self) -> frozenset[str]:
-        """Return the refs that have a message."""
-        return frozenset(ref for ref, _ in self.matches)
+        """Return the refs that have all their messages."""
+        found = Counter(ref for ref, _ in self.matches)
+        return frozenset(
+            ref for ref, number in found.items() if number >= self.counts[ref]
+        )
 
     @property
     def outcome(self) -> str:
@@ -49,108 +72,153 @@ class Candidate:
 
 
 def find_candidates(
-    signature: SimpleSignature, records: Sequence[MessageRecord]
+    signatures: Sequence[SimpleSignature], history: UEHistory
 ) -> list[Candidate]:
-    """Return each run of the signature in the messages of one UE.
+    """Return each run of the signatures in the messages of one UE.
+
+    The history gets the states that these runs leave the UE in. The families
+    that ask for a state come second, so they know what the others found.
 
     Args:
-        signature: A signature that `SignatureSet` checked.
-        records: The messages of the UE in the order of time.
+        signatures: Signatures that `SignatureSet` checked.
+        history: The messages of the UE.
     """
-    window = parse_duration(signature.window or "")
-    search = _Search(signature, window)
-    for record in records:
-        if record.retrans_of is None and record.dup_of is None:
-            search.add(record)
-    search.close(ClosingReason.TRACE_END)
-    return [
-        candidate
-        for candidate in search.closed
-        if not _is_part_of_larger_family(candidate, records, window)
-    ]
+    found = []
+    for asks in (False, True):
+        searches = [
+            _Search(signature, history)
+            for signature in signatures
+            if needs_state(signature) is asks
+        ]
+        for record in history.records:
+            if record.retrans_of is None and record.dup_of is None:
+                for search in searches:
+                    search.add(record)
+        for search in searches:
+            search.close(ClosingReason.TRACE_END)
+            found += search.closed
+    return found
 
 
 class _Search:
     """At most one open candidate, because a UE runs a family once a time."""
 
-    def __init__(self, signature: SimpleSignature, window: int) -> None:
+    def __init__(self, signature: SimpleSignature, history: UEHistory) -> None:
         self.closed: list[Candidate] = []
         self._signature = signature
-        self._window = window
-        self._ends = {condition.ref for condition in signature.end.any}
+        self._conditions = list_conditions(signature)
+        self._history = history
+        self._window = parse_duration(signature.window or "0s")
+        # These ends wait until nothing else can end the candidate.
+        self._late_ends = [
+            end for end in signature.end.any if end.fallback or end.last
+        ]
+        self._ends = [
+            end for end in signature.end.any if end not in self._late_ends
+        ]
+        # The end is the last message of its kind, so the messages repeat.
+        self._repeats = any(end.last for end in self._late_ends)
         self._open: Candidate | None = None
 
     def close(self, reason: ClosingReason) -> None:
-        if self._open is not None:
-            self._open.closed_by = reason
-            self.closed.append(self._open)
-        self._open = None
+        candidate, self._open = self._open, None
+        if candidate is None:
+            return
+        candidate.closed_by = reason
+        if reason is not ClosingReason.END:
+            self._use_late_end(candidate)
+        if self._is_part_of_larger_family(candidate):
+            return
+        self.closed.append(candidate)
+        if candidate.outcome == SUCCESS:
+            self._history.add_states(
+                get_place(candidate.last), self._signature.ue_state_after or ()
+            )
 
     def add(self, record: MessageRecord) -> None:
-        start = _find_condition(self._signature.start.any, record, frozenset())
+        start = self._find_ref(self._signature.start.any, record, ())
         if self._open is not None:
             if record.ts > self._open.start.ts + self._window:
                 self.close(ClosingReason.WINDOW)
-            elif start is not None and start in self._open.refs:
+            elif start in self._open.refs and not self._repeats:
                 self.close(ClosingReason.NEW_START)
         if self._open is not None:
-            self._extend(self._open, record)
-        elif start is not None:
-            self._open = Candidate(self._signature, record, [(start, record)])
-
-    def _extend(self, candidate: Candidate, record: MessageRecord) -> None:
-        ref = _find_next_condition(self._signature, record, candidate.refs)
-        if ref is not None:
-            candidate.matches.append((ref, record))
-            if ref in self._ends:
+            ref = self._find_next_ref(self._open, record)
+        else:
+            ref = start
+            if ref is not None:
+                self._open = Candidate(self._signature, record)
+        if self._open is not None and ref is not None:
+            self._open.matches.append((ref, record))
+            last = len(self._open.matches) - 1
+            if any(self._ends_at(self._open, end, last) for end in self._ends):
                 self.close(ClosingReason.END)
 
-
-def _find_next_condition(
-    signature: SimpleSignature, record: MessageRecord, refs: frozenset[str]
-) -> str | None:
-    conditions = list_conditions(signature)
-    # A condition without a message comes first. After that, one more message
-    # of the same kind joins the instance, such as one for a second session.
-    waiting = [item for item in conditions if item.ref not in refs]
-    return _find_condition(waiting, record, refs) or _find_condition(
-        conditions, record, refs
-    )
-
-
-def _find_condition(
-    conditions: Sequence[MessageCondition],
-    record: MessageRecord,
-    refs: frozenset[str],
-) -> str | None:
-    for condition in conditions:
-        if meets_condition(condition, record) and (
-            condition.after is None or condition.after in refs
-        ):
-            return condition.ref
-    return None
-
-
-def meets_condition(condition: MessageCondition, record: MessageRecord) -> bool:
-    """Tell whether a message has the type and the values of a condition."""
-    return (
-        record.msg_type == condition.msg_type
-        and condition.interface in {None, record.interface}
-        and record.meets(condition.where or {})
-    )
-
-
-def _is_part_of_larger_family(
-    candidate: Candidate, records: Sequence[MessageRecord], window: int
-) -> bool:
-    # The message of the larger family can come before the first message of
-    # this family, so look back as far as one window.
-    first = candidate.start.ts - window
-    return any(
-        first <= record.ts <= candidate.last.ts
-        and any(
-            meets_condition(condition, record)
-            for condition in candidate.signature.exclude
+    def _find_next_ref(
+        self, candidate: Candidate, record: MessageRecord
+    ) -> str | None:
+        seen = {ref for ref, _ in candidate.matches}
+        complete = candidate.refs
+        # A condition without its messages comes first. After that, one more
+        # message of the same kind joins the instance, such as one for a
+        # second session.
+        waiting = [c for c in self._conditions if c.ref not in complete]
+        return self._find_ref(waiting, record, seen) or self._find_ref(
+            self._conditions, record, seen
         )
-        for record in records
-    )
+
+    def _find_ref(
+        self,
+        conditions: Sequence[MessageCondition],
+        record: MessageRecord,
+        seen: Collection[str],
+    ) -> str | None:
+        for condition in conditions:
+            if (
+                condition.after is None or condition.after in seen
+            ) and self._history.meets(condition, record):
+                return condition.ref
+        return None
+
+    def _ends_at(
+        self, candidate: Candidate, end: NamedCondition, number: int
+    ) -> bool:
+        """Tell whether the match with this number completes an end."""
+        ref, record = candidate.matches[number]
+        if ref != end.ref:
+            return False
+        seen = [name for name, _ in candidate.matches[:number]]
+        return (
+            seen.count(ref) + 1 >= candidate.counts[ref]
+            and end.after in {None, *seen}
+            and self._history.meets(end, record)
+        )
+
+    def _use_late_end(self, candidate: Candidate) -> None:
+        """End the candidate at an earlier message, if a late end permits it.
+
+        A `fallback` comes after the ends that are not one. What came after
+        the chosen message does not belong to the procedure.
+        """
+        for end in sorted(self._late_ends, key=lambda item: item.fallback):
+            numbers = [
+                number
+                for number in range(len(candidate.matches))
+                if self._ends_at(candidate, end, number)
+            ]
+            if numbers:
+                number = numbers[-1] if end.last else numbers[0]
+                del candidate.matches[number + 1 :]
+                candidate.closed_by = ClosingReason.END
+                return
+
+    def _is_part_of_larger_family(self, candidate: Candidate) -> bool:
+        # The message of the larger family can come before the first message
+        # of this family, so look back as far as one window.
+        return any(
+            self._history.meets(condition, record)
+            for record in self._history.list_between(
+                candidate.start.ts - self._window, candidate.last.ts
+            )
+            for condition in self._signature.exclude
+        )
