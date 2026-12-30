@@ -16,7 +16,7 @@ from psim_core.model.identifiers import ConfigRev, TraceId, compute_json_rev
 from psim_core.model.topology_map import NodeType
 
 # Raise it when the code gives another draft for the same rules and trace.
-TOPOLOGY_DRAFT_REV: Final = 1
+TOPOLOGY_DRAFT_REV: Final = 2
 
 
 class SuggestionState(StrEnum):
@@ -84,3 +84,6 @@ class TopologyDraft(Contract):
     inputs: TopologyDraftInputs
     # The nodes that need a person are first (E.5.1).
     nodes: tuple[NodeSuggestion, ...]
+    # Each type that the rules know, for a person who gives a type. A draft
+    # of revision 1 has none.
+    known_types: tuple[NodeType, ...] = ()

@@ -361,6 +361,17 @@ trace_probe: Final = Table(
     _text("draft_key"),
 )
 
+# The Topology Map that a person edits in the Studio (ADR-PSIM-060). A
+# manifest keeps its own copy, so a change here has no effect on a result.
+trace_topology: Final = Table(
+    "trace_topology",
+    metadata,
+    _text("trace_id", ForeignKey("trace.trace_id"), primary_key=True),
+    _json("document"),
+    _text("saved_by"),
+    _time("saved_at"),
+)
+
 audit_event: Final = Table(
     "audit_event",
     metadata,

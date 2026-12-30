@@ -129,6 +129,27 @@ class NodeTypeRules(Contract):
         """Return each field that the rules read, once, in a fixed order."""
         return tuple(dict.fromkeys(self._iterate_fields()))
 
+    def list_types(self) -> tuple[NodeType, ...]:
+        """Return each node type that a hint names, once, from A to Z."""
+        return tuple(
+            sorted(
+                {name for hint in self._iterate_hints() for name in hint.types}
+            )
+        )
+
+    def _iterate_hints(self) -> Iterator[NodeHint]:
+        for connection in self.connections:
+            yield connection.either
+            yield from filter(None, (connection.client, connection.server))
+        for message in self.messages:
+            yield from filter(None, (message.sender, message.receiver))
+        for chain in self.chains:
+            yield from (chain.first, chain.middle, chain.last)
+        for session in self.sessions:
+            yield from session.receiver_by_sender.values()
+            for pair in (session.lone, session.unknown):
+                yield from (pair.sender, pair.receiver)
+
     def _iterate_fields(self) -> Iterator[str]:
         for connection in self.connections:
             yield connection.field

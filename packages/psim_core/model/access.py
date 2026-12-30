@@ -26,6 +26,7 @@ class Action(StrEnum):
     EDIT_CONTENT = "edit_content"
     UPLOAD_TRACE = "upload_trace"
     VIEW_TRACE = "view_trace"
+    LIST_TRACES = "list_traces"
     RUN_PIPELINE = "run_pipeline"
     DOWNLOAD_TRACE = "download_trace"
     MANAGE_KEYS = "manage_keys"
@@ -97,6 +98,11 @@ _POLICY: Final[Mapping[Action, Mapping[Role, _Rule]]] = {
     Action.EDIT_CONTENT: {Role.CONTENT_AUTHOR: _Rule.ALWAYS},
     Action.UPLOAD_TRACE: {Role.TRACE_CUSTODIAN: _Rule.ALWAYS},
     Action.VIEW_TRACE: _VISIBLE_TO_BOTH,
+    # The list has only the traces for which VIEW_TRACE is allowed.
+    Action.LIST_TRACES: {
+        Role.TRACE_CUSTODIAN: _Rule.ALWAYS,
+        Role.REVIEWER: _Rule.ALWAYS,
+    },
     Action.RUN_PIPELINE: {Role.TRACE_CUSTODIAN: _Rule.VISIBLE},
     Action.DOWNLOAD_TRACE: {Role.TRACE_CUSTODIAN: _Rule.LISTED},
     Action.MANAGE_KEYS: {Role.TRACE_CUSTODIAN: _Rule.LISTED},

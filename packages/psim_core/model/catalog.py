@@ -13,6 +13,7 @@ from psim_core.model.contract import (
     Fraction,
     UniqueTuple,
 )
+from psim_core.model.decode_manifest import DecodeManifest
 from psim_core.model.evidence_pack import (
     BindingReason,
     Outcome,
@@ -31,6 +32,7 @@ from psim_core.model.identifiers import (
     UEId,
     VariantKey,
 )
+from psim_core.model.topology_map import TopologyMap
 from psim_core.model.vocabulary import (
     BindingMethod,
     BindingState,
@@ -76,6 +78,22 @@ class Trace(Contract):
     def _check_time_range(self) -> Self:
         _check_order(self.first_ts, self.last_ts)
         return self
+
+
+class SavedTopology(Contract):
+    """The Topology Map that a person edits, before a manifest has it."""
+
+    topology: TopologyMap
+    saved_by: str = Field(min_length=1)
+    saved_at: AwareDatetime
+
+
+class CatalogedManifest(Contract):
+    """A Decode Manifest, and who made it first."""
+
+    manifest: DecodeManifest
+    created_by: str
+    created_at: AwareDatetime
 
 
 class UEIdentifier(Contract):
