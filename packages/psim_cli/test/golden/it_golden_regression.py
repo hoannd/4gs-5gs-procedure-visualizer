@@ -473,7 +473,7 @@ def test_given_lab_trace_when_published_then_no_file_names_its_sim(
     # The same scan finds the SIM in the messages before the filter. Only the
     # messages of an S1 Release never name their UE.
     assert any(map(scanner.scan, run.details.values())) is (
-        evidence.pack.variant_key != "4g/3a"
+        evidence.pack.variant != "4g/3a"
     )
 
     files = [path for path in run.publish.rglob("*") if path.is_file()]
