@@ -29,7 +29,7 @@ from psim_core.model.run_records import (
     DerivedTrace,
     NASContextReport,
 )
-from psim_core.model.trace_reports import ProbeReport
+from psim_core.model.trace_reports import ProbeReport, Transport
 from psim_core.model.vocabulary import KeyKind, Stage
 from psim_core.pipeline.run_recorder import RunRecorder
 from psim_core.pipeline.stage_result import StageResult
@@ -42,6 +42,17 @@ from psim_core.ports.for_storing_traces import ForStoringTraces
 
 # A message in more than one frame (table E4-6).
 _FRAGMENTED: Final = "nas_fragmented"
+
+
+class _Reading:
+    """What one reading of the trace finds."""
+
+    def __init__(self, rules: ProbeRules) -> None:
+        self.contexts = NASContexts(rules.nas)
+        # The messages to open, by context.
+        self.opened: Counter[str] = Counter()
+        # The frames with each protocol that carries NAS messages.
+        self.carriers: Counter[str] = Counter()
 
 
 class DecipherTraceUseCase:
@@ -159,19 +170,8 @@ class DecipherTraceUseCase:
             context.ciphering in null_algorithms and context.ciphered
             for context in probe.nas
         ):
-            opened: Counter[str] = Counter()
-            contexts = NASContexts(self._rules.nas)
-            with self._writer.write(
-                merged, self._list_changes(merged, contexts, opened)
-            ) as derived:
-                self._traces.store_derived(trace_id, manifest_id, derived.path)
-            missed = Counter(change.context for change in derived.missed)
-            derived_id = derived.trace_id
-            nas = tuple(
-                _add_counts(
-                    context, opened[context.context], missed[context.context]
-                )
-                for context in contexts.build_reports()
+            derived_id, nas = self._open_messages(
+                manifest, merged, probe, Transport.SCTP
             )
         else:
             self._traces.store_derived(trace_id, manifest_id, merged)
@@ -187,8 +187,53 @@ class DecipherTraceUseCase:
             ),
         )
 
+    def _open_messages(
+        self,
+        manifest: DecodeManifest,
+        merged: Path,
+        probe: ProbeReport,
+        transport: Transport | None,
+    ) -> tuple[str, tuple[NASContextReport, ...]]:
+        """Store the derived trace, and return its ID and the contexts.
+
+        S2 read all frames, so it knows how many carry NAS messages. When
+        the frames of one transport are fewer, the others are in a tunnel
+        (ADR-PSIM-049). Then S3 reads all frames too.
+        """
+        reading = _Reading(self._rules)
+        with self._writer.write(
+            merged, self._list_changes(merged, reading, transport)
+        ) as derived:
+            is_complete = (
+                transport is None
+                or reading.carriers == self._count_carriers(probe)
+            )
+            if is_complete:
+                self._traces.store_derived(
+                    manifest.inputs.trace_id, manifest.manifest_id, derived.path
+                )
+        if not is_complete:
+            return self._open_messages(manifest, merged, probe, None)
+        missed = Counter(change.context for change in derived.missed)
+        return derived.trace_id, tuple(
+            _add_counts(
+                context,
+                reading.opened[context.context],
+                missed[context.context],
+            )
+            for context in reading.contexts.build_reports()
+        )
+
+    def _count_carriers(self, probe: ProbeReport) -> Counter[str]:
+        names = {item.name for item in self._rules.list_nas_carriers()}
+        counts: Counter[str] = Counter()
+        for item in probe.protocols:
+            if item.protocol in names:
+                counts[item.protocol] += item.frames
+        return counts
+
     def _list_changes(
-        self, merged: Path, contexts: NASContexts, counts: Counter[str]
+        self, merged: Path, reading: _Reading, transport: Transport | None
     ) -> Iterator[FrameChange]:
         """Yield the messages to open, and count them by context.
 
@@ -196,14 +241,18 @@ class DecipherTraceUseCase:
         reading shows the temporary ID that joins two connections of a UE.
         """
         rules = self._rules.build_decipher_rules()
-        for frame in self._decoder.decode(merged, rules):
-            for message in contexts.add(frame):
+        carriers = rules.list_nas_carriers()
+        for frame in self._decoder.decode(merged, rules, transport=transport):
+            for carrier in carriers:
+                if carrier.count_field in frame.fields:
+                    reading.carriers[carrier.name] += 1
+            for message in reading.contexts.add(frame):
                 context = message.context
                 if context is None or not context.is_null:
                     continue
                 plain = context.rules.build_plain_message(message.data)
                 if plain is not None:
-                    counts[context.name] += 1
+                    reading.opened[context.name] += 1
                     yield FrameChange(
                         frame=frame.number,
                         old=message.data,

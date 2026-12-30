@@ -25,6 +25,7 @@ from psim_core.model.decode_manifest import (
 from psim_core.model.errors import InputDataError, NotFoundError
 from psim_core.model.run_records import DecipherReport
 from psim_core.model.stage_inputs import ProbeInputs
+from psim_core.model.trace_reports import Transport
 from psim_core.model.vocabulary import KeyKind, TraceClass
 from psim_core.pipeline.run_recorder import RunRecorder
 from psim_core.test.catalog_samples import (
@@ -200,6 +201,7 @@ def test_given_null_algorithm_when_run_then_only_headers_change(
 
     world.use_case.execute(INPUTS, TOPOLOGY, "custodian01")
 
+    assert world.decoder.transports == [Transport.SCTP]
     changes = world.writer.changes
     assert [(c.frame, c.old.hex(), c.new.hex()) for c in changes] == [
         (3, "a403", "a303"),
@@ -254,6 +256,30 @@ def test_given_ue_after_idle_when_run_then_its_messages_are_opened(
     (context,) = world.read_report().nas
     assert (context.deciphered, context.ciphered) == (2, 0)
     assert context.last_frame == 4
+
+
+def test_given_nas_in_tunnel_when_run_then_all_frames_are_read(
+    world: _World,
+) -> None:
+    world.add_trace()
+    messages = (
+        _nas(1, "a302", algorithm="0"),
+        _nas(2, "a202"),
+        _nas(3, "a203"),
+    )
+    code = {"radio.code": ("4",)}
+    world.set_frames(
+        *(replace(m, fields={**m.fields, **code}) for m in messages)
+    )
+    world.decoder.tunnelled = frozenset({3})
+
+    world.use_case.execute(INPUTS, TOPOLOGY, "custodian01")
+
+    assert world.decoder.transports == [Transport.SCTP, None]
+    assert [change.frame for change in world.writer.changes] == [2, 3]
+    (context,) = world.read_report().nas
+    # The first reading leaves nothing in the counts.
+    assert (context.deciphered, context.ciphered) == (2, 0)
 
 
 def test_given_real_algorithm_when_run_then_its_messages_stay(

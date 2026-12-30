@@ -82,7 +82,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-09c Sửa M-3: hai làn và chia làn TCP (`PSIM-108`) | Xong | `perf/PSIM-108-split-trace-in-parts` | #215 | 2026-12-30 08:15 | 2026-12-30 08:52 | 1 | 0 |
 | R1-09d Sửa M-4: file tạm và giới hạn bộ nhớ (`PSIM-109`) | Xong | `perf/PSIM-109-limit-temporary-files-and-memory` | #218 | 2026-12-30 10:08 | 2026-12-30 11:33 | 1 | 0 |
 | R1-09e Đo QR-02 trên file 1 GB (`PSIM-110`) | Xong | `test/PSIM-110-measure-qr-02` | #224 | 2026-12-30 13:04 | 2026-12-30 13:33 | 1 | 0 |
-| R1-09f S3 chỉ đọc frame SCTP (`PSIM-227`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-09f S3 chỉ đọc frame SCTP (`PSIM-227`) | Xong | `perf/PSIM-227-decipher-sctp-frames-only` | #232 | 2026-12-30 15:51 | — | 1 | 0 |
 | R1-09g S2 đọc trace theo nhiều phần (`PSIM-228`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-10a Identity graph (`PSIM-111`) | Xong | `test/PSIM-111-update-golden-identity-graph` | #212 | 2026-12-30 02:09 | 2026-12-30 08:50 | 1 | 0 |
 | R1-10b Luật kết thúc và luật thay thế (`PSIM-112`) | Xong | `test/PSIM-112-update-golden-identity-lifetime` | #216 | 2026-12-30 09:07 | 2026-12-30 10:09 | 1 | 0 |
@@ -90,7 +90,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-10d Tương quan khi di động, và đo tương quan (`PSIM-114`) | Xong | `test/PSIM-114-update-golden-mobility-correlation` | #230 | 2026-12-30 13:42 | 2026-12-30 15:28 | 1 | 0 |
 | R1-11a Ngôn ngữ signature đầy đủ (`PSIM-115`) | Xong | `feat/PSIM-115-complete-signature-language` | #222 | 2026-12-30 12:14 | 2026-12-30 12:50 | 1 | 0 |
 | R1-11b Discriminator và điểm tin cậy (`PSIM-116`) | Xong | `test/PSIM-116-update-golden-confidence` | #226 | 2026-12-30 13:17 | 2026-12-30 14:03 | 1 | 0 |
-| R1-11c Tự nhận kiểu đầu vào, xếp hạng instance (`PSIM-117`) | Xong | `feat/PSIM-117-recognize-input-kind` | #231 | 2026-12-30 15:21 | — | 1 | 0 |
+| R1-11c Tự nhận kiểu đầu vào, xếp hạng instance (`PSIM-117`) | Xong | `feat/PSIM-117-recognize-input-kind` | #231 | 2026-12-30 15:21 | 2026-12-30 15:54 | 1 | 0 |
 | R1-11d Đo Detect và chỉnh trọng số (`PSIM-118`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-12a Bind đầy đủ (`PSIM-119`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-12b Cổng bind thử của nội dung, đo Bind (`PSIM-120`) | Chưa bắt đầu | — | — | — | — | — | — |
