@@ -24,6 +24,7 @@ from psim_core.model.privacy_rules import (
 
 SECRET_LENGTH: Final = 32
 
+_LETTERS: Final = "abcdefghijklmnopqrstuvwxyz"
 _TAG: Final = b"psim-pseudonym-v1"
 _SHORT_NETWORK: Final = 5
 _LONG_NETWORK: Final = 6
@@ -199,6 +200,33 @@ class PseudonymMapper:
         return self._map_address(
             ValueKind.NODE_ADDRESS, address, self._addresses.node
         )
+
+    def map_node_name(self, name: str) -> str:
+        """Return a false name with the same length and the same dots.
+
+        The Topology Map has addresses and no names of machines, so its name
+        for the node is not known here. Upper and lower case are one name.
+
+        Raises:
+            InputDataError: The text has no letter or digit.
+        """
+        if not any(char.isalnum() for char in name):
+            raise InputDataError("a name of a node has letters or digits")
+        value = name.lower().encode()
+        for attempt in count():
+            draws = b"".join(
+                self._digest(
+                    ValueKind.NODE_NAME, value, f"{attempt}.{block}".encode()
+                )
+                for block in range(len(name) // 32 + 1)
+            )
+            false = "".join(
+                _LETTERS[draw % len(_LETTERS)] if char.isalnum() else char
+                for char, draw in zip(name, draws, strict=False)
+            )
+            if false != name.lower():
+                return false
+        raise AssertionError
 
     def _map_address[A: (IPv4Address, IPv6Address)](
         self, kind: ValueKind, address: A, ranges: AddressRanges

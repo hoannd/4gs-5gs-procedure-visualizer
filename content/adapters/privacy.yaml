@@ -24,6 +24,46 @@ short_country_codes: [
 networks:
   - {country: e212.mcc, network: e212.mnc}
 
+# These hold the last digits of an IMSI. The network code is beside them.
+without_network: [nas-5gs.mm.suci.msin]
+
+# An ID of a cell with spare bits before it, when the label does not say so.
+bit_lengths: {gtpv2.ecgi_eci: 28}
+
+# The label of these fields has the path and the value of a JSON member.
+member_paths: [json.path_with_value]
+# A JSON member with the number of bits of another member beside it.
+member_bit_lengths: {gNBValue: bitLength}
+
+# Values inside a longer text, such as a path or a callback address. When two
+# forms fit the same characters, the first one counts. The group `value` is
+# what changes; `country` and `network` are there when an MSIN stands alone.
+texts:
+  # The strings of TS 29.571 and TS 23.003.
+  - {kind: subscriber, pattern: '\bimsi-(?P<value>[0-9]{6,15})'}
+  - kind: subscriber
+    pattern: '\bsuci-0-(?P<country>[0-9]{3})-(?P<network>[0-9]{2,3})-[0-9]{1,4}-0-[0-9a-f]+-(?P<value>[0-9]+)'
+  - kind: concealed_subscriber
+    pattern: '\bsuci-0-[0-9]{3}-[0-9]{2,3}-[0-9]{1,4}-[1-9a-f]-[0-9a-f]+-(?P<value>[0-9a-fA-F]+)'
+  - {kind: phone_number, pattern: '\bmsisdn-(?P<value>[0-9]{5,15})'}
+  - {kind: phone_number, pattern: '\b(?:tel|sip):\+?(?P<value>[0-9]{5,15})\b'}
+  - {kind: device, pattern: '\bimei(?:sv)?-(?P<value>[0-9]{14,16})'}
+  - {kind: temporary_id, pattern: '\b5g-guti-[0-9]{5,6}[0-9a-fA-F]{6}(?P<value>[0-9a-fA-F]{8})\b', digits: hexadecimal}
+  # A NAI has one digit before the IMSI, or none.
+  - {kind: subscriber, pattern: '\b[0-9]?(?P<value>[0-9]{15})@'}
+  - {kind: cell, pattern: '\bMacroeNB-(?P<value>[0-9a-fA-F]{5})\b', bits: 20}
+  - {kind: cell, pattern: '\bLMacroeNB-(?P<value>[0-9a-fA-F]{6})\b', bits: 21}
+  - {kind: cell, pattern: '\bSMacroeNB-(?P<value>[0-9a-fA-F]{5})\b', bits: 18}
+  - {kind: cell, pattern: '\bHomeeNB-(?P<value>[0-9a-fA-F]{7})\b', bits: 28}
+  - {kind: node_address, pattern: '(?<![\w.])(?P<value>[0-9]{1,3}(?:\.[0-9]{1,3}){3})(?![\w]|\.[0-9])'}
+  - {kind: node_address, pattern: '\[(?P<value>[0-9a-fA-F:]*:[0-9a-fA-F:.]+)\]'}
+  - {kind: node_address, pattern: '\b(?:Src|Dst): (?P<value>[0-9a-f]*:[0-9a-f:]*:[0-9a-f:]*)'}
+  # A MAC address has no false form, so it is removed.
+  - {kind: node_address, pattern: '\((?P<value>[0-9a-f]{2}(?::[0-9a-f]{2}){5})\)'}
+  - {kind: node_name, pattern: '\bhttps?://(?P<value>[A-Za-z][A-Za-z0-9.-]*)'}
+  # The Session-Id of Diameter starts with the name of the node.
+  - {kind: node_name, pattern: '(?P<value>[A-Za-z][A-Za-z0-9.-]*);[0-9]+;[0-9]+'}
+
 fields:
   # `e212.assoc.imsi` is a copy that Wireshark adds to other messages of a UE.
   subscriber:
@@ -136,6 +176,8 @@ fields:
   composite:
     - diameter.Session-Id
     - pfcp.user_id.nai
+    - nas-5gs.mm.suci.nai
+    - http2.request.full_uri
     - http2.headers.path
     - http2.headers.location
     - http2.header.value
@@ -168,6 +210,16 @@ fields:
     - gtpv2.mm_context_nh
     - gtpv2.mm_context.old_nh
     - gtpv2.mm_context_kc
+  # What people send to each other, in a message of the signalling: a short
+  # message with the number of the other person, or data of a UE.
+  content:
+    - nas-eps.emm.nas_msg_cont
+    - nas-eps.esm.user_data_cont
+    - gsm_a.rp.tpdu
+    - gsm_sms
+    - gsm_sms_ud
+    - gsm_sms.sms_text
+    - gsm_sms.sms_body
 
 choices:
   # 0 is an E.164 number, 1 an IMSI, 2 a SIP URI, and 3 a NAI.
