@@ -10,7 +10,8 @@ from typing import Annotated, Final
 from fastapi import APIRouter, Depends, Header, Query, Request, Response
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
-from psim_api.problems import Problem, build_problem
+from psim_api.job_views import PREFIX, JobView, build_job_view
+from psim_api.problems import Problem
 from psim_api.services import (
     VIEWER_COOKIE,
     BearerParameter,
@@ -36,11 +37,10 @@ from psim_core.intake.usecases.start_upload_use_case import StartUploadUseCase
 from psim_core.model import Trace
 from psim_core.model.audit import AuditQuery
 from psim_core.model.errors import InputDataError, TemporaryError
-from psim_core.model.jobs import IngestRequest, Job, JobId, JobOutcome
+from psim_core.model.jobs import IngestRequest, JobId
 from psim_core.model.uploads import Upload, UploadId, UploadRequest
-from psim_core.model.vocabulary import JobState, Role, Stage, TraceClass
+from psim_core.model.vocabulary import Role, TraceClass
 
-PREFIX: Final = "/api/v1"
 # A part goes into the memory of the server.
 PART_LIMIT: Final = 16 * 1024**2
 # The place of the published files on the proxy (table B7-2).
@@ -71,21 +71,6 @@ class NewTrace(BaseModel):
     # How far the clock of a capture point is ahead, in nanoseconds. S1
     # estimates the offset of each point that is not here.
     clock_offsets_ns: dict[str, int] = Field(default_factory=dict)
-
-
-class JobView(BaseModel):
-    """A job as a client sees it."""
-
-    job_id: JobId
-    stage: Stage
-    state: JobState
-    attempts: int
-    trace_id: str | None
-    # Answer of the stage. For S1 it is the trace ID.
-    result: str | None = None
-    # Job of the next stage, which starts by itself.
-    next_job_id: JobId | None = None
-    error: Problem | None = None
 
 
 class TracePersonView(BaseModel):
@@ -241,7 +226,7 @@ def create_trace(
     )
     job_id = use_case.execute(request, caller)
     response.headers["Location"] = f"{PREFIX}/jobs/{job_id}"
-    return _build_job_view(services.jobs.retrieve(job_id), None)
+    return build_job_view(services.jobs.retrieve(job_id), None)
 
 
 @router.get("/traces/{trace_id}")
@@ -265,7 +250,7 @@ def get_job(
 ) -> JobView:
     """Return the state of a job, and its result or its error."""
     use_case = ReadJobUseCase(services.jobs, services.entries, services.guard)
-    return _build_job_view(*use_case.execute(JobId(job_id), caller))
+    return build_job_view(*use_case.execute(JobId(job_id), caller))
 
 
 @router.post("/jobs/{job_id}/cancel")
@@ -274,7 +259,7 @@ def cancel_job(
 ) -> JobView:
     """Cancel a job that did not start."""
     use_case = CancelJobUseCase(services.jobs, services.entries, services.guard)
-    return _build_job_view(use_case.execute(JobId(job_id), caller), None)
+    return build_job_view(use_case.execute(JobId(job_id), caller), None)
 
 
 @router.get("/audit")
@@ -296,28 +281,3 @@ def get_audit_events(
         )
         for event in use_case.execute(query, caller)
     ]
-
-
-def _build_job_view(job: Job, outcome: JobOutcome | None) -> JobView:
-    view = JobView(
-        job_id=job.job_id,
-        stage=job.request.stage,
-        state=job.state,
-        attempts=job.attempts,
-        trace_id=job.request.trace_id,
-    )
-    if outcome is None:
-        return view
-    view.result = outcome.result
-    view.next_job_id = outcome.next_job_id
-    if outcome.error:
-        view.error = build_problem(
-            HTTPStatus.UNPROCESSABLE_CONTENT
-            if outcome.error.code == InputDataError.code
-            else HTTPStatus.INTERNAL_SERVER_ERROR,
-            outcome.error.code,
-            outcome.error.detail,
-            f"{PREFIX}/jobs/{job.job_id}",
-            job_id=job.job_id,
-        )
-    return view

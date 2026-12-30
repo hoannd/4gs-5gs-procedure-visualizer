@@ -6,8 +6,9 @@ from typing import TYPE_CHECKING
 
 from fastapi import FastAPI
 
+from psim_api import analysis_routes, routes
+from psim_api.job_views import PREFIX
 from psim_api.problems import install_handlers
-from psim_api.routes import PREFIX, router
 from psim_api.services import Services
 
 if TYPE_CHECKING:
@@ -34,6 +35,7 @@ def build_application(
         docs_url=None,
         redoc_url=None,
     )
-    app.include_router(router)
+    app.include_router(routes.router)
+    app.include_router(analysis_routes.router)
     install_handlers(app)
     return app
