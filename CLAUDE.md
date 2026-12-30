@@ -14,7 +14,7 @@ Tên và quy ước mã: docs/standards/, file NC-PSIM-001. Chỗ không theo qu
 ## Lệnh
 - `make setup` cài mọi thứ. `make doctor` so bản đang có với bản pin.
 - `make image-worker-dev` build image có tshark và sharkd của bản pin, khoảng 5 phút lần đầu. `make doctor` cần image này.
-- `make field-check`: so tshark của bản pin với SAD. `ARGS="<giao thức hoặc field>"` in riêng phần đó.
+- `make field-check`: so tshark của bản pin với SAD và `content/adapters/privacy.yaml`. `ARGS="<giao thức hoặc field>"` in riêng phần đó.
 - `make trace-check`: so trace lab với phiếu và bảng kiểm, cần image như trên.
 - `make large-trace`: tạo trace 1 GB để đo ở `.data/large-trace/`, ngoài Git, và so mã băm. `SIZE_MB=20` cho file nhỏ hơn.
 - `make measure ARGS="<phép đo> <trace>"`: một số đo của pipeline, một dòng JSON; không chạy việc khác cùng lúc. `index` nhận `--processes <n>`; `detail` cần `index` của cùng trace, `decipher` (S3) cần `probe` (S2). `make measure-popup`: thời gian mở popup trên bản đang chạy. Kết quả R0: docs/test/TST-PSIM-004.

@@ -377,6 +377,16 @@ class ProtocolAdapter(Contract):
             return (source,)
         return source
 
+    def list_identifier_names(self) -> tuple[str, ...]:
+        """Return each kind of identifier, also those of a path."""
+        names = [*self.ids]
+        for operation in self.message.operations or ():
+            names += operation.ids
+        if self.message.notifications is not None:
+            rules = self.message.notifications.types
+            names += [rule.id for rule in rules if rule.id is not None]
+        return tuple(dict.fromkeys(names))
+
     def _iterate_fields(self) -> Iterator[str]:
         yield from _iterate_message_fields(self.message)
         for nested in self.nested:

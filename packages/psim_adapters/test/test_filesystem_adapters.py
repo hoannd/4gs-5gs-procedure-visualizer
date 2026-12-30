@@ -1,7 +1,9 @@
 """Test the file adapters. They need a disk, but no other tool."""
 
 import errno
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path, PurePosixPath
+from threading import Barrier
 
 import pytest
 
@@ -10,6 +12,9 @@ from psim_adapters.filesystem.filesystem_artifacts_adapter import (
 )
 from psim_adapters.filesystem.filesystem_keys_adapter import (
     FilesystemKeysAdapter,
+)
+from psim_adapters.filesystem.filesystem_pseudonym_secrets_adapter import (
+    FilesystemPseudonymSecretsAdapter,
 )
 from psim_adapters.filesystem.filesystem_traces_adapter import (
     FilesystemTracesAdapter,
@@ -241,3 +246,50 @@ def test_given_key_when_stored_then_only_the_user_can_read_it(
     assert not keys.exists("k-1")
     with pytest.raises(NotFoundError):
         keys.retrieve("k-1")
+
+
+def test_given_trace_when_secret_made_then_only_the_user_can_read_it(
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "keys" / "pseudonyms"
+    secrets = FilesystemPseudonymSecretsAdapter(root)
+
+    secret = secrets.create(TRACE_ID)
+
+    assert len(secret) == 32
+    assert secrets.create(TRACE_ID) == secrets.retrieve(TRACE_ID) == secret
+    (path,) = root.glob("*.secret")
+    assert path.stem == TRACE_ID.removeprefix("sha256:")
+    assert root.stat().st_mode & 0o777 == 0o700
+    assert path.stat().st_mode & 0o777 == 0o600
+    # `psim key` works in the directory above, and must not see it.
+    assert not FilesystemKeysAdapter(root.parent).exists("pseudonyms")
+    secrets.remove(TRACE_ID)
+    secrets.remove(TRACE_ID)
+    with pytest.raises(NotFoundError):
+        secrets.retrieve(TRACE_ID)
+    assert secrets.create(TRACE_ID) != secret
+
+
+def test_given_many_workers_when_secret_made_then_all_get_the_same(
+    tmp_path: Path,
+) -> None:
+    barrier = Barrier(8)
+
+    def create(_: int) -> bytes:
+        secrets = FilesystemPseudonymSecretsAdapter(tmp_path)
+        barrier.wait(timeout=10)
+        return secrets.create(TRACE_ID)
+
+    with ThreadPoolExecutor(8) as pool:
+        assert len(set(pool.map(create, range(8)))) == 1
+
+
+def test_given_cut_secret_when_read_then_refused(tmp_path: Path) -> None:
+    secrets = FilesystemPseudonymSecretsAdapter(tmp_path)
+    secrets.create(TRACE_ID)
+    (path,) = tmp_path.glob("*.secret")
+    path.write_bytes(b"short")
+
+    with pytest.raises(InputDataError, match="damaged"):
+        secrets.create(TRACE_ID)

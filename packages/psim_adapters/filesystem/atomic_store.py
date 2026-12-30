@@ -60,6 +60,29 @@ class AtomicStore:
 
         self._put(path, write)
 
+    def create_file(
+        self, path: PurePosixPath, data: bytes, *, mode: int
+    ) -> bool:
+        """Write a file, but never replace one.
+
+        Returns:
+            False when the file is already there, also when another process
+            was faster.
+        """
+        target = self.resolve(path)
+        with self._stage() as staging:
+            staged = staging / "file"
+            staged.touch(mode)
+            staged.write_bytes(data)
+            _sync(staged)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                target.hardlink_to(staged)
+            except FileExistsError:
+                return False
+            _sync(target.parent)
+        return True
+
     def copy_file(self, path: PurePosixPath, source: Path) -> None:
         """Copy a file, and replace an old one.
 

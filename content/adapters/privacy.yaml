@@ -1,0 +1,278 @@
+# What the privacy filter changes in an Evidence Pack (SAD-PSIM-001, C.9.2,
+# and ADR-PSIM-054). The contract is psim_core/model/privacy_rules.py.
+#
+# The file is not a part of `adapter_rev`, because no stage before S9 reads
+# it. `make field-check` finds each field on the pinned Wireshark, and
+# `make check` refuses an identifier of an adapter that is not in the last
+# part of this file.
+schema_version: 1
+
+# No real network uses these ranges, so a person sees that they are false.
+false_addresses:
+  ue: {ipv4: 248.0.0.0/5, ipv6: "2001:db8::/32"}
+  node: {ipv4: 240.0.0.0/5, ipv6: "3fff::/20"}
+
+# E.164: a country code with one or two digits. All others have three digits.
+short_country_codes: [
+  "1", "7", "20", "27", "30", "31", "32", "33", "34", "36", "39", "40", "41",
+  "43", "44", "45", "46", "47", "48", "49", "51", "52", "53", "54", "55", "56",
+  "57", "58", "60", "61", "62", "63", "64", "65", "66", "81", "82", "84", "86",
+  "90", "91", "92", "93", "94", "95", "98",
+]
+
+# An IMSI does not say where its MNC ends. These fields do.
+networks:
+  - {country: e212.mcc, network: e212.mnc}
+
+fields:
+  # `e212.assoc.imsi` is a copy that Wireshark adds to other messages of a UE.
+  subscriber:
+    - e212.imsi
+    - e212.assoc.imsi
+    - s1ap.iMSI
+    - diameter.User-Name
+    - nas-5gs.mm.suci.msin
+    - pfcp.user_id.supi
+    - json.3gpp.supi
+  concealed_subscriber:
+    - nas-5gs.mm.suci.scheme_output
+  phone_number:
+    - e164.msisdn
+    - diameter.MSISDN
+    - pfcp.user_id.gpsi
+  # `diameter.IMEI` has 14 digits. A masked IMEISV follows its full IMEISV.
+  device:
+    - gtpv2.mei
+    - gsm_a.imei
+    - gsm_a.imeisv
+    - nas-eps.emm.imei
+    - nas-5gs.mm.imei
+    - nas-5gs.mm.imeisv
+    - diameter.IMEI
+    - pfcp.user_id.imei
+    - pfcp.user_id.pei
+    - s1ap.Masked_IMEISV
+    - ngap.MaskedIMEISV
+  # `3gpp.tmsi` is another copy that Wireshark adds.
+  temporary_id:
+    - 3gpp.tmsi
+    - nas-eps.emm.m_tmsi
+    - s1ap.m_TMSI
+    - nas-5gs.5g_tmsi
+    - ngap.fiveG_TMSI
+  cell:
+    - gtpv2.ecgi_eci
+    - s1ap.CellIdentity
+    - s1ap.macroENB_ID
+    - s1ap.homeENB_ID
+    - lte-rrc.cellIdentity
+    - ngap.NRCellIdentity
+    - ngap.EUTRACellIdentity
+    - ngap.gNB_ID
+    - ngap.macroENB_ID
+  ue_address:
+    - gtpv2.pdn_addr_and_prefix.ipv4
+    - gtpv2.pdn_addr_and_prefix.ipv6
+    - diameter.Framed-IP-Address
+    - diameter.Framed-IP-Address.IPv4
+    - diameter.Framed-IP-Address.IPv6
+    - diameter.framed_ipv6_prefix_ipv6
+    - pfcp.ue_ip_addr_ipv4
+    - pfcp.ue_ip_addr_ipv6
+    - nas-eps.esm.pdn_ipv4
+    - nas-eps.esm.pdn_ipv6_if_id
+    - nas-5gs.sm.pdu_addr_inf_ipv4
+    - nas-5gs.sm.pdu_addr_inf_ipv6
+  node_address:
+    - ip.src
+    - ip.dst
+    - ip.addr
+    - ipv6.src
+    - ipv6.dst
+    - ipv6.addr
+    - sctp.parameter_ipv4_address
+    - sctp.parameter_ipv6_address
+    - gtpv2.f_teid_ipv4
+    - gtpv2.f_teid_ipv6
+    - gtpv2.fq_csid_ipv4
+    - gtpv2.fq_csid_ipv6
+    - s1ap.transportLayerAddressIPv4
+    - s1ap.transportLayerAddressIPv6
+    - ngap.TransportLayerAddressIPv4
+    - ngap.TransportLayerAddressIPv6
+    - pfcp.node_id_ipv4
+    - pfcp.node_id_ipv6
+    - pfcp.f_seid.ipv4
+    - pfcp.f_seid.ipv6
+    - pfcp.f_teid.ipv4_addr
+    - pfcp.f_teid.ipv6_addr
+    - pfcp.outer_hdr_creation.ipv4
+    - pfcp.outer_hdr_creation.ipv6
+    - gsm_a.gm.sm.pco.dns.ipv4
+    - gsm_a.gm.sm.pco.dns.ipv6
+    - gsm_a.gm.sm.pco.pcscf.ipv4
+    - gsm_a.gm.sm.pco.pcscf.ipv6
+    - diameter.Host-IP-Address
+    - diameter.Host-IP-Address.IPv4
+    - diameter.Host-IP-Address.IPv6
+    - diameter.AN-GW-Address.IPv4
+    - diameter.AN-GW-Address.IPv6
+    - diameter.Access-Network-Charging-Address.IPv4
+    - diameter.Access-Network-Charging-Address.IPv6
+  node_name:
+    - diameter.Origin-Host
+    - diameter.Destination-Host
+    - diameter.Route-Record
+    - http2.headers.authority
+    - tls.handshake.extensions_server_name
+    - pfcp.node_id_fqdn
+    - gtpv2.fqdn
+    - s1ap.ENBname
+    - s1ap.MMEname
+    - ngap.RANNodeName
+    - ngap.AMFName
+  # A Session-Id has the name of a node, and often a time. A NAI and a value
+  # of a header can have a SUPI.
+  composite:
+    - diameter.Session-Id
+    - pfcp.user_id.nai
+    - http2.headers.path
+    - http2.headers.location
+    - http2.header.value
+    - json.path_with_value
+  # The network calculates these from the IMSI or the 5G-S-TMSI, to find the
+  # time of a paging (TS 36.413, clause 9.2.3.10; TS 38.413, clause 9.3.3.23).
+  derived:
+    - s1ap.UEIdentityIndexValue
+    - s1ap.Extended_UEIdentityIndexValue
+    - ngap.uEIdentityIndexValue
+    - ngap.ExtendedUEIdentityIndexValue
+    - ngap.HashedUEIdentityIndexValue
+  absolute_time:
+    - pfcp.recovery_time_stamp
+    - pfcp.end_time
+    - pfcp.time_of_first_packet
+    - pfcp.time_of_last_packet
+    - ngap.timeStamp
+    - gsm_a.dtap.time_zone_time
+  key:
+    - diameter.KASME
+    - diameter.Confidentiality-Key
+    - diameter.Integrity-Key
+    - s1ap.SecurityKey
+    - s1ap.nextHopParameter
+    - ngap.SecurityKey
+    - ngap.nextHopNH
+    - gtpv2.mm_context_kasme
+    - gtpv2.mm_context_old_kasme
+    - gtpv2.mm_context_nh
+    - gtpv2.mm_context.old_nh
+    - gtpv2.mm_context_kc
+
+choices:
+  # 0 is an E.164 number, 1 an IMSI, 2 a SIP URI, and 3 a NAI.
+  - field: diameter.Subscription-Id-Data
+    by: diameter.Subscription-Id-Type
+    kinds: {"0": phone_number, "1": subscriber, "2": composite, "3": composite}
+
+# Members of the JSON bodies of the SBI. An address in `ipEndPoints` is one of
+# a node, and elsewhere the same name is an address of a UE.
+members:
+  subscriber: [supi, supis]
+  phone_number: [gpsi, gpsis, msisdn]
+  device: [pei]
+  cell: [nrCellId, eutraCellId, gNBValue, eNbId, ngeNbId]
+  ue_address:
+    - ipv4Address
+    - ipv6AddressPrefix
+    - ueIpv4
+    - ueIpv4Addr
+    - ueIpv6Prefix
+  node_address:
+    - ipEndPoints/ipv4Address
+    - ipEndPoints/ipv6Address
+    - ipv4Addresses
+    - ipv6Addresses
+    - ipv4EndpointAddresses
+    - ipv6EndpointAddresses
+  node_name: [fqdn, interPlmnFqdn]
+  composite:
+    - supiOrSuci
+    - suci
+    - callbackReference
+    - deregCallbackUri
+    - pcscfRestorationCallbackUri
+    - notificationUri
+    - monitoredResourceUris
+    - resourceUri
+    - amfStatusUri
+    - smContextStatusUri
+    - n1NotifyCallbackUri
+    - n2NotifyCallbackUri
+    - n1n2FailureTxfNotifURI
+    - nfStatusNotificationUri
+    - nfInstanceUri
+    - href
+  absolute_time:
+    - ueLocationTimestamp
+    - recoveryTime
+    - registrationTime
+    - timeStamp
+    - validityTime
+  # K and OPc of the SIM are in the answer of the UDR.
+  key:
+    - encPermanentKey
+    - encOpcKey
+    - encTopcKey
+    - kausf
+    - kseaf
+    - kSeaf
+    - keyAmf/keyVal
+
+# Each identifier that a protocol adapter declares.
+identifiers:
+  masked:
+    subscriber: [imsi, supi, suci_msin]
+    phone_number: [msisdn]
+    device: [mei, imeisv, pei]
+    temporary_id: [m_tmsi, fiveg_tmsi]
+    ue_address: [ue_ip]
+    composite:
+      - guti
+      - fiveg_guti
+      - suci
+      - supi_or_suci
+      - ue_context_id
+      - callback_uri
+      - diameter_session_id
+  by_role:
+    subscription_id: {msisdn: phone_number, imsi: subscriber}
+  # The network gives these for a session, or they name a part of the network.
+  # Alone, they do not point to a person.
+  kept:
+    - mme_ue_s1ap_id
+    - enb_ue_s1ap_id
+    - amf_ue_ngap_id
+    - ran_ue_ngap_id
+    - erab_id
+    - ebi
+    - bearer_id
+    - linked_bearer_id
+    - pdu_session_id
+    - teid
+    - fteid
+    - outer_teid
+    - s1u_teid
+    - n3_teid
+    - seid
+    - fseid
+    - sm_context_ref
+    - auth_context_id
+    - am_policy_id
+    - sm_policy_id
+    - binding_id
+    - mme_group_id
+    - mme_code
+    - amf_region_id
+    - amf_set_id
+    - amf_pointer

@@ -3,7 +3,9 @@
 
 Without a name, the tool checks everything that annex Z.1 and table C4-2 of
 SAD-PSIM-001 say: field names and types, message codes, and default values of
-preferences. With names, it shows only these protocols and fields.
+preferences. It also looks for each field of the privacy catalogue: a filter
+with a wrong name would let a real value pass. With names, it shows only these
+protocols and fields.
 """
 
 import argparse
@@ -23,6 +25,9 @@ from catalogue import (
     list_fields,
     list_preferences,
 )
+from psim_adapters.input_files import read_input_file
+from psim_core.model.errors import InputDataError
+from psim_core.model.privacy_rules import PrivacyRules
 from wireshark_image import (
     FieldCheckError,
     Finding,
@@ -32,6 +37,7 @@ from wireshark_image import (
 
 TOOL_NAME: Final = "check_fields.py"
 ABSENT: Final = "absent"
+PRESENT: Final = "present"
 
 _MAX_SIMILAR_NAMES = 3
 _INTEGER = re.compile(r"-?\d+|0x[0-9a-fA-F]+")
@@ -108,6 +114,20 @@ def check_fields(
                 is_only_warning=bool(found),
             )
         )
+    return findings
+
+
+def check_presence(
+    names: Iterable[str], fields: Mapping[str, Sequence[Field]]
+) -> list[Finding]:
+    """Look for fields of the privacy catalogue, with any type and label."""
+    findings = []
+    for name in names:
+        got = PRESENT
+        if name not in fields:
+            similar = list_similar_names(name, {}, fields)
+            got = f"{ABSENT}, similar: {', '.join(similar) or 'none'}"
+        findings.append(Finding(f"privacy {name}", PRESENT, got))
     return findings
 
 
@@ -202,6 +222,7 @@ def run(argv: list[str]) -> int:
     parser.add_argument("--image", required=True)
     parser.add_argument("--fields", type=Path, required=True)
     parser.add_argument("--preferences", type=Path, required=True)
+    parser.add_argument("--privacy", type=Path, required=True)
     parser.add_argument(
         "names", nargs="*", help="protocol such as s1ap, or a full field name"
     )
@@ -220,15 +241,17 @@ def run(argv: list[str]) -> int:
             preferences = parse_preferences(
                 image.read(["tshark", "-G", "defaultprefs"])
             )
+            privacy = read_input_file(options.privacy, PrivacyRules)
             findings = [
                 *check_fields(catalogue, catalogue, fields),
+                *check_presence(privacy.list_fields(), fields),
                 *(check_code(c, values) for c in list_codes(field_text)),
                 *(
                     check_preference(p, preferences)
                     for p in list_preferences(preference_text)
                 ),
             ]
-    except (FieldCheckError, OSError) as err:
+    except (FieldCheckError, InputDataError, OSError) as err:
         sys.stderr.write(f"{TOOL_NAME}: {err}\n")
         return 1
     # The whole list is long, so it is shown only for chosen names.
