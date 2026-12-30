@@ -42,11 +42,15 @@ from psim_core.model.vocabulary import CipherState, InputKind
 
 pytestmark = pytest.mark.integration
 
-# The variants of the first tuple run the nine stages. Those of the second one
-# also have a signature, and run S6 for level 4. The others run S1 to S5 and
-# S8, for the levels 1 to 3, and S6 only for the kind of the input.
-WITH_CONTENT = ("lab/4g/3a", "lab/5g/3a")
-WITH_SIGNATURE = ("lab/4g/1a", "lab/4g/4a", "lab/5g/4a")
+# The variants of the first tuple run the nine stages. The others run S1 to S5
+# and S8, for the levels 1 to 3, and S6 only for the kind of the input.
+WITH_CONTENT = (
+    "lab/4g/1a",
+    "lab/4g/3a",
+    "lab/4g/4a",
+    "lab/5g/3a",
+    "lab/5g/4a",
+)
 WITHOUT_CONTENT = (
     "lab/4g/2a",
     "lab/4g/5a",
@@ -99,7 +103,7 @@ FRAMES_OF_A_COPY = 1_000_000
 NAS_PREFIX = "nas"
 needs_null_algorithm = pytest.mark.parametrize(
     "golden",
-    [*WITH_CONTENT, *WITH_SIGNATURE, *WITHOUT_CONTENT],
+    [*WITH_CONTENT, *WITHOUT_CONTENT],
     indirect=True,
 )
 needs_ciphered_nas = pytest.mark.parametrize(
@@ -111,23 +115,18 @@ needs_clear_kind = pytest.mark.parametrize(
     "golden",
     [
         *WITH_CONTENT,
-        *WITH_SIGNATURE,
         *WITHOUT_CONTENT,
         "long/5g/nas-ciphered",
     ],
     indirect=True,
 )
 needs_content = pytest.mark.parametrize("golden", WITH_CONTENT, indirect=True)
-needs_signature = pytest.mark.parametrize(
-    "golden", [*WITH_CONTENT, *WITH_SIGNATURE], indirect=True
-)
 
 
 @pytest.fixture(
     scope="module",
     params=[
         *WITH_CONTENT,
-        *WITH_SIGNATURE,
         *WITHOUT_CONTENT,
         *WITH_CIPHERED_NAS,
     ],
@@ -143,13 +142,7 @@ def golden(
         directory,
         tmp_path_factory.mktemp("data"),
         server_url,
-        last_level=(
-            6
-            if request.param in WITH_CONTENT
-            else 4
-            if request.param in WITH_SIGNATURE
-            else 3
-        ),
+        last_level=6 if request.param in WITH_CONTENT else 3,
     ):
         expected = directory / "expected"
         if request.config.getoption("--update"):
@@ -194,7 +187,7 @@ def test_given_golden_trace_when_correlated_then_level_3_is_equal(
     assert actual[LEVEL_3] == expected[LEVEL_3]
 
 
-@needs_signature
+@needs_content
 def test_given_golden_trace_when_detected_then_level_4_is_equal(
     golden: Golden,
 ) -> None:
@@ -217,7 +210,7 @@ def test_given_golden_trace_when_detected_then_input_kind_of_its_directory(
     assert golden.run.overview.input_kind is kinds[directory]
 
 
-@needs_signature
+@needs_content
 def test_given_one_case_when_detected_then_its_own_variant_is_proposed(
     golden: Golden,
 ) -> None:
@@ -423,10 +416,11 @@ def test_given_checklist_when_bound_then_steps_have_messages_of_the_person(
 ) -> None:
     run = golden.run
     expected = _map_checklist(run)
-    prefix = f"{run.checklist['procedure']['variant']}/main/"
+    variant = run.checklist["procedure"]["variant"]
 
+    # The checklist names the screen only when the variant has several.
     bindings = {
-        item.step.removeprefix(prefix): item
+        item.step.removeprefix(f"{variant}/").removeprefix("main/"): item
         for item in evidence.bindings.bindings
     }
 
@@ -435,9 +429,11 @@ def test_given_checklist_when_bound_then_steps_have_messages_of_the_person(
         for step, item in bindings.items()
         if item.message_keys
     } == expected
-    # The only other message steps are on the radio, which has no capture.
+    # The other message steps are on the radio, which has no capture, or the
+    # network did not need them, such as a new authentication in 4g/4a.
     others = {item.reason for s, item in bindings.items() if s not in expected}
-    assert others == {"not_observable:Uu"}
+    assert "not_observable:Uu" in others
+    assert others <= {"not_observable:Uu", "not_found"}
 
 
 @needs_content

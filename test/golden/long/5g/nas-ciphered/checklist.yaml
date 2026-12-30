@@ -676,7 +676,7 @@ procedures:
           pfcp.msg_type: ["52"]
           pfcp.seid: ["0x000000000000001e"]
           pfcp.seqno: ["8"]
-      - step: s12
+      - step: s12a
         frame: 895
         from: UPF
         to: SMF
