@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Giải mã NAS |
-| Version | 1.20 |
+| Version | 1.21 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -51,6 +51,7 @@
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Mục C.3.2, C.3.4 và C.3.5: S3 tự đổi nhãn NAS của ngữ cảnh null; nơi lấy byte của PDU; command gửi lại; frame có message của hai UE | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
+| 1.21 | 2026-12-30 | Author Agent (Claude) | Nối ngữ cảnh NAS sau idle và sau handover | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 
 ---
 ## C.3 Giải mã bảo mật: NAS, TLS, HTTP/2 và IPsec
@@ -134,7 +135,7 @@ Muốn xử lý NAS, pipeline phải biết mỗi UE dùng thuật toán nào. S
 | ABBA | — | `nas-5gs.mm.abba_contents` |
 | UE trên giao diện vô tuyến | `s1ap.MME_UE_S1AP_ID`, `s1ap.ENB_UE_S1AP_ID` | `ngap.AMF_UE_NGAP_ID`, `ngap.RAN_UE_NGAP_ID` |
 
-Theo Bảng C3-2, Probe gắn mỗi Security Mode Command với một UE bằng cặp định danh của S1AP hoặc NGAP. Stage Correlate chưa chạy ở thời điểm này, nên Probe chỉ dùng một liên kết tạm: mọi message NAS đi trên cùng một kết nối signalling của UE thuộc cùng một ngữ cảnh. Khi một frame có message của hai UE, Probe đọc cây của riêng frame đó và chia field theo từng message S1AP hoặc NGAP. Mỗi NAS thuộc về UE của message chứa nó. Luật này được chốt ở ADR-PSIM-024, điểm N-8.
+Theo Bảng C3-2, Probe gắn mỗi Security Mode Command với một UE bằng cặp định danh của S1AP hoặc NGAP. Stage Correlate chưa chạy ở thời điểm này, nên Probe chỉ dùng một liên kết tạm: mọi message NAS đi trên cùng một kết nối signalling của UE thuộc cùng một ngữ cảnh. Khi UE nối lại sau idle, S3 nối kết nối mới với ngữ cảnh cũ bằng định danh tạm: S-TMSI ở 4G, 5G-S-TMSI ở 5GS. Không có định danh khớp thì message ở lại `ciphered`. Message đầu nêu một bộ key khác thì S3 không nối. Sau handover, request đầu tiên của UE nêu số tạm và bộ key đã biết, nên nó dùng tiếp ngữ cảnh cũ. Khi một frame có message của hai UE, Probe đọc cây của riêng frame đó và chia field theo từng message S1AP hoặc NGAP. Mỗi NAS thuộc về UE của message chứa nó. Luật này được chốt ở ADR-PSIM-024, điểm N-8.
 
 **Ngữ cảnh bảo mật NAS.** Đây là đơn vị mà chương này làm việc. Một ngữ cảnh bắt đầu ở một Security Mode Command và kéo dài tới Security Mode Command kế tiếp của cùng UE, hoặc tới cuối trace. Command gửi lại không mở ngữ cảnh mới. Một command là gửi lại khi nó có cùng thuật toán và cùng định danh bộ key với command trước, và chưa có message mã hoá nào sau command trước. Bản sao từ điểm bắt thứ hai cũng không mở ngữ cảnh mới; Probe nhận ra nó vì PDU giống từng byte. Luật này được chốt ở ADR-PSIM-024, điểm N-9. Một UE có thể có nhiều ngữ cảnh trong một trace, ví dụ sau một lần xác thực lại. Mỗi ngữ cảnh có thuật toán riêng, key riêng và bộ đếm riêng.
 
@@ -154,7 +155,7 @@ Kết quả được ghi vào Decode Report, ở nhóm `nas`, kèm nguồn: `smc
 - Quyết định "payload này là plain" phải có căn cứ và phải được ghi lại. Một phép đoán bên trong dissector không để lại dấu vết.
 - Phép đoán có thể sai. **Đã kiểm**: với preference bật, một payload ngẫu nhiên không được giải mã, nhưng một payload có vài byte đầu giống NAS thì được giải mã thành một cây IE sai.
 
-Thay vào đó, stage Decipher đổi nhãn security header của các message thuộc ngữ cảnh null, như mục C.3.5. Mã của S3 tự làm việc này, và không cần `nas-decipher`. Sau bước này Wireshark không cần đoán.
+Thay vào đó, stage Decipher đổi nhãn security header của các message thuộc ngữ cảnh null, như mục C.3.5. Mã của S3 tự làm việc này, và không cần `nas-decipher`. Sau bước này Wireshark không cần đoán. S3 có bật `null_decipher` khi tìm định danh tạm, nhưng chỉ dùng giá trị đọc được khi Security Mode Command cho biết thuật toán là null.
 
 Vì vậy profile `psim` tắt `nas-eps.null_decipher`, ở Bảng C4-2. Riêng `nas-5gs.null_decipher` được bật, theo ADR-PSIM-002, vì bản pin cần nó để đọc NAS message container. Mục C.3.4 nêu luật đi kèm; luật đó giữ nguyên cả ba lý do trên.
 

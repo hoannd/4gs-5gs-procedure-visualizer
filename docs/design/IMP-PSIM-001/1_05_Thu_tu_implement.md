@@ -8,7 +8,7 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Thứ tự implement các component |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.5 |
+| Version | 1.6 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -25,7 +25,7 @@
 | Depends On | 1_02, 1_04 |
 | Creation Order | 5 of 13 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.20 |
+| Parent Version | 1.21 |
 
 ## Revision History
 
@@ -39,6 +39,7 @@
 | 1.3 | 2026-12-29 | Author Agent (Claude) | Mục 5.4 trỏ tới Mục 13 và nêu các chỗ Mục 13 thay Hình 8 | R0-18; Owner approval 2026-12-29 | Platform Architect (Hoan) |
 | 1.4 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
 | 1.5 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-016, ADR-PSIM-020 | Platform Architect (Hoan) |
+| 1.6 | 2026-12-30 | Author Agent (Claude) | Mục 5.6: số work package của R1 là 98 | ADR-PSIM-033 | Platform Architect (Hoan) |
 
 ---
 
@@ -257,7 +258,7 @@ flowchart LR
 
 Theo Hình 8, chuỗi bằng chứng là chuỗi dài nhất, và nó nhận đầu vào từ hai chuỗi kia ở ba chỗ: signature và nhãn cho E10, bước và matcher cho E12, vai và audit cho E20. Ba chỗ đó là nơi một chuỗi chậm kéo chậm chuỗi khác.
 
-Mục 13 tách các hạng mục của Hình 8 thành 97 work package, và cột "Chờ" ở đó là danh sách phụ thuộc đủ. Khi Hình 8 khác Mục 13 thì Mục 13 thắng. Có hai chỗ như vậy: nội dung C3 chờ adapter theo từng đợt (W-3), và P3 không chờ N3 (W-9).
+Mục 13 tách các hạng mục của Hình 8 thành 98 work package, và cột "Chờ" ở đó là danh sách phụ thuộc đủ. Khi Hình 8 khác Mục 13 thì Mục 13 thắng. Có hai chỗ như vậy: nội dung C3 chờ adapter theo từng đợt (W-3), và P3 không chờ N3 (W-9).
 
 Bảng 15 nêu phép kiểm và phụ thuộc ngoài của từng chuỗi. Cách đọc: cột cuối là thứ nằm ngoài tay Claude Code và ngoài tay Anh trong vai lập trình viên.
 

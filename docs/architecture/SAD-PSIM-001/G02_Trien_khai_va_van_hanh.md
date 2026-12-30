@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Triển khai và vận hành |
-| Version | 1.20 |
+| Version | 1.21 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -51,6 +51,7 @@
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Mục G.2.6: kết quả xét dòng 5.0 ở cổng G0 | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Bảng G2-2: image `psim-keycloak`; Bảng G2-3: `PSIM_ADMIN_NETWORK`; Hình G2-3: sao lưu sau khi dừng dịch vụ | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
+| 1.21 | 2026-12-30 | Author Agent (Claude) | Tham số OIDC và quyền xem; giới hạn tiến trình và bộ nhớ của worker | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 
 ---
 ## G.2 Triển khai và vận hành
@@ -198,18 +199,22 @@ Bảng G2-3 nêu các tham số chính của file môi trường. Cách đọc: 
 | Tham số | Mặc định | Ý nghĩa |
 |---|---|---|
 | `PSIM_PUBLIC_URL` | — | Địa chỉ mà người dùng thấy; dùng cho deep link và cho OIDC |
-| `PSIM_OIDC_ISSUER` | — | Địa chỉ của IdP |
+| `PSIM_OIDC_ISSUER` | — | Địa chỉ của IdP. Khi thiếu tham số này, API từ chối mọi người dùng |
+| `PSIM_OIDC_JWKS_URL` | — | Địa chỉ của khoá công khai, nhìn từ `api` |
+| `PSIM_OIDC_AUDIENCE` | `psim-api` | Đối tượng nhận mà token phải có |
+| `PSIM_OIDC_ROLES_CLAIM` | `psim_roles` | Claim chứa vai của người dùng |
 | `PSIM_ADMIN_NETWORK` | `127.0.0.1/32` | Các mạng được mở trang quản trị và realm `master` của Keycloak. Với mặc định này, không ai mở được |
-| `PSIM_VIEWER_LOGIN` | `required` | Lựa chọn A hoặc B của Bảng G1-3 |
+| `PSIM_VIEWER_LOGIN` | `required` | Lựa chọn A hoặc B của Bảng G1-3. Chỉ nhận `required` hoặc `open` |
+| `PSIM_OIDC_CLIENT_ID` | `psim-web` | Client của web |
 | `PSIM_FOUR_EYES` | `off` | Luật hai người của mục G.1.2. Tắt theo quyết định D-5: chỉ một admin duyệt |
 | `PSIM_UPLOAD_MAX_GB` | 50 | Kích thước tối đa của một lần tải trace; giả định AS-07 coi một trace dài có thể tới vài chục gigabyte |
 | `PSIM_DATABASE_URL` | — | Địa chỉ của PostgreSQL. Lệnh `psim` không có option cho giá trị này, vì option hiện trong danh sách tiến trình |
 | `PSIM_DATABASE_PASSWORD_FILE` | — | Đường dẫn của file secret chứa mật khẩu cơ sở dữ liệu. Mật khẩu không nằm trong `PSIM_DATABASE_URL` |
 | `PSIM_CONTENT_DIR` | Thư mục nội dung trong image | Nơi `worker` đọc luật của các stage |
 | `PSIM_IMAGE` | — | Digest của image đang chạy; được ghi vào `run.json` |
-| `PSIM_WORKER_CONCURRENCY` | Số nhân trừ 2 | Số tiến trình giải mã chạy song song |
+| `PSIM_WORKER_CONCURRENCY` | Số nhân trừ 2, nhưng không quá một cho mỗi 4 GB bộ nhớ của worker | Số job chạy cùng lúc, và số phần của trace được giải mã cùng lúc trong một worker |
 | `PSIM_WORKER_MEMORY` | `24g` | Giới hạn bộ nhớ của `worker` |
-| `PSIM_WORKER_TMP_SIZE` | `2g` | Cỡ của `/tmp` trong `worker`, nơi gộp trace; nằm trong bộ nhớ |
+| `PSIM_WORKER_TMP_SIZE` | `2g` | Cỡ của `/tmp` trong `worker`, nơi có key log và file nhỏ; nằm trong bộ nhớ. File tạm lớn ở `/data/temporary` |
 | `PSIM_UID`, `PSIM_GID` | `10001` | Tài khoản chạy `proxy`, `api`, `worker` và sở hữu thư mục dữ liệu |
 | `PSIM_LIVE_ENABLED` | `off` | Bật chế độ live |
 | `PSIM_MCP_ENABLED` | `off` | Cho phép cấp token MCP |
@@ -264,7 +269,7 @@ Bảng G2-5 nêu ba cỡ máy. Cách đọc: cột "Giả định" nêu khối l
 Theo Bảng G2-5, cỡ "chuẩn" khớp với máy 8 nhân mà QR-02 lấy làm mốc. Hai quy tắc dự trù đi kèm bảng:
 
 - **Đĩa.** Dự trù bốn lần tổng kích thước của các trace đang giữ: ba bản của trace, cộng một phần cho chỉ mục, pack, và vùng tạm của job. Hệ thống từ chối trace mới khi đĩa còn dưới 10 phần trăm.
-- **Bộ nhớ.** Dự trù theo số tiến trình giải mã chạy song song, nhân với bộ nhớ đỉnh của một tiến trình trên một dải frame. Con số thứ hai chưa có. Cho tới khi có, `PSIM_WORKER_CONCURRENCY` nên bắt đầu thấp và tăng dần.
+- **Bộ nhớ.** Dự trù theo số tiến trình giải mã chạy song song, nhân với bộ nhớ đỉnh của một tiến trình trên một dải frame. Một phần của trace dùng dưới 1 GB ở S4. Một lượt đọc nguyên trace ở S2, S3 dùng khoảng 2,2 GB cho mỗi triệu frame.
 
 PostgreSQL và phần phục vụ người xem không quyết định cỡ máy. Cơ sở dữ liệu không giữ byte nào của gói tin, theo Bảng B5-6. Người xem đọc file tĩnh qua proxy; vài trăm người xem không phải là tải đáng kể.
 

@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Message Index |
-| Version | 1.20 |
+| Version | 1.21 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -51,6 +51,7 @@
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
+| 1.21 | 2026-12-30 | Author Agent (Claude) | Field định danh thêm ở các adapter; tên operation và notification của SBI; GTP-U | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 
 ---
 ## C.5 Message Index
@@ -139,7 +140,10 @@ ids:
   mme_ue_s1ap_id: s1ap.MME_UE_S1AP_ID
   enb_ue_s1ap_id: s1ap.ENB_UE_S1AP_ID
   m_tmsi:         s1ap.m_TMSI
-  s1u_teid:       {field: s1ap.gTP_TEID, with: s1ap.transportLayerAddressIPv4}
+  s1u_teid:                       # hai nguồn cuối là tunnel chuyển dữ liệu khi handover
+    - {field: s1ap.gTP_TEID,    with: s1ap.transportLayerAddress,    with_form: address_bytes, prefix: "0x"}
+    - {field: s1ap.dL_gTP_TEID, with: s1ap.dL_transportLayerAddress, with_form: address_bytes, prefix: "0x", role: forwarding_dl}
+    - {field: s1ap.uL_GTP_TEID, with: s1ap.uL_TransportLayerAddress, with_form: address_bytes, prefix: "0x", role: forwarding_ul}
 cause:
   fields: [s1ap.radioNetwork, s1ap.transport, s1ap.nas, s1ap.protocol, s1ap.misc]
 attrs:
@@ -168,12 +172,12 @@ Bảng C5-3 tóm tắt sáu adapter của 4G. Cách đọc: cột "Khoá loại 
 
 | Adapter | Khoá loại message | Định danh chính | Giao dịch | Cause |
 |---|---|---|---|---|
-| S1AP | `s1ap.procedureCode`, `s1ap.S1AP_PDU` | `s1ap.MME_UE_S1AP_ID`, `s1ap.ENB_UE_S1AP_ID`, `s1ap.m_TMSI`, `s1ap.gTP_TEID`, `s1ap.e_RAB_ID` | Cặp ID của UE và mã procedure | `s1ap.radioNetwork`, `s1ap.transport`, `s1ap.nas`, `s1ap.protocol`, `s1ap.misc` |
-| NAS-EPS | `nas-eps.nas_msg_emm_type` hoặc `nas-eps.nas_msg_esm_type`; `nas-eps.security_header_type` bằng 12 cho Service Request | `e212.imsi`, `nas-eps.emm.m_tmsi`, `nas-eps.emm.mme_grp_id`, `nas-eps.emm.mme_code`, `nas-eps.bearer_id` | `nas-eps.esm.proc_trans_id` cho ESM | `nas-eps.emm.cause`, `nas-eps.esm.cause` |
-| GTPv2-C | `gtpv2.message_type` | `gtpv2.teid`, `gtpv2.f_teid_gre_key` kèm `gtpv2.f_teid_ipv4` và `gtpv2.f_teid_interface_type`, `e212.imsi`, `e164.msisdn`, `gtpv2.mei`, `gtpv2.ebi` | `gtpv2.seq` | `gtpv2.cause` |
-| Diameter | `diameter.applicationId`, `diameter.cmd.code`, `diameter.flags.request` | `diameter.Session-Id`, `diameter.User-Name`, `diameter.Subscription-Id-Data`, `diameter.Framed-IP-Address` | `diameter.hopbyhopid`, `diameter.endtoendid` | `diameter.Result-Code`, `diameter.Experimental-Result-Code` |
+| S1AP | `s1ap.procedureCode`, `s1ap.S1AP_PDU` | `s1ap.MME_UE_S1AP_ID`, `s1ap.ENB_UE_S1AP_ID`, `s1ap.m_TMSI`, `s1ap.gTP_TEID`, `s1ap.dL_gTP_TEID`, `s1ap.uL_GTP_TEID`, `s1ap.e_RAB_ID` | Cặp ID của UE và mã procedure | `s1ap.radioNetwork`, `s1ap.transport`, `s1ap.nas`, `s1ap.protocol`, `s1ap.misc` |
+| NAS-EPS | `nas-eps.nas_msg_emm_type` hoặc `nas-eps.nas_msg_esm_type`; `nas-eps.security_header_type` bằng 12 cho Service Request | `e212.imsi`, `nas-eps.emm.m_tmsi`, `nas-eps.emm.mme_grp_id`, `nas-eps.emm.mme_code`, `nas-eps.bearer_id`, `nas-eps.esm.pdn_ipv4` | `nas-eps.esm.proc_trans_id` cho ESM | `nas-eps.emm.cause`, `nas-eps.esm.cause` |
+| GTPv2-C | `gtpv2.message_type` | `gtpv2.teid`, `gtpv2.f_teid_gre_key` kèm `gtpv2.f_teid_ipv4` và `gtpv2.f_teid_interface_type`, `e212.imsi`, `e164.msisdn`, `gtpv2.mei`, `gtpv2.ebi`, `gtpv2.pdn_addr_and_prefix.ipv4` | `gtpv2.seq` | `gtpv2.cause` |
+| Diameter | `diameter.applicationId`, `diameter.cmd.code`, `diameter.flags.request` | `diameter.Session-Id`, `diameter.User-Name`, `diameter.Subscription-Id-Data`, `diameter.Framed-IP-Address.IPv4` | `diameter.hopbyhopid`, `diameter.endtoendid` | `diameter.Result-Code`, `diameter.Experimental-Result-Code` |
 | X2AP | `x2ap.procedureCode`, `x2ap.X2AP_PDU` | `x2ap.UE_X2AP_ID`, `x2ap.mME_UE_S1AP_ID`, `x2ap.gTP_TEID` | Cặp ID của UE và mã procedure | `x2ap.radioNetwork`, `x2ap.transport`, `x2ap.protocol`, `x2ap.misc` |
-| GTP-U | `gtp.message` | `gtp.teid` | — | — |
+| GTP-U | `gtp.message` | `gtp.teid`, `gtp.teid_data` kèm `gtp.gsn_ipv4` | — | — |
 
 Theo Bảng C5-3, mỗi giao thức có cách ghép request với response riêng. GTPv2-C và Diameter có số thứ tự giao dịch. S1AP và X2AP không có, nên S4 để `txn` trống. S5 ghép chúng theo cặp ID của UE và mã procedure. NGAP và XnAP ở Bảng C5-4 cũng vậy.
 
@@ -181,9 +185,9 @@ Năm điểm riêng của các adapter này:
 
 - **NAS-EPS, Service Request.** Message này không có trường loại message; nó được nhận ra qua security header loại 12, theo Bảng C3-3. Adapter có một luật riêng cho nó.
 - **NAS-EPS, thuộc tính phân biệt biến thể.** Adapter lấy `nas-eps.emm.eps_att_type`, `nas-eps.emm.update_type_value`, `nas-eps.emm.detach_type_ul`, `nas-eps.emm.switch_off`, `nas-eps.emm.service_type` và `nas-eps.esm_request_type` vào `attrs`. Signature dùng chúng làm discriminator, ở mục C.7.3.
-- **GTPv2-C, TEID.** TEID ở header là TEID của bên nhận. TEID của bên gửi nằm trong IE F-TEID, cùng với loại giao diện. **Đã kiểm** các giá trị của `gtpv2.f_teid_interface_type`: 10 là S11 phía MME, 11 là S11 phía S-GW, 6 và 7 là S5/S8 control plane phía S-GW và P-GW, 0 và 1 là S1-U phía eNB và S-GW. Adapter ghi loại giao diện làm vai trò của định danh.
+- **GTPv2-C, TEID.** TEID ở header là TEID của bên nhận. TEID của bên gửi nằm trong IE F-TEID, cùng với loại giao diện. **Đã kiểm** các giá trị của `gtpv2.f_teid_interface_type`: 10 là S11 phía MME, 11 là S11 phía S-GW, 6 và 7 là S5/S8 control plane phía S-GW và P-GW, 0 và 1 là S1-U phía eNB và S-GW. Adapter ghi loại giao diện làm vai trò của định danh. Trên S10, NAS nằm trong một message thành message con, có giao diện S10.
 - **X2AP, hai ID cùng tên field.** Wireshark dùng một field `x2ap.UE_X2AP_ID` cho cả ID của eNB cũ và eNB mới. **Đã kiểm**: không có field riêng tên `Old_eNB_UE_X2AP_ID`. Adapter phân biệt theo thứ tự xuất hiện, theo cấu trúc của từng loại message; khi không chắc, frame được chuyển cho lượt cấu trúc ở mục C.4.5.
-- **GTP-U.** Chỉ hai loại message được giữ: End Marker, mã 254, và Error Indication, mã 26. Gói G-PDU đã bị lọc ở stage S1.
+- **GTP-U.** Có tên cho năm loại message: End Marker, Error Indication, Echo Request, Echo Response và Supported Extension Headers Notification. Gói G-PDU đã bị lọc ở stage S1.
 
 Với Diameter, adapter nhận ra giao diện qua `diameter.applicationId`: S6a, Gx, Rx, Gy và các application khác. Bảng các mã application và mã command nằm trong file adapter, và trong Phụ lục Z.1.
 
@@ -198,7 +202,7 @@ Bảng C5-4 tóm tắt các adapter. Cách đọc: giống Bảng C5-3.
 | Adapter | Khoá loại message | Định danh chính | Giao dịch | Cause |
 |---|---|---|---|---|
 | NGAP | `ngap.procedureCode`, `ngap.NGAP_PDU` | `ngap.RAN_UE_NGAP_ID`, `ngap.AMF_UE_NGAP_ID`, `ngap.fiveG_TMSI`, `ngap.pDUSessionID`, `ngap.gTP_TEID` | Cặp ID của UE và mã procedure | `ngap.radioNetwork`, `ngap.transport`, `ngap.nas`, `ngap.protocol`, `ngap.misc` |
-| NAS-5GS | `nas-5gs.mm.message_type` hoặc `nas-5gs.sm.message_type` | `nas-5gs.mm.suci.msin`, `nas-5gs.5g_tmsi`, `nas-5gs.amf_set_id`, `nas-5gs.amf_pointer`, `nas-5gs.pdu_session_id` | `nas-5gs.proc_trans_id` cho 5GSM | `nas-5gs.mm.5gmm_cause`, `nas-5gs.sm.5gsm_cause` |
+| NAS-5GS | `nas-5gs.mm.message_type` hoặc `nas-5gs.sm.message_type` | `nas-5gs.mm.suci.msin`, `nas-5gs.5g_tmsi`, `nas-5gs.amf_set_id`, `nas-5gs.amf_pointer`, `nas-5gs.pdu_session_id`, `nas-5gs.sm.pdu_addr_inf_ipv4` | `nas-5gs.proc_trans_id` cho 5GSM | `nas-5gs.mm.5gmm_cause`, `nas-5gs.sm.5gsm_cause` |
 | SBI | `http2.headers.method` và `http2.headers.path` cho request; `http2.headers.status` cho response | Tham số trong path; thuộc tính JSON được chọn; `http2.headers.location` | `tcp.stream` và `http2.streamid` | `http2.headers.status`; thuộc tính `cause` của ProblemDetails |
 | PFCP | `pfcp.msg_type` | `pfcp.seid`, `pfcp.f_seid.ipv4`, `pfcp.f_teid.teid`, `pfcp.ue_ip_addr_ipv4` | `pfcp.seqno` | `pfcp.cause` |
 | XnAP | `xnap.procedureCode`, `xnap.XnAP_PDU` | `xnap.NG_RANnodeUEXnAPID`, `xnap.i_RNTI_full`, `xnap.pduSession_ID`, `xnap.gtp_teid` | Cặp ID của UE và mã procedure | `xnap.radioNetwork`, `xnap.transport`, `xnap.protocol`, `xnap.misc` |
@@ -261,7 +265,7 @@ ids:
 
 Cây JSON đầy đủ chỉ có ở Detail pass.
 
-**NGAP trong thân SBI.** Phần này là một IE, không phải một message NGAP, nên nó không có mã procedure. Adapter của NGAP đặt tên cho nó là `ngap.InformationElement`, cũng qua phần `message.keyless`.
+**NGAP trong thân SBI.** Phần này là một IE, không phải một message NGAP, nên nó không có mã procedure. Adapter của NGAP đặt tên cho nó là `ngap.InformationElement`, cũng qua phần `message.keyless`. `msg_name` lấy từ mã của phần JSON quanh nó, qua `nested.elements` của adapter SBI.
 
 ### C.5.4 Đặt tên service operation của SBI
 
@@ -283,15 +287,16 @@ Scenario gọi message SBI bằng tên service operation, ví dụ Nsmf_PDUSessi
 | POST | `/namf-comm/v1/ue-contexts/{ueContextId}/n1-n2-messages` | Namf_Communication_N1N2MessageTransfer | `ueContextId` |
 | POST | `/npcf-smpolicycontrol/v1/sm-policies` | Npcf_SMPolicyControl_Create | — |
 
-Theo Bảng C5-5, phần đầu của path, ví dụ `nsmf-pdusession`, xác định service; phần còn lại xác định operation. Các dòng trong bảng là ví dụ từ hiểu biết của tôi về các spec TS 29.5xx; chúng chưa được đối chiếu với file OpenAPI của Release 19. Việc đối chiếu là một phần của pipeline sinh dưới đây.
+Theo Bảng C5-5, phần đầu của path, ví dụ `nsmf-pdusession`, xác định service; phần còn lại xác định operation. `make spec-generate` so mỗi dòng với file OpenAPI của Release 19.
 
-**Sinh bảng.** Bảng đầy đủ không được viết tay. Nó được sinh từ các file OpenAPI của 3GPP, là cùng nguồn với Message Spec Catalog ở mục D.5.4. Mỗi file cho danh sách path và method. Tên operation theo cách gọi của TS 23.502 thì không có trong OpenAPI; Content Author gán tên một lần cho mỗi dòng, trong một file ở `content/adapters/`. Kiểm tra tự động báo lỗi khi một path trong OpenAPI chưa có tên.
+**Sinh bảng.** Bảng đầy đủ không được viết tay. Nó được sinh từ các file OpenAPI của 3GPP, là cùng nguồn với Message Spec Catalog ở mục D.5.4. Mỗi file cho danh sách path và method. Tên operation theo cách gọi của TS 23.502 thì không có trong OpenAPI; Content Author gán tên một lần cho mỗi dòng, trong một file ở `content/adapters/`. Mỗi path trong OpenAPI có tên, hoặc có lý do vì sao không đặt tên, ở `content/spec-catalog/generators/openapi.yaml`. Không có cả hai thì lệnh dừng. Mỗi tên phải có trong TS 23.502, hoặc là tiêu đề một clause của spec giai đoạn 3 mà file đó nêu.
 
-**Ba trường hợp khó.** Bảng tra không đủ cho ba trường hợp sau:
+**Bốn trường hợp khó.** Bảng tra không đủ cho bốn trường hợp sau:
 
 - **Tiền tố triển khai.** Path thật có thể có một tiền tố trước tên service. Adapter tìm đoạn đầu tiên khớp với một tên service đã biết và bỏ phần trước nó.
 - **Phiên bản API.** Đoạn `v1` hoặc `v2` thay đổi theo release. Bảng tra khớp với mọi phiên bản, và ghi phiên bản thật vào `attrs`.
-- **Callback và notification.** Khi một network function gửi notification, path là một địa chỉ do bên nhận tự chọn từ trước; nó không theo mẫu nào. Adapter nhận ra notification theo hai cách. Cách thứ nhất là header `3gpp-Sbi-Callback`, khi có. Cách thứ hai là học: khi một request trước đó trong trace mang một thuộc tính chứa địa chỉ callback, ví dụ `smContextStatusUri`, adapter ghi nhớ địa chỉ đó và loại notification tương ứng. Một request tới địa chỉ đã ghi nhớ được đặt tên theo loại đó.
+- **Callback và notification.** Khi một network function gửi notification, path là một địa chỉ do bên nhận tự chọn từ trước; nó không theo mẫu nào. Adapter nhận ra notification theo hai cách. Cách thứ nhất là header `3gpp-Sbi-Callback`, khi có. Cách thứ hai là học: khi một request trước đó trong trace mang một thuộc tính chứa địa chỉ callback, ví dụ `smContextStatusUri`, adapter ghi nhớ địa chỉ đó và loại notification tương ứng. Một request tới địa chỉ đã ghi nhớ được đặt tên theo loại đó. Header được đọc trước bảng tra. Địa chỉ có hiệu lực trên cả trace. Địa chỉ thuộc hai loại notification thì message giữ `sbi.unknown`.
+- **Path khác spec.** Một lõi mạng có thể bỏ một phần của path. Bảng có thêm một dòng cho path đó, và `differences/openapi.yaml` ghi lý do.
 
 Một request không khớp dòng nào nhận `msg_type` là `sbi.unknown`, với method và path giữ trong `attrs`. Nó vẫn hiện trong UE Timeline. Báo cáo độ phủ, ở mục C.4.7, đếm các request như vậy.
 
@@ -360,8 +365,8 @@ Kết quả của stage Correlate được ghi ở file riêng, không ghi vào 
 SELECT m.frame, m.sub, m.ts, m.interface, m.src_node, m.dst_node,
        m.msg_type, m.cause, m.cipher_state
 FROM read_parquet('index/part-*.parquet') AS m
-JOIN read_parquet('correlate/cr-88b53325b9e3/timeline.parquet') AS t USING (frame, sub)
-WHERE t.ue = 'ue-88b53325b9e3-3' AND m.dup_of IS NULL
+JOIN read_parquet('correlate/cr-c7527bbeeec0/timeline.parquet') AS t USING (frame, sub)
+WHERE t.ue = 'ue-c7527bbeeec0-3' AND m.dup_of IS NULL
 ORDER BY m.ts, m.frame, m.sub;
 ```
 

@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Màn hình Scenario và renderer |
-| Version | 1.20 |
+| Version | 1.21 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -51,6 +51,7 @@
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Mục E.3.6: cách zoom và kéo, nơi phím có tác dụng, phím Enter | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
+| 1.21 | 2026-12-30 | Author Agent (Claude) | Chấm của message NAS tại cột của trạm: trường mới của `interfaces.yaml` để tới R1-18b | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 
 ---
 ## E.3 Màn hình Scenario và sequence diagram renderer
@@ -141,7 +142,7 @@ Một lifeline có `collapsed` trong Scenario Pack được ẩn sẵn khi mở 
 
 Hai trường hợp vẽ riêng:
 
-- **Message NAS.** Mũi tên đi từ UE tới MME hoặc AMF, vượt qua cột của trạm. Tại cột của trạm có một chấm nhỏ, cho biết message đi xuyên qua đó. Người xem phân biệt được nó với một message S1AP kết thúc tại trạm. Renderer không tự biết giao diện nào đi xuyên qua trạm, vì tên giao thức chỉ nằm trong nội dung. Vì vậy `interfaces.yaml` sẽ có thêm một trường nêu loại node được đi xuyên qua, theo mục D.1.4. Trường này được thêm khi soạn nội dung NAS đầu tiên; trước lúc đó chấm chưa được vẽ. Khi mũi tên vượt hai cột cùng loại, như trạm nguồn và trạm đích của handover, một loại node chưa đủ để chọn cột; cách chọn được chốt cùng lúc với trường mới.
+- **Message NAS.** Mũi tên đi từ UE tới MME hoặc AMF, vượt qua cột của trạm. Tại cột của trạm có một chấm nhỏ, cho biết message đi xuyên qua đó. Người xem phân biệt được nó với một message S1AP kết thúc tại trạm. Renderer không tự biết giao diện nào đi xuyên qua trạm, vì tên giao thức chỉ nằm trong nội dung. Vì vậy `interfaces.yaml` sẽ có thêm một trường nêu loại node được đi xuyên qua, theo mục D.1.4. Trường này được thêm ở R1-18b; trước lúc đó chấm chưa được vẽ. Khi mũi tên vượt hai cột cùng loại, như trạm nguồn và trạm đích của handover, một loại node chưa đủ để chọn cột; cách chọn được chốt cùng lúc với trường mới.
 - **Node trung gian.** Một message có `via` được vẽ thành một mũi tên có điểm dừng tại cột của node trung gian, khi cột đó hiện. Hai chặng của nó là hai message của trace, và bước có trạng thái BOUND_MULTI, theo mục C.5.5.
 
 ### E.3.3 Vẽ các loại step

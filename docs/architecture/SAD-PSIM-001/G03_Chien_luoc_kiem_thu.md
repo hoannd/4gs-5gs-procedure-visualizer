@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Chiến lược kiểm thử |
-| Version | 1.20 |
+| Version | 1.21 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -51,6 +51,7 @@
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Mục G.3.3: file nhãn, hai số đo mới, cách ghép, mẫu số và cổng | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
+| 1.21 | 2026-12-30 | Author Agent (Claude) | Mức so golden của biến thể chưa có nội dung | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 
 ---
 ## G.3 Chiến lược kiểm thử và nghiệm thu
@@ -163,7 +164,7 @@ Theo Bảng G3-3, bộ golden có hai phần. Phần công khai trong nội bộ
 | 5. Binding | Với biến thể đích: bước nào gắn với message key nào, trạng thái, `method` | Lỗi cứng |
 | 6. Pack | Từng byte của pack, khi mọi phiên bản và mọi đầu vào giữ nguyên | Lỗi cứng: vi phạm QR-03 |
 
-Theo Bảng G3-4, chỉ có một loại khác biệt mềm: nhãn hiển thị của Wireshark. Một bản Wireshark mới có thể đổi lời của một nhãn mà không đổi nghĩa. Khác biệt mềm không làm phép thử trượt; nó đi vào báo cáo để một người đọc. Mọi khác biệt khác là lỗi, cho tới khi một người quyết định rằng kết quả mới mới là đúng.
+Theo Bảng G3-4, chỉ có một loại khác biệt mềm: nhãn hiển thị của Wireshark. Một bản Wireshark mới có thể đổi lời của một nhãn mà không đổi nghĩa. Khác biệt mềm không làm phép thử trượt; nó đi vào báo cáo để một người đọc. Mọi khác biệt khác là lỗi, cho tới khi một người quyết định rằng kết quả mới mới là đúng. Trace của biến thể chưa có scenario và signature chỉ được so ở mức 1 và 2.
 
 Mức 1 so mọi trường mà stage S5 đến S7 đọc, vì một khác biệt ở đó làm đổi kết quả của các mức sau. Kết quả mong đợi của hai mức đầu nằm trong thư mục `expected/` của từng trace: `message-index.jsonl` có một dòng cho mỗi message key, và `message-detail/<key>.json` có một file cho mỗi message của bảng kiểm. Lệnh `make test-golden` chạy phép so này.
 

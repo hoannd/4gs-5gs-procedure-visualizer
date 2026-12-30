@@ -8,7 +8,7 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Work package của R1, từ trace tới tương quan |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.5 |
+| Version | 1.6 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -25,7 +25,7 @@
 | Depends On | 1_11 |
 | Creation Order | 12 of 13 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.20 |
+| Parent Version | 1.21 |
 
 ## Revision History
 
@@ -34,6 +34,7 @@
 | 1.3 | 2026-12-29 | Author Agent (Claude) | Bản đầu của part này: work package của R1 | R0-18 của PLAN-PSIM-001; Owner approval 2026-12-29 | Platform Architect (Hoan) |
 | 1.4 | 2026-12-29 | Author Agent (Claude) | Câu trạng thái đầu part theo cổng G0 | Cổng G0 | Platform Architect (Hoan) |
 | 1.5 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-016, ADR-PSIM-020 | Platform Architect (Hoan) |
+| 1.6 | 2026-12-30 | Author Agent (Claude) | Bảng 43: thêm R1-06c | ADR-PSIM-033 | Platform Architect (Hoan) |
 
 ---
 
@@ -84,7 +85,7 @@ Theo Bảng 42, R1-03b là việc mở khoá: audit log phải có trước sao 
 
 ### 13.7 Đọc trace và mức QR-02
 
-Nhóm này sửa điểm chưa đạt của R0. Ở TST-PSIM-004, S4 mất 987 giây cho file 200 MB, và ước tính khoảng 80 phút cho 1 GB. Bảng 43 có năm việc cho tốc độ (R1-09) và bảy việc cho gộp file, giải mã và HTTP/2.
+Nhóm này sửa điểm chưa đạt của R0. Ở TST-PSIM-004, S4 mất 987 giây cho file 200 MB, và ước tính khoảng 80 phút cho 1 GB. Bảng 43 có năm việc cho tốc độ (R1-09) và tám việc cho gộp file, giải mã và HTTP/2.
 
 **Bảng 43 – Work package của phần đọc trace**
 
@@ -95,6 +96,7 @@ Nhóm này sửa điểm chưa đạt của R0. Ở TST-PSIM-004, S4 mất 987 g
 | R1-05c | C | Bản nháp Topology Map, theo Bảng C2-2 | C.2.3 | `make test-golden`: trên mọi trace lab, loại node gợi ý khớp `topology.yaml`; node không gợi ý được phải được liệt kê, không đoán | R1-05a |
 | R1-06a | C | S3 đọc NAS dùng EEA0 và NEA0, ghi trace dẫn xuất và phần NAS của `decode-report.json` | C.3.3 đến C.3.5 | `make test-golden`: mọi NAS dùng thuật toán null có loại message; trace dẫn xuất giữ nguyên số frame và độ dài từng frame | R1-01b |
 | R1-06b | C | Trạng thái CIPHERED cho NAS có mã hoá; Security Context; luật cho NAS message container của ADR-PSIM-002 | C.3.4, C.3.10 | `make test-golden` trên trace NAS mã hoá: mọi NAS không đọc được là `ciphered` kèm lý do; không message nào bị đọc thành loại sai | R1-06a, R1-02d |
+| R1-06c | C | Nối lại ngữ cảnh NAS sau idle: S3 nối kết nối mới với ngữ cảnh cũ bằng S-TMSI hoặc 5G-S-TMSI, theo ADR-PSIM-033 | C.3.2, C.4.2 | `make test-golden`: trên trace lab của case 4 và case 5, và hai trace dài, không NAS nào dùng thuật toán null còn là `nas.ciphered` | R1-06a, R1-08a, R1-08b |
 | R1-07a | C | TLS với key log của trace lab: TLS 1.2 và 1.3, phiên bản và trạng thái của từng kết nối, mã lý do khi không mở được | C.3.6, C.3.9 | `make test-component`: hai phiên bản TLS mở được; thiếu Client Hello, thiếu đầu kết nối và thiếu dòng key cho ba mã lý do khác nhau; giá trị key không có trong log, manifest và báo cáo | R1-06a, R1-02d |
 | R1-07b | C | HTTP/2: header HPACK thiếu, body multipart | C.3.7 | `make test-component`: trace cắt mất phần đầu kết nối cho `decode_quality` là `partial`, không đoán tên operation; mỗi phần của multipart là một message | R1-09b |
 | R1-09a | C | Sửa M-2: bỏ display filter liệt kê số frame khi danh sách dài | C.4.5, C.4.6 | `make measure ARGS="index <trace 20 MB>"`: S4 dưới 120 giây, hiện là 404 giây; Message Index không đổi một byte | R1-01b |

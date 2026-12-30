@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Dissection engine |
-| Version | 1.20 |
+| Version | 1.21 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -51,6 +51,7 @@
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
+| 1.21 | 2026-12-30 | Author Agent (Claude) | Ba mức tách PDU, lượt cấu trúc, cách chia trace thành nhiều phần, file cắt cho Detail pass | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 
 ---
 ## C.4 Dissection engine: tshark và sharkd
@@ -150,7 +151,7 @@ Theo Bảng C4-2, chỉ năm preference đổi so với mặc định: `nas-eps.
 
 Giá trị `None` của `gtp.dissect_tpdu_as` nghĩa là không giải mã T-PDU. **Đã kiểm** trên bản pin 4.6.11, ở R0-03: tên giá trị này đúng, và mọi giá trị ở cột "Mặc định" không đổi so với 4.2.2.
 
-Bảng C4-2 áp cho trace dẫn xuất, là trace mà S4 và S8 đọc. Stage Probe đọc trace trước khi giải mã, khi chưa có header nào được đổi nhãn. Vì vậy S2 tắt cả hai preference `null_decipher`, bằng giá trị ghi trong `probe.yaml`.
+Bảng C4-2 áp cho trace dẫn xuất, là trace mà S4 và S8 đọc. Stage Probe đọc trace trước khi giải mã, khi chưa có header nào được đổi nhãn. Vì vậy S2 tắt cả hai preference `null_decipher`, bằng giá trị ghi trong `probe.yaml`. Khi S3 đọc lại trace đã gộp, nó bật cả hai preference, để đọc định danh tạm trong message của ngữ cảnh null.
 
 Ba preference được đặt theo trace, không nằm trong profile:
 
@@ -241,7 +242,7 @@ sequenceDiagram
   W->>S: đóng phiên
 ```
 
-Theo Hình C4-3, một phiên phục vụ mọi frame của một trace. Bước `load` tốn thời gian ngang một lượt giải mã cả trace; các bước `frame` sau đó thì nhanh. Vì vậy Detail pass gom mọi frame cần giải mã của một trace vào một phiên.
+Theo Hình C4-3, một phiên phục vụ mọi frame của một trace. Bước `load` tốn thời gian ngang một lượt giải mã cả trace; các bước `frame` sau đó thì nhanh. Vì vậy Detail pass gom mọi frame cần giải mã của một trace vào một phiên. Từ 1 triệu frame, phiên nạp một file cắt, theo mục C.4.6.
 
 Ví dụ dưới đây là một yêu cầu `frame` và phần đầu của câu trả lời, rút gọn. **Đã kiểm** trên sharkd 4.2.2.
 
@@ -338,14 +339,15 @@ Theo Hình C4-4, bốn bước khác nhau của scenario có thể trỏ tới b
 
 **Vấn đề căn hàng.** Lượt `-T fields` xuất mỗi field thành một danh sách giá trị. Khi một field vắng ở một PDU, danh sách ngắn đi và không còn biết giá trị nào thuộc PDU nào. **Đã kiểm**: với frame có hai chunk, trong đó chỉ chunk đầu có NAS plain, `s1ap.procedureCode` cho hai giá trị, còn `nas-eps.nas_msg_emm_type` chỉ cho một.
 
-Adapter xử lý theo hai mức:
+Adapter xử lý theo ba mức:
 
-- **Frame đơn giản.** Mỗi giao thức có đúng một PDU: field loại message của nó có không quá một giá trị, và frame không có lỗi giải mã. Adapter tự gán chỉ số con theo thứ tự lồng nhau. Phần lớn frame thuộc loại này.
-- **Frame nhiều PDU.** Một giao thức có hai PDU trở lên, hoặc danh sách field không đủ để biết giá trị nào thuộc PDU nào. Adapter đánh dấu frame, và lượt cấu trúc xử lý.
+- **Frame đơn giản.** Mỗi giao thức có đúng một PDU: field loại message của nó có không quá một giá trị, và frame không có lỗi giải mã. Adapter tự gán chỉ số con theo thứ tự lồng nhau. Phần lớn frame thuộc loại này. Một PDU NAS 5GS có header đã mã hoá cũng thuộc loại này, vì mọi thứ sau header bị bỏ.
+- **Frame chia được.** Frame có nhiều PDU của một giao thức có luật trong `content/adapters/frame-lists.yaml`, hiện là HTTP/2. Luật nêu mỗi field thuộc loại PDU nào, và phần thân thuộc PDU nào. Khi số giá trị khớp với số PDU, adapter gán từng giá trị mà không cần cây.
+- **Frame nhiều PDU.** Một giao thức có hai PDU trở lên, hoặc danh sách field không đủ để biết giá trị nào thuộc PDU nào. Khi frame cũng không khớp luật chia, adapter đánh dấu frame, và lượt cấu trúc xử lý.
 
 Luật tách PDU nằm ở một file, `content/adapters/dissection.yaml`. File này nêu các giao thức có chỉ số con, field loại message, field của message nằm trong message khác, và giá trị header nghĩa là ciphered. Index pass và Detail pass dùng chung file này và chung một hàm tách, nên hai lượt luôn cho cùng chỉ số con.
 
-**Lượt cấu trúc.** Lượt này gọi tshark lần hai, với `-T pdml` và một display filter chọn đúng các frame đã đánh dấu. **Đã kiểm**: PDML lặp lại phần tử `proto` cho từng PDU và ghi vị trí byte của từng phần tử, nên việc tách là chắc chắn. Lượt này phải đọc cả trace, vì trạng thái ghép mảnh cần các frame trước đó. Nó chỉ chạy khi trace có frame được đánh dấu.
+**Lượt cấu trúc.** Lượt này gọi tshark lần hai, với `-T pdml`. Khi các frame đã đánh dấu gộp thành tối đa 5 000 dải liên tiếp, một display filter chọn đúng các frame đó. Trên mức này, tshark ghi mọi cây, và adapter bỏ các frame thừa. Lượt này tắt dissector của SCTP, TCP hoặc UDP khi không frame đã đánh dấu nào dùng tầng đó. **Đã kiểm**: PDML lặp lại phần tử `proto` cho từng PDU và ghi vị trí byte của từng phần tử, nên việc tách là chắc chắn. Lượt này phải đọc cả trace, vì trạng thái ghép mảnh cần các frame trước đó. Nó chỉ chạy khi trace có frame được đánh dấu.
 
 **Tính ổn định.** Chỉ số con phụ thuộc vào cách dissector tách frame. Vì vậy message key chỉ có nghĩa trong một Decode Manifest. Binding không cần ghi riêng `manifest_id`: nó thuộc một `instance_id`, và mã đó dẫn tới đúng một manifest, theo mục B.5.2. Khi trace được giải mã lại, stage Bind đối chiếu message cũ với message mới theo số frame, giao thức, loại message và vị trí byte; mục C.8.7 mô tả.
 
@@ -360,15 +362,15 @@ tshark chạy một luồng. Vì vậy cách duy nhất để dùng nhiều nhâ
 ```mermaid
 flowchart TD
   T["Trace dẫn xuất"]
-  L1["Làn TCP: đọc cả trace<br/>tắt dissector của SCTP và UDP"]
-  CUT["editcap -r: cắt thành các dải frame có chồng lấn"]
-  L2["Làn SCTP và UDP: dải 1<br/>tắt dissector của TCP"]
+  L1["Làn TCP: phần 1 đến m,<br/>mỗi kết nối nằm trọn trong một phần"]
+  CUT["Đọc header của từng frame, ghi các file tạm"]
+  L2["Làn SCTP và UDP: dải 1"]
   L3["Làn SCTP và UDP: dải 2"]
   L4["Làn SCTP và UDP: dải n"]
   MG["Ghép kết quả, đổi số frame, bỏ phần chồng lấn"]
   PQ[("Message Index")]
-  T --> L1
   T --> CUT
+  CUT --> L1
   CUT --> L2
   CUT --> L3
   CUT --> L4
@@ -379,17 +381,19 @@ flowchart TD
   MG --> PQ
 ```
 
-Theo Hình C4-5, trace được chia theo hai chiều. Chiều thứ nhất là giao thức truyền tải. Chiều thứ hai là dải frame, chỉ áp cho làn SCTP và UDP. Ba điểm cần giải thích.
+Theo Hình C4-5, trace được chia theo hai chiều. Chiều thứ nhất là giao thức truyền tải. Chiều thứ hai là dải frame, chỉ áp cho làn SCTP và UDP. Bốn điểm cần giải thích.
 
-**Vì sao làn TCP không bị cắt.** TLS, HPACK và việc ghép PDU đều giữ trạng thái theo kết nối. Một kết nối SBI có thể sống suốt cả trace. Làn TCP vì vậy đọc cả file, và tắt các dissector của SCTP và UDP bằng `--disable-protocol`, để các frame đó bị bỏ qua sớm. **Đã kiểm**: tshark 4.2.2 có tham số này; trên trace thử, tắt dissector của UDP làm thời gian giảm từ 2,9 giây xuống 2,0 giây.
+**Vì sao làn TCP không bị cắt.** TLS, HPACK và việc ghép PDU đều giữ trạng thái theo kết nối. Một kết nối SBI có thể sống suốt cả trace. Làn TCP vì vậy được chia theo kết nối, không theo dải frame. Khi hai máy có mảnh IP của TCP, mọi kết nối giữa hai máy đó nằm chung một phần, vì mảnh IP không có cổng. Số `tcp.stream` được đánh lại theo frame đầu của từng kết nối.
 
-**Vì sao phải cắt file.** Một display filter theo số frame không giảm công giải mã, vì tshark vẫn giải mã mọi frame trước khi lọc. **Đã kiểm**: trên trace thử, thêm filter chọn 5 000 frame đầu chỉ giảm thời gian từ 2,9 giây xuống 2,5 giây. Cắt file bằng `editcap -r` thì chỉ tốn công đọc file.
+**Vì sao phải cắt file.** Một display filter theo số frame không giảm công giải mã, vì tshark vẫn giải mã mọi frame trước khi lọc. **Đã kiểm**: trên trace thử, thêm filter chọn 5 000 frame đầu chỉ giảm thời gian từ 2,9 giây xuống 2,5 giây. Cắt file thì chỉ tốn công đọc file.
 
-**Số frame.** Dải thứ k bắt đầu ở frame `a` của trace gốc. Frame thứ `i` trong file tạm là frame `a + i − 1` của trace gốc. Bước ghép đổi lại số frame theo công thức này, nên message key không phụ thuộc cách chia. Mỗi dải có một đoạn chồng lấn ở đầu, để các mảnh SCTP ở ranh giới được ghép đúng; bản ghi của đoạn chồng lấn bị bỏ khi ghép.
+**Số frame.** Dải thứ k bắt đầu ở frame `a` của trace gốc. Mỗi phần giữ một bảng số frame của trace gốc, nên message key không phụ thuộc cách chia. Mỗi dải bắt đầu bằng ba nhóm frame trước nó: 1 000 frame của làn ngay trước dải, để ghép mảnh; frame đầu tiên của mỗi DATA chunk được gửi lại trong dải, vì dissector chỉ đọc nội dung ở lần gửi đầu; và mười frame có dữ liệu đầu tiên của mỗi association trong dải, vì chúng cho biết loại node vô tuyến. Bản ghi của các frame này bị bỏ.
+
+**Tunnel.** Khi một dải có TCP hoặc SCTP nằm trong UDP, hệ thống bỏ kết quả chia và đọc nguyên trace bằng một tiến trình.
 
 Một hệ quả: `sctp.assoc_index` do mỗi tiến trình tự đánh số, nên không dùng được làm định danh cho cả trace. Bước ghép đổi nó thành một định danh tính từ địa chỉ và cổng của hai đầu.
 
-Detail pass có một giới hạn khác: bộ nhớ. sharkd nạp cả trace và giữ trạng thái của mọi kết nối. Với trace rất lớn, Detail pass dùng một file cắt riêng cho mỗi Procedure Instance. File này gồm các frame SCTP và UDP trong khoảng thời gian của instance, và mọi frame của các kết nối TCP có message được bind. Worker tự chọn danh sách frame, nên nó giữ được bảng đổi số frame.
+Detail pass có một giới hạn khác: bộ nhớ. sharkd nạp cả trace và giữ trạng thái của mọi kết nối. Với trace từ 1 triệu frame, Detail pass dùng một file cắt riêng cho mỗi Procedure Instance. File này gồm các frame SCTP và UDP trong khoảng thời gian của instance, thêm 1 000 frame ở mỗi đầu và các frame mở đầu của association, và mọi frame của các kết nối TCP có message được bind. Worker tự chọn danh sách frame, nên nó giữ được bảng đổi số frame, và sửa cả số frame trong nhãn. Khi message TCP nằm trong tunnel UDP, phiên nạp cả trace.
 
 Bảng C4-5 tóm tắt các biện pháp. Cách đọc: cột "Trạng thái" phân biệt điều đã thử trong môi trường soạn thảo và điều mới là thiết kế.
 
@@ -399,10 +403,10 @@ Bảng C4-5 tóm tắt các biện pháp. Cách đọc: cột "Trạng thái" ph
 |---|---|---|
 | Lọc user plane ở S1 | Giảm số frame phải giải mã | Thiết kế |
 | Chỉ lấy field cần dùng ở Index pass | Đầu ra nhỏ hơn PDML hàng trăm lần | Đã kiểm tỉ lệ trên trace thử |
-| Hai làn theo giao thức truyền tải | Hai tiến trình song song | Đã kiểm tham số; chưa đo trên trace thật |
-| Cắt làn SCTP và UDP theo dải frame | Dùng hết số nhân | Đã kiểm rằng filter không thay được việc cắt |
-| File cắt riêng cho Detail pass | Giới hạn bộ nhớ của sharkd | Thiết kế |
-| Giới hạn số tiến trình Wireshark đồng thời | Tránh hết bộ nhớ | Thiết kế |
+| Hai làn theo giao thức truyền tải | Hai tiến trình song song | Đã đo trên trace tổng hợp 200 MB, ADR-PSIM-037 |
+| Cắt làn SCTP và UDP theo dải frame | Dùng hết số nhân | Đã đo trên trace tổng hợp 200 MB, ADR-PSIM-037 |
+| File cắt riêng cho Detail pass | Giới hạn bộ nhớ của sharkd | Đã đo trên trace tổng hợp 1 GB, ADR-PSIM-039 |
+| Giới hạn số tiến trình Wireshark đồng thời | Tránh hết bộ nhớ | Đã đo trên trace tổng hợp 1 GB, ADR-PSIM-039 |
 
 Theo Bảng C4-5, chưa biện pháp nào được đo trên trace thật. Trace thử chỉ gồm các frame GTPv2 nhỏ và giống nhau; message S1AP, NGAP và HTTP/2 tốn công giải mã hơn. Vì vậy các con số ở mục này chỉ dùng để so sánh hai cách làm, không dùng để dự đoán thời gian.
 

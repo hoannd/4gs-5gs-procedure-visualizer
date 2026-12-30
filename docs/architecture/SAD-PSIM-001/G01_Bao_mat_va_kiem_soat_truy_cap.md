@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Bảo mật và kiểm soát truy cập |
-| Version | 1.20 |
+| Version | 1.21 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -51,6 +51,7 @@
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Mục G.1.2: trace của mình, mã 404 và 403, vai được ghi vào audit; Bảng G1-7: trang quản trị của Keycloak | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
+| 1.21 | 2026-12-30 | Author Agent (Claude) | Kiểm token, phiên xem, danh sách người của trace; chuỗi hash và điểm neo của audit log | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 
 ---
 ## G.1 Bảo mật và kiểm soát truy cập
@@ -170,7 +171,7 @@ Theo Bảng G1-2, hai mối đe doạ là riêng của loại sản phẩm này.
 
 Mục này nêu hệ thống biết người dùng là ai bằng cách nào, và quyết định một thao tác có được phép hay không ở đâu.
 
-**Xác thực.** PSIM không tự giữ mật khẩu. Nó dùng OIDC, với IdP của tổ chức nếu có, hoặc Keycloak đi kèm, theo mục B.6.5. Trình duyệt dùng luồng authorization code có PKCE, là luồng dành cho ứng dụng chạy trong trình duyệt. Token truy cập sống ngắn, và được giữ trong bộ nhớ của trang, theo mục E.1.6. API kiểm mọi token: chữ ký, bên phát hành, đối tượng nhận, và hạn dùng. Vai của người dùng nằm trong một claim của token, và được IdP ánh xạ từ nhóm của tổ chức. Việc gán vai vì vậy diễn ra ở IdP, nơi tổ chức đã có quy trình cấp quyền.
+**Xác thực.** PSIM không tự giữ mật khẩu. Nó dùng OIDC, với IdP của tổ chức nếu có, hoặc Keycloak đi kèm, theo mục B.6.5. Trình duyệt dùng luồng authorization code có PKCE, là luồng dành cho ứng dụng chạy trong trình duyệt. Token truy cập sống ngắn, và được giữ trong bộ nhớ của trang, theo mục E.1.6. API kiểm mọi token: chữ ký, bên phát hành, đối tượng nhận, và hạn dùng. API chỉ nhận RS256, PS256 và ES256, và cho đồng hồ lệch 10 giây. Vai của người dùng nằm trong một claim của token, và được IdP ánh xạ từ nhóm của tổ chức. Claim mặc định là `psim_roles`, một danh sách phẳng gồm tên các vai và giá trị `raw`; giá trị lạ bị bỏ qua. Việc gán vai vì vậy diễn ra ở IdP, nơi tổ chức đã có quy trình cấp quyền. Keycloak đi kèm có sẵn realm `psim` với các vai và client, không có người dùng, và chỉ nạp nó khi chưa có.
 
 Có ba loại danh tính ngoài người dùng qua trình duyệt:
 
@@ -188,7 +189,7 @@ Có ba loại danh tính ngoài người dùng qua trình duyệt:
 | B. Đăng nhập cho mọi thứ | Proxy kiểm phiên OIDC trước khi phục vụ bất kỳ file nào, qua một thành phần xác thực đặt trước | Có pack đến từ trace thật |
 | C. Gói mang đi | Một thư mục tĩnh, không có máy chủ ứng dụng; chỉ chứa pack `pseudonymized` | Đào tạo ở nơi không có mạng |
 
-Theo Bảng G1-3, tôi đề xuất lựa chọn B làm mặc định khi hệ thống có trace thật. Lý do: bí danh che danh tính, nhưng một pack từ mạng thật vẫn cho thấy cấu trúc của mạng, và danh sách người xem nên là một danh sách biết được. Lựa chọn B cần thêm một thành phần xác thực ở proxy; thành phần đó sẽ được ghi vào sổ third party ở mục B.6.3 khi được chọn. Quyết định này được ghi ở mục G.5.3.
+Theo Bảng G1-3, tôi đề xuất lựa chọn B làm mặc định khi hệ thống có trace thật. Lý do: bí danh che danh tính, nhưng một pack từ mạng thật vẫn cho thấy cấu trúc của mạng, và danh sách người xem nên là một danh sách biết được. Thành phần xác thực là `api`: proxy hỏi `GET /viewer-session` trước mỗi file. Mặc định là lựa chọn B, theo PD-01.
 
 **Phân quyền.** Quyền được xét theo hai lớp: theo vai, rồi theo đối tượng. Bảng G1-4 là ma trận theo vai. Cách đọc: "Có" nghĩa là vai đó làm được; chữ nhỏ đi kèm là điều kiện theo đối tượng.
 
@@ -211,11 +212,11 @@ Theo Bảng G1-3, tôi đề xuất lựa chọn B làm mặc định khi hệ t
 | Cấp token MCP; quản lý cấu hình | Không | Không | Không | Không | Có |
 | Đọc toàn bộ audit log | Không | Không | Không | Không | Có |
 
-Theo Bảng G1-4, không vai nào làm được mọi việc. Admin quản lý hệ thống nhưng không đọc trace. Trace Custodian giữ trace nhưng không tự xuất bản. Reviewer xuất bản nhưng không nhập key và không tải trace về. Một người có thể giữ nhiều vai, theo mục B.2.1; khi đó ma trận cộng lại, và audit ghi vai nào đã được dùng cho từng thao tác. Khi nhiều vai cùng cho phép, audit ghi vai đứng trước theo thứ tự cột của Bảng G1-4. Theo quyết định D-5, vai Reviewer được gán cho đúng một tài khoản, là tài khoản Admin. Trên thực tế, tài khoản đó vì vậy có quyền của hai cột cuối.
+Theo Bảng G1-4, không vai nào làm được mọi việc. Admin quản lý hệ thống nhưng không đọc trace. Trace Custodian giữ trace nhưng không tự xuất bản. Reviewer xuất bản nhưng không nhập key và không tải trace về. Một người có thể giữ nhiều vai, theo mục B.2.1; khi đó ma trận cộng lại, và audit ghi vai nào đã được dùng cho từng thao tác. Khi nhiều vai cùng cho phép, audit ghi vai đứng trước theo thứ tự cột của Bảng G1-4. Theo quyết định D-5, vai Reviewer được gán cho đúng một tài khoản, là tài khoản Admin. Trên thực tế, tài khoản đó vì vậy có quyền của hai cột cuối. Người đăng nhập mà không có vai nào thì không xem được pack khi `PSIM_VIEWER_LOGIN` là `required`.
 
 Lớp thứ hai là theo đối tượng, và có ba luật:
 
-- **Danh sách của trace.** Mỗi trace có danh sách Trace Custodian và Reviewer của nó. Với trace `real`, chỉ người trong danh sách thấy trace đó. Với trace `lab`, mọi Trace Custodian và Reviewer đều thấy. "Trace của mình" ở Bảng G1-4 là trace có tên người đó trong danh sách Trace Custodian, kể cả trace `lab`. Người khác thấy trace `lab`, nhưng không tải file gốc về, không gán key, và không mở pack `raw` của nó. Mọi thao tác trên một trace đòi người gọi thấy được trace đó, kể cả khi ô của Bảng G1-4 chỉ ghi "Có". Vì vậy Reviewer phải có tên trong danh sách của một trace `real` mới duyệt được pack của nó.
+- **Danh sách của trace.** Mỗi trace có danh sách Trace Custodian và Reviewer của nó. Với trace `real`, chỉ người trong danh sách thấy trace đó. Với trace `lab`, mọi Trace Custodian và Reviewer đều thấy. "Trace của mình" ở Bảng G1-4 là trace có tên người đó trong danh sách Trace Custodian, kể cả trace `lab`. Người khác thấy trace `lab`, nhưng không tải file gốc về, không gán key, và không mở pack `raw` của nó. Mọi thao tác trên một trace đòi người gọi thấy được trace đó, kể cả khi ô của Bảng G1-4 chỉ ghi "Có". Vì vậy Reviewer phải có tên trong danh sách của một trace `real` mới duyệt được pack của nó. Người tải trace lên vào danh sách Trace Custodian của trace đó. Khi hai người tải cùng các gói tin, cả hai vào danh sách.
 - **Quyền `raw`.** Đây là một quyền riêng, gán cho từng người ở IdP, không đi kèm vai Reviewer. Đó là cách thiết kế hiện thực cụm từ "vai được phép" của X-1.
 - **Một admin duyệt.** **Anh đã chốt** ở D-5: chỉ một admin duyệt pack. Hệ thống từ chối việc gán vai Reviewer cho tài khoản thứ hai. Admin được duyệt binding set do chính mình chuẩn bị, và audit đánh dấu mọi lần tự duyệt bằng `self_approved: true`. Luật hai người của bản 0.1 còn là công tắc `PSIM_FOUR_EYES`, mặc định tắt. Khi bật công tắc, ràng buộc "một tài khoản" được gỡ, và người chuẩn bị không duyệt được chính binding set của mình.
 
@@ -296,15 +297,16 @@ Danh sách sự kiện đã có ở Bảng E5-6 và Bảng E7-9. Bảng G1-6 nê
 | Trường | Nội dung |
 |---|---|
 | `seq`, `at` | Số thứ tự tăng dần; thời điểm theo đồng hồ của máy chủ |
-| `actor` | Mã người dùng; vai đã dùng; cách xác thực: `oidc`, `mcp_token`, `cli` hoặc `service` |
+| `actor` | Mã người dùng; vai đã dùng; cách xác thực: `oidc`, `mcp_token`, `cli` hoặc `service`. Với `oidc`, mã là `sub` của token; tên đăng nhập không vào log |
 | `action` | Tên sự kiện, theo Bảng E5-6 và Bảng E7-9 |
 | `object` | Loại và mã của đối tượng: trace, key, binding set, pack, token |
 | `result` | `ok`, `denied` hoặc `error` |
 | `reason` | Lý do do người dùng nhập, với các thao tác đòi lý do |
 | `origin` | Địa chỉ của máy khách theo proxy; mã phiên |
+| `details` | Các trường riêng của một loại sự kiện, ví dụ `self_approved`; chỉ chứa mã, số và đúng sai |
 | `prev_hash`, `hash` | Hai giá trị của chuỗi hash, giải thích bên dưới |
 
-Theo Bảng G1-6, một sự kiện chỉ mang mã, không mang giá trị. Nó không chứa key, không chứa định danh thuê bao, và không chứa giá trị của field, theo Bảng C9-5. Audit log vì vậy có thể được giữ lâu hơn trace, và sống qua việc xoá trace: sau khi trace bị xoá, log vẫn nói được rằng trace với mã đó đã từng tồn tại, ai đã mở nó, và ai đã xoá nó.
+Theo Bảng G1-6, một sự kiện chỉ mang mã, không mang giá trị. Nó không chứa key, không chứa định danh thuê bao, và không chứa giá trị của field, theo Bảng C9-5. Audit log vì vậy có thể được giữ lâu hơn trace, và sống qua việc xoá trace: sau khi trace bị xoá, log vẫn nói được rằng trace với mã đó đã từng tồn tại, ai đã mở nó, và ai đã xoá nó. `reason` có mười chữ số liền nhau bị từ chối, vì không ai xoá được một định danh đã ghi vào log.
 
 Các lần bị từ chối cũng được ghi. Một chuỗi `denied` từ cùng một người là tín hiệu đáng xem hơn nhiều thao tác thành công.
 
@@ -329,13 +331,13 @@ flowchart LR
 
 Ba lớp, theo Hình G1-3:
 
-1. **Chỉ thêm.** Tài khoản cơ sở dữ liệu của `api`, `worker` và `psim mcp` chỉ có quyền thêm và đọc trên bảng audit. Chúng không sửa và không xoá được. Lớp này chặn một lỗi của ứng dụng, hoặc một kẻ chiếm được ứng dụng.
-2. **Chuỗi hash.** Mỗi sự kiện mang hash của sự kiện trước, và hash của chính nó tính trên nội dung cùng hash trước đó. Sửa hoặc bỏ một sự kiện ở giữa làm gãy chuỗi từ chỗ đó. Lệnh `psim audit verify` đi dọc chuỗi và báo chỗ gãy. Lớp này làm lộ một người có quyền quản trị cơ sở dữ liệu sửa một vài dòng.
-3. **Neo ra ngoài.** Mỗi ngày, số thứ tự và hash cuối của chuỗi được gửi tới một nơi mà người quản trị PSIM không sửa được. Lớp này làm lộ một người viết lại cả chuỗi: chuỗi mới sẽ không khớp điểm neo cũ.
+1. **Chỉ thêm.** Tài khoản cơ sở dữ liệu của `api`, `worker` và `psim mcp` chỉ có quyền thêm và đọc trên bảng audit. Chúng không sửa và không xoá được. Lớp này chặn một lỗi của ứng dụng, hoặc một kẻ chiếm được ứng dụng. Một trigger còn từ chối `UPDATE`, `DELETE` và `TRUNCATE` với mọi tài khoản; muốn tắt nó phải là chủ của bảng.
+2. **Chuỗi hash.** Mỗi sự kiện mang hash của sự kiện trước, và hash của chính nó tính trên nội dung cùng hash trước đó. Sửa hoặc bỏ một sự kiện ở giữa làm gãy chuỗi từ chỗ đó. Lệnh `psim audit verify` đi dọc chuỗi và báo chỗ gãy. Lớp này làm lộ một người có quyền quản trị cơ sở dữ liệu sửa một vài dòng. Hash là SHA-256 trên dòng `psim-audit-v1` và JSON chuẩn RFC 8785 của mọi trường, gồm `seq` và `prev_hash`; trường trống thì vắng mặt. Ví dụ tính sẵn nằm ở ADR-PSIM-026, Bảng 2.
+3. **Neo ra ngoài.** Mỗi ngày, số thứ tự và hash cuối của chuỗi được gửi tới một nơi mà người quản trị PSIM không sửa được. Lớp này làm lộ một người viết lại cả chuỗi: chuỗi mới sẽ không khớp điểm neo cũ. `psim audit verify` in ra điểm neo hiện tại, và nhận một điểm neo cũ qua option `--anchor`.
 
 Một giới hạn cần nói thẳng: lớp thứ ba chỉ mạnh bằng nơi neo. Nếu điểm neo nằm trên cùng máy chủ, dưới cùng quyền quản trị, nó không thêm gì. Nơi neo tốt nhất là hệ thống thu log tập trung của tổ chức, nếu Anh có. Phương án tối thiểu là ghi điểm neo vào biên bản sao lưu hằng ngày, theo mục G.2.4.
 
-Chuỗi hash đòi các sự kiện được ghi tuần tự. Ở quy mô của PSIM điều này không thành vấn đề: sự kiện đến từ thao tác của con người và từ lời gọi tool, không đến từ từng gói tin.
+Chuỗi hash đòi các sự kiện được ghi tuần tự. Ở quy mô của PSIM điều này không thành vấn đề: sự kiện đến từ thao tác của con người và từ lời gọi tool, không đến từ từng gói tin. Mỗi lần ghi giữ một advisory lock tới hết transaction, nên các dòng nối thành một chuỗi không có lỗ.
 
 **Đọc log.** Admin tìm trên toàn bộ log, theo người, đối tượng và loại sự kiện. Trace Custodian và Reviewer thấy lịch sử của các đối tượng của mình, trên trang của đối tượng đó trong Studio. Log xuất được ra file, mỗi dòng một sự kiện, để đưa vào công cụ của tổ chức.
 

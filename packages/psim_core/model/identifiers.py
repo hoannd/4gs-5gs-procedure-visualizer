@@ -180,7 +180,7 @@ def shorten_trace_id(trace_id: str) -> str:
 def parse_run_counter(identifier: str) -> tuple[bool, int]:
     """Return the counter of a UE or instance ID. Use it to sort the IDs.
 
-    Instances that a person made, such as `pi-836107c15578-m1`, come last.
+    Instances that a person made, such as `pi-2086d6d72593-m1`, come last.
 
     Raises:
         InputDataError: The text has no counter.

@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Hợp đồng API và định dạng |
-| Version | 1.20 |
+| Version | 1.21 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -51,6 +51,7 @@
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Bảng B7-3: `clock_offsets_ns` khi tải trace | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
+| 1.21 | 2026-12-30 | Author Agent (Claude) | Endpoint `/viewer-session`, danh sách người của trace, cách đọc trang của audit; cache khi đòi đăng nhập | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 
 ---
 ## B.7 Hợp đồng API và định dạng trao đổi
@@ -153,13 +154,14 @@ Bảng B7-3 liệt kê các nhóm endpoint. Cách đọc: đường dẫn tính 
 | Nhóm | Endpoint chính | Vai | Ghi chú |
 |---|---|---|---|
 | Tải trace | `POST /uploads`, `PATCH /uploads/{id}`, `GET /uploads/{id}`, `POST /traces` | TC | Tải theo từng phần, tiếp tục được sau khi đứt; `POST /traces` gộp các file đã tải và chạy S1, rồi S2; `clock_offsets_ns` là trường tuỳ chọn, khai độ lệch đồng hồ của từng điểm bắt |
-| Trace | `GET /traces`, `GET /traces/{id}`, `DELETE /traces/{id}` | TC | Xoá là chuyển sang `purged`, theo Hình C1-2 |
-| Topology | `GET` và `PUT /traces/{id}/topology` | TC | Bản nháp do S1 gợi ý, theo Bảng C2-2 |
+| Trace | `GET /traces`, `GET /traces/{id}`, `DELETE /traces/{id}` | TC | Xoá là chuyển sang `purged`, theo Hình C1-2. `GET /traces/{id}` trả cả danh sách người của trace |
+| Topology | `GET` và `PUT /traces/{id}/topology` | TC | Bản nháp do S2 gợi ý, theo Bảng C2-2 |
 | Key | `POST /keys`, `GET /keys`, `DELETE /keys/{id}` | TC | `GET` không bao giờ trả giá trị key |
 | Giải mã | `GET /traces/{id}/probe`, `POST /traces/{id}/manifests`, `GET /manifests/{id}`, `GET /manifests/{id}/report` | TC | `POST` chạy S3 đến S6 và trả một job; `/report` trả Decode Report của mục C.1.4 |
 | Chạy lại | `POST /manifests/{id}/correlations`, `POST /manifests/{id}/detections` | TC | Chạy lại từ S5, hoặc chỉ S6, với luật và signature hiện tại; tạo một lần chạy mới, không ghi đè lần cũ |
 | Job | `GET /jobs/{id}`, `POST /jobs/{id}/cancel` | TC | Trạng thái, stage, tiến độ, kết quả, job kế tiếp, lỗi |
 | Sẵn sàng | `GET /ready` | — | Cho Docker: cơ sở dữ liệu trả lời, thư mục chờ ghi được, có worker còn sống |
+| Phiên xem | `PUT`, `DELETE` và `GET /viewer-session` | — | `PUT` đặt cookie, `DELETE` xoá cookie, `GET` trả lời proxy với mã 204, 401 hoặc 403 |
 | UE | `GET /manifests/{id}/ues`, `GET /ues/{id}/timeline` | TC, RV | Lọc theo định danh, giao diện, khoảng thời gian |
 | Instance | `GET /manifests/{id}/instances`, `GET /instances/{id}`, `POST /instances` | TC, RV | Lọc theo biến thể, outcome, điểm tin cậy; mặc định là lần phát hiện hiện hành, tham số `detection` chọn lần khác; `POST` tạo instance thủ công |
 | Message | `GET /manifests/{id}/messages/{key}` | TC, RV | Message detail lấy trực tiếp từ sharkd, cho frame chưa bind |
@@ -168,7 +170,7 @@ Bảng B7-3 liệt kê các nhóm endpoint. Cách đọc: đường dẫn tính 
 | Review | `POST /bindingsets/{id}/submit`, `/return`, `/approve` | TC; RV | Theo Hình C8-2; `/approve` chỉ nhận tài khoản admin giữ vai Reviewer, theo D-5, và ghi `self_approved` khi người duyệt cũng là người chuẩn bị |
 | Pack | `GET /packs`, `POST /packs/{id}/publish`, `/withdraw`, `/default` | RV | Xuất bản, gỡ, đặt làm mặc định |
 | Nội dung | `GET /content/revisions`, `POST /content/build`, `GET /content/validate` | CA | Chạy `validate` và `build` trên một commit |
-| Audit | `GET /audit` | Admin | Lọc theo người, trace, pack, loại sự kiện |
+| Audit | `GET /audit` | Admin | Lọc theo người, trace, pack, loại sự kiện. Trả sự kiện mới nhất trước; `before` và `limit` để đọc trang sau |
 
 Theo Bảng B7-3, một tập Binding đang được soạn là một tài nguyên riêng, tên `bindingset`. Nó tồn tại từ lúc stage S7 chạy tới lúc thành Evidence Pack. Cách tách này giữ cho pack luôn bất biến: mọi chỉnh sửa diễn ra trên `bindingset`, và pack chỉ được sinh một lần, khi duyệt.
 
@@ -176,7 +178,7 @@ Năm điểm về thiết kế của các endpoint này:
 
 - **Tải file lớn.** Trace có thể tới hàng gigabyte. Trình duyệt tải theo từng phần; mỗi phần là một `PATCH` có tối đa 16 MiB, với vị trí bắt đầu ở header `Upload-Offset`. Server kiểm hash của cả file khi xong. Nếu kết nối đứt, trình duyệt hỏi `GET /uploads/{id}` để biết số byte đã nhận, rồi tải tiếp từ đó (ADR-PSIM-009, điểm H-1).
 - **S1 kéo theo S2.** S1 xong thì worker tự xếp S2, và mã của job S2 nằm trong kết quả của job S1. Chuỗi dừng sau S2, vì người dùng phải chọn key và Topology Map cho S3, theo mục E.5.1 (điểm H-5).
-- **Chưa có đăng nhập thì chưa nhận trace thật.** Cho tới khi có đăng nhập của mục G.1.2, `POST /traces` từ chối `trace_class` là `real` với mã 422 (điểm H-7).
+- **Chưa nhận trace thật.** Cho tới R1-24a, `POST /traces` từ chối `trace_class` là `real` với mã 422.
 - **Sửa binding bằng thao tác.** `PATCH /bindingsets/{id}` không nhận cả tập binding mới. Nó nhận một danh sách thao tác, ví dụ "gán message 1532.0 cho bước s2". Server áp thao tác, chạy lại thuật toán cho các bước xung quanh như mục C.8.4 đã nêu, và trả về tập binding mới. Cách này cho audit log có nghĩa: mỗi dòng là một việc người dùng đã làm.
 - **Cùng use case với CLI.** Mỗi endpoint tạo job gọi đúng use case mà lệnh `psim` tương ứng gọi, theo Bảng C1-1. Không có logic nào chỉ có ở API hoặc chỉ có ở CLI.
 
@@ -235,7 +237,7 @@ Bảng B7-4 nêu chính sách cache. Cách đọc: hai loại file có hai chín
 | Bất biến | Mọi file dưới `scenario/REV/`, `spec/REV/`, `evidence/PACK/` | Cache dài hạn, đánh dấu không đổi | Nội dung gắn với mã trong đường dẫn |
 | Con trỏ | `current.json`, `evidence/index.json` | Luôn hỏi lại server; dùng ETag | Đổi mỗi lần xuất bản; nhỏ |
 
-Theo Bảng B7-4, sau lần xem đầu, một người xem quay lại chỉ tải hai file con trỏ. Mọi thứ khác đến từ cache của trình duyệt.
+Theo Bảng B7-4, sau lần xem đầu, một người xem quay lại chỉ tải hai file con trỏ. Mọi thứ khác đến từ cache của trình duyệt. Khi proxy đòi đăng nhập, mọi file có `Cache-Control: private, no-cache`.
 
 **Gói mang đi.** Vì static publish root tự đủ, nó có thể được đóng thành một file nén, cùng với bản build của frontend, và chép sang máy khác. Bảng B3-3 đã nêu công dụng: đào tạo ở nơi không nối được với hệ thống. Lệnh đóng gói chỉ lấy pack ở chế độ `pseudonymized`; nó từ chối khi chỉ mục có pack `raw` được chọn.
 
@@ -334,7 +336,7 @@ Bảng B7-7 nối mã trạng thái HTTP với tình huống. Cách đọc: cộ
 | 429 | Quá giới hạn tần suất | `rate.limited` | — |
 | 503 | Phụ thuộc tạm thời không sẵn sàng | `storage.unavailable` | Lỗi tạm thời |
 
-Theo Bảng B7-7, lỗi của công cụ và lỗi dữ liệu cục bộ không có dòng nào. Chúng không phải lỗi của một lời gọi API. Chúng xảy ra bên trong job, sau khi API đã trả `202`.
+Theo Bảng B7-7, lỗi của công cụ và lỗi dữ liệu cục bộ không có dòng nào. Chúng không phải lỗi của một lời gọi API. Chúng xảy ra bên trong job, sau khi API đã trả `202`. Không lấy được khoá công khai của IdP thì API trả 503 và `retryable` là `true`.
 
 Lỗi của job được đọc từ tài nguyên job. Một job thất bại có trường `error` cùng định dạng Problem Details, với `code` như `tool.tshark_failed`, kèm stage đang chạy và phần đầu của đầu ra lỗi của công cụ. Lỗi dữ liệu cục bộ không làm job thất bại; nó được đếm trong kết quả của job, ví dụ số frame hỏng, và hiện như cảnh báo.
 

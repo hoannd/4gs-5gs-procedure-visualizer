@@ -26,6 +26,13 @@ _OPERATION = re.compile(
 # RFC 6733 defines these messages, and the store has only 3GPP files. No
 # scenario uses them (ADR-PSIM-029, T-3).
 _NO_SPEC = "diameter.base."
+# These messages check a GTP-U path. They have names (ADR-PSIM-044, M-1), but
+# the catalog has only two messages of GTP-U (ADR-PSIM-038, V-7).
+_PATH_MESSAGES = {
+    "gtp.EchoRequest",
+    "gtp.EchoResponse",
+    "gtp.SupportedExtensionHeadersNotification",
+}
 
 
 def _entry(**changes: object) -> SpecEntry:
@@ -184,6 +191,6 @@ def test_given_registers_of_sad_when_read_then_messages_have_entries() -> None:
     assert len(coded) > 200
     assert {
         name for name in coded - known if not name.startswith(_NO_SPEC)
-    } == (set())
+    } == _PATH_MESSAGES
     assert len(operations) > 15
     assert operations - known == set()
