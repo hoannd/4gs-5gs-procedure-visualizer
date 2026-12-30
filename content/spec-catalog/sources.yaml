@@ -814,6 +814,11 @@ sources:
     file: docs/29274-j60.docx
     sha256: 'ac7d1f8345b378846f88e01686d745f8c7011daae1883548ab039dd850cd83a2'
     fetched_on: '2026-12-28'
+  - doc: TS 29.281
+    version: 19.2.0
+    file: docs/29281-j20.docx
+    sha256: '884af90bbf028639003c6fdd47f33688118dddf765241825c04cde18b06e819f'
+    fetched_on: '2026-12-30'
   - doc: TS 29.309
     version: 19.1.0
     file: openapi/TS29309_Nbsp_GBA.yaml

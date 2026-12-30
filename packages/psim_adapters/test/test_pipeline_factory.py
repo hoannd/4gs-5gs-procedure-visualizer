@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from psim_adapters.pipeline_factory import read_database_url
+from psim_adapters.pipeline_factory import read_concurrency, read_database_url
 from psim_core.model.errors import InputDataError
 
 URL = "postgresql://psim@postgres:5432/psim"
@@ -44,3 +44,26 @@ def test_given_wrong_settings_when_read_then_refused_without_values(
     with pytest.raises(InputDataError) as caught:
         read_database_url()
     assert "secret-value" not in str(caught.value)
+
+
+@pytest.mark.parametrize(
+    ("text", "cores", "count"),
+    [("3", 8, 3), ("", 8, 6), ("", 1, 1), ("", None, 1)],
+)
+def test_given_setting_when_read_then_number_of_processes(
+    monkeypatch: pytest.MonkeyPatch, text: str, cores: int | None, count: int
+) -> None:
+    monkeypatch.setattr("os.cpu_count", lambda: cores)
+    monkeypatch.setenv("PSIM_WORKER_CONCURRENCY", text)
+
+    assert read_concurrency() == count
+
+
+@pytest.mark.parametrize("text", ["0", "-1", "two", "²"])
+def test_given_wrong_number_when_read_then_refused(
+    monkeypatch: pytest.MonkeyPatch, text: str
+) -> None:
+    monkeypatch.setenv("PSIM_WORKER_CONCURRENCY", text)
+
+    with pytest.raises(InputDataError, match="PSIM_WORKER_CONCURRENCY"):
+        read_concurrency()

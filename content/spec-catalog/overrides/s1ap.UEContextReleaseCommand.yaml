@@ -1,0 +1,20 @@
+# Additions to the generated entry of the same name (SAD-PSIM-001, D.5.6). It has
+# no text of the spec.
+schema_version: 1
+spec_key: s1ap.UEContextReleaseCommand
+ies:
+  - ie: UE-S1AP-IDs
+    name: UE S1AP IDs
+  - ie: UE-S1AP-IDs/uE-S1AP-ID-pair/mME-UE-S1AP-ID
+    field_hints: [s1ap.MME_UE_S1AP_ID]
+  - ie: UE-S1AP-IDs/uE-S1AP-ID-pair/eNB-UE-S1AP-ID
+    field_hints: [s1ap.ENB_UE_S1AP_ID]
+  - ie: UE-S1AP-IDs/mME-UE-S1AP-ID
+    field_hints: [s1ap.MME_UE_S1AP_ID]
+  - ie: Cause
+    field_hints:
+      - s1ap.radioNetwork
+      - s1ap.transport
+      - s1ap.nas
+      - s1ap.protocol
+      - s1ap.misc

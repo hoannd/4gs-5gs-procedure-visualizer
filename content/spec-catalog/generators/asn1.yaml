@@ -12,6 +12,7 @@ documents:
     reference: S1AP
     message_clause: "9.1"
     ie_clause: "9.2"
+    containers: {NAS-PDU: nas-eps}
     messages:
       - InitialUEMessage
       - DownlinkNASTransport
@@ -73,6 +74,7 @@ documents:
     reference: NGAP
     message_clause: "9.2"
     ie_clause: "9.3"
+    containers: {NAS-PDU: nas-5gs}
     messages:
       - InitialUEMessage
       - DownlinkNASTransport
@@ -145,6 +147,7 @@ documents:
     reference: RRCLTE
     message_clause: "6.2.2"
     ie_clause: "6.3"
+    containers: {DedicatedInfoNAS: nas-eps}
     messages:
       - Paging
       - RRCConnectionRequest
@@ -163,6 +166,7 @@ documents:
     reference: RRCNR
     message_clause: "6.2.2"
     ie_clause: "6.3"
+    containers: {DedicatedNAS-Message: nas-5gs}
     messages:
       - Paging
       - RRCSetupRequest

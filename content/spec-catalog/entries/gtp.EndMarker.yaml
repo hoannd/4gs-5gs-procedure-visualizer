@@ -1,0 +1,12 @@
+# Written by hand from the clause below (SAD-PSIM-001, D.5.6), because no
+# generator reads this document. It has names, codes and presence only, and no
+# text of the spec.
+schema_version: 1
+spec_key: gtp.EndMarker
+protocol: gtp
+name: End Marker
+release: Rel-19
+source: {doc: TS 29.281, version: 19.2.0, clause: 7.3.2, kind: manual, file: docs/29281-j20.docx}
+ies:
+  - {id: Private-Extension, name: Private Extension, presence: O, type: Private Extension, ref: "8.6", attrs: {ie_type: 255}}
+generated: {tool_rev: manual, at: "2026-12-30T00:00:00Z", reviewed: false}

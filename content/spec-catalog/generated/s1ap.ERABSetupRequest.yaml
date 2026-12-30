@@ -51,7 +51,7 @@ ies:
               - {id: iE-Extensions, name: iE-Extensions, presence: O, type: ProtocolExtensionContainer}
           - {id: transportLayerAddress, name: Transport Layer Address, presence: M, type: TransportLayerAddress, ref: 9.2.2.1}
           - {id: gTP-TEID, name: GTP-TEID, presence: M, type: GTP-TEID, ref: 9.2.2.2}
-          - {id: nAS-PDU, name: NAS-PDU, presence: M, type: NAS-PDU, ref: 9.2.3.5}
+          - {id: nAS-PDU, name: NAS-PDU, presence: M, type: NAS-PDU, ref: 9.2.3.5, attrs: {contains: nas-eps}}
           - id: iE-Extensions
             name: iE-Extensions
             presence: O

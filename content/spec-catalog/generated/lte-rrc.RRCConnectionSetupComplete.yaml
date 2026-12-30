@@ -28,6 +28,6 @@ ies:
             children:
               - {id: selectedPLMN-Identity, name: selectedPLMN-Identity, presence: M, type: INTEGER}
               - {id: registeredMME, name: registeredMME, presence: O, type: RegisteredMME}
-              - {id: dedicatedInfoNAS, name: dedicatedInfoNAS, presence: M, type: DedicatedInfoNAS, ref: 6.3.6}
+              - {id: dedicatedInfoNAS, name: dedicatedInfoNAS, presence: M, type: DedicatedInfoNAS, ref: 6.3.6, attrs: {contains: nas-eps}}
               - {id: nonCriticalExtension, name: nonCriticalExtension, presence: O, type: RRCConnectionSetupComplete-v8a0-IEs}
 generated: {tool_rev: asn1-1 pycrate-0.8.1, at: '2026-12-29T00:00:00Z', reviewed: false}

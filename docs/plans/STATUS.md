@@ -77,8 +77,8 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-08e Các trường còn thiếu của Message Record (`PSIM-104`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-08f Adapter của X2AP và XnAP (`PSIM-105`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-09a Sửa M-2: bỏ bộ lọc dài (`PSIM-106`) | Xong | `perf/PSIM-106-drop-long-frame-filter` | #186 | 2026-12-29 16:29 | 2026-12-29 20:50 | 1 | 0 |
-| R1-09b Sửa M-1: tách HTTP/2 không đọc PDML (`PSIM-107`) | Xong | `perf/PSIM-107-split-http2-from-fields` | #209 | 2026-12-30 01:04 | — | 1 | 0 |
-| R1-09c Sửa M-3: hai làn và chia làn TCP (`PSIM-108`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-09b Sửa M-1: tách HTTP/2 không đọc PDML (`PSIM-107`) | Xong | `perf/PSIM-107-split-http2-from-fields` | #209 | 2026-12-30 01:04 | 2026-12-30 07:37 | 1 | 0 |
+| R1-09c Sửa M-3: hai làn và chia làn TCP (`PSIM-108`) | Xong | `perf/PSIM-108-split-trace-in-parts` | #215 | 2026-12-30 08:15 | — | 1 | 0 |
 | R1-09d Sửa M-4: file tạm và giới hạn bộ nhớ (`PSIM-109`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-09e Đo QR-02 trên file 1 GB (`PSIM-110`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-10a Identity graph (`PSIM-111`) | Xong | `test/PSIM-111-update-golden-identity-graph` | #212 | 2026-12-30 02:09 | 2026-12-30 08:50 | 1 | 0 |
@@ -104,7 +104,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-15c Bộ sinh spec cho OpenAPI (`PSIM-131`) | Xong | `feat/PSIM-131-generate-openapi-spec` | #198 | 2026-12-29 19:47 | 2026-12-30 07:28 | 1 | 0 |
 | R1-15d Bộ đọc bảng NAS (`PSIM-132`) | Xong | `feat/PSIM-132-read-nas-tables` | #196 | 2026-12-29 19:39 | 2026-12-30 01:23 | 1 | 0 |
 | R1-15e Bộ đọc bảng GTPv2-C, PFCP và Diameter (`PSIM-133`) | Xong | `feat/PSIM-133-read-tlv-tables` | #199 | 2026-12-29 19:49 | — | 1 | 0 |
-| R1-15f File ghi đè, cờ reviewed, báo cáo thay đổi (`PSIM-134`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-15f File ghi đè, cờ reviewed, báo cáo thay đổi (`PSIM-134`) | Xong | `feat/PSIM-134-add-spec-overrides` | #214 | 2026-12-30 08:13 | — | 1 | 0 |
 | R1-15g S8 ghép IE của spec với cây (`PSIM-135`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-16a Nội dung 4g/4a, 4g/1a, 5g/4a, đo công thật (`PSIM-136`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-16b Nội dung 5g/1a, 5g/1b (`PSIM-137`) | Chưa bắt đầu | — | — | — | — | — | — |

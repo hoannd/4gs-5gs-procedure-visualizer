@@ -132,3 +132,19 @@ def test_given_example_when_previewed_then_mermaid(program: Program) -> None:
     assert code == 0
     assert "p1->>p2: s2 UE Context Release Request [S1-MME]\n" in out
     assert "p1->>p0: s7 RRC Connection Release [Uu] (-)\n" in out
+
+
+def test_given_changed_entry_when_compared_then_report(
+    program: Program,
+) -> None:
+    key = "s1ap.UEContextReleaseRequest"
+    path = program.content / f"spec-catalog/entries/{key}.yaml"
+    text = path.read_text(encoding="utf-8")
+    assert "presence: M" in text
+    path.write_text(text.replace("presence: M", "presence: O", 1))
+
+    code, out, _ = program.run("spec", "changes", "--base-dir", str(EXAMPLE))
+
+    assert code == 0
+    assert "5 entries, 0 reviewed, 0 added, 0 removed, 1 changes of IEs." in out
+    assert out.endswith(f"## {key}\n\n- `MME-UE-S1AP-ID`: presence M to O\n")

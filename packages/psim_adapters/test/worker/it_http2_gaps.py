@@ -8,17 +8,16 @@ from ruamel.yaml import YAML
 
 from psim_adapters.pipeline_factory import read_decoding_setup
 from psim_adapters.test.worker.golden_traces import ROOT
+from psim_adapters.wireshark.part_decoding import (
+    DecodingProcesses,
+    RecordSource,
+    decode_trace,
+)
 from psim_adapters.wireshark.profile import WiresharkProfile
 from psim_adapters.wireshark.programs import run_program
+from psim_adapters.wireshark.trace_parts import PartSizes
 from psim_adapters.wireshark.tshark_message_records_adapter import (
     build_field_request,
-    read_carrier,
-)
-from psim_adapters.wireshark.tshark_pdu_reader import TsharkPDUReader
-from psim_core.decoding.message_ends import MessageEndsFinder
-from psim_core.decoding.message_records import (
-    CarriedPDU,
-    MessageRecordBuilder,
 )
 from psim_core.model import MessageRecord, TopologyMap
 from psim_core.model.message_record import MessageFlag
@@ -31,6 +30,9 @@ SETUP = read_decoding_setup(ROOT / "content")
 PROFILE = WiresharkProfile.load(ROOT / "content")
 FILES = PROFILE.build_files(PROFILE.describe())
 SBI = "sbi"
+SMALL_PARTS = PartSizes(
+    undivided_frames=0, range_frames=60, connection_bytes=60_000
+)
 UNKNOWN_TYPES = {
     "http2.request.unknown",
     "http2.request.unknown.response",
@@ -46,20 +48,21 @@ def _get_trace(name: str) -> Path:
     return trace
 
 
-def _read_records(name: str, trace: Path) -> dict[_Place, MessageRecord]:
+def _read_records(
+    name: str,
+    trace: Path,
+    sizes: PartSizes = PartSizes(),  # noqa: B008
+) -> dict[_Place, MessageRecord]:
     nodes = YAML(typ="safe").load(
         (GOLDEN / name / "topology.yaml").read_text(encoding="utf-8")
     )
     topology = TopologyMap.from_json(
         json.dumps(nodes | {"trace": f"sha256:{'0' * 64}"}).encode()
     )
-    rules = SETUP.rules
-    pdus = TsharkPDUReader(rules.dissection, rules.frame_lists, FILES).read(
-        trace, build_field_request(SETUP)
+    source = RecordSource(
+        SETUP.rules, topology, FILES, build_field_request(SETUP)
     )
-    records = MessageRecordBuilder(
-        rules.adapters, MessageEndsFinder(topology, rules.interfaces)
-    ).build(CarriedPDU(pdu, read_carrier(pdu.carrier)) for pdu in pdus)
+    records = decode_trace(source, trace, DecodingProcesses(2), sizes)
     return {(r.ts, r.src_ip, r.src_port, r.sub): r for r in records}
 
 
@@ -106,6 +109,17 @@ def test_given_cut_connection_when_read_then_partial_and_no_guess(
         and record.decode_quality is DecodeQuality.FULL
         for record in actual.values()
     )
+
+
+def test_given_cut_connection_when_read_in_parts_then_same_records(
+    tmp_path: Path,
+) -> None:
+    name, late = "lab/5g/5a", tmp_path / "late.pcapng"
+    run_program(["editcap", "-r", str(_get_trace(name)), str(late), "800-9999"])
+
+    whole = _read_records(name, late)
+
+    assert _read_records(name, late, SMALL_PARTS) == whole
 
 
 def test_given_whole_trace_when_read_then_no_header_is_lost() -> None:

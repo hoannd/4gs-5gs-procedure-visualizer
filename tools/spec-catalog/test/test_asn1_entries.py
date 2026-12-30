@@ -235,6 +235,18 @@ def test_given_tree_when_generated_then_no_codes_and_no_empty_choice(
     assert [ie.id for ie in entry.ies[0].children] == ["known"]
 
 
+def test_given_container_when_generated_then_protocol_inside(
+    store: SpecStore,
+) -> None:
+    entry = _generate(store, containers={"Reason": "other"})
+
+    attrs = _find(entry.ies, "Reason").attrs
+
+    assert attrs is not None
+    assert attrs.model_dump()["contains"] == "other"
+    assert attrs.ie_id is not None
+
+
 def test_given_older_reference_when_generated_then_difference(
     store: SpecStore,
 ) -> None:

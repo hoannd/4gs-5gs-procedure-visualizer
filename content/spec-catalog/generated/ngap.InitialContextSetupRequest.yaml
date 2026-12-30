@@ -149,7 +149,7 @@ ies:
         type: PDUSessionResourceSetupItemCxtReq
         children:
           - {id: pDUSessionID, name: PDU Session ID, presence: M, type: PDUSessionID, ref: 9.3.1.50}
-          - {id: nAS-PDU, name: NAS-PDU, presence: O, type: NAS-PDU, ref: 9.3.3.4}
+          - {id: nAS-PDU, name: NAS-PDU, presence: O, type: NAS-PDU, ref: 9.3.3.4, attrs: {contains: nas-5gs}}
           - id: s-NSSAI
             name: S-NSSAI
             presence: M
@@ -304,7 +304,7 @@ ies:
   - {id: UERadioCapability, name: UE Radio Capability, presence: O, type: UERadioCapability, ref: 9.3.1.74, attrs: {ie_id: 117, criticality: ignore}}
   - {id: IndexToRFSP, name: IndexToRFSP, presence: O, type: IndexToRFSP, attrs: {ie_id: 31, criticality: ignore}}
   - {id: MaskedIMEISV, name: Masked IMEISV, presence: O, type: MaskedIMEISV, ref: 9.3.1.54, attrs: {ie_id: 34, criticality: ignore}}
-  - {id: NAS-PDU, name: NAS-PDU, presence: O, type: NAS-PDU, ref: 9.3.3.4, attrs: {ie_id: 38, criticality: ignore}}
+  - {id: NAS-PDU, name: NAS-PDU, presence: O, type: NAS-PDU, ref: 9.3.3.4, attrs: {ie_id: 38, criticality: ignore, contains: nas-5gs}}
   - id: EmergencyFallbackIndicator
     name: Emergency Fallback Indicator
     presence: O

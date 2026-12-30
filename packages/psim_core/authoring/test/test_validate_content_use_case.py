@@ -7,11 +7,16 @@ from typing import Any
 
 import pytest
 
-from psim_core.authoring.content_issue import ContentRule, Severity
+from psim_core.authoring.content_issue import (
+    ContentIssue,
+    ContentRule,
+    Severity,
+)
 from psim_core.authoring.usecases.validate_content_use_case import (
     ContentReport,
     ValidateContentUseCase,
 )
+from psim_core.model.spec_entry import SpecEntry
 from psim_core.test.fake_artifacts_adapter import FakeArtifactsAdapter
 from psim_core.test.fake_content_adapter import FakeContentAdapter
 from psim_core.test.fake_content_sources_adapter import (
@@ -29,6 +34,9 @@ STORY = f"{CORE}/story/story.yaml"
 STATES = f"{CORE}/story/states.yaml"
 SIGNATURE = "signatures/4g/s1-release.yaml"
 ENTRY = "spec-catalog/entries/s1ap.UEContextReleaseRequest.yaml"
+KEY = "s1ap.UEContextReleaseRequest"
+OVERRIDES = "spec-catalog/overrides"
+OVERRIDE = f"{OVERRIDES}/{KEY}.yaml"
 SOURCES = "spec-catalog/sources.yaml"
 
 type Files = dict[str, Any]
@@ -492,85 +500,204 @@ def test_given_no_files_when_checked_then_nothing_found() -> None:
 
 
 def _add_generated(files: Files) -> Any:
-    """Add a generated entry for each message of the adapter.
+    """Replace the written entries of one adapter by generated ones.
 
-    Return the IEs of the one that is the same as the written one.
+    Each message of the adapter gets an entry. Return the IEs of `KEY`.
     """
-    written = files[ENTRY]
-    adapter = files[f"adapters/{written['protocol']}.yaml"]
+    sample = files[ENTRY]
+    adapter = files[f"adapters/{sample['protocol']}.yaml"]
     for item in adapter["message"]["types"].values():
-        entry = copy.deepcopy(written) | {"spec_key": item["type"]}
-        files[_get_generated_path(item["type"])] = entry
-    return files[_get_generated_path(written["spec_key"])]["ies"]
+        key = item["type"]
+        entry = files.pop(ENTRY.replace(KEY, key), sample)
+        files[_get_generated_path(key)] = copy.deepcopy(entry) | {
+            "spec_key": key
+        }
+    return files[_get_generated_path(KEY)]["ies"]
 
 
 def _get_generated_path(spec_key: str) -> str:
     return f"spec-catalog/generated/{spec_key}.yaml"
 
 
-def test_given_generated_entry_with_more_when_checked_then_no_error() -> None:
+def _list_spec_issues(files: Files) -> list[ContentIssue]:
+    issues = _validate(files).issues
+    return [item for item in issues if item.rule is ContentRule.MEANING_SPEC]
+
+
+def _add_override(files: Files, **fields: Any) -> None:
+    _add_generated(files)
+    files[OVERRIDE] = {"schema_version": 1, "spec_key": KEY} | fields
+
+
+def _get_entry(files: Files) -> SpecEntry:
+    return _validate(files).content.map_spec_entries()[KEY]
+
+
+def test_given_override_when_checked_then_entry_has_additions() -> None:
     files = load_example_content()
-    ies = _add_generated(files)
-    ies[0]["attrs"]["contains"] = "Part"
-    ies.append({"id": "New", "name": "New", "presence": "O"})
+    part = {"id": "radio", "name": "Radio", "presence": "C"}
+    _add_override(
+        files,
+        direction="to the core",
+        ies=[
+            {
+                "ie": "Cause",
+                "name": "Reason",
+                "ref": "9.9",
+                "field_hints": ["reason"],
+                "children": [part],
+            },
+            {"ie": "Cause/radio", "name": "Radio network"},
+        ],
+    )
+    # The example has a step that needs the name.
+    _step(files, 2)["key_ies"] = [{"ie": "Radio network"}]
+
+    entry = _get_entry(files)
+
+    assert _list_spec_issues(files) == []
+    assert not _validate(files).has_errors
+    assert entry.direction == "to the core"
+    cause = next(ie for ie in entry.ies if ie.id == "Cause")
+    assert (cause.name, cause.ref) == ("Reason", "9.9")
+    assert cause.presence == "M"
+    assert cause.field_hints == ("reason",)
+    assert [ie.name for ie in cause.children] == ["Radio network"]
+    assert not entry.generated.reviewed
+
+
+@pytest.mark.parametrize("field", ["presence", "type", "attrs", "id"])
+def test_given_override_of_structure_when_checked_then_error(
+    field: str,
+) -> None:
+    files = load_example_content()
+    _add_override(files, ies=[{"ie": "Cause", "name": "Cause", field: "O"}])
 
     report = _validate(files)
 
-    assert not report.has_errors
-    key = files[ENTRY]["spec_key"]
-    entry = report.content.map_spec_entries()[key]
-    assert "New" not in entry.list_ie_names()
+    assert report.has_errors
+    (issue,) = [i for i in report.issues if i.severity is Severity.ERROR]
+    assert issue.rule is ContentRule.SCHEMA_CONTRACT
+    assert f"ies.0.{field}" in issue.message
+
+
+def test_given_exception_when_checked_then_presence_changes() -> None:
+    files = load_example_content()
+    group = {"reason": "Because", "presence": "C", "condition": "Table 1"}
+    _add_override(files, exceptions=[group | {"ies": ["Cause"]}])
+
+    cause = next(ie for ie in _get_entry(files).ies if ie.id == "Cause")
+
+    assert _list_spec_issues(files) == []
+    assert (cause.presence, cause.condition) == ("C", "Table 1")
 
 
 @pytest.mark.parametrize(
-    ("kind", "written", "generated", "is_error"),
+    "fields",
     [
-        ("openapi", "C", "O", False),
-        ("openapi", "C", "M", True),
-        ("openapi", "M", "O", True),
-        ("openapi", "O", "C", True),
-        ("asn1", "C", "O", True),
+        {"exceptions": [{"presence": "O", "ies": ["Cause"]}]},
+        {"exceptions": [{"reason": "x", "presence": "C", "ies": ["Cause"]}]},
+        {"ies": [{"ie": "Cause"}]},
+        {"ies": [{"ie": "Cause", "name": "a"}, {"ie": "Cause", "ref": "b"}]},
     ],
 )
-def test_given_condition_when_checked_then_only_openapi_may_say_optional(
-    kind: str,
-    written: str,
-    generated: str,
-    is_error: bool,  # noqa: FBT001
+def test_given_incomplete_override_when_checked_then_error(
+    fields: dict[str, Any],
 ) -> None:
     files = load_example_content()
-    _add_generated(files)[0]["presence"] = generated
-    path = ENTRY.replace("/entries/", "/generated/")
-    files[path]["source"]["kind"] = kind
-    files[ENTRY]["ies"][0]["presence"] = written
+    _add_override(files, **fields)
 
-    assert _validate(files).has_errors is is_error
+    issues = _validate(files).issues
+
+    assert ContentRule.SCHEMA_CONTRACT in {issue.rule for issue in issues}
 
 
 @pytest.mark.parametrize(
-    ("change", "message"),
+    ("fields", "message"),
     [
-        (lambda ies: ies.pop(0), "has no IE"),
-        (lambda ies: ies[0].update(presence="O"), "presence of"),
-        (lambda ies: ies[0].update(type="Other"), "type of"),
-        (lambda ies: ies[0]["attrs"].update(ie_id=99), "attrs of"),
-        (lambda ies: ies[0].pop("attrs"), "attrs of MME-UE-S1AP-ID"),
+        ({"ies": [{"ie": "No", "name": "No"}]}, "has no IE No"),
+        ({"ies": [{"ie": "Cause/No", "name": "No"}]}, "has no IE Cause/No"),
+        ({"spec_key": "s1ap.Other"}, "no generator makes s1ap.Other"),
+        (
+            {
+                "exceptions": [
+                    {"reason": "x", "presence": "M", "ies": ["Cause"]}
+                ]
+            },
+            "has this presence of Cause already",
+        ),
     ],
 )
-def test_given_other_generated_entry_when_checked_then_error(
-    change: Callable[[Any], object], message: str
+def test_given_override_that_does_not_fit_when_checked_then_error(
+    fields: dict[str, Any], message: str
 ) -> None:
     files = load_example_content()
-    change(_add_generated(files))
+    _add_override(files, **fields)
+    _move(files, OVERRIDE, f"{OVERRIDES}/{files[OVERRIDE]['spec_key']}.yaml")
 
-    issues = [
-        issue
-        for issue in _validate(files).issues
-        if issue.severity is Severity.ERROR
-    ]
+    (issue,) = _list_spec_issues(files)
 
-    assert [issue.rule for issue in issues] == [ContentRule.MEANING_SPEC]
-    assert message in issues[0].message
+    assert issue.severity is Severity.ERROR
+    assert message in issue.message
+
+
+def test_given_parts_twice_or_same_path_when_checked_then_error() -> None:
+    files = load_example_content()
+    part = {"id": "a/b", "name": "a", "presence": "M"}
+    override = [{"ie": "Cause", "children": [part]}]
+    _add_override(files, ies=[*override, {"ie": "Cause/a/b", "name": "A"}])
+    ies = files[_get_generated_path(KEY)]["ies"]
+    assert _list_spec_issues(files) == []
+
+    cause = next(ie for ie in ies if ie["id"] == "Cause")
+    cause["children"] = [part, part]
+
+    messages = [issue.message for issue in _list_spec_issues(files)]
+    assert "has the parts of Cause already" in messages[0]
+    assert "has 2 IE Cause/a/b" in messages[1]
+
+
+def test_given_review_when_entry_changes_then_not_reviewed() -> None:
+    files = load_example_content()
+    review = {
+        "reviewed_by": "admin",
+        "reviewed_on": "2026-12-30",
+        "entry_hash": "0" * 12,
+    }
+    _add_override(files, review=review)
+
+    (issue,) = _list_spec_issues(files)
+    assert issue.severity is Severity.WARNING
+    assert not _get_entry(files).generated.reviewed
+
+    review["entry_hash"] = issue.message[-12:]
+    assert _list_spec_issues(files) == []
+    assert _get_entry(files).generated.reviewed
+
+    files[_get_generated_path(KEY)]["ies"][0]["presence"] = "O"
+    assert len(_list_spec_issues(files)) == 1
+    assert not _get_entry(files).generated.reviewed
+
+
+def test_given_written_and_generated_entry_when_checked_then_error() -> None:
+    files = load_example_content()
+    written = copy.deepcopy(files[ENTRY])
+    _add_generated(files)
+    files[ENTRY] = written
+
+    (issue,) = _list_spec_issues(files)
+
+    assert issue.message == f"{KEY} has a generated entry, so write an override"
+
+
+def test_given_wrong_name_of_override_when_checked_then_error() -> None:
+    files = load_example_content()
+    _add_override(files, name="A")
+    _move(files, OVERRIDE, f"{OVERRIDES}/s1ap.Other.yaml")
+
+    rules = {issue.rule for issue in _validate(files).issues}
+
+    assert ContentRule.REFERENCE_NAME in rules
 
 
 def test_given_message_without_entry_when_checked_then_error() -> None:

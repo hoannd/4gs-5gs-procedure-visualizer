@@ -17,5 +17,5 @@ exec docker run --rm --init --network host \
   --env PYTHONDONTWRITEBYTECODE=1 \
   --env PYTHONPATH=/workspace/packages:/workspace/.venv/lib/python3.14/site-packages \
   --env PSIM_DATABASE_URL --env PSIM_DATA_DIR --env PSIM_IMAGE \
-  --env PSIM_TEST_DATABASE_URL \
+  --env PSIM_TEST_DATABASE_URL --env PSIM_WORKER_CONCURRENCY \
   "$image" "$@"

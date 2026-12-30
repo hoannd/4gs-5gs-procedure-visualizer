@@ -1,0 +1,237 @@
+"""Decode the parts of a trace in several processes (SAD C.4.6)."""
+
+import multiprocessing
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+from concurrent.futures import Future, ProcessPoolExecutor
+from concurrent.futures.process import BrokenProcessPool
+from dataclasses import dataclass, replace
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from threading import BoundedSemaphore
+from typing import Final
+
+from psim_adapters.wireshark.pdu_carriers import (
+    CONNECTION_FIELD,
+    read_carrier,
+)
+from psim_adapters.wireshark.trace_parts import (
+    PartSizes,
+    TracePart,
+    split_trace,
+)
+from psim_adapters.wireshark.tshark_pdu_reader import (
+    RowSummary,
+    TsharkPDUReader,
+)
+from psim_core.decoding.decoding_rules import DecodingRules
+from psim_core.decoding.message_ends import MessageEndsFinder
+from psim_core.decoding.message_records import (
+    CarriedPDU,
+    MessageRecordBuilder,
+)
+from psim_core.decoding.raw_pdu import FieldRequest, RawPDU
+from psim_core.model import MessageRecord, TopologyMap
+from psim_core.model.errors import ToolError
+
+_ROWS_SUFFIX: Final = ".rows"
+_RECORDS_SUFFIX: Final = ".jsonl"
+
+
+@dataclass(frozen=True, slots=True)
+class RecordSource:
+    """All that a process needs to make Message Records from frames."""
+
+    rules: DecodingRules
+    topology: TopologyMap
+    profile: Mapping[str, bytes]
+    request: FieldRequest
+
+    def build_reader(self) -> TsharkPDUReader:
+        """Return a reader with the rules and the profile."""
+        return TsharkPDUReader(
+            self.rules.dissection, self.rules.frame_lists, self.profile
+        )
+
+    def build_records(self, pdus: Iterable[RawPDU]) -> Iterator[MessageRecord]:
+        """Return the records of PDUs, which have the order of the trace."""
+        builder = MessageRecordBuilder(
+            self.rules.adapters,
+            MessageEndsFinder(self.topology, self.rules.interfaces),
+        )
+        return builder.build(
+            CarriedPDU(pdu, read_carrier(pdu.carrier)) for pdu in pdus
+        )
+
+
+class DecodingProcesses:
+    """The processes that all Index passes of one program share."""
+
+    def __init__(self, count: int) -> None:
+        """Take the largest number of processes at the same time."""
+        self.count = count
+        self._free = BoundedSemaphore(count)
+
+    def decode(
+        self, source: RecordSource, parts: Sequence[TracePart]
+    ) -> Iterator[MessageRecord] | None:
+        """Return the records of all parts, or None when they do not fit.
+
+        The parts do not fit when a tunnel over UDP has a connection inside:
+        then a range can start in the middle of the connection.
+
+        Raises:
+            ToolError: tshark failed, or a process ended too early.
+        """
+        # A fork of a program with threads can stop for ever.
+        context = multiprocessing.get_context("forkserver")
+        try:
+            with ProcessPoolExecutor(
+                min(self.count, len(parts)),
+                context,
+                initializer=_keep_source,
+                initargs=(source,),
+            ) as pool:
+                summaries = self._run(pool, _read_part, [(p,) for p in parts])
+                if any(
+                    summary.has_tunnel and not part.has_connections
+                    for part, summary in zip(parts, summaries, strict=True)
+                ):
+                    return None
+                numbers = _number_connections(parts, summaries)
+                files = self._run(
+                    pool,
+                    _build_part,
+                    list(zip(parts, summaries, numbers, strict=True)),
+                )
+        except BrokenProcessPool:
+            raise ToolError("a process of the Index pass ended") from None
+        return _read_records(files)
+
+    def _run[Result](
+        self,
+        pool: ProcessPoolExecutor,
+        work: Callable[..., Result],
+        tasks: Iterable[tuple[object, ...]],
+    ) -> list[Result]:
+        futures: list[Future[Result]] = []
+        try:
+            for task in tasks:
+                # Another trace can use the same processes in turn.
+                self._free.acquire()
+                try:
+                    future = pool.submit(work, *task)
+                except BaseException:
+                    self._free.release()
+                    raise
+                future.add_done_callback(lambda _: self._free.release())
+                futures.append(future)
+            return [future.result() for future in futures]
+        except BaseException:
+            for future in futures:
+                future.cancel()
+            raise
+
+
+def decode_trace(
+    source: RecordSource,
+    trace: Path,
+    processes: DecodingProcesses,
+    sizes: PartSizes,
+) -> Iterator[MessageRecord]:
+    """Return a record for each message, in parts when the trace is large.
+
+    Raises:
+        ToolError: tshark failed, or the trace is not complete.
+    """
+    with TemporaryDirectory(prefix="psim-parts-") as directory:
+        parts = split_trace(trace, Path(directory), sizes)
+        records = processes.decode(source, parts) if parts else None
+        if records is not None:
+            yield from records
+            return
+    yield from source.build_records(
+        source.build_reader().read(trace, source.request)
+    )
+
+
+_sources: list[RecordSource] = []
+
+
+def _keep_source(source: RecordSource) -> None:
+    # The process gets it once, and not with each part.
+    _sources[:] = [source]
+
+
+def _read_part(part: TracePart) -> RowSummary:
+    (source,) = _sources
+    with part.path.with_suffix(_ROWS_SUFFIX).open("wb") as rows:
+        summary = source.build_reader().write_rows(
+            part.path, source.request, rows
+        )
+    # tshark can end without an error after a part of a damaged file.
+    if summary.frame_count != len(part.numbers):
+        raise ToolError("tshark did not read each frame of a part")
+    return summary
+
+
+def _build_part(
+    part: TracePart, summary: RowSummary, numbers: Mapping[str, str]
+) -> Path:
+    (source,) = _sources
+    target = part.path.with_suffix(_RECORDS_SUFFIX)
+    rows_path = part.path.with_suffix(_ROWS_SUFFIX)
+    with (
+        rows_path.open("rb") as rows,
+        target.open("w", encoding="utf-8") as file,
+    ):
+        pdus = source.build_reader().read_pdus(
+            part.path, source.request, rows, summary
+        )
+        for record in source.build_records(_restore(pdus, part, numbers)):
+            file.write(f"{record.model_dump_json()}\n")
+    # The disk can be small, and other parts still need their files.
+    part.path.unlink()
+    rows_path.unlink()
+    return target
+
+
+def _restore(
+    pdus: Iterable[RawPDU], part: TracePart, numbers: Mapping[str, str]
+) -> Iterator[RawPDU]:
+    """Give the PDUs the numbers that they have in the whole trace."""
+    for pdu in pdus:
+        frame = part.find_number(pdu.frame)
+        if frame is None:
+            continue
+        carrier = pdu.carrier
+        if CONNECTION_FIELD in carrier:
+            values = tuple(numbers[v] for v in carrier[CONNECTION_FIELD])
+            carrier = {**carrier, CONNECTION_FIELD: values}
+        yield replace(pdu, frame=frame, carrier=carrier)
+
+
+def _number_connections(
+    parts: Sequence[TracePart], summaries: Sequence[RowSummary]
+) -> list[dict[str, str]]:
+    """Return the numbers of the connections of each part in the whole trace.
+
+    tshark counts the connections by their first frame.
+    """
+    starts = sorted(
+        (part.numbers[frame - 1], int(number), index)
+        for index, (part, summary) in enumerate(
+            zip(parts, summaries, strict=True)
+        )
+        for number, frame in summary.connections.items()
+    )
+    numbers: list[dict[str, str]] = [{} for _ in parts]
+    for new, (_, old, index) in enumerate(starts):
+        numbers[index][str(old)] = str(new)
+    return numbers
+
+
+def _read_records(files: Iterable[Path]) -> Iterator[MessageRecord]:
+    for path in files:
+        with path.open(encoding="utf-8") as lines:
+            for line in lines:
+                yield MessageRecord.from_json(line)

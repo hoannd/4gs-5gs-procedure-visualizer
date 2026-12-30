@@ -1,0 +1,19 @@
+# Additions to the generated entry of the same name (SAD-PSIM-001, D.5.6). It has
+# no text of the spec.
+schema_version: 1
+spec_key: s1ap.UEContextReleaseRequest
+ies:
+  - ie: MME-UE-S1AP-ID
+    field_hints: [s1ap.MME_UE_S1AP_ID]
+  - ie: eNB-UE-S1AP-ID
+    field_hints: [s1ap.ENB_UE_S1AP_ID]
+  - ie: Cause
+    field_hints:
+      - s1ap.radioNetwork
+      - s1ap.transport
+      - s1ap.nas
+      - s1ap.protocol
+      - s1ap.misc
+  - ie: SecondaryRATDataUsageReportList
+    name: Secondary RAT Usage Report List
+    ref: 9.2.1.124

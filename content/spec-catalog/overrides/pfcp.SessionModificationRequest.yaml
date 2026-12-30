@@ -1,0 +1,16 @@
+# Additions to the generated entry of the same name (SAD-PSIM-001, D.5.6). It has
+# no text of the spec.
+schema_version: 1
+spec_key: pfcp.SessionModificationRequest
+direction: CP function to UP function
+ies:
+  - ie: Update-FAR/FAR-ID
+    field_hints: [pfcp.far_id]
+  - ie: Update-FAR/Apply-Action
+    field_hints:
+      - pfcp.apply_action.drop
+      - pfcp.apply_action.forw
+      - pfcp.apply_action.buff
+      - pfcp.apply_action.nocp
+  - ie: Update-FAR/BAR-ID
+    field_hints: [pfcp.bar_id]

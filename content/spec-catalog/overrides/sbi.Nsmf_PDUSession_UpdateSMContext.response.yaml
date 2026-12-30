@@ -1,0 +1,31 @@
+# Additions to the generated entry of the same name (SAD-PSIM-001, D.5.6). It has
+# no text of the spec.
+schema_version: 1
+spec_key: sbi.Nsmf_PDUSession_UpdateSMContext.response
+exceptions:
+  - reason: The OpenAPI file says only whether a property is mandatory. The
+      table of the document has the condition.
+    presence: C
+    condition: Table 6.1.6.2.5-1
+    ies:
+      - upCnxState
+      - hoState
+      - releaseEbiList
+      - allocatedEbiList
+      - modifiedEbiList
+      - n1SmMsg
+      - n2SmInfo
+      - n2SmInfoType
+      - epsBearerSetup
+      - dataForwarding
+      - n3DlForwardingTnlList
+      - n3UlForwardingTnlList
+      - n9UlForwardingTunnel
+      - cause
+      - maAcceptedInd
+      - supportedFeatures
+      - forwardingFTeid
+      - forwardingBearerContexts
+      - selectedSmfId
+      - selectedOldSmfId
+      - pduSessionPrio

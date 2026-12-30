@@ -31,6 +31,11 @@ from psim_adapters.parquet_file import connect
 from psim_adapters.pipeline_factory import read_decoding_setup
 from psim_adapters.wireshark.decoding_setup import DecodingSetup
 from psim_adapters.wireshark.listed_frames import NUMBER_FIELD
+from psim_adapters.wireshark.part_decoding import (
+    DecodingProcesses,
+    RecordSource,
+    decode_trace,
+)
 from psim_adapters.wireshark.pdml_reader import list_frame_ranges
 from psim_adapters.wireshark.programs import (
     PROFILE_NAME,
@@ -42,19 +47,13 @@ from psim_adapters.wireshark.simple_frames import (
     list_fields,
     read_simple_frame,
 )
+from psim_adapters.wireshark.trace_parts import PartSizes
 from psim_adapters.wireshark.tshark_fields import (
     build_reading_command,
     read_field_rows,
 )
 from psim_adapters.wireshark.tshark_message_records_adapter import (
     build_field_request,
-    read_carrier,
-)
-from psim_adapters.wireshark.tshark_pdu_reader import TsharkPDUReader
-from psim_core.decoding.message_ends import MessageEndsFinder
-from psim_core.decoding.message_records import (
-    CarriedPDU,
-    MessageRecordBuilder,
 )
 from psim_core.model import DecodeInputs, DecodeManifest
 from psim_core.model.artifact_paths import get_index_directory
@@ -96,6 +95,7 @@ class Bench:
     golden: Path
     work_dir: Path
     ranges: int
+    processes: int
 
     @property
     def profile(self) -> dict[str, bytes]:
@@ -260,20 +260,19 @@ def measure_rows(bench: Bench) -> dict[str, Any]:
 
 
 def measure_index(bench: Bench) -> dict[str, Any]:
-    """Run the whole S4 on one core, and keep the index."""
+    """Run the whole S4 with `--processes`, and keep the index."""
     manifest = bench.build_manifest()
-    rules = bench.setup.rules
-    topology = build_topology(bench.golden, manifest.inputs.trace_id)
-    builder = MessageRecordBuilder(
-        rules.adapters, MessageEndsFinder(topology, rules.interfaces)
+    source = RecordSource(
+        bench.setup.rules,
+        build_topology(bench.golden, manifest.inputs.trace_id),
+        bench.profile,
+        build_field_request(bench.setup),
     )
-    reader = TsharkPDUReader(rules.dissection, rules.frame_lists, bench.profile)
+    processes = DecodingProcesses(bench.processes)
     index = DuckDBMessagesAdapter(FilesystemArtifactsAdapter(bench.work_dir))
     start = time.perf_counter()
-    pdus = reader.read(bench.trace, build_field_request(bench.setup))
     message_count = index.store(
-        manifest,
-        builder.build(CarriedPDU(p, read_carrier(p.carrier)) for p in pdus),
+        manifest, decode_trace(source, bench.trace, processes, PartSizes())
     )
     seconds = time.perf_counter() - start
     files = Path(bench.find_index())
@@ -293,6 +292,7 @@ def measure_index(bench: Bench) -> dict[str, Any]:
         ).fetchall()
     return {
         "seconds": round(seconds, 2),
+        "processes": bench.processes,
         "messages": message_count,
         "messages_by_protocol": dict(protocols),
         "index_bytes": size,
@@ -389,6 +389,7 @@ def run(argv: Sequence[str]) -> int:
     parser.add_argument("--content", type=Path, default=Path("content"))
     parser.add_argument("--golden", type=Path, default=Path("test/golden"))
     parser.add_argument("--ranges", type=int, default=3)
+    parser.add_argument("--processes", type=int, default=4)
     parser.add_argument(
         "--memory-limit-gb",
         type=int,
@@ -407,6 +408,7 @@ def run(argv: Sequence[str]) -> int:
             args.golden,
             args.work_dir,
             args.ranges,
+            args.processes,
         )
         result = _MEASUREMENTS[args.measurement](bench)
         document = {
