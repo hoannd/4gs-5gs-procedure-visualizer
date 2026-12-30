@@ -141,6 +141,23 @@ class ClosingReason(StrEnum):
     NEW_START = "new_start"
 
 
+class OutcomeCategory(StrEnum):
+    """First part of the outcome of a Procedure Instance (table C7-9)."""
+
+    SUCCESS = "success"
+    LATE = "late"
+    FAILURE = "failure"
+    TIMEOUT = "timeout"
+    INCOMPLETE = "incomplete"
+
+
+class InputKind(StrEnum):
+    """What a trace shows (decision Q6 of the SAD)."""
+
+    ONE_CASE = "one_case"
+    LONG_TRACE = "long_trace"
+
+
 class JobState(StrEnum):
     """State of a job in the queue."""
 

@@ -90,7 +90,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-10d Tương quan khi di động, và đo tương quan (`PSIM-114`) | Xong | `test/PSIM-114-update-golden-mobility-correlation` | #230 | 2026-12-30 13:42 | 2026-12-30 15:28 | 1 | 0 |
 | R1-11a Ngôn ngữ signature đầy đủ (`PSIM-115`) | Xong | `feat/PSIM-115-complete-signature-language` | #222 | 2026-12-30 12:14 | 2026-12-30 12:50 | 1 | 0 |
 | R1-11b Discriminator và điểm tin cậy (`PSIM-116`) | Xong | `test/PSIM-116-update-golden-confidence` | #226 | 2026-12-30 13:17 | 2026-12-30 14:03 | 1 | 0 |
-| R1-11c Tự nhận kiểu đầu vào, xếp hạng instance (`PSIM-117`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-11c Tự nhận kiểu đầu vào, xếp hạng instance (`PSIM-117`) | Xong | `feat/PSIM-117-recognize-input-kind` | #231 | 2026-12-30 15:21 | 2026-12-30 15:54 | 1 | 0 |
 | R1-11d Đo Detect và chỉnh trọng số (`PSIM-118`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-12a Bind đầy đủ (`PSIM-119`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-12b Cổng bind thử của nội dung, đo Bind (`PSIM-120`) | Chưa bắt đầu | — | — | — | — | — | — |

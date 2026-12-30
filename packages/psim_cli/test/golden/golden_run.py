@@ -19,6 +19,9 @@ from psim_adapters.duckdb_timelines_adapter import DuckDBTimelinesAdapter
 from psim_adapters.filesystem.filesystem_artifacts_adapter import (
     FilesystemArtifactsAdapter,
 )
+from psim_adapters.filesystem.filesystem_content_adapter import (
+    FilesystemContentAdapter,
+)
 from psim_adapters.filesystem.filesystem_traces_adapter import (
     FilesystemTracesAdapter,
 )
@@ -30,6 +33,10 @@ from psim_adapters.test.database.temporary_database import create_database
 from psim_adapters.wireshark.programs import open_program
 from psim_cli.main import app
 from psim_core.decoding.message_ends import UE_NODE
+from psim_core.detection.usecases.rank_instances_use_case import (
+    InstanceOverview,
+    RankInstancesUseCase,
+)
 from psim_core.model import (
     BindingsDocument,
     DecodeManifest,
@@ -104,8 +111,10 @@ class GoldenRun:
     details: Mapping[str, MessageDetail]
     # Result of S5.
     timeline: Sequence[TimelineEntry]
-    # Result of S6. None when it did not run.
+    # Result of S6. None when the variant has no signature yet.
     instances: Sequence[ProcedureInstance] | None
+    # Kind of the input, for all traces, and the order of the instances.
+    overview: InstanceOverview
     # None when S7 to S9 did not run.
     evidence: Evidence | None
     decode_report: DecodeReport
@@ -186,8 +195,9 @@ def run_pipeline(
         golden: Directory of the trace and its checklist.
         data_dir: Empty directory for the results.
         server_url: PostgreSQL server for the database of this run.
-        last_level: 3 when the variant has no signature yet, so S6, S7 and S9
-            do not run. 4 for S6 too, and 6 for all nine stages.
+        last_level: 3 when the variant has no signature yet, so S7 and S9 do
+            not run, and S6 gives only the kind of the input. 4 for the
+            instances of S6 too, and 6 for all nine stages.
         trace: Another file than that of the checklist, such as a part of it.
     """
     checklist = _load_yaml(golden / "checklist.yaml")
@@ -241,6 +251,7 @@ def run_pipeline(
                 FilesystemArtifactsAdapter(data_dir)
             ).retrieve(manifest, correlation_rev)
         )
+        detection_rev = _run_psim(environment, "detect", correlation_rev)
         instance_id = evidence = None
         if last_level > LEVEL_OF_CONTEXTS:
             instance_id = _run_psim(
@@ -276,6 +287,7 @@ def run_pipeline(
             details,
             timeline,
             _read_instances(environment, instance_id) if instance_id else None,
+            _read_overview(environment, data_dir, detection_rev),
             evidence,
             DecodeReport.from_json(
                 (directory / DECODE_REPORT_FILE).read_bytes()
@@ -330,6 +342,21 @@ def _read_instances(
         entries = PostgresCatalogEntriesAdapter(engine)
         instance = entries.retrieve_instance(instance_id)
         return entries.retrieve_instances(instance.detection_rev)
+    finally:
+        engine.dispose()
+
+
+def _read_overview(
+    environment: Mapping[str, str], data_dir: Path, detection_rev: str
+) -> InstanceOverview:
+    artifacts = FilesystemArtifactsAdapter(data_dir)
+    engine = build_engine(environment["PSIM_DATABASE_URL"])
+    try:
+        return RankInstancesUseCase(
+            DuckDBMessagesAdapter(artifacts),
+            FilesystemContentAdapter(data_dir),
+            PostgresCatalogEntriesAdapter(engine),
+        ).execute(detection_rev)
     finally:
         engine.dispose()
 

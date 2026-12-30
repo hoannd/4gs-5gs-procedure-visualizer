@@ -90,6 +90,9 @@ from psim_core.decoding.usecases.run_index_pass_use_case import (
 from psim_core.detection.usecases.detect_procedures_use_case import (
     DetectProceduresUseCase,
 )
+from psim_core.detection.usecases.rank_instances_use_case import (
+    RankInstancesUseCase,
+)
 from psim_core.intake.usecases.ingest_trace_use_case import IngestTraceUseCase
 from psim_core.intake.usecases.store_key_log_use_case import (
     StoreKeyLogUseCase,
@@ -471,6 +474,24 @@ def open_detect_use_case(
             artifacts=artifacts,
             recorder=RunRecorder(artifacts, SystemTimeAdapter(), image),
             signatures=signatures,
+        )
+    finally:
+        engine.dispose()
+
+
+@contextmanager
+def open_rank_use_case(data_dir: Path) -> Iterator[RankInstancesUseCase]:
+    """Give the use case that orders the instances of S6.
+
+    Raises:
+        InputDataError: A setting is missing.
+    """
+    engine = build_engine(read_database_url())
+    try:
+        yield RankInstancesUseCase(
+            index=DuckDBMessagesAdapter(FilesystemArtifactsAdapter(data_dir)),
+            content=FilesystemContentAdapter(data_dir),
+            entries=PostgresCatalogEntriesAdapter(engine),
         )
     finally:
         engine.dispose()
