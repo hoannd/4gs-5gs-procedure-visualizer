@@ -3,18 +3,18 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-038 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-30 |
 | Work package | R1-15f (`PSIM-134`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả bảy điểm ngày 2026-12-30 |
 | Bản vá của SAD | Văn bản ở Bảng 4; gom vào một bản vá chung, không sửa SAD ở pull request này |
 | Nguồn | SAD-PSIM-001 bản 1.19, mục D.5.3, D.5.5, D.5.6 và D.5.8; ADR-PSIM-028; ADR-PSIM-029; TS 29.281 V19.2.0, clause 7.3.1, 7.3.2 và 8.1 |
 
 ## 1. Bối cảnh
 
-R1-15b tới R1-15e đã sinh 312 Spec Entry từ file của 3GPP. Mục D.5.6 của SAD còn ba việc: file ghi đè, cờ `reviewed`, và báo cáo thay đổi. R1-15f làm ba việc này, và bỏ mười bốn entry viết tay của R0. Khi làm, có bảy điểm mà SAD để ngỏ hoặc nói khác. Tài liệu này ghi bảy điểm đó, để Owner duyệt.
+R1-15b tới R1-15e đã sinh 312 Spec Entry từ file của 3GPP. Mục D.5.6 của SAD còn ba việc: file ghi đè, cờ `reviewed`, và báo cáo thay đổi. R1-15f làm ba việc này, và bỏ mười bốn entry viết tay của R0. Khi làm, có bảy điểm mà SAD để ngỏ hoặc nói khác. Tài liệu này ghi bảy điểm đó. Owner đã duyệt cả bảy điểm ngày 2026-12-30.
 
 Cách tìm ra: tôi viết mã theo mục D.5.6, chuyển mười bốn entry viết tay, rồi so catalog trước và sau. Mọi con số dưới đây đến từ `make spec-generate`, `make spec-changes` và `make content-build` ngày 2026-12-30.
 
@@ -39,11 +39,11 @@ flowchart TB
 
 Hình 1 cho thấy file ghi đè không chạm vào file đã sinh. Vì vậy `make spec-generate` chạy lại lúc nào cũng được, và phần người viết không mất.
 
-## 2. Quyết định đề xuất
+## 2. Quyết định
 
-Bảng 1 nêu bảy điểm. Cách đọc: cột "Mã đang làm" là điều tôi đề xuất; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu bảy điểm. Cách đọc: cột "Mã đang làm" là điều đã duyệt; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Bảy điểm chờ duyệt**
+**Bảng 1 - Bảy điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
