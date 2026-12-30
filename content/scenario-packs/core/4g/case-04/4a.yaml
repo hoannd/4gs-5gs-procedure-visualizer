@@ -1,0 +1,234 @@
+variant: 4g/4a
+title: Service Request do UE khởi tạo
+summary: >-
+  UE đang idle và có dữ liệu cần gửi. UE xin MME nối lại. Mạng dựng lại đường
+  vô tuyến và S1 bearer. Phiên PDN và địa chỉ IP không đổi.
+scope: P1
+spec_refs:
+  - {doc: TS 23.401, clause: 5.3.4.1, title: UE Triggered Service Request}
+sources:
+  - {kind: netmanias, ref: "EMM Procedure, case 4"}
+signature: 4g/4a
+counterpart: 5g/4a
+before: {emm: EMM-REGISTERED, ecm: ECM-IDLE, rrc: RRC-IDLE}
+after: {emm: EMM-REGISTERED, ecm: ECM-CONNECTED, rrc: RRC-CONNECTED}
+tunnels:
+  before: {s1_bearer: released, s5_bearer: established}
+  after: {s1_bearer: established, s5_bearer: established}
+
+screens:
+  - key: main
+    title: Service Request
+    lifelines: [ue, enb, mme, sgw, pgw]
+    phases:
+      - {key: request, title: UE xin nối lại, from: s1, to: s5a}
+      - {key: radio, title: Dựng lại đường vô tuyến, from: s6, to: s8}
+      - {key: bearer, title: Nối lại S1 bearer, from: s9, to: s12}
+    steps:
+      - id: s1
+        kind: action
+        at: ue
+        label: Có dữ liệu uplink cần gửi
+        text: >-
+          UE đang idle nên không có đường dữ liệu vô tuyến. UE phải xin mạng nối
+          lại trước khi gửi được gói đầu tiên.
+        spec_ref: {doc: TS 24.301, clause: 5.6.1.2.1}
+        counterpart: 5g/4a/main/s1
+
+      - id: s2
+        kind: message
+        from: ue
+        to: enb
+        interface: Uu
+        label: RRC Connection Setup
+        text: >-
+          UE và eNB lập kết nối RRC bằng ba message. Bước này gộp cả ba. Message
+          cuối mang theo Service Request, nên UE không phải chờ thêm một lượt.
+        observable: false
+        spec: lte-rrc.RRCConnectionSetup
+        spec_ref: {doc: TS 36.331, clause: 5.3.3.1}
+        counterpart: 5g/4a/main/s2
+
+      - id: s3
+        kind: message
+        from: ue
+        to: mme
+        interface: NAS
+        label: Service Request
+        text: >-
+          Message này rất ngắn, vì UE và MME đã có chung khoá bảo mật từ lần
+          attach. MME không trả lời bằng message NAS. UE biết yêu cầu thành công
+          khi đường vô tuyến được dựng ở s7.
+        match: {msg_type: nas-eps.ServiceRequest}
+        spec: nas-eps.ServiceRequest
+        spec_ref: {doc: TS 23.401, clause: 5.3.4.1, step: 1}
+        counterpart: 5g/4a/main/s3
+        key_ies:
+          - ie: KSI and sequence number
+            why: Cho MME biết UE dùng bộ khoá nào và số thứ tự của message.
+          - ie: Message authentication code (short)
+            why: >-
+              Chứng minh message đến từ đúng UE. Mã này chỉ dài hai byte, để
+              message đủ ngắn.
+
+      - id: s4
+        kind: message
+        from: enb
+        to: mme
+        interface: S1-MME
+        label: Initial UE Message
+        text: >-
+          eNB chuyển Service Request tới MME. Service Request không nói UE là ai,
+          nên eNB gửi kèm S-TMSI mà UE đã báo ở tầng RRC.
+        match: {msg_type: s1ap.InitialUEMessage}
+        spec: s1ap.InitialUEMessage
+        spec_ref: {doc: TS 23.401, clause: 5.3.4.1, step: 2}
+        counterpart: 5g/4a/main/s4
+        key_ies:
+          - ie: S-TMSI
+            why: MME dùng số này để tìm lại context của UE.
+          - ie: NAS-PDU
+            why: Chứa Service Request của s3.
+          - ie: eNB UE S1AP ID
+            why: Bắt đầu một kết nối S1 mới. Số của lần nối trước không còn dùng.
+
+      - id: s5
+        kind: message
+        from: mme
+        to: ue
+        interface: NAS
+        label: Authentication Request
+        text: >-
+          MME có thể xác thực lại UE ở đây. Bước này thường không có, vì bộ khoá
+          cũ còn dùng được. Nhà khai thác quyết định khi nào phải xác thực lại.
+        optional: true
+        match: {msg_type: nas-eps.AuthenticationRequest}
+        spec: nas-eps.AuthenticationRequest
+        spec_ref: {doc: TS 23.401, clause: 5.3.4.1, step: 3}
+
+      - id: s5a
+        kind: message
+        from: ue
+        to: mme
+        interface: NAS
+        label: Authentication Response
+        text: >-
+          Bước này chỉ có khi có s5. UE trả lời đúng thì MME và UE có bộ khoá
+          mới. Sau đó MME còn chạy Security Mode để bắt đầu dùng khoá này.
+        optional: true
+        match: {msg_type: nas-eps.AuthenticationResponse}
+        spec: nas-eps.AuthenticationResponse
+        spec_ref: {doc: TS 23.401, clause: 5.3.4.1, step: 3}
+
+      - id: s6
+        kind: message
+        from: mme
+        to: enb
+        interface: S1-MME
+        label: Initial Context Setup Request
+        text: >-
+          eNB đã xoá mọi thông tin về UE khi UE về idle. MME gửi lại tất cả trong
+          một message: các bearer, địa chỉ của S-GW và khoá cho đường vô tuyến.
+        match: {msg_type: s1ap.InitialContextSetupRequest}
+        spec: s1ap.InitialContextSetupRequest
+        spec_ref: {doc: TS 23.401, clause: 5.3.4.1, step: 4}
+        counterpart: 5g/4a/main/s7
+        key_ies:
+          - ie: E-RABToBeSetupListCtxtSUReq
+            why: >-
+              Các bearer cần dựng. Mỗi bearer có địa chỉ và TEID của S-GW cho
+              chiều uplink.
+          - ie: Security Key
+            why: eNB dùng khoá này để tạo khoá cho đường vô tuyến.
+
+      - id: s7
+        kind: message
+        from: enb
+        to: ue
+        interface: Uu
+        label: AS Security Mode Command, RRC Connection Reconfiguration
+        text: >-
+          eNB bật bảo mật vô tuyến, rồi dựng các bearer vô tuyến. Với UE, đây là
+          câu trả lời cho Service Request. Từ đây UE gửi được dữ liệu uplink.
+        observable: false
+        spec: lte-rrc.RRCConnectionReconfiguration
+        spec_ref: {doc: TS 23.401, clause: 5.3.4.1, step: 5}
+        counterpart: 5g/4a/main/s9
+
+      - id: s8
+        kind: message
+        from: enb
+        to: mme
+        interface: S1-MME
+        label: Initial Context Setup Response
+        text: >-
+          eNB báo đã dựng xong đường vô tuyến. eNB cũng cho địa chỉ của mình, để
+          sau này S-GW gửi dữ liệu downlink tới đúng nơi.
+        match: {msg_type: s1ap.InitialContextSetupResponse}
+        spec: s1ap.InitialContextSetupResponse
+        spec_ref: {doc: TS 23.401, clause: 5.3.4.1, step: 7}
+        counterpart: 5g/4a/main/s10
+        key_ies:
+          - ie: E-RABSetupListCtxtSURes
+            why: >-
+              Các bearer đã dựng. Mỗi bearer có địa chỉ và TEID của eNB cho chiều
+              downlink.
+
+      - id: s9
+        kind: message
+        from: mme
+        to: sgw
+        interface: S11
+        label: Modify Bearer Request
+        text: >-
+          eNB và S-GW không nói chuyện trực tiếp về bearer. Vì vậy MME chuyển địa
+          chỉ của eNB cho S-GW. MME gửi một request cho mỗi kết nối PDN.
+        match: {msg_type: gtpv2.ModifyBearerRequest, multi: true}
+        spec: gtpv2.ModifyBearerRequest
+        spec_ref: {doc: TS 23.401, clause: 5.3.4.1, step: 8}
+        counterpart: 5g/4a/main/s11
+        key_ies:
+          - ie: Bearer Contexts to be modified
+            why: Mang địa chỉ và TEID của eNB cho từng bearer.
+
+      - id: s10
+        kind: message
+        from: sgw
+        to: mme
+        interface: S11
+        label: Modify Bearer Response
+        text: >-
+          S-GW đã biết đường tới eNB. Dữ liệu downlink mà S-GW đang giữ, nếu có,
+          được gửi tới UE. S-GW chỉ phải báo P-GW trong một số trường hợp, ví dụ
+          khi vị trí của UE đã đổi.
+        match: {msg_type: gtpv2.ModifyBearerResponse, multi: true}
+        spec: gtpv2.ModifyBearerResponse
+        spec_ref: {doc: TS 23.401, clause: 5.3.4.1, step: 12}
+        counterpart: 5g/4a/main/s13
+        key_ies:
+          - ie: Cause
+            expect: Request accepted
+            why: Cho MME biết S-GW có nhận địa chỉ mới hay không.
+
+      - id: s11
+        kind: tunnel
+        between: [enb, sgw]
+        name: s1_bearer
+        event: established
+        label: S1 bearer được dựng lại
+        text: >-
+          Đường dữ liệu giờ đủ cả hai chiều. S5 bearer tới P-GW không hề mất khi
+          UE idle, nên mạng chỉ phải dựng lại đoạn này.
+        spec_ref: {doc: TS 23.401, clause: 5.3.4.1, step: 8}
+        counterpart: 5g/4a/main/s14
+
+      - id: s12
+        kind: state
+        at: ue
+        label: UE chuyển sang trạng thái connected
+        text: >-
+          UE có lại kết nối báo hiệu và đường dữ liệu. Đăng ký và địa chỉ IP vẫn
+          như trước khi UE idle.
+        set: {ecm: ECM-CONNECTED, rrc: RRC-CONNECTED}
+        spec_ref: {doc: TS 23.401, clause: 4.6.3.2}
+        counterpart: 5g/4a/main/s15

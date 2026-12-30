@@ -1,0 +1,123 @@
+# The clause that was open when each step was written (SAD-PSIM-001, D.6.4).
+# The Author Agent compared the steps. The Owner approves the content (D-5).
+- step: 5g/4a/main/s1
+  step_hash: '245547f7aec5'
+  spec: {doc: TS 24.501, version: 19.9.0, clause: 5.6.1.2.1}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. Clause nêu Uplink data status khi UE có dữ liệu cần gửi.
+- step: 5g/4a/main/s2
+  step_hash: 'a235c0316e77'
+  spec: {doc: TS 38.331, version: 19.5.0, clause: 5.3.3.1}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. Clause nêu ba message của việc lập kết nối RRC.
+- step: 5g/4a/main/s3
+  step_hash: 'f371113a05dd'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.3.2, step: 1}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. TS 24.501 V19.9.0, clause 5.6.1.2.1 nêu các IE.
+- step: 5g/4a/main/s4
+  step_hash: '8e305e042f1a'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.3.2, step: 2}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. Bước 3 cho phép AMF xác thực UE sau bước này. Bảng D4-10 của SAD
+    không có, nên nội dung không vẽ.
+- step: 5g/4a/main/s5
+  step_hash: '9fefa93c9600'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.3.2, step: 4}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. TS 29.502 V19.8.0, clause 5.2.2.3.2.2 nêu giá trị ACTIVATING.
+- step: 5g/4a/main/s6
+  step_hash: 'ed9ac4a4bbb9'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.3.2, step: 11}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. TS 29.502 V19.8.0, clause 5.2.2.3.2.2, bước 2a. Các bước 5 đến 10
+    về chọn UPF mới không áp dụng khi UPF cũ dùng được.
+- step: 5g/4a/main/s7
+  step_hash: '8d9be16d7e7b'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.3.2, step: 12}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. Clause gọi message là N2 Request; TS 38.413 V19.4.0 gọi là
+    Initial Context Setup Request.
+- step: 5g/4a/main/s8
+  step_hash: 'e1a9621fc81a'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.3.2, step: 12}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. Service Accept nằm trong N2 Request của bước 12. TS 24.501
+    V19.9.0, clause 5.6.1.4.1 nêu message kết thúc procedure ở UE.
+- step: 5g/4a/main/s9
+  step_hash: '3e7c06c846cc'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.3.2, step: 13}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. TS 38.331 V19.5.0, clause 5.3.4.1 và 5.3.5.1 nêu hai message mà
+    bước này gộp.
+- step: 5g/4a/main/s10
+  step_hash: '78794cbc0828'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.3.2, step: 14}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. Clause gọi message là N2 Request Ack.
+- step: 5g/4a/main/s11
+  step_hash: '1dedbf5108c9'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.3.2, step: 15}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. TS 29.502 V19.8.0, clause 5.2.2.3.2.2, bước 3: request mang phần
+    trả lời của gNB.
+- step: 5g/4a/main/s12
+  step_hash: 'b8356557b27f'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.3.2, step: 18a}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. Bước 18a áp dụng khi không có UPF trung gian. Với UPF trung gian,
+    bước tương ứng là 17a.
+- step: 5g/4a/main/s12a
+  step_hash: '7d2217824e96'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.3.2, step: 18b}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. Bảng D4-10 gộp request và response ở s12; nội dung tách làm hai.
+- step: 5g/4a/main/s13
+  step_hash: '6c1657d4a411'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.3.2, step: 19}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. TS 29.502 V19.8.0, clause 5.2.2.3.2.2, bước 4: giá trị cuối là
+    ACTIVATED.
+- step: 5g/4a/main/s14
+  step_hash: '0862e7cfc0fa'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.3.2, step: 18a}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. UPF có TEID của gNB từ bước 18a.
+- step: 5g/4a/main/s15
+  step_hash: 'f63b631f3780'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.3.2}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-30'
+  note: >-
+    Khớp. Phần mở đầu của clause nêu procedure lập kết nối báo hiệu tới AMF
+    từ CM-IDLE. Trạng thái RRC_CONNECTED là hệ quả của s2.

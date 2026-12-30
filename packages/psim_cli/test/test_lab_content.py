@@ -1,4 +1,4 @@
-"""Compare the content of the variants 3a with the messages of the lab traces.
+"""Compare the content of the variants with the messages of the lab traces.
 
 The Binder makes this comparison for all traces later. This test has a smaller
 question: does each step of the written content have its message in the trace?
@@ -25,7 +25,12 @@ from psim_core.model.content_files import VerificationFile
 from psim_core.model.scenario import MessageStep, StepMatch
 
 ROOT = Path(__file__).resolve().parents[3]
-VARIANTS = ("4g/3a", "5g/3a")
+VARIANTS = ("4g/1a", "4g/3a", "4g/4a", "5g/3a", "5g/4a")
+# Optional steps that the lab network does not have.
+STEPS_WITHOUT_MESSAGE = {"4g/4a/main/s5", "4g/4a/main/s5a"}
+# TS 23.401, clause 5.3.2.1 has ESM Information before Update Location. The
+# lab network does it later (ADR-PSIM-043).
+STEPS_OUT_OF_ORDER = {"4g/1a/security/s10", "4g/1a/security/s11"}
 Record = dict[str, Any]
 
 
@@ -37,9 +42,13 @@ def _load_content() -> ContentSet:
     return content
 
 
-def _list_observable_steps(variant: str) -> list[MessageStep]:
+def _list_observable_steps(variant: str) -> list[tuple[str, MessageStep]]:
     file = _load_content().map_variants()[variant]
-    return [step for _, step in list_message_steps(file) if step.observable]
+    return [
+        (placed.step_id, step)
+        for placed, step in list_message_steps(file)
+        if step.observable
+    ]
 
 
 @cache
@@ -76,57 +85,86 @@ def _is_match(record: Record, match: StepMatch) -> bool:
     )
 
 
+def _get_frame(record: Record) -> int:
+    return int(record["key"].partition(".")[0])
+
+
 def _list_procedure_records(variant: str) -> list[Record]:
-    """Return the part of the trace from the first step to the last step."""
+    """Return the part of the trace from the first step to the last step.
+
+    A NAS message and the message that carries it are in one frame, and the
+    diagram draws the NAS message first. So the part starts and ends with
+    whole frames. It starts at the last place where the procedure starts,
+    because a trace can have another procedure before this one.
+    """
     records = _list_records(variant)
-    steps = _list_observable_steps(variant)
-    places = [
-        next(
-            place
-            for place, record in enumerate(records)
+    steps = [step for _, step in _list_observable_steps(variant)]
+    first, last = (
+        [
+            _get_frame(record)
+            for record in records
             if step.match and _is_match(record, step.match)
-        )
+        ]
         for step in (steps[0], steps[-1])
-    ]
-    return records[places[0] : places[1] + 1]
+    )
+    start = max(first)
+    end = min(frame for frame in last if frame >= start)
+    return [record for record in records if start <= _get_frame(record) <= end]
 
 
-def _find_evidence(variant: str, step: MessageStep) -> list[int]:
+def _find_evidence(variant: str, step: MessageStep) -> list[Record]:
+    """Return the messages of a step, without a copy inside another one.
+
+    NAS-5GS can repeat a whole message in a container of itself.
+    """
     assert step.match is not None
+    found = {
+        record["key"]: record
+        for record in _list_procedure_records(variant)
+        if record["interface"] == step.interface
+        and _is_match(record, step.match)
+        and _joins_nodes(variant, step, record)
+    }
     return [
-        place
-        for place, record in enumerate(_list_procedure_records(variant))
-        if _is_match(record, step.match)
+        record for record in found.values() if record["parent"] not in found
     ]
+
+
+def _joins_nodes(variant: str, step: MessageStep, record: Record) -> bool:
+    types = _map_node_types(variant)
+    # The UE has no address, so it is not in the topology.
+    ends = {"ue": {"ue"}} | types
+    return (
+        step.from_ in ends[record["src_node"]]
+        and step.to in ends[record["dst_node"]]
+    )
 
 
 @pytest.mark.parametrize("variant", VARIANTS)
 def test_given_lab_trace_when_matched_then_each_step_has_its_message(
     variant: str,
 ) -> None:
-    types = _map_node_types(variant)
-    records = _list_procedure_records(variant)
-    for step in _list_observable_steps(variant):
+    for step_id, step in _list_observable_steps(variant):
         evidence = _find_evidence(variant, step)
-        assert evidence, f"{step.id} has no message"
+        if step_id in STEPS_WITHOUT_MESSAGE:
+            assert step.optional
+            assert not evidence
+            continue
+        assert evidence, f"{step_id} has no message"
         assert len(evidence) == 1 or (step.match and step.match.multi)
-        for place in evidence:
-            record = records[place]
-            assert record["interface"] == step.interface, step.id
-            assert step.from_ in types[record["src_node"]], step.id
-            assert step.to in types[record["dst_node"]], step.id
 
 
 @pytest.mark.parametrize("variant", VARIANTS)
 def test_given_lab_trace_when_matched_then_order_is_that_of_steps(
     variant: str,
 ) -> None:
-    places = [
-        _find_evidence(variant, step)[0]
-        for step in _list_observable_steps(variant)
+    frames = [
+        _get_frame(_find_evidence(variant, step)[0])
+        for step_id, step in _list_observable_steps(variant)
+        if step_id not in STEPS_WITHOUT_MESSAGE | STEPS_OUT_OF_ORDER
     ]
 
-    assert places == sorted(places)
+    assert frames == sorted(frames)
 
 
 @pytest.mark.parametrize("variant", VARIANTS)

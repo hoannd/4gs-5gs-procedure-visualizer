@@ -1,0 +1,19 @@
+# SAD-PSIM-001, table Z3-1. Table Z3-8 tells 4a and 4b apart by the messages
+# in the 10 s before. S6 reads such a test only after R1-11b, and stops now if
+# it finds one. So 4a is alone here until then. See ADR-PSIM-043.
+family: 4g/service-request
+start:
+  any:
+    - {ref: srv_req, msg_type: nas-eps.ServiceRequest}
+required:
+  - {ref: ics_req, msg_type: s1ap.InitialContextSetupRequest, after: srv_req}
+expected:
+  - {ref: mb_req, msg_type: gtpv2.ModifyBearerRequest, interface: S11, after: ics_req}
+  - {ref: mb_rsp, msg_type: gtpv2.ModifyBearerResponse, interface: S11, after: mb_req}
+end:
+  any:
+    - {ref: ics_rsp, msg_type: s1ap.InitialContextSetupResponse, after: ics_req}
+window: 10s
+variants:
+  - {variant: 4g/4a, signature: 4g/4a}
+failures: [4g/service-request/reject, 4g/service-request/cause, 4g/service-request/timeout]
