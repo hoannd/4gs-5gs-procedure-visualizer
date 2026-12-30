@@ -87,7 +87,7 @@ message:
     - {method: POST, path: "/npcf-smpolicycontrol/v1/sm-policies/{sm_policy_id}/delete", operation: Npcf_SMPolicyControl_Delete, ids: [sm_policy_id]}
     # BSF
     - {method: POST, path: "/nbsf-management/v1/pcfBindings", operation: Nbsf_Management_Register}
-    - {method: DELETE, path: "/nbsf-management/v1/pcfBindings/{binding_id}", operation: Nbsf_Management_Deregister}
+    - {method: DELETE, path: "/nbsf-management/v1/pcfBindings/{binding_id}", operation: Nbsf_Management_Deregister, ids: [binding_id]}
     # NRF
     - {method: PUT, path: "/nnrf-nfm/v1/nf-instances/{nf_instance_id}", operation: Nnrf_NFManagement_NFRegister}
     - {method: PATCH, path: "/nnrf-nfm/v1/nf-instances/{nf_instance_id}", operation: Nnrf_NFManagement_NFUpdate}
@@ -159,7 +159,8 @@ ids:
   # A network function can also send the SUPI in 3gpp-Sbi-Correlation-Info
   # (TS 29.500, 5.2.3.3.4). No other header has a value of this form.
   supi:
-    - {field: json.path_with_value, pattern: "^/supi:(.+)$"}
+    # Between two AMFs, it is a part of the context of the UE.
+    - {field: json.path_with_value, pattern: "^(?:/ueContext)?/supi:(.+)$"}
     - {field: http2.header.value, pattern: "^(?:.*;)?[ \\t]*(imsi-[0-9]{5,15})[ \\t]*(?:;.*)?$"}
   supi_or_suci: {field: json.path_with_value, pattern: "^/supiOrSuci:(.+)$"}
   pei: {field: json.path_with_value, pattern: "^/pei:(.+)$"}
@@ -182,6 +183,10 @@ ids:
   sm_policy_id:
     field: http2.headers.location
     pattern: "/sm-policies/([^/?]+)$"
+    scope: server
+  binding_id:
+    field: http2.headers.location
+    pattern: "/pcfBindings/([^/?]+)$"
     scope: server
 txn: [tcp.stream, http2.streamid]
 cause:

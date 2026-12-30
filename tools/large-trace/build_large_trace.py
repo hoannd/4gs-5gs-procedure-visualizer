@@ -57,6 +57,16 @@ class TimedBlock(NamedTuple):
     number: int
     ts_ns: int
     block: bytes
+    origin: FrameOrigin
+
+
+class FrameOrigin(NamedTuple):
+    """The frame of a lab trace that a frame of the large trace copies."""
+
+    source: str
+    session: int
+    # From 1, as in Wireshark.
+    frame: int
 
 
 # From the index of a frame to its places, each with the index of its rule.
@@ -82,9 +92,18 @@ class TraceSummary(NamedTuple):
 
 
 def write_large_trace(
-    golden: Path, output: Path, size_bytes: int
+    golden: Path,
+    output: Path,
+    size_bytes: int,
+    origins: list[FrameOrigin] | None = None,
 ) -> TraceSummary:
     """Write whole sessions until the file has `size_bytes` or more.
+
+    Args:
+        golden: The directory `test/golden`.
+        output: The file to write.
+        size_bytes: The least size of the file.
+        origins: Gets the origin of each frame, in the order of the file.
 
     Raises:
         LargeTraceError: A lab trace is not as expected, or the size needs
@@ -120,6 +139,8 @@ def write_large_trace(
             first_ts_ns = first_ts_ns or item.order_ns
             last_ts_ns = item.order_ns
             frame_count += 1
+            if origins is not None:
+                origins.append(item.origin)
             buffer += item.block
             if len(buffer) >= _WRITE_BYTES:
                 digest.update(buffer)
@@ -191,7 +212,8 @@ def _copy_frames(
             ts_ns = frame.ts_ns + shift_ns
             order_ns = max(order_ns, ts_ns)
             block = _make_packet_block(ts_ns, rewrite_frame(data, session))
-            yield TimedBlock(order_ns, lane, number, ts_ns, block)
+            origin = FrameOrigin(source.name, session, number + 1)
+            yield TimedBlock(order_ns, lane, number, ts_ns, block, origin)
 
 
 def _find_all(frames: list[CapturedFrame], rules: list[Rule]) -> _Places:

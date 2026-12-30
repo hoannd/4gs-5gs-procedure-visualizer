@@ -16,8 +16,8 @@
   strength: strong
 
 # The UE comes back from idle, or the AMF pages it. The AMF gave the number in
-# NAS. The old 5G-GUTI in a NAS request can come from another AMF, so no rule
-# reads it.
+# NAS. The number in a NAS request can come from another AMF, so only the rule
+# for the 5G-GUTI reads it.
 - rule: s-tmsi-from-nas-to-ngap
   kind: shared_value
   left:
@@ -32,6 +32,29 @@
   left: {adapter: ngap, id: fiveg_tmsi}
   right: {adapter: ngap, id: fiveg_tmsi}
   match: [value, scope]
+  strength: strong
+
+# The UE goes to another AMF, and shows the 5G-GUTI of the old one. The new AMF
+# sends the same NAS request to the old AMF, inside UEContextTransfer.
+- rule: fiveg-guti-in-nas
+  kind: shared_value
+  left: {adapter: nas-5gs, id: fiveg_guti}
+  right: {adapter: nas-5gs, id: fiveg_guti}
+  match: [value]
+  strength: strong
+# The new AMF names the UE by its 5G-GUTI or its SUPI, in two requests. Only the
+# answer to the first one always has the SUPI.
+- rule: ue-context-between-amfs
+  kind: shared_value
+  left: {adapter: sbi, id: ue_context_id}
+  right: {adapter: sbi, id: ue_context_id}
+  match: [value]
+  strength: strong
+- rule: supi-in-place-of-ue-context
+  kind: shared_value
+  left: {adapter: sbi, id: supi}
+  right: {adapter: sbi, id: ue_context_id}
+  match: [value]
   strength: strong
 
 # The SUCI of the UE goes from NAS to the AUSF and the UDM with no change, also
@@ -78,6 +101,14 @@
   kind: shared_value
   left: {adapter: sbi, id: sm_policy_id}
   right: {adapter: sbi, id: sm_policy_id}
+  match: [value, scope]
+  strength: strong
+
+# The PCF registers itself at the BSF for one session of the UE.
+- rule: pcf-binding
+  kind: shared_value
+  left: {adapter: sbi, id: binding_id}
+  right: {adapter: sbi, id: binding_id}
   match: [value, scope]
   strength: strong
 
@@ -161,7 +192,29 @@
   on: [nas-5gs.RegistrationComplete, nas-5gs.ConfigurationUpdateComplete]
   id: fiveg_tmsi
 
+- rule: full-fiveg-guti-given
+  kind: assign
+  on: [nas-5gs.RegistrationAccept, nas-5gs.ConfigurationUpdateCommand]
+  id: fiveg_guti
+- rule: full-fiveg-guti-replaced
+  kind: replace
+  on: [nas-5gs.RegistrationComplete, nas-5gs.ConfigurationUpdateComplete]
+  id: fiveg_guti
+
 # The resources of the SBI.
+- rule: ue-context-asked
+  kind: assign
+  on: sbi.Namf_Communication_UEContextTransfer
+  id: ue_context_id
+- rule: pcf-binding-given
+  kind: assign
+  on: sbi.Nbsf_Management_Register.response
+  id: binding_id
+- rule: pcf-binding-deleted
+  kind: expire
+  on: sbi.Nbsf_Management_Deregister.response
+  expire: [binding_id]
+  after: 1s
 - rule: authentication-context-given
   kind: assign
   on: sbi.Nausf_UEAuthentication_Authenticate.response
@@ -210,3 +263,13 @@
   kind: assign
   on: [sbi.Npcf_SMPolicyControl_Create, pfcp.SessionEstablishmentRequest]
   id: ue_ip
+
+# A node that serves the UE looks for another node. The request names no UE, so
+# only the time shows the cause. S5 uses this rule after all others, and only
+# in a trace with one UE.
+- rule: discovery-for-ue
+  kind: adjacent
+  adapters: [sbi]
+  on: sbi.Nnrf_NFDiscovery
+  within: 1s
+  strength: weak

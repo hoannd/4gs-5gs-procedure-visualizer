@@ -70,6 +70,9 @@ from psim_core.binding.usecases.bind_instance_use_case import (
 from psim_core.correlation.usecases.correlate_messages_use_case import (
     CorrelateMessagesUseCase,
 )
+from psim_core.correlation.usecases.retrieve_node_timelines_use_case import (
+    RetrieveNodeTimelinesUseCase,
+)
 from psim_core.decoding.usecases.build_decode_inputs_use_case import (
     BuildDecodeInputsUseCase,
     ManifestSetup,
@@ -423,6 +426,27 @@ def open_correlate_use_case(
             artifacts=artifacts,
             recorder=RunRecorder(artifacts, SystemTimeAdapter(), image),
             rules=rules,
+        )
+    finally:
+        engine.dispose()
+
+
+@contextmanager
+def open_node_timelines_use_case(
+    data_dir: Path,
+) -> Iterator[RetrieveNodeTimelinesUseCase]:
+    """Give the use case that reads the nodes, and close the database.
+
+    Raises:
+        InputDataError: A setting is missing.
+    """
+    engine = build_engine(read_database_url())
+    try:
+        artifacts = FilesystemArtifactsAdapter(data_dir)
+        yield RetrieveNodeTimelinesUseCase(
+            index=DuckDBMessagesAdapter(artifacts),
+            timelines=DuckDBTimelinesAdapter(artifacts),
+            entries=PostgresCatalogEntriesAdapter(engine),
         )
     finally:
         engine.dispose()

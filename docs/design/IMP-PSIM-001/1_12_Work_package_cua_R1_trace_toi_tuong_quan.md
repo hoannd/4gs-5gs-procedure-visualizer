@@ -8,7 +8,7 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Work package của R1, từ trace tới tương quan |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.6 |
+| Version | 1.7 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -35,6 +35,7 @@
 | 1.4 | 2026-12-29 | Author Agent (Claude) | Câu trạng thái đầu part theo cổng G0 | Cổng G0 | Platform Architect (Hoan) |
 | 1.5 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-016, ADR-PSIM-020 | Platform Architect (Hoan) |
 | 1.6 | 2026-12-30 | Author Agent (Claude) | Bảng 43: thêm R1-06c | ADR-PSIM-033 | Platform Architect (Hoan) |
+| 1.7 | 2026-12-30 | Author Agent (Claude) | Bảng 43 và Hình 17: thêm R1-09f và R1-09g | TST-PSIM-004 bản 1.1 | Platform Architect (Hoan) |
 
 ---
 
@@ -85,7 +86,7 @@ Theo Bảng 42, R1-03b là việc mở khoá: audit log phải có trước sao 
 
 ### 13.7 Đọc trace và mức QR-02
 
-Nhóm này sửa điểm chưa đạt của R0. Ở TST-PSIM-004, S4 mất 987 giây cho file 200 MB, và ước tính khoảng 80 phút cho 1 GB. Bảng 43 có năm việc cho tốc độ (R1-09) và tám việc cho gộp file, giải mã và HTTP/2.
+Nhóm này sửa điểm chưa đạt của R0. Ở TST-PSIM-004, S4 mất 987 giây cho file 200 MB, và ước tính khoảng 80 phút cho 1 GB. Bảng 43 có bảy việc cho tốc độ và bộ nhớ (R1-09) và tám việc cho gộp file, giải mã và HTTP/2.
 
 **Bảng 43 – Work package của phần đọc trace**
 
@@ -104,8 +105,10 @@ Nhóm này sửa điểm chưa đạt của R0. Ở TST-PSIM-004, S4 mất 987 g
 | R1-09c | C | Sửa M-3: hai làn, chia dải frame cho SCTP và UDP, chia làn TCP theo kết nối; ADR và bản vá C.2.5, C.4.6 | C.2.5, C.4.6 | `make test-component`: Message Index giống nhau từng byte khi chạy với 1, 2 và 4 tiến trình, kể cả khi ranh giới dải cắt qua một mảnh SCTP | R1-09b |
 | R1-09d | C | Sửa M-4: file tạm ở đĩa dữ liệu; mặc định của `PSIM_WORKER_CONCURRENCY`; file cắt cho Detail pass từ 1 triệu frame | C.4.4, C.4.6, G.2.2 | `make measure ARGS="index <trace 1 GB>"` chạy xong với `/tmp` 2 GB và tổng bộ nhớ dưới 24 GB; Detail pass của một instance dùng dưới 1 GB | R1-09c |
 | R1-09e | C | Đo QR-02 trên file 1 GB, và cập nhật TST-PSIM-004 | C.4.6 | `make measure ARGS="index <trace 1 GB>"`: S4 dưới 600 giây. Đo trên máy 4 nhân của cloud trước; đo lại trên máy 8 nhân khi có staging | R1-09d |
+| R1-09f | C | S3 chỉ đọc các frame SCTP; trace có SCTP trong tunnel vẫn đọc nguyên; viết ADR | C.3.5, C.4.6 | `make test-component`: trace dẫn xuất giống từng byte so với cách đọc nguyên, kể cả trace có SCTP trong tunnel; `make measure ARGS="decipher <trace 1 GB>"`: tổng bộ nhớ dưới 2 GB, hiện là 10,9 GB | R1-09e |
+| R1-09g | C | S2 đọc trace theo nhiều phần, dùng cách chia của R1-09c, rồi trộn frame lại đúng thứ tự; viết ADR | C.2.5, C.3.2, C.4.6 | `make test-component`: báo cáo Probe và bản nháp Topology Map giống từng byte khi chạy với 1, 2 và 4 tiến trình, và khi đọc nguyên trace; `make measure ARGS="probe <trace 1 GB>"`: tổng bộ nhớ dưới 4 GB với 4 tiến trình, hiện là 10,8 GB | R1-09f |
 
-Hình 17 vẽ thứ tự của năm việc R1-09 trong Bảng 43. Cách đọc: mỗi khối là một nguyên nhân chậm của TST-PSIM-004; hình thoi là chỗ phải dừng nếu kết quả sai.
+Hình 17 vẽ thứ tự của bảy việc R1-09 trong Bảng 43. Cách đọc: bốn khối đầu là bốn nguyên nhân chậm của TST-PSIM-004, hai khối cuối là hai stage tốn bộ nhớ; hình thoi là chỗ phải dừng nếu kết quả sai.
 
 **Hình 17 – Đường đi tới mức 10 phút cho 1 GB**
 
@@ -120,15 +123,18 @@ flowchart TD
     E{"S4 của 1 GB dưới 600 giây?"}
     F["QR-02 đạt trên máy cloud"]
     Y["Gửi Owner số đo và các cách còn lại"]
+    G["R1-09f S3 chỉ đọc frame SCTP"]
+    H["R1-09g S2 đọc trace theo nhiều phần"]
     A --> B --> Q
     Q -->|"Không"| X
     Q -->|"Có"| C
     C --> D --> E
     E -->|"Có"| F
+    F --> G --> H
     E -->|"Không"| Y
 ```
 
-Theo Bảng 43 và Hình 17, R1-09b quyết định kết quả. Lượt đọc PDML chiếm hơn chín phần mười thời gian, nên các việc khác không bù được nếu nó hỏng. Khi bỏ lượt đó, ước tính cho 1 GB là khoảng 10 phút với một tiến trình: 6,4 phút của tshark và khoảng 3 phút của Python. Mức này sát ngưỡng, nên R1-09c vẫn cần. Các mức 120 và 180 giây ở R1-09a và R1-09b là mục tiêu suy từ số đo, chưa phải số đã đo.
+Theo Bảng 43 và Hình 17, R1-09b quyết định kết quả. Lượt đọc PDML chiếm hơn chín phần mười thời gian, nên các việc khác không bù được nếu nó hỏng. Khi bỏ lượt đó, ước tính cho 1 GB là khoảng 10 phút với một tiến trình: 6,4 phút của tshark và khoảng 3 phút của Python. Mức này sát ngưỡng, nên R1-09c vẫn cần. Các mức 120 và 180 giây ở R1-09a và R1-09b là mục tiêu suy từ số đo, chưa phải số đã đo. R1-09e đã cho 312 đến 345 giây với bốn tiến trình, nên QR-02 đạt trên máy cloud. R1-09f và R1-09g không cần cho QR-02; chúng bỏ giới hạn bộ nhớ của S2 và S3. Mức 2 GB và 4 GB của hai việc này cũng là mục tiêu suy từ số đo.
 
 ### 13.8 Message và tương quan
 

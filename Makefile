@@ -151,21 +151,29 @@ lab-evidence: ## Publish the packs of the lab traces, option APPROVED_BY=<name>
 # .data/accuracy/, one directory for each run.
 #   ARGS="--require detection"  fails when a target of the group is missed.
 #   RESULTS=<directory>         compares results that exist, without Docker.
+#   LARGE_MB=20                 measures one large trace with many UEs, made
+#                               from the lab traces with confirmed labels.
 RESULTS ?=
+LARGE_MB ?=
 ACCURACY := tools/evidence/measure_accuracy.py
 .PHONY: accuracy
-accuracy: ## Compare the pipeline with the labels of the traces, option RESULTS=<directory>
+accuracy: ## Compare the pipeline with the labels of the traces, options RESULTS=<directory>, LARGE_MB=<number>
 ifneq ($(RESULTS),)
 	@$(UV_RUN) python $(ACCURACY) --results "$(RESULTS)" $(ARGS)
 else
 	mkdir -p .data/accuracy; \
 	data_dir=$$(mktemp -d .data/accuracy/XXXXXX); \
 	$(MAKE) content-build CONTENT=content PSIM_DATA_DIR="$$data_dir"; \
+	$(if $(LARGE_MB),mkdir "$$data_dir/large"; \
+	$(UV_RUN) python tools/large-trace/build_labelled_trace.py \
+	  --golden test/golden --output "$$data_dir/large" \
+	  --size-mb $(LARGE_MB);) \
 	PSIM_WORKER_IMAGE=$(WORKER_DEV_IMAGE) PSIM_IMAGE=$(WORKER_DEV_IMAGE) \
 	  tools/database/run_with_database.sh bash -c \
 	  'PSIM_DATABASE_URL="$$PSIM_TEST_DATABASE_URL" exec "$$@"' bash \
 	  tools/worker/run_in_worker.sh \
 	  python3 $(ACCURACY) --data-dir "$$data_dir" \
+	  $(if $(LARGE_MB),--trace "$$data_dir/large") \
 	  --content-rev "$$(basename "$$data_dir"/publish/scenario/*)" $(ARGS)
 endif
 
