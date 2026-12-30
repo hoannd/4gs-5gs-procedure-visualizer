@@ -4,11 +4,12 @@ SAD-PSIM-001, C.4.4. The names of the keys are in table C4-3.
 """
 
 import base64
-from collections.abc import Iterable, Iterator, Mapping
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from contextlib import AbstractContextManager
 from pathlib import Path
 from typing import Any, Final
 
+from psim_adapters.wireshark.frame_links import restore_numbers
 from psim_adapters.wireshark.sharkd_session import (
     REQUEST_SECONDS,
     SharkdSession,
@@ -56,12 +57,21 @@ class SharkdFrameReader:
         self._command = command
 
     def read(
-        self, trace: Path, frames: Iterable[int]
+        self,
+        trace: Path,
+        frames: Iterable[int],
+        numbers: Sequence[int] | None = None,
     ) -> Iterator[DissectedFrame]:
         """Return each frame once, in the order of the trace.
 
         After a failure, a new session tries the frame again. A second
         failure gives a frame with an error, and the next frame follows.
+
+        Args:
+            trace: The file to load.
+            frames: Numbers of frames in the derived trace.
+            numbers: When the file has only some frames, the number of each
+                in the derived trace.
 
         Raises:
             ToolError: sharkd is not installed or cannot read the trace.
@@ -73,7 +83,7 @@ class SharkdFrameReader:
                 while waiting:
                     number = waiting[-1]
                     try:
-                        frame = self._read_frame(session, number)
+                        frame = self._read_frame(session, number, numbers)
                     except ToolError as err:
                         failures += 1
                         if failures < _ATTEMPTS:
@@ -90,22 +100,28 @@ class SharkdFrameReader:
         return SharkdSession.open(trace, self._profile, self._command)
 
     def _read_frame(
-        self, session: SharkdSession, number: int
+        self,
+        session: SharkdSession,
+        number: int,
+        numbers: Sequence[int] | None,
     ) -> DissectedFrame:
+        position = number if numbers is None else numbers.index(number) + 1
         answer = session.request(
             "frame",
             self._request_seconds,
-            frame=number,
+            frame=position,
             proto=True,
             bytes=True,
         )
         try:
+            if numbers is not None:
+                restore_numbers(answer["tree"], numbers)
             return DissectedFrame(
                 number,
                 tuple(_build_node(item) for item in answer["tree"]),
                 tuple(_build_sources(answer)),
             )
-        except (KeyError, TypeError, ValueError) as err:
+        except (IndexError, KeyError, TypeError, ValueError) as err:
             raise ToolError("the answer of sharkd is not clear") from err
 
 

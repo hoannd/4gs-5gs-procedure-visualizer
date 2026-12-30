@@ -16,8 +16,8 @@ from psim_adapters.test.capture_files import (
     split_ipv4,
 )
 from psim_adapters.wireshark.pcapng_reader import read_content, read_frames
+from psim_adapters.wireshark.trace_lanes import PartSizes
 from psim_adapters.wireshark.trace_parts import (
-    PartSizes,
     TracePart,
     split_trace,
 )
