@@ -6,6 +6,8 @@ lifelines:
   mme: {label: MME, type: mme, group: epc}
   sgw: {label: S-GW, type: sgw, group: epc}
   pgw: {label: P-GW, type: pgw, group: epc}
+  hss: {label: HSS, type: hss, group: subscriber}
+  pcrf: {label: PCRF, type: pcrf, group: policy}
   gnb: {label: gNB, type: gnb, group: radio}
   amf: {label: AMF, type: amf, group: core_5g}
   smf: {label: SMF, type: smf, group: core_5g}
@@ -14,3 +16,5 @@ groups:
   radio: {label: UE và mạng vô tuyến}
   epc: {label: EPC}
   core_5g: {label: 5GC}
+  subscriber: {label: Dữ liệu thuê bao}
+  policy: {label: Chính sách}

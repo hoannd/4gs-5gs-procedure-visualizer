@@ -1,9 +1,21 @@
 # Only the cases that have a variant. Each later variant adds its own case.
 cases:
+  - no: 1
+    title: {4g: Initial Attach, 5g: Initial Registration}
+    story: >-
+      UE A được bật máy lần đầu. Mạng kiểm tra thuê bao, rồi cho UE đăng ký.
+      Khi xong, UE có địa chỉ IP và truyền được dữ liệu.
   - no: 3
     title: {4g: S1 Release, 5g: AN Release}
     story: >-
       UE A ngừng dùng dữ liệu một lúc. Trạm gốc xin mạng lõi giải phóng kết
       nối của UE. UE chuyển sang idle, nhưng vẫn giữ đăng ký và phiên dữ liệu.
+  - no: 4
+    title: {4g: Service Request, 5g: Service Request}
+    story: >-
+      UE A đang idle và có dữ liệu cần gửi. UE xin mạng nối lại. Mạng dựng lại
+      đường dữ liệu, và UE dùng tiếp địa chỉ IP cũ.
 journey:
+  - {case: 1, variants: {4g: [4g/1a]}}
   - {case: 3, variants: {4g: [4g/3a], 5g: [5g/3a]}}
+  - {case: 4, variants: {4g: [4g/4a], 5g: [5g/4a]}}

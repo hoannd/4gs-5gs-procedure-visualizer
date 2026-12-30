@@ -1,0 +1,24 @@
+# SAD-PSIM-001, tables Z3-10 and Z3-11. The timeout of Paging belongs to 4b.
+family: 5g/service-request
+failures:
+  - id: 5g/service-request/reject
+    kind: reject
+    when:
+      any:
+        - {msg_type: nas-5gs.ServiceReject}
+        - {msg_type: ngap.InitialContextSetupFailure}
+    reason: "{msg_type}:{cause}"
+  - id: 5g/service-request/cause
+    kind: cause
+    when:
+      any:
+        - {msg_type: sbi.Nsmf_PDUSession_UpdateSMContext.response, where: {cause_class: reject}}
+        - {msg_type: pfcp.SessionModificationResponse, where: {cause_class: reject}}
+    reason: "{msg_type}:{cause}"
+  - id: 5g/service-request/timeout
+    kind: timeout
+    when:
+      any:
+        - {request: pfcp.SessionModificationRequest, response: pfcp.SessionModificationResponse, timer: T1, limit: 3s, attempts: 3}
+        - {request: sbi.Nsmf_PDUSession_UpdateSMContext, response: sbi.Nsmf_PDUSession_UpdateSMContext.response, limit: 5s}
+    reason: "{request}:no-response"
