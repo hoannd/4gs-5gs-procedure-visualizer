@@ -20,6 +20,7 @@ from psim_core.model.contract import (
     Omittable,
 )
 from psim_core.model.identifiers import MessageType
+from psim_core.model.protocol_adapter import HTTPMethod, OperationName
 
 # Start of a clause number, such as 9.1.
 ClausePrefix = Annotated[str, Field(pattern=r"^[0-9A-Z]+(\.[0-9]+)*$")]
@@ -133,6 +134,53 @@ class AVPCatalog(Contract):
 
     schema_version: FirstVersion
     documents: NonEmptyTuple[AVPDocument]
+
+
+class OpenAPIService(Contract):
+    """One OpenAPI file, and the network function that has the service."""
+
+    # Files of sources.yaml: the API, and the document with the clauses.
+    file: str
+    text: Omittable[str] = None
+    producer: str
+    # Levels to open below an IE. A deeper type has only its name.
+    depth: Annotated[int, REFUSE_BOOL, Field(ge=0, le=3)] = 3
+
+
+class OpenAPINotification(Contract):
+    """A request to an address that the other side gave before.
+
+    `method` and `path` are those of the operation that gave the address.
+    `callback` is the name in the OpenAPI file.
+    """
+
+    operation: OperationName
+    method: HTTPMethod
+    path: Annotated[str, Field(pattern=r"^/")]
+    callback: str
+
+
+class OpenAPIProblem(Contract):
+    """The type that all responses with an error have."""
+
+    file: str
+    type: OperationName
+
+
+class OpenAPICatalog(Contract):
+    """The file `content/spec-catalog/generators/openapi.yaml`.
+
+    The names of the operations are in the protocol adapter (C.5.4).
+    """
+
+    schema_version: FirstVersion
+    # File name of the protocol adapter that has the table of operations.
+    adapter: str
+    services: NonEmptyTuple[OpenAPIService]
+    # Media type of a binary part, and the protocol or the message in it.
+    parts: Mapping[str, str]
+    notifications: tuple[OpenAPINotification, ...]
+    problem: OpenAPIProblem
 
 
 class DifferenceKind(StrEnum):

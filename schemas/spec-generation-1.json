@@ -207,6 +207,18 @@
       "title": "ExplainedDifferences",
       "type": "object"
     },
+    "HTTPMethod": {
+      "description": "Method of a service operation.",
+      "enum": [
+        "GET",
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE"
+      ],
+      "title": "HTTPMethod",
+      "type": "string"
+    },
     "layer3_yaml": {
       "additionalProperties": false,
       "description": "The file `content/spec-catalog/generators/layer3.yaml`.",
@@ -259,6 +271,125 @@
         "messages"
       ],
       "title": "Layer3Document",
+      "type": "object"
+    },
+    "openapi_yaml": {
+      "additionalProperties": false,
+      "description": "The file `content/spec-catalog/generators/openapi.yaml`.\n\nThe names of the operations are in the protocol adapter (C.5.4).",
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "adapter": {
+          "type": "string"
+        },
+        "services": {
+          "items": {
+            "$ref": "#/$defs/OpenAPIService"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "parts": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "notifications": {
+          "items": {
+            "$ref": "#/$defs/OpenAPINotification"
+          },
+          "type": "array"
+        },
+        "problem": {
+          "$ref": "#/$defs/OpenAPIProblem"
+        }
+      },
+      "required": [
+        "schema_version",
+        "adapter",
+        "services",
+        "parts",
+        "notifications",
+        "problem"
+      ],
+      "title": "OpenAPICatalog",
+      "type": "object"
+    },
+    "OpenAPINotification": {
+      "additionalProperties": false,
+      "description": "A request to an address that the other side gave before.\n\n`method` and `path` are those of the operation that gave the address.\n`callback` is the name in the OpenAPI file.",
+      "properties": {
+        "operation": {
+          "pattern": "^[A-Za-z0-9_]+$",
+          "type": "string"
+        },
+        "method": {
+          "$ref": "#/$defs/HTTPMethod"
+        },
+        "path": {
+          "pattern": "^/",
+          "type": "string"
+        },
+        "callback": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "operation",
+        "method",
+        "path",
+        "callback"
+      ],
+      "title": "OpenAPINotification",
+      "type": "object"
+    },
+    "OpenAPIProblem": {
+      "additionalProperties": false,
+      "description": "The type that all responses with an error have.",
+      "properties": {
+        "file": {
+          "type": "string"
+        },
+        "type": {
+          "pattern": "^[A-Za-z0-9_]+$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "file",
+        "type"
+      ],
+      "title": "OpenAPIProblem",
+      "type": "object"
+    },
+    "OpenAPIService": {
+      "additionalProperties": false,
+      "description": "One OpenAPI file, and the network function that has the service.",
+      "properties": {
+        "file": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "producer": {
+          "type": "string"
+        },
+        "depth": {
+          "default": 3,
+          "ge": 0,
+          "le": 3,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "file",
+        "producer"
+      ],
+      "title": "OpenAPIService",
       "type": "object"
     },
     "SpecDifference": {

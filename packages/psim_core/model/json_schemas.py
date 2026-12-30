@@ -52,6 +52,7 @@ from psim_core.model.spec_generation import (
     ASN1Catalog,
     AVPCatalog,
     Layer3Catalog,
+    OpenAPICatalog,
     SpecDifferences,
     TLVCatalog,
 )
@@ -95,6 +96,7 @@ _GROUPS: Final[Mapping[str, Mapping[str, type[BaseModel]]]] = {
         "avp_yaml": AVPCatalog,
         "layer3_yaml": Layer3Catalog,
         "tlv_yaml": TLVCatalog,
+        "openapi_yaml": OpenAPICatalog,
         "differences_yaml": SpecDifferences,
     },
     "content-files-1": {

@@ -32,6 +32,8 @@ _STATUS: Final[Mapping[type[PsimError], HTTPStatus]] = {
     # After NotFoundError: a hidden trace is both, and its answer is 404.
     AccessDeniedError: HTTPStatus.FORBIDDEN,
 }
+# RFC 9110 asks for it in each answer 401.
+_CHALLENGE: Final = {"WWW-Authenticate": "Bearer"}
 
 
 class FieldProblem(BaseModel):
@@ -108,7 +110,8 @@ def _handle_psim_error(request: Request, err: Exception) -> JSONResponse:
                     str(err),
                     request.url.path,
                     retryable=err.retry_limit > 0,
-                )
+                ),
+                headers=_CHALLENGE if kind is IdentityError else None,
             )
     return _handle_fault(request, err)
 

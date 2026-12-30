@@ -23,11 +23,11 @@ Tên và quy ước mã: docs/standards/, file NC-PSIM-001. Chỗ không theo qu
 - `make help` liệt kê mọi lệnh.
 - `make test-database`: migration, catalog và hàng đợi job trên PostgreSQL, cần Docker. `make schemas`: sinh lại `schemas/` từ model.
 - `make content-build`: kiểm và build `content/`. `CONTENT=test/content/example` build ví dụ của SAD. Xem thử: `uv run psim scenario preview 4g/3a`.
-- `make spec-generate`: sinh lại `content/spec-catalog/generated/` từ kho spec, khoảng 20 giây. Danh sách message ở `generators/`, lý do của chỗ lệch với pycrate ở `differences/` (ADR-PSIM-028). Không sửa tay file đã sinh.
+- `make spec-generate`: sinh lại `content/spec-catalog/generated/` từ kho spec, khoảng 30 giây. Danh sách message ở `generators/` (tên operation của SBI ở `adapters/sbi.yaml`), lý do của chỗ lệch ở `differences/` (ADR-PSIM-028). Không sửa tay file đã sinh.
 - `make test-component`: test adapter trong image worker. `make test-golden`: chạy pipeline trên trace golden và so với `expected/`; `ARGS="--update"` ghi lại `expected/`, chỉ trên nhánh `test/PSIM-<n>-update-golden-<tên>`.
 - `tools/worker/run_in_worker.sh <lệnh>`: chạy lệnh trong image có tshark, ví dụ `python3 -m psim_cli probe --help`. `psim ingest` và `psim probe` cần nó.
 - `make web-check`: kiểm, test và build `apps/web`. `make web-preview`: mở bản build với ví dụ 4g/3a ở cổng 4173. `make web-dev`: cổng 5173, tự tải lại. `make web-types`: sinh lại kiểu từ `schemas/`.
-- `make up`, `make down`: chạy PSIM bằng container ở cổng 8080, cùng image và file Compose với staging. `make e2e`: phép thử khói trên bản đang chạy. `make test-staging`: cài một gói nháp lên một máy giả lập không có Internet, nâng cấp, lùi, rồi chạy cùng phép thử; `BUNDLE=<thư mục>` thử một gói đã có.
+- `make up`, `make down`: chạy PSIM bằng container ở cổng 8080, cùng image và file Compose với staging. Mọi endpoint trừ `/ready` cần token; người dùng thử là `test-<vai>`, mật khẩu ở `.data/dev/secrets/test_password` (ADR-PSIM-027). `make e2e`: phép thử khói trên bản đang chạy. `make test-staging`: cài một gói nháp lên một máy giả lập không có Internet, nâng cấp, lùi, rồi chạy cùng phép thử; `BUNDLE=<thư mục>` thử một gói đã có.
 - Trên máy cloud, build image cần `BUILD_FLAGS="--network host" CA_BUNDLE=$HOME/.ccr/ca-bundle.crt`, và e2e cần `PSIM_E2E_BROWSER=/opt/pw-browsers/chromium`.
 - `make schemas` cũng sinh `apps/api/openapi.json`. Đổi endpoint thì chạy lại.
 - `uv run psim --help`: chín lệnh stage.

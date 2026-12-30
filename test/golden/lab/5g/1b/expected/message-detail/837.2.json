@@ -1,0 +1,794 @@
+{
+ "schema_version": 1,
+ "key": "837.2",
+ "parent": "837.1",
+ "frame": {
+  "number": 837,
+  "ts": 1798536819883487037,
+  "len": 250,
+  "cap_len": 250,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "nas-5gs",
+  "msg_type": "nas-5gs.PDUSessionEstablishmentAccept",
+  "msg_name": "PDU Session Establishment Accept",
+  "interface": "N1",
+  "src_node": "AMF",
+  "dst_node": "ue",
+  "src": "10.50.0.5:38412",
+  "dst": "10.50.0.30:48346"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 250,
+   "bytes": "grf4/Cqj+hZAQ4wcCABFAgDsGlpAAECECqwKMgAFCjIAHpYMvNqT7YiSAAAAAAMAABBTbVmeAAGgAAAAAAAAAwC850wZLwABAAQAAAA8AB0AgKcAAAQACgACAAEAVQACAAEASgCAhQBAAU9+AS8nHDADfgBoAQBALgEBwhEACQEABjExAQH/AQYCYagCYagpBQEKLgACIgEBeQAGASBBAQEJewAIgAANBAgICAglCQhpbnRlcm5ldBIBACAvAAAEAIIACgwF9eEAMAX14QAAiwAKAfAKMgAHAAAAtwCGAAEAAIgABwABAAAJHAAAbkAKDAX14QAwBfXhAA=="
+  },
+  {
+   "id": 1,
+   "name": "Unaligned OCTET STRING (1 byte)",
+   "length": 1,
+   "bytes": "AQ=="
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 120,
+  "length": 64
+ },
+ "carrier": [
+  {
+   "label": "Packet comments",
+   "field": "pkt_comment",
+   "kind": "proto",
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Frame 837: Packet, 250 bytes on wire (2000 bits), 250 bytes captured (2000 bits) on interface br-lab5g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 250,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: fa:16:40:43:8c:1c (fa:16:40:43:8c:1c), Dst: 82:b7:f8:fc:2a:a3 (82:b7:f8:fc:2a:a3)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.50.0.5, Dst: 10.50.0.30",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Stream Control Transmission Protocol, Src Port: 38412 (38412), Dst Port: 48346 (48346)",
+   "field": "sctp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 44,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "Plain NAS 5GS Message",
+   "field": null,
+   "kind": "field",
+   "source": 0,
+   "offset": 120,
+   "length": 64,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "Extended protocol discriminator: 5G session management messages (46)",
+     "field": "nas-5gs.epd",
+     "kind": "field",
+     "source": 0,
+     "offset": 120,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "PDU session identity: PDU session identity value 1 (1)",
+     "field": "nas-5gs.pdu_session_id",
+     "kind": "field",
+     "source": 0,
+     "offset": 121,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Procedure transaction identity: 1",
+     "field": "nas-5gs.proc_trans_id",
+     "kind": "field",
+     "source": 0,
+     "offset": 122,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Message type: PDU session establishment accept (0xc2)",
+     "field": "nas-5gs.sm.message_type",
+     "kind": "field",
+     "source": 0,
+     "offset": 123,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": ".001 .... = Selected SSC mode: SSC mode 1 (1)",
+     "field": "nas-5gs.sm.sel_sc_mode",
+     "kind": "field",
+     "source": 0,
+     "offset": 124,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "PDU session type - Selected PDU session type",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 124,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": ".... .001 = PDU session type: IPv4 (1)",
+       "field": "nas-5gs.sm.pdu_session_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 124,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "QoS rules - Authorized QoS rules",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 125,
+     "length": 11,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Length: 9",
+       "field": "gsm_a.len",
+       "kind": "field",
+       "source": 0,
+       "offset": 125,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "QoS rule 1",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 127,
+       "length": 9,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "QoS rule identifier: 1",
+         "field": "nas-5gs.sm.qos_rule_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 127,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Length: 6",
+         "field": "nas-5gs.sm.length",
+         "kind": "field",
+         "source": 0,
+         "offset": 128,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "001. .... = Rule operation code: Create new QoS rule (1)",
+         "field": "nas-5gs.sm.rop",
+         "kind": "field",
+         "source": 0,
+         "offset": 130,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...1 .... = DQR: The QoS rule is the default QoS rule",
+         "field": "nas-5gs.sm.dqr",
+         "kind": "field",
+         "source": 0,
+         "offset": 130,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0001 = Number of packet filters: 1",
+         "field": "nas-5gs.sm.nof_pkt_filters",
+         "kind": "field",
+         "source": 0,
+         "offset": 130,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Packet filter 1",
+         "field": null,
+         "kind": "field",
+         "source": 0,
+         "offset": 131,
+         "length": 3,
+         "quality": "ok",
+         "spec_ie": null,
+         "children": [
+          {
+           "label": "..11 .... = Packet filter direction: Bidirectional (3)",
+           "field": "nas-5gs.sm.pkt_flt_dir",
+           "kind": "field",
+           "source": 0,
+           "offset": 131,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".... 0001 = Packet filter identifier: 1",
+           "field": "nas-5gs.sm.pkt_flt_id",
+           "kind": "field",
+           "source": 0,
+           "offset": 131,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "Length: 1",
+           "field": "nas-5gs.sm.pf_len",
+           "kind": "field",
+           "source": 0,
+           "offset": 132,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "Packet filter component 1",
+           "field": null,
+           "kind": "field",
+           "source": 0,
+           "offset": 133,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null,
+           "children": [
+            {
+             "label": "Packet filter component type: Match-all type (1)",
+             "field": "nas-5gs.sm.pf_type",
+             "kind": "field",
+             "source": 0,
+             "offset": 133,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "label": "QoS rule precedence: 255",
+         "field": "nas-5gs.sm.qos_rule_precedence",
+         "kind": "field",
+         "source": 0,
+         "offset": 134,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0... .... = Spare: 0",
+         "field": "nas-5gs.spare_b7",
+         "kind": "field",
+         "source": 0,
+         "offset": 135,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".0.. .... = Spare: 0",
+         "field": "nas-5gs.spare_b6",
+         "kind": "field",
+         "source": 0,
+         "offset": 135,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..00 0001 = Qos flow identifier: 1",
+         "field": "nas-5gs.sm.qfi",
+         "kind": "field",
+         "source": 0,
+         "offset": 135,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Session-AMBR",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 136,
+     "length": 7,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Length: 6",
+       "field": "gsm_a.len",
+       "kind": "field",
+       "source": 0,
+       "offset": 136,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Unit for Session-AMBR for downlink: value is incremented in multiples of 4 Kbps (2)",
+       "field": "nas-5gs.sm.unit_for_session_ambr_dl",
+       "kind": "field",
+       "source": 0,
+       "offset": 137,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Session-AMBR for downlink: 100000 Kbps (25000)",
+       "field": "nas-5gs.sm.session_ambr_dl",
+       "kind": "field",
+       "source": 0,
+       "offset": 138,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Unit for Session-AMBR for uplink: value is incremented in multiples of 4 Kbps (2)",
+       "field": "nas-5gs.sm.unit_for_session_ambr_ul",
+       "kind": "field",
+       "source": 0,
+       "offset": 140,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Session-AMBR for uplink: 100000 Kbps (25000)",
+       "field": "nas-5gs.sm.session_ambr_ul",
+       "kind": "field",
+       "source": 0,
+       "offset": 141,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "PDU address",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 143,
+     "length": 7,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Element ID: 0x29",
+       "field": "nas-5gs.sm.elem_id",
+       "kind": "field",
+       "source": 0,
+       "offset": 143,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Length: 5",
+       "field": "gsm_a.len",
+       "kind": "field",
+       "source": 0,
+       "offset": 144,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0... = SMF's IPv6 link local address (SI6LLA): Absent",
+       "field": "nas-5gs.sm.si6lla",
+       "kind": "field",
+       "source": 0,
+       "offset": 145,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .001 = PDU session type: IPv4 (1)",
+       "field": "nas-5gs.sm.pdu_ses_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 145,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "PDU address information: 10.46.0.2",
+       "field": "nas-5gs.sm.pdu_addr_inf_ipv4",
+       "kind": "field",
+       "source": 0,
+       "offset": 146,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "S-NSSAI",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 150,
+     "length": 3,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Element ID: 0x22",
+       "field": "nas-5gs.common.elem_id",
+       "kind": "field",
+       "source": 0,
+       "offset": 150,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Length: 1",
+       "field": "gsm_a.len",
+       "kind": "field",
+       "source": 0,
+       "offset": 151,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Slice/service type (SST): eMBB (1)",
+       "field": "nas-5gs.mm.sst",
+       "kind": "field",
+       "source": 0,
+       "offset": 152,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "QoS flow descriptions - Authorized",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 153,
+     "length": 9,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Element ID: 0x79",
+       "field": "nas-5gs.sm.elem_id",
+       "kind": "field",
+       "source": 0,
+       "offset": 153,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Length: 6",
+       "field": "gsm_a.len",
+       "kind": "field",
+       "source": 0,
+       "offset": 154,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "QoS flow description 1 - 5QI",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 156,
+       "length": 6,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "..00 0001 = Qos flow identifier: 1",
+         "field": "nas-5gs.sm.qfi",
+         "kind": "field",
+         "source": 0,
+         "offset": 156,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "001. .... = Operation code: Create new QoS flow description (1)",
+         "field": "nas-5gs.sm.hf_nas_5gs_sm_qos_des_flow_opt_code",
+         "kind": "field",
+         "source": 0,
+         "offset": 157,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".1.. .... = E bit: 1",
+         "field": "nas-5gs.sm.e",
+         "kind": "field",
+         "source": 0,
+         "offset": 158,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..00 0001 = Number of parameters: 1",
+         "field": "nas-5gs.sm.nof_params",
+         "kind": "field",
+         "source": 0,
+         "offset": 158,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Parameter 1",
+         "field": null,
+         "kind": "field",
+         "source": 0,
+         "offset": 159,
+         "length": 3,
+         "quality": "ok",
+         "spec_ie": null,
+         "children": [
+          {
+           "label": "Parameter identifier: 5QI (1)",
+           "field": "nas-5gs.sm.param_id",
+           "kind": "field",
+           "source": 0,
+           "offset": 159,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "Length: 1",
+           "field": "nas-5gs.sm.param_len",
+           "kind": "field",
+           "source": 0,
+           "offset": 160,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "5QI: 9",
+           "field": "nas-5gs.sm.5qi",
+           "kind": "field",
+           "source": 0,
+           "offset": 161,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Extended protocol configuration options",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 162,
+     "length": 11,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Element ID: 0x7b",
+       "field": "nas-eps.esm.elem_id",
+       "kind": "field",
+       "source": 0,
+       "offset": 162,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Length: 8",
+       "field": "gsm_a.len",
+       "kind": "field",
+       "source": 0,
+       "offset": 163,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Link direction: Network to MS (1)",
+       "field": "gsm_a.gm.sm.link_dir",
+       "kind": "generated",
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "1... .... = Extension: True",
+       "field": "gsm_a.gm.sm.ext",
+       "kind": "field",
+       "source": 0,
+       "offset": 165,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .000 = Configuration Protocol: PPP for use with IP PDP type or IP PDN type (0)",
+       "field": "gsm_a.gm.configuration_protocol",
+       "kind": "field",
+       "source": 0,
+       "offset": 165,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Protocol or Container ID: DNS Server IPv4 Address (0x000d)",
+       "field": "gsm_a.gm.sm.pco_pid",
+       "kind": "field",
+       "source": 0,
+       "offset": 166,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Length: 0x04 (4)",
+         "field": "gsm_a.gm.sm.pco.length",
+         "kind": "field",
+         "source": 0,
+         "offset": 168,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IPv4: 8.8.8.8",
+         "field": "gsm_a.gm.sm.pco.dns.ipv4",
+         "kind": "field",
+         "source": 0,
+         "offset": 169,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "DNN",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 173,
+     "length": 11,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Element ID: 0x25",
+       "field": "nas-5gs.common.elem_id",
+       "kind": "field",
+       "source": 0,
+       "offset": 173,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Length: 9",
+       "field": "gsm_a.len",
+       "kind": "field",
+       "source": 0,
+       "offset": 174,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "DNN: internet",
+       "field": "nas-5gs.cmn.dnn",
+       "kind": "field",
+       "source": 0,
+       "offset": 175,
+       "length": 9,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

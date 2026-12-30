@@ -1,0 +1,174 @@
+{
+ "schema_version": 1,
+ "key": "995.1",
+ "parent": "995.0",
+ "frame": {
+  "number": 995,
+  "ts": 1798537645549085933,
+  "len": 122,
+  "cap_len": 122,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "nas-5gs",
+  "msg_type": "nas.ciphered",
+  "msg_name": "Ciphered NAS message",
+  "interface": "N1",
+  "src_node": "ue",
+  "dst_node": "AMF",
+  "src": "10.50.0.30:56579",
+  "dst": "10.50.0.5:38412"
+ },
+ "cipher_state": "ciphered",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 122,
+   "bytes": "ZpipB/syVv5BX5YgCABFAgBsABpAAECEJWwKMgAeCjIABd0DlgxJsVaZAAAAAAADAEnhPpDXAAMAAgAAADwALkA1AAAEAAoAAgADAFUAAgADACYACwp+AmZy+ooFfgBDAHlAE1AA8RAAAAABAADxEAAAAe7eAC0AAAA="
+  },
+  {
+   "id": 1,
+   "name": "Bitstring tvb (5 bytes)",
+   "length": 5,
+   "bytes": "AAAAAQA="
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 86,
+  "length": 10
+ },
+ "carrier": [
+  {
+   "label": "Frame 995: Packet, 122 bytes on wire (976 bits), 122 bytes captured (976 bits) on interface br-lab5g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 122,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: 56:fe:41:5f:96:20 (56:fe:41:5f:96:20), Dst: 66:98:a9:07:fb:32 (66:98:a9:07:fb:32)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.50.0.30, Dst: 10.50.0.5",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Stream Control Transmission Protocol, Src Port: 56579 (56579), Dst Port: 38412 (38412)",
+   "field": "sctp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 28,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "Non-Access-Stratum 5GS (NAS)PDU",
+   "field": "nas-5gs",
+   "kind": "proto",
+   "source": 0,
+   "offset": 86,
+   "length": 10,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "Security protected NAS 5GS message",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 86,
+     "length": 7,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Extended protocol discriminator: 5G mobility management messages (126)",
+       "field": "nas-5gs.epd",
+       "kind": "field",
+       "source": 0,
+       "offset": 86,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0000 .... = Spare Half Octet: 0",
+       "field": "nas-5gs.spare_half_octet",
+       "kind": "field",
+       "source": 0,
+       "offset": 87,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0010 = Security header type: Integrity protected and ciphered (2)",
+       "field": "nas-5gs.security_header_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 87,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Message authentication code: 0x6672fa8a",
+       "field": "nas-5gs.msg_auth_code",
+       "kind": "field",
+       "source": 0,
+       "offset": 88,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Sequence number: 5",
+       "field": "nas-5gs.seq_no",
+       "kind": "field",
+       "source": 0,
+       "offset": 92,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "Ciphered message",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 93,
+     "length": 3,
+     "quality": "ciphered",
+     "spec_ie": null
+    }
+   ]
+  }
+ ]
+}

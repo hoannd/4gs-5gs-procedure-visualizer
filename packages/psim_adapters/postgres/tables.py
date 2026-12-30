@@ -39,6 +39,7 @@ from psim_core.model.vocabulary import (
     PackStatus,
     PrivacyProfile,
     ReviewStatus,
+    Role,
     TraceClass,
     TraceStatus,
 )
@@ -338,6 +339,19 @@ evidence_pack: Final = Table(
 # Table G1-6, `event_id` is its `seq`. An event has identifiers only. No
 # foreign key: the log stays when a trace is deleted. Migration 0005 adds the
 # trigger that refuses every change of a row.
+# The lists of people behind each trace (SAD G.1.2). The IdP owns the accounts,
+# so there is no table of users.
+trace_person: Final = Table(
+    "trace_person",
+    metadata,
+    _text("trace_id", ForeignKey("trace.trace_id"), primary_key=True),
+    _text("subject", primary_key=True),
+    _text("role", primary_key=True),
+    _text("name", nullable=True),
+    _time("since"),
+    _one_of("role", (Role.TRACE_CUSTODIAN, Role.REVIEWER)),
+)
+
 audit_event: Final = Table(
     "audit_event",
     metadata,

@@ -1,0 +1,81 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: sbi.Nudm_UECM_Update
+protocol: sbi
+name: Nudm_UECM_Update Request
+release: Rel-19
+direction: NF Service Consumer to UDM
+source: {doc: TS 29.503, version: 19.7.0, clause: null, kind: openapi, file: openapi/TS29503_Nudm_UECM.yaml}
+ies:
+  - {id: ueId, name: ueId, presence: M, type: Supi, attrs: {json_type: string, in: path}}
+  - {id: supported-features, name: supported-features, presence: O, type: SupportedFeatures, attrs: {json_type: string, in: query}}
+  - id: guami
+    name: guami
+    presence: M
+    type: Guami
+    attrs: {json_type: object}
+    children:
+      - id: plmnId
+        name: plmnId
+        presence: M
+        type: PlmnIdNid
+        attrs: {json_type: object}
+        children:
+          - {id: mcc, name: mcc, presence: M, type: Mcc, attrs: {json_type: string}}
+          - {id: mnc, name: mnc, presence: M, type: Mnc, attrs: {json_type: string}}
+          - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+      - {id: amfId, name: amfId, presence: M, type: AmfId, attrs: {json_type: string}}
+  - {id: purgeFlag, name: purgeFlag, presence: O, type: PurgeFlag, attrs: {json_type: boolean}}
+  - {id: pei, name: pei, presence: O, type: Pei, attrs: {json_type: string}}
+  - {id: imsVoPs, name: imsVoPs, presence: O, type: ImsVoPs, attrs: {json_type: string}}
+  - id: backupAmfInfo
+    name: backupAmfInfo
+    presence: O
+    type: array(BackupAmfInfo)
+    attrs: {json_type: array}
+    children:
+      - {id: backupAmf, name: backupAmf, presence: M, type: AmfName, attrs: {json_type: string}}
+      - id: guamiList
+        name: guamiList
+        presence: O
+        type: array(Guami)
+        attrs: {json_type: array}
+        children:
+          - id: plmnId
+            name: plmnId
+            presence: M
+            type: PlmnIdNid
+            attrs: {json_type: object}
+            children:
+              - {id: mcc, name: mcc, presence: M, type: Mcc, attrs: {json_type: string}}
+              - {id: mnc, name: mnc, presence: M, type: Mnc, attrs: {json_type: string}}
+              - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+          - {id: amfId, name: amfId, presence: M, type: AmfId, attrs: {json_type: string}}
+  - id: epsInterworkingInfo
+    name: epsInterworkingInfo
+    presence: O
+    type: EpsInterworkingInfo
+    attrs: {json_type: object}
+    children:
+      - id: epsIwkPgws
+        name: epsIwkPgws
+        presence: O
+        type: map(EpsIwkPgw)
+        attrs: {json_type: object}
+        children:
+          - {id: pgwFqdn, name: pgwFqdn, presence: M, type: Fqdn, attrs: {json_type: string}}
+          - {id: smfInstanceId, name: smfInstanceId, presence: M, type: NfInstanceId, attrs: {json_type: string}}
+          - id: plmnId
+            name: plmnId
+            presence: O
+            type: PlmnId
+            attrs: {json_type: object}
+            children:
+              - {id: mcc, name: mcc, presence: M, type: Mcc, attrs: {json_type: string}}
+              - {id: mnc, name: mnc, presence: M, type: Mnc, attrs: {json_type: string}}
+      - {id: registrationTime, name: registrationTime, presence: O, type: DateTime, attrs: {json_type: string}}
+  - {id: ueSrvccCapability, name: ueSrvccCapability, presence: O, type: boolean, attrs: {json_type: boolean}}
+  - {id: ueMINTCapability, name: ueMINTCapability, presence: O, type: boolean, attrs: {json_type: boolean}}
+  - {id: ueMintEpsCapability, name: ueMintEpsCapability, presence: O, type: boolean, attrs: {json_type: boolean}}
+generated: {tool_rev: openapi-1, at: '2026-12-29T00:00:00Z', reviewed: false}

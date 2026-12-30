@@ -1,0 +1,19 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: sbi.Nudm_UECM_Update.response
+protocol: sbi
+name: Nudm_UECM_Update Response
+release: Rel-19
+direction: UDM to NF Service Consumer
+source: {doc: TS 29.503, version: 19.7.0, clause: null, kind: openapi, file: openapi/TS29503_Nudm_UECM.yaml}
+ies:
+  - id: report
+    name: report
+    presence: M
+    type: array(ReportItem)
+    attrs: {json_type: array}
+    children:
+      - {id: path, name: path, presence: M, type: string, attrs: {json_type: string}}
+      - {id: reason, name: reason, presence: O, type: string, attrs: {json_type: string}}
+generated: {tool_rev: openapi-1, at: '2026-12-29T00:00:00Z', reviewed: false}

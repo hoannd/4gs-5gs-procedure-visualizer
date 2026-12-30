@@ -6,6 +6,14 @@ services:
       PSIM_IDENTITY: keycloak
       PSIM_ADMIN_NETWORK: ${PSIM_ADMIN_NETWORK:-127.0.0.1/32}
 
+  api:
+    environment:
+      PSIM_OIDC_ISSUER: ${PSIM_PUBLIC_URL}/auth/realms/psim
+      PSIM_OIDC_AUDIENCE: psim-api
+      # The API has no way out of the server, so it asks Keycloak directly.
+      PSIM_OIDC_JWKS_URL: http://keycloak:8080/auth/realms/psim/protocol/openid-connect/certs
+      PSIM_OIDC_ROLES_CLAIM: psim_roles
+
   # It runs once at each start. An installation can get Keycloak later, when
   # the database server has data already.
   keycloak-database:
@@ -58,6 +66,8 @@ services:
     environment:
       KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
       KC_DB_USERNAME: keycloak
+      # The realm file takes the address of the web application from here.
+      PSIM_PUBLIC_URL: ${PSIM_PUBLIC_URL}
       KC_HOSTNAME: ${PSIM_PUBLIC_URL:?set PSIM_PUBLIC_URL}/auth
       # The proxy ends TLS, and only the proxy reaches this port.
       KC_HTTP_ENABLED: "true"
