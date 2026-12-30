@@ -1,16 +1,22 @@
 """Find the PDUs of a frame from its list of fields (SAD C.4.5).
 
 A frame with one PDU in each layer needs only the values that `tshark -T
-fields` writes. Any other frame needs its tree, which costs much more to read.
+fields` writes. The module `listed_frames` divides the values of some other
+frames. The rest needs the tree, which costs much more to read.
 """
 
 from typing import Final
 
+from psim_adapters.wireshark.listed_frames import (
+    NUMBER_FIELD,
+    list_helper_fields,
+    read_listed_frame,
+)
 from psim_core.decoding.raw_pdu import FieldRequest, FieldValues, RawPDU
 from psim_core.model.dissection_rules import DissectionRules, PDUProtocol
+from psim_core.model.frame_lists import FrameLists
 from psim_core.model.vocabulary import DecodeQuality
 
-NUMBER_FIELD: Final = "frame.number"
 MALFORMED_FIELD: Final = "_ws.malformed"
 EXPERT_FIELD: Final = "_ws.expert"
 SEVERITY_FIELD: Final = "_ws.expert.severity"
@@ -27,7 +33,7 @@ _SIMPLE_PDU_LIMIT: Final = 2
 
 
 def list_fields(
-    rules: DissectionRules, request: FieldRequest
+    rules: DissectionRules, request: FieldRequest, frame_lists: FrameLists
 ) -> tuple[str, ...]:
     """Return all fields to read, with those that the rules need."""
     names = [NUMBER_FIELD, _LAYERS_FIELD, MALFORMED_FIELD]
@@ -35,11 +41,15 @@ def list_fields(
     for protocol in rules.protocols:
         names += protocol.list_fields()
         names += request.by_protocol.get(protocol.name, ())
+    names += list_helper_fields(rules, frame_lists)
     return tuple(dict.fromkeys(names))
 
 
 def read_simple_frame(
-    row: FieldValues, rules: DissectionRules, request: FieldRequest
+    row: FieldValues,
+    rules: DissectionRules,
+    request: FieldRequest,
+    frame_lists: FrameLists,
 ) -> tuple[RawPDU, ...] | None:
     """Return the PDUs of a frame, or None when they need its tree.
 
@@ -47,8 +57,9 @@ def read_simple_frame(
         row: The values of all fields of `list_fields`.
         rules: The protocols that have PDUs.
         request: The fields that the caller wants.
+        frame_lists: The rules to divide the values of a frame.
     """
-    layers = row.get(_LAYERS_FIELD, ("",))[0].split(_LAYER_SEPARATOR)
+    layers = _list_layers(row)
     protocols = [
         protocol
         for name in dict.fromkeys(layers)
@@ -61,13 +72,27 @@ def read_simple_frame(
         MALFORMED_FIELD in row
         # The remark can belong to any layer. Only the tree shows which one.
         or ERROR_SEVERITY in row.get(SEVERITY_FIELD, ())
-        or UNDECODED_GROUP in row.get(GROUP_FIELD, ())
-        or _has_unclear_order(protocols)
         or _repeats_carrier(layers, protocols[0].name)
+    ):
+        return None
+    undecoded_count = row.get(GROUP_FIELD, ()).count(UNDECODED_GROUP)
+    if (
+        undecoded_count
+        or _has_unclear_order(protocols)
         or any(_can_repeat(row, layers, protocol) for protocol in protocols)
         or _shares_fields(row, protocols, request)
     ):
-        return None
+        lists = frame_lists.find_protocol(protocols[0].name)
+        if lists is None:
+            return None
+        return read_listed_frame(
+            row,
+            layers,
+            protocols,
+            request,
+            lists,
+            undecoded_count=undecoded_count,
+        )
     number = int(row[NUMBER_FIELD][0])
     return tuple(
         RawPDU(
@@ -79,10 +104,19 @@ def read_simple_frame(
             is_malformed=False,
             decode_quality=DecodeQuality.FULL,
             carrier=_select(row, request.carrier),
-            fields=_select(row, request.by_protocol.get(protocol.name, ())),
+            fields=_select_fields(row, protocol, request),
         )
         for sub, protocol in enumerate(protocols)
     )
+
+
+def has_layer(row: FieldValues, name: str) -> bool:
+    """Tell whether a frame has a layer of the protocol."""
+    return name in _list_layers(row)
+
+
+def _list_layers(row: FieldValues) -> list[str]:
+    return row.get(_LAYERS_FIELD, ("",))[0].split(_LAYER_SEPARATOR)
 
 
 def _has_unclear_order(protocols: list[PDUProtocol]) -> bool:
@@ -101,6 +135,11 @@ def _can_repeat(
     row: FieldValues, layers: list[str], protocol: PDUProtocol
 ) -> bool:
     """Tell whether the frame can have two PDUs of the protocol."""
+    layer_count = layers.count(protocol.name)
+    if _drops_content(row, protocol):
+        # What follows the first header is a guess, and it is dropped. So one
+        # layer is one PDU, with any number of messages in the guess.
+        return layer_count > 1
     messages = sum(len(row.get(name, ())) for name in protocol.message_fields)
     if messages > 1:
         return True
@@ -111,7 +150,6 @@ def _can_repeat(
         and set(row.get(ciphered.header_field, ())) & set(ciphered.values)
     ):
         return True
-    layer_count = layers.count(protocol.name)
     if protocol.repeats_layer and messages == 1:
         # One PDU gives the name once or twice.
         return layer_count > 2  # noqa: PLR2004 - as the comment says
@@ -134,6 +172,24 @@ def _has_ciphered_header(row: FieldValues, protocol: PDUProtocol) -> bool:
         return False
     headers = row.get(protocol.ciphered.header_field, ())
     return bool(headers) and headers[0] in protocol.ciphered.values
+
+
+def _drops_content(row: FieldValues, protocol: PDUProtocol) -> bool:
+    return (
+        protocol.ciphered is not None
+        and protocol.ciphered.drop_content
+        and _has_ciphered_header(row, protocol)
+    )
+
+
+def _select_fields(
+    row: FieldValues, protocol: PDUProtocol, request: FieldRequest
+) -> FieldValues:
+    if protocol.ciphered is not None and _drops_content(row, protocol):
+        # The first header is the only value that is not a guess.
+        header = protocol.ciphered.header_field
+        row = {header: row[header][:1]}
+    return _select(row, request.by_protocol.get(protocol.name, ()))
 
 
 def _select(row: FieldValues, names: tuple[str, ...]) -> FieldValues:

@@ -90,13 +90,31 @@ class NASRules(Contract):
         return None
 
 
+class TLSVersionRule(Contract):
+    """One version of TLS, and the secrets that open it (table C3-8)."""
+
+    value: str
+    name: NonEmptyText
+    secrets: NonEmptyTuple[NonEmptyText]
+
+
 class TLSRules(Contract):
     """How to find the TLS connections (table C3-9)."""
 
     record_field: FieldName
+    # A ciphered record of TLS 1.3 has this field. It has the first field too
+    # when the decoder opened it.
+    protected_field: FieldName
+    # Value of a record with data.
+    data_record: str
     handshake_field: FieldName
     client_hello: str
+    server_hello: str
+    random_field: FieldName
     server_name_field: FieldName
+    # The first field with a value in a Server Hello has the version.
+    version_fields: NonEmptyTuple[FieldName]
+    versions: NonEmptyTuple[TLSVersionRule]
 
 
 class ProbeRules(Contract):
@@ -146,5 +164,8 @@ class ProbeRules(Contract):
             yield nas.integrity_field
             yield from nas.pdu_fields
         yield self.tls.record_field
+        yield self.tls.protected_field
         yield self.tls.handshake_field
+        yield self.tls.random_field
         yield self.tls.server_name_field
+        yield from self.tls.version_fields

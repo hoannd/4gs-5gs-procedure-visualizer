@@ -8,12 +8,16 @@ import pytest
 from psim_adapters.filesystem.filesystem_artifacts_adapter import (
     FilesystemArtifactsAdapter,
 )
+from psim_adapters.filesystem.filesystem_keys_adapter import (
+    FilesystemKeysAdapter,
+)
 from psim_adapters.filesystem.filesystem_traces_adapter import (
     FilesystemTracesAdapter,
 )
 from psim_adapters.system_time_adapter import SystemTimeAdapter
 from psim_core.model.artifact_paths import get_correlation_directory
 from psim_core.model.errors import (
+    ConflictError,
     InputDataError,
     NotFoundError,
     TemporaryError,
@@ -215,3 +219,25 @@ def test_given_clock_when_read_then_time_is_utc() -> None:
     now = SystemTimeAdapter().read()
 
     assert now.tzname() == "UTC"
+
+
+def test_given_key_when_stored_then_only_the_user_can_read_it(
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "data" / "keys"
+    keys = FilesystemKeysAdapter(root)
+
+    keys.store("k-1", b"secret")
+    keys.store("k-1", b"secret")
+
+    assert keys.retrieve("k-1") == b"secret"
+    assert root.stat().st_mode & 0o777 == 0o700
+    assert (root / "k-1.key").stat().st_mode & 0o777 == 0o600
+    with pytest.raises(ConflictError) as caught:
+        keys.store("k-1", b"other")
+    assert "secret" not in str(caught.value)
+    keys.remove("k-1")
+    keys.remove("k-1")
+    assert not keys.exists("k-1")
+    with pytest.raises(NotFoundError):
+        keys.retrieve("k-1")

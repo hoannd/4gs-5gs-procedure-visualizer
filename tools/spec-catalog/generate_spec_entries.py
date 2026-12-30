@@ -14,8 +14,10 @@ from pathlib import Path, PurePosixPath
 from typing import Final
 
 import asn1_entries
+import avp_entries
 import nas_entries
 import openapi_entries
+import tlv_entries
 from entry_file import format_entry
 from generation import Generation
 from psim_adapters.filesystem.filesystem_content_sources_adapter import (
@@ -27,10 +29,12 @@ from psim_core.model.errors import ConflictError, InputDataError, PsimError
 from psim_core.model.protocol_adapter import ProtocolAdapter
 from psim_core.model.spec_generation import (
     ASN1Catalog,
+    AVPCatalog,
     Layer3Catalog,
     OpenAPICatalog,
     SpecDifference,
     SpecDifferences,
+    TLVCatalog,
 )
 from psim_core.model.spec_sources import SpecSources
 from spec_store import SpecStore
@@ -74,6 +78,8 @@ def _generate_openapi(
 GENERATORS: Final[Mapping[str, _Generate]] = {
     "asn1": _bind("asn1", ASN1Catalog, asn1_entries.generate),
     "layer3": _bind("layer3", Layer3Catalog, nas_entries.generate),
+    "tlv": _bind("tlv", TLVCatalog, tlv_entries.generate),
+    "avp": _bind("avp", AVPCatalog, avp_entries.generate),
     "openapi": _generate_openapi,
 }
 

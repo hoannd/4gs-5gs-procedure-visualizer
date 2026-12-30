@@ -1,0 +1,175 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: pfcp.SessionEstablishmentResponse
+protocol: pfcp
+name: PFCP Session Establishment Response
+release: Rel-19
+direction:
+source: {doc: TS 29.244, version: 19.6.0, clause: 7.5.3, kind: ie_table, file: docs/29244-j60.docx}
+ies:
+  - {id: Node-ID, name: Node ID, presence: M, type: Node ID, ref: 8.2.38, attrs: {ie_type: 60}}
+  - {id: Cause, name: Cause, presence: M, type: Cause, ref: 8.2.1, attrs: {ie_type: 19}}
+  - {id: Offending-IE, name: Offending IE, presence: C, type: Offending IE, ref: 8.2.22, condition: Table 7.5.3.1-1, attrs: {ie_type: 40}}
+  - {id: UP-F-SEID, name: UP F-SEID, presence: C, type: F-SEID, condition: Table 7.5.3.1-1, attrs: {ie_type: 57}}
+  - id: Created-PDR
+    name: Created PDR
+    presence: C
+    type: Created PDR
+    ref: 7.5.3.2
+    condition: Table 7.5.3.1-1
+    attrs: {ie_type: 8}
+    children:
+      - {id: PDR-ID, name: PDR ID, presence: M, type: PDR ID, attrs: {ie_type: 56}}
+      - {id: Local-F-TEID, name: Local F-TEID, presence: C, type: F-TEID, ref: 8.2.3, condition: Table 7.5.3.2-1, attrs: {ie_type: 21}}
+      - {id: Local-F-TEID-for-Redundant-Transmission, name: Local F-TEID for Redundant Transmission, presence: C, type: F-TEID, ref: 8.2.3, condition: Table 7.5.3.2-1, attrs: {ie_type: 21}}
+      - {id: UE-IP-Address, name: UE IP Address, presence: C, type: UE IP Address, ref: 8.2.62, condition: Table 7.5.3.2-1, attrs: {ie_type: 93}}
+      - {id: Mapped-N6-IP-Address, name: Mapped N6 IP Address, presence: C, type: Mapped N6 IP Address, ref: 8.2.242, condition: Table 7.5.3.2-1, attrs: {ie_type: 350}}
+      - {id: Local-Ingress-Tunnel, name: Local Ingress Tunnel, presence: C, type: Local Ingress Tunnel, ref: 8.2.209, condition: Table 7.5.3.2-1, attrs: {ie_type: 308}}
+  - id: Load-Control-Information
+    name: Load Control Information
+    presence: O
+    type: Load Control Information
+    ref: 7.5.3.3
+    attrs: {ie_type: 51}
+    children:
+      - {id: Load-Control-Sequence-Number, name: Load Control Sequence Number, presence: M, type: Sequence Number, ref: 8.2.33, attrs: {ie_type: 52}}
+      - {id: Load-Metric, name: Load Metric, presence: M, type: Metric, ref: 8.2.34, attrs: {ie_type: 53}}
+  - id: Overload-Control-Information
+    name: Overload Control Information
+    presence: O
+    type: Overload Control Information
+    ref: 7.5.3.4
+    attrs: {ie_type: 54}
+    children:
+      - {id: Overload-Control-Sequence-Number, name: Overload Control Sequence Number, presence: M, type: Sequence Number, ref: 8.2.33, attrs: {ie_type: 52}}
+      - {id: Overload-Reduction-Metric, name: Overload Reduction Metric, presence: M, type: Metric, ref: 8.2.34, attrs: {ie_type: 53}}
+      - {id: Period-of-Validity, name: Period of Validity, presence: M, type: Timer, attrs: {ie_type: 55}}
+      - {id: Overload-Control-Information-Flags, name: Overload Control Information Flags, presence: C, type: OCI Flags, ref: 8.2.76, condition: Table 7.5.3.4-1, attrs: {ie_type: 110}}
+  - {id: PGW-U-SGW-U-UPF-FQ-CSID, name: PGW-U/SGW-U /UPF FQ-CSID, presence: C, type: FQ-CSID, ref: 8.2.43, condition: Table 7.5.3.1-1, attrs: {ie_type: 65}}
+  - {id: Failed-Rule-ID, name: Failed Rule ID, presence: C, type: Failed Rule ID, ref: 8.2.80, condition: Table 7.5.3.1-1, attrs: {ie_type: 114}}
+  - id: Created-Traffic-Endpoint
+    name: Created Traffic Endpoint
+    presence: C
+    type: Created Traffic Endpoint
+    ref: 7.5.3.5
+    condition: Table 7.5.3.1-1
+    attrs: {ie_type: 128}
+    children:
+      - {id: Traffic-Endpoint-ID, name: Traffic Endpoint ID, presence: M, type: Traffic Endpoint ID, ref: 8.2.92, attrs: {ie_type: 131}}
+      - {id: Local-F-TEID, name: Local F-TEID, presence: C, type: F-TEID, ref: 8.2.3, condition: Table 7.5.3.5-1, attrs: {ie_type: 21}}
+      - {id: Local-F-TEID-for-Redundant-Transmission, name: Local F-TEID for Redundant Transmission, presence: C, type: F-TEID, ref: 8.2.3, condition: Table 7.5.3.5-1, attrs: {ie_type: 21}}
+      - {id: UE-IP-Address, name: UE IP Address, presence: C, type: UE IP Address, ref: 8.2.62, condition: Table 7.5.3.5-1, attrs: {ie_type: 93}}
+      - {id: Mapped-N6-IP-Address, name: Mapped N6 IP Address, presence: C, type: Mapped N6 IP Address, ref: 8.2.242, condition: Table 7.5.3.5-1, attrs: {ie_type: 350}}
+      - {id: Local-Ingress-Tunnel, name: Local Ingress Tunnel, presence: C, type: Local Ingress Tunnel, ref: 8.2.209, condition: Table 7.5.3.5-1, attrs: {ie_type: 308}}
+  - id: Created-Bridge-Router-Info
+    name: Created Bridge/Router Info
+    presence: C
+    type: Created Bridge/Router Info
+    ref: 7.5.3.6
+    condition: Table 7.5.3.1-1
+    attrs: {ie_type: 195}
+    children:
+      - {id: Port-Number, name: Port Number, presence: C, type: Port Number, ref: 8.2.141, condition: Table 7.5.3.6-1, attrs: {ie_type: 196}}
+      - {id: 5GS-User-Plane-Node-ID, name: 5GS User Plane Node ID, presence: C, type: 5GS User Plane Node ID, ref: 8.2.143, condition: Table 7.5.3.6-1, attrs: {ie_type: 198}}
+  - id: ATSSS-Control-Parameters
+    name: ATSSS Control Parameters
+    presence: C
+    type: ATSSS Control Parameters
+    ref: 7.5.3.7
+    condition: Table 7.5.3.1-1
+    attrs: {ie_type: 221}
+    children:
+      - id: MPTCP-Parameters
+        name: MPTCP Parameters
+        presence: C
+        type: MPTCP Parameters
+        ref: 7.5.3.7
+        condition: Table 7.5.3.7-1
+        attrs: {ie_type: 225}
+        children:
+          - {id: MPTCP-Address-Information, name: MPTCP Address Information, presence: M, type: MPTCP Address Information, ref: 8.2.157, attrs: {ie_type: 228}}
+          - {id: MPTCP-Link-Specific-IP-Address, name: MPTCP Link-Specific IP Address, presence: M, type: Link-Specific Multipath IP Address, ref: 8.2.158, attrs: {ie_type: 229}}
+      - id: ATSSS-LL-Parameters
+        name: ATSSS-LL Parameters
+        presence: C
+        type: ATSSS-LL Parameters
+        ref: 7.5.3.7
+        condition: Table 7.5.3.7-1
+        attrs: {ie_type: 226}
+        children:
+          - {id: ATSSS-LL-Information, name: ATSSS-LL Information, presence: M, type: ATSSS-LL Information, ref: 8.2.160, attrs: {ie_type: 231}}
+      - id: PMF-Parameters
+        name: PMF Parameters
+        presence: C
+        type: PMF Parameters
+        ref: 7.5.3.7
+        condition: Table 7.5.3.7-1
+        attrs: {ie_type: 227}
+        children:
+          - {id: PMF-Address-Information, name: PMF Address Information, presence: M, type: PMF Address Information, ref: 8.2.159, attrs: {ie_type: 230}}
+          - {id: QoS-flow-identifier, name: QoS flow identifier, presence: O, type: QFI, ref: 8.2.89, attrs: {ie_type: 124}}
+      - id: MPQUIC-Parameters
+        name: MPQUIC Parameters
+        presence: C
+        type: MPQUIC Parameters
+        ref: 7.5.3.7
+        condition: Table 7.5.3.7-1
+        attrs: {ie_type: 331}
+        children:
+          - {id: MPQUIC-Address-Information, name: MPQUIC Address Information, presence: M, type: MPQUIC Address Information, ref: 8.2.226, attrs: {ie_type: 332}}
+          - {id: MPQUIC-Link-Specific-IP-Address, name: MPQUIC Link-Specific IP Address, presence: M, type: Link-Specific Multipath IP Address, ref: 8.2.158, attrs: {ie_type: 229}}
+  - {id: RDS-configuration-information, name: RDS configuration information, presence: O, type: RDS configuration information, ref: 8.2.180, attrs: {ie_type: 262}}
+  - id: Partial-Failure-Information
+    name: Partial Failure Information
+    presence: C
+    type: Partial Failure Information
+    ref: 7.5.3.1
+    condition: Table 7.5.3.1-1
+    attrs: {ie_type: 272}
+    children:
+      - {id: Failed-Rule-ID, name: Failed Rule ID, presence: M, type: Failed Rule ID, ref: 8.2.80, attrs: {ie_type: 114}}
+      - {id: Failure-Cause, name: Failure Cause, presence: M, type: Cause, ref: 8.2.1, attrs: {ie_type: 19}}
+      - {id: Offending-IE-Information, name: Offending IE Information, presence: M, type: Offending IE Information, ref: 8.2.185, attrs: {ie_type: 274}}
+  - id: Created-L2TP-Session
+    name: Created L2TP Session
+    presence: O
+    type: Created L2TP Session
+    ref: 7.5.3.1
+    attrs: {ie_type: 279}
+    children:
+      - {id: DNS-Server-Address, name: DNS Server Address, presence: O, type: DNS Server Address, ref: 8.2.193, attrs: {ie_type: 285}}
+      - {id: NBNS-Server-Address, name: NBNS Server Address, presence: O, type: NBNS Server Address, ref: 8.2.194, attrs: {ie_type: 286}}
+      - {id: LNS-Address, name: LNS Address, presence: O, type: LNS Address, ref: 8.2.188, attrs: {ie_type: 280}}
+  - id: MBS-Session-N4mb-Information
+    name: MBS Session N4mb Information
+    presence: C
+    type: MBS Session N4mb Information
+    ref: 7.5.3.1
+    condition: Table 7.5.3.1-1
+    attrs: {ie_type: 303}
+    children:
+      - {id: Multicast-Transport-Information, name: Multicast Transport Information, presence: C, type: Multicast Transport Information, ref: 8.2.207, condition: Table 7.5.3.1-4, attrs: {ie_type: 306}}
+  - id: MBS-Session-N4-Information
+    name: MBS Session N4 Information
+    presence: C
+    type: MBS Session N4 Information
+    ref: 7.5.3.1
+    condition: Table 7.5.3.1-1
+    attrs: {ie_type: 311}
+    children:
+      - {id: MBS-Session-Identifier, name: MBS Session Identifier, presence: M, type: MBS Session Identifier, ref: 8.2.206, attrs: {ie_type: 305}}
+      - {id: Area-Session-ID, name: Area Session ID, presence: C, type: Area Session ID, ref: 8.2.213, condition: Table 7.5.3.1-5, attrs: {ie_type: 314}}
+      - {id: N19mb-DL-Tunnel-ID, name: N19mb DL Tunnel ID, presence: C, type: F-TEID, ref: 8.2.3, condition: Table 7.5.3.1-5, attrs: {ie_type: 21}}
+      - {id: MBSN4Resp-Flags, name: MBSN4Resp-Flags, presence: C, type: MBSN4Resp-Flags, ref: 8.2.211, condition: Table 7.5.3.1-5, attrs: {ie_type: 312}}
+  - {id: TL-Container, name: TL-Container, presence: C, type: TL-Container, ref: 8.2.230, condition: Table 7.5.3.1-1, attrs: {ie_type: 336}}
+  - id: MoQ-Information
+    name: MoQ Information
+    presence: C
+    type: MoQ Information
+    ref: 7.5.3.1
+    condition: Table 7.5.3.1-1
+    attrs: {ie_type: 386}
+    children:
+      - {id: MoQ-Relay-Address, name: MoQ Relay Address, presence: C, type: MoQ Relay IP Address, ref: 8.2.270, condition: Table 7.5.3.1-6, attrs: {ie_type: 387}}
+generated: {tool_rev: tlv-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

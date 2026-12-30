@@ -33,6 +33,9 @@ services:
     environment:
       XDG_DATA_HOME: /tmp/data
       XDG_CONFIG_HOME: /tmp/config
+      PSIM_VIEWER_LOGIN: ${PSIM_VIEWER_LOGIN:-required}
+      PSIM_OIDC_ISSUER: ${PSIM_OIDC_ISSUER:-}
+      PSIM_OIDC_CLIENT_ID: ${PSIM_OIDC_CLIENT_ID:-psim-web}
     volumes:
       - ${PSIM_INSTALL_DIR:?set PSIM_INSTALL_DIR}/data/publish:/data/publish:ro
     secrets: [tls_certificate, tls_key]

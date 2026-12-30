@@ -1,11 +1,13 @@
 import { lazy, Suspense } from "react";
 import { Navigate, Outlet, type RouteObject, useParams } from "react-router";
 
+import { CALLBACK_PATH } from "../data/login-flow";
 import { useTranslation } from "../ui/messages";
 import { type Generation, usePreferences } from "../ui/preferences";
 import { App } from "./App";
 import { RouteError } from "./ErrorMessage";
 import { NotFoundPage } from "./NotFoundPage";
+import { useLogin } from "./use-login";
 
 const HomePage = lazy(async () => ({
   default: (await import("../home/HomePage")).HomePage,
@@ -21,6 +23,12 @@ function isGeneration(value: string | undefined): value is Generation {
 function LastHome() {
   const generation = usePreferences((state) => state.generation);
   return <Navigate to={`/h/${generation}`} replace />;
+}
+
+/** Go back to the page that was open before the login. */
+function LoginReturn() {
+  const { data: login } = useLogin();
+  return <Navigate to={login?.returnTo ?? "/"} replace />;
 }
 
 function HomeRoute() {
@@ -69,6 +77,7 @@ export const ROUTES: RouteObject[] = [
         errorElement: <RouteError />,
         children: [
           { path: "/", element: <LastHome /> },
+          { path: `/${CALLBACK_PATH}`, element: <LoginReturn /> },
           { path: "/h/:generation", element: <HomeRoute /> },
           {
             path: "/s/:generation/:variantId/:screenKey",

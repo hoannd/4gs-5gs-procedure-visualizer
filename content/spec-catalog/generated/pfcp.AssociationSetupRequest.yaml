@@ -1,0 +1,102 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: pfcp.AssociationSetupRequest
+protocol: pfcp
+name: PFCP Association Setup Request
+release: Rel-19
+direction:
+source: {doc: TS 29.244, version: 19.6.0, clause: 7.4.4.1, kind: ie_table, file: docs/29244-j60.docx}
+ies:
+  - {id: Node-ID, name: Node ID, presence: M, type: Node ID, ref: 8.2.38, attrs: {ie_type: 60}}
+  - {id: Recovery-Time-Stamp, name: Recovery Time Stamp, presence: M, type: Recovery Time Stamp, ref: 8.2.65, attrs: {ie_type: 96}}
+  - {id: UP-Function-Features, name: UP Function Features, presence: C, type: UP Function Features, ref: 8.2.25, condition: Table 7.4.4.1-1, attrs: {ie_type: 43}}
+  - {id: CP-Function-Features, name: CP Function Features, presence: C, type: CP Function Features, ref: 8.2.58, condition: Table 7.4.4.1-1, attrs: {ie_type: 89}}
+  - {id: Alternative-SMF-IP-Address, name: Alternative SMF IP Address, presence: O, type: Alternative SMF IP Address, ref: 8.2.129, attrs: {ie_type: 178}}
+  - {id: SMF-Set-ID, name: SMF Set ID, presence: C, type: SMF Set ID, ref: 8.2.131, condition: Table 7.4.4.1-1, attrs: {ie_type: 180}}
+  - id: PFCP-Session-Retention-Information
+    name: PFCP Session Retention Information
+    presence: O
+    type: PFCP Session Retention Information
+    ref: 7.4.4.1.1
+    attrs: {ie_type: 183}
+    children:
+      - {id: CP-PFCP-Entity-IP-Address, name: CP PFCP Entity IP Address, presence: O, type: CP PFCP Entity IP Address, ref: 8.2.135, attrs: {ie_type: 185}}
+  - id: UE-IP-address-Pool-Information
+    name: UE IP address Pool Information
+    presence: O
+    type: UE IP address Pool Information
+    ref: 7.4.4.1.1
+    attrs: {ie_type: 233}
+    children:
+      - {id: UE-IP-address-Pool-Identity, name: UE IP address Pool Identity, presence: M, type: UE IP address Pool Identity, ref: 8.2.128, attrs: {ie_type: 177}}
+      - {id: Network-Instance, name: Network Instance, presence: O, type: Network Instance, ref: 8.2.4, attrs: {ie_type: 22}}
+      - {id: S-NSSAI, name: S-NSSAI, presence: O, type: S-NSSAI, ref: 8.2.176, attrs: {ie_type: 257}}
+      - {id: IP-version, name: IP version, presence: O, type: IP version, ref: 8.2.177, attrs: {ie_type: 258}}
+  - id: GTP-U-Path-QoS-Control-Information
+    name: GTP-U Path QoS Control Information
+    presence: C
+    type: GTP-U Path QoS Control Information
+    ref: 7.4.4.1.3
+    condition: Table 7.4.4.1-1
+    attrs: {ie_type: 238}
+    children:
+      - {id: Remote-GTP-U-Peer, name: Remote GTP-U Peer, presence: C, type: Remote GTP-U Peer, ref: 8.2.70, condition: Table 7.4.4.1.3-1, attrs: {ie_type: 103}}
+      - {id: GTP-U-Path-Interface-Type, name: GTP-U Path Interface Type, presence: C, type: GTP-U Path Interface Type, ref: 8.2.166, condition: Table 7.4.4.1.3-1, attrs: {ie_type: 241}}
+      - {id: QoS-Report-Trigger, name: QoS Report Trigger, presence: M, type: QoS Report Trigger, ref: 8.2.165, attrs: {ie_type: 237}}
+      - {id: DSCP, name: DSCP, presence: C, type: Transport Level Marking, ref: 8.2.12, condition: Table 7.4.4.1.3-1, attrs: {ie_type: 30}}
+      - {id: Measurement-Period, name: Measurement Period, presence: C, type: Measurement Period, ref: 8.2.42, condition: Table 7.4.4.1.3-1, attrs: {ie_type: 64}}
+      - {id: Average-Packet-Delay-Threshold, name: Average Packet Delay Threshold, presence: C, type: Average Packet Delay, ref: 8.2.162, condition: Table 7.4.4.1.3-1, attrs: {ie_type: 234}}
+      - {id: Minimum-Packet-Delay-Threshold, name: Minimum Packet Delay Threshold, presence: C, type: Minimum Packet Delay, ref: 8.2.163, condition: Table 7.4.4.1.3-1, attrs: {ie_type: 235}}
+      - {id: Maximum-Packet-Delay-Threshold, name: Maximum Packet Delay Threshold, presence: C, type: Maximum Packet Delay, ref: 8.2.164, condition: Table 7.4.4.1.3-1, attrs: {ie_type: 236}}
+      - {id: Minimum-Waiting-Time, name: Minimum Waiting Time, presence: C, type: Timer, condition: Table 7.4.4.1.3-1, attrs: {ie_type: 55}}
+  - id: Clock-Drift-Control-Information
+    name: Clock Drift Control Information
+    presence: O
+    type: Clock Drift Control Information
+    ref: 7.4.4.1.2
+    attrs: {ie_type: 203}
+    children:
+      - {id: Requested-Clock-Drift-Information, name: Requested Clock Drift Information, presence: M, type: Requested Clock Drift Information, ref: 8.2.145, attrs: {ie_type: 204}}
+      - {id: Time-Domain-Number, name: Time Domain Number, presence: C, type: Time Domain Number, ref: 8.2.146, condition: Table 7.4.4.1.2-1, attrs: {ie_type: 206}}
+      - {id: Configured-Time-Domain, name: Configured Time Domain, presence: C, type: Configured Time Domain, ref: 8.2.218, condition: Table 7.4.4.1.2-1, attrs: {ie_type: 321}}
+      - {id: Time-Offset-Threshold, name: Time Offset Threshold, presence: C, type: Time Offset Threshold, ref: 8.2.147, condition: Table 7.4.4.1.2-1, attrs: {ie_type: 207}}
+      - {id: Cumulative-rateRatio-Threshold, name: Cumulative rateRatio Threshold, presence: C, type: Cumulative rateRatio Threshold, ref: 8.2.148, condition: Table 7.4.4.1.2-1, attrs: {ie_type: 208}}
+  - {id: UPF-Instance-ID, name: UPF Instance ID, presence: C, type: NF Instance ID, ref: 8.2.175, condition: Table 7.4.4.1-1, attrs: {ie_type: 253}}
+  - {id: PFCPASReq-Flags, name: PFCPASReq-Flags, presence: O, type: PFCPASReq-Flags, ref: 8.2.178, attrs: {ie_type: 259}}
+  - id: N6-Delay-Measurement-Control-Information
+    name: N6 Delay Measurement Control Information
+    presence: C
+    type: N6 Delay Measurement Control Information
+    ref: 7.4.4.1.4
+    condition: Table 7.4.4.1-1
+    attrs: {ie_type: 355}
+    children:
+      - {id: N6-Delay-Measurement-Control-Information-ID, name: N6 Delay Measurement Control Information ID, presence: M, type: N6 Delay Measurement Control Information ID, ref: 8.2.264, attrs: {ie_type: 377}}
+      - {id: Measurement-Endpoint-Address, name: Measurement Endpoint Address, presence: M, type: Measurement Endpoint Address, ref: 8.2.248, attrs: {ie_type: 358}}
+      - {id: Network-Instance, name: Network Instance, presence: M, type: Network Instance, ref: 8.2.4, attrs: {ie_type: 22}}
+      - {id: Measurement-Protocols, name: Measurement Protocols, presence: M, type: N6 Delay Measurement Protocols, ref: 8.2.246, attrs: {ie_type: 354}}
+      - id: Protocol-Specific-Configuration-Parameters
+        name: Protocol Specific Configuration Parameters
+        presence: O
+        type: Protocol Specific Configuration Parameters
+        ref: 7.4.4.1.4
+        attrs: {ie_type: 378}
+        children:
+          - {id: Measurement-Protocol, name: Measurement Protocol, presence: M, type: N6 Delay Measurement Protocols, ref: 8.2.246, attrs: {ie_type: 354}}
+          - {id: Measurement-EndPoint-Port-Number, name: Measurement EndPoint Port Number, presence: O, type: Measurement EndPoint Port Number, ref: 8.2.265, attrs: {ie_type: 379}}
+          - {id: Security-Mode-STAMP, name: Security Mode (STAMP), presence: O, type: Security Mode (STAMP), ref: 8.2.273, attrs: {ie_type: 390}}
+          - {id: HMAC-Key-STAMP, name: HMAC Key (STAMP), presence: O, type: HMAC Key (STAMP), ref: 8.2.274, attrs: {ie_type: 391}}
+          - {id: Session-Reflector-Mode-STAMP, name: Session Reflector Mode (STAMP), presence: O, type: Session Reflector Mode (STAMP), ref: 8.2.279, attrs: {ie_type: 396}}
+          - {id: Security-Mode-OWAMP-or-TWAMP, name: Security Mode (OWAMP or TWAMP), presence: O, type: Security Mode (OWAMP or TWAMP), ref: 8.2.275, attrs: {ie_type: 392}}
+          - {id: Key-ID-and-Shared-Secret-OWAMP-or-TWAMP, name: Key ID and Shared Secret (OWAMP or TWAMP), presence: O, type: Key ID and Shared Secret (OWAMP or TWAMP), ref: 8.2.276, attrs: {ie_type: 393}}
+      - {id: Measurement-Reporting-Type, name: Measurement Reporting Type, presence: M, type: Measurement Reporting Type, ref: 8.2.262, attrs: {ie_type: 375}}
+      - {id: Measurement-Period, name: Measurement Period, presence: C, type: Measurement Period, ref: 8.2.42, condition: Table 7.4.4.1.4-1, attrs: {ie_type: 64}}
+      - {id: Average-Packet-Delay-Threshold, name: Average Packet Delay Threshold, presence: O, type: Average Packet Delay, ref: 8.2.162, attrs: {ie_type: 234}}
+      - {id: Minimum-Packet-Delay-Threshold, name: Minimum Packet Delay Threshold, presence: O, type: Minimum Packet Delay, ref: 8.2.163, attrs: {ie_type: 235}}
+      - {id: Maximum-Packet-Delay-Threshold, name: Maximum Packet Delay Threshold, presence: O, type: Maximum Packet Delay, ref: 8.2.164, attrs: {ie_type: 236}}
+      - {id: Minimum-Waiting-Time, name: Minimum Waiting Time, presence: O, type: Timer, attrs: {ie_type: 55}}
+  - {id: N6-Delay-Measurement-Protocols, name: N6 Delay Measurement Protocols, presence: C, type: N6 Delay Measurement Protocols, ref: 8.2.246, condition: Table 7.4.4.1-1, attrs: {ie_type: 354}}
+  - {id: Operator-Configurable-UPF-Capability, name: Operator Configurable UPF Capability, presence: O, type: Operator Configurable UPF Capability, ref: 8.2.249, attrs: {ie_type: 359}}
+  - {id: Packet-Inspection-functionality, name: Packet Inspection functionality, presence: O, type: Packet Inspection functionality, ref: 8.2.250, attrs: {ie_type: 360}}
+generated: {tool_rev: tlv-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

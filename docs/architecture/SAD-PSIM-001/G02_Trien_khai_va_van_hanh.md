@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Triển khai và vận hành |
-| Version | 1.19 |
+| Version | 1.20 |
 | Status | Approved |
-| Date | 2026-12-29 |
+| Date | 2026-12-30 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -50,6 +50,7 @@
 | 1.17 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-001 | Platform Architect (Hoan) |
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Mục G.2.6: kết quả xét dòng 5.0 ở cổng G0 | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
+| 1.20 | 2026-12-30 | Author Agent (Claude) | Bảng G2-2: image `psim-keycloak`; Bảng G2-3: `PSIM_ADMIN_NETWORK`; Hình G2-3: sao lưu sau khi dừng dịch vụ | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 
 ---
 ## G.2 Triển khai và vận hành
@@ -142,10 +143,10 @@ Bảng G2-2 nêu các container. Cách đọc: cột "Gắn" là các thư mục
 | `api` | `psim-api` | `evidence` và `packs`, chỉ đọc; thư mục chờ `vault/incoming`; `keys`, chỉ ghi | Endpoint sẵn sàng | 1 |
 | `worker` | `psim-worker`, có Wireshark được pin | Toàn bộ `/data`; secret của Key Store | Dấu nhịp trong PostgreSQL | 1 trở lên |
 | `postgres` | PostgreSQL 18 | Thư mục dữ liệu của nó | Lệnh kiểm của PostgreSQL | 1 |
-| `keycloak` | Keycloak | Cơ sở dữ liệu riêng trong `postgres` | Endpoint sức khoẻ | 0 hoặc 1 |
+| `keycloak` | `psim-keycloak`: Keycloak, đã dựng trước cho PostgreSQL và đường dẫn `/auth` | Cơ sở dữ liệu riêng trong `postgres` | Endpoint sức khoẻ | 0 hoặc 1 |
 | `capture-agent` | `psim-agent`, chỉ có `dumpcap` | Vùng đệm segment | Báo trạng thái về `api` | 0 trở lên |
 
-Theo Bảng G2-2, có bốn image do dự án build: `psim-api`, `psim-worker`, `psim-proxy` và `psim-agent`. Frontend không có container riêng; bản build của nó nằm trong image của `proxy`. Trước mỗi lần khởi động, một container chạy một lần tên `migrate` dùng image `psim-worker` để chạy lệnh `psim database migrate`; `api` và `worker` chờ nó xong. Máy phát triển dùng đúng các image và file Compose này, với một file phụ chỉ đổi cổng, HTTPS và bộ nhớ (ADR-PSIM-009, điểm H-8 và H-9). Mọi container dùng các biện pháp gia cố của Bảng G1-7.
+Theo Bảng G2-2, có năm image do dự án build: `psim-api`, `psim-worker`, `psim-proxy`, `psim-keycloak` và `psim-agent`. Frontend không có container riêng; bản build của nó nằm trong image của `proxy`. Trước mỗi lần khởi động, một container chạy một lần tên `migrate` dùng image `psim-worker` để chạy lệnh `psim database migrate`; `api` và `worker` chờ nó xong. Máy phát triển dùng đúng các image và file Compose này, với một file phụ chỉ đổi cổng, HTTPS và bộ nhớ (ADR-PSIM-009, điểm H-8 và H-9). Mọi container dùng các biện pháp gia cố của Bảng G1-7. Khi có Keycloak, container chạy một lần tên `keycloak-database` tạo tài khoản và cơ sở dữ liệu riêng của nó trong `postgres`.
 
 Đoạn dưới đây minh hoạ phần của `worker` trong file Compose, với các biện pháp đó. Nó là minh hoạ của thiết kế, chưa được chạy; tên của image và của secret là ví dụ.
 
@@ -198,6 +199,7 @@ Bảng G2-3 nêu các tham số chính của file môi trường. Cách đọc: 
 |---|---|---|
 | `PSIM_PUBLIC_URL` | — | Địa chỉ mà người dùng thấy; dùng cho deep link và cho OIDC |
 | `PSIM_OIDC_ISSUER` | — | Địa chỉ của IdP |
+| `PSIM_ADMIN_NETWORK` | `127.0.0.1/32` | Các mạng được mở trang quản trị và realm `master` của Keycloak. Với mặc định này, không ai mở được |
 | `PSIM_VIEWER_LOGIN` | `required` | Lựa chọn A hoặc B của Bảng G1-3 |
 | `PSIM_FOUR_EYES` | `off` | Luật hai người của mục G.1.2. Tắt theo quyết định D-5: chỉ một admin duyệt |
 | `PSIM_UPLOAD_MAX_GB` | 50 | Kích thước tối đa của một lần tải trace; giả định AS-07 coi một trace dài có thể tới vài chục gigabyte |
@@ -406,24 +408,24 @@ Hình G2-3 vẽ thủ tục chung của một lần nâng cấp. Cách đọc: �
 ```mermaid
 flowchart TD
   A["Nhận gói phát hành: image, file Compose, ghi chú, danh mục thành phần"]
-  B["Sao lưu, và ghi lại bản đang chạy"]
-  C["Nạp image mới vào máy chủ"]
-  D["Kiểm trước: dung lượng, bản migration đang chờ, image của các bản pin cũ còn đủ"]
-  E{"Kiểm trước đạt?"}
-  F["Cho worker xử lý xong job đang chạy, rồi dừng"]
+  B["Kiểm trước: Docker, dung lượng, cổng, đồng hồ; image của các bản pin cũ còn đủ"]
+  C{"Kiểm trước đạt?"}
+  D["Nạp image mới vào máy chủ"]
+  E["Dừng api, cho worker xử lý xong job đang chạy, rồi dừng"]
+  F["Sao lưu cơ sở dữ liệu và cấu hình của bản đang chạy"]
   G["Chạy migration của cơ sở dữ liệu"]
   H["Khởi động api, worker và proxy bản mới"]
   I["Kiểm nhanh: mở một pack, chạy một trace nhỏ, kiểm chuỗi audit"]
   J{"Kiểm nhanh đạt?"}
   K["Xong: ghi audit event của lần nâng cấp"]
-  R["Lùi: nạp lại image cũ, phục hồi cơ sở dữ liệu từ bản sao lưu ở bước B"]
+  R["Lùi: dùng lại image cũ, phục hồi cơ sở dữ liệu từ bản sao lưu ở bước F"]
   S["Dừng: sửa điều kiện rồi làm lại"]
   A --> B
   B --> C
-  C --> D
+  C -->|"Có"| D
+  C -->|"Không"| S
   D --> E
-  E -->|"Có"| F
-  E -->|"Không"| S
+  E --> F
   F --> G
   G --> H
   H --> I
@@ -432,7 +434,7 @@ flowchart TD
   J -->|"Không"| R
 ```
 
-Theo Hình G2-3, đường lùi là phục hồi bản sao lưu, không phải chạy migration ngược. Migration của cơ sở dữ liệu chỉ đi tới. Viết và kiểm thử migration ngược cho mọi thay đổi tốn nhiều hơn giá trị nó mang lại, ở một hệ thống mà kho file là bất biến và bản sao lưu vừa được làm ở bước B. Trong lúc nâng cấp, người xem ở chế độ static không bị ảnh hưởng: proxy vẫn phục vụ static root.
+Theo Hình G2-3, đường lùi là phục hồi bản sao lưu, không phải chạy migration ngược. Migration của cơ sở dữ liệu chỉ đi tới. Viết và kiểm thử migration ngược cho mọi thay đổi tốn nhiều hơn giá trị nó mang lại, ở một hệ thống mà kho file là bất biến và bản sao lưu vừa được làm ở bước F. Lệnh `upgrade.sh --back` làm đường lùi này. Trong lúc nâng cấp, người xem ở chế độ static không bị ảnh hưởng: proxy vẫn phục vụ static root.
 
 Ba thủ tục riêng:
 

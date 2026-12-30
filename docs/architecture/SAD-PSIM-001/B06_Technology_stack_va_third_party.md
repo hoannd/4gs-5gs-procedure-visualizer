@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Technology stack và third party |
-| Version | 1.19 |
+| Version | 1.20 |
 | Status | Approved |
-| Date | 2026-12-29 |
+| Date | 2026-12-30 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -50,6 +50,7 @@
 | 1.17 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-001 | Platform Architect (Hoan) |
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Bản pin của R1 giữ 4.6.11 | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
+| 1.20 | 2026-12-30 | Author Agent (Claude) | Bảng B6-2: phiên bản của Keycloak; Bảng B6-4: Syft | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 
 ---
 ## B.6 Technology stack và third party
@@ -134,7 +135,7 @@ Bảng B6-2 nêu dòng phiên bản của từng thành phần. Cách đọc: c�
 | Database | PostgreSQL | 18 | **Đã kiểm** ngày 2026-11-27: bản 19 phát hành ngày 2026-11-19; chờ bản vá đầu rồi nâng |
 | Frontend | TypeScript, React, Vite và các thư viện ở Hình B6-1 | Bản stable khi khởi tạo; riêng TypeScript là 6.0.x | Khoá bằng lockfile. **Đã kiểm** ngày 2026-12-28: `typescript-eslint` 8.77.0 chỉ nhận TypeScript dưới 6.1.0, nên bản 7.1.2 chưa dùng được, theo ADR-PSIM-006 |
 | Build frontend | Node.js | 26 LTS | **Đã kiểm** ngày 2026-11-27: v26 là dòng LTS mới nhất |
-| Xác thực | Keycloak | Bản stable khi khởi tạo | Chỉ cần khi tổ chức chưa có IdP |
+| Xác thực | Keycloak | 26.8.4 | Chỉ cần khi tổ chức chưa có IdP. **Đã kiểm** ngày 2026-12-29: chạy được với hệ file chỉ đọc khi image đã được dựng trước bằng `kc.sh build` |
 | Đọc YAML của `content/` | `ruamel.yaml`, ở chế độ YAML 1.2 | 0.19.x | **Đã kiểm** với 0.19.1: PyYAML theo YAML 1.1 đổi khoá `on` và `no` không có dấu nháy thành giá trị đúng, sai; `ruamel.yaml` thì không |
 | Đóng gói | Docker Engine, Docker Compose | Bản stable của bản phân phối | — |
 | Kiểm thử | pytest, Vitest, Playwright | Bản stable khi khởi tạo | Khoá bằng lockfile |
@@ -177,6 +178,7 @@ Bảng B6-4 liệt kê các bên không nằm trong sản phẩm nhưng dự án
 | Open5GS, free5GC, UERANSIM, srsRAN | Sinh trace lab | Chạy ở môi trường lab riêng; chỉ giao file trace |
 | AI client và model | Phân tích issue qua `psim mcp` | Tuỳ chọn; chọn model theo X-8 |
 | VisualEther, 5g-trace-visualizer, Wiregasm | Tham khảo ý tưởng | Không tích hợp |
+| Syft, bản 1.58.0 | Sinh SBOM lúc đóng gói, định dạng SPDX 2.3 | Không nằm trong sản phẩm. Wireshark được thêm vào SBOM bằng script, vì nó được biên dịch từ mã nguồn |
 
 Theo Bảng B6-3 và Bảng B6-4, không third party thương mại nào là bắt buộc. Rủi ro tập trung ở ba dòng đầu của Bảng B6-3: cả ba quyết định việc popup có nội dung hay không.
 

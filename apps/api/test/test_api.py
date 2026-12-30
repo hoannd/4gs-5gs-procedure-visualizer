@@ -355,6 +355,9 @@ ENDPOINTS = [
     ("GET", "jobs/1"),
     ("POST", "jobs/1/cancel"),
     ("GET", "audit"),
+    ("PUT", "viewer-session"),
+    ("GET", "viewer-session"),
+    ("DELETE", "viewer-session"),
 ]
 
 
@@ -492,3 +495,82 @@ def test_given_events_when_admin_asks_then_newest_that_fit(
     assert viewer[1]["prev_hash"] is None
     wrong = client.get("audit", params={"limit": 0}, headers=admin)
     _check_problem(wrong, 422, "request.invalid")
+
+
+def test_given_token_when_viewer_session_opened_then_cookie_only_for_files(
+    client: TestClient,
+) -> None:
+    opened = client.put("viewer-session", headers=_login("viewer"))
+
+    assert opened.status_code == 204
+    cookie = opened.headers["set-cookie"]
+    assert cookie.startswith("psim_viewer=viewer;")
+    assert {part.strip().lower() for part in cookie.split(";")[1:]} == {
+        "httponly",
+        "path=/static/",
+        "samesite=strict",
+    }
+
+
+def test_given_https_when_viewer_session_opened_then_cookie_is_secure(
+    world: _World,
+) -> None:
+    with TestClient(world.app, base_url="https://test/api/v1/") as client:
+        opened = client.put("viewer-session", headers=_login("viewer"))
+
+    assert "; Secure" in opened.headers["set-cookie"]
+
+
+@pytest.mark.parametrize("role", list(Role))
+def test_given_cookie_when_proxy_asks_then_each_role_may_read(
+    client: TestClient, world: _World, role: Role
+) -> None:
+    answer = client.get(
+        "viewer-session",
+        headers={"Cookie": f"psim_viewer={role.value}", "Authorization": ""},
+    )
+
+    assert answer.status_code == 204
+    assert not world.events.events
+
+
+def test_given_cookie_when_other_endpoint_called_then_401(
+    client: TestClient,
+) -> None:
+    answer = client.get(
+        "audit", headers={"Cookie": "psim_viewer=admin", "Authorization": ""}
+    )
+
+    _check_problem(answer, 401, "auth.required")
+
+
+def test_given_person_without_role_when_session_asked_then_403_and_event(
+    client: TestClient, world: _World
+) -> None:
+    world.identities.identities["stranger"] = Identity(
+        subject="stranger01", roles=frozenset()
+    )
+
+    opened = client.put("viewer-session", headers=_login("stranger"))
+    asked = client.get(
+        "viewer-session", headers={"Cookie": "psim_viewer=stranger"}
+    )
+
+    for response in (opened, asked):
+        _check_problem(response, 403, "auth.forbidden")
+    assert "set-cookie" not in opened.headers
+    assert [
+        (event.content["action"], event.content["object_id"])
+        for event in world.events.events
+    ] == [("view_published_pack", "published_files")] * 2
+
+
+def test_given_session_when_closed_then_cookie_goes_away(
+    client: TestClient,
+) -> None:
+    closed = client.delete("viewer-session")
+
+    assert closed.status_code == 204
+    assert 'psim_viewer=""' in closed.headers["set-cookie"]
+    assert "Max-Age=0" in closed.headers["set-cookie"]
+    assert "Path=/static/" in closed.headers["set-cookie"]

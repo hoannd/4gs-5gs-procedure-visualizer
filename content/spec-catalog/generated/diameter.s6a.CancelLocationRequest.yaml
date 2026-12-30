@@ -1,0 +1,25 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: diameter.s6a.CancelLocationRequest
+protocol: diameter
+name: Cancel-Location-Request (CLR)
+release: Rel-19
+direction:
+source: {doc: TS 29.272, version: 19.6.0, clause: 7.2.7, kind: ie_table, file: docs/29272-j60.docx}
+ies:
+  - {id: Session-Id, name: Session-Id, presence: M, type: UTF8String, attrs: {avp_code: 263}}
+  - {id: DRMP, name: DRMP, presence: O, type: Enumerated, attrs: {avp_code: 301}}
+  - {id: Vendor-Specific-Application-Id, name: Vendor-Specific-Application-Id, presence: O, type: Grouped, attrs: {avp_code: 260}}
+  - {id: Auth-Session-State, name: Auth-Session-State, presence: M, type: Enumerated, attrs: {avp_code: 277}}
+  - {id: Origin-Host, name: Origin-Host, presence: M, type: DiameterIdentity, attrs: {avp_code: 264}}
+  - {id: Origin-Realm, name: Origin-Realm, presence: M, type: DiameterIdentity, attrs: {avp_code: 296}}
+  - {id: Destination-Host, name: Destination-Host, presence: M, type: DiameterIdentity, attrs: {avp_code: 293}}
+  - {id: Destination-Realm, name: Destination-Realm, presence: M, type: DiameterIdentity, attrs: {avp_code: 283}}
+  - {id: User-Name, name: User-Name, presence: M, type: UTF8String, attrs: {avp_code: 1}}
+  - {id: Supported-Features, name: Supported-Features, presence: O, type: Grouped, attrs: {avp_code: 628, vendor_id: 10415, repeat: '*'}}
+  - {id: Cancellation-Type, name: Cancellation-Type, presence: M, type: Enumerated, ref: 7.3.24, attrs: {avp_code: 1420, vendor_id: 10415}}
+  - {id: CLR-Flags, name: CLR-Flags, presence: O, type: Unsigned32, ref: 7.3.152, attrs: {avp_code: 1638, vendor_id: 10415}}
+  - {id: Proxy-Info, name: Proxy-Info, presence: O, type: Grouped, attrs: {avp_code: 284, repeat: '*'}}
+  - {id: Route-Record, name: Route-Record, presence: O, type: DiameterIdentity, attrs: {avp_code: 282, repeat: '*'}}
+generated: {tool_rev: avp-tables-1, at: '2026-12-29T00:00:00Z', reviewed: false}

@@ -61,6 +61,10 @@ class ForStoringCatalogEntries(Protocol):
         """Add the kind and the scope of a key, never its value."""
         ...
 
+    def retrieve_key_reference(self, key_id: str) -> KeyReference:
+        """Return the kind and the scope of one key."""
+        ...
+
     def store_manifest(
         self, manifest: DecodeManifest, created_by: str, created_at: datetime
     ) -> None:

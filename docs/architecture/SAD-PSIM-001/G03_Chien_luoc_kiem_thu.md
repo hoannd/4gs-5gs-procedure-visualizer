@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Chiến lược kiểm thử |
-| Version | 1.19 |
+| Version | 1.20 |
 | Status | Approved |
-| Date | 2026-12-29 |
+| Date | 2026-12-30 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -50,6 +50,7 @@
 | 1.17 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-001 | Platform Architect (Hoan) |
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
+| 1.20 | 2026-12-30 | Author Agent (Claude) | Mục G.3.3: file nhãn, hai số đo mới, cách ghép, mẫu số và cổng | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 
 ---
 ## G.3 Chiến lược kiểm thử và nghiệm thu
@@ -209,6 +210,8 @@ Tương quan, phát hiện và binding dùng luật có tính kinh nghiệm: tr�
 
 Có một nguy cơ vòng lặp ở đây, và cần nói ra. Một binding set đã duyệt là một nguồn nhãn tự nhiên. Nhưng Reviewer bắt đầu từ kết quả tự động, nên có xu hướng chấp nhận nó. Nhãn lấy từ đó sẽ thiên về phía hệ thống. Để giảm thiên lệch, một phần của bộ nhãn được làm mù: người dán nhãn làm việc từ trace và scenario, không thấy đề xuất của hệ thống.
 
+**File nhãn.** Nhãn của một trace nằm ở `labels.yaml`, cạnh trace, theo lược đồ `test/golden/schemas/labels-1.json`. Nhãn chỉ tới message bằng số frame của file gốc, như Wireshark hiện. Khi một frame có nhiều message, nhãn thêm vị trí của message, ví dụ `"669.2"`. File ghi ai dán nhãn, có làm mù hay không, và đã được xác nhận hay chưa. Nhãn chưa được xác nhận vẫn được dùng để đo, và báo cáo ghi `DRAFT` cạnh tên trace.
+
 Bảng G3-5 nêu các số đo. Cách đọc: cột "Mức đề xuất" là mục tiêu trên bộ golden; chỗ ghi "sau số đo đầu" là chỗ tôi chưa đủ căn cứ để đề xuất một con số.
 
 **Bảng G3-5 – Số đo độ chính xác**
@@ -218,6 +221,8 @@ Bảng G3-5 nêu các số đo. Cách đọc: cột "Mức đề xuất" là m�
 | Tương quan | Tỉ lệ gộp sai | Số UE Context chứa message của hai UE thật, trên tổng số | 0 |
 | Tương quan | Tỉ lệ tách | Số UE thật bị chia thành nhiều UE Context, trên tổng số | Dưới 5 phần trăm |
 | Tương quan | Phần liên kết yếu | Phần message được nối chỉ bằng luật kề nhau về thời gian | Báo cáo; không đặt ngưỡng |
+| Tương quan | Message bị sót | Phần message của UE thật mà không thuộc UE Context nào | Báo cáo; không đặt ngưỡng |
+| Tương quan | Message bị gán thừa | Phần message của node, không thuộc UE nào, mà nằm trong một UE Context | Báo cáo; không đặt ngưỡng |
 | Phát hiện | Độ phủ | Phần procedure thật được nhận thành instance | Từ 95 phần trăm, với biến thể P1 |
 | Phát hiện | Độ đúng | Phần instance ứng với một procedure thật | Từ 95 phần trăm |
 | Phát hiện | Đúng biến thể | Phần instance có biến thể dẫn đầu là biến thể thật | Từ 90 phần trăm |
@@ -230,6 +235,16 @@ Bảng G3-5 nêu các số đo. Cách đọc: cột "Mức đề xuất" là m�
 | Deviation | Sai lệch giả | Số sai lệch mức cảnh báo trở lên trên các trace thành công đã dán nhãn | 0 |
 
 Theo Bảng G3-5, hai số đo có mức đề xuất là 0, và đó là hai lỗi nặng nhất. Gộp hai thuê bao thành một làm mọi kết luận phía sau sai, và làm bằng chứng của người này hiện dưới procedure của người kia. Báo sai lệch trên một trace tốt làm người dùng thôi tin vào lớp sai lệch. Thiết kế đã nghiêng về phía an toàn ở cả hai: luật liên kết yếu không tự gộp UE, theo mục C.6.2; và engine chỉ báo khi trace đủ để khẳng định, theo mục C.11.6.
+
+**Ghép procedure thật với instance.** Một instance ứng với một procedure thật khi hơn một nửa số message của instance là message của đúng UE đó, trong khoảng từ đầu tới cuối procedure. Mỗi bên được ghép tối đa một lần, và cặp trùng nhiều nhất được ghép trước. Biến thể không tham gia phép ghép, để một lần nhầm biến thể hiện trong ma trận nhầm lẫn.
+
+**Mẫu số.** Các số đo "Đúng biến thể" và "Đúng outcome" chia cho số instance đã ghép. Instance thừa đã bị trừ ở "Độ đúng", nên không bị trừ lần nữa.
+
+**Binding được tính.** Chỉ binding của instance có đúng biến thể được tính. Khi biến thể sai, mọi bước có nhãn bị tính là không có binding. Một binding đúng khi mọi message của nó nằm trong nhãn của bước.
+
+**Lệnh và cổng.** `make accuracy` chạy S1 tới S7 trên mọi trace có nhãn và in báo cáo. Bình thường lệnh chỉ báo cáo. Với `ARGS="--require <nhóm>"`, lệnh trượt khi một mức của nhóm đó không đạt hoặc chưa có dữ liệu.
+
+Bảy điểm về cách tính này được chốt ở ADR-PSIM-019.
 
 Ba số đo trả lời ba câu hỏi thiết kế còn để ngỏ:
 

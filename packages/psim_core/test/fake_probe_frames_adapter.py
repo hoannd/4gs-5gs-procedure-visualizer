@@ -11,6 +11,7 @@ class FakeProbeFramesAdapter:
     def __init__(self, frames: Sequence[ProbeFrame]) -> None:
         self.frames = frames
         self.calls: list[Path] = []
+        self.key_logs: list[bytes | None] = []
         self.preferences: list[Mapping[str, str]] = []
 
     def decode(
@@ -18,7 +19,9 @@ class FakeProbeFramesAdapter:
         trace: Path,
         rules: ProbeRules,
         more_fields: Sequence[str] = (),  # noqa: ARG002 - the frames have its fields
+        key_log: bytes | None = None,
     ) -> Iterator[ProbeFrame]:
         self.calls.append(trace)
         self.preferences.append(rules.preferences)
+        self.key_logs.append(key_log)
         yield from self.frames

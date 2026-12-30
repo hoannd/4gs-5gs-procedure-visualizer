@@ -38,6 +38,83 @@
         }
       }
     },
+    "/api/v1/viewer-session": {
+      "get": {
+        "summary": "Check Viewer Session",
+        "description": "Answer the proxy, which asks before it sends a published file.",
+        "operationId": "check_viewer_session_api_v1_viewer_session_get",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      },
+      "put": {
+        "summary": "Open Viewer Session",
+        "description": "Let this browser read the published files, as long as the token lives.\n\nThe cookie holds the token itself, so the server keeps no session. No\nscript can read the cookie.",
+        "operationId": "open_viewer_session_api_v1_viewer_session_put",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "delete": {
+        "summary": "Close Viewer Session",
+        "description": "Take the cookie away from this browser.",
+        "operationId": "close_viewer_session_api_v1_viewer_session_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/uploads": {
       "post": {
         "summary": "Create Upload",
@@ -1103,6 +1180,12 @@
         "type": "http",
         "description": "Access token of the OIDC server",
         "scheme": "bearer"
+      },
+      "APIKeyCookie": {
+        "type": "apiKey",
+        "description": "Access token of the OIDC server, only for the proxy",
+        "in": "cookie",
+        "name": "psim_viewer"
       }
     }
   }

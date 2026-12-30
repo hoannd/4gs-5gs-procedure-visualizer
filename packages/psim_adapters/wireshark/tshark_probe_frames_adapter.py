@@ -8,6 +8,7 @@ from tempfile import TemporaryFile
 from typing import Final
 
 from psim_adapters.wireshark.pdml_reader import read_trees
+from psim_adapters.wireshark.programs import KEY_LOG_FILE, PROFILE_NAME
 from psim_adapters.wireshark.tshark_fields import FieldRow, read_field_rows
 from psim_core.decoding.dissection_tree import DissectionNode
 from psim_core.decoding.ports.for_decoding_probe_frames import (
@@ -45,7 +46,11 @@ class TsharkProbeFramesAdapter:
     """Adapter of ForDecodingProbeFrames."""
 
     def decode(
-        self, trace: Path, rules: ProbeRules, more_fields: Sequence[str] = ()
+        self,
+        trace: Path,
+        rules: ProbeRules,
+        more_fields: Sequence[str] = (),
+        key_log: bytes | None = None,
     ) -> Iterator[ProbeFrame]:
         """Return the frames that have a port number, in their order."""
         wanted = tuple(dict.fromkeys((*rules.list_fields(), *more_fields)))
@@ -55,11 +60,13 @@ class TsharkProbeFramesAdapter:
             for name, value in rules.preferences.items()
             for item in ("-o", f"{name}:{value}")
         ]
+        profile = {} if key_log is None else {KEY_LOG_FILE: key_log}
+        options = ["-C", PROFILE_NAME, *options]
         unclear: set[int] = set()
         # The rows wait in a file, because the second pass can only start
         # when the first one has found all frames for it.
         with TemporaryFile("w+", encoding="utf-8") as rows:
-            for row in read_field_rows(trace, fields, options):
+            for row in read_field_rows(trace, fields, options, profile=profile):
                 frame = _parse_frame(row, wanted)
                 if frame is None:
                     continue
@@ -68,7 +75,7 @@ class TsharkProbeFramesAdapter:
                 rows.write(f"{json.dumps(row)}\n")
             rows.seek(0)
             trees = (
-                dict(_read_messages(trace, unclear, options, rules))
+                dict(_read_messages(trace, unclear, options, rules, profile))
                 if unclear
                 else {}
             )
@@ -97,12 +104,16 @@ def _needs_messages(row: FieldRow, rules: ProbeRules) -> bool:
 
 
 def _read_messages(
-    trace: Path, frames: set[int], options: Sequence[str], rules: ProbeRules
+    trace: Path,
+    frames: set[int],
+    options: Sequence[str],
+    rules: ProbeRules,
+    profile: Mapping[str, bytes],
 ) -> Iterator[tuple[int, tuple[Mapping[str, tuple[str, ...]], ...]]]:
     """Return the values by signalling message for some frames."""
     names = frozenset(rules.list_fields())
     pdu_names = frozenset(name for nas in rules.nas for name in nas.pdu_fields)
-    for number, layers in read_trees(trace, frames, options=options):
+    for number, layers in read_trees(trace, frames, profile, options):
         # Each signalling message is a layer of its own.
         messages = [
             _collect_values(layer, names, pdu_names) for layer in layers

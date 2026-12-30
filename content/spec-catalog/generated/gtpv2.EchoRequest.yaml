@@ -1,0 +1,14 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: gtpv2.EchoRequest
+protocol: gtpv2
+name: Echo Request
+release: Rel-19
+direction:
+source: {doc: TS 29.274, version: 19.6.0, clause: 7.1.1, kind: ie_table, file: docs/29274-j60.docx}
+ies:
+  - {id: Recovery, name: Recovery, presence: M, type: Recovery, ref: '8.5', attrs: {instance: 0, ie_type: 3}}
+  - {id: Sending-Node-Features, name: Sending Node Features, presence: C, type: Node Features, ref: '8.83', condition: Table 7.1.1-1, attrs: {instance: 0, ie_type: 152}}
+  - {id: Private-Extension, name: Private Extension, presence: O, type: Private Extension, ref: '8.67', attrs: {ie_type: 255}}
+generated: {tool_rev: tlv-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

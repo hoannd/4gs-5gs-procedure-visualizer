@@ -6,9 +6,15 @@ interface ProblemProps {
   title: string;
   children: ReactNode;
   canReload?: boolean;
+  reloadLabel?: string;
 }
 
-export function Problem({ title, children, canReload = false }: ProblemProps) {
+export function Problem({
+  title,
+  children,
+  canReload = false,
+  reloadLabel,
+}: ProblemProps) {
   const { messages } = useTranslation();
   return (
     <section className="problem" role="alert">
@@ -22,7 +28,7 @@ export function Problem({ title, children, canReload = false }: ProblemProps) {
             window.location.reload();
           }}
         >
-          {messages.reload}
+          {reloadLabel ?? messages.reload}
         </button>
       )}
     </section>

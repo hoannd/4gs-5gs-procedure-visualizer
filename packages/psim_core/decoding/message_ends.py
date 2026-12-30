@@ -1,7 +1,7 @@
 """Find the two nodes and the interface of a message (C.5.5)."""
 
 from collections.abc import Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from typing import Final
 
 from psim_core.model.content_files import InterfaceRule
@@ -76,6 +76,10 @@ class MessageEndsFinder:
             addresses=("0.0.0.0",),  # noqa: S104
         )
         self._interfaces = interfaces
+        # A trace has many messages between few types of nodes.
+        self._known: dict[
+            tuple[tuple[str, ...], tuple[str, ...]], str | None
+        ] = {}
 
     def find(self, carrier: PDUCarrier) -> MessageEnds:
         """Return the nodes that have the addresses of the frame."""
@@ -93,17 +97,25 @@ class MessageEndsFinder:
     def _join(
         self, source: TopologyNode | None, destination: TopologyNode | None
     ) -> MessageEnds:
-        ends = MessageEnds(source, destination, None)
         if source is None or destination is None:
-            return ends
+            return MessageEnds(source, destination, None)
+        types = (list_node_types(source), list_node_types(destination))
+        if types not in self._known:
+            self._known[types] = self._find_interface(*types)
+        return MessageEnds(source, destination, self._known[types])
+
+    def _find_interface(
+        self, sources: Sequence[str], destinations: Sequence[str]
+    ) -> str | None:
+        """Return the interface of the first rule that joins two types."""
         for rule in self._interfaces:
             if any(
                 rule.joins(left, right)
-                for left in list_node_types(source)
-                for right in list_node_types(destination)
+                for left in sources
+                for right in destinations
             ):
-                return replace(ends, interface=rule.interface)
-        return ends
+                return rule.interface
+        return None
 
     def _find_node(
         self, address: str | None, port: int | None

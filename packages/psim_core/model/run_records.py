@@ -53,6 +53,18 @@ class TLSState(StrEnum):
     CLEARTEXT = "cleartext"
 
 
+class TLSReason(StrEnum):
+    """Why nobody can read a TLS connection (table E4-6)."""
+
+    # The capture began when the connection was open already.
+    NO_HANDSHAKE = "tls_no_handshake"
+    # The trace has the start of the connection, but this message is lost.
+    NO_CLIENT_HELLO = "tls_no_client_hello"
+    NO_SECRET = "tls_no_secret"  # noqa: S105 - a reason, not a secret
+    # The secrets are there, but the result has no message.
+    VERIFY_FAILED = "tls_verify_failed"
+
+
 class NASContextReport(Contract):
     """Result of one NAS security context."""
 
@@ -79,6 +91,7 @@ class TLSConnectionReport(Contract):
     sni: Omittable[str] = None
     version: Omittable[str] = None
     state: TLSState
+    reason: Omittable[TLSReason] = None
 
 
 class DerivedTrace(Contract):

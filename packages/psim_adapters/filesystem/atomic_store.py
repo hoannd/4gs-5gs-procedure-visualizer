@@ -42,9 +42,23 @@ class AtomicStore:
             raise InputDataError(f"{str(path)!r} is not a path in the store")
         return self._root.joinpath(*path.parts)
 
-    def write_file(self, path: PurePosixPath, data: bytes) -> None:
-        """Write a file, and replace an old one."""
-        self._put(path, lambda staged: staged.write_bytes(data))
+    def write_file(
+        self, path: PurePosixPath, data: bytes, *, mode: int | None = None
+    ) -> None:
+        """Write a file, and replace an old one.
+
+        Args:
+            path: Place in the store.
+            data: Content of the file.
+            mode: Permissions of the file, if not those of the process.
+        """
+
+        def write(staged: Path) -> None:
+            if mode is not None:
+                staged.touch(mode)
+            staged.write_bytes(data)
+
+        self._put(path, write)
 
     def copy_file(self, path: PurePosixPath, source: Path) -> None:
         """Copy a file, and replace an old one.

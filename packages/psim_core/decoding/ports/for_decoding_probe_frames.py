@@ -48,7 +48,11 @@ class ForDecodingProbeFrames(Protocol):
     """Read the merged trace once for the stage S2."""
 
     def decode(
-        self, trace: Path, rules: ProbeRules, more_fields: Sequence[str] = ()
+        self,
+        trace: Path,
+        rules: ProbeRules,
+        more_fields: Sequence[str] = (),
+        key_log: bytes | None = None,
     ) -> Iterable[ProbeFrame]:
         """Return the frames that have a port number, in their order.
 
@@ -56,6 +60,7 @@ class ForDecodingProbeFrames(Protocol):
             trace: The merged trace.
             rules: The Probe rules, with the fields that a frame gets.
             more_fields: Other fields that a frame gets.
+            key_log: Secrets of TLS connections (C.3.6).
 
         Raises:
             ToolError: The decoder failed, or it does not know a field.

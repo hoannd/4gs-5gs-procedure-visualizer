@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from psim_core.model.json_schemas import build_json_schemas
+from psim_core.model.run_records import TLSReason
 from psim_core.test.sad_contract import load_sad_schemas, normalize_schema
 
 SCHEMA_DIRECTORY = Path(__file__).resolve().parents[3] / "schemas"
@@ -25,6 +26,13 @@ NEW_SCHEMAS = {"built-content-1.json", "spec-generation-1.json"}
 # ADR-PSIM-036 adds these fields. Section Z.2.7 gets them in the next version
 # of the SAD, and that version must empty this table.
 NEW_LINK_RULE_FIELDS = {"permanent", "roles"}
+# ADR-PSIM-035 adds the reason of a TLS connection. Annex Z.2 gets it with the
+# next version of the SAD, and then this loop goes away.
+for _name in ("decipher_report", "decode_report"):
+    _report = SAD_SCHEMAS["run-records-1.json"]["$defs"][_name]
+    _report["properties"]["tls"]["items"]["properties"]["reason"] = {
+        "enum": [reason.value for reason in TLSReason]
+    }
 ROOTS = [
     pytest.param(name, None, id=name)
     for name, schema in MODEL_SCHEMAS.items()

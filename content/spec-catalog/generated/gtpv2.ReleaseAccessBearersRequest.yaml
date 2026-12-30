@@ -1,0 +1,17 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: gtpv2.ReleaseAccessBearersRequest
+protocol: gtpv2
+name: Release Access Bearers Request
+release: Rel-19
+direction:
+source: {doc: TS 29.274, version: 19.6.0, clause: 7.2.21, kind: ie_table, file: docs/29274-j60.docx}
+ies:
+  - {id: List-of-RABs, name: List of RABs, presence: C, type: EBI, ref: '8.8', condition: Table 7.2.21-1, attrs: {instance: 0, ie_type: 73}}
+  - {id: Originating-Node, name: Originating Node, presence: C, type: Node Type, ref: '8.65', condition: Table 7.2.21-1, attrs: {instance: 0, ie_type: 135}}
+  - {id: Indication-Flags, name: Indication Flags, presence: C, type: Indication, ref: '8.12', condition: Table 7.2.21-1, attrs: {instance: 0, ie_type: 77}}
+  - {id: Secondary-RAT-Usage-Data-Report, name: Secondary RAT Usage Data Report, presence: C, type: Secondary RAT Usage Data Report, ref: '8.132', condition: Table 7.2.21-1, attrs: {instance: 0, ie_type: 201}}
+  - {id: PSCell-ID, name: PSCell ID, presence: C, type: PSCell ID, ref: '8.148', condition: Table 7.2.21-1, attrs: {instance: 0, ie_type: 217}}
+  - {id: Private-Extension, name: Private Extension, presence: O, type: Private Extension, ref: '8.67', attrs: {ie_type: 255}}
+generated: {tool_rev: tlv-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

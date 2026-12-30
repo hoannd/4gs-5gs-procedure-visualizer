@@ -8,9 +8,9 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Build và đóng gói |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.4 |
+| Version | 1.5 |
 | Status | Approved |
-| Date | 2026-12-29 |
+| Date | 2026-12-30 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -25,7 +25,7 @@
 | Depends On | 1_04, 1_05 |
 | Creation Order | 6 of 13 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.18 |
+| Parent Version | 1.20 |
 
 ## Revision History
 
@@ -38,6 +38,7 @@
 | 1.2 | 2026-12-28 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-009 | Platform Architect (Hoan) |
 | 1.3 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | R0-18; Owner approval 2026-12-29 | Platform Architect (Hoan) |
 | 1.4 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
+| 1.5 | 2026-12-30 | Author Agent (Claude) | Bảng 17: image `psim-keycloak`; mục 7.2: bố cục thật của gói | ADR-PSIM-016, ADR-PSIM-020 | Platform Architect (Hoan) |
 
 ---
 
@@ -47,9 +48,9 @@ Mục này nêu build ra những gì, bằng lệnh nào, và theo thứ tự n�
 
 ### 6.1 Sản phẩm của việc build
 
-Bảng 17 liệt kê bảy sản phẩm. Cách đọc: cột "Ghi chú" nêu điều khác thường của sản phẩm đó; ba image đầu của dự án và cách đóng frontend vào `proxy` là theo SAD mục G.2.2.
+Bảng 17 liệt kê tám sản phẩm. Cách đọc: cột "Ghi chú" nêu điều khác thường của sản phẩm đó; ba image đầu của dự án và cách đóng frontend vào `proxy` là theo SAD mục G.2.2.
 
-**Bảng 17 – Bảy sản phẩm của việc build**
+**Bảng 17 – Tám sản phẩm của việc build**
 
 | Sản phẩm | Build từ | Lệnh | Ghi chú |
 |---|---|---|---|
@@ -58,6 +59,7 @@ Bảng 17 liệt kê bảy sản phẩm. Cách đọc: cột "Ghi chú" nêu đi
 | Image `psim-api` | Các gói Python | `make images` | Không có Wireshark |
 | Image `psim-agent` | `runtime-wireshark`, chỉ giữ `dumpcap` | `make images` | Cần từ R3 |
 | Image `psim-proxy` | Caddy hoặc Nginx, cùng bản build của `apps/web` | `make images` | Frontend không có container riêng |
+| Image `psim-keycloak` | Keycloak của bản pin, dựng trước bằng `kc.sh build` | `make images` | Tuỳ chọn, cho tổ chức chưa có IdP. Image gốc không chạy được với hệ file chỉ đọc |
 | Gói nội dung | Thư mục `content/` | `make content-build` | Mang một `content_rev` |
 | Lược đồ và kiểu | `psim_core.model` | `make schemas` | CI kiểm rằng file sinh ra không lệch với file đã commit |
 
@@ -181,10 +183,13 @@ Sơ đồ dưới đây là bố cục tôi đề xuất cho gói phát hành. C
 psim-release-<version>/
 ├── manifest.json          # version, commit, digest của image, ba bản pin, content_rev đi kèm
 ├── CHECKSUMS.sha256
+├── README.md              # cách cài, nâng cấp và lùi
 ├── RELEASE_NOTES.md
-├── images/                # psim-api, psim-worker, psim-agent, psim-proxy, postgres, keycloak
+├── images/                # psim-api, psim-worker, psim-proxy, postgres, psim-keycloak; từ R3 thêm psim-agent
 ├── compose/               # compose.yaml, compose.keycloak.yaml, compose.agent.yaml
-├── env/psim.env.example   # các tham số của Bảng G2-3 trong SAD
+├── env/
+│   ├── psim.env.example   # các tham số của Bảng G2-3 trong SAD
+│   └── images.env         # tên và digest của từng image
 ├── content/               # gói nội dung mặc định
 ├── sbom/                  # danh mục thành phần của từng image
 ├── licenses/              # văn bản licence của third party

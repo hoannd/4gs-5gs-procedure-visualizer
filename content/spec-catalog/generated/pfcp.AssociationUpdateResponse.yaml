@@ -1,0 +1,32 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: pfcp.AssociationUpdateResponse
+protocol: pfcp
+name: PFCP Association Update Response
+release: Rel-19
+direction:
+source: {doc: TS 29.244, version: 19.6.0, clause: 7.4.4.4, kind: ie_table, file: docs/29244-j60.docx}
+ies:
+  - {id: Node-ID, name: Node ID, presence: M, type: Node ID, ref: 8.2.38, attrs: {ie_type: 60}}
+  - {id: Cause, name: Cause, presence: M, type: Cause, ref: 8.2.1, attrs: {ie_type: 19}}
+  - {id: UP-Function-Features, name: UP Function Features, presence: O, type: UP Function Features, ref: 8.2.25, attrs: {ie_type: 43}}
+  - {id: CP-Function-Features, name: CP Function Features, presence: O, type: CP Function Features, ref: 8.2.58, attrs: {ie_type: 89}}
+  - id: UE-IP-Address-Usage-Information
+    name: UE IP Address Usage Information
+    presence: O
+    type: UE IP Address Usage Information
+    ref: 7.4.4.3.1
+    attrs: {ie_type: 267}
+    children:
+      - {id: UE-IP-Address-Usage-Sequence-Number, name: UE IP Address Usage Sequence Number, presence: M, type: Sequence Number, ref: 8.2.33, attrs: {ie_type: 52}}
+      - {id: UE-IP-Address-Usage-Metric, name: UE IP Address Usage Metric, presence: M, type: Metric, ref: 8.2.34, attrs: {ie_type: 53}}
+      - {id: Validity-Timer, name: Validity Timer, presence: M, type: Validity Timer, ref: 8.2.184, attrs: {ie_type: 269}}
+      - {id: Number-of-UE-IP-Addresses, name: Number of UE IP Addresses, presence: M, type: Number of UE IP Addresses, ref: 8.2.183, attrs: {ie_type: 268}}
+      - {id: Network-Instance, name: Network Instance, presence: M, type: Network Instance, ref: 8.2.4, attrs: {ie_type: 22}}
+      - {id: UE-IP-Address-Pool-Id, name: UE IP Address Pool Id, presence: O, type: UE IP address Pool Identity, ref: 8.2.128, attrs: {ie_type: 177}}
+      - {id: S-NSSAI, name: S-NSSAI, presence: O, type: S-NSSAI, ref: 8.2.176, attrs: {ie_type: 257}}
+  - {id: N6-Delay-Measurement-Protocols, name: N6 Delay Measurement Protocols, presence: O, type: N6 Delay Measurement Protocols, ref: 8.2.246, attrs: {ie_type: 354}}
+  - {id: Operator-Configurable-UPF-Capability, name: Operator Configurable UPF Capability, presence: C, type: Operator Configurable UPF Capability, ref: 8.2.249, condition: Table 7.4.4.4-1, attrs: {ie_type: 359}}
+  - {id: Packet-Inspection-functionality, name: Packet Inspection functionality, presence: O, type: Packet Inspection functionality, ref: 8.2.250, attrs: {ie_type: 360}}
+generated: {tool_rev: tlv-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}
