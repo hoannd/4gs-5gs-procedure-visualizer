@@ -8,7 +8,7 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Cấu trúc monorepo |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.7 |
+| Version | 1.8 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -41,6 +41,7 @@
 | 1.5 | 2026-12-30 | Author Agent (Claude) | Cây thư mục: image `psim-keycloak` | ADR-PSIM-016, ADR-PSIM-020 | Platform Architect (Hoan) |
 | 1.6 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-033 | Platform Architect (Hoan) |
 | 1.7 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | TST-PSIM-004 bản 1.1 | Platform Architect (Hoan) |
+| 1.8 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-054, Mục 6 | Platform Architect (Hoan) |
 
 ---
 
