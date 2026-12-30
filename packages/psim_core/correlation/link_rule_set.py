@@ -108,13 +108,21 @@ class LinkRuleSet:
             names.add(rule.rule)
             if rule.kind in _LIFETIME_KINDS:
                 self._check_identifiers(rule)
+            elif rule.kind is LinkRuleKind.ADJACENT:
+                if not rule.triggers:
+                    # Else a test of a connection could belong to a UE.
+                    raise InputDataError(
+                        f"link rule {rule.rule}: a link by time must name "
+                        "its messages in `on`"
+                    )
             elif (
                 rule.kind not in _LINK_KINDS
                 or rule.strength is not LinkStrength.STRONG
             ):
                 raise InputDataError(
                     f"link rule {rule.rule}: only strong rules of the kinds "
-                    f"{' and '.join(_LINK_KINDS)} are available"
+                    f"{' and '.join(_LINK_KINDS)}, and rules of the kind "
+                    f"{LinkRuleKind.ADJACENT}, are available"
                 )
 
     def list_handles(self, record: MessageRecord) -> list[Handle]:
@@ -135,6 +143,23 @@ class LinkRuleSet:
     def list_endings(self, record: MessageRecord) -> tuple[Ending, ...]:
         """Return what ends with this message."""
         return self._endings.get(record.msg_type, ())
+
+    def get_reach(self, record: MessageRecord) -> int | None:
+        """Return how long after its cause this message can come.
+
+        Returns:
+            Nanoseconds, or None when no rule links the message by time.
+        """
+        return max(
+            (
+                parse_duration(rule.within)
+                for rule in self._adjacent_rules
+                if rule.within
+                and record.protocol in (rule.adapters or ())
+                and record.msg_type in rule.triggers
+            ),
+            default=None,
+        )
 
     @cached_property
     def replaced_kinds(self) -> frozenset[str]:
@@ -196,8 +221,12 @@ class LinkRuleSet:
 
     @cached_property
     def _link_rules(self) -> tuple[LinkRule, ...]:
+        return tuple(rule for rule in self._rules if rule.kind in _LINK_KINDS)
+
+    @cached_property
+    def _adjacent_rules(self) -> tuple[LinkRule, ...]:
         return tuple(
-            rule for rule in self._rules if rule.kind not in _LIFETIME_KINDS
+            rule for rule in self._rules if rule.kind is LinkRuleKind.ADJACENT
         )
 
     @cached_property
@@ -243,17 +272,17 @@ class LinkRuleSet:
         """Join all rules that have a side in common.
 
         Rules that compare other parts of the identifier stay apart, because
-        their values never have the same key.
+        their values never have the same key. The permanent rules stay apart
+        too: the name of a subscriber never ends, although a number that can
+        have this name as its value does.
         """
         groups: dict[str, str] = {}
-        for has_place in (False, True):
-            groups |= _group_rules(
-                [
-                    rule
-                    for rule in self._link_rules
-                    if (rule.match != (LinkMatch.VALUE,)) is has_place
-                ]
-            )
+        parts: dict[tuple[bool, bool], list[LinkRule]] = {}
+        for rule in self._link_rules:
+            has_place = rule.match != (LinkMatch.VALUE,)
+            parts.setdefault((has_place, bool(rule.permanent)), []).append(rule)
+        for rules in parts.values():
+            groups |= _group_rules(rules)
         return groups
 
 

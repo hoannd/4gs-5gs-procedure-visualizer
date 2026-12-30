@@ -3,8 +3,9 @@
 
 `make accuracy` runs the stages S1 to S7 on each trace that has a file
 `labels.yaml`, writes a file `result.json` for each, and prints the
-measurements of SAD-PSIM-001, table G3-5. With --results, the tool only
-compares: each directory there has a `labels.yaml` and a `result.json`.
+measurements of SAD-PSIM-001, table G3-5. With --trace, it measures only the
+directories that the option names. With --results, the tool only compares: each
+directory there has a `labels.yaml` and a `result.json`.
 """
 
 import argparse
@@ -200,7 +201,9 @@ def _describe_source(name: str, labels: Labels) -> str:
 
 def _measure(args: argparse.Namespace) -> int:
     root: Path = args.results or args.golden
-    paths = sorted(root.rglob(LABELS_FILE))
+    paths = [directory / LABELS_FILE for directory in args.trace] or sorted(
+        root.rglob(LABELS_FILE)
+    )
     if not paths:
         raise LabelsError(f"no {LABELS_FILE} in {root}")
     # Read all labels first, because a wrong file must not cost a long run.
@@ -212,7 +215,11 @@ def _measure(args: argparse.Namespace) -> int:
     accuracy = Accuracy()
     sources = []
     for directory, labels in labels_of.items():
-        name = directory.relative_to(root).as_posix()
+        name = (
+            directory.relative_to(root).as_posix()
+            if directory.is_relative_to(root)
+            else directory.name
+        )
         if args.results:
             document = json.loads(
                 (directory / RESULT_FILE).read_text(encoding="utf-8")
@@ -244,7 +251,11 @@ def run(argv: Sequence[str]) -> int:
         prog=TOOL_NAME, description=__doc__, allow_abbrev=False
     )
     parser.add_argument("--golden", type=Path, default=Path("test/golden"))
-    parser.add_argument("--results", type=Path, metavar="DIRECTORY")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--results", type=Path, metavar="DIRECTORY")
+    source.add_argument(
+        "--trace", type=Path, metavar="DIRECTORY", action="append", default=[]
+    )
     parser.add_argument("--data-dir", type=Path)
     parser.add_argument("--content-rev")
     parser.add_argument(

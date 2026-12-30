@@ -23,6 +23,11 @@ LATER = {"x2ap", "xnap"}
 # them with the next version of the SAD, and then this set goes away.
 _NEW_FIELDS = {
     "diameter.Framed-IP-Address.IPv4",
+    # ADR-PSIM-047 adds the network of a GUTI and of a 5G-GUTI.
+    "e212.guami.mcc",
+    "e212.guami.mnc",
+    "e212.gummei.mcc",
+    "e212.gummei.mnc",
     # ADR-PSIM-042 adds the parts of a SUCI.
     "e212.mcc",
     "e212.mnc",

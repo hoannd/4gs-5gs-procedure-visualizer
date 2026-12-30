@@ -18,17 +18,24 @@ class MessageUnit:
     records: tuple[MessageRecord, ...]
     # The unit with the request that this one answers.
     request_key: MessageKey | None = None
+    # A message about many UEs, such as a reset. It belongs to its nodes.
+    names_many_ues: bool = False
 
     @property
     def key(self) -> MessageKey:
         """The key of the first message names the unit."""
         return self.records[0].key
 
+    @property
+    def ts(self) -> int:
+        """The time of the outer message."""
+        return self.records[0].ts
+
 
 def list_units(records: Sequence[MessageRecord]) -> list[MessageUnit]:
     """Group the messages of a trace by their outer message.
 
-    A message about many UEs is in no unit, and so it joins nothing.
+    A message about many UEs is a unit of its own, which joins nothing.
 
     Args:
         records: The messages in the order of the trace.
@@ -43,7 +50,11 @@ def list_units(records: Sequence[MessageRecord]) -> list[MessageUnit]:
     for key, record in of_one_ue.items():
         members.setdefault(outer_keys[key], []).append(record)
     requests = dict(_list_answers(of_one_ue.values()))
-    units = []
+    units = [
+        MessageUnit((record,), names_many_ues=True)
+        for record in records
+        if record.key not in of_one_ue
+    ]
     for outer_key, found in members.items():
         request = requests.get(outer_key)
         units.append(
@@ -52,7 +63,8 @@ def list_units(records: Sequence[MessageRecord]) -> list[MessageUnit]:
                 None if request is None else members[request][0].key,
             )
         )
-    return units
+    places = {record.key: place for place, record in enumerate(records)}
+    return sorted(units, key=lambda unit: places[unit.key])
 
 
 def _find_outer(

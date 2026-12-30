@@ -53,6 +53,11 @@ ids:
       template: "suci-0-{e212.mcc}-{e212.mnc}-{nas-5gs.mm.suci.routing_indicator}-{nas-5gs.mm.suci.scheme_id}-{nas-5gs.mm.suci.pki}-{value}"
   supi: {field: nas-5gs.mm.suci.msin, template: "imsi-{e212.mcc}{e212.mnc}{value}"}
   fiveg_tmsi: {field: nas-5gs.5g_tmsi, scope: {node: amf}}
+  # The full name of a number, which another AMF understands too.
+  fiveg_guti:
+    field: nas-5gs.5g_tmsi
+    occurrence: 1
+    template: "{e212.guami.mcc}{e212.guami.mnc}-{nas-5gs.amf_region_id}-{nas-5gs.amf_set_id}-{nas-5gs.amf_pointer}-{value}"
   amf_region_id: nas-5gs.amf_region_id
   amf_set_id: nas-5gs.amf_set_id
   amf_pointer: nas-5gs.amf_pointer

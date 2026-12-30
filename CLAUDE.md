@@ -31,11 +31,11 @@ Tên và quy ước mã: docs/standards/, file NC-PSIM-001. Chỗ không theo qu
 - `make up`, `make down`: chạy PSIM bằng container ở cổng 8080, cùng image và file Compose với staging. Mọi endpoint trừ `/ready` cần token; người dùng thử là `test-<vai>`, mật khẩu ở `.data/dev/secrets/test_password` (ADR-PSIM-027). File ở `/static/` cũng đòi đăng nhập; `PSIM_VIEWER_LOGIN=open make up` để mở (ADR-PSIM-034). `make e2e`: phép thử khói trên bản đang chạy, ở cả hai chế độ đó. `make test-staging`: cài một gói nháp lên một máy giả lập không có Internet, nâng cấp, lùi, rồi chạy cùng phép thử; `BUNDLE=<thư mục>` thử một gói đã có.
 - Trên máy cloud, build image cần `BUILD_FLAGS="--network host" CA_BUNDLE=$HOME/.ccr/ca-bundle.crt`, và e2e cần `PSIM_E2E_BROWSER=/opt/pw-browsers/chromium`.
 - `make schemas` cũng sinh `apps/api/openapi.json`. Đổi endpoint thì chạy lại.
-- `uv run psim --help`: chín lệnh stage.
+- `uv run psim --help`: chín lệnh stage. `psim correlate <manifest_id> --nodes` liệt kê message không thuộc UE nào, theo node.
 - `uv run psim key add-tls <trace_id> <file> --key-id=<tên>`: nhập key log TLS của một trace lab, rồi thêm `--key=<tên>` cho `psim probe` và `psim decipher` (ADR-PSIM-035).
 - `uv run psim audit verify`: đi dọc chuỗi hash của audit log, báo dòng bị sửa. Use case hỏi quyền và ghi audit qua `AccessGuard` ở `psim_core/policy/` (ADR-PSIM-026).
 - `make lab-evidence APPROVED_BY=<tên>`: chạy chín stage trên hai trace lab, xuất bản pack vào `.data/lab/publish/`. Lần sau dùng `LAB_DATA_DIR=<thư mục mới>`. Xem: `make web-preview WEB_CONTENT=content WEB_DATA_DIR=.data/lab`.
-- `make accuracy`: so S1 đến S7 với `labels.yaml` của các trace golden, cần image như trên. `ARGS="--require detection"` làm lệnh trượt khi chưa đạt mức; `RESULTS=<thư mục>` chỉ so kết quả có sẵn.
+- `make accuracy`: so S1 đến S7 với `labels.yaml` của các trace golden, cần image như trên. `ARGS="--require detection"` làm lệnh trượt khi chưa đạt mức; `RESULTS=<thư mục>` chỉ so kết quả có sẵn. `LARGE_MB=20` đo trên một trace ghép có 158 UE biết trước (ADR-PSIM-047).
 - `make e2e-viewer`: Playwright trên web ở chế độ static, với hai pack của `make lab-evidence`.
 - Chạy một test: `uv run pytest <đường dẫn>::<tên test>`.
 

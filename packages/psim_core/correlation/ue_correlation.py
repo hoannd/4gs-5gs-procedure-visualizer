@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from psim_core.correlation.identity_graph import IdentityGraph, LinkEvent
 from psim_core.correlation.link_rule_set import Handle, LinkRuleSet
 from psim_core.correlation.message_groups import MessageUnit, list_units
+from psim_core.correlation.weak_links import find_weak_links
 from psim_core.model import MessageKey, MessageRecord, UEContext
 from psim_core.model.catalog import UEIdentifier
 from psim_core.model.link_rules import LinkRuleKind, LinkStrength
@@ -53,9 +54,12 @@ def correlate_messages(
     owners = {
         record.key: graph.find(unit.key)
         for unit in units
-        if graph.has_handle(unit.key)
+        if not unit.names_many_ues and graph.has_handle(unit.key)
         for record in unit.records
     }
+    weak_links = find_weak_links(units, owners, rules)
+    # With a weak link, the trace has one UE.
+    owners |= dict.fromkeys(weak_links, next(iter(owners.values()), ""))
     members: dict[MessageKey, list[MessageRecord]] = {}
     for record in ordered:
         if record.key in owners:
@@ -89,22 +93,28 @@ def correlate_messages(
     return Correlation(
         contexts,
         tuple(
-            _build_entry(record.key, owners, ue_ids, links)
+            _build_entry(record.key, owners, ue_ids, links, weak_links)
             for record in ordered
         ),
-        CorrelationCounts(
-            contexts=len(contexts),
-            orphan_messages=sum(
-                1
-                for record in ordered
-                if record.ids
-                and MessageFlag.MULTI_UE not in record.flags
-                and not (
-                    record.key in owners
-                    and graph.has_subscriber(owners[record.key])
-                )
-            ),
-            correlation_conflicts=len(conflicts),
+        # The last two numbers are not in the first version of the schema,
+        # which allows more of them.
+        CorrelationCounts.model_validate(
+            {
+                "contexts": len(contexts),
+                "orphan_messages": sum(
+                    1
+                    for record in ordered
+                    if record.ids
+                    and MessageFlag.MULTI_UE not in record.flags
+                    and not (
+                        record.key in owners
+                        and graph.has_subscriber(owners[record.key])
+                    )
+                ),
+                "correlation_conflicts": len(conflicts),
+                "node_messages": len(ordered) - len(owners),
+                "weak_links": len(weak_links),
+            }
         ),
     )
 
@@ -125,6 +135,11 @@ def _build_graph(
     links: dict[MessageKey, LinkRuleKind] = {}
     lifetimes: dict[_IdentifierKey, int] = {}
     for unit in units:
+        graph.move_to(unit.ts)
+        if unit.names_many_ues:
+            # It joins nothing, but it can end the numbers that it lists.
+            _end_values(graph, unit, None, rules)
+            continue
         handles = _list_handles(unit, rules)
         links |= _add_unit(graph, unit, handles)
         for key, handle in handles:
@@ -184,7 +199,7 @@ def _add_unit(
     Returns:
         How each message of the unit came to its UE.
     """
-    graph.add_unit(unit.key, unit.records[0].ts)
+    graph.add_unit(unit.key)
     found: dict[MessageKey, LinkRuleKind] = {}
 
     def add(items: Sequence[tuple[MessageKey, Handle]]) -> None:
@@ -238,14 +253,17 @@ def _build_entry(
     owners: Mapping[MessageKey, MessageKey],
     ue_ids: Mapping[MessageKey, str],
     links: Mapping[MessageKey, LinkRuleKind],
+    weak_links: Mapping[MessageKey, LinkRuleKind],
 ) -> TimelineEntry:
     if key not in owners:
         return TimelineEntry(message_key=key)
     return TimelineEntry(
         message_key=key,
         ue_id=ue_ids[owners[key]],
-        link=links[key],
-        strength=LinkStrength.STRONG,
+        link=weak_links.get(key) or links[key],
+        strength=(
+            LinkStrength.WEAK if key in weak_links else LinkStrength.STRONG
+        ),
     )
 
 

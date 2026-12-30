@@ -101,6 +101,8 @@ def test_given_one_ue_when_correlated_then_answer_and_nested_belong() -> None:
         "contexts": 1,
         "orphan_messages": 4,
         "correlation_conflicts": 0,
+        "node_messages": 1,
+        "weak_links": 0,
     }
 
 
