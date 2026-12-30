@@ -1,0 +1,196 @@
+{
+ "schema_version": 1,
+ "key": "610.1",
+ "parent": "610.0",
+ "frame": {
+  "number": 610,
+  "ts": 1798538187420751115,
+  "len": 146,
+  "cap_len": 146,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "nas-5gs",
+  "msg_type": "nas-5gs.AuthenticationResponse",
+  "msg_name": "Authentication Response",
+  "interface": "N1",
+  "src_node": "ue",
+  "dst_node": "AMF",
+  "src": "10.50.0.30:47806",
+  "dst": "10.50.0.5:38412"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 146,
+   "bytes": "Zm8mtlYDbueDrGgACABFAgCEAAVAAECEJWkKMgAeCjIABbq+lgyPwxCrAAAAAAMAABAs416eAAGgAAAAAAAAAwBU1U+7bgABAAEAAAA8AC5AQAAABAAKAAIAAQBVAAIAAQAmABYVfgBXLRAZ/V2qEG5DjhFi0ZS8unJ/AHlAE1AA8RAAAAABAADxEAAAAe7eAks="
+  },
+  {
+   "id": 1,
+   "name": "Bitstring tvb (5 bytes)",
+   "length": 5,
+   "bytes": "AAAAAQA="
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 102,
+  "length": 21
+ },
+ "carrier": [
+  {
+   "label": "Frame 610: Packet, 146 bytes on wire (1168 bits), 146 bytes captured (1168 bits) on interface br-lab5g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 146,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: 6e:e7:83:ac:68:00 (6e:e7:83:ac:68:00), Dst: 66:6f:26:b6:56:03 (66:6f:26:b6:56:03)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.50.0.30, Dst: 10.50.0.5",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Stream Control Transmission Protocol, Src Port: 47806 (47806), Dst Port: 38412 (38412)",
+   "field": "sctp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 44,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "Non-Access-Stratum 5GS (NAS)PDU",
+   "field": "nas-5gs",
+   "kind": "proto",
+   "source": 0,
+   "offset": 102,
+   "length": 21,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "Plain NAS 5GS Message",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 102,
+     "length": 21,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Extended protocol discriminator: 5G mobility management messages (126)",
+       "field": "nas-5gs.epd",
+       "kind": "field",
+       "source": 0,
+       "offset": 102,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0000 .... = Spare Half Octet: 0",
+       "field": "nas-5gs.spare_half_octet",
+       "kind": "field",
+       "source": 0,
+       "offset": 103,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0000 = Security header type: Plain NAS message, not security protected (0)",
+       "field": "nas-5gs.security_header_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 103,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Message type: Authentication response (0x57)",
+       "field": "nas-5gs.mm.message_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 104,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Authentication response parameter",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 105,
+       "length": 18,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Element ID: 0x2d",
+         "field": "nas-eps.emm.elem_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 105,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Length: 16",
+         "field": "gsm_a.len",
+         "kind": "field",
+         "source": 0,
+         "offset": 106,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "RES: 19fd5daa106e438e1162d194bcba727f",
+         "field": "nas-eps.emm.res",
+         "kind": "field",
+         "source": 0,
+         "offset": 107,
+         "length": 16,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

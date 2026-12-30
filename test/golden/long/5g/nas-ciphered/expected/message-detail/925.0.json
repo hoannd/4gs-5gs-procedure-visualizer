@@ -1,0 +1,992 @@
+{
+ "schema_version": 1,
+ "key": "925.0",
+ "parent": null,
+ "frame": {
+  "number": 925,
+  "ts": 1798538215371905035,
+  "len": 175,
+  "cap_len": 175,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "pfcp",
+  "msg_type": "pfcp.SessionDeletionResponse",
+  "msg_name": "PFCP Session Deletion Response",
+  "interface": "N4",
+  "src_node": "UPF",
+  "dst_node": "SMF",
+  "src": "10.50.0.7:8805",
+  "dst": "10.50.0.4:8805"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 175,
+   "bytes": "yslTbTWqLrY9UFNyCABFAAChr4FAAEARdlwKMgAHCjIABCJlImUAjRUNITcAgQAAAAAAAAATAAAKAAATAAEBAE8AbABRAAQAAAABAGgABAAAAAAAPwADAAgAAEwABO7eAmcAQgAxPwAAAAAAAAJMAAAAAAAAAAAAAAAAAAACTAAAAAAAAAAHAAAAAAAAAAAAAAAAAAAABwBDAARrM4PnAEUABO7eAlAARgAE7t4CYw=="
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 42,
+  "length": 133
+ },
+ "carrier": [
+  {
+   "label": "Frame 925: Packet, 175 bytes on wire (1400 bits), 175 bytes captured (1400 bits) on interface br-lab5g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 175,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: 2e:b6:3d:50:53:72 (2e:b6:3d:50:53:72), Dst: ca:c9:53:6d:35:aa (ca:c9:53:6d:35:aa)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.50.0.7, Dst: 10.50.0.4",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "User Datagram Protocol, Src Port: 8805, Dst Port: 8805",
+   "field": "udp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 8,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "Packet Forwarding Control Protocol",
+   "field": "pfcp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 42,
+   "length": 133,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "Flags: 0x21, SEID (S)",
+     "field": "pfcp.flags",
+     "kind": "field",
+     "source": 0,
+     "offset": 42,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "001. .... = Version: 1",
+       "field": "pfcp.version",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "...0 .... = Spare: 0",
+       "field": "pfcp.spare_b4",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0... = Spare: 0",
+       "field": "pfcp.spare_b3",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .0.. = Follow On (FO): False",
+       "field": "pfcp.fo_flag",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ..0. = Message Priority (MP): False",
+       "field": "pfcp.mp_flag",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ...1 = SEID (S): True",
+       "field": "pfcp.s",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "Message Type: PFCP Session Deletion Response (55)",
+     "field": "pfcp.msg_type",
+     "kind": "field",
+     "source": 0,
+     "offset": 43,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Length: 129",
+     "field": "pfcp.length",
+     "kind": "field",
+     "source": 0,
+     "offset": 44,
+     "length": 2,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "SEID: 0x0000000000000013",
+     "field": "pfcp.seid",
+     "kind": "field",
+     "source": 0,
+     "offset": 46,
+     "length": 8,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Sequence Number: 10",
+     "field": "pfcp.seqno",
+     "kind": "field",
+     "source": 0,
+     "offset": 54,
+     "length": 3,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Spare: 0",
+     "field": "pfcp.spare_oct",
+     "kind": "field",
+     "source": 0,
+     "offset": 57,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Cause : Request accepted(success)",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 58,
+     "length": 5,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "IE Type: Cause (19)",
+       "field": "pfcp.ie_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 58,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IE Length: 1",
+       "field": "pfcp.ie_len",
+       "kind": "field",
+       "source": 0,
+       "offset": 60,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Cause: Request accepted(success) (1)",
+       "field": "pfcp.cause",
+       "kind": "field",
+       "source": 0,
+       "offset": 62,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "Usage Report (Session Deletion Response) : [Grouped IE]: URR ID: Dynamic by CP 1",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 63,
+     "length": 112,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "IE Type: Usage Report (Session Deletion Response) (79)",
+       "field": "pfcp.ie_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 63,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IE Length: 108",
+       "field": "pfcp.ie_len",
+       "kind": "field",
+       "source": 0,
+       "offset": 65,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "URR ID : Dynamic by CP 1",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 67,
+       "length": 8,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "IE Type: URR ID (81)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 67,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 4",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 69,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP",
+         "field": "pfcp.urr_id_flg",
+         "kind": "field",
+         "source": 0,
+         "offset": 71,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".000 0000 0000 0000 0000 0000 0000 0001 = URR ID: 1",
+         "field": "pfcp.urr_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 71,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "UR-SEQN : 0",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 75,
+       "length": 8,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "IE Type: UR-SEQN (104)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 75,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 4",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 77,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "UR-SEQN: 0",
+         "field": "pfcp.ur_seqn",
+         "kind": "field",
+         "source": 0,
+         "offset": 79,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Usage Report Trigger : ",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 83,
+       "length": 7,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "IE Type: Usage Report Trigger (63)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 83,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 3",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 85,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0... .... = IMMER (Immediate Report): False",
+         "field": "pfcp.usage_report_trigger.immer",
+         "kind": "field",
+         "source": 0,
+         "offset": 87,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".0.. .... = DROTH (Dropped DL Traffic Threshold): False",
+         "field": "pfcp.usage_report_trigger_flags.droth",
+         "kind": "field",
+         "source": 0,
+         "offset": 87,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..0. .... = STOPT (Stop of Traffic): False",
+         "field": "pfcp.usage_report_trigger_flags.stopt",
+         "kind": "field",
+         "source": 0,
+         "offset": 87,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...0 .... = START (Start of Traffic): False",
+         "field": "pfcp.usage_report_trigger_flags.start",
+         "kind": "field",
+         "source": 0,
+         "offset": 87,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = QUHTI (Quota Holding Time): False",
+         "field": "pfcp.usage_report_trigger_flags.quhti",
+         "kind": "field",
+         "source": 0,
+         "offset": 87,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = TIMTH (Time Threshold): False",
+         "field": "pfcp.usage_report_trigger_flags.timth",
+         "kind": "field",
+         "source": 0,
+         "offset": 87,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = VOLTH (Volume Threshold): False",
+         "field": "pfcp.usage_report_trigger_flags.volth",
+         "kind": "field",
+         "source": 0,
+         "offset": 87,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = PERIO (Periodic Reporting): False",
+         "field": "pfcp.usage_report_trigger_flags.perio",
+         "kind": "field",
+         "source": 0,
+         "offset": 87,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0... .... = EVETH (Event Threshold): False",
+         "field": "pfcp.usage_report_trigger_flags.eveth",
+         "kind": "field",
+         "source": 0,
+         "offset": 88,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".0.. .... = MACAR (MAC Addresses Reporting): False",
+         "field": "pfcp.usage_report_trigger_flags.macar",
+         "kind": "field",
+         "source": 0,
+         "offset": 88,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..0. .... = ENVCL (Envelope Closure): False",
+         "field": "pfcp.usage_report_trigger_flags.envcl",
+         "kind": "field",
+         "source": 0,
+         "offset": 88,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...0 .... = MONIT (Monitoring Time): False",
+         "field": "pfcp.usage_report_trigger.monit",
+         "kind": "field",
+         "source": 0,
+         "offset": 88,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 1... = TERMR (Termination Report): True",
+         "field": "pfcp.usage_report_trigger.term",
+         "kind": "field",
+         "source": 0,
+         "offset": 88,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = LIUSA (Linked Usage Reporting): False",
+         "field": "pfcp.usage_report_trigger_flags.liusa",
+         "kind": "field",
+         "source": 0,
+         "offset": 88,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = TIMQU (Time Quota): False",
+         "field": "pfcp.usage_report_trigger_flags.timqu",
+         "kind": "field",
+         "source": 0,
+         "offset": 88,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = VOLQU (Volume Quota): False",
+         "field": "pfcp.usage_report_trigger_flags.volqu",
+         "kind": "field",
+         "source": 0,
+         "offset": 88,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "00.. .... = Spare: 0",
+         "field": "pfcp.spare_b7_b6",
+         "kind": "field",
+         "source": 0,
+         "offset": 89,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..0. .... = UPINT (User Plane Inactivity Timer): False",
+         "field": "pfcp.usage_report_trigger_flags.upint",
+         "kind": "field",
+         "source": 0,
+         "offset": 89,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...0 .... = EMRRE (End Marker Reception REport): False",
+         "field": "pfcp.usage_report_trigger_flags.emrre",
+         "kind": "field",
+         "source": 0,
+         "offset": 89,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = QUVTI (Quota Validity Time): False",
+         "field": "pfcp.usage_report_trigger_flags.quvti",
+         "kind": "field",
+         "source": 0,
+         "offset": 89,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = IPMJL (IP Multicast Join/Leave): False",
+         "field": "pfcp.usage_report_trigger_flags.ipmjl",
+         "kind": "field",
+         "source": 0,
+         "offset": 89,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = TEBUR (Termination By UP function Report): False",
+         "field": "pfcp.usage_report_trigger_flags.tebur",
+         "kind": "field",
+         "source": 0,
+         "offset": 89,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = EVEQU (Event Quota): False",
+         "field": "pfcp.usage_report_trigger_flags.evequ",
+         "kind": "field",
+         "source": 0,
+         "offset": 89,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "End Time : Dec 29, 2026 09:56:55.000000000 UTC",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 90,
+       "length": 8,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "IE Type: End Time (76)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 90,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 4",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 92,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "End Time: Dec 29, 2026 09:56:55.000000000 UTC",
+         "field": "pfcp.end_time",
+         "kind": "field",
+         "source": 0,
+         "offset": 94,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Volume Measurement : ",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 98,
+       "length": 53,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "IE Type: Volume Measurement (66)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 98,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 49",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 100,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "00.. .... = Spare: 0",
+         "field": "pfcp.spare_b7_b6",
+         "kind": "field",
+         "source": 0,
+         "offset": 102,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..1. .... = DLNOP: True",
+         "field": "pfcp.volume_measurement_flags.dlnops",
+         "kind": "field",
+         "source": 0,
+         "offset": 102,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...1 .... = ULNOP: True",
+         "field": "pfcp.volume_measurement_flags.ulnop",
+         "kind": "field",
+         "source": 0,
+         "offset": 102,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 1... = TONOP: True",
+         "field": "pfcp.volume_measurement_flags.tonop",
+         "kind": "field",
+         "source": 0,
+         "offset": 102,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .1.. = DLVOL: True",
+         "field": "pfcp.volume_measurement_flags.dlvol",
+         "kind": "field",
+         "source": 0,
+         "offset": 102,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..1. = ULVOL: True",
+         "field": "pfcp.volume_measurement_flags.ulvol",
+         "kind": "field",
+         "source": 0,
+         "offset": 102,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...1 = TOVOL: True",
+         "field": "pfcp.volume_measurement_flags.tovol",
+         "kind": "field",
+         "source": 0,
+         "offset": 102,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Total Volume: 588",
+         "field": "pfcp.volume_measurement.tovol",
+         "kind": "field",
+         "source": 0,
+         "offset": 103,
+         "length": 8,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Uplink Volume: 0",
+         "field": "pfcp.volume_measurement.ulvol",
+         "kind": "field",
+         "source": 0,
+         "offset": 111,
+         "length": 8,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Downlink Volume: 588",
+         "field": "pfcp.volume_measurement.dlvol",
+         "kind": "field",
+         "source": 0,
+         "offset": 119,
+         "length": 8,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Total Number of Packets: 7",
+         "field": "pfcp.volume_measurement.tonop",
+         "kind": "field",
+         "source": 0,
+         "offset": 127,
+         "length": 8,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Uplink Number of Packets: 0",
+         "field": "pfcp.volume_measurement.ulnop",
+         "kind": "field",
+         "source": 0,
+         "offset": 135,
+         "length": 8,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Downlink Number of Packets: 7",
+         "field": "pfcp.volume_measurement.dlnop",
+         "kind": "field",
+         "source": 0,
+         "offset": 143,
+         "length": 8,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Duration Measurement : 1798538215 s",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 151,
+       "length": 8,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "IE Type: Duration Measurement (67)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 151,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 4",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 153,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Duration: 1798538215",
+         "field": "pfcp.duration_measurement",
+         "kind": "field",
+         "source": 0,
+         "offset": 155,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Time of First Packet : Dec 29, 2026 09:56:32.000000000 UTC",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 159,
+       "length": 8,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "IE Type: Time of First Packet (69)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 159,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 4",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 161,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Time of First Packet: Dec 29, 2026 09:56:32.000000000 UTC",
+         "field": "pfcp.time_of_first_packet",
+         "kind": "field",
+         "source": 0,
+         "offset": 163,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Time of Last Packet : Dec 29, 2026 09:56:51.000000000 UTC",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 167,
+       "length": 8,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "IE Type: Time of Last Packet (70)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 167,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 4",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 169,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Time of Last Packet: Dec 29, 2026 09:56:51.000000000 UTC",
+         "field": "pfcp.time_of_last_packet",
+         "kind": "field",
+         "source": 0,
+         "offset": 171,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Response To: 924",
+     "field": "pfcp.response_to",
+     "kind": "generated",
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Response Time: 611.584 microseconds",
+     "field": "pfcp.response_time",
+     "kind": "generated",
+     "quality": "ok",
+     "spec_ie": null
+    }
+   ]
+  }
+ ]
+}
