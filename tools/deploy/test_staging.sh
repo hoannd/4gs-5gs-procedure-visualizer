@@ -116,4 +116,6 @@ curl --fail --silent --insecure --noproxy "$address" --output /dev/null \
 passwords="$(mktemp --directory)"
 "$(dirname "${BASH_SOURCE[0]}")/add_test_identities.sh" "$passwords/test" \
   docker exec --interactive "$name" "${compose[@]}" exec -T keycloak
-PSIM_E2E_URL="https://$address" PSIM_E2E_PASSWORD_FILE="$passwords/test" "$@"
+PSIM_E2E_URL="https://$address" PSIM_E2E_PASSWORD_FILE="$passwords/test" \
+  PSIM_E2E_WORKER="docker exec --interactive $name ${compose[*]} exec -T worker" \
+  "$@"

@@ -369,6 +369,7 @@ e2e: e2e-setup ## Run the smoke test on the PSIM that `make up` started
 	$(E2E) run format:check
 	$(E2E) run types
 	PSIM_E2E_PASSWORD_FILE="$${PSIM_E2E_PASSWORD_FILE-$(abspath $(DEV_PASSWORD))}" \
+	PSIM_E2E_WORKER="$(if $(PSIM_E2E_URL),,$(DEV_COMPOSE) exec -T worker)" \
 	  $(E2E) run test -- --trace off
 ifndef PSIM_E2E_URL
 	$(MAKE) e2e-other-login

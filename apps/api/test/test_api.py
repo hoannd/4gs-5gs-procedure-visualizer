@@ -2,7 +2,7 @@
 
 import hashlib
 import json
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from contextlib import nullcontext
 from pathlib import Path
 from typing import Any
@@ -16,7 +16,15 @@ from psim_adapters.filesystem.filesystem_uploads_adapter import (
 from psim_api import main, routes
 from psim_api.application import build_application
 from psim_api.services import Services
+from psim_core.model import KeyReference, MessageRecord, Trace
 from psim_core.model.access import TracePerson
+from psim_core.model.artifact_paths import (
+    DECODE_REPORT_FILE,
+    TOPOLOGY_FILE,
+    get_manifest_directory,
+    get_topology_draft_path,
+)
+from psim_core.model.decode_manifest import build_key_log_scope
 from psim_core.model.errors import TemporaryError
 from psim_core.model.jobs import (
     Identity,
@@ -25,17 +33,49 @@ from psim_core.model.jobs import (
     JobOutcome,
     JobRequest,
 )
-from psim_core.model.vocabulary import JobState, Role, Stage, TraceClass
+from psim_core.model.topology_draft import (
+    NodeSuggestion,
+    SuggestionState,
+    TopologyDraft,
+    TopologyDraftInputs,
+)
+from psim_core.model.trace_reports import ProbeReference
+from psim_core.model.vocabulary import (
+    JobState,
+    KeyKind,
+    Role,
+    Stage,
+    TraceClass,
+)
 from psim_core.policy.access_guard import AccessGuard
 from psim_core.test.audit_samples import NOW
 from psim_core.test.catalog_samples import TRACE, TRACE_ID
+from psim_core.test.evidence_stages import EvidenceStages
+from psim_core.test.fake_artifacts_adapter import FakeArtifactsAdapter
 from psim_core.test.fake_audit_events_adapter import FakeAuditEventsAdapter
 from psim_core.test.fake_catalog_entries_adapter import (
     FakeCatalogEntriesAdapter,
 )
+from psim_core.test.fake_content_adapter import FakeContentAdapter
 from psim_core.test.fake_identities_adapter import FakeIdentitiesAdapter
+from psim_core.test.fake_instances_adapter import FakeInstancesAdapter
 from psim_core.test.fake_jobs_adapter import FakeJobsAdapter
+from psim_core.test.fake_messages_adapter import FakeMessagesAdapter
 from psim_core.test.fake_time_adapter import FakeTimeAdapter
+from psim_core.test.fake_timelines_adapter import FakeTimelinesAdapter
+from psim_core.test.pipeline_samples import (
+    PLAIN_MANIFEST,
+    PROBE_INPUTS,
+    PROBE_PATH,
+    PROBE_REPORT,
+)
+from psim_core.test.signalling_samples import (
+    START,
+    build_decode_report,
+    build_message,
+    build_release,
+    build_topology,
+)
 
 DATA = b"the packets"
 UPLOAD = {
@@ -43,6 +83,22 @@ UPLOAD = {
     "size": len(DATA),
     "sha256": hashlib.sha256(DATA).hexdigest(),
 }
+MANIFEST_ID = PLAIN_MANIFEST.manifest_id
+DRAFT = TopologyDraft(
+    schema_version=1,
+    inputs=TopologyDraftInputs.build(
+        TRACE_ID, PROBE_INPUTS.compute_key(), "7" * 12
+    ),
+    nodes=(
+        NodeSuggestion(
+            address="192.0.2.1", state=SuggestionState.NO_HINT, hints=()
+        ),
+    ),
+)
+NODES = [
+    {"name": "Station", "type": "station", "addresses": ["192.0.2.1"]},
+    {"name": "Gate", "type": ["gate", "store"], "addresses": ["192.0.2.3"]},
+]
 PROBE = JobRequest(stage=Stage.PROBE, trace_id=TRACE_ID)
 PERSON = TracePerson(
     subject="custodian01",
@@ -61,6 +117,9 @@ class _World:
         directory.mkdir()
         self.jobs = FakeJobsAdapter()
         self.entries = FakeCatalogEntriesAdapter()
+        self.artifacts = FakeArtifactsAdapter(directory.with_name("results"))
+        self.index = FakeMessagesAdapter(self.artifacts)
+        self.timelines = FakeTimelinesAdapter(self.artifacts)
         self.uploads = FilesystemUploadsAdapter(directory)
         self.events = FakeAuditEventsAdapter()
         # The token of a person is the name of the role.
@@ -80,9 +139,52 @@ class _World:
             uploads=self.uploads,
             jobs=self.jobs,
             entries=self.entries,
+            artifacts=self.artifacts,
+            index=self.index,
+            timelines=self.timelines,
+            content=FakeContentAdapter(self.artifacts),
             upload_limit=1000,
         )
         self.app = build_application(lambda: nullcontext(services))
+
+    def add_results(
+        self,
+        records: Sequence[MessageRecord] | None = None,
+        trace: Trace = TRACE,
+    ) -> str:
+        """Put the results of S2 to S6 in place, and return the instance."""
+        artifacts, time = self.artifacts, FakeTimeAdapter(NOW)
+        self.entries.store_trace(trace)
+        self.entries.store_manifest(PLAIN_MANIFEST, "custodian01", NOW)
+        self.index.store(PLAIN_MANIFEST, records or build_release())
+        artifacts.store(PROBE_PATH, PROBE_REPORT.to_json())
+        artifacts.store(
+            get_topology_draft_path(
+                TRACE_ID, DRAFT.inputs.probe_key, DRAFT.inputs.compute_key()
+            ),
+            DRAFT.to_json(),
+        )
+        self.entries.store_probe_reference(
+            TRACE_ID,
+            ProbeReference(
+                probe_key=DRAFT.inputs.probe_key,
+                draft_key=DRAFT.inputs.compute_key(),
+            ),
+        )
+        place = get_manifest_directory(TRACE_ID, MANIFEST_ID)
+        artifacts.store(place / TOPOLOGY_FILE, build_topology().to_json())
+        artifacts.store(
+            place / DECODE_REPORT_FILE, build_decode_report().to_json()
+        )
+        return EvidenceStages(
+            index=self.index,
+            timelines=self.timelines,
+            instances=FakeInstancesAdapter(artifacts),
+            content=FakeContentAdapter(artifacts),
+            entries=self.entries,
+            artifacts=artifacts,
+            time=time,
+        ).find_instance(MANIFEST_ID)
 
 
 @pytest.fixture
@@ -358,6 +460,16 @@ ENDPOINTS = [
     ("PUT", "viewer-session"),
     ("GET", "viewer-session"),
     ("DELETE", "viewer-session"),
+    ("GET", f"traces/{TRACE_ID}/probe"),
+    ("POST", f"traces/{TRACE_ID}/manifests"),
+    ("GET", f"manifests/{MANIFEST_ID}"),
+    ("GET", f"manifests/{MANIFEST_ID}/report"),
+    ("POST", f"manifests/{MANIFEST_ID}/correlations"),
+    ("POST", f"manifests/{MANIFEST_ID}/detections"),
+    ("GET", f"manifests/{MANIFEST_ID}/ues"),
+    ("GET", f"manifests/{MANIFEST_ID}/instances"),
+    ("GET", "ues/ue-000000000000-1/timeline"),
+    ("GET", "instances/pi-000000000000-1"),
 ]
 
 
@@ -418,6 +530,26 @@ def test_given_no_answer_of_oidc_server_when_called_then_503(
         ("GET", "jobs/1", "job", "view_trace"),
         ("POST", "jobs/1/cancel", "job", "run_pipeline"),
         ("GET", "audit", "system", "read_audit_log"),
+        ("GET", f"traces/{TRACE_ID}/probe", "trace", "run_pipeline"),
+        ("POST", f"traces/{TRACE_ID}/manifests", "trace", "run_pipeline"),
+        ("GET", f"manifests/{MANIFEST_ID}", "manifest", "run_pipeline"),
+        ("GET", f"manifests/{MANIFEST_ID}/report", "manifest", "run_pipeline"),
+        (
+            "POST",
+            f"manifests/{MANIFEST_ID}/correlations",
+            "manifest",
+            "run_pipeline",
+        ),
+        (
+            "POST",
+            f"manifests/{MANIFEST_ID}/detections",
+            "manifest",
+            "run_pipeline",
+        ),
+        ("GET", f"manifests/{MANIFEST_ID}/ues", "manifest", "view_trace"),
+        ("GET", f"manifests/{MANIFEST_ID}/instances", "manifest", "view_trace"),
+        ("GET", "ues/<ue>/timeline", "manifest", "view_trace"),
+        ("GET", "instances/<instance>", "manifest", "view_trace"),
     ],
 )
 def test_given_role_without_right_when_called_then_403_and_one_event(  # noqa: PLR0913, PLR0917
@@ -428,12 +560,15 @@ def test_given_role_without_right_when_called_then_403_and_one_event(  # noqa: P
     kind: str,
     action: str,
 ) -> None:
-    world.entries.store_trace(TRACE)
+    instance_id = world.add_results()
     world.jobs.enqueue(PROBE)
     body = {
         "uploads": UPLOAD,
         "traces": _build_trace(f"up-{'0' * 32}"),
+        f"traces/{TRACE_ID}/manifests": {"nodes": NODES},
     }.get(url)
+    ue_id = world.entries.retrieve_instance(instance_id).ue_id
+    url = url.replace("<ue>", ue_id).replace("<instance>", instance_id)
 
     response = client.request(
         method,
@@ -574,3 +709,278 @@ def test_given_session_when_closed_then_cookie_goes_away(
     assert 'psim_viewer=""' in closed.headers["set-cookie"]
     assert "Max-Age=0" in closed.headers["set-cookie"]
     assert "Path=/static/" in closed.headers["set-cookie"]
+
+
+def test_given_nodes_when_manifest_created_then_job_of_s2_and_event(
+    client: TestClient, world: _World
+) -> None:
+    world.entries.store_trace(TRACE)
+    world.entries.store_trace_person(TRACE_ID, PERSON)
+    key = KeyReference(
+        key_id="k-1",
+        kind=KeyKind.TLS_KEYLOG,
+        scope=build_key_log_scope(TRACE_ID),
+    )
+    world.entries.store_key_reference(key)
+
+    response = client.post(
+        f"traces/{TRACE_ID}/manifests",
+        json={
+            "nodes": NODES,
+            "key_ids": ["k-1"] * 2,
+            "decode_as": ["x.port==8,a"] * 2,
+        },
+    )
+
+    assert response.status_code == 202
+    job = response.json()
+    assert response.headers["location"] == f"/api/v1/jobs/{job['job_id']}"
+    assert (job["stage"], job["trace_id"]) == ("probe", TRACE_ID)
+    request = world.jobs.retrieve(JobId(job["job_id"])).request
+    assert request.decipher
+    topology = request.decipher.topology
+    assert [node.name for node in topology.nodes] == ["Station", "Gate"]
+    assert topology.trace == TRACE_ID
+    assert request.decipher.key_ids == ("k-1",)
+    assert request.decipher.decode_as == ("x.port==8,a",)
+    assert request.decipher.requester.subject == "custodian01"
+    (event,) = world.events.events
+    assert (event.content["action"], event.content["object_id"]) == (
+        "run_pipeline",
+        TRACE_ID,
+    )
+    assert event.content["details"] == {
+        "stage": "decipher",
+        "topology_rev": topology.compute_rev(),
+        "key_ids": "k-1",
+    }
+
+
+def test_given_wrong_manifest_when_created_then_problem_and_no_job(
+    client: TestClient, world: _World
+) -> None:
+    world.entries.store_trace(TRACE)
+    world.entries.store_key_reference(
+        KeyReference(
+            key_id="k-2",
+            kind=KeyKind.TLS_KEYLOG,
+            scope=build_key_log_scope(f"sha256:{'0' * 64}"),
+        )
+    )
+    url = f"traces/{TRACE_ID}/manifests"
+
+    no_node = client.post(url, json={"nodes": []})
+    _check_problem(no_node, 422, "input.invalid")
+    # Only a person on the list of the trace may use its keys.
+    with_key = {"nodes": NODES, "key_ids": ["k-2"]}
+    _check_problem(client.post(url, json=with_key), 403, "auth.forbidden")
+    world.entries.store_trace_person(TRACE_ID, PERSON)
+    for key_id in ("k-2", "k-3"):
+        body = with_key | {"key_ids": [key_id]}
+        problem = _check_problem(
+            client.post(url, json=body), 404, "resource.not_found"
+        )
+        assert problem["detail"] == f"the trace has no key {key_id}"
+
+    assert not world.jobs.jobs
+
+
+def test_given_results_when_probe_and_manifest_read_then_reports(
+    client: TestClient, world: _World
+) -> None:
+    world.entries.store_trace(TRACE)
+    early = client.get(f"traces/{TRACE_ID}/probe")
+    _check_problem(early, 404, "resource.not_found")
+    world.entries.store_manifest(PLAIN_MANIFEST, "custodian01", NOW)
+    started = client.get(f"manifests/{MANIFEST_ID}").json()
+    assert (started["correlation"], started["detection"]) == (None, None)
+    no_report = client.get(f"manifests/{MANIFEST_ID}/report")
+    problem = _check_problem(no_report, 404, "resource.not_found")
+    assert problem["detail"] == f"{MANIFEST_ID} has no Decode Report yet"
+    world.add_results()
+
+    probe = client.get(f"traces/{TRACE_ID}/probe").json()
+    manifest = client.get(f"manifests/{MANIFEST_ID}").json()
+    report = client.get(f"manifests/{MANIFEST_ID}/report").json()
+
+    assert probe == {
+        "report": PROBE_REPORT.model_dump(mode="json"),
+        "topology_draft": DRAFT.model_dump(mode="json"),
+    }
+    assert manifest["manifest"] == PLAIN_MANIFEST.model_dump(mode="json")
+    assert manifest["correlation"]["quality"]["contexts"] == 1
+    assert manifest["detection"]["quality"]["instances"] == 1
+    assert report == build_decode_report().model_dump(mode="json")
+
+
+def test_given_results_when_stage_asked_again_then_job_and_event(
+    client: TestClient, world: _World
+) -> None:
+    world.entries.store_trace(TRACE)
+    world.entries.store_manifest(PLAIN_MANIFEST, "custodian01", NOW)
+    url = f"manifests/{MANIFEST_ID}"
+    # S6 needs a result of S5.
+    early = client.post(f"{url}/detections")
+    _check_problem(early, 404, "resource.not_found")
+    world.add_results()
+
+    responses = [
+        client.post(f"{url}/{name}") for name in ("correlations", "detections")
+    ]
+
+    assert [response.status_code for response in responses] == [202, 202]
+    revision = world.entries.retrieve_current_correlation(
+        MANIFEST_ID
+    ).correlation_rev
+    assert [
+        (job.request.stage, dict(job.request.parameters))
+        for job in world.jobs.jobs.values()
+    ] == [
+        (Stage.CORRELATE, {"manifest_id": MANIFEST_ID}),
+        (Stage.DETECT, {"correlation_rev": revision}),
+    ]
+    assert [
+        (event.content["object_id"], event.content["details"])
+        for event in world.events.events
+    ] == [
+        (MANIFEST_ID, {"stage": "correlate"}),
+        (MANIFEST_ID, {"stage": "detect"}),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("query", "count"),
+    [
+        ({}, 1),
+        ({"identifier": "7"}, 1),
+        # Only the whole value counts.
+        ({"identifier": "70"}, 0),
+        ({"interface": "Core"}, 1),
+        ({"interface": "None"}, 0),
+        ({"start": START, "end": START}, 1),
+        ({"end": START - 1}, 0),
+        ({"start": START + 10**9}, 0),
+    ],
+)
+def test_given_filter_when_ues_listed_then_those_that_fit(
+    client: TestClient, world: _World, query: dict[str, Any], count: int
+) -> None:
+    world.add_results()
+
+    page = client.get(f"manifests/{MANIFEST_ID}/ues", params=query).json()
+
+    assert len(page["items"]) == count
+    assert page["next_cursor"] is None
+    current = world.entries.retrieve_current_correlation(MANIFEST_ID)
+    assert page["correlation"] == current.model_dump(mode="json")
+
+
+def test_given_timeline_when_read_in_pages_then_each_message_once(
+    client: TestClient, world: _World
+) -> None:
+    ids = [{"kind": "link", "value": "7", "scope": "Office"}]
+    copy = build_message(6, "radio.Done", at=0.4, ids=ids, dup_of="5.0")
+    instance_id = world.add_results([*build_release(), copy])
+    url = f"ues/{world.entries.retrieve_instance(instance_id).ue_id}/timeline"
+
+    keys: list[int] = []
+    cursor: dict[str, str] = {}
+    while True:
+        page = client.get(url, params={"limit": 2} | cursor).json()
+        keys += [item["message"]["frame"] for item in page["items"]]
+        if page["next_cursor"] is None:
+            break
+        cursor = {"cursor": page["next_cursor"]}
+    core = client.get(url, params={"interface": "Core"}).json()["items"]
+    late = client.get(url, params={"start": START + 3 * 10**8}).json()["items"]
+    early = client.get(url, params={"end": START}).json()["items"]
+
+    assert keys == [1, 2, 3, 4, 5]
+    assert [item["message"]["frame"] for item in core] == [2, 3]
+    assert [item["message"]["frame"] for item in late] == [4, 5]
+    assert [item["message"]["frame"] for item in early] == [1]
+    assert core[0]["link"]
+    assert core[0]["strength"] == "strong"
+    wrong = client.get(url, params={"cursor": "99.0"})
+    _check_problem(wrong, 422, "input.invalid")
+
+
+def test_given_detection_when_instances_listed_then_order_and_proposal(
+    client: TestClient, world: _World
+) -> None:
+    instance_id = world.add_results()
+    url = f"manifests/{MANIFEST_ID}/instances"
+
+    page = client.get(url).json()
+
+    instance = client.get(f"instances/{instance_id}").json()
+    stored = world.entries.retrieve_instance(instance_id)
+    assert instance == stored.model_dump(mode="json")
+    assert (page["input_kind"], page["proposed"]) == ("one_case", instance_id)
+    assert page["detection"]["detection_rev"] == stored.detection_rev
+    assert page["items"] == [
+        {"instance": instance, "rank": 1, "partial_messages": 0}
+    ]
+    for query, count in (
+        ({"variant": "4g/3a", "detection": stored.detection_rev}, 1),
+        ({"variant": "4g/3b"}, 0),
+        ({"outcome": "success"}, 1),
+        ({"outcome": stored.outcome}, 1),
+        ({"outcome": "failure"}, 0),
+        ({"min_confidence": stored.confidence.score}, 1),
+        ({"min_confidence": 1}, int(stored.confidence.score == 1)),
+    ):
+        found = client.get(url, params=query).json()
+        assert len(found["items"]) == count, query
+        # The proposal is about the whole trace.
+        assert found["proposed"] == instance_id
+
+
+def test_given_other_run_when_results_listed_then_not_found(
+    client: TestClient, world: _World
+) -> None:
+    world.add_results()
+    other = PLAIN_MANIFEST.from_inputs(
+        PLAIN_MANIFEST.inputs.model_copy(update={"adapter_rev": "8" * 12})
+    )
+    world.entries.store_manifest(other, "custodian01", NOW)
+    correlation = world.entries.retrieve_current_correlation(MANIFEST_ID)
+    detection = world.entries.retrieve_current_detection(MANIFEST_ID)
+
+    for name, query in (
+        ("ues", {}),
+        ("ues", {"correlation": correlation.correlation_rev}),
+        ("ues", {"correlation": "cr-none"}),
+        ("instances", {}),
+        ("instances", {"detection": detection.detection_rev}),
+        ("instances", {"detection": "dt-none"}),
+    ):
+        response = client.get(
+            f"manifests/{other.manifest_id}/{name}", params=query
+        )
+        _check_problem(response, 404, "resource.not_found")
+
+
+def test_given_hidden_trace_when_results_read_then_same_words_as_missing(
+    client: TestClient, world: _World
+) -> None:
+    real = TRACE.model_copy(update={"trace_class": TraceClass.REAL})
+    instance_id = world.add_results(trace=real)
+    ue_id = world.entries.retrieve_instance(instance_id).ue_id
+    revision, _, _ = ue_id.rpartition("-")
+
+    for hidden, missing in (
+        ("manifests/{}", (MANIFEST_ID, "mf-none")),
+        ("manifests/{}/report", (MANIFEST_ID, "mf-none")),
+        ("manifests/{}/ues", (MANIFEST_ID, "mf-none")),
+        ("manifests/{}/instances", (MANIFEST_ID, "mf-none")),
+        ("instances/{}", (instance_id, "pi-none")),
+        ("ues/{}/timeline", (ue_id, f"{revision}-9")),
+        ("ues/{}/timeline", (ue_id, "none")),
+    ):
+        details = []
+        for identifier in missing:
+            response = client.get(hidden.format(identifier))
+            problem = _check_problem(response, 404, "resource.not_found")
+            details.append(problem["detail"].replace(identifier, "<id>"))
+        assert details[0] == details[1]

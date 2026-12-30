@@ -49,7 +49,8 @@ services:
       timeout: 5s
       start_period: 20s
 
-  # The API sees only the part of the vault where uploads wait.
+  # The API sees only the part of the vault where uploads wait, and it reads
+  # the results of the stages. It has no trace and no key.
   api:
     <<: *program
     image: ${PSIM_API_IMAGE:?set PSIM_API_IMAGE}
@@ -70,6 +71,7 @@ services:
       FORWARDED_ALLOW_IPS: "*"
     volumes:
       - ${PSIM_INSTALL_DIR}/data/vault/incoming:/data/vault/incoming
+      - ${PSIM_INSTALL_DIR}/data/evidence:/data/evidence:ro
     secrets: [database_password]
     networks: [front, back]
     depends_on:

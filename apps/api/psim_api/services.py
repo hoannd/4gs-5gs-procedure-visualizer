@@ -18,11 +18,15 @@ from psim_core.model.audit import Caller
 from psim_core.model.errors import IdentityError
 from psim_core.model.vocabulary import ActorMethod
 from psim_core.policy.access_guard import AccessGuard
+from psim_core.ports.for_indexing_messages import ForIndexingMessages
 from psim_core.ports.for_queueing_jobs import ForQueueingJobs
+from psim_core.ports.for_retrieving_content import ForRetrievingContent
+from psim_core.ports.for_storing_artifacts import ForStoringArtifacts
 from psim_core.ports.for_storing_audit_events import ForStoringAuditEvents
 from psim_core.ports.for_storing_catalog_entries import (
     ForStoringCatalogEntries,
 )
+from psim_core.ports.for_storing_timelines import ForStoringTimelines
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -35,6 +39,11 @@ class Services:
     identities: ForValidatingIdentities
     events: ForStoringAuditEvents
     guard: AccessGuard
+    # Results of the stages. The API only reads them.
+    artifacts: ForStoringArtifacts
+    index: ForIndexingMessages
+    timelines: ForStoringTimelines
+    content: ForRetrievingContent
     upload_limit: int
 
 
