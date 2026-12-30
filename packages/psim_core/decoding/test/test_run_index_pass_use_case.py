@@ -9,7 +9,14 @@ from psim_core.decoding.usecases.run_index_pass_use_case import (
 from psim_core.model import DecodeManifest, DecodeReport, MessageRecord
 from psim_core.model.artifact_paths import get_manifest_directory
 from psim_core.model.errors import NotFoundError, ToolError
-from psim_core.model.run_records import DecipherReport, DerivedTrace
+from psim_core.model.message_record import Transport
+from psim_core.model.run_records import (
+    DecipherReport,
+    DerivedTrace,
+    TLSConnectionReport,
+    TLSReason,
+    TLSState,
+)
 from psim_core.pipeline.run_recorder import RunRecorder
 from psim_core.test.catalog_samples import CREATED_AT, TRACE, TRACE_ID
 from psim_core.test.fake_artifacts_adapter import FakeArtifactsAdapter
@@ -80,6 +87,47 @@ def test_given_records_when_run_then_report_has_their_counts(
         "messages": 3,
         "malformed": 1,
     }
+
+
+def test_given_open_connection_without_message_when_run_then_failed(
+    artifacts: FakeArtifactsAdapter,
+) -> None:
+    client, server = "192.0.2.1:40000", "[2001:db8::2]:443"
+    connections = tuple(
+        TLSConnectionReport(
+            stream=stream, client=client, server=end, state=state
+        )
+        for stream, (end, state) in enumerate(
+            [
+                (server, TLSState.DECRYPTED),
+                ("192.0.2.2:443", TLSState.DECRYPTED),
+                ("192.0.2.3:443", TLSState.CLEARTEXT),
+            ]
+        )
+    )
+    artifacts.store(
+        DIRECTORY / "decipher-report.json",
+        DECIPHERED.model_copy(update={"tls": connections}).to_json(),
+    )
+    # The server sends the only message.
+    message = build_records()[0].model_copy(
+        update={
+            "transport": Transport.TCP,
+            "src_ip": "2001:db8::2",
+            "src_port": 443,
+            "dst_ip": "192.0.2.1",
+            "dst_port": 40000,
+        }
+    )
+
+    _build(FakeMessageRecordsAdapter([message]), artifacts).execute(MANIFEST_ID)
+
+    report = DecodeReport.from_json(artifacts.retrieve(REPORT))
+    assert [(item.state, item.reason) for item in report.tls] == [
+        (TLSState.DECRYPTED, None),
+        (TLSState.FAILED, TLSReason.VERIFY_FAILED),
+        (TLSState.CLEARTEXT, None),
+    ]
 
 
 def test_given_complete_index_when_run_again_then_decoder_does_not_run(

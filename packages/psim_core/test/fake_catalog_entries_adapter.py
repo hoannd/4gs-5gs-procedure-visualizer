@@ -82,6 +82,9 @@ class FakeCatalogEntriesAdapter:
     def store_key_reference(self, key: KeyReference) -> None:
         _add(self._keys, key.key_id, key)
 
+    def retrieve_key_reference(self, key_id: str) -> KeyReference:
+        return _get(self._keys, key_id)
+
     def store_manifest(
         self,
         manifest: DecodeManifest,

@@ -8,12 +8,24 @@ from psim_core.decoding.probe_analysis import build_probe_report
 from psim_core.decoding.usecases.decipher_trace_use_case import (
     DecipherTraceUseCase,
 )
-from psim_core.model import DecodeInputs, DecodeManifest, TopologyMap
-from psim_core.model.artifact_paths import get_manifest_directory
-from psim_core.model.decode_manifest import DeclaredNASSecurity
+from psim_core.model import (
+    DecodeInputs,
+    DecodeManifest,
+    KeyReference,
+    TopologyMap,
+)
+from psim_core.model.artifact_paths import (
+    get_manifest_directory,
+    get_probe_report_path,
+)
+from psim_core.model.decode_manifest import (
+    DeclaredNASSecurity,
+    build_key_log_scope,
+)
 from psim_core.model.errors import InputDataError, NotFoundError
 from psim_core.model.run_records import DecipherReport
-from psim_core.model.vocabulary import TraceClass
+from psim_core.model.stage_inputs import ProbeInputs
+from psim_core.model.vocabulary import KeyKind, TraceClass
 from psim_core.pipeline.run_recorder import RunRecorder
 from psim_core.test.catalog_samples import (
     CREATED_AT,
@@ -76,12 +88,20 @@ class _World:
     def set_frames(self, *frames: ProbeFrame) -> None:
         """Set what the decoder reads in S2 and again in S3."""
         self.decoder.frames = frames
-        report = build_probe_report(PROBE_INPUTS, RULES, frames)
+        report = build_probe_report(PROBE_INPUTS, RULES, frames, {})
         self.artifacts.store(PROBE_PATH, report.to_json())
 
     def read_report(self) -> DecipherReport:
         path = DIRECTORY / "decipher-report.json"
         return DecipherReport.from_json(self.artifacts.retrieve(path))
+
+
+def build_key_log(trace_id: str) -> KeyReference:
+    return KeyReference(
+        key_id="k-1",
+        kind=KeyKind.TLS_KEYLOG,
+        scope=build_key_log_scope(trace_id),
+    )
 
 
 def _nas(
@@ -103,6 +123,29 @@ def _nas(
 @pytest.fixture
 def world(tmp_path: Path) -> _World:
     return _World(tmp_path)
+
+
+def test_given_key_log_when_run_then_report_of_the_same_keys_counts(
+    world: _World,
+) -> None:
+    world.add_trace()
+    key = build_key_log(TRACE_ID)
+    world.entries.store_key_reference(key)
+    inputs = INPUTS.model_copy(update={"keys": (key,)})
+
+    # The Probe report of this trace was made without the key.
+    with pytest.raises(NotFoundError, match="psim probe"):
+        world.use_case.execute(inputs, TOPOLOGY, "custodian01")
+
+    probe_inputs = ProbeInputs.from_decode_inputs(inputs, RULES.compute_rev())
+    report = PROBE_REPORT.model_copy(update={"inputs": probe_inputs})
+    world.artifacts.store(
+        get_probe_report_path(TRACE_ID, probe_inputs.compute_key()),
+        report.to_json(),
+    )
+    result = world.use_case.execute(inputs, TOPOLOGY, "custodian01")
+
+    assert result.identifier != MANIFEST_ID
 
 
 def test_given_trace_without_keys_when_run_then_all_files_exist(
@@ -305,7 +348,14 @@ def test_given_run_that_stopped_when_run_again_then_result_is_complete(
             TOPOLOGY.model_copy(update={"nodes": TOPOLOGY.nodes[:1]}),
             id="other_topology_revision",
         ),
-        pytest.param(MANIFEST.inputs, TOPOLOGY, id="keys"),
+        pytest.param(MANIFEST.inputs, TOPOLOGY, id="nas_key"),
+        pytest.param(
+            INPUTS.model_copy(
+                update={"keys": (build_key_log("another trace"),)}
+            ),
+            TOPOLOGY,
+            id="key_of_other_trace",
+        ),
         pytest.param(
             INPUTS.model_copy(
                 update={

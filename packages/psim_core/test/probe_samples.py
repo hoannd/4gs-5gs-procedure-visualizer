@@ -44,9 +44,18 @@ RULES = ProbeRules.from_document(
         ],
         "tls": {
             "record_field": "secure.record",
+            "protected_field": "secure.protected",
+            "data_record": "23",
             "handshake_field": "secure.handshake",
             "client_hello": "1",
+            "server_hello": "2",
+            "random_field": "secure.random",
             "server_name_field": "secure.name",
+            "version_fields": ["secure.new_version", "secure.version"],
+            "versions": [
+                {"value": "4", "name": "New", "secrets": ["FIRST", "LAST"]},
+                {"value": "3", "name": "Old", "secrets": ["ONLY"]},
+            ],
         },
     }
 )

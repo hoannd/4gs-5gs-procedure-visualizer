@@ -1,10 +1,13 @@
 import sys
+from pathlib import Path
 
 import pytest
 
 from psim_adapters.wireshark.programs import (
+    KEY_LOG_FILE,
     ProgramError,
     open_program,
+    prepare_environment,
     run_program,
 )
 from psim_core.model.errors import ToolError
@@ -52,3 +55,18 @@ def test_given_reader_that_stops_when_run_then_program_is_killed() -> None:
 def test_given_missing_program_when_run_then_image_is_named() -> None:
     with pytest.raises(ToolError, match="image of the worker"):
         run_program(["psim-missing-program"])
+
+
+def test_given_key_log_when_prepared_then_preference_names_its_file() -> None:
+    profile = {"preferences": b"a.b: TRUE", KEY_LOG_FILE: b"secret"}
+
+    with prepare_environment(profile) as environment:
+        settings = Path(environment["WIRESHARK_CONFIG_DIR"])
+        lines = (settings / "profiles/psim/preferences").read_text()
+        name, _, path = lines.splitlines()[-1].partition(": ")
+
+        assert lines.startswith("a.b: TRUE\n")
+        assert name == "tls.keylog_file"
+        assert Path(path).read_bytes() == b"secret"
+        assert settings.stat().st_mode & 0o777 == 0o700
+    assert not settings.exists()

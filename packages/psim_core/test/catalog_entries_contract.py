@@ -160,6 +160,16 @@ class CatalogEntriesContract:
 
         assert entries.retrieve_manifest(MANIFEST_ID) == MANIFEST
 
+    def test_given_key_when_read_then_kind_and_scope_return(
+        self, entries: ForStoringCatalogEntries
+    ) -> None:
+        store_manifest(entries)
+
+        for key in MANIFEST.inputs.keys:
+            assert entries.retrieve_key_reference(key.key_id) == key
+        with pytest.raises(NotFoundError):
+            entries.retrieve_key_reference("k-9999")
+
     def test_given_key_with_other_scope_when_manifest_stored_then_conflict(
         self, entries: ForStoringCatalogEntries
     ) -> None:

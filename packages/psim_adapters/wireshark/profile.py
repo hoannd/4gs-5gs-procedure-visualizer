@@ -22,9 +22,14 @@ _FILES: Final = (_PREFERENCES_FILE, _DECODE_AS_FILE, "disabled_protos")
 _NAME_COLUMN: Final = 1
 _FILTER_COLUMN: Final = 2
 
+# In place of a protocol, Wireshark looks at the bytes of each connection.
+_NO_PROTOCOL: Final = "(none)"
+_TCP_ENTRY: Final = re.compile(
+    r"^decode_as_entry: tcp\.port,(?P<port>[0-9]+),", re.MULTILINE
+)
 # The form of the option `-d` of tshark, such as `tcp.port==7777,http2`.
 _DECODE_AS_RULE: Final = re.compile(
-    r"(?P<table>[a-z0-9_.]+)==(?P<value>[0-9]+),(?P<protocol>[a-z0-9_.-]+)"
+    r"(?P<table>[a-z0-9_.]+)==(?P<value>[0-9]+),(?P<protocol>[a-z0-9_.-]+|\(none\))"
 )
 
 
@@ -78,6 +83,16 @@ class WiresharkProfile:
         )
         return {name.strip(): value.strip() for name, _, value in pairs}
 
+    def list_free_port_rules(self) -> dict[int, str]:
+        """Return a rule for each TCP port that the files give a protocol.
+
+        The rule takes the protocol away. TLS on such a port needs it: the
+        rule of the files goes around the TLS dissector.
+        """
+        entries = self.files[_DECODE_AS_FILE].decode("utf-8")
+        ports = (int(m["port"]) for m in _TCP_ENTRY.finditer(entries))
+        return {port: f"tcp.port=={port},{_NO_PROTOCOL}" for port in ports}
+
     def build_files(self, wanted: DissectionProfile) -> dict[str, bytes]:
         """Return the files for one Decode Manifest.
 
@@ -111,7 +126,7 @@ def _build_entries(rules: Sequence[str]) -> bytes:
         columns[_FILTER_COLUMN]: columns[_NAME_COLUMN]
         for line in run_program(["tshark", "-G", "protocols"]).splitlines()
         if len(columns := line.split("\t")) > _FILTER_COLUMN
-    }
+    } | {_NO_PROTOCOL: _NO_PROTOCOL}
     text = ""
     for rule in rules:
         match = _parse_rule(rule)

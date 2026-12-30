@@ -56,3 +56,12 @@ def test_given_adapters_when_read_then_only_files_of_adapter_rev(
     assert set(read_adapter_files(tmp_path)) == {"s1.yaml", "sbi/paths.yaml"}
     with pytest.raises(InputDataError, match="no adapter files"):
         read_adapter_files(tmp_path / "adapters")
+
+
+def test_given_port_of_profile_when_freed_then_later_entry_wins() -> None:
+    profile = WiresharkProfile.load(CONTENT)
+
+    assert profile.list_free_port_rules() == {7777: "tcp.port==7777,(none)"}
+    assert profile.describe(["tcp.port==7777,(none)"]).decode_as == (
+        "tcp.port==7777,(none)",
+    )

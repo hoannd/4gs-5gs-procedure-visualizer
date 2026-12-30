@@ -87,8 +87,28 @@ nas:
     pdu_fields: [ngap.NAS_PDU, ngap.nAS_PDU, ngap.pDUSessionNAS_PDU]
     plain_starts: {"7e02": "7e01", "7e04": "7e03"}
 
+# Tables C3-8 and C3-9. A Server Hello of TLS 1.3 names its version in an
+# extension, and its old version field says TLS 1.2. The names of the secrets
+# are those of a key log (RFC 9850).
+#
+# protected_field   A record of TLS 1.3 has this field when it is ciphered. It
+#                   also has the record_field when the decoder opened it.
+# secrets           What the messages above TLS need. The two secrets of the
+#                   handshake of TLS 1.3 open only the certificates.
 tls:
   record_field: tls.record.content_type
+  protected_field: tls.record.opaque_type
+  data_record: "23"
   handshake_field: tls.handshake.type
   client_hello: "1"
+  server_hello: "2"
+  random_field: tls.handshake.random
   server_name_field: tls.handshake.extensions_server_name
+  version_fields:
+    - tls.handshake.extensions.supported_version
+    - tls.handshake.version
+  versions:
+    - value: "0x0304"
+      name: TLS 1.3
+      secrets: [CLIENT_TRAFFIC_SECRET_0, SERVER_TRAFFIC_SECRET_0]
+    - {value: "0x0303", name: TLS 1.2, secrets: [CLIENT_RANDOM]}
