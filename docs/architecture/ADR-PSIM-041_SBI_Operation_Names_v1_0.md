@@ -102,7 +102,7 @@ Theo Bảng 3, các phép kiểm đạt, và S4 chậm thêm khoảng 2%. `make 
 | Tên của phần NGAP trong thân SBI | 2 | S-7 |
 | `manifest_id` và `instance_id` của hai pack 3a | 4 đến 6 | Nội dung của `content/adapters/` đổi |
 
-Theo Bảng 4, không có message nào mất, thêm, hoặc đổi từ một tên đúng sang tên khác. Owner cho cập nhật `expected/` ngày 2026-12-30, ở một pull request riêng.
+Theo Bảng 4, không có message nào mất, thêm, hoặc đổi từ một tên đúng sang tên khác. Owner cho cập nhật `expected/` ngày 2026-12-30, cùng pull request với mã.
 
 ## 4. Căn cứ
 
