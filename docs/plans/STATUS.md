@@ -92,7 +92,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-11b Discriminator và điểm tin cậy (`PSIM-116`) | Xong | `test/PSIM-116-update-golden-confidence` | #226 | 2026-12-30 13:17 | 2026-12-30 14:03 | 1 | 0 |
 | R1-11c Tự nhận kiểu đầu vào, xếp hạng instance (`PSIM-117`) | Xong | `feat/PSIM-117-recognize-input-kind` | #231 | 2026-12-30 15:21 | 2026-12-30 15:54 | 1 | 0 |
 | R1-11d Đo Detect và chỉnh trọng số (`PSIM-118`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-12a Bind đầy đủ (`PSIM-119`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-12a Bind đầy đủ (`PSIM-119`) | Đang làm | `test/PSIM-119-update-golden-full-binding` | PRNUM | — | — | 1 | 0 |
 | R1-12b Cổng bind thử của nội dung, đo Bind (`PSIM-120`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-12c Xuất bản nhiều pack (`PSIM-121`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-12d Gói mang đi (`PSIM-122`) | Chưa bắt đầu | — | — | — | — | — | — |
