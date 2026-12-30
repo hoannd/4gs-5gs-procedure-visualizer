@@ -30,6 +30,9 @@ class Action(StrEnum):
     DOWNLOAD_TRACE = "download_trace"
     MANAGE_KEYS = "manage_keys"
     EDIT_BINDINGS = "edit_bindings"
+    SUBMIT_REVIEW = "submit_review"
+    RETURN_REVIEW = "return_review"
+    APPROVE_PACK = "approve_pack"
     PUBLISH_PACK = "publish_pack"
     PROPOSE_RAW_PROFILE = "propose_raw_profile"
     CHOOSE_RAW_PROFILE = "choose_raw_profile"
@@ -101,6 +104,10 @@ _POLICY: Final[Mapping[Action, Mapping[Role, _Rule]]] = {
     Action.DOWNLOAD_TRACE: {Role.TRACE_CUSTODIAN: _Rule.LISTED},
     Action.MANAGE_KEYS: {Role.TRACE_CUSTODIAN: _Rule.LISTED},
     Action.EDIT_BINDINGS: _VISIBLE_TO_BOTH,
+    # Not in the table. Figure C8-2 and table B7-3 give it to the custodian.
+    Action.SUBMIT_REVIEW: {Role.TRACE_CUSTODIAN: _Rule.VISIBLE},
+    Action.RETURN_REVIEW: {Role.REVIEWER: _Rule.VISIBLE},
+    Action.APPROVE_PACK: {Role.REVIEWER: _Rule.VISIBLE},
     Action.PUBLISH_PACK: {Role.REVIEWER: _Rule.VISIBLE},
     Action.PROPOSE_RAW_PROFILE: {Role.TRACE_CUSTODIAN: _Rule.VISIBLE},
     Action.CHOOSE_RAW_PROFILE: {Role.REVIEWER: _Rule.RAW},

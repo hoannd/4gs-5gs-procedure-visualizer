@@ -5,7 +5,7 @@ The test gives the stores, so the stages run on fakes or on real adapters.
 
 import json
 from collections.abc import Iterable, Iterator, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Final
 
@@ -32,10 +32,16 @@ from psim_core.model.artifact_paths import (
     get_scenario_directory,
     get_spec_directory,
 )
+from psim_core.model.audit import Caller
+from psim_core.model.jobs import Identity
+from psim_core.model.vocabulary import ActorMethod, ReviewCheck, Role
 from psim_core.pipeline.run_recorder import RunRecorder
+from psim_core.pipeline.stage_result import StageResult
+from psim_core.policy.access_guard import AccessGuard
 from psim_core.ports.for_indexing_messages import ForIndexingMessages
 from psim_core.ports.for_retrieving_content import ForRetrievingContent
 from psim_core.ports.for_storing_artifacts import ForStoringArtifacts
+from psim_core.ports.for_storing_audit_events import ForStoringAuditEvents
 from psim_core.ports.for_storing_catalog_entries import (
     ForStoringCatalogEntries,
 )
@@ -43,18 +49,32 @@ from psim_core.ports.for_storing_timelines import ForStoringTimelines
 from psim_core.publication.usecases.activate_content_use_case import (
     ActivateContentUseCase,
 )
+from psim_core.publication.usecases.approve_pack_use_case import (
+    ApprovalRequest,
+    ApprovePackUseCase,
+)
 from psim_core.publication.usecases.publish_pack_use_case import (
     PublicationRequest,
     PublishPackUseCase,
 )
+from psim_core.publication.usecases.read_review_use_case import (
+    ReadReviewUseCase,
+)
+from psim_core.publication.usecases.return_review_use_case import (
+    ReturnReviewUseCase,
+)
 from psim_core.publication.usecases.set_default_pack_use_case import (
     SetDefaultPackUseCase,
+)
+from psim_core.publication.usecases.submit_review_use_case import (
+    SubmitReviewUseCase,
 )
 from psim_core.publication.usecases.withdraw_pack_use_case import (
     WithdrawPackUseCase,
 )
 from psim_core.test.catalog_samples import CREATED_AT, TRACE
 from psim_core.test.fake_artifacts_adapter import FakeArtifactsAdapter
+from psim_core.test.fake_audit_events_adapter import FakeAuditEventsAdapter
 from psim_core.test.fake_catalog_entries_adapter import (
     FakeCatalogEntriesAdapter,
 )
@@ -127,6 +147,9 @@ class EvidenceStages:
     rules: LinkRuleSet = LINK_RULES
     signatures: SignatureSet = SIGNATURES
     image: str = "image"
+    events: ForStoringAuditEvents = field(
+        default_factory=FakeAuditEventsAdapter
+    )
 
     @property
     def _recorder(self) -> RunRecorder:
@@ -177,10 +200,43 @@ class EvidenceStages:
         )
 
     @property
+    def guard(self) -> AccessGuard:
+        """Return the policy with the audit log."""
+        return AccessGuard(self.events, self.time)
+
+    @property
+    def submit(self) -> SubmitReviewUseCase:
+        """Return the use case that starts a review."""
+        return SubmitReviewUseCase(
+            self.content, self.entries, self.artifacts, self.guard, self.time
+        )
+
+    @property
+    def return_review(self) -> ReturnReviewUseCase:
+        """Return the use case that ends a review without a pack."""
+        return ReturnReviewUseCase(
+            self.entries, self.artifacts, self.guard, self.time
+        )
+
+    @property
+    def read_review(self) -> ReadReviewUseCase:
+        """Return the use case that shows a review."""
+        return ReadReviewUseCase(
+            self.content, self.entries, self.artifacts, self.guard
+        )
+
+    @property
+    def approve(self) -> ApprovePackUseCase:
+        """Return the first part of S9."""
+        return ApprovePackUseCase(
+            self.content, self.entries, self.artifacts, self.guard, self.time
+        )
+
+    @property
     def publish(self) -> PublishPackUseCase:
-        """Return S9."""
+        """Return the second part of S9."""
         return PublishPackUseCase(
-            self.content, self.entries, self.artifacts, self.time
+            self.content, self.entries, self.artifacts, self.guard
         )
 
     @property
@@ -214,16 +270,39 @@ class EvidenceStages:
         self.detail.execute(instance_id)
         return instance_id
 
+    def approve_pack(self, instance_id: str, **changes: Any) -> str:
+        """Send the bindings, approve them, and return the pack."""
+        request = build_approval(instance_id, **changes)
+        self.submit.execute(instance_id, request.content_rev, CUSTODIAN)
+        return self.approve.execute(request, REVIEWER).identifier
 
-def build_request(instance_id: str, **changes: Any) -> PublicationRequest:
-    """Build the approval of the instance."""
+    def publish_pack(self, pack_id: str, **changes: Any) -> StageResult:
+        """Publish an approved pack."""
+        return self.publish.execute(
+            PublicationRequest(pack_id, **changes), REVIEWER
+        )
+
+
+def build_person(name: str, *roles: Role) -> Caller:
+    """Build a person who works on the server."""
+    return Caller(
+        identity=Identity(subject=name, name=name, roles=frozenset(roles)),
+        method=ActorMethod.CLI,
+    )
+
+
+CUSTODIAN: Final = build_person("custodian01", Role.TRACE_CUSTODIAN)
+REVIEWER: Final = build_person("reviewer02", Role.REVIEWER)
+
+
+def build_approval(instance_id: str, **changes: Any) -> ApprovalRequest:
+    """Build an approval with an answer to each question."""
     values: dict[str, Any] = {
         "instance_id": instance_id,
         "content_rev": CONTENT_REV,
-        "prepared_by": "custodian01",
-        "approved_by": "reviewer02",
+        "checks": frozenset(ReviewCheck),
     }
-    return PublicationRequest(**(values | changes))
+    return ApprovalRequest(**(values | changes))
 
 
 def store_content(

@@ -18,6 +18,7 @@ from psim_core.model.catalog import CatalogedPack
 from psim_core.model.errors import ConflictError, NotFoundError
 from psim_core.model.identifiers import parse_message_key, parse_run_counter
 from psim_core.model.jobs import JobId, JobOutcome
+from psim_core.model.review import BindingReview
 from psim_core.model.trace_reports import ProbeReference
 from psim_core.model.vocabulary import PackStatus, ReviewStatus, TraceStatus
 
@@ -53,6 +54,7 @@ class FakeCatalogEntriesAdapter:
         self._instances: dict[str, ProcedureInstance] = {}
         self._contents: dict[str, ContentRevision] = {}
         self._bindings: dict[tuple[str, str, str], Binding] = {}
+        self._reviews: dict[tuple[str, str], BindingReview] = {}
         self._packs: dict[str, CatalogedPack] = {}
         self._outcomes: dict[JobId, JobOutcome] = {}
 
@@ -211,6 +213,24 @@ class FakeCatalogEntriesAdapter:
             for key in binding.message_keys
         }
         return sorted(keys, key=parse_message_key)
+
+    def store_review(
+        self, review: BindingReview, replaces: BindingReview | None
+    ) -> None:
+        _get(self._instances, review.instance_id)
+        _get(self._contents, review.content_rev)
+        key = (review.instance_id, review.content_rev)
+        if self._reviews.get(key) != replaces:
+            raise ConflictError(f"the review of {key[0]} changed")
+        self._reviews[key] = review
+
+    def retrieve_review(
+        self, instance_id: str, content_rev: str
+    ) -> BindingReview:
+        try:
+            return self._reviews[instance_id, content_rev]
+        except KeyError:
+            raise NotFoundError(f"no review of {instance_id}") from None
 
     def store_pack(self, pack: CatalogedPack) -> None:
         _get(self._instances, pack.instance_id)

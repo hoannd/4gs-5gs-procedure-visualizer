@@ -19,6 +19,7 @@ from psim_core.model import (
 from psim_core.model.access import TracePerson
 from psim_core.model.catalog import CatalogedPack
 from psim_core.model.jobs import JobId, JobOutcome
+from psim_core.model.review import BindingReview
 from psim_core.model.trace_reports import ProbeReference
 from psim_core.model.vocabulary import PackStatus, TraceStatus
 
@@ -157,6 +158,26 @@ class ForStoringCatalogEntries(Protocol):
 
     def retrieve_bound_keys(self, instance_id: str) -> Sequence[MessageKey]:
         """Return each message key of the bindings once, in trace order."""
+        ...
+
+    def store_review(
+        self, review: BindingReview, replaces: BindingReview | None
+    ) -> None:
+        """Change the review of a binding set.
+
+        Args:
+            review: The new review.
+            replaces: The review that the caller read, or None.
+
+        Raises:
+            ConflictError: Somebody else changed the review after that.
+        """
+        ...
+
+    def retrieve_review(
+        self, instance_id: str, content_rev: str
+    ) -> BindingReview:
+        """Return the review of the bindings of an instance."""
         ...
 
     def store_pack(self, pack: CatalogedPack) -> None:

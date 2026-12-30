@@ -10,6 +10,7 @@ from psim_cli import (
     database_commands,
     key_commands,
     pack_commands,
+    review_commands,
     scenario_commands,
     spec_commands,
     stage_commands,
@@ -29,6 +30,7 @@ app.add_typer(content_commands.app, name="content")
 app.add_typer(database_commands.app, name="database")
 app.add_typer(key_commands.app, name="key")
 app.add_typer(pack_commands.app, name="pack")
+app.add_typer(review_commands.app, name="review")
 app.add_typer(scenario_commands.app, name="scenario")
 app.add_typer(spec_commands.app, name="spec")
 

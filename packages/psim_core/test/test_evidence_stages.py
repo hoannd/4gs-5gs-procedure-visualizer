@@ -17,6 +17,7 @@ from psim_core.model import (
     MessageDetail,
     MessageRecord,
 )
+from psim_core.model.access import TracePerson
 from psim_core.model.artifact_paths import (
     CURRENT_FILE_PATH,
     DECODE_REPORT_FILE,
@@ -34,15 +35,23 @@ from psim_core.model.errors import (
     NotFoundError,
 )
 from psim_core.model.publication import CurrentPublication
-from psim_core.model.vocabulary import PackStatus, ReviewStatus, TraceClass
+from psim_core.model.vocabulary import (
+    PackStatus,
+    ReviewCheck,
+    ReviewStatus,
+    Role,
+    TraceClass,
+)
 from psim_core.test.catalog_samples import CREATED_AT, TRACE
 from psim_core.test.evidence_stages import (
     CONTENT_REV,
+    CUSTODIAN,
     NESTED,
     OUTER,
+    REVIEWER,
     EvidenceStages,
+    build_approval,
     build_fake_stages,
-    build_request,
     store_content,
 )
 from psim_core.test.fake_artifacts_adapter import FakeArtifactsAdapter
@@ -66,6 +75,7 @@ from psim_core.test.signalling_samples import (
 MANIFEST_ID = PLAIN_MANIFEST.manifest_id
 STEP = "4g/3a/main"
 OTHER_REV = "c0ffee222222"
+ALL_CHECKS = frozenset(ReviewCheck)
 
 
 @pytest.fixture
@@ -237,7 +247,7 @@ def test_given_bound_instance_when_published_then_pack_and_pointers(
 ) -> None:
     instance_id = stages.prepare_pack(MANIFEST_ID)
 
-    result = stages.publish.execute(build_request(instance_id))
+    result = stages.publish_pack(stages.approve_pack(instance_id))
 
     target = get_published_pack_directory(result.identifier)
     pack = EvidencePack.from_json(
@@ -282,12 +292,14 @@ def test_given_published_pack_when_run_again_then_nothing_changes(
     stages: EvidenceStages,
 ) -> None:
     instance_id = stages.prepare_pack(MANIFEST_ID)
-    first = stages.publish.execute(build_request(instance_id))
+    first = stages.publish_pack(stages.approve_pack(instance_id))
     index = _read_index(stages)
     stages.time.now += timedelta(days=1)
 
-    second = stages.publish.execute(build_request(instance_id))
+    again = stages.approve.execute(build_approval(instance_id), REVIEWER)
+    second = stages.publish_pack(first.identifier)
 
+    assert (again.identifier, again.was_cached) == (first.identifier, True)
     assert (second.identifier, second.was_cached) == (first.identifier, True)
     assert _read_index(stages) == index
     assert stages.bind.execute(instance_id, CONTENT_REV).was_cached
@@ -297,13 +309,13 @@ def test_given_new_content_when_published_then_older_pack_is_superseded(
     stages: EvidenceStages,
 ) -> None:
     instance_id = stages.prepare_pack(MANIFEST_ID)
-    first = stages.publish.execute(build_request(instance_id)).identifier
+    first = stages.approve_pack(instance_id)
+    stages.publish_pack(first)
     store_content(stages.artifacts, OTHER_REV)
     stages.prepare_pack(MANIFEST_ID, OTHER_REV)
 
-    second = stages.publish.execute(
-        build_request(instance_id, content_rev=OTHER_REV)
-    ).identifier
+    second = stages.approve_pack(instance_id, content_rev=OTHER_REV)
+    stages.publish_pack(second)
 
     assert second != first
     packs = _read_index(stages).variants["4g/3a"]
@@ -316,7 +328,9 @@ def test_given_new_content_when_published_then_older_pack_is_superseded(
     older = stages.entries.retrieve_bindings(instance_id, CONTENT_REV)
     assert {item.review_status for item in older} == {ReviewStatus.SUPERSEDED}
     with pytest.raises(InputDataError, match="superseded"):
-        stages.publish.execute(build_request(instance_id))
+        stages.publish_pack(first)
+    with pytest.raises(InputDataError, match="superseded"):
+        stages.approve_pack(instance_id)
 
 
 def test_given_run_that_stopped_when_repeated_then_it_continues(
@@ -326,13 +340,14 @@ def test_given_run_that_stopped_when_repeated_then_it_continues(
     specs = get_spec_directory(CONTENT_REV)
     saved = stages.artifacts.retrieve(specs / "index.json")
     stages.artifacts.remove(specs)
+    pack_id = stages.approve_pack(instance_id)
     with pytest.raises(InputDataError, match="specs"):
-        stages.publish.execute(build_request(instance_id))
+        stages.publish_pack(pack_id)
     assert _read_statuses(stages) == [PackStatus.APPROVED]
     assert not stages.artifacts.exists(CURRENT_FILE_PATH)
     stages.artifacts.store(specs / "index.json", saved)
 
-    result = stages.publish.execute(build_request(instance_id))
+    result = stages.publish_pack(pack_id)
 
     assert not result.was_cached
     assert _read_statuses(stages) == [PackStatus.PUBLISHED]
@@ -342,20 +357,20 @@ def test_given_changed_file_when_published_again_then_conflict(
     stages: EvidenceStages,
 ) -> None:
     instance_id = stages.prepare_pack(MANIFEST_ID)
-    pack_id = stages.publish.execute(build_request(instance_id)).identifier
+    pack_id = stages.approve_pack(instance_id)
+    stages.publish_pack(pack_id)
     path = get_pack_directory(pack_id) / "bindings.json"
     stages.artifacts.store(path, stages.artifacts.retrieve(path) + b" ")
 
     with pytest.raises(ConflictError, match="hashes"):
-        stages.publish.execute(build_request(instance_id))
+        stages.publish_pack(pack_id)
 
 
 def test_given_lost_catalog_when_published_then_published_pack_is_safe(
     stages: EvidenceStages,
 ) -> None:
-    pack_id = stages.publish.execute(
-        build_request(stages.prepare_pack(MANIFEST_ID))
-    ).identifier
+    pack_id = stages.approve_pack(stages.prepare_pack(MANIFEST_ID))
+    stages.publish_pack(pack_id)
     path = get_pack_directory(pack_id) / "pack.json"
     saved = stages.artifacts.retrieve(path)
     entries = FakeCatalogEntriesAdapter()
@@ -368,7 +383,7 @@ def test_given_lost_catalog_when_published_then_published_pack_is_safe(
     instance_id = stages.prepare_pack(MANIFEST_ID)
 
     with pytest.raises(ConflictError, match="catalog"):
-        stages.publish.execute(build_request(instance_id))
+        stages.approve_pack(instance_id)
 
     assert stages.artifacts.retrieve(path) == saved
 
@@ -377,8 +392,7 @@ def test_given_lost_catalog_when_published_then_published_pack_is_safe(
     ("changes", "message"),
     [
         ({"content_rev": f"{CONTENT_REV}-dirty"}, "without a commit"),
-        ({"approved_by": " "}, "approved"),
-        ({"prepared_by": ""}, "prepared"),
+        ({"checks": ALL_CHECKS - {ReviewCheck.ROLES}}, "review: roles$"),
         ({"confirmed_steps": frozenset({"4g/3a/main/s99"})}, "no such step"),
     ],
 )
@@ -388,7 +402,7 @@ def test_given_wrong_request_when_published_then_refused(
     instance_id = stages.prepare_pack(MANIFEST_ID)
 
     with pytest.raises(InputDataError, match=message):
-        stages.publish.execute(build_request(instance_id, **changes))
+        stages.approve_pack(instance_id, **changes)
 
     assert _read_statuses(stages) == []
 
@@ -401,11 +415,22 @@ def test_given_real_trace_when_published_then_refused(
         TRACE.model_copy(update={"trace_class": TraceClass.REAL})
     )
     entries.store_manifest(PLAIN_MANIFEST, "custodian01", CREATED_AT)
+    # Only the people of a real trace know that it exists.
+    for person, role in (
+        (CUSTODIAN, Role.TRACE_CUSTODIAN),
+        (REVIEWER, Role.REVIEWER),
+    ):
+        entries.store_trace_person(
+            INPUTS.trace_id,
+            TracePerson(
+                subject=person.identity.subject, role=role, since=CREATED_AT
+            ),
+        )
     stages.entries = entries
     instance_id = stages.prepare_pack(MANIFEST_ID)
 
     with pytest.raises(InputDataError, match="real network"):
-        stages.publish.execute(build_request(instance_id))
+        stages.approve_pack(instance_id)
 
     assert not stages.artifacts.exists(EVIDENCE_INDEX_PATH)
 
@@ -415,11 +440,11 @@ def test_given_stage_that_did_not_run_when_published_then_refused(
 ) -> None:
     instance_id = stages.find_instance(MANIFEST_ID)
     with pytest.raises(InputDataError, match="psim bind"):
-        stages.publish.execute(build_request(instance_id))
+        stages.approve_pack(instance_id)
     stages.bind.execute(instance_id, CONTENT_REV)
 
     with pytest.raises(InputDataError, match="psim detail"):
-        stages.publish.execute(build_request(instance_id))
+        stages.approve_pack(instance_id)
 
 
 def test_given_weak_binding_when_published_then_person_must_confirm(
@@ -433,19 +458,15 @@ def test_given_weak_binding_when_published_then_person_must_confirm(
     )
     instance_id = stages.prepare_pack(MANIFEST_ID, OTHER_REV)
     with pytest.raises(InputDataError, match=r"main/s1 \(typed_weak\)"):
-        stages.publish.execute(
-            build_request(instance_id, content_rev=OTHER_REV)
-        )
+        stages.approve_pack(instance_id, content_rev=OTHER_REV)
 
-    stages.publish.execute(
-        build_request(
-            instance_id,
-            content_rev=OTHER_REV,
-            confirmed_steps=frozenset({f"{STEP}/s1"}),
-        )
+    stages.approve_pack(
+        instance_id,
+        content_rev=OTHER_REV,
+        confirmed_steps=frozenset({f"{STEP}/s1"}),
     )
 
-    assert _read_statuses(stages) == [PackStatus.PUBLISHED]
+    assert _read_statuses(stages) == [PackStatus.APPROVED]
 
 
 def test_given_conflict_of_roles_when_published_then_person_must_confirm(
@@ -470,19 +491,15 @@ def test_given_conflict_of_roles_when_published_then_person_must_confirm(
     )
     instance_id = stages.prepare_pack(MANIFEST_ID, OTHER_REV)
     with pytest.raises(InputDataError, match=r"\(role_conflict:station\)"):
-        stages.publish.execute(
-            build_request(instance_id, content_rev=OTHER_REV)
-        )
+        stages.approve_pack(instance_id, content_rev=OTHER_REV)
 
-    stages.publish.execute(
-        build_request(
-            instance_id,
-            content_rev=OTHER_REV,
-            confirmed_steps=frozenset({f"{STEP}/s6"}),
-        )
+    stages.approve_pack(
+        instance_id,
+        content_rev=OTHER_REV,
+        confirmed_steps=frozenset({f"{STEP}/s6"}),
     )
 
-    assert _read_statuses(stages) == [PackStatus.PUBLISHED]
+    assert _read_statuses(stages) == [PackStatus.APPROVED]
 
 
 def test_given_tls_that_nobody_can_read_when_bound_then_step_has_its_reason(

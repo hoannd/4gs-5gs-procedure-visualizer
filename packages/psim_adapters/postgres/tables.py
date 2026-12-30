@@ -38,6 +38,7 @@ from psim_core.model.vocabulary import (
     KeyKind,
     PackStatus,
     PrivacyProfile,
+    ReviewState,
     ReviewStatus,
     Role,
     TraceClass,
@@ -287,6 +288,35 @@ binding_message: Final = Table(
         ["instance_id", "step_id", "content_rev"],
         ["binding.instance_id", "binding.step_id", "binding.content_rev"],
         ondelete="CASCADE",
+    ),
+)
+
+# The review of all bindings of an instance to one build of the content.
+binding_review: Final = Table(
+    "binding_review",
+    metadata,
+    _text(
+        "instance_id",
+        ForeignKey("procedure_instance.instance_id"),
+        primary_key=True,
+    ),
+    _text(
+        "content_rev",
+        ForeignKey("content_revision.content_rev"),
+        primary_key=True,
+    ),
+    _text("state"),
+    _json("prepared_by"),
+    _time("submitted_at"),
+    Column("decided_by", JSONB(none_as_null=True), nullable=True),
+    _time("decided_at", nullable=True),
+    _text("comment", nullable=True),
+    _json("confirmed_steps"),
+    _one_of("state", ReviewState),
+    CheckConstraint(
+        "(state = 'submitted') = (decided_by IS NULL) "
+        "AND (state = 'submitted') = (decided_at IS NULL)",
+        name="decision",
     ),
 )
 
