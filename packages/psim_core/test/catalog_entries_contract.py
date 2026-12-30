@@ -11,6 +11,7 @@ import pytest
 from psim_core.model.access import TracePerson
 from psim_core.model.errors import ConflictError, NotFoundError
 from psim_core.model.jobs import JobError, JobId, JobOutcome
+from psim_core.model.trace_reports import ProbeReference
 from psim_core.model.vocabulary import (
     InstanceOrigin,
     PackStatus,
@@ -42,6 +43,7 @@ DETECTION = build_detection(CORRELATION)
 INSTANCE = build_instance(DETECTION, CONTEXT)
 INSTANCE_ID = INSTANCE.instance_id
 PACK = build_pack(INSTANCE)
+PROBE = ProbeReference(probe_key="4" * 12, draft_key="5" * 12)
 
 
 def store_manifest(entries: ForStoringCatalogEntries) -> None:
@@ -121,7 +123,10 @@ class CatalogEntriesContract:
             lambda: entries.store_trace_status(TRACE_ID, TraceStatus.DECODED),
             lambda: entries.retrieve_manifest(MANIFEST_ID),
             lambda: entries.retrieve_instance_manifest(INSTANCE_ID),
+            lambda: entries.retrieve_current_correlation(MANIFEST_ID),
             lambda: entries.retrieve_current_detection(MANIFEST_ID),
+            lambda: entries.retrieve_probe_reference(TRACE_ID),
+            lambda: entries.store_probe_reference(TRACE_ID, PROBE),
             lambda: entries.retrieve_content_revision("c0ffee1"),
             lambda: entries.retrieve_bound_keys(INSTANCE_ID),
             lambda: entries.retrieve_correlation(CORRELATION.correlation_rev),
@@ -229,6 +234,29 @@ class CatalogEntriesContract:
         assert entries.retrieve_current_detection(MANIFEST_ID) == newer
         old = entries.retrieve_instances(DETECTION.detection_rev)
         assert list(old) == [INSTANCE]
+
+    def test_given_correlations_when_stored_then_last_one_is_current(
+        self, entries: ForStoringCatalogEntries
+    ) -> None:
+        store_instance(entries)
+        newer = build_correlation("3" * 12)
+
+        entries.store_correlation(newer, [])
+        assert entries.retrieve_current_correlation(MANIFEST_ID) == newer
+
+        entries.store_correlation(CORRELATION, [CONTEXT])
+        assert entries.retrieve_current_correlation(MANIFEST_ID) == CORRELATION
+
+    def test_given_probe_when_stage_runs_again_then_last_one_counts(
+        self, entries: ForStoringCatalogEntries
+    ) -> None:
+        entries.store_trace(TRACE)
+        entries.store_probe_reference(TRACE_ID, PROBE)
+        newer = PROBE.model_copy(update={"probe_key": "6" * 12})
+
+        entries.store_probe_reference(TRACE_ID, newer)
+
+        assert entries.retrieve_probe_reference(TRACE_ID) == newer
 
     def test_given_old_detection_when_stored_again_then_it_is_current(
         self, entries: ForStoringCatalogEntries

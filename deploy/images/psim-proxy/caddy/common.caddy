@@ -72,6 +72,7 @@
 		format filter {
 			wrap json
 			request>uri query {
+				replace identifier REDACTED
 				replace code REDACTED
 				replace id_token_hint REDACTED
 			}

@@ -10,13 +10,21 @@ from typing import Final
 from psim_adapters.filesystem.filesystem_uploads_adapter import (
     FilesystemUploadsAdapter,
 )
-from psim_adapters.input_files import read_input_file
+from psim_adapters.input_files import (
+    read_input_file,
+    read_link_rules,
+    read_signatures,
+)
 from psim_adapters.json_logging import configure_logging
 from psim_adapters.pipeline_factory import (
     build_probe_use_case,
     get_temporary_area,
     get_variable,
+    open_correlate_use_case,
+    open_decipher_use_case,
+    open_decode_inputs_use_case,
     open_detail_use_case,
+    open_detect_use_case,
     open_index_use_case,
     open_ingest_use_case,
     read_concurrency,
@@ -58,6 +66,9 @@ def _run_worker() -> None:
     )
     # Without this check, a wrong field name gives an empty Message Index.
     read_decoding_setup(content_dir).check()
+    # S5 and S6 read these files again. A fault must stop the start already.
+    read_link_rules(content_dir)
+    read_signatures(content_dir)
     # A worker that was killed left its files, and they can be large.
     get_temporary_area(data_dir).remove_abandoned()
     concurrency = read_concurrency()
@@ -85,8 +96,23 @@ def _run_worker() -> None:
                     build_probe=partial(
                         build_probe_use_case, data_dir, rules, node_rules
                     ),
+                    open_decode_inputs=partial(
+                        open_decode_inputs_use_case,
+                        data_dir,
+                        content_dir,
+                        rules,
+                    ),
+                    open_decipher=partial(
+                        open_decipher_use_case, data_dir, rules
+                    ),
                     open_index=partial(
                         open_index_use_case, data_dir, content_dir
+                    ),
+                    open_correlate=partial(
+                        open_correlate_use_case, data_dir, content_dir
+                    ),
+                    open_detect=partial(
+                        open_detect_use_case, data_dir, content_dir
                     ),
                     open_detail=partial(
                         open_detail_use_case, data_dir, content_dir

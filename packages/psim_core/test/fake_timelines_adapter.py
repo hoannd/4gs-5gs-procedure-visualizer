@@ -33,9 +33,13 @@ class FakeTimelinesAdapter:
         self._timelines[key] = list(timeline)
 
     def retrieve(
-        self, manifest: DecodeManifest, correlation_rev: str
+        self,
+        manifest: DecodeManifest,
+        correlation_rev: str,
+        ue_id: str | None = None,
     ) -> Sequence[TimelineEntry]:
         try:
-            return self._timelines[manifest.manifest_id, correlation_rev]
+            entries = self._timelines[manifest.manifest_id, correlation_rev]
         except KeyError:
             raise NotFoundError(f"no timeline {correlation_rev}") from None
+        return [item for item in entries if ue_id in {None, item.ue_id}]

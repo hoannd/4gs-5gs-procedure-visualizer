@@ -54,6 +54,7 @@ COPY --from=build /opt/psim /opt/psim
 # The rules of the stages change the results, so they are part of the image
 # (SAD-PSIM-001, G.2.2).
 COPY content/adapters /opt/psim/content/adapters
+COPY content/signatures /opt/psim/content/signatures
 ARG WIRESHARK_SHA256
 ENV PATH=/opt/psim/bin:$PATH \
     PYTHONDONTWRITEBYTECODE=1 \

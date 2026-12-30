@@ -83,7 +83,10 @@ class DuckDBTimelinesAdapter:
             (directory / CORRELATION_FILE).write_bytes(run.to_json())
 
     def retrieve(
-        self, manifest: DecodeManifest, correlation_rev: str
+        self,
+        manifest: DecodeManifest,
+        correlation_rev: str,
+        ue_id: str | None = None,
     ) -> Iterator[TimelineEntry]:
         """Return the timeline in the order of the message keys."""
         directory = self._artifacts.retrieve_directory(
@@ -92,20 +95,21 @@ class DuckDBTimelinesAdapter:
         columns = ", ".join(_TIMELINE_COLUMNS)
         query = (
             f"SELECT {columns} FROM read_parquet($file) "  # noqa: S608 - fixed names
-            "ORDER BY frame, sub"
+            "WHERE $ue IS NULL OR ue = $ue ORDER BY frame, sub"
         )
         with connect() as connection:
             try:
                 rows = connection.execute(
-                    query, {"file": str(directory / _TIMELINE_FILE)}
+                    query,
+                    {"file": str(directory / _TIMELINE_FILE), "ue": ue_id},
                 ).fetchall()
             except duckdb.Error as err:
                 raise hide_text("read the UE Timeline", err) from None
-        for frame, sub, ue_id, link, strength in rows:
+        for frame, sub, owner, link, strength in rows:
             yield TimelineEntry.from_document(
                 {
                     "message_key": format_message_key(frame, sub),
-                    "ue_id": ue_id,
+                    "ue_id": owner,
                     "link": link,
                     "strength": strength,
                 }

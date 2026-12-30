@@ -47,6 +47,7 @@ from psim_core.model.catalog import CatalogedPack
 from psim_core.model.errors import NotFoundError
 from psim_core.model.identifiers import parse_message_key, parse_run_counter
 from psim_core.model.jobs import JobError, JobId, JobOutcome
+from psim_core.model.trace_reports import ProbeReference
 from psim_core.model.vocabulary import PackStatus, TraceStatus
 
 
@@ -108,6 +109,28 @@ class PostgresCatalogEntriesAdapter:
         return [
             TracePerson.model_validate(dict(row), strict=False) for row in rows
         ]
+
+    def store_probe_reference(
+        self, trace_id: str, reference: ProbeReference
+    ) -> None:
+        """Keep which files S2 wrote. It replaces an older reference."""
+        values = reference.model_dump()
+        statement = (
+            insert(tables.trace_probe)
+            .values(trace_id=trace_id, **values)
+            .on_conflict_do_update(index_elements=["trace_id"], set_=values)
+        )
+        with self._begin() as connection:
+            read_row(connection, tables.trace, trace_id)
+            connection.execute(statement)
+
+    def retrieve_probe_reference(self, trace_id: str) -> ProbeReference:
+        """Return which files S2 wrote last for a trace."""
+        with self._begin() as connection:
+            row = read_row(connection, tables.trace_probe, trace_id)
+        return ProbeReference(
+            probe_key=row["probe_key"], draft_key=row["draft_key"]
+        )
 
     def store_key_reference(self, key: KeyReference) -> None:
         """Add the kind and the scope of a key, never its value."""
@@ -213,6 +236,18 @@ class PostgresCatalogEntriesAdapter:
         with self._begin() as connection:
             row = read_row(connection, tables.correlation_run, correlation_rev)
         return CorrelationRun.from_document(row["document"])
+
+    def retrieve_current_correlation(self, manifest_id: str) -> CorrelationRun:
+        """Return the correlation whose UEs the Studio lists."""
+        table = tables.correlation_run
+        query = select(table.c.document).where(
+            table.c.manifest_id == manifest_id, table.c.is_current
+        )
+        with self._begin() as connection:
+            document = connection.scalar(query)
+        if document is None:
+            raise NotFoundError(f"{manifest_id} has no current correlation")
+        return CorrelationRun.from_document(document)
 
     def store_detection(
         self, run: DetectionRun, instances: Sequence[ProcedureInstance]

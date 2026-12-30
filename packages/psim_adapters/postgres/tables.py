@@ -352,6 +352,15 @@ trace_person: Final = Table(
     _one_of("role", (Role.TRACE_CUSTODIAN, Role.REVIEWER)),
 )
 
+# Only the worker can calculate the names of the files of S2 (ADR-PSIM-058).
+trace_probe: Final = Table(
+    "trace_probe",
+    metadata,
+    _text("trace_id", ForeignKey("trace.trace_id"), primary_key=True),
+    _text("probe_key"),
+    _text("draft_key"),
+)
+
 audit_event: Final = Table(
     "audit_event",
     metadata,
