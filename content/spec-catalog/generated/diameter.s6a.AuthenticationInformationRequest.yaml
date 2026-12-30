@@ -1,0 +1,46 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: diameter.s6a.AuthenticationInformationRequest
+protocol: diameter
+name: Authentication-Information-Request (AIR)
+release: Rel-19
+direction:
+source: {doc: TS 29.272, version: 19.6.0, clause: 7.2.5, kind: ie_table, file: docs/29272-j60.docx}
+ies:
+  - {id: Session-Id, name: Session-Id, presence: M, type: UTF8String, attrs: {avp_code: 263}}
+  - {id: DRMP, name: DRMP, presence: O, type: Enumerated, attrs: {avp_code: 301}}
+  - {id: Vendor-Specific-Application-Id, name: Vendor-Specific-Application-Id, presence: O, type: Grouped, attrs: {avp_code: 260}}
+  - {id: Auth-Session-State, name: Auth-Session-State, presence: M, type: Enumerated, attrs: {avp_code: 277}}
+  - {id: Origin-Host, name: Origin-Host, presence: M, type: DiameterIdentity, attrs: {avp_code: 264}}
+  - {id: Origin-Realm, name: Origin-Realm, presence: M, type: DiameterIdentity, attrs: {avp_code: 296}}
+  - {id: Destination-Host, name: Destination-Host, presence: O, type: DiameterIdentity, attrs: {avp_code: 293}}
+  - {id: Destination-Realm, name: Destination-Realm, presence: M, type: DiameterIdentity, attrs: {avp_code: 283}}
+  - {id: User-Name, name: User-Name, presence: M, type: UTF8String, attrs: {avp_code: 1}}
+  - {id: OC-Supported-Features, name: OC-Supported-Features, presence: O, type: Grouped, attrs: {avp_code: 621}}
+  - {id: Supported-Features, name: Supported-Features, presence: O, type: Grouped, attrs: {avp_code: 628, vendor_id: 10415, repeat: '*'}}
+  - id: Requested-EUTRAN-Authentication-Info
+    name: Requested-EUTRAN-Authentication-Info
+    presence: O
+    type: Grouped
+    ref: 7.3.11
+    attrs: {avp_code: 1408, vendor_id: 10415}
+    children:
+      - {id: Number-Of-Requested-Vectors, name: Number-Of-Requested-Vectors, presence: O, type: Unsigned32, ref: 7.3.14, attrs: {avp_code: 1410, vendor_id: 10415}}
+      - {id: Immediate-Response-Preferred, name: Immediate-Response-Preferred, presence: O, type: Unsigned32, ref: 7.3.16, attrs: {avp_code: 1412, vendor_id: 10415}}
+      - {id: Re-synchronization-Info, name: Re-synchronization-Info, presence: O, type: OctetString, attrs: {avp_code: 1411, vendor_id: 10415}}
+  - id: Requested-UTRAN-GERAN-Authentication-Info
+    name: Requested-UTRAN-GERAN-Authentication-Info
+    presence: O
+    type: Grouped
+    ref: 7.3.12
+    attrs: {avp_code: 1409, vendor_id: 10415}
+    children:
+      - {id: Number-Of-Requested-Vectors, name: Number-Of-Requested-Vectors, presence: O, type: Unsigned32, ref: 7.3.14, attrs: {avp_code: 1410, vendor_id: 10415}}
+      - {id: Immediate-Response-Preferred, name: Immediate-Response-Preferred, presence: O, type: Unsigned32, ref: 7.3.16, attrs: {avp_code: 1412, vendor_id: 10415}}
+      - {id: Re-synchronization-Info, name: Re-synchronization-Info, presence: O, type: OctetString, attrs: {avp_code: 1411, vendor_id: 10415}}
+  - {id: Visited-PLMN-Id, name: Visited-PLMN-Id, presence: M, type: OctetString, ref: 7.3.9, attrs: {avp_code: 1407, vendor_id: 10415}}
+  - {id: AIR-Flags, name: AIR-Flags, presence: O, type: Unsigned32, ref: 7.3.201, attrs: {avp_code: 1679, vendor_id: 10415}}
+  - {id: Proxy-Info, name: Proxy-Info, presence: O, type: Grouped, attrs: {avp_code: 284, repeat: '*'}}
+  - {id: Route-Record, name: Route-Record, presence: O, type: DiameterIdentity, attrs: {avp_code: 282, repeat: '*'}}
+generated: {tool_rev: avp-tables-1, at: '2026-12-29T00:00:00Z', reviewed: false}

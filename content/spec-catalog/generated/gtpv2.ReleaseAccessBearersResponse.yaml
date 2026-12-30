@@ -1,0 +1,34 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: gtpv2.ReleaseAccessBearersResponse
+protocol: gtpv2
+name: Release Access Bearers Response
+release: Rel-19
+direction:
+source: {doc: TS 29.274, version: 19.6.0, clause: 7.2.22, kind: ie_table, file: docs/29274-j60.docx}
+ies:
+  - {id: Cause, name: Cause, presence: M, type: Cause, ref: '8.4', attrs: {instance: 0, ie_type: 2}}
+  - {id: Recovery, name: Recovery, presence: O, type: Recovery, ref: '8.5', attrs: {instance: 0, ie_type: 3}}
+  - {id: Indication-Flags, name: Indication Flags, presence: C, type: Indication, ref: '8.12', condition: Table 7.2.22-1, attrs: {instance: 0, ie_type: 77}}
+  - id: SGWs-node-level-Load-Control-Information
+    name: SGW's node level Load Control Information
+    presence: O
+    type: Load Control Information
+    ref: 7.2.22
+    attrs: {instance: 0, ie_type: 181}
+    children:
+      - {id: Load-Control-Sequence-Number, name: Load Control Sequence Number, presence: M, type: Sequence Number, ref: '8.114', attrs: {instance: 0, ie_type: 183}}
+      - {id: Load-Metric, name: Load Metric, presence: M, type: Metric, ref: '8.113', attrs: {instance: 0, ie_type: 182}}
+  - id: SGWs-Overload-Control-Information
+    name: SGW's Overload Control Information
+    presence: O
+    type: Overload Control Information
+    ref: 7.2.22
+    attrs: {instance: 0, ie_type: 180}
+    children:
+      - {id: Overload-Control-Sequence-Number, name: Overload Control Sequence Number, presence: M, type: Sequence Number, ref: '8.114', attrs: {instance: 0, ie_type: 183}}
+      - {id: Overload-Reduction-Metric, name: Overload Reduction Metric, presence: M, type: Metric, ref: '8.113', attrs: {instance: 0, ie_type: 182}}
+      - {id: Period-of-Validity, name: Period of Validity, presence: M, type: EPC Timer, ref: '8.87', attrs: {instance: 0, ie_type: 156}}
+  - {id: Private-Extension, name: Private Extension, presence: O, type: Private Extension, ref: '8.67', attrs: {ie_type: 255}}
+generated: {tool_rev: tlv-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

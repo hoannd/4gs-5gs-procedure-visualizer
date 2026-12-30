@@ -1,0 +1,53 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: diameter.s6a.NotifyRequest
+protocol: diameter
+name: Notify-Request (NOR)
+release: Rel-19
+direction:
+source: {doc: TS 29.272, version: 19.6.0, clause: 7.2.17, kind: ie_table, file: docs/29272-j60.docx}
+ies:
+  - {id: Session-Id, name: Session-Id, presence: M, type: UTF8String, attrs: {avp_code: 263}}
+  - {id: Vendor-Specific-Application-Id, name: Vendor-Specific-Application-Id, presence: O, type: Grouped, attrs: {avp_code: 260}}
+  - {id: DRMP, name: DRMP, presence: O, type: Enumerated, attrs: {avp_code: 301}}
+  - {id: Auth-Session-State, name: Auth-Session-State, presence: M, type: Enumerated, attrs: {avp_code: 277}}
+  - {id: Origin-Host, name: Origin-Host, presence: M, type: DiameterIdentity, attrs: {avp_code: 264}}
+  - {id: Origin-Realm, name: Origin-Realm, presence: M, type: DiameterIdentity, attrs: {avp_code: 296}}
+  - {id: Destination-Host, name: Destination-Host, presence: O, type: DiameterIdentity, attrs: {avp_code: 293}}
+  - {id: Destination-Realm, name: Destination-Realm, presence: M, type: DiameterIdentity, attrs: {avp_code: 283}}
+  - {id: User-Name, name: User-Name, presence: M, type: UTF8String, attrs: {avp_code: 1}}
+  - {id: OC-Supported-Features, name: OC-Supported-Features, presence: O, type: Grouped, attrs: {avp_code: 621}}
+  - {id: Supported-Features, name: Supported-Features, presence: O, type: Grouped, attrs: {avp_code: 628, vendor_id: 10415, repeat: '*'}}
+  - id: Terminal-Information
+    name: Terminal-Information
+    presence: O
+    type: Grouped
+    ref: 7.3.3
+    attrs: {avp_code: 1401, vendor_id: 10415}
+    children:
+      - {id: IMEI, name: IMEI, presence: O, type: UTF8String, ref: 7.3.4, attrs: {avp_code: 1402, vendor_id: 10415}}
+      - {id: 3GPP2-MEID, name: 3GPP2-MEID, presence: O, type: OctetString, ref: 7.3.6, attrs: {avp_code: 1471, vendor_id: 10415}}
+      - {id: Software-Version, name: Software-Version, presence: O, type: UTF8String, ref: 7.3.5, attrs: {avp_code: 1403, vendor_id: 10415}}
+  - id: MIP6-Agent-Info
+    name: MIP6-Agent-Info
+    presence: O
+    type: Grouped
+    attrs: {avp_code: 486}
+    children:
+      - {id: MIP-Home-Agent-Address, name: MIP-Home-Agent-Address, presence: O, type: Address, attrs: {avp_code: 334, repeat: '*2'}}
+      - {id: MIP-Home-Agent-Host, name: MIP-Home-Agent-Host, presence: O, type: Grouped, attrs: {avp_code: 348}}
+      - {id: MIP6-Home-Link-Prefix, name: MIP6-Home-Link-Prefix, presence: O, type: OctetString, attrs: {avp_code: 125}}
+  - {id: Visited-Network-Identifier, name: Visited-Network-Identifier, presence: O, type: OctetString, attrs: {avp_code: 600, vendor_id: 10415}}
+  - {id: Context-Identifier, name: Context-Identifier, presence: O, type: Unsigned32, ref: 7.3.27, attrs: {avp_code: 1423, vendor_id: 10415}}
+  - {id: Service-Selection, name: Service-Selection, presence: O, type: UTF8String, attrs: {avp_code: 493}}
+  - {id: Alert-Reason, name: Alert-Reason, presence: O, type: Enumerated, ref: 7.3.83, attrs: {avp_code: 1434, vendor_id: 10415}}
+  - {id: UE-SRVCC-Capability, name: UE-SRVCC-Capability, presence: O, type: Enumerated, ref: 7.3.130, attrs: {avp_code: 1615, vendor_id: 10415}}
+  - {id: NOR-Flags, name: NOR-Flags, presence: O, type: Unsigned32, ref: 7.3.49, attrs: {avp_code: 1443, vendor_id: 10415}}
+  - {id: Homogeneous-Support-of-IMS-Voice-Over-PS-Sessions, name: Homogeneous-Support-of-IMS-Voice-Over-PS-Sessions, presence: O, type: Enumerated, ref: 7.3.107, attrs: {avp_code: 1493, vendor_id: 10415}}
+  - {id: Maximum-UE-Availability-Time, name: Maximum-UE-Availability-Time, presence: O, type: Time, attrs: {avp_code: 3329, vendor_id: 10415}}
+  - {id: Monitoring-Event-Config-Status, name: Monitoring-Event-Config-Status, presence: O, type: Grouped, attrs: {avp_code: 3142, vendor_id: 10415, repeat: '*'}}
+  - {id: Emergency-Services, name: Emergency-Services, presence: O, type: Unsigned32, attrs: {avp_code: 1538, vendor_id: 10415}}
+  - {id: Proxy-Info, name: Proxy-Info, presence: O, type: Grouped, attrs: {avp_code: 284, repeat: '*'}}
+  - {id: Route-Record, name: Route-Record, presence: O, type: DiameterIdentity, attrs: {avp_code: 282, repeat: '*'}}
+generated: {tool_rev: avp-tables-1, at: '2026-12-29T00:00:00Z', reviewed: false}

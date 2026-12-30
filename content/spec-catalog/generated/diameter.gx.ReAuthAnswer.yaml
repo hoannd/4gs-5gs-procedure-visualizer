@@ -1,0 +1,64 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: diameter.gx.ReAuthAnswer
+protocol: diameter
+name: Re-Auth-Answer (RAA)
+release: Rel-19
+direction:
+source: {doc: TS 29.212, version: 19.1.0, clause: 5.6.5, kind: ie_table, file: docs/29212-j10.docx}
+ies:
+  - {id: Session-Id, name: Session-Id, presence: M, type: UTF8String, attrs: {avp_code: 263}}
+  - {id: DRMP, name: DRMP, presence: O, type: Enumerated, attrs: {avp_code: 301}}
+  - {id: Origin-Host, name: Origin-Host, presence: M, type: DiameterIdentity, attrs: {avp_code: 264}}
+  - {id: Origin-Realm, name: Origin-Realm, presence: M, type: DiameterIdentity, attrs: {avp_code: 296}}
+  - {id: Result-Code, name: Result-Code, presence: O, type: Unsigned32, attrs: {avp_code: 268}}
+  - {id: Experimental-Result, name: Experimental-Result, presence: O, type: Grouped, attrs: {avp_code: 297}}
+  - {id: Origin-State-Id, name: Origin-State-Id, presence: O, type: Unsigned32, attrs: {avp_code: 278}}
+  - {id: OC-Supported-Features, name: OC-Supported-Features, presence: O, type: Grouped, attrs: {avp_code: 621}}
+  - {id: OC-OLR, name: OC-OLR, presence: O, type: Grouped, attrs: {avp_code: 623}}
+  - {id: IP-CAN-Type, name: IP-CAN-Type, presence: O, type: Enumerated, ref: 5.3.27, attrs: {avp_code: 1027, vendor_id: 10415}}
+  - {id: RAT-Type, name: RAT-Type, presence: O, type: Enumerated, ref: 5.3.31, attrs: {avp_code: 1032, vendor_id: 10415}}
+  - {id: AN-Trusted, name: AN-Trusted, presence: O, type: Enumerated, attrs: {avp_code: 1503, vendor_id: 10415}}
+  - {id: AN-GW-Address, name: AN-GW-Address, presence: O, type: Address, ref: 5.3.49, attrs: {avp_code: 1050, vendor_id: 10415, repeat: 0*2}}
+  - {id: 3GPP-SGSN-MCC-MNC, name: 3GPP-SGSN-MCC-MNC, presence: O}
+  - {id: 3GPP-SGSN-Address, name: 3GPP-SGSN-Address, presence: O}
+  - {id: 3GPP-SGSN-Ipv6-Address, name: 3GPP-SGSN-Ipv6-Address, presence: O}
+  - {id: RAI, name: RAI, presence: O, type: UTF8String, attrs: {avp_code: 909, vendor_id: 10415}}
+  - {id: 3GPP-User-Location-Info, name: 3GPP-User-Location-Info, presence: O}
+  - {id: User-Location-Info-Time, name: User-Location-Info-Time, presence: O, type: Time, ref: 5.3.101, attrs: {avp_code: 2812, vendor_id: 10415}}
+  - {id: NetLoc-Access-Support, name: NetLoc-Access-Support, presence: O, type: Unsigned32, ref: 5.3.111, attrs: {avp_code: 2824, vendor_id: 10415}}
+  - {id: User-CSG-Information, name: User-CSG-Information, presence: O, type: Grouped, attrs: {avp_code: 2319, vendor_id: 10415}}
+  - {id: 3GPP-MS-TimeZone, name: 3GPP-MS-TimeZone, presence: O}
+  - id: Default-QoS-Information
+    name: Default-QoS-Information
+    presence: O
+    type: Grouped
+    ref: 5.3.103
+    attrs: {avp_code: 2816, vendor_id: 10415}
+    children:
+      - {id: QoS-Class-Identifier, name: QoS-Class-Identifier, presence: O, type: Enumerated, ref: 5.3.17, attrs: {avp_code: 1028, vendor_id: 10415}}
+      - {id: Max-Requested-Bandwidth-UL, name: Max-Requested-Bandwidth-UL, presence: O, type: Unsigned32, attrs: {avp_code: 516, vendor_id: 10415}}
+      - {id: Max-Requested-Bandwidth-DL, name: Max-Requested-Bandwidth-DL, presence: O, type: Unsigned32, attrs: {avp_code: 515, vendor_id: 10415}}
+      - {id: Default-QoS-Name, name: Default-QoS-Name, presence: O, type: UTF8String, ref: 5.3.104, attrs: {avp_code: 2817, vendor_id: 10415}}
+  - id: Charging-Rule-Report
+    name: Charging-Rule-Report
+    presence: O
+    type: Grouped
+    ref: 5.3.18
+    attrs: {avp_code: 1018, vendor_id: 10415, repeat: '*'}
+    children:
+      - {id: Charging-Rule-Name, name: Charging-Rule-Name, presence: O, type: OctetString, ref: 5.3.6, attrs: {avp_code: 1005, vendor_id: 10415, repeat: '*'}}
+      - {id: Charging-Rule-Base-Name, name: Charging-Rule-Base-Name, presence: O, type: UTF8String, ref: 5.3.5, attrs: {avp_code: 1004, vendor_id: 10415, repeat: '*'}}
+      - {id: Bearer-Identifier, name: Bearer-Identifier, presence: O, type: OctetString, ref: 5.3.20, attrs: {avp_code: 1020, vendor_id: 10415}}
+      - {id: PCC-Rule-Status, name: PCC-Rule-Status, presence: O, type: Enumerated, ref: 5.3.19, attrs: {avp_code: 1019, vendor_id: 10415}}
+      - {id: Rule-Failure-Code, name: Rule-Failure-Code, presence: O, type: Enumerated, ref: 5.3.38, attrs: {avp_code: 1031, vendor_id: 10415}}
+      - {id: Final-Unit-Indication, name: Final-Unit-Indication, presence: O, type: Grouped, attrs: {avp_code: 430}}
+      - {id: RAN-NAS-Release-Cause, name: RAN-NAS-Release-Cause, presence: O, type: OctetString, ref: 5.3.106, attrs: {avp_code: 2819, vendor_id: 10415, repeat: '*'}}
+      - {id: Content-Version, name: Content-Version, presence: O, type: Unsigned64, attrs: {avp_code: 552, vendor_id: 10415, repeat: '*'}}
+  - {id: PC-Session-Recovery-Status, name: PC-Session-Recovery-Status, presence: O, type: Enumerated, attrs: {avp_code: 584, vendor_id: 10415}}
+  - {id: Error-Message, name: Error-Message, presence: O, type: UTF8String, attrs: {avp_code: 281}}
+  - {id: Error-Reporting-Host, name: Error-Reporting-Host, presence: O, type: DiameterIdentity, attrs: {avp_code: 294}}
+  - {id: Failed-AVP, name: Failed-AVP, presence: O, type: Grouped, attrs: {avp_code: 279}}
+  - {id: Proxy-Info, name: Proxy-Info, presence: O, type: Grouped, attrs: {avp_code: 284, repeat: '*'}}
+generated: {tool_rev: avp-tables-1, at: '2026-12-29T00:00:00Z', reviewed: false}

@@ -81,6 +81,97 @@
       "title": "ASN1Document",
       "type": "object"
     },
+    "avp_yaml": {
+      "additionalProperties": false,
+      "description": "The file `content/spec-catalog/generators/avp.yaml`.",
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "documents": {
+          "items": {
+            "$ref": "#/$defs/AVPDocument"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "documents"
+      ],
+      "title": "AVPCatalog",
+      "type": "object"
+    },
+    "AVPCommand": {
+      "additionalProperties": false,
+      "description": "One command, and the clause that defines it.",
+      "properties": {
+        "spec_key": {
+          "pattern": "^[a-z0-9-]+\\.[A-Za-z0-9_.]+$",
+          "type": "string"
+        },
+        "clause": {
+          "pattern": "^[0-9A-Z]+(\\.[0-9]+)*$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "spec_key",
+        "clause"
+      ],
+      "title": "AVPCommand",
+      "type": "object"
+    },
+    "AVPDocument": {
+      "additionalProperties": false,
+      "description": "One document that defines commands as lists of AVPs.",
+      "properties": {
+        "doc": {
+          "pattern": "^TS [0-9]{2}\\.[0-9]{3}$",
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        },
+        "protocol": {
+          "type": "string"
+        },
+        "more": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "vendor_id": {
+          "type": "integer"
+        },
+        "value_types": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "messages": {
+          "items": {
+            "$ref": "#/$defs/AVPCommand"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "doc",
+        "file",
+        "protocol",
+        "vendor_id",
+        "messages"
+      ],
+      "title": "AVPDocument",
+      "type": "object"
+    },
     "DifferenceKind": {
       "description": "What differs between the spec and the second source.",
       "enum": [
@@ -368,6 +459,102 @@
         "explained"
       ],
       "title": "SpecDifferences",
+      "type": "object"
+    },
+    "tlv_yaml": {
+      "additionalProperties": false,
+      "description": "The file `content/spec-catalog/generators/tlv.yaml`.",
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "documents": {
+          "items": {
+            "$ref": "#/$defs/TLVDocument"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "documents"
+      ],
+      "title": "TLVCatalog",
+      "type": "object"
+    },
+    "TLVDocument": {
+      "additionalProperties": false,
+      "description": "One document with a table of all IE types and a table per message.",
+      "properties": {
+        "doc": {
+          "pattern": "^TS [0-9]{2}\\.[0-9]{3}$",
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        },
+        "protocol": {
+          "type": "string"
+        },
+        "type_clause": {
+          "pattern": "^[0-9A-Z]+(\\.[0-9]+)*$",
+          "type": "string"
+        },
+        "aliases": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "messages": {
+          "items": {
+            "$ref": "#/$defs/TLVMessage"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "doc",
+        "file",
+        "protocol",
+        "type_clause",
+        "messages"
+      ],
+      "title": "TLVDocument",
+      "type": "object"
+    },
+    "TLVMessage": {
+      "additionalProperties": false,
+      "description": "One message with a table of IEs that have a type code.",
+      "properties": {
+        "spec_key": {
+          "pattern": "^[a-z0-9-]+\\.[A-Za-z0-9_.]+$",
+          "type": "string"
+        },
+        "clause": {
+          "pattern": "^[0-9A-Z]+(\\.[0-9]+)*$",
+          "type": "string"
+        },
+        "reference": {
+          "pattern": "^\\w+\\.\\w+$",
+          "type": "string"
+        },
+        "aliases": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "spec_key",
+        "clause",
+        "reference"
+      ],
+      "title": "TLVMessage",
       "type": "object"
     },
     "TableMessage": {

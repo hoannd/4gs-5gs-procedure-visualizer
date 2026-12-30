@@ -1,0 +1,21 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: gtpv2.IdentificationRequest
+protocol: gtpv2
+name: Identification Request
+release: Rel-19
+direction:
+source: {doc: TS 29.274, version: 19.6.0, clause: 7.3.8, kind: ie_table, file: docs/29274-j60.docx}
+ies:
+  - {id: GUTI, name: GUTI, presence: C, type: GUTI, ref: '8.47', condition: Table 7.3.8-1, attrs: {instance: 0, ie_type: 117}}
+  - {id: Routeing-Area-Identity-RAI, name: Routeing Area Identity(RAI), presence: C, type: ULI, ref: '8.21', condition: Table 7.3.8-1, attrs: {instance: 0, ie_type: 86}}
+  - {id: Packet-TMSI-P-TMSI, name: Packet TMSI(P-TMSI), presence: C, type: P-TMSI, ref: '8.41', condition: Table 7.3.8-1, attrs: {instance: 0, ie_type: 111}}
+  - {id: P-TMSI-Signature, name: P-TMSI Signature, presence: C, type: P-TMSI Signature, ref: '8.42', condition: Table 7.3.8-1, attrs: {instance: 0, ie_type: 112}}
+  - {id: Complete-Attach-Request-Message, name: Complete Attach Request Message, presence: C, type: Complete Request Message, ref: '8.46', condition: Table 7.3.8-1, attrs: {instance: 0, ie_type: 116}}
+  - {id: Address-for-Control-Plane, name: Address for Control Plane, presence: O, type: IP Address, ref: '8.9', attrs: {instance: 0, ie_type: 74}}
+  - {id: UDP-Source-Port-Number, name: UDP Source Port Number, presence: C, type: Port Number, ref: '8.56', condition: Table 7.3.8-1, attrs: {instance: 0, ie_type: 126}}
+  - {id: Hop-Counter, name: Hop Counter, presence: O, type: Hop Counter, ref: '8.43', attrs: {instance: 0, ie_type: 113}}
+  - {id: Target-PLMN-ID, name: Target PLMN ID, presence: C, type: Serving Network, ref: '8.18', condition: Table 7.3.8-1, attrs: {instance: 0, ie_type: 83}}
+  - {id: Private-Extension, name: Private Extension, presence: O, type: Private Extension, ref: '8.67', attrs: {ie_type: 255}}
+generated: {tool_rev: tlv-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}

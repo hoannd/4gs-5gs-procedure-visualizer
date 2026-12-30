@@ -1,0 +1,35 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: pfcp.SessionReportResponse
+protocol: pfcp
+name: PFCP Session Report Response
+release: Rel-19
+direction:
+source: {doc: TS 29.244, version: 19.6.0, clause: 7.5.9, kind: ie_table, file: docs/29244-j60.docx}
+ies:
+  - {id: Cause, name: Cause, presence: M, type: Cause, ref: 8.2.1, attrs: {ie_type: 19}}
+  - {id: Offending-IE, name: Offending IE, presence: C, type: Offending IE, ref: 8.2.22, condition: Table 7.5.9.1-1, attrs: {ie_type: 40}}
+  - id: Update-BAR
+    name: Update BAR
+    presence: C
+    type: Update BAR
+    ref: 7.5.9.2
+    condition: Table 7.5.9.1-1
+    attrs: {ie_type: 12}
+    children:
+      - {id: BAR-ID, name: BAR ID, presence: M, type: BAR ID, ref: 8.2.57, attrs: {ie_type: 88}}
+      - {id: Downlink-Data-Notification-Delay, name: Downlink Data Notification Delay, presence: C, type: Downlink Data Notification Delay, ref: 8.2.28, condition: Table 7.5.9.2-1, attrs: {ie_type: 46}}
+      - {id: DL-Buffering-Duration, name: DL Buffering Duration, presence: C, type: DL Buffering Duration, ref: 8.2.29, condition: Table 7.5.9.2-1, attrs: {ie_type: 47}}
+      - {id: DL-Buffering-Suggested-Packet-Count, name: DL Buffering Suggested Packet Count, presence: O, type: DL Buffering Suggested Packet Count, ref: 8.2.30, attrs: {ie_type: 48}}
+      - {id: Suggested-Buffering-Packets-Count, name: Suggested Buffering Packets Count, presence: C, type: Suggested Buffering Packets Count, ref: 8.2.100, condition: Table 7.5.9.2-1, attrs: {ie_type: 140}}
+      - {id: Extended-DL-Buffering-Notification-Policy, name: Extended DL Buffering Notification Policy, presence: C, type: Extended DL Buffering Notification Policy, ref: 8.2.238, condition: Table 7.5.9.2-1, attrs: {ie_type: 346}}
+  - {id: PFCPSRRsp-Flags, name: PFCPSRRsp-Flags, presence: C, type: PFCPSRRsp-Flags, ref: 8.2.32, condition: Table 7.5.9.1-1, attrs: {ie_type: 50}}
+  - {id: CP-F-SEID, name: CP F-SEID, presence: O, type: F-SEID, attrs: {ie_type: 57}}
+  - {id: N4-u-F-TEID, name: N4-u F-TEID, presence: O, type: F-TEID, ref: 8.2.3, attrs: {ie_type: 21}}
+  - {id: Alternative-SMF-IP-Address, name: Alternative SMF IP Address, presence: O, type: Alternative SMF IP Address, ref: 8.2.129, attrs: {ie_type: 178}}
+  - {id: PGW-C-SMF-FQ-CSID, name: PGW-C/SMF FQ-CSID, presence: O, type: FQ-CSID, ref: 8.2.43, attrs: {ie_type: 65}}
+  - {id: Group-Id, name: Group Id, presence: C, type: Group Id, ref: 8.2.198, condition: Table 7.5.9.1-1, attrs: {ie_type: 291}}
+  - {id: Node-ID, name: Node ID, presence: C, type: Node ID, ref: 8.2.38, condition: Table 7.5.9.1-1, attrs: {ie_type: 60}}
+  - {id: Alternative-SMF-IP-Address-2, name: Alternative SMF IP Address, presence: O, type: Alternative SMF IP Address, ref: 8.2.129, attrs: {ie_type: 178}}
+generated: {tool_rev: tlv-tables-1, at: '2026-12-28T00:00:00Z', reviewed: false}
