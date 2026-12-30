@@ -59,7 +59,7 @@ message:
 ids:
   amf_ue_ngap_id: {field: ngap.AMF_UE_NGAP_ID, scope: {node: amf}}
   ran_ue_ngap_id: {field: ngap.RAN_UE_NGAP_ID, scope: {node: gnb}}
-  fiveg_tmsi: ngap.fiveG_TMSI
+  fiveg_tmsi: {field: ngap.fiveG_TMSI, scope: {node: amf}}
   pdu_session_id: ngap.pDUSessionID
   n3_teid:
     field: ngap.gTP_TEID
@@ -156,6 +156,13 @@ cause:
       "4": unknown-PLMN-or-SNPN
       "5": unspecified
 attrs:
+  handover_type:
+    field: ngap.HandoverType
+    map:
+      "0": intra_5gs
+      "1": 5gs_to_eps
+      "2": eps_to_5gs
+      "3": 5gs_to_utran
   rrc_est_cause:
     field: ngap.RRCEstablishmentCause
     map:

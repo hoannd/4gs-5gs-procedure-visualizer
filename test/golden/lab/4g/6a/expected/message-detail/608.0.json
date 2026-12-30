@@ -1,0 +1,691 @@
+{
+ "schema_version": 1,
+ "key": "608.0",
+ "parent": null,
+ "frame": {
+  "number": 608,
+  "ts": 1798546167992014154,
+  "len": 93,
+  "cap_len": 93,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "gtpv2",
+  "msg_type": "gtpv2.ModifyBearerRequest",
+  "msg_name": "Modify Bearer Request",
+  "interface": "S11",
+  "src_node": "MME",
+  "dst_node": "SGW-C",
+  "src": "10.40.0.12:2123",
+  "dst": "10.40.0.3:2123"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 93,
+   "bytes": "yuAMAE/85pYhU+zACABFAABPfKZAAEARqZkKKAAMCigAAwhLCEsAOxSrSCIALwAAAAwAAAQAVgANABgA8RAABwDxEAABnAJdABIASQABAAVXAAkAgAAAAAEKKAAV"
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 42,
+  "length": 51
+ },
+ "carrier": [
+  {
+   "label": "Frame 608: Packet, 93 bytes on wire (744 bits), 93 bytes captured (744 bits) on interface br-lab4g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 93,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: e6:96:21:53:ec:c0 (e6:96:21:53:ec:c0), Dst: ca:e0:0c:00:4f:fc (ca:e0:0c:00:4f:fc)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.40.0.12, Dst: 10.40.0.3",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "User Datagram Protocol, Src Port: 2123, Dst Port: 2123",
+   "field": "udp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 8,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "GPRS Tunneling Protocol V2",
+   "field": "gtpv2",
+   "kind": "proto",
+   "source": 0,
+   "offset": 42,
+   "length": 51,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "Flags: 0x48",
+     "field": "gtpv2.flags",
+     "kind": "field",
+     "source": 0,
+     "offset": 42,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "010. .... = Version: 2",
+       "field": "gtpv2.version",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "...0 .... = Piggybacking flag (P): 0",
+       "field": "gtpv2.p",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 1... = TEID flag (T): 1",
+       "field": "gtpv2.t",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .0.. = Message Priority(MP): 0",
+       "field": "gtpv2.mp",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "Message Type: Modify Bearer Request (34)",
+     "field": "gtpv2.message_type",
+     "kind": "field",
+     "source": 0,
+     "offset": 43,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Message Length: 47",
+     "field": "gtpv2.msg_length",
+     "kind": "field",
+     "source": 0,
+     "offset": 44,
+     "length": 2,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Tunnel Endpoint Identifier: 0x0000000c (12)",
+     "field": "gtpv2.teid",
+     "kind": "field",
+     "source": 0,
+     "offset": 46,
+     "length": 4,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Sequence Number: 0x000004 (4)",
+     "field": "gtpv2.seq",
+     "kind": "field",
+     "source": 0,
+     "offset": 50,
+     "length": 3,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Spare: 0",
+     "field": "gtpv2.spare",
+     "kind": "field",
+     "source": 0,
+     "offset": 53,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "User Location Info (ULI): User Location Info: TAI ECGI ",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 54,
+     "length": 17,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "IE Type: User Location Info (ULI) (86)",
+       "field": "gtpv2.ie_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 54,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IE Length: 13",
+       "field": "gtpv2.ie_len",
+       "kind": "field",
+       "source": 0,
+       "offset": 55,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0000 .... = CR flag: 0",
+       "field": "gtpv2.cr",
+       "kind": "field",
+       "source": 0,
+       "offset": 57,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0000 = Instance: 0",
+       "field": "gtpv2.instance",
+       "kind": "field",
+       "source": 0,
+       "offset": 57,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "ULI Flags: 0x18, ECGI Present, TAI Present",
+       "field": "gtpv2.uli_flags",
+       "kind": "field",
+       "source": 0,
+       "offset": 58,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "0... .... = Extended Macro eNodeB ID Present: False",
+         "field": "gtpv2.uli_ext_macro_enb_id_flg",
+         "kind": "field",
+         "source": 0,
+         "offset": 58,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".0.. .... = Macro eNodeB ID Present: False",
+         "field": "gtpv2.uli_macro_enb_id_flg",
+         "kind": "field",
+         "source": 0,
+         "offset": 58,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..0. .... = LAI Present: False",
+         "field": "gtpv2.uli_lai_flg",
+         "kind": "field",
+         "source": 0,
+         "offset": 58,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...1 .... = ECGI Present: True",
+         "field": "gtpv2.uli_ecgi_flg",
+         "kind": "field",
+         "source": 0,
+         "offset": 58,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 1... = TAI Present: True",
+         "field": "gtpv2.uli_tai_flg",
+         "kind": "field",
+         "source": 0,
+         "offset": 58,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = RAI Present: False",
+         "field": "gtpv2.uli_rai_flg",
+         "kind": "field",
+         "source": 0,
+         "offset": 58,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = SAI Present: False",
+         "field": "gtpv2.uli_sai_flg",
+         "kind": "field",
+         "source": 0,
+         "offset": 58,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = CGI Present: False",
+         "field": "gtpv2.uli_cgi_flg",
+         "kind": "field",
+         "source": 0,
+         "offset": 58,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Tracking Area Identity (TAI)",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 59,
+       "length": 5,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Mobile Country Code (MCC): Test network (001)",
+         "field": "e212.tai.mcc",
+         "kind": "field",
+         "source": 0,
+         "offset": 59,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Mobile Network Code (MNC): Test network (01)",
+         "field": "e212.tai.mnc",
+         "kind": "field",
+         "source": 0,
+         "offset": 60,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Tracking Area Code: 0x0007 (7)",
+         "field": "gtpv2.tai_tac",
+         "kind": "field",
+         "source": 0,
+         "offset": 62,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "E-UTRAN Cell Global Identifier (ECGI)",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 64,
+       "length": 7,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Mobile Country Code (MCC): Test network (001)",
+         "field": "e212.ecgi.mcc",
+         "kind": "field",
+         "source": 0,
+         "offset": 64,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Mobile Network Code (MNC): Test network (01)",
+         "field": "e212.ecgi.mnc",
+         "kind": "field",
+         "source": 0,
+         "offset": 65,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Spare: 0",
+         "field": "gtpv2.uli_ecgi_eci_spare",
+         "kind": "field",
+         "source": 0,
+         "offset": 67,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "ECI (E-UTRAN Cell Identifier): 105474",
+         "field": "gtpv2.ecgi_eci",
+         "kind": "field",
+         "source": 0,
+         "offset": 67,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null,
+         "children": [
+          {
+           "label": ".... 0000 0000 0001 1001 1100 .... .... = eNodeB Id: 412",
+           "field": "gtpv2.enodebid",
+           "kind": "field",
+           "source": 0,
+           "offset": 67,
+           "length": 4,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".... .... .... .... .... .... 0000 0010 = CellId: 2",
+           "field": "gtpv2.cellid",
+           "kind": "field",
+           "source": 0,
+           "offset": 67,
+           "length": 4,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Bearer Context: Bearer Contexts to be Modified: [Grouped IE]",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 71,
+     "length": 22,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "IE Type: Bearer Context (93)",
+       "field": "gtpv2.ie_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 71,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IE Length: 18",
+       "field": "gtpv2.ie_len",
+       "kind": "field",
+       "source": 0,
+       "offset": 72,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0000 .... = CR flag: 0",
+       "field": "gtpv2.cr",
+       "kind": "field",
+       "source": 0,
+       "offset": 74,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0000 = Instance: 0",
+       "field": "gtpv2.instance",
+       "kind": "field",
+       "source": 0,
+       "offset": 74,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "EPS Bearer ID (EBI): 5",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 75,
+       "length": 5,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "IE Type: EPS Bearer ID (EBI) (73)",
+         "field": "gtpv2.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 75,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 1",
+         "field": "gtpv2.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 76,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0000 .... = CR flag: 0",
+         "field": "gtpv2.cr",
+         "kind": "field",
+         "source": 0,
+         "offset": 78,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0000 = Instance: 0",
+         "field": "gtpv2.instance",
+         "kind": "field",
+         "source": 0,
+         "offset": 78,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0000 .... = Spare bit(s): 0",
+         "field": "gtpv2.spare_bits",
+         "kind": "field",
+         "source": 0,
+         "offset": 79,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0101 = EPS Bearer ID (EBI): 5",
+         "field": "gtpv2.ebi",
+         "kind": "field",
+         "source": 0,
+         "offset": 79,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Fully Qualified Tunnel Endpoint Identifier (F-TEID): S1-U eNodeB GTP-U interface, TEID/GRE Key: 0x00000001, IPv4 10.40.0.21",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 80,
+       "length": 13,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "IE Type: Fully Qualified Tunnel Endpoint Identifier (F-TEID) (87)",
+         "field": "gtpv2.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 80,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 9",
+         "field": "gtpv2.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 81,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0000 .... = CR flag: 0",
+         "field": "gtpv2.cr",
+         "kind": "field",
+         "source": 0,
+         "offset": 83,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0000 = Instance: 0",
+         "field": "gtpv2.instance",
+         "kind": "field",
+         "source": 0,
+         "offset": 83,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "1... .... = V4: IPv4 address present",
+         "field": "gtpv2.f_teid_v4",
+         "kind": "field",
+         "source": 0,
+         "offset": 84,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".0.. .... = V6: IPv6 address not present",
+         "field": "gtpv2.f_teid_v6",
+         "kind": "field",
+         "source": 0,
+         "offset": 84,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..00 0000 = Interface Type: S1-U eNodeB GTP-U interface (0)",
+         "field": "gtpv2.f_teid_interface_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 84,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "TEID/GRE Key: 0x00000001 (1)",
+         "field": "gtpv2.f_teid_gre_key",
+         "kind": "field",
+         "source": 0,
+         "offset": 85,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "F-TEID IPv4: 10.40.0.21",
+         "field": "gtpv2.f_teid_ipv4",
+         "kind": "field",
+         "source": 0,
+         "offset": 89,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Response In: 614",
+     "field": "gtpv2.response_in",
+     "kind": "generated",
+     "quality": "ok",
+     "spec_ie": null
+    }
+   ]
+  }
+ ]
+}

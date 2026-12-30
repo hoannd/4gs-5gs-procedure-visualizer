@@ -156,7 +156,11 @@ message:
         callbacks: [Nnrf_NFManagement_onNFStatusEvent]
 ids:
   # A pattern reads one attribute of the JSON body, or a part of a URI.
-  supi: {field: json.path_with_value, pattern: "^/supi:(.+)$"}
+  # A network function can also send the SUPI in 3gpp-Sbi-Correlation-Info
+  # (TS 29.500, 5.2.3.3.4). No other header has a value of this form.
+  supi:
+    - {field: json.path_with_value, pattern: "^/supi:(.+)$"}
+    - {field: http2.header.value, pattern: "^(?:.*;)?[ \\t]*(imsi-[0-9]{5,15})[ \\t]*(?:;.*)?$"}
   supi_or_suci: {field: json.path_with_value, pattern: "^/supiOrSuci:(.+)$"}
   pei: {field: json.path_with_value, pattern: "^/pei:(.+)$"}
   pdu_session_id: {field: json.path_with_value, pattern: "^/pduSessionId:(.+)$"}

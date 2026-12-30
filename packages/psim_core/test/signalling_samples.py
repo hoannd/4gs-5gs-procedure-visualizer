@@ -6,7 +6,11 @@ from typing import Any, Final
 
 from psim_core.model import LinkRules, MessageRecord, TopologyMap
 from psim_core.model.scenario import BuiltScreen
-from psim_core.model.signature import SignatureFile, SimpleSignature
+from psim_core.model.signature import (
+    CompositeSignature,
+    SignatureFile,
+    SimpleSignature,
+)
 from psim_core.test.pipeline_samples import INPUTS
 
 SECOND: Final = 1_000_000_000
@@ -120,6 +124,20 @@ def build_signature(**changes: Any) -> SimpleSignature:
     """Build the signature of the release with other parts."""
     root = SignatureFile.model_validate_json(_to_json(RELEASE | changes)).root
     assert isinstance(root, SimpleSignature)
+    return root
+
+
+def build_chain(
+    sequence: list[dict[str, Any]], **changes: Any
+) -> CompositeSignature:
+    """Build the signature `4g/both` of a chain of families."""
+    document = {
+        "family": "4g/both",
+        "sequence": sequence,
+        "variants": [{"variant": "4g/5a", "signature": "4g/5a"}],
+    }
+    root = SignatureFile.model_validate_json(_to_json(document | changes)).root
+    assert isinstance(root, CompositeSignature)
     return root
 
 

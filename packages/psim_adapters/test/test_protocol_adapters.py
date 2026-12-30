@@ -23,12 +23,37 @@ LATER = {"x2ap", "xnap"}
 # them with the next version of the SAD, and then this set goes away.
 _NEW_FIELDS = {
     "diameter.Framed-IP-Address.IPv4",
+    # ADR-PSIM-042 adds the parts of a SUCI.
+    "e212.mcc",
+    "e212.mnc",
+    "nas-5gs.mm.suci.pki",
+    "nas-5gs.mm.suci.routing_indicator",
+    "nas-5gs.mm.suci.scheme_output",
     "gtpv2.pdn_addr_and_prefix.ipv4",
     "nas-5gs.sm.pdu_addr_inf_ipv4",
     "nas-eps.esm.pdn_ipv4",
+    # ADR-PSIM-044 adds the tunnels that forward data in a handover, and
+    # the tunnel of an Error Indication.
+    "gtp.gsn_ipv4",
+    "gtp.teid_data",
+    "s1ap.dL_gTP_TEID",
+    "s1ap.dL_transportLayerAddress",
+    "s1ap.transportLayerAddress",
+    "s1ap.uL_GTP_TEID",
+    "s1ap.uL_TransportLayerAddress",
+}
+# ADR-PSIM-044 adds these names to table Z3-3.
+_NEW_NAMES = {
+    "gtp.EchoRequest",
+    "gtp.EchoResponse",
+    "gtp.SupportedExtensionHeadersNotification",
+    "gtpv2.ForwardAccessContextAcknowledge",
+    "gtpv2.ForwardAccessContextNotification",
+    "gtpv2.RelocationCancelRequest",
+    "gtpv2.RelocationCancelResponse",
 }
 _REGISTER_NAME = re.compile(
-    r"`((?:s1ap|x2ap|ngap|xnap|nas-eps|nas-5gs|gtpv2|pfcp|diameter)"
+    r"`((?:s1ap|x2ap|ngap|xnap|nas-eps|nas-5gs|gtpv2|gtp|pfcp|diameter)"
     r"\.[A-Za-z0-9.]+)`"
 )
 
@@ -62,6 +87,7 @@ def test_given_registers_of_sad_when_compared_then_names_are_known() -> None:
     assert known - names == {
         # This message has no code, so the register names it only in its text.
         "nas-eps.ServiceRequest",
+        *_NEW_NAMES,
     }
 
 

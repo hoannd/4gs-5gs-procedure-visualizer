@@ -76,6 +76,14 @@
   right: {adapter: pfcp, id: fteid}
   match: [value, address]
   strength: strong
+# An End Marker has the TEID of the node that gets it. S1AP names that tunnel,
+# also when it forwards data in a handover.
+- rule: s1u-teid-in-gtp-u
+  kind: shared_value
+  left: {adapter: gtp, id: teid}
+  right: {adapter: s1ap, id: s1u_teid}
+  match: [value, address]
+  strength: strong
 
 # The life of a number (SAD-PSIM-001, C.6.4). A rule of kind `assign` names
 # the messages with which a node gives a number to a UE. If another UE had the
@@ -106,6 +114,11 @@
 - rule: s1u-teid-given-by-enb
   kind: assign
   on: [s1ap.InitialContextSetupResponse, s1ap.ERABSetupResponse, s1ap.HandoverRequestAcknowledge, s1ap.PathSwitchRequest]
+  id: s1u_teid
+# The S-GW gives a tunnel that forwards data for the time of a handover.
+- rule: forwarding-teid-given-by-sgw
+  kind: assign
+  on: s1ap.HandoverCommand
   id: s1u_teid
 
 # The UE has the new GUTI when it says so. Until then, both are valid.

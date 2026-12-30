@@ -1,0 +1,300 @@
+{
+ "schema_version": 1,
+ "key": "786.0",
+ "parent": null,
+ "frame": {
+  "number": 786,
+  "ts": 1798547092450452660,
+  "len": 60,
+  "cap_len": 60,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "gtpv2",
+  "msg_type": "gtpv2.DeleteIndirectDataForwardingTunnelResponse",
+  "msg_name": "Delete Indirect Data Forwarding Tunnel Response",
+  "interface": "S11",
+  "src_node": "SGW-C",
+  "dst_node": "MME",
+  "src": "10.40.0.3:2123",
+  "dst": "10.40.0.12:2123"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 60,
+   "bytes": "UlrDAv3SNiseswSgCABFAAAuxgZAAEARYFoKKAADCigADAhLCEsAGhSKSKkADgAAAAUAAAUAAgACABAA"
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 42,
+  "length": 18
+ },
+ "carrier": [
+  {
+   "label": "Frame 786: Packet, 60 bytes on wire (480 bits), 60 bytes captured (480 bits) on interface br-lab4g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 60,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: 36:2b:1e:b3:04:a0 (36:2b:1e:b3:04:a0), Dst: 52:5a:c3:02:fd:d2 (52:5a:c3:02:fd:d2)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.40.0.3, Dst: 10.40.0.12",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "User Datagram Protocol, Src Port: 2123, Dst Port: 2123",
+   "field": "udp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 8,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "GPRS Tunneling Protocol V2",
+   "field": "gtpv2",
+   "kind": "proto",
+   "source": 0,
+   "offset": 42,
+   "length": 18,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "Flags: 0x48",
+     "field": "gtpv2.flags",
+     "kind": "field",
+     "source": 0,
+     "offset": 42,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "010. .... = Version: 2",
+       "field": "gtpv2.version",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "...0 .... = Piggybacking flag (P): 0",
+       "field": "gtpv2.p",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 1... = TEID flag (T): 1",
+       "field": "gtpv2.t",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .0.. = Message Priority(MP): 0",
+       "field": "gtpv2.mp",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "Message Type: Delete Indirect Data Forwarding Tunnel Response (169)",
+     "field": "gtpv2.message_type",
+     "kind": "field",
+     "source": 0,
+     "offset": 43,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Message Length: 14",
+     "field": "gtpv2.msg_length",
+     "kind": "field",
+     "source": 0,
+     "offset": 44,
+     "length": 2,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Tunnel Endpoint Identifier: 0x00000005 (5)",
+     "field": "gtpv2.teid",
+     "kind": "field",
+     "source": 0,
+     "offset": 46,
+     "length": 4,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Sequence Number: 0x000005 (5)",
+     "field": "gtpv2.seq",
+     "kind": "field",
+     "source": 0,
+     "offset": 50,
+     "length": 3,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Spare: 0",
+     "field": "gtpv2.spare",
+     "kind": "field",
+     "source": 0,
+     "offset": 53,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Cause: Request accepted (16)",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 54,
+     "length": 6,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "IE Type: Cause (2)",
+       "field": "gtpv2.ie_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 54,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IE Length: 2",
+       "field": "gtpv2.ie_len",
+       "kind": "field",
+       "source": 0,
+       "offset": 55,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0000 .... = CR flag: 0",
+       "field": "gtpv2.cr",
+       "kind": "field",
+       "source": 0,
+       "offset": 57,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0000 = Instance: 0",
+       "field": "gtpv2.instance",
+       "kind": "field",
+       "source": 0,
+       "offset": 57,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Cause: Request accepted (16)",
+       "field": "gtpv2.cause",
+       "kind": "field",
+       "source": 0,
+       "offset": 58,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0000 0... = Spare bit(s): 0",
+       "field": "gtpv2.spare_b7_b3",
+       "kind": "field",
+       "source": 0,
+       "offset": 59,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .0.. = PCE (PDN Connection IE Error): False",
+       "field": "gtpv2.pce",
+       "kind": "field",
+       "source": 0,
+       "offset": 59,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ..0. = BCE (Bearer Context IE Error): False",
+       "field": "gtpv2.bce",
+       "kind": "field",
+       "source": 0,
+       "offset": 59,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ...0 = CS (Cause Source): Originated by node sending the message",
+       "field": "gtpv2.cs",
+       "kind": "field",
+       "source": 0,
+       "offset": 59,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

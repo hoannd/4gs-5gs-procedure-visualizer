@@ -37,3 +37,11 @@
   match: [value]
   strength: strong
   permanent: true
+# With the null scheme, NAS names the same SUPI (SAD-PSIM-001, table C6-2).
+- rule: supi-nas-to-sbi
+  kind: shared_value
+  left: {adapter: nas-5gs, id: supi}
+  right: {adapter: sbi, id: supi}
+  match: [value]
+  strength: strong
+  permanent: true

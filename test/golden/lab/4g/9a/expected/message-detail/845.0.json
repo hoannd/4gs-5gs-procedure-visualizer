@@ -1,0 +1,1340 @@
+{
+ "schema_version": 1,
+ "key": "845.0",
+ "parent": null,
+ "frame": {
+  "number": 845,
+  "ts": 1798547115715509819,
+  "len": 154,
+  "cap_len": 154,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "s1ap",
+  "msg_type": "s1ap.InitialUEMessage",
+  "msg_name": "Initial UE Message",
+  "interface": "S1-MME",
+  "src_node": "eNB 2",
+  "dst_node": "MME",
+  "src": "10.40.0.21:34248",
+  "dst": "10.40.0.12:36412"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 154,
+   "bytes": "0ke3toZKZiRgHgBrCABFAgCMADZAAECEJUYKKAAVCigADIXIjjyEaYF9AAAAAAADAGrZtuywAAEAAAAAABIADEBWAAAGAAgAAgABABoAJCMXhxvhyQMHSAAL9gDxEAACAcAAABdYAvBwUgDxEAAHVwIgAABDAAYAAPEQAAgAZEAIAADxEAAZwCAAhkABMABgAAYAQMAAABcAAA=="
+  },
+  {
+   "id": 1,
+   "name": "Bitstring tvb (4 bytes)",
+   "length": 4,
+   "bytes": "ABnAIA=="
+  },
+  {
+   "id": 2,
+   "name": "Unaligned OCTET STRING (1 byte)",
+   "length": 1,
+   "bytes": "AQ=="
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 62,
+  "length": 90
+ },
+ "carrier": [
+  {
+   "label": "Frame 845: Packet, 154 bytes on wire (1232 bits), 154 bytes captured (1232 bits) on interface br-lab4g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 154,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: 66:24:60:1e:00:6b (66:24:60:1e:00:6b), Dst: d2:47:b7:b6:86:4a (d2:47:b7:b6:86:4a)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.40.0.21, Dst: 10.40.0.12",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Stream Control Transmission Protocol, Src Port: 34248 (34248), Dst Port: 36412 (36412)",
+   "field": "sctp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 28,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "S1 Application Protocol",
+   "field": "s1ap",
+   "kind": "proto",
+   "source": 0,
+   "offset": 62,
+   "length": 90,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "S1AP-PDU: initiatingMessage (0)",
+     "field": "s1ap.S1AP_PDU",
+     "kind": "field",
+     "source": 0,
+     "offset": 62,
+     "length": 90,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "initiatingMessage",
+       "field": "s1ap.initiatingMessage_element",
+       "kind": "field",
+       "source": 0,
+       "offset": 62,
+       "length": 90,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "procedureCode: id-initialUEMessage (12)",
+         "field": "s1ap.procedureCode",
+         "kind": "field",
+         "source": 0,
+         "offset": 63,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "criticality: ignore (1)",
+         "field": "s1ap.criticality",
+         "kind": "field",
+         "source": 0,
+         "offset": 64,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "value",
+         "field": "s1ap.initiatingMessagevalue_element",
+         "kind": "field",
+         "source": 0,
+         "offset": 66,
+         "length": 86,
+         "quality": "ok",
+         "spec_ie": null,
+         "children": [
+          {
+           "label": "InitialUEMessage",
+           "field": "s1ap.InitialUEMessage_element",
+           "kind": "field",
+           "source": 0,
+           "offset": 66,
+           "length": 86,
+           "quality": "ok",
+           "spec_ie": null,
+           "children": [
+            {
+             "label": "protocolIEs: 6 items",
+             "field": "s1ap.protocolIEs",
+             "kind": "field",
+             "source": 0,
+             "offset": 69,
+             "length": 83,
+             "quality": "ok",
+             "spec_ie": null,
+             "children": [
+              {
+               "label": "Item 0: id-eNB-UE-S1AP-ID",
+               "field": null,
+               "kind": "field",
+               "source": 0,
+               "offset": 69,
+               "length": 6,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "ProtocolIE-Field",
+                 "field": "s1ap.ProtocolIE_Field_element",
+                 "kind": "field",
+                 "source": 0,
+                 "offset": 69,
+                 "length": 6,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "id: id-eNB-UE-S1AP-ID (8)",
+                   "field": "s1ap.id",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 69,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "criticality: reject (0)",
+                   "field": "s1ap.criticality",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 71,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "value",
+                   "field": "s1ap.ie_field_value_element",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 73,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "ENB-UE-S1AP-ID: 1",
+                     "field": "s1ap.ENB_UE_S1AP_ID",
+                     "kind": "field",
+                     "source": 0,
+                     "offset": 73,
+                     "length": 2,
+                     "quality": "ok",
+                     "spec_ie": null
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "label": "Item 1: id-NAS-PDU",
+               "field": null,
+               "kind": "field",
+               "source": 0,
+               "offset": 75,
+               "length": 40,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "ProtocolIE-Field",
+                 "field": "s1ap.ProtocolIE_Field_element",
+                 "kind": "field",
+                 "source": 0,
+                 "offset": 75,
+                 "length": 40,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "id: id-NAS-PDU (26)",
+                   "field": "s1ap.id",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 75,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "criticality: reject (0)",
+                   "field": "s1ap.criticality",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 77,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "value",
+                   "field": "s1ap.ie_field_value_element",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 79,
+                   "length": 36,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "NAS-PDU: 17871be1c9030748000bf600f110000201c00000175802f0705200f110000757022000",
+                     "field": "s1ap.NAS_PDU",
+                     "kind": "field",
+                     "source": 0,
+                     "offset": 80,
+                     "length": 35,
+                     "quality": "ok",
+                     "spec_ie": null
+                    },
+                    {
+                     "label": "Non-Access-Stratum (NAS)PDU",
+                     "field": "nas-eps",
+                     "kind": "proto",
+                     "source": 0,
+                     "offset": 80,
+                     "length": 35,
+                     "quality": "ok",
+                     "spec_ie": null,
+                     "children": [
+                      {
+                       "label": "0001 .... = Security header type: Integrity protected (1)",
+                       "field": "nas-eps.security_header_type",
+                       "kind": "field",
+                       "source": 0,
+                       "offset": 80,
+                       "length": 1,
+                       "quality": "ok",
+                       "spec_ie": null
+                      },
+                      {
+                       "label": ".... 0111 = Protocol discriminator: EPS mobility management messages (0x7)",
+                       "field": "gsm_a.L3_protocol_discriminator",
+                       "kind": "field",
+                       "source": 0,
+                       "offset": 80,
+                       "length": 1,
+                       "quality": "ok",
+                       "spec_ie": null
+                      },
+                      {
+                       "label": "Message authentication code: 0x871be1c9",
+                       "field": "nas-eps.msg_auth_code",
+                       "kind": "field",
+                       "source": 0,
+                       "offset": 81,
+                       "length": 4,
+                       "quality": "ok",
+                       "spec_ie": null
+                      },
+                      {
+                       "label": "Sequence number: 3",
+                       "field": "nas-eps.seq_no",
+                       "kind": "field",
+                       "source": 0,
+                       "offset": 85,
+                       "length": 1,
+                       "quality": "ok",
+                       "spec_ie": null
+                      },
+                      {
+                       "label": "0000 .... = Security header type: Plain NAS message, not security protected (0)",
+                       "field": "nas-eps.security_header_type",
+                       "kind": "field",
+                       "source": 0,
+                       "offset": 86,
+                       "length": 1,
+                       "quality": "ok",
+                       "spec_ie": null
+                      },
+                      {
+                       "label": ".... 0111 = Protocol discriminator: EPS mobility management messages (0x7)",
+                       "field": "gsm_a.L3_protocol_discriminator",
+                       "kind": "field",
+                       "source": 0,
+                       "offset": 86,
+                       "length": 1,
+                       "quality": "ok",
+                       "spec_ie": null
+                      },
+                      {
+                       "label": "NAS EPS Mobility Management Message Type: Tracking area update request (0x48)",
+                       "field": "nas-eps.nas_msg_emm_type",
+                       "kind": "field",
+                       "source": 0,
+                       "offset": 87,
+                       "length": 1,
+                       "quality": "ok",
+                       "spec_ie": null
+                      },
+                      {
+                       "label": "0... .... = Type of security context flag (TSC): Native security context (for KSIasme or KSIamf)",
+                       "field": "nas-eps.emm.tsc",
+                       "kind": "field",
+                       "source": 0,
+                       "offset": 88,
+                       "length": 1,
+                       "quality": "ok",
+                       "spec_ie": null
+                      },
+                      {
+                       "label": ".000 .... = NAS key set identifier:  (0) ASME",
+                       "field": "nas-eps.emm.nas_key_set_id",
+                       "kind": "field",
+                       "source": 0,
+                       "offset": 88,
+                       "length": 1,
+                       "quality": "ok",
+                       "spec_ie": null
+                      },
+                      {
+                       "label": ".... 0... = Active flag: No bearer establishment requested",
+                       "field": "nas-eps.emm.active_flg",
+                       "kind": "field",
+                       "source": 0,
+                       "offset": 88,
+                       "length": 1,
+                       "quality": "ok",
+                       "spec_ie": null
+                      },
+                      {
+                       "label": ".... .000 = EPS update type value: TA updating (0)",
+                       "field": "nas-eps.emm.update_type_value",
+                       "kind": "field",
+                       "source": 0,
+                       "offset": 88,
+                       "length": 1,
+                       "quality": "ok",
+                       "spec_ie": null
+                      },
+                      {
+                       "label": "EPS mobile identity - Old GUTI",
+                       "field": null,
+                       "kind": "field",
+                       "source": 0,
+                       "offset": 89,
+                       "length": 12,
+                       "quality": "ok",
+                       "spec_ie": null,
+                       "children": [
+                        {
+                         "label": "Length: 11",
+                         "field": "gsm_a.len",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 89,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": ".... 0... = Odd/even indication: Even number of identity digits",
+                         "field": "nas-eps.emm.odd_even",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 90,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": ".... .110 = Type of identity: GUTI (6)",
+                         "field": "nas-eps.emm.type_of_id",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 90,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "Mobile Country Code (MCC): Test network (001)",
+                         "field": "e212.gummei.mcc",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 91,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "Mobile Network Code (MNC): Test network (01)",
+                         "field": "e212.gummei.mnc",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 92,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "MME Group ID: 2",
+                         "field": "nas-eps.emm.mme_grp_id",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 94,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "MME Code: 1",
+                         "field": "nas-eps.emm.mme_code",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 96,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "M-TMSI: 3221225495 (0xc0000017)",
+                         "field": "nas-eps.emm.m_tmsi",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 97,
+                         "length": 4,
+                         "quality": "ok",
+                         "spec_ie": null
+                        }
+                       ]
+                      },
+                      {
+                       "label": "UE network capability",
+                       "field": null,
+                       "kind": "field",
+                       "source": 0,
+                       "offset": 101,
+                       "length": 4,
+                       "quality": "ok",
+                       "spec_ie": null,
+                       "children": [
+                        {
+                         "label": "Element ID: 0x58",
+                         "field": "nas-eps.emm.elem_id",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 101,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "Length: 2",
+                         "field": "gsm_a.len",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 102,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "1... .... = EEA0: Supported",
+                         "field": "nas-eps.emm.eea0",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 103,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": ".1.. .... = 128-EEA1: Supported",
+                         "field": "nas-eps.emm.128eea1",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 103,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "..1. .... = 128-EEA2: Supported",
+                         "field": "nas-eps.emm.128eea2",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 103,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "...1 .... = 128-EEA3: Supported",
+                         "field": "nas-eps.emm.eea3",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 103,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": ".... 0... = EEA4: Not supported",
+                         "field": "nas-eps.emm.eea4",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 103,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": ".... .0.. = EEA5: Not supported",
+                         "field": "nas-eps.emm.eea5",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 103,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": ".... ..0. = EEA6: Not supported",
+                         "field": "nas-eps.emm.eea6",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 103,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": ".... ...0 = EEA7: Not supported",
+                         "field": "nas-eps.emm.eea7",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 103,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "0... .... = EIA0: Not supported",
+                         "field": "nas-eps.emm.eia0",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 104,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": ".1.. .... = 128-EIA1: Supported",
+                         "field": "nas-eps.emm.128eia1",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 104,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "..1. .... = 128-EIA2: Supported",
+                         "field": "nas-eps.emm.128eia2",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 104,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "...1 .... = 128-EIA3: Supported",
+                         "field": "nas-eps.emm.eia3",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 104,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": ".... 0... = EIA4: Not supported",
+                         "field": "nas-eps.emm.eia4",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 104,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": ".... .0.. = EIA5: Not supported",
+                         "field": "nas-eps.emm.eia5",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 104,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": ".... ..0. = EIA6: Not supported",
+                         "field": "nas-eps.emm.eia6",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 104,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": ".... ...0 = EPS-UPIP: Not supported",
+                         "field": "nas-eps.emm.eps_upip",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 104,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        }
+                       ]
+                      },
+                      {
+                       "label": "Tracking area identity - Last visited registered TAI",
+                       "field": null,
+                       "kind": "field",
+                       "source": 0,
+                       "offset": 105,
+                       "length": 6,
+                       "quality": "ok",
+                       "spec_ie": null,
+                       "children": [
+                        {
+                         "label": "Element ID: 0x52",
+                         "field": "nas-eps.emm.elem_id",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 105,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "Mobile Country Code (MCC): Test network (001)",
+                         "field": "e212.tai.mcc",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 106,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "Mobile Network Code (MNC): Test network (01)",
+                         "field": "e212.tai.mnc",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 107,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "Tracking area code (TAC): 7",
+                         "field": "nas-eps.emm.tai_tac",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 109,
+                         "length": 2,
+                         "quality": "ok",
+                         "spec_ie": null
+                        }
+                       ]
+                      },
+                      {
+                       "label": "EPS bearer context status",
+                       "field": null,
+                       "kind": "field",
+                       "source": 0,
+                       "offset": 111,
+                       "length": 4,
+                       "quality": "ok",
+                       "spec_ie": null,
+                       "children": [
+                        {
+                         "label": "Element ID: 0x57",
+                         "field": "nas-eps.common.elem_id",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 111,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "Length: 2",
+                         "field": "gsm_a.len",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 112,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "0... .... = EBI(7): BEARER CONTEXT-INACTIVE",
+                         "field": "nas-eps.emm.ebi7",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 113,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": ".0.. .... = EBI(6): BEARER CONTEXT-INACTIVE",
+                         "field": "nas-eps.emm.ebi6",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 113,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "..1. .... = EBI(5): BEARER CONTEXT-ACTIVE",
+                         "field": "nas-eps.emm.ebi5",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 113,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "...0 .... = EBI(4): BEARER CONTEXT-INACTIVE",
+                         "field": "nas-eps.emm.ebi4",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 113,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": ".... 0... = EBI(3): BEARER CONTEXT-INACTIVE",
+                         "field": "nas-eps.emm.ebi3",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 113,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": ".... .0.. = EBI(2): BEARER CONTEXT-INACTIVE",
+                         "field": "nas-eps.emm.ebi2",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 113,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": ".... ..0. = EBI(1): BEARER CONTEXT-INACTIVE",
+                         "field": "nas-eps.emm.ebi1",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 113,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": ".... ...0 = EBI(0) spare: False",
+                         "field": "nas-eps.emm.ebi0",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 113,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "0... .... = EBI(15): BEARER CONTEXT-INACTIVE",
+                         "field": "nas-eps.emm.ebi15",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 114,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": ".0.. .... = EBI(14): BEARER CONTEXT-INACTIVE",
+                         "field": "nas-eps.emm.ebi14",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 114,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "..0. .... = EBI(13): BEARER CONTEXT-INACTIVE",
+                         "field": "nas-eps.emm.ebi13",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 114,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "...0 .... = EBI(12): BEARER CONTEXT-INACTIVE",
+                         "field": "nas-eps.emm.ebi12",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 114,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": ".... 0... = EBI(11): BEARER CONTEXT-INACTIVE",
+                         "field": "nas-eps.emm.ebi11",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 114,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": ".... .0.. = EBI(10): BEARER CONTEXT-INACTIVE",
+                         "field": "nas-eps.emm.ebi10",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 114,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": ".... ..0. = EBI(9): BEARER CONTEXT-INACTIVE",
+                         "field": "nas-eps.emm.ebi9",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 114,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": ".... ...0 = EBI(8): BEARER CONTEXT-INACTIVE",
+                         "field": "nas-eps.emm.ebi8",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 114,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "label": "Item 2: id-TAI",
+               "field": null,
+               "kind": "field",
+               "source": 0,
+               "offset": 115,
+               "length": 10,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "ProtocolIE-Field",
+                 "field": "s1ap.ProtocolIE_Field_element",
+                 "kind": "field",
+                 "source": 0,
+                 "offset": 115,
+                 "length": 10,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "id: id-TAI (67)",
+                   "field": "s1ap.id",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 115,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "criticality: reject (0)",
+                   "field": "s1ap.criticality",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 117,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "value",
+                   "field": "s1ap.ie_field_value_element",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 119,
+                   "length": 6,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "TAI",
+                     "field": "s1ap.TAI_element",
+                     "kind": "field",
+                     "source": 0,
+                     "offset": 119,
+                     "length": 6,
+                     "quality": "ok",
+                     "spec_ie": null,
+                     "children": [
+                      {
+                       "label": "pLMNidentity: 00f110",
+                       "field": "s1ap.pLMNidentity",
+                       "kind": "field",
+                       "source": 0,
+                       "offset": 120,
+                       "length": 3,
+                       "quality": "ok",
+                       "spec_ie": null
+                      },
+                      {
+                       "label": "Mobile Country Code (MCC): Test network (001)",
+                       "field": "e212.tai.mcc",
+                       "kind": "field",
+                       "source": 0,
+                       "offset": 120,
+                       "length": 2,
+                       "quality": "ok",
+                       "spec_ie": null
+                      },
+                      {
+                       "label": "Mobile Network Code (MNC): Test network (01)",
+                       "field": "e212.tai.mnc",
+                       "kind": "field",
+                       "source": 0,
+                       "offset": 121,
+                       "length": 2,
+                       "quality": "ok",
+                       "spec_ie": null
+                      },
+                      {
+                       "label": "tAC: 8 (0x0008)",
+                       "field": "s1ap.tAC",
+                       "kind": "field",
+                       "source": 0,
+                       "offset": 123,
+                       "length": 2,
+                       "quality": "ok",
+                       "spec_ie": null
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "label": "Item 3: id-EUTRAN-CGI",
+               "field": null,
+               "kind": "field",
+               "source": 0,
+               "offset": 125,
+               "length": 12,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "ProtocolIE-Field",
+                 "field": "s1ap.ProtocolIE_Field_element",
+                 "kind": "field",
+                 "source": 0,
+                 "offset": 125,
+                 "length": 12,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "id: id-EUTRAN-CGI (100)",
+                   "field": "s1ap.id",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 125,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "criticality: ignore (1)",
+                   "field": "s1ap.criticality",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 127,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "value",
+                   "field": "s1ap.ie_field_value_element",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 129,
+                   "length": 8,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "EUTRAN-CGI",
+                     "field": "s1ap.EUTRAN_CGI_element",
+                     "kind": "field",
+                     "source": 0,
+                     "offset": 129,
+                     "length": 7,
+                     "quality": "ok",
+                     "spec_ie": null,
+                     "children": [
+                      {
+                       "label": "pLMNidentity: 00f110",
+                       "field": "s1ap.pLMNidentity",
+                       "kind": "field",
+                       "source": 0,
+                       "offset": 130,
+                       "length": 3,
+                       "quality": "ok",
+                       "spec_ie": null
+                      },
+                      {
+                       "label": "Mobile Country Code (MCC): Test network (001)",
+                       "field": "e212.ecgi.mcc",
+                       "kind": "field",
+                       "source": 0,
+                       "offset": 130,
+                       "length": 2,
+                       "quality": "ok",
+                       "spec_ie": null
+                      },
+                      {
+                       "label": "Mobile Network Code (MNC): Test network (01)",
+                       "field": "e212.ecgi.mnc",
+                       "kind": "field",
+                       "source": 0,
+                       "offset": 131,
+                       "length": 2,
+                       "quality": "ok",
+                       "spec_ie": null
+                      },
+                      {
+                       "label": "0000 0000 0001 1001 1100 0000 0010 .... = cell-ID: 0x0019c02",
+                       "field": "s1ap.CellIdentity",
+                       "kind": "field",
+                       "source": 1,
+                       "offset": 0,
+                       "length": 4,
+                       "quality": "ok",
+                       "spec_ie": null
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "label": "Item 4: id-RRC-Establishment-Cause",
+               "field": null,
+               "kind": "field",
+               "source": 0,
+               "offset": 137,
+               "length": 5,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "ProtocolIE-Field",
+                 "field": "s1ap.ProtocolIE_Field_element",
+                 "kind": "field",
+                 "source": 0,
+                 "offset": 137,
+                 "length": 5,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "id: id-RRC-Establishment-Cause (134)",
+                   "field": "s1ap.id",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 137,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "criticality: ignore (1)",
+                   "field": "s1ap.criticality",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 139,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "value",
+                   "field": "s1ap.ie_field_value_element",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 141,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "RRC-Establishment-Cause: mo-Signalling (3)",
+                     "field": "s1ap.RRC_Establishment_Cause",
+                     "kind": "field",
+                     "source": 0,
+                     "offset": 141,
+                     "length": 1,
+                     "quality": "ok",
+                     "spec_ie": null
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "label": "Item 5: id-S-TMSI",
+               "field": null,
+               "kind": "field",
+               "source": 0,
+               "offset": 142,
+               "length": 10,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "ProtocolIE-Field",
+                 "field": "s1ap.ProtocolIE_Field_element",
+                 "kind": "field",
+                 "source": 0,
+                 "offset": 142,
+                 "length": 10,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "id: id-S-TMSI (96)",
+                   "field": "s1ap.id",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 142,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "criticality: reject (0)",
+                   "field": "s1ap.criticality",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 144,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "value",
+                   "field": "s1ap.ie_field_value_element",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 146,
+                   "length": 6,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "S-TMSI",
+                     "field": "s1ap.S_TMSI_element",
+                     "kind": "field",
+                     "source": 0,
+                     "offset": 146,
+                     "length": 6,
+                     "quality": "ok",
+                     "spec_ie": null,
+                     "children": [
+                      {
+                       "label": "mMEC: 1 (0x01)",
+                       "field": "s1ap.mMEC",
+                       "kind": "field",
+                       "source": 2,
+                       "offset": 0,
+                       "length": 1,
+                       "quality": "ok",
+                       "spec_ie": null
+                      },
+                      {
+                       "label": "m-TMSI: 3221225495 (0xc0000017)",
+                       "field": "s1ap.m_TMSI",
+                       "kind": "field",
+                       "source": 0,
+                       "offset": 148,
+                       "length": 4,
+                       "quality": "ok",
+                       "spec_ie": null
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

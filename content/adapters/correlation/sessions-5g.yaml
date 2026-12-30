@@ -1,6 +1,7 @@
-# Links between the interfaces of the 5GS (SAD-PSIM-001, C.6.5). These rules
-# are enough for one UE that stays connected. The return from idle, the
-# address of the UE and the notifications arrive with R1-10c.
+# Links between the interfaces of the 5GS (SAD-PSIM-001, C.6.4 and C.6.5).
+# `sessions-4g.yaml` explains the kinds of rules.
+
+# One N2 connection of a UE.
 - rule: n2-connection-of-amf
   kind: shared_value
   left: {adapter: ngap, id: amf_ue_ngap_id}
@@ -12,6 +13,34 @@
   left: {adapter: ngap, id: ran_ue_ngap_id}
   right: {adapter: ngap, id: ran_ue_ngap_id}
   match: [value, scope]
+  strength: strong
+
+# The UE comes back from idle, or the AMF pages it. The AMF gave the number in
+# NAS. The old 5G-GUTI in a NAS request can come from another AMF, so no rule
+# reads it.
+- rule: s-tmsi-from-nas-to-ngap
+  kind: shared_value
+  left:
+    adapter: nas-5gs
+    id: fiveg_tmsi
+    in: [nas-5gs.RegistrationAccept, nas-5gs.ConfigurationUpdateCommand]
+  right: {adapter: ngap, id: fiveg_tmsi}
+  match: [value, scope]
+  strength: strong
+- rule: s-tmsi-in-ngap
+  kind: shared_value
+  left: {adapter: ngap, id: fiveg_tmsi}
+  right: {adapter: ngap, id: fiveg_tmsi}
+  match: [value, scope]
+  strength: strong
+
+# The SUCI of the UE goes from NAS to the AUSF and the UDM with no change, also
+# when a scheme hides the subscriber.
+- rule: suci-nas-to-sbi
+  kind: shared_value
+  left: {adapter: nas-5gs, id: suci}
+  right: {adapter: sbi, id: supi_or_suci}
+  match: [value]
   strength: strong
 
 # The resources of the SBI. The node that answers gives the number.
@@ -65,3 +94,119 @@
   right: {adapter: pfcp, id: fteid}
   match: [value, address]
   strength: strong
+# An End Marker has the TEID of the node that gets it.
+- rule: n3-teid-in-gtp-u
+  kind: shared_value
+  left: {adapter: gtp, id: teid}
+  right: {adapter: ngap, id: n3_teid}
+  match: [value, address]
+  strength: strong
+
+# The address of the UE. PFCP does not name the subscriber, so this link is
+# the first one between a new PFCP session and its UE. Two data networks can
+# use one address, and the rules of kind `assign` below keep them apart.
+- rule: ue-address-from-sbi-to-pfcp
+  kind: shared_value
+  left: {adapter: sbi, id: ue_ip}
+  right: {adapter: pfcp, id: ue_ip}
+  match: [value]
+  strength: strong
+- rule: ue-address-from-nas-to-pfcp
+  kind: shared_value
+  left: {adapter: nas-5gs, id: ue_ip}
+  right: {adapter: pfcp, id: ue_ip}
+  match: [value]
+  strength: strong
+
+# A notification goes to the address that a request for one UE gave.
+- rule: callback-address
+  kind: shared_value
+  left: {adapter: sbi, id: callback_uri}
+  right: {adapter: sbi, id: callback_uri}
+  match: [value]
+  strength: strong
+
+# The life of a number (SAD-PSIM-001, C.6.4). The TEID of the UPF lives as long
+# as the PDU session, so the release of the N2 connection does not end it.
+- rule: n2-connection-released
+  kind: expire
+  on: ngap.UEContextReleaseComplete
+  expire: [amf_ue_ngap_id, ran_ue_ngap_id]
+  after: 1s
+- rule: n2-connection-given-by-gnb
+  kind: assign
+  on: [ngap.InitialUEMessage, ngap.HandoverRequestAcknowledge, ngap.PathSwitchRequest]
+  id: ran_ue_ngap_id
+- rule: n2-connection-given-by-amf
+  kind: assign
+  on: [ngap.DownlinkNASTransport, ngap.InitialContextSetupRequest, ngap.HandoverRequest]
+  id: amf_ue_ngap_id
+- rule: n3-teid-given-by-gnb
+  kind: assign
+  on: [ngap.InitialContextSetupResponse, ngap.PDUSessionResourceSetupResponse, ngap.HandoverRequestAcknowledge, ngap.PathSwitchRequest]
+  id: n3_teid
+# The UPF gives its TEID in PFCP. This rule is for a trace without PFCP.
+- rule: n3-teid-given-by-upf
+  kind: assign
+  on: ngap.PDUSessionResourceSetupRequest
+  id: n3_teid
+
+# The UE has the new 5G-GUTI when it says so (TS 24.501, 5.4.4.4 and 5.5.1.2.4).
+- rule: fiveg-guti-given
+  kind: assign
+  on: [nas-5gs.RegistrationAccept, nas-5gs.ConfigurationUpdateCommand]
+  id: fiveg_tmsi
+- rule: fiveg-guti-replaced
+  kind: replace
+  on: [nas-5gs.RegistrationComplete, nas-5gs.ConfigurationUpdateComplete]
+  id: fiveg_tmsi
+
+# The resources of the SBI.
+- rule: authentication-context-given
+  kind: assign
+  on: sbi.Nausf_UEAuthentication_Authenticate.response
+  id: auth_context_id
+- rule: sm-context-given
+  kind: assign
+  on: sbi.Nsmf_PDUSession_CreateSMContext.response
+  id: sm_context_ref
+- rule: sm-context-released
+  kind: expire
+  on: sbi.Nsmf_PDUSession_ReleaseSMContext.response
+  expire: [sm_context_ref]
+  after: 1s
+- rule: am-policy-given
+  kind: assign
+  on: sbi.Npcf_AMPolicyControl_Create.response
+  id: am_policy_id
+- rule: am-policy-deleted
+  kind: expire
+  on: sbi.Npcf_AMPolicyControl_Delete.response
+  expire: [am_policy_id]
+  after: 1s
+- rule: sm-policy-given
+  kind: assign
+  on: sbi.Npcf_SMPolicyControl_Create.response
+  id: sm_policy_id
+- rule: sm-policy-deleted
+  kind: expire
+  on: sbi.Npcf_SMPolicyControl_Delete.response
+  expire: [sm_policy_id]
+  after: 1s
+- rule: callback-address-given
+  kind: assign
+  on:
+    - sbi.Namf_Communication_N1N2MessageTransfer
+    - sbi.Nsmf_PDUSession_CreateSMContext
+    - sbi.Nudm_UECM_Registration
+    - sbi.Nudm_SDM_Subscribe
+    - sbi.Npcf_AMPolicyControl_Create
+    - sbi.Npcf_SMPolicyControl_Create
+  id: callback_uri
+
+# The address of the UE lives as long as the PDU session. NAS names it after
+# these messages, on the SBI and on N2, so NAS does not give it.
+- rule: ue-address-given
+  kind: assign
+  on: [sbi.Npcf_SMPolicyControl_Create, pfcp.SessionEstablishmentRequest]
+  id: ue_ip

@@ -73,19 +73,19 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-08a Adapter 4G cho case 1 đến 5 (`PSIM-100`) | Xong | `test/PSIM-100-update-golden-4g-basic-cases` | #205 | 2026-12-30 00:25 | 2026-12-30 01:18 | 1 | 0 |
 | R1-08b Adapter 5GS cho case 1 đến 5: N2, N1, N4 (`PSIM-101`) | Xong | `test/PSIM-101-update-golden-5gs-basic-cases` | #206 | 2026-12-30 00:26 | 2026-12-30 01:42 | 1 | 0 |
 | R1-08c SBI: bảng operation và notification (`PSIM-102`) | Xong | `test/PSIM-102-update-golden-sbi-names` | #219 | 2026-12-30 10:14 | 2026-12-30 11:07 | 1 | 0 |
-| R1-08d Message của di động (`PSIM-103`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-08d Message của di động (`PSIM-103`) | Xong | `test/PSIM-103-update-golden-mobility` | #223 | 2026-12-30 12:24 | — | 1 | 0 |
 | R1-08e Các trường còn thiếu của Message Record (`PSIM-104`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-08f Adapter của X2AP và XnAP (`PSIM-105`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-09a Sửa M-2: bỏ bộ lọc dài (`PSIM-106`) | Xong | `perf/PSIM-106-drop-long-frame-filter` | #186 | 2026-12-29 16:29 | 2026-12-29 20:50 | 1 | 0 |
 | R1-09b Sửa M-1: tách HTTP/2 không đọc PDML (`PSIM-107`) | Xong | `perf/PSIM-107-split-http2-from-fields` | #209 | 2026-12-30 01:04 | 2026-12-30 07:37 | 1 | 0 |
 | R1-09c Sửa M-3: hai làn và chia làn TCP (`PSIM-108`) | Xong | `perf/PSIM-108-split-trace-in-parts` | #215 | 2026-12-30 08:15 | 2026-12-30 08:52 | 1 | 0 |
-| R1-09d Sửa M-4: file tạm và giới hạn bộ nhớ (`PSIM-109`) | Xong | `perf/PSIM-109-limit-temporary-files-and-memory` | #218 | 2026-12-30 10:08 | — | 1 | 0 |
+| R1-09d Sửa M-4: file tạm và giới hạn bộ nhớ (`PSIM-109`) | Xong | `perf/PSIM-109-limit-temporary-files-and-memory` | #218 | 2026-12-30 10:08 | 2026-12-30 11:33 | 1 | 0 |
 | R1-09e Đo QR-02 trên file 1 GB (`PSIM-110`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-10a Identity graph (`PSIM-111`) | Xong | `test/PSIM-111-update-golden-identity-graph` | #212 | 2026-12-30 02:09 | 2026-12-30 08:50 | 1 | 0 |
 | R1-10b Luật kết thúc và luật thay thế (`PSIM-112`) | Xong | `test/PSIM-112-update-golden-identity-lifetime` | #216 | 2026-12-30 09:07 | 2026-12-30 10:09 | 1 | 0 |
-| R1-10c Tương quan 5GS qua SBI và PFCP (`PSIM-113`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-10c Tương quan 5GS qua SBI và PFCP (`PSIM-113`) | Xong | `test/PSIM-113-update-golden-5gs-correlation` | #220 | 2026-12-30 11:29 | 2026-12-30 11:58 | 1 | 0 |
 | R1-10d Tương quan khi di động, và đo tương quan (`PSIM-114`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-11a Ngôn ngữ signature đầy đủ (`PSIM-115`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-11a Ngôn ngữ signature đầy đủ (`PSIM-115`) | Xong | `feat/PSIM-115-complete-signature-language` | #222 | 2026-12-30 12:14 | — | 1 | 0 |
 | R1-11b Discriminator và điểm tin cậy (`PSIM-116`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-11c Tự nhận kiểu đầu vào, xếp hạng instance (`PSIM-117`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-11d Đo Detect và chỉnh trọng số (`PSIM-118`) | Chưa bắt đầu | — | — | — | — | — | — |
@@ -106,7 +106,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-15e Bộ đọc bảng GTPv2-C, PFCP và Diameter (`PSIM-133`) | Xong | `feat/PSIM-133-read-tlv-tables` | #199 | 2026-12-29 19:49 | 2026-12-30 07:53 | 1 | 0 |
 | R1-15f File ghi đè, cờ reviewed, báo cáo thay đổi (`PSIM-134`) | Xong | `feat/PSIM-134-add-spec-overrides` | #214 | 2026-12-30 08:13 | 2026-12-30 08:51 | 1 | 0 |
 | R1-15g S8 ghép IE của spec với cây (`PSIM-135`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-16a Nội dung 4g/4a, 4g/1a, 5g/4a, đo công thật (`PSIM-136`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-16a Nội dung 4g/4a, 4g/1a, 5g/4a, đo công thật (`PSIM-136`) | Xong | `test/PSIM-136-update-golden-first-r1-variants` | #221 | 2026-12-30 11:39 | 2026-12-30 12:27 | 1 | 0 |
 | R1-16b Nội dung 5g/1a, 5g/1b (`PSIM-137`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-16c Nội dung 4g/2a, 5g/2a (`PSIM-138`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-16d Nội dung 5a và 9a, hai thế hệ (`PSIM-139`) | Chưa bắt đầu | — | — | — | — | — | — |
@@ -147,3 +147,20 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-25b Work package của R2, bản 0.2.0-rc.1 (`PSIM-174`) | Chưa bắt đầu | — | — | — | — | — | — |
 
 Theo Bảng 2, mã và số issue đi cùng thứ tự. `make check` so các mã này với Mục 13 của IMP-PSIM-001: thiếu một mã hoặc thừa một mã thì phép thử trượt. Việc nào phải chờ việc nào nằm ở cột "Chờ" của Mục 13, không ở đây.
+
+## Giờ công của nội dung
+
+R1-16a đo công thật cho nội dung, để Owner biết trước công duyệt của R1-16b đến R1-16h. Người soạn là Claude, nên giờ soạn là giờ máy chạy, lấy từ đồng hồ của phiên. Giờ duyệt là giờ của Owner, và chỉ Owner cho được số này.
+
+Bảng 3 nêu hai loại giờ đó. Cách đọc: dấu "—" nghĩa là chưa có số.
+
+**Bảng 3 - Giờ soạn và giờ duyệt của R1-16a**
+
+| Biến thể | Số bước | Giờ soạn | Giờ duyệt |
+|---|---|---|---|
+| 4g/4a, ngắn | 13 | Tính chung ở dòng cuối | — |
+| 4g/1a, dài | 31 | Tính chung ở dòng cuối | — |
+| 5g/4a, 5GS | 16 | Tính chung ở dòng cuối | — |
+| Cả ba | 60 | 0,4 giờ: đọc spec, soạn, thử trên trace lab, soát và sửa | — |
+
+Theo Bảng 3, ba biến thể được soạn cùng một lượt, nên không có giờ soạn riêng của từng biến thể. Con số cần cho bảy đợt sau là giờ duyệt, Owner đã duyệt nội dung cả ba ngày 2026-12-30, và chưa cho số giờ đọc.

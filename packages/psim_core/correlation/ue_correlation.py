@@ -99,7 +99,10 @@ def correlate_messages(
                 for record in ordered
                 if record.ids
                 and MessageFlag.MULTI_UE not in record.flags
-                and not graph.has_subscriber(owners.get(record.key, record.key))
+                and not (
+                    record.key in owners
+                    and graph.has_subscriber(owners[record.key])
+                )
             ),
             correlation_conflicts=len(conflicts),
         ),

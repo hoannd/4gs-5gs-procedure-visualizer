@@ -46,6 +46,18 @@ ValuePattern = Annotated[
 ]
 
 
+# The value of the identifier in a template. Other names are fields.
+TEMPLATE_VALUE: Final = "value"
+TEMPLATE_NAME: Final = re.compile(r"\{([^{}]*)\}")
+IdentifierTemplate = Annotated[
+    str,
+    Field(
+        pattern=r"^([^{}]|\{[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*\})*"
+        r"\{value\}([^{}]|\{[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*\})*$"
+    ),
+]
+
+
 class AdapterTransport(StrEnum):
     """What carries the protocol. `nested` means another protocol."""
 
@@ -230,11 +242,24 @@ class NodeScope(Contract):
     node: Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]*$")]
 
 
+class PartnerForm(StrEnum):
+    """How the field in `with` writes its value."""
+
+    # The bytes of an IP address, without the name of its version.
+    ADDRESS_BYTES = "address_bytes"
+
+
 class IdentifierSource(Contract):
     """Field of an identifier, with the fields that belong to it."""
 
     field: FieldName
+    # The identifier in the form of another protocol. `{value}` is the value of
+    # `field`, and any other name in braces is a field of the same message.
+    # Without one of these fields, the message does not have the identifier.
+    template: Omittable[IdentifierTemplate] = None
     with_: Annotated[Omittable[FieldName], Field(alias="with")] = None
+    # Without it, the value of `with` is already in the common form.
+    with_form: Omittable[PartnerForm] = None
     role: Omittable[str] = None
     role_from: Omittable[FieldName] = None
     # Names in place of the values of `role_from`.
@@ -246,6 +271,15 @@ class IdentifierSource(Contract):
     # Values that mean "no identifier yet".
     omit: Omittable[tuple[str, ...]] = None
     scope: Omittable[IdentifierScope | NodeScope] = None
+
+    @property
+    def template_fields(self) -> tuple[str, ...]:
+        """The fields that the template adds to the value."""
+        return tuple(
+            name
+            for name in TEMPLATE_NAME.findall(self.template or "")
+            if name != TEMPLATE_VALUE
+        )
 
 
 class CauseSource(Contract):
@@ -316,7 +350,10 @@ class ProtocolAdapter(Contract):
     transport: AdapterTransport | UniqueSeveralTuple[AdapterTransport]
     detect: str
     message: MessageMapping
-    ids: Mapping[str, FieldName | IdentifierSource]
+    # An identifier with a list can come from each source in it.
+    ids: Mapping[
+        str, FieldName | IdentifierSource | NonEmptyTuple[IdentifierSource]
+    ]
     txn: Omittable[NonEmptyTuple[FieldName]] = None
     cause: Omittable[CauseSource] = None
     attrs: Mapping[str, FieldName | MappedAttribute] = Field(
@@ -329,17 +366,25 @@ class ProtocolAdapter(Contract):
         """Return each field that the Index pass must read."""
         return tuple(dict.fromkeys(self._iterate_fields()))
 
+    def list_sources(self, kind: str) -> tuple[IdentifierSource, ...]:
+        """Return where this kind of identifier comes from."""
+        source = self.ids.get(kind, ())
+        if isinstance(source, str):
+            return (IdentifierSource(field=source),)
+        if isinstance(source, IdentifierSource):
+            return (source,)
+        return source
+
     def _iterate_fields(self) -> Iterator[str]:
         yield from _iterate_message_fields(self.message)
         for nested in self.nested:
             if nested.elements is not None:
                 yield nested.elements.field
-        for source in self.ids.values():
-            if isinstance(source, str):
-                yield source
-                continue
-            yield source.field
-            yield from filter(None, (source.with_, source.role_from))
+        for kind in self.ids:
+            for source in self.list_sources(kind):
+                yield source.field
+                yield from source.template_fields
+                yield from filter(None, (source.with_, source.role_from))
         yield from self.txn or ()
         if self.cause is not None:
             yield from self.cause.fields

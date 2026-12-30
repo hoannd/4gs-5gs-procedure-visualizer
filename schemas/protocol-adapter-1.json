@@ -109,9 +109,16 @@
           "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
           "type": "string"
         },
+        "template": {
+          "pattern": "^([^{}]|\\{[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*\\})*\\{value\\}([^{}]|\\{[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*\\})*$",
+          "type": "string"
+        },
         "with": {
           "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
           "type": "string"
+        },
+        "with_form": {
+          "$ref": "#/$defs/PartnerForm"
         },
         "role": {
           "type": "string"
@@ -501,6 +508,14 @@
       "title": "NotificationRule",
       "type": "object"
     },
+    "PartnerForm": {
+      "description": "How the field in `with` writes its value.",
+      "enum": [
+        "address_bytes"
+      ],
+      "title": "PartnerForm",
+      "type": "string"
+    },
     "ServiceOperation": {
       "additionalProperties": false,
       "description": "Method and path of a service operation.",
@@ -592,6 +607,13 @@
           },
           {
             "$ref": "#/$defs/IdentifierSource"
+          },
+          {
+            "items": {
+              "$ref": "#/$defs/IdentifierSource"
+            },
+            "minItems": 1,
+            "type": "array"
           }
         ]
       },
