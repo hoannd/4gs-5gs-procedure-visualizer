@@ -3,18 +3,18 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-058 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-30 |
 | Work package | R1-21a (`PSIM-161`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả sáu điểm ngày 2026-12-30 |
 | Bản vá của SAD | Chưa làm; văn bản ở Mục 6 |
 | Nguồn | SAD-PSIM-001 bản 1.22, mục B.4.4, B.7.3, C.1.2, C.6.6, C.7.6, E.5.6; ADR-PSIM-026, 027, 032, 035, 048 |
 
 ## 1. Bối cảnh
 
-Trước R1-21a, API chỉ nhận trace và chạy S1, S2. Người dùng phải dùng lệnh `psim` để đi tiếp. Nay worker chạy cả S3 đến S6, và API cho đọc kết quả. Tài liệu này nêu sáu điểm mà SAD để ngỏ hoặc nói khác, để Owner duyệt.
+Trước R1-21a, API chỉ nhận trace và chạy S1, S2. Người dùng phải dùng lệnh `psim` để đi tiếp. Nay worker chạy cả S3 đến S6, và API cho đọc kết quả. Tài liệu này nêu sáu điểm mà SAD để ngỏ hoặc nói khác.
 
 Hình 1 vẽ chuỗi job sau khi một người gửi Topology Map. Cách đọc: đi từ trái sang phải; mỗi hộp là một job, và job trước tự xếp job sau vào hàng đợi.
 
@@ -34,9 +34,9 @@ Theo Hình 1, client chỉ gọi một lần, rồi đi theo `next_job_id` của
 
 ## 2. Quyết định
 
-Bảng 1 nêu sáu điểm chờ duyệt. Cách đọc: cột "SAD nói" là điều có ở SAD 1.22; cột "Mã đang làm" là đề xuất; cột cuối là lý do ngắn nhất.
+Bảng 1 nêu sáu điểm đã duyệt. Cách đọc: cột "SAD nói" là điều có ở SAD 1.22; cột "Mã đang làm" là quyết định; cột cuối là lý do ngắn nhất.
 
-**Bảng 1 - Sáu điểm chờ duyệt**
+**Bảng 1 - Sáu điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm | Lý do |
 |---|---|---|---|
@@ -109,7 +109,7 @@ Phần này nêu điều các work package sau cần biết.
 - **Thứ hạng.** API không thấy nội dung đã xuất bản, theo Bảng B4-4. Vì vậy thứ hạng không tính "số bước dự kiến", giống `psim detect` khi không có `--content-rev`.
 - **Luật cổng sai.** Một luật `decode_as` viết sai chỉ bị báo ở job S3, sau khi S2 xong.
 - **Việc cho R1-21c.** Chưa có endpoint liệt kê trace và manifest, và chưa có `GET` hay `PUT` cho Topology Map đang sửa.
-- **Việc chưa có chủ.** `POST /instances` (J-6). Đề xuất: đưa vào R1-21b.
+- **Việc chuyển sang R1-21b.** `POST /instances` (J-6).
 
 Tóm lại, R1-21b và R1-21c có đủ dữ liệu của S2 đến S6 qua API, trừ hai việc nêu ở cuối danh sách.
 
