@@ -9,8 +9,10 @@ from datetime import timedelta
 import pytest
 
 from psim_core.model.access import TracePerson
+from psim_core.model.catalog import CatalogedManifest, SavedTopology
 from psim_core.model.errors import ConflictError, NotFoundError
 from psim_core.model.jobs import JobError, JobId, JobOutcome
+from psim_core.model.topology_map import TopologyMap, TopologyNode
 from psim_core.model.trace_reports import ProbeReference
 from psim_core.model.vocabulary import (
     InstanceOrigin,
@@ -67,6 +69,67 @@ class CatalogEntriesContract:
         entries.store_trace(TRACE)
 
         assert entries.retrieve_trace(TRACE_ID) == TRACE
+
+    def test_given_traces_when_listed_then_order_of_ids(
+        self, entries: ForStoringCatalogEntries
+    ) -> None:
+        assert list(entries.retrieve_traces()) == []
+        ids = [f"sha256:{digit * 64}" for digit in "210"]
+        for trace_id in ids:
+            entries.store_trace(TRACE.model_copy(update={"trace_id": trace_id}))
+
+        listed = entries.retrieve_traces()
+
+        assert [trace.trace_id for trace in listed] == sorted(ids)
+
+    def test_given_topology_when_saved_again_then_last_one_returns(
+        self, entries: ForStoringCatalogEntries
+    ) -> None:
+        node = TopologyNode(name="Gate", type="gate", addresses=("192.0.2.1",))
+        topology = TopologyMap(schema_version=1, trace=TRACE_ID, nodes=(node,))
+        first = SavedTopology(
+            topology=topology, saved_by="custodian01", saved_at=CREATED_AT
+        )
+        with pytest.raises(NotFoundError):
+            entries.store_topology(first)
+        entries.store_trace(TRACE)
+        with pytest.raises(NotFoundError):
+            entries.retrieve_topology(TRACE_ID)
+        entries.store_topology(first)
+        other = node.model_copy(update={"name": "Door"})
+        last = SavedTopology(
+            topology=topology.model_copy(update={"nodes": (other,)}),
+            saved_by="custodian02",
+            saved_at=CREATED_AT + timedelta(hours=1),
+        )
+
+        entries.store_topology(last)
+
+        assert entries.retrieve_topology(TRACE_ID) == last
+
+    def test_given_manifests_when_listed_then_newest_first(
+        self, entries: ForStoringCatalogEntries
+    ) -> None:
+        store_manifest(entries)
+        other = MANIFEST.from_inputs(
+            MANIFEST.inputs.model_copy(update={"topology_rev": "8" * 12})
+        )
+        later = CREATED_AT + timedelta(hours=1)
+        entries.store_manifest(other, "custodian02", later)
+        # The first person and the first time stay.
+        entries.store_manifest(MANIFEST, "custodian03", later)
+
+        assert list(entries.retrieve_trace_manifests(TRACE_ID)) == [
+            CatalogedManifest(
+                manifest=other, created_by="custodian02", created_at=later
+            ),
+            CatalogedManifest(
+                manifest=MANIFEST,
+                created_by="custodian01",
+                created_at=CREATED_AT,
+            ),
+        ]
+        assert not entries.retrieve_trace_manifests(f"sha256:{'0' * 64}")
 
     def test_given_new_status_when_trace_stored_again_then_status_stays(
         self, entries: ForStoringCatalogEntries

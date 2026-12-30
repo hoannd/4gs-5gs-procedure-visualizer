@@ -4,6 +4,7 @@ import hashlib
 import json
 from collections.abc import Iterator, Sequence
 from contextlib import nullcontext
+from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
@@ -16,11 +17,12 @@ from psim_adapters.filesystem.filesystem_uploads_adapter import (
 from psim_api import main, routes
 from psim_api.application import build_application
 from psim_api.services import Services
-from psim_core.model import KeyReference, MessageRecord, Trace
+from psim_core.model import KeyReference, MessageRecord, TopologyMap, Trace
 from psim_core.model.access import TracePerson
 from psim_core.model.artifact_paths import (
     DECODE_REPORT_FILE,
     TOPOLOGY_FILE,
+    get_ingest_report_path,
     get_manifest_directory,
     get_topology_draft_path,
 )
@@ -39,7 +41,11 @@ from psim_core.model.topology_draft import (
     TopologyDraft,
     TopologyDraftInputs,
 )
-from psim_core.model.trace_reports import ProbeReference
+from psim_core.model.trace_reports import (
+    IngestedFile,
+    IngestReport,
+    ProbeReference,
+)
 from psim_core.model.vocabulary import (
     JobState,
     KeyKind,
@@ -94,6 +100,25 @@ DRAFT = TopologyDraft(
             address="192.0.2.1", state=SuggestionState.NO_HINT, hints=()
         ),
     ),
+    known_types=("gate", "station"),
+)
+INGEST_REPORT = IngestReport(
+    schema_version=1,
+    trace_id=TRACE_ID,
+    ingest_key="6" * 12,
+    user_plane_filter="user",
+    files=(
+        IngestedFile(
+            name="trace.pcapng",
+            capture_point="core",
+            sha256=hashlib.sha256(DATA).hexdigest(),
+            clock_offset_ns=0,
+            interface_ids=(0,),
+            packets=9,
+            kept_packets=7,
+            cut_packets=1,
+        ),
+    ),
 )
 NODES = [
     {"name": "Station", "type": "station", "addresses": ["192.0.2.1"]},
@@ -136,6 +161,7 @@ class _World:
             identities=self.identities,
             events=self.events,
             guard=AccessGuard(self.events, FakeTimeAdapter(NOW)),
+            time=FakeTimeAdapter(NOW),
             uploads=self.uploads,
             jobs=self.jobs,
             entries=self.entries,
@@ -158,6 +184,9 @@ class _World:
         self.entries.store_manifest(PLAIN_MANIFEST, "custodian01", NOW)
         self.index.store(PLAIN_MANIFEST, records or build_release())
         artifacts.store(PROBE_PATH, PROBE_REPORT.to_json())
+        artifacts.store(
+            get_ingest_report_path(TRACE_ID), INGEST_REPORT.to_json()
+        )
         artifacts.store(
             get_topology_draft_path(
                 TRACE_ID, DRAFT.inputs.probe_key, DRAFT.inputs.compute_key()
@@ -453,6 +482,11 @@ ENDPOINTS = [
     ("GET", f"uploads/up-{'0' * 32}"),
     ("PATCH", f"uploads/up-{'0' * 32}"),
     ("POST", "traces"),
+    ("GET", "me"),
+    ("GET", "traces"),
+    ("GET", f"traces/{TRACE_ID}/topology"),
+    ("PUT", f"traces/{TRACE_ID}/topology"),
+    ("GET", f"traces/{TRACE_ID}/manifests"),
     ("GET", f"traces/{TRACE_ID}"),
     ("GET", "jobs/1"),
     ("POST", "jobs/1/cancel"),
@@ -526,6 +560,10 @@ def test_given_no_answer_of_oidc_server_when_called_then_503(
         ("GET", f"uploads/up-{'0' * 32}", "upload", "upload_trace"),
         ("PATCH", f"uploads/up-{'0' * 32}", "upload", "upload_trace"),
         ("POST", "traces", "upload", "upload_trace"),
+        ("GET", "traces", "system", "list_traces"),
+        ("GET", f"traces/{TRACE_ID}/topology", "trace", "run_pipeline"),
+        ("PUT", f"traces/{TRACE_ID}/topology", "trace", "run_pipeline"),
+        ("GET", f"traces/{TRACE_ID}/manifests", "trace", "run_pipeline"),
         ("GET", f"traces/{TRACE_ID}", "trace", "view_trace"),
         ("GET", "jobs/1", "job", "view_trace"),
         ("POST", "jobs/1/cancel", "job", "run_pipeline"),
@@ -566,6 +604,7 @@ def test_given_role_without_right_when_called_then_403_and_one_event(  # noqa: P
         "uploads": UPLOAD,
         "traces": _build_trace(f"up-{'0' * 32}"),
         f"traces/{TRACE_ID}/manifests": {"nodes": NODES},
+        f"traces/{TRACE_ID}/topology": {"nodes": NODES},
     }.get(url)
     ue_id = world.entries.retrieve_instance(instance_id).ue_id
     url = url.replace("<ue>", ue_id).replace("<instance>", instance_id)
@@ -804,6 +843,7 @@ def test_given_results_when_probe_and_manifest_read_then_reports(
     report = client.get(f"manifests/{MANIFEST_ID}/report").json()
 
     assert probe == {
+        "ingest": INGEST_REPORT.model_dump(mode="json"),
         "report": PROBE_REPORT.model_dump(mode="json"),
         "topology_draft": DRAFT.model_dump(mode="json"),
     }
@@ -984,3 +1024,129 @@ def test_given_hidden_trace_when_results_read_then_same_words_as_missing(
             problem = _check_problem(response, 404, "resource.not_found")
             details.append(problem["detail"].replace(identifier, "<id>"))
         assert details[0] == details[1]
+
+
+def test_given_token_when_person_asked_then_roles(client: TestClient) -> None:
+    person = client.get("me").json()
+
+    assert person == {
+        "subject": "custodian01",
+        "name": None,
+        "roles": ["trace_custodian"],
+    }
+
+
+def test_given_traces_when_listed_then_newest_first_and_no_hidden_one(
+    client: TestClient, world: _World
+) -> None:
+    ids = [f"sha256:{digit * 64}" for digit in "123"]
+    old, new, hidden = (
+        TRACE.model_copy(update={"trace_id": trace_id}) for trace_id in ids
+    )
+    real = {"trace_class": TraceClass.REAL}
+    # Nobody sent this one through the API.
+    world.entries.store_trace(TRACE)
+    for trace, hours in ((old, 1), (new, 2)):
+        world.entries.store_trace(trace)
+        world.entries.store_trace_person(
+            trace.trace_id,
+            PERSON.model_copy(update={"since": NOW + timedelta(hours=hours)}),
+        )
+    world.entries.store_trace(hidden.model_copy(update=real))
+
+    page = client.get("traces", params={"limit": 2}).json()
+    rest = client.get("traces", params={"cursor": page["next_cursor"]}).json()
+
+    assert [item["trace_id"] for item in page["items"]] == [ids[1], ids[0]]
+    assert page["items"][0]["people"][0]["name"] == "lan"
+    assert [item["trace_id"] for item in rest["items"]] == [TRACE_ID]
+    assert rest["next_cursor"] is None
+    # To leave a trace out is no refusal.
+    assert not world.events.events
+    world.entries.store_trace_person(ids[2], PERSON)
+    listed = client.get("traces").json()["items"]
+    assert ids[2] in [item["trace_id"] for item in listed]
+
+
+def test_given_nodes_when_topology_saved_then_it_returns_and_event(
+    client: TestClient, world: _World
+) -> None:
+    world.entries.store_trace(TRACE)
+    url = f"traces/{TRACE_ID}/topology"
+    assert client.get(url).json() == {"saved": None}
+
+    first = client.put(url, json={"nodes": NODES})
+    second = client.put(url, json={"nodes": NODES[:1]})
+
+    assert (first.status_code, second.status_code) == (200, 200)
+    saved = client.get(url).json()["saved"]
+    assert saved == second.json()["saved"]
+    assert [node["name"] for node in saved["topology"]["nodes"]] == ["Station"]
+    assert saved["saved_by"] == "custodian01"
+    assert not world.jobs.jobs
+    event = world.events.events[-1].content
+    assert (event["action"], event["object_id"], event["details"]) == (
+        "save_topology",
+        TRACE_ID,
+        {
+            "topology_rev": TopologyMap.from_document(
+                saved["topology"]
+            ).compute_rev()
+        },
+    )
+
+
+def test_given_wrong_nodes_when_sent_then_problem_and_nothing_changes(
+    client: TestClient, world: _World
+) -> None:
+    world.entries.store_trace(TRACE)
+    url = f"traces/{TRACE_ID}/topology"
+    twice = [NODES[0], NODES[1] | {"addresses": NODES[0]["addresses"]}]
+
+    for nodes in ([], [NODES[0] | {"type": "No Type"}], twice):
+        for problem in (
+            client.put(url, json={"nodes": nodes}),
+            client.post(f"traces/{TRACE_ID}/manifests", json={"nodes": nodes}),
+        ):
+            _check_problem(problem, 422, "input.invalid")
+    missing = client.put("traces/none/topology", json={"nodes": NODES})
+    _check_problem(missing, 422, "input.invalid")
+    other = f"traces/sha256:{'0' * 64}/topology"
+    problem = client.put(other, json={"nodes": NODES})
+    _check_problem(problem, 404, "resource.not_found")
+
+    assert client.get(url).json() == {"saved": None}
+    assert not world.events.events
+    assert not world.jobs.jobs
+
+
+def test_given_manifests_when_listed_then_newest_first_with_results(
+    client: TestClient, world: _World
+) -> None:
+    world.add_results()
+    other = PLAIN_MANIFEST.from_inputs(
+        PLAIN_MANIFEST.inputs.model_copy(update={"topology_rev": "8" * 12})
+    )
+    world.entries.store_manifest(other, "custodian02", NOW + timedelta(hours=1))
+
+    page = client.get(f"traces/{TRACE_ID}/manifests").json()
+
+    assert page["next_cursor"] is None
+    new, old = page["items"]
+    assert (new["manifest_id"], new["created_by"], new["topology_rev"]) == (
+        other.manifest_id,
+        "custodian02",
+        "8" * 12,
+    )
+    for name in ("deciphered", "ciphered", "detection_rev", "signature_rev"):
+        assert new[name] is None
+    assert new["variants"] == {}
+    report = build_decode_report()
+    assert old["manifest_id"] == MANIFEST_ID
+    assert (old["deciphered"], old["ciphered"]) == (
+        sum(nas.deciphered for nas in report.nas),
+        sum(nas.ciphered for nas in report.nas),
+    )
+    detection = world.entries.retrieve_current_detection(MANIFEST_ID)
+    assert old["detection_rev"] == detection.detection_rev
+    assert old["variants"] == {"4g/3a": 1}

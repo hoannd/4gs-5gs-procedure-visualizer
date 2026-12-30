@@ -122,6 +122,7 @@ class TopologyAnalysis:
             schema_version=1,
             inputs=inputs,
             nodes=tuple(sorted(nodes, key=_get_place)),
+            known_types=self._rules.list_types(),
         )
 
     def _apply_connections(self, hints: Mapping[str, _Hints]) -> None:

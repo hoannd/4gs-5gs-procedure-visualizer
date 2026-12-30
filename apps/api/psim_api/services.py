@@ -20,6 +20,7 @@ from psim_core.model.vocabulary import ActorMethod
 from psim_core.policy.access_guard import AccessGuard
 from psim_core.ports.for_indexing_messages import ForIndexingMessages
 from psim_core.ports.for_queueing_jobs import ForQueueingJobs
+from psim_core.ports.for_reading_time import ForReadingTime
 from psim_core.ports.for_retrieving_content import ForRetrievingContent
 from psim_core.ports.for_storing_artifacts import ForStoringArtifacts
 from psim_core.ports.for_storing_audit_events import ForStoringAuditEvents
@@ -39,6 +40,7 @@ class Services:
     identities: ForValidatingIdentities
     events: ForStoringAuditEvents
     guard: AccessGuard
+    time: ForReadingTime
     # Results of the stages. The API only reads them.
     artifacts: ForStoringArtifacts
     index: ForIndexingMessages

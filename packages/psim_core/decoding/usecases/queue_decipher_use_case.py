@@ -49,6 +49,7 @@ class QueueDecipherUseCase:
                 know that it exists. Or it has no key with one of the IDs.
             AccessDeniedError: The caller may not run the pipeline, or may
                 not use the keys of the trace.
+            InputDataError: Two nodes have the same address.
         """
         trace_id = topology.trace
         target = AuditObject(kind=AuditObjectKind.TRACE, object_id=trace_id)
@@ -56,6 +57,7 @@ class QueueDecipherUseCase:
         requester = self._guard.check(
             caller, Action.RUN_PIPELINE, target, access
         )
+        topology.check_addresses()
         details: dict[str, str | int | bool] = {
             "stage": Stage.DECIPHER.value,
             "topology_rev": topology.compute_rev(),

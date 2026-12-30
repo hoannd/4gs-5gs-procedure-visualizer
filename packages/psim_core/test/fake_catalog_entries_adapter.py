@@ -14,7 +14,11 @@ from psim_core.model import (
     UEContext,
 )
 from psim_core.model.access import TracePerson
-from psim_core.model.catalog import CatalogedPack
+from psim_core.model.catalog import (
+    CatalogedManifest,
+    CatalogedPack,
+    SavedTopology,
+)
 from psim_core.model.errors import ConflictError, NotFoundError
 from psim_core.model.identifiers import parse_message_key, parse_run_counter
 from psim_core.model.jobs import JobId, JobOutcome
@@ -43,8 +47,10 @@ class FakeCatalogEntriesAdapter:
         self._traces: dict[str, Trace] = {}
         self._people: dict[str, dict[tuple[str, str], TracePerson]] = {}
         self._probes: dict[str, ProbeReference] = {}
+        self._topologies: dict[str, SavedTopology] = {}
         self._keys: dict[str, KeyReference] = {}
         self._manifests: dict[str, DecodeManifest] = {}
+        self._makers: dict[str, tuple[str, datetime]] = {}
         self._correlations: dict[str, CorrelationRun] = {}
         self._current_correlations: dict[str, CorrelationRun] = {}
         self._contexts: dict[str, UEContext] = {}
@@ -71,6 +77,9 @@ class FakeCatalogEntriesAdapter:
     def retrieve_trace(self, trace_id: str) -> Trace:
         return _get(self._traces, trace_id)
 
+    def retrieve_traces(self) -> Sequence[Trace]:
+        return [trace for _, trace in sorted(self._traces.items())]
+
     def store_trace_person(self, trace_id: str, person: TracePerson) -> None:
         self.retrieve_trace(trace_id)
         people = self._people.setdefault(trace_id, {})
@@ -91,6 +100,13 @@ class FakeCatalogEntriesAdapter:
     def retrieve_probe_reference(self, trace_id: str) -> ProbeReference:
         return _get(self._probes, trace_id)
 
+    def store_topology(self, saved: SavedTopology) -> None:
+        self.retrieve_trace(saved.topology.trace)
+        self._topologies[saved.topology.trace] = saved
+
+    def retrieve_topology(self, trace_id: str) -> SavedTopology:
+        return _get(self._topologies, trace_id)
+
     def store_key_reference(self, key: KeyReference) -> None:
         _add(self._keys, key.key_id, key)
 
@@ -98,19 +114,29 @@ class FakeCatalogEntriesAdapter:
         return _get(self._keys, key_id)
 
     def store_manifest(
-        self,
-        manifest: DecodeManifest,
-        created_by: str,  # noqa: ARG002 - no port method returns it
-        created_at: datetime,  # noqa: ARG002 - no port method returns it
+        self, manifest: DecodeManifest, created_by: str, created_at: datetime
     ) -> None:
         _get(self._traces, manifest.inputs.trace_id)
         for key in manifest.inputs.keys:
             if _get(self._keys, key.key_id) != key:
                 raise ConflictError(f"{key.key_id} has other data")
         _add(self._manifests, manifest.manifest_id, manifest)
+        self._makers.setdefault(manifest.manifest_id, (created_by, created_at))
 
     def retrieve_manifest(self, manifest_id: str) -> DecodeManifest:
         return _get(self._manifests, manifest_id)
+
+    def retrieve_trace_manifests(
+        self, trace_id: str
+    ) -> Sequence[CatalogedManifest]:
+        found = [
+            CatalogedManifest(
+                manifest=self._manifests[key], created_by=by, created_at=at
+            )
+            for key, (by, at) in sorted(self._makers.items())
+            if self._manifests[key].inputs.trace_id == trace_id
+        ]
+        return sorted(found, key=lambda item: item.created_at, reverse=True)
 
     def retrieve_instance_manifest(self, instance_id: str) -> DecodeManifest:
         instance = _get(self._instances, instance_id)

@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, Header, Query, Request, Response
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from psim_api.job_views import PREFIX, JobView, build_job_view
+from psim_api.paging import PageParameters
 from psim_api.problems import Problem
 from psim_api.services import (
     VIEWER_COOKIE,
@@ -29,9 +30,13 @@ from psim_core.intake.usecases.append_upload_use_case import (
     AppendUploadUseCase,
 )
 from psim_core.intake.usecases.cancel_job_use_case import CancelJobUseCase
+from psim_core.intake.usecases.list_traces_use_case import ListTracesUseCase
 from psim_core.intake.usecases.queue_ingest_use_case import QueueIngestUseCase
 from psim_core.intake.usecases.read_job_use_case import ReadJobUseCase
-from psim_core.intake.usecases.read_trace_use_case import ReadTraceUseCase
+from psim_core.intake.usecases.read_trace_use_case import (
+    ReadTraceUseCase,
+    TraceDetails,
+)
 from psim_core.intake.usecases.read_upload_use_case import ReadUploadUseCase
 from psim_core.intake.usecases.start_upload_use_case import StartUploadUseCase
 from psim_core.model import Trace
@@ -88,6 +93,21 @@ class TraceView(Trace):
     people: Sequence[TracePersonView]
 
 
+class TracePage(BaseModel):
+    """Some traces, the one that came last first."""
+
+    items: Sequence[TraceView]
+    next_cursor: str | None
+
+
+class PersonView(BaseModel):
+    """The person behind a token, as PSIM knows this person."""
+
+    subject: str
+    name: str | None
+    roles: Sequence[Role]
+
+
 class AuditParameters(AuditQuery):
     """The query of the audit log. The values come as text."""
 
@@ -122,6 +142,21 @@ def check_ready(services: ServicesParameter) -> dict[str, str]:
     if not services.jobs.has_worker():
         raise TemporaryError("no worker is alive")
     return {"status": "ready"}
+
+
+@router.get("/me")
+def get_person(caller: CallerParameter) -> PersonView:
+    """Tell the web application which screens the caller can use.
+
+    Only the API knows the claim with the roles. To hide a screen is no
+    protection: each endpoint asks the policy.
+    """
+    identity = caller.identity
+    return PersonView(
+        subject=identity.subject,
+        name=identity.name,
+        roles=[role for role in Role if role in identity.roles],
+    )
 
 
 @router.put("/viewer-session", status_code=HTTPStatus.NO_CONTENT)
@@ -229,13 +264,31 @@ def create_trace(
     return build_job_view(services.jobs.retrieve(job_id), None)
 
 
+@router.get("/traces")
+def list_traces(
+    caller: CallerParameter,
+    query: Annotated[PageParameters, Query()],
+    services: ServicesParameter,
+) -> TracePage:
+    """Return the traces that the caller may see, the last one first."""
+    use_case = ListTracesUseCase(services.entries, services.guard)
+    page = use_case.execute(query.build_page(), caller)
+    return TracePage(
+        items=[_build_trace_view(item) for item in page.items],
+        next_cursor=page.next_cursor,
+    )
+
+
 @router.get("/traces/{trace_id}")
 def get_trace(
     caller: CallerParameter, trace_id: str, services: ServicesParameter
 ) -> TraceView:
     """Return the catalog entry of a trace, and its people."""
     use_case = ReadTraceUseCase(services.entries, services.guard)
-    details = use_case.execute(trace_id, caller)
+    return _build_trace_view(use_case.execute(trace_id, caller))
+
+
+def _build_trace_view(details: TraceDetails) -> TraceView:
     return TraceView(
         **details.trace.model_dump(),
         people=[

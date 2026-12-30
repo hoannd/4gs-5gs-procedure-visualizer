@@ -68,6 +68,7 @@ def open_services() -> Iterator[Services]:
     try:
         events = PostgresAuditEventsAdapter(engine)
         artifacts = FilesystemArtifactsAdapter(data_dir)
+        time = SystemTimeAdapter()
         with open_jobs_adapter(url) as jobs:
             yield Services(
                 uploads=FilesystemUploadsAdapter(data_dir / UPLOADS_DIRECTORY),
@@ -75,7 +76,8 @@ def open_services() -> Iterator[Services]:
                 entries=PostgresCatalogEntriesAdapter(engine),
                 identities=identities,
                 events=events,
-                guard=AccessGuard(events, SystemTimeAdapter()),
+                guard=AccessGuard(events, time),
+                time=time,
                 artifacts=artifacts,
                 index=DuckDBMessagesAdapter(artifacts),
                 timelines=DuckDBTimelinesAdapter(artifacts),
