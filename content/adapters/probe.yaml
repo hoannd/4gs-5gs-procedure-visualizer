@@ -15,6 +15,13 @@ preferences:
   nas-5gs.null_decipher: "FALSE"
   tcp.reassemble_out_of_order: "TRUE"
 
+# S3 reads the merged trace with these values. They show the temporary ID in an
+# Attach Accept or a Registration Accept with a null algorithm. S3 uses the ID
+# only when a Security Mode Command says that the algorithm is null.
+decipher_preferences:
+  nas-eps.null_decipher: "TRUE"
+  nas-5gs.null_decipher: "TRUE"
+
 signalling:
   - {name: s1ap, count_field: s1ap.procedureCode}
   - {name: x2ap, count_field: x2ap.procedureCode}
@@ -36,6 +43,9 @@ signalling:
 #                   when the algorithm is null (table C3-7). In NAS-EPS, one
 #                   byte has the header type and the protocol discriminator 7.
 #                   In NAS-5GS, the second byte has the header type.
+# temporary_id_fields  The S-TMSI or the 5G-S-TMSI. A UE sends it when it comes
+#                   back from idle, and S3 finds the old context with it. A
+#                   Service Request of NAS-EPS has no ID, so S1AP gives it.
 nas:
   - rat: eps
     ue_ref_prefix: s1ap
@@ -45,6 +55,10 @@ nas:
     message_type_field: nas-eps.nas_msg_emm_type
     security_mode_command: "0x5d"
     key_set_field: nas-eps.emm.nas_key_set_id
+    request_key_set_fields: [nas-eps.emm.nas_key_set_id]
+    temporary_id_fields:
+      - [s1ap.mMEC, s1ap.m_TMSI]
+      - [nas-eps.emm.mme_code, nas-eps.emm.m_tmsi]
     ciphering_field: nas-eps.emm.toc
     ciphering_prefix: EEA
     null_ciphering: "0"
@@ -60,6 +74,11 @@ nas:
     message_type_field: nas-5gs.mm.message_type
     security_mode_command: "0x5d"
     key_set_field: nas-5gs.mm.nas_key_set_id
+    request_key_set_fields:
+      - nas-5gs.mm.nas_key_set_id
+      - nas-5gs.mm.nas_key_set_id.h1
+    temporary_id_fields:
+      - [nas-5gs.amf_set_id, nas-5gs.amf_pointer, nas-5gs.5g_tmsi]
     ciphering_field: nas-5gs.mm.nas_sec_algo_enc
     ciphering_prefix: NEA
     null_ciphering: "0"

@@ -162,8 +162,9 @@ class DecipherTraceUseCase:
             for context in probe.nas
         ):
             opened: Counter[str] = Counter()
+            contexts = NASContexts(self._rules.nas)
             with self._writer.write(
-                merged, self._list_changes(merged, opened)
+                merged, self._list_changes(merged, contexts, opened)
             ) as derived:
                 self._traces.store_derived(trace_id, manifest_id, derived.path)
             missed = Counter(change.context for change in derived.missed)
@@ -172,7 +173,7 @@ class DecipherTraceUseCase:
                 _add_counts(
                     context, opened[context.context], missed[context.context]
                 )
-                for context in probe.nas
+                for context in contexts.build_reports()
             )
         else:
             self._traces.store_derived(trace_id, manifest_id, merged)
@@ -189,11 +190,15 @@ class DecipherTraceUseCase:
         )
 
     def _list_changes(
-        self, merged: Path, counts: Counter[str]
+        self, merged: Path, contexts: NASContexts, counts: Counter[str]
     ) -> Iterator[FrameChange]:
-        """Yield the messages to open, and count them by context."""
-        contexts = NASContexts(self._rules.nas)
-        for frame in self._decoder.decode(merged, self._rules):
+        """Yield the messages to open, and count them by context.
+
+        The contexts have more messages than in the Probe report: only this
+        reading shows the temporary ID that joins two connections of a UE.
+        """
+        rules = self._rules.build_decipher_rules()
+        for frame in self._decoder.decode(merged, rules):
             for message in contexts.add(frame):
                 context = message.context
                 if context is None or not context.is_null:

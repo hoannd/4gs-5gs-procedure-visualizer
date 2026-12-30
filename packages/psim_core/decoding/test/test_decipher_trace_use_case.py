@@ -1,3 +1,4 @@
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -175,6 +176,41 @@ def test_given_null_algorithm_when_run_then_only_headers_change(
     assert context.ciphered_reasons == {}
     derived = world.traces.retrieve_derived(TRACE_ID, MANIFEST_ID)
     assert derived != MERGED
+
+
+def test_given_ue_after_idle_when_run_then_its_messages_are_opened(
+    world: _World,
+) -> None:
+    world.add_trace()
+    before = (
+        _nas(1, "a301", algorithm="0"),
+        _nas(2, "a202"),
+        build_frame(
+            3,
+            fields={
+                "radio.node_id": "2",
+                "nas.header": "1",
+                "nas.group": "1",
+                "nas.tmsi": "77",
+                "nas.pdu": "a103",
+            },
+        ),
+        _nas(4, "a204", ids="2/2"),
+    )
+    world.set_frames(*before)
+    # Only S3 reads the temporary ID below a header that says "ciphered".
+    ids = {"nas.group": ("1",), "nas.tmsi": ("77",)}
+    accept = replace(before[1], fields={**before[1].fields, **ids})
+    world.decoder.frames = (before[0], accept, *before[2:])
+
+    world.use_case.execute(INPUTS, TOPOLOGY, "custodian01")
+
+    assert [change.frame for change in world.writer.changes] == [2, 4]
+    (preferences,) = world.decoder.preferences
+    assert preferences["nas.read_null"] == "TRUE"
+    (context,) = world.read_report().nas
+    assert (context.deciphered, context.ciphered) == (2, 0)
+    assert context.last_frame == 4
 
 
 def test_given_real_algorithm_when_run_then_its_messages_stay(

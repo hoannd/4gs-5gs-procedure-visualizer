@@ -50,22 +50,6 @@ WITHOUT_CONTENT = (
     "long/4g/one-ue",
     "long/5g/one-ue",
 )
-# S3 follows a security context on one connection only. After idle, the UE has
-# a new connection without a Security Mode Command, so S3 opens nothing there.
-STILL_CIPHERED = {
-    "lab/4g/5a": {"677.1"},
-    "lab/5g/4a": {"888.1"},
-    "lab/5g/5a": {"973.1", "976.1", "977.1"},
-    "long/4g/one-ue": {"644.1"},
-    "long/5g/one-ue": {
-        "847.1",
-        "992.1",
-        "995.1",
-        "996.1",
-        "1046.1",
-        "1086.1",
-    },
-}
 # The work package R1-08c gives the SBI messages of these traces their names.
 # Until then, only the traces with content compare them with the checklist.
 SBI = "sbi"
@@ -80,8 +64,6 @@ SCORE_TOLERANCE = 0.01
 class Golden(NamedTuple):
     run: GoldenRun
     expected: Path
-    # Message keys of the NAS messages that S3 cannot open yet.
-    ciphered: set[str]
     has_sbi_names: bool
 
 
@@ -110,7 +92,6 @@ def golden(
         yield Golden(
             run,
             expected,
-            STILL_CIPHERED.get(request.param, set()),
             has_sbi_names=request.param in WITH_CONTENT,
         )
 
@@ -181,11 +162,11 @@ def test_given_null_algorithm_when_deciphered_then_each_nas_is_open(
 
     assert context.ciphering in {"EEA0", "NEA0"}
     assert (context.deciphered > 0, context.ciphered) == (True, 0)
-    assert golden.ciphered == {
+    assert not [
         key
         for key, record in golden.run.records.items()
         if record.msg_type == CIPHERED_TYPE
-    }
+    ]
 
 
 def test_given_null_algorithm_when_deciphered_then_frames_keep_their_shape(
@@ -222,9 +203,6 @@ def test_given_checklist_when_indexed_then_messages_are_those_of_the_person(
         if message["message"].endswith(DATA_PART):
             # The frame has only the body of a message that started before.
             assert run.find_records(message["frame"]) == []
-            continue
-        keys = {record.key for record in run.find_records(message["frame"])}
-        if "UE" in {message["from"], message["to"]} and golden.ciphered & keys:
             continue
         record = run.find_message(message)
         names = list_field_names(run.details[record.key].model_dump())

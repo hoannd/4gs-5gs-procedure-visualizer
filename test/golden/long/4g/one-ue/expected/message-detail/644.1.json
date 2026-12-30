@@ -11,15 +11,15 @@
  },
  "summary": {
   "protocol": "nas-eps",
-  "msg_type": "nas.ciphered",
-  "msg_name": "Ciphered NAS message",
+  "msg_type": "nas-eps.TrackingAreaUpdateAccept",
+  "msg_name": "Tracking Area Update Accept",
   "interface": "NAS",
   "src_node": "MME",
   "dst_node": "ue",
   "src": "10.40.0.12:36412",
   "dst": "10.40.0.20:57318"
  },
- "cipher_state": "ciphered",
+ "cipher_state": "plain",
  "cipher_note": null,
  "decode_quality": "full",
  "flags": [],
@@ -29,7 +29,7 @@
    "name": "Frame",
    "kind": "frame",
    "length": 130,
-   "bytes": "7jJlaa5zXs+EOT4nCABFAgB0GnZAAECECx8KKAAMCigAFI483+YITjLqAAAAAAMAABBQott6AAGgAAAAAAAAAwBD90hspQADAAAAAAASAAtALwAAAwAAAAIAAwAIAAIAAwAaABwbJ5jfNQsEB0kAWgFUBkAA8RAAB1cCIABkAgEIAA=="
+   "bytes": "7jJlaa5zXs+EOT4nCABFAgB0GnZAAECECx8KKAAMCigAFI483+YITjLqAAAAAAMAABBQott6AAGgAAAAAAAAAwBD90hspQADAAAAAAASAAtALwAAAwAAAAIAAwAIAAIAAwAaABwbF5jfNQsEB0kAWgFUBkAA8RAAB1cCIABkAgEIAA=="
   }
  ],
  "pdu": {
@@ -38,6 +38,13 @@
   "length": 27
  },
  "carrier": [
+  {
+   "label": "Packet comments",
+   "field": "pkt_comment",
+   "kind": "proto",
+   "quality": "ok",
+   "spec_ie": null
+  },
   {
    "label": "Frame 644: Packet, 130 bytes on wire (1040 bits), 130 bytes captured (1040 bits) on interface br-lab4g, id 0",
    "field": "frame",
@@ -91,7 +98,7 @@
    "spec_ie": null,
    "children": [
     {
-     "label": "0010 .... = Security header type: Integrity protected and ciphered (2)",
+     "label": "0001 .... = Security header type: Integrity protected (1)",
      "field": "nas-eps.security_header_type",
      "kind": "field",
      "source": 0,
@@ -131,14 +138,584 @@
      "spec_ie": null
     },
     {
-     "label": "Ciphered message: 0749005a0154064000f11000075702200064020108",
-     "field": "nas-eps.ciphered_msg",
+     "label": "0000 .... = Security header type: Plain NAS message, not security protected (0)",
+     "field": "nas-eps.security_header_type",
      "kind": "field",
      "source": 0,
      "offset": 108,
-     "length": 21,
+     "length": 1,
      "quality": "ok",
      "spec_ie": null
+    },
+    {
+     "label": ".... 0111 = Protocol discriminator: EPS mobility management messages (0x7)",
+     "field": "gsm_a.L3_protocol_discriminator",
+     "kind": "field",
+     "source": 0,
+     "offset": 108,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "NAS EPS Mobility Management Message Type: Tracking area update accept (0x49)",
+     "field": "nas-eps.nas_msg_emm_type",
+     "kind": "field",
+     "source": 0,
+     "offset": 109,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "0000 .... = Spare half octet: 0",
+     "field": "nas-eps.emm.spare_half_octet",
+     "kind": "field",
+     "source": 0,
+     "offset": 110,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": ".... 0... = Spare bit(s): 0x00",
+     "field": "nas-eps.spare_bits",
+     "kind": "field",
+     "source": 0,
+     "offset": 110,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": ".... .000 = EPS update result value: TA updated (0)",
+     "field": "nas-eps.emm.eps_update_result_value",
+     "kind": "field",
+     "source": 0,
+     "offset": 110,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "GPRS Timer - T3412 value",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 111,
+     "length": 2,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Element ID: 0x5a",
+       "field": "gsm_a.gm.elem_id",
+       "kind": "field",
+       "source": 0,
+       "offset": 111,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "GPRS Timer: 2 sec",
+       "field": "gsm_a.gm.gmm.gprs_timer",
+       "kind": "field",
+       "source": 0,
+       "offset": 112,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "000. .... = Unit: value is incremented in multiples of 2 seconds (0)",
+         "field": "gsm_a.gm.gmm.gprs_timer_unit",
+         "kind": "field",
+         "source": 0,
+         "offset": 112,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...0 0001 = Timer value: 1",
+         "field": "gsm_a.gm.gmm.gprs_timer_value",
+         "kind": "field",
+         "source": 0,
+         "offset": 112,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Tracking area identity list",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 113,
+     "length": 8,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Element ID: 0x54",
+       "field": "nas-eps.emm.elem_id",
+       "kind": "field",
+       "source": 0,
+       "offset": 113,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Length: 6",
+       "field": "gsm_a.len",
+       "kind": "field",
+       "source": 0,
+       "offset": 114,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0... .... = Spare bit(s): 0x00",
+       "field": "nas-eps.spare_bits",
+       "kind": "field",
+       "source": 0,
+       "offset": 115,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".10. .... = Type of list: list of TAIs belonging to different PLMNs (2)",
+       "field": "nas-eps.emm.tai_tol",
+       "kind": "field",
+       "source": 0,
+       "offset": 115,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "...0 0000 = Number of elements: 0 [+1 = 1 element]",
+       "field": "nas-eps.emm.tai_n_elem",
+       "kind": "field",
+       "source": 0,
+       "offset": 115,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Mobile Country Code (MCC): Test network (001)",
+       "field": "e212.tai.mcc",
+       "kind": "field",
+       "source": 0,
+       "offset": 116,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Mobile Network Code (MNC): Test network (01)",
+       "field": "e212.tai.mnc",
+       "kind": "field",
+       "source": 0,
+       "offset": 117,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Tracking area code (TAC): 7",
+       "field": "nas-eps.emm.tai_tac",
+       "kind": "field",
+       "source": 0,
+       "offset": 119,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "EPS bearer context status",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 121,
+     "length": 4,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Element ID: 0x57",
+       "field": "nas-eps.common.elem_id",
+       "kind": "field",
+       "source": 0,
+       "offset": 121,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Length: 2",
+       "field": "gsm_a.len",
+       "kind": "field",
+       "source": 0,
+       "offset": 122,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0... .... = EBI(7): BEARER CONTEXT-INACTIVE",
+       "field": "nas-eps.emm.ebi7",
+       "kind": "field",
+       "source": 0,
+       "offset": 123,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".0.. .... = EBI(6): BEARER CONTEXT-INACTIVE",
+       "field": "nas-eps.emm.ebi6",
+       "kind": "field",
+       "source": 0,
+       "offset": 123,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "..1. .... = EBI(5): BEARER CONTEXT-ACTIVE",
+       "field": "nas-eps.emm.ebi5",
+       "kind": "field",
+       "source": 0,
+       "offset": 123,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "...0 .... = EBI(4): BEARER CONTEXT-INACTIVE",
+       "field": "nas-eps.emm.ebi4",
+       "kind": "field",
+       "source": 0,
+       "offset": 123,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0... = EBI(3): BEARER CONTEXT-INACTIVE",
+       "field": "nas-eps.emm.ebi3",
+       "kind": "field",
+       "source": 0,
+       "offset": 123,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .0.. = EBI(2): BEARER CONTEXT-INACTIVE",
+       "field": "nas-eps.emm.ebi2",
+       "kind": "field",
+       "source": 0,
+       "offset": 123,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ..0. = EBI(1): BEARER CONTEXT-INACTIVE",
+       "field": "nas-eps.emm.ebi1",
+       "kind": "field",
+       "source": 0,
+       "offset": 123,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ...0 = EBI(0) spare: False",
+       "field": "nas-eps.emm.ebi0",
+       "kind": "field",
+       "source": 0,
+       "offset": 123,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0... .... = EBI(15): BEARER CONTEXT-INACTIVE",
+       "field": "nas-eps.emm.ebi15",
+       "kind": "field",
+       "source": 0,
+       "offset": 124,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".0.. .... = EBI(14): BEARER CONTEXT-INACTIVE",
+       "field": "nas-eps.emm.ebi14",
+       "kind": "field",
+       "source": 0,
+       "offset": 124,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "..0. .... = EBI(13): BEARER CONTEXT-INACTIVE",
+       "field": "nas-eps.emm.ebi13",
+       "kind": "field",
+       "source": 0,
+       "offset": 124,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "...0 .... = EBI(12): BEARER CONTEXT-INACTIVE",
+       "field": "nas-eps.emm.ebi12",
+       "kind": "field",
+       "source": 0,
+       "offset": 124,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0... = EBI(11): BEARER CONTEXT-INACTIVE",
+       "field": "nas-eps.emm.ebi11",
+       "kind": "field",
+       "source": 0,
+       "offset": 124,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .0.. = EBI(10): BEARER CONTEXT-INACTIVE",
+       "field": "nas-eps.emm.ebi10",
+       "kind": "field",
+       "source": 0,
+       "offset": 124,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ..0. = EBI(9): BEARER CONTEXT-INACTIVE",
+       "field": "nas-eps.emm.ebi9",
+       "kind": "field",
+       "source": 0,
+       "offset": 124,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ...0 = EBI(8): BEARER CONTEXT-INACTIVE",
+       "field": "nas-eps.emm.ebi8",
+       "kind": "field",
+       "source": 0,
+       "offset": 124,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "EPS network feature support",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 125,
+     "length": 4,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Element ID: 0x64",
+       "field": "nas-eps.emm.elem_id",
+       "kind": "field",
+       "source": 0,
+       "offset": 125,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Length: 2",
+       "field": "gsm_a.len",
+       "kind": "field",
+       "source": 0,
+       "offset": 126,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0... .... = Control plane CIoT EPS optimization: Not supported",
+       "field": "nas-eps.emm.cp_ciot",
+       "kind": "field",
+       "source": 0,
+       "offset": 127,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".0.. .... = EMM-REGISTERED w/o PDN connectivity: Not supported",
+       "field": "nas-eps.emm.er_wo_pdn",
+       "kind": "field",
+       "source": 0,
+       "offset": 127,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "..0. .... = Support of EXTENDED SERVICE REQUEST for packet services: Not supported",
+       "field": "nas-eps.emm.esr_ps",
+       "kind": "field",
+       "source": 0,
+       "offset": 127,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "...0 0... = CS-LCS: no information about support of location services via CS domain is available (0)",
+       "field": "nas-eps.emm.cs_lcs",
+       "kind": "field",
+       "source": 0,
+       "offset": 127,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .0.. = Location services via EPC: Not supported",
+       "field": "nas-eps.emm.epc_lcs",
+       "kind": "field",
+       "source": 0,
+       "offset": 127,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ..0. = Emergency bearer services in S1 mode: Not supported",
+       "field": "nas-eps.emm.emc_bs",
+       "kind": "field",
+       "source": 0,
+       "offset": 127,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ...1 = IMS voice over PS session in S1 mode: Supported",
+       "field": "nas-eps.emm.ims_vops",
+       "kind": "field",
+       "source": 0,
+       "offset": 127,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0... .... = Signalling for a maximum number of 15 EPS bearer contexts: Not supported",
+       "field": "nas-eps.emm.15_bearers",
+       "kind": "field",
+       "source": 0,
+       "offset": 128,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".0.. .... = Interworking without N26 interface: Not supported",
+       "field": "nas-eps.emm.iwkn26",
+       "kind": "field",
+       "source": 0,
+       "offset": 128,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "..0. .... = Restriction on the use of dual connectivity with NR: Not restricted",
+       "field": "nas-eps.emm.restrict_dcnr",
+       "kind": "field",
+       "source": 0,
+       "offset": 128,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "...0 .... = Restriction on enhanced coverage: Not restricted",
+       "field": "nas-eps.emm.restrict_ec",
+       "kind": "field",
+       "source": 0,
+       "offset": 128,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 1... = Extended protocol configuration options: Supported",
+       "field": "nas-eps.emm.epco",
+       "kind": "field",
+       "source": 0,
+       "offset": 128,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .0.. = Header compression for control plane CIoT EPS optimization: Not supported",
+       "field": "nas-eps.emm.hc_cp_ciot",
+       "kind": "field",
+       "source": 0,
+       "offset": 128,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ..0. = S1-u data transfer: Not supported",
+       "field": "nas-eps.emm.s1_u_data",
+       "kind": "field",
+       "source": 0,
+       "offset": 128,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ...0 = User plane CIoT EPS optimization: Not supported",
+       "field": "nas-eps.emm.up_ciot",
+       "kind": "field",
+       "source": 0,
+       "offset": 128,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
     }
    ]
   }
