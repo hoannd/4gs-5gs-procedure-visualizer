@@ -8,7 +8,10 @@
 #   1a, 2a, 3a, 4a, 5a, and 1b for 5GS: the UE does the steps before the
 #   variant, then the variant, and the capture stops.
 #   all (default): 1a, 3a, 4a and 2a, as a test of the lab.
-#   6a, 8a, 9a (4g only): the lab has two eNBs, and the UE moves to the second.
+#   6a, 8a, 9a: the lab has two eNBs or gNBs, and the UE moves to the second.
+#   10a: the operator removes the UE at the MME or the AMF.
+#   11a: the UE goes off, and comes back at a second MME or AMF. On 4G this
+#   scenario fails: the MME of the lab has no S10 interface.
 #   long: one UE that does 1a, 3a, 4a, 3a, 5a, 4a and 2a.
 #   multi: three UEs at the same time. UE 2 goes idle and comes back, and UE 3
 #   leaves, while the others have traffic.
@@ -28,7 +31,7 @@ usage() {
 gen=$1
 scenario=${LAB_SCENARIO:-all}
 case "$gen/$scenario" in
-  ?g/1a | ?g/2a | ?g/3a | ?g/4a | ?g/5a | ?g/all | ?g/long | ?g/multi | ?g/nas-ciphered | 5g/sbi-tls | 5g/1b | 4g/[689]a) ;;
+  ?g/1a | ?g/2a | ?g/3a | ?g/4a | ?g/5a | ?g/all | ?g/long | ?g/multi | ?g/nas-ciphered | 5g/sbi-tls | 5g/1b | ?g/[689]a | ?g/1[01]a) ;;
   *)
     echo "run_lab.sh: no scenario $scenario for $gen" >&2
     usage
@@ -45,10 +48,26 @@ files=(-f "$here/$gen/compose.yaml")
 # The number of eNBs that connect to the MME, minus 1.
 other_enbs=0
 attach_limit=180
-if [[ $scenario == [689]a ]]; then
-  files+=(-f "$here/$gen/compose.two-enb.yaml")
-  other_enbs=1 attach_limit=300
-fi
+case "$gen/$scenario" in
+  4g/[689]a)
+    files+=(-f "$here/4g/compose.two-enb.yaml")
+    other_enbs=1 attach_limit=300
+    ;;
+  4g/11a)
+    files+=(-f "$here/4g/compose.two-enb.yaml" -f "$here/4g/compose.two-mme.yaml")
+    other_enbs=1 attach_limit=300
+    # In the time of the radio, as LAB_ENB_INACTIVITY_MS.
+    export LAB_UE_OFF_AFTER_MS=$((3 * ${LAB_ENB_INACTIVITY_MS:-10000}))
+    ;;
+  5g/[68]a)
+    files+=(-f "$here/5g/compose.packetrusher.yaml")
+    if [[ $scenario == 8a ]]; then export LAB_OTHER_TAC=000002; fi
+    ;;
+  5g/9a) files+=(-f "$here/5g/compose.two-gnb.yaml") ;;
+  5g/11a)
+    files+=(-f "$here/5g/compose.two-gnb.yaml" -f "$here/5g/compose.two-amf.yaml")
+    ;;
+esac
 if [[ $scenario == multi ]]; then
   export LAB_UES=3
   if [[ $gen == 4g ]]; then
@@ -75,8 +94,12 @@ else
   ran_ready='gnb:NG Setup procedure is successful'
   idle_log='amf:UE Context Release \[Action:2\]'
   detach_log='amf:Deregistration request'
+  # After a handover, the AMF releases the UE at the source gNB.
+  release_log='amf:UE Context Release \[Action:'
+  registration_log='amf:Registration request'
   periodic_log='ue:Periodic Registration.* is successful' timer_file=amf.yaml
   protocols='ngap pfcp http2'
+  if [[ $scenario == [68]a ]]; then tun=val0000000001; fi
 fi
 
 note() { printf '%s %s\n' "$(date -u +%FT%T.%3NZ)" "$*" | tee -a "$LAB_OUT/actions.txt"; }
@@ -110,11 +133,19 @@ count_log() { "${compose[@]}" logs --no-color "${1%%:*}" 2>&1 | grep -c -- "${1#
 # has_log <service>:<pattern> [<number>]: more lines than this number.
 has_log() { (($(count_log "$1") > ${2:-0})); }
 has_address() { [[ "$("${compose[@]}" exec -T ue ip -4 addr show "$tun")" == *inet* ]]; }
-ue_ping() { "${compose[@]}" exec -T ue ping -W 5 -I "$tun" "$@"; }
+ue_ping() {
+  local source=$tun
+  # PacketRusher routes by the address of the UE, not by its interface.
+  if [[ $tun == val* ]]; then
+    source="$("${compose[@]}" exec -T ue ip -4 -o addr show "$tun" \
+      | sed -E 's/.* inet ([0-9.]+).*/\1/')"
+  fi
+  "${compose[@]}" exec -T ue ping -W 5 -I "$source" "$@"
+}
 ue_command() { "${compose[@]}" exec -T ue nr-cli "$supi" --exec "$1"; }
 gnb_command() {
   # shellcheck disable=SC2016  # the shell in the container expands it
-  "${compose[@]}" exec -T gnb sh -c \
+  "${compose[@]}" exec -T "${gnb_service:-gnb}" sh -c \
     'nr-cli "$(nr-cli --dump | head -n 1)" --exec "$1"' sh "$1"
 }
 
@@ -144,8 +175,9 @@ ping_out() {
 # release_at_gnb: the gNB asks the AMF to release the UE. UERANSIM has no
 # inactivity timer. The gNB numbers its UEs from 1, and a UE that comes back is
 # a new one.
+# release_at_gnb [<service>]
 release_at_gnb() {
-  local id
+  local id gnb_service=${1:-gnb}
   id="$(gnb_command ue-list | grep -o 'ue-id: [0-9]*' | tail -n 1)"
   gnb_command "ue-release ${id##* }"
 }
@@ -224,6 +256,93 @@ move_idle() {
   set_cell_gain 1 -80
   wait_for 600 "UE sent the update" has_log "$periodic_log"
   wait_for 240 "UE idle again" has_log "$idle_log" "$releases"
+}
+
+# handover_control <action> [<option>...]: an action of PacketRusher.
+handover_control() {
+  "${compose[@]}" exec -T ue packetrusher control --socket /tmp/control.sock \
+    --ue 1 --action "$@"
+}
+
+# move_between_gnbs: PacketRusher has the UE and the two gNBs.
+move_between_gnbs() {
+  local released requests ping_id
+  released=$(count_log "$release_log")
+  requests=$(count_log "$registration_log")
+  ue_ping -i 0.5 "$dn" > "$LAB_OUT/ping_handover.txt" 2>&1 &
+  ping_id=$!
+  sleep 2
+  note "$scenario: gNB 1 asks for a handover to gNB 2; the UE is connected"
+  handover_control ng-handover --target 000002
+  wait_for 60 "gNB 1 released the UE" has_log "$release_log" "$released"
+  if [[ $scenario == 8a ]]; then
+    note "the UE sends the update in the new tracking area"
+    handover_control mobility-update
+    wait_for 60 "UE sent the update" has_log "$registration_log" "$requests"
+  fi
+  sleep 3
+  kill "$ping_id" 2> /dev/null || true
+}
+
+# set_gnb_range <gNB, 1 or 2> <in|out>: refer to 5g/start_ue.sh.
+set_gnb_range() {
+  local address=(10.50.2.30 10.50.2.32)
+  if [[ $2 == in ]]; then
+    "${compose[@]}" exec -T ue ip neigh del "${address[$1 - 1]}" dev eth0
+  else
+    "${compose[@]}" exec -T ue ip neigh replace "${address[$1 - 1]}" \
+      lladdr 02:00:00:00:00:01 dev eth0 nud permanent
+  fi
+}
+
+move_idle_5g() {
+  local releases requests
+  requests=$(count_log "$registration_log")
+  note "9a: gNB 1 goes out of range and gNB 2 comes into range; the UE is idle"
+  set_gnb_range 1 out
+  set_gnb_range 2 in
+  wait_for 120 "UE sent the update" has_log "$registration_log" "$requests"
+  releases=$(count_log "$idle_log")
+  # As in 5a, the UE asks to keep the connection, so the gNB ends it.
+  note "gNB 2 asks for the release of the UE context, the end of 9a"
+  release_at_gnb gnb2
+  wait_for 60 "UE idle again" has_log "$idle_log" "$releases"
+}
+
+# register_at_new_amf: the UE goes off without coverage, thus AMF 1 keeps its
+# context. The loss of the cell ends the deregistration of the UE.
+register_at_new_amf() {
+  note "the UE loses gNB 1 and goes off; no message comes to AMF 1"
+  "${compose[@]}" exec -T ue sh -c 'ip neigh replace 10.50.2.30 \
+    lladdr 02:00:00:00:00:01 dev eth0 nud permanent && nr-cli "$1" --exec "deregister normal"' sh "$supi"
+  wait_for 60 "UE is off" has_log 'ue:MM-DEREGISTERED/NO-CELL-AVAILABLE'
+  note "11a: gNB 2 comes into range; the UE registers with its old 5G-GUTI at AMF 2"
+  set_gnb_range 2 in
+  wait_for 120 "UE is registered at AMF 2" has_log 'ue:Initial Registration is successful' 1
+  wait_for 60 "UE has an IP address on $tun" has_address
+  ping_out
+}
+
+# attach_at_new_mme: a timer of srsUE detaches the UE and attaches it again.
+# The program goes on between the two, thus the UE has the GUTI of MME 1. After
+# a stop of the program, the GUTI is lost when the computer is slow.
+attach_at_new_mme() {
+  note "no traffic; the UE detaches after its timer"
+  wait_for 600 "detach complete" has_log "$detach_log"
+  note "11a: cell 1 goes away and cell 2 gets stronger; the UE attaches with the GUTI of MME 1"
+  set_cell_gain 2 0
+  set_cell_gain 1 -80
+  wait_for 900 "UE is attached at MME 2" has_log 'mme2:Attach complete'
+}
+
+# remove_ue: refer to images/open5gs/operator-detach.patch.
+remove_ue() {
+  local node=amf before log=${release_log}
+  if [[ $gen == 4g ]]; then node=mme log=$idle_log; fi
+  before=$(count_log "$log")
+  note "10a: the operator removes the connected UE at the ${node^^}"
+  "${compose[@]}" exec -T "$node" touch /tmp/psim-deregister
+  wait_for 120 "the core network released the UE" has_log "$log" "$before"
 }
 
 # The functions for several UEs. Each one takes the number of the UE, 1 to 3.
@@ -329,7 +448,32 @@ if [[ $gen == 5g && $scenario =~ ^1[ab]$ ]]; then
   grep -q '^sessions: \[\]$' "$LAB_CONFIG/ue.yaml"
 fi
 
-if [[ $scenario == [89]a ]]; then
+if [[ $gen == 5g && $scenario == [89]a ]]; then
+  # As on 4G: one tracking area list for each key "tai".
+  sed -i -E '/^      tac: 1$/a\  tai:\n    - plmn_id: {mcc: "001", mnc: "01"}\n      tac: 2' "$LAB_CONFIG/amf.yaml"
+  grep -q '^      tac: 2$' "$LAB_CONFIG/amf.yaml"
+fi
+if [[ $gen == 5g && ($scenario == 9a || $scenario == 11a) ]]; then
+  sed -i 's/^- "10.50.2.30"$/&\n- "10.50.2.32"/' "$LAB_CONFIG/ue.yaml"
+  grep -q '^- "10.50.2.32"$' "$LAB_CONFIG/ue.yaml"
+fi
+if [[ $gen == 5g && $scenario == 11a ]]; then
+  sed -i 's/address: 10.50.0.5$/address: 10.50.0.6/' "$LAB_CONFIG/two-gnb/gnb2.yaml"
+  grep -q 'address: 10.50.0.6$' "$LAB_CONFIG/two-gnb/gnb2.yaml"
+fi
+
+if [[ $gen == 4g && $scenario == 11a ]]; then
+  sed -i 's/tac = 0x0007;/tac = 0x0008;/' "$LAB_CONFIG/two-enb/cell2.conf"
+  sed -i 's/^mme_addr = .*/mme_addr = 10.40.0.13/' "$LAB_CONFIG/two-enb/enb2.conf"
+  # freeDiameter wants a certificate with the name of the node, also without TLS.
+  # The image of the core network has none for a second MME.
+  docker run --rm --entrypoint openssl -v "$LAB_CONFIG/two-mme:/out" mongo:8.0.40 \
+    req -x509 -newkey rsa:2048 -nodes -days 30 -subj /CN=mme2.localdomain \
+    -keyout /out/mme2.key -out /out/mme2.crt 2> /dev/null
+  chmod a+r "$LAB_CONFIG/two-mme/mme2.key"
+  echo 'ConnectPeer = "mme2.localdomain" { ConnectTo = "10.40.0.13"; No_TLS; };' >> "$LAB_CONFIG/hss.conf"
+fi
+if [[ $gen == 4g && $scenario == [89]a ]]; then
   # Cell 2 is in another tracking area. Open5GS makes one TAI list from each key
   # "tai". With a second key, the UE must send an update when it goes to cell 2.
   sed -i 's/tac = 0x0007;/tac = 0x0008;/' "$LAB_CONFIG/two-enb/cell2.conf"
@@ -360,7 +504,17 @@ fi
 trap finish EXIT
 note "start the capture, then the core network and the RAN"
 docker compose "${files[@]}" up -d
-wait_for 120 "RAN connected to the core" has_log "$ran_ready" "$other_enbs"
+if [[ $gen == 5g && $scenario == [68]a ]]; then
+  # The gNBs of PacketRusher start with the UE.
+  for nf in amf smf ausf udm pcf; do
+    wait_for 120 "$nf registered at the NRF" has_log "$nf:NF registered \[Heartbeat"
+  done
+elif [[ $gen == 4g && $scenario == 11a ]]; then
+  wait_for 120 "eNB 1 connected to MME 1" has_log "$ran_ready"
+  wait_for 120 "eNB 2 connected to MME 2" has_log 'mme2:eNB-S1 accepted'
+else
+  wait_for 120 "RAN connected to the core" has_log "$ran_ready" "$other_enbs"
+fi
 
 if ((other_enbs)); then set_cell_gain 2 -12; fi
 if [[ $scenario != multi ]]; then register; fi
@@ -389,12 +543,25 @@ case $scenario in
     ;;
   6a | 8a)
     ping_out
-    move_connected
+    if [[ $gen == 4g ]]; then move_connected; else move_between_gnbs; fi
     ;;
   9a)
     ping_out
     go_idle
-    move_idle
+    if [[ $gen == 4g ]]; then move_idle; else move_idle_5g; fi
+    ;;
+  10a)
+    ping_out
+    remove_ue
+    ;;
+  11a)
+    ping_out
+    if [[ $gen == 4g ]]; then
+      attach_at_new_mme
+    else
+      go_idle
+      register_at_new_amf
+    fi
     ;;
   multi)
     run_three_ues
@@ -439,4 +606,11 @@ for protocol in $protocols; do
   note "packets with $protocol: $count"
   ((count > 0)) || missing=1
 done
+if [[ $gen == 4g && $scenario == 11a ]]; then
+  # Identification Request of GTPv2-C has the type 128 (TS 29.274, table 6.1-1).
+  count="$(docker run --rm -v "$LAB_OUT:/out:ro" psim-lab/capture:0.1.0 \
+    tshark -r "/out/$trace" -Y 'gtpv2.message_type == 128' 2> /dev/null | wc -l)"
+  note "Identification Request on S10: $count"
+  ((count > 0)) || missing=1
+fi
 exit "$missing"

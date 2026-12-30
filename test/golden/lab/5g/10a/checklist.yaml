@@ -1,0 +1,196 @@
+# Checklist of the trace, for the tests of the pipeline. See docs/test/TST-PSIM-006.
+# After a change, set status to draft again, until a person confirms the new
+# content.
+schema_version: 1
+trace: lab-5g-10a.pcapng
+status: draft
+prepared_by: Author Agent (Claude)
+confirmed_by: null
+confirmed_on: null
+frames: 876
+# "several": frames with two or more PDUs, and their number.
+protocols:
+  ngap:
+    count_field: ngap.procedureCode
+    frames: 17
+    pdus: 18
+    several: {"646": 2}
+  pfcp:
+    count_field: pfcp.msg_type
+    frames: 24
+    pdus: 24
+    several: {}
+  http2:
+    count_field: http2.type
+    frames: 476
+    pdus: 580
+    several:
+      {
+        "14": 2, "16": 2, "31": 2, "37": 2, "39": 2, "63": 2, "70": 2,
+        "71": 2, "72": 2, "97": 2, "99": 2, "119": 2, "126": 2, "127": 2,
+        "129": 2, "132": 2, "177": 3, "180": 2, "187": 2, "189": 2, "191": 2,
+        "192": 2, "211": 3, "214": 2, "222": 2, "279": 2, "282": 2, "288": 2,
+        "331": 2, "333": 2, "344": 2, "350": 3, "352": 2, "356": 2, "404": 2,
+        "406": 2, "418": 2, "420": 2, "429": 2, "431": 2, "433": 2, "435": 2,
+        "447": 2, "448": 2, "449": 2, "471": 2, "484": 2, "501": 2, "512": 2,
+        "514": 2, "526": 3, "528": 2, "536": 3, "554": 2, "555": 2, "556": 2,
+        "574": 2, "576": 2, "582": 2, "609": 2, "616": 2, "618": 2, "629": 3,
+        "651": 2, "653": 2, "663": 2, "679": 2, "690": 2, "692": 2, "709": 3,
+        "711": 2, "726": 2, "728": 2, "739": 2, "742": 2, "743": 2, "754": 2,
+        "758": 2, "761": 2, "765": 2, "768": 2, "771": 2, "774": 2, "777": 2,
+        "799": 2, "800": 2, "806": 2, "816": 2, "820": 2, "847": 2, "850": 2,
+        "853": 2, "856": 2, "859": 2, "862": 2, "865": 2, "868": 2
+      }
+# "step" is the step in SAD-PSIM-001, chapter D.4. A name before the step is the
+# name of the screen. The list has the order of the steps.
+procedure:
+  variant: 5g/10a
+  messages:
+    - step: s1
+      frame: 796
+      from: AMF
+      to: UE
+      message: "Deregistration Request, from the network"
+      fields:
+        nas-5gs.mm.message_type: ["0x47"]
+    - step: s2
+      frame: 816
+      from: AMF
+      to: SMF
+      message: "Nsmf_PDUSession_ReleaseSMContext, request"
+      fields:
+        http2.type: ["1", "0"]
+        http2.streamid: ["5", "5"]
+        http2.headers.method: ["POST"]
+        http2.headers.path: ["/nsmf-pdusession/v1/sm-contexts/1/release"]
+    - step: s3
+      frame: 818
+      from: SMF
+      to: UPF
+      message: PFCP Session Deletion Request
+      fields:
+        pfcp.msg_type: ["54"]
+        pfcp.seid: ["0x0000000000000036"]
+        pfcp.seqno: ["7"]
+    - step: s3
+      frame: 819
+      from: UPF
+      to: SMF
+      message: PFCP Session Deletion Response
+      fields:
+        pfcp.msg_type: ["55"]
+        pfcp.seid: ["0x000000000000003e"]
+        pfcp.seqno: ["7"]
+        pfcp.cause: ["1"]
+    - step: s4
+      frame: 836
+      from: SMF
+      to: AMF
+      message: "Nsmf_PDUSession_ReleaseSMContext, response"
+      fields:
+        http2.type: ["1"]
+        http2.streamid: ["5"]
+        http2.headers.status: ["204"]
+    - step: s5
+      frame: 820
+      from: SMF
+      to: PCF
+      message: "Npcf_SMPolicyControl_Delete, request"
+      fields:
+        http2.type: ["1", "0"]
+        http2.streamid: ["3", "3"]
+        http2.headers.method: ["POST"]
+        http2.headers.path: ["/npcf-smpolicycontrol/v1/sm-policies/1/delete"]
+    - step: s5
+      frame: 825
+      from: PCF
+      to: SMF
+      message: "Npcf_SMPolicyControl_Delete, response"
+      fields:
+        http2.type: ["1"]
+        http2.streamid: ["3"]
+        http2.headers.status: ["204"]
+    - step: s6
+      frame: 826
+      from: SMF
+      to: UDM
+      message: "Nudm_SDM_Unsubscribe, request"
+      fields:
+        http2.type: ["1"]
+        http2.streamid: ["7"]
+        http2.headers.method: ["DELETE"]
+        http2.headers.path: ["/nudm-sdm/v2/imsi-001010000000001/sdm-subscriptions/56c4bc30-042d-41f2-aa95-770223f0bc27"]
+    - step: s6
+      frame: 828
+      from: UDM
+      to: SMF
+      message: "Nudm_SDM_Unsubscribe, response"
+      fields:
+        http2.type: ["1"]
+        http2.streamid: ["7"]
+        http2.headers.status: ["204"]
+    - step: s6
+      frame: 829
+      from: SMF
+      to: UDM
+      message: "Nudm_UECM_Deregistration, request"
+      fields:
+        http2.type: ["1"]
+        http2.streamid: ["9"]
+        http2.headers.method: ["DELETE"]
+        http2.headers.path: ["/nudm-uecm/v1/imsi-001010000000001/registrations/smf-registrations/1"]
+    - step: s6
+      frame: 834
+      from: UDM
+      to: SMF
+      message: "Nudm_UECM_Deregistration, response"
+      fields:
+        http2.type: ["1"]
+        http2.streamid: ["9"]
+        http2.headers.status: ["204"]
+    - step: s7
+      frame: 838
+      from: AMF
+      to: PCF
+      message: "Npcf_AMPolicyControl_Delete, request"
+      fields:
+        http2.type: ["1"]
+        http2.streamid: ["3"]
+        http2.headers.method: ["DELETE"]
+        http2.headers.path: ["/npcf-am-policy-control/v1/policies/1"]
+    - step: s7
+      frame: 841
+      from: PCF
+      to: AMF
+      message: "Npcf_AMPolicyControl_Delete, response"
+      fields:
+        http2.type: ["1"]
+        http2.streamid: ["3"]
+        http2.headers.status: ["204"]
+    - step: s8
+      frame: 811
+      from: UE
+      to: AMF
+      message: "Deregistration Accept, from the UE"
+      fields:
+        nas-5gs.mm.message_type: ["0x48"]
+    - step: s9
+      frame: 844
+      from: AMF
+      to: gNB
+      message: UE Context Release Command
+      fields:
+        ngap.procedureCode: ["41"]
+        ngap.NGAP_PDU: ["0"]
+        ngap.AMF_UE_NGAP_ID: ["1"]
+        ngap.RAN_UE_NGAP_ID: ["1"]
+    - step: s11
+      frame: 845
+      from: gNB
+      to: AMF
+      message: UE Context Release Complete
+      fields:
+        ngap.procedureCode: ["41"]
+        ngap.NGAP_PDU: ["1"]
+        ngap.AMF_UE_NGAP_ID: ["1"]
+        ngap.RAN_UE_NGAP_ID: ["1"]

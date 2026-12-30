@@ -1,0 +1,46 @@
+# Handover sheet (IMP-PSIM-001, section 9.7). Made from the output of
+# lab/run_lab.sh: actions.txt, the SHA-256 file and lab/5g/.
+schema_version: 1
+variant: 5g/11a
+source: lab
+captured_on: "2026-12-30"
+captured_by: Claude, with lab/cloud/run_uml.sh on a cloud machine
+files:
+  - name: lab-5g-11a.pcapng
+    source_sha256: 0c3a3199f41e179985c3e9ffb5966c8cde7fc44acb7741378eb38cde24d67eb5
+    point: core network of the lab
+    interface: br-lab5g
+    filter: "sctp or udp port 8805 or tcp port 7777 or udp port 2152"
+    started_before_nf: true
+software:
+  core: Open5GS 2.8.0
+  ran: "UERANSIM 3.4.0 (gNB), with one change of PSIM, see notes"
+  ue: UERANSIM 3.4.0 (UE)
+topology: topology.yaml
+ports: {sbi: 7777, nonstandard: []}
+nas_algorithms: {ciphering: NEA0, integrity: NIA2}
+keys: {nas: none, tls: none}
+timers: {t3512_s: 540}
+# Times are UTC, from the same clock as the time of the packets. "ok" is the
+# moment when the script saw the result in a log, up to some seconds late.
+actions:
+  - {at: "2026-12-30T08:53:31.616Z", do: "Start the capture, then the core network and the gNB"}
+  - {at: "2026-12-30T08:54:25.199Z", do: "ok: the gNB is connected to the AMF"}
+  - {at: "2026-12-30T08:54:25.273Z", do: "Start the UE; it registers and sets up a PDU session (variants 1a and 1b)"}
+  - {at: "2026-12-30T08:54:39.355Z", do: "ok: the UE has an IP address"}
+  - {at: "2026-12-30T08:54:39.409Z", do: "Ping the data network from the UE, 4 packets"}
+  - {at: "2026-12-30T08:54:47.306Z", do: "Command ue-release at the gNB: it asks for the release of the UE context (variant 3a)"}
+  - {at: "2026-12-30T08:54:55.762Z", do: "ok: the UE is idle"}
+  - {at: "2026-12-30T08:54:55.797Z", do: "The UE loses gNB 1 and goes off; no message comes to the AMF"}
+  - {at: "2026-12-30T08:55:08.219Z", do: "ok: the UE is off"}
+  - {at: "2026-12-30T08:55:08.262Z", do: "gNB 2 comes into range; the UE registers at AMF 2 with its old 5G-GUTI (variant 11a)"}
+  - {at: "2026-12-30T08:55:14.246Z", do: "ok: the UE is registered"}
+  - {at: "2026-12-30T08:55:18.313Z", do: "ok: the UE has an IP address"}
+  - {at: "2026-12-30T08:55:18.330Z", do: "Ping the data network from the UE, 4 packets"}
+  - {at: "2026-12-30T08:55:28.023Z", do: "Stop the capture"}
+notes:
+  - AMF 1 has the AMF Set ID 1 and serves gNB 1. AMF 2 has the AMF Set ID 2 and serves gNB 2. The two AMFs use the same SMF, UPF, UDM and PCF.
+  - The UE goes off without coverage, so AMF 1 keeps its context. The loss of the cell ends its deregistration, and the UE keeps its 5G-GUTI.
+  - The file also has the registration at AMF 1 before 11a.
+  - Open5GS has the change of lab/images/open5gs/operator-detach.patch. This variant does not use it.
+  - The gNB of UERANSIM has no inactivity timer. A command starts 3a, and lab/images/ueransim/Dockerfile changes the cause of that command from "unspecified" to "user-inactivity".

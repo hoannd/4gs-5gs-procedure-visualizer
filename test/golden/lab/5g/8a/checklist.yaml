@@ -1,0 +1,238 @@
+# Checklist of the trace, for the tests of the pipeline. See docs/test/TST-PSIM-006.
+# After a change, set status to draft again, until a person confirms the new
+# content.
+schema_version: 1
+trace: lab-5g-8a.pcapng
+status: draft
+prepared_by: Author Agent (Claude)
+confirmed_by: null
+confirmed_on: null
+frames: 1121
+# "several": frames with two or more PDUs, and their number.
+protocols:
+  ngap:
+    count_field: ngap.procedureCode
+    frames: 28
+    pdus: 29
+    several: {"780": 2}
+  pfcp:
+    count_field: pfcp.msg_type
+    frames: 37
+    pdus: 37
+    several: {}
+  http2:
+    count_field: http2.type
+    frames: 534
+    pdus: 682
+    several:
+      {
+        "27": 2, "29": 2, "38": 2, "39": 2, "62": 2, "64": 2, "75": 2,
+        "77": 2, "78": 2, "79": 2, "80": 2, "82": 2, "83": 2, "97": 6,
+        "114": 3, "116": 2, "123": 2, "160": 3, "162": 2, "171": 3, "175": 2,
+        "177": 2, "178": 2, "179": 2, "216": 2, "218": 2, "224": 2, "233": 2,
+        "238": 2, "239": 2, "240": 2, "241": 2, "282": 3, "284": 2, "293": 2,
+        "294": 2, "306": 3, "308": 2, "310": 2, "312": 2, "314": 2, "316": 2,
+        "342": 2, "344": 2, "350": 2, "360": 2, "361": 2, "377": 2, "400": 3,
+        "402": 2, "415": 2, "417": 2, "428": 2, "547": 2, "550": 2, "553": 2,
+        "556": 2, "559": 2, "562": 2, "566": 2, "569": 2, "576": 2, "579": 2,
+        "582": 2, "585": 2, "588": 2, "591": 2, "594": 2, "597": 2, "618": 2,
+        "623": 2, "626": 2, "629": 2, "636": 2, "638": 2, "648": 2, "650": 2,
+        "662": 3, "683": 2, "685": 2, "686": 2, "704": 2, "706": 2, "712": 2,
+        "742": 2, "749": 2, "751": 2, "764": 3, "785": 2, "787": 2, "799": 3,
+        "815": 2, "824": 2, "826": 2, "833": 2, "845": 2, "847": 2, "868": 3,
+        "870": 2, "877": 2, "881": 2, "885": 2, "886": 2, "888": 2, "897": 2,
+        "910": 2, "913": 2, "916": 2, "919": 2, "926": 2, "929": 2, "932": 2,
+        "935": 2, "950": 2, "955": 2, "958": 2, "962": 2, "967": 2, "970": 2,
+        "973": 2, "976": 2, "982": 2, "990": 2, "997": 2, "1039": 2, "1050": 2,
+        "1055": 2, "1059": 2, "1068": 2, "1071": 2, "1076": 2, "1079": 2, "1114": 2,
+        "1119": 2
+      }
+# "step" is the step in SAD-PSIM-001, chapter D.4. A name before the step is the
+# name of the screen. The list has the order of the steps.
+procedure:
+  variant: 5g/8a
+  messages:
+    - step: preparation/s3
+      frame: 981
+      from: gNB
+      to: AMF
+      message: Handover Required
+      fields:
+        ngap.procedureCode: ["12"]
+        ngap.NGAP_PDU: ["0"]
+        ngap.AMF_UE_NGAP_ID: ["1"]
+        ngap.RAN_UE_NGAP_ID: ["1"]
+        ngap.HandoverType: ["0"]
+        ngap.radioNetwork: ["16"]
+        ngap.pDUSessionID: ["1", "1"]
+    - step: preparation/s4
+      frame: 982
+      from: AMF
+      to: SMF
+      message: "Nsmf_PDUSession_UpdateSMContext (handover required), request"
+      fields:
+        http2.type: ["1", "0"]
+        http2.streamid: ["5", "5"]
+        http2.headers.method: ["POST"]
+        http2.headers.path: ["/nsmf-pdusession/v1/sm-contexts/1/modify"]
+    - step: preparation/s4
+      frame: 984
+      from: SMF
+      to: AMF
+      message: "Nsmf_PDUSession_UpdateSMContext (handover required), response"
+      fields:
+        http2.type: ["1"]
+        http2.streamid: ["5"]
+        http2.headers.status: ["200"]
+    - step: preparation/s5
+      frame: 988
+      from: AMF
+      to: gNB 2
+      message: Handover Request
+      fields:
+        ngap.procedureCode: ["13"]
+        ngap.NGAP_PDU: ["0"]
+        ngap.AMF_UE_NGAP_ID: ["2"]
+        ngap.pDUSessionID: ["1", "1"]
+    - step: preparation/s7
+      frame: 989
+      from: gNB 2
+      to: AMF
+      message: Handover Request Acknowledge
+      fields:
+        ngap.procedureCode: ["13"]
+        ngap.NGAP_PDU: ["1"]
+        ngap.AMF_UE_NGAP_ID: ["2"]
+        ngap.RAN_UE_NGAP_ID: ["1"]
+        ngap.pDUSessionID: ["1"]
+    - step: preparation/s8
+      frame: 990
+      from: AMF
+      to: SMF
+      message: "Nsmf_PDUSession_UpdateSMContext (answer of the target), request"
+      fields:
+        http2.type: ["1", "0"]
+        http2.streamid: ["7", "7"]
+        http2.headers.method: ["POST"]
+        http2.headers.path: ["/nsmf-pdusession/v1/sm-contexts/1/modify"]
+    - step: preparation/s10
+      frame: 991
+      from: SMF
+      to: AMF
+      message: "Nsmf_PDUSession_UpdateSMContext (answer of the target), response"
+      fields:
+        http2.type: ["1"]
+        http2.streamid: ["7"]
+        http2.headers.status: ["200"]
+    - step: execution/s1
+      frame: 994
+      from: AMF
+      to: gNB
+      message: Handover Command
+      fields:
+        ngap.procedureCode: ["12"]
+        ngap.NGAP_PDU: ["1"]
+        ngap.AMF_UE_NGAP_ID: ["1"]
+        ngap.RAN_UE_NGAP_ID: ["1"]
+    - step: execution/s7
+      frame: 996
+      from: gNB 2
+      to: AMF
+      message: Handover Notify
+      fields:
+        ngap.procedureCode: ["11"]
+        ngap.NGAP_PDU: ["0"]
+        ngap.AMF_UE_NGAP_ID: ["2"]
+        ngap.RAN_UE_NGAP_ID: ["1"]
+        ngap.tAC: ["2"]
+    - step: execution/s8
+      frame: 997
+      from: AMF
+      to: SMF
+      message: "Nsmf_PDUSession_UpdateSMContext (handover complete), request"
+      fields:
+        http2.type: ["1", "0"]
+        http2.streamid: ["9", "9"]
+        http2.headers.method: ["POST"]
+        http2.headers.path: ["/nsmf-pdusession/v1/sm-contexts/1/modify"]
+    - step: execution/s9
+      frame: 998
+      from: SMF
+      to: UPF
+      message: PFCP Session Modification Request
+      fields:
+        pfcp.msg_type: ["52"]
+        pfcp.seid: ["0x000000000000002d"]
+        pfcp.seqno: ["10"]
+    - step: execution/s9
+      frame: 1000
+      from: UPF
+      to: SMF
+      message: PFCP Session Modification Response
+      fields:
+        pfcp.msg_type: ["53"]
+        pfcp.seid: ["0x000000000000000f"]
+        pfcp.seqno: ["10"]
+        pfcp.cause: ["1"]
+    - step: execution/s10
+      frame: 999
+      from: UPF
+      to: gNB
+      message: End Marker
+      fields:
+        gtp.message: ["0xfe"]
+        gtp.teid: ["0x00000001"]
+    - step: execution/s11
+      frame: 1001
+      from: SMF
+      to: AMF
+      message: "Nsmf_PDUSession_UpdateSMContext (handover complete), response"
+      fields:
+        http2.type: ["1"]
+        http2.streamid: ["9"]
+        http2.headers.status: ["200"]
+    - step: execution/s13
+      frame: 1008
+      from: AMF
+      to: gNB
+      message: UE Context Release Command
+      fields:
+        ngap.procedureCode: ["41"]
+        ngap.NGAP_PDU: ["0"]
+        ngap.AMF_UE_NGAP_ID: ["1"]
+        ngap.RAN_UE_NGAP_ID: ["1"]
+        ngap.radioNetwork: ["2"]
+    - step: execution/s14
+      frame: 1009
+      from: gNB
+      to: AMF
+      message: UE Context Release Complete
+      fields:
+        ngap.procedureCode: ["41"]
+        ngap.NGAP_PDU: ["1"]
+        ngap.AMF_UE_NGAP_ID: ["1"]
+        ngap.RAN_UE_NGAP_ID: ["1"]
+    - step: registration/s2
+      frame: 1029
+      from: UE
+      to: AMF
+      message: "Registration Request, mobility"
+      fields:
+        nas-5gs.mm.message_type: ["0x41"]
+        nas-5gs.mm.type_id: ["2"]
+        nas-5gs.mm.5gs_reg_type: ["2"]
+    - step: registration/s4
+      frame: 1030
+      from: AMF
+      to: UE
+      message: Registration Accept
+      fields:
+        nas-5gs.mm.message_type: ["0x42"]
+        nas-5gs.tac: ["2"]
+    - step: registration/s5
+      frame: 1031
+      from: UE
+      to: AMF
+      message: Registration Complete
+      fields:
+        nas-5gs.mm.message_type: ["0x43"]
