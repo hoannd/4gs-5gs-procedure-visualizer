@@ -119,6 +119,18 @@
   legacy: false
   reserved_on: 2026-12-30
   issued_on: 2026-12-30
+- id: ADR-PSIM-049
+  type: ADR
+  project: PSIM
+  title: S3 chỉ đọc các frame SCTP
+  document_class: Design
+  id_state: Reserved
+  document_status: Draft
+  current_version: "0.1"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-049_Sctp_Frames_For_Decipher_v0_1.md
+  legacy: false
+  reserved_on: 2026-12-30
 - id: ADR-PSIM-039
   type: ADR
   project: PSIM
