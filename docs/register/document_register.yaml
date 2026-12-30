@@ -544,6 +544,18 @@
   legacy: false
   reserved_on: 2026-12-28
   issued_on: 2026-12-28
+- id: ADR-PSIM-046
+  type: ADR
+  project: PSIM
+  title: Chọn biến thể và chấm điểm tin cậy
+  document_class: Design
+  id_state: Reserved
+  document_status: Proposed
+  current_version: "0.1"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-046_Variant_Choice_And_Confidence_v0_1.md
+  legacy: false
+  reserved_on: 2026-12-30
 - id: ADR-PSIM-045
   type: ADR
   project: PSIM
