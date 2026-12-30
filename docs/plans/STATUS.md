@@ -135,7 +135,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-19e Tab Spec đầy đủ, thông tin frame, sao chép (`PSIM-158`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-20a Bản đồ của hai thế hệ (`PSIM-159`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-20b Hoạt cảnh của story, bảng case (`PSIM-160`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-21a Worker và API cho S3 đến S6 (`PSIM-161`) | Đang làm | `feat/PSIM-161-run-analysis-stages` | #244 | 2026-12-30 21:45 | — | 1 | 0 |
+| R1-21a Worker và API cho S3 đến S6 (`PSIM-161`) | Xong | `feat/PSIM-161-run-analysis-stages` | #244 | 2026-12-30 22:08 | — | 1 | 0 |
 | R1-21b Worker và API cho S7 đến S9 (`PSIM-162`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-21c Studio: tải trace, Probe, Topology Map (`PSIM-163`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-21d Studio: chọn instance, duyệt, xuất bản (`PSIM-164`) | Chưa bắt đầu | — | — | — | — | — | — |
