@@ -88,16 +88,21 @@ The command checks all files of the build first, and the viewers see the new con
 
 ## Published packs
 
-`psim publish` adds a pack, and a variant can have many. Table 4 shows the commands that change what the viewers see. Run each one with `sudo docker compose --env-file /srv/psim/psim.env exec worker` in front.
+A custodian sends the bindings of an instance to a reviewer. The approval makes a pack, and `psim publish` shows it to the viewers. A variant can have many packs. Table 4 shows the commands for this, in the order of the work. Run each one with `sudo docker compose --env-file /srv/psim/psim.env exec worker` in front.
 
 **Table 4 - Commands for the published packs**
 
 | Command | Result |
 |---|---|
+| `psim review submit <instance> --content-rev=<build> --by=<name>` | The bindings wait for a reviewer, and `psim bind` does not change them |
+| `psim review show <instance> --content-rev=<build>` | The eight questions, the facts for each one, and the steps to confirm |
+| `psim review return <instance> --content-rev=<build> --comment=<text> --by=<name>` | The bindings go back to the custodian |
+| `psim review approve <instance> --content-rev=<build> --check=<question> --confirm=<step> --by=<name>` | The pack is closed, and its ID is the output. Repeat `--check` for all eight questions |
+| `psim publish <pack> --by=<name>` | The viewers see the pack. Options: `--label` and `--make-default` |
 | `psim pack list` | One line for each pack: variant, pack, default, status, outcome, privacy profile, content, label |
 | `psim pack set-default <pack>` | The variant shows this pack first |
 | `psim pack withdraw <pack>` | The pack leaves the server. The Evidence Store keeps its copy, and an older pack that it had replaced comes back |
 
-After a withdrawal from Table 4, read the last line of the output: it names the pack that the variant shows now. The same bindings cannot be published again.
+After a withdrawal from Table 4, read the last line of the output: it names the pack that the variant shows now. The withdrawn pack cannot be published again. Its bindings can go to a new review, which makes a new pack.
 
 `make test-staging` does all of this page on a simulated server without Internet. `make test-staging BUNDLE=<directory>` takes a bundle that is there already.

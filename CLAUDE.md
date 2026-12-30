@@ -33,6 +33,7 @@ Tên và quy ước mã: docs/standards/, file NC-PSIM-001. Chỗ không theo qu
 - `make schemas` cũng sinh `apps/api/openapi.json`. Đổi endpoint thì chạy lại.
 - `uv run psim --help`: chín lệnh stage. `psim correlate <manifest_id> --nodes` liệt kê message không thuộc UE nào, theo node.
 - `uv run psim key add-tls <trace_id> <file> --key-id=<tên>`: nhập key log TLS của một trace lab, rồi thêm `--key=<tên>` cho `psim probe` và `psim decipher` (ADR-PSIM-035).
+- `uv run psim review submit|show|return|approve <instance_id> --content-rev=<build>`: quy trình duyệt; `approve` in mã pack, rồi `psim publish <pack_id>` xuất bản nó (ADR-PSIM-062).
 - `uv run psim pack list`: pack đã xuất bản, theo biến thể; `psim pack set-default` và `psim pack withdraw` đổi danh sách đó. `psim content activate <content_rev>` đổi nội dung mà người xem thấy; `psim publish` thì không (ADR-PSIM-059).
 - `uv run psim audit verify`: đi dọc chuỗi hash của audit log, báo dòng bị sửa. Use case hỏi quyền và ghi audit qua `AccessGuard` ở `psim_core/policy/` (ADR-PSIM-026).
 - `make lab-evidence APPROVED_BY=<tên>`: chạy chín stage trên hai trace lab, xuất bản pack vào `.data/lab/publish/`. Lần sau dùng `LAB_DATA_DIR=<thư mục mới>`. Xem: `make web-preview WEB_CONTENT=content WEB_DATA_DIR=.data/lab`.
