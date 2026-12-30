@@ -85,7 +85,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-10b Luật kết thúc và luật thay thế (`PSIM-112`) | Xong | `test/PSIM-112-update-golden-identity-lifetime` | #216 | 2026-12-30 09:07 | 2026-12-30 10:09 | 1 | 0 |
 | R1-10c Tương quan 5GS qua SBI và PFCP (`PSIM-113`) | Xong | `test/PSIM-113-update-golden-5gs-correlation` | #220 | 2026-12-30 11:29 | 2026-12-30 11:58 | 1 | 0 |
 | R1-10d Tương quan khi di động, và đo tương quan (`PSIM-114`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-11a Ngôn ngữ signature đầy đủ (`PSIM-115`) | Xong | `feat/PSIM-115-complete-signature-language` | #222 | 2026-12-30 12:14 | — | 1 | 0 |
+| R1-11a Ngôn ngữ signature đầy đủ (`PSIM-115`) | Xong | `feat/PSIM-115-complete-signature-language` | #222 | 2026-12-30 12:14 | 2026-12-30 12:50 | 1 | 0 |
 | R1-11b Discriminator và điểm tin cậy (`PSIM-116`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-11c Tự nhận kiểu đầu vào, xếp hạng instance (`PSIM-117`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-11d Đo Detect và chỉnh trọng số (`PSIM-118`) | Chưa bắt đầu | — | — | — | — | — | — |
