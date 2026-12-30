@@ -8,7 +8,10 @@ from psim_core.model.audit import AuditObject, Caller
 from psim_core.model.catalog import SavedTopology
 from psim_core.model.vocabulary import AuditObjectKind
 from psim_core.policy.access_guard import AccessGuard
-from psim_core.policy.trace_access import read_trace_access
+from psim_core.policy.trace_access import (
+    check_not_purged,
+    read_trace_access,
+)
 from psim_core.ports.for_reading_time import ForReadingTime
 from psim_core.ports.for_storing_catalog_entries import (
     ForStoringCatalogEntries,
@@ -40,6 +43,7 @@ class SaveTopologyUseCase:
                 know that it exists.
             AccessDeniedError: No role of the caller allows it.
             InputDataError: Two nodes have the same address.
+            ConflictError: Somebody deleted the trace.
         """
         trace_id = topology.trace
         target = AuditObject(kind=AuditObjectKind.TRACE, object_id=trace_id)
@@ -49,6 +53,7 @@ class SaveTopologyUseCase:
             target,
             read_trace_access(self._entries, trace_id),
         )
+        check_not_purged(self._entries.retrieve_trace(trace_id))
         topology.check_addresses()
         saved = SavedTopology(
             topology=topology,

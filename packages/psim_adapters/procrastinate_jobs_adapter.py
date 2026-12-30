@@ -1,6 +1,6 @@
 """Job queue in PostgreSQL with Procrastinate."""
 
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from typing import Final
 
@@ -8,7 +8,11 @@ import procrastinate
 from procrastinate import exceptions
 from procrastinate.jobs import Status
 
-from psim_core.model.errors import NotFoundError, TemporaryError
+from psim_core.model.errors import (
+    ConflictError,
+    NotFoundError,
+    TemporaryError,
+)
 from psim_core.model.jobs import Job, JobId, JobRequest
 from psim_core.model.vocabulary import JobState
 
@@ -20,6 +24,11 @@ WORKER_TIMEOUT_SECONDS: Final = 30
 _LIVE_WORKERS: Final = (
     "SELECT count(*) AS count FROM procrastinate_workers "
     "WHERE last_heartbeat > now() - make_interval(secs => %(seconds)s)"
+)
+# The program itself has no way to delete one job. Its events go with it.
+_REMOVE_JOB: Final = (
+    "DELETE FROM procrastinate_jobs "
+    "WHERE id = %(job_id)s AND status NOT IN ('todo', 'doing', 'aborting')"
 )
 
 _STATES: Final = {
@@ -62,12 +71,27 @@ class ProcrastinateJobsAdapter:
             )
         if not jobs:
             raise NotFoundError(f"the queue has no job {job_id}")
-        return Job(
-            job_id=job_id,
-            request=JobRequest.from_document(jobs[0].task_kwargs["request"]),
-            state=_STATES[Status(jobs[0].status)],
-            attempts=jobs[0].attempts,
-        )
+        return _convert_job(jobs[0])
+
+    def retrieve_trace_jobs(self, trace_id: str) -> Sequence[Job]:
+        """Return the jobs of S2 to S9 for a trace, the oldest one first."""
+        with _convert_errors():
+            jobs = self._app.job_manager.list_jobs(
+                lock=trace_id, task=RUN_STAGE_TASK
+            )
+        return sorted(map(_convert_job, jobs), key=lambda job: job.job_id)
+
+    def remove(self, job_id: JobId) -> None:
+        """Delete a job that ended. A missing job is not an error."""
+        with _convert_errors():
+            self._app.connector.get_sync_connector().execute_query(
+                _REMOVE_JOB, job_id=job_id
+            )
+        try:
+            self.retrieve(job_id)
+        except NotFoundError:
+            return
+        raise ConflictError(f"job {job_id} did not end")
 
     def cancel(self, job_id: JobId) -> bool:
         """Cancel a job that did not start. Return False when it started."""
@@ -93,6 +117,17 @@ def open_jobs_adapter(database_url: str) -> Iterator[ProcrastinateJobsAdapter]:
     connector = procrastinate.SyncPsycopgConnector(conninfo=database_url)
     with procrastinate.App(connector=connector).open() as app:
         yield ProcrastinateJobsAdapter(app)
+
+
+def _convert_job(job: procrastinate.jobs.Job) -> Job:
+    if job.id is None:
+        raise ValueError("a job of the queue has no number")
+    return Job(
+        job_id=JobId(job.id),
+        request=JobRequest.from_document(job.task_kwargs["request"]),
+        state=_STATES[Status(job.status)],
+        attempts=job.attempts,
+    )
 
 
 def _get_lock(request: JobRequest) -> str:

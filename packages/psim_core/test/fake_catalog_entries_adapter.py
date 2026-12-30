@@ -1,5 +1,6 @@
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from datetime import datetime
+from typing import Any
 
 from psim_core.model import (
     Binding,
@@ -62,6 +63,7 @@ class FakeCatalogEntriesAdapter:
         self._bindings: dict[tuple[str, str, str], Binding] = {}
         self._reviews: dict[tuple[str, str], BindingReview] = {}
         self._packs: dict[str, CatalogedPack] = {}
+        self._pack_traces: dict[str, str] = {}
         self._outcomes: dict[JobId, JobOutcome] = {}
 
     def store_trace(self, trace: Trace) -> None:
@@ -114,6 +116,13 @@ class FakeCatalogEntriesAdapter:
 
     def retrieve_key_reference(self, key_id: str) -> KeyReference:
         return _get(self._keys, key_id)
+
+    def retrieve_trace_keys(self, trace_id: str) -> Sequence[KeyReference]:
+        return [
+            key
+            for _, key in sorted(self._keys.items())
+            if key.scope.get("trace") == trace_id
+        ]
 
     def store_manifest(
         self, manifest: DecodeManifest, created_by: str, created_at: datetime
@@ -261,7 +270,7 @@ class FakeCatalogEntriesAdapter:
     def store_pack(self, pack: CatalogedPack) -> None:
         _get(self._instances, pack.instance_id)
         _get(self._contents, pack.content_rev)
-        _get(self._manifests, pack.manifest_id)
+        manifest = _get(self._manifests, pack.manifest_id)
         if pack.supersedes is not None:
             _get(self._packs, pack.supersedes)
         known = self._packs.get(pack.pack_id, pack)
@@ -270,6 +279,7 @@ class FakeCatalogEntriesAdapter:
             pack.pack_id,
             pack.model_copy(update={"status": known.status}),
         )
+        self._pack_traces[pack.pack_id] = manifest.inputs.trace_id
 
     def store_pack_status(self, pack_id: str, status: PackStatus) -> None:
         pack = _get(self._packs, pack_id)
@@ -282,9 +292,77 @@ class FakeCatalogEntriesAdapter:
         packs = (
             pack
             for pack in self._packs.values()
-            if self._manifests[pack.manifest_id].inputs.trace_id == trace_id
+            if self._pack_traces[pack.pack_id] == trace_id
         )
         return sorted(packs, key=lambda item: parse_run_counter(item.pack_id))
+
+    def purge_trace(
+        self, trace_id: str, kept_packs: Sequence[CatalogedPack]
+    ) -> None:
+        self.store_trace_status(trace_id, TraceStatus.PURGED)
+        for pack in self.retrieve_packs(trace_id):
+            del self._packs[pack.pack_id]
+        self._packs |= {pack.pack_id: pack for pack in kept_packs}
+        for key in self.retrieve_trace_keys(trace_id):
+            del self._keys[key.key_id]
+        manifests = {
+            key
+            for key, manifest in self._manifests.items()
+            if manifest.inputs.trace_id == trace_id
+        }
+        correlations = {
+            key
+            for key, run in self._correlations.items()
+            if run.inputs.manifest_id in manifests
+        }
+        detections = {
+            key
+            for key, run in self._detections.items()
+            if run.inputs.correlation_rev in correlations
+        }
+        instances = {
+            key
+            for key, instance in self._instances.items()
+            if instance.detection_rev in detections
+        }
+        contexts = {
+            key
+            for key, context in self._contexts.items()
+            if context.correlation_rev in correlations
+        }
+        jobs = {
+            key
+            for key, outcome in self._outcomes.items()
+            if outcome.result == trace_id
+        }
+        rows: list[tuple[dict[Any, Any], Collection[object]]] = [
+            (self._people, {trace_id}),
+            (self._probes, {trace_id}),
+            (self._topologies, {trace_id}),
+            (self._manifests, manifests),
+            (self._makers, manifests),
+            (self._correlations, correlations),
+            (self._current_correlations, manifests),
+            (self._contexts, contexts),
+            (self._detections, detections),
+            (self._current_detections, manifests),
+            (self._instances, instances),
+            (
+                self._bindings,
+                {key for key in self._bindings if key[0] in instances},
+            ),
+            (
+                self._reviews,
+                {key for key in self._reviews if key[0] in instances},
+            ),
+            (self._outcomes, jobs),
+        ]
+        for items, identifiers in rows:
+            for identifier in identifiers:
+                items.pop(identifier, None)
+
+    def remove_job_outcome(self, job_id: JobId) -> None:
+        self._outcomes.pop(job_id, None)
 
     def store_job_outcome(self, outcome: JobOutcome) -> None:
         self._outcomes[outcome.job_id] = outcome

@@ -8,6 +8,7 @@ from datetime import timedelta
 
 import pytest
 
+from psim_core.model import DecodeManifest, KeyReference
 from psim_core.model.access import TracePerson
 from psim_core.model.catalog import CatalogedManifest, SavedTopology
 from psim_core.model.errors import ConflictError, NotFoundError
@@ -17,6 +18,7 @@ from psim_core.model.topology_map import TopologyMap, TopologyNode
 from psim_core.model.trace_reports import ProbeReference
 from psim_core.model.vocabulary import (
     InstanceOrigin,
+    KeyKind,
     PackStatus,
     ReviewState,
     ReviewStatus,
@@ -502,5 +504,79 @@ class CatalogEntriesContract:
         entries.store_job_outcome(done)
 
         assert entries.retrieve_job_outcome(job_id) == done
+        with pytest.raises(NotFoundError):
+            entries.retrieve_job_outcome(JobId(9))
+
+    def test_given_two_traces_when_one_purged_then_the_other_stays(
+        self, entries: ForStoringCatalogEntries
+    ) -> None:
+        store_instance(entries)
+        entries.store_bindings([build_binding(INSTANCE)])
+        packs = [build_pack(INSTANCE, number) for number in (1, 2, 3)]
+        for pack, older in zip(packs, [None, *packs], strict=False):
+            entries.store_pack(
+                pack.model_copy(
+                    update={"supersedes": older.pack_id if older else None}
+                )
+            )
+        other_id = f"sha256:{'0' * 64}"
+        entries.store_trace(TRACE.model_copy(update={"trace_id": other_id}))
+        other = DecodeManifest.from_inputs(
+            MANIFEST.inputs.model_copy(
+                update={"trace_id": other_id, "keys": ()}
+            )
+        )
+        entries.store_manifest(other, "custodian01", CREATED_AT)
+        for number, trace_id in ((8, TRACE_ID), (9, other_id)):
+            entries.store_key_reference(
+                KeyReference(
+                    key_id=f"k-{number}",
+                    kind=KeyKind.TLS_KEYLOG,
+                    scope={"trace": trace_id},
+                )
+            )
+            entries.store_job_outcome(
+                JobOutcome(job_id=JobId(number), result=trace_id)
+            )
+        # The keys of the manifest belong to the trace too.
+        assert {
+            key.key_id for key in entries.retrieve_trace_keys(TRACE_ID)
+        } == {
+            "k-8",
+            *(
+                key.key_id
+                for key in MANIFEST.inputs.keys
+                if key.scope.get("trace") == TRACE_ID
+            ),
+        }
+        kept = entries.retrieve_pack(packs[2].pack_id).model_copy(
+            update={"supersedes": packs[0].pack_id}
+        )
+
+        entries.purge_trace(TRACE_ID, [packs[0], kept])
+
+        assert entries.retrieve_trace(TRACE_ID).status is TraceStatus.PURGED
+        assert list(entries.retrieve_packs(TRACE_ID)) == [packs[0], kept]
+        assert not entries.retrieve_trace_manifests(TRACE_ID)
+        assert not entries.retrieve_trace_keys(TRACE_ID)
+        for read in (
+            lambda: entries.retrieve_instance(INSTANCE_ID),
+            lambda: entries.retrieve_manifest(MANIFEST_ID),
+            lambda: entries.retrieve_correlation(CORRELATION.correlation_rev),
+            lambda: entries.retrieve_detection(DETECTION.detection_rev),
+            lambda: entries.retrieve_job_outcome(JobId(8)),
+        ):
+            with pytest.raises(NotFoundError):
+                read()
+        assert entries.retrieve_trace(other_id).status is TRACE.status
+        assert entries.retrieve_manifest(other.manifest_id) == other
+        assert entries.retrieve_job_outcome(JobId(9)).result == other_id
+        assert [
+            item.key_id for item in entries.retrieve_trace_keys(other_id)
+        ] == ["k-9"]
+        with pytest.raises(NotFoundError):
+            entries.purge_trace(f"sha256:{'1' * 64}", [])
+        entries.remove_job_outcome(JobId(9))
+        entries.remove_job_outcome(JobId(9))
         with pytest.raises(NotFoundError):
             entries.retrieve_job_outcome(JobId(9))

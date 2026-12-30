@@ -131,6 +131,21 @@ def test_given_proposal_of_raw_when_asked_then_only_custodian() -> None:
             authorize(_build_identity(role), action, OWN_TRACE)
 
 
+def test_given_purge_when_asked_then_listed_custodian_or_admin() -> None:
+    action = Action.PURGE_TRACE
+    custodian = _build_identity(Role.TRACE_CUSTODIAN)
+    admin = _build_identity(Role.ADMIN)
+    assert authorize(custodian, action, OWN_TRACE) is Role.TRACE_CUSTODIAN
+    for trace in (OWN_TRACE, _build_trace(), _build_trace(TraceClass.LAB)):
+        assert authorize(admin, action, trace) is Role.ADMIN
+    # Not even a lab trace of somebody else.
+    with pytest.raises(AccessDeniedError):
+        authorize(custodian, action, _build_trace(TraceClass.LAB))
+    for role in set(Role) - {Role.TRACE_CUSTODIAN, Role.ADMIN}:
+        with pytest.raises(AccessDeniedError):
+            authorize(_build_identity(role), action, OWN_TRACE)
+
+
 @pytest.mark.parametrize("role", [Role.TRACE_CUSTODIAN, Role.REVIEWER])
 def test_given_trace_when_viewed_then_real_one_needs_the_list(
     role: Role,

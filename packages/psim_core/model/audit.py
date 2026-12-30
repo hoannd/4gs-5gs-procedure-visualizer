@@ -14,10 +14,12 @@ from pydantic import (
     StrictBool,
     StrictInt,
     StrictStr,
+    TypeAdapter,
 )
-from pydantic_core import PydanticCustomError
+from pydantic_core import PydanticCustomError, ValidationError
 
 from psim_core.model.contract import Contract
+from psim_core.model.errors import InputDataError
 from psim_core.model.identifiers import SHA256Hex, encode_canonical_json
 from psim_core.model.jobs import Identity
 from psim_core.model.vocabulary import (
@@ -49,6 +51,27 @@ Reason = Annotated[
     Field(min_length=1, max_length=500),
     AfterValidator(_refuse_long_number),
 ]
+
+
+def check_reason(text: str, name: str = "reason") -> str:
+    """Return a reason without the space around it.
+
+    Args:
+        text: What the person wrote.
+        name: What the person knows it as.
+
+    Raises:
+        InputDataError: The text is empty or too long, or it can have the
+            number of a subscriber. The error does not repeat the text.
+    """
+    reason = text.strip()
+    try:
+        TypeAdapter(Reason).validate_python(reason)
+    except ValidationError:
+        raise InputDataError(
+            f"write a {name} of 1 to 500 characters without 10 digits in a row"
+        ) from None
+    return reason
 
 
 class Caller(Contract):

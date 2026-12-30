@@ -112,6 +112,23 @@ def test_given_result_when_removed_then_not_found(
         artifacts.retrieve_directory(FILE.parent)
 
 
+def test_given_killed_program_when_anything_removed_then_its_rest_goes(
+    artifacts: FilesystemArtifactsAdapter, tmp_path: Path
+) -> None:
+    # It moved a trace away, and did not come to the deletion.
+    rest = tmp_path / "data" / ".staging" / "killed" / "removed"
+    rest.mkdir(parents=True)
+    (rest / "merged.pcapng").write_bytes(b"packets")
+
+    with artifacts.store_directory(RUN) as directory:
+        (directory / "part").write_bytes(b"1")
+        artifacts.remove(FILE)
+
+    assert not rest.parent.exists()
+    # A program that still works keeps its files.
+    assert artifacts.exists(RUN / "part")
+
+
 @pytest.mark.parametrize(
     "path", ["", "/etc/passwd", "../x", "evidence/../../x", ".staging/x"]
 )

@@ -44,6 +44,7 @@ from psim_adapters.postgres.postgres_audit_events_adapter import (
 from psim_adapters.postgres.postgres_catalog_entries_adapter import (
     PostgresCatalogEntriesAdapter,
 )
+from psim_adapters.procrastinate_jobs_adapter import open_jobs_adapter
 from psim_adapters.system_time_adapter import SystemTimeAdapter
 from psim_adapters.wireshark.decoding_setup import DecodingSetup
 from psim_adapters.wireshark.part_decoding import DecodingProcesses
@@ -118,6 +119,10 @@ from psim_core.publication.usecases.approve_pack_use_case import (
 )
 from psim_core.publication.usecases.publish_pack_use_case import (
     PublishPackUseCase,
+)
+from psim_core.publication.usecases.purge_trace_use_case import (
+    PurgePorts,
+    PurgeTraceUseCase,
 )
 from psim_core.publication.usecases.read_review_use_case import (
     ReadReviewUseCase,
@@ -712,6 +717,36 @@ def open_withdraw_use_case(data_dir: Path) -> Iterator[WithdrawPackUseCase]:
             entries=PostgresCatalogEntriesAdapter(engine),
             artifacts=FilesystemArtifactsAdapter(data_dir),
         )
+    finally:
+        engine.dispose()
+
+
+@contextmanager
+def open_purge_use_case(data_dir: Path) -> Iterator[PurgeTraceUseCase]:
+    """Give the use case that deletes a trace, and close the database.
+
+    Raises:
+        InputDataError: A setting is missing.
+    """
+    url = read_database_url()
+    engine = build_engine(url)
+    try:
+        with open_jobs_adapter(url) as jobs:
+            yield PurgeTraceUseCase(
+                PurgePorts(
+                    traces=FilesystemTracesAdapter(data_dir / "vault"),
+                    keys=FilesystemKeysAdapter(data_dir / KEYS_DIRECTORY),
+                    secrets=FilesystemPseudonymSecretsAdapter(
+                        data_dir / PSEUDONYMS_DIRECTORY
+                    ),
+                    artifacts=FilesystemArtifactsAdapter(data_dir),
+                    entries=PostgresCatalogEntriesAdapter(engine),
+                    jobs=jobs,
+                ),
+                AccessGuard(
+                    PostgresAuditEventsAdapter(engine), SystemTimeAdapter()
+                ),
+            )
     finally:
         engine.dispose()
 

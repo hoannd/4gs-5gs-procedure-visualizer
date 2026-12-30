@@ -2,12 +2,11 @@
 
 from typing import Self
 
-from pydantic import AwareDatetime, Field, TypeAdapter, model_validator
-from pydantic_core import PydanticCustomError, ValidationError
+from pydantic import AwareDatetime, Field, model_validator
+from pydantic_core import PydanticCustomError
 
-from psim_core.model.audit import AuditObject, Reason
+from psim_core.model.audit import AuditObject, Reason, check_reason
 from psim_core.model.contract import Contract, UniqueTuple
-from psim_core.model.errors import InputDataError
 from psim_core.model.identifiers import InstanceId, StepId
 from psim_core.model.jobs import Requester
 from psim_core.model.vocabulary import AuditObjectKind, ReviewState
@@ -87,14 +86,7 @@ def check_comment(text: str) -> str:
         InputDataError: The comment is empty or too long, or it can have the
             number of a subscriber.
     """
-    comment = text.strip()
-    try:
-        TypeAdapter(Reason).validate_python(comment)
-    except ValidationError:
-        raise InputDataError(
-            "write a comment of 1 to 500 characters without 10 digits in a row"
-        ) from None
-    return comment
+    return check_reason(text, "comment")
 
 
 def get_binding_set_object(instance_id: str, content_rev: str) -> AuditObject:

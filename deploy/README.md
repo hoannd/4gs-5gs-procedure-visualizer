@@ -113,4 +113,11 @@ After a withdrawal from Table 4, read the last line of the output: it names the 
 
 The false values of a trace come from its secret in `data/keys/pseudonyms/`. When that file is lost and the trace has packs, `psim review approve` stops, and so does `psim publish` with a label. Then run `psim key renew-pseudonyms <trace> --reason=<text>`: the next packs of the trace get other false values than its older ones. A trace that still has its secret keeps it.
 
+To delete a trace for ever, run `psim trace purge <trace> --reason=<text> --by=<name>`. The command first shows the keys and the packs that go, and asks before it deletes anything. Only three things stay: the published packs with false values, the audit log, and one line in the catalog that says `purged`. Four things to know before you answer yes:
+
+- Nobody can undo this, and PSIM does not take the same packets again.
+- The command stops when a job of the trace runs. Wait for its end, and run the command again.
+- When the command stops in the middle, run the same command again. It continues.
+- The backups keep the trace until they are too old. After you restore an old backup, delete the trace again.
+
 `make test-staging` does all of this page on a simulated server without Internet. `make test-staging BUNDLE=<directory>` takes a bundle that is there already.

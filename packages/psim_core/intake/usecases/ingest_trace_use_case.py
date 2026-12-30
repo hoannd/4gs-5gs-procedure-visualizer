@@ -24,6 +24,7 @@ from psim_core.model.stage_inputs import CapturedFile, IngestInputs
 from psim_core.model.trace_reports import IngestedFile, IngestReport
 from psim_core.model.vocabulary import TraceClass, TraceStatus
 from psim_core.pipeline.stage_result import StageResult
+from psim_core.policy.trace_access import check_not_purged
 from psim_core.ports.for_storing_artifacts import ForStoringArtifacts
 from psim_core.ports.for_storing_catalog_entries import (
     ForStoringCatalogEntries,
@@ -104,7 +105,8 @@ class IngestTraceUseCase:
                 occurs twice, or the files have no packet to keep. Or a
                 clock offset has no file or is too large.
             ConflictError: The catalog has the same packets with another
-                class or with other capture points.
+                class or with other capture points, or somebody deleted the
+                trace.
             ToolError: A program failed.
         """
         files = _order_files(uploads)
@@ -212,6 +214,7 @@ class IngestTraceUseCase:
             known = self._entries.retrieve_trace(trace_id)
         except NotFoundError:
             return False
+        check_not_purged(known)
         if known.trace_class is not trace_class:
             raise ConflictError(
                 f"the catalog has these packets as a {known.trace_class} trace"

@@ -1,4 +1,6 @@
-from psim_core.model.errors import NotFoundError
+from collections.abc import Sequence
+
+from psim_core.model.errors import ConflictError, NotFoundError
 from psim_core.model.jobs import Job, JobId, JobRequest
 from psim_core.model.vocabulary import JobState
 
@@ -9,9 +11,11 @@ class FakeJobsAdapter:
     def __init__(self) -> None:
         self.jobs: dict[JobId, Job] = {}
         self.worker_is_alive = True
+        self._last_id = 0
 
     def enqueue(self, request: JobRequest) -> JobId:
-        job_id = JobId(len(self.jobs) + 1)
+        self._last_id += 1
+        job_id = JobId(self._last_id)
         self.jobs[job_id] = Job(
             job_id=job_id, request=request, state=JobState.QUEUED, attempts=0
         )
@@ -22,6 +26,19 @@ class FakeJobsAdapter:
             return self.jobs[job_id]
         except KeyError:
             raise NotFoundError(f"no job {job_id}") from None
+
+    def retrieve_trace_jobs(self, trace_id: str) -> Sequence[Job]:
+        return [
+            job
+            for job in self.jobs.values()
+            if job.request.trace_id == trace_id
+        ]
+
+    def remove(self, job_id: JobId) -> None:
+        job = self.jobs.get(job_id)
+        if job and job.state in {JobState.QUEUED, JobState.RUNNING}:
+            raise ConflictError(f"job {job_id} did not end")
+        self.jobs.pop(job_id, None)
 
     def cancel(self, job_id: JobId) -> bool:
         job = self.jobs.get(job_id)
