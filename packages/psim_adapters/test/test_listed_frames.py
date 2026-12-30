@@ -53,6 +53,7 @@ LISTS = FrameLists.from_document(
                     },
                 ],
                 "names": {
+                    "kinds": ["1", "9"],
                     "name_field": "batch.name",
                     "count_field": "batch.count",
                 },
@@ -76,6 +77,7 @@ REQUEST = FieldRequest(
             "batch.end",
             "batch.path",
             "batch.place",
+            "batch.name",
             "batch.other",
             "text.line",
         ),
@@ -214,6 +216,17 @@ def test_given_optional_field_when_read_then_names_show_its_pdu() -> None:
         None,
         None,
         ("/new",),
+        None,
+    ]
+
+
+def test_given_names_wanted_when_read_then_each_pdu_has_its_own() -> None:
+    pdus = _read(TWO_MESSAGES)
+
+    assert [p.fields.get("batch.name") for p in pdus] == [
+        ("path",),
+        None,
+        ("path", "place"),
         None,
     ]
 

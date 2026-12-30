@@ -18,7 +18,11 @@ message:
     start: ["1"]
     body: ["0"]
     last: http2.flags.end_stream
-  # The start of the connection is not in the trace, so HPACK cannot be read.
+  # The trace has no start of the connection, so HPACK cannot give each header.
+  # Wireshark puts `value` in the place of the name of a lost header. The
+  # decoder read a body when the body has `body_field`.
+  lost: {field: http2.header.name, value: <unknown>, body_field: json.path_with_value}
+  # The method or the path of a request is lost.
   keyless: {type: http2.request.unknown, kind: request, name: Unknown request}
   # The name of a parameter in a path is the kind of the identifier. `ids`
   # lists those that go into the record.

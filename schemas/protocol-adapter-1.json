@@ -132,6 +132,31 @@
       "title": "IdentifierSource",
       "type": "object"
     },
+    "LostHeader": {
+      "additionalProperties": false,
+      "description": "How the decoder shows a header that it cannot read.",
+      "properties": {
+        "field": {
+          "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+          "type": "string"
+        },
+        "value": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "body_field": {
+          "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "value",
+        "body_field"
+      ],
+      "title": "LostHeader",
+      "type": "object"
+    },
     "MappedAttribute": {
       "additionalProperties": false,
       "description": "Attribute whose number gets a name, or that is a part of a value.",
@@ -244,6 +269,9 @@
         },
         "parts": {
           "$ref": "#/$defs/MessageParts"
+        },
+        "lost": {
+          "$ref": "#/$defs/LostHeader"
         }
       },
       "required": [

@@ -105,6 +105,15 @@ class MessageParts(Contract):
     last: FieldName
 
 
+class LostHeader(Contract):
+    """How the decoder shows a header that it cannot read."""
+
+    field: FieldName
+    value: Annotated[str, Field(min_length=1)]
+    # A body that the decoder read has this field.
+    body_field: FieldName
+
+
 _OPERATION_KEY_LENGTH: Final = 3
 _MESSAGE_RULES: Final[dict[str, Any]] = {
     "anyOf": [{"required": ["types"]}, {"required": ["operations"]}]
@@ -131,6 +140,7 @@ class MessageMapping(Contract):
     ciphered: Omittable[TypedMessage] = None
     keyless: Omittable[TypedMessage] = None
     parts: Omittable[MessageParts] = None
+    lost: Omittable[LostHeader] = None
 
     @model_validator(mode="after")
     def _check_names(self) -> Self:
@@ -242,6 +252,9 @@ class ProtocolAdapter(Contract):
         if self.message.parts is not None:
             yield self.message.parts.field
             yield self.message.parts.last
+        if self.message.lost is not None:
+            yield self.message.lost.field
+            yield self.message.lost.body_field
         for source in self.ids.values():
             if isinstance(source, str):
                 yield source

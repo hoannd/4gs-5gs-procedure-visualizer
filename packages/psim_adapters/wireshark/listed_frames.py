@@ -143,11 +143,7 @@ def _divide_fields(
         values = row.get(field.name, ())
         if not values:
             continue
-        owners = [
-            pdu
-            for pdu, kind in zip(pdus, kinds, strict=True)
-            if not field.kinds or kind in field.kinds
-        ]
+        owners = _find_owners(pdus, kinds, field.kinds)
         if len(owners) == 1:
             owners[0][field.name] = values
             continue
@@ -162,11 +158,46 @@ def _divide_fields(
             return None
         for pdu, value in zip(owners, values, strict=True):
             pdu[field.name] = (*pdu.get(field.name, ()), value)
-    known = {kind_field, lists.body.field, *(f.name for f in lists.fields)}
-    names = request.by_protocol.get(protocol.name, ())
-    if any(name in row and name not in known for name in names):
+    wanted = request.by_protocol.get(protocol.name, ())
+    name_field = lists.names.name_field
+    if (
+        name_field in wanted
+        and name_field in row
+        and not _add_names(
+            row, lists.names, _find_owners(pdus, kinds, lists.names.kinds)
+        )
+    ):
+        return None
+    known = {
+        kind_field,
+        name_field,
+        lists.body.field,
+        *(f.name for f in lists.fields),
+    }
+    if any(name in row and name not in known for name in wanted):
         return None
     return pdus
+
+
+def _find_owners(
+    pdus: Sequence[_Values], kinds: Sequence[str], wanted: Sequence[str]
+) -> list[_Values]:
+    """Return the PDUs of the wanted kinds. Without any, return all."""
+    return [
+        pdu
+        for pdu, kind in zip(pdus, kinds, strict=True)
+        if not wanted or kind in wanted
+    ]
+
+
+def _add_names(
+    row: FieldValues, names: ListedNames, owners: Sequence[_Values]
+) -> bool:
+    """Give each PDU its names, or return False when they do not fit."""
+    labels = _divide_names(row, names, len(owners))
+    for pdu, found in zip(owners, labels, strict=True):
+        pdu[names.name_field] = found
+    return any(labels)
 
 
 def _divide_names(

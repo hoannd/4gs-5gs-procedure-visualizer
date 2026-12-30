@@ -36,6 +36,8 @@ class ListedField(Contract):
 class ListedNames(Contract):
     """The names of all optional fields, as the dissector lists them."""
 
+    # Values of the message field. Only a PDU of these kinds has names.
+    kinds: NonEmptyTuple[str]
     name_field: FieldName
     # Its value is the number of names in a PDU.
     count_field: FieldName

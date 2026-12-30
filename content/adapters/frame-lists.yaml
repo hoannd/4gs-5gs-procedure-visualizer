@@ -11,7 +11,7 @@ schema_version: 1
 #           the field once. A field with a `label` can be absent: its label is
 #           then not in the list of `names`. A field that an adapter reads and
 #           that is not here needs the tree.
-# names     The list of names, and the number of names in each PDU.
+# names     The list of names, and the number of names in each PDU of `kinds`.
 # body      What another dissector reads. Only a PDU whose `end_field` is
 #           `end_value` has a body.
 protocols:
@@ -27,6 +27,7 @@ protocols:
       - {name: http2.headers.status, kinds: ["1", "5", "9"]}
       - {name: http2.headers.location, kinds: ["1", "5", "9"], label: location}
     names:
+      kinds: ["1", "5", "9"]
       name_field: http2.header.name
       count_field: http2.header.count
     # Wireshark reads a body in the frame that ends the stream. That can be
