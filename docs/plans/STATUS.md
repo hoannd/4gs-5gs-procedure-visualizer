@@ -83,7 +83,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-09d Sửa M-4: file tạm và giới hạn bộ nhớ (`PSIM-109`) | Xong | `perf/PSIM-109-limit-temporary-files-and-memory` | #218 | 2026-12-30 10:08 | 2026-12-30 11:33 | 1 | 0 |
 | R1-09e Đo QR-02 trên file 1 GB (`PSIM-110`) | Xong | `test/PSIM-110-measure-qr-02` | #224 | 2026-12-30 13:04 | 2026-12-30 13:33 | 1 | 0 |
 | R1-09f S3 chỉ đọc frame SCTP (`PSIM-227`) | Xong | `perf/PSIM-227-decipher-sctp-frames-only` | #232 | 2026-12-30 15:51 | 2026-12-30 16:40 | 1 | 0 |
-| R1-09g S2 đọc trace theo nhiều phần (`PSIM-228`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-09g S2 đọc trace theo nhiều phần (`PSIM-228`) | Xong | `perf/PSIM-228-probe-in-parts` | #236 | 2026-12-30 17:20 | — | 1 | 0 |
 | R1-10a Identity graph (`PSIM-111`) | Xong | `test/PSIM-111-update-golden-identity-graph` | #212 | 2026-12-30 02:09 | 2026-12-30 08:50 | 1 | 0 |
 | R1-10b Luật kết thúc và luật thay thế (`PSIM-112`) | Xong | `test/PSIM-112-update-golden-identity-lifetime` | #216 | 2026-12-30 09:07 | 2026-12-30 10:09 | 1 | 0 |
 | R1-10c Tương quan 5GS qua SBI và PFCP (`PSIM-113`) | Xong | `test/PSIM-113-update-golden-5gs-correlation` | #220 | 2026-12-30 11:29 | 2026-12-30 11:58 | 1 | 0 |
