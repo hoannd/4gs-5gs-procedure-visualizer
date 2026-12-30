@@ -18,6 +18,7 @@ from psim_core.model.catalog import CatalogedPack
 from psim_core.model.errors import ConflictError, NotFoundError
 from psim_core.model.identifiers import parse_message_key, parse_run_counter
 from psim_core.model.jobs import JobId, JobOutcome
+from psim_core.model.trace_reports import ProbeReference
 from psim_core.model.vocabulary import PackStatus, ReviewStatus, TraceStatus
 
 _CLOSED = {ReviewStatus.PUBLISHED, ReviewStatus.SUPERSEDED}
@@ -41,9 +42,11 @@ class FakeCatalogEntriesAdapter:
     def __init__(self) -> None:
         self._traces: dict[str, Trace] = {}
         self._people: dict[str, dict[tuple[str, str], TracePerson]] = {}
+        self._probes: dict[str, ProbeReference] = {}
         self._keys: dict[str, KeyReference] = {}
         self._manifests: dict[str, DecodeManifest] = {}
         self._correlations: dict[str, CorrelationRun] = {}
+        self._current_correlations: dict[str, CorrelationRun] = {}
         self._contexts: dict[str, UEContext] = {}
         self._detections: dict[str, DetectionRun] = {}
         self._current_detections: dict[str, DetectionRun] = {}
@@ -79,6 +82,15 @@ class FakeCatalogEntriesAdapter:
             people, key=lambda item: (item.since, item.subject, item.role)
         )
 
+    def store_probe_reference(
+        self, trace_id: str, reference: ProbeReference
+    ) -> None:
+        self.retrieve_trace(trace_id)
+        self._probes[trace_id] = reference
+
+    def retrieve_probe_reference(self, trace_id: str) -> ProbeReference:
+        return _get(self._probes, trace_id)
+
     def store_key_reference(self, key: KeyReference) -> None:
         _add(self._keys, key.key_id, key)
 
@@ -113,9 +125,13 @@ class FakeCatalogEntriesAdapter:
         _add(self._correlations, run.correlation_rev, run)
         for context in contexts:
             _add(self._contexts, context.ue_id, context)
+        self._current_correlations[run.inputs.manifest_id] = run
 
     def retrieve_correlation(self, correlation_rev: str) -> CorrelationRun:
         return _get(self._correlations, correlation_rev)
+
+    def retrieve_current_correlation(self, manifest_id: str) -> CorrelationRun:
+        return _get(self._current_correlations, manifest_id)
 
     def store_detection(
         self, run: DetectionRun, instances: Sequence[ProcedureInstance]

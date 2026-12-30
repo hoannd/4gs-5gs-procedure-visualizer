@@ -11,6 +11,14 @@ from typing import Final
 
 import uvicorn
 
+from psim_adapters.duckdb_messages_adapter import DuckDBMessagesAdapter
+from psim_adapters.duckdb_timelines_adapter import DuckDBTimelinesAdapter
+from psim_adapters.filesystem.filesystem_artifacts_adapter import (
+    FilesystemArtifactsAdapter,
+)
+from psim_adapters.filesystem.filesystem_content_adapter import (
+    FilesystemContentAdapter,
+)
 from psim_adapters.filesystem.filesystem_uploads_adapter import (
     FilesystemUploadsAdapter,
 )
@@ -59,6 +67,7 @@ def open_services() -> Iterator[Services]:
     engine = build_engine(url)
     try:
         events = PostgresAuditEventsAdapter(engine)
+        artifacts = FilesystemArtifactsAdapter(data_dir)
         with open_jobs_adapter(url) as jobs:
             yield Services(
                 uploads=FilesystemUploadsAdapter(data_dir / UPLOADS_DIRECTORY),
@@ -67,6 +76,10 @@ def open_services() -> Iterator[Services]:
                 identities=identities,
                 events=events,
                 guard=AccessGuard(events, SystemTimeAdapter()),
+                artifacts=artifacts,
+                index=DuckDBMessagesAdapter(artifacts),
+                timelines=DuckDBTimelinesAdapter(artifacts),
+                content=FilesystemContentAdapter(data_dir),
                 upload_limit=limit,
             )
     finally:

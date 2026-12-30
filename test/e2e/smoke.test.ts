@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { basename } from "node:path";
@@ -27,6 +28,60 @@ const TOKENS = "/auth/realms/psim/protocol/openid-connect/token";
 const CUSTODIAN = "test-trace_custodian";
 // PSIM accepts a token some seconds longer, because no two clocks are equal.
 const LEEWAY_SECONDS = 10;
+
+// The Topology Map of the 4G lab, as in its file `topology.yaml`.
+const NODES = [
+  { name: "eNB", type: "enb", addresses: ["10.40.0.20"] },
+  { name: "MME", type: "mme", addresses: ["10.40.0.12"] },
+  { name: "HSS", type: "hss", addresses: ["10.40.0.8"] },
+  { name: "SGW-C", type: "sgw", group: "S-GW", addresses: ["10.40.0.3"] },
+  { name: "SGW-U", type: "sgw", group: "S-GW", addresses: ["10.40.0.6"] },
+  { name: "PGW-C", type: "pgw", group: "P-GW", addresses: ["10.40.0.4"] },
+  { name: "PGW-U", type: "pgw", group: "P-GW", addresses: ["10.40.0.7"] },
+  { name: "PCRF", type: "pcrf", addresses: ["10.40.0.9"] },
+];
+// How to run a command in the container of the worker. The paths in it start
+// at the root of the repository.
+const WORKER = process.env.PSIM_E2E_WORKER?.split(" ") ?? [];
+const ROOT = new URL("../../", import.meta.url);
+// Run S1 to S6 with `psim` in an empty directory, so nothing comes from the
+// jobs of the API. The directory is in the memory of the container.
+const RUN_STAGES = `
+set -e
+dir="$(mktemp -d)"
+export PSIM_DATA_DIR="$dir/data"
+cd "$PSIM_CONTENT_DIR/.."
+head -c "$1" > "$dir/lab.pcapng"
+trace="$(psim ingest --trace-class lab mme="$dir/lab.pcapng" 2> /dev/null)"
+printf '{"schema_version": 1, "trace": "%s", "nodes": %s}' "$trace" "$2" \\
+  > "$dir/topology.yaml"
+psim probe "$trace" > /dev/null 2>&1
+manifest="$(psim decipher --topology "$dir/topology.yaml" --created-by e2e \\
+  2> /dev/null)"
+psim index "$manifest" > /dev/null 2>&1
+correlation="$(psim correlate "$manifest" 2> /dev/null)"
+echo "$trace"
+echo "$manifest"
+echo "$correlation"
+psim detect "$correlation" 2>&1
+`;
+
+interface Instance {
+  instance: {
+    instance_id: string;
+    variant_key: string;
+    outcome: string;
+    confidence: { score: number };
+    message_keys: unknown[];
+  };
+  rank: number;
+}
+
+interface InstancePage {
+  detection: { detection_rev: string };
+  proposed: string | null;
+  items: Instance[];
+}
 
 interface Job {
   job_id: number;
@@ -276,6 +331,111 @@ test.describe("with a login", () => {
         },
       ],
     });
+  });
+
+  test("given a lab trace when a manifest is made then its instances are those of psim", async ({
+    request,
+  }) => {
+    const headers = await logIn(request, CUSTODIAN);
+    const get = async <T>(path: string): Promise<T> => {
+      const response = await request.get(`${API}/${path}`, { headers });
+      expect(response.status(), await response.text()).toBe(200);
+      return (await response.json()) as T;
+    };
+    const file = new URL("4g/3a/lab-4g-3a.pcapng", LAB);
+    const upload_id = await uploadFile(request, headers, file);
+    const sent = await request.post(`${API}/traces`, {
+      headers,
+      data: {
+        trace_class: "lab",
+        files: [{ upload_id, capture_point: "mme" }],
+      },
+    });
+    const { job_id } = (await sent.json()) as Job;
+    const ingest = await waitForJob(request, headers, job_id);
+    await waitForJob(request, headers, ingest.next_job_id ?? 0);
+    const trace = ingest.result ?? "";
+
+    // What a person sees before the choice of the nodes.
+    const probe = await get<{
+      topology_draft: { nodes: { address: string }[] };
+    }>(`traces/${trace}/probe`);
+    const found = probe.topology_draft.nodes.map(({ address }) => address);
+    expect(found).toContain("10.40.0.12");
+    const created = await request.post(`${API}/traces/${trace}/manifests`, {
+      headers,
+      data: { nodes: NODES },
+    });
+
+    expect(created.status(), await created.text()).toBe(202);
+    const results: Record<string, string | null> = {};
+    let next: number | null = ((await created.json()) as Job).job_id;
+    while (next !== null) {
+      const job: Job = await waitForJob(request, headers, next);
+      results[job.stage] = job.result;
+      next = job.next_job_id;
+    }
+    expect(Object.keys(results)).toEqual([
+      "probe",
+      "decipher",
+      "index",
+      "correlate",
+      "detect",
+    ]);
+    const manifest = `manifests/${results.decipher ?? ""}`;
+    const page = await get<InstancePage>(`${manifest}/instances`);
+    expect(page.detection.detection_rev).toBe(results.detect);
+    expect(page.items.map(({ instance }) => instance.variant_key)).toContain(
+      "4g/3a",
+    );
+    expect(await get(`traces/${trace}`)).toMatchObject({ status: "decoded" });
+    expect(await get(`${manifest}/report`)).toMatchObject({
+      manifest_id: results.decipher,
+    });
+    interface ContextPage {
+      items: { ue_id: string; identifiers: { value: string }[] }[];
+    }
+    const { items } = await get<ContextPage>(`${manifest}/ues`);
+    const [ue] = items;
+    const value = encodeURIComponent(ue?.identifiers[0]?.value ?? "");
+    const same = await get<ContextPage>(`${manifest}/ues?identifier=${value}`);
+    expect(same.items).toContainEqual(ue);
+    const timeline = await get<{ items: unknown[] }>(
+      `ues/${ue?.ue_id ?? ""}/timeline`,
+    );
+    expect(timeline.items.length).toBeGreaterThan(0);
+
+    const [program, ...args] = WORKER;
+    test.skip(!program, "PSIM_E2E_WORKER names no container");
+    const data = await readFile(file);
+    const script = ["sh", "-c", RUN_STAGES, "sh", String(data.length)];
+    const output = execFileSync(
+      program ?? "",
+      [...args, ...script, JSON.stringify(NODES)],
+      { cwd: ROOT, input: data, encoding: "utf8" },
+    ).split("\n");
+    expect(output.slice(0, 3)).toEqual([
+      trace,
+      results.decipher,
+      results.correlate,
+    ]);
+    expect(output).toContain(results.detect);
+    const listed = output
+      .filter((line) => line.startsWith("pi-"))
+      // Python writes 1.0 for the number 1.
+      .map((line) => line.replace(/(confidence \d+)\.0,/, "$1,"));
+    expect(listed).toEqual(
+      page.items.map(({ instance: item, rank }) =>
+        [
+          `${item.instance_id}: ${item.variant_key} number ${String(rank)}`,
+          item.outcome,
+          `confidence ${String(item.confidence.score)}`,
+          `${String(item.message_keys.length)} messages`,
+        ].join(", "),
+      ),
+    );
+    const proposed = output.find((line) => line.startsWith("proposed: "));
+    expect(proposed?.split(/[ ,]+/)[1] ?? null).toBe(page.proposed);
   });
 
   test("given a real trace when it is sent then the API refuses it", async ({

@@ -19,6 +19,7 @@ from psim_core.model import (
 from psim_core.model.access import TracePerson
 from psim_core.model.catalog import CatalogedPack
 from psim_core.model.jobs import JobId, JobOutcome
+from psim_core.model.trace_reports import ProbeReference
 from psim_core.model.vocabulary import PackStatus, TraceStatus
 
 
@@ -57,6 +58,16 @@ class ForStoringCatalogEntries(Protocol):
         """
         ...
 
+    def store_probe_reference(
+        self, trace_id: str, reference: ProbeReference
+    ) -> None:
+        """Keep which files S2 wrote. It replaces an older reference."""
+        ...
+
+    def retrieve_probe_reference(self, trace_id: str) -> ProbeReference:
+        """Return which files S2 wrote last for a trace."""
+        ...
+
     def store_key_reference(self, key: KeyReference) -> None:
         """Add the kind and the scope of a key, never its value."""
         ...
@@ -87,6 +98,10 @@ class ForStoringCatalogEntries(Protocol):
 
     def retrieve_correlation(self, correlation_rev: str) -> CorrelationRun:
         """Return one correlation."""
+        ...
+
+    def retrieve_current_correlation(self, manifest_id: str) -> CorrelationRun:
+        """Return the correlation whose UEs the Studio lists."""
         ...
 
     def store_detection(

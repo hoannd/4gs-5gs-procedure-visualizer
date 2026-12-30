@@ -66,6 +66,8 @@ def test_given_correlation_when_stored_then_timeline_in_order_of_the_trace(
     adapter.store(MANIFEST, CORRELATION, [CONTEXT], TIMELINE[::-1])
 
     assert list(adapter.retrieve(MANIFEST, REVISION)) == TIMELINE
+    of_ue = adapter.retrieve(MANIFEST, REVISION, CONTEXT.ue_id)
+    assert list(of_ue) == TIMELINE[:1]
     directory = tmp_path / CORRELATION_DIRECTORY
     run = CorrelationRun.from_json(
         (directory / "correlation.json").read_bytes()

@@ -1,13 +1,24 @@
 """Test the job handler with the real use cases of S1 and S2."""
 
 import hashlib
-from contextlib import nullcontext
+from collections.abc import Sequence
+from contextlib import AbstractContextManager, nullcontext
 from pathlib import Path
 
 import pytest
 
 from psim_adapters.filesystem.filesystem_uploads_adapter import (
     FilesystemUploadsAdapter,
+)
+from psim_core.correlation.usecases.correlate_messages_use_case import (
+    CorrelateMessagesUseCase,
+)
+from psim_core.decoding.usecases.build_decode_inputs_use_case import (
+    BuildDecodeInputsUseCase,
+    ManifestSetup,
+)
+from psim_core.decoding.usecases.decipher_trace_use_case import (
+    DecipherTraceUseCase,
 )
 from psim_core.decoding.usecases.probe_trace_use_case import ProbeTraceUseCase
 from psim_core.decoding.usecases.run_detail_pass_use_case import (
@@ -16,12 +27,14 @@ from psim_core.decoding.usecases.run_detail_pass_use_case import (
 from psim_core.decoding.usecases.run_index_pass_use_case import (
     RunIndexPassUseCase,
 )
+from psim_core.detection.usecases.detect_procedures_use_case import (
+    DetectProceduresUseCase,
+)
 from psim_core.intake.usecases.ingest_trace_use_case import IngestTraceUseCase
 from psim_core.intake.usecases.record_uploader_use_case import (
     RecordUploaderUseCase,
 )
 from psim_core.model.artifact_paths import (
-    DECIPHER_REPORT_FILE,
     DECODE_REPORT_FILE,
     get_manifest_directory,
     get_message_detail_path,
@@ -29,6 +42,7 @@ from psim_core.model.artifact_paths import (
 from psim_core.model.errors import TemporaryError, ToolError
 from psim_core.model.identifiers import CapturedFrame
 from psim_core.model.jobs import (
+    DecipherRequest,
     IngestRequest,
     JobId,
     JobOutcome,
@@ -36,9 +50,14 @@ from psim_core.model.jobs import (
     Requester,
     UploadReference,
 )
-from psim_core.model.run_records import DecipherReport, DerivedTrace
 from psim_core.model.uploads import UploadRequest
-from psim_core.model.vocabulary import ActorMethod, Role, Stage, TraceClass
+from psim_core.model.vocabulary import (
+    ActorMethod,
+    Role,
+    Stage,
+    TraceClass,
+    TraceStatus,
+)
 from psim_core.pipeline.run_recorder import RunRecorder
 from psim_core.policy.access_guard import AccessGuard
 from psim_core.test.catalog_entries_contract import (
@@ -53,12 +72,17 @@ from psim_core.test.catalog_samples import (
     TRACE_ID,
     build_binding,
 )
+from psim_core.test.evidence_stages import LINK_RULES, SIGNATURES
 from psim_core.test.fake_artifacts_adapter import FakeArtifactsAdapter
 from psim_core.test.fake_audit_events_adapter import FakeAuditEventsAdapter
 from psim_core.test.fake_captures_adapter import FakeCapturesAdapter
 from psim_core.test.fake_catalog_entries_adapter import (
     FakeCatalogEntriesAdapter,
 )
+from psim_core.test.fake_derived_traces_adapter import (
+    FakeDerivedTracesAdapter,
+)
+from psim_core.test.fake_instances_adapter import FakeInstancesAdapter
 from psim_core.test.fake_jobs_adapter import FakeJobsAdapter
 from psim_core.test.fake_keys_adapter import FakeKeysAdapter
 from psim_core.test.fake_message_details_adapter import (
@@ -70,15 +94,12 @@ from psim_core.test.fake_message_records_adapter import (
 from psim_core.test.fake_messages_adapter import FakeMessagesAdapter
 from psim_core.test.fake_probe_frames_adapter import FakeProbeFramesAdapter
 from psim_core.test.fake_time_adapter import FakeTimeAdapter
+from psim_core.test.fake_timelines_adapter import FakeTimelinesAdapter
 from psim_core.test.fake_traces_adapter import FakeTracesAdapter
-from psim_core.test.pipeline_samples import (
-    INPUTS,
-    PLAIN_MANIFEST,
-    build_records,
-)
+from psim_core.test.pipeline_samples import INPUTS
 from psim_core.test.probe_samples import NODE_RULES, RULES
+from psim_core.test.signalling_samples import build_release, build_topology
 from psim_worker.stage_runner import (
-    MANIFEST_PARAMETER,
     StageFactories,
     StageFailedError,
     StageRunner,
@@ -87,6 +108,14 @@ from psim_worker.stage_runner import (
 NAME = "a.pcap"
 DATA = b"a file"
 JOB = JobId(41)
+REQUESTER = Requester(
+    subject="custodian01",
+    name="lan",
+    role=Role.TRACE_CUSTODIAN,
+    method=ActorMethod.OIDC,
+    origin_address="192.0.2.7",
+    session_id="s-1",
+)
 
 
 class _KeepingTraces(FakeTracesAdapter):
@@ -132,12 +161,51 @@ class _World:
             NODE_RULES,
             INPUTS.tools.wireshark,
         )
-        self._index = RunIndexPassUseCase(
-            FakeMessageRecordsAdapter(build_records()),
-            FakeMessagesAdapter(artifacts),
+        self._traces, self._file = traces, file
+        self.decode_as: Sequence[str] = ()
+        recorder = RunRecorder(artifacts, time, "image")
+        self._decode_inputs = BuildDecodeInputsUseCase(
             self.entries,
             artifacts,
-            RunRecorder(artifacts, FakeTimeAdapter(CREATED_AT), "image"),
+            RULES,
+            ManifestSetup(
+                wireshark=INPUTS.tools.wireshark,
+                profile=INPUTS.profile,
+                user_plane_filter=INPUTS.user_plane_filter,
+                adapter_rev=INPUTS.adapter_rev,
+                free_port_rules={},
+            ),
+        )
+        self._decipher = DecipherTraceUseCase(
+            FakeProbeFramesAdapter([]),
+            FakeDerivedTracesAdapter(),
+            traces,
+            self.entries,
+            artifacts,
+            time,
+            recorder,
+            RULES,
+        )
+        index = FakeMessagesAdapter(artifacts)
+        self._index = RunIndexPassUseCase(
+            FakeMessageRecordsAdapter(build_release()),
+            index,
+            self.entries,
+            artifacts,
+            recorder,
+        )
+        timelines = FakeTimelinesAdapter(artifacts)
+        self._correlate = CorrelateMessagesUseCase(
+            index, timelines, self.entries, artifacts, recorder, LINK_RULES
+        )
+        self._detect = DetectProceduresUseCase(
+            index,
+            timelines,
+            FakeInstancesAdapter(artifacts),
+            self.entries,
+            artifacts,
+            recorder,
+            SIGNATURES,
         )
         self._detail = RunDetailPassUseCase(
             FakeMessageDetailsAdapter(), self.entries, artifacts
@@ -152,7 +220,11 @@ class _World:
             StageFactories(
                 open_ingest=lambda: nullcontext(self._ingest),
                 build_probe=self._build_probe,
+                open_decode_inputs=self._open_decode_inputs,
+                open_decipher=lambda: nullcontext(self._decipher),
                 open_index=lambda: nullcontext(self._index),
+                open_correlate=lambda: nullcontext(self._correlate),
+                open_detect=lambda: nullcontext(self._detect),
                 open_detail=lambda: nullcontext(self._detail),
             ),
         )
@@ -161,6 +233,41 @@ class _World:
         if self.failure:
             raise self.failure
         return self._probe
+
+    def _open_decode_inputs(
+        self, decode_as: Sequence[str]
+    ) -> AbstractContextManager[BuildDecodeInputsUseCase]:
+        self.decode_as = decode_as
+        return nullcontext(self._decode_inputs)
+
+    def add_trace(self) -> None:
+        self.entries.store_trace(TRACE)
+        self._traces.store(TRACE_ID, self._file, [])
+
+    def queue_decipher(self) -> JobId:
+        return self.jobs.enqueue(
+            JobRequest(
+                stage=Stage.PROBE,
+                trace_id=TRACE_ID,
+                decipher=DecipherRequest(
+                    topology=build_topology(),
+                    decode_as=("x.port==8,a",),
+                    requester=REQUESTER,
+                ),
+            )
+        )
+
+    def run_chain(self, job_id: JobId) -> list[tuple[JobRequest, JobOutcome]]:
+        """Run a job and the jobs that follow it."""
+        outcomes = []
+        following: JobId | None = job_id
+        while following:
+            request = self.jobs.retrieve(following).request
+            self.runner.execute(following, request)
+            outcome = self.entries.retrieve_job_outcome(following)
+            outcomes.append((request, outcome))
+            following = outcome.next_job_id
+        return outcomes
 
     def upload(self) -> JobRequest:
         sha256 = hashlib.sha256(DATA).hexdigest()
@@ -205,15 +312,7 @@ def test_given_person_behind_upload_when_run_then_custodian_and_event(
 ) -> None:
     request = world.upload()
     assert request.ingest
-    requester = Requester(
-        subject="custodian01",
-        name="lan",
-        role=Role.TRACE_CUSTODIAN,
-        method=ActorMethod.OIDC,
-        origin_address="192.0.2.7",
-        session_id="s-1",
-    )
-    ingest = request.ingest.model_copy(update={"requester": requester})
+    ingest = request.ingest.model_copy(update={"requester": REQUESTER})
 
     world.runner.execute(JOB, request.model_copy(update={"ingest": ingest}))
 
@@ -327,42 +426,76 @@ def test_given_failure_before_when_next_run_is_good_then_result_replaces_it(
     assert world.entries.retrieve_job_outcome(JOB).result
 
 
-@pytest.mark.parametrize("stage", [Stage.INDEX, Stage.CORRELATE])
-def test_given_stage_that_cannot_start_when_run_then_refused(
+@pytest.mark.parametrize("stage", [Stage.INDEX, Stage.CORRELATE, Stage.DETECT])
+def test_given_job_without_parameter_when_run_then_refused(
     world: _World, stage: Stage
 ) -> None:
-    # S4 has no manifest here, and the worker does not have S5 yet.
     with pytest.raises(StageFailedError, match=r"input\.invalid"):
         world.runner.execute(JOB, JobRequest(stage=stage, trace_id=TRACE_ID))
 
 
-def test_given_manifest_when_index_job_runs_then_index_is_complete(
+def test_given_topology_when_run_then_stages_follow_up_to_s6(
     world: _World,
 ) -> None:
-    manifest_id = PLAIN_MANIFEST.manifest_id
-    world.entries.store_trace(TRACE)
-    world.entries.store_manifest(PLAIN_MANIFEST, "custodian01", CREATED_AT)
+    world.add_trace()
+
+    outcomes = world.run_chain(world.queue_decipher())
+
+    assert [request.stage for request, _ in outcomes] == [
+        Stage.PROBE,
+        Stage.DECIPHER,
+        Stage.INDEX,
+        Stage.CORRELATE,
+        Stage.DETECT,
+    ]
+    probe_key, manifest_id, indexed, correlation_rev, detection_rev = (
+        outcome.result for _, outcome in outcomes
+    )
+    assert probe_key
+    assert manifest_id
+    assert detection_rev
+    entries = world.entries
+    assert entries.retrieve_probe_reference(TRACE_ID).probe_key == probe_key
+    inputs = entries.retrieve_manifest(manifest_id).inputs
+    assert inputs.topology_rev == build_topology().compute_rev()
+    assert world.decode_as == ("x.port==8,a",)
+    assert indexed == manifest_id
     directory = get_manifest_directory(TRACE_ID, manifest_id)
-    world.artifacts.store(
-        directory / DECIPHER_REPORT_FILE,
-        DecipherReport(
-            schema_version=1,
-            manifest_id=manifest_id,
-            nas=(),
-            tls=(),
-            derived_trace=DerivedTrace(id=TRACE_ID, file="a.pcapng"),
-        ).to_json(),
-    )
-    request = JobRequest(
-        stage=Stage.INDEX,
-        trace_id=TRACE_ID,
-        parameters={MANIFEST_PARAMETER: manifest_id},
-    )
-
-    world.runner.execute(JOB, request)
-
-    assert world.entries.retrieve_job_outcome(JOB).result == manifest_id
     assert world.artifacts.exists(directory / DECODE_REPORT_FILE)
+    current = entries.retrieve_current_correlation(manifest_id)
+    assert current.correlation_rev == correlation_rev
+    (instance,) = entries.retrieve_instances(detection_rev)
+    assert instance.variant_key == "4g/3a"
+    assert entries.retrieve_trace(TRACE_ID).status is TraceStatus.DECODED
+
+
+def test_given_same_request_when_run_again_then_same_results(
+    world: _World,
+) -> None:
+    world.add_trace()
+    first = world.run_chain(world.queue_decipher())
+    world.entries.store_trace_status(TRACE_ID, TraceStatus.ARCHIVED)
+
+    second = world.run_chain(world.queue_decipher())
+
+    assert [outcome.result for _, outcome in first] == [
+        outcome.result for _, outcome in second
+    ]
+    # A later state of the trace stays.
+    assert world.entries.retrieve_trace(TRACE_ID).status is TraceStatus.ARCHIVED
+
+
+def test_given_stage_that_fails_when_run_then_no_stage_follows(
+    world: _World,
+) -> None:
+    world.add_trace()
+    world.failure = ToolError("tshark failed")
+    job_id = world.queue_decipher()
+
+    with pytest.raises(StageFailedError):
+        world.run_chain(job_id)
+
+    assert list(world.jobs.jobs) == [job_id]
 
 
 def test_given_instance_when_detail_job_runs_then_details_are_stored(

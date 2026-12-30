@@ -97,3 +97,13 @@ class ProbeReport(Contract):
     # Ciphered NAS messages for which the trace shows no algorithm.
     nas_without_context: Count
     tls: tuple[TLSConnectionReport, ...]
+
+
+class ProbeReference(Contract):
+    """Which files S2 wrote last for a trace.
+
+    The names of the files are hashes of versions that only the worker knows.
+    """
+
+    probe_key: ConfigRev
+    draft_key: ConfigRev

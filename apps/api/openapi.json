@@ -586,10 +586,757 @@
           }
         }
       }
+    },
+    "/api/v1/traces/{trace_id}/probe": {
+      "get": {
+        "summary": "Get Probe",
+        "description": "Return the last Probe report, and the draft of the Topology Map.",
+        "operationId": "get_probe_api_v1_traces__trace_id__probe_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "trace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Trace Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProbeView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/traces/{trace_id}/manifests": {
+      "post": {
+        "summary": "Create Manifest",
+        "description": "Queue S2 with the given keys. S3 to S6 follow by themselves.",
+        "operationId": "create_manifest_api_v1_traces__trace_id__manifests_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "trace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Trace Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewManifest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/manifests/{manifest_id}": {
+      "get": {
+        "summary": "Get Manifest",
+        "description": "Return a Decode Manifest, and its current correlation and detection.",
+        "operationId": "get_manifest_api_v1_manifests__manifest_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "manifest_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Manifest Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManifestView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/manifests/{manifest_id}/report": {
+      "get": {
+        "summary": "Get Decode Report",
+        "description": "Return how well PSIM could read the trace with this manifest.",
+        "operationId": "get_decode_report_api_v1_manifests__manifest_id__report_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "manifest_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Manifest Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecodeReport"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/manifests/{manifest_id}/correlations": {
+      "post": {
+        "summary": "Create Correlation",
+        "description": "Queue S5 again. S6 follows by itself.",
+        "operationId": "create_correlation_api_v1_manifests__manifest_id__correlations_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "manifest_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Manifest Id"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/manifests/{manifest_id}/detections": {
+      "post": {
+        "summary": "Create Detection",
+        "description": "Queue S6 again, on the current correlation.",
+        "operationId": "create_detection_api_v1_manifests__manifest_id__detections_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "manifest_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Manifest Id"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/manifests/{manifest_id}/ues": {
+      "get": {
+        "summary": "List Ues",
+        "description": "Return the UEs of the current or of another correlation.",
+        "operationId": "list_ues_api_v1_manifests__manifest_id__ues_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "manifest_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Manifest Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "name": "correlation",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Correlation"
+            }
+          },
+          {
+            "name": "identifier",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Identifier"
+            }
+          },
+          {
+            "name": "interface",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Interface"
+            }
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Start"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "End"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContextPage"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ues/{ue_id}/timeline": {
+      "get": {
+        "summary": "Get Ue Timeline",
+        "description": "Return the messages of one UE, without copies of a message.",
+        "operationId": "get_ue_timeline_api_v1_ues__ue_id__timeline_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ue_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Ue Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "name": "interface",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Interface"
+            }
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Start"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "End"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelinePage"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/manifests/{manifest_id}/instances": {
+      "get": {
+        "summary": "List Instances",
+        "description": "Return the instances of the current or of another detection.",
+        "operationId": "list_instances_api_v1_manifests__manifest_id__instances_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "manifest_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Manifest Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "name": "detection",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Detection"
+            }
+          },
+          {
+            "name": "variant",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Variant"
+            }
+          },
+          {
+            "name": "outcome",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Outcome"
+            }
+          },
+          {
+            "name": "min_confidence",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "maximum": 1,
+              "minimum": 0,
+              "default": 0,
+              "title": "Min Confidence"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstancePage"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/instances/{instance_id}": {
+      "get": {
+        "summary": "Get Instance",
+        "description": "Return one Procedure Instance.",
+        "operationId": "get_instance_api_v1_instances__instance_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "instance_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Instance Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcedureInstance"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AlgorithmSource": {
+        "type": "string",
+        "enum": [
+          "smc",
+          "declared",
+          "verified",
+          "inferred"
+        ],
+        "title": "AlgorithmSource",
+        "description": "How the NAS algorithm is known."
+      },
       "AuditEventView": {
         "properties": {
           "seq": {
@@ -745,6 +1492,543 @@
         "title": "AuditResult",
         "description": "How an operation in the audit log ended (table G1-6)."
       },
+      "CauseClass": {
+        "type": "string",
+        "enum": [
+          "accept",
+          "reject"
+        ],
+        "title": "CauseClass",
+        "description": "Meaning of the cause for the transaction."
+      },
+      "CipherState": {
+        "type": "string",
+        "enum": [
+          "plain",
+          "deciphered",
+          "ciphered"
+        ],
+        "title": "CipherState",
+        "description": "Whether the payload of a message can be read."
+      },
+      "CipheredReason": {
+        "type": "string",
+        "enum": [
+          "nas_no_key",
+          "nas_no_context",
+          "nas_fragmented",
+          "nas_partly_ciphered"
+        ],
+        "title": "CipheredReason",
+        "description": "Why the content of a message is not known."
+      },
+      "ClosingReason": {
+        "type": "string",
+        "enum": [
+          "end",
+          "failure",
+          "window",
+          "trace_end",
+          "new_start"
+        ],
+        "title": "ClosingReason",
+        "description": "Why a Procedure Instance ended (figure C7-1)."
+      },
+      "ContextPage": {
+        "properties": {
+          "correlation": {
+            "$ref": "#/components/schemas/CorrelationRun"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/UEContext"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "correlation",
+          "items",
+          "next_cursor"
+        ],
+        "title": "ContextPage",
+        "description": "Some UEs of a correlation, in the order of their numbers."
+      },
+      "CorrelationCounts": {
+        "properties": {
+          "contexts": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Contexts"
+          },
+          "orphan_messages": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Orphan Messages"
+          },
+          "correlation_conflicts": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Correlation Conflicts"
+          }
+        },
+        "additionalProperties": {
+          "type": "integer",
+          "minimum": 0.0
+        },
+        "type": "object",
+        "required": [
+          "contexts",
+          "orphan_messages",
+          "correlation_conflicts"
+        ],
+        "title": "CorrelationCounts",
+        "description": "Quality of a correlation."
+      },
+      "CorrelationInputs": {
+        "properties": {
+          "manifest_id": {
+            "type": "string",
+            "pattern": "^mf-[0-9a-f]{12}$",
+            "title": "Manifest Id"
+          },
+          "link_rules_rev": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{12}$",
+            "title": "Link Rules Rev"
+          },
+          "engine_rev": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Engine Rev"
+          },
+          "manual_links": {
+            "items": {
+              "$ref": "#/components/schemas/ManualLink"
+            },
+            "type": "array",
+            "title": "Manual Links"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "manifest_id",
+          "link_rules_rev",
+          "engine_rev",
+          "manual_links"
+        ],
+        "title": "CorrelationInputs",
+        "description": "Block `inputs`, the only source of `correlation_rev`."
+      },
+      "CorrelationRun": {
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Schema Version"
+          },
+          "correlation_rev": {
+            "type": "string",
+            "pattern": "^cr-[0-9a-f]{12}$",
+            "title": "Correlation Rev"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/CorrelationInputs"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/CorrelationCounts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schema_version",
+          "correlation_rev",
+          "inputs",
+          "quality"
+        ],
+        "title": "CorrelationRun",
+        "description": "The file `correlation.json`: one correlation of a Message Index."
+      },
+      "DeclaredNASSecurity": {
+        "properties": {
+          "context": {
+            "type": "string",
+            "title": "Context"
+          },
+          "ciphering": {
+            "type": "string",
+            "title": "Ciphering"
+          },
+          "integrity": {
+            "type": "string",
+            "title": "Integrity"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "context",
+          "ciphering"
+        ],
+        "title": "DeclaredNASSecurity",
+        "description": "Algorithms that the Trace Custodian declared by hand (C.3.2)."
+      },
+      "DecodeInputs": {
+        "properties": {
+          "trace_id": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Trace Id"
+          },
+          "trace_class": {
+            "$ref": "#/components/schemas/TraceClass"
+          },
+          "tools": {
+            "$ref": "#/components/schemas/DecodeTools"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/DissectionProfile"
+          },
+          "user_plane_filter": {
+            "type": "string",
+            "title": "User Plane Filter"
+          },
+          "keys": {
+            "items": {
+              "$ref": "#/components/schemas/KeyReference"
+            },
+            "type": "array",
+            "title": "Keys"
+          },
+          "nas_declared": {
+            "items": {
+              "$ref": "#/components/schemas/DeclaredNASSecurity"
+            },
+            "type": "array",
+            "title": "Nas Declared"
+          },
+          "adapter_rev": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{12}$",
+            "title": "Adapter Rev"
+          },
+          "topology_rev": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{12}$",
+            "title": "Topology Rev"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "trace_id",
+          "trace_class",
+          "tools",
+          "profile",
+          "user_plane_filter",
+          "keys",
+          "nas_declared",
+          "adapter_rev",
+          "topology_rev"
+        ],
+        "title": "DecodeInputs",
+        "description": "Block `inputs`, the only source of `manifest_id`."
+      },
+      "DecodeManifest": {
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Schema Version"
+          },
+          "manifest_id": {
+            "type": "string",
+            "pattern": "^mf-[0-9a-f]{12}$",
+            "title": "Manifest Id"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/DecodeInputs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schema_version",
+          "manifest_id",
+          "inputs"
+        ],
+        "title": "DecodeManifest",
+        "description": "The file `manifest.json`. It has inputs only, no result (AD-20)."
+      },
+      "DecodeQuality": {
+        "type": "string",
+        "enum": [
+          "full",
+          "partial"
+        ],
+        "title": "DecodeQuality",
+        "description": "Whether the dissector read the whole PDU (B.5.3)."
+      },
+      "DecodeQualityCounts": {
+        "properties": {
+          "frames": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Frames"
+          },
+          "messages": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Messages"
+          },
+          "malformed": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Malformed"
+          }
+        },
+        "additionalProperties": {
+          "type": "integer",
+          "minimum": 0.0
+        },
+        "type": "object",
+        "required": [
+          "frames",
+          "messages",
+          "malformed"
+        ],
+        "title": "DecodeQualityCounts",
+        "description": "Counts of the Index pass."
+      },
+      "DecodeReport": {
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Schema Version"
+          },
+          "manifest_id": {
+            "type": "string",
+            "pattern": "^mf-[0-9a-f]{12}$",
+            "title": "Manifest Id"
+          },
+          "nas": {
+            "items": {
+              "$ref": "#/components/schemas/NASContextReport"
+            },
+            "type": "array",
+            "title": "Nas"
+          },
+          "tls": {
+            "items": {
+              "$ref": "#/components/schemas/TLSConnectionReport"
+            },
+            "type": "array",
+            "title": "Tls"
+          },
+          "derived_trace": {
+            "$ref": "#/components/schemas/DerivedTrace"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/DecodeQualityCounts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schema_version",
+          "manifest_id",
+          "nas",
+          "tls",
+          "derived_trace",
+          "quality"
+        ],
+        "title": "DecodeReport",
+        "description": "The file `decode-report.json`: results of S2 to S4."
+      },
+      "DecodeTools": {
+        "properties": {
+          "wireshark": {
+            "$ref": "#/components/schemas/WiresharkVersion"
+          },
+          "nas_decipher": {
+            "$ref": "#/components/schemas/NASDecipherVersion"
+          },
+          "engine_rev": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Engine Rev"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "wireshark",
+          "nas_decipher",
+          "engine_rev"
+        ],
+        "title": "DecodeTools",
+        "description": "Versions of all programs that change the result."
+      },
+      "DerivedTrace": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Id"
+          },
+          "file": {
+            "type": "string",
+            "title": "File"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "file"
+        ],
+        "title": "DerivedTrace",
+        "description": "The trace after S3. Its ID is calculated like `trace_id`."
+      },
+      "DetectionCounts": {
+        "properties": {
+          "instances": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Instances"
+          },
+          "incomplete": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Incomplete"
+          }
+        },
+        "additionalProperties": {
+          "type": "integer",
+          "minimum": 0.0
+        },
+        "type": "object",
+        "required": [
+          "instances",
+          "incomplete"
+        ],
+        "title": "DetectionCounts",
+        "description": "Quality of a detection."
+      },
+      "DetectionInputs": {
+        "properties": {
+          "correlation_rev": {
+            "type": "string",
+            "pattern": "^cr-[0-9a-f]{12}$",
+            "title": "Correlation Rev"
+          },
+          "signature_rev": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{12}$",
+            "title": "Signature Rev"
+          },
+          "engine_rev": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Engine Rev"
+          },
+          "overrides": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Overrides"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "correlation_rev",
+          "signature_rev",
+          "engine_rev",
+          "overrides"
+        ],
+        "title": "DetectionInputs",
+        "description": "Block `inputs`, the only source of `detection_rev`."
+      },
+      "DetectionRun": {
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Schema Version"
+          },
+          "detection_rev": {
+            "type": "string",
+            "pattern": "^dt-[0-9a-f]{12}$",
+            "title": "Detection Rev"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/DetectionInputs"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/DetectionCounts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schema_version",
+          "detection_rev",
+          "inputs",
+          "quality"
+        ],
+        "title": "DetectionRun",
+        "description": "The file `detection.json`: one detection on a correlation."
+      },
+      "DissectionProfile": {
+        "properties": {
+          "hash": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Hash"
+          },
+          "preferences": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Preferences"
+          },
+          "decode_as": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Decode As"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "hash",
+          "preferences",
+          "decode_as"
+        ],
+        "title": "DissectionProfile",
+        "description": "Profile of the dissectors, with each preference that is not default."
+      },
       "FieldProblem": {
         "properties": {
           "field": {
@@ -763,6 +2047,152 @@
         ],
         "title": "FieldProblem",
         "description": "One wrong field of a request. The value stays out."
+      },
+      "InputKind": {
+        "type": "string",
+        "enum": [
+          "one_case",
+          "long_trace"
+        ],
+        "title": "InputKind",
+        "description": "What a trace shows (decision Q6 of the SAD)."
+      },
+      "InstanceConfidence": {
+        "properties": {
+          "score": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Score"
+          },
+          "completeness": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Completeness"
+          },
+          "ending": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Ending"
+          },
+          "classification": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Classification"
+          },
+          "linking": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Linking"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "score",
+          "completeness",
+          "ending",
+          "classification",
+          "linking"
+        ],
+        "title": "InstanceConfidence",
+        "description": "Score of a Procedure Instance and its four parts (table C7-5)."
+      },
+      "InstanceOrigin": {
+        "type": "string",
+        "enum": [
+          "detected",
+          "manual"
+        ],
+        "title": "InstanceOrigin",
+        "description": "Who found a Procedure Instance."
+      },
+      "InstancePage": {
+        "properties": {
+          "detection": {
+            "$ref": "#/components/schemas/DetectionRun"
+          },
+          "input_kind": {
+            "$ref": "#/components/schemas/InputKind"
+          },
+          "proposed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposed"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RankedInstanceView"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detection",
+          "input_kind",
+          "proposed",
+          "items",
+          "next_cursor"
+        ],
+        "title": "InstancePage",
+        "description": "Some instances of a detection, in the order of `psim detect`."
+      },
+      "InterfaceCoverage": {
+        "properties": {
+          "present": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true,
+            "title": "Present"
+          },
+          "absent": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true,
+            "title": "Absent"
+          },
+          "hidden_messages": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Hidden Messages",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "present",
+          "absent"
+        ],
+        "title": "InterfaceCoverage",
+        "description": "Interfaces of the signature that the trace has or does not have."
       },
       "JobState": {
         "type": "string",
@@ -847,6 +2277,717 @@
         "title": "JobView",
         "description": "A job as a client sees it."
       },
+      "JsonValue": {},
+      "KeyKind": {
+        "type": "string",
+        "enum": [
+          "sim",
+          "kasme",
+          "kamf",
+          "knas",
+          "tls_keylog",
+          "ikev2",
+          "esp"
+        ],
+        "title": "KeyKind",
+        "description": "Kind of a key in the Key Store (table C3-12)."
+      },
+      "KeyReference": {
+        "properties": {
+          "key_id": {
+            "type": "string",
+            "pattern": "^k-[0-9]+$",
+            "title": "Key Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/KeyKind"
+          },
+          "scope": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "object",
+            "title": "Scope"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key_id",
+          "kind",
+          "scope"
+        ],
+        "title": "KeyReference",
+        "description": "A key that the decoding used. The value of the key is never here."
+      },
+      "LinkRuleKind": {
+        "type": "string",
+        "enum": [
+          "same_message",
+          "request_response",
+          "addressed",
+          "shared_value",
+          "adjacent",
+          "expire",
+          "replace",
+          "assign"
+        ],
+        "title": "LinkRuleKind",
+        "description": "Kinds of rules (table C6-3), and those about the life of a value.\n\n`expire` and `replace` end a value, and `assign` starts a new one."
+      },
+      "LinkStrength": {
+        "type": "string",
+        "enum": [
+          "strong",
+          "weak"
+        ],
+        "title": "LinkStrength",
+        "description": "A weak link never joins two UE Contexts."
+      },
+      "LinkedMessageView": {
+        "properties": {
+          "message": {
+            "$ref": "#/components/schemas/MessageRecord"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LinkRuleKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "strength": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LinkStrength"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "message",
+          "link",
+          "strength"
+        ],
+        "title": "LinkedMessageView",
+        "description": "A message of a UE, and the rule that linked it."
+      },
+      "ManifestView": {
+        "properties": {
+          "manifest": {
+            "$ref": "#/components/schemas/DecodeManifest"
+          },
+          "correlation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CorrelationRun"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "detection": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DetectionRun"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "manifest",
+          "correlation",
+          "detection"
+        ],
+        "title": "ManifestView",
+        "description": "A manifest and the runs whose results the lists show."
+      },
+      "ManualLink": {
+        "properties": {
+          "message_key": {
+            "type": "string",
+            "pattern": "^[0-9]+\\.[0-9]+$",
+            "title": "Message Key"
+          },
+          "ue": {
+            "type": "string",
+            "title": "Ue",
+            "description": "A permanent identifier, or the key of a message that belongs to the UE"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message_key",
+          "ue"
+        ],
+        "title": "ManualLink",
+        "description": "A link that the Trace Custodian made by hand."
+      },
+      "MatchedMessage": {
+        "properties": {
+          "message_key": {
+            "type": "string",
+            "pattern": "^[0-9]+\\.[0-9]+$",
+            "title": "Message Key"
+          },
+          "ref": {
+            "type": "string",
+            "title": "Ref"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message_key",
+          "ref"
+        ],
+        "title": "MatchedMessage",
+        "description": "A message and the condition of the signature that it met."
+      },
+      "MessageFlag": {
+        "type": "string",
+        "enum": [
+          "malformed",
+          "truncated",
+          "unreassembled",
+          "retrans",
+          "hpack_missing",
+          "multi_ue",
+          "unknown_ie"
+        ],
+        "title": "MessageFlag",
+        "description": "Remark on the quality of one record."
+      },
+      "MessageIdentifier": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scope"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "value"
+        ],
+        "title": "MessageIdentifier",
+        "description": "One identifier of a UE, a session or a node in a message."
+      },
+      "MessageKind": {
+        "type": "string",
+        "enum": [
+          "request",
+          "response",
+          "reject",
+          "indication"
+        ],
+        "title": "MessageKind",
+        "description": "Role of a message in its transaction."
+      },
+      "MessageRecord": {
+        "properties": {
+          "frame": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Frame"
+          },
+          "sub": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Sub"
+          },
+          "parent_sub": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Sub"
+          },
+          "parent_frame": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Parent Frame"
+          },
+          "ts": {
+            "type": "integer",
+            "title": "Ts",
+            "description": "Nanoseconds since the epoch"
+          },
+          "capture_point": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Capture Point"
+          },
+          "src_ip": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Src Ip"
+          },
+          "dst_ip": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dst Ip"
+          },
+          "src_port": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Src Port"
+          },
+          "dst_port": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dst Port"
+          },
+          "transport": {
+            "$ref": "#/components/schemas/psim_core__model__message_record__Transport"
+          },
+          "conn_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conn Id"
+          },
+          "src_node": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Src Node"
+          },
+          "dst_node": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dst Node"
+          },
+          "interface": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interface"
+          },
+          "protocol": {
+            "type": "string",
+            "title": "Protocol"
+          },
+          "msg_type": {
+            "type": "string",
+            "title": "Msg Type"
+          },
+          "msg_name": {
+            "type": "string",
+            "title": "Msg Name"
+          },
+          "msg_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Msg Code"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/MessageKind"
+          },
+          "ids": {
+            "items": {
+              "$ref": "#/components/schemas/MessageIdentifier"
+            },
+            "type": "array",
+            "title": "Ids",
+            "default": []
+          },
+          "txn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Txn"
+          },
+          "cause": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cause"
+          },
+          "cause_class": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CauseClass"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "attrs": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Attrs"
+          },
+          "cipher_state": {
+            "$ref": "#/components/schemas/CipherState"
+          },
+          "cipher_reason": {
+            "$ref": "#/components/schemas/CipheredReason"
+          },
+          "decode_quality": {
+            "$ref": "#/components/schemas/DecodeQuality"
+          },
+          "flags": {
+            "items": {
+              "$ref": "#/components/schemas/MessageFlag"
+            },
+            "type": "array",
+            "uniqueItems": true,
+            "title": "Flags",
+            "default": []
+          },
+          "dup_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]+\\.[0-9]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dup Of"
+          },
+          "retrans_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]+\\.[0-9]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retrans Of"
+          },
+          "body_frame": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body Frame"
+          },
+          "body_sub": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Body Sub"
+          },
+          "len": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Len"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "frame",
+          "sub",
+          "ts",
+          "transport",
+          "protocol",
+          "msg_type",
+          "kind",
+          "cipher_state",
+          "decode_quality"
+        ],
+        "title": "MessageRecord",
+        "description": "One PDU in normal form. It has no tree of IEs."
+      },
+      "NASContextReport": {
+        "properties": {
+          "context": {
+            "type": "string",
+            "title": "Context"
+          },
+          "ue_ref": {
+            "type": "string",
+            "title": "Ue Ref"
+          },
+          "rat": {
+            "$ref": "#/components/schemas/RadioSystem"
+          },
+          "ciphering": {
+            "type": "string",
+            "title": "Ciphering"
+          },
+          "integrity": {
+            "type": "string",
+            "title": "Integrity"
+          },
+          "source": {
+            "$ref": "#/components/schemas/AlgorithmSource"
+          },
+          "key_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key Id"
+          },
+          "first_frame": {
+            "type": "integer",
+            "title": "First Frame"
+          },
+          "last_frame": {
+            "type": "integer",
+            "title": "Last Frame"
+          },
+          "deciphered": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Deciphered"
+          },
+          "ciphered": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Ciphered"
+          },
+          "ciphered_reasons": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Ciphered Reasons"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "context",
+          "ue_ref",
+          "rat",
+          "ciphering",
+          "source",
+          "deciphered",
+          "ciphered"
+        ],
+        "title": "NASContextReport",
+        "description": "Result of one NAS security context."
+      },
+      "NASDecipherVersion": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "pycrate": {
+            "type": "string",
+            "title": "Pycrate"
+          },
+          "cryptomobile": {
+            "type": "string",
+            "title": "Cryptomobile"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "pycrate",
+          "cryptomobile"
+        ],
+        "title": "NASDecipherVersion",
+        "description": "Pinned versions of the tool that deciphers NAS."
+      },
+      "NewManifest": {
+        "properties": {
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/NewNode"
+            },
+            "type": "array",
+            "title": "Nodes"
+          },
+          "key_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Key Ids"
+          },
+          "decode_as": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Decode As"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nodes"
+        ],
+        "title": "NewManifest",
+        "description": "The choices of a person for a new Decode Manifest."
+      },
+      "NewNode": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ],
+            "title": "Type"
+          },
+          "group": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group"
+          },
+          "addresses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Addresses"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "type",
+          "addresses"
+        ],
+        "title": "NewNode",
+        "description": "One node of the Topology Map."
+      },
       "NewTrace": {
         "properties": {
           "trace_class": {
@@ -895,6 +3036,196 @@
         ],
         "title": "NewTraceFile",
         "description": "A complete upload, and the name of its capture point."
+      },
+      "NodeSuggestion": {
+        "properties": {
+          "address": {
+            "type": "string",
+            "title": "Address"
+          },
+          "state": {
+            "$ref": "#/components/schemas/SuggestionState"
+          },
+          "type": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Type"
+          },
+          "hints": {
+            "items": {
+              "$ref": "#/components/schemas/ObservedHint"
+            },
+            "type": "array",
+            "title": "Hints"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "address",
+          "state",
+          "hints"
+        ],
+        "title": "NodeSuggestion",
+        "description": "One address of the trace. A person confirms the type or gives it."
+      },
+      "ObservedHint": {
+        "properties": {
+          "types": {
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Types"
+          },
+          "reason": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "required": [
+              "vi"
+            ],
+            "title": "Reason"
+          },
+          "observations": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Observations"
+          },
+          "is_relayed": {
+            "type": "boolean",
+            "title": "Is Relayed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "types",
+          "reason",
+          "observations",
+          "is_relayed"
+        ],
+        "title": "ObservedHint",
+        "description": "One rule that fits the node."
+      },
+      "ProbeInputs": {
+        "properties": {
+          "trace_id": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Trace Id"
+          },
+          "wireshark": {
+            "$ref": "#/components/schemas/WiresharkVersion"
+          },
+          "key_ids": {
+            "items": {
+              "type": "string",
+              "pattern": "^k-[0-9]+$"
+            },
+            "type": "array",
+            "title": "Key Ids"
+          },
+          "rules_rev": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{12}$",
+            "title": "Rules Rev"
+          },
+          "engine_rev": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Engine Rev"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "trace_id",
+          "wireshark",
+          "key_ids",
+          "rules_rev",
+          "engine_rev"
+        ],
+        "title": "ProbeInputs",
+        "description": "All inputs that change the Probe report."
+      },
+      "ProbeReport": {
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Schema Version"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/ProbeInputs"
+          },
+          "protocols": {
+            "items": {
+              "$ref": "#/components/schemas/ProtocolReport"
+            },
+            "type": "array",
+            "title": "Protocols"
+          },
+          "unknown_ports": {
+            "items": {
+              "$ref": "#/components/schemas/UnknownPortReport"
+            },
+            "type": "array",
+            "title": "Unknown Ports"
+          },
+          "nas": {
+            "items": {
+              "$ref": "#/components/schemas/NASContextReport"
+            },
+            "type": "array",
+            "title": "Nas"
+          },
+          "nas_without_context": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Nas Without Context"
+          },
+          "tls": {
+            "items": {
+              "$ref": "#/components/schemas/TLSConnectionReport"
+            },
+            "type": "array",
+            "title": "Tls"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schema_version",
+          "inputs",
+          "protocols",
+          "unknown_ports",
+          "nas",
+          "nas_without_context",
+          "tls"
+        ],
+        "title": "ProbeReport",
+        "description": "The file `probe-report.json`: result of S2."
+      },
+      "ProbeView": {
+        "properties": {
+          "report": {
+            "$ref": "#/components/schemas/ProbeReport"
+          },
+          "topology_draft": {
+            "$ref": "#/components/schemas/TopologyDraft"
+          }
+        },
+        "type": "object",
+        "required": [
+          "report",
+          "topology_draft"
+        ],
+        "title": "ProbeView",
+        "description": "What the last job of S2 found in a trace."
       },
       "Problem": {
         "properties": {
@@ -959,6 +3290,205 @@
         "title": "Problem",
         "description": "Body of each answer with an error."
       },
+      "ProcedureInstance": {
+        "properties": {
+          "instance_id": {
+            "type": "string",
+            "pattern": "^pi-[0-9a-f]{12}-m?[0-9]+$",
+            "title": "Instance Id"
+          },
+          "detection_rev": {
+            "type": "string",
+            "pattern": "^dt-[0-9a-f]{12}$",
+            "title": "Detection Rev"
+          },
+          "ue_id": {
+            "type": "string",
+            "pattern": "^ue-[0-9a-f]{12}-[0-9]+$",
+            "title": "Ue Id"
+          },
+          "family": {
+            "type": "string",
+            "title": "Family"
+          },
+          "signature_id": {
+            "type": "string",
+            "title": "Signature Id"
+          },
+          "variant_key": {
+            "type": "string",
+            "pattern": "^(4g|5g)/([1-9]|1[01])[a-d]$",
+            "title": "Variant Key"
+          },
+          "alternatives": {
+            "items": {
+              "$ref": "#/components/schemas/VariantScore"
+            },
+            "type": "array",
+            "title": "Alternatives",
+            "default": []
+          },
+          "outcome": {
+            "type": "string",
+            "pattern": "^(success|failure|late|timeout|incomplete)::.+$",
+            "title": "Outcome"
+          },
+          "confidence": {
+            "$ref": "#/components/schemas/InstanceConfidence"
+          },
+          "t_start": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "T Start"
+          },
+          "t_end": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "T End"
+          },
+          "message_keys": {
+            "items": {
+              "$ref": "#/components/schemas/MatchedMessage"
+            },
+            "type": "array",
+            "title": "Message Keys"
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/InterfaceCoverage"
+          },
+          "ciphered_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Ciphered Count"
+          },
+          "parent": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^pi-[0-9a-f]{12}-m?[0-9]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent"
+          },
+          "children": {
+            "items": {
+              "type": "string",
+              "pattern": "^pi-[0-9a-f]{12}-m?[0-9]+$"
+            },
+            "type": "array",
+            "uniqueItems": true,
+            "title": "Children",
+            "default": []
+          },
+          "closed_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClosingReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "origin": {
+            "$ref": "#/components/schemas/InstanceOrigin"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "instance_id",
+          "detection_rev",
+          "ue_id",
+          "family",
+          "signature_id",
+          "variant_key",
+          "outcome",
+          "confidence",
+          "t_start",
+          "t_end",
+          "message_keys",
+          "coverage",
+          "ciphered_count",
+          "closed_by",
+          "origin"
+        ],
+        "title": "ProcedureInstance",
+        "description": "One run of a signature (table C7-8)."
+      },
+      "ProtocolReport": {
+        "properties": {
+          "protocol": {
+            "type": "string",
+            "title": "Protocol"
+          },
+          "transport": {
+            "$ref": "#/components/schemas/psim_core__model__trace_reports__Transport"
+          },
+          "port": {
+            "type": "integer",
+            "maximum": 65535.0,
+            "minimum": 0.0,
+            "title": "Port"
+          },
+          "frames": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Frames"
+          },
+          "messages": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Messages"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "protocol",
+          "transport",
+          "port",
+          "frames",
+          "messages"
+        ],
+        "title": "ProtocolReport",
+        "description": "A signalling protocol on one port of the network functions."
+      },
+      "RadioSystem": {
+        "type": "string",
+        "enum": [
+          "eps",
+          "5gs"
+        ],
+        "title": "RadioSystem",
+        "description": "System of a NAS security context."
+      },
+      "RankedInstanceView": {
+        "properties": {
+          "instance": {
+            "$ref": "#/components/schemas/ProcedureInstance"
+          },
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          },
+          "partial_messages": {
+            "type": "integer",
+            "title": "Partial Messages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "instance",
+          "rank",
+          "partial_messages"
+        ],
+        "title": "RankedInstanceView",
+        "description": "An instance and its place in its variant, from 1."
+      },
       "Role": {
         "type": "string",
         "enum": [
@@ -986,6 +3516,212 @@
         ],
         "title": "Stage",
         "description": "Stages S1 to S9 of the pipeline. The value is the `psim` command."
+      },
+      "SuggestionState": {
+        "type": "string",
+        "enum": [
+          "suggested",
+          "several_types",
+          "relay",
+          "uncertain",
+          "no_hint"
+        ],
+        "title": "SuggestionState",
+        "description": "Whether the trace decides the type of a node."
+      },
+      "TLSActivity": {
+        "properties": {
+          "first_ts": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "First Ts"
+          },
+          "last_ts": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Last Ts"
+          },
+          "frames": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Frames"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "first_ts",
+          "last_ts",
+          "frames"
+        ],
+        "title": "TLSActivity",
+        "description": "A time in which a TLS connection carried data, without a long pause."
+      },
+      "TLSConnectionReport": {
+        "properties": {
+          "stream": {
+            "type": "integer",
+            "title": "Stream"
+          },
+          "client": {
+            "type": "string",
+            "title": "Client"
+          },
+          "server": {
+            "type": "string",
+            "title": "Server"
+          },
+          "sni": {
+            "type": "string",
+            "title": "Sni"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "state": {
+            "$ref": "#/components/schemas/TLSState"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/TLSReason"
+          },
+          "interface": {
+            "type": "string",
+            "title": "Interface"
+          },
+          "activity": {
+            "items": {
+              "$ref": "#/components/schemas/TLSActivity"
+            },
+            "type": "array",
+            "title": "Activity"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "stream",
+          "client",
+          "server",
+          "state"
+        ],
+        "title": "TLSConnectionReport",
+        "description": "Result of one TLS connection."
+      },
+      "TLSReason": {
+        "type": "string",
+        "enum": [
+          "tls_no_handshake",
+          "tls_no_client_hello",
+          "tls_no_secret",
+          "tls_verify_failed"
+        ],
+        "title": "TLSReason",
+        "description": "Why nobody can read a TLS connection (table E4-6)."
+      },
+      "TLSState": {
+        "type": "string",
+        "enum": [
+          "decryptable",
+          "no_handshake",
+          "no_secret",
+          "failed",
+          "decrypted",
+          "cleartext"
+        ],
+        "title": "TLSState",
+        "description": "State of a TLS connection before and after decryption."
+      },
+      "TimelinePage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LinkedMessageView"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "TimelinePage",
+        "description": "Some messages of a UE, in the order of time."
+      },
+      "TopologyDraft": {
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Schema Version"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/TopologyDraftInputs"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/NodeSuggestion"
+            },
+            "type": "array",
+            "title": "Nodes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schema_version",
+          "inputs",
+          "nodes"
+        ],
+        "title": "TopologyDraft",
+        "description": "The file `topology-draft.json`. It is not a Topology Map yet."
+      },
+      "TopologyDraftInputs": {
+        "properties": {
+          "trace_id": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Trace Id"
+          },
+          "probe_key": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{12}$",
+            "title": "Probe Key"
+          },
+          "rules_rev": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{12}$",
+            "title": "Rules Rev"
+          },
+          "draft_rev": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Draft Rev"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "trace_id",
+          "probe_key",
+          "rules_rev",
+          "draft_rev"
+        ],
+        "title": "TopologyDraftInputs",
+        "description": "All inputs that change the draft."
       },
       "TraceClass": {
         "type": "string",
@@ -1109,6 +3845,149 @@
         "title": "TraceView",
         "description": "A trace and its people. The first custodian sent the trace first."
       },
+      "UEContext": {
+        "properties": {
+          "ue_id": {
+            "type": "string",
+            "pattern": "^ue-[0-9a-f]{12}-[0-9]+$",
+            "title": "Ue Id"
+          },
+          "correlation_rev": {
+            "type": "string",
+            "pattern": "^cr-[0-9a-f]{12}$",
+            "title": "Correlation Rev"
+          },
+          "identifiers": {
+            "items": {
+              "$ref": "#/components/schemas/UEIdentifier"
+            },
+            "type": "array",
+            "title": "Identifiers"
+          },
+          "first_ts": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "First Ts"
+          },
+          "last_ts": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Last Ts"
+          },
+          "interfaces": {
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0.0
+            },
+            "type": "object",
+            "title": "Interfaces"
+          },
+          "merged_from": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Merged From",
+            "default": []
+          },
+          "conflicts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Conflicts",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ue_id",
+          "correlation_rev",
+          "identifiers",
+          "first_ts",
+          "last_ts",
+          "interfaces"
+        ],
+        "title": "UEContext",
+        "description": "One UE in one correlation (table C6-6)."
+      },
+      "UEIdentifier": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scope"
+          },
+          "valid_from": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Valid From"
+          },
+          "valid_to": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Valid To"
+          },
+          "evidence_key": {
+            "type": "string",
+            "pattern": "^[0-9]+\\.[0-9]+$",
+            "title": "Evidence Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "value",
+          "valid_from",
+          "valid_to",
+          "evidence_key"
+        ],
+        "title": "UEIdentifier",
+        "description": "An identifier of a UE and the time in which it is valid (C.6.1)."
+      },
+      "UnknownPortReport": {
+        "properties": {
+          "transport": {
+            "$ref": "#/components/schemas/psim_core__model__trace_reports__Transport"
+          },
+          "port": {
+            "type": "integer",
+            "maximum": 65535.0,
+            "minimum": 0.0,
+            "title": "Port"
+          },
+          "frames": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Frames"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "transport",
+          "port",
+          "frames"
+        ],
+        "title": "UnknownPortReport",
+        "description": "A port with data that no dissector reads (table E5-2)."
+      },
       "Upload": {
         "properties": {
           "upload_id": {
@@ -1173,6 +4052,71 @@
         ],
         "title": "UploadRequest",
         "description": "What the client says about a file before it sends the data."
+      },
+      "VariantScore": {
+        "properties": {
+          "variant_key": {
+            "type": "string",
+            "pattern": "^(4g|5g)/([1-9]|1[01])[a-d]$",
+            "title": "Variant Key"
+          },
+          "score": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Score"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "variant_key",
+          "score"
+        ],
+        "title": "VariantScore",
+        "description": "Another variant of the family that also fits the messages."
+      },
+      "WiresharkVersion": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "source_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Source Sha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "source_sha256"
+        ],
+        "title": "WiresharkVersion",
+        "description": "Pinned version of the dissectors."
+      },
+      "psim_core__model__message_record__Transport": {
+        "type": "string",
+        "enum": [
+          "sctp",
+          "udp",
+          "tcp",
+          "none"
+        ],
+        "title": "Transport",
+        "description": "Transport layer that carried a message."
+      },
+      "psim_core__model__trace_reports__Transport": {
+        "type": "string",
+        "enum": [
+          "sctp",
+          "udp",
+          "tcp"
+        ],
+        "title": "Transport",
+        "description": "Protocol that has the port numbers."
       }
     },
     "securitySchemes": {
