@@ -23,6 +23,7 @@ from psim_adapters.pipeline_factory import (
     open_index_use_case,
     open_ingest_use_case,
     open_publish_use_case,
+    open_rank_use_case,
 )
 from psim_cli.content_options import (
     DEFAULT_CONTENT_DIRECTORY,
@@ -33,6 +34,7 @@ from psim_cli.topology_text import (
     describe_draft,
     write_new_file,
 )
+from psim_core.detection.instance_ranking import RankedInstance
 from psim_core.intake.usecases.ingest_trace_use_case import UploadedFile
 from psim_core.model import DecodeInputs, TopologyMap
 from psim_core.model.artifact_paths import (
@@ -46,7 +48,12 @@ from psim_core.model.node_type_rules import (
 )
 from psim_core.model.probe_rules import PROBE_RULES_FILE, ProbeRules
 from psim_core.model.trace_reports import ClockSource, IngestReport, ProbeReport
-from psim_core.model.vocabulary import Stage, TraceClass
+from psim_core.model.vocabulary import (
+    InputKind,
+    OutcomeCategory,
+    Stage,
+    TraceClass,
+)
 from psim_core.pipeline.stage_result import StageResult
 from psim_core.publication.usecases.publish_pack_use_case import (
     PublicationRequest,
@@ -83,6 +90,10 @@ _CLOCK_OFFSET: Final = re.compile(
     r"(?P<point>.*\S.*)=(?P<seconds>[+-]?[0-9]{1,9}(\.[0-9]{1,9})?)",
     re.ASCII,
 )
+_INPUT_KINDS: Final = {
+    InputKind.ONE_CASE: "one case",
+    InputKind.LONG_TRACE: "long trace",
+}
 _SUMMARIES: Final = {
     Stage.INGEST: "S1: merge the uploaded files into one trace.",
     Stage.PROBE: "S2: find the security algorithms and the connections.",
@@ -351,7 +362,7 @@ def run_correlate(
     )
 
 
-def run_detect(
+def run_detect(  # noqa: PLR0913, PLR0917 - one for each option
     data_dir: DataDirectory,
     correlation_rev: Annotated[
         str, typer.Argument(help="Answer of `psim correlate`.")
@@ -363,29 +374,64 @@ def run_detect(
             "4g/3a, in place of the `detection_rev`."
         ),
     ] = None,
+    content_rev: Annotated[
+        str | None,
+        typer.Option(
+            help="Build of the content. With it, the order also counts the "
+            "steps that will probably have a message."
+        ),
+    ] = None,
+    outcome: Annotated[
+        OutcomeCategory,
+        typer.Option(help="Outcome that comes first in the order."),
+    ] = OutcomeCategory.SUCCESS,
     content_dir: ContentDirectory = DEFAULT_CONTENT_DIRECTORY,
 ) -> None:
-    """Run S6, print the `detection_rev`, and list the instances."""
+    """Run S6, print the `detection_rev`, and rank the instances."""
     with open_detect_use_case(data_dir, content_dir) as use_case:
         result = use_case.execute(correlation_rev)
-    with open_catalog() as entries:
-        instances = entries.retrieve_instances(result.identifier)
+    with open_rank_use_case(data_dir) as ranking:
+        overview = ranking.execute(result.identifier, content_rev, outcome)
     if variant is not None:
-        matches = [i for i in instances if i.variant_key == variant]
-        if not matches:
+        # The first instance of a variant is its best one.
+        best = next(
+            (
+                item.instance
+                for item in overview.instances
+                if item.instance.variant_key == variant
+            ),
+            None,
+        )
+        if best is None:
             raise InputDataError(f"the trace has no instance of {variant}")
-        best = max(matches, key=lambda i: i.confidence.score)
         result = result._replace(identifier=best.instance_id)
     _show_result(Stage.DETECT, result)
-    for item in instances:
+    typer.echo(f"input: {_INPUT_KINDS[overview.input_kind]}", err=True)
+    if overview.proposed is not None:
         typer.echo(
-            f"{item.instance_id}: {item.variant_key}, {item.outcome}, "
-            f"confidence {item.confidence.score}, "
-            f"{len(item.message_keys)} messages",
+            f"proposed: {overview.proposed.instance_id}, "
+            f"{overview.proposed.variant_key}",
             err=True,
         )
-    if not instances:
+    for ranked in overview.instances:
+        typer.echo(_describe_instance(ranked), err=True)
+    if not overview.instances:
         typer.echo("psim detect: no procedure found", err=True)
+
+
+def _describe_instance(ranked: RankedInstance) -> str:
+    item = ranked.instance
+    parts = [
+        f"{item.instance_id}: {item.variant_key} number {ranked.rank}",
+        item.outcome,
+        f"confidence {item.confidence.score}",
+        f"{len(item.message_keys)} messages",
+    ]
+    if ranked.expected_steps is not None:
+        parts.append(f"about {ranked.expected_steps} steps with a message")
+    if ranked.partial_messages:
+        parts.append(f"{ranked.partial_messages} read in part")
+    return ", ".join(parts)
 
 
 def run_bind(

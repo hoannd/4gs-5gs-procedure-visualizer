@@ -35,12 +35,13 @@ from psim_core.correlation.ue_correlation import correlate_messages
 from psim_core.model import MessageRecord
 from psim_core.model.identifiers import compute_trace_id
 from psim_core.model.message_record import MessageIdentifier
+from psim_core.model.vocabulary import InputKind
 
 pytestmark = pytest.mark.integration
 
 # The variants of the first tuple run the nine stages. Those of the second one
 # also have a signature, and run S6 for level 4. The others run S1 to S5 and
-# S8, for the levels 1 to 3.
+# S8, for the levels 1 to 3, and S6 only for the kind of the input.
 WITH_CONTENT = ("lab/4g/3a", "lab/5g/3a")
 WITH_SIGNATURE = ("lab/4g/1a", "lab/4g/4a", "lab/5g/4a")
 WITHOUT_CONTENT = (
@@ -173,6 +174,26 @@ def test_given_golden_trace_when_detected_then_level_4_is_equal(
 
     assert actual[LEVEL_4] == expected[LEVEL_4]
     assert scores == pytest.approx(expected_scores, abs=SCORE_TOLERANCE)
+
+
+def test_given_golden_trace_when_detected_then_input_kind_of_its_directory(
+    golden: Golden,
+) -> None:
+    kinds = {"lab": InputKind.ONE_CASE, "long": InputKind.LONG_TRACE}
+    directory = golden.expected.parent.relative_to(GOLDEN).parts[0]
+
+    assert golden.run.overview.input_kind is kinds[directory]
+
+
+@needs_signature
+def test_given_one_case_when_detected_then_its_own_variant_is_proposed(
+    golden: Golden,
+) -> None:
+    # The trace also has the procedures that bring the UE to the case.
+    proposed = golden.run.overview.proposed
+
+    assert proposed is not None
+    assert proposed.variant_key == golden.run.checklist["procedure"]["variant"]
 
 
 @needs_content
