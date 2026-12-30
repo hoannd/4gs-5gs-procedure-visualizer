@@ -47,13 +47,29 @@ def test_given_wrong_settings_when_read_then_refused_without_values(
 
 
 @pytest.mark.parametrize(
-    ("text", "cores", "count"),
-    [("3", 8, 3), ("", 8, 6), ("", 1, 1), ("", None, 1)],
+    ("text", "cores", "gigabytes", "count"),
+    [
+        ("3", 8, 1, 3),
+        ("", 8, 24, 6),
+        ("", 16, 24, 6),
+        ("", 8, 15, 3),
+        ("", 8, 2, 1),
+        ("", 1, 24, 1),
+        ("", None, 24, 1),
+    ],
 )
 def test_given_setting_when_read_then_number_of_processes(
-    monkeypatch: pytest.MonkeyPatch, text: str, cores: int | None, count: int
+    monkeypatch: pytest.MonkeyPatch,
+    text: str,
+    cores: int | None,
+    gigabytes: int,
+    count: int,
 ) -> None:
     monkeypatch.setattr("os.cpu_count", lambda: cores)
+    monkeypatch.setattr(
+        "psim_adapters.pipeline_factory.read_memory_bytes",
+        lambda: gigabytes << 30,
+    )
     monkeypatch.setenv("PSIM_WORKER_CONCURRENCY", text)
 
     assert read_concurrency() == count

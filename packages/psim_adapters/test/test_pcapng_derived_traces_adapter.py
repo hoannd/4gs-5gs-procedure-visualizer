@@ -1,8 +1,11 @@
 import struct
+from collections.abc import Sequence
+from contextlib import AbstractContextManager
 from pathlib import Path
 
 import pytest
 
+from psim_adapters.filesystem.temporary_area import TemporaryArea
 from psim_adapters.test.capture_files import build_block
 from psim_adapters.wireshark.pcapng_derived_traces_adapter import (
     PcapngDerivedTracesAdapter,
@@ -12,7 +15,10 @@ from psim_adapters.wireshark.pcapng_reader import (
     read_blocks,
     read_frames,
 )
-from psim_core.decoding.ports.for_writing_derived_traces import FrameChange
+from psim_core.decoding.ports.for_writing_derived_traces import (
+    DerivedCapture,
+    FrameChange,
+)
 from psim_core.model.errors import ToolError
 from psim_core.model.identifiers import compute_trace_id
 
@@ -48,6 +54,13 @@ def _change(
     return FrameChange(frame, old, new, "nas-0001", comment)
 
 
+def _write(
+    source: Path, changes: Sequence[FrameChange]
+) -> AbstractContextManager[DerivedCapture]:
+    area = TemporaryArea(source.parent / "temporary")
+    return PcapngDerivedTracesAdapter(area).write(source, changes)
+
+
 @pytest.fixture
 def source(tmp_path: Path) -> Path:
     return tmp_path / "merged.pcapng"
@@ -68,7 +81,7 @@ def test_given_changes_when_written_then_only_their_bytes_differ(
         _change(3, b"third", b"THIRD", "other"),
     ]
 
-    with PcapngDerivedTracesAdapter().write(source, changes) as derived:
+    with _write(source, changes) as derived:
         before, after = list(read_frames(source)), list(read_frames(derived[0]))
         blocks = list(read_blocks(derived.path))
         comments = [
@@ -95,7 +108,7 @@ def test_given_changes_when_written_then_only_their_bytes_differ(
 def test_given_no_change_when_written_then_file_is_equal(source: Path) -> None:
     source.write_bytes(_build_trace("<", b"first", b"second"))
 
-    with PcapngDerivedTracesAdapter().write(source, []) as derived:
+    with _write(source, []) as derived:
         assert derived.path.read_bytes() == source.read_bytes()
 
 
@@ -105,7 +118,7 @@ def test_given_bytes_not_in_frame_when_written_then_frame_stays(
     source.write_bytes(_build_trace("<", b"first", b"second"))
     change = _change(1, b"second", b"SECOND")
 
-    with PcapngDerivedTracesAdapter().write(source, [change]) as derived:
+    with _write(source, [change]) as derived:
         assert derived.missed == (change,)
         assert derived.path.read_bytes() == source.read_bytes()
 
@@ -124,6 +137,6 @@ def test_given_change_that_does_not_fit_when_written_then_tool_error(
 
     with (
         pytest.raises(ToolError),
-        PcapngDerivedTracesAdapter().write(source, [change]),
+        _write(source, [change]),
     ):
         pass

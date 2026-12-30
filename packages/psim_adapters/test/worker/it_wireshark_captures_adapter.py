@@ -1,6 +1,7 @@
 import gzip
 from collections.abc import Sequence
 from pathlib import Path
+from tempfile import gettempdir
 
 import pytest
 
@@ -10,6 +11,7 @@ from psim_adapters.filesystem.filesystem_artifacts_adapter import (
 from psim_adapters.filesystem.filesystem_traces_adapter import (
     FilesystemTracesAdapter,
 )
+from psim_adapters.filesystem.temporary_area import TemporaryArea
 from psim_adapters.input_files import read_decoding_rules
 from psim_adapters.test.capture_files import (
     TCP,
@@ -55,12 +57,13 @@ GTP_CONTROL_PORT = 2123
 USER_DATA = b"PRIVATE-DATA-OF-A-USER--"
 G_PDU = 255
 END_MARKER = 254
+AREA = TemporaryArea(Path(gettempdir(), "psim-test"))
 
 
 def _merge(
     *files: Path, offsets_ns: Sequence[int] = ()
 ) -> tuple[list[CapturedFrame], tuple[int, ...], bytes]:
-    adapter = WiresharkCapturesAdapter()
+    adapter = WiresharkCapturesAdapter(AREA)
     with adapter.merge(files, offsets_ns or [0] * len(files), DROP) as merged:
         return (
             list(adapter.read_frames(merged.path)),
@@ -78,7 +81,7 @@ def _build_gtp(message_type: int, payload: bytes = b"") -> bytes:
 
 
 def test_given_lab_trace_when_merged_then_only_user_packets_are_gone() -> None:
-    adapter = WiresharkCapturesAdapter()
+    adapter = WiresharkCapturesAdapter(AREA)
     assert adapter.count_packets(TRACE_4G) == 410
 
     frames, interface_counts, _ = _merge(TRACE_4G)
@@ -116,7 +119,7 @@ def test_given_other_container_when_merged_then_same_trace_id(
     else:
         run_program(["editcap", "-F", file_format, str(TRACE_4G), str(copy)])
 
-    assert WiresharkCapturesAdapter().count_packets(copy) == 410
+    assert WiresharkCapturesAdapter(AREA).count_packets(copy) == 410
     assert compute_trace_id(_merge(copy)[0]) == compute_trace_id(
         _merge(TRACE_4G)[0]
     )
@@ -193,7 +196,7 @@ def test_given_wrong_file_when_counted_then_refused(
     path.write_bytes(data)
 
     with pytest.raises(InputDataError, match=r"wrong\.pcap"):
-        WiresharkCapturesAdapter().count_packets(path)
+        WiresharkCapturesAdapter(AREA).count_packets(path)
 
 
 def test_given_file_with_keys_when_merged_then_refused(tmp_path: Path) -> None:
@@ -265,7 +268,7 @@ def two_points(tmp_path: Path) -> tuple[Path, Path]:
 
 
 def _estimate_clock(first: Path, second: Path) -> PointClock:
-    adapter = WiresharkCapturesAdapter()
+    adapter = WiresharkCapturesAdapter(AREA)
     marks = {
         name: adapter.read_marks(path, MESSAGE_FIELDS)
         for name, path in (("first", first), ("second", second))
@@ -298,7 +301,7 @@ def test_given_two_orders_when_ingested_then_one_trace_with_true_times(
         traces = FilesystemTracesAdapter(tmp_path / name)
         artifacts = FilesystemArtifactsAdapter(tmp_path / name)
         use_case = IngestTraceUseCase(
-            WiresharkCapturesAdapter(),
+            WiresharkCapturesAdapter(AREA),
             traces,
             FakeCatalogEntriesAdapter(),
             artifacts,

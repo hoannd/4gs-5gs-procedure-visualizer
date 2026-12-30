@@ -8,6 +8,7 @@ from collections import Counter, defaultdict
 from collections.abc import Iterable
 from dataclasses import replace
 from pathlib import Path
+from tempfile import gettempdir
 from typing import Any
 
 import pytest
@@ -89,7 +90,8 @@ def _build_request(checklist: Any = None) -> FieldRequest:
 
 
 def _read_pdus(trace: Path, request: FieldRequest) -> list[RawPDU]:
-    return list(TsharkPDUReader(RULES, FRAME_LISTS, FILES).read(trace, request))
+    reader = TsharkPDUReader(RULES, FRAME_LISTS, FILES)
+    return list(reader.read(trace, request, Path(gettempdir())))
 
 
 def _read_messages(trace: Path, frames: Iterable[int]) -> list[MessageTree]:
@@ -331,7 +333,7 @@ def test_given_decode_as_rule_when_read_then_both_programs_use_it(
     for rules in ([], ["tcp.port==7777,http2"]):
         files = empty.build_files(empty.describe(rules))
         pdus = TsharkPDUReader(RULES, FRAME_LISTS, files).read(
-            trace, _build_request()
+            trace, _build_request(), tmp_path
         )
         frames = SharkdFrameReader(files).read(trace, range(1, 369))
         found = [p.protocol for p in pdus].count("http2")

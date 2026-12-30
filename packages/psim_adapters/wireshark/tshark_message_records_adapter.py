@@ -9,7 +9,7 @@ from psim_adapters.wireshark.part_decoding import (
     decode_trace,
 )
 from psim_adapters.wireshark.pdu_carriers import CARRIER_FIELDS
-from psim_adapters.wireshark.trace_parts import PartSizes
+from psim_adapters.wireshark.trace_lanes import PartSizes
 from psim_core.decoding.notifications import NotificationNamer
 from psim_core.decoding.raw_pdu import FieldRequest
 from psim_core.model import DecodeManifest, MessageRecord, TopologyMap

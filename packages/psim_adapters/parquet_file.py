@@ -11,6 +11,7 @@ import duckdb
 from psim_core.model.errors import ToolError
 
 TEXT: Final = "VARCHAR"
+_SORT_MEMORY: Final = "1GiB"
 
 
 def write_parquet(
@@ -23,7 +24,8 @@ def write_parquet(
     """Write the rows into a new file and return their number.
 
     Args:
-        target: The new file.
+        target: The new file. Its directory also gets temporary files, which
+            are larger than the new one.
         columns: DuckDB type of each column, by its name.
         rows: Values that JSON can hold, by the name of the column.
         order: Columns that give the order of the rows, such as `frame, sub`.
@@ -33,7 +35,7 @@ def write_parquet(
         ToolError: DuckDB failed. The text has no value of a row.
     """
     count = 0
-    with TemporaryDirectory(prefix="psim-parquet-") as temporary:
+    with TemporaryDirectory(prefix=".rows-", dir=target.parent) as temporary:
         source = Path(temporary, "rows.jsonl")
         with source.open("w", encoding="utf-8") as file:
             for row in rows:
@@ -64,7 +66,12 @@ def _copy(
             FORMAT parquet, COMPRESSION zstd, KV_METADATA {{{notes}}}
         )
     """  # noqa: S608 - see the comment
-    with connect() as connection:
+    # DuckDB can use a part of the disk to sort more rows than fit.
+    limits = {
+        "memory_limit": _SORT_MEMORY,
+        "temp_directory": str(source.parent),
+    }
+    with connect(limits) as connection:
         try:
             connection.execute(query, {"rows": str(source)})
         except duckdb.Error as err:
@@ -76,13 +83,19 @@ def hide_text(action: str, err: duckdb.Error) -> ToolError:
     return ToolError(f"cannot {action}: {type(err).__name__}")
 
 
-def connect() -> duckdb.DuckDBPyConnection:
+def connect(
+    limits: Mapping[str, str] | None = None,
+) -> duckdb.DuckDBPyConnection:
     """Open DuckDB for one query.
 
     The worker has no Internet, and the result must not depend on threads.
+
+    Args:
+        limits: More settings of DuckDB, for its memory and its files.
     """
     return duckdb.connect(
         config={
+            **(limits or {}),
             "autoinstall_known_extensions": "false",
             "autoload_known_extensions": "false",
             "threads": "1",

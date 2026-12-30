@@ -1,8 +1,10 @@
 from collections import Counter
 from pathlib import Path
+from tempfile import gettempdir
 
 import pytest
 
+from psim_adapters.filesystem.temporary_area import TemporaryArea
 from psim_adapters.test.capture_files import (
     ICMP,
     IP_IN_IP,
@@ -38,9 +40,13 @@ from psim_core.test.pipeline_samples import PROBE_INPUTS
 
 pytestmark = pytest.mark.integration
 
+AREA = TemporaryArea(Path(gettempdir(), "psim-test"))
+
 
 def _probe(trace: Path, key_log: bytes | None = None) -> ProbeReport:
-    frames = TsharkProbeFramesAdapter().decode(trace, RULES, key_log=key_log)
+    frames = TsharkProbeFramesAdapter(AREA).decode(
+        trace, RULES, key_log=key_log
+    )
     secrets = {} if key_log is None else read_secret_labels(key_log)
     return build_probe_report(PROBE_INPUTS, RULES, frames, secrets)
 
@@ -137,7 +143,7 @@ def test_given_tunnel_and_icmp_error_when_decoded_then_right_addresses(
     path = tmp_path / "packets.pcap"
     path.write_bytes(build_pcap([tunnel, unreachable, ipv6]))
 
-    frames = list(TsharkProbeFramesAdapter().decode(path, RULES))
+    frames = list(TsharkProbeFramesAdapter(AREA).decode(path, RULES))
 
     assert [(f.number, str(f.source), str(f.destination)) for f in frames] == [
         (1, "192.0.2.1:40000", "192.0.2.2:9"),
@@ -196,7 +202,7 @@ def test_given_ciphered_bytes_like_command_when_read_then_no_new_context(
     rules = RULES.build_decipher_rules()
     contexts = NASContexts(rules.nas)
 
-    frames = list(TsharkProbeFramesAdapter().decode(path, rules))
+    frames = list(TsharkProbeFramesAdapter(AREA).decode(path, rules))
     for frame in frames:
         contexts.add(frame)
 
@@ -238,7 +244,7 @@ def test_given_unknown_field_when_decoded_then_tool_error() -> None:
     rules = RULES.model_copy(update={"tls": tls})
 
     with pytest.raises(ToolError, match="no_such_field"):
-        list(TsharkProbeFramesAdapter().decode(TRACE_4G, rules))
+        list(TsharkProbeFramesAdapter(AREA).decode(TRACE_4G, rules))
 
 
 def _find_client_hellos() -> dict[int, tuple[int, str]]:

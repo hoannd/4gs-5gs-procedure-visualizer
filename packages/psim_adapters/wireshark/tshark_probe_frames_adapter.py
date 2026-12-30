@@ -7,6 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryFile
 from typing import Final
 
+from psim_adapters.filesystem.temporary_area import TemporaryArea
 from psim_adapters.wireshark.pdml_reader import read_trees
 from psim_adapters.wireshark.programs import KEY_LOG_FILE, PROFILE_NAME
 from psim_adapters.wireshark.tshark_fields import FieldRow, read_field_rows
@@ -45,6 +46,10 @@ _FALSE: Final = "False"
 class TsharkProbeFramesAdapter:
     """Adapter of ForDecodingProbeFrames."""
 
+    def __init__(self, area: TemporaryArea) -> None:
+        """Take the place for the rows of the first pass."""
+        self._area = area
+
     def decode(
         self,
         trace: Path,
@@ -65,7 +70,10 @@ class TsharkProbeFramesAdapter:
         unclear: set[int] = set()
         # The rows wait in a file, because the second pass can only start
         # when the first one has found all frames for it.
-        with TemporaryFile("w+", encoding="utf-8") as rows:
+        with (
+            self._area.open_directory() as directory,
+            TemporaryFile("w+", encoding="utf-8", dir=directory) as rows,
+        ):
             for row in read_field_rows(trace, fields, options, profile=profile):
                 frame = _parse_frame(row, wanted)
                 if frame is None:

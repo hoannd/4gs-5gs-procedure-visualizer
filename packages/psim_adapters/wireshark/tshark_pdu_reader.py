@@ -62,15 +62,22 @@ class TsharkPDUReader:
         self._frame_lists = frame_lists
         self._profile = profile
 
-    def read(self, trace: Path, request: FieldRequest) -> Iterator[RawPDU]:
+    def read(
+        self, trace: Path, request: FieldRequest, directory: Path
+    ) -> Iterator[RawPDU]:
         """Return the PDUs in the order of their message keys.
+
+        Args:
+            trace: The derived trace.
+            request: The fields that the PDUs need.
+            directory: Where a temporary file of the size of the trace fits.
 
         Raises:
             ToolError: tshark failed, or it does not know a field.
         """
         # The rows wait in a file, because the second pass can only start
         # when the first one has found all frames for it.
-        with TemporaryFile() as rows:
+        with TemporaryFile(dir=directory) as rows:
             summary = self.write_rows(trace, request, rows)
             rows.seek(0)
             yield from self.read_pdus(trace, request, rows, summary)
