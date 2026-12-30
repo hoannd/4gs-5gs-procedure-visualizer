@@ -131,6 +131,6 @@ Bảng 5 nêu các câu cần đổi khi ADR này được duyệt. Cách đọc
 | T-4 | Mục E.5.1, đoạn "Tải" | Thêm: "Khi chưa có kênh sự kiện, Studio hỏi trạng thái của job theo chu kỳ." |
 | T-5 | Bảng E5-2, dòng "Cảnh báo về file" | Đổi hành động thành: "Không có; độ lệch được khai lúc tải" |
 | T-6 | Mục E.5.1, đoạn cuối | Thêm: "Phần này thuộc R1-21d." |
-| T-7 | Mục E.1.4 | Thêm `@noble/hashes` vào danh sách thư viện |
+| T-7 | Bảng B6-2 và B6-3 | Thêm `@noble/hashes` 2.5.1, licence MIT |
 
 Theo Bảng 5, bản vá không đổi lược đồ file nào.
