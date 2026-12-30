@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — JSON Schema |
-| Version | 1.21 |
+| Version | 1.22 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -52,6 +52,7 @@
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 | 1.21 | 2026-12-30 | Author Agent (Claude) | Lược đồ adapter, luật liên kết, báo cáo và signature theo các ADR; dòng "File ghi đè" ở Bảng Z2-1; sáu dòng mới ở Bảng Z2-5 | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
+| 1.22 | 2026-12-30 | Author Agent (Claude) | `cipher_reason`, `multi_ue`, hai số đếm của `correlation.json`; `inside` và `interface` của signature | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
 
 ---
 ## Z.2 JSON Schema
@@ -419,6 +420,7 @@ properties:
   cause_class: {enum: [accept, reject, null]}
   attrs: {type: object, additionalProperties: {type: string}}
   cipher_state: {enum: [plain, deciphered, ciphered]}
+  cipher_reason: {enum: [nas_no_key, nas_no_context, nas_fragmented, nas_partly_ciphered]}
   decode_quality: {enum: [full, partial]}
   flags:
     type: array
@@ -474,9 +476,9 @@ Ví dụ dưới đây là bản ghi của message ở bước s2 của biến t
 
 Trong ví dụ, `kind` là `indication`, vì UE Context Release Request không có message trả lời trực tiếp. `cause_class` rỗng, vì cause ở đây là lý do của một yêu cầu, không phải kết quả của một giao dịch. Trường `body_frame` chỉ có giá trị với message của SBI, theo mục C.3.7.
 
-Hai trường `parent_frame` và `body_sub` là tuỳ chọn, và ví dụ không có chúng. `parent_frame` chỉ có mặt khi message chứa bản ghi nằm ở frame khác. `body_sub` chỉ có mặt cùng `body_frame`, và cho biết PDU nào của frame đó có body.
+Hai trường `parent_frame` và `body_sub` là tuỳ chọn, và ví dụ không có chúng. `parent_frame` chỉ có mặt khi message chứa bản ghi nằm ở frame khác. `body_sub` chỉ có mặt cùng `body_frame`, và cho biết PDU nào của frame đó có body. Trường `cipher_reason` cũng tuỳ chọn, và chỉ có khi `cipher_state` là `ciphered`.
 
-Trường `flags` nhận một tập giá trị đóng. Giá trị `multi_ue` đánh dấu message nói về nhiều UE, theo dòng cuối của Bảng C6-4. Giá trị `unknown_ie` đánh dấu message có IE mà dissector không đọc được tên, theo Bảng C4-7.
+Trường `flags` nhận một tập giá trị đóng. Giá trị `multi_ue` đánh dấu message nói về nhiều UE, theo dòng cuối của Bảng C6-4. Giá trị `unknown_ie` đánh dấu message có IE mà dissector không đọc được tên, theo Bảng C4-7. Giá trị `unreassembled` đánh dấu message mà phần cuối không có trong trace.
 
 ### Z.2.4 Binding và Evidence Pack
 
@@ -1211,6 +1213,7 @@ $defs:
       type: {type: string, pattern: "^[a-z0-9-]+\\.[A-Za-z0-9_.]+$"}
       kind: {enum: [request, response, reject, indication]}
       name: {type: string}
+      multi_ue: {type: boolean}
   id_source:
     oneOf:
       - {$ref: "#/$defs/field"}
@@ -1252,6 +1255,7 @@ Ví dụ S1AP chỉ dùng một phần của lược đồ. Bảng Z2-5 nêu cá
 |---|---|---|
 | `message.rules` | Luật riêng cho message không có mã loại; được xét trước `types` | NAS-EPS: Service Request nhận ra qua security header loại 12 |
 | `message.types.*.name` | Tên cho người đọc, khi tên chuẩn không tách được thành từ đúng | S1AP: E-RAB; PFCP |
+| `message.types.*.multi_ue` | Message nói về nhiều UE; bản ghi có cờ `multi_ue` | S1AP: Reset; NGAP: NG Reset |
 | `message.ciphered` | Tên của message bị mã hoá | NAS-EPS, NAS-5GS: `nas.ciphered` |
 | `message.keyless` | Tên của message không có field khoá | NGAP trong thân SBI; SBI khi HPACK thiếu |
 | `message.parts` | Cách ghép HEADERS với DATA: field loại frame, giá trị bắt đầu, giá trị của body, và cờ kết thúc | SBI |
@@ -1478,6 +1482,9 @@ $defs:
       quality:
         type: object
         required: [contexts, orphan_messages, correlation_conflicts]
+        properties:
+          node_messages: {$ref: "#/$defs/count"}
+          weak_links: {$ref: "#/$defs/count"}
         additionalProperties: {$ref: "#/$defs/count"}
   detection_json:
     type: object
@@ -1501,7 +1508,7 @@ $defs:
         additionalProperties: {$ref: "#/$defs/count"}
 ```
 
-Ba file đầu nằm ở thư mục của manifest. Định nghĩa `decipher_report` giống `decode_report`, trừ `quality`: S3 chưa biết các số đếm đó, nên chúng chỉ có trong file mà S4 ghi. Ví dụ của `decode-report.json` nằm ở mục C.1.4. Trường `ue_ref` trong nhóm `nas` là liên kết tạm của stage Probe, ví dụ cặp ID của NGAP; nó không phải mã của UE Context, vì stage Correlate chạy sau. Trường `source` nhận bốn giá trị: `smc`, `declared`, `verified` và `inferred`. Trạng thái của mỗi kết nối TLS gồm ba giá trị trước khi giải mã, theo mục C.3.6, và ba giá trị sau: `decrypted`, `failed`, hoặc `cleartext` cho kết nối không có TLS.
+Ba file đầu nằm ở thư mục của manifest. Định nghĩa `decipher_report` giống `decode_report`, trừ `quality`: S3 chưa biết các số đếm đó, nên chúng chỉ có trong file mà S4 ghi. Ví dụ của `decode-report.json` nằm ở mục C.1.4. Trường `ue_ref` trong nhóm `nas` là liên kết tạm của stage Probe, ví dụ cặp ID của NGAP; nó không phải mã của UE Context, vì stage Correlate chạy sau. Trường `source` nhận bốn giá trị: `smc`, `declared`, `verified` và `inferred`. Trạng thái của mỗi kết nối TLS gồm ba giá trị trước khi giải mã, theo mục C.3.6, và ba giá trị sau: `decrypted`, `failed`, hoặc `cleartext` cho kết nối không có TLS. Trong `quality` của `correlation.json`, hai số đếm là tuỳ chọn: `node_messages` là số message không thuộc UE nào, và `weak_links` là số message được nối bằng luật yếu.
 
 Ví dụ của `correlation.json`, cho manifest ở mục C.1.4:
 
@@ -1623,6 +1630,7 @@ $defs:
       ref: {$ref: "#/$defs/ref"}
       msg_type: {$ref: "#/$defs/msg_type"}
       where: {$ref: "#/$defs/where"}
+      inside: {type: array, minItems: 1, items: {$ref: "#/$defs/msg_type"}}
       interface: {type: string}
       after: {$ref: "#/$defs/ref"}
       count: {type: integer, minimum: 1, default: 1}
@@ -1646,6 +1654,7 @@ $defs:
         properties:
           msg_type: {$ref: "#/$defs/msg_type"}
           where: {$ref: "#/$defs/where"}
+          interface: {type: string}
           before: {$ref: "#/$defs/duration"}
   test:
     type: object
@@ -1679,13 +1688,14 @@ Bảng Z3-1, Bảng Z3-4, Bảng Z3-8 và Bảng Z3-9 mô tả nhiều điều k
 |---|---|---|
 | `after` | Message phải đến sau message mang `ref` này. `after` cần message đầu tiên | Mọi họ |
 | `count` | Số lần message phải có mặt. Điều kiện chỉ được coi là đủ khi có đủ `count` | UpdateSMContext hai lần, ở `5g/service-request` |
+| `inside` | Loại của message bao trực tiếp quanh message này | Attach Accept trong Initial Context Setup Request, ở `4g/attach` |
 | `ue_state` | Trạng thái của UE ngay trước message, theo bộ theo dõi ở mục C.7.3. Trạng thái chưa biết không loại message nào | Delete Session Request khi UE đang idle, ở `4g/detach` |
 | `without_prior` | Trong khoảng `within` trước đó không có message này, hoặc không có message nào của giao thức này | "Không có message NAS đi trước", ở `4g/detach` và `5g/deregistration` |
 | `without_next` | Trong khoảng `within` sau đó không có message này. Điều kiện chỉ đúng khi trace còn kéo dài hết `within` | Paging không có Service Request theo sau, ở `4g/service-request` |
 | `fallback` | Mục này chỉ được dùng khi hết `window` mà không lựa chọn nào khác khớp. `fallback` cũng dùng khi trace hết, hoặc khi có một `start` mới. Instance dừng ở message của `fallback`; message sau đó bị bỏ. Chỉ đặt trong `end` | "Accept khi không có Complete", ở `4g/tau` và `5g/registration` |
 | `last` | Lấy lần khớp cuối cùng trong `window`, không phải lần đầu. Chỉ đặt trong `end`. Khi họ có `last`, một message `start` lặp lại thì nhập vào instance đang mở | "Response cuối của việc giải phóng", ở `5g/deregistration` |
 | `start_ref` | Thành phần của signature ghép phải được mở bằng lựa chọn `start` này | Detach không có message NAS, ở 10c |
-| `before` | Có hoặc không có message này trong khoảng thời gian trước khi instance mở | "Paging trong 10 giây trước", ở 4a và 4b |
+| `before` | Có hoặc không có message này trong khoảng thời gian trước khi instance mở. `interface` nêu giao diện của message đó. Phép thử không xét được khi trace không có `interface` của phép thử, hoặc khi trace bắt đầu muộn hơn khoảng `before` | "Paging trong 10 giây trước", ở 4a và 4b |
 | `any` trong `when` | Một trong các phép thử đúng là đủ | "Report hoặc Path Switch Request", ở 4c |
 
 Theo Bảng Z2-6, mọi điều kiện của Phụ lục Z.3 viết được bằng lược đồ này. Ví dụ dưới đây là họ `4g/detach`, là họ dùng nhiều từ khoá ngữ cảnh nhất. Cấu trúc của nó theo Bảng Z3-1 và Bảng Z3-8.

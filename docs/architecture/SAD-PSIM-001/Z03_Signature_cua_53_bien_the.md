@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Signature của 53 biến thể |
-| Version | 1.21 |
+| Version | 1.22 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -52,6 +52,7 @@
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Bảng Z3-3: thêm `nas-eps.EMMInformation` | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 | 1.21 | 2026-12-30 | Author Agent (Claude) | Bảy tên mới ở Bảng Z3-3; signature ghép và ba họ của nội dung đợt đầu | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
+| 1.22 | 2026-12-30 | Author Agent (Claude) | Bốn message Reset; `inside` trong ví dụ `4g/attach`; khi nào phép thử nhìn lùi không xét được | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
 
 ---
 ## Z.3 Danh mục signature của 53 biến thể
@@ -62,7 +63,7 @@ Từ bản 0.2, mọi signature theo một cú pháp duy nhất, có lược đ�
 
 Phụ lục có bốn mục. Hai mục đầu liệt kê các họ của 4G và của 5GS, kèm sổ tên chuẩn của message. Mục thứ ba là bảng discriminator. Mục cuối là failure signature, theo quyết định X-9.
 
-Cần nói rõ hai mức tin cậy. Mức thứ nhất là tên message. Hai bảng tên chuẩn, Bảng Z3-3 và Bảng Z3-5, được sinh bằng script và đối chiếu với `tshark -G values` của bản 4.2.2: mỗi tên chuẩn ứng với một mã có thật. Các tên thêm ở bản 1.11, bản 1.20 và bản 1.21 được đối chiếu với bản pin 4.6.11. Script cũng quét mọi khối YAML của bộ tài liệu này và xác nhận rằng mọi tên message của S1AP, X2AP, NGAP, XnAP, NAS, GTPv2-C, PFCP và Diameter dùng trong đó đều có trong sổ. Đây là phần **Đã kiểm**. Mức thứ hai là cấu trúc của signature: message nào bắt buộc, khoảng thời gian bao lâu, trọng số bao nhiêu. Phần này là thiết kế, chưa chạy trên trace, và có nhãn **Đề xuất — chờ duyệt**. Nó sẽ được chỉnh ở R1, theo kết quả đo ở mục G.3.3.
+Cần nói rõ hai mức tin cậy. Mức thứ nhất là tên message. Hai bảng tên chuẩn, Bảng Z3-3 và Bảng Z3-5, được sinh bằng script và đối chiếu với `tshark -G values` của bản 4.2.2: mỗi tên chuẩn ứng với một mã có thật. Các tên thêm ở bản 1.11, bản 1.20, bản 1.21 và bản 1.22 được đối chiếu với bản pin 4.6.11. Script cũng quét mọi khối YAML của bộ tài liệu này và xác nhận rằng mọi tên message của S1AP, X2AP, NGAP, XnAP, NAS, GTPv2-C, PFCP và Diameter dùng trong đó đều có trong sổ. Đây là phần **Đã kiểm**. Mức thứ hai là cấu trúc của signature: message nào bắt buộc, khoảng thời gian bao lâu, trọng số bao nhiêu. Phần này là thiết kế, chưa chạy trên trace, và có nhãn **Đề xuất — chờ duyệt**. Nó sẽ được chỉnh ở R1, theo kết quả đo ở mục G.3.3.
 
 Phụ lục dùng khái niệm họ procedure của mục C.7.1. Hình Z3-1 vẽ các họ của 4G và các biến thể mà chúng cho ra. Cách đọc: ô chữ nhật là họ đơn; ô bo góc là signature ghép; mũi tên đi từ họ tới biến thể hoặc tới signature ghép dùng nó.
 
@@ -138,7 +139,7 @@ start:
   any:
     - {ref: att_req, msg_type: nas-eps.AttachRequest}
 required:
-  - {ref: att_acc, msg_type: nas-eps.AttachAccept, after: att_req}
+  - {ref: att_acc, msg_type: nas-eps.AttachAccept, inside: [s1ap.InitialContextSetupRequest], after: att_req}
 expected:
   - {ref: ident_req, msg_type: gtpv2.IdentificationRequest, interface: S10}
   - {ref: ident_rsp, msg_type: gtpv2.IdentificationResponse, interface: S10, after: ident_req}
@@ -161,7 +162,7 @@ window: 30s
 
 Ví dụ cho thấy tỉ lệ thường gặp: một message bắt đầu, một message bắt buộc, một message kết thúc, và nhiều message mong đợi. Các message mong đợi không quyết định việc có instance hay không; chúng nuôi điểm tin cậy và discriminator.
 
-Một chú ý về việc mã hoá. Attach Accept và Attach Complete được gửi sau Security Mode, nên bị mã hoá khi mạng không dùng EEA0 và không có key. Khi đó hai điều kiện `att_acc` và `att_cpl` không khớp được theo loại. Bộ máy dùng quy tắc ở mục C.7.5: một bản ghi `nas.ciphered` đúng vị trí, tức nằm trong Initial Context Setup Request và trong Uplink NAS Transport sau Initial Context Setup Response, được tính nửa điểm. Instance vẫn được tạo, với điểm thấp hơn.
+Một chú ý về việc mã hoá. Attach Accept và Attach Complete được gửi sau Security Mode, nên bị mã hoá khi mạng không dùng EEA0 và không có key. Khi đó hai điều kiện `att_acc` và `att_cpl` không khớp được theo loại. Bộ máy dùng quy tắc ở mục C.7.5. `att_acc` có `inside`, nên một bản ghi `nas.ciphered` nằm trong Initial Context Setup Request được tính nửa điểm. `att_cpl` là message kết thúc, và bộ máy không đoán nó. Instance vẫn được tạo, với điểm thấp hơn và với outcome là `incomplete`.
 
 Bảng Z3-2 nêu năm signature ghép. Cách đọc: cột "Chuỗi" liệt kê các họ thành phần theo thứ tự, kèm điều kiện; cột "Khoảng cách" là `within` giữa hai thành phần.
 
@@ -218,6 +219,8 @@ Bảng Z3-3 là sổ tên chuẩn của các message 4G dùng trong signature v�
 | `s1ap.UEContextModificationRequest` | 21, initiating | id-UEContextModification |
 | `s1ap.UEContextModificationResponse` | 21, successful | id-UEContextModification |
 | `s1ap.UEContextModificationFailure` | 21, unsuccessful | id-UEContextModification |
+| `s1ap.Reset` | 14, initiating | id-Reset |
+| `s1ap.ResetAcknowledge` | 14, successful | id-Reset |
 | `x2ap.HandoverRequest` | 0, initiating | id-handoverPreparation |
 | `x2ap.HandoverRequestAcknowledge` | 0, successful | id-handoverPreparation |
 | `x2ap.HandoverPreparationFailure` | 0, unsuccessful | id-handoverPreparation |
@@ -462,6 +465,8 @@ Bảng Z3-5 là sổ tên chuẩn của các message 5GS có mã. Cách đọc: 
 | `ngap.UEContextSuspendRequest` | 59, initiating | id-UEContextSuspend |
 | `ngap.UEContextSuspendResponse` | 59, successful | id-UEContextSuspend |
 | `ngap.UEContextSuspendFailure` | 59, unsuccessful | id-UEContextSuspend |
+| `ngap.NGReset` | 20, initiating | id-NGReset |
+| `ngap.NGResetAcknowledge` | 20, successful | id-NGReset |
 | `xnap.HandoverRequest` | 0, initiating | id-handoverPreparation |
 | `xnap.HandoverRequestAcknowledge` | 0, successful | id-handoverPreparation |
 | `xnap.HandoverPreparationFailure` | 0, unsuccessful | id-handoverPreparation |
@@ -588,7 +593,7 @@ Bảng Z3-8 nêu discriminator của 4G. Cách đọc: mỗi điều kiện có 
 | service-request | 4b | Có Paging trong 10 giây trước (3); có Downlink Data Notification trong 10 giây trước (3) |
 | tau | 5b | `attrs.update_type` là periodic (2); `attrs.active_flag` là 1 (2); có Initial Context Setup Request (2) |
 
-Theo Bảng Z3-8, điều kiện vắng mặt ở dòng 3b có trọng số 3, khác với quy ước. Lý do: UE Context Release Request đi trên S1-MME, là giao diện mà họ này luôn có; sự vắng mặt của nó vì vậy là chắc. Các biến thể của signature ghép, là 5a, 9a, 8a, 8b và 10c, không có trong bảng: điều kiện của chúng nằm ở chuỗi, theo Bảng Z3-2. Trước R1-11b, họ `service-request` chỉ có 4a.
+Theo Bảng Z3-8, điều kiện vắng mặt ở dòng 3b có trọng số 3, khác với quy ước. Lý do: UE Context Release Request đi trên S1-MME, là giao diện mà họ này luôn có; sự vắng mặt của nó vì vậy là chắc. Các biến thể của signature ghép, là 5a, 9a, 8a, 8b và 10c, không có trong bảng: điều kiện của chúng nằm ở chuỗi, theo Bảng Z3-2. Phép thử "trong 10 giây trước" không xét được khi trace không có giao diện của phép thử, hoặc khi trace bắt đầu muộn hơn khoảng đó.
 
 Hai cặp 2b với 10a, và 2c với 10b, có cùng điều kiện. Chúng luôn hoà điểm; instance được ghi với cả hai biến thể, theo mục C.7.3.
 
@@ -620,7 +625,7 @@ Bảng Z3-9 nêu discriminator của 5GS. Cách đọc: giống Bảng Z3-8.
 | handover-n2 | 6a | Có Handover Required (3) |
 | handover-xn | 6b | Có Path Switch Request (3); không có Retrieve UE Context Request đi trước (1) |
 
-Theo Bảng Z3-9, nhiều điều kiện của 5GS dựa vào message trên SBI hoặc Xn. Khi các giao diện đó không đọc được, các điều kiện này không xét được, và nhiều biến thể hoà điểm. Ví dụ: không có SBI thì 1c, 1d, 11a và 11b chỉ còn phân biệt qua Identity Request và Authentication Request trên N1; 11a và 1d khi đó giống nhau. Đây là giới hạn của trace, không phải của signature, và Studio hiện nó qua trường `alternatives` của instance.
+Theo Bảng Z3-9, nhiều điều kiện của 5GS dựa vào message trên SBI hoặc Xn. Khi các giao diện đó không đọc được, các điều kiện này không xét được, và nhiều biến thể hoà điểm. Ví dụ: không có SBI thì 1c, 1d, 11a và 11b chỉ còn phân biệt qua Identity Request và Authentication Request trên N1; 11a và 1d khi đó giống nhau. Đây là giới hạn của trace, không phải của signature, và Studio hiện nó qua trường `alternatives` của instance. Phép thử "trong 10 giây trước" không xét được khi trace không có giao diện của phép thử, hoặc khi trace bắt đầu muộn hơn khoảng đó.
 
 ### Z.3.4 Failure signature
 

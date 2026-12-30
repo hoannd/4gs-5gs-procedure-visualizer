@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Message Index |
-| Version | 1.21 |
+| Version | 1.22 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -52,6 +52,7 @@
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 | 1.21 | 2026-12-30 | Author Agent (Claude) | Field định danh thêm ở các adapter; tên operation và notification của SBI; GTP-U | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
+| 1.22 | 2026-12-30 | Author Agent (Claude) | `cipher_reason`, nghĩa của `len`, điều kiện của bản trùng và bản gửi lại | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
 
 ---
 ## C.5 Message Index
@@ -83,10 +84,10 @@ Bảng C5-1 liệt kê các trường. Cách đọc: các trường được chi
 | Giao dịch | `txn` | Khoá ghép request với response | S5, S6 |
 | Kết quả | `cause`, `cause_class` | Mã cause và phân loại của nó | S6, deviation engine |
 | Thuộc tính | `attrs` | Các giá trị phân biệt biến thể, ví dụ loại attach | S6 |
-| Bảo mật | `cipher_state` | `plain`, `deciphered` hoặc `ciphered` | S7 |
+| Bảo mật | `cipher_state`, `cipher_reason` | `plain`, `deciphered` hoặc `ciphered`; lý do, chỉ có khi `ciphered` | S7 |
 | Chất lượng | `decode_quality`, `flags` | `full` hoặc `partial`; các cờ như `malformed`, `truncated`, `hpack_missing` | S7, popup |
 | Lặp | `dup_of`, `retrans_of` | Bản trùng giữa hai điểm bắt; bản gửi lại | S5, S6 |
-| Kích thước | `len` | Độ dài PDU tính bằng byte | Popup |
+| Kích thước | `len` | Độ dài PDU tính bằng byte, gồm PDU bên trong; với message nhiều phần là tổng các phần | Popup |
 
 Theo Bảng C5-1, bản ghi không chứa cây IE. Nó chỉ chứa thứ cần để trả lời ba câu hỏi: message này là gì, thuộc về UE nào, và kết quả ra sao. Mọi thứ khác nằm ở Detail pass.
 
@@ -108,11 +109,13 @@ Năm nhóm trường cần giải thích thêm.
 |---|---|---|
 | Bản trùng giữa hai điểm bắt, trên SCTP | Khác `capture_point`; cùng địa chỉ hai đầu; cùng `sctp.verification_tag` và `sctp.data_tsn` | `dup_of` trỏ tới bản sớm hơn |
 | Bản trùng giữa hai điểm bắt, trên TCP | Khác `capture_point`; cùng địa chỉ và cổng; cùng `tcp.seq_raw` và `tcp.len` | Như trên |
-| Bản trùng giữa hai điểm bắt, trên UDP | Khác `capture_point`; cùng địa chỉ và cổng; cùng loại message và cùng `txn`; lệch thời gian nhỏ | Như trên |
+| Bản trùng giữa hai điểm bắt, trên UDP | Khác `capture_point`; cùng địa chỉ và cổng; cùng loại message và cùng `txn`; lệch thời gian nhỏ; lệch tối đa 1 giây | Như trên |
 | Gửi lại ở tầng truyền tải | Wireshark đặt `sctp.retransmission` hoặc `tcp.analysis.retransmission` | Cờ `retrans` trong `flags`; không tạo bản ghi mới cho PDU |
-| Gửi lại ở tầng ứng dụng | Cùng `capture_point`; cùng loại message, cùng `txn`, cùng hai đầu; đến sau bản đầu | `retrans_of` trỏ tới bản đầu |
+| Gửi lại ở tầng ứng dụng | Cùng `capture_point`; cùng loại message, cùng `txn`, cùng hai đầu; đến sau bản đầu; cùng nội dung, cách lần gửi trước không quá 30 giây | `retrans_of` trỏ tới bản đầu |
 
 Theo Bảng C5-2, bản trùng và bản gửi lại được giữ trong Message Index, không bị xoá. Lý do: bản gửi lại ở tầng ứng dụng là một dấu hiệu quan trọng khi phân tích sự cố. Deviation engine, ở chương C.11, đếm chúng. Còn các stage S5 đến S7 bỏ qua bản ghi có `dup_of`.
+
+tshark không đọc bản thứ hai của một gói SCTP hoặc TCP, nên S4 tìm nó trong header của frame. Bản ghi của bản trùng chép nội dung của bản đầu.
 
 ### C.5.2 Protocol adapter của 4G: S1AP, NAS-EPS, GTPv2-C, Diameter, X2AP, GTP-U
 

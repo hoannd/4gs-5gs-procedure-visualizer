@@ -1,7 +1,7 @@
 """Test the check of the tokens with keys and a server of the test."""
 
 import json
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from datetime import UTC, datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
@@ -128,30 +128,38 @@ def _expire(seconds: int) -> datetime:
     return datetime.now(UTC) - timedelta(seconds=seconds)
 
 
+# The test signs its token itself. A token from the start of the run can be too
+# old when the test begins, and then its times have another meaning.
 @pytest.mark.parametrize(
-    "token",
+    "build_token",
     [
-        pytest.param(_sign(exp=_expire(60)), id="expired"),
-        pytest.param(_sign(exp=None), id="no_time_limit"),
-        pytest.param(_sign(aud="account"), id="other_audience"),
-        pytest.param(_sign(aud=None), id="no_audience"),
-        pytest.param(_sign(iss=f"{ISSUER}2"), id="other_issuer"),
-        pytest.param(_sign(sub=None), id="no_subject"),
-        pytest.param(_sign(sub=""), id="empty_subject"),
-        pytest.param(_sign(nbf=_expire(-60)), id="too_early"),
-        pytest.param(_sign(key=OTHER_KEY), id="other_key"),
-        pytest.param(_sign(kid="k2"), id="unknown_key"),
-        pytest.param(_sign(key=SECRET, algorithm="HS256"), id="shared_secret"),
-        pytest.param(_sign(key=None, algorithm="none"), id="no_signature"),
-        pytest.param(_sign()[:-8] + "AAAAAAAA", id="changed"),
-        pytest.param("no token", id="no_token"),
-        pytest.param("a.b.c", id="no_json"),
-        pytest.param("é.é.é", id="no_ascii"),
+        pytest.param(lambda: _sign(exp=_expire(60)), id="expired"),
+        pytest.param(lambda: _sign(exp=None), id="no_time_limit"),
+        pytest.param(lambda: _sign(aud="account"), id="other_audience"),
+        pytest.param(lambda: _sign(aud=None), id="no_audience"),
+        pytest.param(lambda: _sign(iss=f"{ISSUER}2"), id="other_issuer"),
+        pytest.param(lambda: _sign(sub=None), id="no_subject"),
+        pytest.param(lambda: _sign(sub=""), id="empty_subject"),
+        pytest.param(lambda: _sign(nbf=_expire(-60)), id="too_early"),
+        pytest.param(lambda: _sign(key=OTHER_KEY), id="other_key"),
+        pytest.param(lambda: _sign(kid="k2"), id="unknown_key"),
+        pytest.param(
+            lambda: _sign(key=SECRET, algorithm="HS256"), id="shared_secret"
+        ),
+        pytest.param(
+            lambda: _sign(key=None, algorithm="none"), id="no_signature"
+        ),
+        pytest.param(lambda: _sign()[:-8] + "AAAAAAAA", id="changed"),
+        pytest.param(lambda: "no token", id="no_token"),
+        pytest.param(lambda: "a.b.c", id="no_json"),
+        pytest.param(lambda: "é.é.é", id="no_ascii"),
     ],
 )
 def test_given_wrong_token_when_checked_then_refused(
-    adapter: OIDCIdentitiesAdapter, token: str
+    adapter: OIDCIdentitiesAdapter, build_token: Callable[[], str]
 ) -> None:
+    token = build_token()
+
     with pytest.raises(IdentityError) as caught:
         adapter.validate(token)
 

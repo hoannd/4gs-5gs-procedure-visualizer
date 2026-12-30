@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Tương quan UE |
-| Version | 1.21 |
+| Version | 1.22 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -52,6 +52,7 @@
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 | 1.21 | 2026-12-30 | Author Agent (Claude) | Luật nối, luật kết thúc, luật cấp; mâu thuẫn; tương quan 5GS qua SBI và PFCP | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
+| 1.22 | 2026-12-30 | Author Agent (Claude) | Đổi MME, đổi AMF, message nhiều UE; điều kiện của lượt hai; timeline của node | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
 
 ---
 ## C.6 Tương quan UE xuyên giao diện
@@ -226,9 +227,9 @@ Năm tính chất của thuật toán:
 - **Xác định.** Message được duyệt theo `ts`, rồi `frame`, rồi `sub`. Số thứ tự của UE Context được cấp theo message đầu tiên của nó. Cùng Message Index và cùng bộ luật cho cùng kết quả. Đây là điều kiện của khoá cache ở Bảng C1-2.
 - **Có căn cứ.** Mỗi liên kết ghi message key đã tạo ra nó, và loại luật. Studio hiện được vì sao hai message thuộc cùng một UE.
 - **Không gộp khi mâu thuẫn.** Hai context có hai IMSI khác nhau không bao giờ được gộp. Một xung đột như vậy là dấu hiệu của luật sai hoặc của định danh bị tái dùng mà luật kết thúc chưa bắt được. Nó được ghi lại và hiện cho Trace Custodian. Sau mâu thuẫn, định danh thuộc về UE có message mới nhất. Mỗi cặp UE và mỗi luật được đếm một lần.
-- **Liên kết yếu đi sau.** Luật kề nhau về thời gian được áp ở một lượt thứ hai, sau khi mọi liên kết mạnh đã xong. Nó chỉ gán message còn mồ côi, và không bao giờ gộp hai context.
+- **Liên kết yếu đi sau.** Luật kề nhau về thời gian được áp ở một lượt thứ hai, sau khi mọi liên kết mạnh đã xong. Nó chỉ gán message còn mồ côi, và không bao giờ gộp hai context. Lượt hai chỉ chạy khi trace có một UE. Luật `adjacent` phải nêu tên message ở `on`.
 
-Message không có định danh nào của UE, ví dụ S1 Setup hoặc heartbeat của PFCP, không thuộc UE Context nào. Chúng được gán cho node, và hiện ở một timeline riêng của node. Message chỉ có định danh mà không luật nào đọc cũng không thuộc UE Context nào, và được đếm là mồ côi.
+Message không có định danh nào của UE, ví dụ S1 Setup hoặc heartbeat của PFCP, không thuộc UE Context nào. Chúng được gán cho node, và hiện ở một timeline riêng của node. Timeline này được dựng khi đọc, từ các dòng có `ue` rỗng. Message chỉ có định danh mà không luật nào đọc cũng không thuộc UE Context nào, và được đếm là mồ côi.
 
 Giả định AS-08 coi độ lệch đồng hồ giữa các điểm bắt là hằng số và đã được chỉnh ở stage S1. Nếu phần lệch còn lại lớn hơn khoảng cách giữa một request và response của nó, thứ tự duyệt có thể sai. Thuật toán chịu được điều này với luật nối, vì luật nối không phụ thuộc thứ tự. Nó không chịu được với luật kết thúc. Vì vậy luật kết thúc có một khoảng trễ nhỏ: định danh chỉ hết hiệu lực sau message kết thúc một khoảng thời gian cấu hình được. Khoảng này là trường `after` của luật; giá trị hiện dùng là 1 giây.
 
@@ -248,11 +249,11 @@ Bảng C6-4 liệt kê các tình huống. Cách đọc: cột "Đường nối"
 | TEID được tái dùng | Cùng giá trị, cùng node, hai phiên khác nhau | Luật kết thúc khi phiên bị xoá; một lần cấp mới luôn mở khoảng hiệu lực mới. TEID của S11 chỉ đổi chủ khi được cấp lại, vì mọi kết nối PDN của UE dùng chung nó |
 | Handover X2 hoặc Xn | eNB mới cấp ID mới | Path Switch Request mang ID của MME đã biết; với Xn, mang ID của AMF đã biết |
 | Handover S1 hoặc N2 | Kết nối phía đích mở trước khi UE đến | Handover Request mang TEID uplink của S-GW hoặc UPF, là TEID đã biết của phiên; End Marker nối theo TEID và địa chỉ của bên nhận |
-| Đổi MME | MME mới cấp ID và TEID mới | Forward Relocation Request hoặc Context Response trên S10 mang IMSI |
-| Đổi AMF | AMF mới cấp ID mới | Message chuyển UE context trên SBI mang SUPI |
+| Đổi MME | MME mới cấp ID và TEID mới | Forward Relocation Request hoặc Context Response trên S10 mang IMSI; GUTI đầy đủ trong TAU Request nối kết nối S1 mới với S10 |
+| Đổi AMF | AMF mới cấp ID mới | Message chuyển UE context trên SBI mang SUPI; 5G-GUTI trong Registration Request nối kết nối N2 mới với message đó |
 | Đổi S-GW | TEID của S11 và S5 đổi | Create Session Request tới S-GW mới mang IMSI và TEID của P-GW đã biết |
 | Hai UE dùng lại cùng địa chỉ IP | Địa chỉ được cấp lại sau khi phiên cũ đóng | Địa chỉ IP của UE có phạm vi là phiên; hết hiệu lực khi phiên bị xoá |
-| Message chứa nhiều UE | Một message Reset liệt kê nhiều kết nối | Adapter đánh dấu message là nhiều UE; luật "cùng message" không áp dụng |
+| Message chứa nhiều UE | Một message Reset liệt kê nhiều kết nối | Adapter đánh dấu message là nhiều UE; luật "cùng message" không áp dụng. Message không thuộc UE nào, nhưng vẫn kết thúc các số mà nó liệt kê |
 
 Theo Bảng C6-4, TEID user plane là đường nối bền nhất của 4G. Nó tồn tại suốt đời của bearer, không bị mã hoá, và xuất hiện ở cả S1AP lẫn GTPv2-C. Vì vậy adapter của S1AP và NGAP phải lấy TEID kèm địa chỉ, như Bảng C5-3 và Bảng C5-4.
 

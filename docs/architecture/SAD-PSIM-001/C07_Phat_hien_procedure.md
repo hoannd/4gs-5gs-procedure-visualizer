@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Phát hiện procedure và biến thể |
-| Version | 1.21 |
+| Version | 1.22 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -52,6 +52,7 @@
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 | 1.21 | 2026-12-30 | Author Agent (Claude) | `ue_state_after`, luật mở ứng viên, bốn luật cho signature ghép | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
+| 1.22 | 2026-12-30 | Author Agent (Claude) | Message tới sau `end`; cách tính điểm tin cậy; `hidden_messages`; hai kiểu đầu vào và xếp hạng instance | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
 
 ---
 ## C.7 Phát hiện procedure và biến thể
@@ -176,10 +177,12 @@ Bộ máy xử lý timeline của một UE theo năm quy tắc:
 4. **Bỏ qua message lạ.** Message không khớp điều kiện nào thì không ảnh hưởng tới ứng viên. Nó không làm hỏng việc so khớp. Deviation engine, ở chương C.11, mới là nơi xét các message nằm ngoài scenario.
 5. **Thứ tự lỏng.** Chỉ các ràng buộc `after` được kiểm. Hai message không có ràng buộc với nhau được phép đến theo thứ tự bất kỳ. Lý do: thứ tự giữa hai giao diện phụ thuộc đồng hồ của hai điểm bắt, theo giả định AS-08.
 
+Trong 1 giây sau `end`, message `expected` còn thiếu vẫn được nhận. `t_end` là thời điểm của `end`.
+
 Hai luật thêm theo ADR-PSIM-014, điểm U-3:
 
 - **`exclude` nhìn lùi.** Message của họ khác có thể tới trước message `start`. Vì vậy `exclude` được xét từ một `window` trước `start` cho tới message cuối của ứng viên.
-- **Không bỏ qua phần lạ.** Khi signature có một phần mà bộ máy chưa hỗ trợ, stage dừng và nêu tên phần đó. Tới R1-11b, bộ máy chưa hỗ trợ `before`.
+- **Không bỏ qua phần lạ.** Khi signature có một phần mà bộ máy chưa hỗ trợ, stage dừng và nêu tên phần đó.
 
 Hai luật này giữ cho một biến thể không bị chọn sai mà không ai biết.
 
@@ -329,14 +332,14 @@ Không phải instance nào cũng chắc như nhau. Mục này nêu cách tính 
 
 | Thành phần | Cách tính | Trọng số |
 |---|---|---|
-| Độ đủ | Số message `required` và `expected` đã khớp, chia cho số message đáng lẽ thấy được với các giao diện mà trace của UE có | 0,4 |
+| Độ đủ | Số message `required` và `expected` đã khớp, chia cho số message đáng lẽ thấy được với các giao diện mà trace của UE có. Không tính message chỉ biến thể khác đòi, hoặc message mà biến thể được chọn không được có | 0,4 |
 | Kết thúc | 1 khi tới `end` hoặc khi failure signature khớp; 0 trong các trường hợp khác | 0,2 |
-| Phân loại | Điểm của biến thể được chọn, theo mục C.7.3; giảm khi biến thể đứng thứ hai có điểm gần bằng | 0,3 |
+| Phân loại | Điểm của biến thể được chọn, nhân với `min(1; 0,5 + khoảng cách tới biến thể thứ hai)` | 0,3 |
 | Liên kết | Tỉ lệ message của instance có `strength` là `strong` trong UE Timeline | 0,1 |
 
 Theo Bảng C7-5, độ đủ được tính so với cái có thể thấy, không so với cái lý tưởng. Một instance trong trace chỉ có S1-MME vẫn có thể đạt điểm cao, nếu mọi message S1AP và NAS của nó có mặt. Số message mà trace không thể có được ghi riêng, ở trường `coverage` của instance, để Trace Custodian biết instance đó sẽ cho bao nhiêu bước NO_PACKET. Với instance ghép, độ đủ và liên kết là giá trị thấp nhất của các con.
 
-Message bị mã hoá ảnh hưởng tới điểm theo một cách có kiểm soát. Một message `required` là NAS, không đọc được, nhưng có một bản ghi `nas.ciphered` đúng vị trí, được tính nửa điểm cho độ đủ. Điều này phản ánh đúng mức chắc chắn: có một message ở đó, nhưng không biết chắc nó là message nào.
+Message bị mã hoá ảnh hưởng tới điểm theo một cách có kiểm soát. Một message `required` hoặc `expected` có `inside`, không đọc được, nhưng có bản ghi mã hoá trong đúng message đó, được tính nửa điểm. Điều này phản ánh đúng mức chắc chắn: có một message ở đó, nhưng không biết chắc nó là message nào.
 
 Studio dùng điểm để sắp xếp và tô màu. Bảng C7-6 nêu ba mức. Cách đọc: các ngưỡng là đề xuất.
 
@@ -363,21 +366,23 @@ Bộ máy so khớp chạy giống nhau cho cả hai kiểu. Khác biệt nằm 
 | Khía cạnh | Một PCAP mỗi case | Trace dài |
 |---|---|---|
 | Số UE Context | Một | Nhiều |
-| Số instance | Một, hoặc vài instance của cùng một case | Hàng trăm tới hàng nghìn |
-| Bước kế tiếp trong Studio | Mở thẳng binding editor với instance có điểm cao nhất | Hiện bảng instance, có lọc và sắp xếp |
+| Số instance | Một hoặc vài instance, gồm cả các case ở trước case chính | Hàng trăm tới hàng nghìn |
+| Bước kế tiếp trong Studio | Mở thẳng binding editor với instance tốt nhất của biến thể cuối trong trace | Hiện bảng instance, có lọc và sắp xếp |
 | Khi không tìm thấy instance nào | Báo rõ, và nêu message mở đầu nào đã được tìm mà không thấy | Hiện thống kê theo họ; các họ không có instance được liệt kê |
 | Chọn biến thể | Hệ thống đề xuất; Trace Custodian xác nhận | Trace Custodian lọc theo biến thể rồi chọn instance |
 
 Theo Bảng C7-7, với trace dài, việc khó là chọn một instance tốt trong nhiều instance cùng biến thể. Hệ thống xếp hạng các instance của một biến thể theo bốn tiêu chí, theo thứ tự ưu tiên:
 
 1. Outcome: instance thành công đứng trước, trừ khi Trace Custodian đang tìm một kết cục lỗi.
-2. Số bước của scenario dự kiến ở trạng thái BOUND, tính từ `coverage` và từ `cipher_state` của các message.
+2. Số bước quan sát được trên các giao diện mà UE có, trừ `ciphered_count`.
 3. Điểm tin cậy.
 4. Chất lượng giải mã: ít message có `decode_quality` là `partial` hơn thì đứng trước.
 
+Kiểu đầu vào và thứ hạng được tính khi đọc. Chúng không nằm trong kết quả của S6.
+
 Tiêu chí thứ hai là tiêu chí thực dụng nhất: nó trả lời câu hỏi "instance nào sẽ cho màn hình có nhiều popup mở được nhất". Stage Bind chưa chạy ở thời điểm này, nên con số là ước lượng.
 
-Một trường hợp biên: một PCAP mỗi case mà case đó là biến thể không có signature, như 7a. Khi đó không có instance nào. Studio cho phép gắn trace vào biến thể bằng tay; mọi bước sẽ ở trạng thái NO_PACKET, và trace chỉ có giá trị tham khảo.
+Một trường hợp biên: một PCAP mỗi case mà case đó là biến thể không có signature, như 7a. Khi đó không có instance nào. Studio cho phép gắn trace vào biến thể bằng tay; mọi bước sẽ ở trạng thái NO_PACKET, và trace chỉ có giá trị tham khảo. Trace này vẫn là "một PCAP mỗi case", nhưng không có instance đề xuất.
 
 ### C.7.7 Đầu ra: Procedure Instance
 
@@ -397,7 +402,7 @@ Bảng C7-8 liệt kê các trường. Cách đọc: các trường in ở cột
 | `confidence` | Điểm tin cậy, kèm bốn thành phần của Bảng C7-5 |
 | `t_start`, `t_end` | Thời điểm của message đầu và message cuối |
 | `message_keys` | Danh sách message key đã khớp, mỗi key kèm `ref` của điều kiện mà nó khớp |
-| `coverage` | Các giao diện mà signature nhắc tới, chia thành có và không có trong trace của UE |
+| `coverage` | Các giao diện mà signature nhắc tới, chia thành có và không có trong trace của UE; và `hidden_messages`, là số message của signature trên các giao diện không có |
 | `ciphered_count` | Số message của instance có `cipher_state` là `ciphered` |
 | `parent`, `children` | Quan hệ ghép, theo mục C.7.4 |
 | `closed_by` | Lý do kết thúc, theo Hình C7-1 |

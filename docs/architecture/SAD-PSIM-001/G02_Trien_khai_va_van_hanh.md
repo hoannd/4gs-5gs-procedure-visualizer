@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Triển khai và vận hành |
-| Version | 1.21 |
+| Version | 1.22 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -52,6 +52,7 @@
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Bảng G2-2: image `psim-keycloak`; Bảng G2-3: `PSIM_ADMIN_NETWORK`; Hình G2-3: sao lưu sau khi dừng dịch vụ | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 | 1.21 | 2026-12-30 | Author Agent (Claude) | Tham số OIDC và quyền xem; giới hạn tiến trình và bộ nhớ của worker | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
+| 1.22 | 2026-12-30 | Author Agent (Claude) | Bộ nhớ của S2 và S3; `/data/keys/pseudonyms/` không được sao lưu | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
 
 ---
 ## G.2 Triển khai và vận hành
@@ -269,7 +270,7 @@ Bảng G2-5 nêu ba cỡ máy. Cách đọc: cột "Giả định" nêu khối l
 Theo Bảng G2-5, cỡ "chuẩn" khớp với máy 8 nhân mà QR-02 lấy làm mốc. Hai quy tắc dự trù đi kèm bảng:
 
 - **Đĩa.** Dự trù bốn lần tổng kích thước của các trace đang giữ: ba bản của trace, cộng một phần cho chỉ mục, pack, và vùng tạm của job. Hệ thống từ chối trace mới khi đĩa còn dưới 10 phần trăm.
-- **Bộ nhớ.** Dự trù theo số tiến trình giải mã chạy song song, nhân với bộ nhớ đỉnh của một tiến trình trên một dải frame. Một phần của trace dùng dưới 1 GB ở S4. Một lượt đọc nguyên trace ở S2, S3 dùng khoảng 2,2 GB cho mỗi triệu frame.
+- **Bộ nhớ.** Dự trù theo số tiến trình giải mã chạy song song, nhân với bộ nhớ đỉnh của một tiến trình trên một dải frame. Một phần của trace dùng dưới 1 GB ở S2 và S4. S2 và S3 chỉ đọc nguyên trace khi có tunnel; lượt đó dùng khoảng 2,2 GB cho mỗi triệu frame.
 
 PostgreSQL và phần phục vụ người xem không quyết định cỡ máy. Cơ sở dữ liệu không giữ byte nào của gói tin, theo Bảng B5-6. Người xem đọc file tĩnh qua proxy; vài trăm người xem không phải là tải đáng kể.
 
@@ -289,7 +290,7 @@ Bảng G2-6 phân loại dữ liệu theo đó. Cách đọc: cột "Mất thì 
 |---|---|---|
 | PostgreSQL | Hằng ngày, bản xuất đầy đủ | Mất trạng thái duyệt, binding đang soạn, audit log, hàng đợi job |
 | `/data/packs` | Hằng ngày, chỉ file mới | Mất các Evidence Pack đã duyệt; dựng lại được nếu còn trace và binding, nhưng phải duyệt lại |
-| `/data/keys` | Hằng ngày, chỉ file mới | Phải nhập lại key |
+| `/data/keys` | Hằng ngày, chỉ file mới; trừ `/data/keys/pseudonyms/`, không được sao lưu | Phải nhập lại key; pack mới của trace có giá trị giả khác pack cũ |
 | Khoá riêng của Key Store | Một lần, ngoại tuyến, hai người giữ; không nằm trong bản sao lưu dữ liệu | Mọi key trong `/data/keys` thành vô dụng |
 | `/data/vault` | Hằng ngày, chỉ file mới; trace `lab` có thể bỏ nếu bắt lại được | Mất bằng chứng gốc |
 | `/data/evidence` | Không bắt buộc | Tính lại được từ trace và Decode Manifest |

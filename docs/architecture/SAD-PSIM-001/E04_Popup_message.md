@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Popup message |
-| Version | 1.21 |
+| Version | 1.22 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -52,6 +52,7 @@
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Mục E.4.6: năm lý do của NO_PACKET | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 | 1.21 | 2026-12-30 | Author Agent (Claude) | Hai lý do mới của TLS ở Bảng E4-6 | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
+| 1.22 | 2026-12-30 | Author Agent (Claude) | Hai mã lý do `nas_no_context` và `nas_partly_ciphered` | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
 
 ---
 ## E.4 Popup message
@@ -315,6 +316,8 @@ Theo Hình E4-4, một bước NO_PACKET mở thẳng vào tab Spec. Người xe
 | `nas_no_key` | CIPHERED | Message NAS bị mã hoá, và không có key cho ngữ cảnh này |
 | `nas_verify_failed` | CIPHERED | Có key, nhưng kết quả giải mã không qua được phép kiểm |
 | `nas_fragmented` | CIPHERED | Message NAS nằm trên nhiều frame; chưa hỗ trợ giải mã |
+| `nas_no_context` | CIPHERED | Message NAS bị mã hoá, và trace không cho biết ngữ cảnh bảo mật của nó |
+| `nas_partly_ciphered` | CIPHERED | Một phần của message NAS bị mã hoá; chưa hỗ trợ đọc phần đó |
 | `tls_no_secret` | CIPHERED | Kết nối TLS không có secret trong key log |
 | `tls_no_handshake` | CIPHERED | Trace không có phần đầu của kết nối TLS |
 | `tls_no_client_hello` | CIPHERED | Trace có phần mở kết nối, nhưng thiếu Client Hello của TLS |
