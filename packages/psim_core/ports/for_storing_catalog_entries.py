@@ -189,6 +189,10 @@ class ForStoringCatalogEntries(Protocol):
         """Change the status of a pack."""
         ...
 
+    def retrieve_pack(self, pack_id: str) -> CatalogedPack:
+        """Return one Evidence Pack."""
+        ...
+
     def retrieve_packs(self, trace_id: str) -> Sequence[CatalogedPack]:
         """Return the packs of a trace in the order of their numbers."""
         ...

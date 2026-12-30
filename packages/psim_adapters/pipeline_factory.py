@@ -110,6 +110,9 @@ from psim_core.ports.for_storing_catalog_entries import (
 from psim_core.publication.usecases.publish_pack_use_case import (
     PublishPackUseCase,
 )
+from psim_core.publication.usecases.withdraw_pack_use_case import (
+    WithdrawPackUseCase,
+)
 
 KEYS_DIRECTORY: Final = "keys"
 _TEMPORARY_DIRECTORY: Final = "temporary"
@@ -538,6 +541,23 @@ def open_publish_use_case(data_dir: Path) -> Iterator[PublishPackUseCase]:
             entries=PostgresCatalogEntriesAdapter(engine),
             artifacts=FilesystemArtifactsAdapter(data_dir),
             time=SystemTimeAdapter(),
+        )
+    finally:
+        engine.dispose()
+
+
+@contextmanager
+def open_withdraw_use_case(data_dir: Path) -> Iterator[WithdrawPackUseCase]:
+    """Give the use case that withdraws a pack, and close the database.
+
+    Raises:
+        InputDataError: A setting is missing.
+    """
+    engine = build_engine(read_database_url())
+    try:
+        yield WithdrawPackUseCase(
+            entries=PostgresCatalogEntriesAdapter(engine),
+            artifacts=FilesystemArtifactsAdapter(data_dir),
         )
     finally:
         engine.dispose()

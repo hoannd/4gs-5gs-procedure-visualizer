@@ -5,6 +5,7 @@ it to its place, so a reader sees all of it or nothing.
 """
 
 import errno
+import fcntl
 import os
 import shutil
 from collections.abc import Callable, Iterator
@@ -16,6 +17,7 @@ from uuid import uuid4
 from psim_core.model.errors import InputDataError, TemporaryError
 
 _STAGING: Final = ".staging"
+_LOCKS: Final = ".locks"
 _DISK_FULL: Final = frozenset({errno.ENOSPC, errno.EDQUOT})
 _PLACE_TAKEN: Final = frozenset({errno.ENOTEMPTY, errno.EEXIST})
 
@@ -143,6 +145,23 @@ class AtomicStore:
                 target.rename(staging / "removed")
             except FileNotFoundError:
                 return
+
+    @contextmanager
+    def lock(self, path: PurePosixPath) -> Iterator[None]:
+        """Let one writer at a time work on a path. Readers do not wait.
+
+        The path does not need to exist. The system ends the lock of a
+        program that dies.
+        """
+        self.resolve(path)
+        place = self._root / _LOCKS / "-".join(path.parts)
+        place.parent.mkdir(parents=True, exist_ok=True)
+        descriptor = os.open(place, os.O_RDWR | os.O_CREAT, 0o600)
+        try:
+            fcntl.flock(descriptor, fcntl.LOCK_EX)
+            yield
+        finally:
+            os.close(descriptor)
 
     @contextmanager
     def _stage(self) -> Iterator[Path]:

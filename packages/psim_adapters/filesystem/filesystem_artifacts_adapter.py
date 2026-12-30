@@ -42,6 +42,10 @@ class FilesystemArtifactsAdapter:
         """Tell whether the store has the file or the directory."""
         return self._store.resolve(path).exists()
 
+    def lock(self, path: PurePosixPath) -> AbstractContextManager[None]:
+        """Hold a part of the store for one writer. Another writer waits."""
+        return self._store.lock(path)
+
     def remove(self, path: PurePosixPath) -> None:
         """Delete a file or a directory."""
         self._store.remove(path)

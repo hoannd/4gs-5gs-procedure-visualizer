@@ -12,6 +12,7 @@ class FakeArtifactsAdapter:
     def __init__(self, directory: Path) -> None:
         self.files: dict[PurePosixPath, bytes] = {}
         self._directory = directory
+        self._locks: set[PurePosixPath] = set()
 
     def store(self, path: PurePosixPath, data: bytes) -> None:
         self.files[path] = data
@@ -51,6 +52,16 @@ class FakeArtifactsAdapter:
 
     def exists(self, path: PurePosixPath) -> bool:
         return any(name.is_relative_to(path) for name in self.files)
+
+    @contextmanager
+    def lock(self, path: PurePosixPath) -> Iterator[None]:
+        # The real lock waits for ever when its owner asks again.
+        assert path not in self._locks
+        self._locks.add(path)
+        try:
+            yield
+        finally:
+            self._locks.remove(path)
 
     def remove(self, path: PurePosixPath) -> None:
         for name in list(self.files):

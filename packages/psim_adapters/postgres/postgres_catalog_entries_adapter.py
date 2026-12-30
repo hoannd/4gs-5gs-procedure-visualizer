@@ -461,6 +461,13 @@ class PostgresCatalogEntriesAdapter:
             if result.rowcount == 0:
                 raise NotFoundError(f"the catalog has no pack {pack_id}")
 
+    def retrieve_pack(self, pack_id: str) -> CatalogedPack:
+        """Return one Evidence Pack."""
+        with self._begin() as connection:
+            return read_pack(
+                read_row(connection, tables.evidence_pack, pack_id)
+            )
+
     def retrieve_packs(self, trace_id: str) -> Sequence[CatalogedPack]:
         """Return the packs of a trace in the order of their numbers."""
         query = (

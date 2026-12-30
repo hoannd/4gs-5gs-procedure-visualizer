@@ -5,7 +5,7 @@ bytes of the data sources. Both get the same false value. The decisions that
 the SAD leaves open are in ADR-PSIM-055.
 
 This layer knows only the values in the catalogue. The scan for all other
-places is layer two, and it is not here.
+places is layer two, in `leak_scanner.py`.
 """
 
 import re
@@ -41,6 +41,7 @@ from psim_core.publication.label_rewriter import (
 )
 from psim_core.publication.masked_bytes import MaskedBytes, MaskedSources
 from psim_core.publication.pseudonyms import PseudonymMapper
+from psim_core.publication.real_values import RealValue
 
 # A shorter text can be another value by chance.
 _CLEAR_TEXT: Final = 6
@@ -51,8 +52,6 @@ _LAST_NUMBER: Final = re.compile(r"([0-9]+)\s*$")
 _DESCRIPTION: Final = re.compile(r" \[bit length .*$")
 # These have no true value for a person to see.
 _WITHOUT_FALSE_VALUE: Final = REMOVED_KINDS | {ValueKind.DERIVED}
-# The shift of the time is a part of layer two (R1-13c).
-_LATER: Final = frozenset({ValueKind.ABSOLUTE_TIME})
 
 
 @dataclass(slots=True, eq=False)
@@ -141,6 +140,11 @@ class MessageFilter:
             known_devices=frozenset(devices),
             ue_addresses=frozenset(addresses),
         )
+        self._keys: dict[RealValue, None] = {}
+
+    def list_real_values(self) -> tuple[RealValue, ...]:
+        """Return the real values that this filter replaced until now."""
+        return (*self._values.list_real_values(), *self._keys)
 
     def apply(
         self, detail: MessageDetail, profile: PrivacyProfile
@@ -170,11 +174,15 @@ class MessageFilter:
         with_short_pairs = [item for item in items if item.short_pairs]
         carrier = detail.carrier
         summary = detail.summary
+        frame = detail.frame
         if not is_raw:
             carrier = tuple(self._change_carrier(n, labels) for n in carrier)
             summary = self._change_summary(summary)
+            ts = self._values.shift_frame_time(frame.ts)
+            frame = frame.model_copy(update={"ts": ts})
         return detail.model_copy(
             update={
+                "frame": frame,
                 "summary": summary,
                 "sources": sources.list_sources(),
                 "carrier": carrier,
@@ -195,11 +203,11 @@ class MessageFilter:
         pairs: dict[str, str] = {}
         removed = []
         for claim in self._finder.find(roots):
-            if claim.kind in _LATER:
-                continue
             if claim.kind in _WITHOUT_FALSE_VALUE:
                 if claim.kind in REMOVED_KINDS or not is_raw:
                     removed.append(claim)
+                if claim.kind is ValueKind.KEY:
+                    self._keys[RealValue(claim.kind, claim.text)] = None
                 continue
             if is_raw:
                 continue
