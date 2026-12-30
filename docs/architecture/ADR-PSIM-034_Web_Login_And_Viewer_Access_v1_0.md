@@ -3,12 +3,12 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-034 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-30 |
 | Work package | R1-03d (`PSIM-89`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt; riêng PD-01 đã chốt ngày 2026-12-30 |
+| Approver | Platform Architect (Hoan), duyệt ngày 2026-12-30 |
 | Bản vá của SAD | Gom chung với các bản vá khác của R1; văn bản ở Bảng 4 |
 | Nguồn | SAD-PSIM-001 bản 1.19, mục E.1.6, G.1.2, G.2.2 và G.5.3; IMP-PSIM-001 bản 1.4, Bảng 42; ADR-PSIM-006, 016, 017, 026 và 027 |
 
@@ -46,9 +46,9 @@ Hình 1 cho thấy chỉ `api` quyết định ai được đọc. Proxy chỉ h
 
 ## 2. Quyết định
 
-Bảng 1 nêu bảy điểm chờ duyệt. Cách đọc: cột "Mã đang làm" là đề xuất, đã có trong pull request; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu bảy điểm. Owner đã duyệt cả bảy điểm ngày 2026-12-30. Cách đọc: cột "Mã đang làm" là điều đã duyệt; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Bảy điểm chờ duyệt**
+**Bảng 1 - Bảy điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
