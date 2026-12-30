@@ -3,12 +3,12 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-064 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-31 |
 | Work package | R1-13e (`PSIM-238`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả chín điểm ngày 2026-12-31 |
 | Bản vá của SAD | Chưa làm; văn bản ở Mục 6 |
 | Nguồn | SAD-PSIM-001 bản 1.22, mục C.1.5, C.9.4, G.1.2, G.1.3 và G.2.2; ADR-PSIM-026, 054, 059, 062 |
 
@@ -38,9 +38,9 @@ Theo Hình 1, trạng thái `purged` được ghi sau cùng, nên nó có nghĩa
 
 ## 2. Quyết định
 
-Bảng 1 nêu chín điểm. Cách đọc: cột "SAD nói" là điều có ở SAD 1.22; cột "Mã đang làm" là đề xuất, chưa có hiệu lực cho tới khi Owner duyệt.
+Bảng 1 nêu chín điểm. Cách đọc: cột "SAD nói" là điều có ở SAD 1.22; cột "Mã đang làm" là quyết định mà Owner đã duyệt ngày 2026-12-31.
 
-**Bảng 1 - Chín quyết định đề xuất**
+**Bảng 1 - Chín quyết định**
 
 | Mã | SAD nói | Mã đang làm |
 |---|---|---|
@@ -112,7 +112,7 @@ Giới hạn cần nhớ nhất là bản sao lưu: lệnh này không chạm t�
 
 ## 6. Văn bản cần đổi trong SAD
 
-Bảng 4 nêu các câu cần đổi, để người viết bản vá SAD chép vào sau khi tài liệu này được duyệt. Cách đọc: "Thêm" nghĩa là giữ câu cũ và viết câu mới ngay sau nó.
+Bảng 4 nêu các câu cần đổi, để người viết bản vá SAD chép vào. Cách đọc: "Thêm" nghĩa là giữ câu cũ và viết câu mới ngay sau nó.
 
 **Bảng 4 - Câu cần đổi trong SAD**
 
