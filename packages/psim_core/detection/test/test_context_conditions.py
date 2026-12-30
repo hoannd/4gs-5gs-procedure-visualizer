@@ -62,7 +62,9 @@ def _find(
     trace_end: float = 100,
 ) -> list[Candidate]:
     history = UEHistory(
-        _build_messages(*messages), START + round(trace_end * SECOND)
+        _build_messages(*messages),
+        START,
+        START + round(trace_end * SECOND),
     )
     return find_candidates([signature], history)
 
@@ -147,7 +149,9 @@ def test_given_ue_state_when_searched_then_only_other_state_refuses(
     )
     messages = [(name, float(at)) for at, name in enumerate(before)]
     history = UEHistory(
-        _build_messages(*messages, ("radio.Ask", 5), ("radio.Done", 6)), START
+        _build_messages(*messages, ("radio.Ask", 5), ("radio.Done", 6)),
+        START,
+        START,
     )
 
     found = find_candidates([signature, close, call], history)
@@ -170,7 +174,7 @@ def test_given_ue_state_when_searched_then_only_other_state_refuses(
 def test_given_procedure_when_it_ends_then_state_is_known(
     messages: list[tuple[str, float]], states: tuple[bool | None, bool | None]
 ) -> None:
-    history = UEHistory(_build_messages(*messages), START)
+    history = UEHistory(_build_messages(*messages), START, START)
     find_candidates([CONNECT], history)
 
     after = (START + 2 * SECOND, 1, 0)
@@ -207,6 +211,7 @@ def test_given_ue_state_test_when_scored_then_state_before_start_counts(
             ("radio.Ask", 2),
             ("radio.Done", 3),
         ),
+        START,
         START,
     )
     families = [signature] if family is None else [family, signature]
@@ -387,7 +392,7 @@ def test_given_start_that_is_the_end_when_searched_then_no_window() -> None:
         build_message(3, "radio.Report", cause="sleep", at=2),
     ]
 
-    found = find_candidates([signature], UEHistory(messages, START))
+    found = find_candidates([signature], UEHistory(messages, START, START))
 
     assert [_describe(item) for item in found] == [
         ("success::normal", [("report", 1)]),

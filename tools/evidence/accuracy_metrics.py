@@ -46,6 +46,8 @@ class FoundInstance:
     score: float
     messages: frozenset[Message]
     bindings: tuple[FoundBinding, ...]
+    # One part of a larger instance, such as the TAU of variant 5a.
+    is_part: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,6 +85,7 @@ class Result:
                         )
                         for binding in item["bindings"]
                     ),
+                    is_part=item.get("is_part", False),
                 )
                 for item in document["instances"]
             ],
@@ -214,8 +217,11 @@ class Accuracy:
             else:
                 yield from self._add_pair(procedure, instance)
             yield from self._add_binding(procedure, instance)
-        self._counts["instances"] += len(result.instances)
         for instance in result.instances:
+            if instance.is_part and id(instance) not in found:
+                # The larger instance stands for it (ADR-PSIM-046).
+                continue
+            self._counts["instances"] += 1
             is_sure = instance.score >= _SURE_SCORE
             self._counts["sure"] += is_sure
             if id(instance) not in found:

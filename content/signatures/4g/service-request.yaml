@@ -1,6 +1,5 @@
-# SAD-PSIM-001, table Z3-1. Table Z3-8 tells 4a and 4b apart by the messages
-# in the 10 s before. S6 reads such a test only after R1-11b, and stops now if
-# it finds one. So 4a is alone here until then. See ADR-PSIM-043.
+# SAD-PSIM-001, tables Z3-1 and Z3-8. The messages in the 10 s before tell 4a
+# and 4b apart. The scenario of 4b comes later.
 family: 4g/service-request
 start:
   any:
@@ -15,5 +14,14 @@ end:
     - {ref: ics_rsp, msg_type: s1ap.InitialContextSetupResponse, after: ics_req}
 window: 10s
 variants:
-  - {variant: 4g/4a, signature: 4g/4a}
+  - variant: 4g/4a
+    signature: 4g/4a
+    when:
+      - {absent: {msg_type: gtpv2.DownlinkDataNotification, interface: S11, before: 10s}, weight: 1}
+      - {absent: {msg_type: s1ap.Paging, interface: S1-MME, before: 10s}, weight: 1}
+  - variant: 4g/4b
+    signature: 4g/4b
+    when:
+      - {present: {msg_type: s1ap.Paging, interface: S1-MME, before: 10s}, weight: 3}
+      - {present: {msg_type: gtpv2.DownlinkDataNotification, interface: S11, before: 10s}, weight: 3}
 failures: [4g/service-request/reject, 4g/service-request/cause, 4g/service-request/timeout]

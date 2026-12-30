@@ -59,6 +59,8 @@ class MessageCondition(Contract):
     msg_type: MessageType
     where: Omittable[Where] = None
     interface: Omittable[str] = None
+    # The types of the message directly around this one (ADR-PSIM-046).
+    inside: Omittable[NonEmptyTuple[MessageType]] = None
     after: Omittable[Reference] = None
     count: _Repeat = 1
     ue_state: Omittable[TrackedState] = None
@@ -85,6 +87,9 @@ class PriorMessage(Contract):
 
     msg_type: MessageType
     where: Omittable[Where] = None
+    # Without this interface in the trace, silence proves nothing
+    # (ADR-PSIM-046).
+    interface: Omittable[str] = None
     before: Duration
 
 

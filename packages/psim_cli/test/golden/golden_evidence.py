@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any, Final
 
 from psim_cli.test.golden.golden_run import Evidence, GoldenRun
+from psim_core.model import ProcedureInstance
 from psim_core.model.timeline import TimelineEntry
 
 EVIDENCE_FILE: Final = "evidence.json"
@@ -16,11 +17,13 @@ _APPROVED_AT: Final = "2026-01-01T00:00:00Z"
 def build_evidence(run: GoldenRun) -> dict[str, Any]:
     """Return what the levels 3 to 6 compare, by the name of the level.
 
-    A trace whose variant has no content yet has only level 3.
+    A trace whose variant has no signature yet has only level 3.
     """
     document: dict[str, Any] = {"ue_contexts": _build_contexts(run.timeline)}
+    if run.instances is not None:
+        document["instances"] = _build_instances(run.instances)
     if run.evidence is not None:
-        document |= _build_levels_4_to_6(run.evidence)
+        document |= _build_levels_5_and_6(run.evidence)
     return document
 
 
@@ -34,21 +37,26 @@ def _build_contexts(timeline: Iterable[TimelineEntry]) -> dict[str, list[str]]:
     return contexts
 
 
-def _build_levels_4_to_6(evidence: Evidence) -> dict[str, Any]:
+def _build_instances(
+    instances: Iterable[ProcedureInstance],
+) -> list[dict[str, Any]]:
+    return [
+        {
+            "family": item.family,
+            "variant": item.variant_key,
+            "outcome": item.outcome,
+            "messages": [
+                f"{match.message_key} {match.ref}"
+                for match in item.message_keys
+            ],
+            "confidence": item.confidence.model_dump(mode="json"),
+        }
+        for item in instances
+    ]
+
+
+def _build_levels_5_and_6(evidence: Evidence) -> dict[str, Any]:
     return {
-        "instances": [
-            {
-                "family": item.family,
-                "variant": item.variant_key,
-                "outcome": item.outcome,
-                "messages": [
-                    f"{match.message_key} {match.ref}"
-                    for match in item.message_keys
-                ],
-                "confidence": item.confidence.model_dump(mode="json"),
-            }
-            for item in evidence.instances
-        ],
         "bindings": [
             item.model_dump(
                 mode="json",

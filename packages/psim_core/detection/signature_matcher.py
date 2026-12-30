@@ -26,6 +26,9 @@ _INCOMPLETE: Final = {
     ClosingReason.TRACE_END: "incomplete::trace-end",
     ClosingReason.NEW_START: "incomplete::superseded",
 }
+# Some messages of a procedure come just after the one that ends it. S7 looks
+# as far after the end (ADR-PSIM-046).
+_TIME_AFTER_END: Final = 1_000_000_000
 
 
 @dataclass(slots=True)
@@ -36,6 +39,8 @@ class Candidate:
     start: MessageRecord
     # Each message with the ref of its condition, in trace order.
     matches: list[tuple[str, MessageRecord]] = field(default_factory=list)
+    # Expected messages that came just after the end.
+    late: list[tuple[str, MessageRecord]] = field(default_factory=list)
     closed_by: ClosingReason = ClosingReason.TRACE_END
     # How many messages each ref needs.
     counts: Mapping[str | None, int] = field(init=False)
@@ -51,24 +56,37 @@ class Candidate:
 
     @property
     def last(self) -> MessageRecord:
-        """Return the last message of the candidate."""
+        """Return the message that ended the candidate, or its last match."""
         return self.matches[-1][1]
+
+    @property
+    def messages(self) -> list[tuple[str, MessageRecord]]:
+        """Return all messages with their refs, in trace order."""
+        return [*self.matches, *self.late]
 
     @property
     def refs(self) -> frozenset[str]:
         """Return the refs that have all their messages."""
-        found = Counter(ref for ref, _ in self.matches)
-        return frozenset(
-            ref for ref, number in found.items() if number >= self.counts[ref]
-        )
+        return self._list_complete(self.messages)
 
     @property
     def outcome(self) -> str:
         """Tell how the procedure went."""
         needed = {condition.ref for condition in self.signature.required}
-        if self.closed_by is ClosingReason.END and needed <= self.refs:
+        if (
+            self.closed_by is ClosingReason.END
+            and needed <= self._list_complete(self.matches)
+        ):
             return SUCCESS
         return _INCOMPLETE[self.closed_by]
+
+    def _list_complete(
+        self, matches: Sequence[tuple[str, MessageRecord]]
+    ) -> frozenset[str]:
+        found = Counter(ref for ref, _ in matches)
+        return frozenset(
+            ref for ref, number in found.items() if number >= self.counts[ref]
+        )
 
 
 def find_candidates(
@@ -119,23 +137,30 @@ class _Search:
         # The end is the last message of its kind, so the messages repeat.
         self._repeats = any(end.last for end in self._late_ends)
         self._open: Candidate | None = None
+        # The candidate that ended last, while late messages can still come.
+        self._ended: Candidate | None = None
 
     def close(self, reason: ClosingReason) -> None:
         candidate, self._open = self._open, None
         if candidate is None:
             return
         candidate.closed_by = reason
+        self._ended = None
         if reason is not ClosingReason.END:
             self._use_late_end(candidate)
         if self._is_part_of_larger_family(candidate):
             return
         self.closed.append(candidate)
+        if candidate.closed_by is ClosingReason.END:
+            self._ended = candidate
         if candidate.outcome == SUCCESS:
             self._history.add_states(
                 get_place(candidate.last), self._signature.ue_state_after or ()
             )
 
     def add(self, record: MessageRecord) -> None:
+        if self._ended is not None and self._add_late(self._ended, record):
+            return
         start = self._find_ref(self._signature.start.any, record, ())
         if self._open is not None:
             if record.ts > self._open.start.ts + self._window:
@@ -147,12 +172,27 @@ class _Search:
         else:
             ref = start
             if ref is not None:
+                self._ended = None
                 self._open = Candidate(self._signature, record)
         if self._open is not None and ref is not None:
             self._open.matches.append((ref, record))
             last = len(self._open.matches) - 1
             if any(self._ends_at(self._open, end, last) for end in self._ends):
                 self.close(ClosingReason.END)
+
+    def _add_late(self, candidate: Candidate, record: MessageRecord) -> bool:
+        """Add an expected message that the candidate still waits for."""
+        if record.ts > candidate.last.ts + _TIME_AFTER_END:
+            return False
+        complete = candidate.refs
+        ref = self._find_ref(
+            [c for c in self._signature.expected if c.ref not in complete],
+            record,
+            {name for name, _ in candidate.messages},
+        )
+        if ref is not None:
+            candidate.late.append((ref, record))
+        return ref is not None
 
     def _find_next_ref(
         self, candidate: Candidate, record: MessageRecord
@@ -197,8 +237,8 @@ class _Search:
     def _use_late_end(self, candidate: Candidate) -> None:
         """End the candidate at an earlier message, if a late end permits it.
 
-        A `fallback` comes after the ends that are not one. What came after
-        the chosen message does not belong to the procedure.
+        A `fallback` comes after the ends that are not one. After the chosen
+        message, only the late messages belong to the procedure.
         """
         for end in sorted(self._late_ends, key=lambda item: item.fallback):
             numbers = [
@@ -208,8 +248,11 @@ class _Search:
             ]
             if numbers:
                 number = numbers[-1] if end.last else numbers[0]
+                rest = candidate.matches[number + 1 :]
                 del candidate.matches[number + 1 :]
                 candidate.closed_by = ClosingReason.END
+                for _, record in rest:
+                    self._add_late(candidate, record)
                 return
 
     def _is_part_of_larger_family(self, candidate: Candidate) -> bool:

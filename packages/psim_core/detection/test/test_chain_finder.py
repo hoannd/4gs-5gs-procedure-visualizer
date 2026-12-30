@@ -65,7 +65,7 @@ def _run(
 def _find(
     records: list[MessageRecord], *signatures: CompositeSignature
 ) -> list[Chain]:
-    history = UEHistory(records, START)
+    history = UEHistory(records, START, START)
     return find_chains(signatures, find_candidates(FAMILIES, history), history)
 
 

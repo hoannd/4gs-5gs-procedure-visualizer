@@ -2,19 +2,15 @@
 
 from collections.abc import Collection, Iterator, Mapping
 from dataclasses import dataclass
-from typing import Final
 
 from psim_core.detection.ue_history import OPPOSITES
 from psim_core.model.errors import InputDataError
 from psim_core.model.signature import (
     CompositeSignature,
     MessageCondition,
-    PriorMessage,
     SimpleSignature,
     VariantTest,
 )
-
-_LATER: Final = "arrives with R1-11b"
 
 
 @dataclass(frozen=True, slots=True)
@@ -133,9 +129,7 @@ def _list_test_problems(
     test: VariantTest, names: Collection[str | None]
 ) -> Iterator[str]:
     for reference in (test.present, test.absent, test.on):
-        if isinstance(reference, PriorMessage):
-            yield f"a test of an earlier message {_LATER}"
-        elif reference is not None and reference not in names:
+        if isinstance(reference, str) and reference not in names:
             yield f"no condition has the ref {reference}"
     for part in test.any or ():
         yield from _list_test_problems(part, names)
