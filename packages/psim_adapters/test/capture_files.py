@@ -166,6 +166,12 @@ def split_ipv6(packet: bytes, size: int, identification: int) -> list[bytes]:
     return fragments
 
 
+def build_sctp(port: int, protocol_id: int, data: bytes, *, tsn: int) -> bytes:
+    """Build an SCTP packet with one whole message, without its IP header."""
+    head = struct.pack(">HHII", port, port, 1, 0)
+    return head + _build_data_chunk(data, tsn, _WHOLE, protocol_id)
+
+
 def build_ngap_frame(messages: Sequence[bytes], *, tsn: int = 1) -> bytes:
     """Build an IPv4 packet with one SCTP DATA chunk for each message."""
     chunks = b"".join(
@@ -184,8 +190,11 @@ def build_ngap_fragments(message: bytes, *, tsn: int = 1) -> list[bytes]:
     ]
 
 
-def _build_data_chunk(data: bytes, tsn: int, flags: int) -> bytes:
-    head = struct.pack(">BBHIHHI", 0, flags, 16 + len(data), tsn, 1, 0, 60)
+def _build_data_chunk(
+    data: bytes, tsn: int, flags: int, protocol_id: int = 60
+) -> bytes:
+    length = 16 + len(data)
+    head = struct.pack(">BBHIHHI", 0, flags, length, tsn, 1, 0, protocol_id)
     return head + data + bytes(-len(data) % 4)
 
 

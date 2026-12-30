@@ -129,3 +129,22 @@ def test_given_correlation_header_when_read_then_supi(
     found = re.search(source.pattern, header)
 
     assert (found and found[1]) == expected
+
+
+def test_given_end_marker_when_correlated_then_ue_of_its_tunnel() -> None:
+    tunnel = ("0x00000051", "192.0.2.31")
+
+    owners = _list_owners(
+        _build(
+            1,
+            "ngap.PDUSessionResourceSetupResponse",
+            ("ran_ue_ngap_id", "1", "gNB"),
+            ("n3_teid", *tunnel),
+        ),
+        _build(2, "gtp.EndMarker", ("teid", *tunnel)),
+        # Another node can give the same number.
+        _build(3, "gtp.EndMarker", ("teid", tunnel[0], "192.0.2.32")),
+    )
+
+    assert owners[:2] == ["1", "1"]
+    assert owners[2] != "1"

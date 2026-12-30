@@ -42,6 +42,8 @@ _ID_SOURCE["oneOf"][1]["properties"]["template"] = {
     "type": "string",
     "pattern": rf"^{_TEMPLATE_PART}\{{value\}}{_TEMPLATE_PART}$",
 }
+# ADR-PSIM-044 adds the form of the field in `with`.
+_ID_SOURCE["oneOf"][1]["properties"]["with_form"] = {"enum": ["address_bytes"]}
 _ID_SOURCE["oneOf"].append(
     {
         "type": "array",

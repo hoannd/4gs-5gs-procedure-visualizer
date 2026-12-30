@@ -238,3 +238,72 @@ def test_given_command_below_ciphered_header_when_followed_then_ignored() -> (
     )
 
     assert _follow(_command(1), guess) == [("nas-0001", 1, 1)]
+
+
+def _request(
+    number: int, *, header: str = "1 0", key_set: str = "0", tmsi: str = "77"
+) -> ProbeFrame:
+    """Build a request on a connection that a handover made."""
+    frame = _first_message(number, tmsi, key_set=key_set)
+    return replace(
+        frame,
+        fields={
+            **frame.fields,
+            "radio.core_id": ("2",),
+            "nas.header": tuple(header.split()),
+        },
+    )
+
+
+@pytest.mark.parametrize(
+    ("request_", "ciphered"), [(_request(3), 2), (_request(3, header="2 0"), 3)]
+)
+def test_given_handover_when_ue_sends_request_then_same_context(
+    request_: ProbeFrame, ciphered: int
+) -> None:
+    assert _follow(
+        _command(1, algorithm="0"), _accept(2), request_, _ciphered(4, "2")
+    ) == [("nas-0001", 1, ciphered)]
+
+
+@pytest.mark.parametrize(
+    "request_",
+    [
+        pytest.param(_request(3, tmsi="78"), id="other_id"),
+        pytest.param(_request(3, key_set="1"), id="other_key_set"),
+    ],
+)
+def test_given_no_match_when_ue_sends_request_then_no_context(
+    request_: ProbeFrame,
+) -> None:
+    assert _follow(
+        _command(1, algorithm="0"), _accept(2), request_, _ciphered(4, "2")
+    ) == [("nas-0001", 1, 1)]
+
+
+def test_given_ciphered_request_when_algorithm_is_real_then_id_not_used() -> (
+    None
+):
+    accept = _accept(2)
+    clear = replace(accept, fields={**accept.fields, "nas.header": ("1", "0")})
+
+    assert _follow(
+        _command(1, algorithm="2"),
+        clear,
+        _request(3, header="2 0"),
+        _ciphered(4, "2"),
+    ) == [("nas-0001", 1, 0)]
+
+
+def test_given_ids_of_another_ue_when_ue_arrives_then_its_own_context() -> None:
+    # The connection 2/2 had another UE before, and nothing said that it ended.
+    other = _command(3, algorithm="1")
+    ids = {"radio.core_id": ("2",), "radio.node_id": ("2",)}
+
+    assert _follow(
+        _command(1, algorithm="0"),
+        _accept(2),
+        replace(other, fields={**other.fields, **ids}),
+        _request(4),
+        _ciphered(5, "2"),
+    ) == [("nas-0001", 1, 2), ("nas-0002", 3, 0)]

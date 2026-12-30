@@ -75,7 +75,8 @@ class NASContexts:
 
     A UE that comes back from idle gets a new connection and new IDs, but it
     keeps its context. The first message of the new connection names the
-    temporary ID that the UE got on the old one.
+    temporary ID that the UE got on the old one. After a handover, the first
+    request of the UE on the new connection names it.
     """
 
     def __init__(self, rules: tuple[NASRules, ...]) -> None:
@@ -140,7 +141,13 @@ class NASContexts:
             return None
         ue_ref = f"{rules.ue_ref_prefix}:{core_id}/{radio_id}"
         key = (ue_ref, nodes)
-        self._join_old_connection(key, self._returning.pop(waiting, None))
+        self._join_old_connection(
+            key,
+            self._returning.pop(waiting, None)
+            # In a handover, the network gives the new connection its IDs, so
+            # no first message comes. The next request of the UE has the ID.
+            or self._find_known_id(fields, rules, needs_key_set=True),
+        )
         context = self._update_context(frame, fields, rules, key)
         if context is not None and (
             context.is_null or not _has_ciphered(fields, rules)
@@ -154,20 +161,36 @@ class NASContexts:
     ) -> None:
         """Keep the temporary ID, when it leads to a context of the UE."""
         self._returning.pop(waiting, None)
+        # A Service Request of one system has no key set to compare.
+        temporary_id = self._find_known_id(fields, rules, needs_key_set=False)
+        if temporary_id is not None:
+            self._returning[waiting] = temporary_id
+
+    def _find_known_id(
+        self, fields: _Values, rules: NASRules, *, needs_key_set: bool
+    ) -> tuple[str, ...] | None:
+        """Return the temporary ID in a request that leads to a context."""
         key_sets = {
             value
             for name in rules.request_key_set_fields
             for value in fields.get(name, ())
         }
+        if needs_key_set and not key_sets:
+            return None
+        is_ciphered = _has_ciphered(fields, rules)
         for temporary_id in _list_temporary_ids(fields, rules):
             old = self._connections.get(temporary_id)
+            if old is None:
+                continue
+            context = self._current[old]
+            # The decoder guesses what is in a ciphered request. The guess is
+            # right only when the algorithm is null.
+            if is_ciphered and not context.is_null:
+                continue
             # The UE names another key set when it has another context.
-            if old is not None and (
-                not key_sets
-                or key_sets.intersection(self._current[old].key_set)
-            ):
-                self._returning[waiting] = temporary_id
-                return
+            if not key_sets or key_sets.intersection(context.key_set):
+                return temporary_id
+        return None
 
     def _join_old_connection(
         self, key: _ConnectionKey, temporary_id: tuple[str, ...] | None

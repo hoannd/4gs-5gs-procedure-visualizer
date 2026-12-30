@@ -117,6 +117,9 @@
           "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
           "type": "string"
         },
+        "with_form": {
+          "$ref": "#/$defs/PartnerForm"
+        },
         "role": {
           "type": "string"
         },
@@ -504,6 +507,14 @@
       ],
       "title": "NotificationRule",
       "type": "object"
+    },
+    "PartnerForm": {
+      "description": "How the field in `with` writes its value.",
+      "enum": [
+        "address_bytes"
+      ],
+      "title": "PartnerForm",
+      "type": "string"
     },
     "ServiceOperation": {
       "additionalProperties": false,

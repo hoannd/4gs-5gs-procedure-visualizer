@@ -49,11 +49,25 @@ ids:
   m_tmsi: {field: s1ap.m_TMSI, scope: {node: mme}}
   imsi: s1ap.iMSI
   erab_id: s1ap.e_RAB_ID
-  # Wireshark writes this TEID without 0x, and the one of GTPv2-C with it.
+  # Wireshark writes this TEID without 0x, and the one of GTPv2-C with it. In a
+  # handover, a bearer also has tunnels that forward the data of the UE from
+  # the source to the target. All addresses of a message then have one field in
+  # their readable form, so the bytes say which address belongs to a TEID.
   s1u_teid:
-    field: s1ap.gTP_TEID
-    with: s1ap.transportLayerAddressIPv4
-    prefix: "0x"
+    - field: s1ap.gTP_TEID
+      with: s1ap.transportLayerAddress
+      with_form: address_bytes
+      prefix: "0x"
+    - field: s1ap.dL_gTP_TEID
+      with: s1ap.dL_transportLayerAddress
+      with_form: address_bytes
+      prefix: "0x"
+      role: forwarding_dl
+    - field: s1ap.uL_GTP_TEID
+      with: s1ap.uL_TransportLayerAddress
+      with_form: address_bytes
+      prefix: "0x"
+      role: forwarding_ul
 cause:
   fields: [s1ap.radioNetwork, s1ap.transport, s1ap.nas, s1ap.protocol, s1ap.misc]
   # From `tshark -G values` of the pinned Wireshark. A test compares them.
@@ -131,7 +145,16 @@ cause:
       "4": unspecified
       "5": unknown-PLMN
 attrs:
-  handover_type: {field: s1ap.HandoverType, map: {"0": intra_lte}}
+  handover_type:
+    field: s1ap.HandoverType
+    map:
+      "0": intra_lte
+      "1": lte_to_utran
+      "2": lte_to_geran
+      "3": utran_to_lte
+      "4": geran_to_lte
+      "5": eps_to_5gs
+      "6": 5gs_to_eps
   rrc_est_cause:
     field: s1ap.RRC_Establishment_Cause
     map:

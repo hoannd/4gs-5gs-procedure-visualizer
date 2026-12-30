@@ -1,0 +1,20 @@
+# Protocol adapter of GTP-U (SAD-PSIM-001, C.5.2 and C.5.3). The standard names
+# are those of table Z3-3. The stage S1 drops the packets of the users, so only
+# the messages about a tunnel or a path are left.
+adapter: gtp
+transport: udp
+detect: gtp
+message:
+  key: [gtp.message]
+  types:
+    "1": {type: gtp.EchoRequest, kind: request}
+    "2": {type: gtp.EchoResponse, kind: response}
+    "26": {type: gtp.ErrorIndication, kind: indication}
+    "31": {type: gtp.SupportedExtensionHeadersNotification, kind: indication}
+    "254": {type: gtp.EndMarker, kind: indication}
+ids:
+  teid:
+    # The receiver gave the TEID in the header. 0 means no tunnel.
+    - {field: gtp.teid, scope: receiver, omit: ["0x00000000"]}
+    # An Error Indication names the tunnel that its sender does not know.
+    - {field: gtp.teid_data, with: gtp.gsn_ipv4}

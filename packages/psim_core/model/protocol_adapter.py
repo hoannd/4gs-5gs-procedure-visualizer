@@ -242,6 +242,13 @@ class NodeScope(Contract):
     node: Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]*$")]
 
 
+class PartnerForm(StrEnum):
+    """How the field in `with` writes its value."""
+
+    # The bytes of an IP address, without the name of its version.
+    ADDRESS_BYTES = "address_bytes"
+
+
 class IdentifierSource(Contract):
     """Field of an identifier, with the fields that belong to it."""
 
@@ -251,6 +258,8 @@ class IdentifierSource(Contract):
     # Without one of these fields, the message does not have the identifier.
     template: Omittable[IdentifierTemplate] = None
     with_: Annotated[Omittable[FieldName], Field(alias="with")] = None
+    # Without it, the value of `with` is already in the common form.
+    with_form: Omittable[PartnerForm] = None
     role: Omittable[str] = None
     role_from: Omittable[FieldName] = None
     # Names in place of the values of `role_from`.

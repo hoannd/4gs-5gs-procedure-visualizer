@@ -156,6 +156,13 @@ cause:
       "4": unknown-PLMN-or-SNPN
       "5": unspecified
 attrs:
+  handover_type:
+    field: ngap.HandoverType
+    map:
+      "0": intra_5gs
+      "1": 5gs_to_eps
+      "2": eps_to_5gs
+      "3": 5gs_to_utran
   rrc_est_cause:
     field: ngap.RRCEstablishmentCause
     map:
