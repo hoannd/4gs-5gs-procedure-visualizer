@@ -3,12 +3,12 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-059 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-30 |
 | Work package | R1-12c (`PSIM-121`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả sáu điểm ngày 2026-12-30 |
 | Bản vá của SAD | Chưa làm; văn bản ở Mục 6 |
 | Nguồn | SAD-PSIM-001 bản 1.22, mục B.5.3, B.7.2, B.7.4, C.8.6, E.5.6 và G.2.1; ADR-PSIM-014 |
 
@@ -37,9 +37,9 @@ Theo Hình 1, ba lệnh đầu đổi danh sách pack, và chỉ `psim content a
 
 ## 2. Quyết định
 
-Bảng 1 nêu sáu điểm. Cách đọc: cột "SAD nói" là điều có ở SAD 1.22; cột "Mã đang làm" là đề xuất, chờ Owner duyệt.
+Bảng 1 nêu sáu điểm. Cách đọc: cột "SAD nói" là điều có ở SAD 1.22; cột "Mã đang làm" là quyết định mà Owner đã duyệt ngày 2026-12-30.
 
-**Bảng 1 - Sáu quyết định đề xuất**
+**Bảng 1 - Sáu quyết định**
 
 | Mã | SAD nói | Mã đang làm |
 |---|---|---|
