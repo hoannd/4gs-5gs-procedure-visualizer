@@ -6,16 +6,16 @@ from concurrent.futures import Future, ProcessPoolExecutor
 from concurrent.futures.process import BrokenProcessPool
 from dataclasses import dataclass, replace
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from threading import BoundedSemaphore
 from typing import Final
 
+from psim_adapters.filesystem.temporary_area import TemporaryArea
 from psim_adapters.wireshark.pdu_carriers import (
     CONNECTION_FIELD,
     read_carrier,
 )
+from psim_adapters.wireshark.trace_lanes import PartSizes
 from psim_adapters.wireshark.trace_parts import (
-    PartSizes,
     TracePart,
     split_trace,
 )
@@ -64,11 +64,12 @@ class RecordSource:
 
 
 class DecodingProcesses:
-    """The processes that all Index passes of one program share."""
+    """What all Index passes of one program share."""
 
-    def __init__(self, count: int) -> None:
-        """Take the largest number of processes at the same time."""
+    def __init__(self, count: int, area: TemporaryArea) -> None:
+        """Take the largest number of processes, and a place for the parts."""
         self.count = count
+        self.area = area
         self._free = BoundedSemaphore(count)
 
     def decode(
@@ -143,15 +144,15 @@ def decode_trace(
     Raises:
         ToolError: tshark failed, or the trace is not complete.
     """
-    with TemporaryDirectory(prefix="psim-parts-") as directory:
-        parts = split_trace(trace, Path(directory), sizes)
+    with processes.area.open_directory() as directory:
+        parts = split_trace(trace, directory, sizes)
         records = processes.decode(source, parts) if parts else None
         if records is not None:
             yield from records
             return
-    yield from source.build_records(
-        source.build_reader().read(trace, source.request)
-    )
+        yield from source.build_records(
+            source.build_reader().read(trace, source.request, directory)
+        )
 
 
 _sources: list[RecordSource] = []

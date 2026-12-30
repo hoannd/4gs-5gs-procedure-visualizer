@@ -5,9 +5,9 @@ from contextlib import contextmanager
 from decimal import Decimal
 from hashlib import blake2b
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from typing import Final
 
+from psim_adapters.filesystem.temporary_area import TemporaryArea
 from psim_adapters.wireshark.ip_fragments import (
     FRAGMENT_FIELDS,
     find_orphans,
@@ -52,6 +52,10 @@ _SEQUENCE_FIELDS: Final = ("tcp.seq_raw", "sctp.data_tsn_raw")
 class WiresharkCapturesAdapter:
     """Adapter of ForMergingCaptures."""
 
+    def __init__(self, area: TemporaryArea) -> None:
+        """Take the place for the files while they are merged."""
+        self._area = area
+
     def count_packets(self, file: Path) -> int:
         """Read an uploaded file to its end and return its packets."""
         try:
@@ -94,8 +98,7 @@ class WiresharkCapturesAdapter:
         drop_filter: str,
     ) -> Iterator[MergedCapture]:
         """Correct the clocks, drop packets and merge in this order."""
-        with TemporaryDirectory(prefix="psim-merge-") as name:
-            directory = Path(name)
+        with self._area.open_directory() as directory:
             # mergecap writes the names into the merged file. So they are
             # the same in each run, and they show nothing about the uploads.
             names = [f"{number:04d}.pcapng" for number in range(len(files))]

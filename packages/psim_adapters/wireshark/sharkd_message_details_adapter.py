@@ -5,6 +5,7 @@ from typing import Final
 
 from psim_adapters.wireshark.decoding_setup import DecodingSetup
 from psim_adapters.wireshark.sharkd_frame_reader import SharkdFrameReader
+from psim_adapters.wireshark.trace_cut import TraceCutter
 from psim_core.decoding.message_details import (
     build_message_detail,
     check_frame,
@@ -39,8 +40,10 @@ class SharkdMessageDetailsAdapter:
         traces: ForStoringTraces,
         index: ForIndexingMessages,
         entries: ForStoringCatalogEntries,
+        cutter: TraceCutter,
     ) -> None:
         """Take the content, and the stores with the results of S1 to S4."""
+        self._cutter = cutter
         self._setup = setup
         self._traces = traces
         self._index = index
@@ -57,18 +60,22 @@ class SharkdMessageDetailsAdapter:
                 f"the Message Index has no message {', '.join(missing)}"
             )
         trace_id = manifest.inputs.trace_id
-        points = self._entries.retrieve_trace(trace_id).capture_points
+        entry = self._entries.retrieve_trace(trace_id)
         reader = SharkdFrameReader(self._setup.build_profile(manifest))
         trace = self._traces.retrieve_derived(trace_id, manifest.manifest_id)
         waiting = _MessageQueue(records)
-        for frame in reader.read(trace, list_frames(records)):
-            trees = build_message_trees(
-                check_frame(frame), self._setup.rules.dissection
-            )
-            for record, found, start in waiting.add(frame, trees):
-                yield build_message_detail(
-                    record, _build_frame_info(record, start, points), found
+        with self._cutter.open(trace, entry.frame_count, records) as file:
+            for frame in reader.read(
+                file.path, list_frames(records), file.numbers
+            ):
+                trees = build_message_trees(
+                    check_frame(frame), self._setup.rules.dissection
                 )
+                for record, found, start in waiting.add(frame, trees):
+                    info = _build_frame_info(
+                        record, start, entry.capture_points
+                    )
+                    yield build_message_detail(record, info, found)
 
 
 class _MessageQueue:

@@ -9,9 +9,9 @@ from collections.abc import Iterable, Iterator, Sequence
 from contextlib import contextmanager
 from itertools import groupby
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from typing import BinaryIO, Final
 
+from psim_adapters.filesystem.temporary_area import TemporaryArea
 from psim_adapters.wireshark.pcapng_reader import (
     Block,
     iterate_options,
@@ -34,14 +34,18 @@ _DATA_START: Final = 20
 class PcapngDerivedTracesAdapter:
     """Adapter of ForWritingDerivedTraces."""
 
+    def __init__(self, area: TemporaryArea) -> None:
+        """Take the place for the new file until the vault has it."""
+        self._area = area
+
     @contextmanager
     def write(
         self, source: Path, changes: Iterable[FrameChange]
     ) -> Iterator[DerivedCapture]:
         """Copy the trace and change the frames that `changes` names."""
         missed: list[FrameChange] = []
-        with TemporaryDirectory(prefix="psim-derive-") as name:
-            path = Path(name) / "derived.pcapng"
+        with self._area.open_directory() as directory:
+            path = directory / "derived.pcapng"
             with path.open("wb") as target:
                 # The hash reads each frame while it goes to the file.
                 trace_id = compute_trace_id(
