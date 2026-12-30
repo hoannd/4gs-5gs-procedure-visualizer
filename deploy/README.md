@@ -105,4 +105,12 @@ A custodian sends the bindings of an instance to a reviewer. The approval makes 
 
 After a withdrawal from Table 4, read the last line of the output: it names the pack that the variant shows now. The withdrawn pack cannot be published again. Its bindings can go to a new review, which makes a new pack.
 
+`psim review approve` replaces each identifier of a subscriber with a false one, and stops when a real one stays in a message, a name or a reason. `psim publish` does the same check on the label. A server of an older release can have packs with the privacy profile `raw`. The web application does not open them, and `psim publish` stops until they are gone:
+
+1. Run `psim pack list` and note each pack that is `raw`.
+2. Run `psim pack withdraw <pack>` for each one. An older `raw` pack can come back, so look at the list again.
+3. Send the bindings of each withdrawn pack to a new review, and publish the new pack.
+
+The false values of a trace come from its secret in `data/keys/pseudonyms/`. When that file is lost and the trace has packs, `psim review approve` stops, and so does `psim publish` with a label. Then run `psim key renew-pseudonyms <trace> --reason=<text>`: the next packs of the trace get other false values than its older ones. A trace that still has its secret keeps it.
+
 `make test-staging` does all of this page on a simulated server without Internet. `make test-staging BUNDLE=<directory>` takes a bundle that is there already.

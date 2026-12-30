@@ -109,3 +109,29 @@ def test_given_published_packs_when_run_then_copied_with_their_index(
     assert json.loads((static / "evidence/index.json").read_text()) == index
     current = json.loads((static / "current.json").read_text())
     assert current["evidence_version"] == 7
+
+
+def test_given_raw_pack_when_run_then_no_site(
+    tmp_path: Path,
+    arguments: list[str],
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    pack = {
+        "pack_id": "ep-000000000001-1",
+        "outcome": "success::normal",
+        "privacy_profile": "raw",
+        "content_rev": REV,
+        "counts": {},
+    }
+    index = {
+        "schema_version": 1,
+        "version": 1,
+        "variants": {"4g/3a": {"default": None, "packs": [pack]}},
+    }
+    evidence = tmp_path / "publish" / "evidence"
+    evidence.mkdir()
+    (evidence / "index.json").write_text(json.dumps(index))
+
+    assert run(arguments) == 1
+    assert "real values: ep-000000000001-1" in capsys.readouterr().err
+    assert not (tmp_path / "site").exists()

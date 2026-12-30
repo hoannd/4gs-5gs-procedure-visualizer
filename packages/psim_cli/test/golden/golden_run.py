@@ -5,6 +5,7 @@ levels 1 and 2, and `golden_evidence.py` has the others.
 """
 
 import json
+import logging
 import re
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
@@ -25,6 +26,8 @@ from psim_adapters.filesystem.filesystem_content_adapter import (
 from psim_adapters.filesystem.filesystem_traces_adapter import (
     FilesystemTracesAdapter,
 )
+from psim_adapters.json_logging import JSONFormatter
+from psim_adapters.pipeline_factory import PSEUDONYMS_DIRECTORY
 from psim_adapters.postgres.database import build_engine, migrate_database
 from psim_adapters.postgres.postgres_catalog_entries_adapter import (
     PostgresCatalogEntriesAdapter,
@@ -64,6 +67,9 @@ from psim_core.model.vocabulary import CipherState, ReviewCheck
 GOLDEN: Final = Path(__file__).resolve().parents[4] / "test/golden"
 # A fixed name, so that the pack does not depend on the commit.
 CONTENT_REV: Final = "c0ffee123456"
+# With a fixed secret, the false values are the same in each run. The program
+# has no option for the secret (ADR-PSIM-054).
+_PSEUDONYM_SECRET: Final = bytes(range(32))
 LEVEL_OF_CONTEXTS: Final = 3
 LEVEL_OF_INSTANCES: Final = 4
 INDEX_FILE: Final = "message-index.jsonl"
@@ -129,6 +135,10 @@ class GoldenRun:
     # Files of the vault: the input and the output of S3.
     merged: Path
     derived: Path
+    # What the viewers can read.
+    publish: Path
+    # All answers and notes of the commands, and the log with each level.
+    log: str
 
     def list_messages(self) -> list[Mapping[str, Any]]:
         """Return each message of the checklist, in its order."""
@@ -226,6 +236,7 @@ def run_pipeline(  # noqa: PLR0913 - each has a normal value
         trace_id = _run_psim(
             environment, "ingest", "--trace-class=lab", f"core={trace}"
         )
+        _store_secret(data_dir, trace_id)
         _run_psim(environment, "probe", trace_id)
         topology = data_dir / "topology.json"
         topology.write_text(
@@ -315,7 +326,20 @@ def run_pipeline(  # noqa: PLR0913 - each has a normal value
             ),
             vault.retrieve(trace_id),
             vault.retrieve_derived(trace_id, manifest_id),
+            data_dir / "publish",
+            _get_log_path(environment).read_text(encoding="utf-8"),
         )
+
+
+def _store_secret(data_dir: Path, trace_id: str) -> None:
+    name = f"{trace_id.removeprefix('sha256:')}.secret"
+    path = data_dir / PSEUDONYMS_DIRECTORY / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(_PSEUDONYM_SECRET)
+
+
+def _get_log_path(environment: Mapping[str, str]) -> Path:
+    return Path(environment["PSIM_DATA_DIR"]) / "commands.log"
 
 
 def _bind_variant(
@@ -411,7 +435,22 @@ def _read_overview(
 
 
 def _run_psim(environment: Mapping[str, str], *arguments: str) -> str:
-    result = CliRunner().invoke(app, arguments, env=environment)
+    path = _get_log_path(environment)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    handler = logging.FileHandler(path, encoding="utf-8")
+    handler.setFormatter(JSONFormatter())
+    root = logging.getLogger()
+    level = root.level
+    root.addHandler(handler)
+    root.setLevel(logging.DEBUG)
+    try:
+        result = CliRunner().invoke(app, arguments, env=environment)
+    finally:
+        root.setLevel(level)
+        root.removeHandler(handler)
+        handler.close()
+    with path.open("a", encoding="utf-8") as file:
+        file.write(f"psim {arguments[0]}\n{result.output}")
     assert result.exit_code == 0, (arguments, result.output, result.exception)
     return result.stdout.strip()
 

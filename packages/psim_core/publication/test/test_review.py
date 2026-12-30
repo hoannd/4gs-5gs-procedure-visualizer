@@ -114,7 +114,7 @@ def test_given_review_when_done_then_each_step_has_its_event(
     assert events.events[3].content["details"] == {
         "pack": pack_id,
         "self_approved": False,
-        "privacy_profile": "raw",
+        "privacy_profile": "pseudonymized",
         "checks": 8,
         "confirmed_steps": 0,
     }

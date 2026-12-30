@@ -1,7 +1,7 @@
 """Stage S9, first part: approve the bindings and close their pack."""
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Final
 
 from psim_core.model import Binding, DecodeManifest, Trace
@@ -47,11 +47,10 @@ from psim_core.publication.binding_set import (
 from psim_core.publication.pack_builder import PackContents, build_pack_files
 from psim_core.publication.pack_files import write_pack_files
 from psim_core.publication.pack_history import find_published_pack
+from psim_core.publication.pack_privacy import PackPrivacy, check_texts
 from psim_core.publication.publication_pointers import PUBLISH_ROOT
 
-# The privacy filter arrives with R1-13. Until then a pack has the values of
-# the trace, and it says so (ADR-PSIM-014).
-PACK_PROFILE: Final = PrivacyProfile.RAW
+PACK_PROFILE: Final = PrivacyProfile.PSEUDONYMIZED
 _PACK_VERSION: Final = 1
 
 
@@ -75,13 +74,15 @@ class ApprovePackUseCase:
     and keeps its first person and its first time.
     """
 
-    def __init__(
+    def __init__(  # noqa: PLR0913 - one for each port
         self,
+        *,
         content: ForRetrievingContent,
         entries: ForStoringCatalogEntries,
         artifacts: ForStoringArtifacts,
         guard: AccessGuard,
         time: ForReadingTime,
+        privacy: PackPrivacy,
     ) -> None:
         """Take the stores, the policy and the clock."""
         self._reader = BindingSetReader(content, entries, artifacts)
@@ -89,6 +90,7 @@ class ApprovePackUseCase:
         self._artifacts = artifacts
         self._guard = guard
         self._time = time
+        self._privacy = privacy
 
     def execute(self, request: ApprovalRequest, caller: Caller) -> StageResult:
         """Approve bindings that a custodian sent.
@@ -101,8 +103,8 @@ class ApprovePackUseCase:
                 caller may not know that it exists.
             AccessDeniedError: No role of the caller allows it.
             InputDataError: Nobody sent the bindings, a question has no
-                answer, a weak binding is not confirmed, or the trace is from
-                a real network.
+                answer, a weak binding is not confirmed, the trace is from a
+                real network, or a real value would be in the pack.
             ConflictError: Somebody else changed the review.
         """
         manifest, requester = check_result(
@@ -138,6 +140,8 @@ class ApprovePackUseCase:
                 manifest, request.instance_id, request.content_rev
             )
             _check_confirmations(material, request.confirmed_steps)
+            # Before the decision, so that a refusal leaves the review open.
+            material = self._filter(material, trace, packs, review, requester)
             review = self._decide(review, request, requester)
             pack = self._close_pack(review, material, manifest, trace, packs)
             # Before the row of the pack, so a run that continues cannot lose
@@ -158,6 +162,37 @@ class ApprovePackUseCase:
             )
             self._entries.store_pack(pack)
         return StageResult(pack.pack_id, was_cached=False)
+
+    def _filter(
+        self,
+        material: BindingSet,
+        trace: Trace,
+        packs: Sequence[CatalogedPack],
+        review: BindingReview,
+        requester: Requester,
+    ) -> BindingSet:
+        """Return the bindings with false values in their messages."""
+        filtered = self._privacy.filter_messages(
+            trace.trace_id, packs, material.instance, material.details
+        )
+        safe = replace(material, details=filtered.details)
+        approver = review.decided_by or ReviewPerson.from_requester(requester)
+        check_texts(
+            filtered.scanner,
+            {
+                "prepared by": review.prepared_by.label,
+                "approved by": approver.label,
+                **{
+                    f"node of {role}": node
+                    for role, node in safe.find_roles().items()
+                },
+                **{
+                    f"reason of {item.step_id}": item.reason
+                    for item in safe.bindings
+                },
+            },
+        )
+        return safe
 
     def _decide(
         self,
@@ -240,8 +275,8 @@ class ApprovePackUseCase:
 def _check_request(request: ApprovalRequest, trace: Trace) -> None:
     if trace.trace_class is not TraceClass.LAB:
         raise InputDataError(
-            "the trace is from a real network, and the privacy filter that "
-            "its pack needs arrives with R1-13"
+            "the trace is from a real network, and this release publishes "
+            "only packs of lab traces"
         )
     check_committed(request.content_rev)
     open_checks = [item for item in ReviewCheck if item not in request.checks]

@@ -117,22 +117,17 @@ async function readLinkedIndex(
 /**
  * Choose the pack of the link, or the best one of the variant.
  *
- * Until the privacy filter exists, the static root can have a raw pack of a
- * lab trace (ADR-PSIM-014). The publication then makes it the default pack.
- * It opens only when the variant has no pack without raw data.
+ * A raw pack has real values and never opens from the static root
+ * (ADR-PSIM-061).
  */
 export function choosePack(
   variantPacks: VariantPacks | undefined,
   wanted: string | null,
 ): { pack: IndexedPack | null; notice: LinkNotice | null } {
   const packs = variantPacks?.packs ?? [];
-  const filtered = packs.filter(
+  const readable = packs.filter(
     (item) => item.privacy_profile === "pseudonymized",
   );
-  const readable =
-    filtered.length > 0
-      ? filtered
-      : packs.filter((item) => item.pack_id === variantPacks?.default);
   const fallback =
     readable.find((item) => item.pack_id === variantPacks?.default) ??
     readable.find((item) => item.status !== "superseded") ??
@@ -144,7 +139,7 @@ export function choosePack(
   if (!pack) {
     return { pack: fallback, notice: "pack-gone" };
   }
-  if (pack.privacy_profile === "raw" && !readable.includes(pack)) {
+  if (!readable.includes(pack)) {
     return { pack: fallback, notice: "pack-raw" };
   }
   return {

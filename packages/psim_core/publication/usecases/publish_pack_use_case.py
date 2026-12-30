@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from pathlib import PurePosixPath
 from typing import Final
 
-from psim_core.model import EvidencePack
+from psim_core.model import DecodeManifest, EvidencePack
 from psim_core.model.access import Action
 from psim_core.model.artifact_paths import (
     PACK_FILE,
@@ -21,6 +21,7 @@ from psim_core.model.scenario import ScenarioIndex
 from psim_core.model.vocabulary import (
     AuditObjectKind,
     PackStatus,
+    PrivacyProfile,
     ReviewStatus,
 )
 from psim_core.pipeline.stage_result import StageResult
@@ -31,6 +32,7 @@ from psim_core.ports.for_storing_artifacts import ForStoringArtifacts
 from psim_core.ports.for_storing_catalog_entries import (
     ForStoringCatalogEntries,
 )
+from psim_core.publication.binding_set import BindingSetReader
 from psim_core.publication.evidence_index import add_pack, add_variants
 from psim_core.publication.pack_builder import check_pack_files
 from psim_core.publication.pack_files import write_pack_files
@@ -39,6 +41,7 @@ from psim_core.publication.pack_history import (
     find_replaced_pack,
     store_binding_status,
 )
+from psim_core.publication.pack_privacy import PackPrivacy, check_texts
 from psim_core.publication.publication_pointers import (
     PUBLISH_ROOT,
     PublicationPointers,
@@ -73,12 +76,15 @@ class PublishPackUseCase:
         entries: ForStoringCatalogEntries,
         artifacts: ForStoringArtifacts,
         guard: AccessGuard,
+        privacy: PackPrivacy,
     ) -> None:
         """Take the ports that the stage needs."""
         self._content = content
         self._entries = entries
         self._artifacts = artifacts
         self._guard = guard
+        self._privacy = privacy
+        self._reader = BindingSetReader(content, entries, artifacts)
         self._pointers = PublicationPointers(artifacts)
 
     def execute(
@@ -95,8 +101,9 @@ class PublishPackUseCase:
             NotFoundError: There is no such pack, because nobody approved the
                 bindings, or the caller may not know that it exists.
             AccessDeniedError: No role of the caller allows it.
-            InputDataError: The pack is withdrawn or superseded, or the label
-                is too long.
+            InputDataError: The pack is withdrawn or superseded, the label is
+                too long or has a real value, or the pack or the publish root
+                has real values.
             ConflictError: A file of the pack changed after its approval, or
                 a newer pack of the same run is published.
         """
@@ -118,14 +125,49 @@ class PublishPackUseCase:
                 raise InputDataError(
                     f"{pack_id} is {pack.status}, not approved"
                 )
-            replaced = find_replaced_pack(self._entries, pack)
-            self._check_replaced(
-                pack,
-                replaced,
-                self._entries.retrieve_packs(access.manifest.inputs.trace_id),
+            self._check_publish_root()
+            packs = self._entries.retrieve_packs(
+                access.manifest.inputs.trace_id
             )
+            replaced = find_replaced_pack(self._entries, pack)
+            self._check_replaced(pack, replaced, packs)
+            if request.label is not None:
+                self._check_label_values(
+                    request.label, pack, access.manifest, packs
+                )
             self._publish(pack, replaced, request, access.requester)
         return StageResult(pack_id, pack.status is PackStatus.PUBLISHED)
+
+    def _check_publish_root(self) -> None:
+        """Refuse to go on next to a raw pack of an older version."""
+        index = self._pointers.read_index()
+        raw = [
+            pack.pack_id
+            for variant in (index.variants.values() if index else ())
+            for pack in variant.packs
+            if pack.privacy_profile is PrivacyProfile.RAW
+        ]
+        if raw:
+            raise InputDataError(
+                "the viewers can still read packs with real values; run "
+                f"`psim pack withdraw` for {', '.join(raw)}"
+            )
+
+    def _check_label_values(
+        self,
+        label: str,
+        pack: CatalogedPack,
+        manifest: DecodeManifest,
+        packs: Sequence[CatalogedPack],
+    ) -> None:
+        # The approval did not see the label, which arrives here.
+        material = self._reader.read(
+            manifest, pack.instance_id, pack.content_rev
+        )
+        scanner = self._privacy.filter_messages(
+            manifest.inputs.trace_id, packs, material.instance, material.details
+        ).scanner
+        check_texts(scanner, {"label": label})
 
     def _check_replaced(
         self,
@@ -163,6 +205,12 @@ class PublishPackUseCase:
         source = get_pack_directory(pack.pack_id)
         target = get_published_pack_directory(pack.pack_id)
         summary, files = self._read_pack(source)
+        # All viewers can read the publish root (SAD C.9.3).
+        if summary.privacy_profile is not PrivacyProfile.PSEUDONYMIZED:
+            raise InputDataError(
+                f"{pack.pack_id} has real values, so it is not published; "
+                "a new review of its bindings makes a new pack"
+            )
         with self._artifacts.store_directory(target) as staged:
             write_pack_files(staged, files)
         if self._read_pack(target) != (summary, files):

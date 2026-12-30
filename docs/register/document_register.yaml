@@ -582,6 +582,32 @@
   legacy: false
   reserved_on: 2026-12-30
   issued_on: 2026-12-30
+- id: ADR-PSIM-062
+  type: ADR
+  project: PSIM
+  title: "Quy trình duyệt pack: gửi, trả lại, duyệt và xuất bản"
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-062_Review_Of_Packs_v1_0.md
+  legacy: false
+  reserved_on: 2026-12-30
+  issued_on: 2026-12-31
+- id: ADR-PSIM-061
+  type: ADR
+  project: PSIM
+  title: "Bật bộ lọc riêng tư khi xuất bản và ở log"
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-061_Privacy_Filter_In_Publication_And_Log_v1_0.md
+  legacy: false
+  reserved_on: 2026-12-30
+  issued_on: 2026-12-30
 - id: ADR-PSIM-060
   type: ADR
   project: PSIM

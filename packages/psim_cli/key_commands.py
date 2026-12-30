@@ -1,4 +1,4 @@
-"""Commands `psim key`: give PSIM the keys of a lab trace."""
+"""Commands `psim key`: keys and secrets of a trace."""
 
 import getpass
 import re
@@ -7,21 +7,18 @@ from typing import Annotated, Final
 
 import typer
 
-from psim_adapters.pipeline_factory import open_key_log_use_case
+from psim_adapters.pipeline_factory import (
+    open_key_log_use_case,
+    open_renew_secret_use_case,
+)
 from psim_cli.stage_commands import DataDirectory
 from psim_core.model.errors import InputDataError
 from psim_core.model.jobs import Requester
 from psim_core.model.vocabulary import ActorMethod
 
-app = typer.Typer(help="Keys of lab traces.", no_args_is_help=True)
+app = typer.Typer(help="Keys and secrets of traces.", no_args_is_help=True)
 
 _KEY_ID: Final = re.compile(r"k-[0-9]+", re.ASCII)
-
-
-# With one command only, Typer would leave out its name.
-@app.callback()
-def _keep_command_name() -> None:
-    pass
 
 
 def _check_key_id(text: str) -> str:
@@ -68,3 +65,32 @@ def add_tls(
         count = use_case.execute(trace_id, key_id, value, requester)
     typer.echo(key_id)
     typer.echo(f"secrets of {count} TLS connections", err=True)
+
+
+@app.command("renew-pseudonyms")
+def renew_pseudonyms(
+    data_dir: DataDirectory,
+    trace_id: Annotated[str, typer.Argument(help="Answer of `psim ingest`.")],
+    reason: Annotated[
+        str, typer.Option(help="Why the secret is lost, for the audit log.")
+    ],
+    renewed_by: Annotated[
+        str,
+        typer.Option(
+            default_factory=getpass.getuser,
+            show_default="the user of the machine",
+            help="Person who asks for the new secret.",
+        ),
+    ],
+) -> None:
+    """Make a new secret for the false values of a trace that lost its own.
+
+    The new packs of the trace will not have the false values of its older
+    packs. A trace that has its secret keeps it.
+    """
+    if not reason.strip():
+        raise typer.BadParameter("write a reason", param_hint="--reason")
+    requester = Requester(subject=renewed_by, method=ActorMethod.CLI)
+    with open_renew_secret_use_case(data_dir) as use_case:
+        use_case.execute(trace_id, reason, requester)
+    typer.echo(trace_id)

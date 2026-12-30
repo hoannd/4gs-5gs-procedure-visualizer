@@ -97,6 +97,7 @@ sequenceDiagram
     participant E as Evidence Store
     participant L as Audit log
     A->>K: Kiểm quyền, lần gửi, tám câu và các bước yếu
+    A->>A: Lọc message, quét tên người, tên node và lý do
     A->>K: Ghi lần duyệt, kèm người và thời điểm
     A->>E: Ghi file của pack
     A->>K: Binding thành approved
@@ -130,7 +131,7 @@ Phần này nêu điều các work package sau cần biết.
 
 - **R1-14b.** `psim pack withdraw`, `psim pack set-default` và `psim content activate` vẫn chưa kiểm vai và chưa ghi audit. Luật một tài khoản Reviewer, `PSIM_FOUR_EYES` và quyền `raw` cũng thuộc R1-14b.
 - **R1-21b.** Chưa có lệnh liệt kê các bộ binding đang chờ duyệt. Container `api` chỉ đọc được thư mục dữ liệu, nên duyệt, trả lại và xuất bản phải chạy ở worker.
-- **R1-13d.** Bộ lọc riêng tư được gọi trong `ApprovePackUseCase`, trước khi file của pack được ghi. Trước đó, pack vẫn là `raw`, và trace `real` bị từ chối.
+- **Bộ lọc riêng tư (ADR-PSIM-061).** Bộ lọc chạy trong lệnh duyệt, trước khi lần duyệt được ghi. Khi còn giá trị thật thì lệnh từ chối, và bộ binding vẫn chờ duyệt. Nhãn chỉ có ở lúc xuất bản, nên `psim publish` quét nhãn. Lệnh đó cũng giữ hai chốt chặn pack `raw`. Trace `real` vẫn bị từ chối.
 - **Danh tính của `psim`.** Ai vào được máy chủ đều chọn được tên ở `--by`. Audit ghi cách gọi là `cli`, để phân biệt với người đã đăng nhập.
 - **Hai câu thiếu dữ liệu.** `psim review show` chưa có chú thích và chưa có Deviation Report để hiện. Với câu 6, nó ghi là không có chú thích. Với câu 8, nó chỉ hiện outcome.
 - **Pack cũ.** Pack có trước migration 0009 không có dòng trong `binding_review`. Chúng vẫn hiện và vẫn gỡ được.

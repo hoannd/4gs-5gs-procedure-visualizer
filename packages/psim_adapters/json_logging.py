@@ -2,6 +2,7 @@
 
 import json
 import logging
+import re
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
@@ -10,6 +11,10 @@ from typing import Final
 
 # Fields that a call gives with `extra=`.
 _EXTRA_FIELDS: Final = ("context", "stage", "trace_id", "job_id")
+# An IMSI, an IMEI or a phone number with its country has so many digits. No
+# message of PSIM needs such a number, but one of a library can have it.
+_LONG_NUMBER: Final = re.compile(r"(?<![0-9A-Za-z])[0-9]{11,}(?![0-9A-Za-z])")
+_HIDDEN_NUMBER: Final = "<number>"
 
 
 class JSONFormatter(logging.Formatter):
@@ -30,7 +35,9 @@ class JSONFormatter(logging.Formatter):
             value = getattr(record, name, None)
             if value is not None:
                 fields[name] = value
-        fields["message"] = _hide_arguments(record)
+        fields["message"] = _LONG_NUMBER.sub(
+            _HIDDEN_NUMBER, _hide_arguments(record)
+        )
         if record.exc_info and record.exc_info[0] is not None:
             kind, _, trace = record.exc_info
             fields["exception"] = kind.__name__

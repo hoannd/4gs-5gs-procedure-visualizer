@@ -62,7 +62,7 @@ def test_given_published_pack_when_listed_then_one_line(data: Path) -> None:
         "default",
         "published",
         "success::normal",
-        "raw",
+        "pseudonymized",
         CONTENT_REV,
         "lab run",
     ]

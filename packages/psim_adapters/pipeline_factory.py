@@ -22,6 +22,9 @@ from psim_adapters.filesystem.filesystem_content_adapter import (
 from psim_adapters.filesystem.filesystem_keys_adapter import (
     FilesystemKeysAdapter,
 )
+from psim_adapters.filesystem.filesystem_pseudonym_secrets_adapter import (
+    FilesystemPseudonymSecretsAdapter,
+)
 from psim_adapters.filesystem.filesystem_traces_adapter import (
     FilesystemTracesAdapter,
 )
@@ -29,6 +32,7 @@ from psim_adapters.filesystem.temporary_area import TemporaryArea
 from psim_adapters.input_files import (
     read_adapter_files,
     read_decoding_rules,
+    read_input_file,
     read_link_rules,
     read_signatures,
 )
@@ -101,12 +105,14 @@ from psim_core.model.decode_manifest import WiresharkVersion
 from psim_core.model.errors import InputDataError
 from psim_core.model.identifiers import compute_files_rev
 from psim_core.model.node_type_rules import NodeTypeRules
+from psim_core.model.privacy_rules import PRIVACY_RULES_FILE, PrivacyRules
 from psim_core.model.probe_rules import ProbeRules
 from psim_core.pipeline.run_recorder import RunRecorder
 from psim_core.policy.access_guard import AccessGuard
 from psim_core.ports.for_storing_catalog_entries import (
     ForStoringCatalogEntries,
 )
+from psim_core.publication.pack_privacy import PackPrivacy
 from psim_core.publication.usecases.approve_pack_use_case import (
     ApprovePackUseCase,
 )
@@ -115,6 +121,9 @@ from psim_core.publication.usecases.publish_pack_use_case import (
 )
 from psim_core.publication.usecases.read_review_use_case import (
     ReadReviewUseCase,
+)
+from psim_core.publication.usecases.renew_pseudonym_secret_use_case import (
+    RenewPseudonymSecretUseCase,
 )
 from psim_core.publication.usecases.return_review_use_case import (
     ReturnReviewUseCase,
@@ -127,6 +136,8 @@ from psim_core.publication.usecases.withdraw_pack_use_case import (
 )
 
 KEYS_DIRECTORY: Final = "keys"
+# `psim backup` must leave this one out (ADR-PSIM-054).
+PSEUDONYMS_DIRECTORY: Final = f"{KEYS_DIRECTORY}/pseudonyms"
 _TEMPORARY_DIRECTORY: Final = "temporary"
 # The programs of Wireshark take about 2.3 GB for a million frames, and a
 # job that reads a larger trace whole borrows from the others.
@@ -564,6 +575,16 @@ def _open_review_ports(data_dir: Path) -> Iterator[_ReviewPorts]:
         engine.dispose()
 
 
+def _build_pack_privacy(
+    entries: ForStoringCatalogEntries, data_dir: Path, rules: PrivacyRules
+) -> PackPrivacy:
+    return PackPrivacy(
+        entries,
+        FilesystemPseudonymSecretsAdapter(data_dir / PSEUDONYMS_DIRECTORY),
+        rules,
+    )
+
+
 @contextmanager
 def open_submit_use_case(data_dir: Path) -> Iterator[SubmitReviewUseCase]:
     """Give the use case that sends bindings to the reviewer.
@@ -614,12 +635,15 @@ def open_return_use_case(data_dir: Path) -> Iterator[ReturnReviewUseCase]:
 
 
 @contextmanager
-def open_approve_use_case(data_dir: Path) -> Iterator[ApprovePackUseCase]:
+def open_approve_use_case(
+    data_dir: Path, content_dir: Path
+) -> Iterator[ApprovePackUseCase]:
     """Give the use case that closes a pack.
 
     Raises:
-        InputDataError: A setting is missing.
+        InputDataError: A setting or a file is missing or wrong.
     """
+    rules = read_input_file(content_dir / PRIVACY_RULES_FILE, PrivacyRules)
     with _open_review_ports(data_dir) as ports:
         yield ApprovePackUseCase(
             content=ports.content,
@@ -627,23 +651,52 @@ def open_approve_use_case(data_dir: Path) -> Iterator[ApprovePackUseCase]:
             artifacts=ports.artifacts,
             guard=ports.guard,
             time=SystemTimeAdapter(),
+            privacy=_build_pack_privacy(ports.entries, data_dir, rules),
         )
 
 
 @contextmanager
-def open_publish_use_case(data_dir: Path) -> Iterator[PublishPackUseCase]:
+def open_publish_use_case(
+    data_dir: Path, content_dir: Path
+) -> Iterator[PublishPackUseCase]:
     """Give the use case of S9.
 
     Raises:
-        InputDataError: A setting is missing.
+        InputDataError: A setting or a file is missing or wrong.
     """
+    rules = read_input_file(content_dir / PRIVACY_RULES_FILE, PrivacyRules)
     with _open_review_ports(data_dir) as ports:
         yield PublishPackUseCase(
             content=ports.content,
             entries=ports.entries,
             artifacts=ports.artifacts,
             guard=ports.guard,
+            privacy=_build_pack_privacy(ports.entries, data_dir, rules),
         )
+
+
+@contextmanager
+def open_renew_secret_use_case(
+    data_dir: Path,
+) -> Iterator[RenewPseudonymSecretUseCase]:
+    """Give the use case that replaces a lost secret of the pseudonyms.
+
+    Raises:
+        InputDataError: A setting is missing.
+    """
+    engine = build_engine(read_database_url())
+    try:
+        yield RenewPseudonymSecretUseCase(
+            secrets=FilesystemPseudonymSecretsAdapter(
+                data_dir / PSEUDONYMS_DIRECTORY
+            ),
+            entries=PostgresCatalogEntriesAdapter(engine),
+            guard=AccessGuard(
+                PostgresAuditEventsAdapter(engine), SystemTimeAdapter()
+            ),
+        )
+    finally:
+        engine.dispose()
 
 
 @contextmanager

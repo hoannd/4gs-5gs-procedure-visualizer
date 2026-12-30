@@ -12,6 +12,10 @@ from psim_adapters.pipeline_factory import (
     open_submit_use_case,
 )
 from psim_cli.caller_options import PersonOption, build_caller
+from psim_cli.content_options import (
+    DEFAULT_CONTENT_DIRECTORY,
+    ContentDirectory,
+)
 from psim_cli.stage_commands import (
     BuiltContentRevision,
     DataDirectory,
@@ -128,6 +132,7 @@ def approve(  # noqa: PLR0913 - one for each option
         ),
     ] = None,
     person: PersonOption,
+    content_dir: ContentDirectory = DEFAULT_CONTENT_DIRECTORY,
 ) -> None:
     """Close the pack, and print its ID for `psim publish`."""
     request = ApprovalRequest(
@@ -137,7 +142,7 @@ def approve(  # noqa: PLR0913 - one for each option
         confirmed_steps=frozenset(confirm or ()),
     )
     caller = build_caller(person, Role.REVIEWER)
-    with open_approve_use_case(data_dir) as use_case:
+    with open_approve_use_case(data_dir, content_dir) as use_case:
         result = use_case.execute(request, caller)
     typer.echo(result.identifier)
     if result.was_cached:

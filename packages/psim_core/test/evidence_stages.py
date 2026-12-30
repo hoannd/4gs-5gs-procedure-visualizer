@@ -34,6 +34,7 @@ from psim_core.model.artifact_paths import (
 )
 from psim_core.model.audit import Caller
 from psim_core.model.jobs import Identity
+from psim_core.model.privacy_rules import PrivacyRules
 from psim_core.model.vocabulary import ActorMethod, ReviewCheck, Role
 from psim_core.pipeline.run_recorder import RunRecorder
 from psim_core.pipeline.stage_result import StageResult
@@ -46,6 +47,10 @@ from psim_core.ports.for_storing_catalog_entries import (
     ForStoringCatalogEntries,
 )
 from psim_core.ports.for_storing_timelines import ForStoringTimelines
+from psim_core.publication.pack_privacy import PackPrivacy
+from psim_core.publication.ports.for_storing_pseudonym_secrets import (
+    ForStoringPseudonymSecrets,
+)
 from psim_core.publication.usecases.activate_content_use_case import (
     ActivateContentUseCase,
 )
@@ -84,8 +89,12 @@ from psim_core.test.fake_message_details_adapter import (
     FakeMessageDetailsAdapter,
 )
 from psim_core.test.fake_messages_adapter import FakeMessagesAdapter
+from psim_core.test.fake_pseudonym_secrets_adapter import (
+    FakePseudonymSecretsAdapter,
+)
 from psim_core.test.fake_time_adapter import FakeTimeAdapter
 from psim_core.test.fake_timelines_adapter import FakeTimelinesAdapter
+from psim_core.test.message_filter_samples import FILTER_RULES
 from psim_core.test.pipeline_samples import INPUTS, PLAIN_MANIFEST
 from psim_core.test.signalling_samples import (
     build_decode_report,
@@ -150,6 +159,10 @@ class EvidenceStages:
     events: ForStoringAuditEvents = field(
         default_factory=FakeAuditEventsAdapter
     )
+    secrets: ForStoringPseudonymSecrets = field(
+        default_factory=FakePseudonymSecretsAdapter
+    )
+    privacy: PrivacyRules = FILTER_RULES
 
     @property
     def _recorder(self) -> RunRecorder:
@@ -205,6 +218,11 @@ class EvidenceStages:
         return AccessGuard(self.events, self.time)
 
     @property
+    def pack_privacy(self) -> PackPrivacy:
+        """Return the privacy filter with the secrets of the traces."""
+        return PackPrivacy(self.entries, self.secrets, self.privacy)
+
+    @property
     def submit(self) -> SubmitReviewUseCase:
         """Return the use case that starts a review."""
         return SubmitReviewUseCase(
@@ -229,14 +247,23 @@ class EvidenceStages:
     def approve(self) -> ApprovePackUseCase:
         """Return the first part of S9."""
         return ApprovePackUseCase(
-            self.content, self.entries, self.artifacts, self.guard, self.time
+            content=self.content,
+            entries=self.entries,
+            artifacts=self.artifacts,
+            guard=self.guard,
+            time=self.time,
+            privacy=self.pack_privacy,
         )
 
     @property
     def publish(self) -> PublishPackUseCase:
         """Return the second part of S9."""
         return PublishPackUseCase(
-            self.content, self.entries, self.artifacts, self.guard
+            self.content,
+            self.entries,
+            self.artifacts,
+            self.guard,
+            self.pack_privacy,
         )
 
     @property

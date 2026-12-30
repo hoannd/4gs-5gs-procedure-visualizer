@@ -37,7 +37,9 @@ from psim_core.model.errors import (
 from psim_core.model.publication import CurrentPublication
 from psim_core.model.vocabulary import (
     PackStatus,
+    PrivacyProfile,
     ReviewCheck,
+    ReviewState,
     ReviewStatus,
     Role,
     TraceClass,
@@ -52,6 +54,7 @@ from psim_core.test.evidence_stages import (
     EvidenceStages,
     build_approval,
     build_fake_stages,
+    build_person,
     store_content,
 )
 from psim_core.test.fake_artifacts_adapter import FakeArtifactsAdapter
@@ -60,6 +63,7 @@ from psim_core.test.fake_catalog_entries_adapter import (
 )
 from psim_core.test.fake_messages_adapter import FakeMessagesAdapter
 from psim_core.test.pipeline_samples import INPUTS, PLAIN_MANIFEST
+from psim_core.test.sad_contract import load_json_example
 from psim_core.test.signalling_samples import (
     RELEASE_STEPS,
     build_chain,
@@ -253,7 +257,10 @@ def test_given_bound_instance_when_published_then_pack_and_pointers(
     pack = EvidencePack.from_json(
         stages.artifacts.retrieve(target / "pack.json")
     )
-    assert (pack.privacy_profile, pack.trace_class) == ("raw", "lab")
+    assert (pack.privacy_profile, pack.trace_class) == (
+        "pseudonymized",
+        "lab",
+    )
     assert (pack.counts.BOUND, pack.counts.NO_PACKET) == (5, 1)
     assert (pack.prepared_by, pack.approved_by) == ("custodian01", "reviewer02")
     bindings = BindingsDocument.from_json(
@@ -274,6 +281,7 @@ def test_given_bound_instance_when_published_then_pack_and_pointers(
         stages.artifacts.retrieve(target / f"messages/{NESTED}.json")
     )
     assert detail.privacy is not None
+    assert detail.privacy.profile == "pseudonymized"
 
     index = _read_index(stages)
     assert index.variants["4g/3a"].default == result.identifier
@@ -433,6 +441,139 @@ def test_given_real_trace_when_published_then_refused(
         stages.approve_pack(instance_id)
 
     assert not stages.artifacts.exists(EVIDENCE_INDEX_PATH)
+
+
+def _read_detail(stages: EvidenceStages, pack_id: str) -> MessageDetail:
+    path = get_published_pack_directory(pack_id) / f"messages/{OUTER}.json"
+    return MessageDetail.from_json(stages.artifacts.retrieve(path))
+
+
+def test_given_node_address_when_published_then_false_one_in_pack(
+    stages: EvidenceStages,
+) -> None:
+    pack_id = stages.approve_pack(stages.prepare_pack(MANIFEST_ID))
+    stages.publish_pack(pack_id)
+
+    real = load_json_example("Z02", "tree")
+    detail = _read_detail(stages, pack_id)
+    assert detail.summary.src != real["summary"]["src"]
+    assert detail.frame.ts < real["frame"]["ts"]
+
+
+def test_given_real_value_in_name_when_approved_then_review_stays_open(
+    stages: EvidenceStages,
+) -> None:
+    instance_id = stages.prepare_pack(MANIFEST_ID)
+    stages.submit.execute(instance_id, CONTENT_REV, CUSTODIAN)
+    request = build_approval(instance_id)
+
+    with pytest.raises(InputDataError, match=r"approved by \(") as caught:
+        stages.approve.execute(
+            request, build_person("10.10.1.5", Role.REVIEWER)
+        )
+
+    assert "10.10.1.5" not in str(caught.value)
+    assert _read_statuses(stages) == []
+    review = stages.entries.retrieve_review(instance_id, CONTENT_REV)
+    assert review.state is ReviewState.SUBMITTED
+    assert stages.approve.execute(request, REVIEWER).identifier
+
+
+@pytest.mark.parametrize(
+    "label",
+    [
+        "handover at 10.20.0.11",
+        # A viewer must not learn when the trace was made.
+        "run of 2026-12-01T10:00:00",
+    ],
+)
+def test_given_real_value_in_label_when_published_then_refused(
+    stages: EvidenceStages, label: str
+) -> None:
+    pack_id = stages.approve_pack(stages.prepare_pack(MANIFEST_ID))
+
+    with pytest.raises(InputDataError, match=r"values.*: label \(") as caught:
+        stages.publish_pack(pack_id, label=label)
+
+    assert label not in str(caught.value)
+    assert _read_statuses(stages) == [PackStatus.APPROVED]
+    assert not stages.artifacts.exists(EVIDENCE_INDEX_PATH)
+
+
+def test_given_published_pack_when_new_label_has_real_value_then_refused(
+    stages: EvidenceStages,
+) -> None:
+    pack_id = stages.approve_pack(stages.prepare_pack(MANIFEST_ID))
+    stages.publish_pack(pack_id, label="first")
+
+    with pytest.raises(InputDataError, match="label"):
+        stages.publish_pack(pack_id, label="node 10.20.0.11")
+
+    (pack,) = _read_index(stages).variants["4g/3a"].packs
+    assert pack.label == "first"
+
+
+def test_given_lost_secret_when_new_content_approved_then_refused(
+    stages: EvidenceStages,
+) -> None:
+    instance_id = stages.prepare_pack(MANIFEST_ID)
+    stages.publish_pack(stages.approve_pack(instance_id))
+    stages.secrets.remove(INPUTS.trace_id)
+    store_content(stages.artifacts, OTHER_REV)
+    stages.prepare_pack(MANIFEST_ID, OTHER_REV)
+
+    with pytest.raises(InputDataError, match="is lost"):
+        stages.approve_pack(instance_id, content_rev=OTHER_REV)
+
+
+def test_given_raw_pack_in_index_when_published_then_must_go_first(
+    stages: EvidenceStages,
+) -> None:
+    instance_id = stages.prepare_pack(MANIFEST_ID)
+    old = stages.approve_pack(instance_id)
+    stages.publish_pack(old)
+    index = _read_index(stages)
+    packs = index.variants["4g/3a"]
+    # The version 0.1.0 had such packs.
+    raw = packs.packs[0].model_copy(
+        update={"privacy_profile": PrivacyProfile.RAW}
+    )
+    variant = packs.model_copy(update={"packs": (raw,)})
+    stages.artifacts.store(
+        EVIDENCE_INDEX_PATH,
+        index.model_copy(
+            update={"variants": {**index.variants, "4g/3a": variant}}
+        ).to_json(),
+    )
+    store_content(stages.artifacts, OTHER_REV)
+    stages.prepare_pack(MANIFEST_ID, OTHER_REV)
+    new = stages.approve_pack(instance_id, content_rev=OTHER_REV)
+
+    with pytest.raises(InputDataError, match=f"withdraw` for {old}"):
+        stages.publish_pack(new)
+    stages.withdraw.execute(old)
+    stages.publish_pack(new)
+
+    assert not stages.artifacts.exists(get_published_pack_directory(old))
+    (pack,) = _read_index(stages).variants["4g/3a"].packs
+    assert (pack.pack_id, pack.privacy_profile) == (new, "pseudonymized")
+
+
+def test_given_raw_pack_in_store_when_published_then_refused(
+    stages: EvidenceStages,
+) -> None:
+    pack_id = stages.approve_pack(stages.prepare_pack(MANIFEST_ID))
+    path = get_pack_directory(pack_id) / "pack.json"
+    pack = EvidencePack.from_json(stages.artifacts.retrieve(path))
+    stages.artifacts.store(
+        path,
+        pack.model_copy(
+            update={"privacy_profile": PrivacyProfile.RAW}
+        ).to_json(),
+    )
+
+    with pytest.raises(InputDataError, match="has real values"):
+        stages.publish_pack(pack_id)
 
 
 def test_given_stage_that_did_not_run_when_published_then_refused(
