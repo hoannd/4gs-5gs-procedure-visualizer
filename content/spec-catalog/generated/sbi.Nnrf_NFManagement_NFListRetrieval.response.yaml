@@ -1,0 +1,21 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: sbi.Nnrf_NFManagement_NFListRetrieval.response
+protocol: sbi
+name: Nnrf_NFManagement_NFListRetrieval Response
+release: Rel-19
+direction: NRF to NF Service Consumer
+source: {doc: TS 29.510, version: 19.8.0, clause: null, kind: openapi, file: openapi/TS29510_Nnrf_NFManagement.yaml}
+ies:
+  - {id: ETag, name: ETag, presence: O, type: string, attrs: {json_type: string, in: header}}
+  - id: _links
+    name: _links
+    presence: O
+    type: map(LinksValueSchema)
+    attrs: {json_type: object}
+    children:
+      - {id: array(Link), name: array(Link), presence: C, type: array(Link), condition: 'one form, by oneOf', attrs: {branch: oneOf}}
+      - {id: Link, name: Link, presence: C, type: Link, condition: 'one form, by oneOf', attrs: {branch: oneOf}}
+  - {id: totalItemCount, name: totalItemCount, presence: O, type: integer, attrs: {json_type: integer}}
+generated: {tool_rev: openapi-1, at: '2026-12-29T00:00:00Z', reviewed: false}

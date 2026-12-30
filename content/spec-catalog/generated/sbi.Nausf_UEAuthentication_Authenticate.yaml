@@ -1,0 +1,63 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: sbi.Nausf_UEAuthentication_Authenticate
+protocol: sbi
+name: Nausf_UEAuthentication_Authenticate Request
+release: Rel-19
+direction: NF Service Consumer to AUSF
+source: {doc: TS 29.509, version: 19.6.0, clause: null, kind: openapi, file: openapi/TS29509_Nausf_UEAuthentication.yaml}
+ies:
+  - id: POST /ue-authentications
+    name: POST /ue-authentications
+    presence: C
+    type: AuthenticationInfo
+    condition: one form, by path
+    attrs: {branch: path}
+    children:
+      - {id: supiOrSuci, name: supiOrSuci, presence: M, type: SupiOrSuci, attrs: {json_type: string}}
+      - {id: servingNetworkName, name: servingNetworkName, presence: M, type: ServingNetworkName, attrs: {json_type: string}}
+      - id: resynchronizationInfo
+        name: resynchronizationInfo
+        presence: O
+        type: ResynchronizationInfo
+        attrs: {json_type: object}
+        children:
+          - {id: rand, name: rand, presence: M, type: Rand, attrs: {json_type: string}}
+          - {id: auts, name: auts, presence: M, type: Auts, attrs: {json_type: string}}
+      - {id: pei, name: pei, presence: O, type: Pei, attrs: {json_type: string}}
+      - id: traceData
+        name: traceData
+        presence: O
+        type: TraceData
+        attrs: {json_type: object}
+        children:
+          - {id: traceRef, name: traceRef, presence: M, type: string, attrs: {json_type: string}}
+          - {id: traceDepth, name: traceDepth, presence: M, type: TraceDepth, attrs: {json_type: string}}
+          - {id: neTypeList, name: neTypeList, presence: M, type: string, attrs: {json_type: string}}
+          - {id: eventList, name: eventList, presence: M, type: string, attrs: {json_type: string}}
+          - {id: collectionEntityIpv4Addr, name: collectionEntityIpv4Addr, presence: O, type: Ipv4Addr, attrs: {json_type: string}}
+          - {id: collectionEntityIpv6Addr, name: collectionEntityIpv6Addr, presence: O, type: Ipv6Addr, attrs: {json_type: string}}
+          - {id: traceReportingConsumerUri, name: traceReportingConsumerUri, presence: O, type: Uri, attrs: {json_type: string}}
+          - {id: interfaceList, name: interfaceList, presence: O, type: string, attrs: {json_type: string}}
+          - {id: jobType, name: jobType, presence: O, type: JobType, attrs: {json_type: string}}
+      - {id: udmGroupId, name: udmGroupId, presence: O, type: NfGroupId, attrs: {json_type: string}}
+      - {id: routingIndicator, name: routingIndicator, presence: O, type: string, attrs: {json_type: string}}
+      - {id: cellCagInfo, name: cellCagInfo, presence: O, type: array(CagId), attrs: {json_type: array}}
+      - {id: n5gcInd, name: n5gcInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: supportedFeatures, name: supportedFeatures, presence: O, type: SupportedFeatures, attrs: {json_type: string}}
+      - {id: nswoInd, name: nswoInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: disasterRoamingInd, name: disasterRoamingInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: onboardingInd, name: onboardingInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: aun3Ind, name: aun3Ind, presence: O, type: boolean, attrs: {json_type: boolean}}
+  - id: PUT /ue-authentications/{authCtxId}/5g-aka-confirmation
+    name: PUT /ue-authentications/{authCtxId}/5g-aka-confirmation
+    presence: C
+    type: ConfirmationData
+    condition: one form, by path
+    attrs: {branch: path}
+    children:
+      - {id: authCtxId, name: authCtxId, presence: M, type: string, attrs: {json_type: string, in: path}}
+      - {id: resStar, name: resStar, presence: M, type: ResStar, attrs: {json_type: string}}
+      - {id: supportedFeatures, name: supportedFeatures, presence: O, type: SupportedFeatures, attrs: {json_type: string}}
+generated: {tool_rev: openapi-1, at: '2026-12-29T00:00:00Z', reviewed: false}

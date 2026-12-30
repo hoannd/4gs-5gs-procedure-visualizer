@@ -55,7 +55,22 @@ def test_given_frames_when_filter_built_then_ranges() -> None:
     ranges = list_frame_ranges({9, 3, 1, 2, 11})
 
     assert ranges == [(1, 3), (9, 9), (11, 11)]
-    assert build_frame_filter(ranges) == "frame.number in {1..3, 9, 11}"
+    assert build_frame_filter(ranges) == (
+        "(frame.number >= 1 and frame.number <= 11 and "
+        "frame.number in {1..3, 9, 11})"
+    )
+
+
+def test_given_many_ranges_when_filter_built_then_groups() -> None:
+    ranges = [(number, number) for number in range(1, 102, 2)]
+
+    first, last = build_frame_filter(ranges).split(" or ")
+
+    assert first.startswith("(frame.number >= 1 and frame.number <= 99 and ")
+    assert last == (
+        "(frame.number >= 101 and frame.number <= 101 and "
+        "frame.number in {101})"
+    )
 
 
 def test_given_answer_when_selected_then_only_wanted_frames() -> None:
@@ -73,7 +88,7 @@ def test_given_frame_without_number_when_selected_then_error() -> None:
         list(select_packets(lines, {2}))
 
 
-@pytest.mark.parametrize(("count", "filter_count"), [(1000, 1), (1001, 0)])
+@pytest.mark.parametrize(("count", "filter_count"), [(5000, 1), (5001, 0)])
 def test_given_many_ranges_when_trees_read_then_no_filter(
     monkeypatch: pytest.MonkeyPatch, count: int, filter_count: int
 ) -> None:

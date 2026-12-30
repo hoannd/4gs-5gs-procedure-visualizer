@@ -93,6 +93,19 @@
   legacy: false
   reserved_on: 2026-12-25
   issued_on: 2026-12-28
+- id: ADR-PSIM-030
+  type: ADR
+  project: PSIM
+  title: Tách frame HTTP/2 không đọc cây
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-030_Http2_Frames_Without_Tree_v1_0.md
+  legacy: false
+  reserved_on: 2026-12-30
+  issued_on: 2026-12-30
 - id: ADR-PSIM-025
   type: ADR
   project: PSIM
@@ -355,10 +368,10 @@
   title: Sinh Spec Entry từ file của 3GPP
   document_class: Design
   id_state: Issued
-  document_status: Proposed
-  current_version: "0.1"
+  document_status: Approved
+  current_version: "1.0"
   owner: Platform Architect
-  location: docs/architecture/ADR-PSIM-028_Generated_Spec_Entries_v0_1.md
+  location: docs/architecture/ADR-PSIM-028_Generated_Spec_Entries_v1_0.md
   legacy: false
   reserved_on: 2026-12-29
   issued_on: 2026-12-29
@@ -401,6 +414,19 @@
   legacy: false
   reserved_on: 2026-12-28
   issued_on: 2026-12-28
+- id: ADR-PSIM-033
+  type: ADR
+  project: PSIM
+  title: Nối lại ngữ cảnh NAS sau idle
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-033_Nas_Context_After_Idle_v1_0.md
+  legacy: false
+  reserved_on: 2026-12-30
+  issued_on: 2026-12-30
 - id: ADR-PSIM-020
   type: ADR
   project: PSIM

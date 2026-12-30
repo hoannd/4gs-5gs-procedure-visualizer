@@ -11,15 +11,15 @@
  },
  "summary": {
   "protocol": "nas-5gs",
-  "msg_type": "nas.ciphered",
-  "msg_name": "Ciphered NAS message",
+  "msg_type": "nas-5gs.RegistrationComplete",
+  "msg_name": "Registration Complete",
   "interface": "N1",
   "src_node": "ue",
   "dst_node": "AMF",
   "src": "10.50.0.30:56579",
   "dst": "10.50.0.5:38412"
  },
- "cipher_state": "ciphered",
+ "cipher_state": "plain",
  "cipher_note": null,
  "decode_quality": "full",
  "flags": [],
@@ -29,7 +29,7 @@
    "name": "Frame",
    "kind": "frame",
    "length": 122,
-   "bytes": "ZpipB/syVv5BX5YgCABFAgBsABpAAECEJWwKMgAeCjIABd0DlgxJsVaZAAAAAAADAEnhPpDXAAMAAgAAADwALkA1AAAEAAoAAgADAFUAAgADACYACwp+AmZy+ooFfgBDAHlAE1AA8RAAAAABAADxEAAAAe7eAC0AAAA="
+   "bytes": "ZpipB/syVv5BX5YgCABFAgBsABpAAECEJWwKMgAeCjIABd0DlgxJsVaZAAAAAAADAEnhPpDXAAMAAgAAADwALkA1AAAEAAoAAgADAFUAAgADACYACwp+AWZy+ooFfgBDAHlAE1AA8RAAAAABAADxEAAAAe7eAC0AAAA="
   },
   {
    "id": 1,
@@ -44,6 +44,13 @@
   "length": 10
  },
  "carrier": [
+  {
+   "label": "Packet comments",
+   "field": "pkt_comment",
+   "kind": "proto",
+   "quality": "ok",
+   "spec_ie": null
+  },
   {
    "label": "Frame 995: Packet, 122 bytes on wire (976 bits), 122 bytes captured (976 bits) on interface br-lab5g, id 0",
    "field": "frame",
@@ -127,7 +134,7 @@
        "spec_ie": null
       },
       {
-       "label": ".... 0010 = Security header type: Integrity protected and ciphered (2)",
+       "label": ".... 0001 = Security header type: Integrity protected (1)",
        "field": "nas-5gs.security_header_type",
        "kind": "field",
        "source": 0,
@@ -159,14 +166,56 @@
      ]
     },
     {
-     "label": "Ciphered message",
+     "label": "Plain NAS 5GS Message",
      "field": null,
      "kind": "field",
      "source": 0,
      "offset": 93,
      "length": 3,
-     "quality": "ciphered",
-     "spec_ie": null
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Extended protocol discriminator: 5G mobility management messages (126)",
+       "field": "nas-5gs.epd",
+       "kind": "field",
+       "source": 0,
+       "offset": 93,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0000 .... = Spare Half Octet: 0",
+       "field": "nas-5gs.spare_half_octet",
+       "kind": "field",
+       "source": 0,
+       "offset": 94,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0000 = Security header type: Plain NAS message, not security protected (0)",
+       "field": "nas-5gs.security_header_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 94,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Message type: Registration complete (0x43)",
+       "field": "nas-5gs.mm.message_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 95,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
     }
    ]
   }

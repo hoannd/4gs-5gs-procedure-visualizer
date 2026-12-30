@@ -85,6 +85,7 @@ class DecodingSetup:
             for names in self.rules.list_fields().values()
             for name in names
         }
+        wanted.update(self.rules.frame_lists.list_fields())
         for protocol in self.rules.dissection.protocols:
             wanted.update(protocol.list_fields())
         if missing := sorted(wanted - known):

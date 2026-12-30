@@ -34,6 +34,7 @@ from psim_core.model.dissection_rules import (
     DISSECTION_RULES_FILE,
     DissectionRules,
 )
+from psim_core.model.frame_lists import FRAME_LISTS_FILE, FrameLists
 from psim_core.model.link_rules import LinkRules
 from psim_core.model.node_type_rules import (
     NODE_TYPE_RULES_FILE,
@@ -52,6 +53,7 @@ from psim_core.model.spec_entry import SpecEntry
 from psim_core.model.spec_generation import (
     ASN1Catalog,
     Layer3Catalog,
+    OpenAPICatalog,
     SpecDifferences,
 )
 from psim_core.model.spec_sources import SpecSources
@@ -73,6 +75,7 @@ _CONTRACTS: Final[tuple[tuple[str, type[BaseModel]], ...]] = (
     ("adapters/interfaces.yaml", InterfaceRules),
     (PROBE_RULES_FILE, ProbeRules),
     (DISSECTION_RULES_FILE, DissectionRules),
+    (FRAME_LISTS_FILE, FrameLists),
     (NODE_TYPE_RULES_FILE, NodeTypeRules),
     ("adapters/correlation/*.yaml", LinkRules),
     ("adapters/*.yaml", ProtocolAdapter),
@@ -81,6 +84,7 @@ _CONTRACTS: Final[tuple[tuple[str, type[BaseModel]], ...]] = (
     (f"{_GENERATED}/*.yaml", SpecEntry),
     ("spec-catalog/generators/asn1.yaml", ASN1Catalog),
     ("spec-catalog/generators/layer3.yaml", Layer3Catalog),
+    ("spec-catalog/generators/openapi.yaml", OpenAPICatalog),
     ("spec-catalog/differences/*.yaml", SpecDifferences),
 )
 

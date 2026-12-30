@@ -70,7 +70,7 @@ class TsharkProbeFramesAdapter:
                 frame = _parse_frame(row, wanted)
                 if frame is None:
                     continue
-                if _names_several_ues(row, rules):
+                if _needs_messages(row, rules):
                     unclear.add(frame.number)
                 rows.write(f"{json.dumps(row)}\n")
             rows.seek(0)
@@ -86,12 +86,20 @@ class TsharkProbeFramesAdapter:
                     yield replace(frame, messages=trees.get(frame.number, ()))
 
 
-def _names_several_ues(row: FieldRow, rules: ProbeRules) -> bool:
-    """Tell whether nobody can see from the row whose NAS message it is."""
+def _needs_messages(row: FieldRow, rules: ProbeRules) -> bool:
+    """Tell whether the row mixes messages that must stay apart.
+
+    Nobody can see from such a row whose NAS message it is, or whether a
+    Security Mode Command is below a header that says "ciphered".
+    """
     return any(
-        nas.header_field in row
-        and any(len(set(row.get(name, ()))) > 1 for name in nas.ue_id_fields)
+        any(len(set(row.get(name, ()))) > 1 for name in nas.ue_id_fields)
+        or (
+            nas.security_mode_command in row.get(nas.message_type_field, ())
+            and not set(nas.ciphered_headers).isdisjoint(row[nas.header_field])
+        )
         for nas in rules.nas
+        if nas.header_field in row
     )
 
 
