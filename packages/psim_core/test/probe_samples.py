@@ -13,6 +13,7 @@ RULES = ProbeRules.from_document(
         "schema_version": 1,
         "user_plane": {"name": "drop-user", "drop": "user"},
         "preferences": {},
+        "decipher_preferences": {"nas.read_null": "TRUE"},
         "signalling": [
             {"name": "radio", "count_field": "radio.code"},
             {"name": "web", "count_field": "web.type"},
@@ -27,6 +28,11 @@ RULES = ProbeRules.from_document(
                 "message_type_field": "nas.type",
                 "security_mode_command": "0x5d",
                 "key_set_field": "nas.key_set",
+                "request_key_set_fields": ["nas.key_set"],
+                "temporary_id_fields": [
+                    ["radio.group", "radio.tmsi"],
+                    ["nas.group", "nas.tmsi"],
+                ],
                 "ciphering_field": "nas.enc",
                 "ciphering_prefix": "NEA",
                 "null_ciphering": "0",

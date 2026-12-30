@@ -1,0 +1,15 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: sbi.Nnrf_NFManagement_NFListRetrieval
+protocol: sbi
+name: Nnrf_NFManagement_NFListRetrieval Request
+release: Rel-19
+direction: NF Service Consumer to NRF
+source: {doc: TS 29.510, version: 19.8.0, clause: null, kind: openapi, file: openapi/TS29510_Nnrf_NFManagement.yaml}
+ies:
+  - {id: nf-type, name: nf-type, presence: O, type: NFType, attrs: {json_type: string, in: query}}
+  - {id: limit, name: limit, presence: O, type: integer, attrs: {json_type: integer, in: query}}
+  - {id: page-number, name: page-number, presence: O, type: integer, attrs: {json_type: integer, in: query}}
+  - {id: page-size, name: page-size, presence: O, type: integer, attrs: {json_type: integer, in: query}}
+generated: {tool_rev: openapi-1, at: '2026-12-29T00:00:00Z', reviewed: false}

@@ -1,0 +1,12 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: sbi.Nudm_UECM_DeregistrationNotification.response
+protocol: sbi
+name: Nudm_UECM_DeregistrationNotification Response
+release: Rel-19
+direction: NF Service Consumer to UDM
+source: {doc: TS 29.503, version: 19.7.0, clause: null, kind: openapi, file: openapi/TS29503_Nudm_UECM.yaml}
+ies:
+  - {id: smfEventRemovedInd, name: smfEventRemovedInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+generated: {tool_rev: openapi-1, at: '2026-12-29T00:00:00Z', reviewed: false}

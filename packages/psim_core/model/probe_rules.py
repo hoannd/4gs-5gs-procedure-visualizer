@@ -48,6 +48,11 @@ class NASRules(Contract):
     message_type_field: FieldName
     security_mode_command: str
     key_set_field: FieldName
+    # The key set that a UE names in the first message of a connection.
+    request_key_set_fields: NonEmptyTuple[FieldName]
+    # Each item is one place of the temporary ID of a UE. The fields of an
+    # item make the ID together, and all items give the same values.
+    temporary_id_fields: NonEmptyTuple[NonEmptyTuple[FieldName]]
     ciphering_field: FieldName
     ciphering_prefix: str
     # Value of the algorithm that leaves the payload in clear text.
@@ -100,6 +105,9 @@ class ProbeRules(Contract):
     schema_version: FirstVersion
     user_plane: UserPlaneRule
     preferences: Mapping[str, str]
+    # S3 reads the trace with these too. They show the temporary ID that a
+    # network gives in a message with a null algorithm.
+    decipher_preferences: Mapping[str, str]
     signalling: NonEmptyTuple[SignallingProtocol]
     nas: tuple[NASRules, ...]
     tls: TLSRules
@@ -114,6 +122,11 @@ class ProbeRules(Contract):
             f"{nas.ciphering_prefix}{nas.null_ciphering}" for nas in self.nas
         )
 
+    def build_decipher_rules(self) -> Self:
+        """Return the rules with which S3 reads the trace."""
+        preferences = {**self.preferences, **self.decipher_preferences}
+        return self.model_copy(update={"preferences": preferences})
+
     def list_fields(self) -> tuple[str, ...]:
         """Return each field that S2 reads, once and in a fixed order."""
         return tuple(dict.fromkeys(self._iterate_fields()))
@@ -126,6 +139,9 @@ class ProbeRules(Contract):
             yield nas.header_field
             yield nas.message_type_field
             yield nas.key_set_field
+            yield from nas.request_key_set_fields
+            for names in nas.temporary_id_fields:
+                yield from names
             yield nas.ciphering_field
             yield nas.integrity_field
             yield from nas.pdu_fields

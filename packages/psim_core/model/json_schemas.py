@@ -51,6 +51,7 @@ from psim_core.model.spec_entry import SpecEntry, SpecIndex
 from psim_core.model.spec_generation import (
     ASN1Catalog,
     Layer3Catalog,
+    OpenAPICatalog,
     SpecDifferences,
 )
 from psim_core.model.spec_sources import SpecSources
@@ -91,6 +92,7 @@ _GROUPS: Final[Mapping[str, Mapping[str, type[BaseModel]]]] = {
     "spec-generation-1": {
         "asn1_yaml": ASN1Catalog,
         "layer3_yaml": Layer3Catalog,
+        "openapi_yaml": OpenAPICatalog,
         "differences_yaml": SpecDifferences,
     },
     "content-files-1": {

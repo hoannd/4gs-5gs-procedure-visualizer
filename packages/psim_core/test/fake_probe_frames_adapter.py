@@ -1,4 +1,4 @@
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from pathlib import Path
 
 from psim_core.decoding.ports.for_decoding_probe_frames import ProbeFrame
@@ -11,12 +11,14 @@ class FakeProbeFramesAdapter:
     def __init__(self, frames: Sequence[ProbeFrame]) -> None:
         self.frames = frames
         self.calls: list[Path] = []
+        self.preferences: list[Mapping[str, str]] = []
 
     def decode(
         self,
         trace: Path,
-        rules: ProbeRules,  # noqa: ARG002 - the frames have its fields
-        more_fields: Sequence[str] = (),  # noqa: ARG002 - the same
+        rules: ProbeRules,
+        more_fields: Sequence[str] = (),  # noqa: ARG002 - the frames have its fields
     ) -> Iterator[ProbeFrame]:
         self.calls.append(trace)
+        self.preferences.append(rules.preferences)
         yield from self.frames

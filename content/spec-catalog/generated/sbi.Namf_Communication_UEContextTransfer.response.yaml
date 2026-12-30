@@ -1,0 +1,1204 @@
+# `make spec-generate` writes this file. Do not change it by hand.
+# It has names, codes and presence only, and no text of the spec.
+schema_version: 1
+spec_key: sbi.Namf_Communication_UEContextTransfer.response
+protocol: sbi
+name: Namf_Communication_UEContextTransfer Response
+release: Rel-19
+direction: AMF to NF Service Consumer
+source: {doc: TS 29.518, version: 19.8.0, clause: null, kind: openapi, file: openapi/TS29518_Namf_Communication.yaml}
+ies:
+  - id: ueContext
+    name: ueContext
+    presence: M
+    type: UeContext
+    attrs: {json_type: object}
+    children:
+      - {id: supi, name: supi, presence: O, type: Supi, attrs: {json_type: string}}
+      - {id: supiUnauthInd, name: supiUnauthInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: gpsiList, name: gpsiList, presence: O, type: array(Gpsi), attrs: {json_type: array}}
+      - {id: pei, name: pei, presence: O, type: Pei, attrs: {json_type: string}}
+      - {id: udmGroupId, name: udmGroupId, presence: O, type: NfGroupId, attrs: {json_type: string}}
+      - {id: ausfGroupId, name: ausfGroupId, presence: O, type: NfGroupId, attrs: {json_type: string}}
+      - {id: pcfGroupId, name: pcfGroupId, presence: O, type: NfGroupId, attrs: {json_type: string}}
+      - {id: routingIndicator, name: routingIndicator, presence: O, type: string, attrs: {json_type: string}}
+      - {id: hNwPubKeyId, name: hNwPubKeyId, presence: O, type: integer, attrs: {json_type: integer}}
+      - {id: groupList, name: groupList, presence: O, type: array(GroupId), attrs: {json_type: array}}
+      - {id: drxParameter, name: drxParameter, presence: O, type: DrxParameter, attrs: {json_type: string}}
+      - {id: subRfsp, name: subRfsp, presence: O, type: RfspIndex, attrs: {json_type: integer}}
+      - {id: pcfRfsp, name: pcfRfsp, presence: O, type: RfspIndex, attrs: {json_type: integer}}
+      - {id: chfGroupId, name: chfGroupId, presence: O, type: NfGroupId, attrs: {json_type: string}}
+      - {id: usedRfsp, name: usedRfsp, presence: O, type: RfspIndex, attrs: {json_type: integer}}
+      - id: subUeAmbr
+        name: subUeAmbr
+        presence: O
+        type: Ambr
+        attrs: {json_type: object}
+        children:
+          - {id: uplink, name: uplink, presence: M, type: BitRate, attrs: {json_type: string}}
+          - {id: downlink, name: downlink, presence: M, type: BitRate, attrs: {json_type: string}}
+      - id: pcfUeAmbr
+        name: pcfUeAmbr
+        presence: O
+        type: Ambr
+        attrs: {json_type: object}
+        children:
+          - {id: uplink, name: uplink, presence: M, type: BitRate, attrs: {json_type: string}}
+          - {id: downlink, name: downlink, presence: M, type: BitRate, attrs: {json_type: string}}
+      - id: subUeSliceMbrList
+        name: subUeSliceMbrList
+        presence: O
+        type: map(SliceMbr)
+        attrs: {json_type: object}
+        children:
+          - {id: uplink, name: uplink, presence: M, type: BitRate, attrs: {json_type: string}}
+          - {id: downlink, name: downlink, presence: M, type: BitRate, attrs: {json_type: string}}
+      - {id: smsfId, name: smsfId, presence: O, type: NfInstanceId, attrs: {json_type: string}}
+      - id: seafData
+        name: seafData
+        presence: O
+        type: SeafData
+        attrs: {json_type: object}
+        children:
+          - id: ngKsi
+            name: ngKsi
+            presence: M
+            type: NgKsi
+            attrs: {json_type: object}
+            children:
+              - {id: tsc, name: tsc, presence: M, type: ScType, attrs: {json_type: string}}
+              - {id: ksi, name: ksi, presence: M, type: integer, attrs: {json_type: integer}}
+          - id: keyAmf
+            name: keyAmf
+            presence: M
+            type: KeyAmf
+            attrs: {json_type: object}
+            children:
+              - {id: keyType, name: keyType, presence: M, type: KeyAmfType, attrs: {json_type: string}}
+              - {id: keyVal, name: keyVal, presence: M, type: string, attrs: {json_type: string}}
+          - {id: nh, name: nh, presence: O, type: string, attrs: {json_type: string}}
+          - {id: ncc, name: ncc, presence: O, type: integer, attrs: {json_type: integer}}
+          - {id: keyAmfChangeInd, name: keyAmfChangeInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+          - {id: keyAmfHDerivationInd, name: keyAmfHDerivationInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: 5gMmCapability, name: 5gMmCapability, presence: O, type: 5GMmCapability, attrs: {json_type: string}}
+      - {id: pcfId, name: pcfId, presence: O, type: NfInstanceId, attrs: {json_type: string}}
+      - {id: pcfSetId, name: pcfSetId, presence: O, type: NfSetId, attrs: {json_type: string}}
+      - {id: pcfAmpServiceSetId, name: pcfAmpServiceSetId, presence: O, type: NfServiceSetId, attrs: {json_type: string}}
+      - {id: pcfUepServiceSetId, name: pcfUepServiceSetId, presence: O, type: NfServiceSetId, attrs: {json_type: string}}
+      - {id: pcfBinding, name: pcfBinding, presence: O, type: SbiBindingLevel, attrs: {json_type: string}}
+      - {id: pcfAmPolicyUri, name: pcfAmPolicyUri, presence: O, type: Uri, attrs: {json_type: string}}
+      - {id: amPolicyReqTriggerList, name: amPolicyReqTriggerList, presence: O, type: array(PolicyReqTrigger), attrs: {json_type: array}}
+      - {id: pcfUePolicyUri, name: pcfUePolicyUri, presence: O, type: Uri, attrs: {json_type: string}}
+      - {id: uePolicyReqTriggerList, name: uePolicyReqTriggerList, presence: O, type: array(PolicyReqTrigger), attrs: {json_type: array}}
+      - {id: hpcfId, name: hpcfId, presence: O, type: NfInstanceId, attrs: {json_type: string}}
+      - {id: hpcfSetId, name: hpcfSetId, presence: O, type: NfSetId, attrs: {json_type: string}}
+      - {id: restrictedRatList, name: restrictedRatList, presence: O, type: array(RatType), attrs: {json_type: array}}
+      - id: forbiddenAreaList
+        name: forbiddenAreaList
+        presence: O
+        type: array(Area)
+        attrs: {json_type: array}
+        children:
+          - {id: tacs, name: tacs, presence: C, type: array(Tac), condition: required in one form, attrs: {json_type: array}}
+          - {id: areaCode, name: areaCode, presence: C, type: AreaCode, condition: required in one form, attrs: {json_type: string}}
+      - id: serviceAreaRestriction
+        name: serviceAreaRestriction
+        presence: O
+        type: ServiceAreaRestriction
+        attrs: {json_type: object}
+        children:
+          - {id: restrictionType, name: restrictionType, presence: O, type: RestrictionType, attrs: {json_type: string}}
+          - id: areas
+            name: areas
+            presence: C
+            type: array(Area)
+            condition: required in one form
+            attrs: {json_type: array}
+            children:
+              - {id: tacs, name: tacs, presence: C, type: array(Tac), condition: required in one form, attrs: {json_type: array}}
+              - {id: areaCode, name: areaCode, presence: C, type: AreaCode, condition: required in one form, attrs: {json_type: string}}
+          - {id: maxNumOfTAs, name: maxNumOfTAs, presence: O, type: Uinteger, attrs: {json_type: integer}}
+          - {id: maxNumOfTAsForNotAllowedAreas, name: maxNumOfTAsForNotAllowedAreas, presence: O, type: Uinteger, attrs: {json_type: integer}}
+      - {id: restrictedCoreNwTypeList, name: restrictedCoreNwTypeList, presence: O, type: array(CoreNetworkType), attrs: {json_type: array}}
+      - id: eventSubscriptionList
+        name: eventSubscriptionList
+        presence: O
+        type: array(ExtAmfEventSubscription)
+        attrs: {json_type: array}
+        children:
+          - id: eventList
+            name: eventList
+            presence: M
+            type: array(AmfEvent)
+            attrs: {json_type: array}
+            children:
+              - {id: type, name: type, presence: M, type: AmfEventType, attrs: {json_type: string}}
+              - {id: immediateFlag, name: immediateFlag, presence: O, type: boolean, attrs: {json_type: boolean}}
+              - {id: areaList, name: areaList, presence: O, type: array(AmfEventArea), attrs: {json_type: array}}
+              - {id: locationFilterList, name: locationFilterList, presence: O, type: array(LocationFilter), attrs: {json_type: array}}
+              - {id: locationTrendsFilterList, name: locationTrendsFilterList, presence: O, type: array(LocationFilter), attrs: {json_type: array}}
+              - {id: refId, name: refId, presence: O, type: ReferenceId, attrs: {json_type: integer}}
+              - {id: trafficDescriptorList, name: trafficDescriptorList, presence: O, type: array(TrafficDescriptor), attrs: {json_type: array}}
+              - {id: reportUeReachable, name: reportUeReachable, presence: O, type: boolean, attrs: {json_type: boolean}}
+              - {id: reachabilityFilter, name: reachabilityFilter, presence: O, type: ReachabilityFilter, attrs: {json_type: string}}
+              - {id: udmDetectInd, name: udmDetectInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+              - {id: maxReports, name: maxReports, presence: O, type: integer, attrs: {json_type: integer}}
+              - {id: presenceInfoList, name: presenceInfoList, presence: O, type: map(PresenceInfo), attrs: {json_type: object}}
+              - {id: maxResponseTime, name: maxResponseTime, presence: O, type: DurationSec, attrs: {json_type: integer}}
+              - {id: targetArea, name: targetArea, presence: O, type: TargetArea, attrs: {json_type: object}}
+              - {id: snssaiFilter, name: snssaiFilter, presence: O, type: array(ExtSnssai), attrs: {json_type: array}}
+              - {id: ueInAreaFilter, name: ueInAreaFilter, presence: O, type: UeInAreaFilter, attrs: {json_type: object}}
+              - {id: minInterval, name: minInterval, presence: O, type: DurationSec, attrs: {json_type: integer}}
+              - {id: nextReport, name: nextReport, presence: O, type: DateTime, attrs: {json_type: string}}
+              - {id: idleStatusInd, name: idleStatusInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+              - {id: dispersionArea, name: dispersionArea, presence: O, type: DispersionArea, attrs: {json_type: object}}
+              - {id: nextPeriodicReportTime, name: nextPeriodicReportTime, presence: O, type: DateTime, attrs: {json_type: string}}
+              - {id: adjustAoIOnRa, name: adjustAoIOnRa, presence: O, type: boolean, attrs: {json_type: boolean}}
+              - {id: ranTimingSynchroStatusChange, name: ranTimingSynchroStatusChange, presence: O, type: boolean, attrs: {json_type: boolean}}
+              - {id: notifyForSupiList, name: notifyForSupiList, presence: O, type: array(Supi), attrs: {json_type: array}}
+              - {id: notifyForGroupList, name: notifyForGroupList, presence: O, type: array(GroupId), attrs: {json_type: array}}
+              - {id: notifyForSnssaiDnnList, name: notifyForSnssaiDnnList, presence: O, type: array(SnssaiDnnItem), attrs: {json_type: array}}
+              - {id: reportingThreshold, name: reportingThreshold, presence: O, type: integer, attrs: {json_type: integer}}
+              - {id: assignTrajectory, name: assignTrajectory, presence: O, type: Trajectory, attrs: {json_type: object}}
+              - {id: smCommFailureFilter, name: smCommFailureFilter, presence: O, type: SmCommFailureFilter, attrs: {json_type: object}}
+              - {id: uePosCapRequestedInd, name: uePosCapRequestedInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+              - {id: twList, name: twList, presence: O, type: array(TimeWindow), attrs: {json_type: array}}
+              - {id: uavAltitudeReportingConfig, name: uavAltitudeReportingConfig, presence: O, type: UavAltitudeReportingConfig, attrs: {json_type: object}}
+          - {id: eventNotifyUri, name: eventNotifyUri, presence: M, type: Uri, attrs: {json_type: string}}
+          - {id: notifyCorrelationId, name: notifyCorrelationId, presence: M, type: string, attrs: {json_type: string}}
+          - {id: nfId, name: nfId, presence: M, type: NfInstanceId, attrs: {json_type: string}}
+          - {id: subsChangeNotifyUri, name: subsChangeNotifyUri, presence: O, type: Uri, attrs: {json_type: string}}
+          - {id: subsChangeNotifyCorrelationId, name: subsChangeNotifyCorrelationId, presence: O, type: string, attrs: {json_type: string}}
+          - {id: supi, name: supi, presence: O, type: Supi, attrs: {json_type: string}}
+          - {id: groupId, name: groupId, presence: O, type: GroupId, attrs: {json_type: string}}
+          - {id: excludeSupiList, name: excludeSupiList, presence: O, type: array(Supi), attrs: {json_type: array}}
+          - {id: excludeGpsiList, name: excludeGpsiList, presence: O, type: array(Gpsi), attrs: {json_type: array}}
+          - {id: includeSupiList, name: includeSupiList, presence: O, type: array(Supi), attrs: {json_type: array}}
+          - {id: includeGpsiList, name: includeGpsiList, presence: O, type: array(Gpsi), attrs: {json_type: array}}
+          - {id: gpsi, name: gpsi, presence: O, type: Gpsi, attrs: {json_type: string}}
+          - {id: pei, name: pei, presence: O, type: Pei, attrs: {json_type: string}}
+          - {id: anyUE, name: anyUE, presence: O, type: boolean, attrs: {json_type: boolean}}
+          - id: options
+            name: options
+            presence: O
+            type: AmfEventMode
+            attrs: {json_type: object}
+            children:
+              - {id: trigger, name: trigger, presence: M, type: AmfEventTrigger, attrs: {json_type: string}}
+              - {id: maxReports, name: maxReports, presence: O, type: integer, attrs: {json_type: integer}}
+              - {id: expiry, name: expiry, presence: O, type: DateTime, attrs: {json_type: string}}
+              - {id: repPeriod, name: repPeriod, presence: O, type: DurationSec, attrs: {json_type: integer}}
+              - {id: sampRatio, name: sampRatio, presence: O, type: SamplingRatio, attrs: {json_type: integer}}
+              - {id: partitioningCriteria, name: partitioningCriteria, presence: O, type: array(PartitioningCriteria), attrs: {json_type: array}}
+              - {id: notifFlag, name: notifFlag, presence: O, type: NotificationFlag, attrs: {json_type: string}}
+              - {id: mutingExcInstructions, name: mutingExcInstructions, presence: O, type: MutingExceptionInstructions, attrs: {json_type: object}}
+              - {id: mutingNotSettings, name: mutingNotSettings, presence: O, type: MutingNotificationsSettings, attrs: {json_type: object}}
+              - {id: varRepPeriodInfo, name: varRepPeriodInfo, presence: O, type: array(VarRepPeriod), attrs: {json_type: array}}
+          - {id: sourceNfType, name: sourceNfType, presence: O, type: NFType, attrs: {json_type: string}}
+          - {id: termNotifyInd, name: termNotifyInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+          - {id: bindingInfo, name: bindingInfo, presence: O, type: array(string), attrs: {json_type: array}}
+          - {id: subscribingNfType, name: subscribingNfType, presence: O, type: NFType, attrs: {json_type: string}}
+          - {id: eventSyncInd, name: eventSyncInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+          - {id: nfConsumerInfo, name: nfConsumerInfo, presence: O, type: array(string), attrs: {json_type: array}}
+          - id: aoiStateList
+            name: aoiStateList
+            presence: O
+            type: map(AreaOfInterestEventState)
+            attrs: {json_type: object}
+            children:
+              - {id: presence, name: presence, presence: M, type: PresenceState, attrs: {json_type: string}}
+              - {id: individualPraIdList, name: individualPraIdList, presence: O, type: array(string), attrs: {json_type: array}}
+          - {id: accessToken, name: accessToken, presence: O, type: string, attrs: {json_type: string}}
+          - {id: amfSetLevelBulkSubs, name: amfSetLevelBulkSubs, presence: O, type: boolean, attrs: {json_type: boolean}}
+          - id: ueAccessBehaviorTrends
+            name: ueAccessBehaviorTrends
+            presence: O
+            type: array(UeAccessBehaviorReportItem)
+            attrs: {json_type: array}
+            children:
+              - {id: stateTransitionType, name: stateTransitionType, presence: M, type: AccessStateTransitionType, attrs: {json_type: string}}
+              - {id: spacing, name: spacing, presence: M, type: DurationSec, attrs: {json_type: integer}}
+              - {id: spacingVar, name: spacingVar, presence: O, type: Float, attrs: {json_type: number}}
+              - {id: duration, name: duration, presence: M, type: DurationSec, attrs: {json_type: integer}}
+              - {id: durationVar, name: durationVar, presence: O, type: Float, attrs: {json_type: number}}
+              - {id: occurrences, name: occurrences, presence: O, type: integer, attrs: {json_type: integer}}
+              - {id: timestamp, name: timestamp, presence: O, type: DateTime, attrs: {json_type: string}}
+          - id: ueLocationTrends
+            name: ueLocationTrends
+            presence: O
+            type: array(UeLocationTrendsReportItem)
+            attrs: {json_type: array}
+            children:
+              - {id: tai, name: tai, presence: O, type: Tai, attrs: {json_type: object}}
+              - {id: ranNodeId, name: ranNodeId, presence: O, type: GlobalRanNodeId, attrs: {json_type: object}}
+              - {id: ncgi, name: ncgi, presence: O, type: Ncgi, attrs: {json_type: object}}
+              - {id: ecgi, name: ecgi, presence: O, type: Ecgi, attrs: {json_type: object}}
+              - {id: n3gaLocation, name: n3gaLocation, presence: O, type: N3gaLocation, attrs: {json_type: object}}
+              - {id: spacing, name: spacing, presence: M, type: DurationSec, attrs: {json_type: integer}}
+              - {id: spacingVar, name: spacingVar, presence: O, type: Float, attrs: {json_type: number}}
+              - {id: duration, name: duration, presence: M, type: DurationSec, attrs: {json_type: integer}}
+              - {id: durationVar, name: durationVar, presence: O, type: Float, attrs: {json_type: number}}
+              - {id: occurrences, name: occurrences, presence: O, type: integer, attrs: {json_type: integer}}
+              - {id: timestamp, name: timestamp, presence: M, type: DateTime, attrs: {json_type: string}}
+      - id: mmContextList
+        name: mmContextList
+        presence: O
+        type: array(MmContext)
+        attrs: {json_type: array}
+        children:
+          - {id: accessType, name: accessType, presence: M, type: AccessType, attrs: {json_type: string}}
+          - id: nasSecurityMode
+            name: nasSecurityMode
+            presence: O
+            type: NasSecurityMode
+            attrs: {json_type: object}
+            children:
+              - {id: integrityAlgorithm, name: integrityAlgorithm, presence: M, type: IntegrityAlgorithm, attrs: {json_type: string}}
+              - {id: cipheringAlgorithm, name: cipheringAlgorithm, presence: M, type: CipheringAlgorithm, attrs: {json_type: string}}
+          - id: epsNasSecurityMode
+            name: epsNasSecurityMode
+            presence: O
+            type: EpsNasSecurityMode
+            attrs: {json_type: object}
+            children:
+              - {id: integrityAlgorithm, name: integrityAlgorithm, presence: M, type: EpsNasIntegrityAlgorithm, attrs: {json_type: string}}
+              - {id: cipheringAlgorithm, name: cipheringAlgorithm, presence: M, type: EpsNasCipheringAlgorithm, attrs: {json_type: string}}
+          - {id: nasDownlinkCount, name: nasDownlinkCount, presence: O, type: NasCount, attrs: {json_type: integer}}
+          - {id: nasUplinkCount, name: nasUplinkCount, presence: O, type: NasCount, attrs: {json_type: integer}}
+          - {id: ueSecurityCapability, name: ueSecurityCapability, presence: O, type: UeSecurityCapability, attrs: {json_type: string}}
+          - {id: s1UeNetworkCapability, name: s1UeNetworkCapability, presence: O, type: S1UeNetworkCapability, attrs: {json_type: string}}
+          - id: allowedNssai
+            name: allowedNssai
+            presence: O
+            type: array(Snssai)
+            attrs: {json_type: array}
+            children:
+              - {id: sst, name: sst, presence: M, type: integer, attrs: {json_type: integer}}
+              - {id: sd, name: sd, presence: O, type: string, attrs: {json_type: string}}
+          - id: nssaiMappingList
+            name: nssaiMappingList
+            presence: O
+            type: array(NssaiMapping)
+            attrs: {json_type: array}
+            children:
+              - {id: mappedSnssai, name: mappedSnssai, presence: M, type: Snssai, attrs: {json_type: object}}
+              - {id: hSnssai, name: hSnssai, presence: M, type: Snssai, attrs: {json_type: object}}
+          - id: allowedHomeNssai
+            name: allowedHomeNssai
+            presence: O
+            type: array(Snssai)
+            attrs: {json_type: array}
+            children:
+              - {id: sst, name: sst, presence: M, type: integer, attrs: {json_type: integer}}
+              - {id: sd, name: sd, presence: O, type: string, attrs: {json_type: string}}
+          - id: partiallyAllowedNssai
+            name: partiallyAllowedNssai
+            presence: O
+            type: array(PartiallyAllowedSnssai)
+            attrs: {json_type: array}
+            children:
+              - {id: snssai, name: snssai, presence: M, type: Snssai, attrs: {json_type: object}}
+              - {id: allowedTaiList, name: allowedTaiList, presence: M, type: array(Tai), attrs: {json_type: array}}
+          - id: replacedSnssaiMappingList
+            name: replacedSnssaiMappingList
+            presence: O
+            type: array(SliceReplacementMapping)
+            attrs: {json_type: array}
+            children:
+              - {id: replacedSnssai, name: replacedSnssai, presence: M, type: Snssai, attrs: {json_type: object}}
+              - {id: altSnssai, name: altSnssai, presence: M, type: Snssai, attrs: {json_type: object}}
+          - {id: nsInstanceList, name: nsInstanceList, presence: O, type: array(NsiId), attrs: {json_type: array}}
+          - id: expectedUEbehavior
+            name: expectedUEbehavior
+            presence: O
+            type: ExpectedUeBehavior
+            attrs: {json_type: object}
+            children:
+              - {id: expMoveTrajectory, name: expMoveTrajectory, presence: M, type: array(UserLocation), attrs: {json_type: array}}
+              - {id: validityTime, name: validityTime, presence: M, type: DateTime, attrs: {json_type: string}}
+          - id: ueDifferentiationInfo
+            name: ueDifferentiationInfo
+            presence: O
+            type: UeDifferentiationInfo
+            attrs: {json_type: object}
+            children:
+              - {id: periodicComInd, name: periodicComInd, presence: O, type: PeriodicCommunicationIndicator, attrs: {json_type: string}}
+              - {id: periodicTime, name: periodicTime, presence: O, type: DurationSec, attrs: {json_type: integer}}
+              - {id: scheduledComTime, name: scheduledComTime, presence: O, type: ScheduledCommunicationTime, attrs: {json_type: object}}
+              - {id: stationaryInd, name: stationaryInd, presence: O, type: StationaryIndication, attrs: {json_type: string}}
+              - {id: trafficProfile, name: trafficProfile, presence: O, type: TrafficProfile, attrs: {json_type: string}}
+              - {id: batteryInd, name: batteryInd, presence: O, type: BatteryIndication, attrs: {json_type: object}}
+              - {id: validityTime, name: validityTime, presence: O, type: DateTime, attrs: {json_type: string}}
+          - {id: plmnAssiUeRadioCapId, name: plmnAssiUeRadioCapId, presence: O, type: PlmnAssiUeRadioCapId, attrs: {json_type: string}}
+          - {id: manAssiUeRadioCapId, name: manAssiUeRadioCapId, presence: O, type: ManAssiUeRadioCapId, attrs: {json_type: string}}
+          - {id: ucmfDicEntryId, name: ucmfDicEntryId, presence: O, type: string, attrs: {json_type: string}}
+          - id: n3IwfId
+            name: n3IwfId
+            presence: O
+            type: GlobalRanNodeId
+            attrs: {json_type: object}
+            children:
+              - {id: plmnId, name: plmnId, presence: M, type: PlmnId, attrs: {json_type: object}}
+              - {id: n3IwfId, name: n3IwfId, presence: C, type: N3IwfId, condition: required in one form, attrs: {json_type: string}}
+              - {id: gNbId, name: gNbId, presence: C, type: GNbId, condition: required in one form, attrs: {json_type: object}}
+              - {id: ngeNbId, name: ngeNbId, presence: C, type: NgeNbId, condition: required in one form, attrs: {json_type: string}}
+              - {id: wagfId, name: wagfId, presence: C, type: WAgfId, condition: required in one form, attrs: {json_type: string}}
+              - {id: tngfId, name: tngfId, presence: C, type: TngfId, condition: required in one form, attrs: {json_type: string}}
+              - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+              - {id: eNbId, name: eNbId, presence: C, type: ENbId, condition: required in one form, attrs: {json_type: string}}
+          - id: wagfId
+            name: wagfId
+            presence: O
+            type: GlobalRanNodeId
+            attrs: {json_type: object}
+            children:
+              - {id: plmnId, name: plmnId, presence: M, type: PlmnId, attrs: {json_type: object}}
+              - {id: n3IwfId, name: n3IwfId, presence: C, type: N3IwfId, condition: required in one form, attrs: {json_type: string}}
+              - {id: gNbId, name: gNbId, presence: C, type: GNbId, condition: required in one form, attrs: {json_type: object}}
+              - {id: ngeNbId, name: ngeNbId, presence: C, type: NgeNbId, condition: required in one form, attrs: {json_type: string}}
+              - {id: wagfId, name: wagfId, presence: C, type: WAgfId, condition: required in one form, attrs: {json_type: string}}
+              - {id: tngfId, name: tngfId, presence: C, type: TngfId, condition: required in one form, attrs: {json_type: string}}
+              - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+              - {id: eNbId, name: eNbId, presence: C, type: ENbId, condition: required in one form, attrs: {json_type: string}}
+          - id: tngfId
+            name: tngfId
+            presence: O
+            type: GlobalRanNodeId
+            attrs: {json_type: object}
+            children:
+              - {id: plmnId, name: plmnId, presence: M, type: PlmnId, attrs: {json_type: object}}
+              - {id: n3IwfId, name: n3IwfId, presence: C, type: N3IwfId, condition: required in one form, attrs: {json_type: string}}
+              - {id: gNbId, name: gNbId, presence: C, type: GNbId, condition: required in one form, attrs: {json_type: object}}
+              - {id: ngeNbId, name: ngeNbId, presence: C, type: NgeNbId, condition: required in one form, attrs: {json_type: string}}
+              - {id: wagfId, name: wagfId, presence: C, type: WAgfId, condition: required in one form, attrs: {json_type: string}}
+              - {id: tngfId, name: tngfId, presence: C, type: TngfId, condition: required in one form, attrs: {json_type: string}}
+              - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+              - {id: eNbId, name: eNbId, presence: C, type: ENbId, condition: required in one form, attrs: {json_type: string}}
+          - {id: anN2ApId, name: anN2ApId, presence: O, type: integer, attrs: {json_type: integer}}
+          - id: nssaaStatusList
+            name: nssaaStatusList
+            presence: O
+            type: array(NssaaStatus)
+            attrs: {json_type: array}
+            children:
+              - {id: snssai, name: snssai, presence: M, type: Snssai, attrs: {json_type: object}}
+              - {id: status, name: status, presence: M, type: AuthStatus, attrs: {json_type: string}}
+          - id: pendingNssaiMappingList
+            name: pendingNssaiMappingList
+            presence: O
+            type: array(NssaiMapping)
+            attrs: {json_type: array}
+            children:
+              - {id: mappedSnssai, name: mappedSnssai, presence: M, type: Snssai, attrs: {json_type: object}}
+              - {id: hSnssai, name: hSnssai, presence: M, type: Snssai, attrs: {json_type: object}}
+          - {id: uuaaMmStatus, name: uuaaMmStatus, presence: O, type: UuaaMmStatus, attrs: {json_type: string}}
+          - id: deregInactTimerList
+            name: deregInactTimerList
+            presence: O
+            type: map(DeregInactTimerInfo)
+            attrs: {json_type: object}
+            children:
+              - {id: deregInactExpiryTime, name: deregInactExpiryTime, presence: M, type: DateTime, attrs: {json_type: string}}
+          - {id: voSupportMatchInd, name: voSupportMatchInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - id: sessionContextList
+        name: sessionContextList
+        presence: O
+        type: array(PduSessionContext)
+        attrs: {json_type: array}
+        children:
+          - {id: pduSessionId, name: pduSessionId, presence: M, type: PduSessionId, attrs: {json_type: integer}}
+          - {id: smContextRef, name: smContextRef, presence: M, type: Uri, attrs: {json_type: string}}
+          - id: sNssai
+            name: sNssai
+            presence: M
+            type: Snssai
+            attrs: {json_type: object}
+            children:
+              - {id: sst, name: sst, presence: M, type: integer, attrs: {json_type: integer}}
+              - {id: sd, name: sd, presence: O, type: string, attrs: {json_type: string}}
+          - id: altSnssai
+            name: altSnssai
+            presence: O
+            type: Snssai
+            attrs: {json_type: object}
+            children:
+              - {id: sst, name: sst, presence: M, type: integer, attrs: {json_type: integer}}
+              - {id: sd, name: sd, presence: O, type: string, attrs: {json_type: string}}
+          - {id: dnn, name: dnn, presence: M, type: Dnn, attrs: {json_type: string}}
+          - {id: selectedDnn, name: selectedDnn, presence: O, type: Dnn, attrs: {json_type: string}}
+          - {id: accessType, name: accessType, presence: M, type: AccessType, attrs: {json_type: string}}
+          - {id: additionalAccessType, name: additionalAccessType, presence: O, type: AccessType, attrs: {json_type: string}}
+          - id: allocatedEbiList
+            name: allocatedEbiList
+            presence: O
+            type: array(EbiArpMapping)
+            ref: 6.1.6.2.34
+            attrs: {json_type: array}
+            children:
+              - {id: epsBearerId, name: epsBearerId, presence: M, type: EpsBearerId, attrs: {json_type: integer}}
+              - {id: arp, name: arp, presence: M, type: Arp, attrs: {json_type: object}}
+          - {id: hsmfId, name: hsmfId, presence: O, type: NfInstanceId, attrs: {json_type: string}}
+          - {id: hsmfSetId, name: hsmfSetId, presence: O, type: NfSetId, attrs: {json_type: string}}
+          - {id: hsmfServiceSetId, name: hsmfServiceSetId, presence: O, type: NfServiceSetId, attrs: {json_type: string}}
+          - {id: smfBinding, name: smfBinding, presence: O, type: SbiBindingLevel, attrs: {json_type: string}}
+          - {id: vsmfId, name: vsmfId, presence: O, type: NfInstanceId, attrs: {json_type: string}}
+          - {id: vsmfSetId, name: vsmfSetId, presence: O, type: NfSetId, attrs: {json_type: string}}
+          - {id: vsmfServiceSetId, name: vsmfServiceSetId, presence: O, type: NfServiceSetId, attrs: {json_type: string}}
+          - {id: vsmfBinding, name: vsmfBinding, presence: O, type: SbiBindingLevel, attrs: {json_type: string}}
+          - {id: ismfId, name: ismfId, presence: O, type: NfInstanceId, attrs: {json_type: string}}
+          - {id: ismfSetId, name: ismfSetId, presence: O, type: NfSetId, attrs: {json_type: string}}
+          - {id: ismfServiceSetId, name: ismfServiceSetId, presence: O, type: NfServiceSetId, attrs: {json_type: string}}
+          - {id: ismfBinding, name: ismfBinding, presence: O, type: SbiBindingLevel, attrs: {json_type: string}}
+          - {id: nsInstance, name: nsInstance, presence: O, type: NsiId, attrs: {json_type: string}}
+          - {id: smfServiceInstanceId, name: smfServiceInstanceId, presence: O, type: string, attrs: {json_type: string}}
+          - {id: maPduSession, name: maPduSession, presence: O, type: boolean, attrs: {json_type: boolean}}
+          - id: cnAssistedRanPara
+            name: cnAssistedRanPara
+            presence: O
+            type: CnAssistedRanPara
+            ref: 6.1.6.2.48
+            attrs: {json_type: object}
+            children:
+              - {id: stationaryIndication, name: stationaryIndication, presence: O, type: StationaryIndication, attrs: {json_type: string}}
+              - {id: communicationDurationTime, name: communicationDurationTime, presence: O, type: DurationSec, attrs: {json_type: integer}}
+              - {id: periodicTime, name: periodicTime, presence: O, type: DurationSec, attrs: {json_type: integer}}
+              - {id: scheduledCommunicationTime, name: scheduledCommunicationTime, presence: O, type: ScheduledCommunicationTime, attrs: {json_type: object}}
+              - {id: scheduledCommunicationType, name: scheduledCommunicationType, presence: O, type: ScheduledCommunicationType, attrs: {json_type: string}}
+              - {id: trafficProfile, name: trafficProfile, presence: O, type: TrafficProfile, attrs: {json_type: string}}
+              - {id: batteryIndication, name: batteryIndication, presence: O, type: BatteryIndication, attrs: {json_type: object}}
+          - {id: nrfManagementUri, name: nrfManagementUri, presence: O, type: Uri, attrs: {json_type: string}}
+          - {id: nrfDiscoveryUri, name: nrfDiscoveryUri, presence: O, type: Uri, attrs: {json_type: string}}
+          - {id: nrfAccessTokenUri, name: nrfAccessTokenUri, presence: O, type: Uri, attrs: {json_type: string}}
+          - {id: smfBindingInfo, name: smfBindingInfo, presence: O, type: string, attrs: {json_type: string}}
+          - {id: vsmfBindingInfo, name: vsmfBindingInfo, presence: O, type: string, attrs: {json_type: string}}
+          - {id: ismfBindingInfo, name: ismfBindingInfo, presence: O, type: string, attrs: {json_type: string}}
+          - id: additionalSnssai
+            name: additionalSnssai
+            presence: O
+            type: Snssai
+            attrs: {json_type: object}
+            children:
+              - {id: sst, name: sst, presence: M, type: integer, attrs: {json_type: integer}}
+              - {id: sd, name: sd, presence: O, type: string, attrs: {json_type: string}}
+          - id: altAdditionalSnssai
+            name: altAdditionalSnssai
+            presence: O
+            type: Snssai
+            attrs: {json_type: object}
+            children:
+              - {id: sst, name: sst, presence: M, type: integer, attrs: {json_type: integer}}
+              - {id: sd, name: sd, presence: O, type: string, attrs: {json_type: string}}
+          - {id: interPlmnApiRoot, name: interPlmnApiRoot, presence: O, type: Uri, attrs: {json_type: string}}
+          - {id: pgwFqdn, name: pgwFqdn, presence: O, type: Fqdn, attrs: {json_type: string}}
+          - id: pgwIpAddr
+            name: pgwIpAddr
+            presence: O
+            type: IpAddress
+            attrs: {json_type: object}
+            children:
+              - {id: ipv4Addr, name: ipv4Addr, presence: C, type: Ipv4Addr, condition: required in one form, attrs: {json_type: string}}
+              - {id: ipv6Addr, name: ipv6Addr, presence: C, type: Ipv6Addr, condition: required in one form, attrs: {json_type: string}}
+              - {id: ipv6Prefix, name: ipv6Prefix, presence: C, type: Ipv6Prefix, condition: required in one form, attrs: {json_type: string}}
+          - id: plmnId
+            name: plmnId
+            presence: O
+            type: PlmnId
+            attrs: {json_type: object}
+            children:
+              - {id: mcc, name: mcc, presence: M, type: Mcc, attrs: {json_type: string}}
+              - {id: mnc, name: mnc, presence: M, type: Mnc, attrs: {json_type: string}}
+          - {id: anchorSmfSupportedFeatures, name: anchorSmfSupportedFeatures, presence: O, type: SupportedFeatures, attrs: {json_type: string}}
+          - {id: anchorSmfOauth2Required, name: anchorSmfOauth2Required, presence: O, type: boolean, attrs: {json_type: boolean}}
+          - {id: hrsboAllowedInd, name: hrsboAllowedInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+          - {id: localOffloadingMgtAllowedInd, name: localOffloadingMgtAllowedInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+          - {id: pduSessionPrio, name: pduSessionPrio, presence: O, type: PduSessionPriority, attrs: {json_type: integer}}
+      - id: epsInterworkingInfo
+        name: epsInterworkingInfo
+        presence: O
+        type: EpsInterworkingInfo
+        attrs: {json_type: object}
+        children:
+          - id: epsIwkPgws
+            name: epsIwkPgws
+            presence: O
+            type: map(EpsIwkPgw)
+            attrs: {json_type: object}
+            children:
+              - {id: pgwFqdn, name: pgwFqdn, presence: M, type: Fqdn, attrs: {json_type: string}}
+              - {id: smfInstanceId, name: smfInstanceId, presence: M, type: NfInstanceId, attrs: {json_type: string}}
+              - {id: plmnId, name: plmnId, presence: O, type: PlmnId, attrs: {json_type: object}}
+          - {id: registrationTime, name: registrationTime, presence: O, type: DateTime, attrs: {json_type: string}}
+      - id: traceData
+        name: traceData
+        presence: O
+        type: TraceData
+        attrs: {json_type: object}
+        children:
+          - {id: traceRef, name: traceRef, presence: M, type: string, attrs: {json_type: string}}
+          - {id: traceDepth, name: traceDepth, presence: M, type: TraceDepth, attrs: {json_type: string}}
+          - {id: neTypeList, name: neTypeList, presence: M, type: string, attrs: {json_type: string}}
+          - {id: eventList, name: eventList, presence: M, type: string, attrs: {json_type: string}}
+          - {id: collectionEntityIpv4Addr, name: collectionEntityIpv4Addr, presence: O, type: Ipv4Addr, attrs: {json_type: string}}
+          - {id: collectionEntityIpv6Addr, name: collectionEntityIpv6Addr, presence: O, type: Ipv6Addr, attrs: {json_type: string}}
+          - {id: traceReportingConsumerUri, name: traceReportingConsumerUri, presence: O, type: Uri, attrs: {json_type: string}}
+          - {id: interfaceList, name: interfaceList, presence: O, type: string, attrs: {json_type: string}}
+          - {id: jobType, name: jobType, presence: O, type: JobType, attrs: {json_type: string}}
+      - {id: serviceGapExpiryTime, name: serviceGapExpiryTime, presence: O, type: DateTime, attrs: {json_type: string}}
+      - {id: stnSr, name: stnSr, presence: O, type: StnSr, attrs: {json_type: string}}
+      - {id: cMsisdn, name: cMsisdn, presence: O, type: CMsisdn, attrs: {json_type: string}}
+      - {id: msClassmark2, name: msClassmark2, presence: O, type: MSClassmark2, attrs: {json_type: string}}
+      - {id: supportedCodecList, name: supportedCodecList, presence: O, type: array(SupportedCodec), attrs: {json_type: array}}
+      - id: smallDataRateStatusInfos
+        name: smallDataRateStatusInfos
+        presence: O
+        type: array(SmallDataRateStatusInfo)
+        attrs: {json_type: array}
+        children:
+          - id: Snssai
+            name: Snssai
+            presence: M
+            type: Snssai
+            attrs: {json_type: object}
+            children:
+              - {id: sst, name: sst, presence: M, type: integer, attrs: {json_type: integer}}
+              - {id: sd, name: sd, presence: O, type: string, attrs: {json_type: string}}
+          - {id: Dnn, name: Dnn, presence: M, type: Dnn, attrs: {json_type: string}}
+          - id: SmallDataRateStatus
+            name: SmallDataRateStatus
+            presence: M
+            type: SmallDataRateStatus
+            attrs: {json_type: object}
+            children:
+              - {id: remainPacketsUl, name: remainPacketsUl, presence: O, type: integer, attrs: {json_type: integer}}
+              - {id: remainPacketsDl, name: remainPacketsDl, presence: O, type: integer, attrs: {json_type: integer}}
+              - {id: validityTime, name: validityTime, presence: O, type: DateTime, attrs: {json_type: string}}
+              - {id: remainExReportsUl, name: remainExReportsUl, presence: O, type: integer, attrs: {json_type: integer}}
+              - {id: remainExReportsDl, name: remainExReportsDl, presence: O, type: integer, attrs: {json_type: integer}}
+      - {id: restrictedPrimaryRatList, name: restrictedPrimaryRatList, presence: O, type: array(RatType), attrs: {json_type: array}}
+      - {id: restrictedSecondaryRatList, name: restrictedSecondaryRatList, presence: O, type: array(RatType), attrs: {json_type: array}}
+      - id: v2xContext
+        name: v2xContext
+        presence: O
+        type: V2xContext
+        attrs: {json_type: object}
+        children:
+          - id: nrV2xServicesAuth
+            name: nrV2xServicesAuth
+            presence: O
+            type: NrV2xAuth
+            attrs: {json_type: object}
+            children:
+              - {id: vehicleUeAuth, name: vehicleUeAuth, presence: O, type: UeAuth, attrs: {json_type: string}}
+              - {id: pedestrianUeAuth, name: pedestrianUeAuth, presence: O, type: UeAuth, attrs: {json_type: string}}
+          - id: lteV2xServicesAuth
+            name: lteV2xServicesAuth
+            presence: O
+            type: LteV2xAuth
+            attrs: {json_type: object}
+            children:
+              - {id: vehicleUeAuth, name: vehicleUeAuth, presence: O, type: UeAuth, attrs: {json_type: string}}
+              - {id: pedestrianUeAuth, name: pedestrianUeAuth, presence: O, type: UeAuth, attrs: {json_type: string}}
+          - {id: nrUeSidelinkAmbr, name: nrUeSidelinkAmbr, presence: O, type: BitRate, attrs: {json_type: string}}
+          - {id: lteUeSidelinkAmbr, name: lteUeSidelinkAmbr, presence: O, type: BitRate, attrs: {json_type: string}}
+          - id: pc5QoSPara
+            name: pc5QoSPara
+            presence: O
+            type: Pc5QoSPara
+            attrs: {json_type: object}
+            children:
+              - {id: pc5QosFlowList, name: pc5QosFlowList, presence: M, type: array(Pc5QosFlowItem), attrs: {json_type: array}}
+              - {id: pc5LinkAmbr, name: pc5LinkAmbr, presence: O, type: BitRate, attrs: {json_type: string}}
+      - {id: lteCatMInd, name: lteCatMInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: redCapInd, name: redCapInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: eRedCapInd, name: eRedCapInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - id: moExpDataCounter
+        name: moExpDataCounter
+        presence: O
+        type: MoExpDataCounter
+        attrs: {json_type: object}
+        children:
+          - {id: counter, name: counter, presence: M, type: integer, attrs: {json_type: integer}}
+          - {id: timeStamp, name: timeStamp, presence: O, type: DateTime, attrs: {json_type: string}}
+      - id: cagData
+        name: cagData
+        presence: O
+        type: CagData
+        attrs: {json_type: object}
+        children:
+          - id: cagInfos
+            name: cagInfos
+            presence: M
+            type: map(CagInfo)
+            attrs: {json_type: object}
+            children:
+              - {id: allowedCagList, name: allowedCagList, presence: M, type: array(CagId), attrs: {json_type: array}}
+              - {id: cagOnlyIndicator, name: cagOnlyIndicator, presence: O, type: boolean, attrs: {json_type: boolean}}
+          - id: conditionalCagInfos
+            name: conditionalCagInfos
+            presence: O
+            type: map(ConditionalCagInfo)
+            attrs: {json_type: object}
+            children:
+              - {id: allowedCagList, name: allowedCagList, presence: M, type: array(CagId), attrs: {json_type: array}}
+              - {id: cagOnlyIndicator, name: cagOnlyIndicator, presence: O, type: boolean, attrs: {json_type: boolean}}
+              - {id: validTimePeriod, name: validTimePeriod, presence: O, type: ValidTimePeriod, attrs: {json_type: object}}
+              - {id: cagSpecificValidTimePeriodList, name: cagSpecificValidTimePeriodList, presence: O, type: map(array(ValidTimePeriod)), attrs: {json_type: object}}
+          - {id: provisioningTime, name: provisioningTime, presence: O, type: DateTime, attrs: {json_type: string}}
+      - {id: managementMdtInd, name: managementMdtInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: adjacenPlmnMngtMdtInds, name: adjacenPlmnMngtMdtInds, presence: O, type: map(boolean), attrs: {json_type: object}}
+      - id: immediateMdtConf
+        name: immediateMdtConf
+        presence: O
+        type: ImmediateMdtConf
+        attrs: {json_type: object}
+        children:
+          - {id: jobType, name: jobType, presence: M, type: JobType, attrs: {json_type: string}}
+          - {id: measurementLteList, name: measurementLteList, presence: O, type: array(MeasurementLteForMdt), attrs: {json_type: array}}
+          - {id: measurementNrList, name: measurementNrList, presence: O, type: array(MeasurementNrForMdt), attrs: {json_type: array}}
+          - {id: reportingTriggerList, name: reportingTriggerList, presence: O, type: array(ReportingTrigger), attrs: {json_type: array}}
+          - {id: reportInterval, name: reportInterval, presence: O, type: ReportIntervalMdt, attrs: {json_type: string}}
+          - {id: reportIntervalNr, name: reportIntervalNr, presence: O, type: ReportIntervalNrMdt, attrs: {json_type: string}}
+          - {id: reportAmount, name: reportAmount, presence: O, type: ReportAmountMdt, attrs: {json_type: string}}
+          - {id: eventThresholdRsrp, name: eventThresholdRsrp, presence: O, type: integer, attrs: {json_type: integer}}
+          - {id: eventThresholdRsrq, name: eventThresholdRsrq, presence: O, type: integer, attrs: {json_type: integer}}
+          - {id: eventThresholdRsrpNr, name: eventThresholdRsrpNr, presence: O, type: integer, attrs: {json_type: integer}}
+          - {id: eventThresholdRsrqNr, name: eventThresholdRsrqNr, presence: O, type: integer, attrs: {json_type: integer}}
+          - {id: collectionPeriodRmmLte, name: collectionPeriodRmmLte, presence: O, type: CollectionPeriodRmmLteMdt, attrs: {json_type: string}}
+          - {id: collectionPeriodRmmNr, name: collectionPeriodRmmNr, presence: O, type: CollectionPeriodRmmNrMdt, attrs: {json_type: string}}
+          - {id: measurementPeriodLte, name: measurementPeriodLte, presence: O, type: MeasurementPeriodLteMdt, attrs: {json_type: string}}
+          - id: areaScope
+            name: areaScope
+            presence: O
+            type: AreaScope
+            attrs: {json_type: object}
+            children:
+              - {id: eutraCellIdList, name: eutraCellIdList, presence: O, type: array(EutraCellId), attrs: {json_type: array}}
+              - {id: nrCellIdList, name: nrCellIdList, presence: O, type: array(NrCellId), attrs: {json_type: array}}
+              - {id: tacList, name: tacList, presence: O, type: array(Tac), attrs: {json_type: array}}
+              - {id: tacInfoPerPlmn, name: tacInfoPerPlmn, presence: O, type: map(TacInfo), attrs: {json_type: object}}
+              - {id: cagInfoPerPlmn, name: cagInfoPerPlmn, presence: O, type: map(CagInfo), attrs: {json_type: object}}
+              - {id: nidInfoPerPlmn, name: nidInfoPerPlmn, presence: O, type: map(NidInfo), attrs: {json_type: object}}
+              - {id: cellIdNidInfoPerPlmn, name: cellIdNidInfoPerPlmn, presence: O, type: map(CellIdNidInfo), attrs: {json_type: object}}
+              - {id: tacNidInfoPerPlmn, name: tacNidInfoPerPlmn, presence: O, type: map(TacNidInfo), attrs: {json_type: object}}
+              - {id: cagList, name: cagList, presence: O, type: array(CagId), attrs: {json_type: array}}
+          - {id: positioningMethod, name: positioningMethod, presence: O, type: PositioningMethodMdt, attrs: {json_type: string}}
+          - {id: addPositioningMethodList, name: addPositioningMethodList, presence: O, type: array(PositioningMethodMdt), attrs: {json_type: array}}
+          - id: mdtAllowedPlmnIdList
+            name: mdtAllowedPlmnIdList
+            presence: O
+            type: array(PlmnId)
+            attrs: {json_type: array}
+            children:
+              - {id: mcc, name: mcc, presence: M, type: Mcc, attrs: {json_type: string}}
+              - {id: mnc, name: mnc, presence: M, type: Mnc, attrs: {json_type: string}}
+          - {id: sensorMeasurementList, name: sensorMeasurementList, presence: O, type: array(SensorMeasurement), attrs: {json_type: array}}
+          - {id: sensorMeasurementLteList, name: sensorMeasurementLteList, presence: O, type: array(SensorMeasurement), attrs: {json_type: array}}
+          - {id: eventThresholdSinrNr, name: eventThresholdSinrNr, presence: O, type: integer, attrs: {json_type: integer}}
+          - id: bluetoothMeasurementNr
+            name: bluetoothMeasurementNr
+            presence: O
+            type: BluetoothMeasurement
+            attrs: {json_type: object}
+            children:
+              - {id: measurementNameList, name: measurementNameList, presence: O, type: array(MeasurementName), attrs: {json_type: array}}
+              - {id: bluetoothRssi, name: bluetoothRssi, presence: O, type: BluetoothRssi, attrs: {json_type: string}}
+          - id: bluetoothMeasurementLte
+            name: bluetoothMeasurementLte
+            presence: O
+            type: BluetoothMeasurement
+            attrs: {json_type: object}
+            children:
+              - {id: measurementNameList, name: measurementNameList, presence: O, type: array(MeasurementName), attrs: {json_type: array}}
+              - {id: bluetoothRssi, name: bluetoothRssi, presence: O, type: BluetoothRssi, attrs: {json_type: string}}
+          - id: wlanMeasurementNr
+            name: wlanMeasurementNr
+            presence: O
+            type: WlanMeasurement
+            attrs: {json_type: object}
+            children:
+              - {id: measurementNameList, name: measurementNameList, presence: O, type: array(MeasurementName), attrs: {json_type: array}}
+              - {id: wlanRssi, name: wlanRssi, presence: O, type: WlanRssi, attrs: {json_type: string}}
+              - {id: wlanRtt, name: wlanRtt, presence: O, type: WlanRtt, attrs: {json_type: string}}
+          - id: wlanMeasurementLte
+            name: wlanMeasurementLte
+            presence: O
+            type: WlanMeasurement
+            attrs: {json_type: object}
+            children:
+              - {id: measurementNameList, name: measurementNameList, presence: O, type: array(MeasurementName), attrs: {json_type: array}}
+              - {id: wlanRssi, name: wlanRssi, presence: O, type: WlanRssi, attrs: {json_type: string}}
+              - {id: wlanRtt, name: wlanRtt, presence: O, type: WlanRtt, attrs: {json_type: string}}
+      - id: ecRestrictionDataWb
+        name: ecRestrictionDataWb
+        presence: O
+        type: EcRestrictionDataWb
+        attrs: {json_type: object}
+        children:
+          - {id: ecModeARestricted, name: ecModeARestricted, presence: O, type: boolean, attrs: {json_type: boolean}}
+          - {id: ecModeBRestricted, name: ecModeBRestricted, presence: M, type: boolean, attrs: {json_type: boolean}}
+      - {id: ecRestrictionDataNb, name: ecRestrictionDataNb, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: iabOperationAllowed, name: iabOperationAllowed, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - id: proseContext
+        name: proseContext
+        presence: O
+        type: ProseContext
+        attrs: {json_type: object}
+        children:
+          - {id: directDiscovery, name: directDiscovery, presence: O, type: UeAuth, attrs: {json_type: string}}
+          - {id: directComm, name: directComm, presence: O, type: UeAuth, attrs: {json_type: string}}
+          - {id: l2Relay, name: l2Relay, presence: O, type: UeAuth, attrs: {json_type: string}}
+          - {id: l3Relay, name: l3Relay, presence: O, type: UeAuth, attrs: {json_type: string}}
+          - {id: l2Remote, name: l2Remote, presence: O, type: UeAuth, attrs: {json_type: string}}
+          - {id: l3Remote, name: l3Remote, presence: O, type: UeAuth, attrs: {json_type: string}}
+          - {id: l2UeRelay, name: l2UeRelay, presence: O, type: UeAuth, attrs: {json_type: string}}
+          - {id: l3UeRelay, name: l3UeRelay, presence: O, type: UeAuth, attrs: {json_type: string}}
+          - {id: l2End, name: l2End, presence: O, type: UeAuth, attrs: {json_type: string}}
+          - {id: l3End, name: l3End, presence: O, type: UeAuth, attrs: {json_type: string}}
+          - {id: multiPathComm, name: multiPathComm, presence: O, type: UeAuth, attrs: {json_type: string}}
+          - {id: nrUePc5Ambr, name: nrUePc5Ambr, presence: O, type: BitRate, attrs: {json_type: string}}
+          - id: pc5QoSPara
+            name: pc5QoSPara
+            presence: O
+            type: Pc5QoSPara
+            attrs: {json_type: object}
+            children:
+              - {id: pc5QosFlowList, name: pc5QosFlowList, presence: M, type: array(Pc5QosFlowItem), attrs: {json_type: array}}
+              - {id: pc5LinkAmbr, name: pc5LinkAmbr, presence: O, type: BitRate, attrs: {json_type: string}}
+          - {id: l3IntermRelay, name: l3IntermRelay, presence: O, type: UeAuth, attrs: {json_type: string}}
+          - {id: l3MultihopRemote, name: l3MultihopRemote, presence: O, type: UeAuth, attrs: {json_type: string}}
+          - {id: l3NetMultihopRelay, name: l3NetMultihopRelay, presence: O, type: UeAuth, attrs: {json_type: string}}
+          - {id: l3UeMultihopRelay, name: l3UeMultihopRelay, presence: O, type: UeAuth, attrs: {json_type: string}}
+          - {id: l3EndMultihopRelay, name: l3EndMultihopRelay, presence: O, type: UeAuth, attrs: {json_type: string}}
+          - {id: l2IntermRelay, name: l2IntermRelay, presence: O, type: UeAuth, attrs: {json_type: string}}
+          - {id: l2MultihopRemote, name: l2MultihopRemote, presence: O, type: UeAuth, attrs: {json_type: string}}
+          - {id: l2NetMultihopRelay, name: l2NetMultihopRelay, presence: O, type: UeAuth, attrs: {json_type: string}}
+      - id: analyticsSubscriptionList
+        name: analyticsSubscriptionList
+        presence: O
+        type: array(AnalyticsSubscription)
+        attrs: {json_type: array}
+        children:
+          - {id: nwdafId, name: nwdafId, presence: O, type: NfInstanceId, attrs: {json_type: string}}
+          - {id: nwdafSetId, name: nwdafSetId, presence: O, type: NfSetId, attrs: {json_type: string}}
+          - id: nwdafSubscriptionList
+            name: nwdafSubscriptionList
+            presence: M
+            type: array(NwdafSubscription)
+            attrs: {json_type: array}
+            children:
+              - {id: nwdafEvtSubsServiceUri, name: nwdafEvtSubsServiceUri, presence: M, type: Uri, attrs: {json_type: string}}
+              - {id: nwdafEventsSubscription, name: nwdafEventsSubscription, presence: M, type: NnwdafEventsSubscription, attrs: {json_type: object}}
+      - {id: pcfAmpBindingInfo, name: pcfAmpBindingInfo, presence: O, type: string, attrs: {json_type: string}}
+      - {id: pcfUepBindingInfo, name: pcfUepBindingInfo, presence: O, type: string, attrs: {json_type: string}}
+      - id: usedServiceAreaRestriction
+        name: usedServiceAreaRestriction
+        presence: O
+        type: ServiceAreaRestriction
+        attrs: {json_type: object}
+        children:
+          - {id: restrictionType, name: restrictionType, presence: O, type: RestrictionType, attrs: {json_type: string}}
+          - id: areas
+            name: areas
+            presence: C
+            type: array(Area)
+            condition: required in one form
+            attrs: {json_type: array}
+            children:
+              - {id: tacs, name: tacs, presence: C, type: array(Tac), condition: required in one form, attrs: {json_type: array}}
+              - {id: areaCode, name: areaCode, presence: C, type: AreaCode, condition: required in one form, attrs: {json_type: string}}
+          - {id: maxNumOfTAs, name: maxNumOfTAs, presence: O, type: Uinteger, attrs: {json_type: integer}}
+          - {id: maxNumOfTAsForNotAllowedAreas, name: maxNumOfTAsForNotAllowedAreas, presence: O, type: Uinteger, attrs: {json_type: integer}}
+      - id: praInAmPolicy
+        name: praInAmPolicy
+        presence: O
+        type: map(PresenceInfo)
+        attrs: {json_type: object}
+        children:
+          - {id: praId, name: praId, presence: O, type: string, attrs: {json_type: string}}
+          - {id: additionalPraId, name: additionalPraId, presence: O, type: string, attrs: {json_type: string}}
+          - {id: presenceState, name: presenceState, presence: O, type: PresenceState, attrs: {json_type: string}}
+          - id: trackingAreaList
+            name: trackingAreaList
+            presence: O
+            type: array(Tai)
+            attrs: {json_type: array}
+            children:
+              - {id: plmnId, name: plmnId, presence: M, type: PlmnId, attrs: {json_type: object}}
+              - {id: tac, name: tac, presence: M, type: Tac, attrs: {json_type: string}}
+              - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+          - id: ecgiList
+            name: ecgiList
+            presence: O
+            type: array(Ecgi)
+            attrs: {json_type: array}
+            children:
+              - {id: plmnId, name: plmnId, presence: M, type: PlmnId, attrs: {json_type: object}}
+              - {id: eutraCellId, name: eutraCellId, presence: M, type: EutraCellId, attrs: {json_type: string}}
+              - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+          - id: ncgiList
+            name: ncgiList
+            presence: O
+            type: array(Ncgi)
+            attrs: {json_type: array}
+            children:
+              - {id: plmnId, name: plmnId, presence: M, type: PlmnId, attrs: {json_type: object}}
+              - {id: nrCellId, name: nrCellId, presence: M, type: NrCellId, attrs: {json_type: string}}
+              - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+          - id: globalRanNodeIdList
+            name: globalRanNodeIdList
+            presence: O
+            type: array(GlobalRanNodeId)
+            attrs: {json_type: array}
+            children:
+              - {id: plmnId, name: plmnId, presence: M, type: PlmnId, attrs: {json_type: object}}
+              - {id: n3IwfId, name: n3IwfId, presence: C, type: N3IwfId, condition: required in one form, attrs: {json_type: string}}
+              - {id: gNbId, name: gNbId, presence: C, type: GNbId, condition: required in one form, attrs: {json_type: object}}
+              - {id: ngeNbId, name: ngeNbId, presence: C, type: NgeNbId, condition: required in one form, attrs: {json_type: string}}
+              - {id: wagfId, name: wagfId, presence: C, type: WAgfId, condition: required in one form, attrs: {json_type: string}}
+              - {id: tngfId, name: tngfId, presence: C, type: TngfId, condition: required in one form, attrs: {json_type: string}}
+              - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+              - {id: eNbId, name: eNbId, presence: C, type: ENbId, condition: required in one form, attrs: {json_type: string}}
+          - id: globaleNbIdList
+            name: globaleNbIdList
+            presence: O
+            type: array(GlobalRanNodeId)
+            attrs: {json_type: array}
+            children:
+              - {id: plmnId, name: plmnId, presence: M, type: PlmnId, attrs: {json_type: object}}
+              - {id: n3IwfId, name: n3IwfId, presence: C, type: N3IwfId, condition: required in one form, attrs: {json_type: string}}
+              - {id: gNbId, name: gNbId, presence: C, type: GNbId, condition: required in one form, attrs: {json_type: object}}
+              - {id: ngeNbId, name: ngeNbId, presence: C, type: NgeNbId, condition: required in one form, attrs: {json_type: string}}
+              - {id: wagfId, name: wagfId, presence: C, type: WAgfId, condition: required in one form, attrs: {json_type: string}}
+              - {id: tngfId, name: tngfId, presence: C, type: TngfId, condition: required in one form, attrs: {json_type: string}}
+              - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+              - {id: eNbId, name: eNbId, presence: C, type: ENbId, condition: required in one form, attrs: {json_type: string}}
+      - id: praInUePolicy
+        name: praInUePolicy
+        presence: O
+        type: map(PresenceInfo)
+        attrs: {json_type: object}
+        children:
+          - {id: praId, name: praId, presence: O, type: string, attrs: {json_type: string}}
+          - {id: additionalPraId, name: additionalPraId, presence: O, type: string, attrs: {json_type: string}}
+          - {id: presenceState, name: presenceState, presence: O, type: PresenceState, attrs: {json_type: string}}
+          - id: trackingAreaList
+            name: trackingAreaList
+            presence: O
+            type: array(Tai)
+            attrs: {json_type: array}
+            children:
+              - {id: plmnId, name: plmnId, presence: M, type: PlmnId, attrs: {json_type: object}}
+              - {id: tac, name: tac, presence: M, type: Tac, attrs: {json_type: string}}
+              - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+          - id: ecgiList
+            name: ecgiList
+            presence: O
+            type: array(Ecgi)
+            attrs: {json_type: array}
+            children:
+              - {id: plmnId, name: plmnId, presence: M, type: PlmnId, attrs: {json_type: object}}
+              - {id: eutraCellId, name: eutraCellId, presence: M, type: EutraCellId, attrs: {json_type: string}}
+              - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+          - id: ncgiList
+            name: ncgiList
+            presence: O
+            type: array(Ncgi)
+            attrs: {json_type: array}
+            children:
+              - {id: plmnId, name: plmnId, presence: M, type: PlmnId, attrs: {json_type: object}}
+              - {id: nrCellId, name: nrCellId, presence: M, type: NrCellId, attrs: {json_type: string}}
+              - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+          - id: globalRanNodeIdList
+            name: globalRanNodeIdList
+            presence: O
+            type: array(GlobalRanNodeId)
+            attrs: {json_type: array}
+            children:
+              - {id: plmnId, name: plmnId, presence: M, type: PlmnId, attrs: {json_type: object}}
+              - {id: n3IwfId, name: n3IwfId, presence: C, type: N3IwfId, condition: required in one form, attrs: {json_type: string}}
+              - {id: gNbId, name: gNbId, presence: C, type: GNbId, condition: required in one form, attrs: {json_type: object}}
+              - {id: ngeNbId, name: ngeNbId, presence: C, type: NgeNbId, condition: required in one form, attrs: {json_type: string}}
+              - {id: wagfId, name: wagfId, presence: C, type: WAgfId, condition: required in one form, attrs: {json_type: string}}
+              - {id: tngfId, name: tngfId, presence: C, type: TngfId, condition: required in one form, attrs: {json_type: string}}
+              - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+              - {id: eNbId, name: eNbId, presence: C, type: ENbId, condition: required in one form, attrs: {json_type: string}}
+          - id: globaleNbIdList
+            name: globaleNbIdList
+            presence: O
+            type: array(GlobalRanNodeId)
+            attrs: {json_type: array}
+            children:
+              - {id: plmnId, name: plmnId, presence: M, type: PlmnId, attrs: {json_type: object}}
+              - {id: n3IwfId, name: n3IwfId, presence: C, type: N3IwfId, condition: required in one form, attrs: {json_type: string}}
+              - {id: gNbId, name: gNbId, presence: C, type: GNbId, condition: required in one form, attrs: {json_type: object}}
+              - {id: ngeNbId, name: ngeNbId, presence: C, type: NgeNbId, condition: required in one form, attrs: {json_type: string}}
+              - {id: wagfId, name: wagfId, presence: C, type: WAgfId, condition: required in one form, attrs: {json_type: string}}
+              - {id: tngfId, name: tngfId, presence: C, type: TngfId, condition: required in one form, attrs: {json_type: string}}
+              - {id: nid, name: nid, presence: O, type: Nid, attrs: {json_type: string}}
+              - {id: eNbId, name: eNbId, presence: C, type: ENbId, condition: required in one form, attrs: {json_type: string}}
+      - id: updpSubscriptionData
+        name: updpSubscriptionData
+        presence: O
+        type: UpdpSubscriptionData
+        attrs: {json_type: object}
+        children:
+          - {id: updpNotifySubscriptionId, name: updpNotifySubscriptionId, presence: M, type: string, attrs: {json_type: string}}
+          - {id: updpNotifyCallbackUri, name: updpNotifyCallbackUri, presence: M, type: Uri, attrs: {json_type: string}}
+          - {id: supportedFeatures, name: supportedFeatures, presence: O, type: SupportedFeatures, attrs: {json_type: string}}
+          - {id: updpCallbackBinding, name: updpCallbackBinding, presence: O, type: string, attrs: {json_type: string}}
+      - id: smPolicyNotifyPduList
+        name: smPolicyNotifyPduList
+        presence: O
+        type: array(PduSessionInfo)
+        attrs: {json_type: array}
+        children:
+          - id: snssai
+            name: snssai
+            presence: M
+            type: Snssai
+            attrs: {json_type: object}
+            children:
+              - {id: sst, name: sst, presence: M, type: integer, attrs: {json_type: integer}}
+              - {id: sd, name: sd, presence: O, type: string, attrs: {json_type: string}}
+          - {id: dnn, name: dnn, presence: M, type: Dnn, attrs: {json_type: string}}
+      - id: pcfUeCallbackInfo
+        name: pcfUeCallbackInfo
+        presence: O
+        type: PcfUeCallbackInfo
+        attrs: {json_type: object}
+        children:
+          - {id: callbackUri, name: callbackUri, presence: M, type: Uri, attrs: {json_type: string}}
+          - {id: bindingInfo, name: bindingInfo, presence: O, type: string, attrs: {json_type: string}}
+      - {id: uePositioningCap, name: uePositioningCap, presence: O, type: UePositioningCapabilities, attrs: {json_type: string}}
+      - {id: astiDistributionIndication, name: astiDistributionIndication, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: tsErrorBudget, name: tsErrorBudget, presence: O, type: integer, attrs: {json_type: integer}}
+      - {id: snpnOnboardInd, name: snpnOnboardInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - id: smfSelInfo
+        name: smfSelInfo
+        presence: O
+        type: SmfSelectionData
+        attrs: {json_type: object}
+        children:
+          - {id: unsuppDnn, name: unsuppDnn, presence: O, type: boolean, attrs: {json_type: boolean}}
+          - id: candidates
+            name: candidates
+            presence: O
+            type: map(CandidateForReplacement)
+            attrs: {json_type: object}
+            children:
+              - {id: snssai, name: snssai, presence: M, type: Snssai, attrs: {json_type: object}}
+              - {id: dnns, name: dnns, presence: O, type: array(Dnn), attrs: {json_type: array}}
+          - id: snssai
+            name: snssai
+            presence: O
+            type: Snssai
+            attrs: {json_type: object}
+            children:
+              - {id: sst, name: sst, presence: M, type: integer, attrs: {json_type: integer}}
+              - {id: sd, name: sd, presence: O, type: string, attrs: {json_type: string}}
+          - id: mappingSnssai
+            name: mappingSnssai
+            presence: O
+            type: Snssai
+            attrs: {json_type: object}
+            children:
+              - {id: sst, name: sst, presence: M, type: integer, attrs: {json_type: integer}}
+              - {id: sd, name: sd, presence: O, type: string, attrs: {json_type: string}}
+          - {id: dnn, name: dnn, presence: O, type: Dnn, attrs: {json_type: string}}
+      - id: pcfUeSliceMbrList
+        name: pcfUeSliceMbrList
+        presence: O
+        type: map(SliceMbr)
+        attrs: {json_type: object}
+        children:
+          - {id: uplink, name: uplink, presence: M, type: BitRate, attrs: {json_type: string}}
+          - {id: downlink, name: downlink, presence: M, type: BitRate, attrs: {json_type: string}}
+      - {id: smsfSetId, name: smsfSetId, presence: O, type: NfSetId, attrs: {json_type: string}}
+      - {id: smsfServiceSetId, name: smsfServiceSetId, presence: O, type: NfServiceSetId, attrs: {json_type: string}}
+      - {id: smsfBindingInfo, name: smsfBindingInfo, presence: O, type: string, attrs: {json_type: string}}
+      - {id: disasterRoamingInd, name: disasterRoamingInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - id: disasterPlmn
+        name: disasterPlmn
+        presence: O
+        type: PlmnId
+        attrs: {json_type: object}
+        children:
+          - {id: mcc, name: mcc, presence: M, type: Mcc, attrs: {json_type: string}}
+          - {id: mnc, name: mnc, presence: M, type: Mnc, attrs: {json_type: string}}
+      - {id: satelliteBackhaulCat, name: satelliteBackhaulCat, presence: O, type: SatelliteBackhaulCategory, attrs: {json_type: string}}
+      - id: wlServAreaRes
+        name: wlServAreaRes
+        presence: O
+        type: WirelineServiceAreaRestriction
+        attrs: {json_type: object}
+        children:
+          - {id: restrictionType, name: restrictionType, presence: O, type: RestrictionType, attrs: {json_type: string}}
+          - id: areas
+            name: areas
+            presence: O
+            type: array(WirelineArea)
+            attrs: {json_type: array}
+            children:
+              - {id: globalLineIds, name: globalLineIds, presence: O, type: array(Gli), attrs: {json_type: array}}
+              - {id: hfcNIds, name: hfcNIds, presence: O, type: array(HfcNId), attrs: {json_type: array}}
+              - {id: areaCodeB, name: areaCodeB, presence: O, type: AreaCode, attrs: {json_type: string}}
+              - {id: areaCodeC, name: areaCodeC, presence: O, type: AreaCode, attrs: {json_type: string}}
+              - {id: combGciAndHfcNIds, name: combGciAndHfcNIds, presence: O, type: array(CombGciAndHfcNIds), attrs: {json_type: array}}
+      - id: asTimeDisParam
+        name: asTimeDisParam
+        presence: O
+        type: AsTimeDistributionParam
+        attrs: {json_type: object}
+        children:
+          - {id: asTimeDistInd, name: asTimeDistInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+          - {id: uuErrorBudget, name: uuErrorBudget, presence: O, type: UintegerRm, attrs: {json_type: integer}}
+          - {id: clkQltDetLvl, name: clkQltDetLvl, presence: O, type: ClockQualityDetailLevelRm}
+          - id: clkQltAcptCri
+            name: clkQltAcptCri
+            presence: O
+            type: ClockQualityAcceptanceCriterionRm
+            attrs: {json_type: object}
+            children:
+              - {id: synchronizationState, name: synchronizationState, presence: O, type: array(SynchronizationState), attrs: {json_type: array}}
+              - {id: clockQuality, name: clockQuality, presence: O, type: ClockQualityRm, attrs: {json_type: object}}
+              - {id: parentTimeSource, name: parentTimeSource, presence: O, type: array(TimeSource), attrs: {json_type: array}}
+      - id: amPolicyInfoContainer
+        name: amPolicyInfoContainer
+        presence: O
+        type: AmPolicyInfoContainer
+        attrs: {json_type: object}
+        children:
+          - id: sliceUsgCtrlInfoSets
+            name: sliceUsgCtrlInfoSets
+            presence: O
+            type: map(SliceUsageControlInfo)
+            attrs: {json_type: object}
+            children:
+              - {id: sNssai, name: sNssai, presence: M, type: Snssai, attrs: {json_type: object}}
+              - {id: deregInactTimer, name: deregInactTimer, presence: C, type: DurationSec, condition: required in one form, attrs: {json_type: integer}}
+              - {id: sessInactTimer, name: sessInactTimer, presence: C, type: DurationSec, condition: required in one form, attrs: {json_type: integer}}
+      - id: a2xContext
+        name: a2xContext
+        presence: O
+        type: A2xContext
+        attrs: {json_type: object}
+        children:
+          - id: nrA2xServicesAuth
+            name: nrA2xServicesAuth
+            presence: O
+            type: NrA2xAuth
+            attrs: {json_type: object}
+            children:
+              - {id: uavUeAuth, name: uavUeAuth, presence: O, type: UeAuth, attrs: {json_type: string}}
+          - id: lteA2xServicesAuth
+            name: lteA2xServicesAuth
+            presence: O
+            type: LteA2xAuth
+            attrs: {json_type: object}
+            children:
+              - {id: uavUeAuth, name: uavUeAuth, presence: O, type: UeAuth, attrs: {json_type: string}}
+          - {id: nrUeSidelinkAmbr, name: nrUeSidelinkAmbr, presence: O, type: BitRate, attrs: {json_type: string}}
+          - {id: lteUeSidelinkAmbr, name: lteUeSidelinkAmbr, presence: O, type: BitRate, attrs: {json_type: string}}
+          - id: pc5QoSPara
+            name: pc5QoSPara
+            presence: O
+            type: Pc5QoSPara
+            attrs: {json_type: object}
+            children:
+              - {id: pc5QosFlowList, name: pc5QosFlowList, presence: M, type: array(Pc5QosFlowItem), attrs: {json_type: array}}
+              - {id: pc5LinkAmbr, name: pc5LinkAmbr, presence: O, type: BitRate, attrs: {json_type: string}}
+      - id: mbsrOperationAllowed
+        name: mbsrOperationAllowed
+        presence: O
+        type: MbsrOperationAllowed
+        attrs: {json_type: object}
+        children:
+          - {id: mbsrOperationAllowedInd, name: mbsrOperationAllowedInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+          - id: mbsrLocationInfo
+            name: mbsrLocationInfo
+            presence: O
+            type: MbsrLocationInfo
+            attrs: {json_type: object}
+            children:
+              - {id: mbsrLocation, name: mbsrLocation, presence: O, type: array(Tai), attrs: {json_type: array}}
+              - {id: mbsrLocationAreas, name: mbsrLocationAreas, presence: O, type: array(AreaCode), attrs: {json_type: array}}
+          - id: mbsrTimeInfo
+            name: mbsrTimeInfo
+            presence: O
+            type: MbsrTimeInfo
+            attrs: {json_type: object}
+            children:
+              - {id: mbsrTimeWindow, name: mbsrTimeWindow, presence: O, type: array(ValidTimePeriod), attrs: {json_type: array}}
+              - {id: mbsrRecurTime, name: mbsrRecurTime, presence: O, type: array(RecurTime), attrs: {json_type: array}}
+      - id: lcsUpContext
+        name: lcsUpContext
+        presence: O
+        type: LcsUpContext
+        attrs: {json_type: object}
+        children:
+          - {id: upConnectionStatus, name: upConnectionStatus, presence: O, type: UpConnectionStatus, attrs: {json_type: string}}
+          - {id: servingLMFIdentification, name: servingLMFIdentification, presence: O, type: LMFIdentification, attrs: {json_type: string}}
+      - id: lcsUpContextList
+        name: lcsUpContextList
+        presence: O
+        type: array(LcsUpContext)
+        attrs: {json_type: array}
+        children:
+          - {id: upConnectionStatus, name: upConnectionStatus, presence: O, type: UpConnectionStatus, attrs: {json_type: string}}
+          - {id: servingLMFIdentification, name: servingLMFIdentification, presence: O, type: LMFIdentification, attrs: {json_type: string}}
+      - {id: reconnectInd, name: reconnectInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: uePolicyContainer, name: uePolicyContainer, presence: O, type: UePolicyContainer, attrs: {json_type: string}}
+      - {id: amPolicyInd, name: amPolicyInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: uePolicyInd, name: uePolicyInd, presence: O, type: boolean, attrs: {json_type: boolean}}
+      - {id: energySavingInd, name: energySavingInd, presence: O, type: EnergySavingIndicator, attrs: {json_type: integer}}
+  - id: ueRadioCapability
+    name: ueRadioCapability
+    presence: O
+    type: N2InfoContent
+    attrs: {json_type: object}
+    children:
+      - {id: ngapMessageType, name: ngapMessageType, presence: O, type: Uinteger, attrs: {json_type: integer}}
+      - {id: ngapIeType, name: ngapIeType, presence: O, type: NgapIeType, attrs: {json_type: string}}
+      - id: ngapData
+        name: ngapData
+        presence: M
+        type: RefToBinaryData
+        attrs: {json_type: object}
+        children:
+          - {id: contentId, name: contentId, presence: M, type: string, attrs: {json_type: string}}
+  - id: ueRadioCapabilityForPaging
+    name: ueRadioCapabilityForPaging
+    presence: O
+    type: N2InfoContent
+    attrs: {json_type: object}
+    children:
+      - {id: ngapMessageType, name: ngapMessageType, presence: O, type: Uinteger, attrs: {json_type: integer}}
+      - {id: ngapIeType, name: ngapIeType, presence: O, type: NgapIeType, attrs: {json_type: string}}
+      - id: ngapData
+        name: ngapData
+        presence: M
+        type: RefToBinaryData
+        attrs: {json_type: object}
+        children:
+          - {id: contentId, name: contentId, presence: M, type: string, attrs: {json_type: string}}
+  - id: ueNbiotRadioCapability
+    name: ueNbiotRadioCapability
+    presence: O
+    type: N2InfoContent
+    attrs: {json_type: object}
+    children:
+      - {id: ngapMessageType, name: ngapMessageType, presence: O, type: Uinteger, attrs: {json_type: integer}}
+      - {id: ngapIeType, name: ngapIeType, presence: O, type: NgapIeType, attrs: {json_type: string}}
+      - id: ngapData
+        name: ngapData
+        presence: M
+        type: RefToBinaryData
+        attrs: {json_type: object}
+        children:
+          - {id: contentId, name: contentId, presence: M, type: string, attrs: {json_type: string}}
+  - {id: supportedFeatures, name: supportedFeatures, presence: O, type: SupportedFeatures, attrs: {json_type: string}}
+  - {id: xrDeviceWith2Rx, name: xrDeviceWith2Rx, presence: O, type: XrDeviceWith2Rx, attrs: {json_type: string}}
+  - {id: binaryDataN2Information, name: binaryDataN2Information, presence: O, type: binary, attrs: {content_type: application/vnd.3gpp.ngap, contains: ngap.InformationElement}}
+  - {id: binaryDataN2InformationExt1, name: binaryDataN2InformationExt1, presence: O, type: binary, attrs: {content_type: application/vnd.3gpp.ngap, contains: ngap.InformationElement}}
+  - {id: binaryDataN2InformationExt2, name: binaryDataN2InformationExt2, presence: O, type: binary, attrs: {content_type: application/vnd.3gpp.ngap, contains: ngap.InformationElement}}
+generated: {tool_rev: openapi-1, at: '2026-12-29T00:00:00Z', reviewed: false}
