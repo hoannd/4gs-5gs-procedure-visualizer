@@ -588,7 +588,7 @@
   title: "Gói mang đi: bản sao để xem pack khi không có mạng"
   document_class: Design
   id_state: Issued
-  document_status: Proposed
+  document_status: Approved
   current_version: "1.0"
   owner: Platform Architect
   location: docs/architecture/ADR-PSIM-063_Portable_Copy_v1_0.md

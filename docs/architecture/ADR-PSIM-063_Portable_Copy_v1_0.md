@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | ADR-PSIM-063 |
 | Version | 1.0 |
-| Status | Proposed |
+| Status | Approved |
 | Date | 2026-12-31 |
 | Work package | R1-12d (`PSIM-122`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả sáu điểm ngày 2026-12-31 |
 | Bản vá của SAD | Chưa làm; văn bản ở Mục 6 |
 | Nguồn | SAD-PSIM-001 bản 1.22, mục B.7.4, C.9.5, D.5.8, E.1.2, E.4.5, G.1.2; IMP-PSIM-001 mục 7.1; ADR-PSIM-034, 059, 061 |
 
@@ -33,11 +33,11 @@ flowchart LR
 
 Theo Hình 1, việc kiểm nằm trên máy chủ, trước khi có file. Máy của người học chỉ đọc file.
 
-## 2. Đề xuất
+## 2. Quyết định
 
-Bảng 1 nêu sáu điểm chờ duyệt. Cách đọc: cột "SAD nói" là điều có ở SAD 1.22; cột "Mã đang làm" là điều Owner duyệt hoặc đổi.
+Bảng 1 nêu sáu điểm. Cách đọc: cột "SAD nói" là điều có ở SAD 1.22; cột "Mã đang làm" là quyết định mà Owner đã duyệt ngày 2026-12-31.
 
-**Bảng 1 - Sáu điểm chờ duyệt**
+**Bảng 1 - Sáu điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm |
 |---|---|---|
