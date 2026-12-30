@@ -1,7 +1,8 @@
 """Filter real messages, right after the pinned Wireshark decoded them.
 
 The tree and the bytes must show one false value, in each code that an IMSI
-has on the interfaces (IMP-PSIM-001, R1-13b).
+has on the interfaces (IMP-PSIM-001, R1-13b). With a gap in the catalogue
+there is no result, so no pack (R1-13c).
 """
 
 from collections.abc import Iterable, Iterator
@@ -11,13 +12,16 @@ import pytest
 
 from psim_adapters.input_files import read_input_file
 from psim_adapters.test.worker.golden_traces import ROOT
+from psim_adapters.wireshark.pcapng_reader import read_frames
 from psim_adapters.wireshark.profile import WiresharkProfile
 from psim_adapters.wireshark.sharkd_frame_reader import SharkdFrameReader
 from psim_core.decoding.message_tree import build_message_trees
+from psim_core.model.catalog import UEIdentifier
 from psim_core.model.dissection_rules import (
     DISSECTION_RULES_FILE,
     DissectionRules,
 )
+from psim_core.model.errors import InputDataError
 from psim_core.model.message_detail import (
     DetailNode,
     FrameInfo,
@@ -27,6 +31,10 @@ from psim_core.model.message_detail import (
 from psim_core.model.privacy_rules import PRIVACY_RULES_FILE, PrivacyRules
 from psim_core.model.vocabulary import CipherState, PrivacyProfile
 from psim_core.publication.message_filter import MessageFilter
+from psim_core.publication.privacy_filter import (
+    TraceIdentifiers,
+    filter_details,
+)
 from psim_core.publication.pseudonyms import PseudonymMapper
 
 pytestmark = pytest.mark.integration
@@ -39,15 +47,16 @@ FILES = PROFILE.build_files(PROFILE.describe())
 SECRET = b"a" * 32
 # The test SIM of the lab.
 IMSI = "001010000000001"
+IMEISV = "3534900698733153"
 FALSE_IMSI = PseudonymMapper(SECRET, PRIVACY, ["00101"]).map_subscriber(IMSI)
 
 
-def _read_details(trace: Path, frame: int) -> list[MessageDetail]:
+def _read_details(trace: Path, frame: int, ts: int = 0) -> list[MessageDetail]:
     return [
         MessageDetail(
             schema_version=1,
             key=f"{tree.frame}.{tree.sub}",
-            frame=FrameInfo(number=frame, ts=0, len=0, cap_len=0),
+            frame=FrameInfo(number=frame, ts=ts, len=0, cap_len=0),
             summary=MessageSummary(
                 protocol=tree.protocol, msg_type="any", msg_name="any"
             ),
@@ -126,3 +135,76 @@ def test_given_imsi_on_interface_when_filtered_then_tree_and_bytes_agree(
             assert IMSI not in _swap(block)
         for node in _iterate(result.carrier + result.tree):
             assert IMSI not in node.label
+
+
+def _filter_both_layers(
+    details: Iterable[MessageDetail], rules: PrivacyRules
+) -> dict[str, MessageDetail]:
+    own = tuple(
+        UEIdentifier(
+            kind=kind, value=value, valid_from=0, valid_to=0, evidence_key="1.0"
+        )
+        for kind, value in (("imsi", IMSI), ("mei", IMEISV))
+    )
+    result = filter_details(
+        {detail.key: detail for detail in details},
+        PrivacyProfile.PSEUDONYMIZED,
+        secret=SECRET,
+        rules=rules,
+        identifiers=TraceIdentifiers(own),
+    )
+    return dict(result.details)
+
+
+@pytest.mark.parametrize(
+    ("frame", "missing"),
+    [
+        (183, {"gtpv2.mei"}),
+        # Wireshark shows an IMSI in several fields, and each of them alone
+        # is enough for layer one. Half bytes in NAS, and text in Diameter.
+        (157, {"e212.imsi", "e212.assoc.imsi"}),
+        (158, {"e212.imsi", "e212.assoc.imsi", "diameter.User-Name"}),
+    ],
+)
+def test_given_field_missing_in_catalogue_when_filtered_then_no_pack(
+    frame: int, missing: set[str]
+) -> None:
+    trace = ROOT / "test/golden/lab/4g/1a/lab-4g-1a.pcapng"
+    details = _read_details(trace, frame)
+    fields = {
+        kind: tuple(item for item in items if item not in missing)
+        for kind, items in PRIVACY.fields.items()
+    }
+
+    assert _filter_both_layers(details, PRIVACY)
+    with pytest.raises(InputDataError, match="real values") as caught:
+        _filter_both_layers(
+            details, PRIVACY.model_copy(update={"fields": fields})
+        )
+
+    message = str(caught.value)
+    assert any(field in message for field in missing)
+    assert IMSI not in message
+    assert IMEISV not in message
+
+
+def test_given_frames_when_filtered_then_intervals_stay() -> None:
+    trace = ROOT / "test/golden/lab/4g/1a/lab-4g-1a.pcapng"
+    times = {
+        number: frame.ts_ns
+        for number, frame in enumerate(read_frames(trace), 1)
+        if number in {157, 158}
+    }
+    details = [
+        detail
+        for number, ts in times.items()
+        for detail in _read_details(trace, number, ts)
+    ]
+
+    result = _filter_both_layers(details, PRIVACY)
+
+    shifts = {item.frame.ts - result[item.key].frame.ts for item in details}
+    assert len(set(times.values())) == 2
+    assert shifts == {
+        PseudonymMapper(SECRET, PRIVACY, []).compute_time_shift() * 10**9
+    }

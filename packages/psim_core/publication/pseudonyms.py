@@ -40,6 +40,9 @@ _HIDDEN: Final = slice(10, 14)
 _HIDDEN_SIGNS: Final = "ffff"
 _VISIBLE: Final = _IMEISV_DIGITS - len(_HIDDEN_SIGNS)
 _TEMPORARY_ID_BITS: Final = 32
+# The false times are one to ten years before the real ones.
+_YEAR_SECONDS: Final = 365 * 24 * 60 * 60
+_YEARS: Final = 9
 
 
 class PseudonymMapper:
@@ -227,6 +230,15 @@ class PseudonymMapper:
             if false != name.lower():
                 return false
         raise AssertionError
+
+    def compute_time_shift(self) -> int:
+        """Return how many seconds all times of the trace move back.
+
+        A whole number of seconds keeps the nanoseconds between two frames,
+        and a value that has only seconds moves by the same step.
+        """
+        draw = self._compute(ValueKind.ABSOLUTE_TIME, b"shift")
+        return _YEAR_SECONDS + draw % (_YEARS * _YEAR_SECONDS)
 
     def _map_address[A: (IPv4Address, IPv6Address)](
         self, kind: ValueKind, address: A, ranges: AddressRanges

@@ -1,9 +1,15 @@
+from datetime import UTC, datetime
 from ipaddress import IPv4Address, ip_address
 
 import pytest
 
 from psim_core.model.errors import InputDataError
-from psim_core.model.message_detail import DetailNode, MessageDetail
+from psim_core.model.message_detail import (
+    DetailNode,
+    FrameInfo,
+    MessageDetail,
+)
+from psim_core.model.privacy_rules import TextForm, ValueKind
 from psim_core.model.vocabulary import PrivacyProfile
 from psim_core.publication.message_filter import MessageFilter
 from psim_core.publication.pseudonyms import PseudonymMapper
@@ -460,10 +466,79 @@ def test_given_cut_label_when_filtered_then_part_of_value_is_gone() -> None:
     assert result.tree[1].label == "x" * 230 + ", [removed]"
 
 
-def test_given_absolute_time_when_filtered_then_left_for_layer_two() -> None:
-    node = build_node("Time: Dec 29, 2026", "proto.time", (0, 0, 4))
+def test_given_absolute_time_when_filtered_then_same_shift_as_frame() -> None:
+    # 2026-12-29 09:30:38 UTC, as NTP and as seconds from 1970.
+    real, seconds = bytes.fromhex("eeddfc3e"), 1798536638
+    label = "Time: eeddfc3e (Dec 29, 2026 09:30:38 UTC)"
+    detail = build_detail(
+        [build_node(label, "proto.time", (0, 0, 4))], real
+    ).model_copy(
+        update={
+            "frame": FrameInfo(
+                number=7, ts=seconds * 10**9 + 123, len=4, cap_len=4
+            )
+        }
+    )
 
-    assert _filter_one(node, b"\1\2\3\4") == (node, b"\1\2\3\4")
+    result = _filter(detail)
+
+    shift = MAPPER.compute_time_shift()
+    false = (int.from_bytes(real) - shift).to_bytes(4)
+    moment = datetime.fromtimestamp(seconds - shift, UTC)
+    assert result.frame.ts == (seconds - shift) * 10**9 + 123
+    assert result.sources[0].data == false
+    assert result.tree[0].label == (
+        f"Time: {false.hex()} ({moment:%b} {moment.day:2}, "
+        f"{moment:%Y %H:%M:%S} UTC)"
+    )
+    assert _filter(detail, PrivacyProfile.RAW).frame == detail.frame
+
+
+def test_given_time_of_unknown_form_when_filtered_then_removed() -> None:
+    node = build_node("Time: yesterday", "proto.time", (0, 0, 4))
+
+    result, changed = _filter_one(node, b"\1\2\3\4")
+
+    assert result.label == "Time: [removed]"
+    assert changed == b"****"
+
+
+def test_given_two_values_in_one_text_when_filtered_then_both_change() -> None:
+    # The words around the first value have the second one in them.
+    rules = FILTER_RULES.model_copy(
+        update={
+            "texts": (
+                TextForm(
+                    kind=ValueKind.NODE_NAME,
+                    pattern="(?P<value>[a-z.]+);[0-9]+;",
+                ),
+                TextForm(
+                    kind=ValueKind.ABSOLUTE_TIME,
+                    pattern=";(?P<value>[0-9]{10});",
+                ),
+            )
+        }
+    )
+    text = "node.test;1798536638;1"
+    detail = build_detail(
+        [
+            build_node(f"Id: {text}", "proto.path", (0, 0, len(text))),
+            build_node(f"Copy: {text}"),
+        ],
+        text.encode(),
+    )
+
+    result = MessageFilter(SECRET, rules, [detail]).apply(
+        detail, PrivacyProfile.PSEUDONYMIZED
+    )
+
+    changed = result.sources[0].data.decode()
+    assert "node.test" not in changed
+    assert "1798536638" not in changed
+    assert [node.label for node in result.tree] == [
+        f"Id: {changed}",
+        f"Copy: {changed}",
+    ]
 
 
 def test_given_two_values_with_one_alias_when_filtered_then_refused(

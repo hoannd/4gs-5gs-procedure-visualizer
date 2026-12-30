@@ -63,6 +63,18 @@ texts:
   - {kind: node_name, pattern: '\bhttps?://(?P<value>[A-Za-z][A-Za-z0-9.-]*)'}
   # The Session-Id of Diameter starts with the name of the node.
   - {kind: node_name, pattern: '(?P<value>[A-Za-z][A-Za-z0-9.-]*);[0-9]+;[0-9]+'}
+  # The number after the name is often the time when the node started
+  # (RFC 6733, clause 8.8).
+  - {kind: absolute_time, pattern: ';(?P<value>[0-9]{9,10});[0-9]+'}
+  # The GUTI as S5 writes it, with the M-TMSI or the 5G-TMSI at its end.
+  - {kind: temporary_id, pattern: '^[0-9]{5,6}(?:-[0-9]+){2,3}-(?P<value>[0-9]+)$'}
+  # Dates in headers and bodies, and a UUID, which can have a time in it.
+  - kind: absolute_time
+    pattern: '\b(?P<value>(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), [0-9]{2} [A-Z][a-z]{2} [0-9]{4} [0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)? GMT)'
+  - kind: absolute_time
+    pattern: '(?<![0-9])(?P<value>[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?(?:[Zz]|[+-][0-9]{2}:[0-9]{2})?)(?![0-9])'
+  - kind: absolute_time
+    pattern: '(?<![0-9A-Za-z])(?P<value>[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12})(?![0-9A-Za-z])'
 
 fields:
   # `e212.assoc.imsi` is a copy that Wireshark adds to other messages of a UE.
@@ -197,6 +209,9 @@ fields:
     - pfcp.time_of_last_packet
     - ngap.timeStamp
     - gsm_a.dtap.time_zone_time
+    - http2.headers.date
+    # A UPF of the lab puts the time of the report here, not a duration.
+    - pfcp.duration_measurement
   key:
     - diameter.KASME
     - diameter.Confidentiality-Key
