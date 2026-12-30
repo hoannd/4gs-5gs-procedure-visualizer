@@ -34,7 +34,7 @@ Theo Bảng 1, R0-01 mở đường cho R0-02 và R0-05. Hai step đó chạy so
 
 ## Work package của R1
 
-R1 bắt đầu ngày 2026-12-29. Mục này theo dõi 97 work package của IMP-PSIM-001 Mục 13, để ước lượng R2 bằng thời gian thật. R0 không ghi thời gian, nên R1 có thêm ba cột.
+R1 bắt đầu ngày 2026-12-29. Mục này theo dõi 98 work package của IMP-PSIM-001 Mục 13, để ước lượng R2 bằng thời gian thật. R0 không ghi thời gian, nên R1 có thêm ba cột.
 
 Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 
@@ -68,6 +68,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-05c Bản nháp Topology Map (`PSIM-95`) | Xong | `feat/PSIM-95-draft-topology-map` | #208 | 2026-12-30 00:40 | 2026-12-30 01:20 | 1 | 0 |
 | R1-06a S3 đọc NAS dùng EEA0 và NEA0 (`PSIM-96`) | Xong | `test/PSIM-96-update-golden-null-nas` | #184 | 2026-12-29 16:23 | 2026-12-29 20:49 | 1 | 0 |
 | R1-06b Trạng thái CIPHERED và Security Context (`PSIM-97`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-06c Nối lại NAS sau idle (`PSIM-204`) | Xong | `test/PSIM-204-update-golden-nas-after-idle` | #207 | 2026-12-30 00:35 | 2026-12-30 07:36 | 1 | 0 |
 | R1-07a TLS với key log (`PSIM-98`) | Xong | `test/PSIM-98-update-golden-tls-key-log` | #211 | 2026-12-30 02:07 | 2026-12-30 08:19 | 1 | 0 |
 | R1-07b HTTP/2: HPACK thiếu và multipart (`PSIM-99`) | Xong | `test/PSIM-99-update-golden-http2-gaps` | #213 | 2026-12-30 05:11 | 2026-12-30 09:20 | 1 | 0 |
 | R1-08a Adapter 4G cho case 1 đến 5 (`PSIM-100`) | Xong | `test/PSIM-100-update-golden-4g-basic-cases` | #205 | 2026-12-30 00:25 | 2026-12-30 01:18 | 1 | 0 |
@@ -146,7 +147,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-25a Báo cáo nghiệm thu R1 (`PSIM-173`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-25b Work package của R2, bản 0.2.0-rc.1 (`PSIM-174`) | Chưa bắt đầu | — | — | — | — | — | — |
 
-Theo Bảng 2, mã và số issue đi cùng thứ tự. `make check` so các mã này với Mục 13 của IMP-PSIM-001: thiếu một mã hoặc thừa một mã thì phép thử trượt. Việc nào phải chờ việc nào nằm ở cột "Chờ" của Mục 13, không ở đây.
+Theo Bảng 2, mã và số issue đi cùng thứ tự, trừ R1-06c, vì việc này được thêm sau khi mở R1. `make check` so các mã này với Mục 13 của IMP-PSIM-001: thiếu một mã hoặc thừa một mã thì phép thử trượt. Việc nào phải chờ việc nào nằm ở cột "Chờ" của Mục 13, không ở đây.
 
 ## Giờ công của nội dung
 

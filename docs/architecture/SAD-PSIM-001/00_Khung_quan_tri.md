@@ -9,7 +9,7 @@ Khối dưới đây theo định dạng lõi của PROP-FM-001 §6.2. File này
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Khung quản trị bộ tài liệu |
-| Version | 1.20 |
+| Version | 1.21 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -51,6 +51,7 @@ Khối dưới đây theo định dạng lõi của PROP-FM-001 §6.2. File này
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Thêm dòng G0-1 đến G0-5 vào decision log, dòng 1.18 vào Bảng 0-5; cập nhật Bảng 0-1 | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Thêm dòng REV-1 vào decision log, dòng 1.19 vào Bảng 0-5; cập nhật Bảng 0-1, Bảng 0-8, phép kiểm C6 và registry | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Thêm sáu dòng ADR-16 đến ADR-25 vào decision log, dòng 1.20 vào Bảng 0-5; cập nhật Bảng 0-1 và tên Bảng C3-7 trong registry | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
+| 1.21 | 2026-12-30 | Author Agent (Claude) | Thêm hai mươi dòng ADR-26 đến ADR-45 vào decision log, dòng 1.21 vào Bảng 0-5; cập nhật Bảng 0-1 và tên Bảng Z2-1 trong registry | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 
 ---
 
@@ -72,8 +73,8 @@ Bảng 0-1 liệt kê các trường và giá trị dùng chung của bộ tài 
 |---|---|---|
 | Document ID | SAD-PSIM-001 | Giống nhau. Anh đã chốt ở X-7 ngày 2026-11-28 |
 | Document Class | Design | Giống nhau |
-| Version | 1.20 | Giống nhau; cả bộ có một phiên bản, theo PROP-FM-001 §7.4 |
-| Status | Approved | Giống nhau; Anh duyệt bản 1.0, bản 1.1 và các thay đổi của bản 1.2 ngày 2026-12-25; các thay đổi của bản 1.3, bản 1.4, bản 1.5, bản 1.6, bản 1.7, bản 1.8, bản 1.9, bản 1.10, bản 1.11, bản 1.12, bản 1.13, bản 1.14 và bản 1.15 ngày 2026-12-28; các thay đổi của bản 1.16, bản 1.17, bản 1.18 và bản 1.19 ngày 2026-12-29; các quyết định của bản 1.20 cùng ngày, còn lời văn của bản này được duyệt khi merge, theo PF-6 |
+| Version | 1.21 | Giống nhau; cả bộ có một phiên bản, theo PROP-FM-001 §7.4 |
+| Status | Approved | Giống nhau; Anh duyệt bản 1.0, bản 1.1 và các thay đổi của bản 1.2 ngày 2026-12-25; các thay đổi của bản 1.3, bản 1.4, bản 1.5, bản 1.6, bản 1.7, bản 1.8, bản 1.9, bản 1.10, bản 1.11, bản 1.12, bản 1.13, bản 1.14 và bản 1.15 ngày 2026-12-28; các thay đổi của bản 1.16, bản 1.17, bản 1.18 và bản 1.19 ngày 2026-12-29; các quyết định của bản 1.20 cùng ngày, và lời văn của bản đó ngày 2026-12-30, khi merge; các quyết định của bản 1.21 ngày 2026-12-29 và 2026-12-30, còn lời văn của bản này được duyệt khi merge, theo PF-6 |
 | Part | Vị trí đọc, dạng n of 50 | Đổi theo file |
 | Sections In This Part | Dải mục con của file | Đổi theo file |
 | Depends On | Các part phải viết trước, ghi bằng mã file | Đổi theo file |
@@ -244,6 +245,26 @@ Bảng 0-4 liệt kê các quyết định. Cách đọc: cột "Giá trị đã
 | ADR-20 | Tương tác trên sequence diagram | Duyệt cả tám điểm KB-1 đến KB-8 của ADR-PSIM-020 | 2026-12-29 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
 | ADR-24 | Gộp nhiều điểm bắt, lệch đồng hồ và mảnh IP | Duyệt cả chín điểm N-1 đến N-9 của ADR-PSIM-024 | 2026-12-29 | Owner duyệt trên hai thẻ quyết định; ghi ở đầu ADR |
 | ADR-25 | Đọc NAS dùng thuật toán null | Duyệt cả sáu điểm N-1 đến N-6 của ADR-PSIM-025 | 2026-12-29 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-26 | Audit log và chuỗi hash | Duyệt cả bảy điểm A-1 đến A-7 của ADR-PSIM-026 | 2026-12-29 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-27 | Đăng nhập OIDC và người tải trace | Duyệt cả tám điểm L-1 đến L-8 của ADR-PSIM-027 | 2026-12-29 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-28 | Sinh Spec Entry từ file của 3GPP | Duyệt cả mười lăm điểm G-1 đến G-15 của ADR-PSIM-028. Điểm G-9 được thay bằng điểm V-4 của ADR-PSIM-038 | 2026-12-29 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-29 | Sinh Spec Entry từ bảng của spec | Duyệt cả mười bốn điểm, N-1 đến N-6 và T-1 đến T-8, của ADR-PSIM-029 | 2026-12-29 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-30 | Tách frame HTTP/2 không đọc cây | Duyệt cả năm điểm H-1 đến H-5 của ADR-PSIM-030 | 2026-12-30 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-31 | Nhận diện message của case 1 đến 5 | Duyệt cả ba điểm N-1 đến N-3 của ADR-PSIM-031 | 2026-12-30 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-32 | Bản nháp Topology Map | Duyệt cả tám điểm T-1 đến T-8 của ADR-PSIM-032 | 2026-12-30 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-33 | Nối lại ngữ cảnh NAS sau idle | Duyệt cả bốn điểm K-1 đến K-4 của ADR-PSIM-033 | 2026-12-30 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-34 | Đăng nhập trên web và quyền xem file đã xuất bản | Duyệt cả bảy điểm V-1 đến V-7 của ADR-PSIM-034, và PD-01: mặc định đòi đăng nhập | 2026-12-30 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-35 | Đọc TLS của SBI bằng key log | Duyệt cả mười hai điểm K-1 đến K-12 của ADR-PSIM-035 | 2026-12-30 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-36 | Identity graph cho nhiều UE | Duyệt cả sáu điểm G-1 đến G-6 của ADR-PSIM-036 | 2026-12-30 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-37 | Đọc một trace lớn theo nhiều phần | Duyệt cả sáu điểm P-1 đến P-6 của ADR-PSIM-037 | 2026-12-30 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-38 | File ghi đè của Spec Entry | Duyệt cả bảy điểm V-1 đến V-7 của ADR-PSIM-038 | 2026-12-30 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-39 | File tạm và bộ nhớ khi đọc trace lớn | Duyệt cả sáu điểm Q-1 đến Q-6 của ADR-PSIM-039 | 2026-12-30 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-40 | Thời gian hiệu lực của định danh | Duyệt cả sáu điểm E-1 đến E-6 của ADR-PSIM-040 | 2026-12-30 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-41 | Tên service operation và notification của SBI | Duyệt cả bảy điểm S-1 đến S-7 của ADR-PSIM-041 | 2026-12-30 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-42 | Tương quan UE của 5GS qua SBI và PFCP | Duyệt cả bảy điểm L-1 đến L-7 của ADR-PSIM-042 | 2026-12-30 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-43 | Nội dung của ba biến thể đầu của R1 | Duyệt cả bảy điểm C-1 đến C-7 của ADR-PSIM-043, và nội dung 3GPP của 4g/1a, 4g/4a và 5g/4a | 2026-12-30 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-44 | Message của di động: handover, S10 và GTP-U | Duyệt cả tám điểm M-1 đến M-8 của ADR-PSIM-044 | 2026-12-30 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-45 | Ngôn ngữ signature đầy đủ và signature ghép | Duyệt cả tám điểm S-1 đến S-8 của ADR-PSIM-045 | 2026-12-30 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
 | APR-1 | Nội dung của SAD-PSIM-001 và IMP-PSIM-001 | Duyệt toàn bộ nội dung bản 0.2 của hai tài liệu; phát hành thành bản 1.0 theo PROP-FM-001 §7.3 | 2026-12-25 | Lời nhắn của Owner: "Duyệt toàn bộ nội dung của hai tài liệu IMP-PSIM-001 và SAD-PSIM-001" |
 
 Bảng 0-4 có một chỗ cần nói rõ cách tôi hiểu. Ở X-4, Anh duyệt quy trình "tôi đề xuất story, Anh duyệt trước khi tôi viết band F". Cùng lúc, Anh yêu cầu viết đủ 50 part rồi mới giao. Tôi hiểu như sau: story của từng miền được viết ngay trong các part của band F và mang nhãn **Đề xuất — chờ duyệt**. Khi Anh sửa story, tôi patch các part đó.
@@ -297,8 +318,9 @@ Bảng 0-5 ghi các phiên bản của cả bộ tài liệu. Cách đọc: mỗ
 | 1.18 | 2026-12-29 | Ghi các quyết định của cổng G0. Thiết kế không đổi. 5 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | Cổng G0 |
 | 1.19 | 2026-12-29 | Vá ba phát hiện K-07, K-09 và K-10 của REV-PSIM-001: chặng nối của story, FR-20 theo khả năng của lab, các lỗi nhỏ. 7 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | K-07, K-09, K-10 |
 | 1.20 | 2026-12-30 | Vá theo sáu ADR của đợt 1 giai đoạn R1: gói phát hành và Keycloak, vai và quyền, độ chính xác, tương tác trên diagram, lệch đồng hồ và mảnh IP, NAS dùng thuật toán null; thêm lúc tải popup theo R1-19a. 13 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | ADR-PSIM-016, 017, 019, 020, 024, 025; R1-19a |
+| 1.21 | 2026-12-30 | Vá theo hai mươi ADR của đợt 2 và đợt 3 giai đoạn R1: audit log và đăng nhập, bộ sinh Spec Entry, TLS và HTTP/2, đọc trace lớn, bản nháp Topology Map, NAS sau idle, tên message, tương quan UE, signature ghép, nội dung của ba biến thể. 25 part đổi nội dung, 2 part chỉ đổi mã băm của ví dụ, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | ADR-PSIM-026 đến 045 |
 
-Theo Bảng 0-5, bộ tài liệu có hai mươi ba phiên bản. Bản 1.0 là đường gốc để implement; mọi thay đổi sau đó là một bản vá 1.1 trở đi. Bản 0.2 đi theo cách patch-don't-rewrite: mỗi part ghi thay đổi của riêng nó ở một dòng của Revision History, và bản ghi của cả bộ nằm ở `A01`.
+Theo Bảng 0-5, bộ tài liệu có hai mươi bốn phiên bản. Bản 1.0 là đường gốc để implement; mọi thay đổi sau đó là một bản vá 1.1 trở đi. Bản 0.2 đi theo cách patch-don't-rewrite: mỗi part ghi thay đổi của riêng nó ở một dòng của Revision History, và bản ghi của cả bộ nằm ở `A01`.
 
 ## 7. Sáu phép kiểm tuân thủ
 
@@ -819,7 +841,7 @@ Bảng 0-7 là registry. Cách đọc: tìm theo ID; cột cuối là file cần
 | Bảng Z1-16 | Field của IKEv2, ESP và EAP | `Z01_Danh_muc_field_tshark.md` |
 | Bảng Z1-17 | Field của Diameter Rx, charging và EN-DC | `Z01_Danh_muc_field_tshark.md` |
 | Bảng Z1-18 | Mã message của các miền mở rộng | `Z01_Danh_muc_field_tshark.md` |
-| Bảng Z2-1 | Mười lăm lược đồ và vai trò của chúng | `Z02_JSON_Schema.md` |
+| Bảng Z2-1 | Mười sáu lược đồ và vai trò của chúng | `Z02_JSON_Schema.md` |
 | Hình Z2-1 | Tham chiếu giữa các loại dữ liệu | `Z02_JSON_Schema.md` |
 | Bảng Z2-2 | Trường của node và nguồn từ sharkd | `Z02_JSON_Schema.md` |
 | Bảng Z2-3 | Thuộc tính riêng của IE theo họ giao thức | `Z02_JSON_Schema.md` |

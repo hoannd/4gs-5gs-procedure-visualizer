@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Pipeline, Decode Manifest, nhận trace |
-| Version | 1.20 |
+| Version | 1.21 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -51,6 +51,7 @@
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Mục C.2.2: cách ước lượng lệch đồng hồ, luật cho mảnh IP; Bảng C1-2: khoá của S3 | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
+| 1.21 | 2026-12-30 | Author Agent (Claude) | Bản nháp Topology Map ở S2 và các trạng thái của nó; chia trace theo kết nối và theo dải frame; trạng thái TLS trong Decode Report | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 
 ---
 ## C.1 Tổng quan pipeline và Decode Manifest
@@ -94,7 +95,7 @@ Bảng C1-1 nêu hợp đồng của từng stage. Cách đọc: cột "Lệnh" 
 | Stage | Đọc | Ghi | Lệnh |
 |---|---|---|---|
 | S1 Ingest | File tải lên; Topology Map nếu có | `merged.pcapng`; `ingest-report.json`; bản ghi `trace` | `psim ingest` |
-| S2 Probe | Trace đã gộp; file luật `probe.yaml` | `probe-report.json`: giao thức và cổng, thuật toán NAS theo UE, kết nối TLS | `psim probe` |
+| S2 Probe | Trace đã gộp; file luật `probe.yaml`; file luật `node-types.yaml` | `probe-report.json`: giao thức và cổng, thuật toán NAS theo UE, kết nối TLS; `topology-draft.json`: loại node gợi ý cho từng địa chỉ | `psim probe` |
 | S3 Decipher | Trace đã gộp; `probe-report.json`; key từ Key Store; khai báo của Trace Custodian | `manifest.json`; trace dẫn xuất; `decipher-report.json`, gồm phần NAS và TLS | `psim decipher` |
 | S4 Index pass | Trace dẫn xuất; protocol adapter; Topology Map | Message Index dạng Parquet; `decode-report.json`, gồm phần của S3 và phần chất lượng | `psim index` |
 | S5 Correlate | Message Index; luật liên kết | UE Context, UE Timeline, `correlation.json`, dưới một `correlation_rev` | `psim correlate` |
@@ -182,7 +183,7 @@ Ví dụ dưới đây là một Decode Manifest đầy đủ. Các hash là gi�
 ```json
 {
   "schema_version": 1,
-  "manifest_id": "mf-a367cd6467a8",
+  "manifest_id": "mf-eb691c2e8adc",
   "inputs": {
     "trace_id": "sha256:3f9a0c11d2e7c88f7210ce4e1e9294b5741c16431e30533bb5fe097ae01d0ae0",
     "trace_class": "lab",
@@ -223,7 +224,7 @@ Ví dụ dưới đây là một Decode Manifest đầy đủ. Các hash là gi�
         "key_id": "k-0013",
         "kind": "tls_keylog",
         "scope": {
-          "trace": true
+          "trace": "sha256:3f9a0c11d2e7c88f7210ce4e1e9294b5741c16431e30533bb5fe097ae01d0ae0"
         }
       }
     ],
@@ -241,7 +242,7 @@ File kết quả đi kèm là `decode-report.json`. Bảng C1-4 nêu các nhóm 
 | Nhóm | Trường | Trả lời câu hỏi |
 |---|---|---|
 | NAS | Một mục cho mỗi ngữ cảnh bảo mật NAS: thuật toán, nguồn của thuật toán, `key_id`, số message đã giải mã và chưa giải mã | Vì sao một bước là CIPHERED? |
-| TLS | Một mục cho mỗi kết nối: hai đầu, phiên bản, trạng thái giải mã | Vì sao một bước SBI không đọc được? |
+| TLS | Một mục cho mỗi kết nối: hai đầu, phiên bản, trạng thái giải mã, và lý do khi không đọc được | Vì sao một bước SBI không đọc được? |
 | Trace dẫn xuất | `derived_trace`: mã của dãy gói, tính như `trace_id`, và tên file | Detail pass đọc file nào? |
 | Chất lượng | Số frame, số message, số message hỏng | Trace này tốt tới đâu? |
 
@@ -250,7 +251,7 @@ Theo Bảng C1-4, Decode Report không chứa đầu vào nào, và không có m
 ```json
 {
   "schema_version": 1,
-  "manifest_id": "mf-a367cd6467a8",
+  "manifest_id": "mf-eb691c2e8adc",
   "nas": [
     {
       "context": "nas-0003",
@@ -274,7 +275,7 @@ Theo Bảng C1-4, Decode Report không chứa đầu vào nào, và không có m
   ],
   "derived_trace": {
     "id": "sha256:9b1e08f0be883564cbf2d0031e32d0b433425a4ca7b3bc87dbcd9b1b12571be9",
-    "file": "derived/mf-a367cd6467a8.pcapng"
+    "file": "derived/mf-eb691c2e8adc.pcapng"
   },
   "quality": {
     "frames": 2210,
@@ -415,22 +416,24 @@ Một node có thể có nhiều địa chỉ. Địa chỉ có thể kèm cổn
 
 Topology Map quyết định `src_node`, `dst_node` và giao diện của mỗi message, nên nó là một đầu vào của Decode Manifest, qua `topology_rev`. Sửa một tên node sinh một manifest mới; trace dẫn xuất được dùng lại, và chỉ Index pass chạy lại.
 
-Trace Custodian không phải viết file này từ đầu. Stage suy ra bản nháp từ vai trò của mỗi địa chỉ trong giao thức. Bảng C2-2 liệt kê các luật suy luận. Cách đọc: mỗi luật cho một gợi ý về `type`; Trace Custodian xác nhận hoặc sửa.
+Trace Custodian không phải viết file này từ đầu. Stage S2 suy ra bản nháp từ vai trò của mỗi địa chỉ trong giao thức, trong cùng lượt đọc với báo cáo Probe, và ghi vào `topology-draft.json`. Luật nằm ở `content/adapters/topology/node-types.yaml`. Bảng C2-2 liệt kê các luật suy luận. Cách đọc: mỗi luật cho một gợi ý về `type`; Trace Custodian xác nhận hoặc sửa.
 
 **Bảng C2-2 – Luật gợi ý loại node từ vai trò trong giao thức**
 
 | Quan sát | Gợi ý |
 |---|---|
-| Bên nhận kết nối SCTP mang S1AP | `mme`; bên kia là `enb` |
-| Bên nhận kết nối SCTP mang NGAP | `amf`; bên kia là `gnb` |
+| Bên nhận kết nối SCTP mang S1AP, hoặc bên nhận S1AP Initial UE Message | `mme`; bên kia là `enb` |
+| Bên nhận kết nối SCTP mang NGAP, hoặc bên nhận NGAP Initial UE Message | `amf`; bên kia là `gnb` |
 | Bên gửi Create Session Request mà đầu kia sau đó gửi tiếp một Create Session Request khác | Bên gửi đầu là `mme`; bên giữa là `sgw`; bên cuối là `pgw` |
-| Bên gửi PFCP Session Establishment Request | `smf` ở 5GS, hoặc phần control plane ở 4G; bên nhận là `upf` |
-| Bên nhận Diameter với Application-Id của S6a | `hss` |
-| Bên nhận Diameter với Application-Id của Gx | `pcrf` |
-| Bên nhận request HTTP/2 có path bắt đầu bằng tên service, ví dụ `/nudm-uecm/` | Network function tương ứng, ví dụ `udm` |
+| Bên gửi PFCP Session Establishment Request | Ở 5GS: `smf`, bên nhận là `upf`. Ở 4G: bên nhận có cùng loại với bên gửi, `sgw` hoặc `pgw` |
+| Bên nhận request của S6a: Update Location, Authentication Information, Purge UE, Notify | `hss` |
+| Bên nhận Credit Control Request của Gx | `pcrf` |
+| Bên nhận request HTTP/2 có path bắt đầu bằng tên service, ví dụ `/nudm-uecm/`; không tính path có chữ `notify` hoặc `callback` | Network function tương ứng, ví dụ `udm` |
 | Hai bên của kết nối SCTP mang X2AP hoặc XnAP | `enb` hoặc `gnb` |
 
 Theo Bảng C2-2, phần lớn node được nhận ra tự động. Ba trường hợp cần người xử lý: node gộp nhiều chức năng trên một địa chỉ, node đứng sau NAT hoặc load balancer, và DRA hay SCP đứng giữa hai node.
+
+Bản nháp liệt kê mọi địa chỉ có signalling, có TLS, hoặc có dữ liệu mà không dissector nào đọc được. Khi dấu hiệu không đủ, loại để trống và địa chỉ mang một trong bốn trạng thái: `several_types` khi các dấu hiệu chỉ nhiều loại; `relay` khi node vừa nhận vừa gửi cùng một loại request; `uncertain` khi còn vài loại có thể; `no_hint` khi không luật nào khớp. Với CLI, `psim probe --topology-draft` ghi bản nháp thành file YAML để sửa. Các điểm này được chốt ở ADR-PSIM-032.
 
 Topology Map gán tên node, không gán vai trò trong scenario. Vai trò như "source eNB" hay "target eNB" đổi theo từng Procedure Instance, và do stage Bind quyết định, ở mục C.8.2.
 
@@ -478,11 +481,11 @@ Bảng C2-3 nêu ba biện pháp theo thứ tự áp dụng. Cách đọc: biệ
 | Thứ tự | Biện pháp | Tác dụng | Giá phải trả |
 |---|---|---|---|
 | 1 | Lọc user plane ở S1, như mục C.2.2 | Thường giảm dung lượng nhiều lần | Không xem được payload của người dùng; đây là điều mong muốn |
-| 2 | Tách theo giao thức truyền tải ở S4: một lượt cho SCTP và UDP, một lượt cho TCP | Hai lượt chạy song song | Hai lượt phải dùng cùng preference; chỉ khác danh sách giao thức được bật |
-| 3 | Chia lượt SCTP và UDP theo dải frame, mỗi dải một tiến trình tshark | Tận dụng nhiều nhân CPU | Mỗi dải cần một đoạn chồng lấn để ghép các mảnh SCTP |
+| 2 | Tách theo giao thức truyền tải ở S4: một làn cho SCTP và UDP, một làn cho TCP; làn TCP được chia theo kết nối | Hai lượt chạy song song | Hai lượt phải dùng cùng preference; chỉ khác danh sách giao thức được bật |
+| 3 | Chia lượt SCTP và UDP theo dải frame, mỗi dải một tiến trình tshark | Tận dụng nhiều nhân CPU | Mỗi dải cần thêm một số frame trước nó, theo mục C.4.6 |
 
-Theo Bảng C2-3, lượt TCP không bao giờ bị chia. Lý do: TLS, HPACK và reassembly của HTTP/2 đều có trạng thái theo kết nối, và một kết nối SBI có thể sống suốt cả trace. Chia file ở giữa sẽ làm mất khả năng đọc mọi thứ sau điểm chia.
+Theo Bảng C2-3, làn TCP không bao giờ bị cắt theo thời gian. Lý do: TLS, HPACK và reassembly của HTTP/2 đều có trạng thái theo kết nối, và một kết nối SBI có thể sống suốt cả trace. Vì vậy làn TCP được chia theo kết nối: mọi frame của một kết nối nằm trong một phần.
 
-Việc chia theo dải frame tạo các file tạm bằng `editcap -r`. Số frame trong file tạm được đổi về số frame của trace gốc bằng một phép cộng, nên message key không đổi. Lượt TCP đọc cả trace và tắt các dissector của SCTP và UDP. Mục C.4.6 mô tả chi tiết và nêu số đo cần lấy ở R0.
+PSIM đọc header của từng frame và tự ghi các file tạm. Cách chia chỉ phụ thuộc vào trace, nên kết quả giống nhau với mọi số tiến trình. Số frame và số kết nối trong file tạm được đổi về số của trace gốc, nên message key không đổi. Trace tới 50 000 frame được đọc nguyên. Mục C.4.6 mô tả chi tiết và nêu số đo cần lấy ở R0.
 
 Tóm lại, stage S1 biến các file tải lên thành một trace đã gộp, đã chỉnh đồng hồ, đã lọc user plane, có Topology Map và có `trace_id`. Chương C.4 mô tả engine giải mã đọc trace này; chương C.3 mô tả việc giải mã bảo mật diễn ra trước đó.

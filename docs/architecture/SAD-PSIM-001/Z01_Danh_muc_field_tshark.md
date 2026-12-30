@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Danh mục field tshark |
-| Version | 1.20 |
+| Version | 1.21 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -51,6 +51,7 @@
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Ghi chú dưới Bảng Z1-16: giữ 4.6.11 nên tiền tố `isakmp` còn đúng | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Ba tên field của NAS nằm trong danh sách bearer và PDU session | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
+| 1.21 | 2026-12-30 | Author Agent (Claude) | Hai mươi field mới, kiểm trên bản pin 4.6.11 | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 
 ---
 ## Z.1 Danh mục field tshark theo giao thức
@@ -171,6 +172,11 @@ Bảng Z1-3 liệt kê field của S1AP.
 | `s1ap.iMSI` | BYTES | iMSI | Định danh, trong Paging |
 | `s1ap.gTP_TEID` | BYTES | gTP-TEID | Định danh của S1-U |
 | `s1ap.transportLayerAddressIPv4` | IPv4 | transportLayerAddress(IPv4) | Định danh của S1-U |
+| `s1ap.transportLayerAddress` | BYTES | transportLayerAddress | Định danh của S1-U |
+| `s1ap.dL_gTP_TEID` | BYTES | dL-gTP-TEID | Định danh của tunnel chuyển dữ liệu khi handover |
+| `s1ap.dL_transportLayerAddress` | BYTES | dL-transportLayerAddress | Định danh của tunnel chuyển dữ liệu khi handover |
+| `s1ap.uL_GTP_TEID` | BYTES | uL-GTP-TEID | Định danh của tunnel chuyển dữ liệu khi handover |
+| `s1ap.uL_TransportLayerAddress` | BYTES | uL-TransportLayerAddress | Định danh của tunnel chuyển dữ liệu khi handover |
 | `s1ap.e_RAB_ID` | UINT32 | e-RAB-ID | Định danh |
 | `s1ap.NAS_PDU` | BYTES | NAS-PDU | PDU lồng; đầu vào của Probe |
 | `s1ap.nAS_PDU` | BYTES | nAS-PDU | PDU lồng trong danh sách bearer; đầu vào của Decipher |
@@ -198,6 +204,8 @@ Bảng Z1-4 liệt kê field của NAS-EPS. Một số field có tiền tố `gs
 | `nas-eps.nas_msg_emm_type` | UINT8 | NAS EPS Mobility Management Message Type | Khoá loại message |
 | `nas-eps.nas_msg_esm_type` | UINT8 | NAS EPS session management messages | Khoá loại message |
 | `e212.imsi` | STRING | IMSI | Định danh |
+| `e212.mcc` | STRING | Mobile Country Code (MCC) | Định danh; phần của SUCI ở 5GS |
+| `e212.mnc` | STRING | Mobile Network Code (MNC) | Định danh; phần của SUCI ở 5GS |
 | `nas-eps.emm.type_of_id` | UINT8 | Type of identity | Thuộc tính |
 | `nas-eps.emm.m_tmsi` | UINT32 | M-TMSI | Định danh |
 | `nas-eps.emm.mme_grp_id` | UINT16 | MME Group ID | Định danh |
@@ -219,6 +227,7 @@ Bảng Z1-4 liệt kê field của NAS-EPS. Một số field có tiền tố `gs
 | `nas-eps.emm.service_type` | UINT8 | Service type | Thuộc tính: discriminator |
 | `nas-eps.emm.active_flg` | BOOLEAN | Active flag | Thuộc tính |
 | `nas-eps.esm_pdn_type` | UINT8 | PDN type | Thuộc tính |
+| `nas-eps.esm.pdn_ipv4` | IPv4 | PDN IPv4 | Định danh |
 | `nas-eps.esm_request_type` | UINT8 | Request type | Thuộc tính |
 | `nas-eps.emm.toc` | UINT8 | Type of ciphering algorithm | Probe |
 | `nas-eps.emm.toi` | UINT8 | Type of integrity protection algorithm | Probe |
@@ -245,6 +254,7 @@ Bảng Z1-5 liệt kê field của GTPv2-C. IMSI của GTPv2-C dùng field `e212
 | `e164.msisdn` | STRING | E.164 number (MSISDN) | Định danh |
 | `gtpv2.mei` | STRING | MEI(Mobile Equipment Identity) | Định danh |
 | `gtpv2.ebi` | UINT8 | EPS Bearer ID (EBI) | Định danh |
+| `gtpv2.pdn_addr_and_prefix.ipv4` | IPv4 | PDN Address and Prefix(IPv4) | Định danh |
 | `gtpv2.apn` | STRING | APN (Access Point Name) | Thuộc tính |
 | `gtpv2.rat_type` | UINT8 | RAT Type | Thuộc tính |
 | `gtpv2.pdn_type` | UINT8 | PDN Type | Thuộc tính |
@@ -273,6 +283,7 @@ Bảng Z1-6 liệt kê field của Diameter. Tên field của AVP đến từ t�
 | `diameter.Subscription-Id-Data` | STRING | Subscription-Id-Data | Định danh |
 | `diameter.Subscription-Id-Type` | INT32 | Subscription-Id-Type | Định danh |
 | `diameter.Framed-IP-Address` | BYTES | Framed-IP-Address | Định danh |
+| `diameter.Framed-IP-Address.IPv4` | IPv4 | Framed-IP-Address Address | Định danh |
 | `diameter.Called-Station-Id` | STRING | Called-Station-Id | Thuộc tính |
 | `diameter.hopbyhopid` | UINT32 | Hop-by-Hop Identifier | Giao dịch |
 | `diameter.endtoendid` | UINT32 | End-to-End Identifier | Giao dịch |
@@ -311,6 +322,8 @@ Bảng Z1-7 liệt kê field của X2AP và GTP-U.
 | `x2ap.misc` | UINT32 | misc | Cause |
 | `gtp.message` | UINT8 | Message Type | Khoá loại message |
 | `gtp.teid` | UINT32 | TEID | Định danh |
+| `gtp.teid_data` | UINT32 | TEID Data I | Định danh của tunnel trong Error Indication |
+| `gtp.gsn_ipv4` | IPv4 | GSN address IPv4 | Định danh của tunnel trong Error Indication |
 
 Theo Bảng Z1-7, X2AP không có field riêng cho ID của eNB cũ; mục C.5.2 đã nêu cách xử lý.
 
@@ -468,12 +481,16 @@ Bảng Z1-10 liệt kê field của NAS-5GS.
 | `nas-5gs.mm.type_id` | UINT8 | Type of identity | Thuộc tính |
 | `nas-5gs.mm.suci.msin` | STRING | MSIN | Định danh |
 | `nas-5gs.mm.suci.scheme_id` | UINT8 | Protection scheme Id | Thuộc tính |
+| `nas-5gs.mm.suci.routing_indicator` | STRING | Routing indicator | Định danh; phần của SUCI |
+| `nas-5gs.mm.suci.pki` | UINT8 | Home network public key identifier | Định danh; phần của SUCI |
+| `nas-5gs.mm.suci.scheme_output` | BYTES | Scheme output | Định danh; phần của SUCI |
 | `nas-5gs.5g_tmsi` | UINT32 | 5G-TMSI | Định danh |
 | `nas-5gs.amf_region_id` | UINT8 | AMF Region ID | Định danh |
 | `nas-5gs.amf_set_id` | UINT16 | AMF Set ID | Định danh |
 | `nas-5gs.amf_pointer` | UINT8 | AMF Pointer | Định danh |
 | `nas-5gs.mm.imeisv` | STRING | IMEISV | Định danh |
 | `nas-5gs.pdu_session_id` | UINT8 | PDU session identity | Định danh |
+| `nas-5gs.sm.pdu_addr_inf_ipv4` | IPv4 | PDU address information | Định danh |
 | `nas-5gs.proc_trans_id` | UINT8 | Procedure transaction identity | Giao dịch |
 | `nas-5gs.mm.5gmm_cause` | UINT8 | 5GMM cause | Cause |
 | `nas-5gs.sm.5gsm_cause` | UINT8 | 5GSM cause | Cause |
@@ -498,6 +515,7 @@ Bảng Z1-10 liệt kê field của NAS-5GS.
 | `nas-5gs.mm.nas_sec_algo_enc` | UINT8 | Type of ciphering algorithm | Probe |
 | `nas-5gs.mm.nas_sec_algo_ip` | UINT8 | Type of integrity protection algorithm | Probe |
 | `nas-5gs.mm.nas_key_set_id` | UINT8 | NAS key set identifier | Probe |
+| `nas-5gs.mm.nas_key_set_id.h1` | UINT8 | NAS key set identifier | Probe |
 | `nas-5gs.mm.abba_contents` | BYTES | ABBA Contents | Probe |
 
 Theo Bảng Z1-10, NAS-5GS không có field IMSI. Định danh thuê bao nằm trong SUCI; khi SUCI dùng null scheme, phần MSIN đọc được ở `nas-5gs.mm.suci.msin`.
@@ -531,6 +549,9 @@ Bảng Z1-11 liệt kê field của SBI: HTTP/2, JSON, multipart và TLS.
 | `mime_multipart.header.content-id` | STRING | Content-Id | PDU lồng |
 | `tls.handshake.type` | UINT8 | Handshake Type | Probe |
 | `tls.handshake.random` | BYTES | Random | Probe |
+| `tls.handshake.version` | UINT16 | Version | Probe; phiên bản của TLS 1.2 |
+| `tls.handshake.extensions.supported_version` | UINT16 | Supported Version | Probe; phiên bản của TLS 1.3 |
+| `tls.record.opaque_type` | UINT8 | Opaque Type | Probe; record đã mã hoá của TLS 1.3 |
 | `tls.handshake.extensions_server_name` | STRING | Server Name | Probe; topology |
 | `tls.record.version` | UINT16 | Version | Probe |
 | `tls.record.content_type` | UINT8 | Content Type | Probe |
@@ -781,4 +802,4 @@ Bảng Z1-18 liệt kê mã message cho N26, NSA và các application Diameter c
 
 Theo Bảng Z1-18, phần lớn message của các miền mở rộng dùng lại giao thức đã có adapter. Ba giao thức cần adapter mới là SIP, IKEv2 và EAP.
 
-Tóm lại, phụ lục này xác nhận một điều: mọi field mà chương C.5 dựa vào đều tồn tại trong tshark 4.2.2 và trong bản pin 4.6.11. Lệnh `make field-check` chạy lại phép so này trong CI. Chương C.6 tiếp theo dùng các field có ghi "Định danh" để tương quan UE.
+Tóm lại, phụ lục này xác nhận một điều: mọi field mà chương C.5 dựa vào đều tồn tại trong tshark 4.2.2 và trong bản pin 4.6.11. Hai mươi field thêm ở bản 1.21 chỉ được kiểm trên bản pin 4.6.11. Lệnh `make field-check` chạy lại phép so này trong CI. Chương C.6 tiếp theo dùng các field có ghi "Định danh" để tương quan UE.

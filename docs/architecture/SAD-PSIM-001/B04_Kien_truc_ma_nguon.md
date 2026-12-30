@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Kiến trúc mã nguồn |
-| Version | 1.20 |
+| Version | 1.21 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -51,6 +51,7 @@
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Port `ForWritingDerivedTraces`; mô tả của `ForMergingCaptures`; nơi đặt hàm chính sách về quyền | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
+| 1.21 | 2026-12-30 | Author Agent (Claude) | Port `ForStoringAuditEvents`, gói `psim_core.policy` và `tools/spec-catalog`; hai mươi mốt outbound port | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 
 ---
 ## B.4 Kiến trúc mã nguồn
@@ -169,6 +170,7 @@ Bảng B4-2 liệt kê các outbound port. Cách đọc: cột "Adapter mặc đ
 | `ForStoringTimelines` | Ghi và đọc UE Context và UE Timeline của một lần chạy S5 | DuckDB trên Parquet | — | Chung |
 | `ForStoringInstances` | Ghi các Procedure Instance của một lần chạy S6 | DuckDB trên Parquet | — | `detection` |
 | `ForStoringCatalogEntries` | Đọc và ghi các bảng ở Bảng B5-7 | SQLAlchemy trên PostgreSQL | — | Chung |
+| `ForStoringAuditEvents` | Ghi và đọc audit log | PostgreSQL | — | Chung |
 | `ForRetrievingContent` | Đọc nội dung đã build theo `content_rev` | File JSON | — | Chung |
 | `ForRetrievingContentSources` | Đọc file YAML mà Content Author viết, kèm số dòng của từng giá trị | Hệ thống file, `ruamel.yaml` | — | `authoring` |
 | `ForQueueingJobs` | Xếp và theo dõi job | Procrastinate | Celery | Chung |
@@ -176,9 +178,9 @@ Bảng B4-2 liệt kê các outbound port. Cách đọc: cột "Adapter mặc đ
 | `ForPublishingEvents` | Đẩy sự kiện tiến độ và sự kiện live | LISTEN và NOTIFY của PostgreSQL | Broker riêng | Chung |
 | `ForReadingTime` | Lấy thời gian | Đồng hồ hệ thống | Đồng hồ giả trong kiểm thử | Chung |
 
-Theo Bảng B4-2, hai mươi port che toàn bộ công nghệ bên ngoài. Port `ForRetrievingContentSources` được thêm ở bản 1.3, theo ADR-PSIM-005. Hai port `ForMergingCaptures` và `ForDecodingProbeFrames` được thêm ở bản 1.5, theo ADR-PSIM-007. Port `ForStoringUploads` được thêm ở bản 1.8, theo ADR-PSIM-009. Hai port `ForStoringTimelines` và `ForStoringInstances` được thêm ở bản 1.15, theo ADR-PSIM-014. Port `ForWritingDerivedTraces` được thêm ở bản 1.20, theo ADR-PSIM-025. Mười ba port còn lại có từ bản đầu. Tên port có dạng `For` cộng động từ dạng V-ing cộng danh từ, theo NC-CUDP-003; Bảng 5 của NC-PSIM-001 nối tên của bản 1.0 với tên mới, và nêu tên của từng adapter. Tên khái niệm như Trace Vault, Key Store và Message Index không đổi. Port `ForReadingTime` có vẻ thừa, nhưng nó làm cho kiểm thử của các luật về timer và timeout chạy được mà không phải chờ.
+Theo Bảng B4-2, hai mươi mốt port che toàn bộ công nghệ bên ngoài. Port `ForRetrievingContentSources` được thêm ở bản 1.3, theo ADR-PSIM-005. Hai port `ForMergingCaptures` và `ForDecodingProbeFrames` được thêm ở bản 1.5, theo ADR-PSIM-007. Port `ForStoringUploads` được thêm ở bản 1.8, theo ADR-PSIM-009. Hai port `ForStoringTimelines` và `ForStoringInstances` được thêm ở bản 1.15, theo ADR-PSIM-014. Port `ForWritingDerivedTraces` được thêm ở bản 1.20, theo ADR-PSIM-025. Port `ForStoringAuditEvents` được thêm ở bản 1.21, theo ADR-PSIM-026. Mười ba port còn lại có từ bản đầu. Tên port có dạng `For` cộng động từ dạng V-ing cộng danh từ, theo NC-CUDP-003; Bảng 5 của NC-PSIM-001 nối tên của bản 1.0 với tên mới, và nêu tên của từng adapter. Tên khái niệm như Trace Vault, Key Store và Message Index không đổi. Port `ForReadingTime` có vẻ thừa, nhưng nó làm cho kiểm thử của các luật về timer và timeout chạy được mà không phải chờ.
 
-Mười port ở cột "Chung" được nhiều context dùng, nên chúng nằm ở `psim_core/ports/`. Nếu đặt chúng trong một context thì context khác phải import context đó, trái với Bảng B4-3. Lý do và các phương án đã xét nằm ở ADR-PSIM-001, điểm P-1.
+Mười một port ở cột "Chung" được nhiều context dùng, nên chúng nằm ở `psim_core/ports/`. Nếu đặt chúng trong một context thì context khác phải import context đó, trái với Bảng B4-3. Lý do và các phương án đã xét nằm ở ADR-PSIM-001, điểm P-1.
 
 Hàm chính sách về quyền cũng được mọi context dùng. Vì vậy nó nằm ở `psim_core/model/access.py`, không nằm trong context Access và Audit. Context đó vẫn giữ key và audit log. Lý do nằm ở ADR-PSIM-017, điểm P-1.
 
@@ -242,12 +244,14 @@ psim/
 │   │   ├── authoring/  intake/  decoding/  correlation/
 │   │   ├── detection/  binding/  publication/  access/  ai_access/
 │   │   ├── pipeline/         # phần chạy chung của các stage: ghi run.json
+│   │   ├── policy/           # hỏi quyền và ghi audit cho mọi use case
 │   │   ├── ports/            # port mà nhiều context dùng
 │   │   └── model/            # thực thể dùng chung, theo chương B.5
 │   ├── psim_adapters/        # outbound adapter: tshark, sharkd, postgres, duckdb, fs
 │   └── psim_cli/             # Typer: lệnh psim, gồm cả psim mcp
 ├── tools/
-│   └── nas-decipher/         # CLI riêng, licence GPL, có test riêng
+│   ├── nas-decipher/         # CLI riêng, licence GPL, có test riêng
+│   └── spec-catalog/         # bộ sinh Spec Entry, đọc file của 3GPP
 ├── content/
 │   ├── scenario-packs/       # YAML của story, case, biến thể
 │   ├── spec-catalog/         # nguồn và script sinh Spec Entry
@@ -271,10 +275,12 @@ Bảng B4-3 nêu quy tắc phụ thuộc. Cách đọc: mỗi dòng là một g�
 | `psim_core.model` | Thư viện chuẩn, Pydantic | Mọi gói khác của dự án |
 | `psim_core.ports` | `psim_core.model` | Context, adapter, framework web, driver database |
 | `psim_core.pipeline` | `psim_core.model`, `psim_core.ports` | Context, adapter, framework web, driver database |
-| `psim_core.<context>` | `psim_core.model`, `psim_core.ports`, `psim_core.pipeline`, port của chính nó | Context khác, adapter, framework web, driver database |
+| `psim_core.policy` | `psim_core.model`, `psim_core.ports` | Context, adapter, framework web, driver database |
+| `psim_core.<context>` | `psim_core.model`, `psim_core.ports`, `psim_core.pipeline`, `psim_core.policy`, port của chính nó | Context khác, adapter, framework web, driver database |
 | `psim_adapters` | `psim_core`, driver và thư viện ngoài | `apps` |
 | `psim_cli`, `apps/api`, `apps/worker` | `psim_core`, `psim_adapters` | Lẫn nhau |
 | `tools/nas-decipher` | pycrate, CryptoMobile | Bất kỳ gói nào của dự án |
+| `tools/spec-catalog` | `psim_core`, `psim_adapters` và pycrate | CryptoMobile và `tools/nas-decipher` |
 | `content/` | Không chứa mã Python của lõi | — |
 
 Theo Bảng B4-3, `psim_core` không biết tên của bất kỳ công nghệ nào. Quy tắc này được kiểm tự động trong CI bằng một công cụ kiểm import. Dòng `psim_core.pipeline` có vì stage S3 đến S6 thuộc ba context mà cùng ghi `run.json`; lý do nằm ở ADR-PSIM-004, điểm F-1. Dòng `tools/nas-decipher` thực thi ranh giới licence ở Hình B6-2: công cụ này không import mã của dự án, và mã của dự án không import nó.
@@ -364,4 +370,4 @@ Một stage ghi nhiều kết quả thì ghi file báo cáo của nó sau cùng.
 - Log không bao giờ chứa giá trị của key.
 - Log không chứa định danh thuê bao. Khi cần chỉ tới một UE, log dùng `ue_id`.
 
-Tóm lại, mã nguồn gồm chín context, mười ba outbound port và bốn inbound adapter, đặt trong một monorepo với quy tắc phụ thuộc một chiều. Band C đi vào từng context của evidence plane, bắt đầu bằng khung pipeline ở chương C.1.
+Tóm lại, mã nguồn gồm chín context, hai mươi mốt outbound port và bốn inbound adapter, đặt trong một monorepo với quy tắc phụ thuộc một chiều. Band C đi vào từng context của evidence plane, bắt đầu bằng khung pipeline ở chương C.1.

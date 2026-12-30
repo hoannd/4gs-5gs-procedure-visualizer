@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — TLS, HTTP/2, IPsec, quản lý key |
-| Version | 1.20 |
+| Version | 1.21 |
 | Status | Approved |
 | Date | 2026-12-30 |
 | Classification | Internal |
@@ -51,6 +51,7 @@
 | 1.18 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Cổng G0 | Platform Architect (Hoan) |
 | 1.19 | 2026-12-29 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | K-07, K-09, K-10 | Platform Architect (Hoan) |
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
+| 1.21 | 2026-12-30 | Author Agent (Claude) | Trạng thái và lý do của kết nối TLS; HTTP/2 mất header; Key Store ở R1 | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 
 ---
 ## C.3 Giải mã bảo mật: NAS, TLS, HTTP/2 và IPsec (tiếp theo)
@@ -75,7 +76,7 @@ Bảng C3-8 nêu các dòng của key log mà hệ thống cần. Cách đọc: 
 | TLS 1.3 | `CLIENT_HANDSHAKE_TRAFFIC_SECRET`, `SERVER_HANDSHAKE_TRAFFIC_SECRET` | Để đọc phần handshake đã mã hoá |
 | TLS 1.3 | `CLIENT_TRAFFIC_SECRET_0`, `SERVER_TRAFFIC_SECRET_0` | Để đọc dữ liệu ứng dụng |
 
-Theo Bảng C3-8, TLS 1.3 cần bốn dòng cho mỗi kết nối. Thiếu hai dòng sau thì handshake đọc được nhưng HTTP/2 thì không. Stage Probe kiểm điều này trước khi giải mã.
+Theo Bảng C3-8, để đọc HTTP/2, TLS 1.3 chỉ cần hai dòng cuối. Hai dòng của handshake mở certificate, và không bắt buộc. Thiếu hai dòng sau thì handshake đọc được nhưng HTTP/2 thì không. Stage Probe kiểm điều này trước khi giải mã.
 
 **Điều kiện của trace.** Key log chỉ có ích khi trace thoả ba điều kiện. Bảng C3-9 nêu chúng. Cách đọc: cột "Probe kiểm bằng" là cách phát hiện sớm.
 
@@ -89,11 +90,11 @@ Theo Bảng C3-8, TLS 1.3 cần bốn dòng cho mỗi kết nối. Thiếu hai d
 
 Theo Bảng C3-9, kết nối SBI là điểm khó của trace thật. Hai network function thường giữ một kết nối trong nhiều giờ. Nếu việc bắt gói bắt đầu sau khi kết nối đã mở, kết nối đó không giải mã được, dù có key log. Phụ lục Z.4 hướng dẫn mở lại kết nối trước khi bắt, trong lab.
 
-Kết quả của Probe là một bảng kết nối, về sau thành nhóm `tls` của Decode Report: với mỗi `tcp.stream`, hai đầu, tên server từ SNI, phiên bản TLS, và một trong ba trạng thái `decryptable`, `no_handshake` hoặc `no_secret`. Studio hiện bảng này cho Trace Custodian trước khi chạy tiếp, để Anh biết thiếu gì.
+Kết quả của Probe là một bảng kết nối, về sau thành nhóm `tls` của Decode Report: với mỗi `tcp.stream`, hai đầu, tên server từ SNI, phiên bản TLS, và một trạng thái: `cleartext`, `decrypted`, `decryptable`, `no_handshake`, `no_secret` hoặc `failed`. Trạng thái không đọc được có thêm `reason`, theo Bảng E4-6. Studio hiện bảng này cho Trace Custodian trước khi chạy tiếp, để Anh biết thiếu gì.
 
-**Kiểm kết quả.** Sau Index pass, mỗi kết nối `decryptable` phải có ít nhất một frame HTTP/2 đọc được. Nếu không, kết nối bị chuyển sang trạng thái `failed` và mọi message của nó là `ciphered`. Hệ thống không tin rằng có key là giải mã được.
+**Kiểm kết quả.** S2 đọc trace với key log, và ghi `decrypted` khi mọi chiều có dữ liệu đều đọc được. Sau Index pass, một kết nối `decrypted` mà Message Index không có message nào thì chuyển sang `failed`, lý do `tls_verify_failed`. Hệ thống không tin rằng có key là giải mã được.
 
-**SBI không có TLS.** Khi không có TLS, vấn đề duy nhất là Wireshark phải biết cổng nào mang HTTP/2. Nếu trace có phần đầu của kết nối, Wireshark nhận ra HTTP/2 qua chuỗi mở đầu của giao thức. Nếu không, Trace Custodian khai cổng, và hệ thống ghi luật Decode As vào profile của lần chạy, theo mục C.4.1. Probe gợi ý các cổng có khả năng: cổng có lưu lượng TCP giữa hai địa chỉ mà Topology Map coi là network function.
+**SBI không có TLS.** Khi không có TLS, vấn đề duy nhất là Wireshark phải biết cổng nào mang HTTP/2. Nếu trace có phần đầu của kết nối, Wireshark nhận ra HTTP/2 qua chuỗi mở đầu của giao thức. Nếu không, Trace Custodian khai cổng, và hệ thống ghi luật Decode As vào profile của lần chạy, theo mục C.4.1. Probe gợi ý các cổng có khả năng: cổng có lưu lượng TCP giữa hai địa chỉ mà Topology Map coi là network function. Khi S2 thấy TLS trên một cổng mà profile đã gắn giao thức, manifest thêm luật `(none)` cho cổng đó, để Wireshark tự nhận giao thức.
 
 **Secret nhúng trong file.** Một file PCAPNG có thể mang sẵn key log trong một khối riêng. Khi nhận một file như vậy, stage Ingest tách secret ra, chuyển vào Key Store, và lưu vào Trace Vault bản đã bỏ secret. **Đã kiểm**: editcap 4.2.2 có tham số `--discard-all-secrets` cho việc này. Lý do: trace và key phải nằm ở hai nơi, với hai quyền truy cập khác nhau. Cùng lý do đó, trace dẫn xuất không chứa secret; key log được cấp cho tshark và sharkd lúc chạy, qua một file tạm.
 
@@ -110,12 +111,12 @@ Hệ quả phụ thuộc vào header nào bị thiếu. Bảng C3-10 nêu ba m�
 | Mức | Thiếu gì | Kết quả |
 |---|---|---|
 | Không thiếu | — | `decode_quality` là `full` |
-| Thiếu header phụ | Ví dụ `content-type`, `user-agent` | `full` nếu body vẫn đọc được; ghi chú trong popup |
+| Thiếu header phụ | Ví dụ `content-type`, `user-agent` | `full` nếu body vẫn đọc được, và `partial` nếu không; có cờ `hpack_missing` |
 | Thiếu `:path` hoặc `:method` | Không biết service operation | `partial`; `msg_type` là `http2.request.unknown`; body JSON vẫn hiện nếu đọc được |
 
-Theo Bảng C3-10, một request thiếu `:path` không bị bỏ. Nó vẫn có bản ghi, vẫn hiện trong UE Timeline, và Trace Custodian có thể bind bằng tay. Điều hệ thống không làm là đoán service operation từ nội dung body; phép đoán đó sẽ là một suy luận không có căn cứ trong bằng chứng.
+Theo Bảng C3-10, một request thiếu `:path` không bị bỏ. Nó vẫn có bản ghi, vẫn hiện trong UE Timeline, và Trace Custodian có thể bind bằng tay. Điều hệ thống không làm là đoán service operation từ nội dung body; phép đoán đó sẽ là một suy luận không có căn cứ trong bằng chứng. Phần đọc được của method và path nằm trong `attrs`.
 
-Response không có `:path`. Adapter ghép response với request qua `tcp.stream` và `http2.streamid`; mục C.5.4 mô tả. Vì vậy một response đọc được trọn vẹn vẫn là `partial` nếu request của nó thiếu `:path`.
+Response không có `:path`. Adapter ghép response với request qua `tcp.stream` và `http2.streamid`; mục C.5.4 mô tả. Vì vậy một response đọc được trọn vẹn vẫn là `partial` nếu request của nó thiếu `:path`. Response mà request không có trong trace mang tên `sbi.unknown` và là `partial`. Response mất `:status` vẫn được ghép với request trên cùng stream, và là `partial`.
 
 **Message nằm trên nhiều frame.** Một message SBI gồm một frame HEADERS và không, một hoặc nhiều frame DATA. Các frame này có thể nằm trên nhiều segment TCP, xen kẽ với stream khác. Wireshark ghép body và báo frame chứa body đã ghép qua field `http2.body.reassembled.in`. **Đã kiểm**: field này tồn tại trên 4.2.2. Message key của một message SBI là frame chứa HEADERS; frame chứa body đã ghép được ghi thêm trong `body_frame`, và chỉ số con của PDU có body trong `body_sub`, để Detail pass lấy đúng cây JSON.
 
@@ -175,6 +176,8 @@ Sáu quy tắc của Key Store:
 4. **Không nằm trong đầu ra.** Decode Manifest và Decode Report chỉ ghi `key_id`. Evidence Pack, log, báo cáo của `nas-decipher` và câu trả lời của MCP server không bao giờ chứa giá trị key. Một kiểm thử tự động quét các đầu ra này để tìm giá trị của key thử.
 5. **Cấp cho tiến trình con qua kênh hẹp.** Key log và bảng key của IPsec được ghi vào một thư mục tạm trong bộ nhớ, chỉ user của worker đọc được, và bị xoá khi tiến trình con kết thúc. Key NAS được truyền cho `nas-decipher` qua một file descriptor.
 6. **Sống cùng trace.** Khi trace chuyển sang trạng thái `purged`, ở Hình C1-2, các key chỉ gán cho trace đó bị xoá theo. Key loại `sim` có thời hạn riêng, do Trace Custodian đặt.
+
+Ở R1, Key Store chỉ nhận key log của trace `lab`. File là `/data/keys/<key_id>.key`, quyền 0600, chưa mã hoá, và audit event chỉ ghi lúc nhập. Quy tắc 1 và event lúc dùng có hiệu lực từ R2, theo ADR-PSIM-035.
 
 Hình C3-4 vẽ đường đi của một key, từ lúc nhập tới lúc dùng. Cách đọc: thời gian đi từ trên xuống; chú ý rằng giá trị key chỉ đi theo một chiều.
 
