@@ -1,0 +1,2038 @@
+{
+ "schema_version": 1,
+ "key": "594.0",
+ "parent": null,
+ "frame": {
+  "number": 594,
+  "ts": 1798546164728184394,
+  "len": 182,
+  "cap_len": 182,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "s1ap",
+  "msg_type": "s1ap.HandoverCommand",
+  "msg_name": "Handover Command",
+  "interface": "S1-MME",
+  "src_node": "MME",
+  "dst_node": "eNB",
+  "src": "10.40.0.12:36412",
+  "dst": "10.40.0.20:57650"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 182,
+   "bytes": "EizkiNiG5pYhU+zACABFAgCo3h1AAECER0MKKAAMCigAFI484TJck1/oAAAAAAMAABDu2c04AAGgAAAAAAAAAwB2cW3EjQABAAYAAAASIAAAYgAABQAAAAIAAQAIAAIAAQABAAEAAAxAEAAADkALYKHwCigABgAAApEAewA2NQAzAYkA2IAAACA0WBAAAvAAsAIzdGcN+xmvAAgAAEAMFMotXAAXlwZmQwaYAATIEAAfCBEAAAA="
+  },
+  {
+   "id": 1,
+   "name": "Unaligned OCTET STRING (49 bytes)",
+   "length": 49,
+   "bytes": "IBsQAAAEBosCAABeABYARm6M4b9jNeABAAAIAYKZRauAAvLgzMhg0wAAmQIAA+ECIA=="
+  },
+  {
+   "id": 2,
+   "name": "Bitstring tvb (1 byte)",
+   "length": 1,
+   "bytes": "QA=="
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 78,
+  "length": 102
+ },
+ "carrier": [
+  {
+   "label": "Frame 594: Packet, 182 bytes on wire (1456 bits), 182 bytes captured (1456 bits) on interface br-lab4g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 182,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: e6:96:21:53:ec:c0 (e6:96:21:53:ec:c0), Dst: 12:2c:e4:88:d8:86 (12:2c:e4:88:d8:86)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.40.0.12, Dst: 10.40.0.20",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Stream Control Transmission Protocol, Src Port: 36412 (36412), Dst Port: 57650 (57650)",
+   "field": "sctp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 44,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "S1 Application Protocol",
+   "field": "s1ap",
+   "kind": "proto",
+   "source": 0,
+   "offset": 78,
+   "length": 102,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "S1AP-PDU: successfulOutcome (1)",
+     "field": "s1ap.S1AP_PDU",
+     "kind": "field",
+     "source": 0,
+     "offset": 78,
+     "length": 102,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "successfulOutcome",
+       "field": "s1ap.successfulOutcome_element",
+       "kind": "field",
+       "source": 0,
+       "offset": 78,
+       "length": 102,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "procedureCode: id-HandoverPreparation (0)",
+         "field": "s1ap.procedureCode",
+         "kind": "field",
+         "source": 0,
+         "offset": 79,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "criticality: reject (0)",
+         "field": "s1ap.criticality",
+         "kind": "field",
+         "source": 0,
+         "offset": 80,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "value",
+         "field": "s1ap.successfulOutcome_value_element",
+         "kind": "field",
+         "source": 0,
+         "offset": 82,
+         "length": 98,
+         "quality": "ok",
+         "spec_ie": null,
+         "children": [
+          {
+           "label": "HandoverCommand",
+           "field": "s1ap.HandoverCommand_element",
+           "kind": "field",
+           "source": 0,
+           "offset": 82,
+           "length": 98,
+           "quality": "ok",
+           "spec_ie": null,
+           "children": [
+            {
+             "label": "protocolIEs: 5 items",
+             "field": "s1ap.protocolIEs",
+             "kind": "field",
+             "source": 0,
+             "offset": 85,
+             "length": 95,
+             "quality": "ok",
+             "spec_ie": null,
+             "children": [
+              {
+               "label": "Item 0: id-MME-UE-S1AP-ID",
+               "field": null,
+               "kind": "field",
+               "source": 0,
+               "offset": 85,
+               "length": 6,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "ProtocolIE-Field",
+                 "field": "s1ap.ProtocolIE_Field_element",
+                 "kind": "field",
+                 "source": 0,
+                 "offset": 85,
+                 "length": 6,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "id: id-MME-UE-S1AP-ID (0)",
+                   "field": "s1ap.id",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 85,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "criticality: reject (0)",
+                   "field": "s1ap.criticality",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 87,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "value",
+                   "field": "s1ap.ie_field_value_element",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 89,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "MME-UE-S1AP-ID: 1",
+                     "field": "s1ap.MME_UE_S1AP_ID",
+                     "kind": "field",
+                     "source": 0,
+                     "offset": 89,
+                     "length": 2,
+                     "quality": "ok",
+                     "spec_ie": null
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "label": "Item 1: id-eNB-UE-S1AP-ID",
+               "field": null,
+               "kind": "field",
+               "source": 0,
+               "offset": 91,
+               "length": 6,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "ProtocolIE-Field",
+                 "field": "s1ap.ProtocolIE_Field_element",
+                 "kind": "field",
+                 "source": 0,
+                 "offset": 91,
+                 "length": 6,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "id: id-eNB-UE-S1AP-ID (8)",
+                   "field": "s1ap.id",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 91,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "criticality: reject (0)",
+                   "field": "s1ap.criticality",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 93,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "value",
+                   "field": "s1ap.ie_field_value_element",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 95,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "ENB-UE-S1AP-ID: 1",
+                     "field": "s1ap.ENB_UE_S1AP_ID",
+                     "kind": "field",
+                     "source": 0,
+                     "offset": 95,
+                     "length": 2,
+                     "quality": "ok",
+                     "spec_ie": null
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "label": "Item 2: id-HandoverType",
+               "field": null,
+               "kind": "field",
+               "source": 0,
+               "offset": 97,
+               "length": 5,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "ProtocolIE-Field",
+                 "field": "s1ap.ProtocolIE_Field_element",
+                 "kind": "field",
+                 "source": 0,
+                 "offset": 97,
+                 "length": 5,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "id: id-HandoverType (1)",
+                   "field": "s1ap.id",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 97,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "criticality: reject (0)",
+                   "field": "s1ap.criticality",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 99,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "value",
+                   "field": "s1ap.ie_field_value_element",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 101,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "HandoverType: intralte (0)",
+                     "field": "s1ap.HandoverType",
+                     "kind": "field",
+                     "source": 0,
+                     "offset": 101,
+                     "length": 1,
+                     "quality": "ok",
+                     "spec_ie": null
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "label": "Item 3: id-E-RABSubjecttoDataForwardingList",
+               "field": null,
+               "kind": "field",
+               "source": 0,
+               "offset": 102,
+               "length": 20,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "ProtocolIE-Field",
+                 "field": "s1ap.ProtocolIE_Field_element",
+                 "kind": "field",
+                 "source": 0,
+                 "offset": 102,
+                 "length": 20,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "id: id-E-RABSubjecttoDataForwardingList (12)",
+                   "field": "s1ap.id",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 102,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "criticality: ignore (1)",
+                   "field": "s1ap.criticality",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 104,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "value",
+                   "field": "s1ap.ie_field_value_element",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 106,
+                   "length": 16,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "E-RABSubjecttoDataForwardingList: 1 item",
+                     "field": "s1ap.E_RABSubjecttoDataForwardingList",
+                     "kind": "field",
+                     "source": 0,
+                     "offset": 107,
+                     "length": 15,
+                     "quality": "ok",
+                     "spec_ie": null,
+                     "children": [
+                      {
+                       "label": "Item 0: id-E-RABDataForwardingItem",
+                       "field": null,
+                       "kind": "field",
+                       "source": 0,
+                       "offset": 107,
+                       "length": 15,
+                       "quality": "ok",
+                       "spec_ie": null,
+                       "children": [
+                        {
+                         "label": "ProtocolIE-SingleContainer",
+                         "field": "s1ap.ProtocolIE_SingleContainer_element",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 107,
+                         "length": 15,
+                         "quality": "ok",
+                         "spec_ie": null,
+                         "children": [
+                          {
+                           "label": "id: id-E-RABDataForwardingItem (14)",
+                           "field": "s1ap.id",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 107,
+                           "length": 2,
+                           "quality": "ok",
+                           "spec_ie": null
+                          },
+                          {
+                           "label": "criticality: ignore (1)",
+                           "field": "s1ap.criticality",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 109,
+                           "length": 1,
+                           "quality": "ok",
+                           "spec_ie": null
+                          },
+                          {
+                           "label": "value",
+                           "field": "s1ap.ie_field_value_element",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 111,
+                           "length": 11,
+                           "quality": "ok",
+                           "spec_ie": null,
+                           "children": [
+                            {
+                             "label": "E-RABDataForwardingItem",
+                             "field": "s1ap.E_RABDataForwardingItem_element",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 111,
+                             "length": 11,
+                             "quality": "ok",
+                             "spec_ie": null,
+                             "children": [
+                              {
+                               "label": "e-RAB-ID: 5",
+                               "field": "s1ap.e_RAB_ID",
+                               "kind": "field",
+                               "source": 0,
+                               "offset": 111,
+                               "length": 1,
+                               "quality": "ok",
+                               "spec_ie": null
+                              },
+                              {
+                               "label": "dL-transportLayerAddress: 0a280006 [bit length 32, 0000 1010  0010 1000  0000 0000  0000 0110 decimal value 170393606]",
+                               "field": "s1ap.dL_transportLayerAddress",
+                               "kind": "field",
+                               "source": 0,
+                               "offset": 114,
+                               "length": 4,
+                               "quality": "ok",
+                               "spec_ie": null,
+                               "children": [
+                                {
+                                 "label": "transportLayerAddress(IPv4): 10.40.0.6",
+                                 "field": "s1ap.transportLayerAddressIPv4",
+                                 "kind": "field",
+                                 "source": 0,
+                                 "offset": 114,
+                                 "length": 4,
+                                 "quality": "ok",
+                                 "spec_ie": null
+                                }
+                               ]
+                              },
+                              {
+                               "label": "dL-gTP-TEID: 00000291",
+                               "field": "s1ap.dL_gTP_TEID",
+                               "kind": "field",
+                               "source": 0,
+                               "offset": 118,
+                               "length": 4,
+                               "quality": "ok",
+                               "spec_ie": null
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "label": "Item 4: id-Target-ToSource-TransparentContainer",
+               "field": null,
+               "kind": "field",
+               "source": 0,
+               "offset": 122,
+               "length": 58,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "ProtocolIE-Field",
+                 "field": "s1ap.ProtocolIE_Field_element",
+                 "kind": "field",
+                 "source": 0,
+                 "offset": 122,
+                 "length": 58,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "id: id-Target-ToSource-TransparentContainer (123)",
+                   "field": "s1ap.id",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 122,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "criticality: reject (0)",
+                   "field": "s1ap.criticality",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 124,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "value",
+                   "field": "s1ap.ie_field_value_element",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 126,
+                   "length": 54,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "Target-ToSource-TransparentContainer: 0033018900d8800000203458100002f000b0023374670dfb19af00080000400c14ca2d5c00179706664306980004c810001f081100",
+                     "field": "s1ap.Target_ToSource_TransparentContainer",
+                     "kind": "field",
+                     "source": 0,
+                     "offset": 127,
+                     "length": 53,
+                     "quality": "ok",
+                     "spec_ie": null,
+                     "children": [
+                      {
+                       "label": "TargeteNB-ToSourceeNB-TransparentContainer",
+                       "field": "s1ap.TargeteNB_ToSourceeNB_TransparentContainer_element",
+                       "kind": "field",
+                       "source": 0,
+                       "offset": 127,
+                       "length": 53,
+                       "quality": "ok",
+                       "spec_ie": null,
+                       "children": [
+                        {
+                         "label": "rRC-Container: 018900d8800000203458100002f000b0023374670dfb19af00080000400c14ca2d5c00179706664306980004c810001f081100",
+                         "field": "s1ap.rRC_Container",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 129,
+                         "length": 51,
+                         "quality": "ok",
+                         "spec_ie": null,
+                         "children": [
+                          {
+                           "label": "HandoverCommand",
+                           "field": "lte-rrc.HandoverCommand_element",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 129,
+                           "length": 50,
+                           "quality": "ok",
+                           "spec_ie": null,
+                           "children": [
+                            {
+                             "label": "criticalExtensions: c1 (0)",
+                             "field": "lte-rrc.criticalExtensions",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 129,
+                             "length": 50,
+                             "quality": "ok",
+                             "spec_ie": null,
+                             "children": [
+                              {
+                               "label": "c1: handoverCommand-r8 (0)",
+                               "field": "lte-rrc.c1",
+                               "kind": "field",
+                               "source": 0,
+                               "offset": 129,
+                               "length": 50,
+                               "quality": "ok",
+                               "spec_ie": null,
+                               "children": [
+                                {
+                                 "label": "handoverCommand-r8",
+                                 "field": "lte-rrc.handoverCommand_r8_element",
+                                 "kind": "field",
+                                 "source": 0,
+                                 "offset": 129,
+                                 "length": 50,
+                                 "quality": "ok",
+                                 "spec_ie": null,
+                                 "children": [
+                                  {
+                                   "label": "handoverCommandMessage: 201b10000004068b0200005e001600466e8ce1bf6335e00100000801829945ab8002f2e0ccc860d3000099020003e10220",
+                                   "field": "lte-rrc.handoverCommandMessage",
+                                   "kind": "field",
+                                   "source": 1,
+                                   "offset": 0,
+                                   "length": 49,
+                                   "quality": "ok",
+                                   "spec_ie": null,
+                                   "children": [
+                                    {
+                                     "label": "DL-DCCH-Message",
+                                     "field": "lte-rrc.DL_DCCH_Message_element",
+                                     "kind": "field",
+                                     "source": 1,
+                                     "offset": 0,
+                                     "length": 48,
+                                     "quality": "ok",
+                                     "spec_ie": null,
+                                     "children": [
+                                      {
+                                       "label": "message: c1 (0)",
+                                       "field": "lte-rrc.dL_DCCH_Message.message",
+                                       "kind": "field",
+                                       "source": 1,
+                                       "offset": 0,
+                                       "length": 48,
+                                       "quality": "ok",
+                                       "spec_ie": null,
+                                       "children": [
+                                        {
+                                         "label": "c1: rrcConnectionReconfiguration (4)",
+                                         "field": "lte-rrc.c1",
+                                         "kind": "field",
+                                         "source": 1,
+                                         "offset": 0,
+                                         "length": 48,
+                                         "quality": "ok",
+                                         "spec_ie": null,
+                                         "children": [
+                                          {
+                                           "label": "rrcConnectionReconfiguration",
+                                           "field": "lte-rrc.rrcConnectionReconfiguration_element",
+                                           "kind": "field",
+                                           "source": 1,
+                                           "offset": 0,
+                                           "length": 48,
+                                           "quality": "ok",
+                                           "spec_ie": null,
+                                           "children": [
+                                            {
+                                             "label": "rrc-TransactionIdentifier: 0",
+                                             "field": "lte-rrc.rrc_TransactionIdentifier",
+                                             "kind": "field",
+                                             "source": 1,
+                                             "offset": 0,
+                                             "length": 1,
+                                             "quality": "ok",
+                                             "spec_ie": null
+                                            },
+                                            {
+                                             "label": "criticalExtensions: c1 (0)",
+                                             "field": "lte-rrc.criticalExtensions",
+                                             "kind": "field",
+                                             "source": 1,
+                                             "offset": 0,
+                                             "length": 48,
+                                             "quality": "ok",
+                                             "spec_ie": null,
+                                             "children": [
+                                              {
+                                               "label": "c1: rrcConnectionReconfiguration-r8 (0)",
+                                               "field": "lte-rrc.c1",
+                                               "kind": "field",
+                                               "source": 1,
+                                               "offset": 1,
+                                               "length": 47,
+                                               "quality": "ok",
+                                               "spec_ie": null,
+                                               "children": [
+                                                {
+                                                 "label": "rrcConnectionReconfiguration-r8",
+                                                 "field": "lte-rrc.rrcConnectionReconfiguration_r8_element",
+                                                 "kind": "field",
+                                                 "source": 1,
+                                                 "offset": 1,
+                                                 "length": 47,
+                                                 "quality": "ok",
+                                                 "spec_ie": null,
+                                                 "children": [
+                                                  {
+                                                   "label": "measConfig",
+                                                   "field": "lte-rrc.measConfig_element",
+                                                   "kind": "field",
+                                                   "source": 1,
+                                                   "offset": 2,
+                                                   "length": 9,
+                                                   "quality": "ok",
+                                                   "spec_ie": null,
+                                                   "children": [
+                                                    {
+                                                     "label": "measObjectToAddModList: 1 item",
+                                                     "field": "lte-rrc.measObjectToAddModList",
+                                                     "kind": "field",
+                                                     "source": 1,
+                                                     "offset": 4,
+                                                     "length": 7,
+                                                     "quality": "ok",
+                                                     "spec_ie": null,
+                                                     "children": [
+                                                      {
+                                                       "label": "Item 0",
+                                                       "field": null,
+                                                       "kind": "field",
+                                                       "source": 1,
+                                                       "offset": 4,
+                                                       "length": 7,
+                                                       "quality": "ok",
+                                                       "spec_ie": null,
+                                                       "children": [
+                                                        {
+                                                         "label": "MeasObjectToAddMod",
+                                                         "field": "lte-rrc.MeasObjectToAddMod_element",
+                                                         "kind": "field",
+                                                         "source": 1,
+                                                         "offset": 4,
+                                                         "length": 7,
+                                                         "quality": "ok",
+                                                         "spec_ie": null,
+                                                         "children": [
+                                                          {
+                                                           "label": "measObjectId: 1",
+                                                           "field": "lte-rrc.measObjectId",
+                                                           "kind": "field",
+                                                           "source": 1,
+                                                           "offset": 4,
+                                                           "length": 1,
+                                                           "quality": "ok",
+                                                           "spec_ie": null
+                                                          },
+                                                          {
+                                                           "label": "measObject: measObjectEUTRA (0)",
+                                                           "field": "lte-rrc.measObject",
+                                                           "kind": "field",
+                                                           "source": 1,
+                                                           "offset": 4,
+                                                           "length": 7,
+                                                           "quality": "ok",
+                                                           "spec_ie": null,
+                                                           "children": [
+                                                            {
+                                                             "label": "measObjectEUTRA",
+                                                             "field": "lte-rrc.measObjectEUTRA_element",
+                                                             "kind": "field",
+                                                             "source": 1,
+                                                             "offset": 5,
+                                                             "length": 6,
+                                                             "quality": "ok",
+                                                             "spec_ie": null,
+                                                             "children": [
+                                                              {
+                                                               "label": "carrierFreq: 3350",
+                                                               "field": "lte-rrc.carrierFreq",
+                                                               "kind": "field",
+                                                               "source": 1,
+                                                               "offset": 6,
+                                                               "length": 2,
+                                                               "quality": "ok",
+                                                               "spec_ie": null
+                                                              },
+                                                              {
+                                                               "label": "allowedMeasBandwidth: mbw6 (0)",
+                                                               "field": "lte-rrc.allowedMeasBandwidth",
+                                                               "kind": "field",
+                                                               "source": 1,
+                                                               "offset": 8,
+                                                               "length": 1,
+                                                               "quality": "ok",
+                                                               "spec_ie": null
+                                                              },
+                                                              {
+                                                               "label": ".... 0... presenceAntennaPort1: False",
+                                                               "field": "lte-rrc.presenceAntennaPort1",
+                                                               "kind": "field",
+                                                               "source": 1,
+                                                               "offset": 8,
+                                                               "length": 1,
+                                                               "quality": "ok",
+                                                               "spec_ie": null
+                                                              },
+                                                              {
+                                                               "label": "neighCellConfig: No MBSFN subframes are present in all neighbour cells (1)",
+                                                               "field": "lte-rrc.neighCellConfig",
+                                                               "kind": "field",
+                                                               "source": 2,
+                                                               "offset": 0,
+                                                               "length": 1,
+                                                               "quality": "ok",
+                                                               "spec_ie": null
+                                                              },
+                                                              {
+                                                               "label": "cellsToAddModList: 1 item",
+                                                               "field": "lte-rrc.cellsToAddModList",
+                                                               "kind": "field",
+                                                               "source": 1,
+                                                               "offset": 9,
+                                                               "length": 2,
+                                                               "quality": "ok",
+                                                               "spec_ie": null,
+                                                               "children": [
+                                                                {
+                                                                 "label": "Item 0",
+                                                                 "field": null,
+                                                                 "kind": "field",
+                                                                 "source": 1,
+                                                                 "offset": 9,
+                                                                 "length": 2,
+                                                                 "quality": "ok",
+                                                                 "spec_ie": null,
+                                                                 "children": [
+                                                                  {
+                                                                   "label": "CellsToAddMod",
+                                                                   "field": "lte-rrc.CellsToAddMod_element",
+                                                                   "kind": "field",
+                                                                   "source": 1,
+                                                                   "offset": 9,
+                                                                   "length": 2,
+                                                                   "quality": "ok",
+                                                                   "spec_ie": null,
+                                                                   "children": [
+                                                                    {
+                                                                     "label": "cellIndex: 1",
+                                                                     "field": "lte-rrc.cellIndex",
+                                                                     "kind": "field",
+                                                                     "source": 1,
+                                                                     "offset": 9,
+                                                                     "length": 1,
+                                                                     "quality": "ok",
+                                                                     "spec_ie": null
+                                                                    },
+                                                                    {
+                                                                     "label": "physCellId: 1",
+                                                                     "field": "lte-rrc.physCellId",
+                                                                     "kind": "field",
+                                                                     "source": 1,
+                                                                     "offset": 10,
+                                                                     "length": 2,
+                                                                     "quality": "ok",
+                                                                     "spec_ie": null
+                                                                    },
+                                                                    {
+                                                                     "label": "cellIndividualOffset: dB0 (15)",
+                                                                     "field": "lte-rrc.cellIndividualOffset",
+                                                                     "kind": "field",
+                                                                     "source": 1,
+                                                                     "offset": 11,
+                                                                     "length": 1,
+                                                                     "quality": "ok",
+                                                                     "spec_ie": null
+                                                                    }
+                                                                   ]
+                                                                  }
+                                                                 ]
+                                                                }
+                                                               ]
+                                                              }
+                                                             ]
+                                                            }
+                                                           ]
+                                                          }
+                                                         ]
+                                                        }
+                                                       ]
+                                                      }
+                                                     ]
+                                                    }
+                                                   ]
+                                                  },
+                                                  {
+                                                   "label": "mobilityControlInfo",
+                                                   "field": "lte-rrc.mobilityControlInfo_element",
+                                                   "kind": "field",
+                                                   "source": 1,
+                                                   "offset": 11,
+                                                   "length": 22,
+                                                   "quality": "ok",
+                                                   "spec_ie": null,
+                                                   "children": [
+                                                    {
+                                                     "label": "targetPhysCellId: 2",
+                                                     "field": "lte-rrc.targetPhysCellId",
+                                                     "kind": "field",
+                                                     "source": 1,
+                                                     "offset": 12,
+                                                     "length": 2,
+                                                     "quality": "ok",
+                                                     "spec_ie": null
+                                                    },
+                                                    {
+                                                     "label": "t304: ms2000 (6)",
+                                                     "field": "lte-rrc.t304",
+                                                     "kind": "field",
+                                                     "source": 1,
+                                                     "offset": 13,
+                                                     "length": 1,
+                                                     "quality": "ok",
+                                                     "spec_ie": null
+                                                    },
+                                                    {
+                                                     "label": "newUE-Identity: 0046 [bit length 16, 0000 0000  0100 0110 decimal value 70]",
+                                                     "field": "lte-rrc.newUE_Identity",
+                                                     "kind": "field",
+                                                     "source": 1,
+                                                     "offset": 14,
+                                                     "length": 2,
+                                                     "quality": "ok",
+                                                     "spec_ie": null
+                                                    },
+                                                    {
+                                                     "label": "radioResourceConfigCommon",
+                                                     "field": "lte-rrc.radioResourceConfigCommon_element",
+                                                     "kind": "field",
+                                                     "source": 1,
+                                                     "offset": 16,
+                                                     "length": 17,
+                                                     "quality": "ok",
+                                                     "spec_ie": null,
+                                                     "children": [
+                                                      {
+                                                       "label": "rach-ConfigCommon",
+                                                       "field": "lte-rrc.rach_ConfigCommon_element",
+                                                       "kind": "field",
+                                                       "source": 1,
+                                                       "offset": 17,
+                                                       "length": 3,
+                                                       "quality": "ok",
+                                                       "spec_ie": null,
+                                                       "children": [
+                                                        {
+                                                         "label": "preambleInfo",
+                                                         "field": "lte-rrc.preambleInfo_element",
+                                                         "kind": "field",
+                                                         "source": 1,
+                                                         "offset": 17,
+                                                         "length": 1,
+                                                         "quality": "ok",
+                                                         "spec_ie": null,
+                                                         "children": [
+                                                          {
+                                                           "label": "numberOfRA-Preambles: n52 (12)",
+                                                           "field": "lte-rrc.numberOfRA_Preambles",
+                                                           "kind": "field",
+                                                           "source": 1,
+                                                           "offset": 17,
+                                                           "length": 1,
+                                                           "quality": "ok",
+                                                           "spec_ie": null
+                                                          }
+                                                         ]
+                                                        },
+                                                        {
+                                                         "label": "powerRampingParameters",
+                                                         "field": "lte-rrc.powerRampingParameters_element",
+                                                         "kind": "field",
+                                                         "source": 1,
+                                                         "offset": 18,
+                                                         "length": 1,
+                                                         "quality": "ok",
+                                                         "spec_ie": null,
+                                                         "children": [
+                                                          {
+                                                           "label": "powerRampingStep: dB6 (3)",
+                                                           "field": "lte-rrc.powerRampingStep",
+                                                           "kind": "field",
+                                                           "source": 1,
+                                                           "offset": 18,
+                                                           "length": 1,
+                                                           "quality": "ok",
+                                                           "spec_ie": null
+                                                          },
+                                                          {
+                                                           "label": "preambleInitialReceivedTargetPower: dBm-104 (8)",
+                                                           "field": "lte-rrc.preambleInitialReceivedTargetPower",
+                                                           "kind": "field",
+                                                           "source": 1,
+                                                           "offset": 18,
+                                                           "length": 1,
+                                                           "quality": "ok",
+                                                           "spec_ie": null
+                                                          }
+                                                         ]
+                                                        },
+                                                        {
+                                                         "label": "ra-SupervisionInfo",
+                                                         "field": "lte-rrc.ra_SupervisionInfo_element",
+                                                         "kind": "field",
+                                                         "source": 1,
+                                                         "offset": 18,
+                                                         "length": 2,
+                                                         "quality": "ok",
+                                                         "spec_ie": null,
+                                                         "children": [
+                                                          {
+                                                           "label": "preambleTransMax: n10 (6)",
+                                                           "field": "lte-rrc.preambleTransMax",
+                                                           "kind": "field",
+                                                           "source": 1,
+                                                           "offset": 18,
+                                                           "length": 1,
+                                                           "quality": "ok",
+                                                           "spec_ie": null
+                                                          },
+                                                          {
+                                                           "label": "ra-ResponseWindowSize: sf10 (7)",
+                                                           "field": "lte-rrc.ra_ResponseWindowSize",
+                                                           "kind": "field",
+                                                           "source": 1,
+                                                           "offset": 19,
+                                                           "length": 1,
+                                                           "quality": "ok",
+                                                           "spec_ie": null
+                                                          },
+                                                          {
+                                                           "label": "mac-ContentionResolutionTimer: sf64 (7)",
+                                                           "field": "lte-rrc.mac_ContentionResolutionTimer",
+                                                           "kind": "field",
+                                                           "source": 1,
+                                                           "offset": 19,
+                                                           "length": 1,
+                                                           "quality": "ok",
+                                                           "spec_ie": null
+                                                          }
+                                                         ]
+                                                        },
+                                                        {
+                                                         "label": "maxHARQ-Msg3Tx: 4",
+                                                         "field": "lte-rrc.maxHARQ_Msg3Tx",
+                                                         "kind": "field",
+                                                         "source": 1,
+                                                         "offset": 20,
+                                                         "length": 1,
+                                                         "quality": "ok",
+                                                         "spec_ie": null
+                                                        }
+                                                       ]
+                                                      },
+                                                      {
+                                                       "label": "prach-Config",
+                                                       "field": "lte-rrc.prach_Config_element",
+                                                       "kind": "field",
+                                                       "source": 1,
+                                                       "offset": 20,
+                                                       "length": 1,
+                                                       "quality": "ok",
+                                                       "spec_ie": null,
+                                                       "children": [
+                                                        {
+                                                         "label": "rootSequenceIndex: 205",
+                                                         "field": "lte-rrc.rootSequenceIndex",
+                                                         "kind": "field",
+                                                         "source": 1,
+                                                         "offset": 20,
+                                                         "length": 2,
+                                                         "quality": "ok",
+                                                         "spec_ie": null
+                                                        }
+                                                       ]
+                                                      },
+                                                      {
+                                                       "label": "pdsch-ConfigCommon",
+                                                       "field": "lte-rrc.pdsch_ConfigCommon_element",
+                                                       "kind": "field",
+                                                       "source": 1,
+                                                       "offset": 21,
+                                                       "length": 1,
+                                                       "quality": "ok",
+                                                       "spec_ie": null,
+                                                       "children": [
+                                                        {
+                                                         "label": "referenceSignalPower: 0 dBm",
+                                                         "field": "lte-rrc.referenceSignalPower",
+                                                         "kind": "field",
+                                                         "source": 1,
+                                                         "offset": 21,
+                                                         "length": 1,
+                                                         "quality": "ok",
+                                                         "spec_ie": null
+                                                        },
+                                                        {
+                                                         "label": "p-b: 0",
+                                                         "field": "lte-rrc.p_b",
+                                                         "kind": "field",
+                                                         "source": 1,
+                                                         "offset": 22,
+                                                         "length": 1,
+                                                         "quality": "ok",
+                                                         "spec_ie": null
+                                                        }
+                                                       ]
+                                                      },
+                                                      {
+                                                       "label": "pusch-ConfigCommon",
+                                                       "field": "lte-rrc.pusch_ConfigCommon_element",
+                                                       "kind": "field",
+                                                       "source": 1,
+                                                       "offset": 22,
+                                                       "length": 3,
+                                                       "quality": "ok",
+                                                       "spec_ie": null,
+                                                       "children": [
+                                                        {
+                                                         "label": "pusch-ConfigBasic",
+                                                         "field": "lte-rrc.pusch_ConfigBasic_element",
+                                                         "kind": "field",
+                                                         "source": 1,
+                                                         "offset": 22,
+                                                         "length": 2,
+                                                         "quality": "ok",
+                                                         "spec_ie": null,
+                                                         "children": [
+                                                          {
+                                                           "label": "n-SB: 1",
+                                                           "field": "lte-rrc.n_SB",
+                                                           "kind": "field",
+                                                           "source": 1,
+                                                           "offset": 22,
+                                                           "length": 1,
+                                                           "quality": "ok",
+                                                           "spec_ie": null
+                                                          },
+                                                          {
+                                                           "label": "hoppingMode: interSubFrame (0)",
+                                                           "field": "lte-rrc.hoppingMode",
+                                                           "kind": "field",
+                                                           "source": 1,
+                                                           "offset": 23,
+                                                           "length": 1,
+                                                           "quality": "ok",
+                                                           "spec_ie": null
+                                                          },
+                                                          {
+                                                           "label": "pusch-HoppingOffset: 2",
+                                                           "field": "lte-rrc.pusch_HoppingOffset",
+                                                           "kind": "field",
+                                                           "source": 1,
+                                                           "offset": 23,
+                                                           "length": 1,
+                                                           "quality": "ok",
+                                                           "spec_ie": null
+                                                          },
+                                                          {
+                                                           "label": ".0.. .... enable64QAM: False",
+                                                           "field": "lte-rrc.enable64QAM",
+                                                           "kind": "field",
+                                                           "source": 1,
+                                                           "offset": 24,
+                                                           "length": 1,
+                                                           "quality": "ok",
+                                                           "spec_ie": null
+                                                          }
+                                                         ]
+                                                        },
+                                                        {
+                                                         "label": "ul-ReferenceSignalsPUSCH",
+                                                         "field": "lte-rrc.ul_ReferenceSignalsPUSCH_element",
+                                                         "kind": "field",
+                                                         "source": 1,
+                                                         "offset": 24,
+                                                         "length": 1,
+                                                         "quality": "ok",
+                                                         "spec_ie": null,
+                                                         "children": [
+                                                          {
+                                                           "label": "..0. .... groupHoppingEnabled: False",
+                                                           "field": "lte-rrc.groupHoppingEnabled",
+                                                           "kind": "field",
+                                                           "source": 1,
+                                                           "offset": 24,
+                                                           "length": 1,
+                                                           "quality": "ok",
+                                                           "spec_ie": null
+                                                          },
+                                                          {
+                                                           "label": "groupAssignmentPUSCH: 0",
+                                                           "field": "lte-rrc.groupAssignmentPUSCH",
+                                                           "kind": "field",
+                                                           "source": 1,
+                                                           "offset": 24,
+                                                           "length": 1,
+                                                           "quality": "ok",
+                                                           "spec_ie": null
+                                                          },
+                                                          {
+                                                           "label": "0... .... sequenceHoppingEnabled: False",
+                                                           "field": "lte-rrc.sequenceHoppingEnabled",
+                                                           "kind": "field",
+                                                           "source": 1,
+                                                           "offset": 25,
+                                                           "length": 1,
+                                                           "quality": "ok",
+                                                           "spec_ie": null
+                                                          },
+                                                          {
+                                                           "label": "cyclicShift: 0",
+                                                           "field": "lte-rrc.cyclicShift",
+                                                           "kind": "field",
+                                                           "source": 1,
+                                                           "offset": 25,
+                                                           "length": 1,
+                                                           "quality": "ok",
+                                                           "spec_ie": null
+                                                          }
+                                                         ]
+                                                        }
+                                                       ]
+                                                      },
+                                                      {
+                                                       "label": "pucch-ConfigCommon",
+                                                       "field": "lte-rrc.pucch_ConfigCommon_element",
+                                                       "kind": "field",
+                                                       "source": 1,
+                                                       "offset": 25,
+                                                       "length": 3,
+                                                       "quality": "ok",
+                                                       "spec_ie": null,
+                                                       "children": [
+                                                        {
+                                                         "label": "deltaPUCCH-Shift: ds1 (0)",
+                                                         "field": "lte-rrc.deltaPUCCH_Shift",
+                                                         "kind": "field",
+                                                         "source": 1,
+                                                         "offset": 25,
+                                                         "length": 1,
+                                                         "quality": "ok",
+                                                         "spec_ie": null
+                                                        },
+                                                        {
+                                                         "label": "nRB-CQI: 1",
+                                                         "field": "lte-rrc.nRB_CQI",
+                                                         "kind": "field",
+                                                         "source": 1,
+                                                         "offset": 25,
+                                                         "length": 1,
+                                                         "quality": "ok",
+                                                         "spec_ie": null
+                                                        },
+                                                        {
+                                                         "label": "nCS-AN: 0",
+                                                         "field": "lte-rrc.nCS_AN",
+                                                         "kind": "field",
+                                                         "source": 1,
+                                                         "offset": 26,
+                                                         "length": 1,
+                                                         "quality": "ok",
+                                                         "spec_ie": null
+                                                        },
+                                                        {
+                                                         "label": "n1PUCCH-AN: 12",
+                                                         "field": "lte-rrc.n1PUCCH_AN",
+                                                         "kind": "field",
+                                                         "source": 1,
+                                                         "offset": 27,
+                                                         "length": 2,
+                                                         "quality": "ok",
+                                                         "spec_ie": null
+                                                        }
+                                                       ]
+                                                      },
+                                                      {
+                                                       "label": "soundingRS-UL-ConfigCommon: release (0)",
+                                                       "field": "lte-rrc.soundingRS_UL_ConfigCommon",
+                                                       "kind": "field",
+                                                       "source": 1,
+                                                       "offset": 28,
+                                                       "length": 1,
+                                                       "quality": "ok",
+                                                       "spec_ie": null,
+                                                       "children": [
+                                                        {
+                                                         "label": "release: NULL",
+                                                         "field": "lte-rrc.release_element",
+                                                         "kind": "field",
+                                                         "quality": "ok",
+                                                         "spec_ie": null
+                                                        }
+                                                       ]
+                                                      },
+                                                      {
+                                                       "label": "uplinkPowerControlCommon",
+                                                       "field": "lte-rrc.uplinkPowerControlCommon_element",
+                                                       "kind": "field",
+                                                       "source": 1,
+                                                       "offset": 28,
+                                                       "length": 4,
+                                                       "quality": "ok",
+                                                       "spec_ie": null,
+                                                       "children": [
+                                                        {
+                                                         "label": "p0-NominalPUSCH: -85 dBm",
+                                                         "field": "lte-rrc.p0_NominalPUSCH",
+                                                         "kind": "field",
+                                                         "source": 1,
+                                                         "offset": 28,
+                                                         "length": 1,
+                                                         "quality": "ok",
+                                                         "spec_ie": null
+                                                        },
+                                                        {
+                                                         "label": "alpha: al07 (4)",
+                                                         "field": "lte-rrc.alpha",
+                                                         "kind": "field",
+                                                         "source": 1,
+                                                         "offset": 29,
+                                                         "length": 1,
+                                                         "quality": "ok",
+                                                         "spec_ie": null
+                                                        },
+                                                        {
+                                                         "label": "p0-NominalPUCCH: -107 dBm",
+                                                         "field": "lte-rrc.p0_NominalPUCCH",
+                                                         "kind": "field",
+                                                         "source": 1,
+                                                         "offset": 29,
+                                                         "length": 1,
+                                                         "quality": "ok",
+                                                         "spec_ie": null
+                                                        },
+                                                        {
+                                                         "label": "deltaFList-PUCCH",
+                                                         "field": "lte-rrc.deltaFList_PUCCH_element",
+                                                         "kind": "field",
+                                                         "source": 1,
+                                                         "offset": 30,
+                                                         "length": 1,
+                                                         "quality": "ok",
+                                                         "spec_ie": null,
+                                                         "children": [
+                                                          {
+                                                           "label": "deltaF-PUCCH-Format1: deltaF0 (1)",
+                                                           "field": "lte-rrc.deltaF_PUCCH_Format1",
+                                                           "kind": "field",
+                                                           "source": 1,
+                                                           "offset": 30,
+                                                           "length": 1,
+                                                           "quality": "ok",
+                                                           "spec_ie": null
+                                                          },
+                                                          {
+                                                           "label": "deltaF-PUCCH-Format1b: deltaF3 (1)",
+                                                           "field": "lte-rrc.deltaF_PUCCH_Format1b",
+                                                           "kind": "field",
+                                                           "source": 1,
+                                                           "offset": 30,
+                                                           "length": 1,
+                                                           "quality": "ok",
+                                                           "spec_ie": null
+                                                          },
+                                                          {
+                                                           "label": "deltaF-PUCCH-Format2: deltaF1 (2)",
+                                                           "field": "lte-rrc.deltaF_PUCCH_Format2",
+                                                           "kind": "field",
+                                                           "source": 1,
+                                                           "offset": 31,
+                                                           "length": 1,
+                                                           "quality": "ok",
+                                                           "spec_ie": null
+                                                          },
+                                                          {
+                                                           "label": "deltaF-PUCCH-Format2a: deltaF2 (2)",
+                                                           "field": "lte-rrc.deltaF_PUCCH_Format2a",
+                                                           "kind": "field",
+                                                           "source": 1,
+                                                           "offset": 31,
+                                                           "length": 1,
+                                                           "quality": "ok",
+                                                           "spec_ie": null
+                                                          },
+                                                          {
+                                                           "label": "deltaF-PUCCH-Format2b: deltaF2 (2)",
+                                                           "field": "lte-rrc.deltaF_PUCCH_Format2b",
+                                                           "kind": "field",
+                                                           "source": 1,
+                                                           "offset": 31,
+                                                           "length": 1,
+                                                           "quality": "ok",
+                                                           "spec_ie": null
+                                                          }
+                                                         ]
+                                                        },
+                                                        {
+                                                         "label": "deltaPreambleMsg3: 12dB (6)",
+                                                         "field": "lte-rrc.deltaPreambleMsg3",
+                                                         "kind": "field",
+                                                         "source": 1,
+                                                         "offset": 31,
+                                                         "length": 1,
+                                                         "quality": "ok",
+                                                         "spec_ie": null
+                                                        }
+                                                       ]
+                                                      },
+                                                      {
+                                                       "label": "p-Max: -30 dBm",
+                                                       "field": "lte-rrc.p_Max",
+                                                       "kind": "field",
+                                                       "source": 1,
+                                                       "offset": 32,
+                                                       "length": 1,
+                                                       "quality": "ok",
+                                                       "spec_ie": null
+                                                      },
+                                                      {
+                                                       "label": "ul-CyclicPrefixLength: len1 (0)",
+                                                       "field": "lte-rrc.ul_CyclicPrefixLength",
+                                                       "kind": "field",
+                                                       "source": 1,
+                                                       "offset": 32,
+                                                       "length": 1,
+                                                       "quality": "ok",
+                                                       "spec_ie": null
+                                                      }
+                                                     ]
+                                                    }
+                                                   ]
+                                                  },
+                                                  {
+                                                   "label": "radioResourceConfigDedicated",
+                                                   "field": "lte-rrc.radioResourceConfigDedicated_element",
+                                                   "kind": "field",
+                                                   "source": 1,
+                                                   "offset": 33,
+                                                   "length": 13,
+                                                   "quality": "ok",
+                                                   "spec_ie": null,
+                                                   "children": [
+                                                    {
+                                                     "label": "physicalConfigDedicated",
+                                                     "field": "lte-rrc.physicalConfigDedicated_element",
+                                                     "kind": "field",
+                                                     "source": 1,
+                                                     "offset": 33,
+                                                     "length": 13,
+                                                     "quality": "ok",
+                                                     "spec_ie": null,
+                                                     "children": [
+                                                      {
+                                                       "label": "pdsch-ConfigDedicated",
+                                                       "field": "lte-rrc.pdsch_ConfigDedicated_element",
+                                                       "kind": "field",
+                                                       "source": 1,
+                                                       "offset": 35,
+                                                       "length": 1,
+                                                       "quality": "ok",
+                                                       "spec_ie": null,
+                                                       "children": [
+                                                        {
+                                                         "label": "p-a: dB0 (4)",
+                                                         "field": "lte-rrc.p_a",
+                                                         "kind": "field",
+                                                         "source": 1,
+                                                         "offset": 35,
+                                                         "length": 1,
+                                                         "quality": "ok",
+                                                         "spec_ie": null
+                                                        }
+                                                       ]
+                                                      },
+                                                      {
+                                                       "label": "pucch-ConfigDedicated",
+                                                       "field": "lte-rrc.pucch_ConfigDedicated_element",
+                                                       "kind": "field",
+                                                       "source": 1,
+                                                       "offset": 35,
+                                                       "length": 1,
+                                                       "quality": "ok",
+                                                       "spec_ie": null,
+                                                       "children": [
+                                                        {
+                                                         "label": "ackNackRepetition: release (0)",
+                                                         "field": "lte-rrc.ackNackRepetition",
+                                                         "kind": "field",
+                                                         "source": 1,
+                                                         "offset": 35,
+                                                         "length": 1,
+                                                         "quality": "ok",
+                                                         "spec_ie": null,
+                                                         "children": [
+                                                          {
+                                                           "label": "release: NULL",
+                                                           "field": "lte-rrc.release_element",
+                                                           "kind": "field",
+                                                           "quality": "ok",
+                                                           "spec_ie": null
+                                                          }
+                                                         ]
+                                                        }
+                                                       ]
+                                                      },
+                                                      {
+                                                       "label": "pusch-ConfigDedicated",
+                                                       "field": "lte-rrc.pusch_ConfigDedicated_element",
+                                                       "kind": "field",
+                                                       "source": 1,
+                                                       "offset": 35,
+                                                       "length": 2,
+                                                       "quality": "ok",
+                                                       "spec_ie": null,
+                                                       "children": [
+                                                        {
+                                                         "label": "betaOffset-ACK-Index: 6",
+                                                         "field": "lte-rrc.betaOffset_ACK_Index",
+                                                         "kind": "field",
+                                                         "source": 1,
+                                                         "offset": 35,
+                                                         "length": 1,
+                                                         "quality": "ok",
+                                                         "spec_ie": null
+                                                        },
+                                                        {
+                                                         "label": "betaOffset-RI-Index: 6",
+                                                         "field": "lte-rrc.betaOffset_RI_Index",
+                                                         "kind": "field",
+                                                         "source": 1,
+                                                         "offset": 36,
+                                                         "length": 1,
+                                                         "quality": "ok",
+                                                         "spec_ie": null
+                                                        },
+                                                        {
+                                                         "label": "betaOffset-CQI-Index: 6",
+                                                         "field": "lte-rrc.betaOffset_CQI_Index",
+                                                         "kind": "field",
+                                                         "source": 1,
+                                                         "offset": 36,
+                                                         "length": 1,
+                                                         "quality": "ok",
+                                                         "spec_ie": null
+                                                        }
+                                                       ]
+                                                      },
+                                                      {
+                                                       "label": "uplinkPowerControlDedicated",
+                                                       "field": "lte-rrc.uplinkPowerControlDedicated_element",
+                                                       "kind": "field",
+                                                       "source": 1,
+                                                       "offset": 37,
+                                                       "length": 2,
+                                                       "quality": "ok",
+                                                       "spec_ie": null,
+                                                       "children": [
+                                                        {
+                                                         "label": "p0-UE-PUSCH: 0 dB",
+                                                         "field": "lte-rrc.p0_UE_PUSCH",
+                                                         "kind": "field",
+                                                         "source": 1,
+                                                         "offset": 37,
+                                                         "length": 1,
+                                                         "quality": "ok",
+                                                         "spec_ie": null
+                                                        },
+                                                        {
+                                                         "label": "deltaMCS-Enabled: en0 (0)",
+                                                         "field": "lte-rrc.deltaMCS_Enabled",
+                                                         "kind": "field",
+                                                         "source": 1,
+                                                         "offset": 38,
+                                                         "length": 1,
+                                                         "quality": "ok",
+                                                         "spec_ie": null
+                                                        },
+                                                        {
+                                                         "label": ".1.. .... accumulationEnabled: True",
+                                                         "field": "lte-rrc.accumulationEnabled",
+                                                         "kind": "field",
+                                                         "source": 1,
+                                                         "offset": 38,
+                                                         "length": 1,
+                                                         "quality": "ok",
+                                                         "spec_ie": null
+                                                        },
+                                                        {
+                                                         "label": "p0-UE-PUCCH: 0 dB",
+                                                         "field": "lte-rrc.p0_UE_PUCCH",
+                                                         "kind": "field",
+                                                         "source": 1,
+                                                         "offset": 38,
+                                                         "length": 1,
+                                                         "quality": "ok",
+                                                         "spec_ie": null
+                                                        },
+                                                        {
+                                                         "label": "pSRS-Offset: 3",
+                                                         "field": "lte-rrc.pSRS_Offset",
+                                                         "kind": "field",
+                                                         "source": 1,
+                                                         "offset": 38,
+                                                         "length": 1,
+                                                         "quality": "ok",
+                                                         "spec_ie": null
+                                                        }
+                                                       ]
+                                                      },
+                                                      {
+                                                       "label": "cqi-ReportConfig",
+                                                       "field": "lte-rrc.cqi_ReportConfig_element",
+                                                       "kind": "field",
+                                                       "source": 1,
+                                                       "offset": 39,
+                                                       "length": 4,
+                                                       "quality": "ok",
+                                                       "spec_ie": null,
+                                                       "children": [
+                                                        {
+                                                         "label": "nomPDSCH-RS-EPRE-Offset: 0dB (0)",
+                                                         "field": "lte-rrc.nomPDSCH_RS_EPRE_Offset",
+                                                         "kind": "field",
+                                                         "source": 1,
+                                                         "offset": 39,
+                                                         "length": 1,
+                                                         "quality": "ok",
+                                                         "spec_ie": null
+                                                        },
+                                                        {
+                                                         "label": "cqi-ReportPeriodic: setup (1)",
+                                                         "field": "lte-rrc.cqi_ReportPeriodic",
+                                                         "kind": "field",
+                                                         "source": 1,
+                                                         "offset": 39,
+                                                         "length": 4,
+                                                         "quality": "ok",
+                                                         "spec_ie": null,
+                                                         "children": [
+                                                          {
+                                                           "label": "setup",
+                                                           "field": "lte-rrc.cQI_ReportPeriodic.setup_element",
+                                                           "kind": "field",
+                                                           "source": 1,
+                                                           "offset": 40,
+                                                           "length": 3,
+                                                           "quality": "ok",
+                                                           "spec_ie": null,
+                                                           "children": [
+                                                            {
+                                                             "label": "cqi-PUCCH-ResourceIndex: 0",
+                                                             "field": "lte-rrc.cqi_PUCCH_ResourceIndex",
+                                                             "kind": "field",
+                                                             "source": 1,
+                                                             "offset": 40,
+                                                             "length": 2,
+                                                             "quality": "ok",
+                                                             "spec_ie": null
+                                                            },
+                                                            {
+                                                             "label": "cqi-pmi-ConfigIndex: 38",
+                                                             "field": "lte-rrc.cqi_pmi_ConfigIndex",
+                                                             "kind": "field",
+                                                             "source": 1,
+                                                             "offset": 41,
+                                                             "length": 2,
+                                                             "quality": "ok",
+                                                             "spec_ie": null
+                                                            },
+                                                            {
+                                                             "label": "cqi-FormatIndicatorPeriodic: widebandCQI (0)",
+                                                             "field": "lte-rrc.cqi_FormatIndicatorPeriodic",
+                                                             "kind": "field",
+                                                             "source": 1,
+                                                             "offset": 42,
+                                                             "length": 1,
+                                                             "quality": "ok",
+                                                             "spec_ie": null,
+                                                             "children": [
+                                                              {
+                                                               "label": "widebandCQI: NULL",
+                                                               "field": "lte-rrc.widebandCQI_element",
+                                                               "kind": "field",
+                                                               "quality": "ok",
+                                                               "spec_ie": null
+                                                              }
+                                                             ]
+                                                            },
+                                                            {
+                                                             "label": ".... ...1 simultaneousAckNackAndCQI: True",
+                                                             "field": "lte-rrc.simultaneousAckNackAndCQI",
+                                                             "kind": "field",
+                                                             "source": 1,
+                                                             "offset": 42,
+                                                             "length": 1,
+                                                             "quality": "ok",
+                                                             "spec_ie": null
+                                                            }
+                                                           ]
+                                                          }
+                                                         ]
+                                                        }
+                                                       ]
+                                                      },
+                                                      {
+                                                       "label": "antennaInfo: explicitValue (0)",
+                                                       "field": "lte-rrc.antennaInfo",
+                                                       "kind": "field",
+                                                       "source": 1,
+                                                       "offset": 43,
+                                                       "length": 1,
+                                                       "quality": "ok",
+                                                       "spec_ie": null,
+                                                       "children": [
+                                                        {
+                                                         "label": "explicitValue",
+                                                         "field": "lte-rrc.explicitValue_element",
+                                                         "kind": "field",
+                                                         "source": 1,
+                                                         "offset": 43,
+                                                         "length": 1,
+                                                         "quality": "ok",
+                                                         "spec_ie": null,
+                                                         "children": [
+                                                          {
+                                                           "label": "transmissionMode: tm1 (0)",
+                                                           "field": "lte-rrc.transmissionMode",
+                                                           "kind": "field",
+                                                           "source": 1,
+                                                           "offset": 43,
+                                                           "length": 1,
+                                                           "quality": "ok",
+                                                           "spec_ie": null
+                                                          },
+                                                          {
+                                                           "label": "ue-TransmitAntennaSelection: release (0)",
+                                                           "field": "lte-rrc.ue_TransmitAntennaSelection",
+                                                           "kind": "field",
+                                                           "source": 1,
+                                                           "offset": 43,
+                                                           "length": 1,
+                                                           "quality": "ok",
+                                                           "spec_ie": null,
+                                                           "children": [
+                                                            {
+                                                             "label": "release: NULL",
+                                                             "field": "lte-rrc.release_element",
+                                                             "kind": "field",
+                                                             "quality": "ok",
+                                                             "spec_ie": null
+                                                            }
+                                                           ]
+                                                          }
+                                                         ]
+                                                        }
+                                                       ]
+                                                      },
+                                                      {
+                                                       "label": "schedulingRequestConfig: setup (1)",
+                                                       "field": "lte-rrc.schedulingRequestConfig",
+                                                       "kind": "field",
+                                                       "source": 1,
+                                                       "offset": 43,
+                                                       "length": 3,
+                                                       "quality": "ok",
+                                                       "spec_ie": null,
+                                                       "children": [
+                                                        {
+                                                         "label": "setup",
+                                                         "field": "lte-rrc.schedulingRequestConfig.setup_element",
+                                                         "kind": "field",
+                                                         "source": 1,
+                                                         "offset": 43,
+                                                         "length": 3,
+                                                         "quality": "ok",
+                                                         "spec_ie": null,
+                                                         "children": [
+                                                          {
+                                                           "label": "sr-PUCCH-ResourceIndex: 0",
+                                                           "field": "lte-rrc.sr_PUCCH_ResourceIndex",
+                                                           "kind": "field",
+                                                           "source": 1,
+                                                           "offset": 43,
+                                                           "length": 2,
+                                                           "quality": "ok",
+                                                           "spec_ie": null
+                                                          },
+                                                          {
+                                                           "label": "sr-ConfigIndex: 15",
+                                                           "field": "lte-rrc.sr_ConfigIndex",
+                                                           "kind": "field",
+                                                           "source": 1,
+                                                           "offset": 45,
+                                                           "length": 1,
+                                                           "quality": "ok",
+                                                           "spec_ie": null,
+                                                           "children": [
+                                                            {
+                                                             "label": "Periodicity: 20",
+                                                             "field": "lte-rrc.sr_Periodicity",
+                                                             "kind": "generated",
+                                                             "source": 1,
+                                                             "offset": 45,
+                                                             "length": 1,
+                                                             "quality": "ok",
+                                                             "spec_ie": null
+                                                            },
+                                                            {
+                                                             "label": "Subframe Offset: 0",
+                                                             "field": "lte-rrc.sr_SubframeOffset",
+                                                             "kind": "generated",
+                                                             "source": 1,
+                                                             "offset": 45,
+                                                             "length": 1,
+                                                             "quality": "ok",
+                                                             "spec_ie": null
+                                                            }
+                                                           ]
+                                                          },
+                                                          {
+                                                           "label": "dsr-TransMax: n64 (4)",
+                                                           "field": "lte-rrc.dsr_TransMax",
+                                                           "kind": "field",
+                                                           "source": 1,
+                                                           "offset": 46,
+                                                           "length": 1,
+                                                           "quality": "ok",
+                                                           "spec_ie": null
+                                                          }
+                                                         ]
+                                                        }
+                                                       ]
+                                                      }
+                                                     ]
+                                                    }
+                                                   ]
+                                                  },
+                                                  {
+                                                   "label": "securityConfigHO",
+                                                   "field": "lte-rrc.securityConfigHO_element",
+                                                   "kind": "field",
+                                                   "source": 1,
+                                                   "offset": 46,
+                                                   "length": 2,
+                                                   "quality": "ok",
+                                                   "spec_ie": null,
+                                                   "children": [
+                                                    {
+                                                     "label": "handoverType: intraLTE (0)",
+                                                     "field": "lte-rrc.handoverType",
+                                                     "kind": "field",
+                                                     "source": 1,
+                                                     "offset": 46,
+                                                     "length": 2,
+                                                     "quality": "ok",
+                                                     "spec_ie": null,
+                                                     "children": [
+                                                      {
+                                                       "label": "intraLTE",
+                                                       "field": "lte-rrc.intraLTE_element",
+                                                       "kind": "field",
+                                                       "source": 1,
+                                                       "offset": 46,
+                                                       "length": 2,
+                                                       "quality": "ok",
+                                                       "spec_ie": null,
+                                                       "children": [
+                                                        {
+                                                         "label": "securityAlgorithmConfig",
+                                                         "field": "lte-rrc.securityAlgorithmConfig_element",
+                                                         "kind": "field",
+                                                         "source": 1,
+                                                         "offset": 47,
+                                                         "length": 1,
+                                                         "quality": "ok",
+                                                         "spec_ie": null,
+                                                         "children": [
+                                                          {
+                                                           "label": "cipheringAlgorithm: eea0 (0)",
+                                                           "field": "lte-rrc.cipheringAlgorithm",
+                                                           "kind": "field",
+                                                           "source": 1,
+                                                           "offset": 47,
+                                                           "length": 1,
+                                                           "quality": "ok",
+                                                           "spec_ie": null
+                                                          },
+                                                          {
+                                                           "label": "integrityProtAlgorithm: eia2 (2)",
+                                                           "field": "lte-rrc.integrityProtAlgorithm",
+                                                           "kind": "field",
+                                                           "source": 1,
+                                                           "offset": 47,
+                                                           "length": 1,
+                                                           "quality": "ok",
+                                                           "spec_ie": null
+                                                          }
+                                                         ]
+                                                        },
+                                                        {
+                                                         "label": "0... .... keyChangeIndicator: False",
+                                                         "field": "lte-rrc.keyChangeIndicator",
+                                                         "kind": "field",
+                                                         "source": 1,
+                                                         "offset": 48,
+                                                         "length": 1,
+                                                         "quality": "ok",
+                                                         "spec_ie": null
+                                                        },
+                                                        {
+                                                         "label": "nextHopChainingCount: 2",
+                                                         "field": "lte-rrc.nextHopChainingCount",
+                                                         "kind": "field",
+                                                         "source": 1,
+                                                         "offset": 48,
+                                                         "length": 1,
+                                                         "quality": "ok",
+                                                         "spec_ie": null
+                                                        }
+                                                       ]
+                                                      }
+                                                     ]
+                                                    }
+                                                   ]
+                                                  }
+                                                 ]
+                                                }
+                                               ]
+                                              }
+                                             ]
+                                            }
+                                           ]
+                                          }
+                                         ]
+                                        }
+                                       ]
+                                      }
+                                     ]
+                                    }
+                                   ]
+                                  }
+                                 ]
+                                }
+                               ]
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
