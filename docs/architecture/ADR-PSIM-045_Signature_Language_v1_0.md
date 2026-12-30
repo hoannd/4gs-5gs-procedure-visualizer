@@ -3,12 +3,12 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-045 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-30 |
 | Work package | R1-11a (`PSIM-115`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chờ duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả tám điểm ngày 2026-12-30 |
 | Bản vá của SAD | Chưa làm; văn bản ở Mục 6 |
 | Nguồn | SAD-PSIM-001 bản 1.20, mục C.7.1 đến C.7.4, C.7.8, Z.2.9, Z.3.1 và Z.3.2; ADR-PSIM-014, điểm U-3; ADR-PSIM-043 |
 
@@ -16,15 +16,15 @@
 
 Stage S6 tìm procedure trong trace bằng các file signature. Ở R0, S6 dừng khi gặp sáu từ khoá ngữ cảnh hoặc một signature ghép. R1-11a thêm các phần đó. Nhờ vậy nội dung viết được mười biến thể có hai procedure nối nhau, ví dụ 5a là Tracking Area Update rồi S1 Release.
 
-Bảng Z2-6 của SAD cho nghĩa của từng từ khoá, nhưng để ngỏ tám điểm. Tài liệu này nêu câu trả lời mà mã đang dùng. Các điểm có mã từ S-1 đến S-8 và đang chờ Owner duyệt.
+Bảng Z2-6 của SAD cho nghĩa của từng từ khoá, nhưng để ngỏ tám điểm. Tài liệu này nêu câu trả lời mà mã đang dùng. Các điểm có mã từ S-1 đến S-8. Owner đã duyệt cả tám điểm ngày 2026-12-30.
 
 Cách kiểm: mỗi phần có một test khớp và một test không khớp. Sau đó tôi viết signature nháp cho các họ còn thiếu, và chạy S1 đến S6 trên bảy trace lab bằng Wireshark 4.6.11. Các signature nháp không nằm trong repo; R1-16b đến R1-16d viết bản thật.
 
-## 2. Quyết định đề xuất
+## 2. Quyết định
 
-Bảng 1 nêu tám điểm. Cách đọc: cột "SAD để ngỏ" là câu hỏi; cột "Mã đang làm" là câu trả lời đề xuất; cột cuối là lý do ngắn nhất.
+Bảng 1 nêu tám điểm. Cách đọc: cột "SAD để ngỏ" là câu hỏi; cột "Mã đang làm" là câu trả lời đã duyệt; cột cuối là lý do ngắn nhất.
 
-**Bảng 1 - Tám điểm đề xuất**
+**Bảng 1 - Tám điểm đã duyệt**
 
 | Mã | SAD để ngỏ | Mã đang làm | Lý do |
 |---|---|---|---|
@@ -35,7 +35,7 @@ Bảng 1 nêu tám điểm. Cách đọc: cột "SAD để ngỏ" là câu hỏi
 | S-5 | `after` khi message kia có `count` | `after` cần message đầu tiên. Điều kiện chỉ được coi là đủ khi có đủ `count` | Response thứ nhất đến trước request thứ hai |
 | S-6 | Cách chọn các phần của signature ghép | Xem Mục 3 | Một message không được thuộc hai instance 5a |
 | S-7 | Điểm tin cậy của instance cha | Lấy giá trị thấp nhất của các con cho độ đủ và liên kết. Outcome là outcome nặng nhất của các con | C.7.8 nêu ý về outcome |
-| S-8 | `within` là 5 giây cho cả 5GS | Đề xuất 10 giây cho 5a và 9a của 5GS. 4G giữ 5 giây | Hai trace lab có khoảng cách 6,5 và 6,6 giây |
+| S-8 | `within` là 5 giây cho cả 5GS | 10 giây cho 5a và 9a của 5GS. 4G giữ 5 giây | Hai trace lab có khoảng cách 6,5 và 6,6 giây |
 
 Theo Bảng 1, S-1 và S-8 làm đổi điều người soạn nội dung viết. S-3 ảnh hưởng nhiều nhất tới kết quả: khi trace hết ngay sau Accept, S6 ghi `success`, dù message Complete có thể đã bị cắt mất. Tôi chọn cách này vì phần lớn TAU không có Complete.
 
