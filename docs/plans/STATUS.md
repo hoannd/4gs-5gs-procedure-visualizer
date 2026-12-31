@@ -120,7 +120,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-16h Nội dung 11a, hai thế hệ (`PSIM-143`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-16i Story và lời kể nối giữa các case (`PSIM-144`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-17a Lược đồ nhãn, COVERAGE.md, make accuracy (`PSIM-145`) | Xong | `feat/PSIM-145-add-accuracy-labels` | #179 | 2026-12-29 16:07 | 2026-12-29 20:48 | 1 | 0 |
-| R1-17b Nhãn của case 1 đến 5 (`PSIM-146`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-17b Nhãn của case 1 đến 5 (`PSIM-146`) | Xong | `claude/project-thread-0z4y5a` | #286 | 2026-12-31 17:41 | — | 1 | 0 |
 | R1-17c Nhãn của case 6 đến 11 (`PSIM-147`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-17d Golden mức 3 đến 6 (`PSIM-148`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-18a Phím tắt, zoom, kéo, tải trước (`PSIM-149`) | Xong | `feat/PSIM-149-add-diagram-keyboard` | #181 | 2026-12-29 16:13 | 2026-12-29 20:49 | 1 | 0 |
@@ -129,9 +129,9 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-18d So sánh 4G và 5GS (`PSIM-152`) | Xong | `feat/PSIM-152-compare-generations` | #274 | 2026-12-31 13:22 | 2026-12-31 14:06 | 1 | 0 |
 | R1-18e Xuất SVG, in, tiếp cận, hiệu năng (`PSIM-153`) | Xong | `feat/PSIM-153-export-and-print-diagrams` | #278 | 2026-12-31 14:22 | 2026-12-31 15:24 | 1 | 0 |
 | R1-19a Sửa lần mở popup đầu tiên (`PSIM-154`) | Xong | `fix/PSIM-154-open-first-popup-faster` | #177 | 2026-12-29 16:04 | 2026-12-29 19:17 | 1 | 0 |
-| R1-19b Câu lý do của No packet và Ciphered (`PSIM-155`) | Xong | `feat/PSIM-155-explain-missing-packets` | #284 | 2026-12-31 16:37 | — | 1 | 0 |
+| R1-19b Câu lý do của No packet và Ciphered (`PSIM-155`) | Xong | `feat/PSIM-155-explain-missing-packets` | #284 | 2026-12-31 16:37 | 2026-12-31 17:21 | 1 | 0 |
 | R1-19c Bước nhiều message, message bao ngoài (`PSIM-156`) | Xong | `feat/PSIM-156-step-with-several-messages` | #273 | 2026-12-31 13:19 | 2026-12-31 13:49 | 1 | 0 |
-| R1-19d Nhiều data source, so với byte gốc (`PSIM-157`) | Xong | `test/PSIM-157-update-golden-original-bytes` | #279 | 2026-12-31 14:32 | — | 1 | 0 |
+| R1-19d Nhiều data source, so với byte gốc (`PSIM-157`) | Xong | `test/PSIM-157-update-golden-original-bytes` | #279 | 2026-12-31 14:32 | 2026-12-31 16:48 | 1 | 0 |
 | R1-19e Tab Spec đầy đủ, thông tin frame, sao chép (`PSIM-158`) | Xong | `feat/PSIM-158-complete-spec-tab` | #280 | 2026-12-31 15:03 | 2026-12-31 16:07 | 1 | 0 |
 | R1-20a Bản đồ của hai thế hệ (`PSIM-159`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-20b Hoạt cảnh của story, bảng case (`PSIM-160`) | Chưa bắt đầu | — | — | — | — | — | — |
