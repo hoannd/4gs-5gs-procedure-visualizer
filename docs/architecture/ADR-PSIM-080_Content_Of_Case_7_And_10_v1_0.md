@@ -3,26 +3,26 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-080 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-31 |
 | Work package | R1-16g (`PSIM-142`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chờ duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả bảy điểm ngày 2026-12-31 |
 | Bản vá của SAD | Văn bản ở Bảng 5; gom vào bản SAD kế tiếp, không sửa SAD ở pull request này |
 | Nguồn | SAD-PSIM-001 bản 1.25, mục C.7.3, C.7.6, D.3.8, D.3.11, D.4.8, D.4.11, Z.2 và Z.3; ADR-PSIM-069; ADR-PSIM-074 |
 
 ## 1. Bối cảnh
 
-R1-16g viết nội dung của 4g/7a, 5g/7a, 4g/10a và 5g/10a. Hai case này ở hai đầu của thang đo. Ở case 7, UE đổi cell mà mạng lõi không nhận gì. Ở case 10, mạng chủ động cho UE rời mạng, nên có nhiều message. Khi viết, có bảy điểm mà SAD để ngỏ, hoặc SAD, spec và trace lab nói khác nhau. Tài liệu này ghi bảy điểm đó, cách nội dung đang làm, và lý do. Chưa điểm nào được chốt.
+R1-16g viết nội dung của 4g/7a, 5g/7a, 4g/10a và 5g/10a. Hai case này ở hai đầu của thang đo. Ở case 7, UE đổi cell mà mạng lõi không nhận gì. Ở case 10, mạng chủ động cho UE rời mạng, nên có nhiều message. Khi viết, có bảy điểm mà SAD để ngỏ, hoặc SAD, spec và trace lab nói khác nhau. Tài liệu này ghi bảy điểm đó, cách nội dung đang làm, và lý do. Owner đã duyệt cả bảy điểm ngày 2026-12-31.
 
 Cách tìm ra: mỗi bước được so với clause đang mở trong kho spec. Hai biến thể 10a còn được so với message của trace lab, rồi pipeline chạy trên hai trace đó. Clause và phiên bản của từng bước nằm ở `verification.yaml`, cạnh file biến thể.
 
-## 2. Quyết định đề xuất
+## 2. Quyết định
 
-Bảng 1 nêu bảy điểm. Cách đọc: cột "SAD nói" lấy từ bản 1.25; cột "Nội dung đang làm" là đề xuất; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu bảy điểm. Cách đọc: cột "SAD nói" lấy từ bản 1.25; cột "Nội dung đang làm" là cách Owner đã duyệt; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Bảy điểm chờ Owner duyệt**
+**Bảng 1 - Bảy điểm Owner đã duyệt**
 
 | Mã | SAD nói | Nội dung đang làm | Đổi về sau |
 |---|---|---|---|
@@ -75,7 +75,7 @@ Bảng 2 nêu kết quả của 10a. Cách đọc: cột "Không quan sát đư�
 
 Theo Bảng 2, mọi bước quan sát được đều có gói, và S6 đề xuất đúng 10a. Điểm thấp hơn 1 có hai lý do. Thứ nhất, 10a và 2b hoà nhau, nên điểm phân loại là 0,5. Thứ hai, MME của lab gửi Delete Session Request một frame trước Detach Request. S6 bắt đầu đếm từ Detach Request, nên điểm đầy đủ của 4G là 0,6. S7 vẫn tìm ra message đó.
 
-Kết quả đến từ `make test-golden` trên một bản sao của repo, ngày 2026-12-31. Golden trong repo chưa đổi, vì việc đó cần Owner cho phép.
+Kết quả đến từ `make test-golden` trên một bản sao của repo, ngày 2026-12-31. Owner đã cho phép ghi golden ở pull request của R1-16g, và chỉ ở đó.
 
 ## 4. Điểm cần nhớ cho các work package sau
 
@@ -104,7 +104,7 @@ Theo Bảng 3, chỉ L-4 còn một câu hỏi mở. Câu trả lời cần trac
 
 ## 6. Hệ quả
 
-Khi Owner duyệt, bốn biến thể đi vào bản phát hành, và Bảng 5 được đưa vào bản SAD kế tiếp. Bảng 4 nêu ảnh hưởng tới các work package sau.
+Bốn biến thể đi vào bản phát hành, và Bảng 5 được đưa vào bản SAD kế tiếp. Bảng 4 nêu ảnh hưởng tới các work package sau.
 
 **Bảng 4 - Ảnh hưởng tới work package khác**
 
@@ -122,7 +122,7 @@ Theo Bảng 4, không việc nào đang chạy bị chặn. Kho spec có thêm T
 
 Bảng 5 nêu văn bản vá. Cách đọc: mỗi dòng là một chỗ của SAD 1.25.
 
-**Bảng 5 - Văn bản vá, sau khi được duyệt**
+**Bảng 5 - Văn bản vá đã được duyệt**
 
 | Điểm | Chỗ | Việc sửa |
 |---|---|---|
