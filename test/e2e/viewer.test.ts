@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
 /** The steps of the two default packs that have a packet, by their protocol. */
@@ -781,4 +783,218 @@ test("given the facts about the frame when they open then they name the trace", 
   await expect(facts).toContainText(/mf-[0-9a-f]+/);
   await expect(facts).toContainText("duyệt ngày");
   await expect(facts).toContainText("từ message của bước trước");
+});
+
+/** Save the diagram with the keyboard, and give the file. */
+async function exportDiagram(page: Page) {
+  await page.getByText("Xuất và in").focus();
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "Tải file" }).focus();
+  const download = page.waitForEvent("download");
+  await page.keyboard.press("Enter");
+  const file = await download;
+  return { name: file.suggestedFilename(), path: await file.path() };
+}
+
+test("given values with HTML when the diagram is exported then the SVG shows them as text", async ({
+  page,
+}) => {
+  const label = '<img src=x onerror="alert(1)">';
+  const node = "<b>eNB</b>";
+  await page.route("**/static/scenario/*/4g/3a.json", async (route) => {
+    const response = await route.fetch();
+    const variant = await response.json();
+    variant.screens[0].steps[0].label = { vi: label };
+    await route.fulfill({ response, json: variant });
+  });
+  await page.route("**/static/evidence/*/bindings.json", async (route) => {
+    const response = await route.fetch();
+    const document = await response.json();
+    document.roles.enb = node;
+    await route.fulfill({ response, json: document });
+  });
+  await page.goto("/s/4g/3a/main");
+  await expect(page.locator(".diagram-step").first()).toBeVisible();
+  // The file is for paper, whatever the theme of the page.
+  await page.emulateMedia({ colorScheme: "dark" });
+  const file = await exportDiagram(page);
+  expect(file.name).toBe("4g-3a-main.svg");
+
+  // The file alone, without the application and its styles.
+  const svg = await readFile(file.path, "utf8");
+  expect(svg).not.toMatch(/var\(|light-dark|currentcolor|<style/i);
+  const faults: string[] = [];
+  page.on("dialog", (dialog) => {
+    faults.push(dialog.message());
+    void dialog.dismiss();
+  });
+  page.on("pageerror", (error) => faults.push(error.message));
+  await page.route("**/exported.svg", (route) =>
+    route.fulfill({ contentType: "image/svg+xml", body: svg }),
+  );
+  await page.goto("/exported.svg");
+  const texts = await page.locator("text").allTextContents();
+  expect(texts.join("").replaceAll(" ", "")).toContain("onerror=");
+  expect(texts).toContain(node);
+  await expect(page.locator("img, b, a, script")).toHaveCount(0);
+  const ground = page.locator("svg > rect").first();
+  await expect(ground).toHaveCSS("fill", "rgb(255, 255, 255)");
+  await expect(page.getByText(node, { exact: true }).last()).toBeVisible();
+  expect(faults).toEqual([]);
+});
+
+test("given the format PNG then the file has the chosen size", async ({
+  page,
+}) => {
+  await page.goto("/s/5g/3a/main");
+  const width = Number(
+    await page.locator(".diagram-body").getAttribute("width"),
+  );
+  await page.getByText("Xuất và in").click();
+  await page.getByLabel("Định dạng").selectOption("2");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Tải file" }).click();
+  const image = await readFile(await (await download).path());
+
+  expect(image.toString("latin1", 1, 4)).toBe("PNG");
+  // The width in the first chunk of a PNG file.
+  expect(image.readUInt32BE(16)).toBe(Math.round(width * 2));
+});
+
+test("given a popup and a folded phase when the page is printed then the paper has the whole diagram and the list", async ({
+  page,
+}) => {
+  await page.goto("/s/5g/3a/main?step=s4");
+  await expect(getPopup(page)).toBeVisible();
+  const count = await page.locator(".diagram-step").count();
+  await page.getByRole("button", { name: "Gập hết phase" }).click();
+
+  await page.emulateMedia({ media: "print" });
+  await page.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
+
+  const copy = page.locator(".print-copy");
+  await expect(copy).toBeVisible();
+  await expect(page.locator(".diagram-toolbar")).toBeHidden();
+  await expect(getPopup(page)).toBeHidden();
+  await expect(copy.locator(".diagram-step")).toHaveCount(count);
+  await expect(copy.locator(".steps .step")).toHaveCount(count);
+  // The browser repeats this part on each page, and keeps a phase whole.
+  await expect(copy.locator("thead")).toHaveCSS(
+    "display",
+    "table-header-group",
+  );
+  await expect(copy.locator("tbody").first()).toHaveCSS(
+    "break-inside",
+    "avoid",
+  );
+  const sizes = await page.evaluate(() => ({
+    padding: getComputedStyle(document.body).paddingRight,
+    free: document.documentElement.clientWidth - document.body.scrollWidth,
+  }));
+  expect(sizes.padding).toBe("0px");
+  expect(sizes.free).toBeGreaterThanOrEqual(0);
+
+  await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+  await page.emulateMedia({ media: null });
+  await expect(copy).toHaveCount(0);
+  await expect(getPopup(page)).toBeVisible();
+});
+
+/** 1280 pixels at 200 and at 400 percent. */
+for (const width of [640, 320]) {
+  test(`given a window of ${String(width)} pixels then only the diagram scrolls sideways`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 450 });
+    await page.goto("/s/5g/3a/main");
+    await expect(page.locator(".diagram-step").first()).toBeVisible();
+    await page.getByText("Xuất và in").click();
+    const getExcess = () =>
+      page.evaluate(
+        () =>
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      );
+
+    expect(await getExcess()).toBeLessThanOrEqual(0);
+    await page.getByRole("button", { name: "Danh sách" }).click();
+    await expect(page.locator(".steps .step").first()).toBeVisible();
+    expect(await getExcess()).toBeLessThanOrEqual(0);
+  });
+}
+
+test("given a screen of 60 steps then it is there within 500 ms after its data", async ({
+  page,
+}) => {
+  // No variant has so many steps, so the steps of 4g/3a come several times.
+  const count = 60;
+  const makeId = (index: number) => `s${String(index + 1)}`;
+  await page.route("**/static/scenario/*/4g/3a.json", async (route) => {
+    const response = await route.fetch();
+    const variant = await response.json();
+    const [screen] = variant.screens;
+    const { steps } = screen;
+    const [phase] = screen.phases;
+    screen.steps = Array.from({ length: count }, (_, index) => ({
+      ...steps[index % steps.length],
+      id: makeId(index),
+    }));
+    screen.phases = Array.from({ length: count / 10 }, (_, index) => ({
+      ...phase,
+      key: `phase${String(index)}`,
+      from: makeId(index * 10),
+      to: makeId(index * 10 + 9),
+    }));
+    await route.fulfill({ response, json: variant });
+  });
+  await page.route("**/static/evidence/*/bindings.json", async (route) => {
+    const response = await route.fetch();
+    const document = await response.json();
+    const [binding] = document.bindings;
+    document.bindings = Array.from({ length: count }, (_, index) => ({
+      ...binding,
+      step: `4g/3a/main/${makeId(index)}`,
+    }));
+    await route.fulfill({ response, json: document });
+  });
+  // The browser takes both times, so the test program adds nothing.
+  await page.addInitScript((wanted) => {
+    const watcher = new MutationObserver(() => {
+      if (document.querySelectorAll(".diagram-step").length === wanted) {
+        watcher.disconnect();
+        // The second frame starts after the first one is on the window.
+        requestAnimationFrame(() =>
+          requestAnimationFrame((now) => {
+            document.documentElement.dataset.drawn = String(now);
+          }),
+        );
+      }
+    });
+    watcher.observe(document, { childList: true, subtree: true });
+  }, count);
+
+  const times: number[] = [];
+  for (let run = 0; run < 5; run += 1) {
+    await page.goto("/s/4g/3a/main");
+    const root = page.locator("html");
+    await expect(root).toHaveAttribute("data-drawn", /\d/);
+    times.push(
+      await root.evaluate((element) => {
+        const ends = performance
+          .getEntriesByType("resource")
+          .filter(({ name }) => /\/(3a|bindings)\.json$/.test(name))
+          .map((entry) => (entry as PerformanceResourceTiming).responseEnd);
+        return ends.length === 2
+          ? Number(element.dataset.drawn) - Math.max(...ends)
+          : NaN;
+      }),
+    );
+  }
+  console.log(
+    `60 steps: ${times.map((time) => time.toFixed(0)).join(", ")} ms`,
+  );
+  for (const time of times) {
+    expect(time).toBeGreaterThan(0);
+    expect(time).toBeLessThan(500);
+  }
 });

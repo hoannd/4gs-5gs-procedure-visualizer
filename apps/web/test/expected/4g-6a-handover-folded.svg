@@ -48,6 +48,35 @@
       color: var(--state-inactive);
     }
 
+    /* A picture in color for a document, in any theme. */
+    .light-colors {
+      color-scheme: light;
+    }
+
+    /* The third set: black on white, for paper and for a copied picture (E.3.8).
+   The lines and the symbols still tell the states apart. */
+    .print-colors {
+      color-scheme: light;
+      --background: #ffffff;
+      --surface: #ffffff;
+      --text: #000000;
+      --text-muted: #333333;
+      --border: #777777;
+      --accent: #000000;
+      --selected: #eeeeee;
+      --notice: #ffffff;
+      --notice-border: #000000;
+      --packet: #000000;
+      --packet-unreadable: #000000;
+      --no-packet: #555555;
+      --neutral: #000000;
+      --phase: #eeeeee;
+      --state-off: #000000;
+      --state-connected: #000000;
+      --state-idle: #000000;
+      --state-inactive: #000000;
+    }
+
     /* Colors and lines of the diagram. The layout gives all places and sizes. */
     .diagram-header,
     .diagram-body {

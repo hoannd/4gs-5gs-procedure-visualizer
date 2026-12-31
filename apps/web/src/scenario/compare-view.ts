@@ -85,12 +85,14 @@ async function readWholeVariant(
     pack && source.readBindings(pack.pack_id),
   ]);
   const screen = mergeScreens(built);
+  const bindings = new Map(document?.bindings.map((item) => [item.step, item]));
   return {
     scenarios,
     variant: { ...built, screens: [screen] },
     screen,
     pack,
-    bindings: new Map(document?.bindings.map((item) => [item.step, item])),
+    bindings,
+    screenBindings: new Map([[screen.key, bindings]]),
     roles: document?.roles ?? {},
     notices: [],
   };

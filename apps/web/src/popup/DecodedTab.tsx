@@ -329,7 +329,12 @@ function HexStrip({
     (_, index) => firstRow + index,
   );
   return (
-    <div className="hex-strip" role="group" aria-label={messages.nearBytes}>
+    <div
+      className="hex-strip"
+      role="group"
+      tabIndex={0}
+      aria-label={messages.nearBytes}
+    >
       {rows.map((row) => (
         <div key={row} className="hex-row">
           <HexRow bytes={bytes} source={range.source} row={row} marks={marks} />
