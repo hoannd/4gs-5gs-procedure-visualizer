@@ -38,6 +38,7 @@ VARIANTS = (
     "5g/3a",
     "5g/4a",
     "5g/5a",
+    "5g/9a",
 )
 # Optional steps that the lab network does not have.
 STEPS_WITHOUT_MESSAGE = {
@@ -50,6 +51,10 @@ STEPS_WITHOUT_MESSAGE = {
     "4g/9a/main/s5",
     "4g/9a/main/s5a",
     "4g/9a/main/s9",
+    "5g/9a/main/s5",
+    "5g/9a/main/s5a",
+    "5g/9a/main/s6",
+    "5g/9a/main/s6a",
 }
 # TS 23.401, clause 5.3.2.1 has ESM Information before Update Location. The
 # lab network does it later (ADR-PSIM-043). The SMF of the lab answers the AMF

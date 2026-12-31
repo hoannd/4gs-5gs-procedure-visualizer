@@ -3,26 +3,26 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-074 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-31 |
 | Work package | R1-16d (`PSIM-139`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chờ duyệt |
-| Bản vá của SAD | Văn bản ở Bảng 5; gom vào bản SAD kế tiếp sau khi được duyệt, không sửa SAD ở pull request này |
+| Approver | Platform Architect (Hoan), duyệt cả tám điểm ngày 2026-12-31 |
+| Bản vá của SAD | Văn bản ở Bảng 5; gom vào bản SAD kế tiếp, không sửa SAD ở pull request này |
 | Nguồn | SAD-PSIM-001 bản 1.24, mục C.7.4, D.3.6, D.3.10, D.4.6, D.4.10 và Z.3; ADR-PSIM-045; ADR-PSIM-046; ADR-PSIM-069 |
 
 ## 1. Bối cảnh
 
-R1-16d viết nội dung của 4g/5a, 5g/5a, 4g/9a và 5g/9a. Cả bốn có chung một dạng: UE đang idle báo cho mạng một việc, rồi mạng giải phóng kết nối. Khi viết, có tám điểm mà SAD để ngỏ, hoặc SAD, spec và trace lab nói khác nhau. Tài liệu này ghi tám điểm đó, cách nội dung đang làm, và lý do. Owner quyết định từng điểm.
+R1-16d viết nội dung của 4g/5a, 5g/5a, 4g/9a và 5g/9a. Cả bốn có chung một dạng: UE đang idle báo cho mạng một việc, rồi mạng giải phóng kết nối. Khi viết, có tám điểm mà SAD để ngỏ, hoặc SAD, spec và trace lab nói khác nhau. Tài liệu này ghi tám điểm đó, cách nội dung đang làm, và lý do. Owner đã duyệt cả tám điểm ngày 2026-12-31.
 
 Cách tìm ra: mỗi bước được so với clause đang mở trong kho spec, rồi được so với message của trace lab. Sau đó pipeline chạy trên bốn trace lab. Clause và phiên bản của từng bước nằm ở `verification.yaml`, cạnh file biến thể.
 
-## 2. Quyết định đề xuất
+## 2. Quyết định
 
-Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" lấy từ bản 1.24; cột "Nội dung đang làm" là cách tôi đề xuất; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" lấy từ bản 1.24; cột "Nội dung đang làm" là cách Owner đã duyệt; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Tám điểm chờ Owner duyệt**
+**Bảng 1 - Tám điểm Owner đã duyệt**
 
 | Mã | SAD nói | Nội dung đang làm | Đổi về sau |
 |---|---|---|---|
