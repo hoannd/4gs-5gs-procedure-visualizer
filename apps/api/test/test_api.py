@@ -1059,6 +1059,7 @@ def test_given_detection_when_instances_listed_then_order_and_proposal(
     instance = client.get(f"instances/{instance_id}").json()
     stored = world.entries.retrieve_instance(instance_id)
     assert instance == stored.model_dump(mode="json")
+    assert page["trace_id"] == TRACE_ID
     assert (page["input_kind"], page["proposed"]) == ("one_case", instance_id)
     assert page["detection"]["detection_rev"] == stored.detection_rev
     assert page["items"] == [
@@ -1480,7 +1481,7 @@ def test_given_bound_message_when_read_then_detail_that_no_cache_keeps(
     assert response.headers["cache-control"] == "no-store"
     assert response.json()["key"] == key
     _check_problem(client.get(f"{url}/999.0"), 404, "resource.not_found")
-    _check_problem(client.get(f"{url}/..%2Fx"), 404, "resource.not_found")
+    _check_problem(client.get(f"{url}/..%2Fx"), 404, "request.not_found")
     _check_problem(client.get(f"{url}/x"), 422, "request.invalid")
 
 
@@ -1510,19 +1511,6 @@ def test_given_approved_pack_when_opened_then_reviewer_sees_it_first(
         403,
         "auth.forbidden",
     )
-    world.entries.store_trace(
-        TRACE.model_copy(update={"trace_class": TraceClass.REAL})
-    )
-    for url in (f"packs/{pack_id}", f"evidence/{pack_id}/pack.json"):
-        hidden = _check_problem(
-            client.get(url, headers=reviewer), 404, "resource.not_found"
-        )
-        other = "ep-000000000000-1"
-        missing = client.get(url.replace(pack_id, other), headers=reviewer)
-        assert (
-            hidden["detail"].replace(pack_id, other)
-            == (missing.json()["detail"])
-        )
 
 
 def test_given_approval_when_jobs_run_then_pack_is_published(

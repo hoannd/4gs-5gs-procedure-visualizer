@@ -233,6 +233,7 @@ class RankedInstanceView(BaseModel):
 class InstancePage(BaseModel):
     """Some instances of a detection, in the order of `psim detect`."""
 
+    trace_id: str
     detection: DetectionRun
     input_kind: InputKind
     # The instance to open at once. None when a person must choose.
@@ -584,6 +585,7 @@ def list_instances(
         caller,
     )
     return InstancePage(
+        trace_id=found.trace_id,
         detection=found.detection,
         input_kind=found.input_kind,
         proposed=found.proposed_id,

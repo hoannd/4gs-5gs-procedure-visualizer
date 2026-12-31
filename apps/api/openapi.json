@@ -3924,6 +3924,10 @@
       },
       "InstancePage": {
         "properties": {
+          "trace_id": {
+            "type": "string",
+            "title": "Trace Id"
+          },
           "detection": {
             "$ref": "#/components/schemas/DetectionRun"
           },
@@ -3962,6 +3966,7 @@
         },
         "type": "object",
         "required": [
+          "trace_id",
           "detection",
           "input_kind",
           "proposed",
