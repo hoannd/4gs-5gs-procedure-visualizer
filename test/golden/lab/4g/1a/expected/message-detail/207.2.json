@@ -111,7 +111,7 @@
      "offset": 96,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "EPS-bearer-identity"
     },
     {
      "label": ".... 0010 = Protocol discriminator: EPS session management messages (0x2)",
@@ -121,7 +121,7 @@
      "offset": 96,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Protocol-discriminator"
     },
     {
      "label": "Procedure transaction identity: 0",
@@ -131,7 +131,7 @@
      "offset": 97,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Procedure-transaction-identity"
     },
     {
      "label": "NAS EPS session management messages: Activate default EPS bearer context accept (0xc2)",
@@ -141,7 +141,7 @@
      "offset": 98,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Activate-default-EPS-bearer-context-accept-message-identity"
     }
    ]
   }

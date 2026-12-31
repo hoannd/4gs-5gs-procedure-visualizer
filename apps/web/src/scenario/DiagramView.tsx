@@ -4,20 +4,16 @@ import { useEffect, useMemo, useRef } from "react";
 import { Link, useSearchParams } from "react-router";
 
 import { makeStepSearch } from "../popup/popup-link";
-import type { DiagramTexts } from "../render/diagram";
 import { layoutDiagram } from "../render/layout-diagram";
 import { listStepLifelines, type Step } from "../render/step";
 import { useTranslation } from "../ui/messages";
 import type { Generation } from "../ui/preferences";
+import { describePhase, makeDiagramTexts } from "./diagram-texts";
 import { createTextMeasure } from "./measure-text";
 import type { ScenarioView } from "./resolve-link";
 import { computeMoments, describeBands } from "./screen-bands";
 import { DiagramBody, DiagramHeader } from "./SequenceDiagram";
-import {
-  BINDING_STATES,
-  listDisplayedStates,
-  type PhaseDescription,
-} from "./step-states";
+import { listDisplayedStates } from "./step-states";
 import { describeStep } from "./step-text";
 import { StepHint, useStepHint } from "./StepHint";
 import { useDrag } from "./use-drag";
@@ -47,33 +43,12 @@ export function DiagramView(props: DiagramViewProps) {
   const { collapsedGroups, collapsedPhases } = props;
   const { variant, screen, pack, scenarios } = view;
   const translation = useTranslation();
-  const { messages, pickText } = translation;
+  const { pickText } = translation;
   const [searchParams] = useSearchParams();
   const frame = useRef<HTMLDivElement>(null);
   const selectedId = selectedStep?.id ?? null;
 
   const layout = useMemo(() => {
-    const { messages, pickText } = translation;
-    const texts: DiagramTexts = {
-      pickText,
-      optional: messages.optional,
-      describeHiddenNode: (label) => messages.hiddenNode.replace("{}", label),
-      describeHiddenSteps: (count) =>
-        messages.hiddenSteps.replace("{}", String(count)),
-      describePhaseSteps: (count) =>
-        messages.phaseSteps.replace("{}", String(count)),
-      timerEvents: {
-        start: messages.timerStart,
-        stop: messages.timerStop,
-        expire: messages.timerExpire,
-      },
-      tunnelEvents: {
-        established: messages.tunnelEstablished,
-        modified: messages.tunnelModified,
-        released: messages.tunnelReleased,
-        buffering: messages.tunnelBuffering,
-      },
-    };
     return layoutDiagram({
       screen,
       hiddenLifelines,
@@ -86,7 +61,7 @@ export function DiagramView(props: DiagramViewProps) {
         translation,
       ),
       roles: view.roles,
-      texts,
+      texts: makeDiagramTexts(translation),
       measureText: createTextMeasure(),
     });
   }, [
@@ -128,17 +103,6 @@ export function DiagramView(props: DiagramViewProps) {
   const describe = (step: Step) =>
     describeStep(step, screen, view.bindings.get(step.id), translation);
 
-  const describePhase = ({ key, stepCount, counts }: PhaseDescription) => {
-    const phase = screen.phases.find((item) => item.key === key);
-    return [
-      phase ? pickText(phase.title) : key,
-      messages.phaseSteps.replace("{}", String(stepCount)),
-      ...BINDING_STATES.filter((state) => counts && counts[state] > 0).map(
-        (state) => `${messages[`state${state}`]}: ${String(counts?.[state])}`,
-      ),
-    ].join(", ");
-  };
-
   return (
     <div
       ref={frame}
@@ -176,7 +140,7 @@ export function DiagramView(props: DiagramViewProps) {
         highlighted={highlighted}
         dimmedSteps={props.dimmedSteps}
         foundSteps={props.foundSteps}
-        describePhase={describePhase}
+        describePhase={(phase) => describePhase(phase, screen, translation)}
         onPhaseToggle={props.onPhaseToggle}
         describeStep={describe}
         renderLink={(step, content) => (

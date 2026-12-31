@@ -257,7 +257,7 @@
      "offset": 82,
      "length": 44,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Session-Id",
      "children": [
       {
        "label": "AVP Code: 263 Session-Id",
@@ -401,7 +401,7 @@
      "offset": 126,
      "length": 24,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Origin-Host",
      "children": [
       {
        "label": "AVP Code: 264 Origin-Host",
@@ -545,7 +545,7 @@
      "offset": 150,
      "length": 20,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Origin-Realm",
      "children": [
       {
        "label": "AVP Code: 296 Origin-Realm",
@@ -689,7 +689,7 @@
      "offset": 170,
      "length": 20,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Destination-Realm",
      "children": [
       {
        "label": "AVP Code: 283 Destination-Realm",
@@ -833,7 +833,7 @@
      "offset": 190,
      "length": 12,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Auth-Application-Id",
      "children": [
       {
        "label": "AVP Code: 258 Auth-Application-Id",
@@ -967,7 +967,7 @@
      "offset": 202,
      "length": 12,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "CC-Request-Type",
      "children": [
       {
        "label": "AVP Code: 416 CC-Request-Type",
@@ -1101,7 +1101,7 @@
      "offset": 214,
      "length": 12,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "CC-Request-Number",
      "children": [
       {
        "label": "AVP Code: 415 CC-Request-Number",
@@ -1235,7 +1235,7 @@
      "offset": 226,
      "length": 24,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Destination-Host",
      "children": [
       {
        "label": "AVP Code: 293 Destination-Host",
@@ -1369,7 +1369,7 @@
      "offset": 250,
      "length": 44,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Subscription-Id",
      "children": [
       {
        "label": "AVP Code: 443 Subscription-Id",
@@ -1825,7 +1825,7 @@
      "offset": 294,
      "length": 16,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Called-Station-Id",
      "children": [
       {
        "label": "AVP Code: 30 Called-Station-Id",

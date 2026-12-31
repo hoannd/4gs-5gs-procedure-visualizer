@@ -218,7 +218,7 @@
                      "offset": 89,
                      "length": 4,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "UE-NGAP-IDs",
                      "children": [
                       {
                        "label": "uE-NGAP-ID-pair",
@@ -228,7 +228,7 @@
                        "offset": 89,
                        "length": 4,
                        "quality": "ok",
-                       "spec_ie": null,
+                       "spec_ie": "uE-NGAP-ID-pair",
                        "children": [
                         {
                          "label": "aMF-UE-NGAP-ID: 1",
@@ -238,7 +238,7 @@
                          "offset": 89,
                          "length": 2,
                          "quality": "ok",
-                         "spec_ie": null
+                         "spec_ie": "aMF-UE-NGAP-ID"
                         },
                         {
                          "label": "rAN-UE-NGAP-ID: 1",
@@ -248,7 +248,7 @@
                          "offset": 91,
                          "length": 2,
                          "quality": "ok",
-                         "spec_ie": null
+                         "spec_ie": "rAN-UE-NGAP-ID"
                         }
                        ]
                       }
@@ -318,7 +318,7 @@
                      "offset": 97,
                      "length": 1,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "Cause",
                      "children": [
                       {
                        "label": "radioNetwork: user-inactivity (20)",
@@ -328,7 +328,7 @@
                        "offset": 97,
                        "length": 1,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "radioNetwork"
                       }
                      ]
                     }

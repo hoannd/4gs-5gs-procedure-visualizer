@@ -9,6 +9,9 @@ from typing import NamedTuple
 
 import pytest
 
+from psim_adapters.filesystem.filesystem_spec_entries_adapter import (
+    FilesystemSpecEntriesAdapter,
+)
 from psim_adapters.input_files import read_input_file, read_link_rules
 from psim_adapters.wireshark.pcapng_reader import read_frames
 from psim_cli.test.golden.golden_evidence import (
@@ -32,8 +35,10 @@ from psim_cli.test.golden.golden_run import (
     run_pipeline,
     write_expected,
 )
+from psim_cli.test.golden.golden_spec_ies import list_missing_ies
 from psim_core.correlation.ue_correlation import correlate_messages
 from psim_core.decoding.message_ends import UE_NODE
+from psim_core.decoding.spec_matcher import SpecMatcher
 from psim_core.model import MessageDetail, MessageRecord
 from psim_core.model.artifact_paths import get_published_pack_directory
 from psim_core.model.catalog import UEIdentifier
@@ -85,6 +90,7 @@ UNKNOWN_NAME = "unknown"
 # A checklist names both parts of a message in two frames.
 DATA_PART = "(DATA)"
 CIPHERED_TYPE = "nas.ciphered"
+WITHOUT_ENTRY = {CIPHERED_TYPE, "ngap.InformationElement"}
 LEVEL_3 = "ue_contexts"
 LEVEL_4 = "instances"
 LEVELS_5_AND_6 = ("bindings", "pack")
@@ -191,6 +197,24 @@ def test_given_golden_trace_when_decoded_in_full_then_level_2_is_equal(
         if list_labels(detail) != list_labels(expected[key]):
             # A soft difference: a person reads it, and the test passes.
             warnings.warn(f"new labels in message {key}", stacklevel=1)
+
+
+def test_given_golden_trace_when_decoded_in_full_then_each_mandatory_ie_found(
+    golden: Golden,
+) -> None:
+    entries = FilesystemSpecEntriesAdapter(GOLDEN.parents[1] / "content")
+    matcher = SpecMatcher(entries)
+    missing = {}
+    for key, detail in golden.run.details.items():
+        entry = matcher.find_entry(detail)
+        if entry is None:
+            # Nobody can read a ciphered message, and one container of NGAP
+            # has no name in the trace.
+            assert detail.summary.msg_type in WITHOUT_ENTRY
+        elif paths := list(list_missing_ies(detail.tree, entry.ies)):
+            missing[key, entry.spec_key] = paths
+
+    assert missing == {}
 
 
 def test_given_golden_trace_when_correlated_then_level_3_is_equal(

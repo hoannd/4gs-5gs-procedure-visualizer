@@ -22,7 +22,7 @@ import type { MessageDetail } from "../schema/message-detail-1.gen";
 import type { SpecEntry } from "../schema/spec-entry-1.gen";
 import { useTranslation } from "../ui/messages";
 import { usePreferences } from "../ui/preferences";
-import { useMediaQuery } from "../ui/use-media-query";
+import { NARROW_WINDOW, useMediaQuery } from "../ui/use-media-query";
 import { DecodedTab } from "./DecodedTab";
 import { HexTab } from "./HexTab";
 import {
@@ -44,9 +44,6 @@ import { EnclosingMessages, MessageList } from "./MessageChoice";
 import { chooseTab, type Tab, type TabAvailability, TABS } from "./popup-link";
 import { SpecTab } from "./SpecTab";
 import { useOpenMessage } from "./use-open-message";
-
-/** On a narrow window the popup covers the page (E.4.1). */
-export const NARROW_WINDOW = "(width < 60rem)";
 
 const WEAK_METHODS = [
   "positional",
@@ -75,6 +72,8 @@ interface MessagePopupProps {
   binding: PackBinding | undefined;
   /** The words of the Content Author. */
   explanation: ReactNode;
+  /** One more thing to do with the step, in the head of the popup. */
+  action?: ReactNode;
   /** Whether the focus stays on the diagram when the popup opens. */
   leavesFocus: boolean;
   onClose: () => void;
@@ -128,6 +127,7 @@ export function MessagePopup(props: MessagePopupProps) {
     <PopupDialog
       titleId={titleId}
       title={props.title}
+      action={props.action}
       messageKey={messageKey}
       leavesFocus={props.leavesFocus}
       onClose={onClose}
@@ -182,6 +182,7 @@ export function MessagePopup(props: MessagePopupProps) {
 interface PopupDialogProps {
   titleId: string;
   title: string;
+  action: ReactNode;
   messageKey: string | null;
   leavesFocus: boolean;
   onClose: () => void;
@@ -243,6 +244,7 @@ function PopupDialog(props: PopupDialogProps) {
         <h3 ref={heading} id={titleId} tabIndex={-1}>
           {title}
         </h3>
+        {props.action}
         <button type="button" onClick={onClose}>
           {messages.closePopup}
         </button>

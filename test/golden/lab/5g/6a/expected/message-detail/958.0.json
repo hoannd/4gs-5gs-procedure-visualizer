@@ -230,7 +230,7 @@
                      "offset": 73,
                      "length": 2,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "AMF-UE-NGAP-ID"
                     }
                    ]
                   }
@@ -296,7 +296,7 @@
                      "offset": 79,
                      "length": 2,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "RAN-UE-NGAP-ID"
                     }
                    ]
                   }
@@ -362,7 +362,7 @@
                      "offset": 85,
                      "length": 1,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "HandoverType"
                     }
                    ]
                   }
@@ -428,7 +428,7 @@
                      "offset": 90,
                      "length": 1,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "Cause",
                      "children": [
                       {
                        "label": "radioNetwork: handover-desirable-for-radio-reason (16)",
@@ -438,7 +438,7 @@
                        "offset": 90,
                        "length": 1,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "radioNetwork"
                       }
                      ]
                     }
@@ -506,7 +506,7 @@
                      "offset": 96,
                      "length": 15,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "TargetID",
                      "children": [
                       {
                        "label": "targetRANNodeID",
@@ -516,7 +516,7 @@
                        "offset": 96,
                        "length": 15,
                        "quality": "ok",
-                       "spec_ie": null,
+                       "spec_ie": "targetRANNodeID",
                        "children": [
                         {
                          "label": "globalRANNodeID: globalGNB-ID (0)",
@@ -526,7 +526,7 @@
                          "offset": 96,
                          "length": 8,
                          "quality": "ok",
-                         "spec_ie": null,
+                         "spec_ie": "globalRANNodeID",
                          "children": [
                           {
                            "label": "globalGNB-ID",
@@ -536,7 +536,7 @@
                            "offset": 96,
                            "length": 8,
                            "quality": "ok",
-                           "spec_ie": null,
+                           "spec_ie": "globalGNB-ID",
                            "children": [
                             {
                              "label": "pLMNIdentity: 00f110",
@@ -604,7 +604,7 @@
                          "offset": 104,
                          "length": 7,
                          "quality": "ok",
-                         "spec_ie": null,
+                         "spec_ie": "selectedTAI",
                          "children": [
                           {
                            "label": "pLMNIdentity: 00f110",
@@ -614,7 +614,7 @@
                            "offset": 105,
                            "length": 3,
                            "quality": "ok",
-                           "spec_ie": null,
+                           "spec_ie": "pLMNIdentity",
                            "children": [
                             {
                              "label": "Mobile Country Code (MCC): Test network (001)",
@@ -646,7 +646,7 @@
                            "offset": 108,
                            "length": 3,
                            "quality": "ok",
-                           "spec_ie": null
+                           "spec_ie": "tAC"
                           }
                          ]
                         }
@@ -718,7 +718,7 @@
                      "offset": 116,
                      "length": 4,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "PDUSessionResourceListHORqd",
                      "children": [
                       {
                        "label": "Item 0",
@@ -738,7 +738,7 @@
                          "offset": 116,
                          "length": 4,
                          "quality": "ok",
-                         "spec_ie": null,
+                         "spec_ie": "PDUSessionResourceItemHORqd",
                          "children": [
                           {
                            "label": "pDUSessionID: 1",
@@ -748,7 +748,7 @@
                            "offset": 117,
                            "length": 1,
                            "quality": "ok",
-                           "spec_ie": null
+                           "spec_ie": "pDUSessionID"
                           },
                           {
                            "label": "handoverRequiredTransfer: 00",
@@ -758,7 +758,7 @@
                            "offset": 119,
                            "length": 1,
                            "quality": "ok",
-                           "spec_ie": null,
+                           "spec_ie": "handoverRequiredTransfer",
                            "children": [
                             {
                              "label": "HandoverRequiredTransfer",
@@ -842,7 +842,7 @@
                      "offset": 125,
                      "length": 34,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "SourceToTarget-TransparentContainer",
                      "children": [
                       {
                        "label": "SourceNGRANNode-ToTargetNGRANNode-TransparentContainer",

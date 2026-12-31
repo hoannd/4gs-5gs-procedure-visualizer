@@ -127,7 +127,7 @@
      "offset": 175,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Extended-protocol-discriminator"
     },
     {
      "label": "PDU session identity: PDU session identity value 1 (1)",
@@ -137,7 +137,7 @@
      "offset": 176,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "PDU-session-ID"
     },
     {
      "label": "Procedure transaction identity: 1",
@@ -147,7 +147,7 @@
      "offset": 177,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "PTI"
     },
     {
      "label": "Message type: PDU session establishment request (0xc1)",
@@ -157,7 +157,7 @@
      "offset": 178,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "PDU-SESSION-ESTABLISHMENT-REQUEST-message-identity"
     },
     {
      "label": "Integrity protection maximum data rate",
@@ -167,7 +167,7 @@
      "offset": 179,
      "length": 2,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Integrity-protection-maximum-data-rate",
      "children": [
       {
        "label": "Integrity protection maximum data rate for uplink: Full data rate (255)",
@@ -199,7 +199,7 @@
      "offset": 181,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "PDU-session-type",
      "children": [
       {
        "label": "1001 .... = Element ID: 0x9-",
@@ -231,7 +231,7 @@
      "offset": 182,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "SSC-mode",
      "children": [
       {
        "label": "1010 .... = Element ID: 0xa-",
@@ -263,7 +263,7 @@
      "offset": 183,
      "length": 3,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "5GSM-capability",
      "children": [
       {
        "label": "Element ID: 0x28",
@@ -345,7 +345,7 @@
      "offset": 186,
      "length": 10,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Extended-protocol-configuration-options",
      "children": [
       {
        "label": "Element ID: 0x7b",

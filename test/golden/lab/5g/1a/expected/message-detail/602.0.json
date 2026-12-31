@@ -983,7 +983,7 @@
            "offset": 87,
            "length": 8,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "authType"
           },
           {
            "label": "Key: authType",
@@ -1015,7 +1015,7 @@
          "offset": 96,
          "length": 145,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "5gAuthData",
          "children": [
           {
            "label": "Object",
@@ -1065,7 +1065,7 @@
                "offset": 117,
                "length": 34,
                "quality": "ok",
-               "spec_ie": null
+               "spec_ie": "rand"
               },
               {
                "label": "Key: rand",
@@ -1127,7 +1127,7 @@
                "offset": 164,
                "length": 34,
                "quality": "ok",
-               "spec_ie": null
+               "spec_ie": "hxresStar"
               },
               {
                "label": "Key: hxresStar",
@@ -1189,7 +1189,7 @@
                "offset": 206,
                "length": 34,
                "quality": "ok",
-               "spec_ie": null
+               "spec_ie": "autn"
               },
               {
                "label": "Key: autn",
@@ -1245,7 +1245,7 @@
          "offset": 242,
          "length": 108,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "_links",
          "children": [
           {
            "label": "Object",
@@ -1315,7 +1315,7 @@
                    "offset": 269,
                    "length": 79,
                    "quality": "ok",
-                   "spec_ie": null
+                   "spec_ie": "href"
                   },
                   {
                    "label": "Key: href",

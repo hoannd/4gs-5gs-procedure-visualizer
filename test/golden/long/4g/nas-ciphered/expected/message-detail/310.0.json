@@ -200,7 +200,7 @@
      "offset": 54,
      "length": 5,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Originating-Node",
      "children": [
       {
        "label": "IE Type: Node Type (135)",

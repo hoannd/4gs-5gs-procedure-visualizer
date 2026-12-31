@@ -104,7 +104,7 @@
      "offset": 86,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Security-header-type"
     },
     {
      "label": ".... 0111 = Protocol discriminator: EPS mobility management messages (0x7)",
@@ -114,7 +114,7 @@
      "offset": 86,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Protocol-discriminator"
     },
     {
      "label": "NAS EPS Mobility Management Message Type: Authentication response (0x53)",
@@ -124,7 +124,7 @@
      "offset": 87,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Authentication-response-message-type"
     },
     {
      "label": "Authentication response parameter",
@@ -134,7 +134,7 @@
      "offset": 88,
      "length": 9,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Authentication-response-parameter",
      "children": [
       {
        "label": "Length: 8",

@@ -220,7 +220,7 @@
      "offset": 58,
      "length": 9,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Node-ID",
      "children": [
       {
        "label": "IE Type: Node ID (60)",
@@ -282,7 +282,7 @@
      "offset": 67,
      "length": 5,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Cause",
      "children": [
       {
        "label": "IE Type: Cause (19)",
@@ -324,7 +324,7 @@
      "offset": 72,
      "length": 17,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "UP-F-SEID",
      "children": [
       {
        "label": "IE Type: F-SEID (57)",
@@ -456,7 +456,7 @@
      "offset": 89,
      "length": 23,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Created-PDR",
      "children": [
       {
        "label": "IE Type: Created PDR (8)",
@@ -486,7 +486,7 @@
        "offset": 93,
        "length": 6,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "PDR-ID",
        "children": [
         {
          "label": "IE Type: PDR ID (56)",
@@ -528,7 +528,7 @@
        "offset": 99,
        "length": 13,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Local-F-TEID",
        "children": [
         {
          "label": "IE Type: F-TEID (21)",
@@ -632,7 +632,7 @@
      "offset": 112,
      "length": 23,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Created-PDR",
      "children": [
       {
        "label": "IE Type: Created PDR (8)",
@@ -662,7 +662,7 @@
        "offset": 116,
        "length": 6,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "PDR-ID",
        "children": [
         {
          "label": "IE Type: PDR ID (56)",
@@ -704,7 +704,7 @@
        "offset": 122,
        "length": 13,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Local-F-TEID",
        "children": [
         {
          "label": "IE Type: F-TEID (21)",
@@ -808,7 +808,7 @@
      "offset": 135,
      "length": 23,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Created-PDR",
      "children": [
       {
        "label": "IE Type: Created PDR (8)",
@@ -838,7 +838,7 @@
        "offset": 139,
        "length": 6,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "PDR-ID",
        "children": [
         {
          "label": "IE Type: PDR ID (56)",
@@ -880,7 +880,7 @@
        "offset": 145,
        "length": 13,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Local-F-TEID",
        "children": [
         {
          "label": "IE Type: F-TEID (21)",

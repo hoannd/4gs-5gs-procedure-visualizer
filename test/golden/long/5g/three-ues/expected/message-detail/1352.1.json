@@ -183,7 +183,7 @@
        "offset": 93,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Extended-protocol-discriminator"
       },
       {
        "label": "0000 .... = Spare Half Octet: 0",
@@ -193,7 +193,7 @@
        "offset": 94,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Spare-half-octet"
       },
       {
        "label": ".... 0000 = Security header type: Plain NAS message, not security protected (0)",
@@ -203,7 +203,7 @@
        "offset": 94,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Security-header-type"
       },
       {
        "label": "Message type: Deregistration request (UE originating) (0x45)",
@@ -213,7 +213,7 @@
        "offset": 95,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "De-registration-request-message-identity"
       },
       {
        "label": "De-registration type",
@@ -223,7 +223,7 @@
        "offset": 96,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "De-registration-type",
        "children": [
         {
          "label": ".... 0... = Switch off: Normal de-registration",
@@ -265,7 +265,7 @@
        "offset": 96,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "ngKSI",
        "children": [
         {
          "label": "0... .... = Type of security context flag (TSC): Native security context (for KSIAMF)",
@@ -297,7 +297,7 @@
        "offset": 97,
        "length": 13,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "5GS-mobile-identity",
        "children": [
         {
          "label": "Length: 11",

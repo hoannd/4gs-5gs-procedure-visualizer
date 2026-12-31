@@ -110,7 +110,7 @@
      "offset": 80,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Security-header-type"
     },
     {
      "label": ".... 0111 = Protocol discriminator: EPS mobility management messages (0x7)",
@@ -120,7 +120,7 @@
      "offset": 80,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Protocol-discriminator"
     },
     {
      "label": "KSI and sequence number",
@@ -130,7 +130,7 @@
      "offset": 81,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "KSI-and-sequence-number",
      "children": [
       {
        "label": "000. .... = NAS key set identifier:  (0)",
@@ -162,7 +162,7 @@
      "offset": 82,
      "length": 2,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Message-authentication-code-short",
      "children": [
       {
        "label": "Message authentication code (short): 0xf528",

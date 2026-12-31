@@ -115,6 +115,8 @@ export interface DiagramBodyProps {
   bindings: ReadonlyMap<string, PackBinding> | null;
   displayedStates: ReadonlyMap<string, DisplayedState>;
   selectedStepId: string | null;
+  /** In a comparison, the steps that belong to the chosen one. */
+  counterpartIds?: readonly string[];
   highlighted?: Highlight;
   /** Steps that a filter does not want. They stay, but they are pale. */
   dimmedSteps?: ReadonlySet<string>;
@@ -294,12 +296,15 @@ function StepGroup({
   bindings,
   displayedStates,
   selectedStepId,
+  counterpartIds,
   describeStep,
   renderLink,
 }: DiagramBodyProps & { item: StepLayout }) {
   const { step, area, shape, texts, symbol, mark } = item;
   const binding = step.kind === "message" ? bindings?.get(step.id) : undefined;
   const displayed = displayedStates.get(step.id);
+  const isSelected =
+    step.id === selectedStepId || counterpartIds?.includes(step.id);
   const content = (
     <>
       {/* The frame at the pointer tells more about a message. */}
@@ -333,7 +338,7 @@ function StepGroup({
       data-step={step.id}
       data-kind={step.kind}
       data-state={binding?.state}
-      data-selected={step.id === selectedStepId || undefined}
+      data-selected={isSelected ? true : undefined}
       data-dimmed={dimmedSteps?.has(step.id) ? true : undefined}
       data-found={foundSteps?.has(step.id) ? true : undefined}
     >

@@ -257,7 +257,7 @@
      "offset": 82,
      "length": 44,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Session-Id",
      "children": [
       {
        "label": "AVP Code: 263 Session-Id",
@@ -391,7 +391,7 @@
      "offset": 126,
      "length": 12,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Auth-Session-State",
      "children": [
       {
        "label": "AVP Code: 277 Auth-Session-State",
@@ -525,7 +525,7 @@
      "offset": 138,
      "length": 24,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Origin-Host",
      "children": [
       {
        "label": "AVP Code: 264 Origin-Host",
@@ -669,7 +669,7 @@
      "offset": 162,
      "length": 20,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Origin-Realm",
      "children": [
       {
        "label": "AVP Code: 296 Origin-Realm",
@@ -813,7 +813,7 @@
      "offset": 182,
      "length": 20,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Destination-Realm",
      "children": [
       {
        "label": "AVP Code: 283 Destination-Realm",
@@ -957,7 +957,7 @@
      "offset": 202,
      "length": 24,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "User-Name",
      "children": [
       {
        "label": "AVP Code: 1 User-Name",
@@ -1143,7 +1143,7 @@
      "offset": 226,
      "length": 44,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Requested-EUTRAN-Authentication-Info",
      "children": [
       {
        "label": "AVP Code: 1408 Requested-EUTRAN-Authentication-Info",
@@ -1285,7 +1285,7 @@
          "offset": 238,
          "length": 16,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "Number-Of-Requested-Vectors",
          "children": [
           {
            "label": "AVP Code: 1410 Number-Of-Requested-Vectors",
@@ -1429,7 +1429,7 @@
          "offset": 254,
          "length": 16,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "Immediate-Response-Preferred",
          "children": [
           {
            "label": "AVP Code: 1412 Immediate-Response-Preferred",
@@ -1577,7 +1577,7 @@
      "offset": 270,
      "length": 16,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Visited-PLMN-Id",
      "children": [
       {
        "label": "AVP Code: 1407 Visited-PLMN-Id",
@@ -1751,7 +1751,7 @@
      "offset": 286,
      "length": 32,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Vendor-Specific-Application-Id",
      "children": [
       {
        "label": "AVP Code: 260 Vendor-Specific-Application-Id",

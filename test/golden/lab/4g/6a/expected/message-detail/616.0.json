@@ -218,7 +218,7 @@
                      "offset": 73,
                      "length": 4,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "UE-S1AP-IDs",
                      "children": [
                       {
                        "label": "uE-S1AP-ID-pair",
@@ -228,7 +228,7 @@
                        "offset": 73,
                        "length": 4,
                        "quality": "ok",
-                       "spec_ie": null,
+                       "spec_ie": "uE-S1AP-ID-pair",
                        "children": [
                         {
                          "label": "mME-UE-S1AP-ID: 1",
@@ -238,7 +238,7 @@
                          "offset": 73,
                          "length": 2,
                          "quality": "ok",
-                         "spec_ie": null
+                         "spec_ie": "mME-UE-S1AP-ID"
                         },
                         {
                          "label": "eNB-UE-S1AP-ID: 1",
@@ -248,7 +248,7 @@
                          "offset": 75,
                          "length": 2,
                          "quality": "ok",
-                         "spec_ie": null
+                         "spec_ie": "eNB-UE-S1AP-ID"
                         }
                        ]
                       }
@@ -318,7 +318,7 @@
                      "offset": 81,
                      "length": 1,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "Cause",
                      "children": [
                       {
                        "label": "radioNetwork: successful-handover (2)",
@@ -328,7 +328,7 @@
                        "offset": 81,
                        "length": 1,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "radioNetwork"
                       }
                      ]
                     }

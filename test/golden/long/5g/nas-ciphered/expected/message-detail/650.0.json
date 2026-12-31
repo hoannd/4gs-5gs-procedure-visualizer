@@ -871,7 +871,7 @@
          "offset": 76,
          "length": 68,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "subscribedUeAmbr",
          "children": [
           {
            "label": "Object",
@@ -921,7 +921,7 @@
                "offset": 105,
                "length": 13,
                "quality": "ok",
-               "spec_ie": null
+               "spec_ie": "uplink"
               },
               {
                "label": "Key: uplink",
@@ -983,7 +983,7 @@
                "offset": 130,
                "length": 13,
                "quality": "ok",
-               "spec_ie": null
+               "spec_ie": "downlink"
               },
               {
                "label": "Key: downlink",
@@ -1039,7 +1039,7 @@
          "offset": 145,
          "length": 43,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "nssai",
          "children": [
           {
            "label": "Object",
@@ -1059,7 +1059,7 @@
              "offset": 154,
              "length": 33,
              "quality": "ok",
-             "spec_ie": null,
+             "spec_ie": "defaultSingleNssais",
              "children": [
               {
                "label": "Array",
@@ -1119,7 +1119,7 @@
                      "offset": 184,
                      "length": 1,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "sst"
                     },
                     {
                      "label": "Key: sst",

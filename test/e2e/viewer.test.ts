@@ -469,6 +469,51 @@ test("given a pack without one packet and with a failure when it is chosen then 
   await expect(notice).toHaveCount(0);
 });
 
+test("given the comparison of 4a then the steps that match are in one row", async ({
+  page,
+}) => {
+  await page.goto("/c/4g/4a");
+  const getTop = async (key: string) => {
+    const area = page.locator(`[data-step="${key}"] .step-area`);
+    return (await area.boundingBox())?.y ?? NaN;
+  };
+  await expect(page.locator("[data-side]")).toHaveCount(2);
+  await expect(page.locator(".pair-lines line")).toHaveCount(11);
+
+  for (const [left, right] of [
+    ["s4", "s4"],
+    ["s6", "s7"],
+    ["s10", "s13"],
+    ["s12", "s15"],
+  ]) {
+    const distance =
+      (await getTop(`4g/4a/main/${left}`)) -
+      (await getTop(`5g/4a/main/${right}`));
+    expect(Math.abs(distance)).toBeLessThan(1);
+  }
+});
+
+test("given the comparison when a message is open then the popup and the keys go to the other side", async ({
+  page,
+}) => {
+  await page.goto("/c/4g/3a");
+  const left = page.locator('[data-step="4g/3a/main/s2"] a');
+  const right = page.locator('[data-step="5g/3a/main/s2"] a');
+  await left.click();
+  const popup = getPopup(page);
+  await expect(popup.locator(".protocol")).toHaveText("s1ap");
+  await popup.getByRole("link", { name: /5GS: 2$/ }).click();
+  await expect(popup.locator(".protocol")).toHaveText("ngap");
+  await expect(popup.getByRole("treeitem").nth(2)).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await expect(popup).toHaveCount(0);
+  await expect(right).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(left).toBeFocused();
+  await expect(popup.locator(".protocol")).toHaveText("s1ap");
+});
+
 /** A step of the registration that asks the UDM several times. */
 const REGISTRATION = "/s/5g/1a/registration";
 

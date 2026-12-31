@@ -224,7 +224,7 @@
                      "offset": 73,
                      "length": 2,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "eNB-UE-S1AP-ID"
                     }
                    ]
                   }
@@ -290,7 +290,7 @@
                      "offset": 80,
                      "length": 22,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "NAS-PDU"
                     },
                     {
                      "label": "Non-Access-Stratum (NAS)PDU",
@@ -840,7 +840,7 @@
                      "offset": 106,
                      "length": 6,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "TAI",
                      "children": [
                       {
                        "label": "pLMNidentity: 00f110",
@@ -850,7 +850,7 @@
                        "offset": 107,
                        "length": 3,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "pLMNidentity"
                       },
                       {
                        "label": "Mobile Country Code (MCC): Test network (001)",
@@ -880,7 +880,7 @@
                        "offset": 110,
                        "length": 2,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "tAC"
                       }
                      ]
                     }
@@ -948,7 +948,7 @@
                      "offset": 116,
                      "length": 7,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "EUTRAN-CGI",
                      "children": [
                       {
                        "label": "pLMNidentity: 00f110",
@@ -958,7 +958,7 @@
                        "offset": 117,
                        "length": 3,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "pLMNidentity"
                       },
                       {
                        "label": "Mobile Country Code (MCC): Test network (001)",
@@ -988,7 +988,7 @@
                        "offset": 0,
                        "length": 4,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "cell-ID"
                       }
                      ]
                     }
@@ -1056,7 +1056,7 @@
                      "offset": 128,
                      "length": 1,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "RRC-Establishment-Cause"
                     }
                    ]
                   }

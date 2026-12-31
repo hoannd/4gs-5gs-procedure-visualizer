@@ -31,7 +31,7 @@ export function layoutBody(
   input: DiagramInput,
   grid: Grid,
 ): Pick<DiagramLayout, "phases" | "bands" | "steps" | "hidden" | "bodyHeight"> {
-  const { screen, bands, texts, measureText } = input;
+  const { screen, bands, texts, measureText, gaps } = input;
   const phases: PhaseLayout[] = [];
   const bandRows: BandLayout[] = [];
   const steps: StepLayout[] = [];
@@ -143,9 +143,10 @@ export function layoutBody(
   let current: PhaseLayout | null = null;
   for (const step of screen.steps) {
     const phase = phaseStarts.get(step.id);
+    const gap = gaps?.steps.get(step.id) ?? 0;
     if (phase) {
       placeHiddenSteps();
-      y += PHASE_GAP;
+      y += PHASE_GAP + gap;
       current = placePhase(phase);
       phases.push(current);
     }
@@ -155,6 +156,8 @@ export function layoutBody(
       const placeStep = owner === null ? planStep(step, input, grid) : null;
       if (placeStep) {
         placeHiddenSteps();
+        // The title of a phase stays next to its first step.
+        y += phase ? 0 : gap;
         const row = placeStep(y);
         steps.push(row.layout);
         y = row.bottom;
@@ -172,7 +175,7 @@ export function layoutBody(
   }
   placeHiddenSteps();
   if (bands) {
-    y += PHASE_GAP;
+    y += PHASE_GAP + (gaps?.leave ?? 0);
   }
   placeBand("leave");
   return { phases, bands: bandRows, steps, hidden, bodyHeight: y + PHASE_GAP };

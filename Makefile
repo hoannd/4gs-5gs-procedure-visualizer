@@ -196,12 +196,27 @@ web-data:
 	$(MAKE) content-build CONTENT=$(WEB_CONTENT) PSIM_DATA_DIR=$(WEB_DATA_DIR)
 	$(MAKE) web-pointers
 
+# The tests of the comparison read the real scenarios. Reading `content/` takes
+# about 20 seconds, so a build has the name of its input and is used again.
+WEB_CONTENT_DIR := .data/web-content
+.PHONY: web-content
+web-content:
+	rev=$$(find content packages/psim_core packages/psim_cli -type f \
+	    -not -name '*.pyc' -print0 \
+	  | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-12); \
+	if [[ ! -f "$(WEB_CONTENT_DIR)/publish/scenario/$$rev/index.json" ]]; then \
+	  $(UV_RUN) psim scenario build --content-dir content \
+	    --data-dir "$(WEB_CONTENT_DIR)" --content-rev "$$rev"; \
+	fi; \
+	echo "$$rev" > "$(WEB_CONTENT_DIR)/content_rev"
+
 .PHONY: web-types
 web-types: ## Write the TypeScript types from `schemas/`
 	$(WEB) run schema
 
 .PHONY: web-check
-web-check: web-data ## Check, test and build the web application
+web-check: ## Check, test and build the web application
+	$(MAKE) --jobs=2 web-data web-content
 	$(WEB) run schema:check
 	$(WEB) run format:check
 	$(WEB) run lint
@@ -487,12 +502,13 @@ SAD_DIR := docs/architecture/SAD-PSIM-001
 FIELD_CHECK_IMAGE := \
   $(if $(filter 5.0,$(WS)),$(NEXT_WIRESHARK_IMAGE),$(WORKER_DEV_IMAGE))
 .PHONY: field-check
-field-check: ## Compare tshark with the SAD and the privacy catalogue, options ARGS="<protocol>" and WS=5.0
+field-check: ## Compare tshark with the SAD, the privacy catalogue and the match rules, options ARGS="<protocol>" and WS=5.0
 	$(UV_RUN) python tools/field-check/check_fields.py \
 	  --image $(FIELD_CHECK_IMAGE) \
 	  --fields $(SAD_DIR)/Z01_Danh_muc_field_tshark.md \
 	  --preferences $(SAD_DIR)/C04_Dissection_engine.md \
-	  --privacy content/adapters/privacy.yaml $(ARGS)
+	  --privacy content/adapters/privacy.yaml \
+	  --match-rules content/spec-catalog/match-rules.yaml $(ARGS)
 ifeq ($(strip $(ARGS)),)
 	$(UV_RUN) python tools/field-check/check_behavior.py \
 	  --image $(FIELD_CHECK_IMAGE)

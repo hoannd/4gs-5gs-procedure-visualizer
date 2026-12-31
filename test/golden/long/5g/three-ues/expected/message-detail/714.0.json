@@ -218,7 +218,7 @@
                      "offset": 73,
                      "length": 2,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "AMF-UE-NGAP-ID"
                     }
                    ]
                   }
@@ -284,7 +284,7 @@
                      "offset": 79,
                      "length": 2,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "RAN-UE-NGAP-ID"
                     }
                    ]
                   }
@@ -350,7 +350,7 @@
                      "offset": 86,
                      "length": 21,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "NAS-PDU",
                      "children": [
                       {
                        "label": "Non-Access-Stratum 5GS (NAS)PDU",
