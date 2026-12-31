@@ -35,9 +35,9 @@
   document_class: Plan
   id_state: Reserved
   document_status: Draft
-  current_version: "0.1"
+  current_version: "0.2"
   owner: Platform Architect
-  location: docs/plans/PLAN-PSIM-001_Stage_and_Step_Implementation_Plan_v0_1.md
+  location: docs/plans/PLAN-PSIM-001_Stage_and_Step_Implementation_Plan_v0_2.md
   legacy: false
   reserved_on: 2026-12-25
 - id: NC-PSIM-001
@@ -48,9 +48,9 @@
   document_class: Standard
   id_state: Issued
   document_status: Approved
-  current_version: "1.5"
+  current_version: "1.6"
   owner: Platform Architect
-  location: docs/standards/NC-PSIM-001_PSIM_Profile_v1_5.md
+  location: docs/standards/NC-PSIM-001_PSIM_Profile_v1_6.md
   legacy: false
   reserved_on: 2026-12-25
   issued_on: 2026-12-25
@@ -342,9 +342,9 @@
   document_class: Analysis
   id_state: Reserved
   document_status: Draft
-  current_version: "0.1"
+  current_version: "0.2"
   owner: Platform Architect
-  location: docs/changes/Review_SAD-PSIM-001_va_IMP-PSIM-001_v0_1.md
+  location: docs/changes/Review_SAD-PSIM-001_va_IMP-PSIM-001_v0_2.md
   legacy: true
   reserved_on: 2026-12-25
   notes: TYPE REV is not in NC-CUDP-002 table 4. The ID stays because IMP-PSIM-001 names it.
@@ -631,6 +631,43 @@
   current_version: "1.0"
   owner: Platform Architect
   location: docs/architecture/ADR-PSIM-063_Portable_Copy_v1_0.md
+  legacy: false
+  reserved_on: 2026-12-31
+  issued_on: 2026-12-31
+- id: GUIDE-PSIM-001
+  type: GUIDE
+  project: PSIM
+  title: "Cài đặt PSIM lần đầu"
+  document_class: Guide
+  id_state: Reserved
+  document_status: Draft
+  current_version: "0.1"
+  owner: Platform Architect
+  location: docs/guides/GUIDE-PSIM-001_Installation_v0_1.md
+  legacy: false
+  reserved_on: 2026-12-31
+- id: GUIDE-PSIM-002
+  type: GUIDE
+  project: PSIM
+  title: "Phục hồi PSIM từ bản sao lưu"
+  document_class: Guide
+  id_state: Reserved
+  document_status: Draft
+  current_version: "0.1"
+  owner: Platform Architect
+  location: docs/guides/GUIDE-PSIM-002_Restoration_v0_1.md
+  legacy: false
+  reserved_on: 2026-12-31
+- id: ADR-PSIM-071
+  type: ADR
+  project: PSIM
+  title: "Phục hồi từ bản sao lưu và cảnh báo sau 26 giờ"
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-071_Restore_And_Backup_Alarm_v1_0.md
   legacy: false
   reserved_on: 2026-12-31
   issued_on: 2026-12-31

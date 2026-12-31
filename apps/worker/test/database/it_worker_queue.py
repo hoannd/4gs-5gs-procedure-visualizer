@@ -56,6 +56,10 @@ def jobs(database_url: str) -> Iterator[ProcrastinateJobsAdapter]:
         yield adapter
 
 
+def _do_nothing() -> None:
+    pass
+
+
 def _ignore(_: JobId) -> None:
     pass
 
@@ -87,7 +91,7 @@ def test_given_queued_ingest_when_worker_runs_then_handler_gets_request(
         alive.append(jobs.has_worker())
         calls.append((job_id, request))
 
-    app = queue.build_app(database_url, run_stage, _ignore)
+    app = queue.build_app(database_url, run_stage, _ignore, _do_nothing)
     asyncio.run(
         _run_until(
             app, lambda: jobs.retrieve(job_id).state is JobState.SUCCEEDED
@@ -115,7 +119,7 @@ def test_given_job_that_fails_when_run_then_limit_of_kind_holds(
         raise StageFailedError("tool.failed", limit)
 
     job_id = jobs.enqueue(PROBE)
-    app = queue.build_app(database_url, fail, _ignore)
+    app = queue.build_app(database_url, fail, _ignore, _do_nothing)
     asyncio.run(
         _run_until(app, lambda: jobs.retrieve(job_id).state is JobState.FAILED)
     )
@@ -144,7 +148,9 @@ def test_given_job_of_dead_worker_when_recovered_then_again_or_dropped(
         )
     engine.dispose()
     dropped: list[JobId] = []
-    app = queue.build_app(database_url, lambda *_: None, dropped.append)
+    app = queue.build_app(
+        database_url, lambda *_: None, dropped.append, _do_nothing
+    )
 
     async def recover() -> None:
         async with app.open_async():

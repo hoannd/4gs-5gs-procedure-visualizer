@@ -8,10 +8,10 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement PSIM theo giai đoạn và step |
 | Short Name | PLAN-STEP |
-| Version | 0.1 |
+| Version | 0.2 |
 | Status | Draft |
-| Date | 2026-12-25 |
-| Classification | Internal |
+| Date | 2026-12-31 |
+| Classification | Public |
 | Phase | — *(dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(không áp dụng; tài liệu kế hoạch)* |
 | Owner | Platform Architect (Hoan) |
@@ -28,6 +28,7 @@
 | Version | Date | Author | Changes | Driver | Reviewed By |
 |---|---|---|---|---|---|
 | 0.1 | 2026-12-25 | Author Agent (Claude) | Bản nháp đầu: bảy giai đoạn, 87 step, mười ba chỗ lệch với bộ quy ước | Owner instruction 2026-12-25 | — |
+| 0.2 | 2026-12-31 | Author Agent (Claude) | Classification là Public, vì repo ở chế độ public; nội dung không đổi | Quyết định CL-1 của SAD-PSIM-001, mở rộng cho tài liệu này | — |
 
 ---
 

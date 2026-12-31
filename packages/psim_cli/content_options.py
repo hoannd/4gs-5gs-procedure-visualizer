@@ -18,7 +18,13 @@ from psim_core.authoring.usecases.validate_content_use_case import (
 from psim_core.model.scenario import ScenarioVariant
 
 ContentDirectory = Annotated[
-    Path, typer.Option("--content-dir", help="Directory of the content files.")
+    Path,
+    typer.Option(
+        "--content-dir",
+        # The image of the worker sets it.
+        envvar="PSIM_CONTENT_DIR",
+        help="Directory of the content files.",
+    ),
 ]
 DataDirectory = Annotated[
     Path,

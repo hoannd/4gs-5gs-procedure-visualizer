@@ -47,7 +47,7 @@ else
   fi
 fi
 
-mkdir -p "$bundle"/{compose,env,images,licenses,scripts}
+mkdir -p "$bundle"/{compose,env,guides,images,licenses,scripts}
 "$root/tools/deploy/list_images.sh" "$version" > "$bundle/env/images.env"
 if grep --quiet '=sha256:' "$bundle/env/images.env"; then
   echo "the bundle needs a Docker server with the image store of containerd" >&2
@@ -57,6 +57,7 @@ cp "$root/deploy/env/psim.env.example" "$bundle/env/"
 cp "$root"/deploy/compose/compose{,.keycloak}.yaml "$bundle/compose/"
 cp "$root"/deploy/release/*.sh "$bundle/scripts/"
 cp "$root/deploy/README.md" "$bundle/README.md"
+cp "$root"/docs/guides/GUIDE-PSIM-*.md "$bundle/guides/"
 cp --recursive "$content" "$bundle/content"
 if [[ "$draft" == true ]]; then
   echo "Draft for tests, not a release." > "$bundle/RELEASE_NOTES.md"

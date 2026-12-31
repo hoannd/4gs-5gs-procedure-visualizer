@@ -8,7 +8,6 @@ from typing import Final, Self
 from psim_core.model import DecodeManifest, EvidencePack
 from psim_core.model.access import Action
 from psim_core.model.artifact_paths import (
-    PACK_FILE,
     get_pack_directory,
     get_published_pack_directory,
     get_spec_directory,
@@ -34,8 +33,10 @@ from psim_core.ports.for_storing_catalog_entries import (
 )
 from psim_core.publication.binding_set import BindingSetReader
 from psim_core.publication.evidence_index import add_pack, add_variants
-from psim_core.publication.pack_builder import check_pack_files
-from psim_core.publication.pack_files import write_pack_files
+from psim_core.publication.pack_files import (
+    read_pack_files,
+    write_pack_files,
+)
 from psim_core.publication.pack_history import (
     find_published_pack,
     find_replaced_pack,
@@ -212,13 +213,13 @@ class PublishPackUseCase:
             )
         source = get_pack_directory(pack.pack_id)
         target = get_published_pack_directory(pack.pack_id)
-        summary, files = self._read_pack(source)
+        summary, files = read_pack_files(self._artifacts, source)
         # All viewers can read the publish root (SAD C.9.3).
         if summary.privacy_profile is not PrivacyProfile.PSEUDONYMIZED:
             raise _build_raw_error(pack.pack_id)
         with self._artifacts.store_directory(target) as staged:
             write_pack_files(staged, files)
-        if self._read_pack(target) != (summary, files):
+        if read_pack_files(self._artifacts, target) != (summary, files):
             raise ConflictError(
                 f"the publish root has another pack with the ID {pack.pack_id}"
             )
@@ -237,24 +238,6 @@ class PublishPackUseCase:
             return
         self._entries.store_pack_status(replaced.pack_id, PackStatus.SUPERSEDED)
         store_binding_status(self._entries, replaced, ReviewStatus.SUPERSEDED)
-
-    def _read_pack(
-        self, directory: PurePosixPath
-    ) -> tuple[EvidencePack, dict[PurePosixPath, bytes]]:
-        """Return `pack.json` and all files, after a check of the hashes."""
-        place = self._artifacts.retrieve_directory(directory)
-        files = {
-            PurePosixPath(path.relative_to(place).as_posix()): path.read_bytes()
-            for path in place.rglob("*")
-            if path.is_file()
-        }
-        summary = EvidencePack.from_json(
-            self._artifacts.retrieve(directory / PACK_FILE)
-        )
-        others = dict(files)
-        del others[PurePosixPath(PACK_FILE)]
-        check_pack_files(summary, others)
-        return summary, files
 
     def _move_pointers(
         self,

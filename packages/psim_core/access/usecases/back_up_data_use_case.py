@@ -4,6 +4,7 @@ from collections.abc import Iterator, Mapping
 from typing import NamedTuple
 
 from psim_core.access.audit_chain import check_chain
+from psim_core.access.backup_age import CLOSE_BACKUP
 from psim_core.access.backup_rotation import BackupLimits, choose_kept
 from psim_core.access.ports.for_storing_backups import ForStoringBackups
 from psim_core.model.access import Action
@@ -87,9 +88,12 @@ class BackUpDataUseCase:
                 audit_anchor=anchor,
                 databases=databases,
                 files=files,
+                publication=self._backups.retrieve_publication(),
                 faults=tuple(faults),
             )
             self._backups.store(record)
+            # The other event does not tell that the backup is complete.
+            self._guard.record(requester, CLOSE_BACKUP, target)
             removed = (
                 ()
                 if history.unreadable

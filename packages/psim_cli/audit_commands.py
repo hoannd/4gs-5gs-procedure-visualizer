@@ -26,18 +26,18 @@ def _parse_anchor(text: str) -> AuditAnchor:
         raise typer.BadParameter("write the anchor as <seq>:<hash>") from None
 
 
+AnchorOption = Annotated[
+    AuditAnchor | None,
+    typer.Option(
+        parser=_parse_anchor,
+        metavar="SEQ:HASH",
+        help="An older end of the log, from outside this machine.",
+    ),
+]
+
+
 @app.command()
-def verify(
-    *,
-    anchor: Annotated[
-        AuditAnchor | None,
-        typer.Option(
-            parser=_parse_anchor,
-            metavar="SEQ:HASH",
-            help="An older end of the log, from outside this machine.",
-        ),
-    ] = None,
-) -> None:
+def verify(*, anchor: AnchorOption = None) -> None:
     """Follow the chain of hashes. The exit code is 1 for a wrong event.
 
     The output ends with the number and the hash of the last event, which is

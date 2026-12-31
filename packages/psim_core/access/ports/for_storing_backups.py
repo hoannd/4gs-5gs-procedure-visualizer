@@ -5,7 +5,13 @@ from contextlib import AbstractContextManager
 from typing import NamedTuple, Protocol
 
 from psim_core.model.audit import AuditAnchor
-from psim_core.model.backup import BackupHistory, BackupRecord, SavedDatabase
+from psim_core.model.backup import (
+    BackupHistory,
+    BackupRecord,
+    SavedDatabase,
+    SavedFile,
+    SavedPublication,
+)
 
 
 class FileCopy(NamedTuple):
@@ -36,7 +42,11 @@ class ForStoringBackups(Protocol):
         ...
 
     def retrieve_history(self) -> BackupHistory:
-        """Return the records of the older backups."""
+        """Return the records of the older backups.
+
+        Raises:
+            InputDataError: This is not a place of backups.
+        """
         ...
 
     def retrieve_waiting_anchor(self) -> AuditAnchor | None:
@@ -58,6 +68,10 @@ class ForStoringBackups(Protocol):
         """
         ...
 
+    def retrieve_publication(self) -> SavedPublication | None:
+        """Return what the viewers see now, or None before that."""
+        ...
+
     def list_data_files(self) -> Mapping[str, int]:
         """Return the size of each file that a backup needs."""
         ...
@@ -71,6 +85,22 @@ class ForStoringBackups(Protocol):
 
         Returns:
             None when the file is gone, because somebody deleted its trace.
+        """
+        ...
+
+    def compute_dump_hash(self, backup_id: str, database: str) -> str | None:
+        """Return the SHA-256 of a dump, or None when it is gone."""
+        ...
+
+    def compute_data_hash(self, path: str) -> str | None:
+        """Return the SHA-256 of a file of the data directory, or None."""
+        ...
+
+    def restore_file(self, file: SavedFile) -> bool:
+        """Put the copy of a file into the data directory.
+
+        Returns:
+            False when the copy is gone or damaged. Then nothing changes.
         """
         ...
 

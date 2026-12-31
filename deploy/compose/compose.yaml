@@ -231,11 +231,36 @@ services:
     volumes:
       - ${PSIM_INSTALL_DIR}/data/vault:/data/vault:ro
       - ${PSIM_INSTALL_DIR}/data/packs:/data/packs:ro
+      # Only the two files that name the published packs.
+      - ${PSIM_INSTALL_DIR}/data/publish:/data/publish:ro
       - ${PSIM_BACKUP_DIR:-${PSIM_INSTALL_DIR}/daily-backup}:/backup
     secrets: [database_password]
     networks: [back]
     depends_on:
       backup-database: {condition: service_completed_successfully}
+
+  # `restore.sh` of the release runs `psim restore` here, while the API and the
+  # worker do not run.
+  restore:
+    <<: *program
+    image: ${PSIM_WORKER_IMAGE}
+    profiles: [restore]
+    command: [psim, restore, --help]
+    restart: "no"
+    pids_limit: 64
+    mem_limit: 512m
+    memswap_limit: 512m
+    tmpfs: ["/tmp:size=64m,mode=1777"]
+    environment:
+      <<: *database
+      PSIM_DATA_DIR: /data
+    volumes:
+      - ${PSIM_INSTALL_DIR}/data:/data
+      - ${PSIM_BACKUP_DIR:-${PSIM_INSTALL_DIR}/daily-backup}:/backup:ro
+    secrets: [database_password]
+    networks: [back]
+    depends_on:
+      postgres: {condition: service_healthy}
 
 networks:
   # Only the proxy has a way out of the server.

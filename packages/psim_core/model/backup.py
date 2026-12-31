@@ -12,7 +12,9 @@ from psim_core.model.contract import (
     FirstVersion,
     NonEmptyTuple,
 )
+from psim_core.model.evidence_pack import EvidenceIndex
 from psim_core.model.identifiers import SHA256Hex
+from psim_core.model.publication import CurrentPublication
 
 BackupId = Annotated[str, Field(pattern=r"^\d{8}T\d{6}Z$")]
 
@@ -41,6 +43,13 @@ class SavedFile(Contract):
     is_new: bool
 
 
+class SavedPublication(Contract):
+    """What the viewers saw. Only these two files know labels and defaults."""
+
+    current: CurrentPublication
+    index: EvidenceIndex
+
+
 class BackupRecord(Contract):
     """What one backup holds, and the end of the audit log in it."""
 
@@ -52,6 +61,8 @@ class BackupRecord(Contract):
     audit_anchor: AuditAnchor | None
     databases: NonEmptyTuple[SavedDatabase]
     files: tuple[SavedFile, ...]
+    # It is absent when nothing was published.
+    publication: SavedPublication | None = None
     # What a person must look at. The backup is there in spite of it.
     faults: tuple[str, ...] = ()
 

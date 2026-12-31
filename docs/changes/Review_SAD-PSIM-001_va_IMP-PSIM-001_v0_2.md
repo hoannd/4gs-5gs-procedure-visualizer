@@ -8,10 +8,10 @@
 | Document Class | Analysis |
 | Title | Review SAD-PSIM-001 và IMP-PSIM-001: mức sẵn sàng để implement |
 | Short Name | Review kiến trúc và kế hoạch PSIM |
-| Version | 0.1 |
+| Version | 0.2 |
 | Status | Draft |
-| Date | 2026-12-25 |
-| Classification | Internal |
+| Date | 2026-12-31 |
+| Classification | Public |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
 | Owner | Platform Architect (Hoan) |
@@ -30,6 +30,7 @@ Bảng dưới đây ghi các phiên bản của báo cáo này.
 | Version | Date | Author | Changes | Driver | Reviewed By |
 |---|---|---|---|---|---|
 | 0.1 | 2026-12-25 | Author Agent (Claude) | Bản nháp đầu — review SAD-PSIM-001 v0.1 và IMP-PSIM-001 v0.1 | Yêu cầu của Owner | — |
+| 0.2 | 2026-12-31 | Author Agent (Claude) | Classification là Public, vì repo ở chế độ public; nội dung không đổi | Quyết định CL-1 của SAD-PSIM-001, mở rộng cho tài liệu này | — |
 
 Trạng thái Draft nghĩa là chưa phát hiện hay đề xuất nào dưới đây được chốt. Các điểm chờ duyệt nằm ở Bảng RV-9.
 

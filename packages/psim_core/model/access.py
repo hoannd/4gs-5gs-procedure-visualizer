@@ -45,6 +45,7 @@ class Action(StrEnum):
     READ_AUDIT_LOG = "read_audit_log"
     CHANGE_REVIEWER = "change_reviewer"
     BACK_UP_DATA = "back_up_data"
+    RESTORE_DATA = "restore_data"
 
 
 class TracePerson(Contract):
@@ -142,6 +143,7 @@ _POLICY: Final[Mapping[Action, Mapping[Role, _Rule]]] = {
     # Not in the table. A copy of all traces is the work of the operator, who
     # does not get the right to read one in PSIM (ADR-PSIM-068).
     Action.BACK_UP_DATA: {Role.ADMIN: _Rule.ALWAYS},
+    Action.RESTORE_DATA: {Role.ADMIN: _Rule.ALWAYS},
 }
 
 
