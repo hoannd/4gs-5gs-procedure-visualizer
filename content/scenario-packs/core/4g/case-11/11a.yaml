@@ -1,0 +1,725 @@
+# The first screen replaces `security` of 1a. The other two screens are a copy of
+# 1a, with `same_as` and with the steps for the old MME. There is no lab trace
+# with S10. See ADR-PSIM-086.
+variant: 4g/11a
+title: Attach ở MME mới, MME cũ còn context
+summary: >-
+  UE bật máy ở một thành phố khác và xin vào mạng bằng GUTI do MME cũ cấp. MME
+  mới hỏi MME cũ để biết UE là ai và để lấy khoá. HSS báo MME cũ xoá UE. UE có
+  phiên PDN mới và địa chỉ IP mới.
+scope: P1
+spec_refs:
+  - {doc: TS 23.401, clause: 5.3.2.1, title: E-UTRAN Initial Attach}
+sources:
+  - {kind: netmanias, ref: "EMM Procedure, case 11"}
+signature: 4g/11a
+counterpart: 5g/11a
+before: {emm: EMM-DEREGISTERED, ecm: ECM-IDLE, rrc: RRC-IDLE}
+after: {emm: EMM-REGISTERED, ecm: ECM-CONNECTED, rrc: RRC-CONNECTED}
+tunnels:
+  before: {s1_bearer: none, s5_bearer: none}
+  after: {s1_bearer: established, s5_bearer: established}
+
+screens:
+  - key: identification
+    title: Nhận ra UE qua MME cũ
+    lifelines: [ue, enb, new_mme, old_mme]
+    phases:
+      - {key: request, title: UE xin vào mạng bằng GUTI cũ, from: s1, to: s3}
+      - {key: context, title: Hỏi MME cũ, from: s4, to: s7}
+      - {key: protection, title: Xác thực và bảo mật lại khi cần, from: s8, to: s10}
+      - {key: session_information, title: Hỏi thêm về phiên PDN, from: s11, to: s12}
+    steps:
+      - id: s1
+        kind: message
+        from: ue
+        to: enb
+        interface: Uu
+        label: RRC Connection Setup
+        text: >-
+          UE chọn cell và lập kết nối RRC với eNB bằng ba message. Bước này gộp
+          cả ba. Message cuối mang theo Attach Request.
+        observable: false
+        spec: lte-rrc.RRCConnectionSetup
+        spec_ref: {doc: TS 36.331, clause: 5.3.3.1}
+        counterpart: 5g/11a/context/s1
+        same_as: 4g/1a/security/s1
+
+      - id: s2
+        kind: message
+        from: ue
+        to: new_mme
+        interface: NAS
+        label: Attach Request, PDN Connectivity Request
+        text: >-
+          UE xin đăng ký và xin luôn một phiên PDN, như ở 1a. Khác với 1a, UE
+          còn giữ GUTI của lần đăng ký trước, nên UE gửi GUTI thay cho IMSI. UE
+          cũng còn khoá cũ, nên nó bảo vệ toàn vẹn message này. Nếu lần rời mạng
+          trước đã làm UE xoá GUTI, UE phải gửi IMSI, và đó là 1a.
+        match: {msg_type: nas-eps.AttachRequest}
+        spec: nas-eps.AttachRequest
+        spec_ref: {doc: TS 23.401, clause: 5.3.2.1, step: 1}
+        counterpart: 5g/11a/context/s2
+        same_as: 4g/1a/security/s2
+        key_ies:
+          - ie: EPS mobile identity
+            expect: GUTI
+            why: >-
+              Số tạm do MME cũ cấp. Nó không cho biết IMSI, nhưng cho biết MME
+              nào đã cấp nó.
+          - ie: Old GUTI type
+            why: >-
+              Cho biết GUTI là do một MME cấp, hay được đổi từ số tạm của mạng
+              2G hoặc 3G.
+          - ie: NAS key set identifier
+            why: >-
+              Số hiệu của khoá mà UE đang dùng. MME cũ tìm khoá theo số này.
+          - ie: Last visited registered TAI
+            why: Vùng mà UE đã đăng ký trước đó, ở thành phố cũ.
+
+      - id: s3
+        kind: message
+        from: enb
+        to: new_mme
+        interface: S1-MME
+        label: Initial UE Message
+        text: >-
+          eNB không có kết nối tới MME cũ, nên nó chọn một MME khác và chuyển
+          Attach Request tới đó. MME này chưa biết gì về UE.
+        match: {msg_type: s1ap.InitialUEMessage}
+        spec: s1ap.InitialUEMessage
+        spec_ref: {doc: TS 23.401, clause: 5.3.2.1, step: 2}
+        counterpart: 5g/11a/context/s3
+        same_as: 4g/1a/security/s3
+        key_ies:
+          - ie: eNB UE S1AP ID
+            why: Số mà eNB đặt cho UE trên kết nối S1. Các message sau dùng số này.
+          - ie: NAS-PDU
+            why: Chứa Attach Request của s2.
+          - ie: TAI
+            why: Cho MME biết UE đang ở vùng nào.
+
+      - id: s4
+        kind: action
+        at: new_mme
+        label: Tìm MME cũ từ GUTI
+        text: >-
+          Trong GUTI có mã của MME đã cấp nó. MME mới thấy mã này không phải của
+          mình, và từ đó tìm ra địa chỉ của MME cũ.
+        spec_ref: {doc: TS 23.401, clause: 5.3.2.1, step: 3}
+        counterpart: 5g/11a/context/s4
+
+      - id: s5
+        kind: message
+        from: new_mme
+        to: old_mme
+        interface: S10
+        label: Identification Request
+        text: >-
+          MME mới hỏi MME cũ: UE này là ai? Nó gửi kèm nguyên Attach Request, để
+          MME cũ tự kiểm tra. Nhờ vậy, một người chỉ nghe trộm được GUTI không
+          lấy được dữ liệu của UE. Cặp s5 và s7 là dấu hiệu của case 11.
+        match: {msg_type: gtpv2.IdentificationRequest}
+        spec: gtpv2.IdentificationRequest
+        spec_ref: {doc: TS 23.401, clause: 5.3.2.1, step: 3}
+        counterpart: 5g/11a/context/s5
+        key_ies:
+          - ie: GUTI
+            why: Số tạm cũ. MME cũ dùng nó để tìm context của UE.
+          - ie: Complete Attach Request Message
+            why: Nguyên message của s2. MME cũ kiểm mã bảo vệ của nó.
+
+      - id: s6
+        kind: action
+        at: old_mme
+        label: Kiểm tra Attach Request
+        text: >-
+          MME cũ còn giữ khoá của UE, nên nó tính lại mã bảo vệ và so với mã
+          trong message. Sau khi UE rời mạng, MME được phép giữ context thêm một
+          thời gian; câu chuyện ở đây dựa vào điều đó. Khi context không còn,
+          hoặc mã sai, MME cũ trả lời lỗi, và MME mới phải hỏi thẳng UE. Đó là
+          11b.
+        spec_ref: {doc: TS 23.401, clause: 5.3.2.1, step: 3}
+        counterpart: 5g/11a/context/s6
+
+      - id: s7
+        kind: message
+        from: old_mme
+        to: new_mme
+        interface: S10
+        label: Identification Response
+        text: >-
+          MME cũ cho biết IMSI và trao khoá của UE. MME mới biết UE là ai mà
+          không phải hỏi UE, nên IMSI không đi qua đường vô tuyến. Trong trace,
+          đây cũng là chỗ nối GUTI cũ với IMSI.
+        match: {msg_type: gtpv2.IdentificationResponse}
+        spec: gtpv2.IdentificationResponse
+        spec_ref: {doc: TS 23.401, clause: 5.3.2.1, step: 3}
+        counterpart: 5g/11a/context/s7
+        key_ies:
+          - ie: Cause
+            expect: Request accepted
+            why: MME cũ có tìm thấy UE và chấp nhận message của UE hay không.
+          - ie: IMSI
+            why: Số thật của thuê bao.
+          - ie: MME/SGSN UE MM Context
+            why: >-
+              Khoá, thuật toán và các bộ đếm của NAS. Nó cũng có thể mang các
+              câu đố chưa dùng để xác thực UE.
+
+      - id: s8
+        kind: message
+        from: new_mme
+        to: ue
+        interface: NAS
+        label: Authentication Request
+        text: >-
+          MME mới có thể xác thực lại UE, dù đã có khoá từ MME cũ. Bước này chỉ
+          có khi mạng muốn vậy. MME lấy câu đố từ MME cũ, hoặc xin HSS như ở s4
+          và s5 của 1a; màn hình không vẽ việc xin HSS.
+        optional: true
+        match: {msg_type: nas-eps.AuthenticationRequest}
+        spec: nas-eps.AuthenticationRequest
+        spec_ref: {doc: TS 23.401, clause: 5.3.2.1, step: 5a}
+        counterpart: 5g/11a/context/s8
+        same_as: 4g/1a/security/s6
+        key_ies:
+          - ie: Authentication parameter RAND (EPS challenge)
+            why: Câu đố, là một số ngẫu nhiên.
+          - ie: Authentication parameter AUTN (EPS challenge)
+            why: Mã chứng minh câu đố đến từ mạng thật.
+
+      - id: s8a
+        kind: message
+        from: ue
+        to: new_mme
+        interface: NAS
+        label: Authentication Response
+        text: >-
+          SIM tính đáp án từ câu đố và khoá gốc, như ở 1a. Đáp án đúng thì UE và
+          MME mới có một khoá mới. Bước này chỉ có khi có s8.
+        optional: true
+        match: {msg_type: nas-eps.AuthenticationResponse}
+        spec: nas-eps.AuthenticationResponse
+        spec_ref: {doc: TS 23.401, clause: 5.3.2.1, step: 5a}
+        counterpart: 5g/11a/context/s8a
+        same_as: 4g/1a/security/s7
+        key_ies:
+          - ie: Authentication response parameter
+            why: >-
+              Đáp án của UE. Đáp án sai thì MME nên hỏi IMSI trước, vì GUTI có
+              thể trỏ nhầm thuê bao. IMSI vẫn khớp thì MME mới từ chối UE.
+
+      - id: s9
+        kind: message
+        from: new_mme
+        to: ue
+        interface: NAS
+        label: Security Mode Command
+        text: >-
+          MME mới yêu cầu UE dùng khoá mới hoặc thuật toán mới. Bước này có khi
+          MME vừa xác thực lại UE, hoặc khi MME mới chọn thuật toán khác với MME
+          cũ. Nếu không, UE và MME mới dùng tiếp khoá và thuật toán cũ.
+        optional: true
+        match: {msg_type: nas-eps.SecurityModeCommand}
+        spec: nas-eps.SecurityModeCommand
+        spec_ref: {doc: TS 23.401, clause: 5.3.2.1, step: 5a}
+        counterpart: 5g/11a/context/s9
+        same_as: 4g/1a/security/s8
+        key_ies:
+          - ie: Selected NAS security algorithms
+            why: >-
+              Thuật toán mã hoá và bảo vệ toàn vẹn. EEA0 nghĩa là NAS không bị mã
+              hoá, nên trace đọc được không cần key.
+          - ie: Replayed UE security capabilities
+            why: >-
+              MME gửi lại danh sách của UE. UE so với danh sách gốc để biết có ai
+              đã sửa nó trên đường đi hay không.
+
+      - id: s10
+        kind: message
+        from: ue
+        to: new_mme
+        interface: NAS
+        label: Security Mode Complete
+        text: >-
+          UE xác nhận bằng một message đã dùng khoá và thuật toán vừa chọn. Bước
+          này chỉ có khi có s9.
+        optional: true
+        match: {msg_type: nas-eps.SecurityModeComplete}
+        spec: nas-eps.SecurityModeComplete
+        spec_ref: {doc: TS 23.401, clause: 5.3.2.1, step: 5a}
+        counterpart: 5g/11a/context/s9a
+        same_as: 4g/1a/security/s9
+
+      - id: s11
+        kind: message
+        from: new_mme
+        to: ue
+        interface: NAS
+        label: ESM Information Request
+        text: >-
+          Bước này chỉ có khi UE đã báo ở s2 rằng nó còn thông tin cần gửi kín.
+          MME chờ tới lúc này, vì Attach Request không bao giờ được mã hoá. Giờ
+          UE và MME mới đã có chung khoá.
+        optional: true
+        match: {msg_type: nas-eps.ESMInformationRequest}
+        spec: nas-eps.ESMInformationRequest
+        spec_ref: {doc: TS 23.401, clause: 5.3.2.1, step: 6}
+        same_as: 4g/1a/security/s10
+
+      - id: s12
+        kind: message
+        from: ue
+        to: new_mme
+        interface: NAS
+        label: ESM Information Response
+        text: >-
+          Bước này chỉ có khi có s11. UE gửi tên mạng dữ liệu mà nó
+          muốn, các yêu cầu cho P-GW, hoặc cả hai. Không có tên này thì MME dùng
+          APN mặc định của thuê bao.
+        optional: true
+        match: {msg_type: nas-eps.ESMInformationResponse}
+        spec: nas-eps.ESMInformationResponse
+        spec_ref: {doc: TS 23.401, clause: 5.3.2.1, step: 6}
+        same_as: 4g/1a/security/s11
+        key_ies:
+          - ie: Access point name
+            why: Tên mạng dữ liệu mà UE muốn. MME dùng nó để chọn P-GW.
+          - ie: Protocol configuration options
+            why: Các yêu cầu mà UE gửi tới P-GW, ví dụ xin địa chỉ DNS.
+
+  - key: session
+    title: Cập nhật vị trí và tạo phiên PDN
+    lifelines: [new_mme, old_mme, sgw, pgw, hss, pcrf]
+    phases:
+      - {key: location, title: Báo HSS và dọn MME cũ, from: s1, to: s1c}
+      - {key: subscription, title: Nhận dữ liệu thuê bao, from: s2, to: s2}
+      - {key: request, title: Xin tạo phiên, from: s3, to: s4}
+      - {key: policy, title: Hỏi chính sách và cấp địa chỉ, from: s5, to: s7}
+      - {key: answer, title: Trả lời và mở S5 bearer, from: s8, to: s10}
+    steps:
+      - id: s1
+        kind: message
+        from: new_mme
+        to: hss
+        interface: S6a
+        label: Update Location Request
+        text: >-
+          MME mới báo HSS rằng từ giờ nó phục vụ UE này. HSS vẫn đang ghi tên
+          MME cũ, nên HSS biết rằng UE đã đổi MME.
+        match: {msg_type: diameter.s6a.UpdateLocationRequest}
+        spec: diameter.s6a.UpdateLocationRequest
+        spec_ref: {doc: TS 23.401, clause: 5.3.2.1, step: 8}
+        counterpart: 5g/11a/registration/s2
+        same_as: 4g/1a/session/s1
+        key_ies:
+          - ie: User-Name
+            why: Mang IMSI của thuê bao.
+          - ie: ULR-Flags
+            why: >-
+              Các cờ của request. Một cờ báo cho HSS rằng UE đang attach, không
+              phải chỉ đổi vùng.
+
+      - id: s1a
+        kind: message
+        from: hss
+        to: old_mme
+        interface: S6a
+        label: Cancel Location Request
+        text: >-
+          HSS báo MME cũ rằng UE đã sang MME khác. Mỗi UE chỉ có một MME phục
+          vụ, nên MME cũ không được giữ UE nữa. HSS ghi tên MME đang phục vụ,
+          nên HSS là bên báo cho MME cũ.
+        match: {msg_type: diameter.s6a.CancelLocationRequest}
+        spec: diameter.s6a.CancelLocationRequest
+        spec_ref: {doc: TS 23.401, clause: 5.3.2.1, step: 9}
+        counterpart: 5g/11a/registration/s2b
+        key_ies:
+          - ie: User-Name
+            why: Mang IMSI. MME cũ tìm context theo số này.
+          - ie: Cancellation-Type
+            expect: MME_UPDATE_PROCEDURE
+            why: >-
+              Lý do là UE đã đổi MME. Khi thuê bao bị rút, giá trị khác đi, và
+              đó là 2d.
+
+      - id: s1b
+        kind: message
+        from: old_mme
+        to: hss
+        interface: S6a
+        label: Cancel Location Answer
+        text: >-
+          MME cũ xác nhận. MME cũ trả lời thành công cả khi nó không còn biết
+          UE, vì kết quả vẫn như nhau. Trong trace, bước này có thể đến sau s2.
+        match: {msg_type: diameter.s6a.CancelLocationAnswer}
+        spec: diameter.s6a.CancelLocationAnswer
+        spec_ref: {doc: TS 23.401, clause: 5.3.2.1, step: 9}
+        counterpart: 5g/11a/registration/s2c
+        key_ies:
+          - ie: Result-Code
+            expect: DIAMETER_SUCCESS
+            why: Cho HSS biết MME cũ đã nhận lệnh.
+
+      - id: s1c
+        kind: action
+        at: old_mme
+        label: Xoá context của UE
+        text: >-
+          MME cũ xoá khoá và mọi dữ liệu của UE. Nếu ở đó còn phiên PDN của UE,
+          MME cũ cũng xoá các phiên này. Trong câu chuyện này không còn phiên
+          nào, vì case 10 đã xoá chúng.
+        spec_ref: {doc: TS 23.401, clause: 5.3.2.1, step: 9}
+        counterpart: 5g/11a/registration/s2h
+
+      - id: s2
+        kind: message
+        from: hss
+        to: new_mme
+        interface: S6a
+        label: Update Location Answer
+        text: >-
+          HSS ghi nhận MME mới và gửi hồ sơ thuê bao. MME cũ không gửi hồ sơ này
+          ở s7 của màn hình trước, nên MME mới phải lấy từ HSS.
+        match: {msg_type: diameter.s6a.UpdateLocationAnswer}
+        spec: diameter.s6a.UpdateLocationAnswer
+        spec_ref: {doc: TS 23.401, clause: 5.3.2.1, step: 11}
+        counterpart: 5g/11a/registration/s2a
+        same_as: 4g/1a/session/s2
+        key_ies:
+          - ie: Subscription-Data
+            why: Hồ sơ thuê bao, có danh sách APN và QoS mặc định của từng APN.
+          - ie: Result-Code
+            expect: DIAMETER_SUCCESS
+            why: HSS có chấp nhận việc cập nhật vị trí hay không.
+
+      - id: s3
+        kind: message
+        from: new_mme
+        to: sgw
+        interface: S11
+        label: Create Session Request
+        text: >-
+          MME mới chọn S-GW và P-GW gần UE, rồi xin tạo phiên. Hai node này có
+          thể khác với hai node ở thành phố cũ. MME chỉ nói chuyện với S-GW, nên
+          nó nêu địa chỉ của P-GW ngay trong message.
+        match: {msg_type: gtpv2.CreateSessionRequest}
+        spec: gtpv2.CreateSessionRequest
+        spec_ref: {doc: TS 23.401, clause: 5.3.2.1, step: 12}
+        same_as: 4g/1a/session/s3
+        key_ies:
+          - ie: Access Point Name (APN)
+            why: Mạng dữ liệu mà phiên này nối tới.
+          - ie: PGW S5/S8 Address for Control Plane or PMIP
+            why: P-GW mà MME đã chọn. S-GW gửi yêu cầu tiếp tới địa chỉ này.
+          - ie: Bearer Contexts to be created
+            why: Bearer mặc định của phiên và QoS của nó.
+
+      - id: s4
+        kind: message
+        from: sgw
+        to: pgw
+        interface: S5/S8
+        label: Create Session Request
+        text: >-
+          S-GW chuyển yêu cầu tới P-GW và cho TEID của mình trên S5. Từ đây tới
+          khi biết địa chỉ của eNB, S-GW giữ lại mọi dữ liệu downlink.
+        match: {msg_type: gtpv2.CreateSessionRequest}
+        spec: gtpv2.CreateSessionRequest
+        spec_ref: {doc: TS 23.401, clause: 5.3.2.1, step: 13}
+        same_as: 4g/1a/session/s4
+        key_ies:
+          - ie: Sender F-TEID for Control Plane
+            why: Địa chỉ và TEID của S-GW, để P-GW trả lời.
+          - ie: Bearer Contexts to be created
+            why: Mang TEID của S-GW cho dữ liệu downlink trên S5.
+
+      - id: s5
+        kind: message
+        from: pgw
+        to: pcrf
+        interface: Gx
+        label: Credit Control Request
+        text: >-
+          P-GW hỏi PCRF rằng phiên này được dùng dịch vụ nào và với chất lượng
+          nào. Mạng không dùng chính sách động thì không có bước này và s6; P-GW
+          dùng luật có sẵn.
+        match:
+          msg_type: diameter.gx.CreditControlRequest
+          where: {attrs.cc_request_type: initial}
+        spec: diameter.gx.CreditControlRequest
+        spec_ref: {doc: TS 23.401, clause: 5.3.2.1, step: 14}
+        same_as: 4g/1a/session/s5
+        key_ies:
+          - ie: CC-Request-Type
+            expect: INITIAL_REQUEST
+            why: Request đầu tiên của phiên Gx. Khi phiên đổi hoặc đóng, giá trị khác đi.
+          - ie: Called-Station-Id
+            why: Mang APN, để PCRF chọn chính sách.
+
+      - id: s6
+        kind: message
+        from: pcrf
+        to: pgw
+        interface: Gx
+        label: Credit Control Answer
+        text: >-
+          PCRF trả lời bằng các luật. P-GW áp luật cho từng gói tin, nên PCRF
+          không phải nằm trên đường dữ liệu.
+        match:
+          msg_type: diameter.gx.CreditControlAnswer
+          where: {attrs.cc_request_type: initial}
+        spec: diameter.gx.CreditControlAnswer
+        spec_ref: {doc: TS 23.401, clause: 5.3.2.1, step: 14}
+        same_as: 4g/1a/session/s6
+        key_ies:
+          - ie: Charging-Rule-Install
+            why: Các luật mà P-GW phải áp cho phiên.
+          - ie: Default-EPS-Bearer-QoS
+            why: QoS của bearer mặc định. PCRF có thể đổi giá trị mà MME đã nêu.
+
+      - id: s7
+        kind: action
+        at: pgw
+        label: Cấp địa chỉ IP cho UE
+        text: >-
+          P-GW cấp địa chỉ cho phiên mới. UE thường không nhận lại địa chỉ IP
+          cũ, vì phiên cũ đã bị xoá. Đây là chỗ khác với handover, nơi UE giữ
+          địa chỉ.
+        spec_ref: {doc: TS 23.401, clause: 5.3.2.1, step: 15}
+        same_as: 4g/1a/session/s7
+
+      - id: s8
+        kind: message
+        from: pgw
+        to: sgw
+        interface: S5/S8
+        label: Create Session Response
+        text: >-
+          P-GW chấp nhận phiên. Message mang địa chỉ IP của UE và TEID của P-GW.
+          S-GW sẽ gửi dữ liệu uplink tới TEID này.
+        match: {msg_type: gtpv2.CreateSessionResponse}
+        spec: gtpv2.CreateSessionResponse
+        spec_ref: {doc: TS 23.401, clause: 5.3.2.1, step: 15}
+        same_as: 4g/1a/session/s8
+        key_ies:
+          - ie: Cause
+            expect: Request accepted
+            why: P-GW có tạo được phiên hay không.
+          - ie: PDN Address Allocation (PAA)
+            why: Địa chỉ IP của UE. S-GW, MME và UE đều nhận giá trị này.
+
+      - id: s9
+        kind: tunnel
+        between: [sgw, pgw]
+        name: s5_bearer
+        event: established
+        label: S5 bearer được thiết lập
+        text: >-
+          Hai đầu đã biết TEID của nhau. Đoạn này sống suốt thời gian của phiên,
+          kể cả khi UE idle.
+        spec_ref: {doc: TS 23.401, clause: 5.3.2.1, step: 15}
+        same_as: 4g/1a/session/s9
+
+      - id: s10
+        kind: message
+        from: sgw
+        to: new_mme
+        interface: S11
+        label: Create Session Response
+        text: >-
+          S-GW chuyển kết quả cho MME và thêm TEID của mình trên S1. MME sẽ đưa
+          TEID này cho eNB, để eNB biết gửi dữ liệu uplink tới đâu.
+        match: {msg_type: gtpv2.CreateSessionResponse}
+        spec: gtpv2.CreateSessionResponse
+        spec_ref: {doc: TS 23.401, clause: 5.3.2.1, step: 16}
+        same_as: 4g/1a/session/s10
+        key_ies:
+          - ie: Bearer Contexts created
+            why: Mang TEID uplink của S-GW trên S1 cho bearer mặc định.
+
+  - key: completion
+    title: Dựng đường vô tuyến và hoàn tất
+    lifelines: [ue, enb, new_mme, sgw]
+    phases:
+      - {key: radio, title: Dựng đường vô tuyến, from: s1, to: s5}
+      - {key: confirmation, title: UE xác nhận, from: s6, to: s6}
+      - {key: bearer, title: Mở chiều downlink, from: s7, to: s10}
+    steps:
+      - id: s1
+        kind: message
+        from: new_mme
+        to: enb
+        interface: S1-MME
+        label: Initial Context Setup Request
+        text: >-
+          MME đưa cho eNB mọi thứ cần để phục vụ UE: bearer, TEID của S-GW và
+          khoá. Message này cũng mang Attach Accept của s2.
+        match: {msg_type: s1ap.InitialContextSetupRequest}
+        spec: s1ap.InitialContextSetupRequest
+        spec_ref: {doc: TS 23.401, clause: 5.3.2.1, step: 17}
+        counterpart: 5g/11a/registration/s6
+        same_as: 4g/1a/completion/s1
+        key_ies:
+          - ie: E-RABToBeSetupListCtxtSUReq
+            why: >-
+              Bearer cần dựng, kèm địa chỉ và TEID của S-GW. Attach Accept cũng
+              nằm trong IE này.
+          - ie: Security Key
+            why: eNB dùng khoá này để tạo khoá cho đường vô tuyến.
+
+      - id: s2
+        kind: message
+        from: new_mme
+        to: ue
+        interface: NAS
+        label: Attach Accept, Activate Default EPS Bearer Context Request
+        text: >-
+          MME mới chấp nhận UE và giao phiên PDN cùng địa chỉ IP. MME mới luôn
+          cấp một GUTI mới, vì GUTI cũ mang mã của MME cũ.
+        match: {msg_type: nas-eps.AttachAccept}
+        spec: nas-eps.AttachAccept
+        spec_ref: {doc: TS 23.401, clause: 5.3.2.1, step: 17}
+        counterpart: 5g/11a/registration/s7
+        same_as: 4g/1a/completion/s2
+        key_ies:
+          - ie: GUTI
+            why: Số tạm mới, có mã của MME mới. Lần sau, mạng tìm tới MME này.
+          - ie: TAI list
+            why: >-
+              Các vùng mà UE đi lại không phải báo mạng vì đổi vùng. Ra khỏi danh
+              sách, UE phải cập nhật vị trí.
+          - ie: ESM message container
+            why: Chứa yêu cầu mở bearer mặc định, có địa chỉ IP của UE.
+
+      - id: s3
+        kind: message
+        from: enb
+        to: ue
+        interface: Uu
+        label: AS Security Mode Command, RRC Connection Reconfiguration
+        text: >-
+          eNB bật bảo mật vô tuyến trước, rồi mới dựng bearer vô tuyến và chuyển
+          Attach Accept. Bước này gộp cả các message trả lời của UE.
+        observable: false
+        spec: lte-rrc.RRCConnectionReconfiguration
+        spec_ref: {doc: TS 23.401, clause: 5.3.2.1, step: 18}
+        counterpart: 5g/11a/registration/s8
+        same_as: 4g/1a/completion/s3
+
+      - id: s4
+        kind: message
+        from: enb
+        to: new_mme
+        interface: S1-MME
+        label: UE Capability Info Indication
+        text: >-
+          Khi UE attach, MME bỏ dữ liệu cũ về khả năng vô tuyến của UE. eNB vì vậy
+          hỏi UE rồi gửi cho MME giữ. Ở lần nối lại sau, MME đưa dữ liệu này cho
+          eNB. Bước này vắng mặt khi eNB không gửi dữ liệu đó trong lúc attach.
+        optional: true
+        match: {msg_type: s1ap.UECapabilityInfoIndication}
+        spec: s1ap.UECapabilityInfoIndication
+        spec_ref: {doc: TS 23.401, clause: 5.11.2}
+        same_as: 4g/1a/completion/s4
+        key_ies:
+          - ie: UE Radio Capability
+            why: Những gì phần vô tuyến của UE làm được, ví dụ các băng tần.
+
+      - id: s5
+        kind: message
+        from: enb
+        to: new_mme
+        interface: S1-MME
+        label: Initial Context Setup Response
+        text: >-
+          eNB báo đường vô tuyến đã xong và cho TEID của mình. UE gửi được dữ
+          liệu uplink, nhưng S-GW chưa biết đường tới eNB cho chiều downlink.
+        match: {msg_type: s1ap.InitialContextSetupResponse}
+        spec: s1ap.InitialContextSetupResponse
+        spec_ref: {doc: TS 23.401, clause: 5.3.2.1, step: 20}
+        counterpart: 5g/11a/registration/s9
+        same_as: 4g/1a/completion/s5
+        key_ies:
+          - ie: E-RABSetupListCtxtSURes
+            why: Mang địa chỉ và TEID của eNB cho chiều downlink.
+
+      - id: s6
+        kind: message
+        from: ue
+        to: new_mme
+        interface: NAS
+        label: Attach Complete, Activate Default EPS Bearer Context Accept
+        text: >-
+          UE xác nhận đã nhận GUTI mới và bearer mặc định. UE bỏ GUTI cũ. Chưa
+          có xác nhận này, MME gửi lại Attach Accept, vì MME phải chắc rằng UE
+          đã có số tạm mới.
+        match: {msg_type: nas-eps.AttachComplete}
+        spec: nas-eps.AttachComplete
+        spec_ref: {doc: TS 23.401, clause: 5.3.2.1, step: 22}
+        counterpart: 5g/11a/registration/s10
+        same_as: 4g/1a/completion/s6
+        key_ies:
+          - ie: ESM message container
+            why: Chứa message UE đồng ý với bearer mặc định.
+
+      - id: s7
+        kind: message
+        from: new_mme
+        to: sgw
+        interface: S11
+        label: Modify Bearer Request
+        text: >-
+          MME chuyển TEID của eNB cho S-GW. MME chờ đủ s5 và s6 rồi mới gửi, nên
+          chiều downlink chỉ mở khi cả eNB và UE đã xong phần của mình.
+        match: {msg_type: gtpv2.ModifyBearerRequest}
+        spec: gtpv2.ModifyBearerRequest
+        spec_ref: {doc: TS 23.401, clause: 5.3.2.1, step: 23}
+        same_as: 4g/1a/completion/s7
+        key_ies:
+          - ie: Bearer Contexts to be modified
+            why: Mang địa chỉ và TEID của eNB cho bearer mặc định.
+
+      - id: s8
+        kind: message
+        from: sgw
+        to: new_mme
+        interface: S11
+        label: Modify Bearer Response
+        text: >-
+          S-GW đã nhận đường tới eNB. S-GW gửi ngay các gói downlink mà nó đã giữ
+          từ lúc tạo phiên.
+        match: {msg_type: gtpv2.ModifyBearerResponse}
+        spec: gtpv2.ModifyBearerResponse
+        spec_ref: {doc: TS 23.401, clause: 5.3.2.1, step: 24}
+        same_as: 4g/1a/completion/s8
+        key_ies:
+          - ie: Cause
+            expect: Request accepted
+            why: Cho MME biết S-GW có nhận địa chỉ của eNB hay không.
+
+      - id: s9
+        kind: tunnel
+        between: [enb, sgw]
+        name: s1_bearer
+        event: established
+        label: S1 bearer được thiết lập
+        text: >-
+          Cùng với S5 bearer và bearer vô tuyến, UE có đường dữ liệu đầy đủ tới
+          P-GW. Đoạn S1 này sẽ bị bỏ khi UE idle; đó là case 3.
+        spec_ref: {doc: TS 23.401, clause: 5.3.2.1, step: 23}
+        same_as: 4g/1a/completion/s9
+
+      - id: s10
+        kind: state
+        at: ue
+        label: UE đã đăng ký và connected
+        text: >-
+          UE có lại dịch vụ ở thành phố mới. Chỉ MME mới còn biết UE; MME cũ
+          không giữ gì. So với 1a, trạng thái cuối giống hệt; chỉ cách mạng nhận
+          ra UE là khác.
+        set: {emm: EMM-REGISTERED, ecm: ECM-CONNECTED, rrc: RRC-CONNECTED}
+        spec_ref: {doc: TS 23.401, clause: 4.6.2.2}
+        counterpart: 5g/11a/registration/s11
+        same_as: 4g/1a/completion/s10

@@ -78,6 +78,7 @@ WITH_CONTENT = (
     "lab/5g/8a",
     "lab/5g/9a",
     "lab/5g/10a",
+    "lab/5g/11a",
 )
 WITHOUT_CONTENT = (
     "long/4g/one-ue",
@@ -131,18 +132,22 @@ needs_null_algorithm = pytest.mark.parametrize(
 needs_ciphered_nas = pytest.mark.parametrize(
     "golden", WITH_CIPHERED_NAS, indirect=True
 )
+# After 5g/11a, the UE of the lab starts its PDU session again (5g/1b). So case
+# 1 comes back, and S6 takes the trace for a long one (ADR-PSIM-086).
+WITH_ONE_CASE = [name for name in WITH_CONTENT if name != "lab/5g/11a"]
 # In the 4G trace with ciphered NAS, no case comes back. So S6 can't see that
 # the trace is long (ADR-PSIM-048, section 4).
 needs_clear_kind = pytest.mark.parametrize(
     "golden",
     [
-        *WITH_CONTENT,
+        *WITH_ONE_CASE,
         *WITHOUT_CONTENT,
         "long/5g/nas-ciphered",
     ],
     indirect=True,
 )
 needs_content = pytest.mark.parametrize("golden", WITH_CONTENT, indirect=True)
+needs_one_case = pytest.mark.parametrize("golden", WITH_ONE_CASE, indirect=True)
 
 
 @pytest.fixture(
@@ -253,7 +258,7 @@ def test_given_golden_trace_when_detected_then_input_kind_of_its_directory(
     assert golden.run.overview.input_kind is kinds[directory]
 
 
-@needs_content
+@needs_one_case
 def test_given_one_case_when_detected_then_its_own_variant_is_proposed(
     golden: Golden,
 ) -> None:
