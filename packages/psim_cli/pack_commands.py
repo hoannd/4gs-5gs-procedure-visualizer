@@ -8,21 +8,15 @@ import typer
 from psim_adapters.filesystem.filesystem_artifacts_adapter import (
     FilesystemArtifactsAdapter,
 )
-from psim_adapters.filesystem.filesystem_content_adapter import (
-    FilesystemContentAdapter,
+from psim_adapters.pipeline_factory import (
+    open_export_use_case,
+    open_set_default_use_case,
+    open_withdraw_use_case,
 )
-from psim_adapters.filesystem.zip_portable_copies_adapter import (
-    ZipPortableCopiesAdapter,
-)
-from psim_adapters.pipeline_factory import open_withdraw_use_case
+from psim_cli.caller_options import PersonOption, build_caller
 from psim_cli.content_options import DEFAULT_DATA_DIRECTORY, DataDirectory
+from psim_core.model.vocabulary import Role
 from psim_core.publication.publication_pointers import PublicationPointers
-from psim_core.publication.usecases.export_packs_use_case import (
-    ExportPacksUseCase,
-)
-from psim_core.publication.usecases.set_default_pack_use_case import (
-    SetDefaultPackUseCase,
-)
 
 app = typer.Typer(
     help="List, choose, withdraw and export the published packs.",
@@ -62,12 +56,15 @@ def list_packs(data_dir: DataDirectory = DEFAULT_DATA_DIRECTORY) -> None:
 
 @app.command()
 def set_default(
-    pack_id: PackArgument, data_dir: DataDirectory = DEFAULT_DATA_DIRECTORY
+    *,
+    pack_id: PackArgument,
+    data_dir: DataDirectory = DEFAULT_DATA_DIRECTORY,
+    person: PersonOption,
 ) -> None:
     """Show this pack first when a viewer opens its variant."""
-    result = SetDefaultPackUseCase(
-        FilesystemArtifactsAdapter(data_dir)
-    ).execute(pack_id)
+    caller = build_caller(person, Role.REVIEWER)
+    with open_set_default_use_case(data_dir) as use_case:
+        result = use_case.execute(pack_id, caller)
     typer.echo(result.identifier)
     if result.was_cached:
         typer.echo("the pack is the default already, nothing to do", err=True)
@@ -75,14 +72,25 @@ def set_default(
 
 @app.command()
 def withdraw(
-    pack_id: PackArgument, data_dir: DataDirectory = DEFAULT_DATA_DIRECTORY
+    *,
+    pack_id: PackArgument,
+    data_dir: DataDirectory = DEFAULT_DATA_DIRECTORY,
+    reason: Annotated[
+        str,
+        typer.Option(
+            help="Why the pack must go. It stays in the audit log, so it "
+            "must not name a subscriber."
+        ),
+    ],
+    person: PersonOption,
 ) -> None:
     """Take a pack away from the viewers. The Evidence Store keeps its copy.
 
     To publish the same bindings again, send them to a new review.
     """
+    caller = build_caller(person, Role.REVIEWER)
     with open_withdraw_use_case(data_dir) as use_case:
-        result = use_case.execute(pack_id)
+        result = use_case.execute(pack_id, reason, caller)
     typer.echo(result.pack_id)
     if result.was_cached:
         typer.echo("the pack is withdrawn already, nothing to do", err=True)
@@ -92,7 +100,8 @@ def withdraw(
 
 
 @app.command()
-def export(
+def export(  # noqa: PLR0913 - one for each option
+    *,
     target: Annotated[
         Path, typer.Argument(metavar="FILE", help="The new ZIP file.")
     ],
@@ -112,7 +121,7 @@ def export(
             help="Only this pack. Repeat the option for more packs.",
         ),
     ] = None,
-    without_spec: Annotated[  # noqa: FBT002
+    without_spec: Annotated[
         bool,
         typer.Option(
             "--without-spec",
@@ -121,17 +130,18 @@ def export(
         ),
     ] = False,
     data_dir: DataDirectory = DEFAULT_DATA_DIRECTORY,
+    person: PersonOption,
 ) -> None:
     """Write the published packs into a file for a computer without a network.
 
     The file has the content that the viewers see now. A pack with real
     values stops the command.
     """
-    result = ExportPacksUseCase(
-        FilesystemContentAdapter(data_dir),
-        FilesystemArtifactsAdapter(data_dir),
-        ZipPortableCopiesAdapter(app_dir, target),
-    ).execute(packs or (), has_spec_ies=not without_spec)
+    caller = build_caller(person, Role.REVIEWER)
+    with open_export_use_case(data_dir, app_dir, target) as use_case:
+        result = use_case.execute(
+            packs or (), caller, has_spec_ies=not without_spec
+        )
     typer.echo(target)
     typer.echo(
         f"content {result.content_rev}, "

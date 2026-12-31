@@ -7,7 +7,7 @@ from functools import cache
 from pathlib import Path
 from typing import Final, NamedTuple
 
-from sqlalchemy import make_url
+from sqlalchemy import Engine, make_url
 from sqlalchemy.exc import ArgumentError
 
 from psim_adapters.duckdb_instances_adapter import DuckDBInstancesAdapter
@@ -29,6 +29,9 @@ from psim_adapters.filesystem.filesystem_traces_adapter import (
     FilesystemTracesAdapter,
 )
 from psim_adapters.filesystem.temporary_area import TemporaryArea
+from psim_adapters.filesystem.zip_portable_copies_adapter import (
+    ZipPortableCopiesAdapter,
+)
 from psim_adapters.input_files import (
     read_adapter_files,
     read_decoding_rules,
@@ -43,6 +46,9 @@ from psim_adapters.postgres.postgres_audit_events_adapter import (
 )
 from psim_adapters.postgres.postgres_catalog_entries_adapter import (
     PostgresCatalogEntriesAdapter,
+)
+from psim_adapters.postgres.postgres_reviewer_adapter import (
+    PostgresReviewerAdapter,
 )
 from psim_adapters.procrastinate_jobs_adapter import open_jobs_adapter
 from psim_adapters.system_time_adapter import SystemTimeAdapter
@@ -65,6 +71,9 @@ from psim_adapters.wireshark.tshark_probe_frames_adapter import (
 )
 from psim_adapters.wireshark.wireshark_captures_adapter import (
     WiresharkCapturesAdapter,
+)
+from psim_core.access.usecases.change_reviewer_use_case import (
+    ChangeReviewerUseCase,
 )
 from psim_core.access.usecases.verify_audit_log_use_case import (
     VerifyAuditLogUseCase,
@@ -108,14 +117,22 @@ from psim_core.model.identifiers import compute_files_rev
 from psim_core.model.node_type_rules import NodeTypeRules
 from psim_core.model.privacy_rules import PRIVACY_RULES_FILE, PrivacyRules
 from psim_core.model.probe_rules import ProbeRules
+from psim_core.model.review import ReviewPerson
 from psim_core.pipeline.run_recorder import RunRecorder
 from psim_core.policy.access_guard import AccessGuard
+from psim_core.policy.reviewer_rule import ReviewerRule
 from psim_core.ports.for_storing_catalog_entries import (
     ForStoringCatalogEntries,
 )
 from psim_core.publication.pack_privacy import PackPrivacy
+from psim_core.publication.usecases.activate_content_use_case import (
+    ActivateContentUseCase,
+)
 from psim_core.publication.usecases.approve_pack_use_case import (
     ApprovePackUseCase,
+)
+from psim_core.publication.usecases.export_packs_use_case import (
+    ExportPacksUseCase,
 )
 from psim_core.publication.usecases.publish_pack_use_case import (
     PublishPackUseCase,
@@ -132,6 +149,9 @@ from psim_core.publication.usecases.renew_pseudonym_secret_use_case import (
 )
 from psim_core.publication.usecases.return_review_use_case import (
     ReturnReviewUseCase,
+)
+from psim_core.publication.usecases.set_default_pack_use_case import (
+    SetDefaultPackUseCase,
 )
 from psim_core.publication.usecases.submit_review_use_case import (
     SubmitReviewUseCase,
@@ -176,6 +196,32 @@ def read_concurrency() -> int:
     if not (text.isascii() and text.isdigit() and int(text) > 0):
         raise InputDataError("PSIM_WORKER_CONCURRENCY is not a number above 0")
     return int(text)
+
+
+def read_four_eyes() -> bool:
+    """Tell whether two people must work on each pack (table G2-3).
+
+    Raises:
+        InputDataError: The setting is neither `on` nor `off`. Another word
+            must not open the approval in silence.
+    """
+    text = os.environ.get("PSIM_FOUR_EYES") or "off"
+    if text not in {"on", "off"}:
+        raise InputDataError("PSIM_FOUR_EYES is not `on` or `off`")
+    return text == "on"
+
+
+def build_access_guard(engine: Engine) -> AccessGuard:
+    """Return the policy with the audit log and the rule for the reviewer.
+
+    Raises:
+        InputDataError: PSIM_FOUR_EYES is not valid.
+    """
+    return AccessGuard(
+        PostgresAuditEventsAdapter(engine),
+        SystemTimeAdapter(),
+        ReviewerRule(PostgresReviewerAdapter(engine), read_four_eyes()),
+    )
 
 
 def get_temporary_area(data_dir: Path) -> TemporaryArea:
@@ -250,9 +296,7 @@ def open_key_log_use_case(data_dir: Path) -> Iterator[StoreKeyLogUseCase]:
         yield StoreKeyLogUseCase(
             keys=FilesystemKeysAdapter(data_dir / KEYS_DIRECTORY),
             entries=PostgresCatalogEntriesAdapter(engine),
-            guard=AccessGuard(
-                PostgresAuditEventsAdapter(engine), SystemTimeAdapter()
-            ),
+            guard=build_access_guard(engine),
         )
     finally:
         engine.dispose()
@@ -572,9 +616,7 @@ def _open_review_ports(data_dir: Path) -> Iterator[_ReviewPorts]:
             content=FilesystemContentAdapter(data_dir),
             entries=PostgresCatalogEntriesAdapter(engine),
             artifacts=FilesystemArtifactsAdapter(data_dir),
-            guard=AccessGuard(
-                PostgresAuditEventsAdapter(engine), SystemTimeAdapter()
-            ),
+            guard=build_access_guard(engine),
         )
     finally:
         engine.dispose()
@@ -696,9 +738,7 @@ def open_renew_secret_use_case(
                 data_dir / PSEUDONYMS_DIRECTORY
             ),
             entries=PostgresCatalogEntriesAdapter(engine),
-            guard=AccessGuard(
-                PostgresAuditEventsAdapter(engine), SystemTimeAdapter()
-            ),
+            guard=build_access_guard(engine),
         )
     finally:
         engine.dispose()
@@ -711,12 +751,83 @@ def open_withdraw_use_case(data_dir: Path) -> Iterator[WithdrawPackUseCase]:
     Raises:
         InputDataError: A setting is missing.
     """
+    with _open_review_ports(data_dir) as ports:
+        yield WithdrawPackUseCase(ports.entries, ports.artifacts, ports.guard)
+
+
+@contextmanager
+def open_set_default_use_case(
+    data_dir: Path,
+) -> Iterator[SetDefaultPackUseCase]:
+    """Give the use case that chooses the first pack of a variant.
+
+    Raises:
+        InputDataError: A setting is missing.
+    """
+    with _open_review_ports(data_dir) as ports:
+        yield SetDefaultPackUseCase(ports.artifacts, ports.guard)
+
+
+@contextmanager
+def open_export_use_case(
+    data_dir: Path, app_dir: Path, target: Path
+) -> Iterator[ExportPacksUseCase]:
+    """Give the use case that writes the portable copy.
+
+    Raises:
+        InputDataError: A setting is missing.
+    """
+    with _open_review_ports(data_dir) as ports:
+        yield ExportPacksUseCase(
+            ports.content,
+            ports.artifacts,
+            ZipPortableCopiesAdapter(app_dir, target),
+            ports.guard,
+        )
+
+
+@contextmanager
+def open_activate_use_case(
+    data_dir: Path,
+) -> Iterator[ActivateContentUseCase]:
+    """Give the use case that shows another build of the content.
+
+    Raises:
+        InputDataError: A setting is missing.
+    """
+    with _open_review_ports(data_dir) as ports:
+        yield ActivateContentUseCase(
+            ports.content, ports.artifacts, ports.guard
+        )
+
+
+@contextmanager
+def open_change_reviewer_use_case() -> Iterator[ChangeReviewerUseCase]:
+    """Give the use case that names another reviewer.
+
+    Raises:
+        InputDataError: A setting is missing.
+    """
     engine = build_engine(read_database_url())
     try:
-        yield WithdrawPackUseCase(
-            entries=PostgresCatalogEntriesAdapter(engine),
-            artifacts=FilesystemArtifactsAdapter(data_dir),
+        yield ChangeReviewerUseCase(
+            PostgresReviewerAdapter(engine),
+            build_access_guard(engine),
+            SystemTimeAdapter(),
         )
+    finally:
+        engine.dispose()
+
+
+def read_reviewer() -> ReviewPerson | None:
+    """Return the account of the reviewer for a command that shows it.
+
+    Raises:
+        InputDataError: A setting is missing.
+    """
+    engine = build_engine(read_database_url())
+    try:
+        return PostgresReviewerAdapter(engine).retrieve()
     finally:
         engine.dispose()
 
@@ -743,9 +854,7 @@ def open_purge_use_case(data_dir: Path) -> Iterator[PurgeTraceUseCase]:
                     entries=PostgresCatalogEntriesAdapter(engine),
                     jobs=jobs,
                 ),
-                AccessGuard(
-                    PostgresAuditEventsAdapter(engine), SystemTimeAdapter()
-                ),
+                build_access_guard(engine),
             )
     finally:
         engine.dispose()

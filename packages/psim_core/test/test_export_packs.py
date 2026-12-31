@@ -14,16 +14,24 @@ from psim_core.model.artifact_paths import (
     get_published_pack_directory,
     get_spec_directory,
 )
-from psim_core.model.errors import ConflictError, InputDataError, NotFoundError
+from psim_core.model.errors import (
+    AccessDeniedError,
+    ConflictError,
+    InputDataError,
+    NotFoundError,
+)
 from psim_core.publication.usecases.export_packs_use_case import (
     ExportPacksUseCase,
 )
 from psim_core.test.evidence_stages import (
     CONTENT_REV,
+    CUSTODIAN,
+    REVIEWER,
     EvidenceStages,
     build_fake_stages,
     store_content,
 )
+from psim_core.test.fake_audit_events_adapter import FakeAuditEventsAdapter
 from psim_core.test.pipeline_samples import PLAIN_MANIFEST
 
 VARIANT = "4g/3a"
@@ -58,7 +66,9 @@ def copies() -> FakePortableCopiesAdapter:
 def export(
     stages: EvidenceStages, copies: FakePortableCopiesAdapter
 ) -> ExportPacksUseCase:
-    return ExportPacksUseCase(stages.content, stages.artifacts, copies)
+    return ExportPacksUseCase(
+        stages.content, stages.artifacts, copies, stages.guard
+    )
 
 
 def _publish(stages: EvidenceStages, content_rev: str = CONTENT_REV) -> str:
@@ -119,7 +129,7 @@ def test_given_published_pack_when_exported_then_copy_is_complete(
 ) -> None:
     pack_id = _publish(stages)
 
-    result = export.execute()
+    result = export.execute((), REVIEWER)
 
     assert (result.content_rev, result.pack_ids) == (CONTENT_REV, (pack_id,))
     assert copies.read("config.json") == {
@@ -147,10 +157,10 @@ def test_given_no_spec_when_exported_then_entry_has_only_its_place(
     _publish(stages)
     _store_spec_entry(stages)
     path = f"static/spec/{CONTENT_REV}/{SPEC_KEY}.json"
-    export.execute()
+    export.execute((), REVIEWER)
     assert copies.read(path)["ies"][0]["name"] == "Cause"
 
-    export.execute(has_spec_ies=False)
+    export.execute((), REVIEWER, has_spec_ies=False)
 
     entry = copies.read(path)
     assert entry["ies"] == []
@@ -172,7 +182,7 @@ def test_given_raw_pack_when_exported_then_refused(
     _mark_raw(stages, EVIDENCE_INDEX_PATH if is_index else pack_file)
 
     with pytest.raises(InputDataError, match="real values"):
-        export.execute()
+        export.execute((), REVIEWER)
 
     assert copies.files == {}
 
@@ -187,7 +197,7 @@ def test_given_changed_message_when_exported_then_refused(
     stages.artifacts.store(path, b"{}")
 
     with pytest.raises(ConflictError, match=pack_id):
-        export.execute()
+        export.execute((), REVIEWER)
 
     assert copies.files == {}
 
@@ -200,20 +210,41 @@ def test_given_replaced_pack_when_exported_then_only_new_one_goes(
     first = _publish(stages)
     second = _publish(stages, OTHER_REV)
 
-    assert export.execute().pack_ids == (second,)
+    assert export.execute((), REVIEWER).pack_ids == (second,)
 
     index = EvidenceIndex.from_json(copies.files["static/evidence/index.json"])
     assert index.variants[VARIANT].default == second
     assert not any(first in path for path in copies.files)
     with pytest.raises(InputDataError, match="newer pack"):
-        export.execute([first])
+        export.execute([first], REVIEWER)
 
 
 def test_given_unknown_pack_when_exported_then_error(
     stages: EvidenceStages, export: ExportPacksUseCase
 ) -> None:
     with pytest.raises(NotFoundError, match="nothing is published"):
-        export.execute()
+        export.execute((), REVIEWER)
     _publish(stages)
     with pytest.raises(NotFoundError, match="ep-000000000000-1"):
-        export.execute(["ep-000000000000-1"])
+        export.execute(["ep-000000000000-1"], REVIEWER)
+
+
+def test_given_role_when_exported_then_event_names_the_packs(
+    stages: EvidenceStages,
+    copies: FakePortableCopiesAdapter,
+    export: ExportPacksUseCase,
+) -> None:
+    pack_id = _publish(stages)
+    events = stages.events
+    assert isinstance(events, FakeAuditEventsAdapter)
+    events.events.clear()
+
+    with pytest.raises(AccessDeniedError):
+        export.execute((), CUSTODIAN)
+    assert not copies.files
+    export.execute((), REVIEWER, has_spec_ies=False)
+
+    denied, done = (event.content for event in events.events)
+    assert (denied["action"], denied["result"]) == ("export_packs", "denied")
+    assert (done["actor"], done["object_id"]) == ("reviewer02", CONTENT_REV)
+    assert done["details"] == {"packs": pack_id, "has_spec_ies": False}

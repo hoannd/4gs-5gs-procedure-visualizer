@@ -10,15 +10,18 @@ from pathlib import PurePosixPath
 from typing import Final
 
 from psim_core.model import EvidenceIndex, EvidencePack
+from psim_core.model.access import Action
 from psim_core.model.artifact_paths import (
     PACK_FILE,
     get_published_pack_directory,
 )
+from psim_core.model.audit import AuditObject, Caller
 from psim_core.model.errors import InputDataError, NotFoundError
 from psim_core.model.publication import CurrentPublication
 from psim_core.model.scenario import ScenarioIndex
 from psim_core.model.spec_entry import SpecEntry, SpecIndex
-from psim_core.model.vocabulary import PrivacyProfile
+from psim_core.model.vocabulary import AuditObjectKind, PrivacyProfile
+from psim_core.policy.access_guard import AccessGuard
 from psim_core.ports.for_retrieving_content import ForRetrievingContent
 from psim_core.ports.for_storing_artifacts import ForStoringArtifacts
 from psim_core.publication.evidence_index import choose_packs
@@ -54,8 +57,10 @@ class ExportPacksUseCase:
         content: ForRetrievingContent,
         artifacts: ForStoringArtifacts,
         copies: ForWritingPortableCopies,
+        guard: AccessGuard,
     ) -> None:
-        """Take the publish root and the place of the copy."""
+        """Take the publish root, the place of the copy and the policy."""
+        self._guard = guard
         self._content = content
         self._artifacts = artifacts
         self._copies = copies
@@ -63,7 +68,8 @@ class ExportPacksUseCase:
 
     def execute(
         self,
-        pack_ids: Iterable[str] = (),
+        pack_ids: Iterable[str],
+        caller: Caller,
         *,
         has_spec_ies: bool = True,
     ) -> PortableCopy:
@@ -72,16 +78,23 @@ class ExportPacksUseCase:
         Args:
             pack_ids: The packs of the copy. Without a name, it has all
                 packs that no newer one has replaced.
+            caller: Who asks.
             has_spec_ies: Without them, a Spec Entry has only the name of
                 the message and its place in the spec (table D5-8).
 
         Raises:
+            AccessDeniedError: No role of the caller allows it.
             NotFoundError: Nothing is published, or a pack or a file of the
                 content does not exist.
             InputDataError: A pack has real values, or a newer one has
                 replaced it.
             ConflictError: The files of a pack do not have their hashes.
         """
+        requester = self._guard.check(
+            caller,
+            Action.EXPORT_PACKS,
+            AuditObject(kind=AuditObjectKind.SYSTEM, object_id="publish"),
+        )
         # Nobody may withdraw a pack while the copy reads it.
         with self._artifacts.lock(PUBLISH_ROOT):
             index = self._pointers.read_index()
@@ -95,6 +108,18 @@ class ExportPacksUseCase:
             for pack in packs:
                 _check_profile(pack.pack_id, pack.privacy_profile)
             ids = tuple(pack.pack_id for pack in packs)
+            # First: nobody can take back a file that left the server.
+            self._guard.record(
+                requester,
+                Action.EXPORT_PACKS,
+                AuditObject(
+                    kind=AuditObjectKind.CONTENT, object_id=current.content_rev
+                ),
+                details={
+                    "packs": ",".join(ids),
+                    "has_spec_ies": has_spec_ies,
+                },
+            )
             self._copies.write(
                 self._list_files(
                     current, chosen, ids, has_spec_ies=has_spec_ies

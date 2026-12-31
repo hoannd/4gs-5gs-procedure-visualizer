@@ -13,9 +13,11 @@ from psim_core.model.jobs import IngestRequest, UploadReference
 from psim_core.model.uploads import Upload, UploadRequest
 from psim_core.model.vocabulary import Role, Stage, TraceClass
 from psim_core.policy.access_guard import AccessGuard
+from psim_core.policy.reviewer_rule import ReviewerRule
 from psim_core.test.audit_samples import NOW, build_caller
 from psim_core.test.fake_audit_events_adapter import FakeAuditEventsAdapter
 from psim_core.test.fake_jobs_adapter import FakeJobsAdapter
+from psim_core.test.fake_reviewer_adapter import FakeReviewerAdapter
 from psim_core.test.fake_time_adapter import FakeTimeAdapter
 
 CUSTODIAN = build_caller(Role.TRACE_CUSTODIAN)
@@ -70,7 +72,11 @@ def _build_request(*numbers: int) -> IngestRequest:
 
 
 def _build_guard() -> AccessGuard:
-    return AccessGuard(FakeAuditEventsAdapter(), FakeTimeAdapter(NOW))
+    return AccessGuard(
+        FakeAuditEventsAdapter(),
+        FakeTimeAdapter(NOW),
+        ReviewerRule(FakeReviewerAdapter()),
+    )
 
 
 def test_given_complete_uploads_when_queued_then_s1_gets_them() -> None:

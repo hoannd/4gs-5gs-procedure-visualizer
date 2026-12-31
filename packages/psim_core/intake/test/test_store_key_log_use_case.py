@@ -16,6 +16,7 @@ from psim_core.model.vocabulary import (
     TraceStatus,
 )
 from psim_core.policy.access_guard import AccessGuard
+from psim_core.policy.reviewer_rule import ReviewerRule
 from psim_core.test.audit_samples import NOW
 from psim_core.test.catalog_samples import TRACE, TRACE_ID
 from psim_core.test.fake_audit_events_adapter import FakeAuditEventsAdapter
@@ -23,6 +24,7 @@ from psim_core.test.fake_catalog_entries_adapter import (
     FakeCatalogEntriesAdapter,
 )
 from psim_core.test.fake_keys_adapter import FakeKeysAdapter
+from psim_core.test.fake_reviewer_adapter import FakeReviewerAdapter
 from psim_core.test.fake_time_adapter import FakeTimeAdapter
 
 SECRET = "cd" * 48
@@ -41,7 +43,11 @@ class _World:
         self.use_case = StoreKeyLogUseCase(
             self.keys,
             self.entries,
-            AccessGuard(self.events, FakeTimeAdapter(NOW)),
+            AccessGuard(
+                self.events,
+                FakeTimeAdapter(NOW),
+                ReviewerRule(FakeReviewerAdapter()),
+            ),
         )
 
 

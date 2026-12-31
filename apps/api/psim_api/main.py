@@ -28,7 +28,12 @@ from psim_adapters.oidc_identities_adapter import (
     OIDCIdentitiesAdapter,
     OIDCSettings,
 )
-from psim_adapters.pipeline_factory import get_variable, read_database_url
+from psim_adapters.pipeline_factory import (
+    build_access_guard,
+    get_variable,
+    read_database_url,
+    read_four_eyes,
+)
 from psim_adapters.postgres.database import build_engine
 from psim_adapters.postgres.postgres_audit_events_adapter import (
     PostgresAuditEventsAdapter,
@@ -45,7 +50,6 @@ from psim_core.access.ports.for_validating_identities import (
 )
 from psim_core.model.artifact_paths import UPLOADS_DIRECTORY
 from psim_core.model.errors import InputDataError, PsimError
-from psim_core.policy.access_guard import AccessGuard
 
 PROGRAM: Final = "psim-api"
 _DEFAULT_LIMIT_GB: Final = "50"
@@ -76,7 +80,7 @@ def open_services() -> Iterator[Services]:
                 entries=PostgresCatalogEntriesAdapter(engine),
                 identities=identities,
                 events=events,
-                guard=AccessGuard(events, time),
+                guard=build_access_guard(engine),
                 time=time,
                 artifacts=artifacts,
                 index=DuckDBMessagesAdapter(artifacts),
@@ -134,6 +138,7 @@ def run(argv: list[str]) -> int:
         read_database_url()
         get_variable("PSIM_DATA_DIR")
         _build_identities()
+        read_four_eyes()
     except PsimError as err:
         logging.getLogger(__name__).critical("%s stops: %s", PROGRAM, err)
         return 1

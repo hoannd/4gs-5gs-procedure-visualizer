@@ -1587,6 +1587,58 @@
           }
         }
       }
+    },
+    "/api/v1/evidence/{pack_id}/{path}": {
+      "get": {
+        "summary": "Get Raw Pack File",
+        "description": "Return one file of a raw pack. It needs the permission `raw`.",
+        "operationId": "get_raw_pack_file_api_v1_evidence__pack_id___path__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pack_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pack Id"
+            }
+          },
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "`pack.json`, or a file that it names",
+              "title": "Path"
+            },
+            "description": "`pack.json`, or a file that it names"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1741,6 +1793,8 @@
           "instance",
           "binding_set",
           "pack",
+          "content",
+          "account",
           "token",
           "system"
         ],

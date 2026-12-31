@@ -125,6 +125,8 @@ class PublishPackUseCase:
                 raise InputDataError(
                     f"{pack_id} is {pack.status}, not approved"
                 )
+            if pack.privacy_profile is not PrivacyProfile.PSEUDONYMIZED:
+                raise _build_raw_error(pack_id)
             self._check_publish_root()
             packs = self._entries.retrieve_packs(
                 access.manifest.inputs.trace_id
@@ -135,6 +137,8 @@ class PublishPackUseCase:
                 self._check_label_values(
                     request.label, pack, access.manifest, packs
                 )
+            # The viewers see the pack before its event is in the log.
+            self._guard.claim_reviewer(access.requester)
             self._publish(pack, replaced, request, access.requester)
         return StageResult(pack_id, pack.status is PackStatus.PUBLISHED)
 
@@ -165,7 +169,11 @@ class PublishPackUseCase:
             manifest, pack.instance_id, pack.content_rev
         )
         scanner = self._privacy.filter_messages(
-            manifest.inputs.trace_id, packs, material.instance, material.details
+            manifest.inputs.trace_id,
+            packs,
+            material.instance,
+            material.details,
+            pack.privacy_profile,
         ).scanner
         check_texts(scanner, {"label": label})
 
@@ -207,10 +215,7 @@ class PublishPackUseCase:
         summary, files = self._read_pack(source)
         # All viewers can read the publish root (SAD C.9.3).
         if summary.privacy_profile is not PrivacyProfile.PSEUDONYMIZED:
-            raise InputDataError(
-                f"{pack.pack_id} has real values, so it is not published; "
-                "a new review of its bindings makes a new pack"
-            )
+            raise _build_raw_error(pack.pack_id)
         with self._artifacts.store_directory(target) as staged:
             write_pack_files(staged, files)
         if self._read_pack(target) != (summary, files):
@@ -276,6 +281,13 @@ class PublishPackUseCase:
         return self._pointers.move(
             index, current.content_rev if current else pack.content_rev
         )
+
+
+def _build_raw_error(pack_id: str) -> InputDataError:
+    return InputDataError(
+        f"{pack_id} has real values, so it is not published; "
+        "a new review of its bindings makes a new pack"
+    )
 
 
 def _check_label(label: str | None) -> None:

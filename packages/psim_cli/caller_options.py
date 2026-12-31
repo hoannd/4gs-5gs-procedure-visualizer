@@ -10,7 +10,9 @@ from psim_core.model.jobs import Identity
 from psim_core.model.vocabulary import ActorMethod, Role
 
 
-def build_caller(person: str, *roles: Role) -> Caller:
+def build_caller(
+    person: str, *roles: Role, raw_permission: bool = False
+) -> Caller:
     """Return a person who works on the server, in the roles of the command.
 
     Who can run `psim` can also write to the database. So the role is no
@@ -20,7 +22,12 @@ def build_caller(person: str, *roles: Role) -> Caller:
     if not name:
         raise typer.BadParameter("name the person", param_hint="--by")
     return Caller(
-        identity=Identity(subject=name, name=name, roles=frozenset(roles)),
+        identity=Identity(
+            subject=name,
+            name=name,
+            roles=frozenset(roles),
+            raw_permission=raw_permission,
+        ),
         method=ActorMethod.CLI,
     )
 

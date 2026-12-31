@@ -42,15 +42,13 @@ from psim_core.ports.for_storing_catalog_entries import (
 from psim_core.ports.for_storing_keys import ForStoringKeys
 from psim_core.ports.for_storing_traces import ForStoringTraces
 from psim_core.publication.evidence_index import find_variant
+from psim_core.publication.pack_withdrawer import PackWithdrawer
 from psim_core.publication.ports.for_storing_pseudonym_secrets import (
     ForStoringPseudonymSecrets,
 )
 from psim_core.publication.publication_pointers import (
     PUBLISH_ROOT,
     PublicationPointers,
-)
-from psim_core.publication.usecases.withdraw_pack_use_case import (
-    WithdrawPackUseCase,
 )
 
 _WERE_PUBLISHED: Final = frozenset(
@@ -101,7 +99,7 @@ class PurgeTraceUseCase:
         self._ports = ports
         self._guard = guard
         self._pointers = PublicationPointers(ports.artifacts)
-        self._withdraw = WithdrawPackUseCase(ports.entries, ports.artifacts)
+        self._withdrawer = PackWithdrawer(ports.entries, ports.artifacts)
 
     def plan(self, trace_id: str, caller: Caller) -> TracePurge:
         """Tell what `execute` would do, and change nothing.
@@ -245,7 +243,8 @@ class PurgeTraceUseCase:
                 index is not None
                 and find_variant(index, pack.pack_id) is not None
             ):
-                self._withdraw.execute(pack.pack_id)
+                # The event of the deletion counts these packs.
+                self._withdrawer.withdraw(pack.pack_id, lambda _: None)
 
     def _remove_pack_files(self, trace_id: str, packs: _Packs) -> None:
         for pack in packs.removed:

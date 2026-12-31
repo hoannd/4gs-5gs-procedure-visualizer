@@ -81,7 +81,7 @@ A server that published packs itself keeps them. Copy the new build next to the 
 ```bash
 sudo cp -r content/scenario/<revision> /srv/psim/data/publish/scenario/
 sudo cp -r content/spec/<revision> /srv/psim/data/publish/spec/
-sudo docker compose --env-file /srv/psim/psim.env exec worker psim content activate <revision>
+sudo docker compose --env-file /srv/psim/psim.env exec worker psim content activate <revision> --by=<name>
 ```
 
 The command checks all files of the build first, and the viewers see the new content when they load the page again. To go back, activate the older revision.
@@ -98,17 +98,26 @@ A custodian sends the bindings of an instance to a reviewer. The approval makes 
 | `psim review show <instance> --content-rev=<build>` | The eight questions, the facts for each one, and the steps to confirm |
 | `psim review return <instance> --content-rev=<build> --comment=<text> --by=<name>` | The bindings go back to the custodian |
 | `psim review approve <instance> --content-rev=<build> --check=<question> --confirm=<step> --by=<name>` | The pack is closed, and its ID is the output. Repeat `--check` for all eight questions |
+| `psim review approve <instance> ... --privacy-profile=raw --reason=<text> --by=<name>` | The pack keeps the real identifiers. Nobody can publish it |
 | `psim publish <pack> --by=<name>` | The viewers see the pack. Options: `--label` and `--make-default` |
 | `psim pack list` | One line for each pack: variant, pack, default, status, outcome, privacy profile, content, label |
-| `psim pack set-default <pack>` | The variant shows this pack first |
-| `psim pack withdraw <pack>` | The pack leaves the server. The Evidence Store keeps its copy, and an older pack that it had replaced comes back |
+| `psim pack set-default <pack> --by=<name>` | The variant shows this pack first |
+| `psim pack withdraw <pack> --reason=<text> --by=<name>` | The pack leaves the server. The Evidence Store keeps its copy, and an older pack that it had replaced comes back |
 
 After a withdrawal from Table 4, read the last line of the output: it names the pack that the variant shows now. The withdrawn pack cannot be published again. Its bindings can go to a new review, which makes a new pack.
+
+One account approves, publishes and withdraws the packs. PSIM keeps the first account that does this, and refuses a second one, also when the OIDC server gives it the role `reviewer`. Three points about this rule:
+
+- `psim reviewer show` prints the account. Write the login name of the OIDC server after `--by`, so that the commands and the web application see one person.
+- `psim reviewer change <login> --reason=<text> --by=<name>` gives the place to another account, and the older one loses it.
+- With `PSIM_FOUR_EYES=on` in `psim.env`, many accounts can approve, but nobody can approve a pack that they prepared. Run `docker compose up` again after a change of the setting.
+
+A `raw` pack stays in `data/evidence/`. Only the API gives it out, to a reviewer whose account has the permission `raw`, and to the custodians of its trace. The audit log has the reason for each `raw` pack, and an event for each time that a person opens one. To end such a pack, run `psim review return`.
 
 `psim review approve` replaces each identifier of a subscriber with a false one, and stops when a real one stays in a message, a name or a reason. `psim publish` does the same check on the label. A server of an older release can have packs with the privacy profile `raw`. The web application does not open them, and `psim publish` stops until they are gone:
 
 1. Run `psim pack list` and note each pack that is `raw`.
-2. Run `psim pack withdraw <pack>` for each one. An older `raw` pack can come back, so look at the list again.
+2. Run `psim pack withdraw <pack> --reason=<text> --by=<name>` for each one. An older `raw` pack can come back, so look at the list again.
 3. Send the bindings of each withdrawn pack to a new review, and publish the new pack.
 
 The false values of a trace come from its secret in `data/keys/pseudonyms/`. When that file is lost and the trace has packs, `psim review approve` stops, and so does `psim publish` with a label. Then run `psim key renew-pseudonyms <trace> --reason=<text>`: the next packs of the trace get other false values than its older ones. A trace that still has its secret keeps it.
@@ -125,7 +134,7 @@ To delete a trace for ever, run `psim trace purge <trace> --reason=<text> --by=<
 `psim pack export` writes the content that the viewers see now, and its packs, into one ZIP file. A person unpacks it on another computer and runs `start.py`, which needs Python 3.8 or newer; the `README.md` in the file tells how. Make the file in the data directory, which is `/srv/psim/data/` on the server, and move it away from there:
 
 ```bash
-sudo docker compose --env-file /srv/psim/psim.env exec worker psim pack export /data/portable/psim.zip
+sudo docker compose --env-file /srv/psim/psim.env exec worker psim pack export /data/portable/psim.zip --by=<name>
 sudo mv /srv/psim/data/portable/psim.zip .
 ```
 
@@ -138,6 +147,6 @@ Table 5 shows the options. Without them, the file has all packs that no newer pa
 | `--pack <pack>` | Only this pack goes along. Repeat the option for more packs |
 | `--without-spec` | The tab Spec has the name of the message, the clause and a link, but not the IEs |
 
-Use `--without-spec` of Table 5 for a file that leaves the organization, because the question about the copyright of the 3GPP content is open. The command refuses a pack with real values. It cannot take back a file: a pack that you withdraw later stays in the copies. The names of the people who prepared and approved a pack are in the file too.
+Use `--without-spec` of Table 5 for a file that leaves the organization, because the question about the copyright of the 3GPP content is open. The command refuses a pack with real values. Only the reviewer can run it, and the audit log keeps the names of the packs in each file. It cannot take back a file: a pack that you withdraw later stays in the copies. The names of the people who prepared and approved a pack are in the file too.
 
 `make test-staging` does this page, except the last section, on a simulated server without Internet. `make test-staging BUNDLE=<directory>` takes a bundle that is there already.

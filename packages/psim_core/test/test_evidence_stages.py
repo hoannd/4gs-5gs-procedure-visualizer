@@ -551,7 +551,7 @@ def test_given_raw_pack_in_index_when_published_then_must_go_first(
 
     with pytest.raises(InputDataError, match=f"withdraw` for {old}"):
         stages.publish_pack(new)
-    stages.withdraw.execute(old)
+    stages.withdraw_pack(old)
     stages.publish_pack(new)
 
     assert not stages.artifacts.exists(get_published_pack_directory(old))

@@ -3,11 +3,15 @@
 from pathlib import PurePosixPath
 from typing import Final
 
+from psim_core.model.access import Action
+from psim_core.model.audit import AuditObject, Caller
 from psim_core.model.errors import InputDataError
 from psim_core.model.publication import check_committed
 from psim_core.model.scenario import BuiltVariant, ScenarioIndex
 from psim_core.model.spec_entry import SpecEntry, SpecIndex
+from psim_core.model.vocabulary import AuditObjectKind
 from psim_core.pipeline.stage_result import StageResult
+from psim_core.policy.access_guard import AccessGuard
 from psim_core.ports.for_retrieving_content import ForRetrievingContent
 from psim_core.ports.for_storing_artifacts import ForStoringArtifacts
 from psim_core.publication.evidence_index import add_variants
@@ -28,21 +32,30 @@ class ActivateContentUseCase:
     """
 
     def __init__(
-        self, content: ForRetrievingContent, artifacts: ForStoringArtifacts
+        self,
+        content: ForRetrievingContent,
+        artifacts: ForStoringArtifacts,
+        guard: AccessGuard,
     ) -> None:
-        """Take the builds and the store with the publish root."""
+        """Take the builds, the store with the publish root and the policy."""
+        self._guard = guard
         self._content = content
         self._artifacts = artifacts
         self._pointers = PublicationPointers(artifacts)
 
-    def execute(self, content_rev: str) -> StageResult:
+    def execute(self, content_rev: str, caller: Caller) -> StageResult:
         """Check all files of the build, and then move the pointers.
 
         Raises:
+            AccessDeniedError: No role of the caller allows it.
             NotFoundError: The build or one of its files does not exist.
             InputDataError: The build has no commit, or a file is damaged or
                 from another build.
         """
+        target = AuditObject(
+            kind=AuditObjectKind.CONTENT, object_id=content_rev
+        )
+        requester = self._guard.check(caller, Action.ACTIVATE_CONTENT, target)
         check_committed(content_rev)
         scenarios = self._check_build(content_rev)
         with self._artifacts.lock(PUBLISH_ROOT):
@@ -50,8 +63,18 @@ class ActivateContentUseCase:
                 self._pointers.read_index(),
                 (item.variant for item in scenarios.variants),
             )
-            is_changed = self._pointers.move(index, content_rev)
-        return StageResult(content_rev, was_cached=not is_changed)
+            if self._pointers.shows(index, content_rev):
+                return StageResult(content_rev, was_cached=True)
+            older = self._pointers.read_current()
+            # First, so a run that stops here cannot lose the event.
+            self._guard.record(
+                requester,
+                Action.ACTIVATE_CONTENT,
+                target,
+                details={"replaces": older.content_rev if older else "none"},
+            )
+            self._pointers.move(index, content_rev)
+        return StageResult(content_rev, was_cached=False)
 
     def _check_build(self, content_rev: str) -> ScenarioIndex:
         # A copy to the server can stop in the middle.

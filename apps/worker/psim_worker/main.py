@@ -17,6 +17,7 @@ from psim_adapters.input_files import (
 )
 from psim_adapters.json_logging import configure_logging
 from psim_adapters.pipeline_factory import (
+    build_access_guard,
     build_probe_use_case,
     get_temporary_area,
     get_variable,
@@ -32,9 +33,6 @@ from psim_adapters.pipeline_factory import (
     read_decoding_setup,
 )
 from psim_adapters.postgres.database import build_engine
-from psim_adapters.postgres.postgres_audit_events_adapter import (
-    PostgresAuditEventsAdapter,
-)
 from psim_adapters.postgres.postgres_catalog_entries_adapter import (
     PostgresCatalogEntriesAdapter,
 )
@@ -50,7 +48,6 @@ from psim_core.model.node_type_rules import (
     NodeTypeRules,
 )
 from psim_core.model.probe_rules import PROBE_RULES_FILE, ProbeRules
-from psim_core.policy.access_guard import AccessGuard
 from psim_worker.queue import build_app
 from psim_worker.stage_runner import StageFactories, StageRunner
 
@@ -82,7 +79,7 @@ def _run_worker() -> None:
             PostgresCatalogEntriesAdapter(engine),
             SystemTimeAdapter(),
         )
-        guard = AccessGuard(PostgresAuditEventsAdapter(engine), time)
+        guard = build_access_guard(engine)
         with open_jobs_adapter(url) as jobs:
             runner = StageRunner(
                 uploads=FilesystemUploadsAdapter(data_dir / UPLOADS_DIRECTORY),

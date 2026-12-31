@@ -10,7 +10,7 @@ from psim_core.model.artifact_paths import (
     get_pack_directory,
     get_published_pack_directory,
 )
-from psim_core.model.audit import Caller
+from psim_core.model.audit import Caller, check_reason
 from psim_core.model.catalog import CatalogedPack
 from psim_core.model.errors import ConflictError, InputDataError
 from psim_core.model.identifiers import parse_run_counter, shorten_trace_id
@@ -50,7 +50,6 @@ from psim_core.publication.pack_history import find_published_pack
 from psim_core.publication.pack_privacy import PackPrivacy, check_texts
 from psim_core.publication.publication_pointers import PUBLISH_ROOT
 
-PACK_PROFILE: Final = PrivacyProfile.PSEUDONYMIZED
 _PACK_VERSION: Final = 1
 
 
@@ -65,6 +64,9 @@ class ApprovalRequest:
     # The steps with a weak binding or a conflict of roles that the person
     # looked at.
     confirmed_steps: frozenset[str] = frozenset()
+    privacy_profile: PrivacyProfile = PrivacyProfile.PSEUDONYMIZED
+    # Why the pack must keep the real identifiers. Only for `raw`.
+    raw_reason: str | None = None
 
 
 class ApprovePackUseCase:
@@ -118,7 +120,17 @@ class ApprovePackUseCase:
             self._entries,
         )
         trace = self._entries.retrieve_trace(manifest.inputs.trace_id)
-        _check_request(request, trace)
+        raw_reason = _check_request(request, trace)
+        if raw_reason is not None:
+            # The separate permission of SAD G.1.2.
+            check_result(
+                request.instance_id,
+                lambda: manifest,
+                caller,
+                Action.CHOOSE_RAW_PROFILE,
+                self._guard,
+                self._entries,
+            )
         # The number of the pack is the next free one of the trace.
         with self._artifacts.lock(PUBLISH_ROOT):
             packs = self._entries.retrieve_packs(trace.trace_id)
@@ -134,24 +146,59 @@ class ApprovePackUseCase:
                         f"these bindings are in {pack.pack_id}, which is "
                         f"{pack.status}"
                     )
+                if pack.privacy_profile is not request.privacy_profile:
+                    raise InputDataError(
+                        f"these bindings are in {pack.pack_id}, which is "
+                        f"{pack.privacy_profile}; return their review first"
+                    )
                 return StageResult(pack.pack_id, was_cached=True)
             review = _check_review(review, pack)
+            target = get_binding_set_object(
+                request.instance_id, request.content_rev
+            )
+            self._guard.check_two_people(
+                requester,
+                review.prepared_by,
+                review.decided_by or ReviewPerson.from_requester(requester),
+                target,
+            )
             material = self._reader.read(
                 manifest, request.instance_id, request.content_rev
             )
             _check_confirmations(material, request.confirmed_steps)
             # Before the decision, so that a refusal leaves the review open.
-            material = self._filter(material, trace, packs, review, requester)
+            material = self._filter(
+                material,
+                trace,
+                packs,
+                review.decided_by or ReviewPerson.from_requester(requester),
+                review.prepared_by,
+                request.privacy_profile,
+            )
+            if raw_reason is not None:
+                self._guard.record(
+                    requester,
+                    Action.CHOOSE_RAW_PROFILE,
+                    target,
+                    reason=raw_reason,
+                )
+            # The review keeps the name of the person from here on.
+            self._guard.claim_reviewer(requester)
             review = self._decide(review, request, requester)
-            pack = self._close_pack(review, material, manifest, trace, packs)
+            pack = self._close_pack(
+                review,
+                material,
+                manifest,
+                trace,
+                packs,
+                request.privacy_profile,
+            )
             # Before the row of the pack, so a run that continues cannot lose
             # the event.
             self._guard.record(
                 requester,
                 Action.APPROVE_PACK,
-                get_binding_set_object(
-                    request.instance_id, request.content_rev
-                ),
+                target,
                 details={
                     "pack": pack.pack_id,
                     "self_approved": review.is_self_approved,
@@ -163,24 +210,28 @@ class ApprovePackUseCase:
             self._entries.store_pack(pack)
         return StageResult(pack.pack_id, was_cached=False)
 
-    def _filter(
+    def _filter(  # noqa: PLR0913, PLR0917 - the parts of one pack
         self,
         material: BindingSet,
         trace: Trace,
         packs: Sequence[CatalogedPack],
-        review: BindingReview,
-        requester: Requester,
+        approver: ReviewPerson,
+        preparer: ReviewPerson,
+        profile: PrivacyProfile,
     ) -> BindingSet:
-        """Return the bindings with false values in their messages."""
+        """Return the bindings with the messages of this profile."""
         filtered = self._privacy.filter_messages(
-            trace.trace_id, packs, material.instance, material.details
+            trace.trace_id,
+            packs,
+            material.instance,
+            material.details,
+            profile,
         )
         safe = replace(material, details=filtered.details)
-        approver = review.decided_by or ReviewPerson.from_requester(requester)
         check_texts(
             filtered.scanner,
             {
-                "prepared by": review.prepared_by.label,
+                "prepared by": preparer.label,
                 "approved by": approver.label,
                 **{
                     f"node of {role}": node
@@ -215,13 +266,14 @@ class ApprovePackUseCase:
         self._entries.store_review(approved, review)
         return approved
 
-    def _close_pack(
+    def _close_pack(  # noqa: PLR0913, PLR0917 - the parts of one pack
         self,
         review: BindingReview,
         material: BindingSet,
         manifest: DecodeManifest,
         trace: Trace,
         packs: Sequence[CatalogedPack],
+        profile: PrivacyProfile,
     ) -> CatalogedPack:
         """Write the files of the pack, and approve its bindings."""
         if review.decided_by is None or review.decided_at is None:
@@ -238,11 +290,12 @@ class ApprovePackUseCase:
             content_rev=review.content_rev,
             manifest_id=manifest.manifest_id,
             schema_version=_PACK_VERSION,
-            privacy_profile=PACK_PROFILE,
+            privacy_profile=profile,
             status=PackStatus.APPROVED,
-            supersedes=find_published_pack(
-                self._entries, packs, material.instance
-            ),
+            # Nobody can publish a raw pack, so it replaces nothing.
+            supersedes=None
+            if profile is PrivacyProfile.RAW
+            else find_published_pack(self._entries, packs, material.instance),
             prepared_by=review.prepared_by.label,
             approved_by=approver,
             approved_at=review.decided_at,
@@ -272,7 +325,8 @@ class ApprovePackUseCase:
         return pack
 
 
-def _check_request(request: ApprovalRequest, trace: Trace) -> None:
+def _check_request(request: ApprovalRequest, trace: Trace) -> str | None:
+    """Check what the reviewer sent, and return the reason for `raw`."""
     if trace.trace_class is not TraceClass.LAB:
         raise InputDataError(
             "the trace is from a real network, and this release publishes "
@@ -284,6 +338,11 @@ def _check_request(request: ApprovalRequest, trace: Trace) -> None:
         raise InputDataError(
             f"answer these questions of the review: {', '.join(open_checks)}"
         )
+    if request.privacy_profile is PrivacyProfile.RAW:
+        return check_reason(request.raw_reason or "", "reason for `raw`")
+    if request.raw_reason is not None:
+        raise InputDataError("only a raw pack needs a reason")
+    return None
 
 
 def _check_review(

@@ -29,6 +29,7 @@ from psim_core.model.spec_entry import SpecIndex
 from psim_core.model.vocabulary import PackStatus
 from psim_core.publication.pack_builder import check_pack_files
 from psim_core.test.evidence_stages import (
+    ADMIN,
     CONTENT_REV,
     CUSTODIAN,
     REVIEWER,
@@ -193,12 +194,12 @@ def _approve_first(stages: EvidenceStages) -> Callable[[], object]:
 def _publish_both(stages: EvidenceStages) -> Callable[[], object]:
     _publish(stages, CONTENT_REV)
     pack_id = _publish(stages, OTHER_REV)
-    return lambda: stages.withdraw.execute(pack_id)
+    return lambda: stages.withdraw_pack(pack_id)
 
 
 def _publish_one(stages: EvidenceStages) -> Callable[[], object]:
     _publish(stages, CONTENT_REV)
-    return lambda: stages.activate.execute(OTHER_REV)
+    return lambda: stages.activate.execute(OTHER_REV, ADMIN)
 
 
 @pytest.mark.parametrize(
@@ -257,7 +258,7 @@ def test_given_two_packs_when_one_withdrawn_then_index_and_files_without_it(
         {first: "superseded", second: "published"},
     )
 
-    stages.withdraw.execute(second)
+    stages.withdraw_pack(second)
 
     assert _view(data)[1:] == (first, {first: "published"})
     assert {item.name for item in place.iterdir()} == {"index.json", first}

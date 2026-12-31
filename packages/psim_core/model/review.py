@@ -8,7 +8,7 @@ from pydantic_core import PydanticCustomError
 from psim_core.model.audit import AuditObject, Reason, check_reason
 from psim_core.model.contract import Contract, UniqueTuple
 from psim_core.model.identifiers import InstanceId, StepId
-from psim_core.model.jobs import Requester
+from psim_core.model.jobs import Identity, Requester
 from psim_core.model.vocabulary import AuditObjectKind, ReviewState
 
 
@@ -19,8 +19,8 @@ class ReviewPerson(Contract):
     name: str | None = None
 
     @classmethod
-    def from_requester(cls, requester: Requester) -> Self:
-        """Take the person out of a permission."""
+    def from_requester(cls, requester: Requester | Identity) -> Self:
+        """Take the person out of a permission or a login."""
         return cls(subject=requester.subject, name=requester.name)
 
     @property

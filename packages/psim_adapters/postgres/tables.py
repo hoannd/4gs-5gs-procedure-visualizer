@@ -401,6 +401,18 @@ trace_topology: Final = Table(
     _time("saved_at"),
 )
 
+# The one account with the role Reviewer (decision D-5, ADR-PSIM-065). The key
+# has only one possible value, so the table has only one row.
+reviewer_account: Final = Table(
+    "reviewer_account",
+    metadata,
+    Column("is_only_row", Boolean, primary_key=True),
+    _text("subject"),
+    _text("name", nullable=True),
+    _time("since"),
+    CheckConstraint("is_only_row", name="only_row"),
+)
+
 audit_event: Final = Table(
     "audit_event",
     metadata,

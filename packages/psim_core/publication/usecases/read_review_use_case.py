@@ -21,7 +21,6 @@ from psim_core.ports.for_storing_catalog_entries import (
     ForStoringCatalogEntries,
 )
 from psim_core.publication.binding_set import BindingSetReader, find_review
-from psim_core.publication.usecases.approve_pack_use_case import PACK_PROFILE
 
 
 @dataclass(frozen=True, slots=True)
@@ -94,5 +93,5 @@ class ReadReviewUseCase:
                 if item.state is BindingState.NO_PACKET
             },
             nas_contexts=report.nas,
-            privacy_profile=PACK_PROFILE,
+            privacy_profile=PrivacyProfile.PSEUDONYMIZED,
         )

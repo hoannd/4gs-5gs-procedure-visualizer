@@ -105,13 +105,14 @@ def test_given_review_when_done_then_each_step_has_its_event(
     binding_set = f"{instance_id}@{CONTENT_REV}"
     assert _list_events(events) == [
         ("custodian01", "submit_review", binding_set, "ok"),
+        ("reviewer02", "claim_reviewer_role", "reviewer02", "ok"),
         ("reviewer02", "return_review", binding_set, "ok"),
         ("custodian01", "submit_review", binding_set, "ok"),
         ("reviewer02", "approve_pack", binding_set, "ok"),
         ("reviewer02", "publish_pack", pack_id, "ok"),
     ]
-    assert events.events[1].content["reason"] == COMMENT
-    assert events.events[3].content["details"] == {
+    assert events.events[2].content["reason"] == COMMENT
+    assert events.events[4].content["details"] == {
         "pack": pack_id,
         "self_approved": False,
         "privacy_profile": "pseudonymized",
@@ -243,7 +244,7 @@ def test_given_withdrawn_pack_when_reviewed_again_then_new_pack(
 ) -> None:
     first = stages.approve_pack(instance_id)
     stages.publish_pack(first)
-    stages.withdraw.execute(first)
+    stages.withdraw_pack(first)
     with pytest.raises(InputDataError, match="withdrawn"):
         stages.publish_pack(first)
     with pytest.raises(InputDataError, match="new review"):

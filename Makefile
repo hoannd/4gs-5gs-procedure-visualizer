@@ -426,7 +426,7 @@ portable: e2e-setup ## Make a copy of the lab packs for a machine without a netw
 	$(E2E) run types
 	$(WEB) run build:portable
 	PSIM_WORKER_IMAGE=$(WORKER_DEV_IMAGE) PLAYWRIGHT_IMAGE=$(PLAYWRIGHT_IMAGE) \
-	  tools/web/test_portable_copy.sh $(LAB_DATA_DIR) apps/web/dist-portable
+	  tools/database/run_with_database.sh tools/web/test_portable_copy.sh $(LAB_DATA_DIR) apps/web/dist-portable
 
 # A bundle for tests, with the layout of a release. deploy/README.md tells
 # what to do with it on a server.

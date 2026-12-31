@@ -49,15 +49,24 @@ from psim_core.model.trace_reports import (
 from psim_core.model.vocabulary import (
     JobState,
     KeyKind,
+    PrivacyProfile,
     Role,
     Stage,
     TraceClass,
     TraceStatus,
 )
 from psim_core.policy.access_guard import AccessGuard
+from psim_core.policy.reviewer_rule import ReviewerRule
 from psim_core.test.audit_samples import NOW
 from psim_core.test.catalog_samples import TRACE, TRACE_ID
-from psim_core.test.evidence_stages import EvidenceStages
+from psim_core.test.evidence_stages import (
+    CONTENT_REV,
+    CUSTODIAN,
+    REVIEWER,
+    EvidenceStages,
+    build_approval,
+    build_fake_stages,
+)
 from psim_core.test.fake_artifacts_adapter import FakeArtifactsAdapter
 from psim_core.test.fake_audit_events_adapter import FakeAuditEventsAdapter
 from psim_core.test.fake_catalog_entries_adapter import (
@@ -68,6 +77,7 @@ from psim_core.test.fake_identities_adapter import FakeIdentitiesAdapter
 from psim_core.test.fake_instances_adapter import FakeInstancesAdapter
 from psim_core.test.fake_jobs_adapter import FakeJobsAdapter
 from psim_core.test.fake_messages_adapter import FakeMessagesAdapter
+from psim_core.test.fake_reviewer_adapter import FakeReviewerAdapter
 from psim_core.test.fake_time_adapter import FakeTimeAdapter
 from psim_core.test.fake_timelines_adapter import FakeTimelinesAdapter
 from psim_core.test.pipeline_samples import (
@@ -161,7 +171,11 @@ class _World:
         services = Services(
             identities=self.identities,
             events=self.events,
-            guard=AccessGuard(self.events, FakeTimeAdapter(NOW)),
+            guard=AccessGuard(
+                self.events,
+                FakeTimeAdapter(NOW),
+                ReviewerRule(FakeReviewerAdapter()),
+            ),
             time=FakeTimeAdapter(NOW),
             uploads=self.uploads,
             jobs=self.jobs,
@@ -505,6 +519,7 @@ ENDPOINTS = [
     ("GET", f"manifests/{MANIFEST_ID}/instances"),
     ("GET", "ues/ue-000000000000-1/timeline"),
     ("GET", "instances/pi-000000000000-1"),
+    ("GET", "evidence/ep-000000000000-1/pack.json"),
 ]
 
 
@@ -1167,3 +1182,42 @@ def test_given_manifests_when_listed_then_newest_first_with_results(
     detection = world.entries.retrieve_current_detection(MANIFEST_ID)
     assert old["detection_rev"] == detection.detection_rev
     assert old["variants"] == {"4g/3a": 1}
+
+
+def test_given_raw_pack_when_opened_then_needs_permission_and_no_cache(
+    client: TestClient, world: _World, tmp_path: Path
+) -> None:
+    stages = build_fake_stages(tmp_path, world.artifacts, world.entries)
+    instance_id = stages.prepare_pack(MANIFEST_ID)
+    stages.submit.execute(instance_id, CONTENT_REV, CUSTODIAN)
+    person = Identity(
+        subject="reviewer01",
+        roles=frozenset({Role.REVIEWER}),
+        raw_permission=True,
+    )
+    pack_id = stages.approve.execute(
+        build_approval(
+            instance_id,
+            privacy_profile=PrivacyProfile.RAW,
+            raw_reason="the lab needs the real numbers",
+        ),
+        REVIEWER.model_copy(update={"identity": person}),
+    ).identifier
+    url = f"evidence/{pack_id}/pack.json"
+    reviewer = _login("reviewer")
+
+    _check_problem(client.get(url, headers=reviewer), 403, "auth.forbidden")
+    world.identities.identities["reviewer"] = person
+    response = client.get(url, headers=reviewer)
+
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    assert response.json()["privacy_profile"] == "raw"
+    (first, *_) = response.json()["files"]
+    detail = client.get(f"evidence/{pack_id}/{first['path']}", headers=reviewer)
+    assert detail.status_code == 200
+    _check_problem(
+        client.get(f"evidence/{pack_id}/none.json", headers=reviewer),
+        404,
+        "resource.not_found",
+    )

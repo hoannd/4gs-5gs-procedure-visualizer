@@ -64,6 +64,12 @@ class AccessDeniedError(PsimError):
     code: ClassVar[str] = "auth.forbidden"
 
 
+class SamePersonError(AccessDeniedError):
+    """The person who prepared a pack may not approve it too."""
+
+    code: ClassVar[str] = "review.same_person"
+
+
 class HiddenTraceError(NotFoundError, AccessDeniedError):
     """The user may not know that a trace exists.
 

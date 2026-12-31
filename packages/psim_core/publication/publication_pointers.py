@@ -45,22 +45,35 @@ class PublicationPointers:
             self._artifacts.retrieve(CURRENT_FILE_PATH)
         )
 
+    def shows(self, index: EvidenceIndex, content_rev: str) -> bool:
+        """Tell whether the readers see this index and this content."""
+        return (
+            self.read_index() == index
+            and self.read_current() == _build_current(index, content_rev)
+        )
+
     def move(self, index: EvidenceIndex, content_rev: str) -> bool:
         """Show this index and this content, `current.json` last.
 
         Returns:
             False when the readers see both already.
         """
-        current = CurrentPublication(
-            schema_version=1,
-            content_rev=content_rev,
-            evidence_version=index.version,
-            min_app_version=MIN_APP_VERSION,
-        )
-        has_index = self.read_index() == index
-        if has_index and self.read_current() == current:
+        if self.shows(index, content_rev):
             return False
-        if not has_index:
+        if self.read_index() != index:
             self._artifacts.store(EVIDENCE_INDEX_PATH, index.to_json())
-        self._artifacts.store(CURRENT_FILE_PATH, current.to_json())
+        self._artifacts.store(
+            CURRENT_FILE_PATH, _build_current(index, content_rev).to_json()
+        )
         return True
+
+
+def _build_current(
+    index: EvidenceIndex, content_rev: str
+) -> CurrentPublication:
+    return CurrentPublication(
+        schema_version=1,
+        content_rev=content_rev,
+        evidence_version=index.version,
+        min_app_version=MIN_APP_VERSION,
+    )

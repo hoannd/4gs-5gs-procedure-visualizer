@@ -4,6 +4,8 @@
 # check that the command refuses it.
 #
 # Usage: test_portable_copy.sh <data directory> <portable application>
+# The command checks the role and writes an audit event, so it needs a database:
+# start this script with tools/database/run_with_database.sh.
 # PSIM_WORKER_IMAGE has a Python, and PLAYWRIGHT_IMAGE has the browser.
 set -euo pipefail
 
@@ -22,6 +24,8 @@ finish() {
 }
 trap finish EXIT
 
+export PSIM_DATABASE_URL="${PSIM_TEST_DATABASE_URL:?}"
+uv run --locked psim database migrate
 export_packs() {
   uv run --locked psim pack export "$@" --app-dir "$app"
 }
