@@ -11,8 +11,8 @@ directory there has a `labels.yaml` and a `result.json`.
 import argparse
 import json
 import sys
-from collections.abc import Iterator, Mapping, Sequence
-from pathlib import Path
+from collections.abc import Iterable, Iterator, Mapping, Sequence
+from pathlib import Path, PurePosixPath
 from typing import Any, Final
 
 from accuracy_labels import LABELS_FILE, Labels, LabelsError, read_labels
@@ -22,17 +22,23 @@ from accuracy_metrics import (
     Margin,
     Measurement,
     Result,
+    Trial,
 )
 from psim_adapters.duckdb_messages_adapter import DuckDBMessagesAdapter
 from psim_adapters.duckdb_timelines_adapter import DuckDBTimelinesAdapter
 from psim_adapters.filesystem.filesystem_artifacts_adapter import (
     FilesystemArtifactsAdapter,
 )
+from psim_adapters.filesystem.filesystem_content_adapter import (
+    FilesystemContentAdapter,
+)
 from psim_adapters.pipeline_factory import open_catalog
 from psim_adapters.wireshark.programs import open_program
+from psim_core.binding.trial_binding import TrialStep
 from psim_core.model import MessageRecord, ProcedureInstance
 from psim_core.model.errors import PsimError
 from psim_core.model.link_rules import LinkStrength
+from psim_core.model.scenario import BuiltVariant, MessageStep
 from publish_lab_evidence import (
     EvidenceError,
     build_environment,
@@ -68,6 +74,7 @@ def run_pipeline(
     detection_rev = run_psim(environment, "detect", correlation_rev)
     variants = {item.variant for item in labels.procedures if item.steps}
     artifacts = FilesystemArtifactsAdapter(data_dir)
+    optional = _list_optional_steps(data_dir, content_rev, variants)
     with open_catalog() as entries:
         manifest = entries.retrieve_manifest(manifest_id)
         names = _name_messages(
@@ -92,6 +99,9 @@ def run_pipeline(
                         ),
                         "method": item.method.value,
                         "messages": [names[key] for key in item.message_keys],
+                        "state": item.state.value,
+                        "reason": item.reason,
+                        "is_optional": item.step_id in optional,
                     }
                     for item in entries.retrieve_bindings(
                         instance.instance_id, content_rev
@@ -108,6 +118,28 @@ def run_pipeline(
             if entry.strength is LinkStrength.WEAK
         ],
         "instances": instances,
+    }
+
+
+def _list_optional_steps(
+    data_dir: Path, content_rev: str, variants: Iterable[str]
+) -> set[str]:
+    """Return the IDs of the steps that a network can leave out."""
+    content = FilesystemContentAdapter(data_dir)
+    built = [
+        BuiltVariant.from_json(
+            content.retrieve(
+                content_rev, PurePosixPath("scenario", f"{variant}.json")
+            )
+        )
+        for variant in variants
+    ]
+    return {
+        f"{variant.variant}/{screen.key}/{step.id}"
+        for variant in built
+        for screen in variant.screens
+        for step in screen.steps
+        if isinstance(step, MessageStep) and step.optional
     }
 
 
@@ -185,10 +217,44 @@ def format_report(accuracy: Accuracy, sources: Sequence[str]) -> Iterator[str]:
         yield "Right variant, lowest confidence, closest other variant:"
         for variant, margin in sorted(accuracy.margins.items()):
             yield f"  {variant:7} {margin.score:<7.4f} {_format_rival(margin)}"
+    if accuracy.trials:
+        yield ""
+        yield from _format_trials(accuracy.trials)
     if accuracy.mistakes:
         yield ""
         yield "Wrong cases:"
         yield from (f"  {mistake}" for mistake in accuracy.mistakes)
+
+
+def _format_trials(trials: Sequence[Trial]) -> Iterator[str]:
+    """Return a row for each run, then what no run could show."""
+    yield "Trial binding: variant, run, anchor steps, steps that count:"
+    untested: dict[str, set[str]] = {}
+    for trial in sorted(trials, key=lambda item: (item.variant, item.trace)):
+        run = f"  {trial.variant:7} {f'{trial.trace} {trial.procedure}':20}"
+        if trial.result is None:
+            yield f"{run} not found as this variant, FAILED"
+            continue
+        result = trial.result
+        anchors, counted = result.anchors, result.counted
+        yield (
+            f"{run} {_count_bound(anchors):7} {_count_bound(counted):7} "
+            f"{'ok' if result.is_passed else 'FAILED'}"
+        )
+        for step in result.missing:
+            yield f"    {step.name}: {step.reason or step.method.value}"
+        names = {step.name for step in result.untested}
+        untested[trial.variant] = untested.get(trial.variant, names) & names
+    if any(untested.values()):
+        yield ""
+        yield "Optional steps that no run has:"
+        for variant, names in untested.items():
+            if names:
+                yield f"  {variant:7} {', '.join(sorted(names))}"
+
+
+def _count_bound(steps: Sequence[TrialStep]) -> str:
+    return f"{sum(step.is_bound for step in steps)}/{len(steps)}"
 
 
 def _format_rival(margin: Margin) -> str:
