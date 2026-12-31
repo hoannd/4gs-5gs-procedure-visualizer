@@ -3,18 +3,18 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-086 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-31 |
 | Work package | R1-16h (`PSIM-143`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả tám điểm ngày 2026-12-31 |
 | Bản vá của SAD | Văn bản ở Bảng 5; gom vào bản SAD kế tiếp, không sửa SAD ở pull request này |
 | Nguồn | SAD-PSIM-001 bản 1.25, mục C.7.4, D.3.12, D.4.12 và Z.3; ADR-PSIM-043; ADR-PSIM-044; ADR-PSIM-048; ADR-PSIM-080 |
 
 ## 1. Bối cảnh
 
-R1-16h viết nội dung của 4g/11a và 5g/11a. UE bật lại ở một thành phố khác và gặp một node mới của mạng lõi, là MME mới hoặc AMF mới. Node mới hỏi node cũ để biết UE là ai. Khi viết, có tám điểm mà SAD để ngỏ, hoặc khác với spec, hoặc khác với cách làm đã duyệt. Tài liệu này ghi tám điểm đó, cách nội dung đang làm, và lý do. Chưa điểm nào được chốt.
+R1-16h viết nội dung của 4g/11a và 5g/11a. UE bật lại ở một thành phố khác và gặp một node mới của mạng lõi, là MME mới hoặc AMF mới. Node mới hỏi node cũ để biết UE là ai. Khi viết, có tám điểm mà SAD để ngỏ, hoặc khác với spec, hoặc khác với cách làm đã duyệt. Tài liệu này ghi tám điểm đó, cách nội dung đang làm, và lý do. Owner đã duyệt cả tám điểm ngày 2026-12-31.
 
 Cách tìm ra: mỗi bước mới được so với clause đang mở trong kho spec, rồi với message của trace lab `lab/5g/11a`. Biến thể 4G chưa có trace, nên nó chỉ được so với spec và thử bằng message mẫu. Clause và phiên bản của từng bước nằm ở `verification.yaml`, cạnh file biến thể.
 
@@ -22,7 +22,7 @@ Cách tìm ra: mỗi bước mới được so với clause đang mở trong kho
 
 Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" lấy từ bản 1.25; cột "Đang làm" là cách trong pull request này; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Tám điểm chờ Owner duyệt**
+**Bảng 1 - Tám điểm Owner đã duyệt**
 
 | Mã | SAD nói | Đang làm | Đổi về sau |
 |---|---|---|---|
@@ -62,7 +62,7 @@ Theo Hình 1, 11a cần cả hai điều kiện. Node cũ từ chối khi contex
 
 **N-7.** Ngôn ngữ signature hiện không ghép riêng 11a với 1b được: một phần của chuỗi được chọn theo họ và message mở đầu, không theo biến thể. Nếu ghép, 1c và 1d theo sau bởi 1b cũng bị gọi là 11a. Vì vậy 11a đứng riêng. Trace lab có 1b hai lần, trước và sau 11a. Theo ADR-PSIM-048, một case quay lại nghĩa là trace dài. Studio khi đó hiện danh sách, và người làm chọn 11a; S6 vẫn nhận đúng 11a. Hai phép thử golden, về kiểu trace và về đề xuất, bỏ qua riêng trace này với lý do đó. Với một trace chỉ có 11a rồi 1b, Studio sẽ đề xuất 1b; tôi biết điều này khi đọc mã, chưa thử.
 
-**N-8.** Trên S10, MME mới gửi kèm nguyên Attach Request cho MME cũ. Không có luật này, bản sao đó có thể bị coi là một lần attach nữa. ADR-PSIM-044, Mục 5, đã giao việc này cho R1-16h, và các họ `4g/tau` và `5g/registration` đã có luật này. Phần chờ duyệt chỉ là cách viết luật và bản vá của SAD.
+**N-8.** Trên S10, MME mới gửi kèm nguyên Attach Request cho MME cũ. Không có luật này, bản sao đó có thể bị coi là một lần attach nữa. ADR-PSIM-044, Mục 5, đã giao việc này cho R1-16h, và các họ `4g/tau` và `5g/registration` đã có luật này. Phần được duyệt ở đây chỉ là cách viết luật và bản vá của SAD.
 
 ## 3. Kết quả kiểm
 
@@ -75,7 +75,7 @@ Bảng 2 nêu kết quả của 5g/11a trên trace lab. Cách đọc: "Không qu
 | 5g/11a | `lab/5g/11a` | 30 | 22 | 2 | 6, là `registration/s2b` tới `s2g` | 0,91 |
 | 4g/11a | Message mẫu, một message cho mỗi bước | 29 | 27 | 2 | 0 | Không đo |
 
-Theo Bảng 2, mọi bước bắt buộc và quan sát được của 5g/11a đều có gói. Sáu bước không tìm thấy là sáu bước tuỳ chọn của N-3. Kết quả đến từ `make test-golden` trên một bản sao của repo, ngày 2026-12-31. Trên các trace golden cũ, S6 và S7 cho cùng kết quả; chỉ mã instance đổi, vì N-8 sửa file signature. Vì vậy `evidence.json` của mọi trace lab đã có nội dung phải ghi lại một lần, và việc đó cần Owner cho phép.
+Theo Bảng 2, mọi bước bắt buộc và quan sát được của 5g/11a đều có gói. Sáu bước không tìm thấy là sáu bước tuỳ chọn của N-3. Kết quả đến từ `make test-golden` trên một bản sao của repo, ngày 2026-12-31. Trên các trace golden cũ, S6 và S7 cho cùng kết quả; chỉ mã instance đổi, vì N-8 sửa file signature. Vì vậy `evidence.json` của mọi trace lab đã có nội dung phải ghi lại một lần, và Owner đã cho phép việc đó, chỉ cho pull request này, ngày 2026-12-31.
 
 **4g/11a chưa có bằng chứng từ mạng thật.** MME của Open5GS không có S10, nên lab không tạo được trace (TST-PSIM-006, Mục 4). Phép thử `test_attach_at_new_mme.py` tạo message từ chính các bước của nội dung. Nó cho thấy S6 gọi đúng tên 11a, không nhầm bản sao trên S10, và gọi 11b khi MME cũ trả lỗi. Nó không cho thấy một mạng thật gửi các message này theo thứ tự đó.
 
