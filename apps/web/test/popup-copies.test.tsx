@@ -22,7 +22,7 @@ const PACK_FILE: EvidencePack = {
   instance_id: "pi-3f9a0c11d2e7-1",
   outcome: "success::normal",
   content_rev: "c0ffee1",
-  manifest_id: "dm-0123456789ab",
+  manifest_id: "mf-0123456789ab",
   wireshark: "4.6.11",
   trace_id12: "3f9a0c11d2e7",
   privacy_profile: "pseudonymized",
@@ -133,7 +133,7 @@ describe("Facts about the frame", () => {
       "s1-mme",
       "10.0.0.1 → 10.0.0.2",
       "không mã hoá",
-      "dm-0123456789ab",
+      "mf-0123456789ab",
       PACK,
       "reviewer02 duyệt ngày 2026-12-30",
     ]) {

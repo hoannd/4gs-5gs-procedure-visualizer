@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
 /** The steps of the two default packs that have a packet, by their protocol. */
 const VARIANTS = [
@@ -618,3 +618,168 @@ for (const { name, path, outer, protocol, spec } of [
     await expect(popup.getByRole("alert")).toHaveCount(0);
   });
 }
+
+function getSpecRow(popup: Locator, name: string) {
+  return popup.locator("tbody tr").filter({
+    has: popup.page().getByRole("rowheader", { name: new RegExp(`${name}$`) }),
+  });
+}
+
+test("given an IE in the tab Spec when it is clicked then its node opens, and back", async ({
+  page,
+}) => {
+  await page.goto(`${FIRST_STEP}&tab=spec`);
+  const popup = getPopup(page);
+  const row = getSpecRow(popup, "Cause");
+  await expect(row).toHaveAttribute("data-state", "present");
+  await expect(row.getByRole("img")).toHaveText("★");
+
+  await row.locator(".spec-value").click();
+
+  await expect(page).toHaveURL(/tab=decoded/);
+  const node = popup.getByRole("treeitem", { selected: true });
+  await expect(node).toBeInViewport();
+  await expect(node).toContainText("Cause");
+  await expect(popup.getByRole("tree")).toBeFocused();
+
+  // From a part of the IE, back to the row of that part.
+  await popup.getByRole("treeitem", { name: /user-inactivity/ }).click();
+  await popup.getByRole("button", { name: "Xem trong Spec" }).click();
+  const part = popup.locator("tr[aria-current]");
+  await expect(part).toContainText("user-inactivity");
+  await expect(part).toBeInViewport();
+  await expect(part).toBeFocused();
+});
+
+interface Node {
+  spec_ie?: string;
+  quality?: string;
+  children?: Node[];
+}
+
+/** Change the nodes of one IE, or leave them out with `null`. */
+function changeIE(
+  nodes: Node[],
+  id: string,
+  change: (node: Node) => Node | null,
+): Node[] {
+  return nodes.flatMap((node) => {
+    const next = node.spec_ie === id ? change(node) : node;
+    return next === null
+      ? []
+      : [
+          next.children
+            ? { ...next, children: changeIE(next.children, id, change) }
+            : next,
+        ];
+  });
+}
+
+test("given the five states of an IE when the tab Spec opens then each one shows", async ({
+  page,
+}) => {
+  // The lab sends no wrong message, so the test changes two IEs of a real one.
+  await page.route(/\/messages\/.*\.json$/, async (route) => {
+    const response = await route.fetch();
+    const detail = (await response.json()) as { tree: Node[] };
+    const cut = changeIE(detail.tree, "MME-UE-S1AP-ID", () => null);
+    const tree = changeIE(cut, "eNB-UE-S1AP-ID", (node) => ({
+      ...node,
+      quality: "unknown",
+    }));
+    await route.fulfill({ response, json: { ...detail, tree } });
+  });
+  await page.goto(`${FIRST_STEP}&tab=spec`);
+  const popup = getPopup(page);
+
+  await expect(getSpecRow(popup, "Cause")).toHaveAttribute(
+    "data-state",
+    "present",
+  );
+  const absent = getSpecRow(popup, "GW Context Release Indication");
+  await expect(absent).toHaveAttribute("data-state", "absent");
+  await expect(absent).toContainText("vắng");
+  const missing = getSpecRow(popup, "MME UE S1AP ID");
+  await expect(missing).toHaveAttribute("data-state", "missing");
+  await expect(missing).toContainText("Vắng, dù spec ghi là bắt buộc");
+  const unreadable = getSpecRow(popup, "eNB UE S1AP ID");
+  await expect(unreadable).toHaveAttribute("data-state", "unreadable");
+  await expect(unreadable.locator("code")).toHaveText(/^[0-9a-f]{2}( |$)/);
+
+  // A real message of the lab has parts that its entry does not have.
+  await page.goto("/s/4g/1a/session?step=s5&tab=spec");
+  const others = popup.locator('tbody[data-group="others"]');
+  await expect(others).toContainText("Không có trong entry");
+  await expect(others.locator('[data-state="outside"]')).toHaveCount(3);
+});
+
+test("given real packs when the tab Spec opens then no IE is missing", async ({
+  page,
+}) => {
+  const popup = getPopup(page);
+  for (const { path } of VARIANTS) {
+    await page.goto(path);
+    const steps = page.locator('.diagram-step[data-state="BOUND"] a');
+    await expect(steps.first()).toBeVisible();
+    for (let index = 0; index < (await steps.count()); index += 1) {
+      await steps.nth(index).click();
+      await popup.getByRole("tab", { name: "Spec" }).click();
+      await expect(popup.locator(".spec-value").first()).toBeVisible();
+      await expect(popup.locator('[data-state="missing"]')).toHaveCount(0);
+    }
+  }
+});
+
+test("given the buttons to copy when they are clicked then the clipboard has the text", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const popup = getPopup(page);
+  const copy = async (name: string) => {
+    await popup.getByRole("button", { name }).click();
+    await expect(popup.getByText("Đã chép.").first()).toBeVisible();
+    return page.evaluate(() => navigator.clipboard.readText());
+  };
+  await page.goto(FIRST_STEP);
+  await popup.getByRole("searchbox").fill("user-inactivity");
+  await popup.getByRole("treeitem", { name: /user-inactivity/ }).click();
+  expect(await copy("Chép dòng")).toContain("user-inactivity");
+  expect(await copy("Chép byte")).toMatch(/^[0-9a-f]{2}$/);
+
+  // Bytes that a drag chose, also over a node that has other bytes.
+  await popup.getByRole("tab", { name: "Hex" }).click();
+  const cells = popup.locator(".hex-digits [data-offset]");
+  const expected = (await cells.allTextContents())
+    .slice(1, 4)
+    .map((text) => text.trim())
+    .join(" ");
+  await cells.nth(1).hover();
+  await page.mouse.down();
+  await cells.nth(3).hover();
+  await page.mouse.up();
+  expect(await copy("Chép byte")).toBe(expected);
+
+  const link = await copy("Chép link đầy đủ");
+  expect(link).toMatch(/step=s2&pack=ep-[^&]+&tab=hex&ie=[\d.]+&rev=\w+$/);
+  const other = await context.newPage();
+  await other.goto(link);
+  await expect(getPopup(other).locator(".hex-path")).toBeVisible();
+  await expect(
+    getPopup(other).locator(".hex-digits [data-selected]").first(),
+  ).toBeVisible();
+});
+
+test("given the facts about the frame when they open then they name the trace", async ({
+  page,
+}) => {
+  await page.goto("/s/4g/3a/main?step=s3");
+  const popup = getPopup(page);
+  await popup.getByText("Thông tin frame").click();
+
+  const facts = popup.locator(".popup-frame");
+  await expect(facts).toContainText(/Wireshark \d+\.\d+\.\d+/);
+  await expect(facts).toContainText(/mf-[0-9a-f]+/);
+  await expect(facts).toContainText("duyệt ngày");
+  await expect(facts).toContainText("từ message của bước trước");
+});

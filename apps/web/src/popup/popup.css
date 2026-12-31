@@ -473,3 +473,16 @@
 .popup-notes footer {
   color: var(--text-muted);
 }
+
+/* Without this, the other columns leave a few letters for a value. */
+.spec-tab .spec-values {
+  min-width: 15rem;
+}
+
+.spec-tab .notice {
+  margin-bottom: 0.5rem;
+}
+
+.spec-tab th .muted {
+  font-weight: 400;
+}

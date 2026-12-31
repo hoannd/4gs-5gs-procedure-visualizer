@@ -166,7 +166,11 @@ function SpecIEs({ entry, keyIEs, message }: SpecTabProps) {
         <thead>
           <tr>
             <th scope="col">{messages.ieName}</th>
-            {matched && <th scope="col">{messages.specValue}</th>}
+            {matched && (
+              <th scope="col" className="spec-values">
+                {messages.specValue}
+              </th>
+            )}
             <th scope="col">{messages.presence}</th>
             <th scope="col">{messages.ieType}</th>
             {columns.map(([key, label]) => (
@@ -304,7 +308,7 @@ function IERow(props: IERowProps) {
         {ie.name}
       </th>
       {message && (
-        <td>
+        <td className="spec-values">
           <Values row={row} message={message} />
         </td>
       )}
