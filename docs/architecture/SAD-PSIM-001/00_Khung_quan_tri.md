@@ -9,7 +9,7 @@ Khối dưới đây theo định dạng lõi của PROP-FM-001 §6.2. File này
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Khung quản trị bộ tài liệu |
-| Version | 1.24 |
+| Version | 1.25 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -55,6 +55,7 @@ Khối dưới đây theo định dạng lõi của PROP-FM-001 §6.2. File này
 | 1.22 | 2026-12-30 | Author Agent (Claude) | Thêm tám dòng ADR-46 đến ADR-54 vào decision log, dòng 1.22 vào Bảng 0-5; cập nhật Bảng 0-1; thêm Bảng C9-7 vào registry | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Thêm mười một dòng ADR-55 đến ADR-65 vào decision log, dòng 1.23 vào Bảng 0-5; cập nhật Bảng 0-1; thêm Bảng C9-8 vào registry và sửa số bảng ở câu sau Bảng 0-7 | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Thêm dòng CL-1 vào decision log, dòng 1.24 vào Bảng 0-5; Bảng 0-1 ghi thêm Classification là Public | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
+| 1.25 | 2026-12-31 | Author Agent (Claude) | Thêm bảy dòng ADR-66 đến ADR-69 và ADR-71 đến ADR-73 vào decision log, dòng 1.25 vào Bảng 0-5; cập nhật Bảng 0-1 | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
 
 ---
 
@@ -77,8 +78,8 @@ Bảng 0-1 liệt kê các trường và giá trị dùng chung của bộ tài 
 | Document ID | SAD-PSIM-001 | Giống nhau. Anh đã chốt ở X-7 ngày 2026-11-28 |
 | Document Class | Design | Giống nhau |
 | Classification | Public | Giống nhau; từ bản 1.24, theo CL-1. Tới bản 1.23 là Internal |
-| Version | 1.24 | Giống nhau; cả bộ có một phiên bản, theo PROP-FM-001 §7.4 |
-| Status | Approved | Giống nhau; Anh duyệt bản 1.0, bản 1.1 và các thay đổi của bản 1.2 ngày 2026-12-25; các thay đổi của bản 1.3, bản 1.4, bản 1.5, bản 1.6, bản 1.7, bản 1.8, bản 1.9, bản 1.10, bản 1.11, bản 1.12, bản 1.13, bản 1.14 và bản 1.15 ngày 2026-12-28; các thay đổi của bản 1.16, bản 1.17, bản 1.18 và bản 1.19 ngày 2026-12-29; các quyết định của bản 1.20 cùng ngày, và lời văn của bản đó ngày 2026-12-30, khi merge; các quyết định của bản 1.21 ngày 2026-12-29 và 2026-12-30, và lời văn của bản đó ngày 2026-12-30, khi merge; các quyết định của bản 1.22 ngày 2026-12-30, và lời văn của bản đó cùng ngày, khi merge; các quyết định của bản 1.23 ngày 2026-12-30 và 2026-12-31, và lời văn của bản đó ngày 2026-12-31, khi merge; bản 1.24 được duyệt khi merge, theo PF-6 |
+| Version | 1.25 | Giống nhau; cả bộ có một phiên bản, theo PROP-FM-001 §7.4 |
+| Status | Approved | Giống nhau; Anh duyệt bản 1.0, bản 1.1 và các thay đổi của bản 1.2 ngày 2026-12-25; các thay đổi của bản 1.3, bản 1.4, bản 1.5, bản 1.6, bản 1.7, bản 1.8, bản 1.9, bản 1.10, bản 1.11, bản 1.12, bản 1.13, bản 1.14 và bản 1.15 ngày 2026-12-28; các thay đổi của bản 1.16, bản 1.17, bản 1.18 và bản 1.19 ngày 2026-12-29; các quyết định của bản 1.20 cùng ngày, và lời văn của bản đó ngày 2026-12-30, khi merge; các quyết định của bản 1.21 ngày 2026-12-29 và 2026-12-30, và lời văn của bản đó ngày 2026-12-30, khi merge; các quyết định của bản 1.22 ngày 2026-12-30, và lời văn của bản đó cùng ngày, khi merge; các quyết định của bản 1.23 ngày 2026-12-30 và 2026-12-31, và lời văn của bản đó ngày 2026-12-31, khi merge; bản 1.24 ngày 2026-12-31, khi merge; các quyết định của bản 1.25 cùng ngày, và lời văn của bản đó được duyệt khi merge, theo PF-6 |
 | Part | Vị trí đọc, dạng n of 50 | Đổi theo file |
 | Sections In This Part | Dải mục con của file | Đổi theo file |
 | Depends On | Các part phải viết trước, ghi bằng mã file | Đổi theo file |
@@ -289,6 +290,13 @@ Bảng 0-4 liệt kê các quyết định. Cách đọc: cột "Giá trị đã
 | ADR-64 | Lệnh xoá trace | Duyệt cả chín điểm Y-1 đến Y-9 của ADR-PSIM-064 | 2026-12-31 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
 | ADR-65 | Một tài khoản Reviewer, luật hai người và pack `raw` | Duyệt cả bảy điểm R-1 đến R-7 của ADR-PSIM-065 | 2026-12-31 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
 | CL-1 | Mức phân loại của SAD và IMP | Classification là Public, vì repo ở chế độ public theo chủ ý của Owner | 2026-12-31 | Lời nhắn của Owner: "Cập nhật mức Internal cho SAD, IMP"; mức Public được duyệt khi merge, theo PF-6 |
+| ADR-66 | Gán binding, duyệt và xuất bản pack qua API | Duyệt cả bảy điểm V-1 đến V-7 của ADR-PSIM-066 | 2026-12-31 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-67 | Chọn instance, duyệt và xuất bản trong Studio | Duyệt cả bảy điểm W-1 đến W-7 của ADR-PSIM-067 | 2026-12-31 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-68 | Sao lưu hằng ngày | Duyệt cả tám điểm B-1 đến B-8 của ADR-PSIM-068 | 2026-12-31 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-69 | Nội dung của case 1 và case 2 | Duyệt cả chín điểm N-1 đến N-9 của ADR-PSIM-069 | 2026-12-31 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-71 | Phục hồi và cảnh báo sao lưu | Duyệt cả tám điểm P-1 đến P-8 của ADR-PSIM-071 | 2026-12-31 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-72 | Licence của repo | Chọn Apache-2.0, theo ADR-PSIM-072 | 2026-12-31 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-73 | Gập, tìm và dải trạng thái trên diagram | Duyệt cả bảy điểm DG-1 đến DG-7 của ADR-PSIM-073 | 2026-12-31 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
 | APR-1 | Nội dung của SAD-PSIM-001 và IMP-PSIM-001 | Duyệt toàn bộ nội dung bản 0.2 của hai tài liệu; phát hành thành bản 1.0 theo PROP-FM-001 §7.3 | 2026-12-25 | Lời nhắn của Owner: "Duyệt toàn bộ nội dung của hai tài liệu IMP-PSIM-001 và SAD-PSIM-001" |
 
 Bảng 0-4 có một chỗ cần nói rõ cách tôi hiểu. Ở X-4, Anh duyệt quy trình "tôi đề xuất story, Anh duyệt trước khi tôi viết band F". Cùng lúc, Anh yêu cầu viết đủ 50 part rồi mới giao. Tôi hiểu như sau: story của từng miền được viết ngay trong các part của band F và mang nhãn **Đề xuất — chờ duyệt**. Khi Anh sửa story, tôi patch các part đó.
@@ -346,8 +354,9 @@ Bảng 0-5 ghi các phiên bản của cả bộ tài liệu. Cách đọc: mỗ
 | 1.22 | 2026-12-30 | Vá theo tám ADR duyệt sau bản 1.21: điểm tin cậy, tương quan khi đổi MME và AMF, kiểu đầu vào, S2 và S3 đọc trace lớn, bản trùng và bản gửi lại, lý do của NAS còn mã hoá, định danh giả. 15 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | ADR-PSIM-046 đến 049, 051 đến 054 |
 | 1.23 | 2026-12-31 | Vá theo mười một ADR duyệt sau bản 1.22: hai lớp của bộ lọc riêng tư, gán bước mã hoá, job và API của pipeline, nhiều pack, Studio tải trace, quy trình duyệt pack, gói mang đi, xoá trace, một tài khoản Reviewer. 14 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | ADR-PSIM-055 đến 065 |
 | 1.24 | 2026-12-31 | Classification đổi từ Internal thành Public. 2 part ghi lại việc đổi; các part khác chỉ đổi front matter | Owner instruction |
+| 1.25 | 2026-12-31 | Vá theo bảy ADR duyệt sau bản 1.23: gán binding, duyệt và xuất bản qua API và Studio, sao lưu và phục hồi, nội dung của case 1 và case 2, tương tác trên diagram, licence của repo; sửa câu về hai chế độ của pack ở mục C.9.3. 14 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | ADR-PSIM-066 đến 069, 071 đến 073 |
 
-Theo Bảng 0-5, bộ tài liệu có hai mươi bảy phiên bản. Bản 1.0 là đường gốc để implement; mọi thay đổi sau đó là một bản vá 1.1 trở đi. Bản 0.2 đi theo cách patch-don't-rewrite: mỗi part ghi thay đổi của riêng nó ở một dòng của Revision History, và bản ghi của cả bộ nằm ở `A01`.
+Theo Bảng 0-5, bộ tài liệu có hai mươi tám phiên bản. Bản 1.0 là đường gốc để implement; mọi thay đổi sau đó là một bản vá 1.1 trở đi. Bản 0.2 đi theo cách patch-don't-rewrite: mỗi part ghi thay đổi của riêng nó ở một dòng của Revision History, và bản ghi của cả bộ nằm ở `A01`.
 
 ## 7. Sáu phép kiểm tuân thủ
 

@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — JSON Schema |
-| Version | 1.24 |
+| Version | 1.25 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -55,6 +55,7 @@
 | 1.22 | 2026-12-30 | Author Agent (Claude) | `cipher_reason`, `multi_ue`, hai số đếm của `correlation.json`; `inside` và `interface` của signature | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Mục Z.2.8: `interface` và `activity` trong `tls` của hai báo cáo | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
+| 1.25 | 2026-12-31 | Author Agent (Claude) | Lược đồ có `through` và `passes`; ví dụ `4g/detach` theo signature đang dùng | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
 
 ---
 ## Z.2 JSON Schema
@@ -246,6 +247,7 @@ $defs:
             key_ies: {type: array, items: {$ref: "#/$defs/key_ie"}}
             optional: {type: boolean, default: false}
             observable: {type: boolean, default: true}
+            through: {type: string}
       - if: {properties: {kind: {const: message}, observable: {const: false}}, required: [observable]}
         then: {not: {required: [match]}}
         else:
@@ -1729,7 +1731,7 @@ family: 4g/detach
 start:
   any:
     - {ref: det_req, msg_type: nas-eps.DetachRequest}
-    - {ref: clr, msg_type: diameter.s6a.CancelLocationRequest, interface: S6a}
+    - {ref: clr, msg_type: diameter.s6a.CancelLocationRequest, interface: S6a, where: {attrs.cancellation_type: subscription_withdrawal}}
     - ref: ds_req
       msg_type: gtpv2.DeleteSessionRequest
       interface: S11
@@ -1738,12 +1740,13 @@ start:
 expected:
   - {ref: ds_req, msg_type: gtpv2.DeleteSessionRequest, interface: S11}
   - {ref: ds_rsp, msg_type: gtpv2.DeleteSessionResponse, interface: S11, after: ds_req}
-  - {ref: ccr_t, msg_type: diameter.gx.CreditControlRequest, interface: Gx, where: {attrs.request_type: termination}}
+  - {ref: ccr_t, msg_type: diameter.gx.CreditControlRequest, interface: Gx, where: {attrs.cc_request_type: termination}}
 end:
   any:
-    - {ref: det_acc, msg_type: nas-eps.DetachAccept, after: det_req}
     - {ref: rel_cpl, msg_type: s1ap.UEContextReleaseComplete}
+    - {ref: det_acc, msg_type: nas-eps.DetachAccept, after: det_req, fallback: true}
     - {ref: ds_rsp, msg_type: gtpv2.DeleteSessionResponse, after: ds_req, fallback: true}
+ue_state_after: [idle, deregistered]
 window: 15s
 variants:
   - variant: 4g/2a
@@ -1764,7 +1767,6 @@ variants:
     signature: 4g/2d
     when:
       - {present: clr, weight: 3}
-      - {on: clr, where: {attrs.cancellation_type: subscription-withdrawal}, weight: 2}
 failures: [4g/detach/cause, 4g/detach/timeout]
 ```
 
@@ -1885,6 +1887,9 @@ $defs:
           required: [label]
           additionalProperties: false
           properties: {label: {$ref: "#/$defs/text"}}
+      passes:
+        type: object
+        additionalProperties: {type: array, minItems: 1, items: {$ref: "#/$defs/key"}}
   topology_yaml:
     type: object
     required: [generation, grid, areas, nodes, links, ue, hotspots]
@@ -2078,7 +2083,7 @@ Bảng Z2-7 nối từng định nghĩa với file của nó. Cách đọc: cộ
 
 | Định nghĩa | File | Ví dụ ở | Lược đồ không kiểm được |
 |---|---|---|---|
-| `lifelines_yaml` | `lifelines.yaml` | D.1.3 | `group` và `base` có tồn tại |
+| `lifelines_yaml` | `lifelines.yaml` | D.1.3 | `group`, `base` và mọi loại node trong `passes` có tồn tại |
 | `topology_yaml` | `story/topology-4g.yaml`, `story/topology-5g.yaml` | D.2.1 và D.2.4 | Node và điểm được nhắc trong `links` và `hotspots` có tồn tại; ô nằm trong lưới |
 | `story_yaml` | `story/story.yaml` | D.2.4 | Đủ 11 case; `after` của một chặng khớp `before` của chặng sau |
 | `states_yaml` | `story/states.yaml` | D.2.3 | Hai trạng thái không trùng tổ hợp; tên token màu có trong theme |

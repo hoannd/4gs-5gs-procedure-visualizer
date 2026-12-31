@@ -8,7 +8,7 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Build và đóng gói |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.10 |
+| Version | 1.11 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -25,7 +25,7 @@
 | Depends On | 1_04, 1_05 |
 | Creation Order | 6 of 13 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.24 |
+| Parent Version | 1.25 |
 
 ## Revision History
 
@@ -44,6 +44,7 @@
 | 1.8 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-054, Mục 6 | Platform Architect (Hoan) |
 | 1.9 | 2026-12-31 | Author Agent (Claude) | Mục 7.1: tuỳ chọn của gói mang đi bỏ mọi IE khỏi các Spec Entry | ADR-PSIM-063, điểm PC-4 | Platform Architect (Hoan) |
 | 1.10 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
+| 1.11 | 2026-12-31 | Author Agent (Claude) | Mục 6.2: năm pipeline, các bước chạy song song, lúc chạy của bước 7 | ADR-PSIM-070 | Platform Architect (Hoan) |
 
 ---
 
@@ -106,7 +107,7 @@ Ba điều cần nhớ về file này:
 
 ### 6.2 Các bước build trong CI
 
-Hình 9 vẽ tám bước của CI. Cách đọc: đi từ trái sang phải; bước sau chỉ chạy khi bước trước đạt.
+Hình 9 vẽ tám bước của CI. Cách đọc: đi từ trái sang phải; bước sau chỉ chạy khi bước trước đạt. Trong `ci`, các bước 4 đến 7 chạy song song để giảm thời gian chờ.
 
 **Hình 9 – Tám bước build và kiểm trong CI**
 
@@ -143,10 +144,10 @@ Bảng 18 nêu khi nào mỗi bước chạy. Cách đọc: cột "Chặn merge"
 | 4. test thành phần | Pull request chạm `psim_adapters` hoặc `tools/` | Có |
 | 5. golden | Pull request chạm pipeline hoặc `content/` | Có |
 | 6. nội dung | Pull request chạm `content/` | Có |
-| 7. đầu cuối | Trước khi merge vào nhánh chính; và hằng đêm | Có |
+| 7. đầu cuối | Mọi pull request, trừ khi chỉ sửa tài liệu; phần cài đặt chỉ khi `deploy/`, migration hoặc lockfile đổi; và hằng đêm | Có |
 | 8. gói | Khi gắn tag trên release branch | Không |
 
-Theo Bảng 18, CI chỉ chạy phần golden công khai trong dự án. Phần riêng, trên trace thật, chạy trên hệ thống on-prem và không thể là điều kiện chặn của CI; đây là thiết kế của SAD mục G.3.2. Hệ CI là GitHub Actions, theo QD-8. Tám bước nằm trong bốn pipeline `ci`, `nightly`, `release` và `manual`; NC-PSIM-001 Bảng 8 nêu tên từng job. Pipeline `ci` còn có hai việc mà tám bước này không có: kiểm tên nhánh cùng commit, và quét bí mật, thư viện và mã.
+Theo Bảng 18, CI chỉ chạy phần golden công khai trong dự án. Phần riêng, trên trace thật, chạy trên hệ thống on-prem và không thể là điều kiện chặn của CI; đây là thiết kế của SAD mục G.3.2. Hệ CI là GitHub Actions, theo QD-8. Tám bước nằm trong năm pipeline `ci`, `pull-request`, `nightly`, `release` và `manual`; NC-PSIM-001 Bảng 8 nêu tên từng job. Pipeline `ci` còn có hai việc mà tám bước này không có: kiểm tên nhánh cùng commit, và quét bí mật, thư viện và mã.
 
 ### 6.3 Giữ cho bản build tái lập được
 

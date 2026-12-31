@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Studio |
-| Version | 1.24 |
+| Version | 1.25 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -55,6 +55,7 @@
 | 1.22 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Mục E.5.1: hỏi trạng thái của job, độ lệch đồng hồ; Bảng E5-6: ba nhóm sự kiện mới | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
+| 1.25 | 2026-12-31 | Author Agent (Claude) | Mục E.5.3 đến E.5.6: phần nào thuộc R2, biến thể thay thế, ô "đã xem", trang Pack; Bảng E5-6: nhóm Vận hành | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
 
 ---
 ## E.5 Studio
@@ -178,11 +179,13 @@ Mọi thao tác trên màn hình này sinh audit event. Thông báo lỗi không
 
 ### E.5.3 Chọn UE và Procedure Instance
 
+Ở R1, màn hình này chưa có hai thao tác nối và tách UE bằng tay; chúng thuộc R2.
+
 Sau khi giải mã, trace thành một tập UE Context và Procedure Instance. Mục này nêu cách Trace Custodian tìm được instance đáng dùng. Với một PCAP mỗi case, Studio bỏ qua phần lớn màn hình này và mở thẳng instance tốt nhất, theo Bảng C7-7.
 
 **Danh sách UE.** Mỗi dòng là một UE Context: định danh chính, số message, khoảng thời gian, và các giao diện có message, hiện bằng các nhãn nhỏ. Ba cách thu hẹp của mục C.6.6 có ở đây: tìm theo định danh, lọc theo giao diện, lọc theo procedure. Xung đột của stage Correlate, nếu có, hiện ở đầu trang.
 
-Bấm một UE mở timeline của nó: bảng message theo thời gian, với giao diện, hai node, loại message, cause và trạng thái mã hoá. Bấm một dòng mở message đó trong cùng khung popup với Viewer; dữ liệu được lấy trực tiếp từ sharkd, theo Bảng B7-3. Cột cuối cho biết vì sao message thuộc UE này: loại luật liên kết và message làm căn cứ, theo Bảng C6-6.
+Bấm một UE mở timeline của nó: bảng message theo thời gian, với giao diện, hai node, loại message, cause và trạng thái mã hoá. Bấm một dòng mở message đó trong cùng khung popup với Viewer; dữ liệu được lấy trực tiếp từ sharkd, theo Bảng B7-3. Ở R1, dòng của timeline chưa mở popup. Cột cuối cho biết vì sao message thuộc UE này: loại luật liên kết và message làm căn cứ, theo Bảng C6-6.
 
 Hai thao tác sửa tay có ở timeline: nối hai UE Context mà hệ thống không nối được, và tách một message khỏi UE. Cả hai được ghi như liên kết có `link` là `manual`.
 
@@ -203,9 +206,11 @@ Hai thao tác sửa tay có ở timeline: nối hai UE Context mà hệ thống 
 
 Theo Bảng E5-4, danh sách được sắp theo xếp hạng ở mục C.7.6. Bộ lọc mặc định chỉ hiện mức "Chắc" và "Cần xem" của Bảng C7-6. Một bộ lọc theo outcome cho phép tìm kết cục lỗi, theo X-9: ví dụ mọi instance của họ Attach có outcome `failure`.
 
-Bấm một instance mở trang của nó: các message mà signature đã khớp, đặt trên timeline của UE, với các message xung quanh làm ngữ cảnh. Từ đây có hai nút. Nút thứ nhất chạy stage Bind cho biến thể được chọn; nếu có biến thể thay thế, Trace Custodian chọn trước. Nút thứ hai dành cho trường hợp hệ thống không tìm ra instance: tạo một instance thủ công, bằng cách chọn một UE, một khoảng thời gian và một biến thể.
+Bấm một instance mở trang của nó: các message mà signature đã khớp, đặt trên timeline của UE, với các message xung quanh làm ngữ cảnh. Từ đây có hai nút. Nút thứ nhất chạy stage Bind cho biến thể được chọn; nếu có biến thể thay thế, Trace Custodian chọn trước. Nút thứ hai dành cho trường hợp hệ thống không tìm ra instance: tạo một instance thủ công, bằng cách chọn một UE, một khoảng thời gian và một biến thể. Chọn một biến thể thay thế tạo một instance thủ công với cùng UE và thời gian.
 
 ### E.5.4 Binding editor
+
+Ở R1, trang binding cho xem kết quả của stage Bind và gửi duyệt; các thao tác sửa binding ở mục này thuộc R2.
 
 Binding editor là nơi Trace Custodian xem kết quả của stage Bind và sửa nó. Mục C.8.4 đã định nghĩa năm thao tác ghi đè. Mục này nêu màn hình thực hiện chúng.
 
@@ -264,6 +269,8 @@ Editor không cho sửa nội dung của scenario. Nếu Trace Custodian thấy 
 
 ### E.5.5 Annotation editor
 
+Mọi phần của mục này thuộc R2; Studio của R1 chưa có chú thích.
+
 Chú thích là lời của con người về một trace cụ thể, theo mục C.8.4. Mục này nêu cách viết chú thích, và cách xử lý bản nháp do AI đề xuất.
 
 Trace Custodian và Reviewer viết chú thích từ ba chỗ: từ popup của một bước, cho bước đó; từ popup của một message, cho message đó; và từ trang của binding set, cho cả pack. Ô soạn nhận Markdown ở mức hạn chế: đoạn văn, danh sách, chữ đậm, mã trong dòng và link. HTML không được nhận. Một khung xem trước hiện kết quả như Viewer sẽ thấy.
@@ -297,11 +304,13 @@ Khi một bản nháp được sửa rồi chấp nhận, `origin` vẫn là `ai
 
 ### E.5.6 Xuất bản và audit
 
+Ở R1, Studio chưa có danh sách pack cần xem lại và dòng thời gian audit của pack; hai phần này thuộc R2.
+
 Mục cuối nêu phần của Reviewer: duyệt và xuất bản, theo quy trình ở Hình C8-2; và phần của Admin: xem lại dấu vết.
 
 **Danh sách việc.** Reviewer có một trang liệt kê các binding set đang chờ duyệt, và các pack cần xem lại sau một thay đổi, theo mục C.8.7. Mỗi dòng ghi biến thể, người chuẩn bị, số binding có căn cứ yếu, và số bước bị ảnh hưởng với pack cần xem lại.
 
-**Màn hình duyệt.** Đây là binding editor ở chế độ chỉ đọc, thêm danh sách kiểm của Bảng C8-5 ở bên trái. Mỗi binding có căn cứ yếu phải được mở và đánh dấu "đã xem". Nút phê duyệt chỉ bật khi mọi dòng của danh sách kiểm đã được đánh dấu. Nút trả lại đòi một nhận xét.
+**Màn hình duyệt.** Đây là binding editor ở chế độ chỉ đọc, thêm danh sách kiểm của Bảng C8-5 ở bên trái. Mỗi binding có căn cứ yếu phải được mở và đánh dấu "đã xem". Ô "đã xem" chỉ bật sau khi message của bước đã mở. Nút phê duyệt chỉ bật khi mọi dòng của danh sách kiểm đã được đánh dấu. Nút trả lại đòi một nhận xét.
 
 Quyền duyệt được kiểm ở server. Theo quyết định D-5, chỉ tài khoản admin giữ vai Reviewer thấy và dùng được nút phê duyệt. Nếu admin đó cũng là người đã chuẩn bị binding set, màn hình hiện một dòng nhắc "bạn đang duyệt pack do chính mình chuẩn bị", và audit ghi `self_approved: true`. Khi công tắc `PSIM_FOUR_EYES` được bật, trường hợp này bị từ chối với mã `review.same_person` ở Bảng B7-7.
 
@@ -309,7 +318,7 @@ Quyền duyệt được kiểm ở server. Theo quyết định D-5, chỉ tài
 
 **Xem thử.** Sau khi pack được đóng, và trước khi xuất bản, Reviewer mở nó ở chế độ xem thử: đúng giao diện của Viewer, đọc từ pack vừa đóng. Đây là lúc kiểm lần cuối rằng việc che định danh đã chạy đúng: thông tin frame không có địa chỉ thật, cây IE có dấu che ở các định danh.
 
-**Xuất bản.** Nút xuất bản chép pack sang static publish root và cập nhật chỉ mục, theo Hình B7-2. Reviewer đặt một nhãn cho pack, ví dụ "lab, luồng thành công", và chọn có đặt nó làm mặc định của biến thể hay không. Trang của biến thể liệt kê mọi pack đã xuất bản, với nút gỡ và nút đặt mặc định.
+**Xuất bản.** Nút xuất bản chép pack sang static publish root và cập nhật chỉ mục, theo Hình B7-2. Reviewer đặt một nhãn cho pack, ví dụ "lab, luồng thành công", và chọn có đặt nó làm mặc định của biến thể hay không. Trang Pack liệt kê pack của mọi biến thể; trang của một pack có nút gỡ và nút đặt mặc định.
 
 **Audit.** Mọi thao tác có hệ quả đều sinh audit event. Bảng E5-6 nêu các nhóm sự kiện. Cách đọc: mỗi sự kiện ghi người làm, thời điểm, và mã của đối tượng; không sự kiện nào ghi giá trị key hay định danh thuê bao.
 
@@ -329,6 +338,7 @@ Quyền duyệt được kiểm ở server. Theo quyết định D-5, chỉ tài
 | Nội dung | Kích hoạt một bản nội dung, `activate_content` |
 | Reviewer | Một tài khoản giữ chỗ Reviewer, `claim_reviewer_role`; đổi tài khoản đó, `change_reviewer` |
 | Truy cập | Mở một pack `raw`; mở phiên MCP trên một trace |
+| Vận hành | Sao lưu dữ liệu, `back_up_data`; đóng một bản sao lưu đã xong, `close_backup`; phục hồi dữ liệu, `restore_data` |
 
 Theo Bảng E5-6, với một pack bất kỳ, chuỗi sự kiện kể lại được toàn bộ lịch sử của nó: trace nào, key nào, ai bind, ai sửa gì, ai duyệt. Trang của pack trong Studio hiện chuỗi đó như một dòng thời gian. Admin có một trang tìm kiếm trên toàn bộ audit, lọc theo người, đối tượng và loại sự kiện. Mục G.1.4 nêu cách audit log được bảo vệ khỏi sửa đổi.
 

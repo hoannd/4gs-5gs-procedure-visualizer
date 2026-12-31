@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Màn hình 4G, case 1 đến 5 |
-| Version | 1.24 |
+| Version | 1.25 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -55,6 +55,7 @@
 | 1.22 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
+| 1.25 | 2026-12-31 | Author Agent (Claude) | Bảng D3-8: thêm bước s12a | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
 
 ---
 ## D.3 Đặc tả màn hình 4G EPS: 24 biến thể
@@ -264,9 +265,10 @@ Case 2 là việc rời mạng: UE về trạng thái `off`, và phiên PDN bị
 | s10 | M | mme → enb | S1-MME | UE Context Release Command | Cause là detach |
 | s11 | M | enb → ue | Uu | RRC Connection Release | kq |
 | s12 | M | enb → mme | S1-MME | UE Context Release Complete | |
+| s12a | U | enb, sgw | — | S1 bearer bị giải phóng | |
 | s13 | S | ue | — | EMM-DEREGISTERED | |
 
-Theo Bảng D3-8, ba bước cuối trên S1-MME giống phần cuối của S1 Release ở biến thể 3a. Đây là trường hợp chồng lấn giữa hai họ mà Bảng C7-4 đã nêu: họ `detach` giữ các message này, và ứng viên của họ `s1-release` bị huỷ.
+Theo Bảng D3-8, các bước s10 đến s12 giống phần cuối của S1 Release ở biến thể 3a. Đây là trường hợp chồng lấn giữa hai họ mà Bảng C7-4 đã nêu: họ `detach` giữ các message này, và ứng viên của họ `s1-release` bị huỷ.
 
 **Biến thể 2b, 2c và 2d.** Bảng D3-9 nêu phần khác của ba biến thể còn lại so với 2a. Cách đọc: mỗi dòng là một thay đổi; các bước không được nhắc thì giữ nguyên.
 
