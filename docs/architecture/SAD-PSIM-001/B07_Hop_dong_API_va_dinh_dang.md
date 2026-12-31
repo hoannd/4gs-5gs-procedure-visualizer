@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Hợp đồng API và định dạng |
-| Version | 1.22 |
+| Version | 1.23 |
 | Status | Approved |
-| Date | 2026-12-30 |
+| Date | 2026-12-31 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -53,6 +53,7 @@
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Bảng B7-3: `clock_offsets_ns` khi tải trace | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 | 1.21 | 2026-12-30 | Author Agent (Claude) | Endpoint `/viewer-session`, danh sách người của trace, cách đọc trang của audit; cache khi đòi đăng nhập | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 | 1.22 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
+| 1.23 | 2026-12-31 | Author Agent (Claude) | Endpoint mới ở Bảng B7-3; kích hoạt nội dung và khoá của thư mục publish; `psim pack export`; bỏ câu dẫn tới ngoại lệ của pack `raw` | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 
 ---
 ## B.7 Hợp đồng API và định dạng trao đổi
@@ -140,7 +141,7 @@ Bảng B7-2 liệt kê các file mà Viewer đọc. Cách đọc: đường dẫ
 
 Theo Bảng B7-2, chỉ hai file thay đổi: `current.json` và `evidence/index.json`. Mọi file khác nằm dưới một thư mục mang mã phiên bản hoặc mã pack, và không bao giờ đổi nội dung. Đây là cơ sở của chính sách cache ở mục B.7.4.
 
-**Pack ở chế độ `raw`.** Anh đã duyệt X-1: pack `raw` chỉ dành cho vai được phép. Pack loại này không nằm dưới static publish root. Nó được phục vụ qua API, ở `/api/v1/evidence/<pack_id>/`, với cùng tên file và cùng lược đồ như Bảng B7-2, sau khi kiểm vai của người gọi. Frontend dùng một lớp truy cập dữ liệu duy nhất; lớp đó chỉ đổi địa chỉ gốc theo loại pack. Chỉ mục evidence ghi `privacy_profile` của từng pack, để giao diện biết phải đọc ở đâu và có cần đăng nhập không. Một ngoại lệ có hạn cho pack của trace lab nằm ở mục C.9.3.
+**Pack ở chế độ `raw`.** Anh đã duyệt X-1: pack `raw` chỉ dành cho vai được phép. Pack loại này không nằm dưới static publish root. Nó được phục vụ qua API, ở `/api/v1/evidence/<pack_id>/`, với cùng tên file và cùng lược đồ như Bảng B7-2, sau khi kiểm vai của người gọi. Frontend dùng một lớp truy cập dữ liệu duy nhất; lớp đó chỉ đổi địa chỉ gốc theo loại pack. Chỉ mục evidence ghi `privacy_profile` của từng pack, để giao diện biết phải đọc ở đâu và có cần đăng nhập không.
 
 **Tìm kiếm.** Ở chế độ static, không có server để tìm kiếm. Chỉ mục của scenario đủ nhỏ để trình duyệt tìm trong bộ nhớ: tên biến thể, tên message, tên IE trong `key_ies`. Tìm trong nội dung của message detail không thuộc phạm vi của Viewer; đó là việc của Studio và của MCP server.
 
@@ -154,22 +155,24 @@ Bảng B7-3 liệt kê các nhóm endpoint. Cách đọc: đường dẫn tính 
 
 | Nhóm | Endpoint chính | Vai | Ghi chú |
 |---|---|---|---|
+| Người gọi | `GET /me` | — | Mã người, tên và các vai của người gọi; mọi người có token đều gọi được. Studio dùng nó để ẩn màn hình, không để bảo vệ |
 | Tải trace | `POST /uploads`, `PATCH /uploads/{id}`, `GET /uploads/{id}`, `POST /traces` | TC | Tải theo từng phần, tiếp tục được sau khi đứt; `POST /traces` gộp các file đã tải và chạy S1, rồi S2; `clock_offsets_ns` là trường tuỳ chọn, khai độ lệch đồng hồ của từng điểm bắt |
 | Trace | `GET /traces`, `GET /traces/{id}`, `DELETE /traces/{id}` | TC | Xoá là chuyển sang `purged`, theo Hình C1-2. `GET /traces/{id}` trả cả danh sách người của trace |
 | Topology | `GET` và `PUT /traces/{id}/topology` | TC | Bản nháp do S2 gợi ý, theo Bảng C2-2 |
 | Key | `POST /keys`, `GET /keys`, `DELETE /keys/{id}` | TC | `GET` không bao giờ trả giá trị key |
-| Giải mã | `GET /traces/{id}/probe`, `POST /traces/{id}/manifests`, `GET /manifests/{id}`, `GET /manifests/{id}/report` | TC | `POST` chạy S3 đến S6 và trả một job; `/report` trả Decode Report của mục C.1.4 |
+| Giải mã | `GET /traces/{id}/probe`, `POST` và `GET /traces/{id}/manifests`, `GET /manifests/{id}`, `GET /manifests/{id}/report` | TC | `POST` chạy S2 với key đã chọn, rồi S3 đến S6, và trả một job; `GET /traces/{id}/probe` trả cả bản nháp Topology Map; `/report` trả Decode Report của mục C.1.4 |
 | Chạy lại | `POST /manifests/{id}/correlations`, `POST /manifests/{id}/detections` | TC | Chạy lại từ S5, hoặc chỉ S6, với luật và signature hiện tại; tạo một lần chạy mới, không ghi đè lần cũ |
 | Job | `GET /jobs/{id}`, `POST /jobs/{id}/cancel` | TC | Trạng thái, stage, tiến độ, kết quả, job kế tiếp, lỗi |
 | Sẵn sàng | `GET /ready` | — | Cho Docker: cơ sở dữ liệu trả lời, thư mục chờ ghi được, có worker còn sống |
 | Phiên xem | `PUT`, `DELETE` và `GET /viewer-session` | — | `PUT` đặt cookie, `DELETE` xoá cookie, `GET` trả lời proxy với mã 204, 401 hoặc 403 |
 | UE | `GET /manifests/{id}/ues`, `GET /ues/{id}/timeline` | TC, RV | Lọc theo định danh, giao diện, khoảng thời gian |
-| Instance | `GET /manifests/{id}/instances`, `GET /instances/{id}`, `POST /instances` | TC, RV | Lọc theo biến thể, outcome, điểm tin cậy; mặc định là lần phát hiện hiện hành, tham số `detection` chọn lần khác; `POST` tạo instance thủ công |
+| Instance | `GET /manifests/{id}/instances`, `GET /instances/{id}`, `POST /instances` | TC, RV | Lọc theo biến thể, outcome, điểm tin cậy; mặc định là lần phát hiện hiện hành, tham số `detection` chọn lần khác; `POST` tạo instance thủ công, và do R1-21b làm |
 | Message | `GET /manifests/{id}/messages/{key}` | TC, RV | Message detail lấy trực tiếp từ sharkd, cho frame chưa bind |
 | Binding | `POST /instances/{id}/bindings`, `GET` và `PATCH /bindingsets/{id}` | TC | `POST` chạy S7; `PATCH` nhận các thao tác ở Bảng C8-4 |
 | Chú thích | `GET`, `POST`, `PATCH /bindingsets/{id}/annotations` | TC, RV | Chấp nhận hoặc bỏ bản nháp của AI |
 | Review | `POST /bindingsets/{id}/submit`, `/return`, `/approve` | TC; RV | Theo Hình C8-2; `/approve` chỉ nhận tài khoản admin giữ vai Reviewer, theo D-5, và ghi `self_approved` khi người duyệt cũng là người chuẩn bị |
 | Pack | `GET /packs`, `POST /packs/{id}/publish`, `/withdraw`, `/default` | RV | Xuất bản, gỡ, đặt làm mặc định |
+| Pack `raw` | `GET /evidence/{pack_id}/{path}` | TC, RV | Một file của pack `raw`, cho Reviewer có quyền `raw` và Trace Custodian của trace. Pack không phải `raw` thì trả 404. Trình duyệt không lưu; audit ghi một sự kiện khi mở `pack.json` |
 | Nội dung | `GET /content/revisions`, `POST /content/build`, `GET /content/validate` | CA | Chạy `validate` và `build` trên một commit |
 | Audit | `GET /audit` | Admin | Lọc theo người, trace, pack, loại sự kiện. Trả sự kiện mới nhất trước; `before` và `limit` để đọc trang sau |
 
@@ -227,7 +230,9 @@ flowchart LR
   D --> E
 ```
 
-Theo Hình B7-2, thư mục mới tồn tại trước khi có con trỏ nào trỏ tới nó. Nếu việc xuất bản hỏng giữa chừng, con trỏ vẫn trỏ tới bản cũ, và bản cũ vẫn đầy đủ.
+Theo Hình B7-2, thư mục mới tồn tại trước khi có con trỏ nào trỏ tới nó. Nếu việc xuất bản hỏng giữa chừng, con trỏ vẫn trỏ tới bản cũ, và bản cũ vẫn đầy đủ. Mỗi lúc chỉ một lệnh đổi thư mục publish; lệnh khác chờ.
+
+Xuất bản một pack giữ nguyên `content_rev` của `current.json`, trừ lần xuất bản đầu tiên. Lệnh `psim content activate` đổi nó, sau khi đọc đủ mọi file của bản build.
 
 Bảng B7-4 nêu chính sách cache. Cách đọc: hai loại file có hai chính sách ngược nhau.
 
@@ -240,7 +245,7 @@ Bảng B7-4 nêu chính sách cache. Cách đọc: hai loại file có hai chín
 
 Theo Bảng B7-4, sau lần xem đầu, một người xem quay lại chỉ tải hai file con trỏ. Mọi thứ khác đến từ cache của trình duyệt. Khi proxy đòi đăng nhập, mọi file có `Cache-Control: private, no-cache`.
 
-**Gói mang đi.** Vì static publish root tự đủ, nó có thể được đóng thành một file nén, cùng với bản build của frontend, và chép sang máy khác. Bảng B3-3 đã nêu công dụng: đào tạo ở nơi không nối được với hệ thống. Lệnh đóng gói chỉ lấy pack ở chế độ `pseudonymized`; nó từ chối khi chỉ mục có pack `raw` được chọn.
+**Gói mang đi.** Vì static publish root tự đủ, nó có thể được đóng thành một file nén, cùng với bản build của frontend, và chép sang máy khác. Bảng B3-3 đã nêu công dụng: đào tạo ở nơi không nối được với hệ thống. Lệnh đóng gói chỉ lấy pack ở chế độ `pseudonymized`; nó từ chối khi chỉ mục có pack `raw` được chọn. Lệnh là `psim pack export`. File ZIP có `site/`, dùng bản build đặt route sau dấu thăng, và `start.py`, chương trình mở gói bằng Python 3.8 trở lên ở `127.0.0.1`. Pack đã bị thay không vào gói. Mã băm của mọi file được kiểm trước khi file ZIP xuất hiện.
 
 **Dọn dẹp.** Các `content_rev` cũ không bị xoá ngay, vì deep link và pack cũ còn trỏ tới chúng. Một bản cũ được xoá khi không còn pack đã xuất bản nào dùng nó và đã qua một thời hạn giữ. Thời hạn là tham số cấu hình, ở chương G.2.
 

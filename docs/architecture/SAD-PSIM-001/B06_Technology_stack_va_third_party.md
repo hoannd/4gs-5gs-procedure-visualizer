@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Technology stack và third party |
-| Version | 1.22 |
+| Version | 1.23 |
 | Status | Approved |
-| Date | 2026-12-30 |
+| Date | 2026-12-31 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -53,6 +53,7 @@
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Bảng B6-2: phiên bản của Keycloak; Bảng B6-4: Syft | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 | 1.21 | 2026-12-30 | Author Agent (Claude) | `oauth4webapi`, PyJWT; phạm vi dùng của pycrate | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 | 1.22 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
+| 1.23 | 2026-12-31 | Author Agent (Claude) | Thêm `@noble/hashes` 2.5.1 vào Bảng B6-2 và B6-3 | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 
 ---
 ## B.6 Technology stack và third party
@@ -139,6 +140,7 @@ Bảng B6-2 nêu dòng phiên bản của từng thành phần. Cách đọc: c�
 | Build frontend | Node.js | 26 LTS | **Đã kiểm** ngày 2026-11-27: v26 là dòng LTS mới nhất |
 | Xác thực | Keycloak | 26.8.4 | Chỉ cần khi tổ chức chưa có IdP. **Đã kiểm** ngày 2026-12-29: chạy được với hệ file chỉ đọc khi image đã được dựng trước bằng `kc.sh build` |
 | Xác thực | `oauth4webapi` | 3.8.9 | Licence MIT; đăng nhập OIDC trong trình duyệt |
+| Frontend | `@noble/hashes` | 2.5.1 | Licence MIT; tính SHA-256 của file trong trình duyệt lúc tải trace |
 | Đọc YAML của `content/` | `ruamel.yaml`, ở chế độ YAML 1.2 | 0.19.x | **Đã kiểm** với 0.19.1: PyYAML theo YAML 1.1 đổi khoá `on` và `no` không có dấu nháy thành giá trị đúng, sai; `ruamel.yaml` thì không |
 | Đóng gói | Docker Engine, Docker Compose | Bản stable của bản phân phối | — |
 | Kiểm thử | pytest, Vitest, Playwright | Bản stable khi khởi tạo | Khoá bằng lockfile |
@@ -168,6 +170,7 @@ Bảng B6-3 liệt kê các third party nằm trong sản phẩm. Cách đọc: 
 | FastAPI, Pydantic, SQLAlchemy, Alembic, Typer, Uvicorn | Khung ứng dụng | MIT hoặc BSD | Thấp |
 | PyJWT 2.15.1, với cryptography | Kiểm token OIDC | MIT; cryptography là Apache-2.0 hoặc BSD-3-Clause | Lỗi ở đây là lỗi bảo mật, nên theo dõi bằng `make scan-deps` |
 | React, Vite, React Router, TanStack, Zustand | Khung giao diện | MIT | Thấp |
+| `@noble/hashes` 2.5.1 | SHA-256 của file tải lên, trong trình duyệt | MIT | Thấp |
 | Keycloak | IdP | Apache-2.0 | Thêm một dịch vụ có trạng thái |
 | Caddy | Reverse proxy | Apache-2.0 | Thấp |
 

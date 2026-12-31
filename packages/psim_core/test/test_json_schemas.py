@@ -19,25 +19,6 @@ CONTENT_SCHEMAS = {
     "signature-family-1.json",
     "spec-entry-1.json",
 }
-# ADR-PSIM-056 adds when a TLS connection has data, and on which interface.
-for _report in ("decipher_report", "decode_report"):
-    _records = SAD_SCHEMAS["run-records-1.json"]["$defs"][_report]
-    _records["properties"]["tls"]["items"]["properties"] |= {
-        "interface": {"type": "string"},
-        "activity": {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "required": ["first_ts", "last_ts", "frames"],
-                "additionalProperties": False,
-                "properties": {
-                    "first_ts": {"$ref": "#/$defs/count"},
-                    "last_ts": {"$ref": "#/$defs/count"},
-                    "frames": {"$ref": "#/$defs/count"},
-                },
-            },
-        },
-    }
 # Z.2.12 of the SAD names these files, but does not repeat their text.
 NEW_SCHEMAS = {"built-content-1.json", "spec-generation-1.json"}
 ROOTS = [

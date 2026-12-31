@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Message Spec Catalog |
-| Version | 1.22 |
+| Version | 1.23 |
 | Status | Approved |
-| Date | 2026-12-30 |
+| Date | 2026-12-31 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -53,6 +53,7 @@
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 | 1.21 | 2026-12-30 | Author Agent (Claude) | Bộ sinh Spec Entry từ ASN.1, OpenAPI và bảng của spec; file ghi đè và cờ `reviewed` | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 | 1.22 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
+| 1.23 | 2026-12-31 | Author Agent (Claude) | Mục D.5.8: tuỳ chọn của gói mang đi bỏ mọi IE khỏi các Spec Entry | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 
 ---
 ## D.5 Message Spec Catalog
@@ -348,7 +349,7 @@ Bảng D5-8 nêu ba phương án cho Anh. Cách đọc: các phương án không
 | B. Xin phép | Gửi mẫu đơn tới bộ phận pháp lý của ETSI, mô tả đúng cách dùng: trích cấu trúc message cho mục đích đào tạo | Có câu trả lời chính thức; cần thời gian | Làm song song; bắt buộc trước khi đưa catalog ra ngoài tổ chức |
 | C. Thu hẹp tab Spec | Tab chỉ hiện tên message, số clause và link; không có danh sách IE | Không còn nội dung trích từ spec; mất phần lớn giá trị của tab | Phương án dự phòng nếu B bị từ chối |
 
-Theo Bảng D5-8, gói mang đi ở mục B.7.4 là chỗ cần cẩn thận. Một gói static publish chép sang nơi khác mang theo cả catalog. Cho tới khi có kết quả của phương án B, lệnh đóng gói nên có một tuỳ chọn bỏ thư mục `spec/`; tab Spec khi đó tự chuyển sang dạng của phương án C.
+Theo Bảng D5-8, gói mang đi ở mục B.7.4 là chỗ cần cẩn thận. Một gói static publish chép sang nơi khác mang theo cả catalog. Cho tới khi có kết quả của phương án B, lệnh đóng gói nên có một tuỳ chọn bỏ mọi IE khỏi các Spec Entry; tab Spec khi đó tự chuyển sang dạng của phương án C.
 
 Cùng nguyên tắc áp cho Netmanias, theo mục D.1.6: dự án tham khảo cấu trúc 11 case và dẫn nguồn; không chép hình và lời.
 

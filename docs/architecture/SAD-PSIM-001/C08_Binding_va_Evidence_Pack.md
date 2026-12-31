@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Binding và Evidence Pack |
-| Version | 1.22 |
+| Version | 1.23 |
 | Status | Approved |
-| Date | 2026-12-30 |
+| Date | 2026-12-31 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -53,6 +53,7 @@
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 | 1.21 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 | 1.22 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
+| 1.23 | 2026-12-31 | Author Agent (Claude) | Mục C.8.2: nhiều màn hình, mâu thuẫn về vai, pha 4 và pha 5; Mục C.8.5 và C.8.6: `psim review`, trả lại, pack mặc định, gỡ pack | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 
 ---
 ## C.8 Binding bước sang frame và Evidence Pack
@@ -93,7 +94,9 @@ Matcher trả về một trong ba kết quả: khớp, không khớp, hoặc kh�
 
 Mục này nêu cách một Procedure Instance được bind với các màn hình của biến thể. Đầu vào là một instance, một biến thể đã build, và Message Index. Đầu ra là một Binding cho mỗi bước bind được, ở trạng thái duyệt `draft`.
 
-Ý chính của thuật toán là neo rồi lấp. Signature đã khớp chắc một số message; đó là các điểm neo. Các bước còn lại được lấp vào khoảng giữa các điểm neo. Hình C8-1 vẽ các pha. Cách đọc: đi từ trên xuống; mỗi pha chỉ xử lý các bước mà pha trước chưa gán.
+Ý chính của thuật toán là neo rồi lấp. Signature đã khớp chắc một số message; đó là các điểm neo. Các bước còn lại được lấp vào khoảng giữa các điểm neo. Mọi màn hình của biến thể được gán trong một lần. Vai và message đã dùng là chung. Giữa hai màn hình, chỉ thứ tự trên cùng một giao diện được giữ.
+
+Hình C8-1 vẽ các pha. Cách đọc: đi từ trên xuống; mỗi pha chỉ xử lý các bước mà pha trước chưa gán.
 
 **Hình C8-1 – Các pha của thuật toán binding**
 
@@ -122,7 +125,7 @@ Theo Hình C8-1, các pha đi từ căn cứ mạnh tới căn cứ yếu. Một
 
 **Pha 0, phạm vi.** Tập message là mọi bản ghi của UE có `ts` nằm giữa `t_start` và `t_end` của instance, mở rộng mỗi phía một lề. Lề cần vì signature chỉ khớp phần lõi của procedure; các bước đầu và cuối của scenario có thể nằm ngoài. Bản ghi có `dup_of` bị loại. Lề là 1 giây ở mỗi phía.
 
-**Pha 1, vai.** Một màn hình có thể dùng vai, như `source_enb` và `target_enb`, theo Bảng D1-2. Pha này tìm node thật cho từng vai. Nó xét các bước theo thứ tự, và với mỗi vai, lấy node của message đầu tiên khớp với một bước có vai đó ở `from` hoặc `to`. Ví dụ: node gửi Handover Required là `source_enb`. Sau khi gán, mọi bước dùng vai đó phải khớp đúng node đó. Nếu hai bước cho hai node khác nhau cho cùng một vai, instance được đánh dấu là mâu thuẫn về vai, và Trace Custodian gán tay.
+**Pha 1, vai.** Một màn hình có thể dùng vai, như `source_enb` và `target_enb`, theo Bảng D1-2. Pha này tìm node thật cho từng vai. Nó xét các bước theo thứ tự, và với mỗi vai, lấy node của message đầu tiên khớp với một bước có vai đó ở `from` hoặc `to`. Ví dụ: node gửi Handover Required là `source_enb`. Sau khi gán, mọi bước dùng vai đó phải khớp đúng node đó. Nếu hai bước cho hai node khác nhau cho cùng một vai, bước sau là NO_PACKET với lý do `role_conflict:<lifeline>`, và Trace Custodian gán tay.
 
 **Pha 2, neo.** Mỗi message trong `message_keys` của instance mang `ref` của điều kiện signature mà nó khớp. Bước nào của scenario có `match` trùng loại message đó, và qua được step matcher, thì nhận message đó. Các điểm neo chia màn hình thành các đoạn.
 
@@ -134,9 +137,9 @@ Theo Hình C8-1, các pha đi từ căn cứ mạnh tới căn cứ yếu. Một
 
 Thứ tự giữa các bước được giữ một cách lỏng. Hai bước trên cùng một giao diện phải theo đúng thứ tự thời gian. Hai bước trên hai giao diện khác nhau được phép lệch nhau một khoảng nhỏ, bằng sai số đồng hồ còn lại giữa hai điểm bắt, theo giả định AS-08.
 
-**Pha 4, vị trí.** Đây là trường hợp đã nêu dưới Bảng B5-4 và ở mục C.3.10. Một bước NAS còn trống được gán cho một bản ghi `nas.ciphered` khi bản ghi đó đúng chiều, nằm giữa hai bước đã gán ở trước và sau, và chưa được dùng. Khi số bước NAS còn trống trong một đoạn bằng số bản ghi `nas.ciphered` trong đoạn, việc gán là một-một theo thứ tự. Khi hai số khác nhau, không bước nào trong đoạn được gán theo vị trí; chúng ở lại cho con người.
+**Pha 4, vị trí.** Đây là trường hợp đã nêu dưới Bảng B5-4 và ở mục C.3.10. Một bước NAS còn trống được gán cho một bản ghi `nas.ciphered` khi bản ghi đó đúng chiều, nằm giữa hai bước đã gán ở trước và sau, và chưa được dùng. Khi số bước NAS còn trống trong một đoạn bằng số bản ghi `nas.ciphered` trong đoạn, việc gán là một-một theo thứ tự. Khi hai số khác nhau, không bước nào trong đoạn được gán theo vị trí; chúng ở lại cho con người. Pha này lặp lại tới khi không có kết quả mới, và một bước vừa được gán cũng là điểm biên. Khi hai đoạn cùng nhận một bản ghi, không đoạn nào được gán. Bước NAS còn trống trong một đoạn có bản ghi `nas.ciphered` nhận mã `ciphered_not_assigned` của Bảng E4-6; các bản ghi đó nằm ở `alternatives`.
 
-**Pha 5, khoảng thời gian.** Một bước SBI còn trống nhận trạng thái CIPHERED khi có lưu lượng TLS không giải mã được giữa đúng hai node của bước, trong khoảng thời gian của instance, theo Hình C3-5.
+**Pha 5, khoảng thời gian.** Một bước SBI còn trống nhận trạng thái CIPHERED khi có lưu lượng TLS không giải mã được giữa đúng hai node của bước, trong khoảng thời gian của instance, theo Hình C3-5. Khoảng này là từ `t_start` tới `t_end`, không có lề.
 
 **Pha 6.** Mọi bước bind được còn lại nhận trạng thái NO_PACKET. Lý do được ghi kèm, lấy từ `coverage` của instance và từ `observable` của bước: giao diện không có trong trace, giao diện vô tuyến, hoặc không tìm thấy message.
 
@@ -264,12 +267,14 @@ sequenceDiagram
   end
 ```
 
-Theo Hình C8-2, có hai vai và hai quyết định. Trace Custodian quyết định gửi. Reviewer quyết định duyệt và xuất bản. Hai vai có thể do cùng một người giữ, theo quy tắc 1. Bốn quy tắc giữ cho quy trình có nghĩa:
+Theo Hình C8-2, có hai vai và hai quyết định. Trace Custodian quyết định gửi. Người gửi là người chuẩn bị. Khi bộ binding đang chờ duyệt, S7 không ghi lại nó. Reviewer quyết định duyệt và xuất bản. Hai vai có thể do cùng một người giữ, theo quy tắc 1. Bốn quy tắc giữ cho quy trình có nghĩa:
 
-1. **Một admin duyệt.** **Anh đã chốt** ở quyết định D-5: chỉ một admin duyệt nội dung 3GPP và duyệt pack. Vai Reviewer vì vậy được gán cho đúng một tài khoản, là tài khoản Admin. Admin được duyệt cả pack do chính mình chuẩn bị. Khi hai danh tính trùng nhau, audit event ghi `self_approved: true`, để về sau biết pack nào chỉ có một người xem. Luật "hai người khác nhau" của bản 0.1 còn trong mã dưới dạng công tắc `PSIM_FOUR_EYES`, mặc định tắt.
-2. **Duyệt theo từng binding với căn cứ yếu.** Reviewer phải xác nhận riêng từng binding có `method` thuộc bốn dòng cuối của Bảng C8-2. Các binding còn lại được duyệt cả nhóm.
+1. **Một admin duyệt.** **Anh đã chốt** ở quyết định D-5: chỉ một admin duyệt nội dung 3GPP và duyệt pack. Vai Reviewer vì vậy thuộc về đúng một tài khoản, là tài khoản Admin; mục G.1.2 nêu cách giữ luật này. Admin được duyệt cả pack do chính mình chuẩn bị. Khi hai danh tính trùng nhau, audit event ghi `self_approved: true`. Hai danh tính trùng khi mã người trùng, hoặc khi tên đăng nhập trùng. Dấu này có để về sau biết pack nào chỉ có một người xem. Luật "hai người khác nhau" của bản 0.1 còn trong mã dưới dạng công tắc `PSIM_FOUR_EYES`, mặc định tắt.
+2. **Duyệt theo từng binding với căn cứ yếu.** Reviewer phải xác nhận riêng từng binding có `method` thuộc bốn dòng cuối của Bảng C8-2. Binding có mâu thuẫn về vai cũng phải được xác nhận riêng. Các binding còn lại được duyệt cả nhóm.
 3. **Duyệt là duyệt một bản cụ thể.** Phê duyệt gắn với một `content_rev` của scenario và một `instance_id`. Mã sau dẫn tới đúng một lần phát hiện và một Decode Manifest. Khi một trong hai đổi, phê duyệt không tự chuyển sang bản mới; mục C.8.7 nêu chi tiết.
 4. **Mọi quyết định có dấu vết.** Gửi, trả lại, duyệt và xuất bản đều sinh audit event, với tên người, thời điểm và mã pack.
+
+Trả lại đòi một nhận xét. Pack đã duyệt mà chưa xuất bản cũng trả lại được; pack đó thành `withdrawn`.
 
 Bảng C8-5 là danh sách kiểm của Reviewer. Cách đọc: Studio hiện danh sách này, và Reviewer đánh dấu từng dòng trước khi nút phê duyệt bật.
 
@@ -316,20 +321,20 @@ Việc đóng pack gồm năm bước, theo thứ tự cố định:
 
 Sau bước 5, thư mục của pack không bao giờ được sửa. Một thay đổi bất kỳ tạo ra pack mới với mã mới.
 
-**Xuất bản.** Xuất bản là chép pack vào thư mục publish và cập nhật một file chỉ mục. File chỉ mục nối mỗi biến thể với các pack đã xuất bản của nó. Một biến thể có thể có nhiều pack: từ nhiều trace, hoặc với các outcome khác nhau. Một pack trong số đó được đánh dấu là mặc định; màn hình Scenario hiện pack mặc định, và người xem chọn được pack khác. Bố cục của thư mục publish nằm ở mục B.7.4.
+**Xuất bản.** Xuất bản là chép pack vào thư mục publish và cập nhật một file chỉ mục. File chỉ mục nối mỗi biến thể với các pack đã xuất bản của nó. Một biến thể có thể có nhiều pack: từ nhiều trace, hoặc với các outcome khác nhau. Một pack trong số đó được đánh dấu là mặc định; màn hình Scenario hiện pack mặc định, và người xem chọn được pack khác. Pack mới thành mặc định khi biến thể chưa có pack, khi nó thay chính pack mặc định, hoặc khi nó là `success` và pack mặc định thì không. Trường hợp khác cần người duyệt yêu cầu. Bố cục của thư mục publish nằm ở mục B.7.4. Pack bị từ chối khi một pack khác của cùng lần chạy đã được xuất bản sau lúc nó được duyệt. Pack `raw` không được xuất bản, và không thay thế pack nào.
 
-**Xuất bản bằng CLI.** Trước khi có Studio, lệnh `psim publish` làm việc này, theo ADR-PSIM-014, điểm U-6. Bốn luật đi kèm:
+**Xuất bản bằng CLI.** Trước khi có Studio, hai lệnh `psim review` và `psim publish` làm việc này, theo ADR-PSIM-014, điểm U-6, và ADR-PSIM-062. Bốn luật đi kèm:
 
-- Lệnh nhận tên người chuẩn bị và người duyệt. Mỗi binding ở bốn dòng yếu của Bảng C8-2, và binding `typed_first`, phải được nêu tên để xác nhận.
-- Lệnh từ chối bản build có đuôi `-dirty`, vì nội dung của nó còn đổi được.
-- Lệnh ghi file của pack trước, rồi `index.json`, rồi `current.json`. Một lần chạy bị dừng thì chạy lại cùng lệnh để đi tiếp.
+- `psim review submit`, `return` và `approve` làm quy trình của mục C.8.5. `psim publish` chỉ nhận một pack đã duyệt. Khi duyệt, mỗi binding ở bốn dòng yếu của Bảng C8-2, và binding `typed_first`, phải được nêu tên để xác nhận. Bước có mâu thuẫn về vai cũng phải được nêu tên.
+- `submit` và `approve` từ chối bản build có đuôi `-dirty`, vì nội dung của nó còn đổi được.
+- `psim publish` ghi file của pack trước, rồi `index.json`, rồi `current.json`. Một lần chạy bị dừng thì chạy lại cùng lệnh để đi tiếp.
 - `pack.json` giữ trạng thái `approved` của lúc đóng pack. Trạng thái hiện tại nằm ở catalog và ở `index.json`.
 
 Bốn luật này giữ cho link không bao giờ trỏ tới một pack chưa đủ file.
 
 Cách tổ chức này phục vụ X-9. Kết cục lỗi của một biến thể là một pack khác của cùng biến thể đó, với outcome là `failure` hoặc `timeout`. Người xem chuyển giữa "luồng thành công" và "bị từ chối với cause 15" bằng cách chọn pack.
 
-Gỡ một pack khỏi xuất bản là xoá nó khỏi chỉ mục và khỏi thư mục publish. Bản trong Evidence Store được giữ, với trạng thái `superseded` hoặc bị rút, cho tới khi trace bị xoá theo Hình C1-2.
+Gỡ một pack khỏi xuất bản là xoá nó khỏi chỉ mục và khỏi thư mục publish. Hai con trỏ được ghi trước khi file bị xoá. Bản trong Evidence Store được giữ, với trạng thái `withdrawn`, cho tới khi trace bị xoá theo Hình C1-2. Pack cũ mà nó đã thay trở lại `published`. Bộ binding của pack đã gỡ có thể được gửi duyệt lại. Lần duyệt mới tạo một pack có số mới. Lệnh gỡ đòi một lý do, và lý do đi vào audit.
 
 ### C.8.7 Binding lại khi scenario hoặc trace thay đổi
 

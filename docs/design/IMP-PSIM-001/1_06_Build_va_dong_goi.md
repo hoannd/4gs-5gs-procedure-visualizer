@@ -8,9 +8,9 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Build và đóng gói |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.8 |
+| Version | 1.9 |
 | Status | Approved |
-| Date | 2026-12-30 |
+| Date | 2026-12-31 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -25,7 +25,7 @@
 | Depends On | 1_04, 1_05 |
 | Creation Order | 6 of 13 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.21 |
+| Parent Version | 1.23 |
 
 ## Revision History
 
@@ -42,6 +42,7 @@
 | 1.6 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-033 | Platform Architect (Hoan) |
 | 1.7 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | TST-PSIM-004 bản 1.1 | Platform Architect (Hoan) |
 | 1.8 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-054, Mục 6 | Platform Architect (Hoan) |
+| 1.9 | 2026-12-31 | Author Agent (Claude) | Mục 7.1: tuỳ chọn của gói mang đi bỏ mọi IE khỏi các Spec Entry | ADR-PSIM-063, điểm PC-4 | Platform Architect (Hoan) |
 
 ---
 
@@ -176,7 +177,7 @@ Bảng 19 nêu ba loại gói. Cách đọc: mỗi loại có một vòng đời
 | Gói nội dung | Scenario Pack, signature, adapter và Spec Entry đã build, mang một `content_rev` | Cập nhật nội dung mà không ngừng dịch vụ | Theo SAD, mục G.2.1 |
 | Gói mang đi | Bản xuất bản tĩnh, mở được trên máy không có mạng | Người học xem offline | Theo SAD, tiêu chí của R1 ở Bảng G3-8 |
 
-Theo Bảng 19, chỉ gói phát hành chứa mã chạy. Gói nội dung được kích hoạt bằng việc đổi một con trỏ, nên người xem thấy bản mới ở lần tải lại kế tiếp. Về gói mang đi, SAD mục B.7.4 đã nêu cách làm: nén static publish root cùng bản build của frontend. Lệnh đóng gói chỉ lấy pack ở chế độ `pseudonymized`, và có tuỳ chọn bỏ thư mục `spec/` khi câu hỏi bản quyền PD-02 chưa có câu trả lời. Nó là một phần của hạng mục E12.
+Theo Bảng 19, chỉ gói phát hành chứa mã chạy. Gói nội dung được kích hoạt bằng việc đổi một con trỏ, nên người xem thấy bản mới ở lần tải lại kế tiếp. Về gói mang đi, SAD mục B.7.4 đã nêu cách làm: nén static publish root cùng bản build của frontend. Lệnh đóng gói chỉ lấy pack ở chế độ `pseudonymized`, và có tuỳ chọn bỏ mọi IE khỏi các Spec Entry khi câu hỏi bản quyền PD-02 chưa có câu trả lời. Nó là một phần của hạng mục E12.
 
 ### 7.2 Bố cục của gói phát hành
 

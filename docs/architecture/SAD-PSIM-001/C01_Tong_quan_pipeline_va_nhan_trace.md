@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Pipeline, Decode Manifest, nhận trace |
-| Version | 1.22 |
+| Version | 1.23 |
 | Status | Approved |
-| Date | 2026-12-30 |
+| Date | 2026-12-31 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -53,6 +53,7 @@
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Mục C.2.2: cách ước lượng lệch đồng hồ, luật cho mảnh IP; Bảng C1-2: khoá của S3 | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 | 1.21 | 2026-12-30 | Author Agent (Claude) | Bản nháp Topology Map ở S2 và các trạng thái của nó; chia trace theo kết nối và theo dải frame; trạng thái TLS trong Decode Report | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 | 1.22 | 2026-12-30 | Author Agent (Claude) | Hình C2-2 và luật nhận kiểu đầu vào; S2 đọc trace theo nhiều phần; `nas-notes.json` ở Bảng C1-1 | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
+| 1.23 | 2026-12-31 | Author Agent (Claude) | Chuỗi job dừng sau S2 khi chưa có Topology Map; Hình C1-2 và thứ tự xoá trace; một địa chỉ thuộc nhiều nhất một node | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 
 ---
 ## C.1 Tổng quan pipeline và Decode Manifest
@@ -103,7 +104,7 @@ Bảng C1-1 nêu hợp đồng của từng stage. Cách đọc: cột "Lệnh" 
 | S6 Detect | UE Timeline; signature | Procedure Instance kèm outcome, `detection.json`, dưới một `detection_rev` | `psim detect` |
 | S7 Bind | Một instance; scenario đã build | Binding ở trạng thái `draft` | `psim bind` |
 | S8 Detail pass | Trace dẫn xuất; message key đã bind | Message detail | `psim detail` |
-| S9 Review và Publish | Binding đã duyệt; message detail | Evidence Pack | `psim publish` |
+| S9 Review và Publish | Binding đã duyệt; message detail | Evidence Pack | `psim review`, `psim publish` |
 
 Theo Bảng C1-1, mỗi stage chỉ đọc đầu ra của stage trước và cấu hình từ content plane. Không stage nào đọc ngược. S3 chép phần NAS và TLS từ báo cáo Probe vào `decipher-report.json`. Khi chưa có báo cáo đó, S3 dừng và nhắc chạy `psim probe`; nó không tự chạy Probe. Nhờ vậy một stage có thể được chạy lại mà không ảnh hưởng stage trước nó. Decode Manifest được chốt ở đầu S3, khi Trace Custodian bấm "giải mã" và mọi đầu vào đã biết. Từ lúc đó không stage nào ghi vào nó nữa; kết quả đi vào các file khác.
 
@@ -114,7 +115,7 @@ Mỗi lần chạy một stage là một job trong queue. Mục này nêu cách 
 Bốn quy tắc điều phối:
 
 - **Một job, một stage, một phạm vi.** Phạm vi là một trace với S1 đến S6, và một Procedure Instance với S7 đến S9.
-- **Chuỗi tự nối.** Khi một job xong, handler xếp job của stage kế tiếp. Chuỗi dừng sau S6 và chờ Trace Custodian chọn instance.
+- **Chuỗi tự nối.** Khi một job xong, handler xếp job của stage kế tiếp. Chuỗi dừng sau S2 khi chưa có Topology Map, và dừng sau S6 để chờ Trace Custodian chọn instance.
 - **Khoá theo trace.** Hai job nặng trên cùng một trace không chạy đồng thời. Khoá là trường `lock` của Procrastinate, với giá trị là `trace_id`. Một job đang chờ khoá không giữ worker, và các job của cùng một trace bắt đầu đúng thứ tự được xếp. Lựa chọn này được chốt ở ADR-PSIM-001, điểm P-5.
 - **Giới hạn song song.** Số job gọi tshark hoặc sharkd cùng lúc được giới hạn theo số nhân CPU, vì mỗi tiến trình Wireshark dùng trọn một nhân và nhiều bộ nhớ.
 
@@ -312,18 +313,21 @@ stateDiagram-v2
   D --> D : giải mã lại với key hoặc bản pin mới
   D --> A : hết thời gian làm việc
   A --> D : mở lại
-  A --> P : Trace Custodian yêu cầu xoá
+  G --> P : Trace Custodian hoặc Admin yêu cầu xoá
+  D --> P : Trace Custodian hoặc Admin yêu cầu xoá
+  A --> P : Trace Custodian hoặc Admin yêu cầu xoá
   P --> [*]
 ```
 
 Theo Hình C1-2, một trace có thể được giải mã lại nhiều lần mà không rời trạng thái `decoded`. Mỗi lần sinh một Decode Manifest mới.
 
-Bốn quy tắc của Trace Vault:
+Năm quy tắc của Trace Vault:
 
 - **Không sửa.** File gốc và file đã gộp chỉ được ghi một lần. Mọi biến đổi tạo ra file mới trong thư mục `derived/`.
 - **Một người chịu trách nhiệm.** Mỗi trace ghi tên Trace Custodian đã tải nó. Chỉ người đó, hoặc Admin theo yêu cầu, mới xoá được.
-- **Xoá là xoá hết.** Trạng thái `purged` xoá file gốc, file gộp, mọi file dẫn xuất và Message Index. Evidence Pack đã xuất bản ở chế độ `pseudonymized` được giữ lại, vì chúng không còn chứa định danh thật. Pack ở chế độ `raw` bị xoá cùng trace.
+- **Xoá là xoá hết.** Trạng thái `purged` xoá file gốc, file gộp, mọi file dẫn xuất và Message Index. Evidence Pack đã xuất bản ở chế độ `pseudonymized` được giữ lại, vì chúng không còn chứa định danh thật. Pack ở chế độ `raw`, và pack chưa xuất bản hoặc đã gỡ, bị xoá cùng trace.
 - **Lưu trữ có kỳ hạn.** Thời gian giữ trace ở trạng thái `decoded` và `archived` là tham số cấu hình. Giá trị cụ thể do Anh quyết định theo quy định nội bộ; chương G.2 nêu giá trị đề xuất.
+- **Thứ tự xoá.** Việc xoá đi theo thứ tự: ghi audit, rồi xoá pack `raw`, key và bí mật, file, và sau đó là catalog. Trạng thái `purged` được ghi sau cùng, nên lệnh bị ngắt thì chạy lại được. Trace có job đang chạy thì không xoá được. Trace đã xoá không nhận lại được.
 
 Tóm lại, pipeline là một chuỗi stage có hợp đồng rõ, khoá cache theo nội dung, và một bản ghi công thức giải mã cho mỗi lần chạy. Chương C.2 mô tả stage đầu tiên.
 
@@ -413,7 +417,7 @@ nodes:
     addresses: ["10.30.2.4:7777", "10.30.2.4:8805"]
 ```
 
-Một node có thể có nhiều địa chỉ. Địa chỉ có thể kèm cổng, khi nhiều network function dùng chung một IP. Trường `type` dùng từ vựng cố định; pipeline dùng nó để gán lifeline. Lược đồ của file nằm ở mục Z.2.7.
+Một node có thể có nhiều địa chỉ. Một địa chỉ thuộc nhiều nhất một node. Địa chỉ có thể kèm cổng, khi nhiều network function dùng chung một IP. Trường `type` dùng từ vựng cố định; pipeline dùng nó để gán lifeline. Lược đồ của file nằm ở mục Z.2.7.
 
 Topology Map quyết định `src_node`, `dst_node` và giao diện của mỗi message, nên nó là một đầu vào của Decode Manifest, qua `topology_rev`. Sửa một tên node sinh một manifest mới; trace dẫn xuất được dùng lại, và chỉ Index pass chạy lại.
 
