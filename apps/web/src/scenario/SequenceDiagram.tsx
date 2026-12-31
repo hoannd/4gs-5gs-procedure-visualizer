@@ -11,6 +11,7 @@ import type {
   TunnelShape,
 } from "../render/diagram";
 import { SUMMARY_SLOT } from "../render/layout-body";
+import type { PageRow } from "../render/page-rows";
 import { TUNNEL_HEIGHT } from "../render/plan-step";
 import { isSelectable, type Step } from "../render/step";
 import { TEXT_STYLES, type TextLine } from "../render/text";
@@ -111,6 +112,8 @@ export function DiagramHeader(props: DiagramHeaderProps) {
 export interface DiagramBodyProps {
   layout: DiagramLayout;
   scale?: number;
+  /** Show only this part of the height. */
+  row?: PageRow;
   /** `null` when there is no pack. Then no arrow shows a state. */
   bindings: ReadonlyMap<string, PackBinding> | null;
   displayedStates: ReadonlyMap<string, DisplayedState>;
@@ -133,12 +136,13 @@ export interface DiagramBodyProps {
 export function DiagramBody(props: DiagramBodyProps) {
   const { layout, scale = 1, highlighted = NOTHING } = props;
   const { width, bodyHeight } = layout;
+  const { top, height } = props.row ?? { top: 0, height: bodyHeight };
   return (
     <svg
       className="diagram-body"
       width={width * scale}
-      height={bodyHeight * scale}
-      viewBox={`0 0 ${String(width)} ${String(bodyHeight)}`}
+      height={height * scale}
+      viewBox={`0 ${String(top)} ${String(width)} ${String(height)}`}
     >
       {layout.phases.map((phase) => (
         <rect key={phase.key} className="phase" {...phase.box} />

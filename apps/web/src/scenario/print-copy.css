@@ -1,0 +1,84 @@
+/* The copy for paper takes the place of the whole page (E.3.8). */
+@media screen {
+  .print-copy {
+    display: none;
+  }
+}
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  body:has(> .print-copy) {
+    /* The popup keeps a part of the window free, and paper has no popup. */
+    padding: 0 !important;
+    background: none;
+  }
+
+  body:has(> .print-copy) > :not(.print-copy) {
+    display: none;
+  }
+}
+
+.print-copy {
+  color: var(--text);
+  font-size: 10pt;
+}
+
+.print-copy h1 {
+  font-size: 16pt;
+}
+
+.print-copy h2 {
+  font-size: 12pt;
+  break-after: avoid;
+}
+
+.print-diagram {
+  width: 100%;
+  margin-top: 1rem;
+  border-collapse: collapse;
+}
+
+.print-diagram td {
+  padding: 0;
+}
+
+.print-diagram svg {
+  position: static;
+  width: 100%;
+  height: auto;
+}
+
+.print-diagram tbody,
+.print-diagram tr,
+.print-copy .steps > li,
+.print-copy .screen-band {
+  break-inside: avoid;
+}
+
+/* A long state must not take the place of the message. */
+.print-copy .step {
+  grid-template-columns: 2rem 9rem 3fr 3rem 2fr;
+}
+
+/* The browser leaves out backgrounds, but here one tells the state. */
+.print-copy .ue-state-symbol {
+  print-color-adjust: exact;
+}
+
+/* A person cannot fold a phase on paper. */
+.print-copy .fold-marker {
+  display: none;
+}
+
+.print-copy footer {
+  margin-top: 1rem;
+  color: var(--text-muted);
+  font-size: 8pt;
+}
+
+.print-copy footer p {
+  margin: 0;
+}

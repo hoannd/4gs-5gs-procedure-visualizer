@@ -126,8 +126,8 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-18a Phím tắt, zoom, kéo, tải trước (`PSIM-149`) | Xong | `feat/PSIM-149-add-diagram-keyboard` | #181 | 2026-12-29 16:13 | 2026-12-29 20:49 | 1 | 0 |
 | R1-18b Gập phase, gập lifeline, nhiều màn hình (`PSIM-150`) | Xong | `feat/PSIM-150-fold-phases-and-lifelines` | #267 | 2026-12-31 11:28 | 2026-12-31 11:49 | 1 | 0 |
 | R1-18c Bộ chọn pack và dải outcome (`PSIM-151`) | Xong | `feat/PSIM-151-add-pack-picker` | #270 | 2026-12-31 12:04 | 2026-12-31 12:59 | 1 | 0 |
-| R1-18d So sánh 4G và 5GS (`PSIM-152`) | Xong | `feat/PSIM-152-compare-generations` | #274 | 2026-12-31 13:22 | — | 1 | 0 |
-| R1-18e Xuất SVG, in, tiếp cận, hiệu năng (`PSIM-153`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-18d So sánh 4G và 5GS (`PSIM-152`) | Xong | `feat/PSIM-152-compare-generations` | #274 | 2026-12-31 13:22 | 2026-12-31 14:06 | 1 | 0 |
+| R1-18e Xuất SVG, in, tiếp cận, hiệu năng (`PSIM-153`) | Xong | `feat/PSIM-153-export-and-print-diagrams` | #278 | @OPEN@ | — | 1 | 0 |
 | R1-19a Sửa lần mở popup đầu tiên (`PSIM-154`) | Xong | `fix/PSIM-154-open-first-popup-faster` | #177 | 2026-12-29 16:04 | 2026-12-29 19:17 | 1 | 0 |
 | R1-19b Câu lý do của No packet và Ciphered (`PSIM-155`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-19c Bước nhiều message, message bao ngoài (`PSIM-156`) | Xong | `feat/PSIM-156-step-with-several-messages` | #273 | 2026-12-31 13:19 | 2026-12-31 13:49 | 1 | 0 |
