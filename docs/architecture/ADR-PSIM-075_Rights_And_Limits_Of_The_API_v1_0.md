@@ -3,18 +3,18 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-075 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-31 |
 | Work package | R1-03e (`PSIM-90`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả tám điểm ngày 2026-12-31 |
 | Bản vá của SAD | Chưa làm; văn bản ở Mục 6 |
 | Nguồn | SAD-PSIM-001 bản 1.24, mục B.7.1, B.7.6, G.1.2, G.1.5 và G.2.5; ADR-PSIM-009, 026, 068, 071 |
 
 ## 1. Bối cảnh
 
-ADR-PSIM-009 dựng khung của API và để lại năm việc cho R1: tài khoản cơ sở dữ liệu riêng, `Idempotency-Key`, xoá upload bỏ dở, giới hạn tần suất, và kiểm đĩa. SAD đã đòi cả năm việc, nhưng để ngỏ cách làm. Tài liệu này nêu cách mã đang làm, để Owner duyệt.
+ADR-PSIM-009 dựng khung của API và để lại năm việc cho R1: tài khoản cơ sở dữ liệu riêng, `Idempotency-Key`, xoá upload bỏ dở, giới hạn tần suất, và kiểm đĩa. SAD đã đòi cả năm việc, nhưng để ngỏ cách làm. Tài liệu này nêu cách mã đang làm.
 
 Hình 1 vẽ đường đi của một yêu cầu tạo job. Cách đọc: đi từ trên xuống; mỗi hình thoi là một phép kiểm, và nhánh sang phải là câu trả lời khi phép kiểm không đạt.
 
@@ -40,7 +40,7 @@ Theo Hình 1, khoá được hỏi trước các phép kiểm còn lại. Vì v�
 
 ## 2. Quyết định
 
-Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" là điều có ở SAD 1.24; cột "Mã đang làm" là đề xuất chờ duyệt.
+Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" là điều có ở SAD 1.24; cột "Mã đang làm" là quyết định mà Owner đã duyệt ngày 2026-12-31.
 
 **Bảng 1 - Tám quyết định**
 
@@ -116,7 +116,7 @@ Theo Bảng 4, các phương án khác hoặc thêm thứ phải bảo trì, ho�
 
 ## 5. Hệ quả và giới hạn
 
-Phần này nêu điều cần biết trước khi duyệt.
+Phần này nêu điều người vận hành và người viết mã cần biết.
 
 - **Chỉ một tiến trình API.** Số lượt gọi và khoá chống gửi trùng nằm trong bộ nhớ của tiến trình. SAD cũng chỉ có một bản `api` (Bảng G2-2). Muốn chạy hai bản thì phải chuyển chúng vào cơ sở dữ liệu.
 - **Khởi động lại thì đếm lại.** Sau khi API khởi động lại, mọi người có đủ lượt. Khoá thì không mất.
