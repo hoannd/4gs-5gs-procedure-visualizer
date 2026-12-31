@@ -44,6 +44,7 @@ class Action(StrEnum):
     CHOOSE_RAW_PROFILE = "choose_raw_profile"
     READ_AUDIT_LOG = "read_audit_log"
     CHANGE_REVIEWER = "change_reviewer"
+    BACK_UP_DATA = "back_up_data"
 
 
 class TracePerson(Contract):
@@ -138,6 +139,9 @@ _POLICY: Final[Mapping[Action, Mapping[Role, _Rule]]] = {
     Action.CHOOSE_RAW_PROFILE: {Role.REVIEWER: _Rule.RAW},
     Action.READ_AUDIT_LOG: {Role.ADMIN: _Rule.ALWAYS},
     Action.CHANGE_REVIEWER: {Role.ADMIN: _Rule.ALWAYS},
+    # Not in the table. A copy of all traces is the work of the operator, who
+    # does not get the right to read one in PSIM (ADR-PSIM-068).
+    Action.BACK_UP_DATA: {Role.ADMIN: _Rule.ALWAYS},
 }
 
 

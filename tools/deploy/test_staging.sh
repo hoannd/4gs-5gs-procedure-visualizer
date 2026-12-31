@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Install a release bundle on a machine that has only Docker, as the README of
-# the bundle tells. Then add Keycloak, upgrade, go back, and run a command
-# against the machine, such as `make e2e`. The machine is a container with its
-# own Docker server and no way to the Internet. The script removes it at the end.
+# the bundle tells. Then add Keycloak, upgrade, go back, run a command against
+# the machine, such as `make e2e`, and save its data two times. The machine is a
+# container with its own Docker server and no way to the Internet. The script
+# removes it at the end.
 #
 # Usage: test_staging.sh <bundle> <command> [argument ...]
 set -euo pipefail
@@ -75,6 +76,7 @@ if [[ "$(sql "SELECT to_regclass('after_upgrade') IS NULL")" != t ]]; then
   echo "the database did not go back to the saved state" >&2
   exit 1
 fi
+
 on_staging "${compose[@]}" ps \
   --format 'table {{.Service}}\t{{.Image}}\t{{.Status}}'
 
@@ -119,3 +121,32 @@ passwords="$(mktemp --directory)"
 PSIM_E2E_URL="https://$address" PSIM_E2E_PASSWORD_FILE="$passwords/test" \
   PSIM_E2E_WORKER="docker exec --interactive $name ${compose[*]} exec -T worker" \
   "$@"
+
+# The daily backup, two times, now that there are traces and packs. The second
+# one makes new dumps and no new copy, and takes the place of the first one,
+# because a day keeps only its newest backup.
+back_up() {
+  if ! on_staging "${compose[@]}" run --rm backup > /dev/null; then
+    on_staging "${compose[@]}" --profile backup logs backup-database >&2
+    echo "the backup failed" >&2
+    exit 1
+  fi
+  on_staging sh -c 'cat "$(ls -d /srv/psim/daily-backup/backups/* \
+    | tail -n 1)/record.json"' \
+    | jq '{databases: (.databases | map(.name)), faults,
+        seq: .audit_anchor.seq, new: (.files | map(select(.is_new)) | length)}'
+}
+first="$(back_up)"
+second="$(back_up)"
+if ! jq --slurp --exit-status '
+    all(.[]; .databases == ["keycloak", "psim"] and .faults == [])
+    and .[1].seq > .[0].seq and .[0].new > 0 and .[1].new == 0' \
+  <<< "$first $second" > /dev/null; then
+  echo "the records of the backups are wrong: $first $second" >&2
+  exit 1
+fi
+# The record is only as good as the dump: read it back.
+on_staging sh -c 'cat "$(ls -d /srv/psim/daily-backup/backups/* \
+  | tail -n 1)/psim.dump"' \
+  | docker exec --interactive "$name" "${compose[@]}" exec -T postgres \
+    pg_restore --list | grep 'TABLE DATA public audit_event' > /dev/null
