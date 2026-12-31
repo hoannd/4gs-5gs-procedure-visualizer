@@ -200,6 +200,66 @@ def test_given_other_node_for_a_role_when_bound_then_conflict() -> None:
     assert later.reason == "not_found"
 
 
+def _split_gate() -> TopologyMap:
+    topology = build_topology()
+    other = topology.nodes[2].model_copy(update={"name": "GateData"})
+    return topology.model_copy(update={"nodes": (*topology.nodes, other)})
+
+
+@pytest.mark.parametrize(
+    ("interface", "expected"),
+    [
+        # The new node has an interface of its own: it is the other plane.
+        ("Data", ("anchor", "9.0")),
+        # Both nodes do the same work, so they are two functions.
+        ("Core", ("none", "role_conflict:gate")),
+    ],
+)
+def test_given_function_on_two_nodes_when_bound_then_lifeline_has_both(
+    interface: str, expected: tuple[str, str]
+) -> None:
+    marker = build_message(
+        9,
+        "data.End",
+        src_node="GateData",
+        dst_node="Station",
+        interface=interface,
+    ).model_copy(update={"ts": RESPONSE.ts + 1})
+    # The two planes talk with each other too.
+    order = build_message(
+        10,
+        "inner.Order",
+        src_node="Gate",
+        dst_node="GateData",
+        interface="Inner",
+    )
+    step = build_step(
+        9, "gate", "station", {"msg_type": "data.End"}, interface=interface
+    )
+    signed = [REQUEST, RESPONSE, marker]
+
+    results = _bind(
+        [*signed, order],
+        signed,
+        [*RELEASE_STEPS[1:3], step],
+        topology=_split_gate(),
+    )
+
+    assert _describe(results)[2] == expected
+
+
+def test_given_optional_step_with_same_message_when_bound_then_last() -> None:
+    match = {"msg_type": "core.Request", "multi": True}
+    steps = [
+        build_step(1, "office", "gate", match, optional=True),
+        build_step(2, "office", "gate", match),
+    ]
+
+    results = _bind([REQUEST], [REQUEST], steps)
+
+    assert _describe(results) == [("none", "not_found"), ("anchor", "2.0")]
+
+
 def test_given_two_screens_when_bound_then_roles_and_messages_are_shared() -> (
     None
 ):

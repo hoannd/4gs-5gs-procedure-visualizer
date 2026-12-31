@@ -21,7 +21,7 @@ from psim_core.authoring.content_set import (
     list_steps,
     load_content,
 )
-from psim_core.model.content_files import VerificationFile
+from psim_core.model.content_files import LifelinesFile, VerificationFile
 from psim_core.model.scenario import MessageStep, StepMatch
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -31,6 +31,7 @@ VARIANTS = (
     "4g/3a",
     "4g/4a",
     "4g/5a",
+    "4g/6a",
     "4g/9a",
     "5g/1a",
     "5g/1b",
@@ -38,6 +39,7 @@ VARIANTS = (
     "5g/3a",
     "5g/4a",
     "5g/5a",
+    "5g/6a",
     "5g/9a",
 )
 # Optional steps that the lab network does not have.
@@ -55,22 +57,37 @@ STEPS_WITHOUT_MESSAGE = {
     "5g/9a/main/s5a",
     "5g/9a/main/s6",
     "5g/9a/main/s6a",
+    # The two gNB of the lab forward no data, and the source does not send the
+    # state of its radio bearers.
+    "5g/6a/preparation/s9",
+    "5g/6a/preparation/s9a",
+    "5g/6a/execution/s3",
+    "5g/6a/execution/s4",
+    "5g/6a/execution/s15",
+    "5g/6a/execution/s15a",
 }
 # TS 23.401, clause 5.3.2.1 has ESM Information before Update Location. The
 # lab network does it later (ADR-PSIM-043). The SMF of the lab answers the AMF
-# after its own calls to the PCF and the UDM (ADR-PSIM-069).
+# after its own calls to the PCF and the UDM (ADR-PSIM-069). The user plane can
+# send its End Marker before its answer (ADR-PSIM-077).
 STEPS_OUT_OF_ORDER = {
     "4g/1a/security/s10",
     "4g/1a/security/s11",
     "5g/2a/main/s4",
+    "4g/6a/completion/s5",
+    "5g/6a/execution/s10",
 }
 # Both calls of the AMF to the AUSF have one name. The first one asks for the
-# challenge, and the second one has the answer of the UE (ADR-PSIM-069).
+# challenge, and the second one has the answer of the UE (ADR-PSIM-069). The
+# last of the three calls of a handover has no type of N2 information, so the
+# content can't name the difference (ADR-PSIM-077).
 PLACE_AMONG_EQUAL_STEPS = {
     "5g/1a/security/s5": 0,
     "5g/1a/security/s7": 0,
     "5g/1a/security/s10": 1,
     "5g/1a/security/s10a": 1,
+    "5g/6a/execution/s8": 2,
+    "5g/6a/execution/s11": 2,
 }
 # NAS-5GS repeats a whole message in this one.
 COPYING_MESSAGE = "nas-5gs.SecurityModeComplete"
@@ -191,9 +208,12 @@ def _joins_nodes(variant: str, step: MessageStep, record: Record) -> bool:
     types = _map_node_types(variant)
     # The UE has no address, so it is not in the topology.
     ends = {"ue": {"ue"}} | types
+    vocabulary = _load_content().get_model(LifelinesFile)
+    assert vocabulary is not None
+    # Two stations of a handover have a role each, and one type.
     return (
-        step.from_ in ends[record["src_node"]]
-        and step.to in ends[record["dst_node"]]
+        vocabulary.get_node_type(step.from_) in ends[record["src_node"]]
+        and vocabulary.get_node_type(step.to) in ends[record["dst_node"]]
     )
 
 

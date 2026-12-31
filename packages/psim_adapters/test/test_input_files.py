@@ -24,11 +24,13 @@ def test_given_real_content_when_read_then_stages_accept_it() -> None:
     assert families == {
         "4g/attach",
         "4g/detach",
+        "4g/handover-s1",
         "4g/s1-release",
         "4g/service-request",
         "4g/tau",
         "5g/an-release",
         "5g/deregistration",
+        "5g/handover-n2",
         "5g/pdu-session-establishment",
         "5g/registration",
         "5g/registration-update",

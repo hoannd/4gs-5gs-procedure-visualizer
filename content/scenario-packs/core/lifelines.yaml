@@ -15,6 +15,12 @@ lifelines:
   ausf: {label: AUSF, type: ausf, group: subscriber}
   udm: {label: UDM, type: udm, group: subscriber}
   pcf: {label: PCF, type: pcf, group: policy}
+# A role is a lifeline of a screen that has two nodes of one type.
+roles:
+  source_enb: {label: Source eNB, base: enb}
+  target_enb: {label: Target eNB, base: enb}
+  source_gnb: {label: Source gNB, base: gnb}
+  target_gnb: {label: Target gNB, base: gnb}
 groups:
   radio: {label: UE và mạng vô tuyến}
   epc: {label: EPC}
