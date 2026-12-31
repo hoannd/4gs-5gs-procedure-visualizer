@@ -4,7 +4,7 @@ import hashlib
 import json
 from collections.abc import Iterator, Sequence
 from contextlib import nullcontext
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -17,7 +17,13 @@ from psim_adapters.filesystem.filesystem_uploads_adapter import (
 from psim_api import main, routes
 from psim_api.application import build_application
 from psim_api.services import Services
-from psim_core.model import KeyReference, MessageRecord, TopologyMap, Trace
+from psim_core.model import (
+    DetectionRun,
+    KeyReference,
+    MessageRecord,
+    TopologyMap,
+    Trace,
+)
 from psim_core.model.access import TracePerson
 from psim_core.model.artifact_paths import (
     CURRENT_FILE_PATH,
@@ -529,6 +535,8 @@ ENDPOINTS = [
     ("GET", f"manifests/{MANIFEST_ID}/report"),
     ("POST", f"manifests/{MANIFEST_ID}/correlations"),
     ("POST", f"manifests/{MANIFEST_ID}/detections"),
+    ("GET", f"manifests/{MANIFEST_ID}/detections"),
+    ("GET", f"manifests/{MANIFEST_ID}/messages/1.0"),
     ("GET", f"manifests/{MANIFEST_ID}/ues"),
     ("GET", f"manifests/{MANIFEST_ID}/instances"),
     ("GET", "ues/ue-000000000000-1/timeline"),
@@ -542,6 +550,7 @@ ENDPOINTS = [
     ("POST", "bindingsets/pi-000000000000-1@c0ffee1/return"),
     ("POST", "bindingsets/pi-000000000000-1@c0ffee1/approve"),
     ("GET", "packs"),
+    ("GET", "packs/ep-000000000000-1"),
     ("POST", "packs/ep-000000000000-1/publish"),
     ("POST", "packs/ep-000000000000-1/withdraw"),
     ("POST", "packs/ep-000000000000-1/default"),
@@ -625,6 +634,18 @@ def test_given_no_answer_of_oidc_server_when_called_then_503(
             "manifest",
             "run_pipeline",
         ),
+        (
+            "GET",
+            f"manifests/{MANIFEST_ID}/detections",
+            "manifest",
+            "view_trace",
+        ),
+        (
+            "GET",
+            f"manifests/{MANIFEST_ID}/messages/1.0",
+            "manifest",
+            "view_trace",
+        ),
         ("GET", f"manifests/{MANIFEST_ID}/ues", "manifest", "view_trace"),
         ("GET", f"manifests/{MANIFEST_ID}/instances", "manifest", "view_trace"),
         ("GET", "ues/<ue>/timeline", "manifest", "view_trace"),
@@ -657,6 +678,7 @@ def test_given_no_answer_of_oidc_server_when_called_then_503(
             "approve_pack",
         ),
         ("GET", "packs", "system", "list_traces"),
+        ("GET", "packs/ep-000000000000-1", "pack", "list_traces"),
         ("POST", "packs/ep-000000000000-1/withdraw", "pack", "withdraw_pack"),
         ("POST", "packs/ep-000000000000-1/default", "pack", "set_default_pack"),
     ],
@@ -1040,7 +1062,12 @@ def test_given_detection_when_instances_listed_then_order_and_proposal(
     assert (page["input_kind"], page["proposed"]) == ("one_case", instance_id)
     assert page["detection"]["detection_rev"] == stored.detection_rev
     assert page["items"] == [
-        {"instance": instance, "rank": 1, "partial_messages": 0}
+        {
+            "instance": instance,
+            "rank": 1,
+            "expected_steps": None,
+            "partial_messages": 0,
+        }
     ]
     for query, count in (
         ({"variant": "4g/3a", "detection": stored.detection_rev}, 1),
@@ -1055,6 +1082,33 @@ def test_given_detection_when_instances_listed_then_order_and_proposal(
         assert len(found["items"]) == count, query
         # The proposal is about the whole trace.
         assert found["proposed"] == instance_id
+
+
+def test_given_two_runs_when_detections_listed_then_newest_first(
+    client: TestClient, world: _World
+) -> None:
+    world.add_results()
+    first = world.entries.retrieve_current_detection(MANIFEST_ID)
+    newer = DetectionRun.from_inputs(
+        first.inputs.model_copy(update={"signature_rev": "9" * 12}),
+        first.quality,
+    )
+    world.entries.store_detection(newer, [], NOW + timedelta(hours=1))
+
+    url = f"manifests/{MANIFEST_ID}/detections"
+    items = client.get(url).json()["items"]
+
+    assert [
+        (item["detection_rev"], item["is_current"], item["variants"])
+        for item in items
+    ] == [
+        (newer.detection_rev, True, {}),
+        (first.detection_rev, False, {"4g/3a": 1}),
+    ]
+    assert items[0]["signature_rev"] == "9" * 12
+    assert datetime.fromisoformat(items[0]["detected_at"]) == (
+        NOW + timedelta(hours=1)
+    )
 
 
 def test_given_other_run_when_results_listed_then_not_found(
@@ -1093,6 +1147,8 @@ def test_given_hidden_trace_when_results_read_then_same_words_as_missing(
     for hidden, missing in (
         ("manifests/{}", (MANIFEST_ID, "mf-none")),
         ("manifests/{}/report", (MANIFEST_ID, "mf-none")),
+        ("manifests/{}/detections", (MANIFEST_ID, "mf-none")),
+        ("manifests/{}/messages/1.0", (MANIFEST_ID, "mf-none")),
         ("manifests/{}/ues", (MANIFEST_ID, "mf-none")),
         ("manifests/{}/instances", (MANIFEST_ID, "mf-none")),
         ("instances/{}", (instance_id, "pi-none")),
@@ -1385,6 +1441,7 @@ def test_given_bindings_when_sent_then_reviewer_finds_them(
     sent = client.post(f"{review.url}/submit").json()
 
     assert draft["review"] is None
+    assert (draft["trace_id"], draft["manifest_id"]) == (TRACE_ID, MANIFEST_ID)
     assert draft["bindings"]
     assert {item["review_status"] for item in draft["bindings"]} == {"draft"}
     assert sent["review"]["state"] == "submitted"
@@ -1408,6 +1465,64 @@ def test_given_bindings_when_sent_then_reviewer_finds_them(
     )
     assert returned.json()["items"] == []
     _check_problem(client.get("bindingsets/x"), 404, "resource.not_found")
+
+
+def test_given_bound_message_when_read_then_detail_that_no_cache_keeps(
+    client: TestClient, review: _Review
+) -> None:
+    bindings = client.get(review.url).json()["bindings"]
+    key = next(key for item in bindings for key in item["message_keys"])
+    url = f"manifests/{MANIFEST_ID}/messages"
+
+    response = client.get(f"{url}/{key}")
+
+    assert response.status_code == 200, response.text
+    assert response.headers["cache-control"] == "no-store"
+    assert response.json()["key"] == key
+    _check_problem(client.get(f"{url}/999.0"), 404, "resource.not_found")
+    _check_problem(client.get(f"{url}/..%2Fx"), 404, "resource.not_found")
+    _check_problem(client.get(f"{url}/x"), 422, "request.invalid")
+
+
+def test_given_approved_pack_when_opened_then_reviewer_sees_it_first(
+    client: TestClient, world: _World, review: _Review
+) -> None:
+    reviewer = _login("reviewer")
+    client.post(f"{review.url}/submit")
+    pack_id = review.run(
+        client.post(f"{review.url}/approve", json=APPROVAL, headers=reviewer)
+    )
+    events = len(world.events.events)
+
+    line = client.get(f"packs/{pack_id}", headers=reviewer).json()
+    file = client.get(f"evidence/{pack_id}/pack.json", headers=reviewer)
+
+    assert (line["pack"]["status"], line["variant_key"], line["outcome"]) == (
+        "approved",
+        "4g/3a",
+        "success::normal",
+    )
+    assert file.json()["privacy_profile"] == "pseudonymized"
+    # The pack has no real value, so the audit log does not grow.
+    assert len(world.events.events) == events
+    _check_problem(
+        client.get(f"evidence/{pack_id}/pack.json", headers=_login("viewer")),
+        403,
+        "auth.forbidden",
+    )
+    world.entries.store_trace(
+        TRACE.model_copy(update={"trace_class": TraceClass.REAL})
+    )
+    for url in (f"packs/{pack_id}", f"evidence/{pack_id}/pack.json"):
+        hidden = _check_problem(
+            client.get(url, headers=reviewer), 404, "resource.not_found"
+        )
+        other = "ep-000000000000-1"
+        missing = client.get(url.replace(pack_id, other), headers=reviewer)
+        assert (
+            hidden["detail"].replace(pack_id, other)
+            == (missing.json()["detail"])
+        )
 
 
 def test_given_approval_when_jobs_run_then_pack_is_published(
@@ -1440,6 +1555,7 @@ def test_given_approval_when_jobs_run_then_pack_is_published(
         "lab run",
         True,
     )
+    assert client.get(url, headers=reviewer).json() == line
     for name in ("default", "withdraw"):
         body = {"reason": "a wrong message"} if name == "withdraw" else None
         response = client.post(f"{url}/{name}", json=body, headers=reviewer)

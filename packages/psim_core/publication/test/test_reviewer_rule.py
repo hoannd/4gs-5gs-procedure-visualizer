@@ -8,7 +8,7 @@ import pytest
 from psim_core.access.usecases.change_reviewer_use_case import (
     ChangeReviewerUseCase,
 )
-from psim_core.model.artifact_paths import PACK_FILE, get_pack_directory
+from psim_core.model.artifact_paths import PACK_FILE
 from psim_core.model.audit import Caller
 from psim_core.model.errors import (
     AccessDeniedError,
@@ -22,8 +22,8 @@ from psim_core.model.vocabulary import (
     PrivacyProfile,
     Role,
 )
-from psim_core.publication.usecases.read_raw_pack_use_case import (
-    ReadRawPackUseCase,
+from psim_core.publication.usecases.read_pack_file_use_case import (
+    ReadPackFileUseCase,
 )
 from psim_core.test.evidence_stages import (
     ADMIN,
@@ -85,10 +85,10 @@ def _change(stages: EvidenceStages, caller: Caller = ADMIN) -> bool:
     ).execute("reviewer09", "the first one left", caller)
 
 
-def _read_raw(
+def _read_file(
     stages: EvidenceStages, pack_id: str, path: str, caller: Caller
 ) -> bytes:
-    return ReadRawPackUseCase(
+    return ReadPackFileUseCase(
         stages.entries, stages.artifacts, stages.guard
     ).execute(pack_id, path, caller)
 
@@ -281,33 +281,41 @@ def test_given_raw_pack_when_approved_then_only_evidence_store_has_it(
 
     count = len(events.events)
     summary = EvidencePack.from_json(
-        _read_raw(stages, pack_id, PACK_FILE, RAW_REVIEWER)
+        _read_file(stages, pack_id, PACK_FILE, RAW_REVIEWER)
     )
     assert summary.privacy_profile is PrivacyProfile.RAW
     for item in summary.files:
-        assert _read_raw(stages, pack_id, item.path, RAW_REVIEWER)
+        assert _read_file(stages, pack_id, item.path, RAW_REVIEWER)
     assert _list(events)[count:] == [("reviewer02", "view_raw_pack", "ok")]
 
     for path in ("missing.json", "../other/pack.json", ""):
         with pytest.raises(NotFoundError):
-            _read_raw(stages, pack_id, path, RAW_REVIEWER)
+            _read_file(stages, pack_id, path, RAW_REVIEWER)
     with pytest.raises(AccessDeniedError):
-        _read_raw(stages, pack_id, PACK_FILE, REVIEWER)
+        _read_file(stages, pack_id, PACK_FILE, REVIEWER)
 
     stages.return_review.execute(instance_id, CONTENT_REV, REASON, REVIEWER)
     with pytest.raises(NotFoundError):
-        _read_raw(stages, pack_id, PACK_FILE, RAW_REVIEWER)
+        _read_file(stages, pack_id, PACK_FILE, RAW_REVIEWER)
     # The same bindings can go to the viewers with false values.
     stages.publish_pack(stages.approve_pack(instance_id))
 
 
-def test_given_other_pack_when_read_as_raw_then_not_found(
-    stages: EvidenceStages, instance_id: str
+def test_given_pack_without_real_values_when_read_then_no_event(
+    stages: EvidenceStages, instance_id: str, events: FakeAuditEventsAdapter
 ) -> None:
     pack_id = stages.approve.execute(
         build_approval(instance_id), REVIEWER
     ).identifier
+    count = len(_list(events))
 
-    assert stages.artifacts.exists(get_pack_directory(pack_id) / PACK_FILE)
+    summary = EvidencePack.from_json(
+        _read_file(stages, pack_id, PACK_FILE, REVIEWER)
+    )
+
+    assert summary.privacy_profile is PrivacyProfile.PSEUDONYMIZED
+    assert _read_file(stages, pack_id, summary.files[0].path, REVIEWER)
+    assert len(_list(events)) == count
+    stages.return_review.execute(instance_id, CONTENT_REV, REASON, REVIEWER)
     with pytest.raises(NotFoundError):
-        _read_raw(stages, pack_id, PACK_FILE, RAW_REVIEWER)
+        _read_file(stages, pack_id, PACK_FILE, REVIEWER)
