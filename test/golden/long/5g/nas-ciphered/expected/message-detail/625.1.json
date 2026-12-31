@@ -170,7 +170,7 @@
        "offset": 109,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Extended-protocol-discriminator"
       },
       {
        "label": "0000 .... = Spare Half Octet: 0",
@@ -180,7 +180,7 @@
        "offset": 110,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Spare-half-octet"
       },
       {
        "label": ".... 0000 = Security header type: Plain NAS message, not security protected (0)",
@@ -190,7 +190,7 @@
        "offset": 110,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Security-header-type"
       },
       {
        "label": "Message type: Security mode command (0x5d)",
@@ -200,7 +200,7 @@
        "offset": 111,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Security-mode-command-message-identity"
       },
       {
        "label": "NAS security algorithms",
@@ -210,7 +210,7 @@
        "offset": 112,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Selected-NAS-security-algorithms",
        "children": [
         {
          "label": "0010 .... = Type of ciphering algorithm: 128-5G-EA2 (2)",
@@ -242,7 +242,7 @@
        "offset": 113,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Spare-half-octet-2"
       },
       {
        "label": "NAS key set identifier - ngKSI",
@@ -252,7 +252,7 @@
        "offset": 113,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "ngKSI",
        "children": [
         {
          "label": ".... 0... = Type of security context flag (TSC): Native security context (for KSIAMF)",
@@ -284,7 +284,7 @@
        "offset": 114,
        "length": 5,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Replayed-UE-security-capabilities",
        "children": [
         {
          "label": "Length: 4",
@@ -626,7 +626,7 @@
        "offset": 119,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "IMEISV-request",
        "children": [
         {
          "label": "1110 .... = Element ID: 0xe-",
@@ -668,7 +668,7 @@
        "offset": 120,
        "length": 3,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Additional-5G-security-information",
        "children": [
         {
          "label": "Element ID: 0x36",

@@ -1257,7 +1257,7 @@
            "offset": 267,
            "length": 35,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "supiOrSuci"
           },
           {
            "label": "Key: supiOrSuci",
@@ -1319,7 +1319,7 @@
            "offset": 324,
            "length": 34,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "servingNetworkName"
           },
           {
            "label": "Key: servingNetworkName",

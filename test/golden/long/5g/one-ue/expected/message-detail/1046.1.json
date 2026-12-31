@@ -225,7 +225,7 @@
        "offset": 261,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Extended-protocol-discriminator"
       },
       {
        "label": "0000 .... = Spare Half Octet: 0",
@@ -235,7 +235,7 @@
        "offset": 262,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Spare-half-octet"
       },
       {
        "label": ".... 0000 = Security header type: Plain NAS message, not security protected (0)",
@@ -245,7 +245,7 @@
        "offset": 262,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Security-header-type"
       },
       {
        "label": "Message type: Service accept (0x4e)",
@@ -255,7 +255,7 @@
        "offset": 263,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Service-accept-message-identity"
       },
       {
        "label": "PDU session status",
@@ -265,7 +265,7 @@
        "offset": 264,
        "length": 4,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "PDU-session-status",
        "children": [
         {
          "label": "Element ID: 0x50",
@@ -457,7 +457,7 @@
        "offset": 268,
        "length": 4,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "PDU-session-reactivation-result",
        "children": [
         {
          "label": "Element ID: 0x26",

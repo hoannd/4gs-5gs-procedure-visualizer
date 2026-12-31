@@ -1277,7 +1277,7 @@
            "offset": 178,
            "length": 11,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "hoState"
           },
           {
            "label": "Key: hoState",

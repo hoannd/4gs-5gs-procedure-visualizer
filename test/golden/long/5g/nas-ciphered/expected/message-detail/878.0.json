@@ -1277,7 +1277,7 @@
            "offset": 169,
            "length": 12,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "upCnxState"
           },
           {
            "label": "Key: upCnxState",

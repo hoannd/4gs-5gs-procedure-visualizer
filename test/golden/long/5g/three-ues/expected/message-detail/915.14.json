@@ -273,7 +273,7 @@
        "offset": 589,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Extended-protocol-discriminator"
       },
       {
        "label": "0000 .... = Spare Half Octet: 0",
@@ -283,7 +283,7 @@
        "offset": 590,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Spare-half-octet"
       },
       {
        "label": ".... 0000 = Security header type: Plain NAS message, not security protected (0)",
@@ -293,7 +293,7 @@
        "offset": 590,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Security-header-type"
       },
       {
        "label": "Message type: UL NAS transport (0x67)",
@@ -303,7 +303,7 @@
        "offset": 591,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "UL-NAS-TRANSPORT-message-identity"
       },
       {
        "label": "0000 .... = Spare Half Octet: 0",
@@ -313,7 +313,7 @@
        "offset": 592,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Spare-half-octet-2"
       },
       {
        "label": "Payload container type",
@@ -323,7 +323,7 @@
        "offset": 592,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Payload-container-type",
        "children": [
         {
          "label": ".... 0001 = Payload container type: N1 SM information (1)",
@@ -345,7 +345,7 @@
        "offset": 593,
        "length": 23,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Payload-container",
        "children": [
         {
          "label": "Length: 21",
@@ -700,7 +700,7 @@
        "offset": 616,
        "length": 2,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "PDU-session-ID",
        "children": [
         {
          "label": "Element ID: 0x12",
@@ -732,7 +732,7 @@
        "offset": 618,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Request-type",
        "children": [
         {
          "label": "1000 .... = Element ID: 0x8-",
@@ -764,7 +764,7 @@
        "offset": 619,
        "length": 3,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "S-NSSAI",
        "children": [
         {
          "label": "Element ID: 0x22",
@@ -806,7 +806,7 @@
        "offset": 622,
        "length": 11,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "DNN",
        "children": [
         {
          "label": "Element ID: 0x25",

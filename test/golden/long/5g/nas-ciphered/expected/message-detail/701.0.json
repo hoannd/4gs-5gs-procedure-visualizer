@@ -254,7 +254,7 @@
                      "offset": 74,
                      "length": 2,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "AMF-UE-NGAP-ID"
                     }
                    ]
                   }
@@ -320,7 +320,7 @@
                      "offset": 80,
                      "length": 2,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "RAN-UE-NGAP-ID"
                     }
                    ]
                   }
@@ -386,7 +386,7 @@
                      "offset": 86,
                      "length": 7,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "GUAMI",
                      "children": [
                       {
                        "label": "pLMNIdentity: 00f110",
@@ -396,7 +396,7 @@
                        "offset": 87,
                        "length": 3,
                        "quality": "ok",
-                       "spec_ie": null,
+                       "spec_ie": "pLMNIdentity",
                        "children": [
                         {
                          "label": "Mobile Country Code (MCC): Test network (001)",
@@ -428,7 +428,7 @@
                        "offset": 90,
                        "length": 1,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "aMFRegionID"
                       },
                       {
                        "label": "aMFSetID: 0040 [bit length 10, 6 LSB pad bits, 0000 0000  01.. .... decimal value 1]",
@@ -438,7 +438,7 @@
                        "offset": 0,
                        "length": 2,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "aMFSetID"
                       },
                       {
                        "label": "aMFPointer: 00 [bit length 6, 2 LSB pad bits, 0000 00.. decimal value 0]",
@@ -448,7 +448,7 @@
                        "offset": 0,
                        "length": 1,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "aMFPointer"
                       }
                      ]
                     }
@@ -516,7 +516,7 @@
                      "offset": 97,
                      "length": 2,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "AllowedNSSAI",
                      "children": [
                       {
                        "label": "Item 0",
@@ -536,7 +536,7 @@
                          "offset": 97,
                          "length": 2,
                          "quality": "ok",
-                         "spec_ie": null,
+                         "spec_ie": "AllowedNSSAI-Item",
                          "children": [
                           {
                            "label": "s-NSSAI",
@@ -546,7 +546,7 @@
                            "offset": 97,
                            "length": 2,
                            "quality": "ok",
-                           "spec_ie": null,
+                           "spec_ie": "s-NSSAI",
                            "children": [
                             {
                              "label": "sST: 01",
@@ -556,7 +556,7 @@
                              "offset": 98,
                              "length": 1,
                              "quality": "ok",
-                             "spec_ie": null
+                             "spec_ie": "sST"
                             }
                            ]
                           }
@@ -630,7 +630,7 @@
                      "offset": 103,
                      "length": 8,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "UESecurityCapabilities",
                      "children": [
                       {
                        "label": "nRencryptionAlgorithms: e000 [bit length 16, 1110 0000  0000 0000 decimal value 57344]",
@@ -640,7 +640,7 @@
                        "offset": 0,
                        "length": 2,
                        "quality": "ok",
-                       "spec_ie": null,
+                       "spec_ie": "nRencryptionAlgorithms",
                        "children": [
                         {
                          "label": "1... .... .... .... = 128-NEA1: Supported",
@@ -692,7 +692,7 @@
                        "offset": 0,
                        "length": 2,
                        "quality": "ok",
-                       "spec_ie": null,
+                       "spec_ie": "nRintegrityProtectionAlgorithms",
                        "children": [
                         {
                          "label": "1... .... .... .... = 128-NIA1: Supported",
@@ -744,7 +744,7 @@
                        "offset": 0,
                        "length": 2,
                        "quality": "ok",
-                       "spec_ie": null,
+                       "spec_ie": "eUTRAencryptionAlgorithms",
                        "children": [
                         {
                          "label": "1... .... .... .... = 128-EEA1: Supported",
@@ -796,7 +796,7 @@
                        "offset": 0,
                        "length": 2,
                        "quality": "ok",
-                       "spec_ie": null,
+                       "spec_ie": "eUTRAintegrityProtectionAlgorithms",
                        "children": [
                         {
                          "label": "1... .... .... .... = 128-EIA1: Supported",
@@ -916,7 +916,7 @@
                      "offset": 116,
                      "length": 32,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "SecurityKey"
                     }
                    ]
                   }
@@ -982,7 +982,7 @@
                      "offset": 152,
                      "length": 8,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "MaskedIMEISV"
                     }
                    ]
                   }
@@ -1048,7 +1048,7 @@
                      "offset": 165,
                      "length": 46,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "NAS-PDU",
                      "children": [
                       {
                        "label": "Non-Access-Stratum 5GS (NAS)PDU",

@@ -144,7 +144,7 @@
      "offset": 92,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Security-header-type"
     },
     {
      "label": ".... 0111 = Protocol discriminator: EPS mobility management messages (0x7)",
@@ -154,7 +154,7 @@
      "offset": 92,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Protocol-discriminator"
     },
     {
      "label": "NAS EPS Mobility Management Message Type: Detach request (0x45)",
@@ -164,7 +164,7 @@
      "offset": 93,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Detach-request-message-identity"
     },
     {
      "label": "Uplink",
@@ -194,7 +194,7 @@
      "offset": 94,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "NAS-key-set-identifier"
     },
     {
      "label": ".... 1... = Switch off: Switch off (1)",
@@ -214,7 +214,7 @@
      "offset": 94,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Detach-type"
     },
     {
      "label": "EPS mobile identity",
@@ -224,7 +224,7 @@
      "offset": 95,
      "length": 12,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "EPS-mobile-identity",
      "children": [
       {
        "label": "Length: 11",

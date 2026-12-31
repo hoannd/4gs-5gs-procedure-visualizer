@@ -111,7 +111,7 @@
      "offset": 120,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Extended-protocol-discriminator"
     },
     {
      "label": "PDU session identity: PDU session identity value 1 (1)",
@@ -121,7 +121,7 @@
      "offset": 121,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "PDU-session-ID"
     },
     {
      "label": "Procedure transaction identity: 1",
@@ -131,7 +131,7 @@
      "offset": 122,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "PTI"
     },
     {
      "label": "Message type: PDU session establishment accept (0xc2)",
@@ -141,7 +141,7 @@
      "offset": 123,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "PDU-SESSION-ESTABLISHMENT-ACCEPT-message-identity"
     },
     {
      "label": ".001 .... = Selected SSC mode: SSC mode 1 (1)",
@@ -151,7 +151,7 @@
      "offset": 124,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Selected-SSC-mode"
     },
     {
      "label": "PDU session type - Selected PDU session type",
@@ -161,7 +161,7 @@
      "offset": 124,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Selected-PDU-session-type",
      "children": [
       {
        "label": ".... .001 = PDU session type: IPv4 (1)",
@@ -183,7 +183,7 @@
      "offset": 125,
      "length": 11,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Authorized-QoS-rules",
      "children": [
       {
        "label": "Length: 9",
@@ -371,7 +371,7 @@
      "offset": 136,
      "length": 7,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Session-AMBR",
      "children": [
       {
        "label": "Length: 6",
@@ -433,7 +433,7 @@
      "offset": 143,
      "length": 7,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "PDU-address",
      "children": [
       {
        "label": "Element ID: 0x29",
@@ -495,7 +495,7 @@
      "offset": 150,
      "length": 3,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "S-NSSAI",
      "children": [
       {
        "label": "Element ID: 0x22",
@@ -537,7 +537,7 @@
      "offset": 153,
      "length": 9,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Authorized-QoS-flow-descriptions",
      "children": [
       {
        "label": "Element ID: 0x79",
@@ -663,7 +663,7 @@
      "offset": 162,
      "length": 11,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Extended-protocol-configuration-options",
      "children": [
       {
        "label": "Element ID: 0x7b",
@@ -754,7 +754,7 @@
      "offset": 173,
      "length": 11,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "DNN",
      "children": [
       {
        "label": "Element ID: 0x25",

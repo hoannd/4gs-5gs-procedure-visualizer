@@ -224,7 +224,7 @@
                      "offset": 74,
                      "length": 2,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "AMF-UE-NGAP-ID"
                     }
                    ]
                   }
@@ -290,7 +290,7 @@
                      "offset": 80,
                      "length": 2,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "RAN-UE-NGAP-ID"
                     }
                    ]
                   }
@@ -356,7 +356,7 @@
                      "offset": 88,
                      "length": 132,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "PDUSessionResourceSetupListSUReq",
                      "children": [
                       {
                        "label": "Item 0",
@@ -376,7 +376,7 @@
                          "offset": 88,
                          "length": 132,
                          "quality": "ok",
-                         "spec_ie": null,
+                         "spec_ie": "PDUSessionResourceSetupItemSUReq",
                          "children": [
                           {
                            "label": "pDUSessionID: 1",
@@ -386,7 +386,7 @@
                            "offset": 89,
                            "length": 1,
                            "quality": "ok",
-                           "spec_ie": null
+                           "spec_ie": "pDUSessionID"
                           },
                           {
                            "label": "pDUSessionNAS-PDU: 7e0223db55ed032aac224e31867cbecc2e38343d33f393240333e3a7db8ffe2f801b5f1d5921a56d23f29fd2553997862c3a9871dea6961eabe1d2bce899f546246c4f06148a4436d756d59158df95",
@@ -396,7 +396,7 @@
                            "offset": 91,
                            "length": 79,
                            "quality": "ok",
-                           "spec_ie": null,
+                           "spec_ie": "pDUSessionNAS-PDU",
                            "children": [
                             {
                              "label": "Non-Access-Stratum 5GS (NAS)PDU",
@@ -521,7 +521,7 @@
                            "offset": 170,
                            "length": 1,
                            "quality": "ok",
-                           "spec_ie": null,
+                           "spec_ie": "s-NSSAI",
                            "children": [
                             {
                              "label": "sST: 01",
@@ -531,7 +531,7 @@
                              "offset": 0,
                              "length": 1,
                              "quality": "ok",
-                             "spec_ie": null
+                             "spec_ie": "sST"
                             }
                            ]
                           },
@@ -543,7 +543,7 @@
                            "offset": 173,
                            "length": 47,
                            "quality": "ok",
-                           "spec_ie": null,
+                           "spec_ie": "pDUSessionResourceSetupRequestTransfer",
                            "children": [
                             {
                              "label": "PDUSessionResourceSetupRequestTransfer",
@@ -563,7 +563,7 @@
                                "offset": 176,
                                "length": 44,
                                "quality": "ok",
-                               "spec_ie": null,
+                               "spec_ie": "protocolIEs",
                                "children": [
                                 {
                                  "label": "Item 0: id-PDUSessionAggregateMaximumBitRate",
@@ -1097,7 +1097,7 @@
                      "offset": 224,
                      "length": 10,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "UEAggregateMaximumBitRate",
                      "children": [
                       {
                        "label": "uEAggregateMaximumBitRateDL: 100000000bits/s",
@@ -1107,7 +1107,7 @@
                        "offset": 224,
                        "length": 5,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "uEAggregateMaximumBitRateDL"
                       },
                       {
                        "label": "uEAggregateMaximumBitRateUL: 100000000bits/s",
@@ -1117,7 +1117,7 @@
                        "offset": 229,
                        "length": 5,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "uEAggregateMaximumBitRateUL"
                       }
                      ]
                     }

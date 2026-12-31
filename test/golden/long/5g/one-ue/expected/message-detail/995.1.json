@@ -183,7 +183,7 @@
        "offset": 93,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Extended-protocol-discriminator"
       },
       {
        "label": "0000 .... = Spare Half Octet: 0",
@@ -193,7 +193,7 @@
        "offset": 94,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Spare-half-octet"
       },
       {
        "label": ".... 0000 = Security header type: Plain NAS message, not security protected (0)",
@@ -203,7 +203,7 @@
        "offset": 94,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Security-header-type"
       },
       {
        "label": "Message type: Registration complete (0x43)",
@@ -213,7 +213,7 @@
        "offset": 95,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Registration-complete-message-identity"
       }
      ]
     }

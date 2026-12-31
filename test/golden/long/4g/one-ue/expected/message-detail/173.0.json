@@ -218,7 +218,7 @@
                      "offset": 73,
                      "length": 2,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "MME-UE-S1AP-ID"
                     }
                    ]
                   }
@@ -284,7 +284,7 @@
                      "offset": 79,
                      "length": 2,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "eNB-UE-S1AP-ID"
                     }
                    ]
                   }
@@ -350,7 +350,7 @@
                      "offset": 86,
                      "length": 14,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "E-RABSetupListCtxtSURes",
                      "children": [
                       {
                        "label": "Item 0: id-E-RABSetupItemCtxtSURes",
@@ -410,7 +410,7 @@
                              "offset": 90,
                              "length": 10,
                              "quality": "ok",
-                             "spec_ie": null,
+                             "spec_ie": "E-RABSetupItemCtxtSURes",
                              "children": [
                               {
                                "label": "e-RAB-ID: 5",
@@ -420,7 +420,7 @@
                                "offset": 90,
                                "length": 1,
                                "quality": "ok",
-                               "spec_ie": null
+                               "spec_ie": "e-RAB-ID"
                               },
                               {
                                "label": "transportLayerAddress: 0a280014 [bit length 32, 0000 1010  0010 1000  0000 0000  0001 0100 decimal value 170393620]",
@@ -430,7 +430,7 @@
                                "offset": 92,
                                "length": 4,
                                "quality": "ok",
-                               "spec_ie": null,
+                               "spec_ie": "transportLayerAddress",
                                "children": [
                                 {
                                  "label": "transportLayerAddress(IPv4): 10.40.0.20",
@@ -452,7 +452,7 @@
                                "offset": 96,
                                "length": 4,
                                "quality": "ok",
-                               "spec_ie": null
+                               "spec_ie": "gTP-TEID"
                               }
                              ]
                             }

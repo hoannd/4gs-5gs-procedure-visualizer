@@ -257,7 +257,7 @@
      "offset": 82,
      "length": 44,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Session-Id",
      "children": [
       {
        "label": "AVP Code: 263 Session-Id",
@@ -391,7 +391,7 @@
      "offset": 126,
      "length": 32,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Vendor-Specific-Application-Id",
      "children": [
       {
        "label": "AVP Code: 260 Vendor-Specific-Application-Id",
@@ -805,7 +805,7 @@
      "offset": 158,
      "length": 12,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Auth-Session-State",
      "children": [
       {
        "label": "AVP Code: 277 Auth-Session-State",
@@ -939,7 +939,7 @@
      "offset": 170,
      "length": 24,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Origin-Host",
      "children": [
       {
        "label": "AVP Code: 264 Origin-Host",
@@ -1083,7 +1083,7 @@
      "offset": 194,
      "length": 20,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Origin-Realm",
      "children": [
       {
        "label": "AVP Code: 296 Origin-Realm",
@@ -1227,7 +1227,7 @@
      "offset": 214,
      "length": 20,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Destination-Realm",
      "children": [
       {
        "label": "AVP Code: 283 Destination-Realm",
@@ -1371,7 +1371,7 @@
      "offset": 234,
      "length": 24,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "User-Name",
      "children": [
       {
        "label": "AVP Code: 1 User-Name",
@@ -1557,7 +1557,7 @@
      "offset": 258,
      "length": 56,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Terminal-Information",
      "children": [
       {
        "label": "AVP Code: 1401 Terminal-Information",
@@ -1699,7 +1699,7 @@
          "offset": 270,
          "length": 28,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "IMEI",
          "children": [
           {
            "label": "AVP Code: 1402 IMEI",
@@ -1853,7 +1853,7 @@
          "offset": 298,
          "length": 16,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "Software-Version",
          "children": [
           {
            "label": "AVP Code: 1403 Software-Version",
@@ -2011,7 +2011,7 @@
      "offset": 314,
      "length": 16,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "RAT-Type",
      "children": [
       {
        "label": "AVP Code: 1032 RAT-Type",
@@ -2155,7 +2155,7 @@
      "offset": 330,
      "length": 16,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "ULR-Flags",
      "children": [
       {
        "label": "AVP Code: 1405 ULR-Flags",
@@ -2401,7 +2401,7 @@
      "offset": 346,
      "length": 16,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Visited-PLMN-Id",
      "children": [
       {
        "label": "AVP Code: 1407 Visited-PLMN-Id",
@@ -2575,7 +2575,7 @@
      "offset": 362,
      "length": 16,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "UE-SRVCC-Capability",
      "children": [
       {
        "label": "AVP Code: 1615 UE-SRVCC-Capability",
@@ -2719,7 +2719,7 @@
      "offset": 378,
      "length": 16,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "SMS-Register-Request",
      "children": [
       {
        "label": "AVP Code: 1648 SMS-Register-Request",

@@ -126,7 +126,7 @@
        "offset": 114,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Extended-protocol-discriminator"
       },
       {
        "label": "0000 .... = Spare Half Octet: 0",
@@ -136,7 +136,7 @@
        "offset": 115,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Spare-half-octet"
       },
       {
        "label": ".... 0000 = Security header type: Plain NAS message, not security protected (0)",
@@ -146,7 +146,7 @@
        "offset": 115,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Security-header-type"
       },
       {
        "label": "Message type: Registration request (0x41)",
@@ -156,7 +156,7 @@
        "offset": 116,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Registration-request-message-identity"
       },
       {
        "label": "5GS registration type",
@@ -166,7 +166,7 @@
        "offset": 117,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "5GS-registration-type",
        "children": [
         {
          "label": ".... 1... = Follow-On Request bit (FOR): Follow-on request pending",
@@ -198,7 +198,7 @@
        "offset": 117,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "ngKSI",
        "children": [
         {
          "label": "0... .... = Type of security context flag (TSC): Native security context (for KSIAMF)",
@@ -230,7 +230,7 @@
        "offset": 118,
        "length": 13,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "5GS-mobile-identity",
        "children": [
         {
          "label": "Length: 11",
@@ -372,7 +372,7 @@
        "offset": 131,
        "length": 3,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "5GMM-capability",
        "children": [
         {
          "label": "Element ID: 0x10",
@@ -484,7 +484,7 @@
        "offset": 134,
        "length": 6,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "UE-security-capability",
        "children": [
         {
          "label": "Element ID: 0x2e",
@@ -836,7 +836,7 @@
        "offset": 140,
        "length": 6,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Requested-NSSAI",
        "children": [
         {
          "label": "Element ID: 0x2f",
@@ -932,7 +932,7 @@
        "offset": 146,
        "length": 4,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "PDU-session-status",
        "children": [
         {
          "label": "Element ID: 0x50",
@@ -1124,7 +1124,7 @@
        "offset": 150,
        "length": 3,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "5GS-update-type",
        "children": [
         {
          "label": "Element ID: 0x53",

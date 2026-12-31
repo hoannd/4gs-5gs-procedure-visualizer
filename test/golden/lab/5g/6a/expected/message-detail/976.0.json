@@ -220,7 +220,7 @@
      "offset": 58,
      "length": 64,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Update-FAR",
      "children": [
       {
        "label": "IE Type: Update FAR (10)",
@@ -250,7 +250,7 @@
        "offset": 62,
        "length": 8,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "FAR-ID",
        "children": [
         {
          "label": "IE Type: FAR ID (108)",
@@ -302,7 +302,7 @@
        "offset": 70,
        "length": 6,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Apply-Action",
        "children": [
         {
          "label": "IE Type: Apply Action (44)",
@@ -474,7 +474,7 @@
        "offset": 76,
        "length": 46,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Update-Forwarding-Parameters",
        "children": [
         {
          "label": "IE Type: Update Forwarding Parameters (11)",
@@ -504,7 +504,7 @@
          "offset": 80,
          "length": 5,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "Destination-Interface",
          "children": [
           {
            "label": "IE Type: Destination Interface (42)",
@@ -556,7 +556,7 @@
          "offset": 85,
          "length": 13,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "Network-Instance",
          "children": [
           {
            "label": "IE Type: Network Instance (22)",
@@ -598,7 +598,7 @@
          "offset": 98,
          "length": 14,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "Outer-Header-Creation",
          "children": [
           {
            "label": "IE Type: Outer Header Creation (84)",
@@ -770,7 +770,7 @@
          "offset": 112,
          "length": 5,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "PFCPSMReq-Flags",
          "children": [
           {
            "label": "IE Type: PFCPSMReq-Flags (49)",
@@ -882,7 +882,7 @@
          "offset": 117,
          "length": 5,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "Destination-Interface-Type",
          "children": [
           {
            "label": "IE Type: 3GPP Interface Type (160)",

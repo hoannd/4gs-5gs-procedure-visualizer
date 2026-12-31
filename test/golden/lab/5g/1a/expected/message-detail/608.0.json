@@ -1277,7 +1277,7 @@
            "offset": 211,
            "length": 34,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "resStar"
           },
           {
            "label": "Key: resStar",
