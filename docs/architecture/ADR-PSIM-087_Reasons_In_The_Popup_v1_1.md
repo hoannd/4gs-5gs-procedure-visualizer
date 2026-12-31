@@ -9,7 +9,7 @@
 | Work package | R1-19b (`PSIM-155`) |
 | Prepared By | Author Agent (Claude) |
 | Approver | Platform Architect (Hoan), duyệt CR-1 đến CR-6 ngày 2026-12-31; chưa duyệt CR-7 đến CR-10 |
-| Bản vá của SAD | Văn bản ở Bảng 5; gom vào bản SAD kế tiếp, không sửa SAD ở pull request này |
+| Bản vá của SAD | Văn bản ở Bảng 5. CR-1 đến CR-6 đã vào SAD 1.26; CR-7 đến CR-10 vào bản SAD sau đó, khi được duyệt |
 | Thay đổi của bản 1.1 | Thêm Mục 5 với bốn điểm CR-7 đến CR-10, bù hai giới hạn đầu của Bảng 3 |
 | Nguồn | SAD-PSIM-001 bản 1.25, mục C.3.10 và E.4.6; ADR-PSIM-052; ADR-PSIM-056; ADR-PSIM-079; ADR-PSIM-080 |
 
