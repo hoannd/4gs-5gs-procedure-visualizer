@@ -22,6 +22,7 @@ import type { SpecEntry } from "../schema/spec-entry-1.gen";
 import { useTranslation } from "../ui/messages";
 import { usePreferences } from "../ui/preferences";
 import { NARROW_WINDOW, useMediaQuery } from "../ui/use-media-query";
+import { listMessageRanges } from "./data-sources";
 import { DecodedTab } from "./DecodedTab";
 import { FileProblem } from "./FileProblem";
 import { FrameFacts } from "./FrameFacts";
@@ -491,6 +492,8 @@ function MessageBody({ detail, entry, keyIEs, tab }: MessageBodyProps) {
     listFirstExpanded(tree, selected ? [...keyItems, selected] : keyItems),
   );
 
+  const messageRanges = useMemo(() => listMessageRanges(detail), [detail]);
+
   const select = (item: TreeItem, nextTab: Tab = tab) => {
     setExpanded((current) => openParents(current, [item]));
     setSearchParams(
@@ -522,7 +525,7 @@ function MessageBody({ detail, entry, keyIEs, tab }: MessageBodyProps) {
   }, [tab]);
 
   const marks = {
-    pdu: detail.pdu,
+    pdu: messageRanges,
     keyIEs: keyItems.flatMap((item) => getByteRange(item.node) ?? []),
     masked: detail.privacy?.masked ?? [],
     selected: selected && getByteRange(selected.node),

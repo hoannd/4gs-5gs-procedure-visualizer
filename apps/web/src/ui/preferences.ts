@@ -13,6 +13,10 @@ interface Preferences {
   generation: Generation;
   /** Whether the popup shows the words of the author about the step. */
   isExplanationOpen: boolean;
+  /** Whether the tab Decoded shows a JSON body as text. */
+  isBodyText: boolean;
+  /** Whether the tab Hex marks the bytes that PSIM changed. */
+  isComparingBytes: boolean;
   /** Whether the tab Spec leaves out the IEs that the message lacks. */
   showsPresentIEsOnly: boolean;
 }
@@ -25,6 +29,8 @@ export const usePreferences = create<Preferences>()(
       language: "vi",
       generation: "4g",
       isExplanationOpen: true,
+      isBodyText: false,
+      isComparingBytes: false,
       showsPresentIEsOnly: false,
     }),
     { name: "psim-preferences", version: 1 },

@@ -1,11 +1,19 @@
 """The Detail pass with sharkd (SAD C.4.4)."""
 
 from collections.abc import Iterable, Iterator
+from itertools import islice
+from pathlib import Path
 from typing import Final
 
 from psim_adapters.wireshark.decoding_setup import DecodingSetup
+from psim_adapters.wireshark.pcapng_reader import read_frames
 from psim_adapters.wireshark.sharkd_frame_reader import SharkdFrameReader
 from psim_adapters.wireshark.trace_cut import TraceCutter
+from psim_core.decoding.data_sources import (
+    add_fragments,
+    add_original,
+    list_own_comments,
+)
 from psim_core.decoding.message_details import (
     build_message_detail,
     check_frame,
@@ -21,7 +29,7 @@ from psim_core.model.artifact_paths import (
     NAS_NOTES_FILE,
     get_manifest_directory,
 )
-from psim_core.model.errors import NotFoundError
+from psim_core.model.errors import NotFoundError, ToolError
 from psim_core.model.message_detail import FrameInfo
 from psim_core.model.message_record import MessageRecord
 from psim_core.model.nas_notes import NASNotes
@@ -35,6 +43,7 @@ from psim_core.ports.for_storing_traces import ForStoringTraces
 _FRAME_LAYER: Final = "frame"
 _LENGTH: Final = "frame.len"
 _CAPTURED_LENGTH: Final = "frame.cap_len"
+_COMMENT: Final = "frame.comment"
 
 
 class SharkdMessageDetailsAdapter:
@@ -84,20 +93,56 @@ class SharkdMessageDetailsAdapter:
             )
         )
         waiting = _MessageQueue(records)
+        rules = self._setup.rules.dissection
+        originals = _OriginalFrames(self._traces.retrieve(trace_id))
         with self._cutter.open(trace, entry.frame_count, records) as file:
             for frame in reader.read(
                 file.path, list_frames(records), file.numbers
             ):
+                frame = add_fragments(  # noqa: PLW2901
+                    originals.add_to(check_frame(frame)), rules.fragment_fields
+                )
                 trees = build_message_trees(
-                    check_frame(frame),
-                    self._setup.rules.dissection,
-                    notes.select_frame(frame.number),
+                    frame, rules, notes.select_frame(frame.number)
                 )
                 for record, found, start in waiting.add(frame, trees):
                     info = _build_frame_info(
                         record, start, entry.capture_points
                     )
-                    yield build_message_detail(record, info, found)
+                    yield build_message_detail(
+                        record, info, found, rules.text_bodies
+                    )
+
+
+class _OriginalFrames:
+    """Read the frames that S3 changed, from the trace that S3 read.
+
+    Both traces have the same frames in the same order, and the Detail pass
+    asks for them in this order. So one pass over the file is enough, and a
+    pass without such a frame does not open it.
+    """
+
+    def __init__(self, trace: Path) -> None:
+        self._frames = read_frames(trace)
+        # The number of frames that the pass read until now.
+        self._count = 0
+
+    def add_to(self, frame: DissectedFrame) -> DissectedFrame:
+        """Add the original bytes to a frame that S3 changed."""
+        comments = [
+            node.value
+            for layer in frame.layers
+            for node in layer.children
+            if node.field == _COMMENT and node.value is not None
+        ]
+        if not list_own_comments(comments):
+            return frame
+        skipped = frame.number - self._count - 1
+        found = next(islice(self._frames, skipped, None), None)
+        if found is None:
+            raise ToolError(f"the original trace has no frame {frame.number}")
+        self._count = frame.number
+        return add_original(frame, found.data, comments)
 
 
 class _MessageQueue:
