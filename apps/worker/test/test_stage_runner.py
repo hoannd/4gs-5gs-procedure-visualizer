@@ -357,15 +357,18 @@ def test_given_declared_clock_when_run_then_times_are_corrected(
     assert world.entries.retrieve_trace(outcome.result).first_ts == 10
 
 
-def test_given_job_with_result_when_run_again_then_nothing_happens(
-    world: _World,
+def test_given_job_with_result_when_run_again_then_only_uploads_go(
+    world: _World, tmp_path: Path
 ) -> None:
     request = world.upload()
     world.runner.execute(JOB, request)
+    # The worker stopped before it deleted the upload.
+    again = world.upload()
 
-    world.runner.execute(JOB, request)
+    world.runner.execute(JOB, again)
 
     assert len(world.jobs.jobs) == 1
+    assert not list((tmp_path / "incoming").iterdir())
 
 
 def test_given_missing_upload_when_run_then_error_without_retry(

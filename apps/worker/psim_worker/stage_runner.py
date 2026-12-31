@@ -127,6 +127,7 @@ class StageRunner:
         if self._is_done(job_id):
             # The worker stopped after the outcome and before the end.
             _LOG.info("the job has a result already", extra=fields)
+            self._remove_uploads(request)
             return
         _LOG.info("the stage starts", extra=fields)
         try:
@@ -144,9 +145,7 @@ class StageRunner:
                 f"a fault in PSIM, look for job {job_id} in the log",
             )
             raise StageFailedError(PsimError.code, 0) from err
-        if request.ingest:
-            for file in request.ingest.files:
-                self._uploads.remove(file.upload_id)
+        self._remove_uploads(request)
         _LOG.info("the stage is complete", extra=fields)
 
     def abandon(self, job_id: JobId) -> None:
@@ -154,6 +153,11 @@ class StageRunner:
         self._store_error(
             job_id, "worker.stopped", "each worker that ran this job stopped"
         )
+
+    def _remove_uploads(self, request: JobRequest) -> None:
+        # The vault has the files now. A copy here would outlive the trace.
+        for file in request.ingest.files if request.ingest else ():
+            self._uploads.remove(file.upload_id)
 
     def _is_done(self, job_id: JobId) -> bool:
         try:

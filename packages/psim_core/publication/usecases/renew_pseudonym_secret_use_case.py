@@ -6,6 +6,7 @@ from psim_core.model.errors import ConflictError, NotFoundError
 from psim_core.model.jobs import Requester
 from psim_core.model.vocabulary import AuditObjectKind
 from psim_core.policy.access_guard import AccessGuard
+from psim_core.policy.trace_access import check_not_purged
 from psim_core.ports.for_storing_catalog_entries import (
     ForStoringCatalogEntries,
 )
@@ -33,9 +34,9 @@ class RenewPseudonymSecretUseCase:
 
         Raises:
             NotFoundError: The catalog does not have the trace.
-            ConflictError: The trace still has its secret.
+            ConflictError: The trace still has its secret, or it is deleted.
         """
-        self._entries.retrieve_trace(trace_id)
+        check_not_purged(self._entries.retrieve_trace(trace_id))
         try:
             self._secrets.retrieve(trace_id)
         except NotFoundError:

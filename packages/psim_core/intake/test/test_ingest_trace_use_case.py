@@ -213,6 +213,20 @@ def test_given_known_packets_with_other_facts_when_ingested_then_conflict(
         world.use_case.execute([world.upload(point, "a.pcap")], trace_class)
 
 
+def test_given_deleted_trace_when_ingested_then_it_does_not_come_back(
+    world: _World,
+) -> None:
+    uploads = [world.upload("n1", "a.pcap")]
+    trace_id = world.use_case.execute(uploads, TraceClass.LAB).identifier
+    world.entries.store_trace_status(trace_id, TraceStatus.PURGED)
+    world.traces.remove(trace_id)
+
+    with pytest.raises(ConflictError, match="was deleted"):
+        world.use_case.execute(uploads, TraceClass.LAB)
+
+    assert not world.traces.exists(trace_id)
+
+
 @pytest.mark.parametrize(
     "names",
     [

@@ -52,6 +52,7 @@ from psim_core.model.vocabulary import (
     Role,
     Stage,
     TraceClass,
+    TraceStatus,
 )
 from psim_core.policy.access_guard import AccessGuard
 from psim_core.test.audit_samples import NOW
@@ -1094,6 +1095,22 @@ def test_given_nodes_when_topology_saved_then_it_returns_and_event(
             ).compute_rev()
         },
     )
+
+
+def test_given_deleted_trace_when_worked_on_then_conflict(
+    client: TestClient, world: _World
+) -> None:
+    world.entries.store_trace(
+        TRACE.model_copy(update={"status": TraceStatus.PURGED})
+    )
+
+    for problem in (
+        client.put(f"traces/{TRACE_ID}/topology", json={"nodes": NODES}),
+        client.post(f"traces/{TRACE_ID}/manifests", json={"nodes": NODES}),
+    ):
+        _check_problem(problem, 409, "resource.conflict")
+    assert not world.events.events
+    assert not world.jobs.jobs
 
 
 def test_given_wrong_nodes_when_sent_then_problem_and_nothing_changes(

@@ -6,7 +6,11 @@ from psim_core.model.errors import (
     NotFoundError,
 )
 from psim_core.model.jobs import Requester
-from psim_core.model.vocabulary import ActorMethod, PrivacyProfile
+from psim_core.model.vocabulary import (
+    ActorMethod,
+    PrivacyProfile,
+    TraceStatus,
+)
 from psim_core.policy.access_guard import AccessGuard
 from psim_core.publication.pseudonym_secrets import open_secret
 from psim_core.publication.usecases.renew_pseudonym_secret_use_case import (
@@ -62,12 +66,12 @@ def test_given_lost_secret_when_pack_has_false_values_then_refused() -> None:
 class _World:
     def __init__(self) -> None:
         self.secrets = FakePseudonymSecretsAdapter()
-        entries = FakeCatalogEntriesAdapter()
-        entries.store_trace(TRACE)
+        self.entries = FakeCatalogEntriesAdapter()
+        self.entries.store_trace(TRACE)
         self.events = FakeAuditEventsAdapter()
         self.use_case = RenewPseudonymSecretUseCase(
             self.secrets,
-            entries,
+            self.entries,
             AccessGuard(self.events, FakeTimeAdapter(NOW)),
         )
 
@@ -105,5 +109,15 @@ def test_given_unknown_trace_when_renewed_then_not_found() -> None:
 
     with pytest.raises(NotFoundError):
         world.use_case.execute(f"sha256:{'0' * 64}", "any", PERSON)
+
+    assert world.secrets.values == {}
+
+
+def test_given_purged_trace_when_renewed_then_no_new_secret() -> None:
+    world = _World()
+    world.entries.store_trace_status(TRACE_ID, TraceStatus.PURGED)
+
+    with pytest.raises(ConflictError, match="was deleted"):
+        world.use_case.execute(TRACE_ID, "any", PERSON)
 
     assert world.secrets.values == {}

@@ -1,6 +1,9 @@
-"""Read who belongs to a trace."""
+"""Read who belongs to a trace, and whether it is still there."""
 
+from psim_core.model import Trace
 from psim_core.model.access import TraceAccess
+from psim_core.model.errors import ConflictError
+from psim_core.model.vocabulary import TraceStatus
 from psim_core.ports.for_storing_catalog_entries import (
     ForStoringCatalogEntries,
 )
@@ -18,3 +21,15 @@ def read_trace_access(
         entries.retrieve_trace(trace_id),
         entries.retrieve_trace_people(trace_id),
     )
+
+
+def check_not_purged(trace: Trace) -> None:
+    """Refuse new data for a trace that somebody deleted.
+
+    Raises:
+        ConflictError: The trace is purged. That is its last state (C.1.5).
+    """
+    if trace.status is TraceStatus.PURGED:
+        raise ConflictError(
+            f"{trace.trace_id} was deleted, and it cannot come back"
+        )

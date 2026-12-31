@@ -10,7 +10,10 @@ from psim_core.model.errors import NotFoundError
 from psim_core.model.jobs import DecipherRequest, JobId, JobRequest
 from psim_core.model.vocabulary import AuditObjectKind, Stage
 from psim_core.policy.access_guard import AccessGuard
-from psim_core.policy.trace_access import read_trace_access
+from psim_core.policy.trace_access import (
+    check_not_purged,
+    read_trace_access,
+)
 from psim_core.ports.for_queueing_jobs import ForQueueingJobs
 from psim_core.ports.for_storing_catalog_entries import (
     ForStoringCatalogEntries,
@@ -50,6 +53,7 @@ class QueueDecipherUseCase:
             AccessDeniedError: The caller may not run the pipeline, or may
                 not use the keys of the trace.
             InputDataError: Two nodes have the same address.
+            ConflictError: Somebody deleted the trace.
         """
         trace_id = topology.trace
         target = AuditObject(kind=AuditObjectKind.TRACE, object_id=trace_id)
@@ -57,6 +61,7 @@ class QueueDecipherUseCase:
         requester = self._guard.check(
             caller, Action.RUN_PIPELINE, target, access
         )
+        check_not_purged(self._entries.retrieve_trace(trace_id))
         topology.check_addresses()
         details: dict[str, str | int | bool] = {
             "stage": Stage.DECIPHER.value,

@@ -1,5 +1,6 @@
 """Port to the job queue."""
 
+from collections.abc import Sequence
 from typing import Protocol
 
 from psim_core.model.jobs import Job, JobId, JobRequest
@@ -20,6 +21,18 @@ class ForQueueingJobs(Protocol):
 
         Raises:
             NotFoundError: The queue does not have this job.
+        """
+        ...
+
+    def retrieve_trace_jobs(self, trace_id: str) -> Sequence[Job]:
+        """Return the jobs of S2 to S9 for a trace, the oldest one first."""
+        ...
+
+    def remove(self, job_id: JobId) -> None:
+        """Delete a job that ended. A missing job is not an error.
+
+        Raises:
+            ConflictError: The job waits or runs.
         """
         ...
 

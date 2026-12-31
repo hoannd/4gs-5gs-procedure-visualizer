@@ -4,7 +4,7 @@ from collections.abc import Sequence
 from contextlib import AbstractContextManager
 from datetime import datetime
 
-from sqlalchemy import Connection, Engine, select, update
+from sqlalchemy import Connection, Engine, delete, select, update
 from sqlalchemy.dialects.postgresql import insert
 
 from psim_adapters.postgres import tables
@@ -31,6 +31,7 @@ from psim_adapters.postgres.catalog_rows import (
     store_binding,
 )
 from psim_adapters.postgres.database import begin_transaction
+from psim_adapters.postgres.trace_rows import delete_trace_rows
 from psim_core.model import (
     Binding,
     ContentRevision,
@@ -184,6 +185,18 @@ class PostgresCatalogEntriesAdapter:
         """Return the kind and the scope of one key."""
         with self._begin() as connection:
             return read_key(connection, key_id)
+
+    def retrieve_trace_keys(self, trace_id: str) -> Sequence[KeyReference]:
+        """Return the keys that belong to this trace only, by their IDs."""
+        table = tables.key_ref
+        query = (
+            select(table)
+            .where(table.c.scope["trace"].astext == trace_id)
+            .order_by(table.c.key_id)
+        )
+        with self._begin() as connection:
+            rows = connection.execute(query).mappings().all()
+        return [KeyReference.from_document(dict(row)) for row in rows]
 
     def store_manifest(
         self, manifest: DecodeManifest, created_by: str, created_at: datetime
@@ -471,13 +484,15 @@ class PostgresCatalogEntriesAdapter:
             parents = [
                 (tables.procedure_instance, pack.instance_id),
                 (tables.content_revision, pack.content_rev),
-                (tables.decode_manifest, pack.manifest_id),
             ]
             if pack.supersedes is not None:
                 parents.append((tables.evidence_pack, pack.supersedes))
             for table, key in parents:
                 read_row(connection, table, key)
-            row = pack.model_dump()
+            manifest = read_row(
+                connection, tables.decode_manifest, pack.manifest_id
+            )
+            row = pack.model_dump() | {"trace_id": manifest["trace_id"]}
             if insert_rows(connection, tables.evidence_pack, [row]):
                 return
             known = read_pack(
@@ -510,16 +525,27 @@ class PostgresCatalogEntriesAdapter:
 
     def retrieve_packs(self, trace_id: str) -> Sequence[CatalogedPack]:
         """Return the packs of a trace in the order of their numbers."""
-        query = (
-            select(tables.evidence_pack)
-            .join(tables.decode_manifest)
-            .where(tables.decode_manifest.c.trace_id == trace_id)
-        )
+        table = tables.evidence_pack
+        query = select(table).where(table.c.trace_id == trace_id)
         with self._begin() as connection:
             packs = [
                 read_pack(row) for row in connection.execute(query).mappings()
             ]
         return sorted(packs, key=lambda item: parse_run_counter(item.pack_id))
+
+    def purge_trace(
+        self, trace_id: str, kept_packs: Sequence[CatalogedPack]
+    ) -> None:
+        """Delete the rows of a trace in one step, and set it to `purged`."""
+        with self._begin() as connection:
+            lock_row(connection, tables.trace, trace_id)
+            delete_trace_rows(connection, trace_id, kept_packs)
+
+    def remove_job_outcome(self, job_id: JobId) -> None:
+        """Delete the outcome of a job. A missing one is not an error."""
+        table = tables.job_outcome
+        with self._begin() as connection:
+            connection.execute(delete(table).where(table.c.job_id == job_id))
 
     def store_job_outcome(self, outcome: JobOutcome) -> None:
         """Keep the outcome of a job. It replaces that of an older run."""

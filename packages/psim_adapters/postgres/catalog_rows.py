@@ -239,9 +239,10 @@ def _build_instance(row: RowMapping) -> ProcedureInstance:
 
 def read_pack(row: RowMapping) -> CatalogedPack:
     """Return the pack of a row."""
-    return CatalogedPack.from_document(
-        dict(row) | {"approved_at": row["approved_at"].isoformat()}
-    )
+    document = dict(row) | {"approved_at": row["approved_at"].isoformat()}
+    # The trace is behind the manifest, so the entity does not repeat it.
+    del document["trace_id"]
+    return CatalogedPack.from_document(document)
 
 
 def store_binding(connection: Connection, binding: Binding) -> None:

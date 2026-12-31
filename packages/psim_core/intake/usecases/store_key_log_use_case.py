@@ -9,6 +9,7 @@ from psim_core.model.jobs import Requester
 from psim_core.model.key_log import read_secret_labels
 from psim_core.model.vocabulary import AuditObjectKind, KeyKind, TraceClass
 from psim_core.policy.access_guard import AccessGuard
+from psim_core.policy.trace_access import check_not_purged
 from psim_core.ports.for_storing_catalog_entries import (
     ForStoringCatalogEntries,
 )
@@ -47,9 +48,11 @@ class StoreKeyLogUseCase:
             NotFoundError: The catalog does not have the trace.
             InputDataError: The trace is not from the lab, or the file is no
                 key log.
-            ConflictError: The ID belongs to another key.
+            ConflictError: The ID belongs to another key, or the trace is
+                deleted.
         """
         trace = self._entries.retrieve_trace(trace_id)
+        check_not_purged(trace)
         if trace.trace_class is not TraceClass.LAB:
             raise InputDataError(
                 "this version takes keys of lab traces only, because its "

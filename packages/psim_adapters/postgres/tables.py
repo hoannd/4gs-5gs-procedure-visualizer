@@ -348,13 +348,12 @@ evidence_pack: Final = Table(
     "evidence_pack",
     metadata,
     _text("pack_id", primary_key=True),
-    _text(
-        "instance_id",
-        ForeignKey("procedure_instance.instance_id"),
-        index=True,
-    ),
+    _text("trace_id", ForeignKey("trace.trace_id"), index=True),
+    # No foreign key to the instance and the manifest: a published pack stays
+    # when they go with their trace (ADR-PSIM-064).
+    _text("instance_id", index=True),
     _text("content_rev", ForeignKey("content_revision.content_rev")),
-    _text("manifest_id", ForeignKey("decode_manifest.manifest_id")),
+    _text("manifest_id"),
     Column("schema_version", Integer, nullable=False),
     _text("privacy_profile"),
     _text("status"),

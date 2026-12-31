@@ -10,8 +10,8 @@ from psim_core.model.jobs import Identity
 from psim_core.model.vocabulary import ActorMethod, Role
 
 
-def build_caller(person: str, role: Role) -> Caller:
-    """Return a person who works on the server, in the role of the command.
+def build_caller(person: str, *roles: Role) -> Caller:
+    """Return a person who works on the server, in the roles of the command.
 
     Who can run `psim` can also write to the database. So the role is no
     protection here: it tells the audit log as whom the person acted.
@@ -20,7 +20,7 @@ def build_caller(person: str, role: Role) -> Caller:
     if not name:
         raise typer.BadParameter("name the person", param_hint="--by")
     return Caller(
-        identity=Identity(subject=name, name=name, roles=frozenset({role})),
+        identity=Identity(subject=name, name=name, roles=frozenset(roles)),
         method=ActorMethod.CLI,
     )
 
