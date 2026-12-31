@@ -91,7 +91,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-11a Ngôn ngữ signature đầy đủ (`PSIM-115`) | Xong | `feat/PSIM-115-complete-signature-language` | #222 | 2026-12-30 12:14 | 2026-12-30 12:50 | 1 | 0 |
 | R1-11b Discriminator và điểm tin cậy (`PSIM-116`) | Xong | `test/PSIM-116-update-golden-confidence` | #226 | 2026-12-30 13:17 | 2026-12-30 14:03 | 1 | 0 |
 | R1-11c Tự nhận kiểu đầu vào, xếp hạng instance (`PSIM-117`) | Xong | `feat/PSIM-117-recognize-input-kind` | #231 | 2026-12-30 15:21 | 2026-12-30 15:54 | 1 | 0 |
-| R1-11d Đo Detect và chỉnh trọng số (`PSIM-118`) | Xong | `test/PSIM-118-update-golden-detection` | #295 | 2026-12-31 21:00 | — | 1 | 0 |
+| R1-11d Đo Detect và chỉnh trọng số (`PSIM-118`) | Xong | `test/PSIM-118-update-golden-detection` | #295 | 2026-12-31 21:00 | 2026-12-31 21:13 | 1 | 0 |
 | R1-12a Bind đầy đủ (`PSIM-119`) | Xong | `test/PSIM-119-update-golden-full-binding` | #243 | 2026-12-30 20:48 | 2026-12-30 21:42 | 1 | 0 |
 | R1-12b Cổng bind thử của nội dung, đo Bind (`PSIM-120`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-12c Xuất bản nhiều pack (`PSIM-121`) | Xong | `feat/PSIM-121-publish-several-packs` | #245 | 2026-12-30 22:12 | 2026-12-30 23:23 | 1 | 0 |
@@ -133,8 +133,8 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-19c Bước nhiều message, message bao ngoài (`PSIM-156`) | Xong | `feat/PSIM-156-step-with-several-messages` | #273 | 2026-12-31 13:19 | 2026-12-31 13:49 | 1 | 0 |
 | R1-19d Nhiều data source, so với byte gốc (`PSIM-157`) | Xong | `test/PSIM-157-update-golden-original-bytes` | #279 | 2026-12-31 14:32 | 2026-12-31 16:48 | 1 | 0 |
 | R1-19e Tab Spec đầy đủ, thông tin frame, sao chép (`PSIM-158`) | Xong | `feat/PSIM-158-complete-spec-tab` | #280 | 2026-12-31 15:03 | 2026-12-31 16:07 | 1 | 0 |
-| R1-20a Bản đồ của hai thế hệ (`PSIM-159`) | Xong | `feat/PSIM-159-draw-home-maps` | #294 | 2026-12-31 20:33 | — | 1 | 0 |
-| R1-20b Hoạt cảnh của story, bảng case (`PSIM-160`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-20a Bản đồ của hai thế hệ (`PSIM-159`) | Xong | `feat/PSIM-159-draw-home-maps` | #294 | 2026-12-31 20:33 | 2026-12-31 20:56 | 1 | 0 |
+| R1-20b Hoạt cảnh của story, bảng case (`PSIM-160`) | Xong | `feat/PSIM-160-animate-story` | #296 | 2026-12-31 21:21 | — | 1 | 0 |
 | R1-21a Worker và API cho S3 đến S6 (`PSIM-161`) | Xong | `feat/PSIM-161-run-analysis-stages` | #244 | 2026-12-30 22:08 | 2026-12-30 22:45 | 1 | 0 |
 | R1-21b Worker và API cho S7 đến S9 (`PSIM-162`) | Xong | `feat/PSIM-162-review-and-publish-by-api` | #255 | 2026-12-31 08:47 | 2026-12-31 09:27 | 1 | 0 |
 | R1-21c Studio: tải trace, Probe, Topology Map (`PSIM-163`) | Xong | `feat/PSIM-163-add-studio-upload` | #247 | 2026-12-30 23:26 | 2026-12-31 00:03 | 1 | 0 |
