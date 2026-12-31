@@ -120,7 +120,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-16h Nội dung 11a, hai thế hệ (`PSIM-143`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-16i Story và lời kể nối giữa các case (`PSIM-144`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-17a Lược đồ nhãn, COVERAGE.md, make accuracy (`PSIM-145`) | Xong | `feat/PSIM-145-add-accuracy-labels` | #179 | 2026-12-29 16:07 | 2026-12-29 20:48 | 1 | 0 |
-| R1-17b Nhãn của case 1 đến 5 (`PSIM-146`) | Xong | `claude/project-thread-0z4y5a` | #286 | 2026-12-31 17:41 | — | 1 | 0 |
+| R1-17b Nhãn của case 1 đến 5 (`PSIM-146`) | Xong | `test/PSIM-146-label-cases-1-to-5` | #288 | 2026-12-31 17:41 | — | 1 | 0 |
 | R1-17c Nhãn của case 6 đến 11 (`PSIM-147`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-17d Golden mức 3 đến 6 (`PSIM-148`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-18a Phím tắt, zoom, kéo, tải trước (`PSIM-149`) | Xong | `feat/PSIM-149-add-diagram-keyboard` | #181 | 2026-12-29 16:13 | 2026-12-29 20:49 | 1 | 0 |
