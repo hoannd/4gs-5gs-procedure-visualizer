@@ -1,0 +1,262 @@
+# The clause that was open when each step was written (SAD-PSIM-001, D.6.4).
+# The Author Agent compared the steps. The Owner approves the content (D-5).
+- step: 4g/11a/identification/s1
+  step_hash: 'd5e23a011739'
+  spec: {doc: TS 36.331, version: 19.5.0, clause: 5.3.3.1}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Chép từ 4g/1a/security/s1, cùng clause.
+- step: 4g/11a/identification/s2
+  step_hash: '5eb3860bcc32'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 1}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Việc UE gửi GUTI còn hợp lệ và bảo vệ toàn vẹn được so với TS
+    24.301 V19.8.0, clause 5.5.1.2.2. Khi nào UE xoá GUTI: clause 5.5.2.3.4,
+    mục b.
+- step: 4g/11a/identification/s3
+  step_hash: '54926bb71a14'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 2}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Clause cho eNB chọn MME khác khi MME cũ không nối với eNB.
+- step: 4g/11a/identification/s4
+  step_hash: 'ed2b344bc16f'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 3}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Clause trỏ tới 4.3.19 cho cách tìm node cũ.
+- step: 4g/11a/identification/s5
+  step_hash: '77bc11dfe7f5'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 3}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. IE được so với TS 29.274 V19.6.0, clause 7.3.8.
+- step: 4g/11a/identification/s6
+  step_hash: 'ed2b344bc16f'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 3}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Việc MME được giữ context của UE đã detach: TS 23.401 V19.6.0,
+    clause 5.3.9.3.
+- step: 4g/11a/identification/s7
+  step_hash: '320f4ec1bc0c'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 3}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. IE được so với TS 29.274 V19.6.0, clause 7.3.9.
+- step: 4g/11a/identification/s8
+  step_hash: '821e70e343c9'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 5a}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Bước tuỳ chọn khi MME cũ đã kiểm được toàn vẹn. So thêm với TS
+    24.301 V19.8.0, clause 5.4.2.2.
+- step: 4g/11a/identification/s8a
+  step_hash: 'd2e967e3835c'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 5a}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Việc hỏi IMSI trước khi từ chối UE đã gửi GUTI: TS 24.301 V19.8.0,
+    clause 5.4.2.5.
+- step: 4g/11a/identification/s9
+  step_hash: 'da7452fedb4e'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 5a}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Clause nêu việc đổi thuật toán là lý do của bước này.
+- step: 4g/11a/identification/s10
+  step_hash: '5f91fc171dc1'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 5a}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Cùng nguồn với s9.
+- step: 4g/11a/identification/s11
+  step_hash: '7cea217d5336'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 6}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Chép từ 4g/1a/security/s10, cùng clause.
+- step: 4g/11a/identification/s12
+  step_hash: 'ccdcb547aef0'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 6}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Chép từ 4g/1a/security/s11, cùng clause.
+- step: 4g/11a/session/s1
+  step_hash: 'fb662e31eefb'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 8}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Clause nêu trường hợp MME đã đổi kể từ lần detach.
+- step: 4g/11a/session/s1a
+  step_hash: '45a07c77fb2d'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 9}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Loại MME_UPDATE_PROCEDURE được so với TS 29.272 V19.6.0, clause
+    5.2.1.1.3 và 7.3.24.
+- step: 4g/11a/session/s1b
+  step_hash: '6cee5563afcb'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 9}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Việc trả lời thành công khi không biết IMSI: TS 29.272 V19.6.0,
+    clause 5.2.1.2.2.
+- step: 4g/11a/session/s1c
+  step_hash: 'd36f1965ad02'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 9}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Phiên PDN còn lại ở MME cũ được xoá ở bước 10 của cùng clause.
+- step: 4g/11a/session/s2
+  step_hash: 'f7c659bc0c6c'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 11}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Chép từ 4g/1a/session/s2, cùng clause.
+- step: 4g/11a/session/s3
+  step_hash: '8e33ed8470fb'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 12}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Chép từ 4g/1a/session/s3, cùng clause.
+- step: 4g/11a/session/s4
+  step_hash: '37c11da492b1'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 13}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Chép từ 4g/1a/session/s4, cùng clause.
+- step: 4g/11a/session/s5
+  step_hash: '9a5148aef3cb'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 14}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Chép từ 4g/1a/session/s5, cùng clause.
+- step: 4g/11a/session/s6
+  step_hash: 'f8609d0c4ccc'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 14}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Chép từ 4g/1a/session/s6, cùng clause.
+- step: 4g/11a/session/s7
+  step_hash: 'c620d80de7cd'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 15}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Chép từ 4g/1a/session/s7, cùng clause.
+- step: 4g/11a/session/s8
+  step_hash: 'f1841bfcd62e'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 15}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Chép từ 4g/1a/session/s8, cùng clause.
+- step: 4g/11a/session/s9
+  step_hash: 'c620d80de7cd'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 15}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Chép từ 4g/1a/session/s9, cùng clause.
+- step: 4g/11a/session/s10
+  step_hash: 'bb66453e1b16'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 16}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Chép từ 4g/1a/session/s10, cùng clause.
+- step: 4g/11a/completion/s1
+  step_hash: '77310b54dc40'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 17}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Chép từ 4g/1a/completion/s1, cùng clause.
+- step: 4g/11a/completion/s2
+  step_hash: '59aa105dc829'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 17}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Việc bắt buộc cấp GUTI mới khi GUTI cũ do MME khác cấp: TS 24.301
+    V19.8.0, clause 5.5.1.2.4.
+- step: 4g/11a/completion/s3
+  step_hash: '90ca5941d50a'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 18}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Chép từ 4g/1a/completion/s3, cùng clause.
+- step: 4g/11a/completion/s4
+  step_hash: '43f2235da1ca'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.11.2}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Chép từ 4g/1a/completion/s4, cùng clause.
+- step: 4g/11a/completion/s5
+  step_hash: '9ee73bfca6f4'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 20}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Chép từ 4g/1a/completion/s5, cùng clause.
+- step: 4g/11a/completion/s6
+  step_hash: 'caed9e60850d'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 22}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Chép từ 4g/1a/completion/s6, cùng clause.
+- step: 4g/11a/completion/s7
+  step_hash: '0ab389dfe495'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 23}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Chép từ 4g/1a/completion/s7, cùng clause.
+- step: 4g/11a/completion/s8
+  step_hash: 'ba186d02fbec'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 24}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Chép từ 4g/1a/completion/s8, cùng clause.
+- step: 4g/11a/completion/s9
+  step_hash: '1146d9c096b8'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.2.1, step: 23}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Chép từ 4g/1a/completion/s9, cùng clause.
+- step: 4g/11a/completion/s10
+  step_hash: '3d655b3c143f'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 4.6.2.2}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Chép từ 4g/1a/completion/s10, cùng clause.

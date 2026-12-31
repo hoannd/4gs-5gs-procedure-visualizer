@@ -1,4 +1,4 @@
-# SAD-PSIM-001, tables Z3-4 and Z3-9. The scenarios of 1c, 1d, 11a and 11b come
+# SAD-PSIM-001, tables Z3-4 and Z3-9. The scenarios of 1c, 1d and 11b come
 # later. S6 needs them to tell the variants of an initial registration apart.
 # The other types of registration, for 5a, 5b, 8a and 9a, are in the family
 # 5g/registration-update (ADR-PSIM-074).
