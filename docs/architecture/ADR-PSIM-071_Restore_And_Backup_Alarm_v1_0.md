@@ -3,18 +3,18 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-071 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-31 |
 | Work package | R1-04b (`PSIM-92`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả tám điểm ngày 2026-12-31 |
 | Bản vá của SAD | Chưa làm; văn bản ở Mục 6 |
 | Nguồn | SAD-PSIM-001 bản 1.23, mục G.1.4, G.2.4 và G.2.6; ADR-PSIM-026, 054, 059, 068 |
 
 ## 1. Bối cảnh
 
-ADR-PSIM-068 làm bản sao lưu hằng ngày. Bản sao lưu đó chưa được chứng minh là dùng được, vì chưa có lệnh phục hồi. SAD mục G.2.4 đòi thêm ba thứ ở R1: lệnh `psim restore`, một lần phục hồi thử trên máy trống, và một cảnh báo khi 26 giờ trôi qua mà không có bản sao lưu mới. SAD cho thứ tự các bước ở Hình G2-2, nhưng để ngỏ tám điểm về cách làm. Tài liệu này nêu cách mã đang làm ở tám điểm đó, để Owner duyệt hoặc sửa.
+ADR-PSIM-068 làm bản sao lưu hằng ngày. Bản sao lưu đó chưa được chứng minh là dùng được, vì chưa có lệnh phục hồi. SAD mục G.2.4 đòi thêm ba thứ ở R1: lệnh `psim restore`, một lần phục hồi thử trên máy trống, và một cảnh báo khi 26 giờ trôi qua mà không có bản sao lưu mới. SAD cho thứ tự các bước ở Hình G2-2, nhưng để ngỏ tám điểm về cách làm. Tài liệu này nêu cách mã đang làm ở tám điểm đó.
 
 Hình 1 vẽ một lần phục hồi. Cách đọc: đi từ trên xuống; trước hộp "Nạp cơ sở dữ liệu psim", mọi bước đều chạy lại được.
 
@@ -39,11 +39,11 @@ flowchart TD
 
 Theo Hình 1, cơ sở dữ liệu `psim` được nạp sau cùng, trong một giao dịch. Nếu máy tắt giữa chừng, cơ sở dữ liệu đó vẫn trống, và người vận hành chạy lại đúng lệnh cũ.
 
-## 2. Quyết định đề xuất
+## 2. Quyết định
 
-Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" là điều có ở SAD 1.23; cột "Mã đang làm" là điều chờ Owner duyệt.
+Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" là điều có ở SAD 1.23; cột "Mã đang làm" là quyết định mà Owner đã duyệt ngày 2026-12-31.
 
-**Bảng 1 - Tám điểm chờ duyệt**
+**Bảng 1 - Tám quyết định**
 
 | Mã | SAD nói | Mã đang làm |
 |---|---|---|
@@ -113,7 +113,7 @@ Giới hạn quan trọng nhất là dòng cuối: một cảnh báo không ai �
 
 ## 6. Văn bản cần đổi trong SAD
 
-Bảng 4 nêu các câu cần đổi, để người viết bản vá SAD chép vào sau khi tài liệu này được duyệt. Cách đọc: "Thêm" nghĩa là giữ câu cũ và viết câu mới ngay sau nó.
+Bảng 4 nêu các câu cần đổi, để người viết bản vá SAD chép vào. Cách đọc: "Thêm" nghĩa là giữ câu cũ và viết câu mới ngay sau nó.
 
 **Bảng 4 - Câu cần đổi trong SAD**
 
