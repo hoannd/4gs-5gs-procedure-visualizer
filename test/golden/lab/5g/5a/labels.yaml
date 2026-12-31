@@ -1,0 +1,66 @@
+# Labels of the trace, for `make accuracy` (SAD-PSIM-001, section G.3.3).
+# Frames have the numbers of the original file. "669.2" is one message of a
+# frame: the place that the Message Index gives it, from 0.
+# After a change, set status to draft again, until a person confirms it.
+schema_version: 1
+trace: lab-5g-5a.pcapng
+status: draft
+labelled_by: Author Agent (Claude)
+# Not blind: Claude also wrote the rules of the pipeline and its golden files.
+blind: false
+confirmed_by: null
+confirmed_on: null
+# The lab has one UE. Its messages were read from the trace by this rule:
+# NGAP with an ID of a UE, PFCP of a session, and each HTTP/2 request and
+# response that does not go to or from the NRF. A frame that has only the body
+# of an HTTP/2 message is in the list when this body has an NGAP part, because
+# the Message Index has this part as a message.
+ues:
+  ue1:
+    [
+      555, 562, 573, 585, 596, 599, 602, 605, 606, 607, 609, 610, 613, 614,
+      617, 620, 621, 630, 632, 634, 636, 639, 640, 641, 644, 647, 648, 649,
+      652, 655, 656, 659, 660, 668, 684, 685, 688, 692, 693, 695, 696, 704,
+      712, 718, 723, 726, 729, 731, 734, 743, 751, 752, 761, 767, 772, 776,
+      778, 786, 789, 790, 793, 794, 796, 798, 799, 800, 802, 803, 806, 876,
+      877, 879, 880, 881, 885, 886, 980, 981, 982, 984, 985, 989, 990, 992,
+      993, 994, 998, 999,
+    ]
+procedures:
+  # Frame 695 has the end of 1a, Registration Complete, and the start of 1b,
+  # PDU Session Establishment Request.
+  - id: p1
+    ue: ue1
+    variant: 5g/1a
+    start: 555
+    end: "695.1"
+    outcome: success
+  - id: p2
+    ue: ue1
+    variant: 5g/1b
+    start: "695.2"
+    end: 806
+    outcome: success
+  # The gNB asks for the release, with the cause user-inactivity.
+  - id: p3
+    ue: ue1
+    variant: 5g/3a
+    start: 876
+    end: 886
+    outcome: success
+  # The registration type is periodic. The variant includes the AN Release that
+  # follows, so frames 989 to 999 are not a second 3a (table A5-3).
+  - id: p4
+    ue: ue1
+    variant: 5g/5a
+    start: 980
+    end: 999
+    outcome: success
+    # The steps and frames of checklist.yaml.
+    steps:
+      main/s3: ["980.1", "980.2"]
+      main/s4: ["980.0"]
+      main/s6: ["981.1"]
+      main/s7: ["984.1"]
+      main/s9: [998]
+      main/s11: [999]

@@ -261,17 +261,37 @@ def test_given_golden_labels_when_read_then_steps_are_those_of_the_checklist(
     checklist = YAML(typ="safe").load(
         (directory / "checklist.yaml").read_text()
     )["procedure"]
-    frames: dict[str, set[int]] = {}
+    frames: dict[str, list[int]] = {}
     for message in checklist["messages"]:
-        # The body of a message can be in a second frame, without a name.
-        frames.setdefault(f"main/{message['step']}", {message["frame"]})
+        step = message["step"]
+        name = step if "/" in step else f"main/{step}"
+        frames.setdefault(name, []).append(message["frame"])
 
-    (procedure,) = (
-        p for p in labels.procedures if p.variant == checklist["variant"]
-    )
-    assert {
-        step: set(named.frames) for step, named in procedure.steps.items()
-    } == frames
+    (procedure,) = [p for p in labels.procedures if p.steps]
+    assert procedure.variant == checklist["variant"]
+    named = {
+        step: messages.frames | {frame for frame, _ in messages.messages}
+        for step, messages in procedure.steps.items()
+    }
+    assert named.keys() == frames.keys()
+    for step, found in named.items():
+        # The body of a message can be in a second frame, without a name.
+        assert frames[step][0] in found
+        assert found <= set(frames[step])
+
+
+@pytest.mark.parametrize(
+    "path", sorted(GOLDEN.rglob("labels-blind.yaml")), ids=str
+)
+def test_given_blind_answer_when_labels_are_completed_then_it_is_kept(
+    path: Path,
+) -> None:
+    answer = read_labels(path, SCHEMA)
+    labels = read_labels(path.with_name("labels.yaml"), SCHEMA)
+
+    assert answer.is_blind
+    assert not labels.is_blind
+    assert all(p in labels.procedures for p in answer.procedures)
 
 
 def test_given_coverage_when_read_then_53_variants_with_their_labels() -> None:

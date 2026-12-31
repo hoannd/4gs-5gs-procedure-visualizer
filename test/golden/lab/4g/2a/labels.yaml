@@ -1,0 +1,52 @@
+# Labels of the trace, for `make accuracy` (SAD-PSIM-001, section G.3.3).
+# Frames have the numbers of the original file. "669.2" is one message of a
+# frame: the place that the Message Index gives it, from 0.
+# After a change, set status to draft again, until a person confirms it.
+schema_version: 1
+trace: lab-4g-2a.pcapng
+status: draft
+labelled_by: Author Agent (Claude)
+# Not blind: Claude also wrote the rules of the pipeline and its golden files.
+blind: false
+confirmed_by: null
+confirmed_on: null
+# The lab has one UE. Its messages were read from the trace by this rule:
+# S1AP with an ID of a UE, GTPv2 without echo, PFCP of a session, and
+# Diameter without the messages of a connection (257, 280, 282).
+ues:
+  ue1:
+    [
+      143, 144, 147, 148, 151, 152, 154, 155, 156, 157, 162, 163, 164, 165,
+      166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 190, 194, 200, 202,
+      203, 204, 205, 206, 207, 249, 250, 251, 252, 253, 254, 255, 256, 257,
+      258, 259, 260, 261,
+    ]
+procedures:
+  # From Initial UE Message to Modify Bearer Response. "late", because frame
+  # 194 repeats the Attach Accept of frame 175: the radio of the lab is slower
+  # than timer T3450 (table C7-9).
+  - id: p1
+    ue: ue1
+    variant: 4g/1a
+    start: 143
+    end: 207
+    outcome: late
+  # From Detach Request to UE Context Release Complete. The UE is switched off,
+  # thus the MME sends no Detach Accept.
+  - id: p2
+    ue: ue1
+    variant: 4g/2a
+    start: 249
+    end: 261
+    outcome: success
+    # The steps and frames of checklist.yaml.
+    steps:
+      main/s1: ["249.1"]
+      main/s2: [250]
+      main/s3: [251]
+      main/s4: [254]
+      main/s5: [255]
+      main/s6: [256]
+      main/s8: [259]
+      main/s10: [260]
+      main/s12: [261]
