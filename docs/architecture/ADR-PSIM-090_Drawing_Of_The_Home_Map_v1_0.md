@@ -3,18 +3,18 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-090 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-31 |
 | Work package | R1-20a (`PSIM-159`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả bảy điểm ngày 2026-12-31 |
 | Bản vá của SAD | Văn bản ở Bảng 3; gom vào bản SAD kế tiếp, không sửa SAD ở pull request này |
 | Nguồn | SAD-PSIM-001 bản 1.27, mục D.2.3, D.2.4, E.1.5, E.2.1 đến E.2.3; ADR-PSIM-088; ADR-PSIM-089 |
 
 ## 1. Bối cảnh
 
-R1-20a vẽ bản đồ của 4G và 5GS trên màn hình Home, và làm công tắc giữa hai thế hệ. ADR-PSIM-088 đã chốt bố cục, và ADR-PSIM-089 đã chốt dữ liệu. SAD nêu phần lớn hành vi, nhưng để ngỏ bảy điểm. Tài liệu này ghi bảy điểm đó, cách mã đang làm, và lý do. Chưa điểm nào được coi là chốt cho tới khi Owner duyệt.
+R1-20a vẽ bản đồ của 4G và 5GS trên màn hình Home, và làm công tắc giữa hai thế hệ. ADR-PSIM-088 đã chốt bố cục, và ADR-PSIM-089 đã chốt dữ liệu. SAD nêu phần lớn hành vi, nhưng để ngỏ bảy điểm. Tài liệu này ghi bảy điểm đó, cách mã đang làm, và lý do. Owner đã duyệt cả bảy điểm ngày 2026-12-31.
 
 Cách tìm ra: tôi vẽ hai bản đồ từ nội dung thật. Rồi tôi xem chúng ở cửa sổ rộng 1366 pixel và cửa sổ rộng 390 pixel, ở nhiều case khác nhau.
 
@@ -35,11 +35,11 @@ flowchart TD
 
 Theo Hình 1, bản đồ chỉ phụ thuộc vào địa chỉ và nội dung. Vì vậy chép link, tải lại trang và nút quay lại đều cho đúng bản đồ cũ.
 
-## 2. Quyết định đề xuất
+## 2. Quyết định
 
-Bảng 1 nêu bảy điểm. Cách đọc: cột "SAD nói" là ý của bản 1.27; cột "Mã đang làm" là đề xuất. Cả bảy điểm chỉ nằm ở web, nên đổi về sau không chạm dữ liệu.
+Bảng 1 nêu bảy điểm. Cách đọc: cột "SAD nói" là ý của bản 1.27; cột "Mã đang làm" là điều đã duyệt. Cả bảy điểm chỉ nằm ở web, nên đổi về sau không chạm dữ liệu.
 
-**Bảng 1 - Bảy điểm chờ duyệt**
+**Bảng 1 - Bảy điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm |
 |---|---|---|
