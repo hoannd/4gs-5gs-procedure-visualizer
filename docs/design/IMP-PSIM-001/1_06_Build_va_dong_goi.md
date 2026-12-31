@@ -8,7 +8,7 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Build và đóng gói |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.11 |
+| Version | 1.12 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -25,7 +25,7 @@
 | Depends On | 1_04, 1_05 |
 | Creation Order | 6 of 13 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.25 |
+| Parent Version | 1.26 |
 
 ## Revision History
 
@@ -45,6 +45,7 @@
 | 1.9 | 2026-12-31 | Author Agent (Claude) | Mục 7.1: tuỳ chọn của gói mang đi bỏ mọi IE khỏi các Spec Entry | ADR-PSIM-063, điểm PC-4 | Platform Architect (Hoan) |
 | 1.10 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.11 | 2026-12-31 | Author Agent (Claude) | Mục 6.2: năm pipeline, các bước chạy song song, lúc chạy của bước 7 | ADR-PSIM-070 | Platform Architect (Hoan) |
+| 1.12 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Lời văn đề xuất, chưa có ADR; theo ADR-PSIM-079, Mục 4 | Platform Architect (Hoan) |
 
 ---
 
