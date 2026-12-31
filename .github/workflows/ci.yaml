@@ -33,9 +33,10 @@ jobs:
         run: python3 tools/naming/check_branch_name.py -- "$BRANCH_NAME"
       - name: Check that only a golden branch changes expected results
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
           BRANCH_NAME: ${{ github.head_ref }}
-        run: tools/ci/check_expected_results.sh "$BASE_SHA" "$BRANCH_NAME"
+        # The checkout is the merge of the branch into its base. The base in
+        # the event can be older, and then changes of main count as ours.
+        run: tools/ci/check_expected_results.sh HEAD^1 "$BRANCH_NAME"
 
   # Decides if test-e2e and test-staging run, see choose_jobs.py.
   lint-changed-paths:
