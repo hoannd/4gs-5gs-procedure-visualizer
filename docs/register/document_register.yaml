@@ -692,10 +692,10 @@
   title: "Gập, tìm bước và dải trạng thái trên sequence diagram"
   document_class: Design
   id_state: Issued
-  document_status: Proposed
-  current_version: "0.1"
+  document_status: Approved
+  current_version: "1.0"
   owner: Platform Architect
-  location: docs/architecture/ADR-PSIM-073_Folding_Search_And_Bands_On_The_Diagram_v0_1.md
+  location: docs/architecture/ADR-PSIM-073_Folding_Search_And_Bands_On_The_Diagram_v1_0.md
   legacy: false
   reserved_on: 2026-12-31
   issued_on: 2026-12-31

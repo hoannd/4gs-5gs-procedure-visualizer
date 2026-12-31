@@ -3,18 +3,18 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-073 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-31 |
 | Work package | R1-18b (`PSIM-150`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả bảy điểm ngày 2026-12-31 |
 | Bản vá của SAD | Văn bản ở Bảng 3; gom vào bản SAD kế tiếp, không sửa SAD ở pull request này |
 | Nguồn | SAD-PSIM-001 bản 1.23, mục D.1.3, D.1.4, E.3.2, E.3.5 và E.3.6; ADR-PSIM-008, điểm V-3; ADR-PSIM-020, điểm KB-8; ADR-PSIM-043, điểm C-6 |
 
 ## 1. Bối cảnh
 
-R1-18b giúp người xem đọc một diagram dài. Người xem gập được phase và nhóm lifeline, tìm được một bước, và thấy trạng thái của UE ở hai đầu mỗi màn hình. Mũi tên NAS cũng có chấm ở cột của trạm. SAD đã mô tả các phần này, nhưng để ngỏ bảy điểm. Tài liệu này ghi bảy điểm đó, cách mã đang làm, và lý do.
+R1-18b giúp người xem đọc một diagram dài. Người xem gập được phase và nhóm lifeline, tìm được một bước, và thấy trạng thái của UE ở hai đầu mỗi màn hình. Mũi tên NAS cũng có chấm ở cột của trạm. SAD đã mô tả các phần này, nhưng để ngỏ bảy điểm. Tài liệu này ghi bảy điểm đó, cách mã đang làm, và lý do. Owner đã duyệt cả bảy điểm ngày 2026-12-31.
 
 Cách tìm ra: tôi viết mã theo chữ của SAD, rồi so cấu trúc SVG của màn hình handover `4g/6a` khi mở và khi gập. Sau đó tôi mở nội dung thật của `4g/1a` trong trình duyệt. Màn hình handover là dữ liệu của phép thử, chưa đối chiếu với spec. Mỗi chỗ phải chọn thành một điểm ở đây.
 
@@ -35,11 +35,11 @@ flowchart TD
 
 Theo Hình 1, không bước nào mất đi mà không để lại dấu. Bước nằm trong phần gập thì được đếm, và bước không khớp bộ lọc thì vẫn còn trên hình.
 
-## 2. Quyết định đề xuất
+## 2. Quyết định
 
-Bảng 1 nêu bảy điểm. Cách đọc: cột "SAD nói" là ý của bản 1.23; cột "Mã đang làm" là điều cần duyệt; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu bảy điểm. Cách đọc: cột "SAD nói" là ý của bản 1.23; cột "Mã đang làm" là điều đã duyệt; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Bảy điểm chờ duyệt**
+**Bảng 1 - Bảy điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
@@ -75,7 +75,7 @@ Có ba giới hạn. Thứ nhất, chưa có nội dung thật nào có hai tr�
 
 ## 5. Hệ quả
 
-Bảng 3 cho văn bản cần đổi trong SAD. Cách đọc: tìm chỗ ở cột thứ hai trong bản 1.23, rồi làm theo cột cuối. Các dòng này chỉ có hiệu lực sau khi Owner duyệt.
+Bảng 3 cho văn bản cần đổi trong SAD. Cách đọc: tìm chỗ ở cột thứ hai trong bản 1.23, rồi làm theo cột cuối.
 
 **Bảng 3 - Văn bản cần đổi trong SAD**
 
