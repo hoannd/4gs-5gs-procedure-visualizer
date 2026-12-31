@@ -42,17 +42,29 @@ from psim_core.model.artifact_paths import (
 from psim_core.model.errors import TemporaryError, ToolError
 from psim_core.model.identifiers import CapturedFrame
 from psim_core.model.jobs import (
+    CONTENT_PARAMETER,
+    ApproveDecision,
     DecipherRequest,
+    Decision,
+    DecisionRequest,
+    DefaultDecision,
     IngestRequest,
     JobId,
     JobOutcome,
     JobRequest,
+    PublishDecision,
     Requester,
+    ReturnDecision,
     UploadReference,
+    WithdrawDecision,
 )
 from psim_core.model.uploads import UploadRequest
 from psim_core.model.vocabulary import (
     ActorMethod,
+    PackStatus,
+    PrivacyProfile,
+    ReviewCheck,
+    ReviewState,
     Role,
     Stage,
     TraceClass,
@@ -73,13 +85,21 @@ from psim_core.test.catalog_samples import (
     TRACE_ID,
     build_binding,
 )
-from psim_core.test.evidence_stages import LINK_RULES, SIGNATURES
+from psim_core.test.evidence_stages import (
+    CONTENT_REV,
+    CUSTODIAN,
+    LINK_RULES,
+    SIGNATURES,
+    EvidenceStages,
+    store_content,
+)
 from psim_core.test.fake_artifacts_adapter import FakeArtifactsAdapter
 from psim_core.test.fake_audit_events_adapter import FakeAuditEventsAdapter
 from psim_core.test.fake_captures_adapter import FakeCapturesAdapter
 from psim_core.test.fake_catalog_entries_adapter import (
     FakeCatalogEntriesAdapter,
 )
+from psim_core.test.fake_content_adapter import FakeContentAdapter
 from psim_core.test.fake_derived_traces_adapter import (
     FakeDerivedTracesAdapter,
 )
@@ -118,6 +138,14 @@ REQUESTER = Requester(
     origin_address="192.0.2.7",
     session_id="s-1",
 )
+
+REVIEWER = Requester(
+    subject="reviewer02",
+    role=Role.REVIEWER,
+    method=ActorMethod.OIDC,
+    origin_address="192.0.2.8",
+)
+APPROVAL = ApproveDecision(content_rev=CONTENT_REV, checks=tuple(ReviewCheck))
 
 
 class _KeepingTraces(FakeTracesAdapter):
@@ -212,6 +240,17 @@ class _World:
         self._detail = RunDetailPassUseCase(
             FakeMessageDetailsAdapter(), self.entries, artifacts
         )
+        # The parts of S7 and S9 share the stores of the other stages.
+        self.stages = stages = EvidenceStages(
+            index=index,
+            timelines=timelines,
+            instances=FakeInstancesAdapter(artifacts),
+            content=FakeContentAdapter(artifacts),
+            entries=self.entries,
+            artifacts=artifacts,
+            time=time,
+            events=self.events,
+        )
         self.runner = StageRunner(
             self.uploads,
             self.jobs,
@@ -231,7 +270,13 @@ class _World:
                 open_index=lambda: nullcontext(self._index),
                 open_correlate=lambda: nullcontext(self._correlate),
                 open_detect=lambda: nullcontext(self._detect),
+                open_bind=lambda: nullcontext(stages.bind),
                 open_detail=lambda: nullcontext(self._detail),
+                open_return=lambda: nullcontext(stages.return_review),
+                open_approve=lambda: nullcontext(stages.approve),
+                open_publish=lambda: nullcontext(stages.publish),
+                open_withdraw=lambda: nullcontext(stages.withdraw),
+                open_set_default=lambda: nullcontext(stages.set_default),
             ),
         )
 
@@ -274,6 +319,42 @@ class _World:
             outcomes.append((request, outcome))
             following = outcome.next_job_id
         return outcomes
+
+    def bind_instance(self) -> str:
+        """Run S2 to S8 on the messages of one release."""
+        self.add_trace()
+        store_content(self.artifacts)
+        (*_, (_, detected)) = self.run_chain(self.queue_decipher())
+        (instance,) = self.entries.retrieve_instances(detected.result or "")
+        outcomes = self.run_chain(
+            self.jobs.enqueue(
+                JobRequest(
+                    stage=Stage.BIND,
+                    trace_id=TRACE_ID,
+                    instance_id=instance.instance_id,
+                    parameters={CONTENT_PARAMETER: CONTENT_REV},
+                )
+            )
+        )
+        assert [
+            (request.stage, outcome.result) for request, outcome in outcomes
+        ] == [
+            (Stage.BIND, f"{instance.instance_id}@{CONTENT_REV}"),
+            (Stage.DETAIL, instance.instance_id),
+        ]
+        return instance.instance_id
+
+    def decide(self, instance_id: str, decision: Decision) -> str:
+        """Run S9 for a decision of the reviewer, and return its answer."""
+        request = JobRequest(
+            stage=Stage.PUBLISH,
+            trace_id=TRACE_ID,
+            instance_id=instance_id,
+            decision=DecisionRequest(decision=decision, requester=REVIEWER),
+        )
+        ((_, outcome),) = self.run_chain(self.jobs.enqueue(request))
+        assert outcome.result
+        return outcome.result
 
     def upload(self) -> JobRequest:
         sha256 = hashlib.sha256(DATA).hexdigest()
@@ -536,3 +617,86 @@ def test_given_catalog_that_fails_when_run_then_error_reaches_the_queue(
 
     with pytest.raises(StageFailedError, match=r"storage\.unavailable"):
         world.runner.execute(JOB, world.upload())
+
+
+def test_given_decisions_when_jobs_run_then_pack_goes_through_its_states(
+    world: _World,
+) -> None:
+    instance_id = world.bind_instance()
+    world.stages.submit.execute(instance_id, CONTENT_REV, CUSTODIAN)
+
+    pack_id = world.decide(instance_id, APPROVAL)
+
+    pack = world.entries.retrieve_pack(pack_id)
+    assert (pack.status, pack.approved_by, pack.prepared_by) == (
+        PackStatus.APPROVED,
+        "reviewer02",
+        "custodian01",
+    )
+    for decision, status in (
+        (PublishDecision(pack_id=pack_id), PackStatus.PUBLISHED),
+        (DefaultDecision(pack_id=pack_id), PackStatus.PUBLISHED),
+        (
+            WithdrawDecision(pack_id=pack_id, reason="a wrong message"),
+            PackStatus.WITHDRAWN,
+        ),
+    ):
+        assert world.decide(instance_id, decision) == pack_id
+        assert world.entries.retrieve_pack(pack_id).status is status
+    events = [
+        event.content
+        for event in world.events.events
+        if event.content["actor"] == "reviewer02"
+        and event.content["object_kind"] != "account"
+    ]
+    # The pack was the default already, so that job made no event.
+    assert [event["action"] for event in events] == [
+        "approve_pack",
+        "publish_pack",
+        "withdraw_pack",
+    ]
+    assert {event["origin_address"] for event in events} == {"192.0.2.8"}
+
+
+def test_given_returned_review_when_job_runs_then_comment_is_kept(
+    world: _World,
+) -> None:
+    instance_id = world.bind_instance()
+    world.stages.submit.execute(instance_id, CONTENT_REV, CUSTODIAN)
+
+    result = world.decide(
+        instance_id, ReturnDecision(content_rev=CONTENT_REV, comment="step 2")
+    )
+
+    assert result == f"{instance_id}@{CONTENT_REV}"
+    review = world.entries.retrieve_review(instance_id, CONTENT_REV)
+    assert (review.state, review.comment) == (ReviewState.RETURNED, "step 2")
+
+
+def test_given_raw_decision_when_job_runs_then_permission_goes_with_it(
+    world: _World,
+) -> None:
+    instance_id = world.bind_instance()
+    world.stages.submit.execute(instance_id, CONTENT_REV, CUSTODIAN)
+
+    pack_id = world.decide(
+        instance_id,
+        APPROVAL.model_copy(
+            update={
+                "privacy_profile": PrivacyProfile.RAW,
+                "raw_reason": "the lab needs the real numbers",
+            }
+        ),
+    )
+
+    pack = world.entries.retrieve_pack(pack_id)
+    assert pack.privacy_profile is PrivacyProfile.RAW
+
+
+def test_given_state_that_changed_when_job_runs_then_code_of_the_state(
+    world: _World,
+) -> None:
+    instance_id = world.bind_instance()
+
+    with pytest.raises(StageFailedError, match=r"state\.not_allowed"):
+        world.decide(instance_id, APPROVAL)

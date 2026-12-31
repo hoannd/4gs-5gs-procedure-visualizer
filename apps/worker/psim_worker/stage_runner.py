@@ -7,6 +7,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
+from psim_core.binding.usecases.bind_instance_use_case import (
+    BindInstanceUseCase,
+)
 from psim_core.correlation.usecases.correlate_messages_use_case import (
     CorrelateMessagesUseCase,
 )
@@ -34,23 +37,49 @@ from psim_core.intake.usecases.ingest_trace_use_case import (
 from psim_core.intake.usecases.record_uploader_use_case import (
     RecordUploaderUseCase,
 )
+from psim_core.model.audit import Caller
 from psim_core.model.errors import InputDataError, NotFoundError, PsimError
 from psim_core.model.identifiers import shorten_trace_id
 from psim_core.model.jobs import (
+    CONTENT_PARAMETER,
     CORRELATION_PARAMETER,
     MANIFEST_PARAMETER,
+    ApproveDecision,
     DecipherRequest,
+    DecisionRequest,
+    DefaultDecision,
     IngestRequest,
     JobError,
     JobId,
     JobOutcome,
     JobRequest,
+    PublishDecision,
+    ReturnDecision,
+    WithdrawDecision,
 )
+from psim_core.model.review import BindingSetId
 from psim_core.model.trace_reports import ProbeReference
-from psim_core.model.vocabulary import Stage, TraceStatus
+from psim_core.model.vocabulary import PrivacyProfile, Stage, TraceStatus
 from psim_core.ports.for_queueing_jobs import ForQueueingJobs
 from psim_core.ports.for_storing_catalog_entries import (
     ForStoringCatalogEntries,
+)
+from psim_core.publication.usecases.approve_pack_use_case import (
+    ApprovalRequest,
+    ApprovePackUseCase,
+)
+from psim_core.publication.usecases.publish_pack_use_case import (
+    PublicationRequest,
+    PublishPackUseCase,
+)
+from psim_core.publication.usecases.return_review_use_case import (
+    ReturnReviewUseCase,
+)
+from psim_core.publication.usecases.set_default_pack_use_case import (
+    SetDefaultPackUseCase,
+)
+from psim_core.publication.usecases.withdraw_pack_use_case import (
+    WithdrawPackUseCase,
 )
 
 _LOG: Final = logging.getLogger(__name__)
@@ -61,7 +90,9 @@ _CONTEXTS: Final = {
     Stage.INDEX: "decoding",
     Stage.CORRELATE: "correlation",
     Stage.DETECT: "detection",
+    Stage.BIND: "binding",
     Stage.DETAIL: "decoding",
+    Stage.PUBLISH: "publication",
 }
 
 
@@ -81,7 +112,16 @@ class StageFactories:
         [], AbstractContextManager[CorrelateMessagesUseCase]
     ]
     open_detect: Callable[[], AbstractContextManager[DetectProceduresUseCase]]
+    open_bind: Callable[[], AbstractContextManager[BindInstanceUseCase]]
     open_detail: Callable[[], AbstractContextManager[RunDetailPassUseCase]]
+    # The parts of S9.
+    open_return: Callable[[], AbstractContextManager[ReturnReviewUseCase]]
+    open_approve: Callable[[], AbstractContextManager[ApprovePackUseCase]]
+    open_publish: Callable[[], AbstractContextManager[PublishPackUseCase]]
+    open_withdraw: Callable[[], AbstractContextManager[WithdrawPackUseCase]]
+    open_set_default: Callable[
+        [], AbstractContextManager[SetDefaultPackUseCase]
+    ]
 
 
 class StageFailedError(Exception):
@@ -179,14 +219,12 @@ class StageRunner:
                 trace_id,
                 JobRequest(stage=Stage.PROBE, trace_id=trace_id),
             )
+        if request.instance_id:
+            return self._run_for_instance(job_id, request.instance_id, request)
         if request.trace_id:
             outcome = self._run_analysis(job_id, request.trace_id, request)
             if outcome:
                 return outcome
-        if request.stage is Stage.DETAIL and request.instance_id:
-            with self._factories.open_detail() as use_case:
-                use_case.execute(request.instance_id)
-            return JobOutcome(job_id=job_id, result=request.instance_id)
         raise InputDataError(f"the worker cannot run {request.stage} yet")
 
     def _run_analysis(
@@ -231,6 +269,82 @@ class StageRunner:
         if following is None:
             return JobOutcome(job_id=job_id, result=result)
         return self._continue(job_id, result, following)
+
+    def _run_for_instance(
+        self, job_id: JobId, instance_id: str, request: JobRequest
+    ) -> JobOutcome:
+        """Run one of S7 to S9.
+
+        The pipeline stops after S8 until a person sends the bindings to the
+        reviewer.
+        """
+        if request.decision:
+            return JobOutcome(
+                job_id=job_id,
+                result=self._run_decision(instance_id, request.decision),
+            )
+        if request.stage is Stage.DETAIL:
+            with self._factories.open_detail() as detail:
+                detail.execute(instance_id)
+            return JobOutcome(job_id=job_id, result=instance_id)
+        content_rev = _get_parameter(request, CONTENT_PARAMETER)
+        with self._factories.open_bind() as bind:
+            bind.execute(instance_id, content_rev)
+        return self._continue(
+            job_id,
+            str(BindingSetId(instance_id, content_rev)),
+            request.model_copy(
+                update={"stage": Stage.DETAIL, "parameters": {}}
+            ),
+        )
+
+    def _run_decision(self, instance_id: str, request: DecisionRequest) -> str:
+        """Do what a reviewer decided, as this person.
+
+        The use case asks the policy again: a person can lose a role while
+        the job waits.
+
+        Returns:
+            The binding set that goes back, or the pack.
+        """
+        decision = request.decision
+        caller = Caller.from_requester(
+            request.requester,
+            # The endpoint asked for this permission before the job.
+            raw_permission=isinstance(decision, ApproveDecision)
+            and decision.privacy_profile is PrivacyProfile.RAW,
+        )
+        match decision:
+            case ReturnDecision():
+                with self._factories.open_return() as use_case:
+                    use_case.execute(
+                        instance_id,
+                        decision.content_rev,
+                        decision.comment,
+                        caller,
+                    )
+                return str(BindingSetId(instance_id, decision.content_rev))
+            case ApproveDecision():
+                with self._factories.open_approve() as approve:
+                    return approve.execute(
+                        ApprovalRequest.from_decision(instance_id, decision),
+                        caller,
+                    ).identifier
+            case PublishDecision():
+                with self._factories.open_publish() as publish:
+                    return publish.execute(
+                        PublicationRequest.from_decision(decision), caller
+                    ).identifier
+            case WithdrawDecision():
+                with self._factories.open_withdraw() as withdraw:
+                    return withdraw.execute(
+                        decision.pack_id, decision.reason, caller
+                    ).pack_id
+            case DefaultDecision():
+                with self._factories.open_set_default() as set_default:
+                    return set_default.execute(
+                        decision.pack_id, caller
+                    ).identifier
 
     def _continue(
         self, job_id: JobId, result: str, request: JobRequest

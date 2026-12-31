@@ -3,7 +3,7 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import PurePosixPath
-from typing import Final
+from typing import Final, Self
 
 from psim_core.model import DecodeManifest, EvidencePack
 from psim_core.model.access import Action
@@ -15,8 +15,8 @@ from psim_core.model.artifact_paths import (
 )
 from psim_core.model.audit import AuditObject, Caller
 from psim_core.model.catalog import CatalogedPack
-from psim_core.model.errors import ConflictError, InputDataError
-from psim_core.model.jobs import Requester
+from psim_core.model.errors import ConflictError, InputDataError, StateError
+from psim_core.model.jobs import PublishDecision, Requester
 from psim_core.model.scenario import ScenarioIndex
 from psim_core.model.vocabulary import (
     AuditObjectKind,
@@ -62,6 +62,11 @@ class PublicationRequest:
     # Show this pack first, also when the variant has another good pack.
     make_default: bool = False
 
+    @classmethod
+    def from_decision(cls, decision: PublishDecision) -> Self:
+        """Take the publication out of a job."""
+        return cls(decision.pack_id, decision.label, decision.make_default)
+
 
 class PublishPackUseCase:
     """Copy an approved pack to the publish root, and move the pointers.
@@ -101,9 +106,9 @@ class PublishPackUseCase:
             NotFoundError: There is no such pack, because nobody approved the
                 bindings, or the caller may not know that it exists.
             AccessDeniedError: No role of the caller allows it.
-            InputDataError: The pack is withdrawn or superseded, the label is
-                too long or has a real value, or the pack or the publish root
-                has real values.
+            StateError: The pack is withdrawn or superseded.
+            InputDataError: The label is too long or has a real value, or the
+                pack or the publish root has real values.
             ConflictError: A file of the pack changed after its approval, or
                 a newer pack of the same run is published.
         """
@@ -118,15 +123,10 @@ class PublishPackUseCase:
             self._guard,
             self._entries,
         )
-        _check_label(request.label)
+        check_label(request.label)
         with self._artifacts.lock(PUBLISH_ROOT):
             pack = self._entries.retrieve_pack(pack_id)
-            if pack.status not in _OPEN:
-                raise InputDataError(
-                    f"{pack_id} is {pack.status}, not approved"
-                )
-            if pack.privacy_profile is not PrivacyProfile.PSEUDONYMIZED:
-                raise _build_raw_error(pack_id)
+            check_publishable(pack)
             self._check_publish_root()
             packs = self._entries.retrieve_packs(
                 access.manifest.inputs.trace_id
@@ -290,7 +290,25 @@ def _build_raw_error(pack_id: str) -> InputDataError:
     )
 
 
-def _check_label(label: str | None) -> None:
+def check_publishable(pack: CatalogedPack) -> None:
+    """Refuse a pack that nobody may publish.
+
+    Raises:
+        StateError: The pack is withdrawn or superseded.
+        InputDataError: The pack has real values.
+    """
+    if pack.status not in _OPEN:
+        raise StateError(f"{pack.pack_id} is {pack.status}, not approved")
+    if pack.privacy_profile is not PrivacyProfile.PSEUDONYMIZED:
+        raise _build_raw_error(pack.pack_id)
+
+
+def check_label(label: str | None) -> None:
+    """Refuse a label that is empty or too long.
+
+    Raises:
+        InputDataError: The length of the label is wrong.
+    """
     if label is not None and not (
         label.strip() and len(label) <= _LABEL_LENGTH_MAX
     ):

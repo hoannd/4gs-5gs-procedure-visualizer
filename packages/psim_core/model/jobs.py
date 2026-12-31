@@ -1,7 +1,7 @@
 """Jobs of the pipeline, their events and the users who start them."""
 
 from collections.abc import Mapping
-from typing import Final, NewType, Self
+from typing import Annotated, Final, Literal, NewType, Self
 
 from pydantic import Field, model_validator
 from pydantic_core import PydanticCustomError
@@ -13,13 +13,15 @@ from psim_core.model.contract import (
     NonNegativeNumber,
     UniqueTuple,
 )
-from psim_core.model.identifiers import InstanceId, KeyId, TraceId
+from psim_core.model.identifiers import InstanceId, KeyId, PackId, TraceId
 from psim_core.model.topology_map import TopologyMap
 from psim_core.model.uploads import UploadId
 from psim_core.model.vocabulary import (
     ActorMethod,
     JobEventKind,
     JobState,
+    PrivacyProfile,
+    ReviewCheck,
     Role,
     Stage,
     TraceClass,
@@ -27,9 +29,11 @@ from psim_core.model.vocabulary import (
 
 JobId = NewType("JobId", int)
 
-# Parameters of a job: the manifest for S4 and S5, and the correlation for S6.
+# Parameters of a job: the manifest for S4 and S5, the correlation for S6, and
+# the build of the content for S7.
 MANIFEST_PARAMETER: Final = "manifest_id"
 CORRELATION_PARAMETER: Final = "correlation_rev"
+CONTENT_PARAMETER: Final = "content_rev"
 
 _INSTANCE_STAGES: Final = frozenset({Stage.BIND, Stage.DETAIL, Stage.PUBLISH})
 # S2 runs again with the keys of the request before S3 (ADR-PSIM-058).
@@ -103,6 +107,70 @@ class DecipherRequest(Contract):
     requester: Requester
 
 
+class ReturnDecision(Contract):
+    """Send the bindings back to the custodian."""
+
+    kind: Literal["return"] = "return"
+    content_rev: str
+    comment: str
+
+
+class ApproveDecision(Contract):
+    """Approve the bindings and close their pack."""
+
+    kind: Literal["approve"] = "approve"
+    content_rev: str
+    checks: UniqueTuple[ReviewCheck]
+    confirmed_steps: UniqueTuple[str] = ()
+    privacy_profile: PrivacyProfile = PrivacyProfile.PSEUDONYMIZED
+    raw_reason: str | None = None
+
+
+class PublishDecision(Contract):
+    """Show an approved pack to the viewers."""
+
+    kind: Literal["publish"] = "publish"
+    pack_id: PackId
+    label: str | None = None
+    make_default: bool = False
+
+
+class WithdrawDecision(Contract):
+    """Take a pack away from the viewers."""
+
+    kind: Literal["withdraw"] = "withdraw"
+    pack_id: PackId
+    reason: str
+
+
+class DefaultDecision(Contract):
+    """Show this pack first in its variant."""
+
+    kind: Literal["default"] = "default"
+    pack_id: PackId
+
+
+Decision = Annotated[
+    ReturnDecision
+    | ApproveDecision
+    | PublishDecision
+    | WithdrawDecision
+    | DefaultDecision,
+    Field(discriminator="kind"),
+]
+
+
+class DecisionRequest(Contract):
+    """What a reviewer decided. S9 carries it out (ADR-PSIM-066).
+
+    The queue holds it as clear text. Its texts go to the audit log or to the
+    viewers, so they may not name a subscriber.
+    """
+
+    decision: Decision
+    requester: Requester
+
+
 class JobRequest(Contract):
     """One stage on one trace or on one Procedure Instance (C.1.2)."""
 
@@ -113,6 +181,7 @@ class JobRequest(Contract):
     # With it, S2 leads to S3 and the stages after it.
     decipher: DecipherRequest | None = None
     instance_id: InstanceId | None = None
+    decision: DecisionRequest | None = None
     # Identifiers only. A job is stored as clear text in the database.
     parameters: Mapping[str, str] = Field(default_factory=dict)
 
@@ -129,6 +198,10 @@ class JobRequest(Contract):
         if (self.stage is Stage.INGEST) == (self.trace_id is not None):
             raise PydanticCustomError(
                 "scope", "S2 to S9 need a trace, S1 takes none"
+            )
+        if (self.stage is Stage.PUBLISH) != (self.decision is not None):
+            raise PydanticCustomError(
+                "scope", "S9 needs a decision, the other stages take none"
             )
         if self.decipher is None:
             if self.stage is Stage.DECIPHER:

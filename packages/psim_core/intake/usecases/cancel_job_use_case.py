@@ -14,6 +14,14 @@ from psim_core.ports.for_storing_catalog_entries import (
 )
 
 _EVENT: Final = "cancel_job"
+# Who may decide something may also take the decision back.
+_DECISIONS: Final = {
+    "return": Action.RETURN_REVIEW,
+    "approve": Action.APPROVE_PACK,
+    "publish": Action.PUBLISH_PACK,
+    "withdraw": Action.WITHDRAW_PACK,
+    "default": Action.SET_DEFAULT_PACK,
+}
 
 
 class CancelJobUseCase:
@@ -40,9 +48,13 @@ class CancelJobUseCase:
             ConflictError: The job started already.
         """
         job = self._jobs.retrieve(job_id)
-        requester = check_job(
-            job, caller, Action.RUN_PIPELINE, self._guard, self._entries
+        request = job.request.decision
+        action = (
+            _DECISIONS[request.decision.kind]
+            if request
+            else Action.RUN_PIPELINE
         )
+        requester = check_job(job, caller, action, self._guard, self._entries)
         if not self._jobs.cancel(job_id):
             raise ConflictError(f"job {job_id} started already")
         self._guard.record(requester, _EVENT, get_job_object(job))

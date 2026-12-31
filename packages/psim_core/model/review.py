@@ -1,15 +1,20 @@
 """The review of a binding set (SAD C.8.5)."""
 
-from typing import Self
+import re
+from typing import Final, NamedTuple, Self, override
 
 from pydantic import AwareDatetime, Field, model_validator
 from pydantic_core import PydanticCustomError
 
 from psim_core.model.audit import AuditObject, Reason, check_reason
 from psim_core.model.contract import Contract, UniqueTuple
+from psim_core.model.errors import NotFoundError
 from psim_core.model.identifiers import InstanceId, StepId
 from psim_core.model.jobs import Identity, Requester
 from psim_core.model.vocabulary import AuditObjectKind, ReviewState
+
+# The revision becomes a part of a path, so no other character is possible.
+_CONTENT_REV: Final = re.compile(r"[A-Za-z0-9_-]+")
 
 
 class ReviewPerson(Contract):
@@ -89,9 +94,32 @@ def check_comment(text: str) -> str:
     return check_reason(text, "comment")
 
 
+class BindingSetId(NamedTuple):
+    """An instance, and the build of the content that its bindings follow."""
+
+    instance_id: str
+    content_rev: str
+
+    @classmethod
+    def parse(cls, text: str) -> Self:
+        """Read the form of the API and of the audit log.
+
+        Raises:
+            NotFoundError: The text does not have this form.
+        """
+        instance_id, _, content_rev = text.partition("@")
+        if not _CONTENT_REV.fullmatch(content_rev):
+            raise NotFoundError(f"the catalog has no binding set {text}")
+        return cls(instance_id, content_rev)
+
+    @override
+    def __str__(self) -> str:
+        return f"{self.instance_id}@{self.content_rev}"
+
+
 def get_binding_set_object(instance_id: str, content_rev: str) -> AuditObject:
     """Return a binding set as the audit log names it."""
     return AuditObject(
         kind=AuditObjectKind.BINDING_SET,
-        object_id=f"{instance_id}@{content_rev}",
+        object_id=str(BindingSetId(instance_id, content_rev)),
     )

@@ -50,7 +50,8 @@ services:
       start_period: 20s
 
   # The API sees only the part of the vault where uploads wait, and it reads
-  # the results of the stages. It has no trace and no key.
+  # the results of the stages and the published files. Only the worker writes
+  # there. It has no trace and no key.
   api:
     <<: *program
     image: ${PSIM_API_IMAGE:?set PSIM_API_IMAGE}
@@ -73,6 +74,7 @@ services:
     volumes:
       - ${PSIM_INSTALL_DIR}/data/vault/incoming:/data/vault/incoming
       - ${PSIM_INSTALL_DIR}/data/evidence:/data/evidence:ro
+      - ${PSIM_INSTALL_DIR}/data/publish:/data/publish:ro
     secrets: [database_password]
     networks: [front, back]
     depends_on:

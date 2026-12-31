@@ -21,7 +21,7 @@ from pydantic_core import PydanticCustomError, ValidationError
 from psim_core.model.contract import Contract
 from psim_core.model.errors import InputDataError
 from psim_core.model.identifiers import SHA256Hex, encode_canonical_json
-from psim_core.model.jobs import Identity
+from psim_core.model.jobs import Identity, Requester
 from psim_core.model.vocabulary import (
     ActorMethod,
     AuditObjectKind,
@@ -80,6 +80,28 @@ class Caller(Contract):
     identity: Identity
     method: ActorMethod
     origin_address: str | None = None
+
+    @classmethod
+    def from_requester(
+        cls, requester: Requester, *, raw_permission: bool = False
+    ) -> Self:
+        """Return the person behind a job, in the role that allowed it.
+
+        Args:
+            requester: The person, as the policy answered before the job.
+            raw_permission: The policy also allowed a pack with real values.
+        """
+        return cls(
+            identity=Identity(
+                subject=requester.subject,
+                name=requester.name,
+                roles=frozenset({requester.role} if requester.role else ()),
+                raw_permission=raw_permission,
+                session_id=requester.session_id,
+            ),
+            method=requester.method,
+            origin_address=requester.origin_address,
+        )
 
 
 class AuditObject(Contract):

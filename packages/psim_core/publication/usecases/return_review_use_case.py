@@ -2,7 +2,7 @@
 
 from psim_core.model.access import Action
 from psim_core.model.audit import Caller
-from psim_core.model.errors import InputDataError
+from psim_core.model.errors import StateError
 from psim_core.model.review import (
     BindingReview,
     ReviewPerson,
@@ -20,6 +20,20 @@ from psim_core.ports.for_storing_catalog_entries import (
 from psim_core.publication.binding_set import find_newest_pack, find_review
 from psim_core.publication.pack_history import reopen_bindings
 from psim_core.publication.publication_pointers import PUBLISH_ROOT
+
+
+def check_open_review(
+    entries: ForStoringCatalogEntries, instance_id: str, content_rev: str
+) -> BindingReview:
+    """Return the review that a reviewer can end.
+
+    Raises:
+        StateError: Nobody sent the bindings, or the review is over.
+    """
+    review = find_review(entries, instance_id, content_rev)
+    if review is None or review.state is ReviewState.RETURNED:
+        raise StateError("these bindings do not wait for a review")
+    return review
 
 
 class ReturnReviewUseCase:
@@ -51,8 +65,8 @@ class ReturnReviewUseCase:
             NotFoundError: The instance does not exist, or the caller may not
                 know that it exists.
             AccessDeniedError: No role of the caller allows it.
-            InputDataError: The comment is not allowed, nobody sent the
-                bindings, or their pack is published.
+            InputDataError: The comment is not allowed.
+            StateError: Nobody sent the bindings, or their pack is published.
             ConflictError: Somebody else changed the review.
         """
         manifest, requester = check_result(
@@ -66,9 +80,7 @@ class ReturnReviewUseCase:
         text = check_comment(comment)
         # An approval or a publication cannot run at the same time.
         with self._artifacts.lock(PUBLISH_ROOT):
-            known = find_review(self._entries, instance_id, content_rev)
-            if known is None or known.state is ReviewState.RETURNED:
-                raise InputDataError("these bindings do not wait for a review")
+            known = check_open_review(self._entries, instance_id, content_rev)
             if known.state is ReviewState.APPROVED:
                 self._drop_pack(
                     manifest.inputs.trace_id, instance_id, content_rev
@@ -102,7 +114,7 @@ class ReturnReviewUseCase:
         )
         if pack is not None:
             if pack.status in {PackStatus.PUBLISHED, PackStatus.SUPERSEDED}:
-                raise InputDataError(
+                raise StateError(
                     f"{pack.pack_id} is {pack.status}; withdraw it first"
                 )
             # First, so that a run that stops here leaves no pack to publish.

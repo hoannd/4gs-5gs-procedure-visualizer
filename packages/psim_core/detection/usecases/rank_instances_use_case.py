@@ -16,6 +16,7 @@ from psim_core.model.scenario import BuiltVariant, ScenarioIndex
 from psim_core.model.vocabulary import (
     DecodeQuality,
     InputKind,
+    InstanceOrigin,
     OutcomeCategory,
 )
 from psim_core.ports.for_indexing_messages import ForIndexingMessages
@@ -81,7 +82,15 @@ class RankInstancesUseCase:
             self._count_partial_messages(instances),
             wanted,
         )
-        recognized = recognize_input(contexts, instances)
+        # What a person adds says nothing about the kind of the trace.
+        recognized = recognize_input(
+            contexts,
+            [
+                item
+                for item in instances
+                if item.origin is InstanceOrigin.DETECTED
+            ],
+        )
         return InstanceOverview(
             input_kind=recognized.kind,
             proposed=next(

@@ -20,20 +20,24 @@ from psim_api.services import Services
 from psim_core.model import KeyReference, MessageRecord, TopologyMap, Trace
 from psim_core.model.access import TracePerson
 from psim_core.model.artifact_paths import (
+    CURRENT_FILE_PATH,
     DECODE_REPORT_FILE,
     TOPOLOGY_FILE,
     get_ingest_report_path,
     get_manifest_directory,
     get_topology_draft_path,
 )
+from psim_core.model.audit import Caller
 from psim_core.model.decode_manifest import build_key_log_scope
 from psim_core.model.errors import TemporaryError
 from psim_core.model.jobs import (
+    ApproveDecision,
     Identity,
     JobError,
     JobId,
     JobOutcome,
     JobRequest,
+    PublishDecision,
 )
 from psim_core.model.topology_draft import (
     NodeSuggestion,
@@ -49,7 +53,9 @@ from psim_core.model.trace_reports import (
 from psim_core.model.vocabulary import (
     JobState,
     KeyKind,
+    PackStatus,
     PrivacyProfile,
+    ReviewCheck,
     Role,
     Stage,
     TraceClass,
@@ -57,6 +63,12 @@ from psim_core.model.vocabulary import (
 )
 from psim_core.policy.access_guard import AccessGuard
 from psim_core.policy.reviewer_rule import ReviewerRule
+from psim_core.publication.usecases.approve_pack_use_case import (
+    ApprovalRequest,
+)
+from psim_core.publication.usecases.publish_pack_use_case import (
+    PublicationRequest,
+)
 from psim_core.test.audit_samples import NOW
 from psim_core.test.catalog_samples import TRACE, TRACE_ID
 from psim_core.test.evidence_stages import (
@@ -66,6 +78,7 @@ from psim_core.test.evidence_stages import (
     EvidenceStages,
     build_approval,
     build_fake_stages,
+    build_person,
 )
 from psim_core.test.fake_artifacts_adapter import FakeArtifactsAdapter
 from psim_core.test.fake_audit_events_adapter import FakeAuditEventsAdapter
@@ -149,7 +162,7 @@ def _login(token: str) -> dict[str, str]:
 
 
 class _World:
-    def __init__(self, directory: Path) -> None:
+    def __init__(self, directory: Path, *, has_four_eyes: bool = False) -> None:
         directory.mkdir()
         self.jobs = FakeJobsAdapter()
         self.entries = FakeCatalogEntriesAdapter()
@@ -168,13 +181,14 @@ class _World:
                 for role in Role
             }
         )
+        self.reviewers = FakeReviewerAdapter()
         services = Services(
             identities=self.identities,
             events=self.events,
             guard=AccessGuard(
                 self.events,
                 FakeTimeAdapter(NOW),
-                ReviewerRule(FakeReviewerAdapter()),
+                ReviewerRule(self.reviewers, has_four_eyes),
             ),
             time=FakeTimeAdapter(NOW),
             uploads=self.uploads,
@@ -520,6 +534,17 @@ ENDPOINTS = [
     ("GET", "ues/ue-000000000000-1/timeline"),
     ("GET", "instances/pi-000000000000-1"),
     ("GET", "evidence/ep-000000000000-1/pack.json"),
+    ("POST", "instances"),
+    ("POST", "instances/pi-000000000000-1/bindings"),
+    ("GET", "bindingsets"),
+    ("GET", "bindingsets/pi-000000000000-1@c0ffee1"),
+    ("POST", "bindingsets/pi-000000000000-1@c0ffee1/submit"),
+    ("POST", "bindingsets/pi-000000000000-1@c0ffee1/return"),
+    ("POST", "bindingsets/pi-000000000000-1@c0ffee1/approve"),
+    ("GET", "packs"),
+    ("POST", "packs/ep-000000000000-1/publish"),
+    ("POST", "packs/ep-000000000000-1/withdraw"),
+    ("POST", "packs/ep-000000000000-1/default"),
 ]
 
 
@@ -604,6 +629,36 @@ def test_given_no_answer_of_oidc_server_when_called_then_503(
         ("GET", f"manifests/{MANIFEST_ID}/instances", "manifest", "view_trace"),
         ("GET", "ues/<ue>/timeline", "manifest", "view_trace"),
         ("GET", "instances/<instance>", "manifest", "view_trace"),
+        ("POST", "instances", "manifest", "run_pipeline"),
+        (
+            "POST",
+            "instances/<instance>/bindings",
+            "manifest",
+            "run_pipeline",
+        ),
+        ("GET", "bindingsets", "system", "list_traces"),
+        ("GET", "bindingsets/<instance>@c0ffee1", "manifest", "view_trace"),
+        (
+            "POST",
+            "bindingsets/<instance>@c0ffee1/submit",
+            "manifest",
+            "submit_review",
+        ),
+        (
+            "POST",
+            "bindingsets/<instance>@c0ffee1/return",
+            "manifest",
+            "return_review",
+        ),
+        (
+            "POST",
+            "bindingsets/<instance>@c0ffee1/approve",
+            "manifest",
+            "approve_pack",
+        ),
+        ("GET", "packs", "system", "list_traces"),
+        ("POST", "packs/ep-000000000000-1/withdraw", "pack", "withdraw_pack"),
+        ("POST", "packs/ep-000000000000-1/default", "pack", "set_default_pack"),
     ],
 )
 def test_given_role_without_right_when_called_then_403_and_one_event(  # noqa: PLR0913, PLR0917
@@ -621,8 +676,18 @@ def test_given_role_without_right_when_called_then_403_and_one_event(  # noqa: P
         "traces": _build_trace(f"up-{'0' * 32}"),
         f"traces/{TRACE_ID}/manifests": {"nodes": NODES},
         f"traces/{TRACE_ID}/topology": {"nodes": NODES},
+        "bindingsets/<instance>@c0ffee1/return": {"comment": "step 2"},
+        "bindingsets/<instance>@c0ffee1/approve": {"checks": []},
+        "packs/ep-000000000000-1/withdraw": {"reason": "a wrong message"},
     }.get(url)
     ue_id = world.entries.retrieve_instance(instance_id).ue_id
+    if url == "instances":
+        body = {
+            "ue_id": ue_id,
+            "variant_key": "4g/3a",
+            "t_start": START,
+            "t_end": START + 1,
+        }
     url = url.replace("<ue>", ue_id).replace("<instance>", instance_id)
 
     response = client.request(
@@ -1221,3 +1286,353 @@ def test_given_raw_pack_when_opened_then_needs_permission_and_no_cache(
         404,
         "resource.not_found",
     )
+
+
+APPROVAL = {"checks": [check.value for check in ReviewCheck]}
+
+
+class _Review:
+    """Bindings that wait for the reviewer, and a worker for their jobs."""
+
+    def __init__(self, world: _World, directory: Path) -> None:
+        self.jobs = world.jobs
+        self.stages = build_fake_stages(
+            directory, world.artifacts, world.entries
+        )
+        self.stages.events = world.events
+        self.stages.index, self.stages.timelines = world.index, world.timelines
+        world.index.store(PLAIN_MANIFEST, build_release())
+        self.stages.reviewers = world.reviewers
+        self.instance_id = self.stages.prepare_pack(MANIFEST_ID)
+        self.url = f"bindingsets/{self.instance_id}@{CONTENT_REV}"
+
+    def run(self, response: Any) -> str:
+        """Do the job of an answer as the worker does it."""
+        assert response.status_code == 202, response.text
+        job = response.json()
+        assert response.headers["location"].endswith(f"jobs/{job['job_id']}")
+        assert job["stage"] == "publish"
+        request = self.jobs.retrieve(JobId(job["job_id"])).request
+        assert request.decision
+        assert request.trace_id == TRACE_ID
+        caller = Caller.from_requester(request.decision.requester)
+        match request.decision.decision:
+            case ApproveDecision() as decision:
+                return self.stages.approve.execute(
+                    ApprovalRequest.from_decision(self.instance_id, decision),
+                    caller,
+                ).identifier
+            case PublishDecision() as decision:
+                return self.stages.publish.execute(
+                    PublicationRequest.from_decision(decision), caller
+                ).identifier
+            case other:
+                raise AssertionError(other)
+
+
+def _build_reviewer() -> Caller:
+    return build_person("reviewer01", Role.REVIEWER)
+
+
+@pytest.fixture
+def review(world: _World, tmp_path: Path) -> _Review:
+    return _Review(world, tmp_path)
+
+
+def test_given_instance_when_bound_then_job_of_s7_with_the_active_content(
+    client: TestClient, world: _World, review: _Review
+) -> None:
+    url = f"instances/{review.instance_id}/bindings"
+
+    _check_problem(client.post(url), 422, "input.invalid")
+    named = client.post(url, json={"content_rev": CONTENT_REV})
+    pointer = {
+        "schema_version": 1,
+        "content_rev": CONTENT_REV,
+        "evidence_version": 1,
+        "min_app_version": "0.1.0",
+    }
+    world.artifacts.store(CURRENT_FILE_PATH, json.dumps(pointer).encode())
+    active = client.post(url)
+
+    for response in (named, active):
+        assert response.status_code == 202, response.text
+        request = world.jobs.retrieve(JobId(response.json()["job_id"])).request
+        assert (request.stage, request.instance_id, request.parameters) == (
+            Stage.BIND,
+            review.instance_id,
+            {"content_rev": CONTENT_REV},
+        )
+    _check_problem(
+        client.post(url, json={"content_rev": "0ther"}),
+        404,
+        "resource.not_found",
+    )
+    _check_problem(
+        client.post(url, json={"content_rev": "../x"}), 422, "request.invalid"
+    )
+    assert [event.content["details"] for event in world.events.events] == [
+        {"stage": "bind", "content_rev": CONTENT_REV}
+    ] * 2
+
+
+def test_given_bindings_when_sent_then_reviewer_finds_them(
+    client: TestClient, review: _Review
+) -> None:
+    reviewer = _login("reviewer")
+
+    draft = client.get(review.url).json()
+    sent = client.post(f"{review.url}/submit").json()
+
+    assert draft["review"] is None
+    assert draft["bindings"]
+    assert {item["review_status"] for item in draft["bindings"]} == {"draft"}
+    assert sent["review"]["state"] == "submitted"
+    page = client.get("bindingsets", headers=reviewer).json()
+    (line,) = page["items"]
+    assert (
+        line["binding_set_id"],
+        line["trace_id"],
+        line["variant_key"],
+        line["review"]["prepared_by"]["subject"],
+        line["steps_to_confirm"],
+    ) == (
+        f"{review.instance_id}@{CONTENT_REV}",
+        TRACE_ID,
+        "4g/3a",
+        "custodian01",
+        len(draft["steps_to_confirm"]),
+    )
+    returned = client.get(
+        "bindingsets", params={"state": "returned"}, headers=reviewer
+    )
+    assert returned.json()["items"] == []
+    _check_problem(client.get("bindingsets/x"), 404, "resource.not_found")
+
+
+def test_given_approval_when_jobs_run_then_pack_is_published(
+    client: TestClient, review: _Review
+) -> None:
+    reviewer = _login("reviewer")
+    client.post(f"{review.url}/submit")
+
+    pack_id = review.run(
+        client.post(f"{review.url}/approve", json=APPROVAL, headers=reviewer)
+    )
+    approved = client.get("packs", headers=reviewer).json()["items"]
+    url = f"packs/{pack_id}"
+    early = client.post(f"{url}/default", headers=reviewer)
+    review.run(
+        client.post(
+            f"{url}/publish", json={"label": "lab run"}, headers=reviewer
+        )
+    )
+
+    _check_problem(early, 404, "resource.not_found")
+    assert [
+        (item["pack"]["status"], item["label"], item["is_default"])
+        for item in approved
+    ] == [("approved", None, False)]
+    (line,) = client.get("packs", headers=reviewer).json()["items"]
+    assert (line["pack"]["pack_id"], line["trace_id"]) == (pack_id, TRACE_ID)
+    assert (line["pack"]["status"], line["label"], line["is_default"]) == (
+        "published",
+        "lab run",
+        True,
+    )
+    for name in ("default", "withdraw"):
+        body = {"reason": "a wrong message"} if name == "withdraw" else None
+        response = client.post(f"{url}/{name}", json=body, headers=reviewer)
+        assert response.status_code == 202, response.text
+    empty = client.get("packs", params={"status": "withdrawn"})
+    assert empty.json()["items"] == []
+    _check_problem(
+        client.post(f"{review.url}/submit"), 409, "state.not_allowed"
+    )
+
+
+def test_given_purged_trace_when_pack_withdrawn_then_job_has_the_trace(
+    client: TestClient, world: _World, review: _Review
+) -> None:
+    reviewer = _login("reviewer")
+    client.post(f"{review.url}/submit")
+    pack_id = review.run(
+        client.post(f"{review.url}/approve", json=APPROVAL, headers=reviewer)
+    )
+    review.run(client.post(f"packs/{pack_id}/publish", headers=reviewer))
+    world.entries.purge_trace(TRACE_ID, [world.entries.retrieve_pack(pack_id)])
+
+    response = client.post(
+        f"packs/{pack_id}/withdraw",
+        json={"reason": "a wrong message"},
+        headers=reviewer,
+    )
+
+    assert response.status_code == 202, response.text
+    assert response.json()["trace_id"] == TRACE_ID
+
+
+def test_given_wrong_decision_when_sent_then_problem_and_no_job(
+    client: TestClient, world: _World, review: _Review
+) -> None:
+    reviewer = _login("reviewer")
+    approve = f"{review.url}/approve"
+
+    def send(url: str, body: dict[str, Any], status: int, code: str) -> str:
+        response = client.post(url, json=body, headers=reviewer)
+        return str(_check_problem(response, status, code)["detail"])
+
+    send(approve, APPROVAL, 409, "state.not_allowed")
+    send(f"{review.url}/return", {"comment": "x"}, 409, "state.not_allowed")
+    client.post(f"{review.url}/submit")
+    send(f"{review.url}/return", {"comment": " "}, 422, "input.invalid")
+    send(approve, {"checks": ["variant"]}, 422, "input.invalid")
+    send(
+        approve,
+        APPROVAL | {"confirmed_steps": ["4g/3a/main/none"]},
+        422,
+        "input.invalid",
+    )
+    raw = APPROVAL | {"privacy_profile": "raw"}
+    send(approve, raw, 422, "input.invalid")
+    send(approve, raw | {"raw_reason": "a test"}, 403, "auth.forbidden")
+    pack_id = review.stages.approve.execute(
+        build_approval(review.instance_id), _build_reviewer()
+    ).identifier
+    for label in ("", "number 0123456789"):
+        send(f"packs/{pack_id}/publish", {"label": label}, 422, "input.invalid")
+    send(f"packs/{pack_id}/withdraw", {"reason": ""}, 422, "input.invalid")
+    missing = "packs/ep-000000000000-9"
+    for name in ("publish", "withdraw"):
+        send(
+            f"{missing}/{name}",
+            {"reason": "x"} if name == "withdraw" else {},
+            404,
+            "resource.not_found",
+        )
+    world.entries.store_pack_status(pack_id, PackStatus.WITHDRAWN)
+    send(f"packs/{pack_id}/publish", {}, 409, "state.not_allowed")
+    assert not world.jobs.jobs
+
+
+def test_given_two_people_rule_when_one_person_approves_then_refused(
+    tmp_path: Path,
+) -> None:
+    world = _World(tmp_path / "incoming", has_four_eyes=True)
+    review = _Review(world, tmp_path)
+    world.identities.identities["trace_custodian"] = Identity(
+        subject="custodian01",
+        roles=frozenset({Role.TRACE_CUSTODIAN, Role.REVIEWER}),
+    )
+    with TestClient(
+        world.app,
+        base_url="http://test/api/v1/",
+        headers=_login("trace_custodian"),
+    ) as client:
+        client.post(f"{review.url}/submit")
+
+        response = client.post(f"{review.url}/approve", json=APPROVAL)
+
+    _check_problem(response, 403, "review.same_person")
+    assert not world.jobs.jobs
+
+
+def test_given_decision_in_queue_when_cancelled_then_only_by_reviewer(
+    client: TestClient, review: _Review
+) -> None:
+    reviewer = _login("reviewer")
+    client.post(f"{review.url}/submit")
+    job = client.post(
+        f"{review.url}/approve", json=APPROVAL, headers=reviewer
+    ).json()
+    url = f"jobs/{job['job_id']}/cancel"
+
+    _check_problem(client.post(url), 403, "auth.forbidden")
+    assert client.post(url, headers=reviewer).json()["state"] == "cancelled"
+
+
+@pytest.mark.parametrize(
+    ("code", "status"),
+    [
+        ("input.invalid", 422),
+        ("state.not_allowed", 409),
+        ("resource.conflict", 409),
+        ("resource.not_found", 404),
+        ("auth.forbidden", 403),
+        ("review.same_person", 403),
+        ("storage.unavailable", 503),
+        ("tool.failed", 500),
+    ],
+)
+def test_given_error_of_job_when_read_then_status_of_the_kind(
+    client: TestClient, world: _World, code: str, status: int
+) -> None:
+    world.entries.store_trace(TRACE)
+    job_id = world.jobs.enqueue(PROBE)
+    world.jobs.set_state(job_id, JobState.FAILED)
+    world.entries.store_job_outcome(
+        JobOutcome(job_id=job_id, error=JobError(code=code, detail="x"))
+    )
+
+    assert client.get(f"jobs/{job_id}").json()["error"]["status"] == status
+
+
+def test_given_time_of_ue_when_instance_added_then_it_can_be_bound(
+    client: TestClient, world: _World, review: _Review
+) -> None:
+    detected = world.entries.retrieve_instance(review.instance_id)
+    body = {
+        "ue_id": detected.ue_id,
+        "variant_key": "4g/3b",
+        "t_start": detected.t_start,
+        "t_end": detected.t_end,
+        "content_rev": CONTENT_REV,
+    }
+
+    first = client.post("instances", json=body)
+    second = client.post("instances", json=body)
+
+    assert first.status_code == 201, first.text
+    created = first.json()
+    run = detected.detection_rev.removeprefix("dt-")
+    assert created["instance_id"] == f"pi-{run}-m1"
+    assert first.headers["location"].endswith(created["instance_id"])
+    assert (created["origin"], created["outcome"], created["closed_by"]) == (
+        "manual",
+        "success::normal",
+        None,
+    )
+    assert created["coverage"]["present"]
+    assert second.json()["instance_id"] == f"pi-{run}-m2"
+    page = client.get(f"manifests/{MANIFEST_ID}/instances").json()
+    assert len(page["items"]) == 3
+    # The instances of a person do not change what S6 says about the trace.
+    assert (page["input_kind"], page["proposed"]) == (
+        "one_case",
+        review.instance_id,
+    )
+    review.stages.bind.execute(created["instance_id"], CONTENT_REV)
+    assert world.entries.retrieve_bindings(created["instance_id"], CONTENT_REV)
+
+
+def test_given_wrong_time_or_ue_when_instance_added_then_problem(
+    client: TestClient, world: _World, review: _Review
+) -> None:
+    ue_id = world.entries.retrieve_instance(review.instance_id).ue_id
+    body = {
+        "ue_id": ue_id,
+        "variant_key": "4g/3a",
+        "t_start": 1,
+        "t_end": 2,
+        "content_rev": CONTENT_REV,
+    }
+
+    for change, status, code in (
+        ({}, 422, "input.invalid"),
+        ({"t_end": 0}, 422, "request.invalid"),
+        ({"outcome": "good"}, 422, "request.invalid"),
+        ({"variant_key": "4g/2c"}, 404, "resource.not_found"),
+        ({"ue_id": "ue-000000000000-1"}, 404, "resource.not_found"),
+    ):
+        response = client.post("instances", json=body | change)
+        _check_problem(response, status, code)
