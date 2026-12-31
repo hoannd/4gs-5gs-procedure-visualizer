@@ -202,6 +202,9 @@
         "interface": {
           "type": "string"
         },
+        "through": {
+          "type": "string"
+        },
         "match": {
           "$ref": "#/$defs/StepMatch"
         },
