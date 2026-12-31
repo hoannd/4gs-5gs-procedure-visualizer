@@ -18,9 +18,15 @@ x-program: &program
   <<: *hardening
   user: "${PSIM_UID:-10001}:${PSIM_GID:-10001}"
 
+# The owner of the database. Only the services that run once use it.
 x-database: &database
   PSIM_DATABASE_URL: postgresql://psim@postgres:5432/psim
   PSIM_DATABASE_PASSWORD_FILE: /run/secrets/database_password
+
+# The account of the worker. No program can change the audit log.
+x-worker-database: &worker-database
+  PSIM_DATABASE_URL: postgresql://psim_worker@postgres:5432/psim
+  PSIM_DATABASE_PASSWORD_FILE: /run/secrets/database_password_worker
 
 services:
   proxy:
@@ -60,7 +66,8 @@ services:
     memswap_limit: 1g
     tmpfs: ["/tmp:size=64m,mode=1777"]
     environment:
-      <<: *database
+      PSIM_DATABASE_URL: postgresql://psim_api@postgres:5432/psim
+      PSIM_DATABASE_PASSWORD_FILE: /run/secrets/database_password_api
       PSIM_DATA_DIR: /data
       PSIM_UPLOAD_MAX_GB: ${PSIM_UPLOAD_MAX_GB:-50}
       PSIM_FOUR_EYES: ${PSIM_FOUR_EYES:-off}
@@ -76,7 +83,7 @@ services:
       - ${PSIM_INSTALL_DIR}/data/evidence:/data/evidence:ro
       - ${PSIM_INSTALL_DIR}/data/packs:/data/packs:ro
       - ${PSIM_INSTALL_DIR}/data/publish:/data/publish:ro
-    secrets: [database_password]
+    secrets: [database_password_api]
     networks: [front, back]
     depends_on:
       migrate: {condition: service_completed_successfully}
@@ -100,7 +107,7 @@ services:
     memswap_limit: ${PSIM_WORKER_MEMORY:-24g} # no swap, it can keep data
     tmpfs: ["/tmp:size=${PSIM_WORKER_TMP_SIZE:-2g},mode=1777"]
     environment:
-      <<: *database
+      <<: *worker-database
       PSIM_DATA_DIR: /data
       PSIM_IMAGE: ${PSIM_WORKER_IMAGE}
       # The commands `psim` run in this container.
@@ -108,7 +115,7 @@ services:
       PSIM_WORKER_CONCURRENCY: ${PSIM_WORKER_CONCURRENCY:-}
     volumes:
       - ${PSIM_INSTALL_DIR}/data:/data
-    secrets: [database_password]
+    secrets: [database_password_worker]
     networks: [back]
     depends_on:
       migrate: {condition: service_completed_successfully}
@@ -122,7 +129,8 @@ services:
       start_period: 60s
       start_interval: 2s
 
-  # It runs once at each start, before the programs that use the tables.
+  # It runs once at each start, before the programs that use the tables. It
+  # also makes their accounts.
   migrate:
     <<: *program
     image: ${PSIM_WORKER_IMAGE}
@@ -132,8 +140,14 @@ services:
     mem_limit: 512m
     memswap_limit: 512m
     tmpfs: ["/tmp:size=64m,mode=1777"]
-    environment: *database
-    secrets: [database_password]
+    environment:
+      <<: *database
+      PSIM_DATABASE_API_PASSWORD_FILE: /run/secrets/database_password_api
+      PSIM_DATABASE_WORKER_PASSWORD_FILE: /run/secrets/database_password_worker
+    secrets:
+      - database_password
+      - database_password_api
+      - database_password_worker
     networks: [back]
     depends_on:
       postgres: {condition: service_healthy}
@@ -224,7 +238,7 @@ services:
     memswap_limit: 512m
     tmpfs: ["/tmp:size=64m,mode=1777"]
     environment:
-      <<: *database
+      <<: *worker-database
       PSIM_DATA_DIR: /data
       PSIM_RETENTION_BACKUP_DAYS: ${PSIM_RETENTION_BACKUP_DAYS:-30}
       PSIM_RETENTION_BACKUP_MONTHS: ${PSIM_RETENTION_BACKUP_MONTHS:-12}
@@ -234,7 +248,7 @@ services:
       # Only the two files that name the published packs.
       - ${PSIM_INSTALL_DIR}/data/publish:/data/publish:ro
       - ${PSIM_BACKUP_DIR:-${PSIM_INSTALL_DIR}/daily-backup}:/backup
-    secrets: [database_password]
+    secrets: [database_password_worker]
     networks: [back]
     depends_on:
       backup-database: {condition: service_completed_successfully}
@@ -276,6 +290,10 @@ volumes:
 secrets:
   database_password:
     file: ${PSIM_INSTALL_DIR}/secrets/database_password
+  database_password_api:
+    file: ${PSIM_INSTALL_DIR}/secrets/database_password_api
+  database_password_worker:
+    file: ${PSIM_INSTALL_DIR}/secrets/database_password_worker
   tls_certificate:
     file: ${PSIM_INSTALL_DIR}/secrets/tls_certificate
   tls_key:

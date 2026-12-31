@@ -1,5 +1,6 @@
 """Start the upload of one file."""
 
+from psim_core.intake.disk_reserve import check_disk_space
 from psim_core.intake.ports.for_storing_uploads import ForStoringUploads
 from psim_core.model.access import Action
 from psim_core.model.audit import AuditObject, Caller
@@ -26,6 +27,7 @@ class StartUploadUseCase:
         Raises:
             AccessDeniedError: The caller may not send files.
             InputDataError: The file is too large.
+            StorageFullError: The file would take the reserve of the disk.
         """
         # A file name is text of the user, so the audit log does not get it.
         target = AuditObject(kind=AuditObjectKind.UPLOAD, object_id="new")
@@ -34,4 +36,5 @@ class StartUploadUseCase:
             raise InputDataError(
                 f"the limit of one file is {self._size_limit} bytes"
             )
+        check_disk_space(self._uploads.measure_space(), request.size)
         return self._uploads.create(request)

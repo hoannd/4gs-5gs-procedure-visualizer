@@ -34,6 +34,21 @@ class FakeJobsAdapter:
             if job.request.trace_id == trace_id
         ]
 
+    def retrieve_open_ingests(self) -> Sequence[Job]:
+        return [
+            job
+            for job in self.jobs.values()
+            if job.request.ingest
+            and job.state in {JobState.QUEUED, JobState.RUNNING}
+        ]
+
+    def retrieve_by_key(self, subject: str, key: str) -> Job | None:
+        for job in self.jobs.values():
+            mark = job.request.client_key
+            if mark and (mark.subject, mark.key) == (subject, key):
+                return job
+        return None
+
     def remove(self, job_id: JobId) -> None:
         job = self.jobs.get(job_id)
         if job and job.state in {JobState.QUEUED, JobState.RUNNING}:

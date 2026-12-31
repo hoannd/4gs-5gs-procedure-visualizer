@@ -13,6 +13,9 @@ const VI = {
   notFound: "Không có mục này, hoặc bạn không có quyền xem nó.",
   unknownFault: "Studio gặp lỗi. Tải lại trang để thử lại.",
   serverFault: "API gặp lỗi. Hãy báo người quản trị.",
+  tooManyRequests: "Bạn gửi quá nhiều yêu cầu. Chờ một phút rồi thử lại.",
+  diskFull:
+    "Đĩa của máy chủ gần đầy, nên PSIM chưa nhận trace mới. Hãy báo người quản trị.",
   tryAgain: "Thử lại",
 
   tracesTitle: "Trace",
@@ -211,6 +214,9 @@ const EN: StudioMessages = {
   notFound: "This does not exist, or you may not see it.",
   unknownFault: "Studio has an error. Reload the page to try again.",
   serverFault: "The API has an error. Tell the administrator.",
+  tooManyRequests: "You send too many requests. Wait a minute and try again.",
+  diskFull:
+    "The disk of the server is almost full, so PSIM takes no new trace. Tell the administrator.",
   tryAgain: "Try again",
 
   tracesTitle: "Traces",

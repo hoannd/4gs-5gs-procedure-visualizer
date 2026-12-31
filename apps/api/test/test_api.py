@@ -56,6 +56,7 @@ from psim_core.model.trace_reports import (
     IngestReport,
     ProbeReference,
 )
+from psim_core.model.uploads import DiskSpace
 from psim_core.model.vocabulary import (
     JobState,
     KeyKind,
@@ -68,6 +69,12 @@ from psim_core.model.vocabulary import (
     TraceStatus,
 )
 from psim_core.policy.access_guard import AccessGuard
+from psim_core.policy.repeated_requests import RepeatedRequests
+from psim_core.policy.request_rates import (
+    JOB_LIMIT,
+    REQUEST_LIMIT,
+    RequestRates,
+)
 from psim_core.policy.reviewer_rule import ReviewerRule
 from psim_core.publication.usecases.approve_pack_use_case import (
     ApprovalRequest,
@@ -205,6 +212,10 @@ class _World:
             timelines=self.timelines,
             content=FakeContentAdapter(self.artifacts),
             upload_limit=1000,
+            rates=RequestRates(FakeTimeAdapter(NOW), REQUEST_LIMIT),
+            repeats=RepeatedRequests(
+                self.jobs, RequestRates(FakeTimeAdapter(NOW), JOB_LIMIT)
+            ),
         )
         self.app = build_application(lambda: nullcontext(services))
 
@@ -319,6 +330,80 @@ def test_given_file_in_parts_when_trace_created_then_job_of_s1(
     assert request.ingest.requester.subject == "custodian01"
     assert request.ingest.requester.origin_address == "testclient"
     assert request.ingest.clock_offsets_ns == clocks["clock_offsets_ns"]
+
+
+def test_given_same_key_when_trace_sent_again_then_one_job(
+    client: TestClient, world: _World
+) -> None:
+    upload_id = _send_file(client)
+    key = {"Idempotency-Key": "0b9e4c1e-5a57-4a3e-9a51-8f2f3f1c7d10"}
+    first = client.post("traces", json=_build_trace(upload_id), headers=key)
+    # S1 deletes the upload, and the client did not see the first answer.
+    world.uploads.remove(upload_id)
+    world.jobs.set_state(JobId(first.json()["job_id"]), JobState.SUCCEEDED)
+
+    again = client.post("traces", json=_build_trace(upload_id), headers=key)
+
+    assert (first.status_code, again.status_code) == (202, 202)
+    assert again.json()["job_id"] == first.json()["job_id"]
+    assert again.headers["location"] == first.headers["location"]
+    assert len(world.jobs.jobs) == 1
+
+    other = _build_trace(upload_id) | {"clock_offsets_ns": {"core": 5}}
+    problem = client.post("traces", json=other, headers=key)
+    _check_problem(problem, 422, "idempotency.key_reused")
+    short = client.post(
+        "traces", json=other, headers={"Idempotency-Key": "short"}
+    )
+    _check_problem(short, 422, "request.invalid")
+    assert len(world.jobs.jobs) == 1
+
+
+def test_given_too_many_requests_when_sent_then_429_with_the_wait(
+    client: TestClient,
+) -> None:
+    for _ in range(REQUEST_LIMIT.burst):
+        assert client.get("me").status_code == 200
+
+    problem = _check_problem(client.get("me"), 429, "rate.limited")
+    assert problem["retryable"]
+    assert client.get("me").headers["retry-after"] == "1"
+    # The limit is for one person.
+    other = client.get("me", headers=_login("reviewer"))
+    assert other.status_code == 200
+
+
+def test_given_too_many_jobs_when_asked_then_429(
+    client: TestClient, world: _World
+) -> None:
+    upload_id = _send_file(client)
+    for _ in range(JOB_LIMIT.burst):
+        sent = client.post("traces", json=_build_trace(upload_id))
+        assert sent.status_code == 202
+
+    refused = client.post("traces", json=_build_trace(upload_id))
+
+    _check_problem(refused, 429, "rate.limited")
+    assert refused.headers["retry-after"] == "2"
+    assert len(world.jobs.jobs) == JOB_LIMIT.burst
+
+
+def test_given_full_disk_when_trace_sent_then_507(
+    client: TestClient, world: _World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    upload_id = _send_file(client)
+    space = DiskSpace(free=99, total=1000)
+    monkeypatch.setattr(world.uploads, "measure_space", lambda: space)
+
+    for path, body in (
+        ("uploads", UPLOAD),
+        ("traces", _build_trace(upload_id)),
+    ):
+        problem = _check_problem(
+            client.post(path, json=body), 507, "storage.full"
+        )
+        assert not problem["retryable"]
+    assert not world.jobs.jobs
 
 
 def test_given_real_trace_when_created_then_refused(

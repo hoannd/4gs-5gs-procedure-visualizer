@@ -18,7 +18,7 @@ from pydantic import (
 )
 from pydantic_core import PydanticCustomError
 
-from psim_api.job_views import PREFIX, JobView, accept_job
+from psim_api.job_views import PREFIX, JobView, StarterParameter
 from psim_api.paging import PageParameters
 from psim_api.parameters import ContentRev
 from psim_api.problems import Problem
@@ -376,20 +376,20 @@ def create_manifest(
     caller: CallerParameter,
     trace_id: str,
     manifest: NewManifest,
-    response: Response,
+    starter: StarterParameter,
     services: ServicesParameter,
 ) -> JobView:
     """Queue S2 with the given keys. S3 to S6 follow by themselves."""
-    use_case = QueueDecipherUseCase(
-        services.jobs, services.entries, services.guard
+    return starter.start(
+        lambda jobs: QueueDecipherUseCase(
+            jobs, services.entries, services.guard
+        ).execute(
+            manifest.build_map(trace_id),
+            manifest.key_ids,
+            manifest.decode_as,
+            caller,
+        )
     )
-    job_id = use_case.execute(
-        manifest.build_map(trace_id),
-        manifest.key_ids,
-        manifest.decode_as,
-        caller,
-    )
-    return accept_job(job_id, response, services)
 
 
 @router.get("/manifests/{manifest_id}")
@@ -423,15 +423,15 @@ def get_decode_report(
 def create_correlation(
     caller: CallerParameter,
     manifest_id: str,
-    response: Response,
+    starter: StarterParameter,
     services: ServicesParameter,
 ) -> JobView:
     """Queue S5 again. S6 follows by itself."""
-    use_case = QueueCorrelationUseCase(
-        services.jobs, services.entries, services.guard
+    return starter.start(
+        lambda jobs: QueueCorrelationUseCase(
+            jobs, services.entries, services.guard
+        ).execute(manifest_id, caller)
     )
-    job_id = use_case.execute(manifest_id, caller)
-    return accept_job(job_id, response, services)
 
 
 @router.post(
@@ -440,15 +440,15 @@ def create_correlation(
 def create_detection(
     caller: CallerParameter,
     manifest_id: str,
-    response: Response,
+    starter: StarterParameter,
     services: ServicesParameter,
 ) -> JobView:
     """Queue S6 again, on the current correlation."""
-    use_case = QueueDetectionUseCase(
-        services.jobs, services.entries, services.guard
+    return starter.start(
+        lambda jobs: QueueDetectionUseCase(
+            jobs, services.entries, services.guard
+        ).execute(manifest_id, caller)
     )
-    job_id = use_case.execute(manifest_id, caller)
-    return accept_job(job_id, response, services)
 
 
 @router.get("/manifests/{manifest_id}/detections")

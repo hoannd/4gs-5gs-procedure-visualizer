@@ -37,6 +37,14 @@ class UploadRequest(Contract):
     sha256: SHA256Hex
 
 
+class DiskSpace(Contract):
+    """The space of the disk that holds the traces, in bytes."""
+
+    free: Count
+    # What PSIM could use if the disk were empty.
+    total: Count
+
+
 class Upload(Contract):
     """A file in the waiting directory of the Trace Vault."""
 

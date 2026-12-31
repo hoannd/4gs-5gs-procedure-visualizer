@@ -13,7 +13,13 @@ from psim_core.model.contract import (
     NonNegativeNumber,
     UniqueTuple,
 )
-from psim_core.model.identifiers import InstanceId, KeyId, PackId, TraceId
+from psim_core.model.identifiers import (
+    InstanceId,
+    KeyId,
+    PackId,
+    SHA256Hex,
+    TraceId,
+)
 from psim_core.model.topology_map import TopologyMap
 from psim_core.model.uploads import UploadId
 from psim_core.model.vocabulary import (
@@ -171,6 +177,16 @@ class DecisionRequest(Contract):
     requester: Requester
 
 
+class ClientKey(Contract):
+    """The mark of a request that a client may send again (table B7-1)."""
+
+    # Keys of two people have nothing to do with each other.
+    subject: str = Field(min_length=1)
+    key: str = Field(min_length=1)
+    # Hash of the request. Another request may not have the same key.
+    fingerprint: SHA256Hex
+
+
 class JobRequest(Contract):
     """One stage on one trace or on one Procedure Instance (C.1.2)."""
 
@@ -184,6 +200,8 @@ class JobRequest(Contract):
     decision: DecisionRequest | None = None
     # Identifiers only. A job is stored as clear text in the database.
     parameters: Mapping[str, str] = Field(default_factory=dict)
+    # Only on the job that a client asked for, not on those that follow it.
+    client_key: ClientKey | None = None
 
     @model_validator(mode="after")
     def _check_scope(self) -> Self:

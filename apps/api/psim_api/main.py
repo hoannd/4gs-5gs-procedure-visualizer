@@ -50,6 +50,12 @@ from psim_core.access.ports.for_validating_identities import (
 )
 from psim_core.model.artifact_paths import UPLOADS_DIRECTORY
 from psim_core.model.errors import InputDataError, PsimError
+from psim_core.policy.repeated_requests import RepeatedRequests
+from psim_core.policy.request_rates import (
+    JOB_LIMIT,
+    REQUEST_LIMIT,
+    RequestRates,
+)
 
 PROGRAM: Final = "psim-api"
 _DEFAULT_LIMIT_GB: Final = "50"
@@ -87,6 +93,8 @@ def open_services() -> Iterator[Services]:
                 timelines=DuckDBTimelinesAdapter(artifacts),
                 content=FilesystemContentAdapter(data_dir),
                 upload_limit=limit,
+                rates=RequestRates(time, REQUEST_LIMIT),
+                repeats=RepeatedRequests(jobs, RequestRates(time, JOB_LIMIT)),
             )
     finally:
         engine.dispose()

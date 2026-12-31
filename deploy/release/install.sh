@@ -97,6 +97,8 @@ make_password() { # <name>
   fi
 }
 make_password database_password
+make_password database_password_api
+make_password database_password_worker
 if [ "$keycloak" = true ]; then
   make_password keycloak_database_password
   make_password keycloak_admin_password

@@ -83,6 +83,20 @@ describe("Way to Studio", () => {
       "Vai của bạn không cho phép",
     );
   });
+
+  it.each([
+    [429, "quá nhiều yêu cầu"],
+    [507, "Đĩa của máy chủ gần đầy"],
+  ])(
+    "given the answer %i, when Studio opens, then it tells what to do",
+    async (status, text) => {
+      await openStudio("/studio/traces", {
+        "GET /api/v1/traces": Response.json({ detail: "no" }, { status }),
+      });
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(text);
+    },
+  );
 });
 
 describe("Upload form", () => {

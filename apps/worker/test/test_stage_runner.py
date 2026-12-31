@@ -44,6 +44,7 @@ from psim_core.model.identifiers import CapturedFrame
 from psim_core.model.jobs import (
     CONTENT_PARAMETER,
     ApproveDecision,
+    ClientKey,
     DecipherRequest,
     Decision,
     DecisionRequest,
@@ -377,7 +378,10 @@ def world(tmp_path: Path) -> _World:
 def test_given_uploads_when_run_then_s2_is_next_and_uploads_are_gone(
     world: _World, tmp_path: Path
 ) -> None:
-    world.runner.execute(JOB, world.upload())
+    key = ClientKey(subject="lan", key="k" * 16, fingerprint="1" * 64)
+    world.runner.execute(
+        JOB, world.upload().model_copy(update={"client_key": key})
+    )
 
     outcome = world.entries.retrieve_job_outcome(JOB)
     assert outcome.result
@@ -386,6 +390,8 @@ def test_given_uploads_when_run_then_s2_is_next_and_uploads_are_gone(
     assert outcome.next_job_id
     probe = world.jobs.retrieve(outcome.next_job_id).request
     assert (probe.stage, probe.trace_id) == (Stage.PROBE, outcome.result)
+    # The client asked for the first job only.
+    assert probe.client_key is None
 
     world.runner.execute(outcome.next_job_id, probe)
 

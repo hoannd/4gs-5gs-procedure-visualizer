@@ -53,6 +53,9 @@ from psim_core.access.usecases.check_backup_age_use_case import (
 from psim_core.intake.usecases.record_uploader_use_case import (
     RecordUploaderUseCase,
 )
+from psim_core.intake.usecases.remove_idle_uploads_use_case import (
+    RemoveIdleUploadsUseCase,
+)
 from psim_core.model.artifact_paths import UPLOADS_DIRECTORY
 from psim_core.model.errors import PsimError
 from psim_core.model.node_type_rules import (
@@ -64,6 +67,7 @@ from psim_core.model.probe_rules import PROBE_RULES_FILE, ProbeRules
 from psim_worker.backup_alarm import warn_about_old_backup
 from psim_worker.queue import build_app
 from psim_worker.stage_runner import StageFactories, StageRunner
+from psim_worker.upload_cleaner import remove_idle_uploads
 
 PROGRAM: Final = "psim-worker"
 
@@ -96,9 +100,10 @@ def _run_worker() -> None:
             SystemTimeAdapter(),
         )
         guard = build_access_guard(engine)
+        uploads = FilesystemUploadsAdapter(data_dir / UPLOADS_DIRECTORY)
         with open_jobs_adapter(url) as jobs:
             runner = StageRunner(
-                uploads=FilesystemUploadsAdapter(data_dir / UPLOADS_DIRECTORY),
+                uploads=uploads,
                 jobs=jobs,
                 entries=entries,
                 uploaders=RecordUploaderUseCase(entries, guard, time),
@@ -152,6 +157,10 @@ def _run_worker() -> None:
                 runner.execute,
                 runner.abandon,
                 partial(warn_about_old_backup, backup_age),
+                partial(
+                    remove_idle_uploads,
+                    RemoveIdleUploadsUseCase(uploads, jobs, time),
+                ),
             )
             app.run_worker(concurrency=concurrency)
     finally:

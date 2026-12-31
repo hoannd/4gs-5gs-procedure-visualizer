@@ -101,8 +101,11 @@ if [ "$check" = false ]; then
   load() { # <database>, which gets the owner of the same name
     sql postgres "DROP DATABASE IF EXISTS $1 WITH (FORCE)" > /dev/null
     sql postgres "CREATE DATABASE $1 OWNER $1" > /dev/null
-    # All or nothing, so a database with data is complete.
+    # All or nothing, so a database with data is complete. The accounts of the
+    # API and the worker do not exist yet: `migrate` makes them, with their
+    # rights and the new passwords.
     compose exec -T postgres pg_restore --username psim --single-transaction \
+      --no-privileges \
       --dbname "$1" < "$place/$1.dump"
     echo "the database $1 is loaded" >&2
   }

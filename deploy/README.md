@@ -130,6 +130,19 @@ To delete a trace for ever, run `psim trace purge <trace> --reason=<text> --by=<
 - When the command stops in the middle, run the same command again. It continues.
 - The daily backups keep the trace until they are too old, 12 months by default. After you restore an old backup, delete the trace again.
 
+## Accounts and limits of the API
+
+PSIM has three accounts in PostgreSQL, and `install.sh` makes their passwords in `secrets/`. The owner `psim` runs the migrations, the dumps and a restoration. The accounts `psim_api` and `psim_worker` are for the two programs, and neither can change or delete an event of the audit log. The service `migrate` sets their passwords and their rights at each start. So after you replace the file `database_password_api` or `database_password_worker`, run `docker compose up` again with `--force-recreate`.
+
+The API protects the server with four limits:
+
+- One person can send 200 requests at once, and then 20 in each second. For new jobs, the numbers are 30 at once, and then one in two seconds. More requests get the status 429 and the time to wait.
+- When less than 10 percent of the disk is free, the API takes no new trace, and answers with the status 507. Waiting does not help: make space first.
+- The worker deletes an upload that got no data for 24 hours. An upload that a waiting job needs stays.
+- A client can send the header `Idempotency-Key` with a request for a job. The same request with the same key then gives the same job, also after a lost answer.
+
+These limits count in the memory of one process, so do not start a second container of the API.
+
 ## A copy for a computer without a network
 
 `psim pack export` writes the content that the viewers see now, and its packs, into one ZIP file. A person unpacks it on another computer and runs `start.py`, which needs Python 3.8 or newer; the `README.md` in the file tells how. Make the file in the data directory, which is `/srv/psim/data/` on the server, and move it away from there:
