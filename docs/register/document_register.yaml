@@ -335,6 +335,18 @@
   location: docs/test/TST-PSIM-006_R1_Uncertain_Variants_Survey_v0_1.md
   legacy: false
   reserved_on: 2026-12-30
+- id: TST-PSIM-008
+  type: TST
+  project: PSIM
+  title: Báo cáo đo phần gán message vào bước
+  document_class: Test
+  id_state: Reserved
+  document_status: Draft
+  current_version: "0.1"
+  owner: Platform Architect
+  location: docs/test/TST-PSIM-008_Binding_Accuracy_Report_v0_1.md
+  legacy: false
+  reserved_on: 2026-12-31
 - id: TST-PSIM-007
   type: TST
   project: PSIM
@@ -774,6 +786,18 @@
   legacy: false
   reserved_on: 2026-12-31
   issued_on: 2026-12-31
+- id: ADR-PSIM-093
+  type: ADR
+  project: PSIM
+  title: "Phép bind thử: bước nào được tính, và khi nào nội dung trượt"
+  document_class: Design
+  id_state: Reserved
+  document_status: Proposed
+  current_version: "0.1"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-093_Trial_Binding_As_Content_Gate_v0_1.md
+  legacy: false
+  reserved_on: 2026-12-31
 - id: ADR-PSIM-091
   type: ADR
   project: PSIM
