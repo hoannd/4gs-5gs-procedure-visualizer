@@ -7,6 +7,7 @@ the opposite way.
 
 import errno
 import fcntl
+import hashlib
 import os
 import shutil
 from collections.abc import Callable, Iterator
@@ -19,6 +20,7 @@ from psim_core.model.errors import InputDataError
 
 _STAGING: Final = ".staging"
 _LOCKS: Final = ".locks"
+_COPY_BYTES: Final = 1 << 20
 _PLACE_TAKEN: Final = frozenset({errno.ENOTEMPTY, errno.EEXIST})
 
 
@@ -94,6 +96,19 @@ class AtomicStore:
         """
         self._put(path, lambda staged: self._link_or_copy(source, staged))
 
+    def copy_with_hash(self, path: PurePosixPath, source: Path) -> str:
+        """Copy a file, and return the SHA-256 of the data in the copy."""
+        digest = hashlib.sha256()
+
+        def write(staged: Path) -> None:
+            with source.open("rb") as reader, staged.open("wb") as writer:
+                while part := reader.read(_COPY_BYTES):
+                    digest.update(part)
+                    writer.write(part)
+
+        self._put(path, write)
+        return digest.hexdigest()
+
     def _link_or_copy(self, source: Path, staged: Path) -> None:
         if source.is_relative_to(self._root):
             try:
@@ -158,6 +173,10 @@ class AtomicStore:
                     shutil.rmtree(removed)
                 else:
                     removed.unlink()
+        self.remove_abandoned()
+
+    def remove_abandoned(self) -> None:
+        """Delete the parts of files that a killed program left behind."""
         self._staging.remove_abandoned()
 
     @contextmanager

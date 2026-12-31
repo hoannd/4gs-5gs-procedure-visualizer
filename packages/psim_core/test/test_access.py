@@ -148,6 +148,7 @@ def test_given_proposal_of_raw_when_asked_then_only_custodian() -> None:
         (Action.EXPORT_PACKS, Role.REVIEWER),
         (Action.ACTIVATE_CONTENT, Role.ADMIN),
         (Action.CHANGE_REVIEWER, Role.ADMIN),
+        (Action.BACK_UP_DATA, Role.ADMIN),
     ],
 )
 def test_given_action_without_trace_when_asked_then_one_role(

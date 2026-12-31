@@ -16,6 +16,9 @@ from psim_adapters.duckdb_timelines_adapter import DuckDBTimelinesAdapter
 from psim_adapters.filesystem.filesystem_artifacts_adapter import (
     FilesystemArtifactsAdapter,
 )
+from psim_adapters.filesystem.filesystem_backups_adapter import (
+    FilesystemBackupsAdapter,
+)
 from psim_adapters.filesystem.filesystem_content_adapter import (
     FilesystemContentAdapter,
 )
@@ -71,6 +74,9 @@ from psim_adapters.wireshark.tshark_probe_frames_adapter import (
 )
 from psim_adapters.wireshark.wireshark_captures_adapter import (
     WiresharkCapturesAdapter,
+)
+from psim_core.access.usecases.back_up_data_use_case import (
+    BackUpDataUseCase,
 )
 from psim_core.access.usecases.change_reviewer_use_case import (
     ChangeReviewerUseCase,
@@ -164,7 +170,7 @@ from psim_core.publication.usecases.withdraw_pack_use_case import (
 )
 
 KEYS_DIRECTORY: Final = "keys"
-# `psim backup` must leave this one out (ADR-PSIM-054).
+# No backup may have this one (ADR-PSIM-054).
 PSEUDONYMS_DIRECTORY: Final = f"{KEYS_DIRECTORY}/pseudonyms"
 _TEMPORARY_DIRECTORY: Final = "temporary"
 # The programs of Wireshark take about 2.3 GB for a million frames, and a
@@ -907,5 +913,26 @@ def open_verify_audit_use_case() -> Iterator[VerifyAuditLogUseCase]:
     engine = build_engine(read_database_url())
     try:
         yield VerifyAuditLogUseCase(PostgresAuditEventsAdapter(engine))
+    finally:
+        engine.dispose()
+
+
+@contextmanager
+def open_backup_use_case(
+    data_dir: Path, target: Path
+) -> Iterator[BackUpDataUseCase]:
+    """Give the use case that closes a backup, and close the database.
+
+    Raises:
+        InputDataError: A setting is missing.
+    """
+    engine = build_engine(read_database_url())
+    try:
+        yield BackUpDataUseCase(
+            FilesystemBackupsAdapter(data_dir, target),
+            PostgresAuditEventsAdapter(engine),
+            build_access_guard(engine),
+            SystemTimeAdapter(),
+        )
     finally:
         engine.dispose()
