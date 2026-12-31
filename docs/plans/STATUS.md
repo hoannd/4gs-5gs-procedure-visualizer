@@ -111,7 +111,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-15f File ghi đè, cờ reviewed, báo cáo thay đổi (`PSIM-134`) | Xong | `feat/PSIM-134-add-spec-overrides` | #214 | 2026-12-30 08:13 | 2026-12-30 08:51 | 1 | 0 |
 | R1-15g S8 ghép IE của spec với cây (`PSIM-135`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-16a Nội dung 4g/4a, 4g/1a, 5g/4a, đo công thật (`PSIM-136`) | Xong | `test/PSIM-136-update-golden-first-r1-variants` | #221 | 2026-12-30 11:39 | 2026-12-30 12:27 | 1 | 0 |
-| R1-16b Nội dung 5g/1a, 5g/1b (`PSIM-137`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-16b Nội dung 5g/1a, 5g/1b (`PSIM-137`) | Xong | `test/PSIM-137-update-golden-5g-registration` | — | — | — | 1 | 0 |
 | R1-16c Nội dung 4g/2a, 5g/2a (`PSIM-138`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-16d Nội dung 5a và 9a, hai thế hệ (`PSIM-139`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-16e Nội dung 6a, hai thế hệ (`PSIM-140`) | Chưa bắt đầu | — | — | — | — | — | — |
@@ -136,7 +136,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-20a Bản đồ của hai thế hệ (`PSIM-159`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-20b Hoạt cảnh của story, bảng case (`PSIM-160`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-21a Worker và API cho S3 đến S6 (`PSIM-161`) | Xong | `feat/PSIM-161-run-analysis-stages` | #244 | 2026-12-30 22:08 | 2026-12-30 22:45 | 1 | 0 |
-| R1-21b Worker và API cho S7 đến S9 (`PSIM-162`) | Xong | `feat/PSIM-162-review-and-publish-by-api` | #255 | 2026-12-31 08:47 | — | 1 | 0 |
+| R1-21b Worker và API cho S7 đến S9 (`PSIM-162`) | Xong | `feat/PSIM-162-review-and-publish-by-api` | #255 | 2026-12-31 08:47 | 2026-12-31 09:27 | 1 | 0 |
 | R1-21c Studio: tải trace, Probe, Topology Map (`PSIM-163`) | Xong | `feat/PSIM-163-add-studio-upload` | #247 | 2026-12-30 23:26 | 2026-12-31 00:03 | 1 | 0 |
 | R1-21d Studio: chọn instance, duyệt, xuất bản (`PSIM-164`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-22a Phép thử bất biến, pipeline nightly (`PSIM-165`) | Chưa bắt đầu | — | — | — | — | — | — |
@@ -156,15 +156,17 @@ Theo Bảng 2, mã và số issue đi cùng thứ tự, trừ R1-06c, R1-09f, R1
 
 R1-16a đo công thật cho nội dung, để Owner biết trước công duyệt của R1-16b đến R1-16h. Người soạn là Claude, nên giờ soạn là giờ máy chạy, lấy từ đồng hồ của phiên. Giờ duyệt là giờ của Owner, và chỉ Owner cho được số này.
 
-Bảng 3 nêu hai loại giờ đó. Cách đọc: dấu "—" nghĩa là chưa có số.
+Bảng 3 nêu hai loại giờ đó. Cách đọc: số phút của Owner là số cho một biến thể. Owner nói số này cho ba biến thể đầu mà không nói rõ là mỗi biến thể hay cả ba, nên cách hiểu "mỗi biến thể" còn chờ Owner xác nhận.
 
-**Bảng 3 - Giờ soạn và giờ duyệt của R1-16a**
+**Bảng 3 - Giờ soạn và giờ duyệt của nội dung**
 
-| Biến thể | Số bước | Giờ soạn | Giờ duyệt |
-|---|---|---|---|
-| 4g/4a, ngắn | 13 | Tính chung ở dòng cuối | — |
-| 4g/1a, dài | 31 | Tính chung ở dòng cuối | — |
-| 5g/4a, 5GS | 16 | Tính chung ở dòng cuối | — |
-| Cả ba | 60 | 0,4 giờ: đọc spec, soạn, thử trên trace lab, soát và sửa | — |
+| Biến thể | Số bước | Giờ soạn | Đọc và phân tích kỹ lần đầu | Đọc nhanh sequence diagram |
+|---|---|---|---|---|
+| 4g/4a, ngắn | 13 | Tính chung ở dòng "Cả ba" | 20 phút | 5 phút |
+| 4g/1a, dài | 31 | Tính chung ở dòng "Cả ba" | 20 phút | 5 phút |
+| 5g/4a, 5GS | 16 | Tính chung ở dòng "Cả ba" | 20 phút | 5 phút |
+| Cả ba của R1-16a | 60 | 0,4 giờ: đọc spec, soạn, thử trên trace lab, soát và sửa | 60 phút | 15 phút |
 
-Theo Bảng 3, ba biến thể được soạn cùng một lượt, nên không có giờ soạn riêng của từng biến thể. Con số cần cho bảy đợt sau là giờ duyệt, Owner đã duyệt nội dung cả ba ngày 2026-12-30, và chưa cho số giờ đọc.
+Theo Bảng 3, một biến thể cần khoảng 25 phút của Owner, và cả ba cần 75 phút. Nếu số phút là của cả ba, công thật chỉ bằng một phần ba. Owner cho số này ngày 2026-12-31, cùng nhận xét: lời giải thích của từng bước đúng và dễ hiểu, chưa thấy sai sót.
+
+Với cách hiểu trên, mười tám biến thể của R1-16b đến R1-16h cần khoảng 7 giờ rưỡi. R1-16b và R1-16c có bốn biến thể trong số đó, tức là khoảng 1 giờ 40 phút.

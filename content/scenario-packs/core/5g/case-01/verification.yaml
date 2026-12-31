@@ -185,13 +185,14 @@
   note: >-
     Khớp. Clause nêu AMF phải đưa 5G-GUTI mới khi UE đăng ký lần đầu.
 - step: 5g/1a/registration/s8
-  step_hash: '5908bea1ecb9'
-  spec: {doc: TS 38.331, version: 19.5.0, clause: 5.3.4.1}
+  step_hash: 'e27ce9e60801'
+  spec: {doc: TS 38.331, version: 19.5.0, clause: 5.3.5.1}
   verified_by: Author Agent (Claude)
   verified_on: '2026-12-31'
   note: >-
-    Khớp. Clause 5.3.4.1 nêu Security Mode Command; clause 5.3.5.1 nêu RRC
-    Reconfiguration.
+    Khớp. Clause 5.3.5.1 nêu RRC Reconfiguration và cho phép nó mang NAS.
+    Clause 5.3.4.1 nêu Security Mode Command; clause 5.7.1 nêu DL Information
+    Transfer.
 - step: 5g/1a/registration/s9
   step_hash: '0cd3926062b6'
   spec: {doc: TS 38.413, version: 19.4.0, clause: 8.3.1.2}
@@ -214,7 +215,8 @@
   verified_on: '2026-12-31'
   note: >-
     Khớp. Clause nêu UE vào trạng thái 5GMM-REGISTERED khi nhận Registration
-    Accept.
+    Accept. TS 23.502 V19.10.0, clause 4.2.2.2.2, bước 22 nêu khi nào AMF giải
+    phóng kết nối.
 - step: 5g/1b/main/s1
   step_hash: '546dcd2e1736'
   spec: {doc: TS 23.502, version: 19.10.0, clause: 4.3.2.2.1, step: 1}
@@ -265,7 +267,7 @@
   verified_by: Author Agent (Claude)
   verified_on: '2026-12-31'
   note: >-
-    Khớp. Clause 4.2.2.3.2, bước 5b nêu việc huỷ.
+    Khớp. Clause 4.2.2.3.2, bước 5b nêu việc huỷ, chỉ với phiên cuối cùng.
 - step: 5g/1b/main/s5
   step_hash: '2201ee275bff'
   spec: {doc: TS 23.502, version: 19.10.0, clause: 4.3.2.2.1, step: 5}

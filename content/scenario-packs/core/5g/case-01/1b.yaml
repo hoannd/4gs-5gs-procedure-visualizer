@@ -45,7 +45,9 @@ screens:
         spec_ref: {doc: TS 23.502, clause: 4.3.2.2.1, step: 1}
         key_ies:
           - ie: PDU session ID
-            why: Số mà UE đặt cho phiên. Mọi node dùng số này để nói về phiên.
+            why: >-
+              Số mà UE đặt cho phiên. UE, gNB, AMF và SMF dùng số này để nói về
+              phiên. Trên N4, SMF và UPF dùng số khác.
           - ie: PDU session type
             why: Loại địa chỉ mà UE muốn, ví dụ IPv4.
           - ie: Extended protocol configuration options
@@ -90,8 +92,8 @@ screens:
         label: Nudm_SDM_Get Request
         text: >-
           SMF hỏi UDM xem thuê bao được dùng mạng dữ liệu này với điều kiện nào.
-          SMF tự hỏi, vì AMF chỉ giữ phần hồ sơ về truy nhập. SMF đã có dữ liệu
-          này thì bỏ qua bốn bước s4 đến s4c.
+          SMF tự hỏi, vì AMF không lấy phần hồ sơ về quản lý phiên. SMF đã có dữ
+          liệu này thì bỏ qua bốn bước s4 đến s4c.
         match: {msg_type: sbi.Nudm_SDM_Get}
         spec: sbi.Nudm_SDM_Get
         spec_ref: {doc: TS 23.502, clause: 4.3.2.2.1, step: 4}
@@ -134,7 +136,9 @@ screens:
         to: smf
         interface: SBI
         label: Nudm_SDM_Subscribe Response
-        text: UDM nhận yêu cầu theo dõi. SMF sẽ huỷ nó khi phiên bị xoá.
+        text: >-
+          UDM nhận yêu cầu theo dõi. SMF huỷ nó khi UE không còn phiên nào ở SMF
+          cho mạng dữ liệu và lát mạng này.
         match: {msg_type: sbi.Nudm_SDM_Subscribe.response}
         spec: sbi.Nudm_SDM_Subscribe.response
         spec_ref: {doc: TS 23.502, clause: 4.3.2.2.1, step: 4}

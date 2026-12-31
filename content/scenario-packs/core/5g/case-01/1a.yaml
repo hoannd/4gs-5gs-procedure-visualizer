@@ -200,8 +200,9 @@ screens:
         interface: N1
         label: Authentication Response
         text: >-
-          SIM tính đáp án từ câu đố và khoá gốc. AMF kiểm đáp án bằng giá trị đã
-          nhận ở s7, rồi chuyển nó cho AUSF kiểm lần nữa.
+          SIM tính đáp án từ câu đố và khoá gốc. UE đổi nó sang dạng của 5G rồi
+          gửi. AMF kiểm đáp án bằng giá trị đã nhận ở s7, rồi chuyển nó cho AUSF
+          kiểm lần nữa.
         match: {msg_type: nas-5gs.AuthenticationResponse}
         spec: nas-5gs.AuthenticationResponse
         spec_ref: {doc: TS 24.501, clause: 5.4.1.3.3}
@@ -485,7 +486,9 @@ screens:
           - ie: 5G-GUTI
             why: Số tạm của UE. Nó giữ kín số thật trên đường vô tuyến.
           - ie: TAI list
-            why: Vùng đăng ký. UE đi lại trong vùng này không phải báo mạng.
+            why: >-
+              Vùng đăng ký. UE đi lại trong vùng này không phải báo mạng về việc
+              đổi vùng.
           - ie: T3512 value
             why: Bao lâu thì UE phải báo mạng rằng nó còn đó; đó là case 5.
 
@@ -496,11 +499,12 @@ screens:
         interface: Uu
         label: AS Security Mode Command, RRC Reconfiguration
         text: >-
-          gNB bật bảo mật vô tuyến, rồi chuyển Registration Accept cho UE. Bước
-          này gộp cả các message trả lời của UE.
+          gNB bật bảo mật vô tuyến, rồi chuyển Registration Accept cho UE. Khi
+          UE chưa có phiên dữ liệu, gNB có thể dùng DL Information Transfer để
+          chuyển. Bước này gộp cả các message trả lời của UE.
         observable: false
         spec: nr-rrc.RRCReconfiguration
-        spec_ref: {doc: TS 38.331, clause: 5.3.4.1}
+        spec_ref: {doc: TS 38.331, clause: 5.3.5.1}
         counterpart: 4g/1a/completion/s3
 
       - id: s9
@@ -537,7 +541,9 @@ screens:
         label: UE đã đăng ký và connected
         text: >-
           AMF biết UE đang ở vùng nào và gọi được UE. UE chưa truyền được dữ
-          liệu; UE phải xin một phiên PDU, là biến thể 1b.
+          liệu; UE phải xin một phiên PDU, là biến thể 1b. UE đã báo ở s2 rằng
+          nó còn việc cần làm thì AMF giữ kết nối; nếu không, AMF thường giải
+          phóng kết nối.
         set: {rm: RM-REGISTERED, cm: CM-CONNECTED, rrc: RRC_CONNECTED}
         spec_ref: {doc: TS 24.501, clause: 5.5.1.2.4}
         counterpart: 4g/1a/completion/s10
