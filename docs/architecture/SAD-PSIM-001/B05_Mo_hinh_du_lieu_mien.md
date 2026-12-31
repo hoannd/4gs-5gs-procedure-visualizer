@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Mô hình dữ liệu miền |
-| Version | 1.22 |
+| Version | 1.23 |
 | Status | Approved |
-| Date | 2026-12-30 |
+| Date | 2026-12-31 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -53,6 +53,7 @@
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Cây thư mục: nội dung của `ingest-report.json` | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 | 1.21 | 2026-12-30 | Author Agent (Claude) | Báo cáo Probe và bản nháp Topology Map trong kho file; `temporary/`; bảng `trace_person`; phạm vi của `adapter_rev` và mã băm của ví dụ | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 | 1.22 | 2026-12-30 | Author Agent (Claude) | Cây thư mục có `nas-notes.json` và `keys/pseudonyms/` | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
+| 1.23 | 2026-12-31 | Author Agent (Claude) | Hình B5-2: trả lại và gỡ pack; Bảng B5-7: bốn bảng mới, và `trace_id` của `evidence_pack` | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 
 ---
 ## B.5 Mô hình dữ liệu miền
@@ -204,13 +205,15 @@ stateDiagram-v2
   [*] --> D : Binder tạo
   D --> D : Reviewer sửa
   D --> A : Reviewer duyệt
-  A --> D : mở lại để sửa
+  A --> D : Reviewer trả lại
   A --> P : đóng gói vào Evidence Pack
-  P --> S : có pack mới thay thế
+  P --> S : có pack mới thay thế, hoặc pack bị gỡ
+  S --> P : pack mới bị gỡ
+  S --> D : gửi duyệt lại sau khi gỡ
   S --> [*]
 ```
 
-Theo Hình B5-2, một Binding chỉ tới được Viewer khi ở trạng thái `published`. Hai trục trạng thái độc lập với nhau: một bước NO_PACKET cũng phải được duyệt, vì "không có gói" là một kết luận cần người xác nhận.
+Theo Hình B5-2, một Binding chỉ tới được Viewer khi ở trạng thái `published`. Hai trục trạng thái độc lập với nhau: một bước NO_PACKET cũng phải được duyệt, vì "không có gói" là một kết luận cần người xác nhận. Pack có trạng thái riêng: khi một pack bị gỡ, pack đó là `withdrawn`, còn binding của nó là `superseded`.
 
 ### B.5.4 Phiên bản và tính bất biến
 
@@ -315,6 +318,8 @@ Bảng B5-7 liệt kê các bảng chính của PostgreSQL. Cách đọc: cột 
 |---|---|---|
 | `trace` | `trace_id` | Thông tin trace, `trace_class`, trạng thái; `merged_sha256`, là hash của file để kiểm file còn nguyên |
 | `trace_person` | `trace_id`, mã người, vai | Người của một trace, gồm mã, tên đăng nhập, vai và thời điểm vào danh sách |
+| `trace_probe` | `trace_id` | Tên của báo cáo Probe và của bản nháp Topology Map mới nhất, theo trace |
+| `trace_topology` | `trace_id` | Topology Map được lưu gần nhất, theo trace |
 | `decode_manifest` | `manifest_id` | Tham số giải mã; người tạo và thời điểm tạo |
 | `decode_manifest_key` | `manifest_id`, `key_id` | Các key mà một manifest dùng; tham chiếu tới `key_ref` |
 | `key_ref` | `key_id` | Loại key, phạm vi áp dụng; không chứa giá trị key |
@@ -325,10 +330,12 @@ Bảng B5-7 liệt kê các bảng chính của PostgreSQL. Cách đọc: cột 
 | `procedure_instance` | `instance_id` | `detection_rev`, `ue_id`, biến thể, outcome, độ tin cậy, khoảng thời gian |
 | `binding` | `instance_id`, `step_id`, `content_rev` | Trạng thái, phương pháp, người duyệt; `alternatives`, là các message ứng viên khác mà S7 thấy |
 | `binding_message` | `binding`, message key | Các message của một binding |
+| `binding_review` | `instance_id`, `content_rev` | Trạng thái `submitted`, `returned` hoặc `approved`; người gửi, người quyết định, thời điểm, nhận xét, các bước đã xác nhận |
 | `annotation` | `annotation_id` | Chú thích, nguồn gốc, trạng thái duyệt |
-| `evidence_pack` | `pack_id` | Phiên bản, privacy profile, trạng thái |
+| `evidence_pack` | `pack_id` | `trace_id`, là khoá ngoại tới `trace`; phiên bản, privacy profile, trạng thái. `instance_id` và `manifest_id` không phải là khoá ngoại |
 | `content_revision` | `content_rev` | Các bản nội dung đã build; danh mục biến thể và bước |
 | `job_outcome` | `job_id` | Kết quả của lần chạy cuối của một job: định danh kết quả và job kế tiếp, hoặc mã lỗi và lời giải thích |
+| `reviewer_account` | Chỉ có một dòng | Tài khoản đang giữ vai Reviewer: mã người, tên đăng nhập, thời điểm bắt đầu |
 | `audit_event` | `event_id` | Ai làm gì, khi nào, trên đối tượng nào, theo Bảng G1-6; `event_id` là `seq` của bảng đó |
 
 Theo Bảng B5-7, bảng `key_ref` chỉ giữ siêu dữ liệu. Giá trị của key không bao giờ vào PostgreSQL, không vào Decode Manifest, và không vào Evidence Pack; ba nơi này chỉ giữ `key_id`.

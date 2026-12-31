@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Kiến trúc frontend và Home |
-| Version | 1.22 |
+| Version | 1.23 |
 | Status | Approved |
-| Date | 2026-12-30 |
+| Date | 2026-12-31 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -53,6 +53,7 @@
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Bảng E1-1: lúc tải popup; mục E.1.4: lúc tải trước; Bảng E1-5: tiêu điểm khi dùng bàn phím | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 | 1.21 | 2026-12-30 | Author Agent (Claude) | Các trường của `config.json`; cookie của phiên xem; Viewer khi API ngừng | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 | 1.22 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
+| 1.23 | 2026-12-31 | Author Agent (Claude) | Mục E.1.6: trường `spec_details` của `config.json` | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 
 ---
 ## E.1 Kiến trúc frontend
@@ -281,7 +282,7 @@ Tên message, tên IE, tên giao diện và tên node không được dịch. Ch
 
 Cùng một bản build chạy ở hai chế độ đầu của Bảng B3-3. Mục này nêu cách ứng dụng biết mình đang ở chế độ nào, và mỗi chế độ có gì.
 
-Ứng dụng đọc một file cấu hình nhỏ khi khởi động, đặt cạnh trang gốc. File này ghi địa chỉ của static root, địa chỉ của API nếu có, và địa chỉ của dịch vụ đăng nhập nếu có. Đổi chế độ là đổi file này; không cần build lại. Tên file là `config.json`. Trường `static_root` là địa chỉ của static root; một địa chỉ tương đối được tính từ trang gốc. Các trường còn lại là `api_root`, `viewer_login`, `oidc_issuer` và `oidc_client_id`. Trong bản cài đặt, proxy viết file này từ biến môi trường. Hình E1-3 vẽ việc khởi động. Cách đọc: đi từ trên xuống.
+Ứng dụng đọc một file cấu hình nhỏ khi khởi động, đặt cạnh trang gốc. File này ghi địa chỉ của static root, địa chỉ của API nếu có, và địa chỉ của dịch vụ đăng nhập nếu có. Đổi chế độ là đổi file này; không cần build lại. Tên file là `config.json`. Trường `static_root` là địa chỉ của static root; một địa chỉ tương đối được tính từ trang gốc. Các trường còn lại là `api_root`, `viewer_login`, `oidc_issuer`, `oidc_client_id` và `spec_details`; mục E.4.5 mô tả trường cuối. Trong bản cài đặt, proxy viết file này từ biến môi trường. Hình E1-3 vẽ việc khởi động. Cách đọc: đi từ trên xuống.
 
 **Hình E1-3 – Khởi động và chọn chế độ**
 

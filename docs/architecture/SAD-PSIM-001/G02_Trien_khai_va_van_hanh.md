@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Triển khai và vận hành |
-| Version | 1.22 |
+| Version | 1.23 |
 | Status | Approved |
-| Date | 2026-12-30 |
+| Date | 2026-12-31 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -53,6 +53,7 @@
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Bảng G2-2: image `psim-keycloak`; Bảng G2-3: `PSIM_ADMIN_NETWORK`; Hình G2-3: sao lưu sau khi dừng dịch vụ | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 | 1.21 | 2026-12-30 | Author Agent (Claude) | Tham số OIDC và quyền xem; giới hạn tiến trình và bộ nhớ của worker | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 | 1.22 | 2026-12-30 | Author Agent (Claude) | Bộ nhớ của S2 và S3; `/data/keys/pseudonyms/` không được sao lưu | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
+| 1.23 | 2026-12-31 | Author Agent (Claude) | `psim content activate`; bản build web cho gói mang đi trong image `psim-worker` | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 
 ---
 ## G.2 Triển khai và vận hành
@@ -129,7 +130,7 @@ flowchart LR
 
 Theo Hình G2-1, PSIM dựa vào bốn thứ của tổ chức: một IdP, hoặc dùng Keycloak đi kèm; một kho Git có CI, cho nội dung; một đích sao lưu; và một cách đưa image vào máy chủ mà không cần Internet. Hệ thống thu log là tuỳ chọn, nhưng là nơi neo audit tốt nhất, theo mục G.1.4.
 
-**Đường của nội dung.** Scenario Pack, signature, adapter và Spec Entry sống trong Git, theo mục D.6.1. CI chạy `psim scenario validate`, `psim scenario build` và `psim spec build`, rồi tạo ra một gói nội dung mang một `content_rev`. Gói đó được đưa lên máy chủ và được kích hoạt bằng một lệnh. Việc kích hoạt là việc đổi con trỏ `current.json`, theo mục B.7.4; người xem thấy bản mới ở lần tải lại kế tiếp, không có thời gian ngừng.
+**Đường của nội dung.** Scenario Pack, signature, adapter và Spec Entry sống trong Git, theo mục D.6.1. CI chạy `psim scenario validate`, `psim scenario build` và `psim spec build`, rồi tạo ra một gói nội dung mang một `content_rev`. Gói đó được đưa lên máy chủ và được kích hoạt bằng `psim content activate <content_rev>`. Việc kích hoạt là việc đổi con trỏ `current.json`, theo mục B.7.4; người xem thấy bản mới ở lần tải lại kế tiếp, không có thời gian ngừng.
 
 ### G.2.2 Container và cấu hình
 
@@ -148,7 +149,7 @@ Bảng G2-2 nêu các container. Cách đọc: cột "Gắn" là các thư mục
 | `keycloak` | `psim-keycloak`: Keycloak, đã dựng trước cho PostgreSQL và đường dẫn `/auth` | Cơ sở dữ liệu riêng trong `postgres` | Endpoint sức khoẻ | 0 hoặc 1 |
 | `capture-agent` | `psim-agent`, chỉ có `dumpcap` | Vùng đệm segment | Báo trạng thái về `api` | 0 trở lên |
 
-Theo Bảng G2-2, có năm image do dự án build: `psim-api`, `psim-worker`, `psim-proxy`, `psim-keycloak` và `psim-agent`. Frontend không có container riêng; bản build của nó nằm trong image của `proxy`. Trước mỗi lần khởi động, một container chạy một lần tên `migrate` dùng image `psim-worker` để chạy lệnh `psim database migrate`; `api` và `worker` chờ nó xong. Máy phát triển dùng đúng các image và file Compose này, với một file phụ chỉ đổi cổng, HTTPS và bộ nhớ (ADR-PSIM-009, điểm H-8 và H-9). Mọi container dùng các biện pháp gia cố của Bảng G1-7. Khi có Keycloak, container chạy một lần tên `keycloak-database` tạo tài khoản và cơ sở dữ liệu riêng của nó trong `postgres`.
+Theo Bảng G2-2, có năm image do dự án build: `psim-api`, `psim-worker`, `psim-proxy`, `psim-keycloak` và `psim-agent`. Frontend không có container riêng; bản build của nó nằm trong image của `proxy`. Image `psim-worker` có bản build web cho gói mang đi, ở `/opt/psim/portable`. Trước mỗi lần khởi động, một container chạy một lần tên `migrate` dùng image `psim-worker` để chạy lệnh `psim database migrate`; `api` và `worker` chờ nó xong. Máy phát triển dùng đúng các image và file Compose này, với một file phụ chỉ đổi cổng, HTTPS và bộ nhớ (ADR-PSIM-009, điểm H-8 và H-9). Mọi container dùng các biện pháp gia cố của Bảng G1-7. Khi có Keycloak, container chạy một lần tên `keycloak-database` tạo tài khoản và cơ sở dữ liệu riêng của nó trong `postgres`.
 
 Đoạn dưới đây minh hoạ phần của `worker` trong file Compose, với các biện pháp đó. Nó là minh hoạ của thiết kế, chưa được chạy; tên của image và của secret là ví dụ.
 

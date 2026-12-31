@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Popup message |
-| Version | 1.22 |
+| Version | 1.23 |
 | Status | Approved |
-| Date | 2026-12-30 |
+| Date | 2026-12-31 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -53,6 +53,7 @@
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 | 1.21 | 2026-12-30 | Author Agent (Claude) | Hai lý do mới của TLS ở Bảng E4-6 | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 | 1.22 | 2026-12-30 | Author Agent (Claude) | Hai mã lý do `nas_no_context` và `nas_partly_ciphered` | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
+| 1.23 | 2026-12-31 | Author Agent (Claude) | Hai mã lý do `ciphered_not_assigned` và `role_conflict`; tab Spec khi `spec_details` là `reference` | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 
 ---
 ## E.4 Popup message
@@ -273,6 +274,8 @@ Ba tương tác:
 
 Tab này cố ý không hiện lời định nghĩa của IE. Nó hiện tên, cấu trúc và nơi tra. Lý do nằm ở mục D.5.8: catalog chỉ giữ sự kiện về cấu trúc. Lời giải thích mà người xem đọc được là lời của Content Author, ở `why`.
 
+Khi `config.json` có `spec_details` là `reference`, tab chỉ hiện tên message, nguồn, clause và link tới tài liệu ở 3GPP.
+
 Khi một bước không có `spec`, ví dụ một message mà catalog chưa có entry, tab bị làm mờ và ghi "chưa có entry cho message này". Kiểm tra của Scenario Pack ngăn điều này cho mọi step quan sát được, theo Bảng D1-8; nó chỉ xảy ra với message ngoài scenario, do lớp sai lệch hiện.
 
 ### E.4.6 Trạng thái No packet và Ciphered
@@ -313,6 +316,8 @@ Theo Hình E4-4, một bước NO_PACKET mở thẳng vào tab Spec. Người xe
 | `interface_missing:<giao diện>` | NO_PACKET | Trace này không bắt giao diện đó |
 | `not_found` | NO_PACKET | Trace có giao diện này, nhưng không tìm thấy message của bước |
 | `same_node` | NO_PACKET | Hai chức năng nằm trên cùng một node; message không đi ra mạng |
+| `ciphered_not_assigned` | NO_PACKET | Có message mã hoá ở khoảng này, nhưng không rõ message nào là của bước |
+| `role_conflict:<lifeline>` | NO_PACKET | Có message đúng loại, nhưng ở một node khác với node của lifeline |
 | `nas_no_key` | CIPHERED | Message NAS bị mã hoá, và không có key cho ngữ cảnh này |
 | `nas_verify_failed` | CIPHERED | Có key, nhưng kết quả giải mã không qua được phép kiểm |
 | `nas_fragmented` | CIPHERED | Message NAS nằm trên nhiều frame; chưa hỗ trợ giải mã |
@@ -323,7 +328,7 @@ Theo Hình E4-4, một bước NO_PACKET mở thẳng vào tab Spec. Người xe
 | `tls_no_client_hello` | CIPHERED | Trace có phần mở kết nối, nhưng thiếu Client Hello của TLS |
 | `tls_verify_failed` | CIPHERED | Có secret, nhưng không đọc được message của kết nối TLS |
 
-Theo Bảng E4-6, năm lý do của NO_PACKET khác nhau về ý nghĩa. Ba lý do đầu nói về giới hạn của trace. Lý do `same_node` là bình thường: message không đi ra mạng nên không trace nào có nó. Lý do `not_found` thì khác: giao diện có, mà message không có. Với một bước không phải `optional`, đó có thể là một sai lệch thật, và deviation engine báo nó. Popup vì vậy vẽ `not_found` nổi hơn bốn lý do kia.
+Theo Bảng E4-6, bảy lý do của NO_PACKET khác nhau về ý nghĩa. Ba lý do đầu nói về giới hạn của trace. Lý do `same_node` là bình thường: message không đi ra mạng nên không trace nào có nó. Lý do `not_found` thì khác: giao diện có, mà message không có. Với một bước không phải `optional`, đó có thể là một sai lệch thật, và deviation engine báo nó. Hai lý do `ciphered_not_assigned` và `role_conflict` nói rằng trace có message, nhưng S7 không gắn message đó với bước. Người duyệt xem lại hai lý do này. Popup vẽ `not_found` nổi hơn sáu lý do kia.
 
 Ở trạng thái NO_PACKET, tab Decoded và tab Hex bị làm mờ. Phần của bước, với lời giải thích và các key IE, vẫn hiện đầy đủ; tab Spec hiện entry không kèm giá trị.
 

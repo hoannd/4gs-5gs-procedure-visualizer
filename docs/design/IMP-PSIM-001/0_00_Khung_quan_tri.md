@@ -8,9 +8,9 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Khung quản trị |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.8 |
+| Version | 1.9 |
 | Status | Approved |
-| Date | 2026-12-30 |
+| Date | 2026-12-31 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -21,7 +21,7 @@
 | Naming Convention | Long Document Structuring Method v0.1; quy tắc tên file ở `0_00_Khung_quan_tri.md` |
 | Revision Method | patch-don't-rewrite |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.21 |
+| Parent Version | 1.23 |
 
 **Cách đọc bảng.** Đây là file band-0 của bộ tài liệu. Nó không phải là một part, nên không mang khối EXT-PART và không có số trong mục lục.
 
@@ -40,6 +40,7 @@
 | 1.6 | 2026-12-30 | Author Agent (Claude) | Thêm dòng ADR-33 vào decision log, dòng 1.6 vào Bảng 0-5; cập nhật Bảng 0-1 và Bảng 0-3 | ADR-PSIM-033 | Platform Architect (Hoan) |
 | 1.7 | 2026-12-30 | Author Agent (Claude) | Thêm dòng QR-02 vào decision log, dòng 1.7 vào Bảng 0-5; cập nhật Bảng 0-1 và Bảng 0-3 | TST-PSIM-004 bản 1.1 | Platform Architect (Hoan) |
 | 1.8 | 2026-12-30 | Author Agent (Claude) | Thêm dòng ADR-54 vào decision log, dòng 1.8 vào Bảng 0-5; cập nhật Bảng 0-1 và Bảng 0-3 | ADR-PSIM-054, Mục 6 | Platform Architect (Hoan) |
+| 1.9 | 2026-12-31 | Author Agent (Claude) | Thêm dòng ADR-63 vào decision log, dòng 1.9 vào Bảng 0-5; cập nhật Bảng 0-1 và Bảng 0-3; Parent Version là 1.23 | ADR-PSIM-063, điểm PC-4 | Platform Architect (Hoan) |
 
 ---
 
@@ -63,12 +64,12 @@ Bảng 0-1 liệt kê các trường front matter. Cách đọc: cột cuối ch
 |---|---|---|
 | Document ID | IMP-PSIM-001 | Giống nhau; Anh đã duyệt ở điểm I-1 |
 | Document Class | Plan | Giống nhau |
-| Version, Status | 1.8, Approved | Giống nhau; cả bộ có một phiên bản, theo PROP-FM-001 §7.4 |
+| Version, Status | 1.9, Approved | Giống nhau; cả bộ có một phiên bản, theo PROP-FM-001 §7.4 |
 | Part | Vị trí đọc, dạng n of 13 | Đổi theo file |
 | Sections In This Part | Dải mục của file | Đổi theo file |
 | Depends On | Các part phải viết trước, ghi bằng mã file | Đổi theo file |
 | Creation Order | Thứ tự viết, dạng n of 13 | Đổi theo file |
-| Parent Document, Parent Version | SAD-PSIM-001, 1.21 | Giống nhau; khối EXT-LINEAGE |
+| Parent Document, Parent Version | SAD-PSIM-001, 1.23 | Giống nhau; khối EXT-LINEAGE |
 | Revision History | Bản đầy đủ ở `1_00_Tom_tat.md`; file khác giữ dòng của riêng mình | Theo PROP-FM-001 §7.4 và §15.4 |
 
 Theo Bảng 0-1, một part chỉ khác part khác ở bốn trường EXT-PART. Khối EXT-LINEAGE là điểm mới so với SAD: nó ghi rằng bản 0.2 của plan được viết theo SAD-PSIM-001 v0.2.
@@ -105,21 +106,21 @@ Bảng 0-3 liệt kê mười ba part theo thứ tự đọc. Cách đọc: cộ
 
 | Part | File | Mục | Depends On | Creation Order | Trạng thái |
 |---|---|---|---|---|---|
-| 1 of 13 | `1_00_Tom_tat.md` | Tóm tắt, Mục lục, Cách đọc bộ file | Tất cả part khác | 10 of 13 | Bản 1.8, duyệt khi merge |
-| 2 of 13 | `1_01_Muc_dich_pham_vi.md` | §1.1 đến §1.4 | — *(part nền)* | 1 of 13 | Bản 1.8, duyệt khi merge |
-| 3 of 13 | `1_02_Cau_truc_monorepo.md` | §2.1 đến §2.4 | 1_01 | 2 of 13 | Bản 1.8, duyệt khi merge |
-| 4 of 13 | `1_03_Claude_Code.md` | §3.1 đến §3.10 | 1_02 | 3 of 13 | Bản 1.8, duyệt khi merge |
-| 5 of 13 | `1_04_Moi_truong_phat_trien.md` | §4.1 đến §4.5 | 1_02, 1_03 | 4 of 13 | Bản 1.8, duyệt khi merge |
-| 6 of 13 | `1_05_Thu_tu_implement.md` | §5.1 đến §5.6 | 1_02, 1_04 | 5 of 13 | Bản 1.8, duyệt khi merge |
-| 7 of 13 | `1_06_Build_va_dong_goi.md` | §6.1 đến §7.3 | 1_04, 1_05 | 6 of 13 | Bản 1.8, duyệt khi merge |
-| 8 of 13 | `1_08_Trien_khai.md` | §8.1 đến §8.6 | 1_06 | 7 of 13 | Bản 1.8, duyệt khi merge |
-| 9 of 13 | `1_09_Thu_thap_trace.md` | §9.1 đến §9.8 | 1_05 | 8 of 13 | Bản 1.8, duyệt khi merge |
-| 10 of 13 | `1_10_Kiem_rui_ro_buoc_tiep_theo.md` | §10 đến §12, và Phụ lục A | Các part từ 1_01 đến 1_09 | 9 of 13 | Bản 1.8, duyệt khi merge |
-| 11 of 13 | `1_11_Work_package_cua_R1.md` | §13.1 đến §13.4 | 1_05, 1_10 | 11 of 13 | Bản 1.8, duyệt khi merge |
-| 12 of 13 | `1_12_Work_package_cua_R1_trace_toi_tuong_quan.md` | §13.5 đến §13.8 | 1_11 | 12 of 13 | Bản 1.8, duyệt khi merge |
-| 13 of 13 | `1_13_Work_package_cua_R1_nhan_dien_toi_nghiem_thu.md` | §13.9 đến §13.12 | 1_11, 1_12 | 13 of 13 | Bản 1.8, duyệt khi merge |
+| 1 of 13 | `1_00_Tom_tat.md` | Tóm tắt, Mục lục, Cách đọc bộ file | Tất cả part khác | 10 of 13 | Bản 1.9, duyệt khi merge |
+| 2 of 13 | `1_01_Muc_dich_pham_vi.md` | §1.1 đến §1.4 | — *(part nền)* | 1 of 13 | Bản 1.9, duyệt khi merge |
+| 3 of 13 | `1_02_Cau_truc_monorepo.md` | §2.1 đến §2.4 | 1_01 | 2 of 13 | Bản 1.9, duyệt khi merge |
+| 4 of 13 | `1_03_Claude_Code.md` | §3.1 đến §3.10 | 1_02 | 3 of 13 | Bản 1.9, duyệt khi merge |
+| 5 of 13 | `1_04_Moi_truong_phat_trien.md` | §4.1 đến §4.5 | 1_02, 1_03 | 4 of 13 | Bản 1.9, duyệt khi merge |
+| 6 of 13 | `1_05_Thu_tu_implement.md` | §5.1 đến §5.6 | 1_02, 1_04 | 5 of 13 | Bản 1.9, duyệt khi merge |
+| 7 of 13 | `1_06_Build_va_dong_goi.md` | §6.1 đến §7.3 | 1_04, 1_05 | 6 of 13 | Bản 1.9, duyệt khi merge |
+| 8 of 13 | `1_08_Trien_khai.md` | §8.1 đến §8.6 | 1_06 | 7 of 13 | Bản 1.9, duyệt khi merge |
+| 9 of 13 | `1_09_Thu_thap_trace.md` | §9.1 đến §9.8 | 1_05 | 8 of 13 | Bản 1.9, duyệt khi merge |
+| 10 of 13 | `1_10_Kiem_rui_ro_buoc_tiep_theo.md` | §10 đến §12, và Phụ lục A | Các part từ 1_01 đến 1_09 | 9 of 13 | Bản 1.9, duyệt khi merge |
+| 11 of 13 | `1_11_Work_package_cua_R1.md` | §13.1 đến §13.4 | 1_05, 1_10 | 11 of 13 | Bản 1.9, duyệt khi merge |
+| 12 of 13 | `1_12_Work_package_cua_R1_trace_toi_tuong_quan.md` | §13.5 đến §13.8 | 1_11 | 12 of 13 | Bản 1.9, duyệt khi merge |
+| 13 of 13 | `1_13_Work_package_cua_R1_nhan_dien_toi_nghiem_thu.md` | §13.9 đến §13.12 | 1_11, 1_12 | 13 of 13 | Bản 1.9, duyệt khi merge |
 
-Theo Bảng 0-3, part đọc đầu tiên là part viết cuối cùng của bản 0.1. Mọi part đã được duyệt ở bản 1.0 đến bản 1.7; lời văn của bản 1.8 được duyệt khi merge, theo PF-6; khi Anh sửa một điểm, tôi patch đúng part đó và thêm một dòng vào Revision History của nó.
+Theo Bảng 0-3, part đọc đầu tiên là part viết cuối cùng của bản 0.1. Mọi part đã được duyệt ở bản 1.0 đến bản 1.8; lời văn của bản 1.9 được duyệt khi merge, theo PF-6; khi Anh sửa một điểm, tôi patch đúng part đó và thêm một dòng vào Revision History của nó.
 
 ## 5. Decision log
 
@@ -159,6 +160,7 @@ Bảng 0-4 liệt kê các quyết định Anh đã chốt mà plan dựa vào t
 | ADR-33 | Duyệt cả bốn điểm K-1 đến K-4 của ADR-PSIM-033, ngày 2026-12-30; ADR này theo điểm N-3 của ADR-PSIM-031, là điểm mở work package R1-06c | Bảng 38, Bảng 43 |
 | QR-02 | Duyệt TST-PSIM-004 bản 1.1, và sửa cả hai stage S2 và S3 bằng R1-09f và R1-09g, ngày 2026-12-30 | Bảng 38, Bảng 43 |
 | ADR-54 | Duyệt cả tám điểm P-1 đến P-8 của ADR-PSIM-054, và thêm lệnh xoá trace vào R1 bằng R1-13e, ngày 2026-12-30 | Bảng 38, Bảng 45, Bảng 48 |
+| ADR-63 | Duyệt cả sáu điểm PC-1 đến PC-6 của ADR-PSIM-063, ngày 2026-12-31; điểm PC-4 đổi tuỳ chọn của gói mang đi | Mục 7.1, Bảng 45 |
 | APR-1 | Duyệt toàn bộ nội dung bản 0.2 của SAD-PSIM-001 và IMP-PSIM-001; phát hành thành bản 1.0 | Cả bộ |
 
 Theo Bảng 0-4, quyết định có ảnh hưởng rộng nhất tới cách dùng Claude Code là X-8. Nó quyết định Claude Code được thấy dữ liệu nào. Trong nhóm mới, D-5 có ảnh hưởng dài nhất: từ đây mọi việc duyệt đều qua một người.
@@ -182,8 +184,9 @@ Bảng 0-5 ghi các phiên bản của cả bộ. Cách đọc: mỗi phiên b�
 | 1.6 | 2026-12-30 | Theo ADR-PSIM-033: thêm work package R1-06c, nên R1 có 98 work package. 3 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | ADR-PSIM-033 |
 | 1.7 | 2026-12-30 | Sau phép đo QR-02: thêm R1-09f và R1-09g, nên R1 có 100 work package. 3 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | TST-PSIM-004 bản 1.1 |
 | 1.8 | 2026-12-30 | Thêm R1-13e, lệnh xoá trace, nên R1 có 101 work package. 3 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | ADR-PSIM-054, Mục 6 |
+| 1.9 | 2026-12-31 | Tuỳ chọn của gói mang đi bỏ mọi IE khỏi các Spec Entry, thay cho bỏ thư mục `spec/`. 2 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | ADR-PSIM-063, điểm PC-4 |
 
-Theo Bảng 0-5, bộ tài liệu có mười một phiên bản. Bản 1.0 là đường gốc để implement. Bản 0.2 đi theo cách patch-don't-rewrite: mọi part đều có đổi nội dung, và mỗi part ghi thay đổi của riêng nó ở Revision History. Bản 1.3 đến từ R0-18, với work package của R1. Bản 1.4 ghi kết quả của cổng G0. Bản 1.5 theo hai ADR của đợt 1 giai đoạn R1. Bản 1.6 thêm work package R1-06c. Bản 1.7 thêm R1-09f và R1-09g. Bản 1.8 thêm R1-13e. Bản kế tiếp dự kiến đến từ R1-25b, với work package của R2.
+Theo Bảng 0-5, bộ tài liệu có mười hai phiên bản. Bản 1.0 là đường gốc để implement. Bản 0.2 đi theo cách patch-don't-rewrite: mọi part đều có đổi nội dung, và mỗi part ghi thay đổi của riêng nó ở Revision History. Bản 1.3 đến từ R0-18, với work package của R1. Bản 1.4 ghi kết quả của cổng G0. Bản 1.5 theo hai ADR của đợt 1 giai đoạn R1. Bản 1.6 thêm work package R1-06c. Bản 1.7 thêm R1-09f và R1-09g. Bản 1.8 thêm R1-13e. Bản 1.9 đổi tuỳ chọn của gói mang đi. Bản kế tiếp dự kiến đến từ R1-25b, với work package của R2.
 
 ## 7. Phép kiểm tuân thủ
 
@@ -218,7 +221,7 @@ Ngoài sáu phép trên, script còn chạy các phép kiểm hình thức sau. 
 - Đạt: Mọi chỗ dẫn tới Mục trỏ tới tiêu đề có thật.
 - Đạt: Mục lục ở part 1 khớp tiêu đề và file thật.
 - Đạt: Mọi khối Mermaid qua trình phân tích cú pháp.
-- Đạt: Front matter của mười ba part có đủ trường, và mang Version 1.8 cùng Parent Version 1.21.
+- Đạt: Front matter của mười ba part có đủ trường, và mang Version 1.9 cùng Parent Version 1.23.
 - Đạt: Không part nào được viết trước part nó phụ thuộc.
 - Đạt: Creation Order là một hoán vị của 1 đến N.
 

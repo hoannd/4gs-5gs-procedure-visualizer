@@ -8,9 +8,9 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Work package của R1, từ nhận diện tới nghiệm thu |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.8 |
+| Version | 1.9 |
 | Status | Approved |
-| Date | 2026-12-30 |
+| Date | 2026-12-31 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -25,7 +25,7 @@
 | Depends On | 1_11, 1_12 |
 | Creation Order | 13 of 13 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.21 |
+| Parent Version | 1.23 |
 
 ## Revision History
 
@@ -37,6 +37,7 @@
 | 1.6 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-033 | Platform Architect (Hoan) |
 | 1.7 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | TST-PSIM-004 bản 1.1 | Platform Architect (Hoan) |
 | 1.8 | 2026-12-30 | Author Agent (Claude) | Bảng 45: thêm R1-13e; Bảng 48: R1-24a chờ R1-13e | ADR-PSIM-054, Mục 6 | Platform Architect (Hoan) |
+| 1.9 | 2026-12-31 | Author Agent (Claude) | Dòng R1-12d: tuỳ chọn của gói mang đi bỏ mọi IE khỏi các Spec Entry | ADR-PSIM-063, điểm PC-4 | Platform Architect (Hoan) |
 
 ---
 
@@ -61,7 +62,7 @@ Nhóm này làm ra Evidence Pack mà người học tin được. Bảng 45 đi 
 | R1-12a | C | Bind đầy đủ: pha 4 và pha 5, mâu thuẫn về vai, biến thể nhiều màn hình | C.8.1, C.8.2 | `make test-golden` mức 5 đạt trên `4g/1a`, có ba màn hình; bước NAS không đọc được mang CIPHERED và `positional`; số bước lệch số gói thì không gán bước nào | R1-11b, R1-06b |
 | R1-12b | C | Phép bind thử thành cổng của nội dung; đo Bind | G.3.3, G.3.4 | `make accuracy`: `anchor` và `typed` đúng từ 99 phần trăm; mỗi biến thể có golden đạt mọi bước neo, và từ 90 phần trăm bước quan sát được là BOUND | R1-12a, R1-11d |
 | R1-12c | C | Xuất bản nhiều pack: chỉ mục, pack mặc định, gỡ pack, lệnh kích hoạt nội dung | C.8.6, B.7.4 | `make test-component`: ngắt giữa lúc ghi thì người xem vẫn thấy bản cũ đủ file; gỡ một pack thì chỉ mục không còn nó | R1-12a |
-| R1-12d | C | Gói mang đi, chỉ có pack `pseudonymized`, có tuỳ chọn bỏ `spec/` | B.7.4 | `make portable` (mới): Playwright mở gói trong container không có mạng, xem một popup; đưa pack `raw` vào thì lệnh từ chối | R1-13d |
+| R1-12d | C | Gói mang đi, chỉ có pack `pseudonymized`, có tuỳ chọn bỏ mọi IE khỏi các Spec Entry | B.7.4 | `make portable` (mới): Playwright mở gói trong container không có mạng, xem một popup; đưa pack `raw` vào thì lệnh từ chối | R1-13d |
 | R1-13a | C | Danh mục định danh; ánh xạ xác định; bí mật theo từng trace. ADR về nơi giữ bí mật được duyệt trước khi viết mã | C.9.2, C.9.4 | `make test-unit`: cùng IMSI cho cùng bí danh trong một trace, và bí danh khác ở trace khác. `make field-check`: mọi field của danh mục có trên bản pin | R1-10b, R1-08c |
 | R1-13b | C | Lớp một: thay giá trị ở nhãn và ở byte của Message Detail | C.9.4 | `make test-component`: cây IE và tab Hex cho cùng một giá trị giả, với IMSI dạng BCD, dạng văn bản và SUPI trong JSON | R1-13a |
 | R1-13c | C | Lớp hai: quét mọi cách mã hoá, dừng khi thấy giá trị thật; dịch thời gian | C.9.4 | `make test-component`: bỏ một field khỏi danh mục thì pack không được tạo; khoảng cách giữa các message giữ nguyên tới nano giây | R1-13b |
