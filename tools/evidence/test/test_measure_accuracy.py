@@ -127,6 +127,23 @@ def test_given_small_set_when_run_then_report_has_counts_and_wrong_cases(
         assert f"small-set: {mistake}" in report
 
 
+def test_given_other_variants_when_measured_then_closest_one_is_in_report(
+    results: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = results / "small-set/result.json"
+    document = json.loads(path.read_text())
+    first, second = (
+        item for item in document["instances"] if item["variant"] == "4g/3a"
+    )
+    first["alternatives"] = {"4g/3b": 0.5, "4g/3c": 0.1667}
+    second["alternatives"] = {"4g/3b": 0.25}
+    path.write_text(json.dumps(document))
+
+    assert _run(results) == 0
+
+    assert "  4g/3a   0.9000  4g/3b with 0.5000\n" in capsys.readouterr().out
+
+
 def test_given_missed_target_when_group_is_required_then_fails() -> None:
     assert _run(EXAMPLE, "--require=binding") == 1
 

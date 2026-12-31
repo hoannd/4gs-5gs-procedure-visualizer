@@ -16,7 +16,13 @@ from pathlib import Path
 from typing import Any, Final
 
 from accuracy_labels import LABELS_FILE, Labels, LabelsError, read_labels
-from accuracy_metrics import GROUPS, Accuracy, Measurement, Result
+from accuracy_metrics import (
+    GROUPS,
+    Accuracy,
+    Margin,
+    Measurement,
+    Result,
+)
 from psim_adapters.duckdb_messages_adapter import DuckDBMessagesAdapter
 from psim_adapters.duckdb_timelines_adapter import DuckDBTimelinesAdapter
 from psim_adapters.filesystem.filesystem_artifacts_adapter import (
@@ -115,6 +121,10 @@ def _describe_instance(
         "variant": instance.variant_key,
         "outcome": instance.outcome,
         "score": instance.confidence.score,
+        "classification": instance.confidence.classification,
+        "alternatives": {
+            item.variant_key: item.score for item in instance.alternatives
+        },
         "messages": [names[item.message_key] for item in instance.message_keys],
         "bindings": bindings,
         "is_part": instance.parent is not None,
@@ -170,10 +180,21 @@ def format_report(accuracy: Accuracy, sources: Sequence[str]) -> Iterator[str]:
         yield "Real variant, found variant, instances:"
         for (real, found), count in sorted(accuracy.confusion.items()):
             yield f"  {real:7} {found:7} {count}"
+    if accuracy.margins:
+        yield ""
+        yield "Right variant, lowest confidence, closest other variant:"
+        for variant, margin in sorted(accuracy.margins.items()):
+            yield f"  {variant:7} {margin.score:<7.4f} {_format_rival(margin)}"
     if accuracy.mistakes:
         yield ""
         yield "Wrong cases:"
         yield from (f"  {mistake}" for mistake in accuracy.mistakes)
+
+
+def _format_rival(margin: Margin) -> str:
+    if margin.rival is None:
+        return "none"
+    return f"{margin.rival} with {margin.rival_score:.4f}"
 
 
 def _format_measurement(item: Measurement) -> str:
