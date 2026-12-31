@@ -15,7 +15,11 @@ from psim_adapters.test.database.temporary_database import create_database
 from psim_cli.main import app
 from psim_core.model import TopologyMap
 
-pytestmark = pytest.mark.integration
+# One process, because the traces share one database.
+pytestmark = [
+    pytest.mark.integration,
+    pytest.mark.xdist_group("topology-draft"),
+]
 
 GOLDEN = Path(__file__).resolve().parents[4] / "test/golden"
 # Every trace with a map, so a new trace needs no change here.
