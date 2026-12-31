@@ -35,3 +35,21 @@ export function makeStepSearch(
   }
   return { search: search.toString() };
 }
+
+/**
+ * The link to another pack, or to the default one with `null`. The step and
+ * the tab stay. A node belongs to one message of the old pack, so it goes.
+ */
+export function makePackSearch(
+  current: URLSearchParams,
+  packId: string | null,
+): { search: string } {
+  const search = new URLSearchParams(current);
+  search.delete("ie");
+  if (packId === null) {
+    search.delete("pack");
+  } else {
+    search.set("pack", packId);
+  }
+  return { search: search.toString() };
+}

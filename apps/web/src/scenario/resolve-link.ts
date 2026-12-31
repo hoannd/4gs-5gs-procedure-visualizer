@@ -141,9 +141,7 @@ export function choosePack(
   wanted: string | null,
 ): { pack: IndexedPack | null; notice: LinkNotice | null } {
   const packs = variantPacks?.packs ?? [];
-  const readable = packs.filter(
-    (item) => item.privacy_profile === "pseudonymized",
-  );
+  const readable = listReadablePacks(variantPacks);
   const fallback =
     readable.find((item) => item.pack_id === variantPacks?.default) ??
     readable.find((item) => item.status !== "superseded") ??
@@ -161,5 +159,36 @@ export function choosePack(
   return {
     pack,
     notice: pack.status === "superseded" ? "pack-superseded" : null,
+  };
+}
+
+function listReadablePacks(variantPacks: VariantPacks | undefined) {
+  return (variantPacks?.packs ?? []).filter(
+    (item) => item.privacy_profile === "pseudonymized",
+  );
+}
+
+/**
+ * The packs that a person can choose, with the first one of the variant at the
+ * top. A superseded pack is there only while it is open.
+ */
+export function listPackChoices(
+  variantPacks: VariantPacks | undefined,
+  openPackId: string | null,
+): { packs: IndexedPack[]; defaultPackId: string | null } {
+  const defaultPackId = choosePack(variantPacks, null).pack?.pack_id ?? null;
+  const packs = listReadablePacks(variantPacks).filter(
+    (item) =>
+      item.status !== "superseded" ||
+      item.pack_id === openPackId ||
+      item.pack_id === defaultPackId,
+  );
+  const isDefault = (item: IndexedPack) => item.pack_id === defaultPackId;
+  return {
+    packs: [
+      ...packs.filter(isDefault),
+      ...packs.filter((item) => !isDefault(item)),
+    ],
+    defaultPackId,
   };
 }
