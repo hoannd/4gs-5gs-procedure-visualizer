@@ -3,18 +3,18 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-085 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-31 |
 | Work package | R1-19e (`PSIM-158`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả tám điểm ngày 2026-12-31 |
 | Bản vá của SAD | Văn bản ở Bảng 4; gom vào bản SAD kế tiếp, không sửa SAD ở pull request này |
 | Nguồn | SAD-PSIM-001 bản 1.25, mục B.7.5, D.5.7, E.4.5, E.4.8 và Z.2.4; ADR-PSIM-079; ADR-PSIM-081 |
 
 ## 1. Bối cảnh
 
-R1-19e đặt giá trị của message cạnh cấu trúc theo spec, và thêm ba phần phụ của popup: thông tin frame, chú thích của pack, và các nút chép. SAD đã nêu nội dung của từng phần, nhưng để ngỏ tám điểm. Tài liệu này ghi tám điểm đó, cách mã đang làm, và lý do. Chưa điểm nào được chốt cho tới khi Owner duyệt.
+R1-19e đặt giá trị của message cạnh cấu trúc theo spec, và thêm ba phần phụ của popup: thông tin frame, chú thích của pack, và các nút chép. SAD đã nêu nội dung của từng phần, nhưng để ngỏ tám điểm. Tài liệu này ghi tám điểm đó, cách mã đang làm, và lý do. Owner đã duyệt cả tám điểm ngày 2026-12-31.
 
 Cách tìm ra: tôi viết mã theo chữ của SAD, rồi cho phép xếp chạy trên mọi message của các trace golden. Cả 6075 node có `spec_ie` đều có dòng của mình. Không IE bắt buộc nào bị báo vắng sai. Ba phần tử được xếp vào nhóm "không có trong entry", và cả ba đúng là không có trong entry.
 
@@ -41,9 +41,9 @@ Theo Hình 1, tab chỉ cảnh báo khi không còn lý do nào khác cho việc
 
 ## 2. Quyết định
 
-Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" là ý của bản 1.25; cột "Mã đang làm" là điều cần duyệt. Bảy điểm chỉ nằm ở web. Chỉ VC-5 chạm dữ liệu.
+Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" là ý của bản 1.25; cột "Mã đang làm" là điều đã duyệt. Bảy điểm chỉ nằm ở web. Chỉ VC-5 chạm dữ liệu.
 
-**Bảng 1 - Tám điểm chờ duyệt**
+**Bảng 1 - Tám điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm |
 |---|---|---|
@@ -92,7 +92,7 @@ Theo Bảng 3, không giới hạn nào làm mất thông tin: tab Decoded luôn
 
 ## 5. Hệ quả
 
-Bảng 4 cho văn bản cần đổi trong SAD nếu tám điểm được duyệt. Cách đọc: tìm chỗ ở cột thứ hai trong bản 1.25, rồi làm theo cột cuối.
+Bảng 4 cho văn bản cần đổi trong SAD. Cách đọc: tìm chỗ ở cột thứ hai trong bản 1.25, rồi làm theo cột cuối.
 
 **Bảng 4 - Văn bản cần đổi trong SAD**
 
