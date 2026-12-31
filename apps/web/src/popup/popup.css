@@ -310,7 +310,7 @@
 
 [data-offset][data-ciphered] {
   background-image: radial-gradient(
-    var(--packet-unreadable) 1px,
+    color-mix(in srgb, var(--packet-unreadable) 40%, transparent) 1px,
     transparent 1.5px
   );
   background-size: 5px 5px;

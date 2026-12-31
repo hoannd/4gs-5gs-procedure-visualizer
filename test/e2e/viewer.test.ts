@@ -247,7 +247,7 @@ test("given no published trace when a step opens then the popup says so", async 
   page,
 }) => {
   await page.goto("/s/4g/4a/main");
-  await page.locator('[data-step="s2"] a').click();
+  await page.locator('[data-step="s4"] a').click();
 
   const popup = getPopup(page);
   await expect(
@@ -266,19 +266,40 @@ test("given a variant that never reaches the core then the page does not promise
   );
 });
 
-test("given a real trace with ciphered NAS when its steps open then each one tells why", async ({
+test("given a ciphered NAS message of the lab when its step opens then the popup shows what can be read", async ({
   page,
 }) => {
-  await page.goto("/s/4g/1a/security");
-  await getPicker(page).selectOption({ label: "4g/nas-ciphered – thành công" });
-  const steps = page.locator('.diagram-step[data-state="CIPHERED"] a');
-  await expect(steps.first()).toBeVisible();
-  await steps.first().click();
+  // S8 made these files from a trace whose NAS has no key.
+  const details = new URL(
+    "../golden/long/4g/nas-ciphered/expected/message-detail/",
+    import.meta.url,
+  );
+  await page.route(/\/messages\/170\.[01]\.json$/, async (route) => {
+    const name = new URL(route.request().url()).pathname.split("/").at(-1);
+    await route.fulfill({
+      contentType: "application/json",
+      body: await readFile(new URL(name ?? "", details), "utf8"),
+    });
+  });
+  await page.route("**/static/evidence/*/bindings.json", async (route) => {
+    const response = await route.fetch();
+    const document = await response.json();
+    const step = document.bindings.find(
+      (item: { step: string }) => item.step === "4g/1a/security/s9",
+    );
+    if (step) {
+      Object.assign(step, BY_POSITION, {
+        message_keys: ["170.1"],
+        reason: "nas_no_key",
+      });
+    }
+    await route.fulfill({ response, json: document });
+  });
+  await page.goto("/s/4g/1a/security?step=s9");
 
   const popup = getPopup(page);
-  await expect(
-    popup.getByText("Message NAS bị mã hoá, và không có key cho ngữ cảnh này"),
-  ).toBeVisible();
+  const reason = popup.getByText(/không có key cho ngữ cảnh này/);
+  await expect(reason).toBeVisible();
   await expect(popup.getByText(/được gán theo vị trí/)).toBeVisible();
   await expect(popup.getByRole("tab", { selected: true })).toHaveText(
     "Decoded",
@@ -286,10 +307,15 @@ test("given a real trace with ciphered NAS when its steps open then each one tel
   await expect(
     popup.getByRole("treeitem", { name: /Sequence number/ }),
   ).toBeVisible();
+  await popup.getByRole("tab", { name: "Spec" }).click();
+  await expect(popup.getByRole("rowheader").first()).toBeVisible();
+  await expect(popup.getByText(/không có message đọc được/)).toBeVisible();
+
   // The message around it can be read completely.
   await popup.getByRole("navigation").getByRole("button").last().click();
   await expect(popup.locator(".popup-facts")).toContainText("s1ap");
-  await expect(popup.getByText(/không có key cho/)).toHaveCount(0);
+  await expect(reason).toHaveCount(0);
+  await expect(popup.getByRole("alert")).toHaveCount(0);
 });
 
 test("given a narrow window then the popup keeps the focus inside", async ({
