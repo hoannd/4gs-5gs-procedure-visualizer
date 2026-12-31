@@ -3,12 +3,12 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-066 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-31 |
 | Work package | R1-21b (`PSIM-162`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả bảy điểm ngày 2026-12-31 |
 | Bản vá của SAD | Chưa làm; văn bản ở Mục 6 |
 | Nguồn | SAD-PSIM-001 bản 1.22, mục B.4.4, B.7.3, B.7.6, C.7.3, C.8.5, C.8.6, E.5.6; ADR-PSIM-058, 059, 062, 065 |
 
@@ -37,9 +37,9 @@ Theo Hình 1, S8 tự chạy sau S7, nhưng PSIM không bao giờ tự đi từ 
 
 ## 2. Quyết định
 
-Bảng 1 nêu bảy điểm chờ duyệt. Cách đọc: cột "SAD nói" là điều có ở SAD 1.22; cột "Mã đang làm" là đề xuất.
+Bảng 1 nêu bảy điểm đã duyệt. Cách đọc: cột "SAD nói" là điều có ở SAD 1.22; cột "Mã đang làm" là quyết định.
 
-**Bảng 1 - Bảy điểm chờ duyệt**
+**Bảng 1 - Bảy điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm |
 |---|---|---|
@@ -108,7 +108,7 @@ Bảng 4 nêu các phương án không chọn. Cách đọc: mỗi dòng là m�
 | V-4 | Một mã ngẫu nhiên cho mỗi bộ | Cần thêm một cột, và người dùng `psim` không biết mã đó |
 | V-6 | Bắt người dùng chọn từng message | S7 đã tìm message theo khoảng thời gian; chọn từng bước là việc của `PATCH` ở R2 |
 
-Theo Bảng 4, phương án của V-2 là phương án có rủi ro lớn nhất, và đề xuất giữ nguyên ranh giới ghi của SAD.
+Theo Bảng 4, phương án của V-2 là phương án có rủi ro lớn nhất, và quyết định giữ nguyên ranh giới ghi của SAD.
 
 ## 5. Hệ quả và giới hạn
 
@@ -124,7 +124,7 @@ Tóm lại, R1-21d có đủ endpoint cho màn hình duyệt và xuất bản, t
 
 ## 6. Văn bản cần đổi trong SAD
 
-Mục này gom các chỗ của SAD cần sửa khi ADR này được duyệt. Bảng 5 liệt kê chúng. Cách đọc: "Thêm" nghĩa là giữ câu cũ và viết câu mới ngay sau nó.
+Mục này gom các chỗ của SAD cần sửa theo các quyết định đã duyệt. Bảng 5 liệt kê chúng. Cách đọc: "Thêm" nghĩa là giữ câu cũ và viết câu mới ngay sau nó.
 
 **Bảng 5 - Chỗ cần sửa trong SAD**
 
