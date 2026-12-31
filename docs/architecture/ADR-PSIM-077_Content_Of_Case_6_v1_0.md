@@ -3,26 +3,26 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-077 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-31 |
 | Work package | R1-16e (`PSIM-140`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả tám điểm ngày 2026-12-31 |
 | Bản vá của SAD | Văn bản ở Bảng 5; gom vào bản SAD kế tiếp, không sửa SAD ở pull request này |
 | Nguồn | SAD-PSIM-001 bản 1.25, mục C.8.2, D.3.7, D.4.7 và Z.3; ADR-PSIM-044; ADR-PSIM-056; ADR-PSIM-073 |
 
 ## 1. Bối cảnh
 
-R1-16e viết nội dung của 4g/6a và 5g/6a: UE đang có dữ liệu được chuyển sang một trạm khác, và mạng lõi chuyển lời giữa hai trạm. Khi viết, có tám điểm mà SAD để ngỏ, hoặc SAD, spec và trace lab nói khác nhau. Tài liệu này ghi tám điểm đó, cách nội dung đang làm, và lý do. Chưa điểm nào được chốt; Owner quyết định.
+R1-16e viết nội dung của 4g/6a và 5g/6a: UE đang có dữ liệu được chuyển sang một trạm khác, và mạng lõi chuyển lời giữa hai trạm. Khi viết, có tám điểm mà SAD để ngỏ, hoặc SAD, spec và trace lab nói khác nhau. Tài liệu này ghi tám điểm đó, cách nội dung đang làm, và lý do. Owner đã duyệt cả tám điểm ngày 2026-12-31.
 
 Cách tìm ra: mỗi bước được so với clause đang mở trong kho spec, rồi được so với message của trace lab. Sau đó pipeline chạy trên mọi trace golden. Clause và phiên bản của từng bước nằm ở `verification.yaml`, cạnh file biến thể.
 
-## 2. Đề xuất
+## 2. Quyết định
 
 Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" lấy từ bản 1.25; cột "Đang làm" là cách trong pull request này; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Tám điểm chờ Owner duyệt**
+**Bảng 1 - Tám điểm Owner đã duyệt**
 
 | Mã | SAD nói | Đang làm | Đổi về sau |
 |---|---|---|---|
@@ -73,7 +73,7 @@ Bảng 2 nêu kết quả. Cách đọc: cột "Không quan sát được" là c
 | 4g/6a | 19 | 16 | 3 | 0 | 1,0 |
 | 5g/6a | 25 | 16 | 3 | 6, là chuẩn bị `s9`, `s9a` và thực hiện `s3`, `s4`, `s15`, `s15a` | 1,0 |
 
-Theo Bảng 2, S6 gọi đúng tên cả hai, và mọi bước bắt buộc và quan sát được đều có gói. Sáu bước không tìm thấy đều là tuỳ chọn: hai gNB của lab không chuyển tiếp dữ liệu và không gửi Status Transfer. Kết quả đến từ `make test-golden` trên một bản sao của repo, ngày 2026-12-31. Golden trong repo chưa đổi, vì việc đó cần Owner cho phép.
+Theo Bảng 2, S6 gọi đúng tên cả hai, và mọi bước bắt buộc và quan sát được đều có gói. Sáu bước không tìm thấy đều là tuỳ chọn: hai gNB của lab không chuyển tiếp dữ liệu và không gửi Status Transfer. Kết quả đến từ `make test-golden` trên một bản sao của repo, ngày 2026-12-31. Sau khi Owner cho phép, golden trong repo được ghi theo kết quả này.
 
 Hai điều khác cần nhớ khi đọc trace:
 
@@ -103,7 +103,7 @@ Theo Bảng 3, thêm `hoState` là phương án nên xem lại khi có lý do kh
 
 ## 6. Hệ quả
 
-Khi Owner duyệt, hai biến thể đi vào bản phát hành, và Bảng 5 được đưa vào bản SAD kế tiếp. Bảng 4 nêu ảnh hưởng tới các work package sau.
+Hai biến thể đi vào bản phát hành, và Bảng 5 được đưa vào bản SAD kế tiếp. Bảng 4 nêu ảnh hưởng tới các work package sau.
 
 **Bảng 4 - Ảnh hưởng tới work package khác**
 
@@ -119,7 +119,7 @@ Theo Bảng 4, không việc nào đang chạy bị chặn.
 
 Bảng 5 nêu văn bản vá. Cách đọc: mỗi dòng là một chỗ của SAD 1.25.
 
-**Bảng 5 - Văn bản vá, sau khi được duyệt**
+**Bảng 5 - Văn bản vá đã được duyệt**
 
 | Điểm | Chỗ | Việc sửa |
 |---|---|---|
