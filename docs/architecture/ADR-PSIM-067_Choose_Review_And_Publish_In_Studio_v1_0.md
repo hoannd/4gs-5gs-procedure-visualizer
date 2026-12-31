@@ -3,18 +3,18 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-067 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-31 |
 | Work package | R1-21d (`PSIM-164`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
-| Bản vá của SAD | Chưa làm; văn bản đề xuất ở Mục 6 |
+| Approver | Platform Architect (Hoan), duyệt cả bảy điểm ngày 2026-12-31 |
+| Bản vá của SAD | Chưa làm; văn bản ở Mục 6 |
 | Nguồn | SAD-PSIM-001 bản 1.23, mục B.4.4, B.7.3, C.7.6, C.8.5, E.1.1, E.5.3 đến E.5.6; ADR-PSIM-058, 060, 062, 065, 066 |
 
 ## 1. Bối cảnh
 
-Trước R1-21d, Studio dừng ở bước giải mã, và một người phải gọi API hoặc dùng lệnh `psim` để đi tiếp. Nay Studio có đủ màn hình để đi từ tải trace lên tới xuất bản. Tài liệu này nêu bảy điểm mà SAD để ngỏ hoặc nói khác. Chưa điểm nào được chốt.
+Trước R1-21d, Studio dừng ở bước giải mã, và một người phải gọi API hoặc dùng lệnh `psim` để đi tiếp. Nay Studio có đủ màn hình để đi từ tải trace lên tới xuất bản. Tài liệu này nêu bảy điểm mà SAD để ngỏ hoặc nói khác.
 
 Hình 1 vẽ các màn hình mới và người dùng chúng. Cách đọc: đi từ trên xuống; "TC" là Trace Custodian, "RV" là Reviewer.
 
@@ -36,11 +36,11 @@ flowchart TD
 
 Theo Hình 1, mỗi quyết định là một nút do một người bấm. Bước "xem thử" cần đọc một pack chưa xuất bản. Đó là việc mà ADR-PSIM-066 để lại, và là điểm W-1 dưới đây.
 
-## 2. Đề xuất
+## 2. Quyết định
 
-Bảng 1 nêu bảy điểm chờ duyệt. Cách đọc: cột "SAD nói" là điều có ở SAD 1.23; cột "Mã đang làm" là đề xuất, và pull request của R1-21d làm đúng như vậy.
+Bảng 1 nêu bảy điểm đã duyệt. Cách đọc: cột "SAD nói" là điều có ở SAD 1.23; cột "Mã đang làm" là quyết định, và pull request của R1-21d làm đúng như vậy.
 
-**Bảng 1 - Bảy điểm chờ duyệt**
+**Bảng 1 - Bảy điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm |
 |---|---|---|
@@ -130,7 +130,7 @@ Tóm lại, R1 có một đường đầy đủ trên giao diện, từ file tra
 
 ## 6. Văn bản cần đổi trong SAD
 
-Mục này gom các chỗ của SAD cần sửa nếu các đề xuất được duyệt. Bảng 5 liệt kê chúng. Cách đọc: "Thêm" nghĩa là giữ câu cũ và viết câu mới ngay sau nó.
+Mục này gom các chỗ của SAD cần sửa theo các quyết định đã duyệt. Bảng 5 liệt kê chúng. Cách đọc: "Thêm" nghĩa là giữ câu cũ và viết câu mới ngay sau nó.
 
 **Bảng 5 - Chỗ cần sửa trong SAD**
 
