@@ -12,6 +12,7 @@ expected:
 end:
   any:
     - {ref: ics_rsp, msg_type: s1ap.InitialContextSetupResponse, after: ics_req}
+ue_state_after: [connected]
 window: 10s
 variants:
   - variant: 4g/4a

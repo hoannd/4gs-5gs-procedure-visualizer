@@ -1,0 +1,21 @@
+# SAD-PSIM-001, tables Z3-10 and Z3-11. The timer of NAS is in TS 24.501, table
+# 10.2.2: the network stops at the fifth expiry.
+family: 5g/deregistration
+failures:
+  - id: 5g/deregistration/cause
+    kind: cause
+    when:
+      any:
+        - {msg_type: sbi.Nsmf_PDUSession_ReleaseSMContext.response, where: {cause_class: reject}}
+        - {msg_type: pfcp.SessionDeletionResponse, where: {cause_class: reject}}
+    reason: "{msg_type}:{cause}"
+  - id: 5g/deregistration/timeout
+    kind: timeout
+    when:
+      any:
+        - {request: nas-5gs.DeregistrationRequestUETerminated, response: nas-5gs.DeregistrationAcceptUETerminated, timer: T3522, limit: 6s, attempts: 5}
+        - {request: pfcp.SessionDeletionRequest, response: pfcp.SessionDeletionResponse, timer: T1, limit: 3s, attempts: 3}
+        - {request: sbi.Nsmf_PDUSession_ReleaseSMContext, response: sbi.Nsmf_PDUSession_ReleaseSMContext.response, limit: 5s}
+        - {request: sbi.Npcf_SMPolicyControl_Delete, response: sbi.Npcf_SMPolicyControl_Delete.response, limit: 5s}
+        - {request: sbi.Npcf_AMPolicyControl_Delete, response: sbi.Npcf_AMPolicyControl_Delete.response, limit: 5s}
+    reason: "{request}:no-response"

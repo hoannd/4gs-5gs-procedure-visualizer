@@ -21,6 +21,7 @@ exclude:
   - {msg_type: nas-5gs.DeregistrationRequestUEOriginating}
   - {msg_type: nas-5gs.DeregistrationRequestUETerminated}
   - {msg_type: ngap.HandoverNotify}
+ue_state_after: [idle]
 window: 10s
 variants:
   - variant: 5g/3a

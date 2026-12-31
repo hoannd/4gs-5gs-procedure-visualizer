@@ -1,0 +1,47 @@
+# SAD-PSIM-001, Z.2.9, tables Z3-1 and Z3-8. The scenarios of 2b, 2c and 2d
+# come later. S6 needs all variants of the family to tell them apart.
+family: 4g/detach
+start:
+  any:
+    - {ref: det_req, msg_type: nas-eps.DetachRequest}
+    - {ref: clr, msg_type: diameter.s6a.CancelLocationRequest, interface: S6a, where: {attrs.cancellation_type: subscription_withdrawal}}
+    # The MME removes an idle UE without a word to it.
+    - ref: ds_req
+      msg_type: gtpv2.DeleteSessionRequest
+      interface: S11
+      ue_state: idle
+      without_prior: {protocol: nas-eps, within: 10s}
+expected:
+  - {ref: ds_req, msg_type: gtpv2.DeleteSessionRequest, interface: S11}
+  - {ref: ds_rsp, msg_type: gtpv2.DeleteSessionResponse, interface: S11, after: ds_req}
+  - {ref: ds5_req, msg_type: gtpv2.DeleteSessionRequest, interface: S5/S8}
+  - {ref: ccr_t, msg_type: diameter.gx.CreditControlRequest, interface: Gx, where: {attrs.cc_request_type: termination}}
+  - {ref: rel_cmd, msg_type: s1ap.UEContextReleaseCommand}
+end:
+  any:
+    - {ref: rel_cpl, msg_type: s1ap.UEContextReleaseComplete}
+    # An idle UE has no connection to release.
+    - {ref: det_acc, msg_type: nas-eps.DetachAccept, after: det_req, fallback: true}
+    - {ref: ds_rsp, msg_type: gtpv2.DeleteSessionResponse, after: ds_req, fallback: true}
+ue_state_after: [idle, deregistered]
+window: 15s
+variants:
+  - variant: 4g/2a
+    signature: 4g/2a
+    when:
+      - {on: det_req, where: {attrs.direction: uplink}, weight: 3}
+  - variant: 4g/2b
+    signature: 4g/2b
+    when:
+      - {on: det_req, where: {attrs.direction: downlink}, weight: 3}
+      - {absent: {msg_type: diameter.s6a.CancelLocationRequest, interface: S6a, before: 10s}, weight: 1}
+  - variant: 4g/2c
+    signature: 4g/2c
+    when:
+      - {absent: det_req, weight: 1}
+      - {ue_state: idle, weight: 1}
+  - variant: 4g/2d
+    signature: 4g/2d
+    when:
+      - {present: clr, weight: 3}
+failures: [4g/detach/cause, 4g/detach/timeout]

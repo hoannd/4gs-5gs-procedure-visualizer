@@ -23,9 +23,11 @@ def test_given_real_content_when_read_then_stages_accept_it() -> None:
     families = {item.family for item in signatures.list_simple()}
     assert families == {
         "4g/attach",
+        "4g/detach",
         "4g/s1-release",
         "4g/service-request",
         "5g/an-release",
+        "5g/deregistration",
         "5g/pdu-session-establishment",
         "5g/registration",
         "5g/service-request",

@@ -32,6 +32,7 @@ end:
     - {ref: reg_cpl, msg_type: nas-5gs.RegistrationComplete, after: reg_acc}
     # The UE sends no Complete when the Accept has nothing to confirm.
     - {ref: reg_acc, msg_type: nas-5gs.RegistrationAccept, fallback: true}
+ue_state_after: [connected, registered]
 window: 30s
 variants:
   - variant: 5g/1a

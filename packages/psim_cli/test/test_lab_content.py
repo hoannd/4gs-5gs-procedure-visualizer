@@ -25,12 +25,32 @@ from psim_core.model.content_files import VerificationFile
 from psim_core.model.scenario import MessageStep, StepMatch
 
 ROOT = Path(__file__).resolve().parents[3]
-VARIANTS = ("4g/1a", "4g/3a", "4g/4a", "5g/1a", "5g/1b", "5g/3a", "5g/4a")
+VARIANTS = (
+    "4g/1a",
+    "4g/2a",
+    "4g/3a",
+    "4g/4a",
+    "5g/1a",
+    "5g/1b",
+    "5g/2a",
+    "5g/3a",
+    "5g/4a",
+)
 # Optional steps that the lab network does not have.
-STEPS_WITHOUT_MESSAGE = {"4g/4a/main/s5", "4g/4a/main/s5a"}
+STEPS_WITHOUT_MESSAGE = {
+    # The UE of the lab detaches because of a switch off.
+    "4g/2a/main/s9",
+    "4g/4a/main/s5",
+    "4g/4a/main/s5a",
+}
 # TS 23.401, clause 5.3.2.1 has ESM Information before Update Location. The
-# lab network does it later (ADR-PSIM-043).
-STEPS_OUT_OF_ORDER = {"4g/1a/security/s10", "4g/1a/security/s11"}
+# lab network does it later (ADR-PSIM-043). The SMF of the lab answers the AMF
+# after its own calls to the PCF and the UDM (ADR-PSIM-069).
+STEPS_OUT_OF_ORDER = {
+    "4g/1a/security/s10",
+    "4g/1a/security/s11",
+    "5g/2a/main/s4",
+}
 # Both calls of the AMF to the AUSF have one name. The first one asks for the
 # challenge, and the second one has the answer of the UE (ADR-PSIM-069).
 PLACE_AMONG_EQUAL_STEPS = {
