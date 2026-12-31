@@ -51,6 +51,8 @@ export interface DiagramInput {
   roles: Readonly<Record<string, string>>;
   texts: DiagramTexts;
   measureText: MeasureText;
+  /** Empty space above some steps, by their id, and above the last band. */
+  gaps?: { steps: ReadonlyMap<string, number>; leave: number };
 }
 
 export interface Box {

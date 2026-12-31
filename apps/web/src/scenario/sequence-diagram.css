@@ -264,3 +264,37 @@ g.fold:hover .text-group {
 .tunnel .tunnel-end {
   stroke-width: 5;
 }
+
+/* Two diagrams side by side. The names of both end at the same height. */
+.compare-row {
+  position: relative;
+  display: flex;
+  width: max-content;
+}
+
+.compare-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  align-items: flex-end;
+  background: var(--surface);
+}
+
+.pair-lines {
+  position: absolute;
+  top: 0;
+}
+
+.pair-lines line {
+  stroke: var(--neutral);
+  stroke-width: 1.5;
+}
+
+.pair-lines [data-crossing] {
+  stroke-dasharray: 5 4;
+}
+
+.pair-lines [data-selected] {
+  stroke: var(--accent);
+  stroke-width: 3;
+}

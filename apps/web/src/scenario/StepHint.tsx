@@ -23,7 +23,7 @@ interface Hint {
 /** Follow the arrow below the mouse (E.3.6). */
 export function useStepHint(
   frame: RefObject<HTMLElement | null>,
-  { steps, headerHeight }: DiagramLayout,
+  { steps, headerHeight }: Pick<DiagramLayout, "steps" | "headerHeight">,
   scale: number,
 ) {
   const [hint, setHint] = useState<Hint | null>(null);

@@ -82,6 +82,16 @@ const VI = {
   tunnelReleased: "đã giải phóng",
   tunnelBuffering: "đang giữ dữ liệu",
   closeStep: "Bỏ chọn bước",
+  compareTitle: "So sánh 4G và 5GS",
+  compareWith: "So sánh với {}",
+  compareNone: "Biến thể này không có biến thể tương ứng ở thế hệ kia.",
+  compareHint:
+    "Hai bước tương ứng nằm cùng hàng và có vạch nối ở giữa. Vạch chéo nối hai bước tương ứng xảy ra theo thứ tự khác nhau. Bước không có vạch là bước không có bước tương ứng.",
+  compareKeys:
+    "Khi tiêu điểm ở hình vẽ: ↑ ↓ Home End chọn bước trong một bên, ← → sang bước tương ứng ở bên kia, Enter vào message, Esc đóng, P gập hoặc mở phase, + − phóng to và thu nhỏ, 0 vừa bề ngang.",
+  counterpartStep: "Bước tương ứng ở {}: {}",
+  openDiagram: "Mở riêng hình này",
+  sides: "Bên đang hiện",
   closePopup: "Đóng",
   popupWidth: "Bề ngang của khung message",
   aboutStep: "Về bước này",
@@ -251,6 +261,16 @@ const EN: Messages = {
   tunnelReleased: "released",
   tunnelBuffering: "data is buffered",
   closeStep: "Clear the chosen step",
+  compareTitle: "4G and 5GS side by side",
+  compareWith: "Compare with {}",
+  compareNone: "This variant has no counterpart in the other generation.",
+  compareHint:
+    "Two steps that match are in one row, with a line between them. A sloping line joins two matching steps that happen in a different order. A step without a line has no matching step.",
+  compareKeys:
+    "When the focus is on the diagram: ↑ ↓ Home End choose a step on one side, ← → go to the matching step on the other side, Enter goes into the message, Esc closes it, P folds or opens the phase, + − zoom, 0 fits the width.",
+  counterpartStep: "Matching step in {}: {}",
+  openDiagram: "Open this diagram alone",
+  sides: "Shown side",
   closePopup: "Close",
   popupWidth: "Width of the message panel",
   aboutStep: "About this step",

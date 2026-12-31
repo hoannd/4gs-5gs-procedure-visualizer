@@ -40,11 +40,6 @@ export function DiagramToolbar(props: DiagramToolbarProps) {
     ["diagram", messages.viewDiagram],
     ["list", messages.viewList],
   ] as const;
-  const zooms = [
-    ["width", messages.zoomWidth, "0"],
-    [1, messages.zoomActual, undefined],
-    ["screen", messages.zoomScreen, undefined],
-  ] as const;
   return (
     <div className="diagram-toolbar">
       {props.packPicker}
@@ -64,21 +59,7 @@ export function DiagramToolbar(props: DiagramToolbarProps) {
         ))}
       </div>
       {form === "diagram" && (
-        <div role="group" aria-label={messages.zoom}>
-          {zooms.map(([value, label, key]) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={props.zoom === value}
-              aria-keyshortcuts={key}
-              onClick={() => {
-                props.onZoomChange(value);
-              }}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <ZoomButtons zoom={props.zoom} onZoomChange={props.onZoomChange} />
       )}
       {form === "diagram" && phases.length > 0 && (
         <div role="group" aria-label={messages.phases}>
@@ -150,6 +131,37 @@ export function DiagramToolbar(props: DiagramToolbarProps) {
         <summary>{messages.shortcuts}</summary>
         <p>{messages.shortcutKeys}</p>
       </details>
+    </div>
+  );
+}
+
+interface ZoomButtonsProps {
+  zoom: Zoom;
+  onZoomChange: (zoom: Zoom) => void;
+}
+
+export function ZoomButtons({ zoom, onZoomChange }: ZoomButtonsProps) {
+  const { messages } = useTranslation();
+  const zooms = [
+    ["width", messages.zoomWidth, "0"],
+    [1, messages.zoomActual, undefined],
+    ["screen", messages.zoomScreen, undefined],
+  ] as const;
+  return (
+    <div role="group" aria-label={messages.zoom}>
+      {zooms.map(([value, label, key]) => (
+        <button
+          key={value}
+          type="button"
+          aria-pressed={zoom === value}
+          aria-keyshortcuts={key}
+          onClick={() => {
+            onZoomChange(value);
+          }}
+        >
+          {label}
+        </button>
+      ))}
     </div>
   );
 }

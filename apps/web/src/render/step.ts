@@ -2,9 +2,12 @@ import type { BuiltScreen, Phase } from "../schema/built-content-1.gen";
 
 export type Step = BuiltScreen["steps"][number];
 
-/** The number that people say: `s2` is 2 and `s22a` is 22a (E.3.3). */
+/**
+ * The number that people say: `s2` is 2 and `s22a` is 22a (E.3.3). In a
+ * comparison the id is the full key, such as `4g/3a/main/s2`.
+ */
 export function getStepNumber(step: Step): string {
-  return step.id.slice(1);
+  return step.id.slice(step.id.lastIndexOf("/") + 2);
 }
 
 /** The keys of the lifelines that a step touches. */
