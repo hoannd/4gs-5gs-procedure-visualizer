@@ -1,0 +1,147 @@
+# The clause that was open when each step was written (SAD-PSIM-001, D.6.4).
+# The Author Agent compared the steps. The Owner approves the content (D-5).
+- step: 5g/10a/main/s0
+  step_hash: 'b1635fbbac4f'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.3.3, step: 2}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp về việc AMF quyết định, và về ví dụ người vận hành. Clause không
+    nêu sóng yếu là lý do (ADR-PSIM-080).
+- step: 5g/10a/main/s1
+  step_hash: 'ed12f62b2184'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.3.3, step: 2}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Clause cho gửi request này khi UE ở CM-CONNECTED. TS 24.501
+    V19.9.0, clause 5.5.2.3.1 nêu loại và cause.
+- step: 5g/10a/main/s1a
+  step_hash: '51793b860b5b'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.3.3, step: 6}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Clause nêu UE trả lời vào bất cứ lúc nào sau bước 2. TS 24.501
+    V19.9.0, clause 5.5.2.3.5 nêu T3522, bốn lần gửi lại ở mục a, và lỗi lớp
+    dưới ở mục b.
+- step: 5g/10a/main/s2
+  step_hash: '4e0a435afdd4'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.3.2, step: 2}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Bước 4 của clause 4.2.2.3.3 dẫn sang bước 2 đến 5 của clause này.
+- step: 5g/10a/main/s3
+  step_hash: 'e076f2683db2'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.3.2, step: 3a}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp.
+- step: 5g/10a/main/s3a
+  step_hash: '6bee7035c088'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.3.2, step: 3b}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp.
+- step: 5g/10a/main/s4
+  step_hash: '49bffcba3613'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.3.2, step: 4}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp.
+- step: 5g/10a/main/s5
+  step_hash: 'bdf70f439abd'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.3.2, step: 5a}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp.
+- step: 5g/10a/main/s5a
+  step_hash: '5c1deeb44930'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.3.2, step: 5a}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp.
+- step: 5g/10a/main/s6
+  step_hash: '27be6b768652'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.3.2, step: 5b}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp.
+- step: 5g/10a/main/s6a
+  step_hash: '260926c20653'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.3.2, step: 5b}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp.
+- step: 5g/10a/main/s6b
+  step_hash: '2e0d9cfb98cf'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.3.2, step: 5c}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp.
+- step: 5g/10a/main/s6c
+  step_hash: '3b554f00db1e'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.3.2, step: 5c}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp.
+- step: 5g/10a/main/s7
+  step_hash: '252be4a58446'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.3.3, step: 5}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Bước 5 dẫn sang bước 6 của clause 4.2.2.3.2.
+- step: 5g/10a/main/s7a
+  step_hash: '4419004ad9f4'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.3.3, step: 5}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Đoạn cuối của clause nêu hai việc của AMF với UDM: huỷ theo dõi,
+    hoặc báo không còn giữ UE.
+- step: 5g/10a/main/s9
+  step_hash: '75d1317007bf'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.3.3, step: 7}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Bước 7 dẫn sang bước 8 của clause 4.2.2.3.2.
+- step: 5g/10a/main/s10
+  step_hash: '95f6b707d612'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.6, step: 3}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp.
+- step: 5g/10a/main/s11
+  step_hash: 'd85e08fa97e9'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.6, step: 4}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp.
+- step: 5g/10a/main/s12
+  step_hash: 'cdbfe89b8881'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.6, step: 4}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp.
+- step: 5g/10a/main/s13
+  step_hash: 'f82fa0f9a719'
+  spec: {doc: TS 24.501, version: 19.9.0, clause: 5.1.3.2.1.2.2}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Clause nêu trạng thái của UE khi chưa đăng ký.

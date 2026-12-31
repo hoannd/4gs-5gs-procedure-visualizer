@@ -60,7 +60,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-03b Audit log chỉ cho thêm, có chuỗi hash (`PSIM-87`) | Xong | `feat/PSIM-87-add-audit-log` | #191 | 2026-12-29 19:27 | 2026-12-30 00:23 | 1 | 0 |
 | R1-03c API kiểm token OIDC, Keycloak cho dev (`PSIM-88`) | Xong | `feat/PSIM-88-validate-oidc-tokens` | #197 | 2026-12-29 19:46 | 2026-12-30 01:41 | 1 | 0 |
 | R1-03d Web đăng nhập bằng PKCE (`PSIM-89`) | Xong | `feat/PSIM-89-add-web-login` | #210 | 2026-12-30 02:03 | 2026-12-30 08:19 | 1 | 0 |
-| R1-03e Phần API còn lại của ADR-PSIM-009 (`PSIM-90`) | Xong | `feat/PSIM-90-limit-api-rights` | #271 | 2026-12-31 12:04 | — | 1 | 0 |
+| R1-03e Phần API còn lại của ADR-PSIM-009 (`PSIM-90`) | Xong | `feat/PSIM-90-limit-api-rights` | #271 | 2026-12-31 12:04 | 2026-12-31 13:33 | 1 | 0 |
 | R1-04a Lệnh psim backup (`PSIM-91`) | Xong | `feat/PSIM-91-add-backup-command` | #256 | 2026-12-31 09:39 | 2026-12-31 10:18 | 1 | 0 |
 | R1-04b Lệnh psim restore, cảnh báo và runbook (`PSIM-92`) | Xong | `feat/PSIM-92-add-restore-command` | #265 | 2026-12-31 11:09 | 2026-12-31 11:35 | 1 | 0 |
 | R1-05a Gộp nhiều điểm bắt, chỉnh lệch đồng hồ (`PSIM-93`) | Xong | `feat/PSIM-93-align-capture-clocks` | #185 | 2026-12-29 16:23 | 2026-12-29 20:50 | 1 | 0 |
@@ -116,7 +116,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-16d Nội dung 5a và 9a, hai thế hệ (`PSIM-139`) | Xong | `test/PSIM-139-update-golden-periodic-and-idle-mobility` | #268 | 2026-12-31 11:56 | 2026-12-31 12:34 | 1 | 0 |
 | R1-16e Nội dung 6a, hai thế hệ (`PSIM-140`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-16f Nội dung 8a, hai thế hệ (`PSIM-141`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-16g Nội dung 7a và 10a, hai thế hệ (`PSIM-142`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-16g Nội dung 7a và 10a, hai thế hệ (`PSIM-142`) | Đang làm | `test/PSIM-142-update-golden-coverage-loss` | — | — | — | — | — |
 | R1-16h Nội dung 11a, hai thế hệ (`PSIM-143`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-16i Story và lời kể nối giữa các case (`PSIM-144`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-17a Lược đồ nhãn, COVERAGE.md, make accuracy (`PSIM-145`) | Xong | `feat/PSIM-145-add-accuracy-labels` | #179 | 2026-12-29 16:07 | 2026-12-29 20:48 | 1 | 0 |

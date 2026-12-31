@@ -35,11 +35,11 @@ Bảng 2 liệt kê 24 biến thể của 4G EPS. Cách đọc: cột "Phạm vi
 | 4g/5b | P3 | Chưa có | Chưa có | Chưa có | — |
 | 4g/6a | P1 | Chưa có | `lab/4g/6a`, lab | Chưa có | — |
 | 4g/6b | P2 | Chưa có | Chưa có | Chưa có | — |
-| 4g/7a | P1 | Chưa có | Không cần | Không cần | — |
+| 4g/7a | P1 | Nháp | Không cần | Không cần | — |
 | 4g/8a | P1 | Chưa có | `lab/4g/8a`, lab | Chưa có | — |
 | 4g/8b | P2 | Chưa có | Chưa có | Chưa có | — |
 | 4g/9a | P1 | Đã duyệt | `lab/4g/9a`, lab | Chưa có | Hoan: nội dung |
-| 4g/10a | P1 | Chưa có | `lab/4g/10a`, lab | Chưa có | — |
+| 4g/10a | P1 | Nháp | `lab/4g/10a`, lab | Chưa có | — |
 | 4g/10b | P2 | Chưa có | Chưa có | Chưa có | — |
 | 4g/10c | P3 | Chưa có | Chưa có | Chưa có | — |
 | 4g/11a | P1 | Chưa có | Chờ trace | Chưa có | — |
@@ -72,12 +72,12 @@ Bảng 3 liệt kê 29 biến thể của 5GS, với cùng cách đọc.
 | 5g/5b | P3 | Chưa có | Chưa có | Chưa có | — |
 | 5g/6a | P1 | Chưa có | `lab/5g/6a`, lab | Chưa có | — |
 | 5g/6b | P2 | Chưa có | Chưa có | Chưa có | — |
-| 5g/7a | P1 | Chưa có | Không cần | Không cần | — |
+| 5g/7a | P1 | Nháp | Không cần | Không cần | — |
 | 5g/7b | P3 | Chưa có | Chưa có | Chưa có | — |
 | 5g/8a | P1 | Chưa có | `lab/5g/8a`, lab | Chưa có | — |
 | 5g/8b | P2 | Chưa có | Chưa có | Chưa có | — |
 | 5g/9a | P1 | Đã duyệt | `lab/5g/9a`, lab | Chưa có | Hoan: nội dung |
-| 5g/10a | P1 | Chưa có | `lab/5g/10a`, lab | Chưa có | — |
+| 5g/10a | P1 | Nháp | `lab/5g/10a`, lab | Chưa có | — |
 | 5g/10b | P2 | Chưa có | Chưa có | Chưa có | — |
 | 5g/10c | P3 | Chưa có | Chưa có | Chưa có | — |
 | 5g/11a | P1 | Chưa có | `lab/5g/11a`, lab | Chưa có | — |

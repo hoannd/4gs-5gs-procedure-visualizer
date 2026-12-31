@@ -2434,6 +2434,11 @@ sources:
     file: openapi/TS32291_Nchf_OfflineOnlyCharging.yaml
     sha256: 'b21d45d03242961f6b01ba5e42e26afbfec0f27498bce64144823c1d703d2a1e'
     fetched_on: '2026-12-29'
+  - doc: TS 36.304
+    version: 19.3.0
+    file: docs/36304-j30.docx
+    sha256: '1e4a9f8f7c97af186c3993194884678d955201dd1f0a860ced85a0c0b678e511'
+    fetched_on: '2026-12-31'
   - doc: TS 36.331
     version: 19.5.0
     file: docs/36331-j50.docx
@@ -2464,6 +2469,11 @@ sources:
     file: asn1/36423-j10.asn
     sha256: '66b96e1f1feee3d32540f7b274b051bdb44d6bba8ca0192586bfef70297c2d38'
     fetched_on: '2026-12-29'
+  - doc: TS 38.304
+    version: 19.3.0
+    file: docs/38304-j30.docx
+    sha256: '612521592dee8750961a369c19399fa4dde4daf04b8f4412264ec867c8428edc'
+    fetched_on: '2026-12-31'
   - doc: TS 38.331
     version: 19.5.0
     file: docs/38331-j50.docx

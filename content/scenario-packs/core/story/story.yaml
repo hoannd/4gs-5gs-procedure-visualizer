@@ -25,11 +25,21 @@ cases:
     story: >-
       UE A nằm yên trong túi và không dùng dữ liệu. Cứ sau một thời gian, UE báo
       với mạng rằng nó vẫn còn đó, rồi lại về idle.
+  - no: 7
+    title: {4g: Cell Reselection không kèm TAU, 5g: Cell Reselection không kèm Registration}
+    story: >-
+      UE A đang idle và đi sang một cell khác, vẫn trong các vùng mà mạng đã
+      cho. UE tự chọn cell mới. UE không báo cho mạng, vì chưa cần.
   - no: 9
     title: {4g: TAU khi idle, 5g: Mobility Registration Update khi idle}
     story: >-
       UE A đang idle và đi sang một vùng khác. UE báo vùng mới, để mạng biết
       phải gọi UE ở đâu. Xong việc, UE lại về idle.
+  - no: 10
+    title: {4g: Rời vùng phủ, 5g: Rời vùng phủ}
+    story: >-
+      UE A đi sang thành phố khác và sắp ra khỏi vùng phủ, trong khi đang dùng
+      dữ liệu. Mạng chủ động cho UE rời mạng, rồi xoá phiên và kết nối của UE.
 journey:
   - {case: 1, variants: {4g: [4g/1a], 5g: [5g/1a, 5g/1b]}}
   - {case: 2, variants: {4g: [4g/2a], 5g: [5g/2a]}}
@@ -38,4 +48,7 @@ journey:
   - {case: 4, variants: {4g: [4g/4a], 5g: [5g/4a]}}
   - {case: 3, note: UE A ngừng dùng dữ liệu và về idle.}
   - {case: 5, variants: {4g: [4g/5a], 5g: [5g/5a]}}
+  - {case: 7, variants: {4g: [4g/7a], 5g: [5g/7a]}}
   - {case: 9, variants: {4g: [4g/9a], 5g: [5g/9a]}}
+  - {case: 4, note: UE A có dữ liệu trên đường rời thành phố.}
+  - {case: 10, variants: {4g: [4g/10a], 5g: [5g/10a]}}
