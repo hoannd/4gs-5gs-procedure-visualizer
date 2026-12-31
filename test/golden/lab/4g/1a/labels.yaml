@@ -1,0 +1,58 @@
+# Labels of the trace, for `make accuracy` (SAD-PSIM-001, section G.3.3).
+# Frames have the numbers of the original file. "669.2" is one message of a
+# frame: the place that the Message Index gives it, from 0.
+# After a change, set status to draft again, until a person confirms it.
+schema_version: 1
+trace: lab-4g-1a.pcapng
+status: draft
+labelled_by: Author Agent (Claude)
+# Not blind: Claude also wrote the rules of the pipeline and its golden files.
+blind: false
+confirmed_by: null
+confirmed_on: null
+# The lab has one UE. Its messages were read from the trace by this rule:
+# S1AP with an ID of a UE, GTPv2 without echo, PFCP of a session, and
+# Diameter without the messages of a connection (257, 280, 282).
+ues:
+  ue1:
+    [
+      157, 158, 161, 162, 165, 166, 168, 169, 170, 171, 182, 183, 184, 185,
+      186, 187, 188, 189, 190, 191, 192, 194, 195, 196, 199, 205, 207, 208,
+      209, 210, 211, 212,
+    ]
+procedures:
+  # From Initial UE Message to Modify Bearer Response (tables D3-3 to D3-5).
+  # No message is sent again, and no answer has an error cause.
+  - id: p1
+    ue: ue1
+    variant: 4g/1a
+    start: 157
+    end: 212
+    outcome: success
+    # The steps and frames of checklist.yaml.
+    steps:
+      security/s2: ["157.1", "157.2"]
+      security/s3: ["157.0"]
+      security/s4: [158]
+      security/s5: [161]
+      security/s6: ["162.1"]
+      security/s7: ["165.1"]
+      security/s8: ["166.1"]
+      security/s9: ["168.1"]
+      security/s10: ["171.1"]
+      security/s11: ["182.1"]
+      session/s1: [169]
+      session/s2: [170]
+      session/s3: [183]
+      session/s4: [186]
+      session/s5: [187]
+      session/s6: [188]
+      session/s8: [191]
+      session/s10: [195]
+      completion/s1: ["196.0"]
+      completion/s2: ["196.1", "196.2"]
+      completion/s4: [199]
+      completion/s5: [205]
+      completion/s6: ["207.1", "207.2"]
+      completion/s7: [208]
+      completion/s8: [212]
