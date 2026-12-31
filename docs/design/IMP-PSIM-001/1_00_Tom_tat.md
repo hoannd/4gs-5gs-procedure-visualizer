@@ -8,7 +8,7 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Tóm tắt và mục lục |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.11 |
+| Version | 1.12 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -25,7 +25,7 @@
 | Depends On | Tất cả part khác |
 | Creation Order | 10 of 13 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.25 |
+| Parent Version | 1.26 |
 
 **Cách đọc bảng.** Khối này theo PROP-FM-001 §6.2 và §15.1: mười bảy trường lõi, bốn dòng EXT-PART, rồi hai dòng EXT-LINEAGE, vì plan này là tài liệu con của SAD-PSIM-001. `IMP` là Implementation Plan; `PSIM` là mã dự án Anh đã chốt ở X-7. Anh đã duyệt ID này ở điểm I-1, ngày 2026-12-25. Số Part là vị trí đọc; thứ tự viết nằm ở Creation Order. Hai bảng ở phần đầu của mỗi file không mang số, giống các tài liệu trước của dự án.
 
@@ -49,6 +49,7 @@ Bảng dưới đây là bản ghi của cả bộ tài liệu, vì part này đ
 | 1.9 | 2026-12-31 | Author Agent (Claude) | **Tuỳ chọn của gói mang đi.** Gói mang đi có tuỳ chọn bỏ mọi IE khỏi các Spec Entry, thay cho bỏ thư mục `spec/` (1_06, 1_13). Phạm vi và số work package không đổi | ADR-PSIM-063, điểm PC-4 | Platform Architect (Hoan) |
 | 1.10 | 2026-12-31 | Author Agent (Claude) | **Mức phân loại của bộ tài liệu.** Classification của cả 14 file đổi từ Internal thành Public, vì repo ở chế độ public theo chủ ý của Owner. Nội dung của plan không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.11 | 2026-12-31 | Author Agent (Claude) | **Thứ tự của các job CI.** CI có năm pipeline; các bước 4 đến 7 chạy song song; bước đầu cuối chạy ở mọi pull request, trừ khi chỉ sửa tài liệu (1_02, 1_06). Work package không đổi | ADR-PSIM-070 | Platform Architect (Hoan) |
+| 1.12 | 2026-12-31 | Author Agent (Claude) | **Phép kiểm của R1-19c.** Request và response của SBI là hai bước, nên phép kiểm đi qua cả hai (1_13). Work package không đổi | Lời văn đề xuất, chưa có ADR; theo ADR-PSIM-079, Mục 4 | Platform Architect (Hoan) |
 
 ---
 

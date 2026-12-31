@@ -8,7 +8,7 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Mục đích, phạm vi và cách đọc |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.11 |
+| Version | 1.12 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -25,7 +25,7 @@
 | Depends On | — *(part nền)* |
 | Creation Order | 1 of 13 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.25 |
+| Parent Version | 1.26 |
 
 ## Revision History
 
@@ -45,6 +45,7 @@
 | 1.9 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-063, điểm PC-4 | Platform Architect (Hoan) |
 | 1.10 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.11 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-070 | Platform Architect (Hoan) |
+| 1.12 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Lời văn đề xuất, chưa có ADR; theo ADR-PSIM-079, Mục 4 | Platform Architect (Hoan) |
 
 ---
 
