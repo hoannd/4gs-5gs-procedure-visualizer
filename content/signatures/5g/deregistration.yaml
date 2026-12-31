@@ -1,0 +1,58 @@
+# SAD-PSIM-001, tables Z3-4 and Z3-9. The scenarios of 2b, 2c and 2d come
+# later. S6 needs all variants of the family to tell them apart. The notification
+# of the UDM is no start: an AMF gets it too when the UE moves to another AMF.
+family: 5g/deregistration
+start:
+  any:
+    - {ref: ue_req, msg_type: nas-5gs.DeregistrationRequestUEOriginating, inside: [ngap.InitialUEMessage, ngap.UplinkNASTransport]}
+    - {ref: nw_req, msg_type: nas-5gs.DeregistrationRequestUETerminated}
+    # The AMF removes an idle UE without a word to it.
+    - ref: rel_req
+      msg_type: sbi.Nsmf_PDUSession_ReleaseSMContext
+      interface: SBI
+      ue_state: idle
+      without_prior: {protocol: nas-5gs, within: 10s}
+    - ref: n4_req
+      msg_type: pfcp.SessionDeletionRequest
+      interface: N4
+      ue_state: idle
+      without_prior: {protocol: nas-5gs, within: 10s}
+expected:
+  - {ref: rel_req, msg_type: sbi.Nsmf_PDUSession_ReleaseSMContext, interface: SBI}
+  - {ref: rel_rsp, msg_type: sbi.Nsmf_PDUSession_ReleaseSMContext.response, interface: SBI, after: rel_req}
+  - {ref: n4_req, msg_type: pfcp.SessionDeletionRequest, interface: N4}
+  - {ref: n4_rsp, msg_type: pfcp.SessionDeletionResponse, interface: N4, after: n4_req}
+  - {ref: smp_req, msg_type: sbi.Npcf_SMPolicyControl_Delete, interface: SBI}
+  - {ref: amp_req, msg_type: sbi.Npcf_AMPolicyControl_Delete, interface: SBI}
+  - {ref: n2_cmd, msg_type: ngap.UEContextReleaseCommand}
+end:
+  any:
+    - {ref: n2_cpl, msg_type: ngap.UEContextReleaseComplete}
+    # An idle UE has no connection to release.
+    - {ref: ue_acc, msg_type: nas-5gs.DeregistrationAcceptUEOriginating, after: ue_req, fallback: true}
+    - {ref: nw_acc, msg_type: nas-5gs.DeregistrationAcceptUETerminated, after: nw_req, fallback: true}
+    - {ref: rel_rsp, msg_type: sbi.Nsmf_PDUSession_ReleaseSMContext.response, after: rel_req, fallback: true}
+    - {ref: n4_rsp, msg_type: pfcp.SessionDeletionResponse, after: n4_req, fallback: true}
+ue_state_after: [idle, deregistered]
+window: 15s
+variants:
+  - variant: 5g/2a
+    signature: 5g/2a
+    when:
+      - {present: ue_req, weight: 3}
+  - variant: 5g/2b
+    signature: 5g/2b
+    when:
+      - {present: nw_req, weight: 3}
+      - {absent: {msg_type: sbi.Nudm_UECM_DeregistrationNotification, interface: SBI, before: 10s}, weight: 1}
+  - variant: 5g/2c
+    signature: 5g/2c
+    when:
+      - {absent: ue_req, weight: 1}
+      - {absent: nw_req, weight: 1}
+      - {ue_state: idle, weight: 1}
+  - variant: 5g/2d
+    signature: 5g/2d
+    when:
+      - {present: {msg_type: sbi.Nudm_UECM_DeregistrationNotification, interface: SBI, before: 10s}, weight: 3}
+failures: [5g/deregistration/cause, 5g/deregistration/timeout]

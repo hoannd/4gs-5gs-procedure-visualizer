@@ -55,20 +55,20 @@ pytestmark = pytest.mark.integration
 # and S8, for the levels 1 to 3, and S6 only for the kind of the input.
 WITH_CONTENT = (
     "lab/4g/1a",
+    "lab/4g/2a",
     "lab/4g/3a",
     "lab/4g/4a",
     "lab/5g/1a",
     "lab/5g/1b",
+    "lab/5g/2a",
     "lab/5g/3a",
     "lab/5g/4a",
 )
 WITHOUT_CONTENT = (
-    "lab/4g/2a",
     "lab/4g/5a",
     "lab/4g/6a",
     "lab/4g/8a",
     "lab/4g/9a",
-    "lab/5g/2a",
     "lab/5g/5a",
     "long/4g/one-ue",
     "long/4g/three-ues",

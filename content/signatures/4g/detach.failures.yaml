@@ -1,0 +1,16 @@
+# SAD-PSIM-001, tables Z3-10 and Z3-11. T3422 of a detach by the network comes
+# with 2b: a detach of the UE has the same message name and can have no answer.
+family: 4g/detach
+failures:
+  - id: 4g/detach/cause
+    kind: cause
+    when:
+      any:
+        - {msg_type: gtpv2.DeleteSessionResponse, where: {cause_class: reject}}
+    reason: "{msg_type}:{cause}"
+  - id: 4g/detach/timeout
+    kind: timeout
+    when:
+      any:
+        - {request: gtpv2.DeleteSessionRequest, response: gtpv2.DeleteSessionResponse, timer: T3-RESPONSE, limit: 3s, attempts: 3}
+    reason: "{request}:no-response"

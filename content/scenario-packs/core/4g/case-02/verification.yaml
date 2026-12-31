@@ -1,0 +1,103 @@
+# The clause that was open when each step was written (SAD-PSIM-001, D.6.4).
+# The Author Agent compared the steps. The Owner approves the content (D-5).
+- step: 4g/2a/main/s1
+  step_hash: 'de2faa797c6b'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.8.2.1, step: 1}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. TS 24.301 V19.8.0, clause 5.5.2.2.1 nêu Detach type và danh tính
+    trong message.
+- step: 4g/2a/main/s2
+  step_hash: '3c65415b310f'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.8.2.1, step: 2}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Bước 3 nêu S-GW xoá context khi nhận request.
+- step: 4g/2a/main/s3
+  step_hash: '3d678ffe5d0f'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.8.2.1, step: 6}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp.
+- step: 4g/2a/main/s4
+  step_hash: '057ea471efa2'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.8.2.1, step: 8}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp về nội dung. Clause đánh số việc này sau trả lời của P-GW, là bước 7.
+    SAD và trace lab có nó trước (ADR-PSIM-069).
+- step: 4g/2a/main/s5
+  step_hash: 'f5c71beab8ff'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.8.2.1, step: 8}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp.
+- step: 4g/2a/main/s6
+  step_hash: '329d8127e412'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.8.2.1, step: 7}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp.
+- step: 4g/2a/main/s7
+  step_hash: '6458dd91e02c'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.8.2.1, step: 7}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp.
+- step: 4g/2a/main/s8
+  step_hash: '3452a5322640'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.8.2.1, step: 9}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Bước 3 nêu S-GW trả lời MME sau bước 7.
+- step: 4g/2a/main/s9
+  step_hash: '124ddc7992b5'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.8.2.1, step: 11}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Trace lab có cờ switch off, nên không có message này.
+- step: 4g/2a/main/s10
+  step_hash: 'ed229fe60951'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.8.2.1, step: 12}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Clause nêu cause là Detach và dẫn sang clause 5.3.5.
+- step: 4g/2a/main/s11
+  step_hash: 'af7a9dac9a8a'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.5, step: 5}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp.
+- step: 4g/2a/main/s12
+  step_hash: '7fa3b27f463b'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.5, step: 6}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp.
+- step: 4g/2a/main/s12a
+  step_hash: '24375cfae4e4'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.5, step: 6}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Bảng D3-8 của SAD không có bước này; dải tunnel cần nó để đi từ đầu
+    tới cuối (ADR-PSIM-069).
+- step: 4g/2a/main/s13
+  step_hash: 'cd71b3a25503'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 4.6.2.1}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Clause nêu MME không còn vị trí của UE và không gọi được UE.
