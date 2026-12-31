@@ -56,7 +56,7 @@ Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" là ý của bản 1.
 | VC-7 | Bảng E4-10: link đầy đủ có pack, message, tab, node và `content_rev` | Ở Studio, khi bằng chứng chưa xuất bản, link đầy đủ là địa chỉ của trang đang mở. Link ngắn luôn là link của Viewer |
 | VC-8 | Mục E.4.8: nhắc một lần trong phiên với pack `raw` | Câu nhắc hiện ở lần chép nội dung đầu tiên sau mỗi lần tải trang. Khi trang không chạy qua HTTPS, nút chép dùng cách cũ của trình duyệt |
 
-Theo Bảng 1, hai điểm đáng đọc kỹ nhất là VC-3 và VC-5. VC-3 là một phép đoán có giới hạn, nêu ở Mục 4. VC-5 thêm một trường vào lược đồ của pack; trường này không đổi mã nào và không đổi kết quả golden.
+Theo Bảng 1, hai điểm đáng đọc kỹ nhất là VC-3 và VC-5. VC-3 là một phép đoán có giới hạn, nêu ở Mục 4. VC-5 thêm một trường vào lược đồ của pack; trường này không đổi mã nào, nhưng thêm một dòng vào `evidence.json` của mỗi trace golden có pack.
 
 ## 3. Các phương án khác
 

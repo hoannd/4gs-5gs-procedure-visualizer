@@ -1,0 +1,54 @@
+# The clause that was open when each step was written (SAD-PSIM-001, D.6.4).
+# The Author Agent compared the steps. The Owner approves the content (D-5).
+- step: 4g/7a/main/s1
+  step_hash: '4423c6f0854e'
+  spec: {doc: TS 36.304, version: 19.3.0, clause: 5.2.4.2}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Clause nêu khi nào UE được bỏ việc đo cell bên cạnh. Clause
+    5.2.4.1 cho mạng gửi mức ưu tiên tần số riêng cho một UE, nhưng không ra
+    lệnh đo.
+- step: 4g/7a/main/s2
+  step_hash: '0ef0b9fdfa58'
+  spec: {doc: TS 36.304, version: 19.3.0, clause: 5.2.4.6}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Điều kiện là cell mới xếp hạng cao hơn trong khoảng Treselection.
+    Mức chênh là Qhyst và Qoffset. Giữa hai tần số có ưu tiên khác nhau thì
+    dùng clause 5.2.4.5.
+- step: 4g/7a/main/s3
+  step_hash: '915fa6055a9b'
+  spec: {doc: TS 36.331, version: 19.5.0, clause: 5.2.2.7}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. UE đọc mã vùng trong SIB1 và chuyển nó cho lớp NAS. Clause 5.2.2.2
+    nêu UE đọc lại thông tin này mỗi khi chọn lại cell. TS 36.304 V19.3.0,
+    clause 5.2.4.4 nêu việc kiểm quyền truy nhập.
+- step: 4g/7a/main/s4
+  step_hash: '0abc60919be9'
+  spec: {doc: TS 24.301, version: 19.8.0, clause: 5.5.3.2.2}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Trường hợp a của clause: UE chỉ báo khi TAI hiện tại không có
+    trong danh sách. TS 36.304 V19.3.0, clause 4.1 nói cùng điều này ở phía
+    vô tuyến.
+- step: 4g/7a/main/s4a
+  step_hash: 'b9ad282e05d3'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.4.3, step: 3a}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Bước 3a nêu MME gửi Paging tới mỗi eNodeB của các vùng mà UE đã
+    đăng ký. Clause 4.3.5.3 nêu danh sách vùng có mục đích giảm số lần báo.
+- step: 4g/7a/main/s5
+  step_hash: 'a1d2ca3e9efa'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 4.6.3.1}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. TS 24.301 V19.8.0, clause 5.3.5 chỉ cho T3412 bắt đầu lại khi UE
+    từ connected về idle, nên việc đổi cell không đổi timer.

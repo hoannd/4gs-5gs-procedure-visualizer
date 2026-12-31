@@ -260,6 +260,15 @@ def _check_signature_key(
     file: ContentFile[ScenarioVariant], content: ContentSet
 ) -> Iterator[ContentIssue]:
     variant = file.model
+    if variant.signature is None:
+        if any(step.observable for _, step in list_message_steps(file)):
+            yield file.report(
+                ContentRule.REFERENCE_SIGNATURE,
+                (),
+                f"{variant.variant} has steps that a trace can show, "
+                "so it needs a signature",
+            )
+        return
     if not any(
         item.variant == variant.variant and item.signature == variant.signature
         for signature in content.map_signatures().values()

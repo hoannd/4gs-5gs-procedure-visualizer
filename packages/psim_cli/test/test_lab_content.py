@@ -33,6 +33,7 @@ VARIANTS = (
     "4g/5a",
     "4g/6a",
     "4g/9a",
+    "4g/10a",
     "5g/1a",
     "5g/1b",
     "5g/2a",
@@ -41,6 +42,7 @@ VARIANTS = (
     "5g/5a",
     "5g/6a",
     "5g/9a",
+    "5g/10a",
 )
 # Optional steps that the lab network does not have.
 STEPS_WITHOUT_MESSAGE = {
@@ -66,6 +68,9 @@ STEPS_WITHOUT_MESSAGE = {
     "5g/6a/execution/s15",
     "5g/6a/execution/s15a",
 }
+# The MME of the lab asks for the end of the session one frame before it tells
+# the UE (ADR-PSIM-080).
+FRAMES_BEFORE_FIRST_STEP = {"4g/10a": 1}
 # TS 23.401, clause 5.3.2.1 has ESM Information before Update Location. The
 # lab network does it later (ADR-PSIM-043). The SMF of the lab answers the AMF
 # after its own calls to the PCF and the UDM (ADR-PSIM-069). The user plane can
@@ -73,7 +78,9 @@ STEPS_WITHOUT_MESSAGE = {
 STEPS_OUT_OF_ORDER = {
     "4g/1a/security/s10",
     "4g/1a/security/s11",
+    "4g/10a/main/s2",
     "5g/2a/main/s4",
+    "5g/10a/main/s4",
     "4g/6a/completion/s5",
     "5g/6a/execution/s10",
 }
@@ -181,7 +188,7 @@ def _list_procedure_records(variant: str) -> list[Record]:
         ]
         for step in (steps[0], steps[-1])
     )
-    start = max(first)
+    start = max(first) - FRAMES_BEFORE_FIRST_STEP.get(variant, 0)
     end = min(frame for frame in last if frame >= start)
     return [record for record in records if start <= _get_frame(record) <= end]
 

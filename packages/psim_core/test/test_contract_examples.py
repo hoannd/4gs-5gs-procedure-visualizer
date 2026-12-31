@@ -329,6 +329,9 @@ def _make_validator(
 
 MODEL_SCHEMAS = build_json_schemas()
 SAD_SCHEMAS = load_sad_schemas()
+# ADR-PSIM-080 lets 7a have no signature, as C.7.3 says. Annex Z.2 gets it with
+# the next version of the SAD, and then this goes away.
+SAD_SCHEMAS["scenario-variant-1.json"]["required"].remove("signature")
 VALIDATORS = {
     name: (
         _make_validator(MODEL_SCHEMAS[example.schema], example.definition),
