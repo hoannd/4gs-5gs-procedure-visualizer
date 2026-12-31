@@ -8,10 +8,10 @@
 | Document Class | Standard |
 | Title | PSIM profile của bộ quy ước đặt tên và viết mã |
 | Short Name | PSIM Profile |
-| Version | 1.5 |
+| Version | 1.6 |
 | Status | Approved |
 | Date | 2026-12-31 |
-| Classification | Internal |
+| Classification | Public |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
 | Owner | Platform Architect (Hoan) |
@@ -33,6 +33,7 @@
 | 1.3 | 2026-12-30 | Author Agent (Claude) | Bảng 9: thêm binary `psim-keycloak` | ADR-PSIM-016 | Platform Architect (Hoan) |
 | 1.4 | 2026-12-31 | Author Agent (Claude) | Mục 5: thêm pipeline `pull-request` và năm job vào Hình 4 và Bảng 8 | ADR-PSIM-070 | Platform Architect (Hoan) |
 | 1.5 | 2026-12-31 | Author Agent (Claude) | Repo ở chế độ public, theo Apache-2.0: Bảng 1 (QD-1, QD-2), Bảng 3 và đoạn Licence ở §2 | ADR-PSIM-072 | Platform Architect (Hoan) |
+| 1.6 | 2026-12-31 | Author Agent (Claude) | Classification là Public, vì repo ở chế độ public; nội dung không đổi | Quyết định CL-1 của SAD-PSIM-001, mở rộng cho tài liệu này | Platform Architect (Hoan) |
 
 ---
 
