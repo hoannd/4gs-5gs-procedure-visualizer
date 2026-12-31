@@ -7,10 +7,10 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Mô hình dữ liệu miền |
-| Version | 1.23 |
+| Version | 1.24 |
 | Status | Approved |
 | Date | 2026-12-31 |
-| Classification | Internal |
+| Classification | Public |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
 | Owner | Platform Architect (Hoan) |
@@ -54,6 +54,7 @@
 | 1.21 | 2026-12-30 | Author Agent (Claude) | Báo cáo Probe và bản nháp Topology Map trong kho file; `temporary/`; bảng `trace_person`; phạm vi của `adapter_rev` và mã băm của ví dụ | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 | 1.22 | 2026-12-30 | Author Agent (Claude) | Cây thư mục có `nas-notes.json` và `keys/pseudonyms/` | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Hình B5-2: trả lại và gỡ pack; Bảng B5-7: bốn bảng mới, và `trace_id` của `evidence_pack` | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
+| 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 
 ---
 ## B.5 Mô hình dữ liệu miền

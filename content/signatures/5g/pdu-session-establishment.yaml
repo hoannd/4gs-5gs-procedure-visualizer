@@ -1,0 +1,34 @@
+# SAD-PSIM-001, Z.3.2, tables Z3-4 and Z3-9. The three starts are for a trace
+# with readable NAS, with readable SBI, and with N2 only.
+family: 5g/pdu-session-establishment
+start:
+  any:
+    # The AMF gives the same message to the SMF on SBI. This is that of the UE.
+    - {ref: n1_req, msg_type: nas-5gs.PDUSessionEstablishmentRequest, interface: N1}
+    - {ref: sm_ctx, msg_type: sbi.Nsmf_PDUSession_CreateSMContext, interface: SBI}
+    - {ref: n2_req, msg_type: ngap.PDUSessionResourceSetupRequest}
+required:
+  - {ref: n2_req, msg_type: ngap.PDUSessionResourceSetupRequest}
+expected:
+  - {ref: sm_ctx, msg_type: sbi.Nsmf_PDUSession_CreateSMContext, interface: SBI}
+  - {ref: pcf_req, msg_type: sbi.Npcf_SMPolicyControl_Create, interface: SBI}
+  - {ref: n4_est, msg_type: pfcp.SessionEstablishmentRequest, interface: N4}
+  - {ref: n4_rsp, msg_type: pfcp.SessionEstablishmentResponse, interface: N4, after: n4_est}
+  - {ref: n1n2, msg_type: sbi.Namf_Communication_N1N2MessageTransfer, interface: SBI}
+  - {ref: n1_acc, msg_type: nas-5gs.PDUSessionEstablishmentAccept, interface: N1}
+  - {ref: upd_req, msg_type: sbi.Nsmf_PDUSession_UpdateSMContext, interface: SBI, after: n2_rsp}
+  - {ref: n4_mod, msg_type: pfcp.SessionModificationRequest, interface: N4, after: n2_rsp}
+end:
+  any:
+    - {ref: n2_rsp, msg_type: ngap.PDUSessionResourceSetupResponse, after: n2_req}
+exclude:
+  - {msg_type: ngap.HandoverRequired}
+window: 15s
+variants:
+  - variant: 5g/1b
+    signature: 5g/1b
+    when:
+      # On N1, the request type is in the message around the request. SBI has
+      # the same value (ADR-PSIM-069).
+      - {on: sm_ctx, where: {attrs.request_type: INITIAL_REQUEST}, weight: 1}
+failures: [5g/pdu-session-establishment/reject, 5g/pdu-session-establishment/cause, 5g/pdu-session-establishment/timeout]

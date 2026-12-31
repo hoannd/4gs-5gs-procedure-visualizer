@@ -73,7 +73,7 @@ procedure:
         pfcp.msg_type: ["54"]
         pfcp.seid: ["0x0000000000000013"]
         pfcp.seqno: ["6"]
-    - step: s3
+    - step: s3a
       frame: 871
       from: UPF
       to: SMF
@@ -102,7 +102,7 @@ procedure:
         http2.streamid: ["3", "3"]
         http2.headers.method: ["POST"]
         http2.headers.path: ["/npcf-smpolicycontrol/v1/sm-policies/1/delete"]
-    - step: s5
+    - step: s5a
       frame: 877
       from: PCF
       to: SMF
@@ -121,7 +121,7 @@ procedure:
         http2.streamid: ["7"]
         http2.headers.method: ["DELETE"]
         http2.headers.path: ["/nudm-sdm/v2/imsi-001010000000001/sdm-subscriptions/3f5eaa1e-036b-41f2-bd6f-a3ad5c8ab760"]
-    - step: s6
+    - step: s6a
       frame: 880
       from: UDM
       to: SMF
@@ -130,7 +130,7 @@ procedure:
         http2.type: ["1"]
         http2.streamid: ["7"]
         http2.headers.status: ["204"]
-    - step: s6
+    - step: s6b
       frame: 881
       from: SMF
       to: UDM
@@ -140,7 +140,7 @@ procedure:
         http2.streamid: ["9"]
         http2.headers.method: ["DELETE"]
         http2.headers.path: ["/nudm-uecm/v1/imsi-001010000000001/registrations/smf-registrations/1"]
-    - step: s6
+    - step: s6c
       frame: 886
       from: UDM
       to: SMF
@@ -159,7 +159,7 @@ procedure:
         http2.streamid: ["3"]
         http2.headers.method: ["DELETE"]
         http2.headers.path: ["/npcf-am-policy-control/v1/policies/1"]
-    - step: s7
+    - step: s7a
       frame: 913
       from: PCF
       to: AMF

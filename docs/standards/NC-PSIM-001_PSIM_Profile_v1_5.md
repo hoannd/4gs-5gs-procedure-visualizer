@@ -8,7 +8,7 @@
 | Document Class | Standard |
 | Title | PSIM profile của bộ quy ước đặt tên và viết mã |
 | Short Name | PSIM Profile |
-| Version | 1.4 |
+| Version | 1.5 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Internal |
@@ -32,6 +32,7 @@
 | 1.2 | 2026-12-28 | Author Agent (Claude) | Licence của `tools/nas-decipher` là GPL-2.0-only | ADR-PSIM-003 | Platform Architect (Hoan) |
 | 1.3 | 2026-12-30 | Author Agent (Claude) | Bảng 9: thêm binary `psim-keycloak` | ADR-PSIM-016 | Platform Architect (Hoan) |
 | 1.4 | 2026-12-31 | Author Agent (Claude) | Mục 5: thêm pipeline `pull-request` và năm job vào Hình 4 và Bảng 8 | ADR-PSIM-070 | Platform Architect (Hoan) |
+| 1.5 | 2026-12-31 | Author Agent (Claude) | Repo ở chế độ public, theo Apache-2.0: Bảng 1 (QD-1, QD-2), Bảng 3 và đoạn Licence ở §2 | ADR-PSIM-072 | Platform Architect (Hoan) |
 
 ---
 
@@ -70,8 +71,8 @@ Bảng 1 nối mười ba điểm đã duyệt với chỗ chúng nằm. Cột c
 
 | Mã | Giá trị của PSIM | Mục | Ngoại lệ |
 |---|---|---|---|
-| QD-1 | Repo private trên GitHub | §2 | EXC-001, EXC-002 |
-| QD-2 | GPL chỉ áp dụng cho `tools/nas-decipher` | §2 | — |
+| QD-1 | Repo public trên GitHub | §2 | EXC-002 |
+| QD-2 | Repo theo Apache-2.0; GPL chỉ áp dụng cho `tools/nas-decipher` | §2 | — |
 | QD-3 | Python 3.14; thêm 3.15 vào CI khi thư viện theo kịp | §4 | — |
 | QD-4 | Giữ tên repo và cây thư mục; `tests/` thành `test/` | §2 | EXC-003, EXC-004, EXC-005 |
 | QD-5 | Commit `uv.lock`; gói phát hành có thêm `pylock.toml` | §4 | EXC-006 |
@@ -106,7 +107,7 @@ Bảng 2 là cột PSIM của Bảng 4 trong NC-CUDP-009 Part 1. Nó trả lời
 | Repository bên thứ ba | Không có. Mã nguồn Wireshark được tải lúc build và kiểm bằng mã băm |
 | Category của component | `CORE`, `LIB`, `APP`, `TOOL`, `DATA` |
 | Header dùng chung | Không áp dụng; PSIM không có mã C của riêng mình |
-| Nền tảng Git | GitHub, repo private (EXC-001) |
+| Nền tảng Git | GitHub, repo public |
 | Tổ chức trên nền tảng | `github.com/hoannd` |
 
 Bảng 2 cho thấy PSIM khác CUDP ở nền tảng và ở category. Danh sách component nằm trong `docs/register/component_register.yaml`; tài liệu này không chép lại nó.
@@ -164,7 +165,7 @@ Hình 2 khác SAD 1.0 ở hai chỗ. Thư mục `tests/` đổi thành `test/`. 
 
 Bảng 4 cho thấy mỗi loại chỉ có một chỗ. Một tài liệu mới bắt đầu bằng một dòng trong Document Register, rồi mới có file.
 
-**Licence.** File GPL-2.0 nằm ở `tools/nas-decipher/LICENSE`. Licence của công cụ này là GPL-2.0-only, theo ADR-PSIM-003, và chỉ áp dụng cho thư mục đó. Phần còn lại của repo chưa có licence. Khi không có licence, không ai ngoài chủ sở hữu có quyền dùng lại mã. Owner sẽ chọn licence cùng với điểm OW-03.
+**Licence.** Mã và tài liệu của repo theo Apache License 2.0, theo ADR-PSIM-072. File `NOTICE` nêu bốn phần ngoại lệ. Một phần là `tools/nas-decipher`: nó theo GPL-2.0-only, theo ADR-PSIM-003, và có file `LICENSE` riêng. Không chép mã GPL hoặc AGPL vào phần theo Apache-2.0. Khi thêm mã của bên thứ ba vào repo, thêm nó vào `NOTICE`.
 
 **Tổng kết §2.** PSIM theo NC-CUDP-009 ở mọi tên hằng ngày (Bảng 3), và giữ tên repo cùng cây thư mục đã duyệt (Hình 2). Tài liệu mới có chỗ rõ ràng (Bảng 4). Mục 3 đi vào tên trong mã.
 

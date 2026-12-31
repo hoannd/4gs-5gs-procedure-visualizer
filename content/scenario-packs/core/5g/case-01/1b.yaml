@@ -1,0 +1,474 @@
+# Nudm_UECM_Registration is step 16c in release 19 of TS 23.502. So it is after
+# the N4 modification here, and not in s4. See ADR-PSIM-069.
+variant: 5g/1b
+title: UE xin thiết lập phiên PDU
+summary: >-
+  UE đã đăng ký và xin một phiên dữ liệu. AMF chuyển yêu cầu cho SMF. SMF chọn
+  UPF, cấp địa chỉ IP và dựng đường dữ liệu. UE vẫn connected, và giờ có địa chỉ
+  IP.
+scope: P1
+spec_refs:
+  - doc: TS 23.502
+    clause: 4.3.2.2.1
+    title: Non-roaming and Roaming with Local Breakout
+signature: 5g/1b
+before: {rm: RM-REGISTERED, cm: CM-CONNECTED, rrc: RRC_CONNECTED}
+after: {rm: RM-REGISTERED, cm: CM-CONNECTED, rrc: RRC_CONNECTED}
+tunnels:
+  before: {n3_tunnel: none}
+  after: {n3_tunnel: established}
+
+screens:
+  - key: main
+    title: Thiết lập phiên PDU
+    lifelines: [ue, gnb, amf, smf, upf, udm, pcf]
+    phases:
+      - {key: request, title: UE xin một phiên, from: s1, to: s3}
+      - {key: subscription, title: SMF kiểm tra thuê bao, from: s4, to: s5}
+      - {key: policy, title: Hỏi chính sách và cấp địa chỉ, from: s6, to: s7}
+      - {key: uplink, title: Mở chiều uplink ở UPF, from: s8, to: s9}
+      - {key: radio, title: Báo cho gNB và UE, from: s10, to: s14}
+      - {key: downlink, title: Mở chiều downlink, from: s15, to: s18}
+    steps:
+      - id: s1
+        kind: message
+        from: ue
+        to: amf
+        interface: N1
+        label: PDU Session Establishment Request
+        text: >-
+          UE xin một phiên dữ liệu. Message này dành cho SMF, nên UE gói nó
+          trong UL NAS Transport. Lớp gói bên ngoài nêu số của phiên, mạng dữ
+          liệu và lát mạng để AMF biết chuyển đi đâu.
+        match: {msg_type: nas-5gs.PDUSessionEstablishmentRequest}
+        spec: nas-5gs.PDUSessionEstablishmentRequest
+        spec_ref: {doc: TS 23.502, clause: 4.3.2.2.1, step: 1}
+        key_ies:
+          - ie: PDU session ID
+            why: >-
+              Số mà UE đặt cho phiên. UE, gNB, AMF và SMF dùng số này để nói về
+              phiên. Trên N4, SMF và UPF dùng số khác.
+          - ie: PDU session type
+            why: Loại địa chỉ mà UE muốn, ví dụ IPv4.
+          - ie: Extended protocol configuration options
+            why: Các yêu cầu mà UE gửi tới SMF, ví dụ xin địa chỉ DNS.
+
+      - id: s2
+        kind: action
+        at: amf
+        label: Chọn SMF
+        text: >-
+          AMF không quản lý phiên. AMF chọn một SMF phục vụ được mạng dữ liệu và
+          lát mạng mà UE muốn. AMF có thể hỏi NRF để biết SMF nào làm được.
+        spec_ref: {doc: TS 23.502, clause: 4.3.2.2.1, step: 2}
+
+      - id: s3
+        kind: message
+        from: amf
+        to: smf
+        interface: SBI
+        label: Nsmf_PDUSession_CreateSMContext Request
+        text: >-
+          AMF chuyển message của UE cho SMF mà không đọc nó. AMF thêm những gì
+          mình biết: thuê bao, vị trí của UE và mạng dữ liệu đã chọn.
+        match: {msg_type: sbi.Nsmf_PDUSession_CreateSMContext}
+        spec: sbi.Nsmf_PDUSession_CreateSMContext
+        spec_ref: {doc: TS 23.502, clause: 4.3.2.2.1, step: 3}
+        counterpart: 4g/1a/session/s3
+        key_ies:
+          - ie: n1SmMsg
+            why: Trỏ tới message của s1, nằm ở phần nhị phân của request.
+          - ie: requestType
+            expect: INITIAL_REQUEST
+            why: Đây là phiên mới, không phải phiên chuyển từ nơi khác tới.
+          - ie: dnn
+            why: Mạng dữ liệu mà phiên này nối tới.
+
+      - id: s4
+        kind: message
+        from: smf
+        to: udm
+        interface: SBI
+        label: Nudm_SDM_Get Request
+        text: >-
+          SMF hỏi UDM xem thuê bao được dùng mạng dữ liệu này với điều kiện nào.
+          SMF tự hỏi, vì AMF không lấy phần hồ sơ về quản lý phiên. SMF đã có dữ
+          liệu này thì bỏ qua bốn bước s4 đến s4c.
+        match: {msg_type: sbi.Nudm_SDM_Get}
+        spec: sbi.Nudm_SDM_Get
+        spec_ref: {doc: TS 23.502, clause: 4.3.2.2.1, step: 4}
+        key_ies:
+          - ie: dnn
+            why: SMF chỉ hỏi về mạng dữ liệu của phiên này.
+
+      - id: s4a
+        kind: message
+        from: udm
+        to: smf
+        interface: SBI
+        label: Nudm_SDM_Get Response
+        text: >-
+          UDM gửi phần hồ sơ về phiên. SMF dùng nó để kiểm tra yêu cầu của UE và
+          biết chất lượng mặc định.
+        match: {msg_type: sbi.Nudm_SDM_Get.response}
+        spec: sbi.Nudm_SDM_Get.response
+        spec_ref: {doc: TS 23.502, clause: 4.3.2.2.1, step: 4}
+
+      - id: s4b
+        kind: message
+        from: smf
+        to: udm
+        interface: SBI
+        label: Nudm_SDM_Subscribe Request
+        text: >-
+          SMF xin được báo khi phần hồ sơ này thay đổi, giống việc AMF đã làm
+          lúc UE đăng ký.
+        match: {msg_type: sbi.Nudm_SDM_Subscribe}
+        spec: sbi.Nudm_SDM_Subscribe
+        spec_ref: {doc: TS 23.502, clause: 4.3.2.2.1, step: 4}
+        key_ies:
+          - ie: callbackReference
+            why: Địa chỉ mà UDM gửi thông báo tới.
+
+      - id: s4c
+        kind: message
+        from: udm
+        to: smf
+        interface: SBI
+        label: Nudm_SDM_Subscribe Response
+        text: >-
+          UDM nhận yêu cầu theo dõi. SMF huỷ nó khi UE không còn phiên nào ở SMF
+          cho mạng dữ liệu và lát mạng này.
+        match: {msg_type: sbi.Nudm_SDM_Subscribe.response}
+        spec: sbi.Nudm_SDM_Subscribe.response
+        spec_ref: {doc: TS 23.502, clause: 4.3.2.2.1, step: 4}
+
+      - id: s5
+        kind: message
+        from: smf
+        to: amf
+        interface: SBI
+        label: Nsmf_PDUSession_CreateSMContext Response
+        text: >-
+          SMF nhận xử lý phiên và trả lời ngay. Phiên chưa được dựng xong; kết
+          quả đến ở s10. Trả lời sớm giúp AMF có địa chỉ để gọi SMF về phiên
+          này.
+        match: {msg_type: sbi.Nsmf_PDUSession_CreateSMContext.response}
+        spec: sbi.Nsmf_PDUSession_CreateSMContext.response
+        spec_ref: {doc: TS 23.502, clause: 4.3.2.2.1, step: 5}
+        counterpart: 4g/1a/session/s10
+        key_ies:
+          - ie: Location
+            why: Địa chỉ của context phiên ở SMF. AMF dùng nó ở s15.
+
+      - id: s6
+        kind: message
+        from: smf
+        to: pcf
+        interface: SBI
+        label: Npcf_SMPolicyControl_Create Request
+        text: >-
+          SMF hỏi PCF rằng phiên này được dùng dịch vụ nào và với chất lượng
+          nào. Mạng không dùng chính sách động thì không có bước này và s6a; SMF
+          dùng luật có sẵn.
+        match: {msg_type: sbi.Npcf_SMPolicyControl_Create}
+        spec: sbi.Npcf_SMPolicyControl_Create
+        spec_ref: {doc: TS 23.502, clause: 4.3.2.2.1, step: 7b}
+        counterpart: 4g/1a/session/s5
+        key_ies:
+          - ie: dnn
+            why: Mạng dữ liệu của phiên, để PCF chọn chính sách.
+          - ie: notificationUri
+            why: Địa chỉ mà PCF gọi khi luật đổi.
+
+      - id: s6a
+        kind: message
+        from: pcf
+        to: smf
+        interface: SBI
+        label: Npcf_SMPolicyControl_Create Response
+        text: >-
+          PCF trả lời bằng các luật. SMF đổi chúng thành luật cho UPF, cho gNB
+          và cho UE ở các bước sau.
+        match: {msg_type: sbi.Npcf_SMPolicyControl_Create.response}
+        spec: sbi.Npcf_SMPolicyControl_Create.response
+        spec_ref: {doc: TS 23.502, clause: 4.3.2.2.1, step: 7b}
+        counterpart: 4g/1a/session/s6
+        key_ies:
+          - ie: sessRules
+            why: Luật cho cả phiên, ví dụ tốc độ tối đa và QoS mặc định.
+          - ie: pccRules
+            why: Luật cho từng loại dữ liệu trong phiên.
+
+      - id: s7
+        kind: action
+        at: smf
+        label: Chọn UPF và cấp địa chỉ IP cho UE
+        text: >-
+          UPF là cửa ra mạng dữ liệu, nên SMF chọn UPF theo mạng dữ liệu mà UE
+          muốn. SMF thường tự cấp địa chỉ IP, hoặc nhờ UPF cấp.
+        spec_ref: {doc: TS 23.502, clause: 4.3.2.2.1, step: 8}
+        counterpart: 4g/1a/session/s7
+
+      - id: s8
+        kind: message
+        from: smf
+        to: upf
+        interface: N4
+        label: PFCP Session Establishment Request
+        text: >-
+          SMF tạo phiên ở UPF và đưa luật xử lý gói tin. UPF chỉ làm theo luật,
+          không tự quyết định. Vì chưa biết địa chỉ của gNB, UPF chưa gửi được
+          dữ liệu downlink.
+        match: {msg_type: pfcp.SessionEstablishmentRequest}
+        spec: pfcp.SessionEstablishmentRequest
+        spec_ref: {doc: TS 23.502, clause: 4.3.2.2.1, step: 10a}
+        counterpart: 4g/1a/session/s4
+        key_ies:
+          - ie: Create PDR
+            why: Luật để UPF nhận ra gói tin của phiên.
+          - ie: Create FAR
+            why: >-
+              Luật cho biết phải làm gì với gói tin: chuyển đi, giữ lại hay bỏ.
+          - ie: UE IP address
+            why: >-
+              Địa chỉ của UE. Gói downlink gửi tới địa chỉ này thuộc phiên này.
+
+      - id: s9
+        kind: message
+        from: upf
+        to: smf
+        interface: N4
+        label: PFCP Session Establishment Response
+        text: >-
+          UPF nhận phiên. UPF cho TEID của mình trên N3, để gNB biết gửi dữ liệu
+          uplink tới đâu.
+        match: {msg_type: pfcp.SessionEstablishmentResponse}
+        spec: pfcp.SessionEstablishmentResponse
+        spec_ref: {doc: TS 23.502, clause: 4.3.2.2.1, step: 10b}
+        counterpart: 4g/1a/session/s8
+        key_ies:
+          - ie: Cause
+            expect: Request accepted
+            why: UPF có tạo được phiên hay không.
+          - ie: Created PDR
+            why: Mang TEID của UPF cho chiều uplink.
+
+      - id: s10
+        kind: message
+        from: smf
+        to: amf
+        interface: SBI
+        label: Namf_Communication_N1N2MessageTransfer Request
+        text: >-
+          SMF không nói chuyện trực tiếp với gNB và UE. SMF nhờ AMF chuyển hai
+          phần: một phần cho gNB, và câu trả lời cho UE.
+        match:
+          msg_type: sbi.Namf_Communication_N1N2MessageTransfer
+          where: {attrs.n2_info_type: PDU_RES_SETUP_REQ}
+        spec: sbi.Namf_Communication_N1N2MessageTransfer
+        spec_ref: {doc: TS 23.502, clause: 4.3.2.2.1, step: 11}
+        key_ies:
+          - ie: n1MessageContainer
+            why: Trỏ tới message của s12, dành cho UE.
+          - ie: n2InfoContainer
+            why: Trỏ tới phần dành cho gNB, có địa chỉ và TEID của UPF.
+
+      - id: s10a
+        kind: message
+        from: amf
+        to: smf
+        interface: SBI
+        label: Namf_Communication_N1N2MessageTransfer Response
+        text: >-
+          AMF nhận chuyển và trả lời ngay, không chờ gNB hay UE. Kết quả từ gNB
+          đến ở s15.
+        match: {msg_type: sbi.Namf_Communication_N1N2MessageTransfer.response}
+        spec: sbi.Namf_Communication_N1N2MessageTransfer.response
+        spec_ref: {doc: TS 23.502, clause: 4.3.2.2.1, step: 11}
+        key_ies:
+          - ie: cause
+            expect: N1_N2_TRANSFER_INITIATED
+            why: AMF đã bắt đầu chuyển. UE đang connected, nên không cần paging.
+
+      - id: s11
+        kind: message
+        from: amf
+        to: gnb
+        interface: N2
+        label: PDU Session Resource Setup Request
+        text: >-
+          AMF yêu cầu gNB dựng đường dữ liệu cho phiên. AMF chuyển nguyên phần
+          của SMF, và gửi kèm message của s12.
+        match: {msg_type: ngap.PDUSessionResourceSetupRequest}
+        spec: ngap.PDUSessionResourceSetupRequest
+        spec_ref: {doc: TS 23.502, clause: 4.3.2.2.1, step: 12}
+        counterpart: 4g/1a/completion/s1
+        key_ies:
+          - ie: PDU Session Resource Setup Request Transfer
+            why: >-
+              Phần của SMF: địa chỉ và TEID của UPF, cùng với QoS.
+          - ie: pDUSessionNAS-PDU
+            why: Chứa message của s12 cho UE.
+
+      - id: s12
+        kind: message
+        from: amf
+        to: ue
+        interface: N1
+        label: PDU Session Establishment Accept
+        text: >-
+          SMF báo UE rằng phiên đã được chấp nhận và cho địa chỉ IP. Message đi
+          trong DL NAS Transport. AMF chỉ chuyển nó.
+        match: {msg_type: nas-5gs.PDUSessionEstablishmentAccept}
+        spec: nas-5gs.PDUSessionEstablishmentAccept
+        spec_ref: {doc: TS 23.502, clause: 4.3.2.2.1, step: 12}
+        counterpart: 4g/1a/completion/s2
+        key_ies:
+          - ie: PDU address
+            why: Địa chỉ IP của UE.
+          - ie: Authorized QoS rules
+            why: UE dùng luật này để chọn đúng QoS flow cho gói uplink.
+          - ie: Session AMBR
+            why: Tốc độ tối đa của cả phiên.
+
+      - id: s13
+        kind: message
+        from: gnb
+        to: ue
+        interface: Uu
+        label: RRC Reconfiguration
+        text: >-
+          gNB dựng bearer vô tuyến cho phiên và chuyển message của s12 cho UE.
+          Bước này gộp cả message trả lời của UE.
+        observable: false
+        spec: nr-rrc.RRCReconfiguration
+        spec_ref: {doc: TS 23.502, clause: 4.3.2.2.1, step: 13}
+        counterpart: 4g/1a/completion/s3
+
+      - id: s14
+        kind: message
+        from: gnb
+        to: amf
+        interface: N2
+        label: PDU Session Resource Setup Response
+        text: >-
+          gNB báo đường vô tuyến đã xong và cho TEID của mình trên N3. UE gửi
+          được dữ liệu uplink, nhưng UPF chưa biết đường tới gNB cho chiều
+          downlink.
+        match: {msg_type: ngap.PDUSessionResourceSetupResponse}
+        spec: ngap.PDUSessionResourceSetupResponse
+        spec_ref: {doc: TS 23.502, clause: 4.3.2.2.1, step: 14}
+        counterpart: 4g/1a/completion/s5
+        key_ies:
+          - ie: PDU Session Resource Setup Response Transfer
+            why: >-
+              Mang địa chỉ và TEID của gNB. AMF chuyển phần này cho SMF mà không
+              đọc.
+
+      - id: s15
+        kind: message
+        from: amf
+        to: smf
+        interface: SBI
+        label: Nsmf_PDUSession_UpdateSMContext Request
+        text: >-
+          AMF chuyển phần trả lời của gNB cho SMF. AMF gọi tới địa chỉ context
+          mà nó nhận ở s5.
+        match:
+          msg_type: sbi.Nsmf_PDUSession_UpdateSMContext
+          where: {attrs.n2_sm_info_type: PDU_RES_SETUP_RSP}
+        spec: sbi.Nsmf_PDUSession_UpdateSMContext
+        spec_ref: {doc: TS 23.502, clause: 4.3.2.2.1, step: 15}
+        counterpart: 4g/1a/completion/s7
+        key_ies:
+          - ie: n2SmInfo
+            why: Trỏ tới phần của gNB, có TEID downlink.
+          - ie: n2SmInfoType
+            expect: PDU_RES_SETUP_RSP
+            why: Cho biết phần trên là kết quả dựng tài nguyên.
+
+      - id: s16
+        kind: message
+        from: smf
+        to: upf
+        interface: N4
+        label: PFCP Session Modification Request
+        text: >-
+          SMF đưa TEID của gNB cho UPF và cho phép chuyển gói downlink. Trước
+          bước này, UPF chưa có nơi để gửi chúng.
+        match: {msg_type: pfcp.SessionModificationRequest}
+        spec: pfcp.SessionModificationRequest
+        spec_ref: {doc: TS 23.502, clause: 4.3.2.2.1, step: 16a}
+        key_ies:
+          - ie: Update FAR
+            why: Luật mới cho chiều downlink, có địa chỉ và TEID của gNB.
+
+      - id: s16a
+        kind: message
+        from: upf
+        to: smf
+        interface: N4
+        label: PFCP Session Modification Response
+        text: UPF nhận luật mới. Dữ liệu downlink đi được từ lúc này.
+        match: {msg_type: pfcp.SessionModificationResponse}
+        spec: pfcp.SessionModificationResponse
+        spec_ref: {doc: TS 23.502, clause: 4.3.2.2.1, step: 16b}
+        key_ies:
+          - ie: Cause
+            expect: Request accepted
+            why: UPF có nhận thay đổi hay không.
+
+      - id: s16b
+        kind: message
+        from: smf
+        to: udm
+        interface: SBI
+        label: Nudm_UECM_Registration Request
+        text: >-
+          SMF báo UDM rằng nó đang giữ phiên này của UE. Nhờ vậy node khác, ví
+          dụ một AMF mới, tìm được đúng SMF.
+        match: {msg_type: sbi.Nudm_UECM_Registration}
+        spec: sbi.Nudm_UECM_Registration
+        spec_ref: {doc: TS 23.502, clause: 4.3.2.2.1, step: 16c}
+        key_ies:
+          - ie: smfInstanceId
+            why: SMF đang giữ phiên.
+
+      - id: s16c
+        kind: message
+        from: udm
+        to: smf
+        interface: SBI
+        label: Nudm_UECM_Registration Response
+        text: >-
+          UDM ghi nhận SMF của phiên. Lần ghi này là riêng cho phiên, khác với
+          lần AMF ghi mình ở 1a.
+        match: {msg_type: sbi.Nudm_UECM_Registration.response}
+        spec: sbi.Nudm_UECM_Registration.response
+        spec_ref: {doc: TS 23.502, clause: 4.3.2.2.1, step: 16c}
+
+      - id: s17
+        kind: message
+        from: smf
+        to: amf
+        interface: SBI
+        label: Nsmf_PDUSession_UpdateSMContext Response
+        text: >-
+          SMF báo AMF rằng phiên đã xong. AMF ghi nhận phiên này đang được dùng.
+        match: {msg_type: sbi.Nsmf_PDUSession_UpdateSMContext.response}
+        spec: sbi.Nsmf_PDUSession_UpdateSMContext.response
+        spec_ref: {doc: TS 23.502, clause: 4.3.2.2.1, step: 17}
+        counterpart: 4g/1a/completion/s8
+
+      - id: s18
+        kind: tunnel
+        between: [gnb, upf]
+        name: n3_tunnel
+        event: established
+        label: Tunnel N3 được thiết lập
+        text: >-
+          Hai đầu đã biết TEID của nhau, nên dữ liệu đi được cả hai chiều. Khi
+          UE về idle, tunnel này bị bỏ nhưng phiên vẫn còn; đó là case 3.
+        spec_ref: {doc: TS 23.502, clause: 4.3.2.2.1, step: 16b}
+        counterpart: 4g/1a/completion/s9

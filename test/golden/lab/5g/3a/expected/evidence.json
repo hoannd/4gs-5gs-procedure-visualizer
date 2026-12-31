@@ -99,6 +99,61 @@
  },
  "instances": [
   {
+   "family": "5g/registration",
+   "variant": "5g/1a",
+   "outcome": "success::normal",
+   "messages": [
+    "519.1 reg_req",
+    "527.0 ausf_req",
+    "559.0 ausf_rsp",
+    "563.1 auth_req",
+    "565.0 ausf_req",
+    "575.0 ausf_rsp",
+    "579.1 smc",
+    "593.0 uecm_req",
+    "603.0 sdm_req",
+    "613.0 sdm_req",
+    "625.0 sdm_req",
+    "639.0 pcf_req",
+    "665.0 ics_req",
+    "665.1 reg_acc",
+    "666.0 ics_rsp",
+    "669.1 reg_cpl"
+   ],
+   "confidence": {
+    "score": 0.9636,
+    "completeness": 0.9091,
+    "ending": 1.0,
+    "classification": 1.0,
+    "linking": 1.0
+   }
+  },
+  {
+   "family": "5g/pdu-session-establishment",
+   "variant": "5g/1b",
+   "outcome": "success::normal",
+   "messages": [
+    "669.4 n1_req",
+    "679.0 sm_ctx",
+    "719.0 pcf_req",
+    "749.0 n4_est",
+    "750.0 n4_rsp",
+    "759.0 n1n2",
+    "761.0 n2_req",
+    "761.2 n1_acc",
+    "764.0 n2_rsp",
+    "765.0 upd_req",
+    "767.0 n4_mod"
+   ],
+   "confidence": {
+    "score": 1.0,
+    "completeness": 1.0,
+    "ending": 1.0,
+    "classification": 1.0,
+    "linking": 1.0
+   }
+  },
+  {
    "family": "5g/an-release",
    "variant": "5g/3a",
    "outcome": "success::normal",
@@ -196,7 +251,7 @@
   "schema_version": 1,
   "pack_id": "ep-6f59a8b1899c-1",
   "variant": "5g/3a",
-  "instance_id": "pi-afe2d91abfb0-1",
+  "instance_id": "pi-f6d909f5d02d-3",
   "outcome": "success::normal",
   "content_rev": "c0ffee123456",
   "manifest_id": "mf-7b2c9367b30e",
