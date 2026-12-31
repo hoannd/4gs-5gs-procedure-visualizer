@@ -155,6 +155,8 @@ detection_run: Final = Table(
     _big("instance_count"),
     _json("document"),
     Column("is_current", Boolean, nullable=False),
+    # Empty for the runs before migration 0012.
+    _time("detected_at", nullable=True),
     ForeignKeyConstraint(
         ["correlation_rev", "manifest_id"],
         ["correlation_run.correlation_rev", "correlation_run.manifest_id"],

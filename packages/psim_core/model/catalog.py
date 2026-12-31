@@ -32,6 +32,7 @@ from psim_core.model.identifiers import (
     UEId,
     VariantKey,
 )
+from psim_core.model.run_records import DetectionRun
 from psim_core.model.topology_map import TopologyMap
 from psim_core.model.vocabulary import (
     BindingMethod,
@@ -94,6 +95,16 @@ class CatalogedManifest(Contract):
     manifest: DecodeManifest
     created_by: str
     created_at: AwareDatetime
+
+
+class CatalogedDetection(Contract):
+    """One run of S6, and whether the Studio lists its instances (AD-21)."""
+
+    run: DetectionRun
+    # When the run gave its result first. None for a run of a version of PSIM
+    # that did not keep the time.
+    detected_at: AwareDatetime | None
+    is_current: bool
 
 
 class UEIdentifier(Contract):

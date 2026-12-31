@@ -45,6 +45,7 @@ class InstanceQuery:
 class InstanceList:
     """What PSIM says about the whole trace, and one page of instances."""
 
+    trace_id: str
     detection: DetectionRun
     input_kind: InputKind
     # The filters do not change it. None when a person must choose.
@@ -81,13 +82,14 @@ class ListInstancesUseCase:
             AccessDeniedError: No role of the caller allows it.
             InputDataError: The cursor does not fit.
         """
-        check_manifest(
+        access = check_manifest(
             manifest_id, caller, Action.VIEW_TRACE, self._guard, self._entries
         )
         run = self._find_run(manifest_id, query.detection_rev)
         overview = self._ranking.execute(run.detection_rev)
         proposed = overview.proposed
         return InstanceList(
+            trace_id=access.manifest.inputs.trace_id,
             detection=run,
             input_kind=overview.input_kind,
             proposed_id=proposed.instance_id if proposed else None,

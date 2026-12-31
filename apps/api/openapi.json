@@ -1130,6 +1130,128 @@
             }
           }
         }
+      },
+      "get": {
+        "summary": "List Detections",
+        "description": "Return each run of S6, because a pack can point to an older one.",
+        "operationId": "list_detections_api_v1_manifests__manifest_id__detections_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "manifest_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Manifest Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetectionPage"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/manifests/{manifest_id}/messages/{message_key}": {
+      "get": {
+        "summary": "Get Message Detail",
+        "description": "Return a message that S8 read, with the real values of the trace.",
+        "operationId": "get_message_detail_api_v1_manifests__manifest_id__messages__message_key__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "manifest_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Manifest Id"
+            }
+          },
+          {
+            "name": "message_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+\\.[0-9]+$",
+              "title": "Message Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/manifests/{manifest_id}/ues": {
@@ -2063,6 +2185,52 @@
         }
       }
     },
+    "/api/v1/packs/{pack_id}": {
+      "get": {
+        "summary": "Get Pack",
+        "description": "Return one pack, also when the viewers do not see it.",
+        "operationId": "get_pack_api_v1_packs__pack_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pack_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^ep-[0-9a-f]{12}-[0-9]+$",
+              "title": "Pack Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackLine"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/packs/{pack_id}/publish": {
       "post": {
         "summary": "Publish Pack",
@@ -2230,9 +2398,9 @@
     },
     "/api/v1/evidence/{pack_id}/{path}": {
       "get": {
-        "summary": "Get Raw Pack File",
-        "description": "Return one file of a raw pack. It needs the permission `raw`.",
-        "operationId": "get_raw_pack_file_api_v1_evidence__pack_id___path__get",
+        "summary": "Get Pack File",
+        "description": "Return one file of a pack. A raw pack needs the permission `raw`.",
+        "operationId": "get_pack_file_api_v1_evidence__pack_id___path__get",
         "security": [
           {
             "HTTPBearer": []
@@ -2760,6 +2928,14 @@
             "type": "string",
             "title": "Binding Set Id"
           },
+          "trace_id": {
+            "type": "string",
+            "title": "Trace Id"
+          },
+          "manifest_id": {
+            "type": "string",
+            "title": "Manifest Id"
+          },
           "instance": {
             "$ref": "#/components/schemas/ProcedureInstance"
           },
@@ -2816,6 +2992,8 @@
         "type": "object",
         "required": [
           "binding_set_id",
+          "trace_id",
+          "manifest_id",
           "instance",
           "content_rev",
           "review",
@@ -3400,6 +3578,85 @@
         "title": "DetectionInputs",
         "description": "Block `inputs`, the only source of `detection_rev`."
       },
+      "DetectionLine": {
+        "properties": {
+          "detection_rev": {
+            "type": "string",
+            "title": "Detection Rev"
+          },
+          "correlation_rev": {
+            "type": "string",
+            "title": "Correlation Rev"
+          },
+          "signature_rev": {
+            "type": "string",
+            "title": "Signature Rev"
+          },
+          "detected_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detected At"
+          },
+          "is_current": {
+            "type": "boolean",
+            "title": "Is Current"
+          },
+          "variants": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Variants"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detection_rev",
+          "correlation_rev",
+          "signature_rev",
+          "detected_at",
+          "is_current",
+          "variants"
+        ],
+        "title": "DetectionLine",
+        "description": "One run of S6 in the list of a manifest."
+      },
+      "DetectionPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DetectionLine"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "DetectionPage",
+        "description": "Some runs of S6, the newest one first."
+      },
       "DetectionRun": {
         "properties": {
           "schema_version": {
@@ -3667,6 +3924,10 @@
       },
       "InstancePage": {
         "properties": {
+          "trace_id": {
+            "type": "string",
+            "title": "Trace Id"
+          },
           "detection": {
             "$ref": "#/components/schemas/DetectionRun"
           },
@@ -3705,6 +3966,7 @@
         },
         "type": "object",
         "required": [
+          "trace_id",
           "detection",
           "input_kind",
           "proposed",
@@ -4907,6 +5169,28 @@
             "type": "string",
             "title": "Trace Id"
           },
+          "variant_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variant Key"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
           "label": {
             "anyOf": [
               {
@@ -4927,6 +5211,8 @@
         "required": [
           "pack",
           "trace_id",
+          "variant_key",
+          "outcome",
           "label",
           "is_default"
         ],
@@ -5384,6 +5670,17 @@
             "type": "integer",
             "title": "Rank"
           },
+          "expected_steps": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Steps"
+          },
           "partial_messages": {
             "type": "integer",
             "title": "Partial Messages"
@@ -5393,6 +5690,7 @@
         "required": [
           "instance",
           "rank",
+          "expected_steps",
           "partial_messages"
         ],
         "title": "RankedInstanceView",
