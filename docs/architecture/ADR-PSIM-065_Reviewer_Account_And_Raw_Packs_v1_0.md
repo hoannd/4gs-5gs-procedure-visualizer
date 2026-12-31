@@ -3,12 +3,12 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-065 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-31 |
 | Work package | R1-14b (`PSIM-128`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả bảy điểm ngày 2026-12-31 |
 | Bản vá của SAD | Chưa làm; văn bản ở Mục 6 |
 | Nguồn | SAD-PSIM-001 bản 1.22, mục B.7.6, C.8.5, C.8.6, C.9.3, E.5.6, G.1.2 và G.2.3; ADR-PSIM-026, 059, 061, 062, 064 |
 
@@ -35,7 +35,7 @@ Theo Hình 1, hai luật không chạy cùng lúc. Khi công tắc tắt, PSIM g
 
 ## 2. Quyết định
 
-Bảng 1 nêu bảy điểm. Cách đọc: cột "SAD nói" là điều có ở SAD 1.22; cột "Mã đang làm" là đề xuất, và chưa điểm nào được chốt cho tới khi Owner duyệt.
+Bảng 1 nêu bảy điểm. Cách đọc: cột "SAD nói" là điều có ở SAD 1.22; cột "Mã đang làm" là quyết định mà Owner đã duyệt ngày 2026-12-31.
 
 **Bảng 1 - Bảy quyết định**
 
@@ -49,7 +49,7 @@ Bảng 1 nêu bảy điểm. Cách đọc: cột "SAD nói" là điều có ở 
 | R-6 | Gỡ pack và đặt pack mặc định có audit. Bảng G1-4 không có dòng này | Reviewer làm hai việc đó. `psim pack withdraw` bắt buộc có `--reason`. Không cần tên trong danh sách của trace |
 | R-7 | Không nêu ai kích hoạt nội dung | Admin làm, và audit ghi bản cũ đã bị thay |
 
-Theo Bảng 1, R-1 và R-2 là hai điểm Owner nên xem kỹ nhất, vì chúng thêm một khái niệm mà SAD chưa có. Năm điểm còn lại chỉ cụ thể hoá điều SAD đã nêu.
+Theo Bảng 1, R-1 và R-2 là hai điểm mới nhất, vì chúng thêm một khái niệm mà SAD chưa có. Năm điểm còn lại chỉ cụ thể hoá điều SAD đã nêu.
 
 Lý do của các điểm khó thấy:
 
@@ -109,7 +109,7 @@ Tóm lại, giới hạn đáng chú ý nhất là ở dòng lệnh: nơi đó b
 
 ## 6. Văn bản cần đổi trong SAD
 
-Mục này gom các chỗ của SAD cần sửa sau khi Owner duyệt. Bảng 4 liệt kê chúng. Cách đọc: mỗi dòng là một chỗ sửa ở bản SAD kế tiếp.
+Mục này gom các chỗ của SAD cần sửa theo các quyết định đã duyệt. Bảng 4 liệt kê chúng. Cách đọc: mỗi dòng là một chỗ sửa ở bản SAD kế tiếp.
 
 **Bảng 4 - Chỗ cần sửa trong SAD**
 
