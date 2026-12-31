@@ -819,6 +819,126 @@ for (const { name, path, outer, protocol, spec } of [
   });
 }
 
+/** The bytes that the tab Hex, or the strip below the tree, shows as chosen. */
+async function readSelectedText(popup: Locator) {
+  const digits = await popup
+    .locator(".hex-digits [data-selected]")
+    .allTextContents();
+  return digits
+    .map((digit) => String.fromCharCode(Number.parseInt(digit, 16)))
+    .join("");
+}
+
+/** The pack of the trace with TLS, whose responses come in two frames. */
+async function openTLSMessage(page: Page) {
+  await page.goto("/s/5g/1a/security");
+  await getPicker(page).selectOption({ label: "5g/sbi-tls – thành công" });
+  await page.locator('[data-step="s6a"] a').click();
+  const popup = getPopup(page);
+  await expect(popup.getByRole("treeitem").nth(2)).toBeVisible();
+  return popup;
+}
+
+test("given a message in TLS and in two frames when a node is chosen then its block opens at its bytes", async ({
+  page,
+}) => {
+  const popup = await openTLSMessage(page);
+  const block = popup.getByLabel("Khối byte");
+  for (const { text, bytes, name } of [
+    // The status is in the first frame, and the body in the second one.
+    { text: "String value: 5G_AKA", bytes: '"5G_AKA"', name: /^Decrypted/ },
+    {
+      text: "Value: application/json",
+      bytes: "application/json",
+      name: /^Decompressed/,
+    },
+  ]) {
+    await popup.getByRole("tab", { name: "Decoded" }).click();
+    await popup.getByRole("searchbox").fill(text);
+    await popup.getByRole("treeitem", { name: text }).last().click();
+    await expect.poll(() => readSelectedText(popup)).toBe(bytes);
+
+    await popup.getByRole("tab", { name: "Hex" }).click();
+    await expect(block.locator("option:checked")).toHaveText(name);
+    await expect(popup.locator("[data-selected]").first()).toBeInViewport();
+    await expect.poll(() => readSelectedText(popup)).toBe(bytes);
+  }
+
+  const names = await block.locator("option").allTextContents();
+  expect(names.filter((name) => name.startsWith("Decrypted"))).toHaveLength(2);
+  const second = names.find((name) => /^Frame \d+ /.test(name)) ?? "";
+  await block.selectOption("0");
+  await expect(popup.locator(".source-note")).toContainText(
+    second.replace(/ \(.*/, ""),
+  );
+  await block.selectOption(second);
+  await expect(popup.locator(".source-note")).toContainText(
+    "phần còn lại của message",
+  );
+});
+
+test("given a JSON body when it is shown as text then the bytes and the tree follow", async ({
+  page,
+}) => {
+  const popup = await openTLSMessage(page);
+  const choice = popup.getByRole("checkbox", { name: /văn bản JSON/ });
+  await choice.check();
+  const text = popup.getByRole("group", { name: "Body JSON" });
+  await expect(text.locator(".json-line").first()).toHaveText("{");
+  await expect(text).toContainText('"authType": "5G_AKA",');
+  await expect(text.locator("[data-masked]").first()).toBeVisible();
+
+  await text.getByText('"5G_AKA"').click();
+  await expect.poll(() => readSelectedText(popup)).toBe('"5G_AKA"');
+  await text.focus();
+  await page.keyboard.press("ArrowDown");
+  await expect
+    .poll(() => readSelectedText(popup))
+    .toBe('"authenticationVector"');
+
+  // The next message opens in the same way.
+  await page.locator('[data-step="s7"] a').click();
+  await expect(choice).toBeChecked();
+  await expect(text.locator(".json-line").first()).toHaveText("{");
+  await choice.uncheck();
+  await expect(popup.getByRole("tree")).toBeVisible();
+});
+
+for (const { path, node } of [
+  { path: "/s/4g/1a/security?step=s9", node: "Security header type" },
+  { path: "/s/5g/1a/security?step=s12", node: "Security header type" },
+]) {
+  test(`given ${path} with NAS that PSIM opened when it is compared then the change is marked`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const popup = getPopup(page);
+    await popup.getByRole("searchbox").fill(node);
+    await popup.getByRole("treeitem", { name: node }).first().click();
+    await popup.getByRole("tab", { name: "Hex" }).click();
+    const note = popup.locator(".source-note");
+    await expect(note).toContainText(/nas-\d+/);
+    const changed = popup.locator(".hex-digits [data-changed]");
+    await expect(changed).toHaveCount(0);
+
+    await popup.getByRole("checkbox", { name: "So với byte gốc" }).check();
+    await expect(changed).toHaveCount(1);
+    await expect(popup.getByText("Khác 1 byte")).toBeVisible();
+    // The changed byte is the one with the type of the security header.
+    await expect(changed).toHaveAttribute("data-selected", "true");
+    const opened = await changed.textContent();
+
+    const block = popup.getByLabel("Khối byte");
+    await block.selectOption(
+      (await block.locator("option").last().textContent()) ?? "",
+    );
+    await expect(note).toContainText("trace gốc");
+    await expect(changed).toHaveCount(1);
+    await expect(changed).toHaveAttribute("data-selected", "true");
+    expect(await changed.textContent()).not.toBe(opened);
+  });
+}
+
 function getSpecRow(popup: Locator, name: string) {
   return popup.locator("tbody tr").filter({
     has: popup.page().getByRole("rowheader", { name: new RegExp(`${name}$`) }),

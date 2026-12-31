@@ -139,7 +139,7 @@ def _build_sources(answer: dict[str, Any]) -> Iterator[DataSource]:
             else _SOURCE_KINDS.get(name.partition(" ")[0])
         )
         # A field of the contract without a value must stay out.
-        optional = {} if kind is None else {"kind": kind}
+        optional: dict[str, Any] = {} if kind is None else {"kind": kind}
         yield DataSource(
             id=number,
             name=name,

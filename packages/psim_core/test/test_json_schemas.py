@@ -19,6 +19,47 @@ CONTENT_SCHEMAS = {
     "signature-family-1.json",
     "spec-entry-1.json",
 }
+# ADR-PSIM-083 adds where the parts of a block came from, and what is a text.
+_COUNT = {"type": "integer", "minimum": 0}
+_detail = SAD_SCHEMAS["message-detail-1.json"]["properties"]
+_detail["sources"]["items"]["properties"] |= {
+    "fragments": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+            "type": "object",
+            "required": ["frame", "offset", "length"],
+            "additionalProperties": False,
+            "properties": {
+                "frame": _COUNT,
+                "offset": _COUNT,
+                "length": _COUNT,
+                "place": {
+                    "type": "object",
+                    "required": ["source", "offset"],
+                    "additionalProperties": False,
+                    "properties": {"source": _COUNT, "offset": _COUNT},
+                },
+            },
+        },
+    },
+    "note": {"type": "string"},
+}
+_detail["bodies"] = {
+    "type": "array",
+    "minItems": 1,
+    "items": {
+        "type": "object",
+        "required": ["source", "offset", "length", "format"],
+        "additionalProperties": False,
+        "properties": {
+            "source": _COUNT,
+            "offset": _COUNT,
+            "length": _COUNT,
+            "format": {"enum": ["json"]},
+        },
+    },
+}
 # Z.2.12 of the SAD names these files, but does not repeat their text.
 NEW_SCHEMAS = {"built-content-1.json", "spec-generation-1.json"}
 ROOTS = [

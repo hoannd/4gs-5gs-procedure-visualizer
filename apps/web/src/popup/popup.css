@@ -136,7 +136,7 @@
   font-size: 0.875rem;
 }
 
-.popup-tools input {
+.popup-tools input[type="search"] {
   flex: 1;
   min-width: 12rem;
   padding: 0.25rem 0.5rem;
@@ -148,6 +148,7 @@
 }
 
 .ie-tree,
+.json-text,
 .hex-view,
 .hex-strip,
 .spec-tab {
@@ -157,6 +158,7 @@
 }
 
 .ie-tree,
+.json-text,
 .hex-view,
 .spec-tab {
   flex: 1;
@@ -164,11 +166,13 @@
 }
 
 .ie-tree > div,
+.json-text > div,
 .hex-view > div {
   position: relative;
 }
 
 .ie-row,
+.json-line,
 .hex-view .hex-row {
   position: absolute;
   top: 0;
@@ -332,6 +336,44 @@
 .hex-view:focus-visible [data-cursor] {
   outline: 2px solid var(--notice-border);
   outline-offset: -1px;
+}
+
+/* A line outside the byte, so the lower layers stay visible. */
+.hex-digits [data-changed] {
+  outline: 2px solid var(--packet-unreadable);
+  outline-offset: -1px;
+  font-weight: 700;
+}
+
+.source-note {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--text-muted);
+}
+
+/* JSON body as text */
+.json-line {
+  font-family: ui-monospace, monospace;
+  font-size: 0.75rem;
+  line-height: 1.375rem;
+  white-space: pre;
+}
+
+.json-line [data-start] {
+  cursor: pointer;
+}
+
+.json-line [data-masked] {
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent 0 3px,
+    var(--no-packet) 3px 4px
+  );
+}
+
+.json-line [data-selected] {
+  background-color: var(--accent);
+  color: var(--surface);
 }
 
 .hex-path {

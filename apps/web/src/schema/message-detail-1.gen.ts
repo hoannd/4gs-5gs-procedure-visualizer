@@ -22,6 +22,10 @@ export type NodeKind = "proto" | "field" | "generated" | "expert";
  */
 export type NodeQuality = "ok" | "malformed" | "unknown" | "ciphered";
 /**
+ * Format of a body that people read as text.
+ */
+export type TextFormat = "json";
+/**
  * How an Evidence Pack shows subscriber data (table C9-3).
  */
 export type PrivacyProfile = "raw" | "pseudonymized";
@@ -46,6 +50,10 @@ export interface MessageDetail {
   pdu: PDURange;
   carrier?: DetailNode[];
   tree: DetailNode[];
+  /**
+   * @minItems 1
+   */
+  bodies?: [TextBody, ...TextBody[]];
   privacy?: PrivacyMark;
 }
 /**
@@ -80,6 +88,27 @@ export interface DataSource {
   kind?: DataSourceKind;
   length: number;
   bytes: string;
+  /**
+   * @minItems 1
+   */
+  fragments?: [SourceFragment, ...SourceFragment[]];
+  note?: string;
+}
+/**
+ * A part of a joined data source, and the frame that carried it.
+ */
+export interface SourceFragment {
+  frame: number;
+  offset: number;
+  length: number;
+  place?: FragmentPlace;
+}
+/**
+ * Where the bytes of a fragment are in another data source.
+ */
+export interface FragmentPlace {
+  source: number;
+  offset: number;
 }
 /**
  * Place of the PDU in a data source.
@@ -103,6 +132,15 @@ export interface DetailNode {
   spec_ie?: string | null;
   masked?: boolean;
   children?: DetailNode[];
+}
+/**
+ * Place of a body that people read as text.
+ */
+export interface TextBody {
+  source: number;
+  offset: number;
+  length: number;
+  format: TextFormat;
 }
 /**
  * Privacy profile of the file and the bytes that it changed.
