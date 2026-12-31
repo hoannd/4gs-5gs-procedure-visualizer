@@ -56,7 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Bảng G1-4: năm dòng mới; cách giữ một tài khoản Reviewer; pack bị xoá cùng trace; bỏ câu dẫn tới ngoại lệ của pack `raw` | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Bảng G1-4: hai dòng sao lưu và phục hồi dữ liệu | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
-| 1.26 | 2026-12-31 | Author Agent (Claude) | Hai tài khoản của cơ sở dữ liệu; giới hạn tần suất ở `api` | ADR-PSIM-074 đến 081, 084 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | Hai tài khoản của cơ sở dữ liệu; giới hạn tần suất ở `api` | ADR-PSIM-074 đến 082, 084, 085 | Platform Architect (Hoan) |
 
 ---
 ## G.1 Bảo mật và kiểm soát truy cập

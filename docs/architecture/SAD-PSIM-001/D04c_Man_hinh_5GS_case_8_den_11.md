@@ -56,7 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
-| 1.26 | 2026-12-31 | Author Agent (Claude) | Bảng D4-21 có `s4a`; Bảng D4-23: vị trí của Deregistration Accept | ADR-PSIM-074 đến 081, 084 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | Bảng D4-20 có `s3a`; Bảng D4-21 có `s4a`; Bảng D4-23: vị trí của Deregistration Accept | ADR-PSIM-074 đến 082, 084, 085 | Platform Architect (Hoan) |
 
 ---
 ## D.4 Đặc tả màn hình 5GS: 29 biến thể (tiếp theo)
@@ -99,7 +99,7 @@ Case 8 là handover đưa UE ra khỏi Registration Area. Sau handover, UE chạ
 
 **Biến thể 8a.** Phạm vi P1. Có ba màn hình: `preparation` và `execution` của 6a, theo Bảng D4-16 và Bảng D4-17, rồi màn hình `registration`. **Biến thể 8b.** Phạm vi P2. Có hai màn hình: `main` của 6b, theo Bảng D4-18, rồi màn hình `registration`.
 
-Các màn hình handover được chép từ 6a và 6b, với nhãn `same_as`, như ở 4G. Bảng D4-20 liệt kê các bước của màn hình `registration`, dùng chung cho hai biến thể. Lifeline: `ue`, `target_gnb`, `amf`, `pcf`.
+Các màn hình handover được chép từ 6a và 6b, với nhãn `same_as`, như ở 4G. Phần khớp message không đổi. Chỉ lời về vùng của cell mới và về tên biến thể b được viết lại. Bảng D4-20 liệt kê các bước của màn hình `registration`, dùng chung cho hai biến thể. Lifeline: `ue`, `target_gnb`, `amf`, `pcf`.
 
 **Bảng D4-20 – Biến thể 5g/8a và 5g/8b, màn hình registration**
 
@@ -107,12 +107,13 @@ Các màn hình handover được chép từ 6a và 6b, với nhãn `same_as`, n
 |---|---|---|---|---|---|
 | s1 | A | ue | — | Thấy mã vùng của cell mới không thuộc Registration Area | |
 | s2 | M | ue → amf | N1 | Registration Request | Loại là mobility; đi trong Uplink NAS Transport |
-| s3 | M | amf → pcf | SBI | Npcf_AMPolicyControl_Update | x2; tc: khi PCF đã đăng ký nhận thay đổi vị trí |
+| s3 | M | amf → pcf | SBI | Npcf_AMPolicyControl_Update, request | tc: khi PCF đã đăng ký nhận thay đổi vị trí |
+| s3a | M | pcf → amf | SBI | Npcf_AMPolicyControl_Update, response | tc |
 | s4 | M | amf → ue | N1 | Registration Accept | Mang Registration Area mới |
 | s5 | M | ue → amf | N1 | Registration Complete | tc: chỉ khi có 5G-GUTI mới |
 | s6 | S | ue | — | Giữ nguyên CM-CONNECTED; Registration Area đã đổi | |
 
-Theo Bảng D4-20, màn hình này khớp với màn hình `tau` của 4G ở Bảng D3-20, thêm một bước tuỳ chọn tới PCF. Như ở 4G, không có Initial UE Message và không có việc giải phóng ở cuối, vì UE đang connected.
+Theo Bảng D4-20, màn hình này khớp với màn hình `tau` của 4G ở Bảng D3-20, thêm một bước tuỳ chọn tới PCF. Như ở 4G, không có Initial UE Message và không có việc giải phóng ở cuối, vì UE đang connected. Màn hình này đứng sau việc dọn trạm nguồn, nhưng Registration Request có thể đến trước lệnh dọn đó.
 
 Ba loại đăng ký của 5GS xuất hiện ở ba chỗ của story: initial ở case 1 và 11, periodic ở case 5, mobility ở case 8 và 9. Cùng một message Registration Request, với một trường khác nhau, mở ra ba luồng. Lời giải thích của bước s2 nên nói điều đó, và trỏ tới hai case kia.
 

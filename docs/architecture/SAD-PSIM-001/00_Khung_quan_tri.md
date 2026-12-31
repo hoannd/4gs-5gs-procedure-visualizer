@@ -56,7 +56,7 @@ Khối dưới đây theo định dạng lõi của PROP-FM-001 §6.2. File này
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Thêm mười một dòng ADR-55 đến ADR-65 vào decision log, dòng 1.23 vào Bảng 0-5; cập nhật Bảng 0-1; thêm Bảng C9-8 vào registry và sửa số bảng ở câu sau Bảng 0-7 | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Thêm dòng CL-1 vào decision log, dòng 1.24 vào Bảng 0-5; Bảng 0-1 ghi thêm Classification là Public | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Thêm bảy dòng ADR-66 đến ADR-69 và ADR-71 đến ADR-73 vào decision log, dòng 1.25 vào Bảng 0-5; cập nhật Bảng 0-1 | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
-| 1.26 | 2026-12-31 | Author Agent (Claude) | Thêm chín dòng ADR-74 đến ADR-81 và ADR-84 vào decision log, dòng 1.26 vào Bảng 0-5; cập nhật Bảng 0-1; đổi tên Bảng Z3-4 trong registry | ADR-PSIM-074 đến 081, 084 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | Thêm mười một dòng ADR-74 đến ADR-82, ADR-84 và ADR-85 vào decision log, dòng 1.26 vào Bảng 0-5; cập nhật Bảng 0-1; đổi tên Bảng Z3-4 trong registry | ADR-PSIM-074 đến 082, 084, 085 | Platform Architect (Hoan) |
 
 ---
 
@@ -306,7 +306,9 @@ Bảng 0-4 liệt kê các quyết định. Cách đọc: cột "Giá trị đã
 | ADR-79 | Bước có nhiều message và message bao ngoài | Duyệt cả sáu điểm SM-1 đến SM-6 của ADR-PSIM-079 | 2026-12-31 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
 | ADR-80 | Nội dung của case 7 và case 10 | Duyệt cả bảy điểm L-1 đến L-7 của ADR-PSIM-080 | 2026-12-31 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
 | ADR-81 | Ghép IE của spec với node của cây | Duyệt cả bảy điểm GH-1 đến GH-7 của ADR-PSIM-081 | 2026-12-31 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-82 | Nội dung của case 8 | Duyệt cả bốn điểm K-1 đến K-4 của ADR-PSIM-082 | 2026-12-31 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
 | ADR-84 | Xuất và in diagram | Duyệt cả sáu điểm EX-1 đến EX-6 của ADR-PSIM-084 | 2026-12-31 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-85 | Giá trị ở tab Spec, thông tin frame và sao chép | Duyệt cả tám điểm VC-1 đến VC-8 của ADR-PSIM-085 | 2026-12-31 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
 | APR-1 | Nội dung của SAD-PSIM-001 và IMP-PSIM-001 | Duyệt toàn bộ nội dung bản 0.2 của hai tài liệu; phát hành thành bản 1.0 theo PROP-FM-001 §7.3 | 2026-12-25 | Lời nhắn của Owner: "Duyệt toàn bộ nội dung của hai tài liệu IMP-PSIM-001 và SAD-PSIM-001" |
 
 Bảng 0-4 có một chỗ cần nói rõ cách tôi hiểu. Ở X-4, Anh duyệt quy trình "tôi đề xuất story, Anh duyệt trước khi tôi viết band F". Cùng lúc, Anh yêu cầu viết đủ 50 part rồi mới giao. Tôi hiểu như sau: story của từng miền được viết ngay trong các part của band F và mang nhãn **Đề xuất — chờ duyệt**. Khi Anh sửa story, tôi patch các part đó.
@@ -365,7 +367,7 @@ Bảng 0-5 ghi các phiên bản của cả bộ tài liệu. Cách đọc: mỗ
 | 1.23 | 2026-12-31 | Vá theo mười một ADR duyệt sau bản 1.22: hai lớp của bộ lọc riêng tư, gán bước mã hoá, job và API của pipeline, nhiều pack, Studio tải trace, quy trình duyệt pack, gói mang đi, xoá trace, một tài khoản Reviewer. 14 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | ADR-PSIM-055 đến 065 |
 | 1.24 | 2026-12-31 | Classification đổi từ Internal thành Public. 2 part ghi lại việc đổi; các part khác chỉ đổi front matter | Owner instruction |
 | 1.25 | 2026-12-31 | Vá theo bảy ADR duyệt sau bản 1.23: gán binding, duyệt và xuất bản qua API và Studio, sao lưu và phục hồi, nội dung của case 1 và case 2, tương tác trên diagram, licence của repo; sửa câu về hai chế độ của pack ở mục C.9.3. 14 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | ADR-PSIM-066 đến 069, 071 đến 073 |
-| 1.26 | 2026-12-31 | Vá theo chín ADR duyệt sau bản 1.25: nội dung của case 5, 6, 7, 9 và 10, họ `5g/registration-update`, quyền và giới hạn của API, bộ chọn pack, màn hình so sánh, bước có nhiều message, ghép IE của spec, xuất và in diagram. 17 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | ADR-PSIM-074 đến 081, 084 |
+| 1.26 | 2026-12-31 | Vá theo mười một ADR duyệt sau bản 1.25: nội dung của case 5 đến 10, họ `5g/registration-update`, quyền và giới hạn của API, bộ chọn pack, màn hình so sánh, bước có nhiều message, ghép IE của spec và giá trị ở tab Spec, xuất và in diagram. 17 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | ADR-PSIM-074 đến 082, 084, 085 |
 
 Theo Bảng 0-5, bộ tài liệu có hai mươi chín phiên bản. Bản 1.0 là đường gốc để implement; mọi thay đổi sau đó là một bản vá 1.1 trở đi. Bản 0.2 đi theo cách patch-don't-rewrite: mỗi part ghi thay đổi của riêng nó ở một dòng của Revision History, và bản ghi của cả bộ nằm ở `A01`.
 

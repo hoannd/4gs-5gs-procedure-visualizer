@@ -56,7 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Mục D.5.8: tuỳ chọn của gói mang đi bỏ mọi IE khỏi các Spec Entry | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
-| 1.26 | 2026-12-31 | Author Agent (Claude) | Mục D.5.7: khoá ghép của NAS, `match-rules.yaml`, chọn entry theo chiều, ghép lại khi S8 chạy lại | ADR-PSIM-074 đến 081, 084 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | Mục D.5.7: khoá ghép của NAS, `match-rules.yaml`, chọn entry theo chiều, ghép lại khi S8 chạy lại; ngoại lệ của cảnh báo | ADR-PSIM-074 đến 082, 084, 085 | Platform Architect (Hoan) |
 
 ---
 ## D.5 Message Spec Catalog
@@ -316,6 +316,8 @@ Sau khi ghép, mỗi IE của entry rơi vào một trong năm tình trạng. B�
 Theo Bảng D5-7, dòng thứ tư là lợi ích trực tiếp của việc tách catalog khỏi dissector. Khi Wireshark gặp một IE của Release 19 mà nó chưa biết, cây giải mã chỉ hiện một mã số. Tab Spec ghép mã đó với entry và hiện được tên của IE. Mục C.4.7 đã hứa hành vi này.
 
 Dòng thứ ba và dòng thứ năm cần được đọc cẩn thận. Một IE bắt buộc vắng mặt có thể là lỗi của message, nhưng cũng có thể là lỗi ghép, hoặc do message bị cắt. Một node ngoài entry có thể là IE của release khác. Tab Spec vì vậy trình bày chúng là điều cần xem, không phải kết luận. Deviation engine không dùng hai tình trạng này làm sai lệch; nó chỉ dùng `expect` của `key_ies`, do người soạn đặt.
+
+Tab Spec không cảnh báo với IE nằm ở đường dẫn hoặc header, và với nửa octet mà nửa kia có mặt. Khi không node nào ghép được, entry hiện không kèm giá trị. Một node không ghép được là node IE khi nó có cùng dạng với một IE đã ghép bên cạnh: cùng tên field, và cùng field của phần tử đầu.
 
 Việc ghép chạy ở stage S8, khi Message Detail được tạo, không chạy ở trình duyệt. Message bị mã hoá không được ghép; tab Spec khi đó hiện entry không kèm giá trị. Khi một loại message có một entry cho mỗi chiều, S8 chọn entry theo `direction` và node gửi. Khi S8 chạy lại, nó ghép lại các Message Detail đã có theo catalog hiện tại, và chỉ ghi file khi kết quả đổi.
 

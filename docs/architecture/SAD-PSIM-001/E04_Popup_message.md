@@ -56,7 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Hai mã lý do `ciphered_not_assigned` và `role_conflict`; tab Spec khi `spec_details` là `reference` | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
-| 1.26 | 2026-12-31 | Author Agent (Claude) | Bộ chọn message, message bao ngoài, entry của message phụ | ADR-PSIM-074 đến 081, 084 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | Bộ chọn message, message bao ngoài, entry của message phụ; cột giá trị của tab Spec, chú thích và sao chép | ADR-PSIM-074 đến 082, 084, 085 | Platform Architect (Hoan) |
 
 ---
 ## E.4 Popup message
@@ -256,16 +256,16 @@ Thân tab là một bảng, mỗi dòng một IE của entry, theo thứ tự c�
 | Cột | Nội dung | Áp dụng cho |
 |---|---|---|
 | Tên IE | `name`; dòng có con thì mở được | Mọi họ |
+| Giá trị trong message này | Nhãn của node đã ghép; trống khi vắng | Mọi họ, khi bước có gói đọc được |
 | Presence | Bắt buộc, tuỳ chọn hoặc có điều kiện | Mọi họ |
 | Kiểu | `type` | Mọi họ |
-| Giá trị trong message này | Nhãn của node đã ghép; trống khi vắng | Mọi họ, khi bước có gói đọc được |
 | Clause | `ref`; với nơi cho phép, là link tới trang tra cứu spec | Mọi họ |
 | IEI, format, độ dài | `attrs.iei`, `attrs.format`, `attrs.length` | NAS |
 | Mã IE, criticality | `attrs.ie_id`, `attrs.criticality` | S1AP, NGAP, X2AP, XnAP |
 | Instance | `attrs.instance` | GTPv2-C |
 | Kiểu JSON | `attrs.json_type` | SBI |
 
-Theo Bảng E4-5, cột "giá trị trong message này" là thứ biến bảng của spec thành một công cụ đọc message. Mỗi dòng ở một trong năm tình trạng của Bảng D5-7, và được vẽ theo cột "hiển thị" của bảng đó: giá trị, dòng mờ, cảnh báo, tên kèm byte thô, hoặc nhóm "không có trong entry" ở cuối.
+Theo Bảng E4-5, cột "giá trị trong message này" là thứ biến bảng của spec thành một công cụ đọc message. Mỗi dòng ở một trong năm tình trạng của Bảng D5-7, và được vẽ theo cột "hiển thị" của bảng đó: giá trị, dòng mờ, cảnh báo, tên kèm byte thô, hoặc nhóm "không có trong entry" ở cuối. Một IE lặp lại hiện ba giá trị đầu; phần còn lại mở bằng một nút. Khi IE cha vắng, các dòng con được thu lại.
 
 Cột này cần `spec_ie`, nên nó có từ R1-15. Trước lúc đó, tab Spec chỉ hiện cấu trúc, và nói rõ rằng giá trị nằm ở tab Decoded, theo ADR-PSIM-015, điểm Y-3.
 
@@ -273,7 +273,7 @@ Ba tương tác:
 
 - **Sang cây.** Bấm vào giá trị của một dòng thì chuyển sang tab Decoded và chọn node tương ứng. Chiều ngược lại cũng có: một node có `spec_ie` có nút "xem trong Spec".
 - **Key IE.** Dòng của một key IE có ngôi sao và lời giải thích của Content Author, giống trong cây.
-- **Lọc.** Một nút chuyển giữa "mọi IE" và "chỉ IE có mặt". Với message có hàng chục IE tuỳ chọn, chế độ thứ hai cho một bảng ngắn.
+- **Lọc.** Một nút chuyển giữa "mọi IE" và "chỉ IE có mặt". Với message có hàng chục IE tuỳ chọn, chế độ thứ hai cho một bảng ngắn. IE bắt buộc mà vắng luôn ở lại bảng.
 
 Tab này cố ý không hiện lời định nghĩa của IE. Nó hiện tên, cấu trúc và nơi tra. Lý do nằm ở mục D.5.8: catalog chỉ giữ sự kiện về cấu trúc. Lời giải thích mà người xem đọc được là lời của Content Author, ở `why`.
 
@@ -394,7 +394,7 @@ Mục cuối nêu ba phần phụ của popup: thông tin về frame, chú thíc
 
 Theo Bảng E4-9, popup cho người xem biết message này được giải mã bằng công cụ nào và ai đã duyệt bằng chứng. Đây là mặt người dùng thấy của nguyên tắc N3 về tính tái lập.
 
-**Chú thích.** Các chú thích của pack gắn với bước này hoặc với message này hiện dưới ba tab. Mỗi chú thích có tên tác giả. Chú thích có nguồn gốc là bản nháp của AI được ghi rõ: "do AI đề xuất, đã được" kèm tên người chấp nhận. Lược đồ ở Phụ lục Z.2.4 bảo đảm không chú thích của AI nào tới được đây mà chưa có người chấp nhận.
+**Chú thích.** Các chú thích của pack gắn với bước này hoặc với message này hiện dưới ba tab. Mỗi chú thích có tên tác giả. Chú thích có nguồn gốc là bản nháp của AI được ghi rõ: "do AI đề xuất, đã được" kèm tên người chấp nhận. Lược đồ ở Phụ lục Z.2.4 bảo đảm không chú thích của AI nào tới được đây mà chưa có người chấp nhận. Web chỉ đọc `annotations.json` khi `files` của `pack.json` có file đó.
 
 Chú thích khác với lời giải thích ở phần của bước. Lời giải thích nói về procedure nói chung và đi cùng Scenario Pack. Chú thích nói về trace này và đi cùng Evidence Pack. Hai thứ được vẽ khác nhau để người xem không lẫn.
 
@@ -405,14 +405,14 @@ Chú thích khác với lời giải thích ở phần của bước. Lời gi�
 | Thao tác | Kết quả | Với pack `raw` |
 |---|---|---|
 | Chép link ngắn | Link tới bước, luôn mở bản mới nhất | Được |
-| Chép link đầy đủ | Link có pack, message, tab, node và `content_rev` | Được; người mở phải có quyền |
+| Chép link đầy đủ | Link có pack, message, tab, node và `content_rev`. Ở Studio, với bằng chứng chưa xuất bản: địa chỉ của trang đang mở | Được; người mở phải có quyền |
 | Chép dòng của cây | Nhãn của node | Được; có nhắc rằng nội dung là dữ liệu thật |
 | Chép nhánh của cây | Node và các con, dạng văn bản thụt lề | Như trên |
 | Chép tên field | Tên field của Wireshark, để dùng trong filter | Được |
 | Chép byte | Dải byte đang chọn, dạng hex | Như dòng của cây |
 | Chép tóm tắt của bước | Số bước, tên message, hai đầu, trạng thái, link ngắn | Được |
 
-Theo Bảng E4-10, link không bao giờ chứa dữ liệu của trace, như mục B.7.5 đã nêu. Các thao tác chép nội dung thì có thể chứa. Với pack `pseudonymized`, nội dung đã được thay, nên chép là an toàn. Với pack `raw`, người xem đã có quyền thấy dữ liệu; giao diện không chặn việc chép, mà nhắc một lần trong phiên rằng nội dung chứa dữ liệu thuê bao thật.
+Theo Bảng E4-10, link không bao giờ chứa dữ liệu của trace, như mục B.7.5 đã nêu. Các thao tác chép nội dung thì có thể chứa. Với pack `pseudonymized`, nội dung đã được thay, nên chép là an toàn. Với pack `raw`, người xem đã có quyền thấy dữ liệu; giao diện không chặn việc chép, mà nhắc ở lần chép nội dung đầu tiên sau mỗi lần tải trang rằng nội dung chứa dữ liệu thuê bao thật.
 
 Popup không có nút tải frame về dạng PCAP. Viewer làm việc với bằng chứng đã đóng gói, không với trace. Trace Custodian lấy được frame từ Studio, ở chương E.5, và việc đó được ghi audit.
 

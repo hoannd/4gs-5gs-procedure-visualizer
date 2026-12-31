@@ -56,7 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
-| 1.26 | 2026-12-31 | Author Agent (Claude) | Các bước của 6a, 7a, 9a và 10a theo nội dung đã duyệt | ADR-PSIM-074 đến 081, 084 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | Các bước của 6a, 7a, 8a, 9a và 10a theo nội dung đã duyệt | ADR-PSIM-074 đến 082, 084, 085 | Platform Architect (Hoan) |
 
 ---
 ## D.3 Đặc tả màn hình 4G EPS: 24 biến thể (tiếp theo)
@@ -254,9 +254,9 @@ Case 8 là handover đưa UE ra khỏi TAI list. Sau handover, UE phải cập n
 
 **Biến thể 8a.** Phạm vi P1. Có bốn màn hình: ba màn hình của 6a, rồi màn hình `tau`. **Biến thể 8b.** Phạm vi P2. Có bốn màn hình: ba màn hình của 6b, rồi màn hình `tau`.
 
-Ba màn hình đầu của mỗi biến thể giống 6a và 6b, với một khác biệt về nội dung: cell đích thuộc một vùng không nằm trong TAI list. Các bước không đổi. Chúng được chép vào file của 8a và 8b, với nhãn `same_as` trỏ về bước gốc ở 6a và 6b, theo mục D.1.1.
+Ba màn hình đầu của mỗi biến thể giống 6a và 6b, với một khác biệt về nội dung: cell đích thuộc một vùng không nằm trong TAI list. Các bước được chép vào file của 8a và 8b, với nhãn `same_as` trỏ về bước gốc ở 6a và 6b, theo mục D.1.1. Phần khớp message không đổi. Chỉ lời về vùng của cell mới và về tên biến thể b được viết lại.
 
-Bảng D3-20 liệt kê các bước của màn hình `tau`, dùng chung cho cả hai biến thể. Lifeline: `ue`, `target_enb`, `mme`, `sgw`.
+Bảng D3-20 liệt kê các bước của màn hình `tau`, dùng chung cho cả hai biến thể. Lifeline: `ue`, `target_enb`, `mme`.
 
 **Bảng D3-20 – Biến thể 4g/8a và 4g/8b, màn hình tau**
 
@@ -268,7 +268,7 @@ Bảng D3-20 liệt kê các bước của màn hình `tau`, dùng chung cho c�
 | s4 | M | ue → mme | NAS | Tracking Area Update Complete | tc: chỉ khi có GUTI mới |
 | s5 | S | ue | — | Giữ nguyên ECM-CONNECTED; TAI list đã đổi | |
 
-Theo Bảng D3-20, TAU ở đây ngắn hơn TAU của case 5 và case 9. UE đã có kết nối signalling và S1 bearer, nên không có Initial UE Message, không có việc dựng bearer, và không có S1 Release ở cuối. Sự khác nhau này là dấu hiệu ở Bảng C7-2: một TAU loại TA updating đi ngay sau một handover, trong Uplink NAS Transport.
+Theo Bảng D3-20, TAU ở đây ngắn hơn TAU của case 5 và case 9. UE đã có kết nối signalling và S1 bearer, nên không có Initial UE Message, không có việc dựng bearer, và không có S1 Release ở cuối. Sự khác nhau này là dấu hiệu ở Bảng C7-2: một TAU loại TA updating đi ngay sau một handover, trong Uplink NAS Transport. Màn hình `tau` đứng sau việc dọn trạm nguồn, nhưng Tracking Area Update Request có thể đến trước lệnh dọn đó.
 
 Về tương quan: 8a và 8b là biến thể ghép, theo Bảng C7-4, gồm một instance của họ handover và một instance của họ TAU.
 
