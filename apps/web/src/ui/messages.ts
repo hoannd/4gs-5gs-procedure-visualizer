@@ -1,3 +1,4 @@
+import { OUTCOME_WORDS } from "./outcome";
 import { usePreferences } from "./preferences";
 
 const VI = {
@@ -25,6 +26,13 @@ const VI = {
   noEvidence:
     "Biến thể này chưa có trace. Nội dung bên dưới là theo spec, chưa có gói tin.",
   evidence: "Bằng chứng",
+  choosePack: "Chọn bằng chứng",
+  defaultPack: "mặc định",
+  supersededPack: "bản cũ",
+  ...OUTCOME_WORDS.vi,
+  endedByfailure: "Trong trace này, procedure kết thúc thất bại.",
+  endedBytimeout: "Trong trace này, procedure dừng vì hết giờ chờ một trả lời.",
+  outcomeReason: "Dấu hiệu",
   optional: "tuỳ chọn",
   keyIEs: "IE cần chú ý",
   expected: "Giá trị mong đợi",
@@ -186,6 +194,14 @@ const EN: Messages = {
   noEvidence:
     "This variant has no trace yet. The content below comes from the spec, without packets.",
   evidence: "Evidence",
+  choosePack: "Choose the evidence",
+  defaultPack: "default",
+  supersededPack: "older version",
+  ...OUTCOME_WORDS.en,
+  endedByfailure: "In this trace, the procedure ended with a failure.",
+  endedBytimeout:
+    "In this trace, the procedure stopped because an answer did not come in time.",
+  outcomeReason: "Sign",
   optional: "optional",
   keyIEs: "Important IEs",
   expected: "Expected value",

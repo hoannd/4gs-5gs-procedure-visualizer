@@ -5,13 +5,16 @@ import { Link, NavLink, useNavigate, useSearchParams } from "react-router";
 import { usePublication } from "../data/publication";
 import { makeStepSearch } from "../popup/popup-link";
 import { isSelectable } from "../render/step";
+import type { IndexedPack } from "../schema/evidence-pack-1.gen";
 import { useTranslation } from "../ui/messages";
+import { parseOutcome } from "../ui/outcome";
 import type { Generation } from "../ui/preferences";
 import { Problem } from "../ui/Problem";
 import { UEStateBadge } from "../ui/UEStateBadge";
 import { DiagramToolbar, type ViewForm } from "./DiagramToolbar";
 import { DiagramView } from "./DiagramView";
 import { EvidenceSummary } from "./EvidenceSummary";
+import { PackPicker } from "./PackPicker";
 import {
   type LinkNotice,
   resolveScenarioLink,
@@ -90,6 +93,12 @@ export function ScenarioPage(props: ScenarioPageProps) {
     queryFn: () => resolveScenarioLink(link, publication),
     staleTime: Infinity,
     throwOnError: true,
+    // The diagram and the popup stay while the bindings of another pack load.
+    placeholderData: (previous) =>
+      previous?.variant.variant === link.variant &&
+      previous.screen.key === link.screen
+        ? previous
+        : undefined,
   });
 
   if (view === undefined) {
@@ -242,7 +251,7 @@ export function Scenario(props: ScenarioProps) {
           </dd>
         </dl>
       </header>
-      <Notices notices={notices} />
+      <Notices notices={notices} pack={view.pack} />
       <EvidenceSummary view={view} />
       {variant.screens.length > 1 && (
         <ScreenBar view={view} path={path ?? `/s/${variant.variant}`} />
@@ -251,6 +260,7 @@ export function Scenario(props: ScenarioProps) {
         {messages.steps}: {pickText(screen.title)}
       </h2>
       <DiagramToolbar
+        packPicker={<PackPicker view={view} />}
         form={form}
         onFormChange={(value) => {
           onOptionsChange({ ...options, form: value });
@@ -352,16 +362,42 @@ const NOTICE_MESSAGES = {
   "step-gone": "noticeStepGone",
 } as const satisfies Record<LinkNotice, string>;
 
-function Notices({ notices }: { notices: LinkNotice[] }) {
+interface NoticesProps {
+  notices: LinkNotice[];
+  pack: IndexedPack | null;
+}
+
+function Notices({ notices, pack }: NoticesProps) {
   const { messages } = useTranslation();
   return (
     <div role="status">
+      {pack && <OutcomeNotice outcome={pack.outcome} />}
       {notices.map((notice) => (
         <p key={notice} className="notice">
           {messages[NOTICE_MESSAGES[notice]]}
         </p>
       ))}
     </div>
+  );
+}
+
+/** Tells that the procedure of the pack did not go well (E.3.4). */
+function OutcomeNotice({ outcome }: { outcome: string }) {
+  const { messages } = useTranslation();
+  const { outcomeClass, reason } = parseOutcome(outcome);
+  if (outcomeClass !== "failure" && outcomeClass !== "timeout") {
+    return null;
+  }
+  return (
+    <p className="notice" data-outcome={outcomeClass}>
+      {messages[`endedBy${outcomeClass}`]}
+      {reason !== "" && (
+        <>
+          {" "}
+          {messages.outcomeReason}: <code>{reason}</code>
+        </>
+      )}
+    </p>
   );
 }
 

@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import type { BuiltLifeline, Phase } from "../schema/built-content-1.gen";
 import { useTranslation } from "../ui/messages";
 import type { Zoom } from "./use-zoom";
@@ -5,6 +7,7 @@ import type { Zoom } from "./use-zoom";
 export type ViewForm = "diagram" | "list";
 
 interface DiagramToolbarProps {
+  packPicker: ReactNode;
   form: ViewForm;
   onFormChange: (form: ViewForm) => void;
   zoom: Zoom;
@@ -44,6 +47,7 @@ export function DiagramToolbar(props: DiagramToolbarProps) {
   ] as const;
   return (
     <div className="diagram-toolbar">
+      {props.packPicker}
       <div role="group" aria-label={messages.viewForm}>
         {forms.map(([key, label]) => (
           <button

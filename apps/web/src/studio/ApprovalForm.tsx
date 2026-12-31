@@ -12,9 +12,9 @@ import type {
 } from "../schema/api.gen";
 import type { BuiltVariant } from "../schema/built-content-1.gen";
 import { useTranslation } from "../ui/messages";
+import { describeOutcome } from "../ui/outcome";
 import { ApiProblem } from "./ApiProblem";
 import { Confidence } from "./InstanceTable";
-import { describeOutcome } from "./outcome";
 import { useReviewMessages } from "./review-messages";
 import { nameStep } from "./step-names";
 import { fillIn } from "./studio-messages";

@@ -7,10 +7,11 @@ import type { StaticDataSource } from "../data/static-data-source";
 import { createInstance, listTimeline } from "../data/studio-api";
 import type { MessageRecord } from "../schema/api.gen";
 import { useTranslation } from "../ui/messages";
+import { OUTCOME_CLASSES, type OutcomeClass } from "../ui/outcome";
 import { ApiProblem } from "./ApiProblem";
 import { useFormats } from "./format";
 import { MoreButton, Waiting } from "./ListParts";
-import { OUTCOME_CLASSES, type OutcomeClass, widenRange } from "./outcome";
+import { widenRange } from "./outcome";
 import { useReviewMessages } from "./review-messages";
 import { useActiveVariants } from "./ScenarioFrame";
 import {
