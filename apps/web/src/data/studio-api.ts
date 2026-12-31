@@ -26,10 +26,40 @@ import type {
   UploadRequest,
 } from "../schema/api.gen";
 import type { MessageDetail } from "../schema/message-detail-1.gen";
-import { type ApiClient, ApiError } from "./api-client";
+import { type ApiClient, ApiError, isTemporary } from "./api-client";
 
 // The types of the answers come from the OpenAPI document of the same
 // release, so no answer is checked here again.
+
+/** The pauses before the second try and those after it. */
+const JOB_PAUSES_MS = [1_000, 2_000, 4_000];
+
+/**
+ * Ask for a job. After a lost answer nobody knows if the job is there, so
+ * the request goes out again with the same key, and the API gives one job.
+ */
+async function startJob(
+  api: ApiClient,
+  path: string,
+  body?: object,
+): Promise<JobView> {
+  const request = {
+    method: "POST" as const,
+    headers: { "Idempotency-Key": crypto.randomUUID() },
+    ...(body && { body }),
+  };
+  for (const pause of JOB_PAUSES_MS) {
+    try {
+      return (await api.request(path, request)) as JobView;
+    } catch (error) {
+      if (!isTemporary(error)) {
+        throw error;
+      }
+    }
+    await new Promise((resolve) => setTimeout(resolve, pause));
+  }
+  return (await api.request(path, request)) as JobView;
+}
 
 function buildPage(path: string, cursor: string | null): string {
   const query = new URLSearchParams({ limit: "50" });
@@ -120,10 +150,7 @@ export async function createManifest(
   manifest: NewManifest,
 ): Promise<JobView> {
   const path = buildTracePath(traceId, "/manifests");
-  return (await api.request(path, {
-    method: "POST",
-    body: manifest,
-  })) as JobView;
+  return startJob(api, path, manifest);
 }
 
 /** Queue S1 for complete uploads and return its job. S2 follows. */
@@ -131,10 +158,7 @@ export async function createTrace(
   api: ApiClient,
   trace: NewTrace,
 ): Promise<JobView> {
-  return (await api.request("traces", {
-    method: "POST",
-    body: trace,
-  })) as JobView;
+  return startJob(api, "traces", trace);
 }
 
 export async function startUpload(
@@ -249,7 +273,7 @@ export async function detectAgain(
   manifestId: string,
 ): Promise<JobView> {
   const path = buildManifestPath(manifestId, "detections");
-  return (await api.request(path, { method: "POST" })) as JobView;
+  return startJob(api, path);
 }
 
 export interface UEFilter {
@@ -337,7 +361,7 @@ export async function bindInstance(
   instanceId: string,
 ): Promise<JobView> {
   const path = `instances/${encodeURIComponent(instanceId)}/bindings`;
-  return (await api.request(path, { method: "POST" })) as JobView;
+  return startJob(api, path);
 }
 
 export async function listBindingSets(
@@ -370,10 +394,7 @@ export async function approveBindingSet(
   approval: Approval,
 ): Promise<JobView> {
   const path = buildSetPath(bindingSetId, "/approve");
-  return (await api.request(path, {
-    method: "POST",
-    body: approval,
-  })) as JobView;
+  return startJob(api, path, approval);
 }
 
 export async function returnBindingSet(
@@ -382,10 +403,7 @@ export async function returnBindingSet(
   comment: string,
 ): Promise<JobView> {
   const path = buildSetPath(bindingSetId, "/return");
-  return (await api.request(path, {
-    method: "POST",
-    body: { comment },
-  })) as JobView;
+  return startJob(api, path, { comment });
 }
 
 /** A message that S8 read, with the real values of the trace. */
@@ -446,8 +464,5 @@ export async function decidePack(
   decision: "publish" | "withdraw" | "default",
   body?: NewPublication | { reason: string },
 ): Promise<JobView> {
-  return (await api.request(`packs/${packId}/${decision}`, {
-    method: "POST",
-    ...(body && { body }),
-  })) as JobView;
+  return startJob(api, `packs/${packId}/${decision}`, body);
 }

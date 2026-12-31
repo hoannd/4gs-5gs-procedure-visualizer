@@ -14,7 +14,7 @@ from psim_core.model.errors import (
     TemporaryError,
 )
 from psim_core.model.jobs import Job, JobId, JobRequest
-from psim_core.model.vocabulary import JobState
+from psim_core.model.vocabulary import JobState, Stage
 
 # The worker registers its handler under this name.
 RUN_STAGE_TASK: Final = "psim.run_stage"
@@ -29,6 +29,14 @@ _LIVE_WORKERS: Final = (
 _REMOVE_JOB: Final = (
     "DELETE FROM procrastinate_jobs "
     "WHERE id = %(job_id)s AND status NOT IN ('todo', 'doing', 'aborting')"
+)
+
+# No index: an installation has some thousand jobs.
+_FIND_KEY: Final = (
+    "SELECT min(id) AS id FROM procrastinate_jobs "
+    "WHERE task_name = %(task)s "
+    "AND args #>> '{request,client_key,subject}' = %(subject)s "
+    "AND args #>> '{request,client_key,key}' = %(key)s"
 )
 
 _STATES: Final = {
@@ -80,6 +88,26 @@ class ProcrastinateJobsAdapter:
                 lock=trace_id, task=RUN_STAGE_TASK
             )
         return sorted(map(_convert_job, jobs), key=lambda job: job.job_id)
+
+    def retrieve_open_ingests(self) -> Sequence[Job]:
+        """Return the jobs of S1 that wait or run."""
+        with _convert_errors():
+            jobs = self._app.job_manager.list_jobs(
+                lock=Stage.INGEST.value, task=RUN_STAGE_TASK
+            )
+        return [
+            job
+            for job in map(_convert_job, jobs)
+            if job.state in {JobState.QUEUED, JobState.RUNNING}
+        ]
+
+    def retrieve_by_key(self, subject: str, key: str) -> Job | None:
+        """Return the job that a person asked for with this key, if any."""
+        with _convert_errors():
+            row = self._app.connector.get_sync_connector().execute_query_one(
+                _FIND_KEY, task=RUN_STAGE_TASK, subject=subject, key=key
+            )
+        return None if row["id"] is None else self.retrieve(JobId(row["id"]))
 
     def remove(self, job_id: JobId) -> None:
         """Delete a job that ended. A missing job is not an error."""

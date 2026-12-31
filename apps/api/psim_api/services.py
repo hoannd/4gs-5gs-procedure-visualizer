@@ -18,6 +18,8 @@ from psim_core.model.audit import Caller
 from psim_core.model.errors import IdentityError
 from psim_core.model.vocabulary import ActorMethod
 from psim_core.policy.access_guard import AccessGuard
+from psim_core.policy.repeated_requests import RepeatedRequests
+from psim_core.policy.request_rates import RequestRates
 from psim_core.ports.for_indexing_messages import ForIndexingMessages
 from psim_core.ports.for_queueing_jobs import ForQueueingJobs
 from psim_core.ports.for_reading_time import ForReadingTime
@@ -47,6 +49,9 @@ class Services:
     timelines: ForStoringTimelines
     content: ForRetrievingContent
     upload_limit: int
+    # Both count in the memory of this process, so there can be only one.
+    rates: RequestRates
+    repeats: RepeatedRequests
 
 
 def _get_services(request: Request) -> Services:
@@ -93,9 +98,12 @@ def _get_caller(
     credentials: BearerParameter,
 ) -> Caller:
     token = credentials.credentials if credentials else None
-    return _identify(request, services, token)
+    caller = _identify(request, services, token)
+    services.rates.take(caller.identity.subject)
+    return caller
 
 
+# The proxy asks for each published file, so these requests have no limit.
 def _get_viewer(
     request: Request,
     services: ServicesParameter,

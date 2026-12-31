@@ -21,7 +21,7 @@ _LEVELS: Final = frozenset(
 )
 # The last part of a name, such as `code` in `err.code`.
 _SAFE_NAMES: Final = frozenset(
-    {"PROGRAM", "code", "concurrency", "job_id", "stage"}
+    {"PROGRAM", "code", "concurrency", "count", "job_id", "stage"}
 )
 # These errors come before the program reads a trace: a wrong setting, or a
 # server for the login that does not answer.

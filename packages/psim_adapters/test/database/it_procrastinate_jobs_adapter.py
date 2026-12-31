@@ -14,8 +14,14 @@ from psim_core.model.errors import (
     NotFoundError,
     TemporaryError,
 )
-from psim_core.model.jobs import JobId, JobRequest
-from psim_core.model.vocabulary import JobState, Stage
+from psim_core.model.jobs import (
+    ClientKey,
+    IngestRequest,
+    JobId,
+    JobRequest,
+    UploadReference,
+)
+from psim_core.model.vocabulary import JobState, Stage, TraceClass
 from psim_core.test.catalog_entries_contract import INSTANCE_ID
 from psim_core.test.catalog_samples import TRACE_ID
 
@@ -128,6 +134,39 @@ def test_given_waiting_job_when_cancelled_then_it_never_runs(
     jobs.enqueue(DETAIL)
     assert _run_worker(database_url, 1) == (["detail"], 1)
     assert jobs.retrieve(job_id).state is JobState.CANCELLED
+
+
+def test_given_key_of_client_when_asked_then_job_of_that_person(
+    jobs: ProcrastinateJobsAdapter, database_url: str
+) -> None:
+    key = ClientKey(subject="lan", key="k" * 16, fingerprint="1" * 64)
+    jobs.enqueue(INDEX)
+    job_id = jobs.enqueue(INDEX.model_copy(update={"client_key": key}))
+
+    _run_worker(database_url, 2)
+
+    known = jobs.retrieve_by_key("lan", key.key)
+    assert known
+    assert (known.job_id, known.request.client_key) == (job_id, key)
+    assert jobs.retrieve_by_key("minh", key.key) is None
+    assert jobs.retrieve_by_key("lan", "other") is None
+
+
+def test_given_jobs_of_s1_when_open_ones_asked_then_no_other(
+    jobs: ProcrastinateJobsAdapter,
+) -> None:
+    file = UploadReference(upload_id=f"up-{'1' * 32}", capture_point="core")
+    ingest = JobRequest(
+        stage=Stage.INGEST,
+        ingest=IngestRequest(trace_class=TraceClass.LAB, files=(file,)),
+    )
+    jobs.cancel(jobs.enqueue(ingest))
+    jobs.enqueue(INDEX)
+    waiting = jobs.enqueue(ingest)
+
+    (job,) = jobs.retrieve_open_ingests()
+
+    assert (job.job_id, job.request) == (waiting, ingest)
 
 
 def test_given_unknown_job_when_read_then_not_found(

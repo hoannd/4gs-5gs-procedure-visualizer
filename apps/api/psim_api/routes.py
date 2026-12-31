@@ -10,7 +10,7 @@ from typing import Annotated, Final
 from fastapi import APIRouter, Depends, Header, Query, Request, Response
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
-from psim_api.job_views import PREFIX, JobView, build_job_view
+from psim_api.job_views import PREFIX, JobView, StarterParameter, build_job_view
 from psim_api.paging import PageParameters
 from psim_api.problems import Problem
 from psim_api.services import (
@@ -251,17 +251,16 @@ def append_part(
 def create_trace(
     caller: CallerParameter,
     trace: NewTrace,
-    response: Response,
+    starter: StarterParameter,
     services: ServicesParameter,
 ) -> JobView:
     """Queue S1 for the uploads. S2 follows by itself."""
     request = IngestRequest.from_document(trace.model_dump(mode="json"))
-    use_case = QueueIngestUseCase(
-        services.uploads, services.jobs, services.guard
+    return starter.start(
+        lambda jobs: QueueIngestUseCase(
+            services.uploads, jobs, services.guard
+        ).execute(request, caller)
     )
-    job_id = use_case.execute(request, caller)
-    response.headers["Location"] = f"{PREFIX}/jobs/{job_id}"
-    return build_job_view(services.jobs.retrieve(job_id), None)
 
 
 @router.get("/traces")

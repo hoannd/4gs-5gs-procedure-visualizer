@@ -43,6 +43,11 @@ from psim_adapters.input_files import (
     read_signatures,
 )
 from psim_adapters.machine_memory import read_memory_bytes
+from psim_adapters.postgres.accounts import (
+    API_ACCOUNT,
+    WORKER_ACCOUNT,
+    Account,
+)
 from psim_adapters.postgres.database import build_engine
 from psim_adapters.postgres.postgres_audit_events_adapter import (
     PostgresAuditEventsAdapter,
@@ -270,16 +275,41 @@ def read_database_url() -> str:
     except ArgumentError:
         # The text can hold a password.
         raise InputDataError("PSIM_DATABASE_URL is not a URL") from None
-    path = os.environ.get("PSIM_DATABASE_PASSWORD_FILE")
-    if path:
-        try:
-            password = Path(path).read_text(encoding="utf-8").strip()
-        except OSError as err:
-            raise InputDataError(
-                f"cannot read PSIM_DATABASE_PASSWORD_FILE: {err.strerror}"
-            ) from None
-        url = url.set(password=password)
+    if os.environ.get("PSIM_DATABASE_PASSWORD_FILE"):
+        url = url.set(password=_read_secret("PSIM_DATABASE_PASSWORD_FILE"))
     return url.render_as_string(hide_password=False)
+
+
+def _read_secret(name: str) -> str:
+    """Return the text of the file that a setting names."""
+    try:
+        text = Path(get_variable(name)).read_text(encoding="utf-8").strip()
+    except OSError as err:
+        raise InputDataError(f"cannot read {name}: {err.strerror}") from None
+    if not text:
+        raise InputDataError(f"the file of {name} is empty")
+    return text
+
+
+def read_program_accounts() -> tuple[Account, Account] | None:
+    """Return the accounts of the API and of the worker, from their files.
+
+    An installation has both. A database for a test has none, and the owner
+    does everything there.
+
+    Raises:
+        InputDataError: Only one file is named, or a file cannot be read.
+    """
+    names = {
+        API_ACCOUNT: "PSIM_DATABASE_API_PASSWORD_FILE",
+        WORKER_ACCOUNT: "PSIM_DATABASE_WORKER_PASSWORD_FILE",
+    }
+    if not any(os.environ.get(name) for name in names.values()):
+        return None
+    api, worker = (
+        Account(account, _read_secret(name)) for account, name in names.items()
+    )
+    return api, worker
 
 
 @contextmanager

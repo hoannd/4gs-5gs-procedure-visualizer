@@ -1,5 +1,6 @@
 """Give the uploads of one capture session to a worker."""
 
+from psim_core.intake.disk_reserve import check_disk_space
 from psim_core.intake.ports.for_storing_uploads import ForStoringUploads
 from psim_core.model.access import Action
 from psim_core.model.audit import AuditObject, Caller
@@ -33,6 +34,7 @@ class QueueIngestUseCase:
             ConflictError: An upload is not complete.
             InputDataError: Two files have the same name, or the trace is a
                 real one.
+            StorageFullError: The disk has too little space for a new trace.
         """
         target = AuditObject(
             kind=AuditObjectKind.UPLOAD, object_id=request.files[0].upload_id
@@ -54,6 +56,7 @@ class QueueIngestUseCase:
             if upload.name in names:
                 raise InputDataError("two uploaded files have the same name")
             names.add(upload.name)
+        check_disk_space(self._uploads.measure_space())
         return self._jobs.enqueue(
             JobRequest(
                 stage=Stage.INGEST,

@@ -13,8 +13,9 @@ import hashlib
 import os
 import re
 import shutil
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
+from datetime import datetime
 from io import BufferedRandom
 from pathlib import Path
 from typing import Final
@@ -26,7 +27,7 @@ from psim_core.model.errors import (
     NotFoundError,
     TemporaryError,
 )
-from psim_core.model.uploads import Upload, UploadRequest
+from psim_core.model.uploads import DiskSpace, Upload, UploadRequest
 
 _UPLOAD_ID: Final = re.compile(r"up-[0-9a-f]{32}")
 _REQUEST: Final = "request.json"
@@ -102,6 +103,28 @@ class FilesystemUploadsAdapter:
         """Delete an upload. A missing upload is not an error."""
         shutil.rmtree(self._resolve(upload_id), ignore_errors=True)
 
+    def retrieve_idle(self, since: datetime) -> Sequence[str]:
+        """Return the uploads that got no data after `since`, by their IDs."""
+        if not self._root.is_dir():
+            return []
+        limit = since.timestamp()
+        return sorted(
+            directory.name
+            for directory in self._root.iterdir()
+            if _UPLOAD_ID.fullmatch(directory.name)
+            and _read_last_change(directory) < limit
+        )
+
+    def measure_space(self) -> DiskSpace:
+        """Return the space of the disk with the uploads."""
+        disk = os.statvfs(self._root)
+        # A disk can keep blocks for root, which PSIM never gets.
+        used = disk.f_blocks - disk.f_bfree
+        return DiskSpace(
+            free=disk.f_bavail * disk.f_frsize,
+            total=(used + disk.f_bavail) * disk.f_frsize,
+        )
+
     def is_writable(self) -> bool:
         """Tell whether the waiting directory can take a new file."""
         return self._root.is_dir() and os.access(self._root, os.W_OK | os.X_OK)
@@ -118,6 +141,16 @@ class FilesystemUploadsAdapter:
         except FileNotFoundError:
             raise NotFoundError(f"there is no upload {upload_id}") from None
         return directory, UploadRequest.from_json(data)
+
+
+def _read_last_change(directory: Path) -> float:
+    """Return the time of the last byte. Now, for one that goes away."""
+    try:
+        return max(
+            path.stat().st_mtime for path in (directory, *directory.rglob("*"))
+        )
+    except FileNotFoundError:
+        return float("inf")
 
 
 def _describe(
