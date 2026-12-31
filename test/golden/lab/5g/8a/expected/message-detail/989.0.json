@@ -1,0 +1,332 @@
+{
+ "schema_version": 1,
+ "key": "989.0",
+ "parent": null,
+ "frame": {
+  "number": 989,
+  "ts": 1798620707733881224,
+  "len": 58,
+  "cap_len": 58,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "gtp",
+  "msg_type": "gtp.EndMarker",
+  "msg_name": "End Marker",
+  "interface": "N3",
+  "src_node": "UPF",
+  "dst_node": "gNB",
+  "src": "10.50.0.7:2152",
+  "dst": "10.50.0.30:2152"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 58,
+   "bytes": "Ztb7XkPKYrMrLb5GCABFAAAs+fdAAEARLEEKMgAHCjIAHghoCGgAGBSyNP4ACAAAAAEAAACFAQABAA=="
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 42,
+  "length": 16
+ },
+ "carrier": [
+  {
+   "label": "Frame 989: Packet, 58 bytes on wire (464 bits), 58 bytes captured (464 bits) on interface br-lab5g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 58,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: 62:b3:2b:2d:be:46 (62:b3:2b:2d:be:46), Dst: 66:d6:fb:5e:43:ca (66:d6:fb:5e:43:ca)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.50.0.7, Dst: 10.50.0.30",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "User Datagram Protocol, Src Port: 2152, Dst Port: 2152",
+   "field": "udp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 8,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "GPRS Tunneling Protocol",
+   "field": "gtp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 42,
+   "length": 16,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "Flags: 0x34",
+     "field": "gtp.flags",
+     "kind": "field",
+     "source": 0,
+     "offset": 42,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "001. .... = Version: GTP release 99 version (1)",
+       "field": "gtp.flags.version",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "...1 .... = Protocol type: GTP (1)",
+       "field": "gtp.flags.payload",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0... = Reserved: 0",
+       "field": "gtp.flags.reserved",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .1.. = Is Next Extension Header present?: Yes",
+       "field": "gtp.flags.e",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ..0. = Is Sequence Number present?: No",
+       "field": "gtp.flags.s",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ...0 = Is N-PDU number present?: No",
+       "field": "gtp.flags.pn",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "Message Type: End Marker (0xfe)",
+     "field": "gtp.message",
+     "kind": "field",
+     "source": 0,
+     "offset": 43,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Length: 8",
+     "field": "gtp.length",
+     "kind": "field",
+     "source": 0,
+     "offset": 44,
+     "length": 2,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "TEID: 0x00000001 (1)",
+     "field": "gtp.teid",
+     "kind": "field",
+     "source": 0,
+     "offset": 46,
+     "length": 4,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Next extension header type: PDU Session container (0x85)",
+     "field": "gtp.ext_hdr.next",
+     "kind": "field",
+     "source": 0,
+     "offset": 53,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Extension header (PDU Session container)",
+     "field": "gtp.ext_hdr",
+     "kind": "field",
+     "source": 0,
+     "offset": 54,
+     "length": 4,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Extension Header Length: 1",
+       "field": "gtp.ext_hdr.length",
+       "kind": "field",
+       "source": 0,
+       "offset": 54,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "PDU Session Container",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 55,
+       "length": 3,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "0000 .... = PDU Type: DL PDU SESSION INFORMATION (0)",
+         "field": "gtp.ext_hdr.pdu_ses_con.pdu_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 55,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = QoS Monitoring Packet: Not used",
+         "field": "gtp.ext_hdr.pdu_ses_con.qmp",
+         "kind": "field",
+         "source": 0,
+         "offset": 55,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = Sequence Number Presence: Not Present",
+         "field": "gtp.ext_hdr.pdu_ses_con.snp",
+         "kind": "field",
+         "source": 0,
+         "offset": 55,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = MBS Sequence Number Presence: Not Present",
+         "field": "gtp.ext_hdr.pdu_ses_con.msnp",
+         "kind": "field",
+         "source": 0,
+         "offset": 55,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = Spare: 0x0",
+         "field": "gtp.spare",
+         "kind": "field",
+         "source": 0,
+         "offset": 55,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0... .... = Paging Policy Presence (PPP): Not Present",
+         "field": "gtp.ext_hdr.pdu_ses_cont.ppp",
+         "kind": "field",
+         "source": 0,
+         "offset": 56,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".0.. .... = Reflective QoS Indicator (RQI): Not Present",
+         "field": "gtp.ext_hdr.pdu_ses_cont.rqi",
+         "kind": "field",
+         "source": 0,
+         "offset": 56,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..00 0001 = QoS Flow Identifier (QFI): 1",
+         "field": "gtp.ext_hdr.pdu_ses_con.qos_flow_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 56,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Next extension header type: No more extension headers (0x00)",
+       "field": "gtp.ext_hdr.next",
+       "kind": "field",
+       "source": 0,
+       "offset": 57,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
