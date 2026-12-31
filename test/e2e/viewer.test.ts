@@ -468,3 +468,108 @@ test("given a pack without one packet and with a failure when it is chosen then 
   await expect(step).toHaveAttribute("data-state", "BOUND");
   await expect(notice).toHaveCount(0);
 });
+
+/** A step of the registration that asks the UDM several times. */
+const REGISTRATION = "/s/5g/1a/registration";
+
+for (const [step, ends] of [
+  ["s3", "AMF → UDM"],
+  ["s3a", "UDM → AMF"],
+] as const) {
+  test(`given the SBI step ${step} with several messages then each one opens`, async ({
+    page,
+  }) => {
+    await page.goto(`${REGISTRATION}?step=${step}`);
+    const popup = getPopup(page);
+    const messages = popup.locator(".popup-messages button");
+    await expect(messages).toHaveCount(3);
+    await expect(messages.first()).toHaveText(
+      new RegExp(`^1\\. \\+[\\d.]+ ms · ${ends} · Frame \\d+$`),
+    );
+    const frames = (await messages.allTextContents()).map(
+      (text) => /Frame \d+$/.exec(text)?.[0] ?? "",
+    );
+    expect(new Set(frames).size).toBe(3);
+
+    // With the mouse, in the three tabs.
+    for (const [index, frame] of frames.entries()) {
+      await messages.nth(index).click();
+      await expect(messages.nth(index)).toHaveAttribute("aria-current", "true");
+      await expect(popup.locator(".popup-facts")).toContainText(`${frame}`);
+      await popup.getByRole("tab", { name: "Decoded" }).click();
+      await expect(popup.getByRole("treeitem").nth(2)).toBeVisible();
+      await popup.getByRole("tab", { name: "Hex" }).click();
+      await expect(popup.locator("[data-pdu]").first()).toBeVisible();
+      await popup.getByRole("tab", { name: "Spec" }).click();
+      await expect(popup.getByRole("rowheader").first()).toBeVisible();
+      await expect(popup.getByRole("alert")).toHaveCount(0);
+    }
+    await expect(page).toHaveURL(/msg=\d+\.\d+/);
+
+    // With the keyboard, also from a node that goes away with its message.
+    await popup.getByRole("tab", { name: "Decoded" }).click();
+    await popup.getByRole("tree").focus();
+    await page.keyboard.press("[");
+    await expect(messages.nth(1)).toHaveAttribute("aria-current", "true");
+    await expect(popup.getByRole("heading").first()).toBeFocused();
+    await page.keyboard.press("[");
+    await page.keyboard.press("[");
+    await expect(messages.first()).toHaveAttribute("aria-current", "true");
+    await expect(page).not.toHaveURL(/msg=/);
+    await page.keyboard.press("Escape");
+    await expect(popup).toHaveCount(0);
+  });
+}
+
+for (const { name, path, outer, protocol, spec } of [
+  {
+    name: "Attach Request",
+    path: "/s/4g/1a/security?step=s2",
+    outer: /Initial UE Message/,
+    protocol: "s1ap",
+    spec: "/s1ap.InitialUEMessage.json",
+  },
+  {
+    name: "Registration Request",
+    path: "/s/5g/1a/security?step=s2",
+    outer: /Initial UE Message/,
+    protocol: "ngap",
+    spec: "/ngap.InitialUEMessage.json",
+  },
+  {
+    name: "Registration Accept",
+    path: `${REGISTRATION}?step=s7`,
+    outer: /Initial Context Setup Request/,
+    protocol: "ngap",
+    spec: "/ngap.InitialContextSetupRequest.json",
+  },
+]) {
+  test(`given ${name} when its outer message opens then it has its own tabs`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const popup = getPopup(page);
+    const chain = popup.getByRole("navigation");
+    const inner = chain.getByRole("button", { name });
+    await expect(inner).toHaveAttribute("aria-current", "true");
+    await expect(popup.getByRole("treeitem").first()).toBeVisible();
+
+    const entry = page.waitForResponse((item) => item.url().endsWith(spec));
+    await chain.getByRole("button", { name: outer }).click();
+    expect((await entry).ok()).toBe(true);
+    await expect(page).toHaveURL(/msg=\d+\.0/);
+    await expect(popup.locator(".popup-facts")).toContainText(protocol);
+    await popup.getByRole("tab", { name: "Spec" }).click();
+    await expect(popup.getByRole("rowheader").first()).toBeVisible();
+
+    // The link alone opens the outer message again.
+    await page.reload();
+    await expect(chain.getByRole("button", { name: outer })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    await inner.click();
+    await expect(page).not.toHaveURL(/msg=/);
+    await expect(popup.getByRole("alert")).toHaveCount(0);
+  });
+}

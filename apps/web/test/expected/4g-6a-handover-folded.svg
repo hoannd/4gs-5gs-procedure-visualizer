@@ -253,6 +253,8 @@
     .diagram-body .symbol-count {
       fill: var(--surface);
       stroke: none;
+      /* A chosen or found step gives its text another stroke. */
+      stroke-width: 0;
       font-size: 9px;
       font-weight: 700;
     }
