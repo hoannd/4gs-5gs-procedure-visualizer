@@ -3,26 +3,26 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-089 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-31 |
 | Work package | R1-16i (`PSIM-144`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt lời kể và cả tám điểm ngày 2026-12-31 |
 | Bản vá của SAD | Văn bản ở Bảng 6; gom vào bản SAD kế tiếp, không sửa SAD ở pull request này |
 | Nguồn | SAD-PSIM-001 bản 1.25, mục D.2, D.6.3, E.2.3 và Z.2.10; ADR-PSIM-080; ADR-PSIM-086; ADR-PSIM-088 |
 
 ## 1. Bối cảnh
 
-R1-16i nối mười một case thành một câu chuyện, cho 4G và 5GS. Việc gồm lời kể, các lời nối, và hai file bản đồ mà R1-20a sẽ vẽ. ADR-PSIM-088 đã chốt bố cục của bản đồ, nhưng để lại ba điều mà lược đồ chưa ghi được, cùng toạ độ và chỗ của NRF. Tài liệu này đề xuất cách làm cho các điều đó, và cho năm điểm khác gặp khi viết.
+R1-16i nối mười một case thành một câu chuyện, cho 4G và 5GS. Việc gồm lời kể, các lời nối, và hai file bản đồ mà R1-20a sẽ vẽ. ADR-PSIM-088 đã chốt bố cục của bản đồ, nhưng để lại ba điều mà lược đồ chưa ghi được, cùng toạ độ và chỗ của NRF. Tài liệu này ghi cách làm cho các điều đó, và cho những điểm khác gặp khi viết. Owner đã duyệt cả tám điểm ngày 2026-12-31.
 
 Cách tìm ra: tôi viết hai bản đồ, rồi cho lệnh build đi theo UE qua mọi chặng của story trên từng bản đồ. Phép thử này thấy ngay một lỗi thật trên `main`: case 8 đứng trước case 7. ADR-PSIM-088 đã dự kiến pull request 281 sửa thứ tự này, nhưng bản đã merge chưa có phần sửa. Trạng thái của UE vẫn khớp ở thứ tự cũ, nên luật có sẵn không báo; chỉ vị trí của UE là sai.
 
-## 2. Đề xuất
+## 2. Quyết định
 
-Bảng 1 nêu tám điểm chờ Owner duyệt. Cách đọc: cột "SAD nói" lấy từ bản 1.25 và ADR-PSIM-088; cột "Đang làm" là cách trong pull request này; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" lấy từ bản 1.25 và ADR-PSIM-088; cột "Đang làm" là cách trong pull request này; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Tám điểm chờ duyệt**
+**Bảng 1 - Tám điểm Owner đã duyệt**
 
 | Mã | SAD nói | Đang làm | Đổi về sau |
 |---|---|---|---|
