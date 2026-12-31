@@ -292,10 +292,10 @@
     "1162.1 reg_cpl"
    ],
    "confidence": {
-    "score": 0.91,
+    "score": 0.95,
     "completeness": 1.0,
     "ending": 1.0,
-    "classification": 0.7,
+    "classification": 0.8333,
     "linking": 1.0
    }
   },
@@ -589,7 +589,7 @@
   "schema_version": 1,
   "pack_id": "ep-3b79ae7cfbd5-1",
   "variant": "5g/11a",
-  "instance_id": "pi-16de5bf04c19-4",
+  "instance_id": "pi-5834373fc2aa-4",
   "outcome": "success::normal",
   "content_rev": "c0ffee123456",
   "manifest_id": "mf-8f6a36b9598e",
