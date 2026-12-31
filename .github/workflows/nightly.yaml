@@ -1,0 +1,16 @@
+name: nightly
+
+# Every job of ci.yaml on main, also when nobody changed the code: a new fault
+# in a library or a changed runner shows here first. 19:17 UTC is 02:17 in
+# Bangkok.
+on:
+  schedule:
+    - cron: "17 19 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yaml
