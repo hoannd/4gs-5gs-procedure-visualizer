@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Giải mã NAS |
-| Version | 1.22 |
+| Version | 1.23 |
 | Status | Approved |
-| Date | 2026-12-30 |
+| Date | 2026-12-31 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -53,6 +53,7 @@
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Mục C.3.2, C.3.4 và C.3.5: S3 tự đổi nhãn NAS của ngữ cảnh null; nơi lấy byte của PDU; command gửi lại; frame có message của hai UE | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 | 1.21 | 2026-12-30 | Author Agent (Claude) | Nối ngữ cảnh NAS sau idle và sau handover | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 | 1.22 | 2026-12-30 | Author Agent (Claude) | S3 chỉ đọc frame SCTP; container không rõ ngữ cảnh được coi là đã mã hoá | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
+| 1.23 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 
 ---
 ## C.3 Giải mã bảo mật: NAS, TLS, HTTP/2 và IPsec

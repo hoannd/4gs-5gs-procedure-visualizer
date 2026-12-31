@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — JSON Schema |
-| Version | 1.22 |
+| Version | 1.23 |
 | Status | Approved |
-| Date | 2026-12-30 |
+| Date | 2026-12-31 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -53,6 +53,7 @@
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 | 1.21 | 2026-12-30 | Author Agent (Claude) | Lược đồ adapter, luật liên kết, báo cáo và signature theo các ADR; dòng "File ghi đè" ở Bảng Z2-1; sáu dòng mới ở Bảng Z2-5 | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 | 1.22 | 2026-12-30 | Author Agent (Claude) | `cipher_reason`, `multi_ue`, hai số đếm của `correlation.json`; `inside` và `interface` của signature | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
+| 1.23 | 2026-12-31 | Author Agent (Claude) | Mục Z.2.8: `interface` và `activity` trong `tls` của hai báo cáo | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 
 ---
 ## Z.2 JSON Schema
@@ -1391,6 +1392,17 @@ $defs:
             version: {type: string}
             state: {enum: [decryptable, no_handshake, no_secret, failed, decrypted, cleartext]}
             reason: {enum: [tls_no_handshake, tls_no_client_hello, tls_no_secret, tls_verify_failed]}
+            interface: {type: string}
+            activity:
+              type: array
+              items:
+                type: object
+                required: [first_ts, last_ts, frames]
+                additionalProperties: false
+                properties:
+                  first_ts: {$ref: "#/$defs/count"}
+                  last_ts: {$ref: "#/$defs/count"}
+                  frames: {$ref: "#/$defs/count"}
       derived_trace:
         type: object
         required: [id, file]
@@ -1436,6 +1448,17 @@ $defs:
             version: {type: string}
             state: {enum: [decryptable, no_handshake, no_secret, failed, decrypted, cleartext]}
             reason: {enum: [tls_no_handshake, tls_no_client_hello, tls_no_secret, tls_verify_failed]}
+            interface: {type: string}
+            activity:
+              type: array
+              items:
+                type: object
+                required: [first_ts, last_ts, frames]
+                additionalProperties: false
+                properties:
+                  first_ts: {$ref: "#/$defs/count"}
+                  last_ts: {$ref: "#/$defs/count"}
+                  frames: {$ref: "#/$defs/count"}
       derived_trace:
         type: object
         required: [id, file]

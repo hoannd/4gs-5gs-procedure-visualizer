@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Studio |
-| Version | 1.22 |
+| Version | 1.23 |
 | Status | Approved |
-| Date | 2026-12-30 |
+| Date | 2026-12-31 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -53,6 +53,7 @@
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 | 1.21 | 2026-12-30 | Author Agent (Claude) | Studio lấy bản nháp Topology Map từ S2 | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 | 1.22 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
+| 1.23 | 2026-12-31 | Author Agent (Claude) | Mục E.5.1: hỏi trạng thái của job, độ lệch đồng hồ; Bảng E5-6: ba nhóm sự kiện mới | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 
 ---
 ## E.5 Studio
@@ -118,7 +119,7 @@ Mục này nêu ba màn hình đầu: tải file, đọc báo cáo Probe, và kh
 - Các file có thuộc cùng một phiên bắt không. Nếu có, chúng được gộp thành một trace.
 - Tên của điểm bắt cho từng file, ví dụ "S1-MME tại MME-1". Tên này hiện trong thông tin frame của popup.
 
-File được tải theo từng phần, tiếp tục được sau khi đứt mạng. Một thanh tiến độ hiện cho từng file. Khi xong, stage S1 chạy; Studio hiện tiến độ của nó qua kênh sự kiện ở mục B.7.7.
+File được tải theo từng phần, tiếp tục được sau khi đứt mạng. Một thanh tiến độ hiện cho từng file. Khi xong, stage S1 chạy; Studio hiện tiến độ của nó qua kênh sự kiện ở mục B.7.7. Khi chưa có kênh sự kiện, Studio hỏi trạng thái của job theo chu kỳ.
 
 **Báo cáo Probe.** Sau S1 và S2, Studio hiện một trang báo cáo. Mục đích của trang là cho Trace Custodian biết, trước khi chờ cả pipeline, trace này sẽ đọc được tới đâu. Bảng E5-2 nêu các phần của báo cáo. Cách đọc: cột "Hành động có thể" là điều người dùng làm được ngay tại đó.
 
@@ -127,7 +128,7 @@ File được tải theo từng phần, tiếp tục được sau khi đứt m�
 | Phần | Nội dung | Hành động có thể |
 |---|---|---|
 | Tổng quan | Số file, số gói, khoảng thời gian, kích thước sau khi lọc user plane | — |
-| Cảnh báo về file | Gói bị cắt lúc bắt; độ lệch đồng hồ đã ước lượng giữa các điểm bắt | Sửa độ lệch bằng tay |
+| Cảnh báo về file | Gói bị cắt lúc bắt; độ lệch đồng hồ đã ước lượng giữa các điểm bắt | Không có; độ lệch được khai lúc tải |
 | Giao thức | Các giao thức signalling tìm thấy, kèm số message | — |
 | Cổng chưa nhận ra | Cổng TCP có lưu lượng giữa các node, chưa được giải mã thành giao thức nào | Khai Decode As, ví dụ cổng của SBI |
 | NAS | Một dòng cho mỗi ngữ cảnh bảo mật: thuật toán, nguồn của thuật toán, số message bị mã hoá | Khai thuật toán; gán key |
@@ -143,7 +144,7 @@ Theo Bảng E5-2, dòng "dự báo" là kết luận của cả trang. Một tra
 
 Một trace có thể có nhiều Decode Manifest, theo Hình B5-1. Trang của trace liệt kê chúng, mới nhất ở trên, mỗi dòng kèm số message đã giải mã và số còn `ciphered`. Giải mã lại sau khi thêm key tạo một dòng mới; dòng cũ không mất.
 
-**Các lần tương quan và phát hiện.** Dưới mỗi Decode Manifest, trang của trace liệt kê các lần chạy S5 và S6, theo AD-21. Mỗi dòng ghi thời điểm, `content_rev` của signature đã dùng, và số instance theo biến thể. Một dòng mang nhãn "hiện hành"; danh sách instance ở mục E.5.3 lấy từ dòng đó. Khi signature đổi, nút "phát hiện lại" tạo một dòng mới và chuyển nhãn "hiện hành" sang nó. Pack và binding set đã có vẫn trỏ tới dòng cũ, và mở được như trước.
+**Các lần tương quan và phát hiện.** Dưới mỗi Decode Manifest, trang của trace liệt kê các lần chạy S5 và S6, theo AD-21. Mỗi dòng ghi thời điểm, `content_rev` của signature đã dùng, và số instance theo biến thể. Một dòng mang nhãn "hiện hành"; danh sách instance ở mục E.5.3 lấy từ dòng đó. Khi signature đổi, nút "phát hiện lại" tạo một dòng mới và chuyển nhãn "hiện hành" sang nó. Pack và binding set đã có vẫn trỏ tới dòng cũ, và mở được như trước. Phần này thuộc R1-21d.
 
 ### E.5.2 Nhập key và key log
 
@@ -317,14 +318,19 @@ Quyền duyệt được kiểm ở server. Theo quyết định D-5, chỉ tài
 |---|---|
 | Trace | Tải lên; xoá; tải về file gốc hoặc một frame |
 | Key | Nhập; gán; dùng trong một job; xoá |
-| Giải mã | Tạo Decode Manifest; khai thuật toán bằng tay; xác nhận key đề xuất |
+| Topology | Lưu Topology Map, trên trace, kèm `topology_rev` |
+| Giải mã | Tạo Decode Manifest; khai thuật toán bằng tay; xác nhận key đề xuất; sự kiện được ghi khi yêu cầu được gửi, trên trace |
 | Tương quan, phát hiện | Nối hoặc tách UE Context bằng tay; chạy lại S5 hoặc S6; đổi lần chạy hiện hành |
 | Binding | Chạy bind; từng thao tác ghi đè; tạo instance thủ công |
 | Chú thích | Viết; chấp nhận hoặc bỏ bản nháp của AI |
 | Review | Gửi; trả lại; phê duyệt, kèm `self_approved`; chọn chế độ `raw` kèm lý do |
 | Pack | Xuất bản; gỡ; đặt mặc định; đóng gói mang đi |
+| Nội dung | Kích hoạt một bản nội dung, `activate_content` |
+| Reviewer | Một tài khoản giữ chỗ Reviewer, `claim_reviewer_role`; đổi tài khoản đó, `change_reviewer` |
 | Truy cập | Mở một pack `raw`; mở phiên MCP trên một trace |
 
 Theo Bảng E5-6, với một pack bất kỳ, chuỗi sự kiện kể lại được toàn bộ lịch sử của nó: trace nào, key nào, ai bind, ai sửa gì, ai duyệt. Trang của pack trong Studio hiện chuỗi đó như một dòng thời gian. Admin có một trang tìm kiếm trên toàn bộ audit, lọc theo người, đối tượng và loại sự kiện. Mục G.1.4 nêu cách audit log được bảo vệ khỏi sửa đổi.
+
+Dùng key trong một job đòi quyền gán key của trace đó.
 
 Tóm lại, Studio dẫn một trace qua sáu bước, mỗi bước là mặt người dùng của một phần pipeline. Nó cho Trace Custodian biết sớm trace đọc được tới đâu, không bao giờ trả lại giá trị key, cho thấy vì sao hệ thống gán hoặc không gán, giữ bản nháp của AI sau một cửa có người gác, và để lại dấu vết cho mọi quyết định. Chương D.3 tiếp theo, theo thứ tự tạo, quay lại nội dung: đặc tả màn hình của 24 biến thể 4G.

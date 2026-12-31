@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — TLS, HTTP/2, IPsec, quản lý key |
-| Version | 1.22 |
+| Version | 1.23 |
 | Status | Approved |
-| Date | 2026-12-30 |
+| Date | 2026-12-31 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -53,6 +53,7 @@
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 | 1.21 | 2026-12-30 | Author Agent (Claude) | Trạng thái và lý do của kết nối TLS; HTTP/2 mất header; Key Store ở R1 | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 | 1.22 | 2026-12-30 | Author Agent (Claude) | Lý do của message không đọc được nằm ở `nas-notes.json` | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
+| 1.23 | 2026-12-31 | Author Agent (Claude) | Mục C.3.6: `interface` và `activity` của mỗi kết nối TLS | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 
 ---
 ## C.3 Giải mã bảo mật: NAS, TLS, HTTP/2 và IPsec (tiếp theo)
@@ -91,7 +92,7 @@ Theo Bảng C3-8, để đọc HTTP/2, TLS 1.3 chỉ cần hai dòng cuối. Hai
 
 Theo Bảng C3-9, kết nối SBI là điểm khó của trace thật. Hai network function thường giữ một kết nối trong nhiều giờ. Nếu việc bắt gói bắt đầu sau khi kết nối đã mở, kết nối đó không giải mã được, dù có key log. Phụ lục Z.4 hướng dẫn mở lại kết nối trước khi bắt, trong lab.
 
-Kết quả của Probe là một bảng kết nối, về sau thành nhóm `tls` của Decode Report: với mỗi `tcp.stream`, hai đầu, tên server từ SNI, phiên bản TLS, và một trạng thái: `cleartext`, `decrypted`, `decryptable`, `no_handshake`, `no_secret` hoặc `failed`. Trạng thái không đọc được có thêm `reason`, theo Bảng E4-6. Studio hiện bảng này cho Trace Custodian trước khi chạy tiếp, để Anh biết thiếu gì.
+Kết quả của Probe là một bảng kết nối, về sau thành nhóm `tls` của Decode Report: với mỗi `tcp.stream`, hai đầu, tên server từ SNI, phiên bản TLS, và một trạng thái: `cleartext`, `decrypted`, `decryptable`, `no_handshake`, `no_secret` hoặc `failed`. Trạng thái không đọc được có thêm `reason`, theo Bảng E4-6. Mỗi kết nối có `interface`, và `activity` là các khoảng thời gian có dữ liệu; im lặng quá 1 giây thì bắt đầu khoảng mới. Studio hiện bảng này cho Trace Custodian trước khi chạy tiếp, để Anh biết thiếu gì.
 
 **Kiểm kết quả.** S2 đọc trace với key log, và ghi `decrypted` khi mọi chiều có dữ liệu đều đọc được. Sau Index pass, một kết nối `decrypted` mà Message Index không có message nào thì chuyển sang `failed`, lý do `tls_verify_failed`. Hệ thống không tin rằng có key là giải mã được.
 

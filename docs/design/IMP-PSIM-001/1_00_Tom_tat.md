@@ -8,9 +8,9 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Tóm tắt và mục lục |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.8 |
+| Version | 1.9 |
 | Status | Approved |
-| Date | 2026-12-30 |
+| Date | 2026-12-31 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -25,7 +25,7 @@
 | Depends On | Tất cả part khác |
 | Creation Order | 10 of 13 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.21 |
+| Parent Version | 1.23 |
 
 **Cách đọc bảng.** Khối này theo PROP-FM-001 §6.2 và §15.1: mười bảy trường lõi, bốn dòng EXT-PART, rồi hai dòng EXT-LINEAGE, vì plan này là tài liệu con của SAD-PSIM-001. `IMP` là Implementation Plan; `PSIM` là mã dự án Anh đã chốt ở X-7. Anh đã duyệt ID này ở điểm I-1, ngày 2026-12-25. Số Part là vị trí đọc; thứ tự viết nằm ở Creation Order. Hai bảng ở phần đầu của mỗi file không mang số, giống các tài liệu trước của dự án.
 
@@ -46,6 +46,7 @@ Bảng dưới đây là bản ghi của cả bộ tài liệu, vì part này đ
 | 1.6 | 2026-12-30 | Author Agent (Claude) | **Bản vá theo ADR-PSIM-033.** Thêm work package R1-06c, nối lại NAS sau idle, nên R1 có 98 work package (1_05, 1_11, 1_12). Phạm vi và các việc khác không đổi | ADR-PSIM-033 | Platform Architect (Hoan) |
 | 1.7 | 2026-12-30 | Author Agent (Claude) | **Hai work package mới sau phép đo QR-02.** Thêm R1-09f và R1-09g, giảm bộ nhớ của S3 và S2, nên R1 có 100 work package (1_05, 1_11, 1_12). Phạm vi và các việc khác không đổi | TST-PSIM-004 bản 1.1 | Platform Architect (Hoan) |
 | 1.8 | 2026-12-30 | Author Agent (Claude) | **Một work package mới: lệnh xoá trace.** Thêm R1-13e, nên R1 có 101 work package (1_05, 1_11, 1_13). Phạm vi và các việc khác không đổi | ADR-PSIM-054, Mục 6 | Platform Architect (Hoan) |
+| 1.9 | 2026-12-31 | Author Agent (Claude) | **Tuỳ chọn của gói mang đi.** Gói mang đi có tuỳ chọn bỏ mọi IE khỏi các Spec Entry, thay cho bỏ thư mục `spec/` (1_06, 1_13). Phạm vi và số work package không đổi | ADR-PSIM-063, điểm PC-4 | Platform Architect (Hoan) |
 
 ---
 

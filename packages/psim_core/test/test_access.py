@@ -36,13 +36,22 @@ ROWS = {
     ],
     "Tải trace gốc về": [Action.DOWNLOAD_TRACE],
     "Nhập key; gán key": [Action.MANAGE_KEYS],
+    "Xoá trace": [Action.PURGE_TRACE],
     "Sửa binding; viết chú thích": [Action.EDIT_BINDINGS],
-    "Duyệt và xuất bản pack": [
+    "Gửi bộ binding để duyệt": [Action.SUBMIT_REVIEW],
+    "Trả lại, duyệt và xuất bản pack": [
         Action.RETURN_REVIEW,
         Action.APPROVE_PACK,
         Action.PUBLISH_PACK,
     ],
+    "Gỡ pack; đặt pack mặc định; đóng gói mang đi": [
+        Action.WITHDRAW_PACK,
+        Action.SET_DEFAULT_PACK,
+        Action.EXPORT_PACKS,
+    ],
     "Chọn chế độ `raw` cho một pack": [Action.CHOOSE_RAW_PROFILE],
+    "Kích hoạt nội dung": [Action.ACTIVATE_CONTENT],
+    "Đổi tài khoản Reviewer": [Action.CHANGE_REVIEWER],
     "Đọc toàn bộ audit log": [Action.READ_AUDIT_LOG],
 }
 # The live view is R3. The MCP server, its tokens and cloud models are R2.

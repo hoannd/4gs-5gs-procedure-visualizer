@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Bảo mật và kiểm soát truy cập |
-| Version | 1.22 |
+| Version | 1.23 |
 | Status | Approved |
-| Date | 2026-12-30 |
+| Date | 2026-12-31 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -53,6 +53,7 @@
 | 1.20 | 2026-12-30 | Author Agent (Claude) | Mục G.1.2: trace của mình, mã 404 và 403, vai được ghi vào audit; Bảng G1-7: trang quản trị của Keycloak | ADR-PSIM-016, 017, 019, 020, 024, 025 | Platform Architect (Hoan) |
 | 1.21 | 2026-12-30 | Author Agent (Claude) | Kiểm token, phiên xem, danh sách người của trace; chuỗi hash và điểm neo của audit log | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 | 1.22 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
+| 1.23 | 2026-12-31 | Author Agent (Claude) | Bảng G1-4: năm dòng mới; cách giữ một tài khoản Reviewer; pack bị xoá cùng trace; bỏ câu dẫn tới ngoại lệ của pack `raw` | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 
 ---
 ## G.1 Bảo mật và kiểm soát truy cập
@@ -204,22 +205,27 @@ Theo Bảng G1-3, tôi đề xuất lựa chọn B làm mặc định khi hệ t
 | Tải trace lên; chạy pipeline | Không | Không | Có | Không | Không |
 | Tải trace gốc về | Không | Không | Có, với trace của mình | Không | Không |
 | Nhập key; gán key | Không | Không | Có, với trace của mình | Không | Không |
+| Xoá trace | Không | Không | Có, với trace của mình | Không | Có |
 | Sửa binding; viết chú thích | Không | Không | Có | Có | Không |
-| Duyệt và xuất bản pack | Không | Không | Không | Có; pack do chính mình chuẩn bị thì audit ghi `self_approved` | Không, trừ khi giữ vai Reviewer |
+| Gửi bộ binding để duyệt | Không | Không | Có | Không | Không |
+| Trả lại, duyệt và xuất bản pack | Không | Không | Không | Có; pack do chính mình chuẩn bị thì audit ghi `self_approved` | Không, trừ khi giữ vai Reviewer |
+| Gỡ pack; đặt pack mặc định; đóng gói mang đi | Không | Không | Không | Có | Không, trừ khi giữ vai Reviewer |
 | Chọn chế độ `raw` cho một pack | Không | Không | Đề nghị | Có, khi có quyền `raw`, kèm lý do | Không |
 | Mở phiên Live | Không | Không | Có | Xem | Không |
 | Mở phiên MCP | Không | Không | Có | Có | Không |
 | Cho phép model cloud trên một trace thật | Không | Không | Có, với trace của mình | Không | Không |
 | Cấp token MCP; quản lý cấu hình | Không | Không | Không | Không | Có |
+| Kích hoạt nội dung | Không | Không | Không | Không | Có |
+| Đổi tài khoản Reviewer | Không | Không | Không | Không | Có |
 | Đọc toàn bộ audit log | Không | Không | Không | Không | Có |
 
 Theo Bảng G1-4, không vai nào làm được mọi việc. Admin quản lý hệ thống nhưng không đọc trace. Trace Custodian giữ trace nhưng không tự xuất bản. Reviewer xuất bản nhưng không nhập key và không tải trace về. Một người có thể giữ nhiều vai, theo mục B.2.1; khi đó ma trận cộng lại, và audit ghi vai nào đã được dùng cho từng thao tác. Khi nhiều vai cùng cho phép, audit ghi vai đứng trước theo thứ tự cột của Bảng G1-4. Theo quyết định D-5, vai Reviewer được gán cho đúng một tài khoản, là tài khoản Admin. Trên thực tế, tài khoản đó vì vậy có quyền của hai cột cuối. Người đăng nhập mà không có vai nào thì không xem được pack khi `PSIM_VIEWER_LOGIN` là `required`.
 
 Lớp thứ hai là theo đối tượng, và có ba luật:
 
-- **Danh sách của trace.** Mỗi trace có danh sách Trace Custodian và Reviewer của nó. Với trace `real`, chỉ người trong danh sách thấy trace đó. Với trace `lab`, mọi Trace Custodian và Reviewer đều thấy. "Trace của mình" ở Bảng G1-4 là trace có tên người đó trong danh sách Trace Custodian, kể cả trace `lab`. Người khác thấy trace `lab`, nhưng không tải file gốc về, không gán key, và không mở pack `raw` của nó. Mọi thao tác trên một trace đòi người gọi thấy được trace đó, kể cả khi ô của Bảng G1-4 chỉ ghi "Có". Vì vậy Reviewer phải có tên trong danh sách của một trace `real` mới duyệt được pack của nó. Người tải trace lên vào danh sách Trace Custodian của trace đó. Khi hai người tải cùng các gói tin, cả hai vào danh sách.
+- **Danh sách của trace.** Mỗi trace có danh sách Trace Custodian và Reviewer của nó. Với trace `real`, chỉ người trong danh sách thấy trace đó. Với trace `lab`, mọi Trace Custodian và Reviewer đều thấy. "Trace của mình" ở Bảng G1-4 là trace có tên người đó trong danh sách Trace Custodian, kể cả trace `lab`. Người khác thấy trace `lab`, nhưng không tải file gốc về, không gán key, và không mở pack `raw` của nó. Mọi thao tác trên một trace đòi người gọi thấy được trace đó, kể cả khi ô của Bảng G1-4 chỉ ghi "Có". Vì vậy Reviewer phải có tên trong danh sách của một trace `real` mới duyệt được pack của nó. Gỡ pack và đặt pack mặc định không đòi điều này. Người tải trace lên vào danh sách Trace Custodian của trace đó. Khi hai người tải cùng các gói tin, cả hai vào danh sách.
 - **Quyền `raw`.** Đây là một quyền riêng, gán cho từng người ở IdP, không đi kèm vai Reviewer. Đó là cách thiết kế hiện thực cụm từ "vai được phép" của X-1.
-- **Một admin duyệt.** **Anh đã chốt** ở D-5: chỉ một admin duyệt pack. Hệ thống từ chối việc gán vai Reviewer cho tài khoản thứ hai. Admin được duyệt binding set do chính mình chuẩn bị, và audit đánh dấu mọi lần tự duyệt bằng `self_approved: true`. Luật hai người của bản 0.1 còn là công tắc `PSIM_FOUR_EYES`, mặc định tắt. Khi bật công tắc, ràng buộc "một tài khoản" được gỡ, và người chuẩn bị không duyệt được chính binding set của mình.
+- **Một admin duyệt.** **Anh đã chốt** ở D-5: chỉ một admin duyệt pack. Hệ thống từ chối tài khoản Reviewer thứ hai khi tài khoản đó dùng vai. PSIM giữ tên một tài khoản trong bảng `reviewer_account`. Tài khoản đầu tiên hoàn tất một quyết định được giữ chỗ. Tài khoản khác bị từ chối mọi việc của vai Reviewer, trừ xem pack đã xuất bản. Admin đổi người bằng `psim reviewer change <login> --reason=<lý do>`; người cũ mất chỗ ngay. Admin được duyệt binding set do chính mình chuẩn bị, và audit đánh dấu mọi lần tự duyệt bằng `self_approved: true`. Luật hai người của bản 0.1 còn là công tắc `PSIM_FOUR_EYES`, mặc định tắt. Khi bật công tắc, ràng buộc "một tài khoản" được gỡ, và người chuẩn bị không duyệt được chính binding set của mình.
 
 **Nơi kiểm quyền.** Quyền được kiểm trong tầng use case, bằng một hàm chính sách duy nhất nhận ba tham số: ai, làm gì, trên đối tượng nào. REST API, CLI và MCP server là ba adapter gọi vào cùng use case, nên cùng đi qua hàm đó. Không adapter nào tự quyết định về quyền. Giao diện ẩn các nút mà vai không dùng được, nhưng đó chỉ là sự tiện lợi. Khi một trace `real` không có người gọi trong danh sách, câu trả lời giống hệt trace không tồn tại, với mã 404 theo Bảng B7-7. Mọi lần từ chối khác dùng mã 403. Mọi lần từ chối đều sinh một audit event.
 
@@ -279,11 +285,11 @@ Theo Bảng G1-5, tôi đề xuất phương án 1 cho R0 đến R2, với ba đ
 - **Mã hoá phân vùng.** Thư mục dữ liệu nằm trên một phân vùng được mã hoá ở mức hệ điều hành. Đây là yêu cầu với hạ tầng của Anh, không phải một tính năng của PSIM.
 - **Quyền trên file.** Chỉ user của `worker` đọc được Trace Vault, theo Bảng B4-4.
 - **Không có đường ra.** `worker` không có mạng ra ngoài. Trace chỉ rời hệ thống qua một endpoint tải về, dành cho Trace Custodian của trace đó, có audit.
-- **Vòng đời.** Trace có hạn giữ. Khi tới trạng thái `purged`, theo Hình C1-2, file gốc, file dẫn xuất, Message Index, key của trace, và pack `raw` bị xoá cùng nhau.
+- **Vòng đời.** Trace có hạn giữ. Khi tới trạng thái `purged`, theo Hình C1-2, file gốc, file dẫn xuất, Message Index, key của trace, pack `raw`, và pack chưa xuất bản hoặc đã gỡ bị xoá cùng nhau. Key dùng cho nhiều trace giữ hạn riêng của nó.
 
 Một lưu ý về việc xoá: trên ổ thể rắn và trên một số hệ thống file, ghi đè không bảo đảm dữ liệu cũ biến mất. Việc xoá của PSIM vì vậy dựa vào mã hoá. Key của trace bị xoá khỏi Key Store; bí mật sinh bí danh của trace cũng bị xoá, nên các pack `pseudonymized` còn lại không nối được về định danh thật nữa.
 
-**Pack `raw`.** Chúng không bao giờ nằm dưới static root, không vào gói mang đi, và chỉ được phục vụ qua API sau khi kiểm quyền, với chỉ dẫn không cho trình duyệt lưu lại, theo mục B.7.2. Một ngoại lệ có hạn cho pack của trace lab nằm ở mục C.9.3.
+**Pack `raw`.** Chúng không bao giờ nằm dưới static root, không vào gói mang đi, và chỉ được phục vụ qua API sau khi kiểm quyền, với chỉ dẫn không cho trình duyệt lưu lại, theo mục B.7.2.
 
 **Hạn giữ.** Cơ chế hạn giữ có sẵn cho trace, key, pack, và audit log. Các giá trị cụ thể là quyết định của Anh, theo quy định áp dụng cho tổ chức; mục G.5.4 liệt kê chúng như việc cần Anh cung cấp.
 
