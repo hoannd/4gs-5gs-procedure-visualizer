@@ -9,7 +9,9 @@ import { useStudioStart } from "./use-login";
 export function AppHeader() {
   const { messages } = useTranslation();
   const { language, theme } = usePreferences();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  // The switch of Home keeps the case (table E2-2).
+  const kept = pathname.startsWith("/h/") ? search : "";
   const studioStart = useStudioStart();
 
   useEffect(() => {
@@ -23,8 +25,8 @@ export function AppHeader() {
         {messages.appName}
       </Link>
       <nav aria-label={messages.mainPages}>
-        <NavLink to="/h/4g">4G EPS</NavLink>
-        <NavLink to="/h/5g">5GS</NavLink>
+        <NavLink to={`/h/4g${kept}`}>4G EPS</NavLink>
+        <NavLink to={`/h/5g${kept}`}>5GS</NavLink>
         {studioStart !== null && (
           <Link
             to={studioStart}

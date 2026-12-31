@@ -16,6 +16,7 @@
   --no-packet: light-dark(#6b7785, #8b99a7);
   --neutral: light-dark(#3b4753, #c3ced9);
   --phase: light-dark(#eaf0f6, #1a2530);
+  --journey: light-dark(#b93c0a, #ff9466);
   --state-off: light-dark(#6b7785, #8b99a7);
   --state-connected: light-dark(#0f7b4f, #4cc38a);
   --state-idle: light-dark(#a35200, #f0a04b);
@@ -69,6 +70,7 @@
   --no-packet: #555555;
   --neutral: #000000;
   --phase: #eeeeee;
+  --journey: #000000;
   --state-off: #000000;
   --state-connected: #000000;
   --state-idle: #000000;

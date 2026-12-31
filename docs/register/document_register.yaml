@@ -1165,6 +1165,32 @@
   legacy: false
   reserved_on: 2026-12-31
   issued_on: 2026-12-31
+- id: ADR-PSIM-089
+  type: ADR
+  project: PSIM
+  title: Story và hai bản đồ của màn hình Home
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-089_Story_And_Maps_Of_The_Home_Page_v1_0.md
+  legacy: false
+  reserved_on: 2026-12-31
+  issued_on: 2026-12-31
+- id: ADR-PSIM-090
+  type: ADR
+  project: PSIM
+  title: Cách vẽ bản đồ Home
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-090_Drawing_Of_The_Home_Map_v1_0.md
+  legacy: false
+  reserved_on: 2026-12-31
+  issued_on: 2026-12-31
 - id: ADR-PSIM-088
   type: ADR
   project: PSIM

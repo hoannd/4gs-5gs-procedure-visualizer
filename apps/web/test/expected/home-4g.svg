@@ -1,0 +1,545 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  class="story-map"
+  viewBox="-1 -1 1042 642"
+  role="group"
+  aria-label="4g"
+>
+  <style>
+    /* Colors by role (SAD-PSIM-001, E.1.5). No other file has a color code.
+   Content files name the tokens `state-*`. */
+    :root {
+      color-scheme: light dark;
+      --background: light-dark(#f6f8fa, #10161d);
+      --surface: light-dark(#ffffff, #18212b);
+      --text: light-dark(#17212b, #e6edf3);
+      --text-muted: light-dark(#52606d, #9fb0c0);
+      --border: light-dark(#d3dbe3, #2f3c49);
+      --accent: light-dark(#0b5fa5, #7cc0f5);
+      --selected: light-dark(#e3f0fb, #1d3448);
+      --notice: light-dark(#fff4d6, #3d3213);
+      --notice-border: light-dark(#b37a00, #d9a520);
+      --packet: light-dark(#0b5fa5, #7cc0f5);
+      --packet-unreadable: light-dark(#8a4600, #f0a04b);
+      --no-packet: light-dark(#6b7785, #8b99a7);
+      --neutral: light-dark(#3b4753, #c3ced9);
+      --phase: light-dark(#eaf0f6, #1a2530);
+      --journey: light-dark(#b93c0a, #ff9466);
+      --state-off: light-dark(#6b7785, #8b99a7);
+      --state-connected: light-dark(#0f7b4f, #4cc38a);
+      --state-idle: light-dark(#a35200, #f0a04b);
+      --state-inactive: light-dark(#6a4bc4, #b09af5);
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+    }
+
+    [data-color="state-off"] {
+      color: var(--state-off);
+    }
+
+    [data-color="state-connected"] {
+      color: var(--state-connected);
+    }
+
+    [data-color="state-idle"] {
+      color: var(--state-idle);
+    }
+
+    [data-color="state-inactive"] {
+      color: var(--state-inactive);
+    }
+
+    /* A picture in color for a document, in any theme. */
+    .light-colors {
+      color-scheme: light;
+    }
+
+    /* The third set: black on white, for paper and for a copied picture (E.3.8).
+   The lines and the symbols still tell the states apart. */
+    .print-colors {
+      color-scheme: light;
+      --background: #ffffff;
+      --surface: #ffffff;
+      --text: #000000;
+      --text-muted: #333333;
+      --border: #777777;
+      --accent: #000000;
+      --selected: #eeeeee;
+      --notice: #ffffff;
+      --notice-border: #000000;
+      --packet: #000000;
+      --packet-unreadable: #000000;
+      --no-packet: #555555;
+      --neutral: #000000;
+      --phase: #eeeeee;
+      --journey: #000000;
+      --state-off: #000000;
+      --state-connected: #000000;
+      --state-idle: #000000;
+      --state-inactive: #000000;
+    }
+
+    /* Colors and lines of the map of Home. `map-layout.ts` gives all places. */
+    .story-map-box {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      background: var(--surface);
+    }
+
+    /* The whole map is visible in a normal window. In a narrow one the text stays
+   readable, and the box scrolls. */
+    .story-map {
+      display: block;
+      width: 100%;
+      min-width: 52rem;
+      max-height: max(80vh, 32rem);
+      padding: 0.5rem;
+      font:
+        13px system-ui,
+        sans-serif;
+    }
+
+    .story-map text {
+      fill: var(--text);
+    }
+
+    .map-area rect {
+      fill: var(--background);
+      stroke: var(--border);
+    }
+
+    .map-area text {
+      font-weight: 600;
+    }
+
+    .map-area[data-kind="city"] text {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .map-area[data-kind="shared"] rect {
+      fill: var(--surface);
+      stroke: var(--no-packet);
+      stroke-dasharray: 3 4;
+    }
+
+    .map-area[data-kind="tracking"] rect {
+      fill: var(--phase);
+    }
+
+    .map-registered {
+      fill: none;
+      stroke: var(--accent);
+      stroke-dasharray: 8 5;
+      stroke-width: 2;
+    }
+
+    /* An edge in the color of the ground keeps text clear of the lines. */
+    .map-interfaces text,
+    .map-registered-label text,
+    .map-hotspot text {
+      stroke: var(--background);
+      stroke-linejoin: round;
+      stroke-width: 4px;
+      paint-order: stroke;
+    }
+
+    .map-registered-label text {
+      stroke-width: 7px;
+      fill: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .map-interfaces text {
+      fill: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .map-line,
+    .map-bus {
+      fill: none;
+      stroke: var(--no-packet);
+      stroke-width: 1;
+    }
+
+    .map-line[data-special] {
+      stroke-dasharray: 6 4;
+      stroke-width: 2;
+    }
+
+    .map-line[data-station] {
+      opacity: 0.6;
+    }
+
+    .map-line[data-active] {
+      opacity: 1;
+      stroke: var(--state-connected);
+      stroke-width: 3;
+    }
+
+    .map-bus {
+      stroke-width: 5;
+    }
+
+    .map-node rect {
+      fill: var(--surface);
+      stroke: var(--neutral);
+      stroke-width: 1.5;
+    }
+
+    .map-node[data-shared] rect {
+      fill: var(--notice);
+    }
+
+    .map-node[data-optional] rect {
+      stroke-dasharray: 4 3;
+    }
+
+    .map-node text {
+      font-weight: 700;
+    }
+
+    .map-way {
+      color: var(--journey);
+    }
+
+    .map-way-line {
+      fill: none;
+      stroke: currentcolor;
+      stroke-width: 3;
+    }
+
+    .map-way-arrow {
+      fill: currentcolor;
+    }
+
+    .map-way[data-selected] .map-way-line {
+      stroke-width: 6;
+    }
+
+    .map-hotspot a {
+      outline: none;
+    }
+
+    .map-hotspot circle {
+      fill: var(--journey);
+    }
+
+    .map-hotspot-area {
+      fill: transparent;
+    }
+
+    .map-hotspot .map-hotspot-number {
+      fill: var(--surface);
+      stroke: none;
+      font-weight: 700;
+    }
+
+    .map-hotspot a:hover text:not(.map-hotspot-number) {
+      text-decoration: underline;
+    }
+
+    .map-hotspot[data-selected] text {
+      font-weight: 700;
+    }
+
+    .map-hotspot[data-selected] .map-hotspot-area {
+      fill: var(--surface);
+      stroke: var(--journey);
+      stroke-width: 2;
+    }
+
+    .map-hotspot a:focus-visible .map-hotspot-area {
+      stroke: var(--accent);
+      stroke-width: 3;
+    }
+
+    .map-ue rect {
+      fill: var(--surface);
+      stroke: var(--text);
+      stroke-width: 1.5;
+    }
+
+    .map-ue text {
+      font-weight: 600;
+    }
+
+    .story-map .symbol-fill {
+      fill: currentcolor;
+    }
+
+    .story-map .symbol-line {
+      fill: none;
+      stroke: currentcolor;
+      stroke-width: 1.5;
+    }
+
+    /* The names of the nodes change in their places (E.2.2). */
+    @media (prefers-reduced-motion: no-preference) {
+      .map-node text {
+        animation: map-rename 0.6s ease-out;
+      }
+
+      @keyframes map-rename {
+        from {
+          opacity: 0;
+        }
+      }
+    }
+
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 1.5rem;
+      align-items: center;
+      margin: 0.75rem 0;
+      padding: 0;
+      list-style: none;
+      font-size: 0.875rem;
+    }
+
+    .map-legend li,
+    .map-legend label {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .map-legend-line {
+      width: 1.75rem;
+      border-top: 3px solid var(--state-connected);
+    }
+
+    .map-legend-line[data-line="registered"] {
+      border-top: 2px dashed var(--accent);
+    }
+
+    .map-legend-line[data-line="way"] {
+      border-top-color: var(--journey);
+    }
+  </style>
+  <g class="map-area" data-kind="city">
+    <rect x="0" y="0" width="600" height="640" rx="10"></rect>
+    <text x="8" y="19" text-anchor="start">City 1</text>
+  </g>
+  <g class="map-area" data-kind="shared">
+    <rect x="620" y="0" width="100" height="280" rx="10"></rect>
+    <text x="628" y="19" text-anchor="start">Dùng chung</text>
+  </g>
+  <g class="map-area" data-kind="city">
+    <rect x="740" y="0" width="300" height="640" rx="10"></rect>
+    <text x="748" y="19" text-anchor="start">City 2</text>
+  </g>
+  <g class="map-area" data-kind="tracking">
+    <rect x="20" y="320" width="280" height="300" rx="10"></rect>
+    <text x="28" y="339" text-anchor="start">TA1</text>
+  </g>
+  <g class="map-area" data-kind="tracking">
+    <rect x="320" y="320" width="260" height="140" rx="10"></rect>
+    <text x="328" y="339" text-anchor="start">TA2</text>
+  </g>
+  <g class="map-area" data-kind="tracking">
+    <rect x="320" y="480" width="260" height="140" rx="10"></rect>
+    <text x="328" y="499" text-anchor="start">TA3</text>
+  </g>
+  <g class="map-area" data-kind="tracking">
+    <rect x="760" y="320" width="260" height="140" rx="10"></rect>
+    <text x="768" y="339" text-anchor="start">TA4</text>
+  </g>
+  <path class="map-registered" d="M10 310L590 310L590 470L310 470L310 630L10 630Z"></path>
+  <path class="map-line" d="M90 370L490 210" data-station="true"><title>S1-MME</title></path>
+  <path class="map-line" d="M90 370L310 210" data-station="true"><title>S1-U</title></path>
+  <path class="map-line" d="M250 370L490 210" data-station="true"><title>S1-MME</title></path>
+  <path class="map-line" d="M250 370L310 210" data-station="true"><title>S1-U</title></path>
+  <path class="map-line" d="M450 370L490 210" data-active="true" data-station="true">
+    <title>S1-MME</title>
+  </path>
+  <path class="map-line" d="M450 370L310 210" data-active="true" data-station="true">
+    <title>S1-U</title>
+  </path>
+  <path class="map-line" d="M450 530L490 210" data-station="true"><title>S1-MME</title></path>
+  <path class="map-line" d="M450 530L310 210" data-station="true"><title>S1-U</title></path>
+  <path class="map-line" d="M890 370L790 210" data-station="true"><title>S1-MME</title></path>
+  <path class="map-line" d="M890 370L890 210" data-station="true"><title>S1-U</title></path>
+  <path class="map-line" d="M490 210L310 210"><title>S11</title></path>
+  <path class="map-line" d="M310 210L110 210"><title>S5/S8</title></path>
+  <path class="map-line" d="M490 210L670 210"><title>S6a</title></path>
+  <path class="map-line" d="M110 210L110 70L670 70"><title>Gx</title></path>
+  <path class="map-line" d="M790 210L890 210"><title>S11</title></path>
+  <path class="map-line" d="M890 210L990 210"><title>S5/S8</title></path>
+  <path class="map-line" d="M790 210L670 210"><title>S6a</title></path>
+  <path class="map-line" d="M990 210L990 70L670 70"><title>Gx</title></path>
+  <path class="map-line" d="M490 210L490 130L790 130L790 210" data-special="true">
+    <title>S10</title>
+  </path>
+  <g class="map-way">
+    <path class="map-way-line" d="M90 370L211 370"></path>
+    <path class="map-way-arrow" d="M221 370L211 375L211 365Z"></path>
+  </g>
+  <g class="map-way">
+    <path class="map-way-line" d="M250 370L411 370"></path>
+    <path class="map-way-arrow" d="M421 370L411 375L411 365Z"></path>
+  </g>
+  <g class="map-way" data-selected="true">
+    <path class="map-way-line" d="M436 370L436 505"></path>
+    <path class="map-way-arrow" d="M436 515L431 505L441 505Z"></path>
+  </g>
+  <g class="map-way">
+    <path class="map-way-line" d="M464 530L464 395"></path>
+    <path class="map-way-arrow" d="M464 385L469 395L459 395Z"></path>
+  </g>
+  <g class="map-way">
+    <path class="map-way-line" d="M450 370L640 370"></path>
+    <path class="map-way-arrow" d="M650 370L640 375L640 365Z"></path>
+  </g>
+  <g class="map-interfaces">
+    <text x="478" y="258" text-anchor="middle">S1-MME</text>
+    <text x="352" y="258" text-anchor="middle">S1-U</text>
+    <text x="400" y="205" text-anchor="middle">S11</text>
+    <text x="210" y="205" text-anchor="middle">S5/S8</text>
+    <text x="580" y="205" text-anchor="middle">S6a</text>
+    <text x="390" y="65" text-anchor="middle">Gx</text>
+    <text x="840" y="205" text-anchor="middle">S11</text>
+    <text x="940" y="205" text-anchor="middle">S5/S8</text>
+    <text x="730" y="205" text-anchor="middle">S6a</text>
+    <text x="830" y="65" text-anchor="middle">Gx</text>
+    <text x="640" y="125" text-anchor="middle">S10</text>
+  </g>
+  <g class="map-registered-label">
+    <text x="20" y="314" text-anchor="start">Vùng đã đăng ký: TA1, TA2</text>
+  </g>
+  <g class="map-node">
+    <rect x="61" y="355" width="58" height="30" rx="6"></rect>
+    <text x="90" y="375" text-anchor="middle">eNB-1</text>
+  </g>
+  <g class="map-node">
+    <rect x="221" y="355" width="58" height="30" rx="6"></rect>
+    <text x="250" y="375" text-anchor="middle">eNB-2</text>
+  </g>
+  <g class="map-node">
+    <rect x="421" y="355" width="58" height="30" rx="6"></rect>
+    <text x="450" y="375" text-anchor="middle">eNB-3</text>
+  </g>
+  <g class="map-node">
+    <rect x="421" y="515" width="58" height="30" rx="6"></rect>
+    <text x="450" y="535" text-anchor="middle">eNB-4</text>
+  </g>
+  <g class="map-node">
+    <rect x="861" y="355" width="58" height="30" rx="6"></rect>
+    <text x="890" y="375" text-anchor="middle">eNB-5</text>
+  </g>
+  <g class="map-node">
+    <rect x="461" y="195" width="58" height="30" rx="6"></rect>
+    <text x="490" y="215" text-anchor="middle">MME-1</text>
+  </g>
+  <g class="map-node">
+    <rect x="281" y="195" width="58" height="30" rx="6"></rect>
+    <text x="310" y="215" text-anchor="middle">S-GW-1</text>
+  </g>
+  <g class="map-node">
+    <rect x="81" y="195" width="58" height="30" rx="6"></rect>
+    <text x="110" y="215" text-anchor="middle">P-GW-1</text>
+  </g>
+  <g class="map-node">
+    <rect x="761" y="195" width="58" height="30" rx="6"></rect>
+    <text x="790" y="215" text-anchor="middle">MME-2</text>
+  </g>
+  <g class="map-node">
+    <rect x="861" y="195" width="58" height="30" rx="6"></rect>
+    <text x="890" y="215" text-anchor="middle">S-GW-2</text>
+  </g>
+  <g class="map-node">
+    <rect x="961" y="195" width="58" height="30" rx="6"></rect>
+    <text x="990" y="215" text-anchor="middle">P-GW-2</text>
+  </g>
+  <g class="map-node" data-shared="true">
+    <rect x="641" y="195" width="58" height="30" rx="6"></rect>
+    <text x="670" y="215" text-anchor="middle">HSS</text>
+  </g>
+  <g class="map-node" data-shared="true">
+    <rect x="641" y="55" width="58" height="30" rx="6"></rect>
+    <text x="670" y="75" text-anchor="middle">PCRF</text>
+  </g>
+  <g class="map-ue" transform="translate(421 328)">
+    <rect width="142" height="22" rx="11"></rect>
+    <g data-color="state-connected" transform="translate(14 11)">
+      <circle class="symbol-fill" r="4.5"></circle>
+      <circle class="symbol-line" r="7.5"></circle>
+    </g>
+    <text x="26" y="15.5">UE · Connected</text>
+  </g>
+  <g class="map-hotspot" data-case="1">
+    <rect class="map-hotspot-area" x="31" y="415" width="152" height="30" rx="6"></rect>
+    <circle cx="48" cy="430" r="12"></circle>
+    <text class="map-hotspot-number" x="48" y="434.5" text-anchor="middle">1</text>
+    <text x="68" y="434.5" text-anchor="start">Initial Attach</text>
+  </g>
+  <g class="map-hotspot" data-case="2">
+    <rect class="map-hotspot-area" x="31" y="445" width="89" height="30" rx="6"></rect>
+    <circle cx="48" cy="460" r="12"></circle>
+    <text class="map-hotspot-number" x="48" y="464.5" text-anchor="middle">2</text>
+    <text x="68" y="464.5" text-anchor="start">Detach</text>
+  </g>
+  <g class="map-hotspot" data-case="3">
+    <rect class="map-hotspot-area" x="31" y="475" width="120" height="30" rx="6"></rect>
+    <circle cx="48" cy="490" r="12"></circle>
+    <text class="map-hotspot-number" x="48" y="494.5" text-anchor="middle">3</text>
+    <text x="68" y="494.5" text-anchor="start">S1 Release</text>
+  </g>
+  <g class="map-hotspot" data-case="4">
+    <rect class="map-hotspot-area" x="31" y="505" width="159" height="30" rx="6"></rect>
+    <circle cx="48" cy="520" r="12"></circle>
+    <text class="map-hotspot-number" x="48" y="524.5" text-anchor="middle">4</text>
+    <text x="68" y="524.5" text-anchor="start">Service Request</text>
+  </g>
+  <g class="map-hotspot" data-case="5">
+    <rect class="map-hotspot-area" x="31" y="535" width="136" height="30" rx="6"></rect>
+    <circle cx="48" cy="550" r="12"></circle>
+    <text class="map-hotspot-number" x="48" y="554.5" text-anchor="middle">5</text>
+    <text x="68" y="554.5" text-anchor="start">Periodic TAU</text>
+  </g>
+  <g class="map-hotspot" data-case="6">
+    <rect class="map-hotspot-area" x="133.5" y="355" width="73" height="51" rx="6"></rect>
+    <circle cx="170" cy="370" r="12"></circle>
+    <text class="map-hotspot-number" x="170" y="374.5" text-anchor="middle">6</text>
+    <text x="170" y="400" text-anchor="middle">Handover</text>
+  </g>
+  <g class="map-hotspot" data-case="7">
+    <rect class="map-hotspot-area" x="270.5" y="355" width="159" height="51" rx="6"></rect>
+    <circle cx="350" cy="370" r="12"></circle>
+    <text class="map-hotspot-number" x="350" y="374.5" text-anchor="middle">7</text>
+    <text x="350" y="400" text-anchor="middle">Đổi cell, không TAU</text>
+  </g>
+  <g class="map-hotspot" data-case="8" data-selected="true">
+    <rect class="map-hotspot-area" x="288" y="435" width="165" height="30" rx="6"></rect>
+    <circle cx="436" cy="450" r="12"></circle>
+    <text class="map-hotspot-number" x="436" y="454.5" text-anchor="middle">8</text>
+    <text x="418" y="454.5" text-anchor="end">Handover kèm TAU</text>
+  </g>
+  <g class="map-hotspot" data-case="9">
+    <rect class="map-hotspot-area" x="447" y="435" width="165" height="30" rx="6"></rect>
+    <circle cx="464" cy="450" r="12"></circle>
+    <text class="map-hotspot-number" x="464" y="454.5" text-anchor="middle">9</text>
+    <text x="482" y="454.5" text-anchor="start">Đổi cell, có TAU</text>
+  </g>
+  <g class="map-hotspot" data-case="10">
+    <rect class="map-hotspot-area" x="506" y="355" width="88" height="51" rx="6"></rect>
+    <circle cx="550" cy="370" r="12"></circle>
+    <text class="map-hotspot-number" x="550" y="374.5" text-anchor="middle">10</text>
+    <text x="550" y="400" text-anchor="middle">Rời City 1</text>
+  </g>
+  <g class="map-hotspot" data-case="11">
+    <rect class="map-hotspot-area" x="831" y="415" width="159" height="30" rx="6"></rect>
+    <circle cx="848" cy="430" r="12"></circle>
+    <text class="map-hotspot-number" x="848" y="434.5" text-anchor="middle">11</text>
+    <text x="868" y="434.5" text-anchor="start">Attach ở City 2</text>
+  </g>
+</svg>

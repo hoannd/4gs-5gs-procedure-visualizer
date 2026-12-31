@@ -41,7 +41,7 @@ function getContrast(first: string, second: string): number {
 const GROUNDS = ["background", "surface", "selected", "notice", "phase"];
 /** Level AA: 4.5 for text, and 3 for a line or a symbol with a meaning. */
 const LIMITS = [
-  { limit: 4.5, names: ["text", "text-muted", "accent"] },
+  { limit: 4.5, names: ["text", "text-muted", "accent", "journey"] },
   {
     limit: 3,
     names: [

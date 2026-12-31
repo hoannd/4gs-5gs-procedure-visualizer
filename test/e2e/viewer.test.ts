@@ -1317,3 +1317,56 @@ test("given a screen of 60 steps then it is there within 500 ms after its data",
     expect(time).toBeLessThan(500);
   }
 });
+
+test("given a case on the map when the generation changes then the case and the places stay", async ({
+  page,
+}) => {
+  await page.goto("/h/4g");
+  const map = page.getByRole("group", { name: "Bản đồ 4G" });
+  await expect(map.getByRole("link")).toHaveCount(11);
+  await map.getByRole("link", { name: /^Case 6:/ }).click();
+  await expect(page).toHaveURL(/\/h\/4g\?case=6$/);
+  const status = page.getByRole("status");
+  await expect(status).toContainText("eNB-1");
+  const readPlaces = () =>
+    page
+      .locator(".map-area, .map-hotspot circle, .map-ue")
+      .evaluateAll((items) =>
+        items.map((item) => {
+          const { x, y } = item.getBoundingClientRect();
+          return [Math.round(x), Math.round(y)];
+        }),
+      );
+  const places = await readPlaces();
+
+  await page.getByRole("link", { name: "5GS", exact: true }).click();
+
+  await expect(page).toHaveURL(/\/h\/5g\?case=6$/);
+  await expect(page.locator('.map-hotspot[data-case="6"]')).toHaveAttribute(
+    "data-selected",
+    "true",
+  );
+  await expect(status).toContainText("gNB-1");
+  await expect(page.locator(".cases [aria-current]")).toContainText("5g/6a");
+  expect(await readPlaces()).toEqual(places);
+
+  await page.goBack();
+  await expect(page).toHaveURL(/\/h\/4g\?case=6$/);
+});
+
+test("given a narrow window when a case is chosen then its UE is visible", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/h/5g?case=10");
+  await expect(page.locator(".map-ue")).toBeInViewport({ ratio: 0.9 });
+  const { width, isScrolled } = await page
+    .locator(".story-map-box")
+    .evaluate((box) => ({
+      width: document.documentElement.scrollWidth,
+      isScrolled: box.scrollLeft > 0,
+    }));
+  // The box scrolls, and the page does not.
+  expect(width).toBe(390);
+  expect(isScrolled).toBe(true);
+});

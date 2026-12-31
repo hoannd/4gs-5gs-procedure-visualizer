@@ -1,4 +1,4 @@
-import type { StateShape, TimerStep } from "../schema/built-content-1.gen";
+import type { TimerStep } from "../schema/built-content-1.gen";
 import type { BindingState } from "../schema/evidence-pack-1.gen";
 
 interface SymbolProps {
@@ -66,39 +66,6 @@ export function PartialMark(props: SymbolProps) {
     <g className="partial-mark" transform={move(props)}>
       <path d="M0 -6L6.5 5.5H-6.5Z" />
       <path d="M0 -2V2M0 3.5V4" />
-    </g>
-  );
-}
-
-interface UEStateSymbolProps extends SymbolProps {
-  color: string;
-  shape: StateShape;
-}
-
-/** The same shapes as the badge of the UE (table D2-4). */
-export function UEStateSymbol(props: UEStateSymbolProps) {
-  const { color, shape } = props;
-  return (
-    <g data-color={color} transform={move(props)}>
-      <circle
-        className={
-          shape === "solid" || shape === "solid_wave"
-            ? "symbol-fill"
-            : "symbol-line"
-        }
-        r={4.5}
-        strokeDasharray={shape === "dashed_outline" ? "2.5 2" : undefined}
-      />
-      {shape === "half_wave" && (
-        <path className="symbol-fill" d="M0 -4.5a4.5 4.5 0 0 0 0 9Z" />
-      )}
-      {(shape === "solid_wave" || shape === "half_wave") && (
-        <circle
-          className="symbol-line"
-          r={7.5}
-          strokeDasharray={shape === "half_wave" ? "2.5 2" : undefined}
-        />
-      )}
     </g>
   );
 }
