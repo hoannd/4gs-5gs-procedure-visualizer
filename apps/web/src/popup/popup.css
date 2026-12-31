@@ -167,6 +167,46 @@
   min-width: 100%;
 }
 
+/* Messages of the step, and messages around them */
+.popup-enclosing {
+  font-size: 0.875rem;
+}
+
+.popup-enclosing button,
+.popup-messages button {
+  padding: 0.125rem 0.5rem;
+}
+
+.popup-enclosing button[aria-current],
+.popup-messages button[aria-current] {
+  border-color: var(--accent);
+  background: var(--selected);
+  font-weight: 600;
+}
+
+.popup-messages h4 {
+  margin: 0 0 0.25rem;
+  font-size: 0.875rem;
+}
+
+.popup-messages h4 .muted {
+  font-weight: 400;
+}
+
+.popup-messages ol {
+  max-height: 7rem;
+  padding: 0;
+  margin: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.popup-messages button {
+  width: 100%;
+  font-size: 0.875rem;
+  text-align: start;
+}
+
 /* Tree of IEs */
 .ie-row {
   display: flex;
