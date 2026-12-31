@@ -27,9 +27,17 @@
   {
    "id": 0,
    "name": "Frame",
-   "kind": "frame",
+   "kind": "deciphered",
    "length": 130,
-   "bytes": "ZiRgHgBr0ke3toZKCABFAgB0g45AAECEogUKKAAMCigAFY48hchLTKYqAAAAAAMAABDZtuywAAGgAAAAAAAAAwBDQVP01wABAAAAAAASAAtALwAAAwAAAAIAAgAIAAIAAQAaABwbF3q4ILQEB0kAWilUBkAA8RAACFcCIABkAgEIAA=="
+   "bytes": "ZiRgHgBr0ke3toZKCABFAgB0g45AAECEogUKKAAMCigAFY48hchLTKYqAAAAAAMAABDZtuywAAGgAAAAAAAAAwBDQVP01wABAAAAAAASAAtALwAAAwAAAAIAAgAIAAIAAQAaABwbF3q4ILQEB0kAWilUBkAA8RAACFcCIABkAgEIAA==",
+   "note": "nas-0001, EEA0 from smc, changed the NAS security header type to not ciphered"
+  },
+  {
+   "id": 1,
+   "name": "Original",
+   "kind": "original",
+   "length": 130,
+   "bytes": "ZiRgHgBr0ke3toZKCABFAgB0g45AAECEogUKKAAMCigAFY48hchLTKYqAAAAAAMAABDZtuywAAGgAAAAAAAAAwBDQVP01wABAAAAAAASAAtALwAAAwAAAAIAAgAIAAIAAQAaABwbJ3q4ILQEB0kAWilUBkAA8RAACFcCIABkAgEIAA=="
   }
  ],
  "pdu": {
