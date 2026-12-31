@@ -82,7 +82,7 @@ procedure:
         http2.streamid: ["1", "1"]
         http2.headers.method: ["POST"]
         http2.headers.path: ["/nudm-ueau/v1/suci-0-001-01-0000-0-0-0000000001/security-information/generate-auth-data"]
-    - step: security/s6
+    - step: security/s6a
       frame: 599
       from: UDM
       to: AUSF
@@ -124,7 +124,7 @@ procedure:
         http2.streamid: ["3", "3"]
         http2.headers.method: ["PUT"]
         http2.headers.path: ["/nausf-auth/v1/ue-authentications/1/5g-aka-confirmation"]
-    - step: security/s10
+    - step: security/s10a
       frame: 618
       from: AUSF
       to: AMF
@@ -159,7 +159,7 @@ procedure:
         http2.streamid: ["1", "1"]
         http2.headers.method: ["PUT"]
         http2.headers.path: ["/nudm-uecm/v1/imsi-001010000000001/registrations/amf-3gpp-access"]
-    - step: registration/s2
+    - step: registration/s2a
       frame: 643
       from: UDM
       to: AMF
@@ -178,7 +178,7 @@ procedure:
         http2.streamid: ["3"]
         http2.headers.method: ["GET"]
         http2.headers.path: ["/nudm-sdm/v2/imsi-001010000000001/am-data?plmn-id=%7B%22mcc%22%3A%22001%22%2C%22mnc%22%3A%2201%22%7D"]
-    - step: registration/s3
+    - step: registration/s3a
       frame: 656
       from: UDM
       to: AMF
@@ -197,7 +197,7 @@ procedure:
         http2.streamid: ["5"]
         http2.headers.method: ["GET"]
         http2.headers.path: ["/nudm-sdm/v2/imsi-001010000000001/smf-select-data?plmn-id=%7B%22mcc%22%3A%22001%22%2C%22mnc%22%3A%2201%22%7D"]
-    - step: registration/s3
+    - step: registration/s3a
       frame: 666
       from: UDM
       to: AMF
@@ -216,7 +216,7 @@ procedure:
         http2.streamid: ["7"]
         http2.headers.method: ["GET"]
         http2.headers.path: ["/nudm-sdm/v2/imsi-001010000000001/ue-context-in-smf-data?plmn-id=%7B%22mcc%22%3A%22001%22%2C%22mnc%22%3A%2201%22%7D"]
-    - step: registration/s3
+    - step: registration/s3a
       frame: 671
       from: UDM
       to: AMF
@@ -235,7 +235,7 @@ procedure:
         http2.streamid: ["9", "9"]
         http2.headers.method: ["POST"]
         http2.headers.path: ["/nudm-sdm/v2/imsi-001010000000001/sdm-subscriptions"]
-    - step: registration/s4
+    - step: registration/s4a
       frame: 675
       from: UDM
       to: AMF
@@ -254,7 +254,7 @@ procedure:
         http2.streamid: ["1", "1"]
         http2.headers.method: ["POST"]
         http2.headers.path: ["/npcf-am-policy-control/v1/policies"]
-    - step: registration/s5
+    - step: registration/s5a
       frame: 705
       from: PCF
       to: AMF

@@ -68,25 +68,6 @@ procedure:
         http2.headers.method: ["POST"]
         http2.headers.path: ["/nsmf-pdusession/v1/sm-contexts"]
     - step: s4
-      frame: 844
-      from: SMF
-      to: UDM
-      message: "Nudm_UECM_Registration (smf-registrations), request"
-      fields:
-        http2.type: ["1", "0"]
-        http2.streamid: ["5", "5"]
-        http2.headers.method: ["PUT"]
-        http2.headers.path: ["/nudm-uecm/v1/imsi-001010000000001/registrations/smf-registrations/1"]
-    - step: s4
-      frame: 848
-      from: UDM
-      to: SMF
-      message: "Nudm_UECM_Registration (smf-registrations), response"
-      fields:
-        http2.type: ["1"]
-        http2.streamid: ["5"]
-        http2.headers.status: ["201"]
-    - step: s4
       frame: 773
       from: SMF
       to: UDM
@@ -96,7 +77,7 @@ procedure:
         http2.streamid: ["1"]
         http2.headers.method: ["GET"]
         http2.headers.path: ["/nudm-sdm/v2/imsi-001010000000001/sm-data?single-nssai=%7B%22sst%22%3A1%7D&dnn=internet&plmn-id=%7B%22mcc%22%3A%22001%22%2C%22mnc%22%3A%2201%22%7D"]
-    - step: s4
+    - step: s4a
       frame: 783
       from: UDM
       to: SMF
@@ -105,7 +86,7 @@ procedure:
         http2.type: ["1"]
         http2.streamid: ["1"]
         http2.headers.status: ["200"]
-    - step: s4
+    - step: s4b
       frame: 786
       from: SMF
       to: UDM
@@ -115,7 +96,7 @@ procedure:
         http2.streamid: ["3", "3"]
         http2.headers.method: ["POST"]
         http2.headers.path: ["/nudm-sdm/v2/imsi-001010000000001/sdm-subscriptions"]
-    - step: s4
+    - step: s4c
       frame: 787
       from: UDM
       to: SMF
@@ -143,7 +124,7 @@ procedure:
         http2.streamid: ["1", "1"]
         http2.headers.method: ["POST"]
         http2.headers.path: ["/npcf-smpolicycontrol/v1/sm-policies"]
-    - step: s6
+    - step: s6a
       frame: 821
       from: PCF
       to: SMF
@@ -181,7 +162,7 @@ procedure:
         http2.streamid: ["1", "1"]
         http2.headers.method: ["POST"]
         http2.headers.path: ["/namf-comm/v1/ue-contexts/imsi-001010000000001/n1-n2-messages"]
-    - step: s10
+    - step: s10a
       frame: 836
       from: AMF
       to: SMF
@@ -239,7 +220,7 @@ procedure:
         pfcp.msg_type: ["52"]
         pfcp.seid: ["0x000000000000000e"]
         pfcp.seqno: ["7"]
-    - step: s16
+    - step: s16a
       frame: 843
       from: UPF
       to: SMF
@@ -249,6 +230,25 @@ procedure:
         pfcp.seid: ["0x000000000000002d"]
         pfcp.seqno: ["7"]
         pfcp.cause: ["1"]
+    - step: s16b
+      frame: 844
+      from: SMF
+      to: UDM
+      message: "Nudm_UECM_Registration (smf-registrations), request"
+      fields:
+        http2.type: ["1", "0"]
+        http2.streamid: ["5", "5"]
+        http2.headers.method: ["PUT"]
+        http2.headers.path: ["/nudm-uecm/v1/imsi-001010000000001/registrations/smf-registrations/1"]
+    - step: s16c
+      frame: 848
+      from: UDM
+      to: SMF
+      message: "Nudm_UECM_Registration (smf-registrations), response"
+      fields:
+        http2.type: ["1"]
+        http2.streamid: ["5"]
+        http2.headers.status: ["201"]
     - step: s17
       frame: 851
       from: SMF

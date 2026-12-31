@@ -1,0 +1,66 @@
+# SAD-PSIM-001, tables Z3-4 and Z3-9. The scenarios of 1c, 1d, 11a and 11b come
+# later. S6 needs them to tell the variants of an initial registration apart.
+# The other types of registration, for 5a, 5b, 8a and 9a, come with the
+# signatures of those cases (ADR-PSIM-069).
+family: 5g/registration
+start:
+  any:
+    # Security Mode Complete repeats the whole request in a container. The real
+    # one is directly in a message of NGAP.
+    - ref: reg_req
+      msg_type: nas-5gs.RegistrationRequest
+      inside: [ngap.InitialUEMessage, ngap.UplinkNASTransport]
+      where: {attrs.reg_type: initial}
+required:
+  - {ref: reg_acc, msg_type: nas-5gs.RegistrationAccept, after: reg_req}
+expected:
+  - {ref: ctx_req, msg_type: sbi.Namf_Communication_UEContextTransfer, interface: SBI}
+  - {ref: ctx_rsp, msg_type: sbi.Namf_Communication_UEContextTransfer.response, interface: SBI, after: ctx_req}
+  - {ref: id_req, msg_type: nas-5gs.IdentityRequest}
+  # Once to ask for the challenge, and once with the answer of the UE.
+  - {ref: ausf_req, msg_type: sbi.Nausf_UEAuthentication_Authenticate, interface: SBI, count: 2}
+  - {ref: ausf_rsp, msg_type: sbi.Nausf_UEAuthentication_Authenticate.response, interface: SBI, after: ausf_req, count: 2}
+  - {ref: auth_req, msg_type: nas-5gs.AuthenticationRequest}
+  - {ref: smc, msg_type: nas-5gs.SecurityModeCommand}
+  - {ref: uecm_req, msg_type: sbi.Nudm_UECM_Registration, interface: SBI}
+  - {ref: sdm_req, msg_type: sbi.Nudm_SDM_Get, interface: SBI}
+  - {ref: pcf_req, msg_type: sbi.Npcf_AMPolicyControl_Create, interface: SBI}
+  - {ref: ics_req, msg_type: ngap.InitialContextSetupRequest}
+  - {ref: ics_rsp, msg_type: ngap.InitialContextSetupResponse, after: ics_req}
+end:
+  any:
+    - {ref: reg_cpl, msg_type: nas-5gs.RegistrationComplete, after: reg_acc}
+    # The UE sends no Complete when the Accept has nothing to confirm.
+    - {ref: reg_acc, msg_type: nas-5gs.RegistrationAccept, fallback: true}
+window: 30s
+variants:
+  - variant: 5g/1a
+    signature: 5g/1a
+    when:
+      - {on: reg_req, where: {attrs.reg_type: initial}, weight: 2}
+      - {on: reg_req, where: {attrs.id_type: suci}, weight: 2}
+  - variant: 5g/1c
+    signature: 5g/1c
+    when:
+      - {on: reg_req, where: {attrs.reg_type: initial}, weight: 2}
+      - {on: reg_req, where: {attrs.id_type: 5g_guti}, weight: 2}
+      - {present: id_req, weight: 3}
+      - {absent: ctx_req, weight: 1}
+  - variant: 5g/1d
+    signature: 5g/1d
+    when:
+      - {on: reg_req, where: {attrs.reg_type: initial}, weight: 2}
+      - {on: reg_req, where: {attrs.id_type: 5g_guti}, weight: 2}
+      - {absent: auth_req, weight: 1}
+  - variant: 5g/11a
+    signature: 5g/11a
+    when:
+      - {on: reg_req, where: {attrs.reg_type: initial}, weight: 2}
+      - {on: ctx_rsp, where: {cause_class: accept}, weight: 3}
+  - variant: 5g/11b
+    signature: 5g/11b
+    when:
+      - {on: reg_req, where: {attrs.reg_type: initial}, weight: 2}
+      - {on: ctx_rsp, where: {cause_class: reject}, weight: 3}
+      - {present: id_req, weight: 2}
+failures: [5g/registration/reject, 5g/registration/cause, 5g/registration/timeout]
