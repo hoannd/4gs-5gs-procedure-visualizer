@@ -1,0 +1,96 @@
+# Labels of the trace, for `make accuracy` (SAD-PSIM-001, section G.3.3).
+# Frames have the numbers of the original file. "669.2" is one message of a
+# frame: the place that the Message Index gives it, from 0.
+# After a change, set status to draft again, until a person confirms it.
+schema_version: 1
+trace: lab-5g-11a.pcapng
+status: draft
+labelled_by: Author Agent (Claude)
+# Not blind: Claude also wrote the rules of the pipeline and its golden files.
+# The labels come from tshark, from the Message Index (stage S4) and from
+# handover.yaml, before the first run of `make accuracy` on this trace.
+blind: false
+confirmed_by: null
+confirmed_on: null
+# The lab has one UE. Its messages were read from the trace by this rule:
+# NGAP with an ID of a UE, PFCP of a session, GTP-U End Marker, and each
+# HTTP/2 request and response that does not go to or from the NRF. A frame that
+# has only the body of an HTTP/2 message is in the list when this body has an
+# NGAP part, because the Message Index has this part as a message.
+ues:
+  ue1:
+    [
+      642, 648, 659, 672, 678, 683, 686, 689, 690, 691, 692, 693, 695, 696,
+      699, 702, 703, 710, 716, 717, 719, 722, 723, 724, 727, 730, 731, 732,
+      735, 738, 739, 742, 743, 751, 767, 768, 771, 774, 776, 781, 782, 790,
+      797, 803, 805, 808, 811, 812, 815, 825, 828, 829, 840, 843, 846, 851,
+      852, 858, 868, 871, 874, 875, 876, 877, 878, 879, 880, 881, 884, 956,
+      957, 958, 959, 960, 964, 965, 1043, 1057, 1058, 1066, 1073, 1074,
+      1075, 1079, 1083, 1086, 1087, 1088, 1090, 1091, 1094, 1096, 1099,
+      1102, 1103, 1104, 1105, 1116, 1117, 1119, 1121, 1124, 1125, 1126,
+      1129, 1132, 1133, 1134, 1137, 1140, 1141, 1144, 1145, 1153, 1159,
+      1161, 1164, 1167, 1168, 1170, 1171, 1177, 1183, 1184, 1188, 1192,
+      1195, 1197, 1200, 1201, 1203, 1205, 1208, 1209, 1212, 1216, 1217,
+      1226, 1229, 1230, 1233, 1234, 1236, 1237, 1238, 1239, 1241, 1242,
+      1245,
+    ]
+procedures:
+  # Registration at AMF 1. Frame 781 has the end of 1a, Registration Complete, and
+  # the start of 1b, PDU Session Establishment Request.
+  - id: p1
+    ue: ue1
+    variant: 5g/1a
+    start: 642
+    end: "781.1"
+    outcome: success
+  - id: p2
+    ue: ue1
+    variant: 5g/1b
+    start: "781.2"
+    end: 884
+    outcome: success
+  # The gNB asks for the release: user-inactivity.
+  - id: p3
+    ue: ue1
+    variant: 5g/3a
+    start: 956
+    end: 965
+    outcome: success
+  # Registration at AMF 2 with the 5G-GUTI of AMF 1. Frame 1170 has the end of 11a
+  # and the start of the new 1b.
+  - id: p4
+    ue: ue1
+    variant: 5g/11a
+    start: 1043
+    end: "1170.1"
+    outcome: success
+    # The steps and frames of checklist.yaml.
+    steps:
+      context/s2: ["1043.1"]
+      context/s3: ["1043.0"]
+      context/s5: [1057]
+      context/s7: [1058]
+      context/s8: ["1086.1"]
+      context/s8a: ["1087.1"]
+      context/s9: ["1102.1"]
+      context/s9a: ["1103.1"]
+      context/s10: [1104]
+      context/s10a: [1105]
+      registration/s2: [1116]
+      registration/s2a: [1121]
+      registration/s3: [1124, 1132, 1140]
+      registration/s3a: [1129, 1137, 1141]
+      registration/s4: [1144]
+      registration/s4a: [1145]
+      registration/s5: [1153]
+      registration/s5a: [1164]
+      registration/s6: ["1167.0"]
+      registration/s7: ["1167.1"]
+      registration/s9: [1168]
+      registration/s10: ["1170.1"]
+  - id: p5
+    ue: ue1
+    variant: 5g/1b
+    start: "1170.2"
+    end: 1245
+    outcome: success

@@ -1,0 +1,63 @@
+# Labels of the trace, for `make accuracy` (SAD-PSIM-001, section G.3.3).
+# Frames have the numbers of the original file. "669.2" is one message of a
+# frame: the place that the Message Index gives it, from 0.
+# After a change, set status to draft again, until a person confirms it.
+schema_version: 1
+trace: lab-4g-6a.pcapng
+status: draft
+labelled_by: Author Agent (Claude)
+# Not blind: Claude also wrote the rules of the pipeline and its golden files.
+# The labels come from tshark, from the Message Index (stage S4) and from
+# handover.yaml, before the first run of `make accuracy` on this trace.
+blind: false
+confirmed_by: null
+confirmed_on: null
+# The lab has one UE. Its messages were read from the trace by this rule:
+# S1AP with an ID of a UE, GTPv2 without echo, PFCP of a session,
+# GTP-U End Marker, and Diameter without the messages of a connection
+# (257, 280, 282).
+ues:
+  ue1:
+    [
+      204, 205, 206, 209, 212, 213, 215, 216, 217, 218, 221, 222, 223, 224,
+      225, 226, 227, 228, 229, 230, 231, 232, 234, 235, 249, 257, 258, 260,
+      261, 262, 263, 264, 265, 1259, 1260, 1261, 1262, 1263, 1264, 1265,
+      1266, 1267, 1277, 1289, 1290, 1291, 1292, 1293, 1294, 1295, 1296,
+      1298, 1299, 1300, 1301, 1302, 1303,
+    ]
+procedures:
+  # From Initial UE Message to Modify Bearer Response. "late", because frame 257
+  # repeats the Attach Accept of frame 235 (table C7-9).
+  - id: p1
+    ue: ue1
+    variant: 4g/1a
+    start: 204
+    end: 265
+    outcome: late
+  # S1 handover in tracking area 7 of both cells: no Tracking Area Update follows.
+  # Frame 1292 is the End Marker to the source eNB. Frames 1293 and 1295 are the
+  # End Markers on the forwarding tunnel, and no step has them.
+  - id: p2
+    ue: ue1
+    variant: 4g/6a
+    start: 1259
+    end: 1303
+    outcome: success
+    # The steps and frames of checklist.yaml.
+    steps:
+      preparation/s3: [1259]
+      preparation/s4: [1260]
+      preparation/s6: [1261]
+      preparation/s7: [1262]
+      preparation/s8: [1265]
+      execution/s1: [1266]
+      execution/s3: [1267]
+      execution/s4: [1277]
+      completion/s1: [1289]
+      completion/s2: [1290]
+      completion/s3: [1296]
+      completion/s5: [1292]
+      completion/s6: [1298]
+      completion/s7: [1299]
+      completion/s8: [1300]
+      completion/s9: [1303]

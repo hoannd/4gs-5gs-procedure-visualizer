@@ -1,0 +1,70 @@
+# Labels of the trace, for `make accuracy` (SAD-PSIM-001, section G.3.3).
+# Frames have the numbers of the original file. "669.2" is one message of a
+# frame: the place that the Message Index gives it, from 0.
+# After a change, set status to draft again, until a person confirms it.
+schema_version: 1
+trace: lab-5g-10a.pcapng
+status: draft
+labelled_by: Author Agent (Claude)
+# Not blind: Claude also wrote the rules of the pipeline and its golden files.
+# The labels come from tshark, from the Message Index (stage S4) and from
+# handover.yaml, before the first run of `make accuracy` on this trace.
+blind: false
+confirmed_by: null
+confirmed_on: null
+# The lab has one UE. Its messages were read from the trace by this rule:
+# NGAP with an ID of a UE, PFCP of a session, GTP-U End Marker, and each
+# HTTP/2 request and response that does not go to or from the NRF. A frame that
+# has only the body of an HTTP/2 message is in the list when this body has an
+# NGAP part, because the Message Index has this part as a message.
+ues:
+  ue1:
+    [
+      508, 514, 528, 538, 541, 544, 547, 550, 553, 554, 555, 556, 560, 562,
+      566, 569, 570, 576, 582, 584, 586, 589, 590, 591, 594, 597, 598, 599,
+      602, 605, 606, 609, 610, 618, 631, 634, 639, 643, 644, 646, 647, 653,
+      665, 671, 673, 676, 679, 680, 683, 692, 698, 701, 711, 714, 718, 721,
+      722, 728, 734, 735, 738, 739, 740, 741, 742, 743, 744, 747, 750, 796,
+      797, 798, 799, 800, 801, 803, 804, 806, 808, 811, 812, 813, 815, 816,
+      818, 819, 820, 822, 824, 825, 826, 828, 829, 830, 832, 834, 836, 838,
+      841, 844, 845,
+    ]
+procedures:
+  # Frame 646 has the end of 1a, Registration Complete, and the start of 1b,
+  # PDU Session Establishment Request.
+  - id: p1
+    ue: ue1
+    variant: 5g/1a
+    start: 508
+    end: "646.1"
+    outcome: success
+  - id: p2
+    ue: ue1
+    variant: 5g/1b
+    start: "646.2"
+    end: 750
+    outcome: success
+  - id: p3
+    ue: ue1
+    variant: 5g/10a
+    start: 796
+    end: 845
+    outcome: success
+    # The steps and frames of checklist.yaml.
+    steps:
+      main/s1: ["796.1"]
+      main/s1a: ["811.1"]
+      main/s2: [816]
+      main/s3: [818]
+      main/s3a: [819]
+      main/s4: [836]
+      main/s5: [820]
+      main/s5a: [825]
+      main/s6: [826]
+      main/s6a: [828]
+      main/s6b: [829]
+      main/s6c: [834]
+      main/s7: [838]
+      main/s7a: [841]
+      main/s9: [844]
+      main/s11: [845]

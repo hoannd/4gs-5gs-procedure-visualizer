@@ -1,0 +1,58 @@
+# Labels of the trace, for `make accuracy` (SAD-PSIM-001, section G.3.3).
+# Frames have the numbers of the original file. "669.2" is one message of a
+# frame: the place that the Message Index gives it, from 0.
+# After a change, set status to draft again, until a person confirms it.
+schema_version: 1
+trace: lab-4g-9a.pcapng
+status: draft
+labelled_by: Author Agent (Claude)
+# Not blind: Claude also wrote the rules of the pipeline and its golden files.
+# The labels come from tshark, from the Message Index (stage S4) and from
+# handover.yaml, before the first run of `make accuracy` on this trace.
+blind: false
+confirmed_by: null
+confirmed_on: null
+# The lab has one UE. Its messages were read from the trace by this rule:
+# S1AP with an ID of a UE, GTPv2 without echo, PFCP of a session,
+# GTP-U End Marker, and Diameter without the messages of a connection
+# (257, 280, 282).
+ues:
+  ue1:
+    [
+      263, 264, 267, 268, 280, 281, 291, 292, 294, 295, 300, 301, 302, 303,
+      304, 305, 306, 308, 309, 310, 311, 312, 313, 314, 321, 325, 341, 343,
+      344, 345, 346, 347, 348, 675, 676, 677, 678, 679, 680, 681, 861, 862,
+      863, 864, 865, 866, 867, 869,
+    ]
+procedures:
+  # From Initial UE Message to Modify Bearer Response. "late", because frame 325
+  # repeats the Attach Accept of frame 314 (table C7-9).
+  - id: p1
+    ue: ue1
+    variant: 4g/1a
+    start: 263
+    end: 348
+    outcome: late
+  # The eNB asks for the release: user-inactivity.
+  - id: p2
+    ue: ue1
+    variant: 4g/3a
+    start: 675
+    end: 681
+    outcome: success
+  # The idle UE sends the update in tracking area 8, with the Active Flag 0. The
+  # MME then releases the connection. Frames 862 and 866, Release Access Bearers,
+  # are in the procedure, but no step has them.
+  - id: p3
+    ue: ue1
+    variant: 4g/9a
+    start: 861
+    end: 869
+    outcome: success
+    # The steps and frames of checklist.yaml.
+    steps:
+      main/s3: ["861.1"]
+      main/s4: ["861.0"]
+      main/s8: ["863.1"]
+      main/s10: [867]
+      main/s12: [869]
