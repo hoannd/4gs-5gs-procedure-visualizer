@@ -41,10 +41,10 @@ def golden(tmp_path: Path) -> Path:
     return directory
 
 
-def _run(golden: Path) -> int:
+def _run(golden: Path, trace: str = "") -> int:
     return run(
         [
-            str(golden),
+            trace or str(golden),
             f"--data-dir={golden.parents[1] / 'data'}",
             "--content-rev=c0ffee1",
             "--approved-by=reviewer02",
@@ -83,6 +83,19 @@ def test_given_lab_trace_when_run_then_nine_stages_in_order(
     topology = golden.parents[1] / "data" / "topology" / "4g-3a.json"
     assert json.loads(topology.read_text())["trace"] == "ingest-id"
     assert capsys.readouterr().out == "publish-id\n"
+
+
+def test_given_variant_when_run_then_that_one_is_published(
+    golden: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    psim = _FakePsim()
+    monkeypatch.setattr(subprocess, "run", psim)
+
+    assert _run(golden, f"{golden}=4g/4a") == 0
+
+    detect = next(call for call in psim.calls if call[0] == "detect")
+    assert detect[-1] == "--variant=4g/4a"
+    assert "--label=4g/3a" in psim.calls[-1]
 
 
 def test_given_stage_that_fails_when_run_then_stops(
