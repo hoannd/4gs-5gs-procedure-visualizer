@@ -49,4 +49,11 @@ The risk profile of this project is **Exposed** (Common Coding Convention, chapt
 
 ## Licence
 
-The GNU GPL version 2 (only) in `tools/nas-decipher/LICENSE` applies only to the directory `tools/nas-decipher/`. The other parts of the repository have no licence yet, so all rights are reserved.
+PSIM has the Apache License 2.0, see `LICENSE`. It covers the code and the documents, except the four parts in `NOTICE`:
+
+- `tools/nas-decipher/`: GNU GPL version 2 only
+- the patches of Open5GS and srsRAN 4G in `lab/images/`: GNU AGPL version 3 or later
+- the database schema of Procrastinate: MIT License
+- `content/spec-catalog/`: no licence, because it comes from 3GPP specifications
+
+`docs/architecture/ADR-PSIM-072_Licence_Of_The_Repository_v1_0.md` gives the reasons.
