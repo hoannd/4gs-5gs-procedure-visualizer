@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Màn hình Scenario và renderer |
-| Version | 1.25 |
+| Version | 1.26 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -56,6 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Chấm của message NAS, nhóm và phase đã gập, dải trạng thái, tìm, lọc và rê chuột | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | Bộ chọn pack, màn hình so sánh, phím ngoặc vuông, xuất và in | ADR-PSIM-074 đến 085, 087, 088 | Platform Architect (Hoan) |
 
 ---
 ## E.3 Màn hình Scenario và sequence diagram renderer
@@ -106,6 +107,8 @@ Theo Hình E3-1, tuỳ chỉnh của người xem chỉ đi vào bước 1. Ẩn
 | Dọc | Tiêu đề phase, dải before và after | Thêm hàng riêng | Phase bao trọn các hàng của nó |
 
 Theo Bảng E3-1, bề ngang do mũi tên quyết định, còn hộp chữ thì theo bề ngang đã có. Thứ tự đó tránh một vòng lặp: nếu cả hai cùng nới cột, một ghi chú dài sẽ kéo giãn cả diagram.
+
+Tên timer cũng nới cột, để không từ nào bị cắt. Từ quá dài trong hộp được cắt sau dấu gạch nối, gạch dưới hoặc gạch chéo.
 
 Thuật toán của chiều ngang chạy hai lượt. Lượt đầu xét các mũi tên nối hai cột kề nhau và đặt khoảng cách cho từng cặp. Lượt thứ hai xét các mũi tên vượt nhiều cột, theo thứ tự từ ngắn tới dài, và nới thêm khi cần. Chiều dọc chỉ cần một lượt: cộng dồn chiều cao của các hàng. Chi phí là tuyến tính theo số step.
 
@@ -200,7 +203,7 @@ Theo Bảng E3-4, dòng cuối là một quyết định thiết kế. Khi biế
 Ba phần tử khác cho biết tình trạng bằng chứng:
 
 - **Dòng tóm tắt.** Đầu màn hình có một dòng đếm số bước theo trạng thái, ví dụ "Có gói: 5, Không có gói: 1". Nó đếm các bước của màn hình đang mở, từ `bindings.json`, theo mục C.8.3. Trường `counts` của `pack.json` là số của cả biến thể, nên không dùng ở đây. Mỗi số đi kèm biểu tượng của trạng thái, nên dòng này cũng là chú giải.
-- **Bộ chọn pack.** Khi biến thể có nhiều pack, thanh công cụ có một danh sách: pack mặc định, và các pack khác kèm nhãn và outcome. Chọn pack khác chỉ đổi lớp trạng thái; diagram không đổi. Một pack có outcome `failure` hoặc `timeout` làm hiện một dải thông báo ở đầu, nêu outcome ở dạng dễ đọc.
+- **Bộ chọn pack.** Khi biến thể có nhiều pack, thanh công cụ có một danh sách: pack mặc định, và các pack khác kèm nhãn và outcome. Chọn pack khác chỉ đổi lớp trạng thái; diagram không đổi. Một pack có outcome `failure` hoặc `timeout` làm hiện một dải thông báo ở đầu, nêu outcome ở dạng dễ đọc. Pack mặc định đứng đầu. Pack `superseded` chỉ có trong danh sách khi link đang mở nó. Danh sách ẩn khi chỉ có một pack để chọn. Chọn pack thì link đổi: `pack` có mã của pack, hoặc bị bỏ khi đó là pack mặc định. Bước và tab được giữ; `ie` bị bỏ. Diagram và popup cũ ở lại cho tới khi đọc xong pack mới. Dải nêu dấu hiệu ở dạng mã. Tên của cause có ở R2, cùng failure signature. Outcome `late` và `incomplete` không có dải.
 - **Dấu chất lượng.** Một bước BOUND có `decode_quality` là `partial` có thêm một dấu cảnh báo nhỏ. Rê chuột vào dấu thì thấy lý do.
 
 Lớp sai lệch là tuỳ chọn. Khi người xem bật "hiện sai lệch", các phát hiện của deviation engine, ở chương C.11, được vẽ lên diagram: message ngoài scenario thành một mũi tên mảnh chen giữa hai bước; message gửi lại thành một số đếm trên mũi tên; một bước thiếu được đánh dấu. Mặc định lớp này tắt cho pack có outcome `success`, và bật cho pack có outcome khác.
@@ -277,6 +280,7 @@ Khi popup đang mở, người xem chuyển sang bước kế tiếp mà không 
 | L | Chuyển giữa hình vẽ và dạng danh sách |
 | P | Gập hoặc mở phase chứa bước đang chọn |
 | Dấu gạch chéo | Mở ô tìm trong màn hình |
+| Hai phím ngoặc vuông | Message trước, message sau của bước đang mở; dừng ở hai đầu |
 
 Theo Bảng E3-5, mọi việc làm được bằng chuột đều làm được bằng bàn phím. Phím Escape chỉ cần một lần bấm, vì một message được chọn luôn có popup mở, theo ADR-PSIM-015, điểm Y-1. Phím L chuyển sang dạng danh sách ở Bảng E1-5.
 
@@ -290,7 +294,7 @@ Màn hình Scenario mở bằng hình vẽ; một nút chuyển sang dạng danh
 
 Anh đã chốt ở Q2 rằng 5GS kể lại cùng 11 case. Chế độ so sánh cho người xem thấy điều đó ở mức từng bước: cùng một tình huống, hai thế hệ làm khác nhau chỗ nào.
 
-Chế độ này dùng hai dữ liệu của Scenario Pack: trường `counterpart` ở mức biến thể và ở mức bước, theo mục D.1.2; và bảng tương ứng lifeline, là Bảng D2-3. Nó có route riêng, theo Bảng E1-2.
+Chế độ này dùng hai dữ liệu của Scenario Pack: trường `counterpart` ở mức biến thể và ở mức bước, theo mục D.1.2; và bảng tương ứng lifeline, là Bảng D2-3. Nó có route riêng, theo Bảng E1-2. Mọi màn hình của biến thể được nối từ trên xuống thành một diagram.
 
 Màn hình đặt hai diagram cạnh nhau: 4G ở bên trái, 5GS ở bên phải. Hai diagram được căn theo hàng. Hình E3-3 vẽ cách căn. Cách đọc: đi từ trên xuống.
 
@@ -299,7 +303,7 @@ Màn hình đặt hai diagram cạnh nhau: 4G ở bên trái, 5GS ở bên phả
 ```mermaid
 flowchart TD
   A["Danh sách bước của 4G và của 5GS"]
-  B["Lấy các cặp bước có counterpart trỏ tới nhau"]
+  B["Lấy các cặp bước mà ít nhất một bên có counterpart trỏ tới bên kia"]
   C["Giữ tập cặp lớn nhất không bắt chéo nhau"]
   D["Mỗi cặp được giữ là một hàng chung"]
   E["Các bước giữa hai hàng chung được xếp vào khoảng giữa, mỗi bên theo thứ tự của mình"]
@@ -315,17 +319,21 @@ flowchart TD
 
 Theo Hình E3-3, các cặp tương ứng làm mốc, và phần còn lại lấp vào giữa các mốc. Khoảng trống tự nó là thông tin. Một khoảng mà 5GS có sáu bước còn 4G có hai cho thấy chỗ 5GS chia một việc thành nhiều lời gọi dịch vụ. Một khoảng mà 4G có bước còn 5GS trống cho thấy thứ đã được bỏ.
 
+Cặp cùng hàng có vạch ngang, và cặp bắt chéo có vạch chéo đứt nét. Bước trong phase đã gập không tính vào việc căn hàng.
+
 Ba hành vi của chế độ này:
 
-- **Chọn đồng bộ.** Chọn một bước ở một bên thì bước tương ứng ở bên kia cũng được tô. Popup mở cho bước được bấm; có một nút chuyển popup sang bước tương ứng.
+- **Chọn đồng bộ.** Chọn một bước ở một bên thì bước tương ứng ở bên kia cũng được tô. Popup mở cho bước được bấm; có một nút chuyển popup sang bước tương ứng. Mũi tên trái và phải sang bước tương ứng ở bên kia.
 - **Cuộn đồng bộ.** Hai diagram cuộn cùng nhau theo chiều dọc, vì chúng dùng chung hàng.
 - **Lifeline tương ứng.** Cột của hai bên được xếp theo cùng thứ tự vai trò, theo Bảng D2-3, để MME và AMF ở cùng vị trí tương đối.
+
+Mỗi bên dùng pack mặc định. Trang chỉ có mức phóng và gập phase; các công cụ khác ở màn hình Scenario của từng bên.
 
 Chế độ so sánh chỉ có cho biến thể có `counterpart`. Năm biến thể chỉ có ở 5GS, là 1b, 3c, 4c, 4d và 7b, không có nó; nút so sánh bị ẩn ở các biến thể này.
 
 Trên màn hình hẹp, hai diagram không vừa cạnh nhau. Khi đó màn hình hiện một diagram, với một nút chuyển bên, và giữ nguyên bước đang chọn khi chuyển.
 
-Chất lượng của chế độ này phụ thuộc hoàn toàn vào việc Content Author điền `counterpart`. Kiểm tra của Scenario Pack bảo đảm tham chiếu tồn tại và đối xứng. Nó không bảo đảm tham chiếu hợp lý về kỹ thuật; đó là việc của review nội dung, ở chương D.6.
+Chất lượng của chế độ này phụ thuộc hoàn toàn vào việc Content Author điền `counterpart`. Kiểm tra của Scenario Pack bảo đảm tham chiếu tồn tại và đối xứng, trừ ngoại lệ ở Bảng D6-3. Nó không bảo đảm tham chiếu hợp lý về kỹ thuật; đó là việc của review nội dung, ở chương D.6.
 
 ### E.3.8 Xuất SVG và in
 
@@ -342,14 +350,16 @@ Người xem cần mang diagram ra ngoài sản phẩm: vào tài liệu đào t
 | Phase | Như đang hiện; hoặc mở hết | Mở hết |
 | Lifeline | Như đang hiện; hoặc hiện hết | Như đang hiện |
 | Chân hình | Tên biến thể, `content_rev`, mã pack, ngày xuất | Có |
-| Định dạng | SVG; hoặc PNG ở độ phân giải chọn được | SVG |
+| Định dạng | SVG; hoặc PNG ở 1, 2 hoặc 3 lần kích thước thật | SVG |
 
-Theo Bảng E3-6, file xuất ra luôn mang nguồn gốc ở chân hình. Một hình trong một tài liệu khác vẫn truy lại được biến thể và phiên bản nội dung đã sinh ra nó.
+Theo Bảng E3-6, file xuất ra luôn mang nguồn gốc ở chân hình. Một hình trong một tài liệu khác vẫn truy lại được biến thể và phiên bản nội dung đã sinh ra nó. Giữ màu dùng theme sáng. Bước đang chọn, kết quả tìm và bộ lọc không có trong hình xuất.
 
-Ba chỉnh sửa khi xuất: kiểu dáng được nhúng vào file, để file không phụ thuộc trang web; màu chuyển sang bộ token của bản in, đen trên trắng, trừ khi người xem chọn giữ màu; và các phần tử tương tác bị bỏ.
+Ba chỉnh sửa khi xuất: màu, nét và cỡ chữ được ghi vào từng phần tử, để file không phụ thuộc trang web; màu chuyển sang bộ token của bản in, đen trên trắng, trừ khi người xem chọn giữ màu; và các phần tử tương tác bị bỏ.
 
-**In.** Lệnh in của trình duyệt dùng một bộ kiểu dáng riêng. Nó ẩn thanh công cụ, mở mọi phase, và thêm dạng danh sách của màn hình sau hình vẽ. Một diagram dài hơn một trang được ngắt ở ranh giới của phase, không ngắt giữa một phase khi tránh được. Hàng đầu chứa tên lifeline được lặp lại ở đầu mỗi trang.
+**In.** Lệnh in của trình duyệt dùng một bộ kiểu dáng riêng. Nó ẩn thanh công cụ, mở mọi phase, và thêm dạng danh sách của màn hình sau hình vẽ. Một diagram dài hơn một trang được ngắt ở ranh giới của phase, không ngắt giữa một phase khi tránh được. Hàng đầu chứa tên lifeline được lặp lại ở đầu mỗi trang. Phase dài hơn một trang được ngắt giữa hai bước. Lifeline và nhóm giữ như đang hiện.
 
-**Dữ liệu trong hình xuất.** Hình xuất chứa nội dung của Scenario Pack và, khi có lớp trạng thái, bốn loại dấu của Bảng E3-4. Nó không chứa giá trị nào từ trace: không có định danh, không có giá trị IE. Tên node thật ở đầu lifeline, lấy từ Topology Map, là ngoại lệ duy nhất; nó bị bỏ khi xuất từ một pack `raw`, trừ khi người xuất có vai được phép và chọn giữ. Vì vậy một hình xuất ra an toàn để chia sẻ ở cùng mức với Scenario Pack. Việc sao chép nội dung của một message thuộc popup, ở mục E.4.8, và có quy tắc riêng.
+**Dữ liệu trong hình xuất.** Hình xuất chứa nội dung của Scenario Pack và, khi có lớp trạng thái, bốn loại dấu của Bảng E3-4. Nó không chứa giá trị nào từ trace: không có định danh, không có giá trị IE. Tên node thật ở đầu lifeline, lấy từ Topology Map, là ngoại lệ duy nhất; nó bị bỏ khi xuất từ một pack `raw`, và khi xuất không có lớp trạng thái. Vì vậy một hình xuất ra an toàn để chia sẻ ở cùng mức với Scenario Pack. Việc sao chép nội dung của một message thuộc popup, ở mục E.4.8, và có quy tắc riêng.
+
+Màn hình so sánh không có xuất và in.
 
 Tóm lại, màn hình Scenario vẽ diagram bằng một renderer SVG riêng: layout trên lưới, tính xác định, tách khỏi trình duyệt. Trạng thái binding là một lớp phủ trung thực với Evidence Pack. Người xem cấu trúc được diagram bằng phase và ẩn hiện lifeline, đi qua nó bằng bàn phím, so sánh hai thế hệ theo hàng, và mang hình ra ngoài kèm nguồn gốc. Chương E.4 tiếp theo mô tả thứ mở ra khi bấm một mũi tên: popup message.

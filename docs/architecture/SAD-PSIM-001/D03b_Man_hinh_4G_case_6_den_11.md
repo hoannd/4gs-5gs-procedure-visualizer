@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Màn hình 4G, case 6 đến 11 |
-| Version | 1.25 |
+| Version | 1.26 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -56,6 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | Các bước của 6a, 7a, 8a, 9a và 10a theo nội dung đã duyệt | ADR-PSIM-074 đến 085, 087, 088 | Platform Architect (Hoan) |
 
 ---
 ## D.3 Đặc tả màn hình 4G EPS: 24 biến thể (tiếp theo)
@@ -168,13 +169,13 @@ Bảng D3-16 liệt kê các bước của màn hình `execution`.
 |---|---|---|---|---|---|
 | s1 | M | mme → source_enb | S1-MME | Handover Command | Mang container từ đích tới nguồn |
 | s2 | M | source_enb → ue | Uu | RRC Connection Reconfiguration, lệnh handover | kq |
-| s3 | M | source_enb → mme | S1-MME | eNB Status Transfer | |
-| s4 | M | mme → target_enb | S1-MME | MME Status Transfer | |
+| s3 | M | source_enb → mme | S1-MME | eNB Status Transfer | tc |
+| s4 | M | mme → target_enb | S1-MME | MME Status Transfer | tc |
 | s5 | U | source_enb, target_enb | — | Dữ liệu downlink được chuyển tiếp qua S-GW | |
 | s6 | A | ue | — | Rời cell nguồn, đồng bộ với cell đích | |
 | s7 | M | ue → target_enb | Uu | RRC Connection Reconfiguration Complete | kq |
 
-Theo Bảng D3-16, màn hình này có ít gói nhất trên mạng lõi: ba message. Phần chính của nó xảy ra trên giao diện vô tuyến.
+Theo Bảng D3-16, màn hình này có ít gói nhất trên mạng lõi: ba message, trong đó hai Status Transfer là tuỳ chọn. Phần chính của nó xảy ra trên giao diện vô tuyến.
 
 Bảng D3-17 liệt kê các bước của màn hình `completion`.
 
@@ -191,10 +192,11 @@ Bảng D3-17 liệt kê các bước của màn hình `completion`.
 | s7 | M | source_enb → mme | S1-MME | UE Context Release Complete | |
 | s8 | M | mme → sgw | S11 | Delete Indirect Data Forwarding Tunnel Request | tc |
 | s9 | M | sgw → mme | S11 | Delete Indirect Data Forwarding Tunnel Response | tc |
+| s9a | U | source_enb, target_enb | — | Đường chuyển tiếp không còn | |
 
 Theo Bảng D3-17, bước s5 là message duy nhất của user plane trong cả 24 biến thể. Nó là lý do stage Ingest giữ lại End Marker khi lọc gói G-PDU, theo mục C.2.2. Hai bước s6 và s7 giống một S1 Release; signature của họ `s1-release` loại chúng bằng `exclude`, như ví dụ ở mục C.7.1.
 
-Ba màn hình của 6a có 24 bước, trong đó 16 bước là message quan sát được.
+Ba màn hình của 6a có 25 bước, trong đó 16 bước là message quan sát được.
 
 **Biến thể 6b.** Handover qua X2, cùng S-GW. Hai eNB chuẩn bị trực tiếp với nhau; MME chỉ được báo ở cuối để đổi đường. Phạm vi P2. Có ba màn hình cùng tên với 6a. Lifeline như 6a. Bảng D3-18 liệt kê các bước của cả ba màn hình. Cách đọc: cột đầu ghi màn hình; số bước đánh lại từ `s1` ở mỗi màn hình.
 
@@ -225,7 +227,7 @@ Nhu cầu trace của case 6: S1-MME cho cả hai; S11 để thấy việc đổ
 
 ### D.3.8 Case 7: 7a
 
-Case 7 là việc UE đang idle đổi cell, và cell mới vẫn thuộc TAI list. Trạng thái trước và sau đều là `idle`. Có một biến thể, 7a, phạm vi P1, với một màn hình `main`.
+Case 7 là việc UE đang idle đổi cell, và cell mới vẫn thuộc TAI list. Trạng thái trước và sau đều là `idle`. Có một biến thể, 7a, phạm vi P1, với một màn hình `main`. Lifeline: `ue`, `enb`, `mme`; `enb` là cell mới.
 
 Điều đặc biệt của case này là không có gì xảy ra trên mạng lõi. UE tự chọn cell, đọc thông tin hệ thống của cell mới, thấy mã vùng thuộc danh sách của mình, và không báo cho ai. Bảng D3-19 liệt kê các bước.
 
@@ -235,13 +237,14 @@ Case 7 là việc UE đang idle đổi cell, và cell mới vẫn thuộc TAI li
 |---|---|---|---|---|---|
 | s1 | A | ue | — | Đo thấy cell lân cận tốt hơn | |
 | s2 | A | ue | — | Chọn lại cell: từ eNB-2 sang eNB-3 | |
-| s3 | M | target_enb → ue | Uu | System Information của cell mới | kq |
+| s3 | M | enb → ue | Uu | System Information của cell mới | kq; chưa có Spec Entry |
 | s4 | A | ue | — | So mã vùng của cell với TAI list: có trong danh sách | |
+| s4a | N | mme | — | MME không biết UE đã đổi cell | |
 | s5 | S | ue | — | Giữ nguyên: ECM-IDLE, RRC-IDLE | |
 
 Theo Bảng D3-19, 7a không có bước nào bind được ngoài một message không quan sát được. Mọi Evidence Pack của nó sẽ rỗng; biến thể này không có signature, như mục C.7.3 đã nêu.
 
-Màn hình này vẫn có giá trị, vì nó dạy bằng sự vắng mặt. Đặt cạnh case 9, nó cho thấy TAI list dùng để làm gì: giảm signalling khi UE idle di chuyển. Lifeline `mme` nên có mặt trong màn hình, không có mũi tên nào, kèm một step `note` nói rằng MME không biết UE đã đổi cell. Hệ quả của điều đó xuất hiện ở biến thể 4b: MME phải paging trên mọi eNB của TAI list.
+Màn hình này vẫn có giá trị, vì nó dạy bằng sự vắng mặt. Đặt cạnh case 9, nó cho thấy TAI list dùng để làm gì: giảm signalling khi UE idle di chuyển. Lifeline `mme` có mặt trong màn hình mà không có mũi tên nào. Bước s4a là một step `note`, nói rằng MME không biết UE đã đổi cell. Hệ quả của điều đó xuất hiện ở biến thể 4b: MME phải paging trên mọi eNB của TAI list.
 
 Nhu cầu trace của case 7: không có.
 
@@ -251,9 +254,9 @@ Case 8 là handover đưa UE ra khỏi TAI list. Sau handover, UE phải cập n
 
 **Biến thể 8a.** Phạm vi P1. Có bốn màn hình: ba màn hình của 6a, rồi màn hình `tau`. **Biến thể 8b.** Phạm vi P2. Có bốn màn hình: ba màn hình của 6b, rồi màn hình `tau`.
 
-Ba màn hình đầu của mỗi biến thể giống 6a và 6b, với một khác biệt về nội dung: cell đích thuộc một vùng không nằm trong TAI list. Các bước không đổi. Chúng được chép vào file của 8a và 8b, với nhãn `same_as` trỏ về bước gốc ở 6a và 6b, theo mục D.1.1.
+Ba màn hình đầu của mỗi biến thể giống 6a và 6b, với một khác biệt về nội dung: cell đích thuộc một vùng không nằm trong TAI list. Các bước được chép vào file của 8a và 8b, với nhãn `same_as` trỏ về bước gốc ở 6a và 6b, theo mục D.1.1. Phần khớp message không đổi. Chỉ lời về vùng của cell mới và về tên biến thể b được viết lại.
 
-Bảng D3-20 liệt kê các bước của màn hình `tau`, dùng chung cho cả hai biến thể. Lifeline: `ue`, `target_enb`, `mme`, `sgw`.
+Bảng D3-20 liệt kê các bước của màn hình `tau`, dùng chung cho cả hai biến thể. Lifeline: `ue`, `target_enb`, `mme`.
 
 **Bảng D3-20 – Biến thể 4g/8a và 4g/8b, màn hình tau**
 
@@ -265,7 +268,7 @@ Bảng D3-20 liệt kê các bước của màn hình `tau`, dùng chung cho c�
 | s4 | M | ue → mme | NAS | Tracking Area Update Complete | tc: chỉ khi có GUTI mới |
 | s5 | S | ue | — | Giữ nguyên ECM-CONNECTED; TAI list đã đổi | |
 
-Theo Bảng D3-20, TAU ở đây ngắn hơn TAU của case 5 và case 9. UE đã có kết nối signalling và S1 bearer, nên không có Initial UE Message, không có việc dựng bearer, và không có S1 Release ở cuối. Sự khác nhau này là dấu hiệu ở Bảng C7-2: một TAU loại TA updating đi ngay sau một handover, trong Uplink NAS Transport.
+Theo Bảng D3-20, TAU ở đây ngắn hơn TAU của case 5 và case 9. UE đã có kết nối signalling và S1 bearer, nên không có Initial UE Message, không có việc dựng bearer, và không có S1 Release ở cuối. Sự khác nhau này là dấu hiệu ở Bảng C7-2: một TAU loại TA updating đi ngay sau một handover, trong Uplink NAS Transport. Màn hình `tau` đứng sau việc dọn trạm nguồn, nhưng Tracking Area Update Request có thể đến trước lệnh dọn đó.
 
 Về tương quan: 8a và 8b là biến thể ghép, theo Bảng C7-4, gồm một instance của họ handover và một instance của họ TAU.
 
@@ -285,9 +288,9 @@ Bảng D3-21 liệt kê các bước.
 | s2 | M | ue → enb | Uu | RRC Connection Setup | kq |
 | s3 | M | ue → mme | NAS | Tracking Area Update Request | Loại là TA updating; Active Flag bằng 0 |
 | s4 | M | enb → mme | S1-MME | Initial UE Message | Mang s3; từ eNB mới |
+| s4a | S | ue | — | ECM-CONNECTED, trong chốc lát | |
 | s5 | M | mme → ue | NAS | Authentication Request và Response | tc |
-| s6 | M | mme → sgw | S11 | Modify Bearer Request | tc: khi mạng cần báo vị trí mới |
-| s7 | M | sgw → mme | S11 | Modify Bearer Response | tc |
+| s6 | N | mme, sgw | — | Phiên PDN giữ nguyên | MME không đổi, nên không có Modify Bearer |
 | s8 | M | mme → ue | NAS | Tracking Area Update Accept | Mang TAI list mới |
 | s9 | M | ue → mme | NAS | Tracking Area Update Complete | tc |
 | s10 | M | mme → enb | S1-MME | UE Context Release Command | |
@@ -295,11 +298,11 @@ Bảng D3-21 liệt kê các bước.
 | s12 | M | enb → mme | S1-MME | UE Context Release Complete | |
 | s13 | S | ue | — | ECM-IDLE; TAI list đã đổi | |
 
-Theo Bảng D3-21, 9a có cùng hình dạng với 5a ở Bảng D3-13: một TAU, rồi một S1 Release. Hai biến thể khác nhau ở nguyên nhân và ở một trường: 5a bắt đầu từ một timer và có loại cập nhật là periodic; 9a bắt đầu từ việc di chuyển và có loại là TA updating. Đặt hai màn hình cạnh nhau là một bài học tốt; trường `same_as` nối các bước chung.
+Theo Bảng D3-21, 9a có cùng hình dạng với 5a ở Bảng D3-13: một TAU, rồi một S1 Release. Hai biến thể khác nhau ở nguyên nhân và ở một trường: 5a bắt đầu từ một timer và có loại cập nhật là periodic; 9a bắt đầu từ việc di chuyển và có loại là TA updating. Đặt hai màn hình cạnh nhau là một bài học tốt; trường `same_as` nối các bước chung. Bước s6 là một step `note`: nó nói rằng S-GW không nhận message nào.
 
 So với TAU ở màn hình `tau` của case 8, TAU này dài hơn ở hai đầu: nó phải mở kết nối, và đóng lại khi xong.
 
-Nhu cầu trace của case 9: S1-MME là đủ; S11 cho hai bước tuỳ chọn.
+Nhu cầu trace của case 9: S1-MME là đủ.
 
 ### D.3.11 Case 10: 10a, 10b, 10c
 
@@ -334,7 +337,7 @@ Bảng D3-23 nêu hai biến thể còn lại. Cách đọc: mỗi biến thể 
 
 | Biến thể | Tình huống | Luồng |
 |---|---|---|
-| 10a, P1 | UE đang connected; mạng thấy tín hiệu yếu dần và chủ động cho UE rời mạng, khi còn báo được | Như 2b ở Bảng D3-9: Detach Request từ MME, xoá phiên, Detach Accept, giải phóng S1 |
+| 10a, P1 | UE đang connected; mạng quyết định cho UE rời mạng khi còn báo được, ví dụ theo lệnh của người vận hành | Như 2b ở Bảng D3-9: một step `action` tại `mme`, Detach Request từ MME, xoá phiên, Detach Accept, giải phóng S1 |
 | 10c, P3 | UE đang connected và mất sóng đột ngột; mạng không kịp báo | Hai phần. Phần đầu như 3a ở mục D.1.8, với cause của UE Context Release Request là mất kết nối vô tuyến, và không có RRC Connection Release tới UE. Phần sau như s3 đến s14 của Bảng D3-22 |
 
 Theo Bảng D3-23, 10a là biến thể của story, dù luồng của nó trùng với 2b. Điều đó có chủ ý: story cần một cách kể việc UE rời đi trong khi đang dùng dữ liệu, và luồng explicit detach là cách có nhiều message nhất để minh hoạ. Biến thể 10c là biến thể ghép, gồm một instance của họ `s1-release` và một instance implicit detach cách nhau một khoảng thời gian dài, bằng tổng của hai timer. Khoảng `within` của signature ghép vì vậy phải lớn; Phụ lục Z.3 nêu giá trị.

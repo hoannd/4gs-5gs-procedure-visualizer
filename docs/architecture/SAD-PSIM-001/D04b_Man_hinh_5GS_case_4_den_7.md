@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Màn hình 5GS, case 4 đến 7 |
-| Version | 1.25 |
+| Version | 1.26 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -56,6 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | Các bước của 5a, 6a và 7a theo nội dung đã duyệt | ADR-PSIM-074 đến 085, 087, 088 | Platform Architect (Hoan) |
 
 ---
 ## D.4 Đặc tả màn hình 5GS: 29 biến thể (tiếp theo)
@@ -206,11 +207,11 @@ Case 5 là việc UE đang idle đăng ký lại định kỳ. Nó song song v�
 | s5 | S | ue | — | CM-CONNECTED, trong chốc lát | |
 | s6 | M | amf → ue | N1 | Registration Accept | Đi trong Downlink NAS Transport |
 | s7 | M | ue → amf | N1 | Registration Complete | tc: chỉ khi có 5G-GUTI mới |
-| s8 | T | ue | — | Timer T3512 chạy lại | |
 | s9 | M | amf → gnb | N2 | UE Context Release Command | |
 | s10 | M | gnb → ue | Uu | RRC Release | kq |
 | s11 | M | gnb → amf | N2 | UE Context Release Complete | |
 | s12 | S | ue | — | CM-IDLE, RRC_IDLE | |
+| s12a | T | ue | — | Timer T3512 chạy lại từ đầu | Khi UE về idle |
 
 Theo Bảng D4-14, 5a của 5GS khớp từng dòng với 5a của 4G ở Bảng D3-13. Đây là cặp biến thể giống nhau nhất giữa hai thế hệ, và là ví dụ tốt nhất cho chế độ so sánh: mọi bước có `counterpart`, và không cặp nào bắt chéo. Không có lời gọi nào tới UDM, vì AMF không đổi.
 
@@ -223,7 +224,7 @@ Theo Bảng D4-14, 5a của 5GS khớp từng dòng với 5a của 4G ở Bảng
 | s3 | Registration Request mang Uplink data status, liệt kê phiên cần kích hoạt |
 | Sau s4 | Thêm các bước kích hoạt user plane như s5 đến s13 của 4a ở Bảng D4-10 |
 | s6 | Registration Accept đi trong Initial Context Setup Request, thay cho Service Accept của 4a |
-| s9 đến s12 | Không có |
+| s9 đến s12a | Không có |
 | Trạng thái sau | `connected` |
 
 Theo Bảng D4-15, 5b là một Registration có phần thân của một Service Request. Dấu hiệu của nó là sự có mặt của Uplink data status trong Registration Request, theo Bảng C7-3. IE này nằm trong phần được mã hoá của message khi UE có ngữ cảnh bảo mật; khi không có key, dấu hiệu thay thế là các bước kích hoạt user plane đi sau.
@@ -247,12 +248,14 @@ Bảng D4-16 liệt kê các bước của màn hình `preparation`.
 | s1 | M | ue → source_gnb | Uu | Measurement Report | kq |
 | s2 | A | source_gnb | — | Quyết định handover qua N2 | |
 | s3 | M | source_gnb → amf | N2 | Handover Required | Mang container từ nguồn tới đích và danh sách phiên |
-| s4 | M | amf → smf | SBI | Nsmf_PDUSession_UpdateSMContext | x2; SMF trả thông tin tunnel phía lõi cho đích |
+| s4 | M | amf → smf | SBI | Nsmf_PDUSession_UpdateSMContext, request | |
+| s4a | M | smf → amf | SBI | Nsmf_PDUSession_UpdateSMContext, response | SMF trả thông tin tunnel phía lõi cho đích |
 | s5 | M | amf → target_gnb | N2 | Handover Request | Mang ngữ cảnh bảo mật và thông tin của từng phiên |
 | s6 | A | target_gnb | — | Cấp tài nguyên vô tuyến | |
 | s7 | M | target_gnb → amf | N2 | Handover Request Acknowledge | Mang TEID của đích và container từ đích tới nguồn |
 | s8 | M | amf → smf | SBI | Nsmf_PDUSession_UpdateSMContext, request | Chuyển câu trả lời của đích |
-| s9 | M | smf → upf | N4 | PFCP Session Modification | x2; tc: dựng tunnel chuyển tiếp gián tiếp |
+| s9 | M | smf → upf | N4 | PFCP Session Modification Request | tc: dựng tunnel chuyển tiếp gián tiếp |
+| s9a | M | upf → smf | N4 | PFCP Session Modification Response | tc |
 | s10 | M | smf → amf | SBI | Nsmf_PDUSession_UpdateSMContext, response | |
 
 Theo Bảng D4-16, so với 4G ở Bảng D3-15, AMF phải hỏi SMF hai lần trong giai đoạn chuẩn bị: trước khi gửi Handover Request, và sau khi nhận Acknowledge. Ở 4G, MME tự có thông tin của phiên. Đây lại là hệ quả của việc tách quản lý phiên khỏi quản lý di động.
@@ -265,23 +268,26 @@ Bảng D4-17 liệt kê các bước của màn hình `execution`. Màn hình n�
 |---|---|---|---|---|---|
 | s1 | M | amf → source_gnb | N2 | Handover Command | |
 | s2 | M | source_gnb → ue | Uu | RRC Reconfiguration, lệnh handover | kq |
-| s3 | M | source_gnb → amf | N2 | Uplink RAN Status Transfer | |
-| s4 | M | amf → target_gnb | N2 | Downlink RAN Status Transfer | |
+| s3 | M | source_gnb → amf | N2 | Uplink RAN Status Transfer | tc |
+| s4 | M | amf → target_gnb | N2 | Downlink RAN Status Transfer | tc |
 | s5 | U | source_gnb, target_gnb | — | Dữ liệu downlink được chuyển tiếp | |
 | s6 | M | ue → target_gnb | Uu | RRC Reconfiguration Complete | kq |
 | s7 | M | target_gnb → amf | N2 | Handover Notify | |
 | s8 | M | amf → smf | SBI | Nsmf_PDUSession_UpdateSMContext, request | Báo handover đã xong |
-| s9 | M | smf → upf | N4 | PFCP Session Modification | x2; đổi đường downlink; yêu cầu gửi End Marker |
+| s9 | M | smf → upf | N4 | PFCP Session Modification Request | Đổi đường downlink; yêu cầu gửi End Marker |
+| s9a | M | upf → smf | N4 | PFCP Session Modification Response | |
 | s10 | M | upf → source_gnb | N3 | End Marker | |
 | s11 | M | smf → amf | SBI | Nsmf_PDUSession_UpdateSMContext, response | |
 | s12 | U | target_gnb, upf | — | Tunnel N3 đi tới gNB đích | |
 | s13 | M | amf → source_gnb | N2 | UE Context Release Command | |
 | s14 | M | source_gnb → amf | N2 | UE Context Release Complete | |
-| s15 | M | smf → upf | N4 | PFCP Session Modification | x2; tc: gỡ tunnel chuyển tiếp |
+| s15 | M | smf → upf | N4 | PFCP Session Modification Request | tc: gỡ tunnel chuyển tiếp |
+| s15a | M | upf → smf | N4 | PFCP Session Modification Response | tc |
+| s15b | U | source_gnb, target_gnb | — | Đường chuyển tiếp không còn | |
 
-Theo Bảng D4-17, màn hình có ba phase tự nhiên: chuyển UE, từ s1 đến s6; đổi đường, từ s7 đến s12; và dọn nguồn, từ s13 đến s15. Hai phase sau ứng với màn hình `completion` của 4G. Bảng A5-4 đã chốt hai màn hình cho biến thể này; nếu khi soạn thấy màn hình `execution` quá dài, Content Author tách nó mà không đổi mã của biến thể.
+Theo Bảng D4-17, màn hình có ba phase tự nhiên: chuyển UE, từ s1 đến s6; đổi đường, từ s7 đến s12; và dọn nguồn, từ s13 đến s15b. Hai phase sau ứng với màn hình `completion` của 4G. Bảng A5-4 đã chốt hai màn hình cho biến thể này; nếu khi soạn thấy màn hình `execution` quá dài, Content Author tách nó mà không đổi mã của biến thể.
 
-Bước s9 mang cờ yêu cầu gửi End Marker, là discriminator của PFCP ở mục C.5.3. Bước s10 là End Marker trên N3.
+Bước s9 mang cờ yêu cầu gửi End Marker, là discriminator của PFCP ở mục C.5.3. Bước s10 là End Marker trên N3. Bước s15 dùng Session Modification, không dùng Session Deletion: UPF không đổi, nên phiên N4 của phiên PDU còn được dùng, và SMF chỉ gỡ các luật chuyển tiếp.
 
 **Biến thể 6b.** Xn based handover, không đổi UPF. Phạm vi P2. Có một màn hình `main`. Lifeline như 6a. Bảng D4-18 liệt kê các bước.
 
@@ -314,7 +320,7 @@ Nhu cầu trace của case 6: N2 cho cả hai; SBI đọc được và N4 để 
 
 Case 7 là việc UE không ở connected đổi cell, và cell mới vẫn thuộc Registration Area. Hai biến thể ứng với hai trạng thái mà UE có thể đang ở.
 
-**Biến thể 7a.** UE đang `idle`. Phạm vi P1. Luồng giống 7a của 4G ở Bảng D3-19, với tên của 5GS: UE đo, chọn lại cell, đọc thông tin hệ thống, thấy mã vùng thuộc Registration Area, và không báo cho ai. Màn hình có năm bước, không bước nào có gói trên mạng lõi. Biến thể này không có signature.
+**Biến thể 7a.** UE đang `idle`. Phạm vi P1. Luồng giống 7a của 4G ở Bảng D3-19, với tên của 5GS: UE đo, chọn lại cell, đọc thông tin hệ thống, thấy mã vùng thuộc Registration Area, và không báo cho ai. Lifeline: `ue`, `gnb`, `amf`; `gnb` là cell mới. Màn hình có sáu bước như Bảng D3-19, gồm step `note` s4a tại `amf`; không bước nào có gói trên mạng lõi. Bước s3 chưa có Spec Entry. Biến thể này không có signature.
 
 **Biến thể 7b.** UE đang `inactive`. Phạm vi P3, nhóm RRC_INACTIVE. Khi đổi cell, UE so cell mới với vùng RNA, không phải với Registration Area. Nếu cell mới nằm ngoài RNA, UE phải báo cho RAN, bằng một RNA Update. Trạng thái trước và sau đều là `inactive`. Có một màn hình `main`. Lifeline: `ue`, `gnb`, `old_gnb`, `amf`, `smf`, `upf`.
 

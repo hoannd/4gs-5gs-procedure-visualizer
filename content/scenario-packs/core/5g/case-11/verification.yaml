@@ -1,0 +1,263 @@
+# The clause that was open when each step was written (SAD-PSIM-001, D.6.4).
+# The Author Agent compared the steps. The Owner approves the content (D-5).
+- step: 5g/11a/context/s1
+  step_hash: 'a235c0316e77'
+  spec: {doc: TS 38.331, version: 19.5.0, clause: 5.3.3.1}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Chép từ 5g/1a/security/s1, cùng clause.
+- step: 5g/11a/context/s2
+  step_hash: '894014b0e07e'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.2.2, step: 1}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Việc UE gửi 5G-GUTI còn hợp lệ được so với TS 24.501 V19.9.0,
+    clause 5.5.1.2.2. Khi nào UE xoá 5G-GUTI: clause 5.5.2.3.4, mục b.
+- step: 5g/11a/context/s3
+  step_hash: 'd9e9bb2b122c'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.2.2, step: 3}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp.
+- step: 5g/11a/context/s4
+  step_hash: 'd2af4706d4fd'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.2.2, step: 4}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Việc hỏi NRF là lựa chọn của mạng; clause chỉ nói AMF mới tìm AMF
+    cũ từ 5G-GUTI.
+- step: 5g/11a/context/s5
+  step_hash: '4f4553965a20'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.2.2, step: 4}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Tên trường và giá trị INIT_REG được so với
+    TS29518_Namf_Communication.yaml. AMF của lab không gửi regRequest.
+- step: 5g/11a/context/s6
+  step_hash: 'd2af4706d4fd'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.2.2, step: 4}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp về việc kiểm toàn vẹn. Clause không nêu AMF giữ context bao lâu sau
+    khi UE rời mạng; bước nói rõ đó là giả định.
+- step: 5g/11a/context/s7
+  step_hash: '0d2be4bdc74d'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.2.2, step: 5}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Clause chỉ cho kèm thông tin SMF khi đây không phải Initial
+    Registration.
+- step: 5g/11a/context/s8
+  step_hash: 'a246a1c80394'
+  spec: {doc: TS 24.501, version: 19.9.0, clause: 5.4.1.3.2}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Việc xác thực là tuỳ chọn: TS 23.502 V19.10.0, clause 4.2.2.2.2,
+    bước 8 và 9.
+- step: 5g/11a/context/s8a
+  step_hash: '427b862c3a4f'
+  spec: {doc: TS 24.501, version: 19.9.0, clause: 5.4.1.3.3}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Việc hỏi SUCI khi đáp án sai và UE đã gửi 5G-GUTI: clause
+    5.4.1.3.5.
+- step: 5g/11a/context/s9
+  step_hash: '46b9a1c4a6f2'
+  spec: {doc: TS 24.501, version: 19.9.0, clause: 5.4.2.2}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Clause còn nêu lý do khác, ví dụ thuật toán NAS của 4G khi hai
+    mạng làm việc với nhau.
+- step: 5g/11a/context/s9a
+  step_hash: '21bf965d4653'
+  spec: {doc: TS 24.501, version: 19.9.0, clause: 5.4.2.3}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Khác với 5g/1a, UE có ngữ cảnh bảo mật, nên container chỉ có khi
+    AMF yêu cầu gửi lại (clause 5.4.2.2 và 5.4.2.3).
+- step: 5g/11a/context/s10
+  step_hash: 'd01e8f53c043'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.2.2, step: 10}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. So thêm với clause 5.2.2.2.3. Giá trị TRANSFERRED có trong
+    TS29518_Namf_Communication.yaml.
+- step: 5g/11a/context/s10a
+  step_hash: '47ebbfb77d98'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.2.2, step: 10}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Cùng nguồn với s10.
+- step: 5g/11a/registration/s1
+  step_hash: '4a53c78ebf91'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.2.2, step: 13}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Chép từ 5g/1a/registration/s1, cùng clause.
+- step: 5g/11a/registration/s2
+  step_hash: '7c9302c3f394'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.2.2, step: 14a}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Chép từ 5g/1a/registration/s2, cùng clause.
+- step: 5g/11a/registration/s2a
+  step_hash: '7983bf060a39'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.2.2, step: 14a}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Chép từ 5g/1a/registration/s2a, cùng clause.
+- step: 5g/11a/registration/s2b
+  step_hash: 'bf93191b5014'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.2.2, step: 14d}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Clause chỉ có bước này khi UDM còn ghi một AMF cũ. Giá trị
+    UE_INITIAL_REGISTRATION có trong TS29503_Nudm_UECM.yaml. UDM của lab
+    không gửi.
+- step: 5g/11a/registration/s2c
+  step_hash: '8486b8366941'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.2.2, step: 14d}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Cùng nguồn với s2b.
+- step: 5g/11a/registration/s2d
+  step_hash: '44617f4339f4'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.2.2, step: 14e}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Clause bỏ bước này khi AMF cũ còn context của UE cho truy nhập
+    khác.
+- step: 5g/11a/registration/s2e
+  step_hash: '4c9236a32dfb'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.2.2, step: 14e}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Cùng nguồn với s2d.
+- step: 5g/11a/registration/s2f
+  step_hash: '047f362a8047'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.2.2, step: 14d}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Clause dẫn sang 4.16.3.2.
+- step: 5g/11a/registration/s2g
+  step_hash: '42d29f8b5bba'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.2.2, step: 14d}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Cùng nguồn với s2f.
+- step: 5g/11a/registration/s2h
+  step_hash: '08474984dfa5'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.2.2, step: 14d}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Clause cho AMF cũ chờ timer đã chạy ở bước 5, và báo SMF xoá các
+    phiên còn lại.
+- step: 5g/11a/registration/s3
+  step_hash: '5f540e402ffc'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.2.2, step: 14b}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Chép từ 5g/1a/registration/s3, cùng clause.
+- step: 5g/11a/registration/s3a
+  step_hash: '3b3b8b4f9143'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.2.2, step: 14b}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Chép từ 5g/1a/registration/s3a, cùng clause.
+- step: 5g/11a/registration/s4
+  step_hash: '7ba3b6ee0ae8'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.2.2, step: 14c}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Chép từ 5g/1a/registration/s4, cùng clause.
+- step: 5g/11a/registration/s4a
+  step_hash: 'fabfef02c28d'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.2.2, step: 14c}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Chép từ 5g/1a/registration/s4a, cùng clause.
+- step: 5g/11a/registration/s5
+  step_hash: 'd8d4be53ccf5'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.2.2, step: 16}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Khi dùng tiếp PCF cũ, clause gọi 4.16.2.1.2, là việc sửa chính
+    sách.
+- step: 5g/11a/registration/s5a
+  step_hash: 'af6ec73d7d7c'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.2.2, step: 16}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Chép từ 5g/1a/registration/s5a, cùng clause.
+- step: 5g/11a/registration/s6
+  step_hash: '4c77f936214d'
+  spec: {doc: TS 38.413, version: 19.4.0, clause: 8.3.1.2}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Chép từ 5g/1a/registration/s6, cùng clause.
+- step: 5g/11a/registration/s7
+  step_hash: '23e821807a09'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.2.2, step: 21}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Việc cấp 5G-GUTI mới là bắt buộc: TS 24.501 V19.9.0, clause
+    5.5.1.2.4.
+- step: 5g/11a/registration/s8
+  step_hash: 'e27ce9e60801'
+  spec: {doc: TS 38.331, version: 19.5.0, clause: 5.3.5.1}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Chép từ 5g/1a/registration/s8, cùng clause.
+- step: 5g/11a/registration/s9
+  step_hash: '0cd3926062b6'
+  spec: {doc: TS 38.413, version: 19.4.0, clause: 8.3.1.2}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Chép từ 5g/1a/registration/s9, cùng clause.
+- step: 5g/11a/registration/s10
+  step_hash: 'c4cba2af6355'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.2.2, step: 22}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Chép từ 5g/1a/registration/s10, cùng clause.
+- step: 5g/11a/registration/s11
+  step_hash: '1bfe37c328d4'
+  spec: {doc: TS 24.501, version: 19.9.0, clause: 5.5.1.2.4}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Chép từ 5g/1a/registration/s11, cùng clause.

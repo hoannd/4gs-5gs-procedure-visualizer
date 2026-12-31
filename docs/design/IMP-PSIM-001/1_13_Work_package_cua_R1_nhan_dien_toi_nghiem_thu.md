@@ -8,7 +8,7 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Work package của R1, từ nhận diện tới nghiệm thu |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.11 |
+| Version | 1.12 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -25,7 +25,7 @@
 | Depends On | 1_11, 1_12 |
 | Creation Order | 13 of 13 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.25 |
+| Parent Version | 1.26 |
 
 ## Revision History
 
@@ -40,6 +40,7 @@
 | 1.9 | 2026-12-31 | Author Agent (Claude) | Dòng R1-12d: tuỳ chọn của gói mang đi bỏ mọi IE khỏi các Spec Entry | ADR-PSIM-063, điểm PC-4 | Platform Architect (Hoan) |
 | 1.10 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.11 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-070 | Platform Architect (Hoan) |
+| 1.12 | 2026-12-31 | Author Agent (Claude) | Phép kiểm của R1-19c: cả hai bước, request và response, của một lời gọi SBI | Lời văn đề xuất, chưa có ADR; theo ADR-PSIM-079, Mục 4 | Platform Architect (Hoan) |
 
 ---
 
@@ -121,7 +122,7 @@ Nhóm này đưa bằng chứng tới người dùng. Bảng 47 có mười hai 
 | R1-18e | C | Xuất SVG và in; tiếp cận; ngân sách hiệu năng | E.1.4, E.1.5, E.3.8 | `make web-check` trượt khi JavaScript sau nén vượt 250 KB. `make e2e-viewer`: màn hình 60 bước dưới 500 ms; giá trị chứa mã HTML hiện như văn bản trong SVG xuất ra | R1-18c, R1-18d |
 | R1-19a | C | Sửa lần mở popup đầu tiên: nạp thành phần popup ngay sau khi diagram hiện ra, để không đi qua dòng "đang tải" | E.1.4 | `make measure-popup`: phân vị 95 của lần đầu dưới 300 ms trên `4g/3a` và `5g/3a`, hiện là 344 và 341 ms; các lần sau không chậm hơn 50 ms | R1-01a |
 | R1-19b | C | Câu lý do của No packet và Ciphered; chọn tab mở sẵn | E.4.6 | `make e2e-viewer`: mỗi mã lý do của Bảng E4-6 mở đúng câu và đúng tab | R1-19a, R1-12a |
-| R1-19c | C | Bước có nhiều message; message bao ngoài | E.4.7 | `make e2e-viewer`: đi qua mọi message của một bước SBI hai chiều; từ NAS mở được S1AP hoặc NGAP bọc nó | R1-19a |
+| R1-19c | C | Bước có nhiều message; message bao ngoài | E.4.7 | `make e2e-viewer`: đi qua mọi message của cả hai bước, request và response, của một lời gọi SBI; từ NAS mở được S1AP hoặc NGAP bọc nó | R1-19a |
 | R1-19d | C | Nhiều data source, so với byte gốc, dạng văn bản của body JSON | E.4.2, E.4.4 | `make e2e-viewer`: chọn một node thì đúng data source mở ra, và vùng byte sáng đúng chỗ, trên message ghép từ nhiều frame và message TLS | R1-19c, R1-07a |
 | R1-19e | C | Giá trị và năm tình trạng ở tab Spec, ngôi sao, thông tin frame, chú thích, sao chép | E.4.5, E.4.8 | `make e2e-viewer`: bấm một IE ở tab Spec thì nhảy tới node ở tab Decoded; năm tình trạng của Bảng D5-7 đều có một ca | R1-19c, R1-15g |
 | R1-20a | C | Bản đồ của hai thế hệ, vẽ từ topology và trạng thái; công tắc 4G và 5GS | E.2.1, E.2.2 | `make web-check`: ảnh cấu trúc của hai bản đồ khớp. `make e2e-viewer`: đổi thế hệ giữ nguyên case | R1-16i |
