@@ -1,0 +1,27 @@
+# SAD-PSIM-001, tables Z3-10 and Z3-11. The operator sets TNGRELOCprep, so its
+# timeout waits for R2-04. The refusal of the UPF is not in the SAD
+# (ADR-PSIM-077).
+family: 5g/handover-n2
+failures:
+  - id: 5g/handover-n2/reject
+    kind: reject
+    when:
+      any:
+        - {msg_type: ngap.HandoverPreparationFailure}
+        - {msg_type: ngap.HandoverFailure}
+        - {msg_type: ngap.HandoverCancel}
+    reason: "{msg_type}:{cause}"
+  - id: 5g/handover-n2/cause
+    kind: cause
+    when:
+      any:
+        - {msg_type: sbi.Nsmf_PDUSession_UpdateSMContext.response, where: {cause_class: reject}}
+        - {msg_type: pfcp.SessionModificationResponse, where: {cause_class: reject}}
+    reason: "{msg_type}:{cause}"
+  - id: 5g/handover-n2/timeout
+    kind: timeout
+    when:
+      any:
+        - {request: pfcp.SessionModificationRequest, response: pfcp.SessionModificationResponse, timer: T1, limit: 3s, attempts: 3}
+        - {request: sbi.Nsmf_PDUSession_UpdateSMContext, response: sbi.Nsmf_PDUSession_UpdateSMContext.response, limit: 5s}
+    reason: "{request}:no-response"

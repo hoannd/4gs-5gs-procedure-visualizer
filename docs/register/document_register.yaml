@@ -749,6 +749,19 @@
   legacy: false
   reserved_on: 2026-12-31
   issued_on: 2026-12-31
+- id: ADR-PSIM-077
+  type: ADR
+  project: PSIM
+  title: Nội dung của case 6
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-077_Content_Of_Case_6_v1_0.md
+  legacy: false
+  reserved_on: 2026-12-31
+  issued_on: 2026-12-31
 - id: ADR-PSIM-076
   type: ADR
   project: PSIM
@@ -759,6 +772,19 @@
   current_version: "1.0"
   owner: Platform Architect
   location: docs/architecture/ADR-PSIM-076_Pack_Picker_And_Outcome_Notice_v1_0.md
+  legacy: false
+  reserved_on: 2026-12-31
+  issued_on: 2026-12-31
+- id: ADR-PSIM-079
+  type: ADR
+  project: PSIM
+  title: "Bước có nhiều message và message bao ngoài"
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-079_Step_With_Several_Messages_v1_0.md
   legacy: false
   reserved_on: 2026-12-31
   issued_on: 2026-12-31

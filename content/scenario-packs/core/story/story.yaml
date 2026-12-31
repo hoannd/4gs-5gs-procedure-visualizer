@@ -25,6 +25,11 @@ cases:
     story: >-
       UE A nằm yên trong túi và không dùng dữ liệu. Cứ sau một thời gian, UE báo
       với mạng rằng nó vẫn còn đó, rồi lại về idle.
+  - no: 6
+    title: {4g: Handover không kèm TAU, 5g: Handover không kèm Registration}
+    story: >-
+      UE A đang xem video trên xe và đi xa khỏi trạm gốc. Mạng chuyển UE sang
+      một trạm khác. Video chạy tiếp, vì UE giữ kết nối và địa chỉ IP.
   - no: 7
     title: {4g: Cell Reselection không kèm TAU, 5g: Cell Reselection không kèm Registration}
     story: >-
@@ -48,6 +53,9 @@ journey:
   - {case: 4, variants: {4g: [4g/4a], 5g: [5g/4a]}}
   - {case: 3, note: UE A ngừng dùng dữ liệu và về idle.}
   - {case: 5, variants: {4g: [4g/5a], 5g: [5g/5a]}}
+  - {case: 4, note: UE A lại có dữ liệu và sang connected.}
+  - {case: 6, variants: {4g: [4g/6a], 5g: [5g/6a]}}
+  - {case: 3, note: UE A lại ngừng dùng dữ liệu và về idle.}
   - {case: 7, variants: {4g: [4g/7a], 5g: [5g/7a]}}
   - {case: 9, variants: {4g: [4g/9a], 5g: [5g/9a]}}
   - {case: 4, note: UE A có dữ liệu trên đường rời thành phố.}
