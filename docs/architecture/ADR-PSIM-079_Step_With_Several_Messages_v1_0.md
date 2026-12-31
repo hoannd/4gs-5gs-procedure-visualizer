@@ -3,18 +3,18 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-079 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-31 |
 | Work package | R1-19c (`PSIM-156`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả sáu điểm ngày 2026-12-31 |
 | Bản vá của SAD | Văn bản ở Bảng 3; gom vào bản SAD kế tiếp, không sửa SAD ở pull request này |
 | Nguồn | SAD-PSIM-001 bản 1.25, mục B.7.5, C.8.6, E.4.5 và E.4.7; ADR-PSIM-015; ADR-PSIM-076 |
 
 ## 1. Bối cảnh
 
-Một bước của diagram có thể có nhiều message, ví dụ AMF hỏi UDM ba lần để lấy ba phần của hồ sơ thuê bao. Một message NAS lại nằm trong một message S1AP hoặc NGAP. R1-19c cho người xem đi qua mọi message của bước, và mở message bao ngoài, trong cùng một popup. Mục E.4.7 của SAD đã nêu cả hai việc, nhưng để ngỏ sáu điểm. Tài liệu này ghi sáu điểm đó, cách mã đang làm, và lý do.
+Một bước của diagram có thể có nhiều message, ví dụ AMF hỏi UDM ba lần để lấy ba phần của hồ sơ thuê bao. Một message NAS lại nằm trong một message S1AP hoặc NGAP. R1-19c cho người xem đi qua mọi message của bước, và mở message bao ngoài, trong cùng một popup. Mục E.4.7 của SAD đã nêu cả hai việc, nhưng để ngỏ sáu điểm. Tài liệu này ghi sáu điểm đó, cách mã đang làm, và lý do. Owner đã duyệt cả sáu điểm ngày 2026-12-31.
 
 Cách tìm ra: tôi viết mã theo chữ của SAD, rồi thử với hai pack thật, `4g/1a` và `5g/1a`, làm từ trace lab. Mỗi chỗ phải chọn thành một điểm ở đây.
 
@@ -35,11 +35,11 @@ flowchart TD
 
 Theo Hình 1, tham số `msg` là đủ cho cả hai việc. Người nhận link thấy đúng message mà người gửi đang xem, kể cả message bao ngoài.
 
-## 2. Quyết định đề xuất
+## 2. Quyết định
 
-Bảng 1 nêu sáu điểm. Cách đọc: cột "SAD nói" là ý của bản 1.25; cột "Mã đang làm" là điều cần duyệt. Cả sáu điểm chỉ nằm ở web, nên đổi về sau đều dễ và không chạm dữ liệu.
+Bảng 1 nêu sáu điểm. Cách đọc: cột "SAD nói" là ý của bản 1.25; cột "Mã đang làm" là điều đã duyệt. Cả sáu điểm chỉ nằm ở web, nên đổi về sau đều dễ và không chạm dữ liệu.
 
-**Bảng 1 - Sáu điểm cần duyệt**
+**Bảng 1 - Sáu điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm |
 |---|---|---|
