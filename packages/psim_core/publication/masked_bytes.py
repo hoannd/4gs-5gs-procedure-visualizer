@@ -8,7 +8,11 @@ nodes of the tree point to one of them, so this module finds the others.
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from typing import Final
 
-from psim_core.model.message_detail import DataSource, MaskedRange
+from psim_core.model.message_detail import (
+    DataSource,
+    MaskedRange,
+    pair_originals,
+)
 
 # A person sees a row of `*` in the column with the characters.
 PATTERN: Final = b"*"
@@ -74,6 +78,7 @@ class MaskedSources:
         self._sources = sources
         self.blocks = {item.id: MaskedBytes(item.data) for item in sources}
         self._covered = {item.id: bytearray(len(item.data)) for item in sources}
+        self._originals = pair_originals(sources)
         self._places: Mapping[bytes, tuple[int, int]] | None = None
 
     def cover(self, source: int, start: int, end: int) -> None:
@@ -125,9 +130,26 @@ class MaskedSources:
         copy of a part of this message. Only the copy can stay readable.
         """
         for source, covered in self._covered.items():
+            if source in self._originals:
+                continue
             self._repeat_copies(
                 source, [i for i, mark in enumerate(covered) if not mark]
             )
+
+    def follow_changed(self) -> None:
+        """Hide in the original bytes what is hidden in the changed ones.
+
+        No node points to the original bytes. A byte that S3 kept gets the
+        same new form. A byte that S3 changed stays when the message shows
+        the new byte, and gets the pattern when the message hides it.
+        """
+        for source, target in self._originals.items():
+            original, changed = self.blocks[source], self.blocks[target]
+            for index, byte in enumerate(original.old):
+                if byte == changed.old[index]:
+                    original.copy(index, changed, index)
+                elif changed.is_changed(index, index + 1):
+                    original.hide(index, index + 1)
 
     def list_sources(self) -> tuple[DataSource, ...]:
         """Return the blocks with the new bytes."""

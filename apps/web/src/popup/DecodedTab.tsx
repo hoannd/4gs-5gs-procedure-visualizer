@@ -12,8 +12,10 @@ import {
 import type { KeyIE } from "../schema/built-content-1.gen";
 import type { DetailNode, MessageDetail } from "../schema/message-detail-1.gen";
 import { useTranslation } from "../ui/messages";
+import { usePreferences } from "../ui/preferences";
 import { BYTES_PER_ROW, countRows, decodeBytes } from "./hex-bytes";
 import { type HexMarks, HexRow } from "./HexRow";
+import { JsonText } from "./JsonText";
 import {
   findRows,
   type IETree,
@@ -46,6 +48,35 @@ export function DecodedTab(props: DecodedTabProps) {
     () => (wanted ? findRows(tree, wanted) : listRows(tree, expanded)),
     [tree, wanted, expanded],
   );
+  const hasText = detail.bodies !== undefined;
+  const isText = usePreferences((state) => state.isBodyText) && hasText;
+  const textChoice = hasText && (
+    <label>
+      <input
+        type="checkbox"
+        checked={isText}
+        onChange={(event) => {
+          usePreferences.setState({ isBodyText: event.target.checked });
+        }}
+      />{" "}
+      {messages.bodyAsText}
+    </label>
+  );
+  if (isText) {
+    return (
+      <>
+        <div className="popup-tools">{textChoice}</div>
+        <JsonText
+          detail={detail}
+          tree={tree}
+          marks={marks}
+          selected={props.selected}
+          onSelect={props.onSelect}
+        />
+        <HexStrip detail={detail} marks={marks} />
+      </>
+    );
+  }
   return (
     <>
       <div className="popup-tools">
@@ -66,6 +97,7 @@ export function DecodedTab(props: DecodedTabProps) {
             )}
           </span>
         )}
+        {textChoice}
       </div>
       <Tree {...props} rows={rows} canClose={!wanted} />
       <HexStrip detail={detail} marks={marks} />
@@ -313,7 +345,7 @@ function HexStrip({
   marks: HexMarks;
 }) {
   const { messages } = useTranslation();
-  const range = marks.selected ?? marks.pdu;
+  const range = marks.selected ?? detail.pdu;
   const source = detail.sources.find((item) => item.id === range.source);
   const bytes = useMemo(() => decodeBytes(source?.bytes ?? ""), [source]);
   const rowCount = countRows(bytes);

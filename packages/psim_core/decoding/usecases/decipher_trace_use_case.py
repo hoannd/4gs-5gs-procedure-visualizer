@@ -4,6 +4,7 @@ from collections import Counter
 from collections.abc import Iterator
 from pathlib import Path
 
+from psim_core.decoding.data_sources import COMMENT_PREFIX
 from psim_core.decoding.nas_contexts import (
     NASContext,
     NASContexts,
@@ -328,7 +329,8 @@ class DecipherTraceUseCase:
 def _describe_change(context: NASContext) -> str:
     report = context.build_report()
     return (
-        f"PSIM: {report.context}, {report.ciphering} from {report.source}, "
+        f"{COMMENT_PREFIX}{report.context}, "
+        f"{report.ciphering} from {report.source}, "
         "changed the NAS security header type to not ciphered"
     )
 

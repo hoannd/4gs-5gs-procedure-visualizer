@@ -17,6 +17,7 @@ from psim_core.model.contract import (
     NonEmptyTuple,
     Omittable,
 )
+from psim_core.model.message_detail import TextFormat
 from psim_core.model.protocol_adapter import FieldName
 
 DISSECTION_RULES_FILE: Final = "adapters/dissection.yaml"
@@ -98,11 +99,21 @@ class PDUProtocol(Contract):
                 yield self.unknown.numbers.field
 
 
+class TextBodyRule(Contract):
+    """A node whose bytes are a text that people read."""
+
+    field: FieldName
+    format: TextFormat
+
+
 class DissectionRules(Contract):
     """The file `content/adapters/dissection.yaml`."""
 
     schema_version: FirstVersion
     protocols: NonEmptyTuple[PDUProtocol]
+    # Fields with the number of the frame that carried a part of a block.
+    fragment_fields: tuple[FieldName, ...] = ()
+    text_bodies: tuple[TextBodyRule, ...] = ()
 
     @model_validator(mode="after")
     def _check_names(self) -> Self:

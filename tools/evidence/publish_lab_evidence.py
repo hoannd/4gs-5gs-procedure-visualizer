@@ -22,6 +22,8 @@ from psim_core.model.vocabulary import ReviewCheck
 TOOL_NAME: Final = "publish_lab_evidence.py"
 
 _CAPTURE_POINT: Final = "core"
+# What a handover sheet says when the trace has no key log.
+_NO_KEY: Final = "none"
 
 
 class EvidenceError(Exception):
@@ -47,7 +49,8 @@ def index_trace(golden: Path, data_dir: Path) -> str:
     ]
     environment = build_environment(data_dir)
     trace_id = run_psim(environment, "ingest", "--trace-class=lab", *files)
-    run_psim(environment, "probe", trace_id)
+    keys = _add_key_log(environment, trace_id, golden, sheet["keys"]["tls"])
+    run_psim(environment, "probe", trace_id, *keys)
     # The map in the repository cannot know the ID of the trace.
     topology = data_dir / "topology" / f"{'-'.join(golden.parts[-2:])}.json"
     topology.parent.mkdir(parents=True, exist_ok=True)
@@ -59,9 +62,28 @@ def index_trace(golden: Path, data_dir: Path) -> str:
         "decipher",
         f"--topology={topology}",
         f"--created-by={TOOL_NAME}",
+        *keys,
     )
     run_psim(environment, "index", manifest_id)
     return manifest_id
+
+
+def _add_key_log(
+    environment: Mapping[str, str], trace_id: str, golden: Path, name: str
+) -> tuple[str, ...]:
+    """Store the TLS key log of the trace, and return the option for it."""
+    if name == _NO_KEY:
+        return ()
+    key_id = run_psim(
+        environment,
+        "key",
+        "add-tls",
+        "--key-id=k-1",
+        f"--added-by={TOOL_NAME}",
+        trace_id,
+        str(golden / "keys" / name),
+    )
+    return (f"--key={key_id}",)
 
 
 def publish_trace(

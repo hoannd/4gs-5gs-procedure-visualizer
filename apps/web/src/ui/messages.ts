@@ -25,6 +25,8 @@ const VI = {
   specReferences: "Nguồn trong spec",
   noEvidence:
     "Biến thể này chưa có trace. Nội dung bên dưới là theo spec, chưa có gói tin.",
+  noTraceEver:
+    "Mạng lõi không nhận message nào của biến thể này, nên không trace nào có nó. Nội dung bên dưới là theo spec.",
   evidence: "Bằng chứng",
   choosePack: "Chọn bằng chứng",
   defaultPack: "mặc định",
@@ -127,9 +129,40 @@ const VI = {
   time: "Thời điểm",
   sinceStart: "từ gói đầu của procedure",
   methodpositional: "Message này được gán theo vị trí, không theo loại.",
-  methodwindow: "Message này được gán theo khoảng thời gian, không theo loại.",
+  methodwindow:
+    "Bước này được gán theo khoảng thời gian; không chỉ ra được record nào là message của bước.",
   methodtyped_weak: "Message này được gán theo loại, nhưng căn cứ còn yếu.",
   methodmanual: "Message này do người soạn gán bằng tay.",
+  reasonNoEvidence: "Biến thể này chưa có trace được xuất bản",
+  reasonNotObservable:
+    "Message đi trên giao diện vô tuyến; trace mạng lõi không có nó",
+  reasonInterfaceMissing: "Trace này không bắt giao diện đó",
+  reasonNotFound:
+    "Trace có giao diện này, nhưng không tìm thấy message của bước",
+  reasonSameNode:
+    "Hai chức năng nằm trên cùng một node; message không đi ra mạng",
+  reasonNotAssigned:
+    "Có message mã hoá ở khoảng này, nhưng không rõ message nào là của bước",
+  reasonRoleConflict:
+    "Có message đúng loại, nhưng ở một node khác với node của lifeline {}",
+  reasonNASNoKey: "Message NAS bị mã hoá, và không có key cho ngữ cảnh này",
+  reasonNASVerifyFailed:
+    "Có key, nhưng kết quả giải mã không qua được phép kiểm",
+  reasonNASFragmented: "Message NAS nằm trên nhiều frame; chưa hỗ trợ giải mã",
+  reasonNASNoContext:
+    "Message NAS bị mã hoá, và trace không cho biết ngữ cảnh bảo mật của nó",
+  reasonNASPartlyCiphered:
+    "Một phần của message NAS bị mã hoá; chưa hỗ trợ đọc phần đó",
+  reasonTLSNoSecret: "Kết nối TLS không có secret trong key log",
+  reasonTLSNoHandshake: "Trace không có phần đầu của kết nối TLS",
+  reasonTLSNoClientHello:
+    "Trace có phần mở kết nối, nhưng thiếu Client Hello của TLS",
+  reasonTLSVerifyFailed:
+    "Có secret, nhưng không đọc được message của kết nối TLS",
+  hiddenTraffic:
+    "Có lưu lượng mã hoá giữa hai đầu {} trong khoảng thời gian của procedure.",
+  hiddenTrafficHint:
+    "Nội dung không đọc được, nên không có cây IE và không có byte để chỉ. Tab Spec có cấu trúc của message mà bước mong đợi.",
   enclosingMessages: "Message lồng nhau",
   insideMessage: "nằm trong",
   messagesOfStep: "Bước này có {} message",
@@ -147,6 +180,21 @@ const VI = {
   messageBytes: "Byte của message",
   dataSource: "Khối byte",
   chooseByte: "Bấm một byte để thấy nó thuộc field nào.",
+  compareBytes: "So với byte gốc",
+  changedBytes: "Khác {} byte",
+  bodyAsText: "Body ở dạng văn bản JSON",
+  jsonText: "Body JSON ở dạng văn bản",
+  sourceJoined: "Khối này được ghép từ các frame {}.",
+  sourceReassembled: "Khối này được ghép từ nhiều phần.",
+  sourceDecrypted: "Đây là byte sau khi giải mã, không phải byte của trace.",
+  sourceDeciphered:
+    "Đây là byte của frame sau khi PSIM ghi bản rõ của message vào.",
+  sourceOriginal:
+    "Đây là byte của frame trong trace gốc, trước khi PSIM ghi bản rõ vào.",
+  sourceDerived: "Wireshark tính ra khối này từ một khối khác.",
+  sourceSecondFrame: "Frame này mang phần còn lại của message.",
+  otherParts: "Các mảnh còn lại ở frame {}.",
+  restInBlock: "Phần còn lại của message ở khối {}.",
   clause: "Clause",
   specNotReviewed: "Entry này chưa được đối chiếu với spec.",
   specWithoutIEs:
@@ -282,6 +330,8 @@ const EN: Messages = {
   specReferences: "Source in the spec",
   noEvidence:
     "This variant has no trace yet. The content below comes from the spec, without packets.",
+  noTraceEver:
+    "The core gets no message of this variant, so no trace can have it. The content below comes from the spec.",
   evidence: "Evidence",
   choosePack: "Choose the evidence",
   defaultPack: "default",
@@ -386,10 +436,44 @@ const EN: Messages = {
   sinceStart: "after the first packet of the procedure",
   methodpositional:
     "This message was assigned by its position, not by its type.",
-  methodwindow: "This message was assigned by its time, not by its type.",
+  methodwindow:
+    "This step was assigned by its time; nobody can tell which record is the message of the step.",
   methodtyped_weak:
     "This message was assigned by its type, but the grounds are weak.",
   methodmanual: "A person assigned this message by hand.",
+  reasonNoEvidence: "This variant has no published trace yet",
+  reasonNotObservable:
+    "The message goes over the radio interface; a trace of the core does not have it",
+  reasonInterfaceMissing: "This trace did not capture that interface",
+  reasonNotFound:
+    "The trace has this interface, but the message of the step was not found",
+  reasonSameNode:
+    "Both functions are on one node; the message does not go over the network",
+  reasonNotAssigned:
+    "There are ciphered messages here, but it is not clear which one belongs to the step",
+  reasonRoleConflict:
+    "There is a message of the right type, but at another node than the one of the lifeline {}",
+  reasonNASNoKey:
+    "The NAS message is ciphered, and there is no key for this context",
+  reasonNASVerifyFailed:
+    "There is a key, but the deciphered result did not pass the check",
+  reasonNASFragmented:
+    "The NAS message is in several frames; PSIM cannot decipher that yet",
+  reasonNASNoContext:
+    "The NAS message is ciphered, and the trace does not tell its security context",
+  reasonNASPartlyCiphered:
+    "A part of the NAS message is ciphered; PSIM cannot read that part yet",
+  reasonTLSNoSecret: "The key log has no secret for the TLS connection",
+  reasonTLSNoHandshake:
+    "The trace does not have the start of the TLS connection",
+  reasonTLSNoClientHello:
+    "The trace has the start of the connection, but not the Client Hello of TLS",
+  reasonTLSVerifyFailed:
+    "There is a secret, but the messages of the TLS connection cannot be read",
+  hiddenTraffic:
+    "There is ciphered traffic between the two ends {} during the procedure.",
+  hiddenTrafficHint:
+    "The content cannot be read, so there is no tree of IEs and no byte to show. The tab Spec has the structure of the message that the step expects.",
   enclosingMessages: "Messages inside each other",
   insideMessage: "inside",
   messagesOfStep: "This step has {} messages",
@@ -407,6 +491,21 @@ const EN: Messages = {
   messageBytes: "Bytes of the message",
   dataSource: "Block of bytes",
   chooseByte: "Choose a byte to see its field.",
+  compareBytes: "Compare with the original bytes",
+  changedBytes: "{} bytes are different",
+  bodyAsText: "Body as JSON text",
+  jsonText: "JSON body as text",
+  sourceJoined: "This block was joined from the frames {}.",
+  sourceReassembled: "This block was joined from several parts.",
+  sourceDecrypted: "These bytes are decrypted. They are not in the trace.",
+  sourceDeciphered:
+    "These are the bytes of the frame after PSIM wrote the clear text of the message in it.",
+  sourceOriginal:
+    "These are the bytes of the frame in the original trace, before PSIM wrote the clear text in it.",
+  sourceDerived: "Wireshark made this block from another block.",
+  sourceSecondFrame: "This frame has the rest of the message.",
+  otherParts: "The other parts are in frame {}.",
+  restInBlock: "The rest of the message is in the block {}.",
   clause: "Clause",
   specNotReviewed: "Nobody has compared this entry with the spec yet.",
   specWithoutIEs:
