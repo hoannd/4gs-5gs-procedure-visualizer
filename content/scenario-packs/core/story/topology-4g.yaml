@@ -1,0 +1,76 @@
+# The map of the story, not the Topology Map of a trace (D.2.1, D.2.2).
+# A node is in the middle of its cell: [column, row]. The two generations
+# have the same cells, so the switch of the page Home moves nothing.
+generation: 4g
+grid: {cols: 52, rows: 32}
+areas:
+  - {key: city1, label: City 1, cells: [0, 0, 30, 32]}
+  - {key: shared, label: Dùng chung, cells: [31, 0, 36, 14], shared: true}
+  - {key: city2, label: City 2, cells: [37, 0, 52, 32]}
+  - {key: ta1, label: TA1, cells: [1, 16, 15, 31], parent: city1}
+  - {key: ta2, label: TA2, cells: [16, 16, 29, 23], parent: city1}
+  - {key: ta3, label: TA3, cells: [16, 24, 29, 31], parent: city1}
+  - {key: ta4, label: TA4, cells: [38, 16, 51, 23], parent: city2}
+nodes:
+  - {key: enb1, lifeline: enb, label: eNB-1, at: [4, 18], area: ta1}
+  - {key: enb2, lifeline: enb, label: eNB-2, at: [12, 18], area: ta1}
+  - {key: enb3, lifeline: enb, label: eNB-3, at: [22, 18], area: ta2}
+  - {key: enb4, lifeline: enb, label: eNB-4, at: [22, 26], area: ta3}
+  - {key: enb5, lifeline: enb, label: eNB-5, at: [44, 18], area: ta4}
+  - {key: mme1, lifeline: mme, label: MME-1, at: [24, 10], area: city1}
+  - {key: sgw1, lifeline: sgw, label: S-GW-1, at: [15, 10], area: city1}
+  - {key: pgw1, lifeline: pgw, label: P-GW-1, at: [5, 10], area: city1}
+  - {key: mme2, lifeline: mme, label: MME-2, at: [39, 10], area: city2}
+  - {key: sgw2, lifeline: sgw, label: S-GW-2, at: [44, 10], area: city2}
+  - {key: pgw2, lifeline: pgw, label: P-GW-2, at: [49, 10], area: city2}
+  - {key: hss, lifeline: hss, label: HSS, at: [33, 10], area: shared}
+  - {key: pcrf, lifeline: pcrf, label: PCRF, at: [33, 3], area: shared}
+points:
+  # Outside the coverage, on the way from City 1.
+  - {key: edge-city1, at: [32, 18]}
+links:
+  - {from: enb1, to: mme1, interface: S1-MME}
+  - {from: enb1, to: sgw1, interface: S1-U}
+  - {from: enb2, to: mme1, interface: S1-MME}
+  - {from: enb2, to: sgw1, interface: S1-U}
+  - {from: enb3, to: mme1, interface: S1-MME}
+  - {from: enb3, to: sgw1, interface: S1-U}
+  - {from: enb4, to: mme1, interface: S1-MME}
+  - {from: enb4, to: sgw1, interface: S1-U}
+  - {from: enb5, to: mme2, interface: S1-MME}
+  - {from: enb5, to: sgw2, interface: S1-U}
+  - {from: mme1, to: sgw1, interface: S11}
+  - {from: sgw1, to: pgw1, interface: S5/S8}
+  - {from: mme1, to: hss, interface: S6a}
+  - {from: pgw1, to: pcrf, interface: Gx, via: [[5, 3]]}
+  - {from: mme2, to: sgw2, interface: S11}
+  - {from: sgw2, to: pgw2, interface: S5/S8}
+  - {from: mme2, to: hss, interface: S6a}
+  - {from: pgw2, to: pcrf, interface: Gx, via: [[49, 3]]}
+  - from: mme1
+    to: mme2
+    interface: S10
+    via: [[24, 6], [39, 6]]
+    only_for: [4g/11a, 4g/11b]
+  # Two stations talk to each other only in these handovers (ADR-PSIM-088, MP-3).
+  - {from: enb1, to: enb2, interface: X2, only_for: [4g/6b], hidden: true}
+  - {from: enb3, to: enb4, interface: X2, only_for: [4g/8b], hidden: true}
+ue:
+  start:
+    at: enb1
+    state: {emm: EMM-DEREGISTERED, ecm: ECM-IDLE, rrc: RRC-IDLE}
+  # The areas that the UE gets in case 1.
+  tai_list: [ta1, ta2]
+# `tai_list` of a case replaces the areas of the UE.
+hotspots:
+  - {case: 1, at: enb1, label: Initial Attach}
+  - {case: 2, at: enb1, label: Detach}
+  - {case: 3, at: enb1, label: S1 Release}
+  - {case: 4, at: enb1, label: Service Request}
+  - {case: 5, at: enb1, label: Periodic TAU}
+  - {case: 6, path: [enb1, enb2], label: Handover}
+  - {case: 7, path: [enb2, enb3], label: "Đổi cell, không TAU"}
+  - {case: 8, path: [enb3, enb4], label: Handover kèm TAU, tai_list: [ta3]}
+  - {case: 9, path: [enb4, enb3], label: "Đổi cell, có TAU", tai_list: [ta1, ta2]}
+  - {case: 10, path: [enb3, edge-city1], label: Rời City 1}
+  - {case: 11, at: enb5, label: Attach ở City 2, tai_list: [ta4]}

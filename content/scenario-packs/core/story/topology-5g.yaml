@@ -1,0 +1,73 @@
+# The map of the story, not the Topology Map of a trace (D.2.1, D.2.2).
+# A node is in the middle of its cell: [column, row]. The two generations
+# have the same cells: UPF is at the place of P-GW, and SMF at that of S-GW.
+generation: 5g
+grid: {cols: 52, rows: 32}
+areas:
+  - {key: city1, label: City 1, cells: [0, 0, 30, 32]}
+  - {key: shared, label: Dùng chung, cells: [31, 0, 36, 14], shared: true}
+  - {key: city2, label: City 2, cells: [37, 0, 52, 32]}
+  - {key: ta1, label: TA1, cells: [1, 16, 15, 31], parent: city1}
+  - {key: ta2, label: TA2, cells: [16, 16, 29, 23], parent: city1}
+  - {key: ta3, label: TA3, cells: [16, 24, 29, 31], parent: city1}
+  - {key: ta4, label: TA4, cells: [38, 16, 51, 23], parent: city2}
+nodes:
+  - {key: gnb1, lifeline: gnb, label: gNB-1, at: [4, 18], area: ta1}
+  - {key: gnb2, lifeline: gnb, label: gNB-2, at: [12, 18], area: ta1}
+  - {key: gnb3, lifeline: gnb, label: gNB-3, at: [22, 18], area: ta2}
+  - {key: gnb4, lifeline: gnb, label: gNB-4, at: [22, 26], area: ta3}
+  - {key: gnb5, lifeline: gnb, label: gNB-5, at: [44, 18], area: ta4}
+  - {key: amf1, lifeline: amf, label: AMF-1, at: [24, 10], area: city1}
+  - {key: smf1, lifeline: smf, label: SMF-1, at: [15, 10], area: city1}
+  - {key: upf1, lifeline: upf, label: UPF-1, at: [5, 10], area: city1}
+  - {key: amf2, lifeline: amf, label: AMF-2, at: [39, 10], area: city2}
+  - {key: smf2, lifeline: smf, label: SMF-2, at: [44, 10], area: city2}
+  - {key: upf2, lifeline: upf, label: UPF-2, at: [49, 10], area: city2}
+  - {key: pcf, lifeline: pcf, label: PCF, at: [33, 3], area: shared}
+  # The page Home shows NRF only after a person asks for it (table D2-3).
+  - {key: nrf, lifeline: nrf, label: NRF, at: [33, 8], area: shared, hidden: true}
+  - {key: udm, lifeline: udm, label: UDM, at: [33, 10], area: shared}
+  - {key: ausf, lifeline: ausf, label: AUSF, at: [33, 12], area: shared}
+points:
+  # Outside the coverage, on the way from City 1.
+  - {key: edge-city1, at: [32, 18]}
+links:
+  - {from: gnb1, to: amf1, interface: N2}
+  - {from: gnb1, to: upf1, interface: N3}
+  - {from: gnb2, to: amf1, interface: N2}
+  - {from: gnb2, to: upf1, interface: N3}
+  - {from: gnb3, to: amf1, interface: N2}
+  - {from: gnb3, to: upf1, interface: N3}
+  - {from: gnb4, to: amf1, interface: N2}
+  - {from: gnb4, to: upf1, interface: N3}
+  - {from: gnb5, to: amf2, interface: N2}
+  - {from: gnb5, to: upf2, interface: N3}
+  - {from: smf1, to: upf1, interface: N4}
+  - {from: smf2, to: upf2, interface: N4}
+  # Two stations talk to each other only in these handovers (ADR-PSIM-088, MP-3).
+  - {from: gnb1, to: gnb2, interface: Xn, only_for: [5g/6b], hidden: true}
+  - {from: gnb3, to: gnb4, interface: Xn, only_for: [5g/8b], hidden: true}
+buses:
+  - interface: SBI
+    row: 6
+    cols: [13, 46]
+    nodes: [amf1, smf1, pcf, nrf, udm, ausf, amf2, smf2]
+ue:
+  start:
+    at: gnb1
+    state: {rm: RM-DEREGISTERED, cm: CM-IDLE, rrc: RRC_IDLE}
+  # The areas that the UE gets in case 1.
+  tai_list: [ta1, ta2]
+# `tai_list` of a case replaces the areas of the UE.
+hotspots:
+  - {case: 1, at: gnb1, label: Registration}
+  - {case: 2, at: gnb1, label: Deregistration}
+  - {case: 3, at: gnb1, label: AN Release}
+  - {case: 4, at: gnb1, label: Service Request}
+  - {case: 5, at: gnb1, label: Periodic Reg.}
+  - {case: 6, path: [gnb1, gnb2], label: Handover}
+  - {case: 7, path: [gnb2, gnb3], label: "Đổi cell, không Reg."}
+  - {case: 8, path: [gnb3, gnb4], label: Handover kèm Reg., tai_list: [ta3]}
+  - {case: 9, path: [gnb4, gnb3], label: "Đổi cell, có Reg.", tai_list: [ta1, ta2]}
+  - {case: 10, path: [gnb3, edge-city1], label: Rời City 1}
+  - {case: 11, at: gnb5, label: Registration ở City 2, tai_list: [ta4]}

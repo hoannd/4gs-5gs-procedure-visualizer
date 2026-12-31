@@ -1,15 +1,36 @@
 """Rules for the story: its variants exist, and no stage jumps (D.2.4)."""
 
-from collections.abc import Iterator, Sequence, Set
+from collections.abc import Iterator, Mapping, Sequence, Set
 from typing import Final, get_args
 
 from psim_core.authoring.content_issue import ContentIssue, ContentRule
 from psim_core.authoring.content_set import ContentFile, ContentSet
-from psim_core.model.content_files import StoryFile
-from psim_core.model.content_values import Generation
+from psim_core.model.content_files import StatesFile, StoryFile
+from psim_core.model.content_values import Generation, UEState
 from psim_core.model.scenario import ScenarioVariant
 
 _GENERATIONS: Final[tuple[Generation, ...]] = get_args(Generation)
+
+# Figure D2-3: the keys of `states.yaml` before and after each case.
+_CHANGES: Final[Mapping[int, Set[tuple[str, str]]]] = {
+    1: {("off", "connected")},
+    2: {("connected", "off"), ("idle", "off")},
+    3: {("connected", "idle")},
+    4: {("idle", "connected")},
+    5: {("idle", "idle")},
+    6: {("connected", "connected")},
+    7: {("idle", "idle")},
+    8: {("connected", "connected")},
+    9: {("idle", "idle")},
+    10: {("connected", "off"), ("idle", "off")},
+    11: {("off", "connected")},
+}
+# Figure D2-5: what RRC_INACTIVE adds. `states.yaml` has it for 5GS only.
+_INACTIVE_CHANGES: Final[Mapping[int, Set[tuple[str, str]]]] = {
+    3: {("connected", "inactive")},
+    4: {("inactive", "connected")},
+    7: {("inactive", "inactive")},
+}
 
 
 def list_story_reference_issues(content: ContentSet) -> Iterator[ContentIssue]:
@@ -114,3 +135,49 @@ def _describe_jump(
         f"the story jumps between {previous.variant} and {current.variant}: "
         f"{changes}"
     )
+
+
+def list_state_change_issues(content: ContentSet) -> Iterator[ContentIssue]:
+    """Return variants that are not an edge of the graph of states (D.2.3)."""
+    states = content.get_model(StatesFile)
+    if states is None:
+        return
+    excused = {
+        item.variant
+        for file in content.list_files(StoryFile)
+        for item in file.model.exceptions
+    }
+    variants = content.map_variants()
+    for generation in _GENERATIONS:
+        for name in variants.keys() - excused:
+            if name.startswith(f"{generation}/"):
+                yield from _check_change(variants[name], generation, states)
+
+
+def _check_change(
+    file: ContentFile[ScenarioVariant],
+    generation: Generation,
+    states: StatesFile,
+) -> Iterator[ContentIssue]:
+    case = int(file.model.variant[len(generation) + 1 : -1])
+    before = _find_state(states, generation, file.model.before)
+    after = _find_state(states, generation, file.model.after)
+    if (before, after) in _CHANGES[case] | _INACTIVE_CHANGES.get(case, set()):
+        return
+    message = (
+        f"case {case} does not go from {before} to {after}: correct the "
+        "states, or give a reason in the exceptions of the story"
+    )
+    yield file.report(ContentRule.MEANING_STORY, ("after",), message)
+
+
+def _find_state(
+    states: StatesFile, generation: Generation, values: UEState
+) -> str:
+    """Return the key of the state that the map shows for these values."""
+    given = values.list_values().items()
+    for key, state in states.states.items():
+        shown = state.when.get(generation)
+        if shown is not None and shown.list_values().items() <= given:
+            return key
+    return "a state that states.yaml does not have"
