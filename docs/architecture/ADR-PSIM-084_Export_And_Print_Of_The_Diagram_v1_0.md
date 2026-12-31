@@ -3,18 +3,18 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-084 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-31 |
 | Work package | R1-18e (`PSIM-153`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả sáu điểm ngày 2026-12-31 |
 | Bản vá của SAD | Văn bản ở Bảng 4; gom vào bản SAD kế tiếp, không sửa SAD ở pull request này |
 | Nguồn | SAD-PSIM-001 bản 1.25, mục E.1.4, E.1.5 và E.3.8; ADR-PSIM-061; ADR-PSIM-076; ADR-PSIM-078 |
 
 ## 1. Bối cảnh
 
-R1-18e cho người xem mang diagram ra khỏi ứng dụng: thành file SVG hoặc PNG, và lên giấy. Work package này cũng kiểm hai yêu cầu chung của web là tiếp cận và hiệu năng. Mục E.3.8 đã nêu các tuỳ chọn, nhưng để ngỏ sáu điểm. Tài liệu này ghi sáu điểm đó, cách mã đang làm, và lý do. Owner chưa duyệt điểm nào.
+R1-18e cho người xem mang diagram ra khỏi ứng dụng: thành file SVG hoặc PNG, và lên giấy. Work package này cũng kiểm hai yêu cầu chung của web là tiếp cận và hiệu năng. Mục E.3.8 đã nêu các tuỳ chọn, nhưng để ngỏ sáu điểm. Tài liệu này ghi sáu điểm đó, cách mã đang làm, và lý do. Owner đã duyệt cả sáu điểm ngày 2026-12-31.
 
 Cách tìm ra: tôi viết mã theo chữ của SAD, rồi xuất và in ba màn hình thật của `4g/3a`, `5g/3a` và `5g/1a`. Tôi mở file SVG bằng trình duyệt và bằng một chương trình khác, là `rsvg-convert`. Mỗi chỗ phải chọn thành một điểm ở đây.
 
@@ -37,11 +37,11 @@ flowchart TD
 
 Theo Hình 1, câu hỏi về riêng tư đứng trước mọi việc khác. Vì vậy file và giấy theo cùng một luật về tên node.
 
-## 2. Quyết định đề xuất
+## 2. Quyết định
 
-Bảng 1 nêu sáu điểm. Cách đọc: cột "SAD nói" là ý của bản 1.25; cột "Mã đang làm" là điều chờ duyệt. Cả sáu điểm chỉ nằm ở web, nên đổi về sau không chạm dữ liệu.
+Bảng 1 nêu sáu điểm. Cách đọc: cột "SAD nói" là ý của bản 1.25; cột "Mã đang làm" là điều đã duyệt. Cả sáu điểm chỉ nằm ở web, nên đổi về sau không chạm dữ liệu.
 
-**Bảng 1 - Sáu điểm chờ duyệt**
+**Bảng 1 - Sáu điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm |
 |---|---|---|
