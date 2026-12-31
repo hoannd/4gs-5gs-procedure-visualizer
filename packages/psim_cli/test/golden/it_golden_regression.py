@@ -57,6 +57,8 @@ WITH_CONTENT = (
     "lab/4g/1a",
     "lab/4g/3a",
     "lab/4g/4a",
+    "lab/5g/1a",
+    "lab/5g/1b",
     "lab/5g/3a",
     "lab/5g/4a",
 )
@@ -66,8 +68,6 @@ WITHOUT_CONTENT = (
     "lab/4g/6a",
     "lab/4g/8a",
     "lab/4g/9a",
-    "lab/5g/1a",
-    "lab/5g/1b",
     "lab/5g/2a",
     "lab/5g/5a",
     "long/4g/one-ue",
@@ -436,7 +436,7 @@ def test_given_checklist_when_bound_then_steps_have_messages_of_the_person(
     }
 
     assert {
-        step: item.message_keys[0]
+        step: list(item.message_keys)
         for step, item in bindings.items()
         if item.message_keys
     } == expected
@@ -548,14 +548,14 @@ def _has_lab_number(detail: MessageDetail) -> bool:
     return False
 
 
-def _map_checklist(run: GoldenRun) -> dict[str, str]:
-    """Return the message key of each step that the person confirmed."""
-    return {
-        message["step"]: record.key
-        for message in run.list_messages()
-        if not message["message"].endswith(DATA_PART)
-        for record in (run.find_message(message),)
-    }
+def _map_checklist(run: GoldenRun) -> dict[str, list[str]]:
+    """Return the message keys of each step that the person confirmed."""
+    steps: dict[str, list[str]] = {}
+    for message in run.list_messages():
+        if not message["message"].endswith(DATA_PART):
+            key = run.find_message(message).key
+            steps.setdefault(message["step"], []).append(key)
+    return steps
 
 
 def _rename(identifier: MessageIdentifier) -> str:

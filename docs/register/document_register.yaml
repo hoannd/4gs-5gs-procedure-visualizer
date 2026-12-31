@@ -907,3 +907,16 @@
   legacy: false
   reserved_on: 2026-12-30
   issued_on: 2026-12-30
+- id: ADR-PSIM-069
+  type: ADR
+  project: PSIM
+  title: Nội dung của case 1 của 5GS và của case 2
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-069_Content_Of_Case_1_And_2_v1_0.md
+  legacy: false
+  reserved_on: 2026-12-31
+  issued_on: 2026-12-31

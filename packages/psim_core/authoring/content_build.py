@@ -1,7 +1,8 @@
 """Make the files of a build from content that has no error."""
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from pathlib import PurePosixPath
+from typing import Any, Final
 
 from psim_core.authoring.content_set import ContentSet
 from psim_core.model.content_files import (
@@ -23,6 +24,16 @@ from psim_core.model.scenario import (
 )
 from psim_core.model.spec_entry import IndexedSpecEntry, SpecIndex
 
+_INDEXED_FIELDS: Final = (
+    "variant",
+    "title",
+    "summary",
+    "scope",
+    "counterpart",
+    "before",
+    "after",
+)
+
 
 def build_variant(
     content: ContentSet, variant: ScenarioVariant, content_rev: str
@@ -35,11 +46,8 @@ def build_variant(
     vocabulary = content.get_model(LifelinesFile)
     if vocabulary is None:
         raise NotFoundError("the content has no lifelines.yaml")
-    fields = {
-        name: getattr(variant, name)
-        for name in ScenarioVariant.model_fields
-        if name != "screens"
-    }
+    fields = _list_written_fields(variant, ScenarioVariant.model_fields)
+    del fields["screens"]
     return BuiltVariant(
         **fields,
         schema_version=1,
@@ -48,6 +56,17 @@ def build_variant(
             _build_screen(screen, vocabulary) for screen in variant.screens
         ),
     )
+
+
+def _list_written_fields(
+    variant: ScenarioVariant, names: Iterable[str]
+) -> dict[str, Any]:
+    """Return the fields that the author wrote.
+
+    A field that is absent stays absent, because the contract has no null.
+    """
+    values = {name: getattr(variant, name) for name in names}
+    return {name: value for name, value in values.items() if value is not None}
 
 
 def _build_screen(screen: Screen, vocabulary: LifelinesFile) -> BuiltScreen:
@@ -93,14 +112,8 @@ def build_scenario_files(
         files[path] = built.to_json()
         indexed.append(
             IndexedVariant(
-                variant=variant.variant,
+                **_list_written_fields(variant, _INDEXED_FIELDS),
                 path=str(path),
-                title=variant.title,
-                summary=variant.summary,
-                scope=variant.scope,
-                counterpart=variant.counterpart,
-                before=variant.before,
-                after=variant.after,
                 screens=tuple(screen.key for screen in variant.screens),
             )
         )

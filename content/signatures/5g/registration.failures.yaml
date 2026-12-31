@@ -1,0 +1,40 @@
+# SAD-PSIM-001, tables Z3-10 and Z3-11. The timers of NAS are in TS 24.501,
+# table 10.2.2: the network sends the message again four times and stops at the
+# fifth expiry.
+family: 5g/registration
+failures:
+  - id: 5g/registration/reject
+    kind: reject
+    when:
+      any:
+        - {msg_type: nas-5gs.RegistrationReject}
+        - {msg_type: nas-5gs.AuthenticationReject}
+        - {msg_type: nas-5gs.SecurityModeReject}
+        - {msg_type: ngap.InitialContextSetupFailure}
+        # The network can go on after these two.
+        - {msg_type: nas-5gs.AuthenticationFailure, final: false}
+        - {msg_type: sbi.Namf_Communication_UEContextTransfer.response, where: {cause_class: reject}, final: false}
+    reason: "{msg_type}:{cause}"
+  - id: 5g/registration/cause
+    kind: cause
+    when:
+      any:
+        - {msg_type: sbi.Nausf_UEAuthentication_Authenticate.response, where: {cause_class: reject}}
+        - {msg_type: sbi.Nudm_UEAuthentication_Get.response, where: {cause_class: reject}}
+        - {msg_type: sbi.Nudm_UECM_Registration.response, where: {cause_class: reject}}
+        - {msg_type: sbi.Nudm_SDM_Get.response, where: {cause_class: reject}}
+        - {msg_type: sbi.Nudm_SDM_Subscribe.response, where: {cause_class: reject}}
+        - {msg_type: sbi.Npcf_AMPolicyControl_Create.response, where: {cause_class: reject}}
+    reason: "{msg_type}:{cause}"
+  - id: 5g/registration/timeout
+    kind: timeout
+    when:
+      any:
+        - {request: nas-5gs.AuthenticationRequest, response: nas-5gs.AuthenticationResponse, timer: T3560, limit: 6s, attempts: 5}
+        - {request: nas-5gs.SecurityModeCommand, response: nas-5gs.SecurityModeComplete, timer: T3560, limit: 6s, attempts: 5}
+        - {request: nas-5gs.IdentityRequest, response: nas-5gs.IdentityResponse, timer: T3570, limit: 6s, attempts: 5}
+        - {request: nas-5gs.RegistrationAccept, response: nas-5gs.RegistrationComplete, timer: T3550, limit: 6s, attempts: 5}
+        - {request: sbi.Nausf_UEAuthentication_Authenticate, response: sbi.Nausf_UEAuthentication_Authenticate.response, limit: 5s}
+        - {request: sbi.Nudm_UECM_Registration, response: sbi.Nudm_UECM_Registration.response, limit: 5s}
+        - {request: sbi.Npcf_AMPolicyControl_Create, response: sbi.Npcf_AMPolicyControl_Create.response, limit: 5s}
+    reason: "{request}:no-response"

@@ -25,12 +25,22 @@ from psim_core.model.content_files import VerificationFile
 from psim_core.model.scenario import MessageStep, StepMatch
 
 ROOT = Path(__file__).resolve().parents[3]
-VARIANTS = ("4g/1a", "4g/3a", "4g/4a", "5g/3a", "5g/4a")
+VARIANTS = ("4g/1a", "4g/3a", "4g/4a", "5g/1a", "5g/1b", "5g/3a", "5g/4a")
 # Optional steps that the lab network does not have.
 STEPS_WITHOUT_MESSAGE = {"4g/4a/main/s5", "4g/4a/main/s5a"}
 # TS 23.401, clause 5.3.2.1 has ESM Information before Update Location. The
 # lab network does it later (ADR-PSIM-043).
 STEPS_OUT_OF_ORDER = {"4g/1a/security/s10", "4g/1a/security/s11"}
+# Both calls of the AMF to the AUSF have one name. The first one asks for the
+# challenge, and the second one has the answer of the UE (ADR-PSIM-069).
+PLACE_AMONG_EQUAL_STEPS = {
+    "5g/1a/security/s5": 0,
+    "5g/1a/security/s7": 0,
+    "5g/1a/security/s10": 1,
+    "5g/1a/security/s10a": 1,
+}
+# NAS-5GS repeats a whole message in this one.
+COPYING_MESSAGE = "nas-5gs.SecurityModeComplete"
 Record = dict[str, Any]
 
 
@@ -54,7 +64,15 @@ def _list_observable_steps(variant: str) -> list[tuple[str, MessageStep]]:
 @cache
 def _list_records(variant: str) -> list[Record]:
     path = ROOT / "test/golden/lab" / variant / "expected/message-index.jsonl"
-    return [json.loads(line) for line in path.read_text("utf-8").splitlines()]
+    records = [
+        json.loads(line) for line in path.read_text("utf-8").splitlines()
+    ]
+    copying = {
+        record["key"]
+        for record in records
+        if record["msg_type"] == COPYING_MESSAGE
+    }
+    return [record for record in records if record["parent"] not in copying]
 
 
 @cache
@@ -103,7 +121,9 @@ def _list_procedure_records(variant: str) -> list[Record]:
         [
             _get_frame(record)
             for record in records
-            if step.match and _is_match(record, step.match)
+            if step.match
+            and record["interface"] == step.interface
+            and _is_match(record, step.match)
         ]
         for step in (steps[0], steps[-1])
     )
@@ -112,7 +132,9 @@ def _list_procedure_records(variant: str) -> list[Record]:
     return [record for record in records if start <= _get_frame(record) <= end]
 
 
-def _find_evidence(variant: str, step: MessageStep) -> list[Record]:
+def _find_evidence(
+    variant: str, step_id: str, step: MessageStep
+) -> list[Record]:
     """Return the messages of a step, without a copy inside another one.
 
     NAS-5GS can repeat a whole message in a container of itself.
@@ -125,9 +147,11 @@ def _find_evidence(variant: str, step: MessageStep) -> list[Record]:
         and _is_match(record, step.match)
         and _joins_nodes(variant, step, record)
     }
-    return [
+    evidence = [
         record for record in found.values() if record["parent"] not in found
     ]
+    place = PLACE_AMONG_EQUAL_STEPS.get(step_id)
+    return evidence if place is None else [evidence[place]]
 
 
 def _joins_nodes(variant: str, step: MessageStep, record: Record) -> bool:
@@ -145,7 +169,7 @@ def test_given_lab_trace_when_matched_then_each_step_has_its_message(
     variant: str,
 ) -> None:
     for step_id, step in _list_observable_steps(variant):
-        evidence = _find_evidence(variant, step)
+        evidence = _find_evidence(variant, step_id, step)
         if step_id in STEPS_WITHOUT_MESSAGE:
             assert step.optional
             assert not evidence
@@ -159,7 +183,7 @@ def test_given_lab_trace_when_matched_then_order_is_that_of_steps(
     variant: str,
 ) -> None:
     frames = [
-        _get_frame(_find_evidence(variant, step)[0])
+        _get_frame(_find_evidence(variant, step_id, step)[0])
         for step_id, step in _list_observable_steps(variant)
         if step_id not in STEPS_WITHOUT_MESSAGE | STEPS_OUT_OF_ORDER
     ]

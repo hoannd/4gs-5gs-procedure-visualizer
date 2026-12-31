@@ -12,6 +12,9 @@ lifelines:
   amf: {label: AMF, type: amf, group: core_5g}
   smf: {label: SMF, type: smf, group: core_5g}
   upf: {label: UPF, type: upf, group: core_5g}
+  ausf: {label: AUSF, type: ausf, group: subscriber}
+  udm: {label: UDM, type: udm, group: subscriber}
+  pcf: {label: PCF, type: pcf, group: policy}
 groups:
   radio: {label: UE và mạng vô tuyến}
   epc: {label: EPC}

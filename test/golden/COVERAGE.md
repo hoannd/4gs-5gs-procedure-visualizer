@@ -53,8 +53,8 @@ Bảng 3 liệt kê 29 biến thể của 5GS, với cùng cách đọc.
 
 | Biến thể | Phạm vi | Nội dung | Trace | Nhãn | Người duyệt |
 |---|---|---|---|---|---|
-| 5g/1a | P1 | Chưa có | `lab/5g/1a`, lab | Chưa có | — |
-| 5g/1b | P1 | Chưa có | `lab/5g/1b`, lab | Chưa có | — |
+| 5g/1a | P1 | Đã duyệt | `lab/5g/1a`, lab | Chưa có | Hoan: nội dung |
+| 5g/1b | P1 | Đã duyệt | `lab/5g/1b`, lab | Chưa có | Hoan: nội dung |
 | 5g/1c | P3 | Chưa có | Chưa có | Chưa có | — |
 | 5g/1d | P3 | Chưa có | Chưa có | Chưa có | — |
 | 5g/2a | P1 | Chưa có | `lab/5g/2a`, lab | Chưa có | — |
