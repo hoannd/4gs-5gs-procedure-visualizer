@@ -33,6 +33,16 @@
         "bytes": {
           "contentEncoding": "base64",
           "type": "string"
+        },
+        "fragments": {
+          "items": {
+            "$ref": "#/$defs/SourceFragment"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "note": {
+          "type": "string"
         }
       },
       "required": [
@@ -124,6 +134,26 @@
         "label"
       ],
       "title": "DetailNode",
+      "type": "object"
+    },
+    "FragmentPlace": {
+      "additionalProperties": false,
+      "description": "Where the bytes of a fragment are in another data source.",
+      "properties": {
+        "source": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "offset": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "source",
+        "offset"
+      ],
+      "title": "FragmentPlace",
       "type": "object"
     },
     "FrameInfo": {
@@ -329,6 +359,71 @@
       ],
       "title": "PrivacyProfile",
       "type": "string"
+    },
+    "SourceFragment": {
+      "additionalProperties": false,
+      "description": "A part of a joined data source, and the frame that carried it.",
+      "properties": {
+        "frame": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "offset": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "length": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "place": {
+          "$ref": "#/$defs/FragmentPlace"
+        }
+      },
+      "required": [
+        "frame",
+        "offset",
+        "length"
+      ],
+      "title": "SourceFragment",
+      "type": "object"
+    },
+    "TextBody": {
+      "additionalProperties": false,
+      "description": "Place of a body that people read as text.",
+      "properties": {
+        "source": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "offset": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "length": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "format": {
+          "$ref": "#/$defs/TextFormat"
+        }
+      },
+      "required": [
+        "source",
+        "offset",
+        "length",
+        "format"
+      ],
+      "title": "TextBody",
+      "type": "object"
+    },
+    "TextFormat": {
+      "description": "Format of a body that people read as text.",
+      "enum": [
+        "json"
+      ],
+      "title": "TextFormat",
+      "type": "string"
     }
   },
   "additionalProperties": false,
@@ -402,6 +497,13 @@
       "items": {
         "$ref": "#/$defs/DetailNode"
       },
+      "type": "array"
+    },
+    "bodies": {
+      "items": {
+        "$ref": "#/$defs/TextBody"
+      },
+      "minItems": 1,
       "type": "array"
     },
     "privacy": {

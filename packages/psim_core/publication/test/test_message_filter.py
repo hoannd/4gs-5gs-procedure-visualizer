@@ -5,6 +5,7 @@ import pytest
 
 from psim_core.model.errors import InputDataError
 from psim_core.model.message_detail import (
+    DataSourceKind,
     DetailNode,
     FrameInfo,
     MessageDetail,
@@ -449,6 +450,50 @@ def test_given_joined_body_when_filtered_then_copy_in_frame_changes() -> None:
     changed = body.replace(IMSI.encode(), FALSE_IMSI.encode())
     assert result.sources[0].data == b"***" + changed[8:]
     assert result.sources[1].data == changed
+
+
+@pytest.mark.parametrize("profile", list(PrivacyProfile))
+def test_given_original_bytes_when_filtered_then_same_parts_are_hidden(
+    profile: PrivacyProfile,
+) -> None:
+    changed = b"\1\2\7" + IMSI.encode() + b"k3y"
+    # S3 changed the third byte, a digit of the IMSI and a byte of the key.
+    original = b"\1\2\6" + IMSI.replace("001", "9", 1).encode()
+    original = original.ljust(18, b"8") + b"kZy"
+    size = len(changed)
+    detail = build_detail(
+        [
+            build_node("Type: 7", "proto.type", (0, 1, 2)),
+            build_node(f"IMSI: {IMSI}", "proto.imsi", (0, 3, 15)),
+            build_node("Key: k3y", "proto.key", (0, 18, 3)),
+        ],
+        changed,
+        original,
+    )
+    kinds = (DataSourceKind.DECIPHERED, DataSourceKind.ORIGINAL)
+    detail = detail.model_copy(
+        update={
+            "sources": tuple(
+                source.model_copy(update={"kind": kind})
+                for source, kind in zip(detail.sources, kinds, strict=True)
+            )
+        }
+    )
+
+    result = _filter(detail, profile)
+
+    shown, compared = (source.data for source in result.sources)
+    assert len(shown) == len(compared) == size
+    # A person still sees the byte that S3 changed.
+    assert (shown[2], compared[2]) == (7, 6)
+    assert compared[18:] == shown[18:] == b"***"
+    if profile is PrivacyProfile.PSEUDONYMIZED:
+        # No header has a node here, so the first byte is hidden too.
+        assert compared[0] == shown[0] == ord("*")
+        for index in range(3, 18):
+            assert compared[index] in {shown[index], ord("*")} or (
+                shown[index] == changed[index]
+            )
 
 
 def test_given_cut_label_when_filtered_then_part_of_value_is_gone() -> None:

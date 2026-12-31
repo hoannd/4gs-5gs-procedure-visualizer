@@ -131,7 +131,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-19a Sửa lần mở popup đầu tiên (`PSIM-154`) | Xong | `fix/PSIM-154-open-first-popup-faster` | #177 | 2026-12-29 16:04 | 2026-12-29 19:17 | 1 | 0 |
 | R1-19b Câu lý do của No packet và Ciphered (`PSIM-155`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-19c Bước nhiều message, message bao ngoài (`PSIM-156`) | Xong | `feat/PSIM-156-step-with-several-messages` | #273 | 2026-12-31 13:19 | 2026-12-31 13:49 | 1 | 0 |
-| R1-19d Nhiều data source, so với byte gốc (`PSIM-157`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-19d Nhiều data source, so với byte gốc (`PSIM-157`) | Xong | `test/PSIM-157-update-golden-original-bytes` | #279 | 2026-12-31 14:32 | — | 1 | 0 |
 | R1-19e Tab Spec đầy đủ, thông tin frame, sao chép (`PSIM-158`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-20a Bản đồ của hai thế hệ (`PSIM-159`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-20b Hoạt cảnh của story, bảng case (`PSIM-160`) | Chưa bắt đầu | — | — | — | — | — | — |

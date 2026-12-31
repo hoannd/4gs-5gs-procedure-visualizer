@@ -400,6 +400,7 @@ def _list_texts(detail: MessageDetail) -> Iterator[str]:
     for text in (
         *detail.summary.model_dump().values(),
         *(source.name for source in detail.sources),
+        *(source.note for source in detail.sources),
         detail.frame.capture_point,
         detail.cipher_note,
     ):
