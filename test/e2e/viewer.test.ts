@@ -901,6 +901,7 @@ test("given the facts about the frame when they open then they name the trace", 
 
   const facts = popup.locator(".popup-frame");
   await expect(facts).toContainText(/mf-[0-9a-f]+/);
+  await expect(facts).toContainText(/Wireshark \d+\.\d+\.\d+/);
   await expect(facts).toContainText("duyệt ngày");
   await expect(facts).toContainText("từ message của bước trước");
 });
