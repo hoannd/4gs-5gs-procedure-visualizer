@@ -14,7 +14,7 @@
 
 ## 1. Bối cảnh
 
-Một biến thể có thể có nhiều Evidence Pack, từ nhiều trace hoặc với các kết cục khác nhau. R1-18c cho người xem đổi pack ngay trên diagram. Khi procedure của pack thất bại hoặc hết giờ chờ, một dải ở đầu trang nói điều đó. SAD đã nêu hai phần này, nhưng để ngỏ năm điểm. Tài liệu này ghi năm điểm đó, cách mã đang làm, và lý do. Chưa điểm nào được coi là chốt cho tới khi Owner duyệt.
+Một biến thể có thể có nhiều Evidence Pack, từ nhiều trace hoặc với các kết cục khác nhau. R1-18c cho người xem đổi pack ngay trên diagram. Khi procedure của pack thất bại hoặc hết giờ chờ, một dải ở đầu trang nói điều đó. SAD đã nêu hai phần này, nhưng để ngỏ năm điểm. Điểm thứ sáu là một lỗi vẽ chữ, tìm ra khi soạn nội dung của `5g/5a`: tên timer "T3512" bị ngắt thành hai dòng. Tài liệu này ghi sáu điểm đó, cách mã đang làm, và lý do. Chưa điểm nào được coi là chốt cho tới khi Owner duyệt.
 
 Cách tìm ra: tôi viết mã theo chữ của SAD, rồi thử với hai pack thật của `4g/3a`, làm từ hai trace lab. Mỗi chỗ phải chọn thành một điểm ở đây.
 
@@ -39,9 +39,9 @@ Theo Hình 1, link luôn đổi trước, rồi trang đổi theo link. Vì vậ
 
 ## 2. Quyết định đề xuất
 
-Bảng 1 nêu năm điểm. Cách đọc: cột "SAD nói" là ý của bản 1.24; cột "Mã đang làm" là điều cần duyệt. Cả năm điểm chỉ nằm ở web, nên đổi về sau đều dễ và không chạm dữ liệu.
+Bảng 1 nêu sáu điểm. Cách đọc: cột "SAD nói" là ý của bản 1.24; cột "Mã đang làm" là điều cần duyệt. Cả sáu điểm chỉ nằm ở web, nên đổi về sau đều dễ và không chạm dữ liệu.
 
-**Bảng 1 - Năm điểm cần duyệt**
+**Bảng 1 - Sáu điểm cần duyệt**
 
 | Mã | SAD nói | Mã đang làm |
 |---|---|---|
@@ -50,6 +50,7 @@ Bảng 1 nêu năm điểm. Cách đọc: cột "SAD nói" là ý của bản 1.
 | PK-3 | Mục E.1.2: mọi lựa chọn nằm trong URL. Không nói điều gì được giữ khi đổi pack | Giữ màn hình, bước và tab. Bỏ `ie`, vì cùng một đường trong cây của message khác có thể chỉ tới một node khác. Mỗi lần chọn là một mục trong lịch sử của trình duyệt |
 | PK-4 | Mục E.3.4: chỉ lớp trạng thái đổi, diagram không đổi | Diagram và popup cũ ở lại cho tới khi đọc xong pack mới. Trong lúc đó có chữ "Đang tải…" cạnh danh sách. Mức phóng, phần đã gập và tiêu điểm được giữ |
 | PK-5 | Mục E.3.4: dải nêu outcome ở dạng dễ đọc, cho `failure` và `timeout` | Dải có một câu cho mỗi loại, rồi dấu hiệu ở dạng mã, ví dụ `nas-eps.AttachReject:15`. `late` và `incomplete` không có dải; chúng chỉ hiện trong danh sách |
+| PK-6 | Bảng E3-1: chỉ mũi tên nới cột. Không nói về tên timer | Một từ trong tên timer không bao giờ bị cắt; cột nới thêm khi thiếu chỗ. Trong hộp, một từ quá dài được cắt sau dấu gạch nối, gạch dưới hoặc gạch chéo, ví dụ "CM-" rồi "CONNECTED" |
 
 Theo Bảng 1, điểm đáng đọc kỹ nhất là PK-2, vì nó quyết định một link đã gửi đi mở ra điều gì. Người muốn giữ đúng pack mặc định của hôm nay cần link đầy đủ. Nút chép link đầy đủ thuộc R1-19e.
 
@@ -84,5 +85,6 @@ Bảng 3 cho văn bản cần đổi trong SAD. Cách đọc: tìm chỗ ở c�
 | PK-2, PK-3 | E03, mục E.3.4, ý "Bộ chọn pack" | Thêm: "Chọn pack thì link đổi: `pack` có mã của pack, hoặc bị bỏ khi đó là pack mặc định. Bước và tab được giữ; `ie` bị bỏ." |
 | PK-4 | E03, mục E.3.4, ý "Bộ chọn pack" | Thêm: "Diagram và popup cũ ở lại cho tới khi đọc xong pack mới." |
 | PK-5 | E03, mục E.3.4, ý "Bộ chọn pack" | Thêm: "Dải nêu dấu hiệu ở dạng mã. Tên của cause có ở R2, cùng failure signature. Outcome `late` và `incomplete` không có dải." |
+| PK-6 | E03, mục E.3.1, sau Bảng E3-1 | Thêm: "Tên timer cũng nới cột, để không từ nào bị cắt. Từ quá dài trong hộp được cắt sau dấu gạch nối, gạch dưới hoặc gạch chéo." |
 
-Theo Bảng 3, cả năm điểm chỉ thêm câu vào một ý của E03. `make lab-evidence` cũng có thêm một pack thứ hai của `4g/3a`, làm từ trace `4g/one-ue`, để mọi phép thử về chọn pack chạy trên dữ liệu thật của lab.
+Theo Bảng 3, cả sáu điểm chỉ thêm câu vào E03. `make lab-evidence` cũng có thêm một pack thứ hai của `4g/3a`, làm từ trace `4g/one-ue`, để mọi phép thử về chọn pack chạy trên dữ liệu thật của lab.
