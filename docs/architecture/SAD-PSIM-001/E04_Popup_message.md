@@ -56,7 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Hai mã lý do `ciphered_not_assigned` và `role_conflict`; tab Spec khi `spec_details` là `reference` | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
-| 1.26 | 2026-12-31 | Author Agent (Claude) | Bộ chọn message, message bao ngoài, entry của message phụ; cột giá trị của tab Spec, chú thích và sao chép; mảnh của message, byte gốc và văn bản JSON | ADR-PSIM-074 đến 085 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | Bộ chọn message, message bao ngoài, entry của message phụ; cột giá trị của tab Spec, chú thích và sao chép; mảnh của message, byte gốc và văn bản JSON | ADR-PSIM-074 đến 085, 088 | Platform Architect (Hoan) |
 
 ---
 ## E.4 Popup message

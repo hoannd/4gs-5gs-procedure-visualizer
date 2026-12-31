@@ -56,7 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Bảng C9-8 mới; dòng loại D ở Bảng C9-2; quy tắc của hai lớp lọc và của việc dịch thời gian; hết ngoại lệ cho pack `raw`; ba cách giữ log | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Mục C.9.3: một bộ binding chỉ có một pack đang mở | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
-| 1.26 | 2026-12-31 | Author Agent (Claude) | Mục C.9.4: cách che khối `original` | ADR-PSIM-074 đến 085 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | Mục C.9.4: cách che khối `original` | ADR-PSIM-074 đến 085, 088 | Platform Architect (Hoan) |
 
 ---
 ## C.9 Riêng tư và dữ liệu thuê bao
