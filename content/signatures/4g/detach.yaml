@@ -30,6 +30,13 @@ variants:
     signature: 4g/2a
     when:
       - {on: det_req, where: {attrs.direction: uplink}, weight: 3}
+  # No trace can tell 10a from 2b: only the story is different (C.7.3). The first
+  # one of two equal variants is the proposal, so 10a is first.
+  - variant: 4g/10a
+    signature: 4g/10a
+    when:
+      - {on: det_req, where: {attrs.direction: downlink}, weight: 3}
+      - {absent: {msg_type: diameter.s6a.CancelLocationRequest, interface: S6a, before: 10s}, weight: 1}
   - variant: 4g/2b
     signature: 4g/2b
     when:
