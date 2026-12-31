@@ -1,0 +1,65 @@
+# Labels of the trace, for `make accuracy` (SAD-PSIM-001, section G.3.3).
+# Frames have the numbers of the original file. "669.2" is one message of a
+# frame: the place that the Message Index gives it, from 0.
+# After a change, set status to draft again, until a person confirms it.
+schema_version: 1
+trace: lab-4g-8a.pcapng
+status: draft
+labelled_by: Author Agent (Claude)
+# Not blind: Claude also wrote the rules of the pipeline and its golden files.
+# The labels come from tshark, from the Message Index (stage S4) and from
+# handover.yaml, before the first run of `make accuracy` on this trace.
+blind: false
+confirmed_by: null
+confirmed_on: null
+# The lab has one UE. Its messages were read from the trace by this rule:
+# S1AP with an ID of a UE, GTPv2 without echo, PFCP of a session,
+# GTP-U End Marker, and Diameter without the messages of a connection
+# (257, 280, 282).
+ues:
+  ue1:
+    [
+      243, 244, 245, 246, 255, 256, 258, 259, 260, 261, 268, 269, 270, 271,
+      272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 286, 298, 308, 310,
+      311, 312, 313, 314, 315, 1925, 1926, 1931, 1932, 1933, 1934, 1935,
+      1936, 1937, 1962, 1968, 1969, 1970, 1971, 1972, 1973, 1974, 1975,
+      1977, 1978, 1979, 1980, 1981, 1982, 2063, 2065,
+    ]
+procedures:
+  # From Initial UE Message to Modify Bearer Response. "late", because frame 298
+  # repeats the Attach Accept of frame 281 (table C7-9).
+  - id: p1
+    ue: ue1
+    variant: 4g/1a
+    start: 243
+    end: 315
+    outcome: late
+  # S1 handover to tracking area 8, then the Tracking Area Update of the connected
+  # UE. The MME gave no new GUTI, so there is no Tracking Area Update Complete.
+  # Frames 1974 and 1975 are End Markers on the forwarding tunnel, without a step.
+  - id: p2
+    ue: ue1
+    variant: 4g/8a
+    start: 1925
+    end: 2065
+    outcome: success
+    # The steps and frames of checklist.yaml.
+    steps:
+      preparation/s3: [1925]
+      preparation/s4: [1926]
+      preparation/s6: [1931]
+      preparation/s7: [1932]
+      preparation/s8: [1935]
+      execution/s1: [1936]
+      execution/s3: [1937]
+      execution/s4: [1962]
+      completion/s1: [1968]
+      completion/s2: [1969]
+      completion/s3: [1973]
+      completion/s5: [1971]
+      completion/s6: [1977]
+      completion/s7: [1978]
+      completion/s8: [1979]
+      completion/s9: [1982]
+      tau/s2: ["2063.1"]
+      tau/s3: ["2065.1"]

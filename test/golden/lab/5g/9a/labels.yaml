@@ -1,0 +1,70 @@
+# Labels of the trace, for `make accuracy` (SAD-PSIM-001, section G.3.3).
+# Frames have the numbers of the original file. "669.2" is one message of a
+# frame: the place that the Message Index gives it, from 0.
+# After a change, set status to draft again, until a person confirms it.
+schema_version: 1
+trace: lab-5g-9a.pcapng
+status: draft
+labelled_by: Author Agent (Claude)
+# Not blind: Claude also wrote the rules of the pipeline and its golden files.
+# The labels come from tshark, from the Message Index (stage S4) and from
+# handover.yaml, before the first run of `make accuracy` on this trace.
+blind: false
+confirmed_by: null
+confirmed_on: null
+# The lab has one UE. Its messages were read from the trace by this rule:
+# NGAP with an ID of a UE, PFCP of a session, GTP-U End Marker, and each
+# HTTP/2 request and response that does not go to or from the NRF. A frame that
+# has only the body of an HTTP/2 message is in the list when this body has an
+# NGAP part, because the Message Index has this part as a message.
+ues:
+  ue1:
+    [
+      553, 561, 572, 583, 587, 590, 594, 598, 599, 600, 601, 602, 606, 607,
+      611, 615, 617, 626, 627, 629, 631, 634, 635, 636, 639, 642, 643, 644,
+      647, 650, 651, 654, 655, 666, 672, 678, 681, 684, 686, 688, 689, 695,
+      706, 712, 714, 718, 722, 723, 726, 737, 740, 741, 754, 755, 759, 763,
+      764, 770, 776, 777, 780, 781, 782, 783, 784, 785, 786, 787, 790, 864,
+      865, 866, 867, 869, 873, 874, 912, 913, 914, 916, 917, 956, 957, 959,
+      960, 961, 965, 966,
+    ]
+procedures:
+  # Frame 688 has the end of 1a, Registration Complete, and the start of 1b,
+  # PDU Session Establishment Request.
+  - id: p1
+    ue: ue1
+    variant: 5g/1a
+    start: 553
+    end: "688.1"
+    outcome: success
+  - id: p2
+    ue: ue1
+    variant: 5g/1b
+    start: "688.2"
+    end: 790
+    outcome: success
+  # The gNB asks for the release: user-inactivity.
+  - id: p3
+    ue: ue1
+    variant: 5g/3a
+    start: 864
+    end: 874
+    outcome: success
+  # The idle UE sends the mobility registration in tracking area 2. The release at
+  # the end is a part of 9a, not one more 3a (handover.yaml, and table Z3-2).
+  # Frame 912 has the Registration Request two times: the short form, and the full
+  # form in its NAS message container.
+  - id: p4
+    ue: ue1
+    variant: 5g/9a
+    start: 912
+    end: 966
+    outcome: success
+    # The steps and frames of checklist.yaml.
+    steps:
+      main/s3: ["912.1", "912.2"]
+      main/s4: ["912.0"]
+      main/s7: ["913.1"]
+      main/s8: ["916.1"]
+      main/s9: [965]
+      main/s11: [966]
