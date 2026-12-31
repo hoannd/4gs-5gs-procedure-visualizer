@@ -1,4 +1,5 @@
 import "./sequence-diagram.css";
+import "./compare-diagram.css";
 
 import { useEffect, useMemo, useRef } from "react";
 import { Link, useSearchParams } from "react-router";
