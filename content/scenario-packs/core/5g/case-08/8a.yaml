@@ -646,12 +646,12 @@ screens:
         interface: N1
         label: Registration Request
         text: >-
-          UE báo rằng nó đã sang vùng mới. Một message này dùng cho ba việc, và
-          loại đăng ký cho biết việc nào: initial ở case 1 và 11, periodic ở
-          case 5, mobility ở case 8 và 9. UE đã có kết nối, nên gNB đích chuyển
-          request trong Uplink NAS Transport, không phải Initial UE Message. UE
-          không đợi gNB nguồn được dọn xong, nên trong trace, bước này có thể
-          đến trước s13 của màn hình trước.
+          UE báo rằng nó đã sang vùng mới. Cùng một message này có ở nhiều case,
+          và loại đăng ký cho biết lý do: initial ở case 1 và 11, periodic ở
+          case 5, mobility ở case 8 và 9. Ở đây UE đã có kết nối, nên gNB đích
+          chuyển request trong Uplink NAS Transport, không phải Initial UE
+          Message. UE không đợi gNB nguồn được dọn xong, nên trong trace, bước
+          này có thể đến trước s13 của màn hình trước.
         match: {msg_type: nas-5gs.RegistrationRequest}
         spec: nas-5gs.RegistrationRequest
         spec_ref: {doc: TS 23.502, clause: 4.9.1.3.3, step: 12}
