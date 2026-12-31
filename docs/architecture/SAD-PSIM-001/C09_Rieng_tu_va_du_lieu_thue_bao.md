@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Riêng tư và dữ liệu thuê bao |
-| Version | 1.24 |
+| Version | 1.25 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -55,6 +55,7 @@
 | 1.22 | 2026-12-30 | Author Agent (Claude) | Bảng C9-7 mới; field, trạm và key trong Bảng C9-1 và C9-2; dải địa chỉ mặc định; nơi giữ bí mật của trace ở R1 | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Bảng C9-8 mới; dòng loại D ở Bảng C9-2; quy tắc của hai lớp lọc và của việc dịch thời gian; hết ngoại lệ cho pack `raw`; ba cách giữ log | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
+| 1.25 | 2026-12-31 | Author Agent (Claude) | Mục C.9.3: một bộ binding chỉ có một pack đang mở | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
 
 ---
 ## C.9 Riêng tư và dữ liệu thuê bao
@@ -151,7 +152,7 @@ Theo Bảng C9-3, hai chế độ khác nhau cả ở nội dung lẫn ở đư�
 
 **Hết ngoại lệ cho pack `raw`.** Ngoại lệ cho pack `raw` của trace lab đã hết từ R1-13d. `psim review approve` lọc mọi pack trước khi đóng, và `psim publish` quét nhãn của pack. Khi danh sách còn pack `raw` của bản cũ, `psim publish` từ chối cho tới khi pack đó được gỡ. Pack của trace `real` bị từ chối cho tới khi R1-24a xong.
 
-Cùng một instance có thể có hai pack, một ở mỗi chế độ. Pack `pseudonymized` cho mọi người; pack `raw` cho nhóm điều tra sự cố cần đối chiếu với hệ thống khác bằng IMSI thật.
+Một bộ binding chỉ có một pack đang mở, và pack đó ở một chế độ, theo ADR-PSIM-065. Pack `pseudonymized` cho mọi người; pack `raw` cho nhóm điều tra sự cố cần đối chiếu với hệ thống khác bằng IMSI thật. Muốn đổi chế độ, Reviewer trả lại bộ binding, hoặc gỡ pack đã xuất bản; sau đó bộ này được gửi và duyệt lại. Một instance chỉ có hai pack đang mở khi nó có hai bộ binding, mỗi bộ theo một `content_rev`.
 
 Privacy filter là một thành phần duy nhất, thuộc context Publication, dùng ở năm chỗ. Hình C9-1 vẽ các chỗ đó. Cách đọc: bên trái là dữ liệu thật; mọi mũi tên đi sang phải đều qua filter.
 

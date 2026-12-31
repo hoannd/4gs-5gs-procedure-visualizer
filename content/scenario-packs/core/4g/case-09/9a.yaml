@@ -1,0 +1,262 @@
+# The MME and the S-GW do not change, so the S-GW and the P-GW have no step
+# here. See ADR-PSIM-074.
+variant: 4g/9a
+title: TAU khi UE idle đi sang vùng mới
+summary: >-
+  UE đang idle và đi ra ngoài các vùng mà MME đã cho. UE báo vùng mới cho MME.
+  MME trả lời với một danh sách vùng mới, rồi giải phóng kết nối ngay.
+scope: P1
+spec_refs:
+  - {doc: TS 23.401, clause: 5.3.3.2, title: E-UTRAN Tracking Area Update without S-GW Change}
+  - {doc: TS 23.401, clause: 5.3.5, title: S1 release procedure}
+sources:
+  - {kind: netmanias, ref: "EMM Procedure, case 9"}
+signature: 4g/9a
+counterpart: 5g/9a
+before: {emm: EMM-REGISTERED, ecm: ECM-IDLE, rrc: RRC-IDLE}
+after: {emm: EMM-REGISTERED, ecm: ECM-IDLE, rrc: RRC-IDLE}
+tunnels:
+  before: {s1_bearer: released, s5_bearer: established}
+  after: {s1_bearer: released, s5_bearer: established}
+
+screens:
+  - key: main
+    title: TAU khi UE idle
+    lifelines: [ue, enb, mme, sgw]
+    phases:
+      - {key: request, title: UE báo vùng mới, from: s1, to: s4a}
+      - {key: network, title: MME kiểm tra UE, from: s5, to: s6}
+      - {key: answer, title: MME trả lời, from: s8, to: s9}
+      - {key: release, title: Giải phóng kết nối của UE, from: s10, to: s13}
+    steps:
+      - id: s1
+        kind: action
+        at: ue
+        label: Chọn cell mới, ở ngoài TAI list
+        text: >-
+          UE idle tự chọn cell, không hỏi mạng. Mỗi cell phát mã vùng của nó. Mã
+          này không có trong TAI list mà MME đã cho, nên UE phải báo. Nếu mã có
+          trong danh sách, UE không gửi gì; đó là case 7.
+        spec_ref: {doc: TS 24.301, clause: 5.5.3.2.2}
+        counterpart: 5g/9a/main/s1
+
+      - id: s2
+        kind: message
+        from: ue
+        to: enb
+        interface: Uu
+        label: RRC Connection Setup
+        text: >-
+          UE lập kết nối RRC với eNB của cell mới, bằng ba message. Bước này gộp
+          cả ba. Message cuối mang theo Tracking Area Update Request.
+        observable: false
+        spec: lte-rrc.RRCConnectionSetup
+        spec_ref: {doc: TS 36.331, clause: 5.3.3.1}
+        counterpart: 5g/9a/main/s2
+        same_as: 4g/5a/main/s2
+
+      - id: s3
+        kind: message
+        from: ue
+        to: mme
+        interface: NAS
+        label: Tracking Area Update Request
+        text: >-
+          UE báo rằng nó đã sang vùng mới. Đây là cùng một message với 5a; chỉ lý
+          do là khác. Không có lần báo này, mạng sẽ gọi UE ở vùng cũ và không tìm
+          thấy.
+        match: {msg_type: nas-eps.TrackingAreaUpdateRequest}
+        spec: nas-eps.TrackingAreaUpdateRequest
+        spec_ref: {doc: TS 23.401, clause: 5.3.3.2, step: 2}
+        counterpart: 5g/9a/main/s3
+        same_as: 4g/5a/main/s3
+        key_ies:
+          - ie: EPS update type
+            expect: TA updating, Active Flag bằng 0
+            why: >-
+              Loại TA updating cho biết có lý do khác ngoài timer. Ở đây, lý do
+              là UE sang vùng mới. Active Flag bằng 0 cho biết UE không cần
+              đường dữ liệu. Ở 5a, loại là periodic.
+          - ie: Old GUTI
+            why: Số tạm của UE. Nó cũng cho biết MME nào đã cấp số này.
+          - ie: Last visited registered TAI
+            why: Vùng cũ của UE. MME dùng nó để chọn TAI list mới cho hợp lý.
+
+      - id: s4
+        kind: message
+        from: enb
+        to: mme
+        interface: S1-MME
+        label: Initial UE Message
+        text: >-
+          eNB mới chuyển request tới MME. Ở biến thể này, eNB mới vẫn nối tới
+          MME cũ, nên MME đã có context của UE. Nếu phải đổi MME, MME mới còn
+          phải lấy context từ MME cũ; biến thể này không có phần đó.
+        match: {msg_type: s1ap.InitialUEMessage}
+        spec: s1ap.InitialUEMessage
+        spec_ref: {doc: TS 23.401, clause: 5.3.3.2, step: 3}
+        counterpart: 5g/9a/main/s4
+        same_as: 4g/5a/main/s4
+        key_ies:
+          - ie: TAI
+            why: Vùng mới của UE. eNB thêm thông tin này, UE không tự gửi nó.
+          - ie: E-UTRAN CGI
+            why: Cell mới của UE.
+          - ie: NAS-PDU
+            why: Chứa Tracking Area Update Request của s3.
+
+      - id: s4a
+        kind: state
+        at: ue
+        label: UE connected trong chốc lát
+        text: >-
+          UE có kết nối báo hiệu với MME qua eNB mới, nhưng không có đường dữ
+          liệu.
+        set: {ecm: ECM-CONNECTED, rrc: RRC-CONNECTED}
+        spec_ref: {doc: TS 23.401, clause: 4.6.3.2}
+        counterpart: 5g/9a/main/s4a
+        same_as: 4g/5a/main/s5
+
+      - id: s5
+        kind: message
+        from: mme
+        to: ue
+        interface: NAS
+        label: Authentication Request
+        text: >-
+          MME có thể xác thực lại UE ở đây. Bước này thường không có, vì MME vẫn
+          giữ bộ khoá cũ và đã kiểm được request của UE. MME phải xác thực lại
+          khi việc kiểm đó không đạt.
+        optional: true
+        match: {msg_type: nas-eps.AuthenticationRequest}
+        spec: nas-eps.AuthenticationRequest
+        spec_ref: {doc: TS 23.401, clause: 5.3.3.2, step: 6}
+        counterpart: 5g/9a/main/s5
+
+      - id: s5a
+        kind: message
+        from: ue
+        to: mme
+        interface: NAS
+        label: Authentication Response
+        text: >-
+          UE trả lời câu đố của MME. Bước này chỉ có khi có s5. Sau đó, MME bật
+          bộ khoá mới bằng Security Mode Command, như ở 1a.
+        optional: true
+        match: {msg_type: nas-eps.AuthenticationResponse}
+        spec: nas-eps.AuthenticationResponse
+        spec_ref: {doc: TS 23.401, clause: 5.3.3.2, step: 6}
+        counterpart: 5g/9a/main/s5a
+
+      - id: s6
+        kind: note
+        over: [mme, sgw]
+        label: Phiên PDN giữ nguyên
+        text: >-
+          MME và S-GW không đổi, và UE không có đường dữ liệu, nên phiên PDN giữ
+          nguyên. Nếu P-GW đã yêu cầu được báo vị trí của UE, MME báo vùng mới
+          bằng một procedure riêng, qua S-GW. Tuỳ cấu hình, MME báo ngay hoặc
+          đợi tới khi UE có đường dữ liệu.
+        spec_ref: {doc: TS 23.401, clause: 5.3.3.2}
+
+      - id: s8
+        kind: message
+        from: mme
+        to: ue
+        interface: NAS
+        label: Tracking Area Update Accept
+        text: >-
+          MME ghi nhận vùng mới và cho UE một TAI list mới, có vùng này. Từ giờ
+          mạng gọi UE ở các vùng trong danh sách mới.
+        match: {msg_type: nas-eps.TrackingAreaUpdateAccept}
+        spec: nas-eps.TrackingAreaUpdateAccept
+        spec_ref: {doc: TS 23.401, clause: 5.3.3.2, step: 20}
+        counterpart: 5g/9a/main/s7
+        same_as: 4g/5a/main/s6
+        key_ies:
+          - ie: TAI list
+            why: >-
+              Các vùng mà UE được đi lại mà không phải báo. Đây là kết quả chính
+              của biến thể 9a.
+          - ie: GUTI
+            why: Số tạm mới, nếu MME muốn đổi. Vắng mặt thì UE giữ số cũ.
+          - ie: T3412 value
+            why: Bao lâu thì UE phải báo lại, kể cả khi nó không đổi vùng.
+
+      - id: s9
+        kind: message
+        from: ue
+        to: mme
+        interface: NAS
+        label: Tracking Area Update Complete
+        text: >-
+          UE xác nhận đã nhận số tạm mới. Bước này thường chỉ có khi s8 mang một
+          GUTI mới. Chỉ có TAI list mới thì UE không trả lời.
+        optional: true
+        match: {msg_type: nas-eps.TrackingAreaUpdateComplete}
+        spec: nas-eps.TrackingAreaUpdateComplete
+        spec_ref: {doc: TS 23.401, clause: 5.3.3.2, step: 21}
+        counterpart: 5g/9a/main/s8
+        same_as: 4g/5a/main/s7
+
+      - id: s10
+        kind: message
+        from: mme
+        to: enb
+        interface: S1-MME
+        label: UE Context Release Command
+        text: >-
+          UE không xin đường dữ liệu, nên MME tự giải phóng kết nối, như ở 5a.
+          Trace có thể có Release Access Bearers Request trước lệnh này; UE
+          không có S1 bearer nào, nên message đó không đổi kết quả.
+        match: {msg_type: s1ap.UEContextReleaseCommand}
+        spec: s1ap.UEContextReleaseCommand
+        spec_ref: {doc: TS 23.401, clause: 5.3.3.2, step: 21}
+        counterpart: 5g/9a/main/s9
+        same_as: 4g/5a/main/s9
+        key_ies:
+          - ie: Cause
+            why: Lý do của lệnh. Ở đây công việc đã xong, không phải có lỗi.
+          - ie: UE S1AP IDs
+            why: Cho eNB biết phải giải phóng kết nối của UE nào.
+
+      - id: s11
+        kind: message
+        from: enb
+        to: ue
+        interface: Uu
+        label: RRC Connection Release
+        text: eNB báo UE bỏ kết nối vô tuyến.
+        observable: false
+        spec: lte-rrc.RRCConnectionRelease
+        spec_ref: {doc: TS 23.401, clause: 5.3.5, step: 5}
+        counterpart: 5g/9a/main/s10
+        same_as: 4g/5a/main/s10
+
+      - id: s12
+        kind: message
+        from: enb
+        to: mme
+        interface: S1-MME
+        label: UE Context Release Complete
+        text: >-
+          eNB xác nhận ngay, không chờ UE trả lời. Sau message này, kết nối S1
+          của UE không còn.
+        match: {msg_type: s1ap.UEContextReleaseComplete}
+        spec: s1ap.UEContextReleaseComplete
+        spec_ref: {doc: TS 23.401, clause: 5.3.5, step: 6}
+        counterpart: 5g/9a/main/s11
+        same_as: 4g/5a/main/s11
+
+      - id: s13
+        kind: state
+        at: ue
+        label: UE idle, với TAI list mới
+        text: >-
+          UE về idle ở cell mới. Địa chỉ IP và phiên PDN không đổi. T3412 cũng
+          chạy lại từ đầu, như ở 5a. Khi có dữ liệu tới, mạng gọi UE ở các vùng
+          trong TAI list mới.
+        set: {ecm: ECM-IDLE, rrc: RRC-IDLE}
+        spec_ref: {doc: TS 23.401, clause: 5.3.5}
+        counterpart: 5g/9a/main/s12
+        same_as: 4g/5a/main/s12

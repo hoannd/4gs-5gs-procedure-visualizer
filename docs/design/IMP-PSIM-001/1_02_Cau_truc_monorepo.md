@@ -8,7 +8,7 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Cấu trúc monorepo |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.10 |
+| Version | 1.11 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -25,7 +25,7 @@
 | Depends On | 1_01 |
 | Creation Order | 2 of 13 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.24 |
+| Parent Version | 1.25 |
 
 ## Revision History
 
@@ -44,6 +44,7 @@
 | 1.8 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-054, Mục 6 | Platform Architect (Hoan) |
 | 1.9 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-063, điểm PC-4 | Platform Architect (Hoan) |
 | 1.10 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
+| 1.11 | 2026-12-31 | Author Agent (Claude) | Mục 2.1: năm pipeline của CI | ADR-PSIM-070 | Platform Architect (Hoan) |
 
 ---
 
@@ -59,7 +60,7 @@ Sơ đồ dưới đây là toàn bộ repo. Cách đọc: chú thích sau dấu
 
 ```text
 psim/
-├── .github/workflows/           # bốn pipeline: ci, nightly, release, manual
+├── .github/workflows/           # năm pipeline: ci, pull-request, nightly, release, manual
 ├── commitlint.config.mjs        # luật của tiêu đề và footer commit
 ├── CLAUDE.md                    # chỉ dẫn chung cho Claude Code, dưới 200 dòng
 ├── Makefile                     # một cửa cho mọi lệnh: setup, check, test, build

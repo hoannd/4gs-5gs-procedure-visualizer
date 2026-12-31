@@ -1,0 +1,38 @@
+# SAD-PSIM-001, tables Z3-4 and Z3-9, puts all types of registration in one
+# family. An update does without the calls to the AUSF, the UDM and the PCF, so
+# it has a family of its own here (ADR-PSIM-074). 5a, 8a and 9a are chains.
+family: 5g/registration-update
+start:
+  any:
+    # The request repeats itself in a container. The real one is directly in a
+    # message of NGAP.
+    - ref: reg_req
+      msg_type: nas-5gs.RegistrationRequest
+      inside: [ngap.InitialUEMessage, ngap.UplinkNASTransport]
+      where: {attrs.reg_type: periodic}
+    - ref: reg_req
+      msg_type: nas-5gs.RegistrationRequest
+      inside: [ngap.InitialUEMessage, ngap.UplinkNASTransport]
+      where: {attrs.reg_type: mobility}
+required:
+  - {ref: reg_acc, msg_type: nas-5gs.RegistrationAccept, after: reg_req}
+expected:
+  # Only 5b has it: the UE asks for its sessions in the same procedure. Initial
+  # Context Setup is no sign of 5b, because an AMF can send it without sessions.
+  - {ref: act_req, msg_type: sbi.Nsmf_PDUSession_UpdateSMContext, interface: SBI, where: {attrs.up_cnx_state: ACTIVATING}, after: reg_req}
+end:
+  any:
+    - {ref: reg_cpl, msg_type: nas-5gs.RegistrationComplete, after: reg_acc}
+    # The UE sends no Complete when the Accept has nothing to confirm.
+    - {ref: reg_acc, msg_type: nas-5gs.RegistrationAccept, fallback: true}
+ue_state_after: [connected, registered]
+window: 30s
+variants:
+  # TS 24.501, clause 5.5.1.3.2 does not permit 5b as the SAD describes it. The
+  # Owner decides about 5b later (ADR-PSIM-074).
+  - variant: 5g/5b
+    signature: 5g/5b
+    when:
+      - {on: reg_req, where: {attrs.reg_type: periodic}, weight: 2}
+      - {present: act_req, weight: 2}
+failures: [5g/registration-update/reject, 5g/registration-update/cause, 5g/registration-update/timeout]

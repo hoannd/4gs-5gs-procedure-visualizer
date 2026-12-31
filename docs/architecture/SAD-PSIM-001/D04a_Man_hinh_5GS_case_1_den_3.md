@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Màn hình 5GS, case 1 đến 3 |
-| Version | 1.24 |
+| Version | 1.25 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -55,6 +55,7 @@
 | 1.22 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
+| 1.25 | 2026-12-31 | Author Agent (Claude) | Case 1: bỏ lifeline `nrf`; SMF ghi mình ở UDM sau s16; hai bước cùng `match` | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
 
 ---
 ## D.4 Đặc tả màn hình 5GS: 29 biến thể
@@ -79,7 +80,7 @@ Khác biệt lớn nhất là giao diện dịch vụ. Trong 4G, mỗi message c
 | Request và response | Hai message, hai dòng | Một operation có hai nửa | Một dòng có ghi chú "x2" là hai step: request, rồi response. Khi có bước khác chen giữa hai nửa, phiếu ghi hai dòng riêng |
 | Quản lý phiên | Nằm trong MME, S-GW, P-GW | Tách sang SMF; AMF chỉ chuyển tiếp | Một message session management có hai chặng: N1 tới AMF, rồi SBI tới SMF |
 | User plane | S-GW và P-GW, điều khiển bằng GTPv2-C | UPF, điều khiển bằng PFCP trên N4 | Dòng N4 cũng dùng "x2" |
-| Tìm node | Cấu hình tĩnh hoặc DNS | Hỏi NRF | Các bước hỏi NRF là tuỳ chọn; lifeline `nrf` ẩn sẵn |
+| Tìm node | Cấu hình tĩnh hoặc DNS | Hỏi NRF | Lời của step chọn node nêu việc hỏi NRF; màn hình không có lifeline `nrf` |
 | Trạng thái | EMM, ECM, RRC | RM, CM, RRC; thêm RRC_INACTIVE | Step loại `state` dùng khoá của 5GS ở Bảng D1-6 |
 | Số màn hình | 43 | 37 | Registration có hai màn hình thay cho ba của Attach; N2 handover có hai thay cho ba |
 
@@ -126,7 +127,7 @@ Theo Hình D4-1, case 1 của 5GS có một nhánh không có ở 4G: 1b. Ở 4G
 
 Case 1 là lần bật máy đầu tiên. Ở 5GS nó gồm hai việc nối tiếp: đăng ký, rồi thiết lập phiên dữ liệu. Story đi qua cả 1a và 1b; cả hai có phạm vi P1.
 
-**Biến thể 1a.** Initial Registration, UE gửi SUCI. Trạng thái đi từ `off` sang `connected`. Có hai màn hình: `security` và `registration`. Lifeline: `ue`, `gnb`, `amf`, `ausf`, `udm`, `pcf`, và `nrf` ẩn sẵn.
+**Biến thể 1a.** Initial Registration, UE gửi SUCI. Trạng thái đi từ `off` sang `connected`. Có hai màn hình: `security` và `registration`. Lifeline: `ue`, `gnb`, `amf`, `ausf`, `udm` và `pcf`. Lời của step nêu việc hỏi NRF.
 
 Bảng D4-2 liệt kê các bước của màn hình `security`.
 
@@ -147,7 +148,7 @@ Bảng D4-2 liệt kê các bước của màn hình `security`.
 | s11 | M | amf → ue | N1 | Security Mode Command | Chọn thuật toán |
 | s12 | M | ue → amf | N1 | Security Mode Complete | Mang Registration Request đầy đủ trong NAS message container |
 
-Theo Bảng D4-2, xác thực của 5GS có thêm một node so với 4G: AUSF đứng giữa AMF và UDM. Ba bước s5, s6 và s7 là chỗ ký hiệu "x2" không áp dụng được cho operation ngoài, vì lời gọi tới UDM chen giữa request và response của nó. Bước s10 là nơi SUCI được nối với SUPI trong identity graph, theo Bảng C6-5. Bước s12 là trường hợp NAS message container của mục C.3.4.
+Theo Bảng D4-2, xác thực của 5GS có thêm một node so với 4G: AUSF đứng giữa AMF và UDM. Ba bước s5, s6 và s7 là chỗ ký hiệu "x2" không áp dụng được cho operation ngoài, vì lời gọi tới UDM chen giữa request và response của nó. Hai bước s5 và s10 có cùng `match`; Bind phân biệt chúng theo thứ tự. Bước s10 là nơi SUCI được nối với SUPI trong identity graph, theo Bảng C6-5. Bước s12 là trường hợp NAS message container của mục C.3.4.
 
 Bảng D4-3 liệt kê các bước của màn hình `registration`.
 
@@ -169,7 +170,7 @@ Bảng D4-3 liệt kê các bước của màn hình `registration`.
 
 Theo Bảng D4-3, màn hình này ứng với màn hình `session` của 4G ở phần cập nhật vị trí, nhưng không có việc tạo phiên. Hai màn hình của 1a có 23 dòng; sau khi tách các dòng "x2", chúng thành 29 step. So với Attach của 4G, đăng ký của 5GS ngắn hơn trên giao diện vô tuyến và dài hơn giữa các node lõi.
 
-**Biến thể 1b.** UE-requested PDU Session Establishment. Trạng thái trước và sau đều là `connected`; điều thay đổi là UE có một phiên dữ liệu. Có một màn hình `main`. Lifeline: `ue`, `gnb`, `amf`, `smf`, `upf`, `udm`, `pcf`, và `nrf` ẩn sẵn.
+**Biến thể 1b.** UE-requested PDU Session Establishment. Trạng thái trước và sau đều là `connected`; điều thay đổi là UE có một phiên dữ liệu. Có một màn hình `main`. Lifeline: `ue`, `gnb`, `amf`, `smf`, `upf`, `udm` và `pcf`. Lời của step nêu việc hỏi NRF.
 
 Bảng D4-4 liệt kê các bước.
 
@@ -180,7 +181,7 @@ Bảng D4-4 liệt kê các bước.
 | s1 | M | ue → amf | N1 | PDU Session Establishment Request | Đi trong UL NAS Transport; mang PDU session ID, DNN và S-NSSAI |
 | s2 | A | amf | — | Chọn SMF | Có thể hỏi NRF |
 | s3 | M | amf → smf | SBI | Nsmf_PDUSession_CreateSMContext, request | Mang message của s1 ở phần nhị phân |
-| s4 | M | smf → udm | SBI | Nudm_UECM_Registration, Nudm_SDM_Get, Nudm_SDM_Subscribe | x2 cho mỗi operation |
+| s4 | M | smf → udm | SBI | Nudm_SDM_Get, Nudm_SDM_Subscribe | x2 cho mỗi operation |
 | s5 | M | smf → amf | SBI | Nsmf_PDUSession_CreateSMContext, response | Mang địa chỉ của SM context |
 | s6 | M | smf → pcf | SBI | Npcf_SMPolicyControl_Create | x2 |
 | s7 | A | smf | — | Chọn UPF; cấp địa chỉ IP cho UE | |
@@ -193,6 +194,7 @@ Bảng D4-4 liệt kê các bước.
 | s14 | M | gnb → amf | N2 | PDU Session Resource Setup Response | Mang TEID downlink của gNB |
 | s15 | M | amf → smf | SBI | Nsmf_PDUSession_UpdateSMContext, request | Chuyển TEID của gNB cho SMF |
 | s16 | M | smf → upf | N4 | PFCP Session Modification | x2; UPF bắt đầu chuyển dữ liệu downlink |
+| s16b | M | smf → udm | SBI | Nudm_UECM_Registration | x2, là `s16b` và `s16c`; SMF ghi mình là SMF phục vụ của phiên |
 | s17 | M | smf → amf | SBI | Nsmf_PDUSession_UpdateSMContext, response | |
 | s18 | U | gnb, upf | — | Tunnel N3 được thiết lập | |
 

@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Hợp đồng API và định dạng |
-| Version | 1.24 |
+| Version | 1.25 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -55,6 +55,7 @@
 | 1.22 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Endpoint mới ở Bảng B7-3; kích hoạt nội dung và khoá của thư mục publish; `psim pack export`; bỏ câu dẫn tới ngoại lệ của pack `raw` | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
+| 1.25 | 2026-12-31 | Author Agent (Claude) | Bảng B7-3: danh sách bộ binding, pack và lần phát hiện, xem thử pack, phạm vi của message; mục B.7.3: job S9 và mã của bộ binding; Bảng B7-7: `state.not_allowed` | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
 
 ---
 ## B.7 Hợp đồng API và định dạng trao đổi
@@ -162,29 +163,30 @@ Bảng B7-3 liệt kê các nhóm endpoint. Cách đọc: đường dẫn tính 
 | Topology | `GET` và `PUT /traces/{id}/topology` | TC | Bản nháp do S2 gợi ý, theo Bảng C2-2 |
 | Key | `POST /keys`, `GET /keys`, `DELETE /keys/{id}` | TC | `GET` không bao giờ trả giá trị key |
 | Giải mã | `GET /traces/{id}/probe`, `POST` và `GET /traces/{id}/manifests`, `GET /manifests/{id}`, `GET /manifests/{id}/report` | TC | `POST` chạy S2 với key đã chọn, rồi S3 đến S6, và trả một job; `GET /traces/{id}/probe` trả cả bản nháp Topology Map; `/report` trả Decode Report của mục C.1.4 |
-| Chạy lại | `POST /manifests/{id}/correlations`, `POST /manifests/{id}/detections` | TC | Chạy lại từ S5, hoặc chỉ S6, với luật và signature hiện tại; tạo một lần chạy mới, không ghi đè lần cũ |
-| Job | `GET /jobs/{id}`, `POST /jobs/{id}/cancel` | TC | Trạng thái, stage, tiến độ, kết quả, job kế tiếp, lỗi |
+| Chạy lại | `POST /manifests/{id}/correlations`, `POST` và `GET /manifests/{id}/detections` | TC; `GET`: TC, RV | Chạy lại từ S5, hoặc chỉ S6, với luật và signature hiện tại; tạo một lần chạy mới, không ghi đè lần cũ. `GET` liệt kê các lần phát hiện |
+| Job | `GET /jobs/{id}`, `POST /jobs/{id}/cancel` | TC | Trạng thái, stage, tiến độ, kết quả, job kế tiếp, lỗi. Huỷ job S9 cần quyền của quyết định đó |
 | Sẵn sàng | `GET /ready` | — | Cho Docker: cơ sở dữ liệu trả lời, thư mục chờ ghi được, có worker còn sống |
 | Phiên xem | `PUT`, `DELETE` và `GET /viewer-session` | — | `PUT` đặt cookie, `DELETE` xoá cookie, `GET` trả lời proxy với mã 204, 401 hoặc 403 |
 | UE | `GET /manifests/{id}/ues`, `GET /ues/{id}/timeline` | TC, RV | Lọc theo định danh, giao diện, khoảng thời gian |
-| Instance | `GET /manifests/{id}/instances`, `GET /instances/{id}`, `POST /instances` | TC, RV | Lọc theo biến thể, outcome, điểm tin cậy; mặc định là lần phát hiện hiện hành, tham số `detection` chọn lần khác; `POST` tạo instance thủ công, và do R1-21b làm |
-| Message | `GET /manifests/{id}/messages/{key}` | TC, RV | Message detail lấy trực tiếp từ sharkd, cho frame chưa bind |
+| Instance | `GET /manifests/{id}/instances`, `GET /instances/{id}`, `POST /instances` | TC, RV | Lọc theo biến thể, outcome, điểm tin cậy; mặc định là lần phát hiện hiện hành, tham số `detection` chọn lần khác; `POST` tạo instance thủ công |
+| Message | `GET /manifests/{id}/messages/{key}` | TC, RV | Message detail do S8 ghi, cho message đã bind; frame chưa bind để tới R2 |
 | Binding | `POST /instances/{id}/bindings`, `GET` và `PATCH /bindingsets/{id}` | TC | `POST` chạy S7; `PATCH` nhận các thao tác ở Bảng C8-4 |
 | Chú thích | `GET`, `POST`, `PATCH /bindingsets/{id}/annotations` | TC, RV | Chấp nhận hoặc bỏ bản nháp của AI |
-| Review | `POST /bindingsets/{id}/submit`, `/return`, `/approve` | TC; RV | Theo Hình C8-2; `/approve` chỉ nhận tài khoản admin giữ vai Reviewer, theo D-5, và ghi `self_approved` khi người duyệt cũng là người chuẩn bị |
-| Pack | `GET /packs`, `POST /packs/{id}/publish`, `/withdraw`, `/default` | RV | Xuất bản, gỡ, đặt làm mặc định |
-| Pack `raw` | `GET /evidence/{pack_id}/{path}` | TC, RV | Một file của pack `raw`, cho Reviewer có quyền `raw` và Trace Custodian của trace. Pack không phải `raw` thì trả 404. Trình duyệt không lưu; audit ghi một sự kiện khi mở `pack.json` |
+| Review | `GET /bindingsets`, `POST /bindingsets/{id}/submit`, `/return`, `/approve` | TC; RV | `GET` cho TC và RV, liệt kê các bộ binding, gồm bộ đang chờ duyệt. Theo Hình C8-2; `/approve` chỉ nhận tài khoản admin giữ vai Reviewer, theo D-5, và ghi `self_approved` khi người duyệt cũng là người chuẩn bị |
+| Pack | `GET /packs`, `GET /packs/{id}`, `POST /packs/{id}/publish`, `/withdraw`, `/default` | RV; `GET`: TC, RV | Xuất bản, gỡ, đặt làm mặc định |
+| Pack `raw` | `GET /evidence/{pack_id}/{path}` | TC, RV | Một file của pack `raw`, cho Reviewer có quyền `raw` và Trace Custodian của trace. Pack `pseudonymized` cũng đọc được, để xem thử, bởi TC và RV được thấy trace; việc này không ghi audit. Pack đã gỡ trả 404. Trình duyệt không lưu; audit ghi một sự kiện khi mở `pack.json` |
 | Nội dung | `GET /content/revisions`, `POST /content/build`, `GET /content/validate` | CA | Chạy `validate` và `build` trên một commit |
 | Audit | `GET /audit` | Admin | Lọc theo người, trace, pack, loại sự kiện. Trả sự kiện mới nhất trước; `before` và `limit` để đọc trang sau |
 
-Theo Bảng B7-3, một tập Binding đang được soạn là một tài nguyên riêng, tên `bindingset`. Nó tồn tại từ lúc stage S7 chạy tới lúc thành Evidence Pack. Cách tách này giữ cho pack luôn bất biến: mọi chỉnh sửa diễn ra trên `bindingset`, và pack chỉ được sinh một lần, khi duyệt.
+Theo Bảng B7-3, một tập Binding đang được soạn là một tài nguyên riêng, tên `bindingset`. Mã của bộ binding là `<instance>@<content_rev>`. Nó tồn tại từ lúc stage S7 chạy tới lúc thành Evidence Pack. Cách tách này giữ cho pack luôn bất biến: mọi chỉnh sửa diễn ra trên `bindingset`, và pack chỉ được sinh một lần, khi duyệt.
 
-Năm điểm về thiết kế của các endpoint này:
+Sáu điểm về thiết kế của các endpoint này:
 
 - **Tải file lớn.** Trace có thể tới hàng gigabyte. Trình duyệt tải theo từng phần; mỗi phần là một `PATCH` có tối đa 16 MiB, với vị trí bắt đầu ở header `Upload-Offset`. Server kiểm hash của cả file khi xong. Nếu kết nối đứt, trình duyệt hỏi `GET /uploads/{id}` để biết số byte đã nhận, rồi tải tiếp từ đó (ADR-PSIM-009, điểm H-1).
 - **S1 kéo theo S2.** S1 xong thì worker tự xếp S2, và mã của job S2 nằm trong kết quả của job S1. Chuỗi dừng sau S2, vì người dùng phải chọn key và Topology Map cho S3, theo mục E.5.1 (điểm H-5).
 - **Chưa nhận trace thật.** Cho tới R1-24a, `POST /traces` từ chối `trace_class` là `real` với mã 422.
 - **Sửa binding bằng thao tác.** `PATCH /bindingsets/{id}` không nhận cả tập binding mới. Nó nhận một danh sách thao tác, ví dụ "gán message 1532.0 cho bước s2". Server áp thao tác, chạy lại thuật toán cho các bước xung quanh như mục C.8.4 đã nêu, và trả về tập binding mới. Cách này cho audit log có nghĩa: mỗi dòng là một việc người dùng đã làm.
+- **Ghi vào thư mục đã xuất bản.** Mọi việc ghi vào thư mục đã xuất bản là một job S9. API kiểm quyết định trước khi xếp hàng, và worker kiểm lại rồi ghi audit.
 - **Cùng use case với CLI.** Mỗi endpoint tạo job gọi đúng use case mà lệnh `psim` tương ứng gọi, theo Bảng C1-1. Không có logic nào chỉ có ở API hoặc chỉ có ở CLI.
 
 MCP server không dùng các endpoint này. Nó đọc trực tiếp qua các port của ứng dụng, trong cùng tiến trình `psim mcp`, theo AD-17. Chương E.7 mô tả.
@@ -338,7 +340,7 @@ Bảng B7-7 nối mã trạng thái HTTP với tình huống. Cách đọc: cộ
 | 401 | Chưa đăng nhập, hoặc token hết hạn | `auth.required` | — |
 | 403 | Vai không đủ; hoặc người duyệt trùng người chuẩn bị, khi `PSIM_FOUR_EYES` được bật | `auth.forbidden`, `review.same_person` | — |
 | 404 | Tài nguyên không tồn tại, hoặc người gọi không được biết nó tồn tại | `trace.not_found` | — |
-| 409 | Trạng thái không cho phép thao tác | `pack.already_published`, `trace.busy` | — |
+| 409 | Trạng thái không cho phép thao tác | `pack.already_published`, `trace.busy`, `state.not_allowed` | — |
 | 422 | Dữ liệu đúng cú pháp nhưng không hợp lệ | `trace.invalid_format`, `key.invalid_length`, `scenario.validation_failed` | Lỗi đầu vào |
 | 429 | Quá giới hạn tần suất | `rate.limited` | — |
 | 503 | Phụ thuộc tạm thời không sẵn sàng | `storage.unavailable` | Lỗi tạm thời |

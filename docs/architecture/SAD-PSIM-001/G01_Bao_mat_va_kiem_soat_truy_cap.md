@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Bảo mật và kiểm soát truy cập |
-| Version | 1.24 |
+| Version | 1.25 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -55,6 +55,7 @@
 | 1.22 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Bảng G1-4: năm dòng mới; cách giữ một tài khoản Reviewer; pack bị xoá cùng trace; bỏ câu dẫn tới ngoại lệ của pack `raw` | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
+| 1.25 | 2026-12-31 | Author Agent (Claude) | Bảng G1-4: hai dòng sao lưu và phục hồi dữ liệu | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
 
 ---
 ## G.1 Bảo mật và kiểm soát truy cập
@@ -218,6 +219,8 @@ Theo Bảng G1-3, tôi đề xuất lựa chọn B làm mặc định khi hệ t
 | Cấp token MCP; quản lý cấu hình | Không | Không | Không | Không | Có |
 | Kích hoạt nội dung | Không | Không | Không | Không | Có |
 | Đổi tài khoản Reviewer | Không | Không | Không | Không | Có |
+| Sao lưu dữ liệu | Không | Không | Không | Không | Có |
+| Phục hồi dữ liệu | Không | Không | Không | Không | Có |
 | Đọc toàn bộ audit log | Không | Không | Không | Không | Có |
 
 Theo Bảng G1-4, không vai nào làm được mọi việc. Admin quản lý hệ thống nhưng không đọc trace. Trace Custodian giữ trace nhưng không tự xuất bản. Reviewer xuất bản nhưng không nhập key và không tải trace về. Một người có thể giữ nhiều vai, theo mục B.2.1; khi đó ma trận cộng lại, và audit ghi vai nào đã được dùng cho từng thao tác. Khi nhiều vai cùng cho phép, audit ghi vai đứng trước theo thứ tự cột của Bảng G1-4. Theo quyết định D-5, vai Reviewer được gán cho đúng một tài khoản, là tài khoản Admin. Trên thực tế, tài khoản đó vì vậy có quyền của hai cột cuối. Người đăng nhập mà không có vai nào thì không xem được pack khi `PSIM_VIEWER_LOGIN` là `required`.

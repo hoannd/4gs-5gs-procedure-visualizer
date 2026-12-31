@@ -52,6 +52,8 @@ ROWS = {
     "Chọn chế độ `raw` cho một pack": [Action.CHOOSE_RAW_PROFILE],
     "Kích hoạt nội dung": [Action.ACTIVATE_CONTENT],
     "Đổi tài khoản Reviewer": [Action.CHANGE_REVIEWER],
+    "Sao lưu dữ liệu": [Action.BACK_UP_DATA],
+    "Phục hồi dữ liệu": [Action.RESTORE_DATA],
     "Đọc toàn bộ audit log": [Action.READ_AUDIT_LOG],
 }
 # The live view is R3. The MCP server, its tokens and cloud models are R2.

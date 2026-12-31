@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Kiến trúc mã nguồn |
-| Version | 1.24 |
+| Version | 1.25 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -55,6 +55,7 @@
 | 1.22 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
+| 1.25 | 2026-12-31 | Author Agent (Claude) | Bảng B4-4: `api` đọc thư mục đã xuất bản | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
 
 ---
 ## B.4 Kiến trúc mã nguồn
@@ -339,7 +340,7 @@ Bảng B4-4 nêu quyền truy cập của từng container vào các kho. Cách 
 | Container | Trace Vault | Key Store | Evidence Store | Static publish root | PostgreSQL |
 |---|---|---|---|---|---|
 | proxy | Không | Không | Không | Đọc | Không |
-| api | Ghi vào thư mục chờ | Ghi key mới, không đọc lại | Đọc | Không | Đọc và ghi |
+| api | Ghi vào thư mục chờ | Ghi key mới, không đọc lại | Đọc | Đọc | Đọc và ghi |
 | worker | Đọc và ghi | Đọc | Đọc và ghi | Ghi | Đọc và ghi |
 | capture-agent | Ghi vào thư mục chờ | Không | Không | Không | Không |
 

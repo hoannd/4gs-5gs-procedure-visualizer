@@ -8,7 +8,7 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Thứ tự implement các component |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.10 |
+| Version | 1.11 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -25,7 +25,7 @@
 | Depends On | 1_02, 1_04 |
 | Creation Order | 5 of 13 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.24 |
+| Parent Version | 1.25 |
 
 ## Revision History
 
@@ -44,6 +44,7 @@
 | 1.8 | 2026-12-30 | Author Agent (Claude) | Mục 5.6: số work package của R1 là 101 | ADR-PSIM-054, Mục 6 | Platform Architect (Hoan) |
 | 1.9 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-063, điểm PC-4 | Platform Architect (Hoan) |
 | 1.10 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
+| 1.11 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-070 | Platform Architect (Hoan) |
 
 ---
 
