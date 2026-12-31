@@ -78,11 +78,14 @@ test-component: ## Test the adapters of Wireshark in the image of the worker
 
 # ARGS="--update" writes expected/ in place of the comparison. Do it only on
 # a branch test/PSIM-<n>-update-golden-<name>, and let the Owner read it.
+# The processes share one build of content/, and each trace has one process.
+GOLDEN_PROCESSES ?= 4
 .PHONY: test-golden
 test-golden: ## Compare the pipeline with the results of the golden traces
 	PSIM_WORKER_IMAGE=$(WORKER_DEV_IMAGE) \
 	  tools/database/run_with_database.sh tools/worker/run_in_worker.sh \
 	  python3 -m pytest -p no:cacheprovider \
+	  --numprocesses $(GOLDEN_PROCESSES) --dist loadgroup \
 	  packages/psim_cli/test/golden $(ARGS)
 
 .PHONY: schemas

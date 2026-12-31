@@ -7,4 +7,5 @@
 - Mỗi trace có `handover.yaml`, `topology.yaml` và `checklist.yaml`; lược đồ ở `schemas/`. Kiểm bằng `make trace-check`.
 - `checklist.yaml` chỉ thành `confirmed` khi một người đã đọc trace. Claude không tự đổi `status`.
 - `labels.yaml` là câu trả lời đúng của trace, cho `make accuracy`. Như bảng kiểm, chỉ một người mới đưa `status` tới `confirmed`. Không chép nhãn từ kết quả của pipeline.
+- `labels-blind.yaml` là câu trả lời mù của Owner, giữ nguyên như lúc nhận. Không sửa file này.
 - Thêm trace, nhãn hoặc nội dung của một biến thể thì sửa dòng của nó ở `COVERAGE.md`.

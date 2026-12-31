@@ -280,6 +280,20 @@ def test_given_golden_labels_when_read_then_steps_are_those_of_the_checklist(
         assert found <= set(frames[step])
 
 
+@pytest.mark.parametrize(
+    "path", sorted(GOLDEN.rglob("labels-blind.yaml")), ids=str
+)
+def test_given_blind_answer_when_labels_are_completed_then_it_is_kept(
+    path: Path,
+) -> None:
+    answer = read_labels(path, SCHEMA)
+    labels = read_labels(path.with_name("labels.yaml"), SCHEMA)
+
+    assert answer.is_blind
+    assert not labels.is_blind
+    assert all(p in labels.procedures for p in answer.procedures)
+
+
 def test_given_coverage_when_read_then_53_variants_with_their_labels() -> None:
     rows = {
         cells[0]: cells
