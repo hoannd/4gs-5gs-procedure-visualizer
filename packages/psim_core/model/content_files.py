@@ -91,16 +91,20 @@ class MapArea(Contract):
     label: Text
     cells: tuple[Count, Count, Count, Count]
     parent: Omittable[ContentKey] = None
+    # A frame around nodes that serve all cities. It is not a place.
+    shared: Omittable[bool] = None
 
 
 class MapNode(Contract):
-    """Node on the map."""
+    """Node on the map, in the middle of its cell."""
 
     key: ContentKey
     lifeline: ContentKey
     label: Text
     at: Cell
     area: Omittable[ContentKey] = None
+    # The map shows a hidden node only after a person asks for it.
+    hidden: Omittable[bool] = None
 
 
 class MapPoint(Contract):
@@ -116,6 +120,21 @@ class MapLink(Contract):
     from_: Annotated[ContentKey, Field(alias="from")]
     to: ContentKey
     interface: str
+    # Cells where the line turns, in the order from `from` to `to`.
+    via: Omittable[NonEmptyTuple[Cell]] = None
+    # The variants that use a link which most of the story does not use.
+    only_for: Omittable[NonEmptyTuple[VariantKey]] = None
+    # The map shows a hidden link only with a variant of `only_for`.
+    hidden: Omittable[bool] = None
+
+
+class MapBus(Contract):
+    """Horizontal line that joins many nodes, each by a vertical line."""
+
+    interface: str
+    row: Count
+    cols: tuple[Count, Count]
+    nodes: Annotated[tuple[ContentKey, ...], Field(min_length=2)]
 
 
 class UEStart(Contract):
@@ -136,7 +155,10 @@ _HOTSPOT_CHOICES: Final = (("at",), ("path",))
 
 
 class Hotspot(Contract):
-    """Place where a person opens a case."""
+    """Place where a person opens a case.
+
+    The UE is at the end of `path` after the case.
+    """
 
     model_config = ConfigDict(
         json_schema_extra=describe_one_of(*_HOTSPOT_CHOICES)
@@ -148,6 +170,8 @@ class Hotspot(Contract):
     path: Omittable[Annotated[tuple[ContentKey, ...], Field(min_length=2)]] = (
         None
     )
+    # The new list of areas, if the case replaces the one that the UE has.
+    tai_list: Omittable[NonEmptyTuple[ContentKey]] = None
 
     @model_validator(mode="after")
     def _check_choice(self) -> Self:
@@ -167,6 +191,7 @@ class TopologyFile(Contract):
     nodes: NonEmptyTuple[MapNode]
     points: tuple[MapPoint, ...] = ()
     links: tuple[MapLink, ...]
+    buses: tuple[MapBus, ...] = Field(default=(), exclude_if=operator.not_)
     ue: MapUE
     hotspots: tuple[Hotspot, ...]
 

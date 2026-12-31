@@ -76,6 +76,33 @@ def _remove_signature(files: Files, *, observable: bool) -> None:
 
 def _add_stage(files: Files, **stage: Any) -> None:
     files[STORY]["journey"].append(stage)
+    if stage["case"] != files[TOPOLOGY]["hotspots"][0]["case"]:
+        _add_to_map(files, "hotspots", case=stage["case"], at="enb1", label="A")
+
+
+def _add_to_map(files: Files, name: str, **item: Any) -> None:
+    files[TOPOLOGY].setdefault(name, []).append(item)
+
+
+def _add_link(files: Files, **fields: Any) -> None:
+    link = {"from": "enb1", "to": "mme1", "interface": "S1-MME"}
+    _add_to_map(files, "links", **link | fields)
+
+
+def _add_bus(files: Files, **fields: Any) -> None:
+    bus = {
+        "interface": "S1-MME",
+        "row": 2,
+        "cols": [0, 5],
+        "nodes": ["enb1", "mme1"],
+    }
+    _add_to_map(files, "buses", **bus | fields)
+
+
+def _start_elsewhere(files: Files) -> None:
+    node = files[TOPOLOGY]["nodes"][0]
+    files[TOPOLOGY]["nodes"].append(node | {"key": "enb2", "at": [2, 4]})
+    files[TOPOLOGY]["ue"]["start"]["at"] = "enb2"
 
 
 def _add_composite(files: Files, family: str) -> None:
@@ -343,6 +370,77 @@ def test_given_example_when_compared_with_sad_then_same_data() -> None:
             id="hotspot-at-unknown-node",
         ),
         pytest.param(
+            ContentRule.REFERENCE_MAP,
+            lambda files: _add_link(files, via=[[12, 0]]),
+            id="link-turns-outside-grid",
+        ),
+        pytest.param(
+            ContentRule.REFERENCE_MAP,
+            lambda files: _add_link(files, hidden=True),
+            id="hidden-link-that-no-variant-shows",
+        ),
+        pytest.param(
+            ContentRule.REFERENCE_MAP,
+            lambda files: _add_link(files, only_for=["5g/6b"]),
+            id="link-for-variant-of-other-generation",
+        ),
+        pytest.param(
+            ContentRule.REFERENCE_MAP,
+            lambda files: _add_bus(files, cols=[5, 0]),
+            id="bus-from-right-to-left",
+        ),
+        pytest.param(
+            ContentRule.REFERENCE_MAP,
+            lambda files: _add_bus(files, cols=[0, 3]),
+            id="bus-does-not-reach-node",
+        ),
+        pytest.param(
+            ContentRule.REFERENCE_MAP,
+            lambda files: _add_bus(files, nodes=["enb1", "enb9"]),
+            id="bus-to-unknown-node",
+        ),
+        pytest.param(
+            ContentRule.REFERENCE_MAP,
+            lambda files: files[TOPOLOGY]["hotspots"].clear(),
+            id="case-without-hotspot",
+        ),
+        pytest.param(
+            ContentRule.REFERENCE_MAP,
+            lambda files: files[TOPOLOGY]["hotspots"].append(
+                files[TOPOLOGY]["hotspots"][0]
+            ),
+            id="case-with-two-hotspots",
+        ),
+        pytest.param(
+            ContentRule.REFERENCE_MAP,
+            lambda files: files[TOPOLOGY]["hotspots"][0].update(
+                tai_list=["ta9"]
+            ),
+            id="case-gives-unknown-area",
+        ),
+        pytest.param(
+            ContentRule.MEANING_INTERFACE,
+            lambda files: _add_link(files, interface="S11"),
+            id="link-does-not-join-nodes",
+        ),
+        pytest.param(
+            ContentRule.MEANING_INTERFACE,
+            lambda files: _add_bus(files, interface="S11"),
+            id="bus-does-not-join-nodes",
+        ),
+        pytest.param(
+            ContentRule.MEANING_STORY,
+            _start_elsewhere,
+            id="ue-is-not-where-case-starts",
+        ),
+        pytest.param(
+            ContentRule.MEANING_STORY,
+            lambda files: files[TOPOLOGY]["hotspots"][0].update(
+                tai_list=["city1"]
+            ),
+            id="ue-is-outside-its-areas",
+        ),
+        pytest.param(
             ContentRule.REFERENCE_STORY,
             lambda files: _add_stage(files, case=4, variants={"4g": ["4g/4a"]}),
             id="story-with-unknown-variant",
@@ -521,6 +619,16 @@ def test_given_open_work_when_checked_then_only_warning(
         pytest.param(
             lambda files: _add_composite(files, "4g/s1-release"),
             id="composite-of-known-families",
+        ),
+        pytest.param(
+            _add_bus,
+            id="bus-between-known-nodes",
+        ),
+        pytest.param(
+            lambda files: _add_link(
+                files, via=[[1, 1]], only_for=["4g/6b"], hidden=True
+            ),
+            id="hidden-link-for-variant-without-file",
         ),
         pytest.param(
             lambda files: _remove_signature(files, observable=False),

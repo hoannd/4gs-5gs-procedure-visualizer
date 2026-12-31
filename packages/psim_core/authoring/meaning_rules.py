@@ -15,12 +15,19 @@ from psim_core.authoring.content_set import (
     list_message_steps,
     list_steps,
 )
+from psim_core.authoring.map_rules import (
+    list_map_interface_issues,
+    list_route_issues,
+)
 from psim_core.authoring.source_document import Location
 from psim_core.authoring.spec_overrides import (
     apply_override,
     compute_entry_hash,
 )
-from psim_core.authoring.story_rules import list_story_state_issues
+from psim_core.authoring.story_rules import (
+    list_state_change_issues,
+    list_story_state_issues,
+)
 from psim_core.model.content_files import (
     InterfaceRules,
     LifelinesFile,
@@ -56,6 +63,9 @@ def list_meaning_issues(content: ContentSet) -> Iterator[ContentIssue]:
     yield from _check_overrides(content)
     yield from _check_message_entries(content)
     yield from list_story_state_issues(content)
+    yield from list_state_change_issues(content)
+    yield from list_map_interface_issues(content)
+    yield from list_route_issues(content)
     for file in content.list_files(ScenarioVariant):
         yield from _check_interfaces(file, content)
         yield from _check_passed_nodes(file, content)

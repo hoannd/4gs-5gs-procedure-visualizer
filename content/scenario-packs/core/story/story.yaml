@@ -1,10 +1,13 @@
-# Only the cases that have a variant. Each later variant adds its own case.
+# The way of UE A is on the maps, `topology-4g.yaml` and `topology-5g.yaml`.
+# The build checks that each stage starts where the one before it ends, in the
+# state of the UE and in its place.
 cases:
   - no: 1
     title: {4g: Initial Attach, 5g: Initial Registration}
     story: >-
-      UE A được bật máy lần đầu. Mạng kiểm tra thuê bao, rồi cho UE đăng ký.
-      Khi xong, UE có địa chỉ IP và truyền được dữ liệu.
+      UE A được bật máy lần đầu, ở trạm 1 của City 1. Mạng kiểm tra thuê bao, rồi
+      cho UE đăng ký trong hai vùng, TA1 và TA2. Khi xong, UE có địa chỉ IP và
+      truyền được dữ liệu.
   - no: 2
     title: {4g: Detach, 5g: Deregistration}
     story: >-
@@ -28,49 +31,64 @@ cases:
   - no: 6
     title: {4g: Handover không kèm TAU, 5g: Handover không kèm Registration}
     story: >-
-      UE A đang xem video trên xe và đi xa khỏi trạm gốc. Mạng chuyển UE sang
-      một trạm khác. Video chạy tiếp, vì UE giữ kết nối và địa chỉ IP.
+      UE A đang xem video trên xe và đi từ trạm 1 sang trạm 2, vẫn trong TA1.
+      Mạng chuyển UE sang trạm mới. Video chạy tiếp, vì UE giữ kết nối và địa
+      chỉ IP.
   - no: 7
     title: {4g: Cell Reselection không kèm TAU, 5g: Cell Reselection không kèm Registration}
     story: >-
-      UE A đang idle và đi sang một cell khác, vẫn trong các vùng mà mạng đã
-      cho. UE tự chọn cell mới. UE không báo cho mạng, vì chưa cần.
+      UE A đang idle và đi từ trạm 2 sang trạm 3. Trạm 3 ở TA2, một trong các
+      vùng mà mạng đã cho. UE tự chọn cell mới. UE không báo cho mạng, vì chưa
+      cần.
   - no: 8
     title: {4g: Handover kèm TAU, 5g: Handover kèm Registration}
     story: >-
-      UE A vẫn đang xem video và đi vào một vùng mới. Mạng chuyển UE sang trạm
-      ở vùng đó. UE báo vùng mới cho mạng, và video không dừng.
+      UE A lại đang xem video và đi từ trạm 3 sang trạm 4, ở TA3. Mạng chưa cho
+      UE vùng này. Mạng chuyển UE sang trạm mới, rồi UE báo vùng mới. Từ đây
+      vùng của UE chỉ còn TA3. Video không dừng.
   - no: 9
     title: {4g: TAU khi idle, 5g: Mobility Registration Update khi idle}
     story: >-
-      UE A đang idle và đi sang một vùng khác. UE báo vùng mới, để mạng biết
-      phải gọi UE ở đâu. Xong việc, UE lại về idle.
+      UE A đang idle và quay về trạm 3, ở TA2. Vùng này không còn trong danh
+      sách của UE từ case 8, nên UE phải báo, để mạng biết gọi UE ở đâu. Mạng
+      cho lại hai vùng TA1 và TA2, rồi UE về idle.
   - no: 10
     title: {4g: Rời vùng phủ, 5g: Rời vùng phủ}
     story: >-
-      UE A đi sang thành phố khác và sắp ra khỏi vùng phủ, trong khi đang dùng
+      UE A đi từ trạm 3 ra khỏi City 1 và sắp hết vùng phủ, trong khi đang dùng
       dữ liệu. Mạng chủ động cho UE rời mạng, rồi xoá phiên và kết nối của UE.
   - no: 11
     title: {4g: Attach ở thành phố khác, 5g: Initial Registration ở thành phố khác}
     story: >-
-      UE A được bật lại ở một thành phố khác, với số tạm do mạng ở thành phố cũ
-      cấp. Mạng mới hỏi mạng cũ để biết UE A là ai. Câu chuyện giả định rằng lần
-      rời mạng ở case 10 cho phép UE A vào lại, nên UE A còn giữ số tạm, và mạng
-      cũ còn nhớ UE A một thời gian.
+      UE A được bật lại ở trạm 5 của City 2, với số tạm mà City 1 đã cấp. Node
+      mới của mạng lõi hỏi node cũ để biết UE A là ai. Câu chuyện giả định rằng
+      lần rời mạng ở case 10 cho phép UE A vào lại, nên UE A còn giữ số tạm, và
+      node cũ còn nhớ UE A một thời gian.
+# A stage without `variants` joins two cases: it plays its case again, at the
+# place where the UE is (table D2-7).
 journey:
   - {case: 1, variants: {4g: [4g/1a], 5g: [5g/1a, 5g/1b]}}
   - {case: 2, variants: {4g: [4g/2a], 5g: [5g/2a]}}
-  - {case: 1, note: UE A bật máy lại để đi tiếp.}
+  - {case: 1, note: "UE A bật máy lại ở trạm 1, và câu chuyện quay về luồng chính."}
   - {case: 3, variants: {4g: [4g/3a], 5g: [5g/3a]}}
   - {case: 4, variants: {4g: [4g/4a], 5g: [5g/4a]}}
-  - {case: 3, note: UE A ngừng dùng dữ liệu và về idle.}
+  - {case: 3, note: "UE A dùng xong dữ liệu. UE về idle ở trạm 1 và nằm yên."}
   - {case: 5, variants: {4g: [4g/5a], 5g: [5g/5a]}}
-  - {case: 4, note: UE A lại có dữ liệu và sang connected.}
+  - {case: 4, note: "UE A mở một video, nên UE nối lại mạng ở trạm 1."}
   - {case: 6, variants: {4g: [4g/6a], 5g: [5g/6a]}}
-  - {case: 8, variants: {4g: [4g/8a], 5g: [5g/8a]}}
-  - {case: 3, note: UE A lại ngừng dùng dữ liệu và về idle.}
+  - {case: 3, note: "Video hết. UE A về idle ở trạm 2, trong khi xe vẫn chạy."}
   - {case: 7, variants: {4g: [4g/7a], 5g: [5g/7a]}}
+  - {case: 4, note: "UE A mở một video khác, nên UE nối lại mạng ở trạm 3."}
+  - {case: 8, variants: {4g: [4g/8a], 5g: [5g/8a]}}
+  - {case: 3, note: "Video hết. UE A về idle ở trạm 4, và xe quay đầu."}
   - {case: 9, variants: {4g: [4g/9a], 5g: [5g/9a]}}
-  - {case: 4, note: UE A có dữ liệu trên đường rời thành phố.}
+  - {case: 4, note: "UE A lại dùng dữ liệu ở trạm 3, trên đường rời City 1."}
   - {case: 10, variants: {4g: [4g/10a], 5g: [5g/10a]}}
-  - {case: 11, variants: {4g: [4g/11a], 5g: [5g/11a, 5g/1b]}}
+  - case: 11
+    variants: {4g: [4g/11a], 5g: [5g/11a, 5g/1b]}
+    note: "Trên đường tới City 2, UE A không có sóng và được tắt máy."
+exceptions:
+  - variant: 5g/1b
+    reason: >-
+      Case 1 của 5GS có hai phần. 1a đưa UE sang connected; 1b tạo phiên dữ liệu
+      khi UE đã connected, nên trạng thái không đổi.
