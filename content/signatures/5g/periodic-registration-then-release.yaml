@@ -1,0 +1,9 @@
+# SAD-PSIM-001, C.7.4 and Z.3.2, but with 30 s and not 10 s. When
+# the AMF leaves the release to the gNB, the gap is the time that the gNB waits
+# for data (ADR-PSIM-074).
+family: 5g/periodic-registration-then-release
+sequence:
+  - {ref: reg, family: 5g/registration-update, where: {attrs.reg_type: periodic}}
+  - {ref: rel, family: 5g/an-release, within: 30s}
+variants:
+  - {variant: 5g/5a, signature: 5g/5a}

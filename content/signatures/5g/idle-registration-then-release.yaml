@@ -1,0 +1,8 @@
+# SAD-PSIM-001, C.7.4 and Z.3.2. A UE that has just moved with a handover is not
+# idle, so its update belongs to 8a or 8b. For the 30 s, see 5a.
+family: 5g/idle-registration-then-release
+sequence:
+  - {ref: reg, family: 5g/registration-update, where: {attrs.reg_type: mobility}, ue_state: idle}
+  - {ref: rel, family: 5g/an-release, within: 30s}
+variants:
+  - {variant: 5g/9a, signature: 5g/9a}

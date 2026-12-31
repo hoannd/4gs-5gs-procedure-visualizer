@@ -1,0 +1,31 @@
+# SAD-PSIM-001, tables Z3-10 and Z3-11, the part of 5g/registration that an
+# update has too. The timers of NAS are in TS 24.501, table 10.2.2.
+# T3550 runs only for an Accept with a new 5G-GUTI, so it is not here, like
+# T3450 in 4g/tau (ADR-PSIM-074).
+family: 5g/registration-update
+failures:
+  - id: 5g/registration-update/reject
+    kind: reject
+    when:
+      any:
+        - {msg_type: nas-5gs.RegistrationReject}
+        - {msg_type: nas-5gs.AuthenticationReject}
+        - {msg_type: nas-5gs.SecurityModeReject}
+        - {msg_type: ngap.InitialContextSetupFailure}
+        # The network can go on after this one.
+        - {msg_type: nas-5gs.AuthenticationFailure, final: false}
+    reason: "{msg_type}:{cause}"
+  - id: 5g/registration-update/cause
+    kind: cause
+    when:
+      any:
+        - {msg_type: sbi.Npcf_AMPolicyControl_Update.response, where: {cause_class: reject}}
+    reason: "{msg_type}:{cause}"
+  - id: 5g/registration-update/timeout
+    kind: timeout
+    when:
+      any:
+        - {request: nas-5gs.AuthenticationRequest, response: nas-5gs.AuthenticationResponse, timer: T3560, limit: 6s, attempts: 5}
+        - {request: nas-5gs.SecurityModeCommand, response: nas-5gs.SecurityModeComplete, timer: T3560, limit: 6s, attempts: 5}
+        - {request: sbi.Npcf_AMPolicyControl_Update, response: sbi.Npcf_AMPolicyControl_Update.response, limit: 5s}
+    reason: "{request}:no-response"

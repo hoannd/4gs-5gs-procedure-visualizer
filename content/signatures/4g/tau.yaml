@@ -1,0 +1,30 @@
+# SAD-PSIM-001, tables Z3-1 and Z3-8. 5a, 8a, 8b and 9a are chains, and each one
+# has a file of its own. No Modify Bearer is expected: without a change of MME,
+# TS 23.401, clause 5.3.3.2, note 2 skips it (ADR-PSIM-074).
+family: 4g/tau
+start:
+  any:
+    # Another MME can get a copy of the request on S10.
+    - ref: tau_req
+      msg_type: nas-eps.TrackingAreaUpdateRequest
+      inside: [s1ap.InitialUEMessage, s1ap.UplinkNASTransport]
+required:
+  - {ref: tau_acc, msg_type: nas-eps.TrackingAreaUpdateAccept, after: tau_req}
+expected:
+  # Only 5b has it: the UE asks for its bearers in the same procedure.
+  - {ref: ics_req, msg_type: s1ap.InitialContextSetupRequest, after: tau_req}
+end:
+  any:
+    - {ref: tau_cpl, msg_type: nas-eps.TrackingAreaUpdateComplete, after: tau_acc}
+    # The UE sends no Complete when the Accept has no new GUTI.
+    - {ref: tau_acc, msg_type: nas-eps.TrackingAreaUpdateAccept, fallback: true}
+ue_state_after: [connected, registered]
+window: 15s
+variants:
+  - variant: 4g/5b
+    signature: 4g/5b
+    when:
+      - {on: tau_req, where: {attrs.update_type: periodic}, weight: 2}
+      - {on: tau_req, where: {attrs.active_flag: "1"}, weight: 2}
+      - {present: ics_req, weight: 2}
+failures: [4g/tau/reject, 4g/tau/cause, 4g/tau/timeout]

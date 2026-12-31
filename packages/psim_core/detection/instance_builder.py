@@ -70,7 +70,11 @@ def build_instance(
     """
     interfaces = ue.context.interfaces.keys()
     (best, score), *others = score_variants(candidate, interfaces, ue.history)
-    conditions = _list_wanted_conditions(candidate.signature, best)
+    # The chain names the variant of its parts, so no variant of the family
+    # itself can ask for a message here.
+    conditions = _list_wanted_conditions(
+        candidate.signature, best if parent is None else None
+    )
     linking = sum(
         ue.timeline[record.key].strength is LinkStrength.STRONG
         for _, record in candidate.messages
@@ -201,24 +205,22 @@ def _explain_outcome(candidate: Candidate, interfaces: Collection[str]) -> str:
 
 
 def _list_wanted_conditions(
-    signature: SimpleSignature, variant: SignedVariant
+    signature: SimpleSignature, variant: SignedVariant | None
 ) -> list[MessageCondition]:
     """Return the conditions that a run of this variant should meet.
 
     A family lists the messages of all its variants. A message that only
     another variant asks for, or that this one must not have, is not missing.
+    Without a variant, only the messages of every variant are wanted.
     """
-    wanted = _list_named_refs(variant.when or ())
+    tests = () if variant is None else variant.when or ()
+    wanted = _list_named_refs(tests)
     foreign = {
         ref
         for other in signature.variants or ()
         for ref in _list_named_refs(other.when or ())
     } - wanted
-    foreign |= {
-        test.absent
-        for test in variant.when or ()
-        if isinstance(test.absent, str)
-    }
+    foreign |= {test.absent for test in tests if isinstance(test.absent, str)}
     required = {condition.ref for condition in signature.required}
     conditions = {
         condition.ref: condition

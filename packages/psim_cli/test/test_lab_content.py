@@ -30,11 +30,14 @@ VARIANTS = (
     "4g/2a",
     "4g/3a",
     "4g/4a",
+    "4g/5a",
+    "4g/9a",
     "5g/1a",
     "5g/1b",
     "5g/2a",
     "5g/3a",
     "5g/4a",
+    "5g/5a",
 )
 # Optional steps that the lab network does not have.
 STEPS_WITHOUT_MESSAGE = {
@@ -42,6 +45,11 @@ STEPS_WITHOUT_MESSAGE = {
     "4g/2a/main/s9",
     "4g/4a/main/s5",
     "4g/4a/main/s5a",
+    # The MME of the lab keeps the GUTI, and does not authenticate again.
+    "4g/5a/main/s7",
+    "4g/9a/main/s5",
+    "4g/9a/main/s5a",
+    "4g/9a/main/s9",
 }
 # TS 23.401, clause 5.3.2.1 has ESM Information before Update Location. The
 # lab network does it later (ADR-PSIM-043). The SMF of the lab answers the AMF

@@ -1,0 +1,229 @@
+# T3512 starts again when the UE is idle, not when it gets the answer. See
+# ADR-PSIM-074.
+variant: 5g/5a
+title: Periodic Registration Update, UE không có dữ liệu
+summary: >-
+  UE đang idle và im lặng đã lâu. UE báo cho AMF rằng nó vẫn còn trong mạng.
+  AMF trả lời, rồi giải phóng kết nối, vì UE không có dữ liệu cần gửi.
+scope: P1
+spec_refs:
+  - {doc: TS 23.502, clause: 4.2.2.2.2, title: General Registration}
+  - {doc: TS 23.502, clause: 4.2.6, title: AN Release}
+signature: 5g/5a
+counterpart: 4g/5a
+before: {rm: RM-REGISTERED, cm: CM-IDLE, rrc: RRC_IDLE}
+after: {rm: RM-REGISTERED, cm: CM-IDLE, rrc: RRC_IDLE}
+tunnels:
+  before: {n3_tunnel: released}
+  after: {n3_tunnel: released}
+
+screens:
+  - key: main
+    title: Periodic Registration Update
+    lifelines: [ue, gnb, amf]
+    phases:
+      - {key: request, title: UE báo nó vẫn còn đó, from: s1, to: s5}
+      - {key: answer, title: AMF trả lời, from: s6, to: s7}
+      - {key: release, title: Giải phóng kết nối của UE, from: s9, to: s12a}
+    steps:
+      - id: s1
+        kind: timer
+        at: ue
+        timer: T3512
+        event: expire
+        label: T3512 hết hạn
+        text: >-
+          T3512 là timer giống T3412 của 4G. Nó chạy khi UE idle. Nó hết hạn
+          nghĩa là UE đã im lặng quá lâu, và phải báo cho mạng. Không có gói tin
+          nào cho thấy timer này.
+        spec_ref: {doc: TS 24.501, clause: 5.3.7}
+        counterpart: 4g/5a/main/s1
+
+      - id: s2
+        kind: message
+        from: ue
+        to: gnb
+        interface: Uu
+        label: RRC Setup
+        text: >-
+          UE và gNB lập kết nối RRC bằng ba message. Bước này gộp cả ba. Message
+          cuối mang theo Registration Request.
+        observable: false
+        spec: nr-rrc.RRCSetup
+        spec_ref: {doc: TS 38.331, clause: 5.3.3.1}
+        counterpart: 4g/5a/main/s2
+
+      - id: s3
+        kind: message
+        from: ue
+        to: amf
+        interface: N1
+        label: Registration Request
+        text: >-
+          5GS không có message riêng cho việc cập nhật. UE dùng lại Registration
+          Request của case 1, với loại đăng ký khác. UE nói rằng nó vẫn còn trong
+          mạng, và không xin bật phiên nào.
+        match: {msg_type: nas-5gs.RegistrationRequest}
+        spec: nas-5gs.RegistrationRequest
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 1}
+        counterpart: 4g/5a/main/s3
+        key_ies:
+          - ie: 5GS registration type
+            expect: periodic registration updating
+            why: Lý do là timer. Giá trị này là dấu hiệu của biến thể 5a.
+          - ie: 5GS mobile identity
+            expect: 5G-GUTI
+            why: UE đã có số tạm, nên không phải gửi SUCI như ở 1a.
+          - ie: Uplink data status
+            why: >-
+              Vắng mặt ở đây. Spec không cho UE gửi IE này khi lý do là timer. Ở
+              4G thì khác: UE đặt được Active Flag trong lần cập nhật định kỳ.
+
+      - id: s4
+        kind: message
+        from: gnb
+        to: amf
+        interface: N2
+        label: Initial UE Message
+        text: >-
+          gNB chuyển request tới AMF đã cấp số tạm cho UE. Đây là message đầu
+          tiên của một kết nối N2 mới cho UE này.
+        match: {msg_type: ngap.InitialUEMessage}
+        spec: ngap.InitialUEMessage
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 3}
+        counterpart: 4g/5a/main/s4
+        key_ies:
+          - ie: NAS-PDU
+            why: Chứa Registration Request của s3.
+          - ie: User Location Information
+            why: >-
+              Vùng mà UE đang đứng. Ở biến thể này, vùng vẫn nằm trong
+              Registration Area.
+          - ie: RAN UE NGAP ID
+            why: Số mà gNB đặt cho UE trên kết nối N2 mới.
+
+      - id: s5
+        kind: state
+        at: ue
+        label: UE connected trong chốc lát
+        text: >-
+          UE có kết nối báo hiệu với AMF, nhưng không phiên PDU nào được bật.
+          Trạng thái này chỉ kéo dài tới khi kết nối được giải phóng.
+        set: {cm: CM-CONNECTED, rrc: RRC_CONNECTED}
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 3}
+        counterpart: 4g/5a/main/s5
+
+      - id: s6
+        kind: message
+        from: amf
+        to: ue
+        interface: N1
+        label: Registration Accept
+        text: >-
+          AMF ghi nhận UE vẫn còn đó. AMF không đổi, nên không phải hỏi UDM như ở
+          1a. Trên N2, message này nằm trong Downlink NAS Transport, hoặc trong
+          Initial Context Setup Request.
+        match: {msg_type: nas-5gs.RegistrationAccept}
+        spec: nas-5gs.RegistrationAccept
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 21}
+        counterpart: 4g/5a/main/s6
+        key_ies:
+          - ie: 5GS registration result
+            why: >-
+              Cho UE biết nó đang đăng ký qua loại truy nhập nào: 3GPP,
+              non-3GPP, hoặc cả hai.
+          - ie: T3512 value
+            why: Giá trị mới của timer. Vắng mặt thì UE dùng giá trị cũ.
+          - ie: 5G-GUTI
+            why: >-
+              Số tạm mới. Ở 5GS, AMF nên đổi số tạm trong lần cập nhật này, để
+              khó theo dõi UE hơn.
+
+      - id: s7
+        kind: message
+        from: ue
+        to: amf
+        interface: N1
+        label: Registration Complete
+        text: >-
+          UE xác nhận đã nhận số tạm mới. Bước này không có khi s6 không mang gì
+          cần xác nhận. Ở 5GS, bước này gặp thường hơn ở 4G, vì AMF hay đổi số
+          tạm hơn.
+        optional: true
+        match: {msg_type: nas-5gs.RegistrationComplete}
+        spec: nas-5gs.RegistrationComplete
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 22}
+        counterpart: 4g/5a/main/s7
+
+      - id: s9
+        kind: message
+        from: amf
+        to: gnb
+        interface: N2
+        label: UE Context Release Command
+        text: >-
+          UE không xin bật phiên nào, nên AMF tự giải phóng kết nối. AMF giữ kết
+          nối khi UE báo còn việc cần làm, hoặc khi AMF còn báo hiệu cần gửi. Có
+          mạng để gNB xin giải phóng sau khi UE im lặng, như ở 3a; trace lab là
+          một ví dụ. Không phiên nào có tunnel N3, nên không có gì phải cắt ở
+          UPF.
+        match: {msg_type: ngap.UEContextReleaseCommand}
+        spec: ngap.UEContextReleaseCommand
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 22}
+        counterpart: 4g/5a/main/s9
+        key_ies:
+          - ie: Cause
+            why: Lý do của lệnh. Nó cho biết AMF hay gNB muốn giải phóng.
+          - ie: UE NGAP IDs
+            why: Cho gNB biết phải giải phóng kết nối của UE nào.
+
+      - id: s10
+        kind: message
+        from: gnb
+        to: ue
+        interface: Uu
+        label: RRC Release
+        text: gNB báo UE bỏ kết nối vô tuyến.
+        observable: false
+        spec: nr-rrc.RRCRelease
+        spec_ref: {doc: TS 23.502, clause: 4.2.6, step: 3}
+        counterpart: 4g/5a/main/s10
+
+      - id: s11
+        kind: message
+        from: gnb
+        to: amf
+        interface: N2
+        label: UE Context Release Complete
+        text: >-
+          gNB xác nhận ngay, không chờ UE trả lời. Sau message này, kết nối N2
+          của UE không còn.
+        match: {msg_type: ngap.UEContextReleaseComplete}
+        spec: ngap.UEContextReleaseComplete
+        spec_ref: {doc: TS 23.502, clause: 4.2.6, step: 4}
+        counterpart: 4g/5a/main/s11
+
+      - id: s12
+        kind: state
+        at: ue
+        label: UE về lại trạng thái idle
+        text: >-
+          UE về trạng thái ban đầu, thường với một số tạm mới. AMF vừa nghe tin
+          của UE, và phiên PDU vẫn còn ở SMF.
+        set: {cm: CM-IDLE, rrc: RRC_IDLE}
+        spec_ref: {doc: TS 23.502, clause: 4.2.6}
+        counterpart: 4g/5a/main/s12
+
+      - id: s12a
+        kind: timer
+        at: ue
+        timer: T3512
+        event: start
+        carries_over: true
+        label: T3512 chạy lại từ đầu
+        text: >-
+          T3512 bắt đầu lại khi UE về idle, không phải khi UE nhận trả lời ở s6.
+          Có một ngoại lệ: AMF có thể yêu cầu UE báo đúng chu kỳ, và khi đó timer
+          chạy cả lúc UE connected.
+        spec_ref: {doc: TS 24.501, clause: 5.3.7}
+        counterpart: 4g/5a/main/s12a

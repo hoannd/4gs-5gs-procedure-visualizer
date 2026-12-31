@@ -35,12 +35,22 @@ def _build(
     weak: Collection[int] = (),
 ) -> list[ProcedureInstance]:
     """Run the search and describe each result."""
+    ue = _build_ue(records, interfaces, trace_start, weak)
+    return _describe(signature, ue)
+
+
+def _build_ue(
+    records: Sequence[MessageRecord],
+    interfaces: Collection[str] = ALL,
+    trace_start: float = -100,
+    weak: Collection[int] = (),
+) -> UEMessages:
     history = UEHistory(
         records,
         START + round(trace_start * SECOND),
         max(record.ts for record in records),
     )
-    ue = UEMessages(
+    return UEMessages(
         UEContext(
             ue_id=UE_ID,
             correlation_rev="cr-111111111111",
@@ -62,9 +72,16 @@ def _build(
             for record in records
         },
     )
+
+
+def _describe(
+    signature: SimpleSignature, ue: UEMessages, parent: str | None = None
+) -> list[ProcedureInstance]:
     return [
-        build_instance(f"pi-222222222222-{number}", REVISION, item, ue)
-        for number, item in enumerate(find_candidates([signature], history), 1)
+        build_instance(f"pi-222222222222-{number}", REVISION, item, ue, parent)
+        for number, item in enumerate(
+            find_candidates([signature], ue.history), 1
+        )
     ]
 
 
@@ -234,6 +251,29 @@ def test_given_message_of_other_variant_when_absent_then_not_missing() -> None:
 
     assert instance.variant_key == "4g/3a"
     assert instance.confidence.completeness == 1
+
+
+@pytest.mark.parametrize(
+    ("parent", "completeness"),
+    [
+        pytest.param(None, 0.6667, id="alone"),
+        pytest.param("pi-222222222222-9", 1, id="in-chain"),
+    ],
+)
+def test_given_message_of_own_variant_when_in_chain_then_not_missing(
+    parent: str | None, completeness: float
+) -> None:
+    signature = build_signature(
+        expected=[
+            _name("req", "core.Request", interface="Core"),
+            _name("extra", "core.Extra", interface="Core"),
+        ],
+        variants=_build_variants(v3a=[{"present": "extra", "weight": 1}]),
+    )
+
+    (instance,) = _describe(signature, _build_ue(build_release()), parent)
+
+    assert instance.confidence.completeness == completeness
 
 
 @pytest.mark.parametrize(
