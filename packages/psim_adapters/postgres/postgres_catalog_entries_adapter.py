@@ -50,6 +50,7 @@ from psim_core.model import (
 )
 from psim_core.model.access import TracePerson
 from psim_core.model.catalog import (
+    CatalogedDetection,
     CatalogedManifest,
     CatalogedPack,
     SavedTopology,
@@ -328,7 +329,10 @@ class PostgresCatalogEntriesAdapter:
         return CorrelationRun.from_document(document)
 
     def store_detection(
-        self, run: DetectionRun, instances: Sequence[ProcedureInstance]
+        self,
+        run: DetectionRun,
+        instances: Sequence[ProcedureInstance],
+        detected_at: datetime | None = None,
     ) -> None:
         """Add a detection and make it the current one of its manifest."""
         revision = run.detection_rev
@@ -345,6 +349,7 @@ class PostgresCatalogEntriesAdapter:
                 "manifest_id": manifest_id,
                 "signature_rev": run.inputs.signature_rev,
                 "instance_count": run.quality.instances,
+                "detected_at": detected_at,
                 "document": run.model_dump(mode="json"),
                 "is_current": False,
             }
@@ -382,6 +387,29 @@ class PostgresCatalogEntriesAdapter:
         if document is None:
             raise NotFoundError(f"{manifest_id} has no current detection")
         return DetectionRun.from_document(document)
+
+    def retrieve_detections(
+        self, manifest_id: str
+    ) -> Sequence[CatalogedDetection]:
+        """Return the detections of a manifest, the newest one first."""
+        table = tables.detection_run
+        query = (
+            select(table.c.document, table.c.detected_at, table.c.is_current)
+            .where(table.c.manifest_id == manifest_id)
+            .order_by(
+                table.c.detected_at.desc().nulls_last(), table.c.detection_rev
+            )
+        )
+        with self._begin() as connection:
+            rows = connection.execute(query).mappings().all()
+        return [
+            CatalogedDetection(
+                run=DetectionRun.from_document(row["document"]),
+                detected_at=row["detected_at"],
+                is_current=row["is_current"],
+            )
+            for row in rows
+        ]
 
     def retrieve_contexts(self, correlation_rev: str) -> Sequence[UEContext]:
         """Return the UE Contexts of a correlation in the order of their IDs."""

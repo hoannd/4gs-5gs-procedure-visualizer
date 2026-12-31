@@ -1,7 +1,9 @@
-import { lazy, Suspense } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { lazy, Suspense, useMemo } from "react";
 import { Navigate, Outlet, type RouteObject, useParams } from "react-router";
 
 import { CALLBACK_PATH } from "../data/login-flow";
+import { openStaticRoot } from "../data/open-static-root";
 import { useTranslation } from "../ui/messages";
 import { type Generation, usePreferences } from "../ui/preferences";
 import { App, PublishedPages } from "./App";
@@ -59,7 +61,24 @@ function ScenarioRoute() {
 
 function StudioRoute() {
   const { data: config } = useAppConfig();
-  return <StudioRoutes hasLogin={config?.login != null} />;
+  const { data: login } = useLogin();
+  const client = useQueryClient();
+  const content = useMemo(
+    () =>
+      config &&
+      login && {
+        files: openStaticRoot(config, login.session, client),
+        hasSpecIEs: config.hasSpecIEs,
+      },
+    [config, login, client],
+  );
+  // `ConfiguredApp` shows this page only when it has both.
+  return (
+    config &&
+    content && (
+      <StudioRoutes hasLogin={config.login !== null} content={content} />
+    )
+  );
 }
 
 function PageLoader() {

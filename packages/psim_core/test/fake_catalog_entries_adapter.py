@@ -16,6 +16,7 @@ from psim_core.model import (
 )
 from psim_core.model.access import TracePerson
 from psim_core.model.catalog import (
+    CatalogedDetection,
     CatalogedManifest,
     CatalogedPack,
     SavedTopology,
@@ -63,6 +64,7 @@ class FakeCatalogEntriesAdapter:
         self._contexts: dict[str, UEContext] = {}
         self._detections: dict[str, DetectionRun] = {}
         self._current_detections: dict[str, DetectionRun] = {}
+        self._detection_times: dict[str, datetime | None] = {}
         self._instances: dict[str, ProcedureInstance] = {}
         self._contents: dict[str, ContentRevision] = {}
         self._bindings: dict[tuple[str, str, str], Binding] = {}
@@ -176,7 +178,10 @@ class FakeCatalogEntriesAdapter:
         return _get(self._current_correlations, manifest_id)
 
     def store_detection(
-        self, run: DetectionRun, instances: Sequence[ProcedureInstance]
+        self,
+        run: DetectionRun,
+        instances: Sequence[ProcedureInstance],
+        detected_at: datetime | None = None,
     ) -> None:
         correlation = _get(self._correlations, run.inputs.correlation_rev)
         for instance in instances:
@@ -184,7 +189,29 @@ class FakeCatalogEntriesAdapter:
         _add(self._detections, run.detection_rev, run)
         for instance in instances:
             _add(self._instances, instance.instance_id, instance)
+        self._detection_times.setdefault(run.detection_rev, detected_at)
         self._current_detections[correlation.inputs.manifest_id] = run
+
+    def retrieve_detections(
+        self, manifest_id: str
+    ) -> Sequence[CatalogedDetection]:
+        current = self._current_detections.get(manifest_id)
+        found = [
+            CatalogedDetection(
+                run=run,
+                detected_at=self._detection_times[key],
+                is_current=run == current,
+            )
+            for key, run in sorted(self._detections.items())
+            if self._correlations[run.inputs.correlation_rev].inputs.manifest_id
+            == manifest_id
+        ]
+        return sorted(
+            found,
+            key=lambda item: (
+                -item.detected_at.timestamp() if item.detected_at else 0.0
+            ),
+        )
 
     def retrieve_detection(self, detection_rev: str) -> DetectionRun:
         return _get(self._detections, detection_rev)
@@ -374,6 +401,7 @@ class FakeCatalogEntriesAdapter:
             (self._current_correlations, manifests),
             (self._contexts, contexts),
             (self._detections, detections),
+            (self._detection_times, detections),
             (self._current_detections, manifests),
             (self._instances, instances),
             (

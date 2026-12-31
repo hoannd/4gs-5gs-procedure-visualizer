@@ -1,4 +1,4 @@
-"""Read a pack with real values from the Evidence Store (SAD C.9.3)."""
+"""Read a pack from the Evidence Store (SAD C.9.3, ADR-PSIM-067)."""
 
 from pathlib import PurePosixPath
 
@@ -20,10 +20,11 @@ from psim_core.ports.for_storing_catalog_entries import (
 )
 
 
-class ReadRawPackUseCase:
-    """Give one file of a raw pack to a person who may see the real values.
+class ReadPackFileUseCase:
+    """Give one file of a pack to a person of the Studio.
 
-    The other packs are in the publish root, and the proxy serves them.
+    The reviewer looks at a pack here before the viewers see it. A pack with
+    real values needs its own permission, and the audit log has each opening.
     """
 
     def __init__(
@@ -41,35 +42,35 @@ class ReadRawPackUseCase:
         """Return the file. The audit log gets an event for `pack.json`.
 
         Raises:
-            NotFoundError: There is no such raw pack or file, or the caller
-                may not know that it exists.
+            NotFoundError: There is no such pack or file, the pack is withdrawn,
+                or the caller may not know that it exists.
             AccessDeniedError: No role of the caller allows it.
         """
+        try:
+            pack = self._entries.retrieve_pack(pack_id)
+        except NotFoundError:
+            raise NotFoundError(f"the catalog has no {pack_id}") from None
+        is_raw = pack.privacy_profile is PrivacyProfile.RAW
         access = check_result(
             pack_id,
-            lambda: self._entries.retrieve_manifest(
-                self._entries.retrieve_pack(pack_id).manifest_id
-            ),
+            lambda: self._entries.retrieve_manifest(pack.manifest_id),
             caller,
-            Action.VIEW_RAW_PACK,
+            Action.VIEW_RAW_PACK if is_raw else Action.VIEW_TRACE,
             self._guard,
             self._entries,
         )
-        pack = self._entries.retrieve_pack(pack_id)
-        directory = get_pack_directory(pack_id)
-        if (
-            pack.privacy_profile is not PrivacyProfile.RAW
-            or pack.status is PackStatus.WITHDRAWN
-        ):
+        if pack.status is PackStatus.WITHDRAWN:
             raise NotFoundError(f"the catalog has no {pack_id}")
+        directory = get_pack_directory(pack_id)
         summary = self._artifacts.retrieve(directory / PACK_FILE)
         if path == PACK_FILE:
             # A reader opens this file first, and needs it for the others.
-            self._guard.record(
-                access.requester,
-                Action.VIEW_RAW_PACK,
-                AuditObject(kind=AuditObjectKind.PACK, object_id=pack_id),
-            )
+            if is_raw:
+                self._guard.record(
+                    access.requester,
+                    Action.VIEW_RAW_PACK,
+                    AuditObject(kind=AuditObjectKind.PACK, object_id=pack_id),
+                )
             return summary
         # The list also keeps a path out that leaves the directory.
         files = {item.path for item in EvidencePack.from_json(summary).files}

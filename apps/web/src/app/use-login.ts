@@ -58,13 +58,19 @@ export function useOwnApi(): ApiClient | null {
   );
 }
 
-/** Whether to show the way to Studio. The API protects what is there. */
-export function useStudioAccess(): boolean {
+/** The first page of Studio for this person, or null. The API protects it. */
+export function useStudioStart(): string | null {
   const api = useOwnApi();
   const { data: person } = useQuery({
     queryKey: ["person"],
     queryFn: api ? () => readPerson(api) : skipToken,
     staleTime: Infinity,
   });
-  return person?.roles.includes("trace_custodian") ?? false;
+  const roles = person?.roles ?? [];
+  // A reviewer who sends no traces starts with the work that waits.
+  return roles.includes("trace_custodian")
+    ? "/studio/traces"
+    : roles.includes("reviewer")
+      ? "/studio/reviews"
+      : null;
 }
