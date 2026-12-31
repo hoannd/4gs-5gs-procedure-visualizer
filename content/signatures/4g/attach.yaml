@@ -1,9 +1,13 @@
-# SAD-PSIM-001, Z.3.1, tables Z3-1 and Z3-8. The scenarios of 1c, 1d, 11a and
-# 11b come later. S6 needs all variants of the family to tell them apart.
+# SAD-PSIM-001, Z.3.1, tables Z3-1 and Z3-8. The scenarios of 1c, 1d and 11b
+# come later. S6 needs all variants of the family to tell them apart.
 family: 4g/attach
 start:
   any:
-    - {ref: att_req, msg_type: nas-eps.AttachRequest}
+    # On S10, the new MME repeats the whole request to the old MME. The real one
+    # is directly in a message of S1AP.
+    - ref: att_req
+      msg_type: nas-eps.AttachRequest
+      inside: [s1ap.InitialUEMessage, s1ap.UplinkNASTransport]
 required:
   - {ref: att_acc, msg_type: nas-eps.AttachAccept, inside: [s1ap.InitialContextSetupRequest], after: att_req}
 expected:

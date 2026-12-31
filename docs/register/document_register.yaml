@@ -762,6 +762,19 @@
   legacy: false
   reserved_on: 2026-12-31
   issued_on: 2026-12-31
+- id: ADR-PSIM-086
+  type: ADR
+  project: PSIM
+  title: Nội dung của case 11
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-086_Content_Of_Case_11_v1_0.md
+  legacy: false
+  reserved_on: 2026-12-31
+  issued_on: 2026-12-31
 - id: ADR-PSIM-083
   type: ADR
   project: PSIM
@@ -824,6 +837,19 @@
   current_version: "1.0"
   owner: Platform Architect
   location: docs/architecture/ADR-PSIM-085_Values_And_Copies_In_The_Popup_v1_0.md
+  legacy: false
+  reserved_on: 2026-12-31
+  issued_on: 2026-12-31
+- id: ADR-PSIM-087
+  type: ADR
+  project: PSIM
+  title: "Câu lý do của No packet và Ciphered"
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-087_Reasons_In_The_Popup_v1_0.md
   legacy: false
   reserved_on: 2026-12-31
   issued_on: 2026-12-31
@@ -1123,6 +1149,19 @@
   current_version: "1.0"
   owner: Platform Architect
   location: docs/architecture/ADR-PSIM-075_Rights_And_Limits_Of_The_API_v1_0.md
+  legacy: false
+  reserved_on: 2026-12-31
+  issued_on: 2026-12-31
+- id: ADR-PSIM-088
+  type: ADR
+  project: PSIM
+  title: Bố cục của bản đồ Home
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-088_Layout_Of_The_Home_Map_v1_0.md
   legacy: false
   reserved_on: 2026-12-31
   issued_on: 2026-12-31

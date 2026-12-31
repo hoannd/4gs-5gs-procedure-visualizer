@@ -11,3 +11,12 @@ condition = "AND"
 regexTarget = "line"
 regexes = ['''^\s*spec_key: [a-z0-9-]+\.[A-Za-z]+$''']
 paths = ['''^content/spec-catalog/generated/[^/]+\.yaml$''']
+
+# `5gMmCapability` is the name of a JSON attribute in 3GPP TS 29.518, not a
+# key. The label of a node starts with "Key: ", which the rule takes for one.
+[[rules.allowlists]]
+description = "The attribute 5gMmCapability in the golden message details"
+condition = "AND"
+regexTarget = "line"
+regexes = ['''^\s*"label": "Key: 5gMmCapability",$''']
+paths = ['''^test/golden/.+/expected/message-detail/[^/]+\.json$''']

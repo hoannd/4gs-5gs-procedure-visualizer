@@ -45,6 +45,7 @@ VARIANTS = (
     "5g/8a",
     "5g/9a",
     "5g/10a",
+    "5g/11a",
 )
 # Optional steps that the lab network does not have.
 STEPS_WITHOUT_MESSAGE = {
@@ -79,6 +80,14 @@ STEPS_WITHOUT_MESSAGE = {
     "4g/8a/tau/s4",
     "5g/8a/registration/s3",
     "5g/8a/registration/s3a",
+    # The UDM of the lab does not tell the old AMF that it is not the serving
+    # AMF, so the old AMF removes nothing (ADR-PSIM-086).
+    "5g/11a/registration/s2b",
+    "5g/11a/registration/s2c",
+    "5g/11a/registration/s2d",
+    "5g/11a/registration/s2e",
+    "5g/11a/registration/s2f",
+    "5g/11a/registration/s2g",
 }
 # The MME of the lab asks for the end of the session one frame before it tells
 # the UE (ADR-PSIM-080).

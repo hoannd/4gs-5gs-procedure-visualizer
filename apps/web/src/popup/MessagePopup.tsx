@@ -27,6 +27,7 @@ import { DecodedTab } from "./DecodedTab";
 import { FileProblem } from "./FileProblem";
 import { FrameFacts } from "./FrameFacts";
 import { HexTab } from "./HexTab";
+import { HiddenTraffic } from "./HiddenTraffic";
 import {
   buildTree,
   getByteRange,
@@ -55,6 +56,7 @@ import { PackNotes } from "./PackNotes";
 import { SpecTab } from "./SpecTab";
 import { StepCopies } from "./StepCopies";
 import { findIEAround } from "./spec-rows";
+import type { StepReason } from "./step-reason";
 import { useOpenMessage } from "./use-open-message";
 
 const WEAK_METHODS = [
@@ -77,6 +79,8 @@ interface MessagePopupProps {
   interfaceName: string;
   /** The state of the binding in words. */
   state: string | null;
+  /** Why there is no message to read. */
+  reason: StepReason | null;
   contentRev: string;
   address: StepAddress;
   specKey: string | null;
@@ -130,7 +134,8 @@ export function MessagePopup(props: MessagePopupProps) {
   const keyIEs = isOuter ? NO_KEY_IES : props.keyIEs;
 
   const available: TabAvailability = {
-    decoded: messageKey !== null,
+    // Some ciphered steps have no frame, but there is still a thing to tell.
+    decoded: messageKey !== null || binding?.state === "CIPHERED",
     hex: messageKey !== null,
     spec: specKey !== null && !hasNoEntry,
   };
@@ -157,6 +162,8 @@ export function MessagePopup(props: MessagePopupProps) {
       >
         {!available[tab] ? (
           <p>{messages.nothingToShow}</p>
+        ) : tab === "decoded" && messageKey === null ? (
+          <HiddenTraffic place={props.place} nodes={props.nodes} />
         ) : tab === "spec" && !entry.data ? (
           <FileProblem error={entry.error} />
         ) : tab === "spec" && entry.data && !detail.data ? (
@@ -207,7 +214,11 @@ export function MessagePopup(props: MessagePopupProps) {
           title={props.title}
           place={props.place}
           interfaceName={props.interfaceName}
-          state={props.state}
+          state={
+            [props.state, props.reason?.text]
+              .filter((part) => part !== null && part !== undefined)
+              .join(". ") || null
+          }
           address={props.address}
           messageKey={messageKey === messageKeys[0] ? null : messageKey}
           tab={tab}
@@ -301,7 +312,7 @@ function PopupFacts(
     isOuter: boolean;
   },
 ) {
-  const { nodes, state, binding, packId, detail, isOuter } = props;
+  const { nodes, state, reason, binding, packId, detail, isOuter } = props;
   const summary = isOuter ? detail?.summary : undefined;
   const place = isOuter ? summary && describeEnds(summary) : props.place;
   const interfaceName = summary?.interface ?? props.interfaceName;
@@ -362,6 +373,13 @@ function PopupFacts(
           </>
         )}
       </dl>
+      {reason && !isOuter && (
+        <p
+          className={reason.isNoteworthy ? "notice step-reason" : "step-reason"}
+        >
+          {reason.text}
+        </p>
+      )}
       {method && <p className="notice">{messages[`method${method}`]}</p>}
     </>
   );
@@ -528,6 +546,9 @@ function MessageBody({ detail, entry, keyIEs, tab }: MessageBodyProps) {
     pdu: messageRanges,
     keyIEs: keyItems.flatMap((item) => getByteRange(item.node) ?? []),
     masked: detail.privacy?.masked ?? [],
+    ciphered: [...tree.items.values()].flatMap(({ node }) =>
+      node.quality === "ciphered" ? (getByteRange(node) ?? []) : [],
+    ),
     selected: selected && getByteRange(selected.node),
   };
   if (tab === "spec") {
@@ -536,14 +557,19 @@ function MessageBody({ detail, entry, keyIEs, tab }: MessageBodyProps) {
         <SpecTab
           entry={entry}
           keyIEs={keyIEsById}
-          message={{
-            detail,
-            tree,
-            selected,
-            onOpen: (item) => {
-              jump(item, "decoded");
-            },
-          }}
+          message={
+            // What the entry has is in the part that nobody can read.
+            detail.cipher_state === "ciphered"
+              ? null
+              : {
+                  detail,
+                  tree,
+                  selected,
+                  onOpen: (item) => {
+                    jump(item, "decoded");
+                  },
+                }
+          }
         />
       )
     );
