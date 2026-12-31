@@ -237,7 +237,7 @@ jobs:
     name: test-golden
     needs: build-runtime-wireshark
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 15
     env: *wireshark-archive
     steps:
       - *checkout

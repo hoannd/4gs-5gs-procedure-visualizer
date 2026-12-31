@@ -1,0 +1,59 @@
+# Labels of the trace, for `make accuracy` (SAD-PSIM-001, section G.3.3).
+# Frames have the numbers of the original file. "669.2" is one message of a
+# frame: the place that the Message Index gives it, from 0.
+# After a change, set status to draft again, until a person confirms it.
+schema_version: 1
+trace: lab-5g-1a.pcapng
+status: draft
+labelled_by: Author Agent (Claude)
+# Not blind: Claude also wrote the rules of the pipeline and its golden files.
+blind: false
+confirmed_by: null
+confirmed_on: null
+# The lab has one UE. Its messages were read from the trace by this rule:
+# NGAP with an ID of a UE, PFCP of a session, and each HTTP/2 request and
+# response that does not go to or from the NRF. A frame that has only the body
+# of an HTTP/2 message is in the list when this body has an NGAP part, because
+# the Message Index has this part as a message.
+ues:
+  ue1:
+    [
+      562, 568, 582, 593, 596, 599, 602, 606, 607, 608, 609, 611, 614, 615,
+      618, 622, 627, 633, 639, 641, 643, 647, 649, 652, 656, 659, 661, 663,
+      666, 669, 671, 674, 675, 683, 697, 701, 705, 709, 710, 715, 716,
+    ]
+procedures:
+  # From Initial UE Message to Registration Complete. The Configuration Update
+  # Command of frame 716 is after the end.
+  - id: p1
+    ue: ue1
+    variant: 5g/1a
+    start: 562
+    end: 715
+    outcome: success
+    # The steps and frames of checklist.yaml.
+    steps:
+      security/s2: ["562.1"]
+      security/s3: ["562.0"]
+      security/s5: [568]
+      security/s6: [582]
+      security/s6a: [599]
+      security/s7: [602]
+      security/s8: ["606.1"]
+      security/s9: ["607.1"]
+      security/s10: [608]
+      security/s10a: [618]
+      security/s11: ["622.1"]
+      security/s12: ["627.1", "627.2"]
+      registration/s2: [633]
+      registration/s2a: [643]
+      registration/s3: [647, 659, 669]
+      registration/s3a: [656, 666, 671]
+      registration/s4: [674]
+      registration/s4a: [675]
+      registration/s5: [683]
+      registration/s5a: [705]
+      registration/s6: ["709.0"]
+      registration/s7: ["709.1"]
+      registration/s9: [710]
+      registration/s10: ["715.1"]

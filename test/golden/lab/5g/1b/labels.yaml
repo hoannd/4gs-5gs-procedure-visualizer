@@ -1,0 +1,65 @@
+# Labels of the trace, for `make accuracy` (SAD-PSIM-001, section G.3.3).
+# Frames have the numbers of the original file. "669.2" is one message of a
+# frame: the place that the Message Index gives it, from 0.
+# After a change, set status to draft again, until a person confirms it.
+schema_version: 1
+trace: lab-5g-1b.pcapng
+status: draft
+labelled_by: Author Agent (Claude)
+# Not blind: Claude also wrote the rules of the pipeline and its golden files.
+blind: false
+confirmed_by: null
+confirmed_on: null
+# The lab has one UE. Its messages were read from the trace by this rule:
+# NGAP with an ID of a UE, PFCP of a session, and each HTTP/2 request and
+# response that does not go to or from the NRF. A frame that has only the body
+# of an HTTP/2 message is in the list when this body has an NGAP part, because
+# the Message Index has this part as a message.
+ues:
+  ue1:
+    [
+      549, 555, 566, 580, 585, 588, 592, 596, 597, 598, 599, 601, 604, 606,
+      610, 615, 616, 625, 626, 628, 630, 633, 634, 635, 638, 641, 642, 643,
+      646, 649, 650, 653, 654, 664, 675, 676, 681, 685, 686, 688, 689, 756,
+      762, 773, 779, 780, 783, 786, 787, 790, 798, 804, 805, 815, 818, 821,
+      824, 825, 835, 836, 837, 840, 841, 842, 843, 844, 846, 847, 848, 851,
+    ]
+procedures:
+  # From Initial UE Message to Registration Complete.
+  - id: p1
+    ue: ue1
+    variant: 5g/1a
+    start: 549
+    end: 688
+    outcome: success
+  # From PDU Session Establishment Request to the last answer of the SMF.
+  - id: p2
+    ue: ue1
+    variant: 5g/1b
+    start: 756
+    end: 851
+    outcome: success
+    # The steps and frames of checklist.yaml.
+    steps:
+      main/s1: ["756.1", "756.2"]
+      main/s3: ["762.0"]
+      main/s4: [773]
+      main/s4a: [783]
+      main/s4b: [786]
+      main/s4c: [787]
+      main/s5: [790]
+      main/s6: [798]
+      main/s6a: [821]
+      main/s8: [824]
+      main/s9: [825]
+      main/s10: ["835.0"]
+      main/s10a: [836]
+      main/s11: ["837.0"]
+      main/s12: ["837.1", "837.2"]
+      main/s14: [840]
+      main/s15: ["841.0"]
+      main/s16: [842]
+      main/s16a: [843]
+      main/s16b: [844]
+      main/s16c: [848]
+      main/s17: [851]

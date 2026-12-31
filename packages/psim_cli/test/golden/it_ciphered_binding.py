@@ -48,7 +48,7 @@ TRACES: Final = {
 
 @pytest.mark.parametrize("name", TRACES)
 def test_given_no_key_when_bound_then_each_step_as_the_person_read_it(
-    name: str, tmp_path: Path
+    name: str, tmp_path: Path, content: Path
 ) -> None:
     server_url = os.environ.get("PSIM_TEST_DATABASE_URL")
     if not server_url:
@@ -60,6 +60,7 @@ def test_given_no_key_when_bound_then_each_step_as_the_person_read_it(
         server_url,
         last_level=LEVEL_OF_CONTEXTS,
         bound_variants=tuple(trace.reasons),
+        content=content,
     )
 
     for variant, reasons in trace.reasons.items():

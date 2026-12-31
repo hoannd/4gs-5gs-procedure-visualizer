@@ -20,18 +20,18 @@ Bảng 2 liệt kê 24 biến thể của 4G EPS. Cách đọc: cột "Phạm vi
 
 | Biến thể | Phạm vi | Nội dung | Trace | Nhãn | Người duyệt |
 |---|---|---|---|---|---|
-| 4g/1a | P1 | Đã duyệt | `lab/4g/1a`, lab | Chưa có | Hoan: nội dung |
+| 4g/1a | P1 | Đã duyệt | `lab/4g/1a`, lab | Nháp | Hoan: nội dung |
 | 4g/1c | P3 | Chưa có | Chưa có | Chưa có | — |
 | 4g/1d | P3 | Chưa có | Chưa có | Chưa có | — |
-| 4g/2a | P1 | Đã duyệt | `lab/4g/2a`, lab | Chưa có | Hoan: nội dung |
+| 4g/2a | P1 | Đã duyệt | `lab/4g/2a`, lab | Nháp | Hoan: nội dung |
 | 4g/2b | P2 | Chưa có | Chưa có | Chưa có | — |
 | 4g/2c | P2 | Chưa có | Chưa có | Chưa có | — |
 | 4g/2d | P2 | Chưa có | Chưa có | Chưa có | — |
 | 4g/3a | P1 | Đã duyệt | `lab/4g/3a`, lab | Đã xác nhận | Hoan: nội dung, bảng kiểm, nhãn |
 | 4g/3b | P2 | Chưa có | Chưa có | Chưa có | — |
-| 4g/4a | P1 | Đã duyệt | `lab/4g/4a`, lab | Chưa có | Hoan: nội dung |
+| 4g/4a | P1 | Đã duyệt | `lab/4g/4a`, lab | Nháp | Hoan: nội dung |
 | 4g/4b | P2 | Chưa có | Chưa có | Chưa có | — |
-| 4g/5a | P1 | Đã duyệt | `lab/4g/5a`, lab | Chưa có | Hoan: nội dung |
+| 4g/5a | P1 | Đã duyệt | `lab/4g/5a`, lab | Nháp | Hoan: nội dung |
 | 4g/5b | P3 | Chưa có | Chưa có | Chưa có | — |
 | 4g/6a | P1 | Đã duyệt | `lab/4g/6a`, lab | Chưa có | Hoan: nội dung |
 | 4g/6b | P2 | Chưa có | Chưa có | Chưa có | — |
@@ -45,7 +45,7 @@ Bảng 2 liệt kê 24 biến thể của 4G EPS. Cách đọc: cột "Phạm vi
 | 4g/11a | P1 | Đã duyệt | Chờ trace | Chưa có | Hoan: nội dung |
 | 4g/11b | P3 | Chưa có | Chưa có | Chưa có | — |
 
-Theo Bảng 2, chín biến thể P1 của 4G có trace lab, và 4g/11a chờ trace. Chỉ 4g/3a có nhãn đã xác nhận. Bảng kiểm của tám trace còn lại là bản nháp, chờ Owner đọc trace. Trace 4g/3a có cả phần 1a ở trước, và `labels.yaml` của nó có nhãn cho phần này.
+Theo Bảng 2, chín biến thể P1 của 4G có trace lab, và 4g/11a chờ trace. Chỉ 4g/3a có nhãn đã xác nhận. Bốn nhãn khác là nháp. Với 4g/4a và 4g/5a, Owner dán mù phần đầu, giữ ở `labels-blind.yaml`; phần còn lại và 4g/1a, 4g/2a do Claude dán, không mù. Bảng kiểm của tám trace còn lại là bản nháp, chờ Owner đọc trace. Trace 4g/3a có cả phần 1a ở trước, và `labels.yaml` của nó có nhãn cho phần này.
 
 Bảng 3 liệt kê 29 biến thể của 5GS, với cùng cách đọc.
 
@@ -53,22 +53,22 @@ Bảng 3 liệt kê 29 biến thể của 5GS, với cùng cách đọc.
 
 | Biến thể | Phạm vi | Nội dung | Trace | Nhãn | Người duyệt |
 |---|---|---|---|---|---|
-| 5g/1a | P1 | Đã duyệt | `lab/5g/1a`, lab | Chưa có | Hoan: nội dung |
-| 5g/1b | P1 | Đã duyệt | `lab/5g/1b`, lab | Chưa có | Hoan: nội dung |
+| 5g/1a | P1 | Đã duyệt | `lab/5g/1a`, lab | Nháp | Hoan: nội dung |
+| 5g/1b | P1 | Đã duyệt | `lab/5g/1b`, lab | Nháp | Hoan: nội dung |
 | 5g/1c | P3 | Chưa có | Chưa có | Chưa có | — |
 | 5g/1d | P3 | Chưa có | Chưa có | Chưa có | — |
-| 5g/2a | P1 | Đã duyệt | `lab/5g/2a`, lab | Chưa có | Hoan: nội dung |
+| 5g/2a | P1 | Đã duyệt | `lab/5g/2a`, lab | Nháp | Hoan: nội dung |
 | 5g/2b | P2 | Chưa có | Chưa có | Chưa có | — |
 | 5g/2c | P2 | Chưa có | Chưa có | Chưa có | — |
 | 5g/2d | P2 | Chưa có | Chưa có | Chưa có | — |
 | 5g/3a | P1 | Đã duyệt | `lab/5g/3a`, lab | Đã xác nhận | Hoan: nội dung, bảng kiểm, nhãn |
 | 5g/3b | P2 | Chưa có | Chưa có | Chưa có | — |
 | 5g/3c | P3 | Chưa có | Chưa có | Chưa có | — |
-| 5g/4a | P1 | Đã duyệt | `lab/5g/4a`, lab | Chưa có | Hoan: nội dung |
+| 5g/4a | P1 | Đã duyệt | `lab/5g/4a`, lab | Nháp | Hoan: nội dung |
 | 5g/4b | P2 | Chưa có | Chưa có | Chưa có | — |
 | 5g/4c | P3 | Chưa có | Chưa có | Chưa có | — |
 | 5g/4d | P3 | Chưa có | Chưa có | Chưa có | — |
-| 5g/5a | P1 | Đã duyệt | `lab/5g/5a`, lab | Chưa có | Hoan: nội dung |
+| 5g/5a | P1 | Đã duyệt | `lab/5g/5a`, lab | Nháp | Hoan: nội dung |
 | 5g/5b | P3 | Chưa có | Chưa có | Chưa có | — |
 | 5g/6a | P1 | Đã duyệt | `lab/5g/6a`, lab | Chưa có | Hoan: nội dung |
 | 5g/6b | P2 | Chưa có | Chưa có | Chưa có | — |
@@ -83,7 +83,7 @@ Bảng 3 liệt kê 29 biến thể của 5GS, với cùng cách đọc.
 | 5g/11a | P1 | Đã duyệt | `lab/5g/11a`, lab | Chưa có | Hoan: nội dung |
 | 5g/11b | P3 | Chưa có | Chưa có | Chưa có | — |
 
-Theo Bảng 3, mười một biến thể P1 của 5GS có trace lab, tức là mọi biến thể P1 cần trace. Chỉ 5g/3a có nhãn đã xác nhận. Bảng kiểm của mười trace còn lại là bản nháp. Trace 5g/3a có thêm phần 1a và 1b ở trước, và hai phần đó cũng có nhãn.
+Theo Bảng 3, mười một biến thể P1 của 5GS có trace lab, tức là mọi biến thể P1 cần trace. Chỉ 5g/3a có nhãn đã xác nhận. Năm nhãn khác là nháp. Với 5g/2a, Owner dán mù phần đầu, giữ ở `labels-blind.yaml`; phần còn lại và 5g/1a, 5g/1b, 5g/4a, 5g/5a do Claude dán, không mù. Bảng kiểm của mười trace còn lại là bản nháp. Trace 5g/3a có thêm phần 1a và 1b ở trước, và hai phần đó cũng có nhãn.
 
 Bảng 4 ghi các biến thể đã thử bắt trace mà không được. Cách đọc: mỗi dòng có lệnh đã thử và lỗi nhận được. Tối đa bảy biến thể của P1 được ở đây, theo W-10 của IMP-PSIM-001.
 

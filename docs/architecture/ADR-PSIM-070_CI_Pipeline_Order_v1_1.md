@@ -3,12 +3,12 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-070 |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Work package | Ngoài bảng của R1 (`PSIM-258`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), duyệt CI-1 đến CI-7 ngày 2026-12-31; ba điểm ở Bảng 2 được duyệt khi merge (PF-6) |
+| Approver | Platform Architect (Hoan), duyệt CI-1 đến CI-7 ngày 2026-12-31; ba điểm ở Bảng 2 được duyệt khi merge (PF-6); Mục 5 duyệt trên thẻ ngày 2026-12-31 (`PSIM-285`) |
 | Bản vá của IMP | Chưa làm; văn bản ở Mục 4 |
 | Nguồn | IMP-PSIM-001 bản 1.9, mục 6.2; NC-PSIM-001, mục 5; báo cáo đánh giá CI ngày 2026-12-31 |
 
@@ -89,3 +89,30 @@ Bảng 3 liệt kê chỗ cần sửa trong bản IMP kế tiếp.
 | Mục 6.2, câu trước Hình 9 | Thêm: "Trong `ci`, các bước 4 đến 7 chạy song song để giảm thời gian chờ" |
 
 Theo Bảng 3, thiết kế tám bước không đổi; chỉ thứ tự chạy và điều kiện chạy đổi.
+
+## 5. Build nội dung một lần trong test-golden
+
+Mục này thêm ở bản 1.1. Nó nêu vì sao `test-golden` chậm dần, và cách sửa đã chọn. Job mất 13 đến 19 phút vào ngày 2026-12-31, và một lần đã chạm giới hạn 20 phút.
+
+Nguyên nhân là mỗi trace golden build lại toàn bộ `content/`. Một lần chạy build 22 lần với cùng đầu vào và cùng `content_rev`. Với trace `lab/4g/1a`, build chiếm 33 trong 46 giây, còn bốn stage S1 đến S4 chỉ mất 3,6 giây. Vì vậy, dùng lại kết quả giải mã không giúp được nhiều.
+
+Bảng 4 so các cách trên cùng một máy cloud có 4 nhân, với đủ 491 phép thử. Cách đọc: số giây là thời gian của pytest; mọi lần chạy đều đạt.
+
+**Bảng 4 - Thời gian của test-golden theo từng cách**
+
+| Cách | Giây |
+|---|---:|
+| Build 22 lần, một tiến trình | khoảng 1020 (tính từ dòng thứ ba và thời gian của một lần build) |
+| Build 22 lần, bốn tiến trình | 419 |
+| Build một lần, một tiến trình | 332 |
+| Build một lần, bốn tiến trình (được chọn) | 129 |
+
+Theo Bảng 4, chỉ chạy song song thì chưa đủ, vì các lần build tranh nhau CPU. Chia thành nhiều job trên GitHub có cùng nhược điểm đó.
+
+Quyết định gồm ba điểm:
+
+- Tiến trình đầu tiên build `content/` bằng đúng hai lệnh `psim scenario build` và `psim spec build`. Mỗi trace nhận một bản sao riêng, nên các trace không ảnh hưởng nhau.
+- `pytest-xdist` chạy bốn tiến trình. Phép thử của một trace nằm trong một tiến trình, nên pipeline chạy một lần cho mỗi trace. `make test-golden GOLDEN_PROCESSES=1` dùng một tiến trình.
+- Giới hạn của job là 15 phút, để một lần tăng bất thường lộ ra sớm.
+
+Không phép thử nào bị bỏ, và `expected/` không đổi. Có một điểm mất đi: trước đây 22 lần build ngầm cho thấy lệnh build không phụ thuộc vào thư mục dữ liệu. Không phép thử nào kiểm điều đó một cách tường minh.
