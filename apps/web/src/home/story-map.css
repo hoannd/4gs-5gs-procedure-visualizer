@@ -1,0 +1,240 @@
+/* Colors and lines of the map of Home. `map-layout.ts` gives all places. */
+.story-map-box {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+}
+
+/* The whole map is visible in a normal window. In a narrow one the text stays
+   readable, and the box scrolls. */
+.story-map {
+  display: block;
+  width: 100%;
+  min-width: 52rem;
+  max-height: max(80vh, 32rem);
+  padding: 0.5rem;
+  font:
+    13px system-ui,
+    sans-serif;
+}
+
+.story-map text {
+  fill: var(--text);
+}
+
+.map-area rect {
+  fill: var(--background);
+  stroke: var(--border);
+}
+
+.map-area text {
+  font-weight: 600;
+}
+
+.map-area[data-kind="city"] text {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.map-area[data-kind="shared"] rect {
+  fill: var(--surface);
+  stroke: var(--no-packet);
+  stroke-dasharray: 3 4;
+}
+
+.map-area[data-kind="tracking"] rect {
+  fill: var(--phase);
+}
+
+.map-registered {
+  fill: none;
+  stroke: var(--accent);
+  stroke-dasharray: 8 5;
+  stroke-width: 2;
+}
+
+/* An edge in the color of the ground keeps text clear of the lines. */
+.map-interfaces text,
+.map-registered-label text,
+.map-hotspot text {
+  stroke: var(--background);
+  stroke-linejoin: round;
+  stroke-width: 4px;
+  paint-order: stroke;
+}
+
+.map-registered-label text {
+  stroke-width: 7px;
+  fill: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.map-interfaces text {
+  fill: var(--text-muted);
+  font-size: 12px;
+}
+
+.map-line,
+.map-bus {
+  fill: none;
+  stroke: var(--no-packet);
+  stroke-width: 1;
+}
+
+.map-line[data-special] {
+  stroke-dasharray: 6 4;
+  stroke-width: 2;
+}
+
+.map-line[data-station] {
+  opacity: 0.6;
+}
+
+.map-line[data-active] {
+  opacity: 1;
+  stroke: var(--state-connected);
+  stroke-width: 3;
+}
+
+.map-bus {
+  stroke-width: 5;
+}
+
+.map-node rect {
+  fill: var(--surface);
+  stroke: var(--neutral);
+  stroke-width: 1.5;
+}
+
+.map-node[data-shared] rect {
+  fill: var(--notice);
+}
+
+.map-node[data-optional] rect {
+  stroke-dasharray: 4 3;
+}
+
+.map-node text {
+  font-weight: 700;
+}
+
+.map-way {
+  color: var(--journey);
+}
+
+.map-way-line {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 3;
+}
+
+.map-way-arrow {
+  fill: currentcolor;
+}
+
+.map-way[data-selected] .map-way-line {
+  stroke-width: 6;
+}
+
+.map-hotspot a {
+  outline: none;
+}
+
+.map-hotspot circle {
+  fill: var(--journey);
+}
+
+.map-hotspot-area {
+  fill: transparent;
+}
+
+.map-hotspot .map-hotspot-number {
+  fill: var(--surface);
+  stroke: none;
+  font-weight: 700;
+}
+
+.map-hotspot a:hover text:not(.map-hotspot-number) {
+  text-decoration: underline;
+}
+
+.map-hotspot[data-selected] text {
+  font-weight: 700;
+}
+
+.map-hotspot[data-selected] .map-hotspot-area {
+  fill: var(--surface);
+  stroke: var(--journey);
+  stroke-width: 2;
+}
+
+.map-hotspot a:focus-visible .map-hotspot-area {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.map-ue rect {
+  fill: var(--surface);
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+
+.map-ue text {
+  font-weight: 600;
+}
+
+.story-map .symbol-fill {
+  fill: currentcolor;
+}
+
+.story-map .symbol-line {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+}
+
+/* The names of the nodes change in their places (E.2.2). */
+@media (prefers-reduced-motion: no-preference) {
+  .map-node text {
+    animation: map-rename 0.6s ease-out;
+  }
+
+  @keyframes map-rename {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  align-items: center;
+  margin: 0.75rem 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.map-legend li,
+.map-legend label {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.map-legend-line {
+  width: 1.75rem;
+  border-top: 3px solid var(--state-connected);
+}
+
+.map-legend-line[data-line="registered"] {
+  border-top: 2px dashed var(--accent);
+}
+
+.map-legend-line[data-line="way"] {
+  border-top-color: var(--journey);
+}

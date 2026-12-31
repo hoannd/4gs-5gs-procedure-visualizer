@@ -25,12 +25,16 @@ export async function readRealVariant(variant: string): Promise<BuiltVariant> {
   return (await readRealFile(`${variant}.json`)) as BuiltVariant;
 }
 
+export async function readRealIndex(): Promise<ScenarioIndex> {
+  return (await readRealFile("index.json")) as ScenarioIndex;
+}
+
 /** Changes for `serveStaticRoot`: the real index, and some real variants. */
 export async function serveRealVariants(
   ...variants: string[]
 ): Promise<Record<string, object>> {
   const rev = await readContentRev();
-  const index = (await readRealFile("index.json")) as ScenarioIndex;
+  const index = await readRealIndex();
   const files = await Promise.all(
     variants.map(async (variant) => [
       `scenario/${rev}/${variant}.json`,

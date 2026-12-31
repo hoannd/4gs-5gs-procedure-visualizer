@@ -21,13 +21,9 @@ import {
   type PhaseDescription,
   type StateCounts,
 } from "./step-states";
+import { UEStateSymbol } from "../ui/UEStateSymbol";
 import type { PackBinding } from "../schema/evidence-pack-1.gen";
-import {
-  BindingSymbol,
-  PartialMark,
-  TimerSymbol,
-  UEStateSymbol,
-} from "./DiagramSymbols";
+import { BindingSymbol, PartialMark, TimerSymbol } from "./DiagramSymbols";
 
 /** The lifelines of the step below the pointer. */
 type Highlight = ReadonlySet<string>;

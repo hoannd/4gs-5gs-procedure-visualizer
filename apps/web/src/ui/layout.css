@@ -28,8 +28,9 @@ main {
   padding: 1.5rem 1rem 4rem;
 }
 
-/* A diagram needs more width than text. */
-main:has(.scenario) {
+/* A diagram and a map need more width than text. */
+main:has(.scenario),
+main:has(.story-map) {
   max-width: 84rem;
 }
 
@@ -169,6 +170,11 @@ button {
   border: 1px solid var(--border);
   border-radius: 0.5rem;
   background: var(--surface);
+}
+
+.cases > li[aria-current] {
+  border-color: var(--journey);
+  border-width: 2px;
 }
 
 .cases h2 {
