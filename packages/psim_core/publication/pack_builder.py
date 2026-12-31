@@ -42,6 +42,8 @@ class PackContents:
     bindings: Sequence[Binding]
     # The bound messages and the messages around them.
     details: Mapping[MessageKey, MessageDetail]
+    # The version that decoded them.
+    wireshark: str
 
 
 def build_pack_files(
@@ -75,6 +77,7 @@ def build_pack_files(
         outcome=contents.instance.outcome,
         content_rev=pack.content_rev,
         manifest_id=pack.manifest_id,
+        wireshark=contents.wireshark,
         trace_id12=shorten_trace_id(contents.trace.trace_id),
         trace_class=contents.trace.trace_class,
         privacy_profile=pack.privacy_profile,

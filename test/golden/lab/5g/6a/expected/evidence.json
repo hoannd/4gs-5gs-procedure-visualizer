@@ -414,6 +414,7 @@
   "outcome": "success::normal",
   "content_rev": "c0ffee123456",
   "manifest_id": "mf-b8401fa15506",
+  "wireshark": "4.6.11",
   "trace_id12": "fd368ccb9abf",
   "trace_class": "lab",
   "privacy_profile": "pseudonymized",
