@@ -197,6 +197,11 @@ class MessageFilter:
             }
         )
 
+    def change_server_name(self, name: str) -> str:
+        """Return the false name of a server, as the messages show it."""
+        found = self._values.read(ValueKind.NODE_NAME, name)
+        return REMOVED_TEXT if found is None else found.texts[name]
+
     def _replace_values(
         self, roots: list[_Item], sources: MaskedSources, *, is_raw: bool
     ) -> dict[str, str]:

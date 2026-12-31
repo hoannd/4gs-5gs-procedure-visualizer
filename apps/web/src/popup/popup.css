@@ -76,6 +76,12 @@
   padding: 0.5rem;
 }
 
+.hidden-connections {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
 .popup-explanation {
   max-height: 11rem;
   overflow: auto;

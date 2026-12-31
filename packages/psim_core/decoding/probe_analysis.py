@@ -138,10 +138,18 @@ class _Connection:
         records = fields.get(rules.record_field, ())
         protected = fields.get(rules.protected_field, ())
         self.has_tls |= bool(records or protected)
-        # A record that the decoder opened has both fields.
-        if rules.data_record in records or len(protected) > len(records):
+        sizes = _list_data_sizes(fields, rules)
+        if sizes:
             self._data_senders.add(frame.source)
-            self._add_activity(frame.ts)
+            self._add_activity(
+                TLSActivity(
+                    first_ts=frame.ts,
+                    last_ts=frame.ts,
+                    frames=1,
+                    records=len(sizes),
+                    size=sum(sizes),
+                )
+            )
         messages = fields.get(rules.handshake_field, ())
         if rules.client_hello in messages:
             self.has_client_hello = True
@@ -154,16 +162,18 @@ class _Connection:
         if rules.server_hello in messages:
             self.tls_version = self.tls_version or _find_version(fields, rules)
 
-    def _add_activity(self, ts: int) -> None:
+    def _add_activity(self, new: TLSActivity) -> None:
         last = self.activity[-1] if self.activity else None
-        if last is None or ts - last.last_ts > _PAUSE:
-            self.activity.append(TLSActivity(first_ts=ts, last_ts=ts, frames=1))
+        if last is None or new.first_ts - last.last_ts > _PAUSE:
+            self.activity.append(new)
             return
         # The frames of two capture points can be a little out of order.
         self.activity[-1] = TLSActivity(
-            first_ts=min(last.first_ts, ts),
-            last_ts=max(last.last_ts, ts),
-            frames=last.frames + 1,
+            first_ts=min(last.first_ts, new.first_ts),
+            last_ts=max(last.last_ts, new.last_ts),
+            frames=last.frames + new.frames,
+            records=(last.records or 0) + (new.records or 0),
+            size=(last.size or 0) + (new.size or 0),
         )
 
 
@@ -205,6 +215,22 @@ def _list_unknown_ports(
 
 def _get_first(fields: _Values, name: str) -> str | None:
     return next(iter(fields.get(name, ())), None)
+
+
+def _list_data_sizes(fields: _Values, rules: TLSRules) -> list[int]:
+    """Return the bytes of each record with data in a frame.
+
+    A record that the decoder opened has a type. A closed record of TLS 1.3
+    has none, and it always comes after the records in clear text. So the
+    types stand for the first records.
+    """
+    sizes = [int(value) for value in fields.get(rules.length_field, ())]
+    types = fields.get(rules.record_field, ())
+    return [
+        size
+        for index, size in enumerate(sizes)
+        if index >= len(types) or types[index] == rules.data_record
+    ]
 
 
 def _find_version(fields: _Values, rules: TLSRules) -> TLSVersionRule | None:

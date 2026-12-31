@@ -330,12 +330,26 @@ export interface Binding {
   state: BindingState;
   message_keys: string[];
   alternatives?: string[];
+  hidden_connections?: HiddenConnection[];
   decode_quality?: DecodeQuality | null;
   method: BindingMethod;
   confidence: number;
   reason?: string | null;
   review_status?: ReviewStatus;
   reviewed_by?: string | null;
+}
+/**
+ * What is known about TLS data that nobody can read (table C3-13).
+ *
+ * The two ends are nodes of the Topology Map.
+ */
+export interface HiddenConnection {
+  client: string;
+  server: string;
+  server_name?: string;
+  version?: string;
+  records?: number;
+  size?: number;
 }
 /**
  * Result of one NAS security context.
@@ -832,6 +846,8 @@ export interface TLSActivity {
   first_ts: number;
   last_ts: number;
   frames: number;
+  records?: number;
+  size?: number;
 }
 /**
  * The file `topology-draft.json`. It is not a Topology Map yet.

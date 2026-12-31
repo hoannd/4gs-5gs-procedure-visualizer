@@ -31,6 +31,16 @@ RULES = DissectionRules.from_document(
                 },
                 "unknown": {"remarks": ["inner.strange"]},
             },
+            {
+                "name": "sealed",
+                "message_fields": ["sealed.type"],
+                "is_nested": True,
+                "ciphered": {
+                    "header_field": "sealed.header",
+                    "values": ["2"],
+                    "content_field": "sealed.content",
+                },
+            },
         ],
     }
 )

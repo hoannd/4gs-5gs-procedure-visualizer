@@ -161,6 +161,14 @@ const VI = {
     "Có secret, nhưng không đọc được message của kết nối TLS",
   hiddenTraffic:
     "Có lưu lượng mã hoá giữa hai đầu {} trong khoảng thời gian của procedure.",
+  connectionEnds: "Client → server",
+  serverName: "Tên server",
+  tlsVersion: "Phiên bản TLS",
+  hiddenData: "Dữ liệu mã hoá",
+  hiddenRecords: "{} record, {} byte",
+  notInTrace: "trace không có",
+  hiddenSizeHint:
+    "Số record và số byte tính trong các đợt hoạt động của kết nối trùng với procedure, nên có thể gồm cả message của việc khác.",
   hiddenTrafficHint:
     "Nội dung không đọc được, nên không có cây IE và không có byte để chỉ. Tab Spec có cấu trúc của message mà bước mong đợi.",
   enclosingMessages: "Message lồng nhau",
@@ -472,6 +480,14 @@ const EN: Messages = {
     "There is a secret, but the messages of the TLS connection cannot be read",
   hiddenTraffic:
     "There is ciphered traffic between the two ends {} during the procedure.",
+  connectionEnds: "Client → server",
+  serverName: "Server name",
+  tlsVersion: "TLS version",
+  hiddenData: "Ciphered data",
+  hiddenRecords: "{} record(s), {} bytes",
+  notInTrace: "not in the trace",
+  hiddenSizeHint:
+    "The records and bytes are of the active times of the connection that overlap the procedure, so messages of other work can be among them.",
   hiddenTrafficHint:
     "The content cannot be read, so there is no tree of IEs and no byte to show. The tab Spec has the structure of the message that the step expects.",
   enclosingMessages: "Messages inside each other",

@@ -163,7 +163,11 @@ export function MessagePopup(props: MessagePopupProps) {
         {!available[tab] ? (
           <p>{messages.nothingToShow}</p>
         ) : tab === "decoded" && messageKey === null ? (
-          <HiddenTraffic place={props.place} nodes={props.nodes} />
+          <HiddenTraffic
+            place={props.place}
+            nodes={props.nodes}
+            connections={props.binding?.hidden_connections ?? []}
+          />
         ) : tab === "spec" && !entry.data ? (
           <FileProblem error={entry.error} />
         ) : tab === "spec" && entry.data && !detail.data ? (

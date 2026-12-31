@@ -195,6 +195,7 @@ def _build_binding(
         state=bound.state,
         message_keys=tuple(record.key for record in bound.messages),
         alternatives=tuple(record.key for record in bound.alternatives),
+        hidden_connections=bound.connections,
         decode_quality=bound.decode_quality,
         method=bound.method,
         confidence=bound.confidence,

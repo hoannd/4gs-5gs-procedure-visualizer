@@ -415,7 +415,7 @@
                        "source": 0,
                        "offset": 92,
                        "length": 13,
-                       "quality": "ok",
+                       "quality": "ciphered",
                        "spec_ie": null
                       }
                      ]

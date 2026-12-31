@@ -16,6 +16,7 @@ from psim_core.model.contract import (
 from psim_core.model.decode_manifest import DecodeManifest
 from psim_core.model.evidence_pack import (
     BindingReason,
+    HiddenConnection,
     Outcome,
     check_binding_state,
 )
@@ -227,6 +228,8 @@ class Binding(Contract):
     message_keys: UniqueTuple[MessageKey]
     # Other messages that the step could have, for the review.
     alternatives: UniqueTuple[MessageKey] = ()
+    # The TLS connections of a step with the method `window`.
+    hidden_connections: tuple[HiddenConnection, ...] = ()
     decode_quality: DecodeQuality | None = None
     method: BindingMethod
     confidence: Fraction

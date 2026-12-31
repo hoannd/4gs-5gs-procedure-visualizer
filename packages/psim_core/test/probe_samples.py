@@ -47,6 +47,7 @@ RULES = ProbeRules.from_document(
             "interface": "Web",
             "record_field": "secure.record",
             "protected_field": "secure.protected",
+            "length_field": "secure.length",
             "data_record": "23",
             "handshake_field": "secure.handshake",
             "client_hello": "1",

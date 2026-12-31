@@ -104,6 +104,7 @@ tls:
   interface: SBI
   record_field: tls.record.content_type
   protected_field: tls.record.opaque_type
+  length_field: tls.record.length
   data_record: "23"
   handshake_field: tls.handshake.type
   client_hello: "1"

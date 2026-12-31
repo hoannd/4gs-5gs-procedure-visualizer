@@ -67,6 +67,18 @@ def test_given_no_key_when_bound_then_each_step_as_the_person_read_it(
         ciphered = _check_steps(run, variant)
         assert {item.reason for item in ciphered} == reasons
         assert {item.method for item in ciphered} <= {trace.method}
+        if trace.method is BindingMethod.WINDOW:
+            for item in ciphered:
+                _check_connections(item)
+
+
+def _check_connections(binding: Binding) -> None:
+    """Check what is known about TLS without a key (table C3-13)."""
+    assert binding.hidden_connections, binding
+    for connection in binding.hidden_connections:
+        assert connection.version in {"TLS 1.2", "TLS 1.3"}
+        assert (connection.server_name or "").endswith(".psim.test")
+        assert 0 < (connection.records or 0) < (connection.size or 0)
 
 
 def _check_steps(run: GoldenRun, variant: str) -> list[Binding]:

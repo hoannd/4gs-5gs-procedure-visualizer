@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import Final
 
 from psim_core.model import MessageRecord
+from psim_core.model.evidence_pack import HiddenConnection
 from psim_core.model.scenario import MessageStep
 from psim_core.model.vocabulary import (
     BindingMethod,
@@ -36,6 +37,8 @@ class BoundStep:
     # Other messages that a person can choose for the step.
     alternatives: tuple[MessageRecord, ...] = ()
     reason: str | None = None
+    # The TLS connections that can have the message.
+    connections: tuple[HiddenConnection, ...] = ()
 
     @property
     def state(self) -> BindingState:

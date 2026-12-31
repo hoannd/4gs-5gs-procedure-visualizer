@@ -229,8 +229,13 @@ class ApprovePackUseCase:
             material.instance,
             material.details,
             profile,
+            material.list_server_names(),
         )
-        safe = replace(material, details=filtered.details)
+        safe = replace(
+            material,
+            details=filtered.details,
+            server_names=filtered.server_names,
+        )
         check_texts(
             filtered.scanner,
             {
@@ -243,6 +248,17 @@ class ApprovePackUseCase:
                 **{
                     f"reason of {item.step_id}": item.reason
                     for item in safe.bindings
+                },
+                **{
+                    f"nodes of {item.step_id}": " ".join(
+                        f"{connection.client} {connection.server}"
+                        for connection in item.hidden_connections
+                    )
+                    for item in safe.bindings
+                },
+                **{
+                    f"server name {number}": name
+                    for number, name in enumerate(safe.server_names.values())
                 },
             },
         )
@@ -312,6 +328,7 @@ class ApprovePackUseCase:
                 bindings=approved,
                 details=material.details,
                 wireshark=manifest.inputs.tools.wireshark.version,
+                server_names=material.server_names,
             ),
         )
         directory = get_pack_directory(pack.pack_id)

@@ -264,12 +264,10 @@ def _drop_ciphered_content(
             children=(),
             quality=NodeQuality.CIPHERED,
         )
-    if (
-        protocol is not None
-        and protocol.ciphered is not None
-        and protocol.ciphered.drop_content
-    ):
-        children = _cut_after_header(node, protocol.ciphered)
+    if protocol is not None and protocol.ciphered is not None:
+        if protocol.ciphered.drop_content:
+            children = _cut_after_header(node, protocol.ciphered)
+        children = _mark_ciphered_content(children, protocol.ciphered)
     children = tuple(
         _drop_ciphered_content(
             child,
@@ -299,6 +297,22 @@ def _cut_after_header(
             return node.children
         return (*node.children[: index + 1], _build_ciphered_node(node, rest))
     return node.children
+
+
+def _mark_ciphered_content(
+    nodes: tuple[DissectionNode, ...], ciphered: CipheredHeader
+) -> tuple[DissectionNode, ...]:
+    """Say which bytes nobody can read, when the dissector has a node."""
+    if ciphered.content_field is None or all(
+        node.field != ciphered.content_field for node in nodes
+    ):
+        return nodes
+    return tuple(
+        replace(node, quality=NodeQuality.CIPHERED)
+        if node.field == ciphered.content_field
+        else node
+        for node in nodes
+    )
 
 
 def _build_ciphered_node(

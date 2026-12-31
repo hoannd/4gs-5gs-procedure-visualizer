@@ -13,7 +13,7 @@ from psim_core.binding.bound_step import BoundStep
 from psim_core.binding.hidden_traffic import HiddenTraffic
 from psim_core.binding.step_matcher import MatchStrength, StepMatcher
 from psim_core.model import MessageRecord, TopologyMap
-from psim_core.model.evidence_pack import ROLE_CONFLICT
+from psim_core.model.evidence_pack import ROLE_CONFLICT, HiddenConnection
 from psim_core.model.scenario import BuiltScreen, MessageStep
 from psim_core.model.vocabulary import BindingMethod, CipherState
 
@@ -309,15 +309,28 @@ class VariantBinder:
         step = self._steps[number].step
         if step.match is None:
             return
-        for traffic in self._evidence.hidden_traffic:
-            ends = (traffic.client, traffic.server)
-            if traffic.interface == step.interface and (
-                # Requests and responses share one connection.
-                self._matcher.joins(step, *ends)
-                or self._matcher.joins(step, *reversed(ends))
-            ):
-                self._bind(number, BindingMethod.WINDOW, reason=traffic.reason)
-                return
+        found = [
+            traffic
+            for traffic in self._evidence.hidden_traffic
+            if traffic.interface == step.interface
+            and self._can_carry(traffic.connection, step)
+        ]
+        if found:
+            self._bind(
+                number,
+                BindingMethod.WINDOW,
+                reason=found[0].reason,
+                connections=tuple(item.connection for item in found),
+            )
+
+    def _can_carry(
+        self, connection: HiddenConnection, step: MessageStep
+    ) -> bool:
+        ends = (connection.client, connection.server)
+        # Requests and responses share one connection.
+        return self._matcher.joins(step, *ends) or self._matcher.joins(
+            step, *reversed(ends)
+        )
 
     # Phase 6
 
@@ -376,17 +389,18 @@ class VariantBinder:
             and self._matcher.match(step, record) is strength
         ]
 
-    def _bind(
+    def _bind(  # noqa: PLR0913, PLR0917 - the parts of a result
         self,
         number: int,
         method: BindingMethod,
         messages: tuple[MessageRecord, ...] = (),
         alternatives: tuple[MessageRecord, ...] = (),
         reason: str | None = None,
+        connections: tuple[HiddenConnection, ...] = (),
     ) -> None:
         screen, step = self._steps[number]
         self._bound[number] = BoundStep(
-            screen, step, method, messages, alternatives, reason
+            screen, step, method, messages, alternatives, reason, connections
         )
         self._used.update(record.key for record in messages)
 

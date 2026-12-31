@@ -814,6 +814,19 @@
   legacy: false
   reserved_on: 2026-12-31
   issued_on: 2026-12-31
+- id: ADR-PSIM-081
+  type: ADR
+  project: PSIM
+  title: "Ghép IE của spec với node của cây"
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-081_Match_IEs_With_The_Spec_v1_0.md
+  legacy: false
+  reserved_on: 2026-12-31
+  issued_on: 2026-12-31
 - id: ADR-PSIM-082
   type: ADR
   project: PSIM
@@ -847,9 +860,9 @@
   document_class: Design
   id_state: Issued
   document_status: Approved
-  current_version: "1.0"
+  current_version: "1.1"
   owner: Platform Architect
-  location: docs/architecture/ADR-PSIM-087_Reasons_In_The_Popup_v1_0.md
+  location: docs/architecture/ADR-PSIM-087_Reasons_In_The_Popup_v1_1.md
   legacy: false
   reserved_on: 2026-12-31
   issued_on: 2026-12-31

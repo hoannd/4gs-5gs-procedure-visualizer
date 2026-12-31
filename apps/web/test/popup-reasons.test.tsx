@@ -215,6 +215,33 @@ describe("Reason of a step without a readable message", () => {
       within(popup).getByText(/lưu lượng mã hoá giữa hai đầu eNB-A → MME-1/),
     ).toBeVisible();
     expect(popup).toHaveTextContent("không chỉ ra được record nào");
+    expect(popup).not.toHaveTextContent("Tên server");
     expect(root.listPaths().join()).not.toContain(`/messages/${KEY}`);
+  });
+
+  it("shows what is known about each TLS connection", async () => {
+    const ends = { client: "SMF-1", server: "NRF-1" };
+    servePack({
+      ...BY_TIME,
+      reason: "tls_no_handshake",
+      hidden_connections: [
+        {
+          ...ends,
+          server_name: "nrf.example",
+          version: "TLS 1.3",
+          records: 12,
+          size: 3456,
+        },
+        { ...ends, records: 1, size: 20 },
+      ],
+    });
+    const popup = await openPopup();
+
+    const [first, second] = within(popup).getAllByRole("listitem");
+    expect(first).toHaveTextContent("SMF-1 → NRF-1");
+    expect(first).toHaveTextContent("Tên servernrf.example");
+    expect(first).toHaveTextContent("Phiên bản TLSTLS 1.3");
+    expect(first).toHaveTextContent("12 record, 3456 byte");
+    expect(second).toHaveTextContent("Tên servertrace không có");
   });
 });

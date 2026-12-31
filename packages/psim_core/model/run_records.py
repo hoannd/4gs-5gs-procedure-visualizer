@@ -89,6 +89,9 @@ class TLSActivity(Contract):
     last_ts: Count
     # Frames with at least one record with data.
     frames: Count
+    # The records with data and their bytes. An older report has neither.
+    records: Omittable[Count] = None
+    size: Omittable[Count] = None
 
 
 class TLSConnectionReport(Contract):

@@ -89,8 +89,25 @@ export interface PackBinding {
   confidence: number;
   reason?: string | null;
   alternatives?: string[];
+  /**
+   * @minItems 1
+   */
+  hidden_connections?: [HiddenConnection, ...HiddenConnection[]];
   carried?: boolean;
   reviewed_by?: string | null;
+}
+/**
+ * What is known about TLS data that nobody can read (table C3-13).
+ *
+ * The two ends are nodes of the Topology Map.
+ */
+export interface HiddenConnection {
+  client: string;
+  server: string;
+  server_name?: string;
+  version?: string;
+  records?: number;
+  size?: number;
 }
 /**
  * The file `evidence/index.json`.

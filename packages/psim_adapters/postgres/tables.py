@@ -265,6 +265,7 @@ binding: Final = Table(
     Column("confidence", Double, nullable=False),
     _text("reason", nullable=True),
     _json("alternatives"),
+    _json("hidden_connections"),
     _text("review_status"),
     _text("reviewed_by", nullable=True),
     _one_of("state", BindingState),
