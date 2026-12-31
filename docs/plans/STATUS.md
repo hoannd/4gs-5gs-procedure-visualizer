@@ -102,7 +102,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-13d Bật bộ lọc riêng tư ở S9 và ở log (`PSIM-126`) | Xong | `test/PSIM-126-update-golden-filtered-packs` | #248 | 2026-12-30 23:59 | 2026-12-31 00:37 | 1 | 0 |
 | R1-13e Lệnh xoá trace (`PSIM-238`) | Xong | `feat/PSIM-238-purge-traces` | #252 | 2026-12-31 01:12 | 2026-12-31 07:53 | 1 | 0 |
 | R1-14a Trạng thái duyệt của pack (`PSIM-127`) | Xong | `feat/PSIM-127-review-packs` | #249 | 2026-12-31 00:03 | 2026-12-31 05:50 | 1 | 0 |
-| R1-14b Một tài khoản Reviewer, quyền raw, gỡ pack (`PSIM-128`) | Xong | `feat/PSIM-128-check-pack-roles` | #253 | 2026-12-31 06:17 | — | 1 | 0 |
+| R1-14b Một tài khoản Reviewer, quyền raw, gỡ pack (`PSIM-128`) | Xong | `feat/PSIM-128-check-pack-roles` | #253 | 2026-12-31 06:17 | 2026-12-31 08:19 | 1 | 0 |
 | R1-15a Bổ sung kho spec (`PSIM-129`) | Xong | `docs/PSIM-129-extend-spec-sources` | #178 | 2026-12-29 16:05 | 2026-12-29 19:18 | 1 | 0 |
 | R1-15b Bộ sinh spec cho ASN.1 (`PSIM-130`) | Xong | `feat/PSIM-130-generate-asn1-spec` | #195 | 2026-12-29 19:35 | 2026-12-30 01:16 | 1 | 0 |
 | R1-15c Bộ sinh spec cho OpenAPI (`PSIM-131`) | Xong | `feat/PSIM-131-generate-openapi-spec` | #198 | 2026-12-29 19:47 | 2026-12-30 07:28 | 1 | 0 |
@@ -136,7 +136,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-20a Bản đồ của hai thế hệ (`PSIM-159`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-20b Hoạt cảnh của story, bảng case (`PSIM-160`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-21a Worker và API cho S3 đến S6 (`PSIM-161`) | Xong | `feat/PSIM-161-run-analysis-stages` | #244 | 2026-12-30 22:08 | 2026-12-30 22:45 | 1 | 0 |
-| R1-21b Worker và API cho S7 đến S9 (`PSIM-162`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-21b Worker và API cho S7 đến S9 (`PSIM-162`) | Xong | `feat/PSIM-162-review-and-publish-by-api` | #255 | 2026-12-31 08:47 | — | 1 | 0 |
 | R1-21c Studio: tải trace, Probe, Topology Map (`PSIM-163`) | Xong | `feat/PSIM-163-add-studio-upload` | #247 | 2026-12-30 23:26 | 2026-12-31 00:03 | 1 | 0 |
 | R1-21d Studio: chọn instance, duyệt, xuất bản (`PSIM-164`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-22a Phép thử bất biến, pipeline nightly (`PSIM-165`) | Chưa bắt đầu | — | — | — | — | — | — |

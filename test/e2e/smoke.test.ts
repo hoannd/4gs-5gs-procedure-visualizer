@@ -128,7 +128,8 @@ cd "$PSIM_CONTENT_DIR/.."
   psim probe "$trace"
   manifest="$(psim decipher --topology "$dir/topology.yaml" --created-by e2e)"
   psim index "$manifest"
-  psim detect "$(psim correlate "$manifest")" > "$dir/instances" 2>&1
+  psim detect "$(psim correlate "$manifest" 2> "$dir/ues")" \\
+    > "$dir/instances" 2>&1
   instance="$(sed -n "s|^\\(pi-[^:]*\\): $variant number 1,.*|\\1|p" \\
     "$dir/instances")"
   psim bind "$instance" --content-rev "$revision"
@@ -146,6 +147,13 @@ main()
 ' "$time" review approve "$instance" --content-rev "$revision" \\
     --by "$APPROVER" "$@"
   psim publish "$pack" --by "$APPROVER"
+  # An instance by hand has no message of S6, and S7 must still find its steps.
+  added="$(psim instance add "$(grep -om 1 "^ue-[^:]*" "$dir/ues")" \\
+    --variant "$variant" --start 0 --end 9000000000000000000 \\
+    --content-rev "$revision" --by "$PREPARER")"
+  test "$added" = "\${instance%-*}-m1"
+  psim bind "$added" --content-rev "$revision" 2>&1 | tee "$dir/bindings"
+  grep -q BOUND "$dir/bindings"
 } >&2
 for root in "$live" "$PSIM_DATA_DIR"; do
   (cd "$root/publish/evidence/$pack" && find . -type f -exec sha256sum {} + |
