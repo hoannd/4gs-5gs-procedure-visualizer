@@ -48,9 +48,9 @@
   document_class: Standard
   id_state: Issued
   document_status: Approved
-  current_version: "1.4"
+  current_version: "1.5"
   owner: Platform Architect
-  location: docs/standards/NC-PSIM-001_PSIM_Profile_v1_4.md
+  location: docs/standards/NC-PSIM-001_PSIM_Profile_v1_5.md
   legacy: false
   reserved_on: 2026-12-25
   issued_on: 2026-12-25

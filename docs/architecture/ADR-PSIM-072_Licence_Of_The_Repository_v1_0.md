@@ -10,6 +10,7 @@
 | Prepared By | Author Agent (Claude) |
 | Approver | Platform Architect (Hoan), chọn Apache-2.0 trên thẻ quyết định ngày 2026-12-31; lời văn được duyệt khi merge (PF-6) |
 | Bản vá của SAD | Chưa làm; văn bản ở Mục 4 |
+| Bản vá của quy ước | NC-PSIM-001 bản 1.5 |
 | Nguồn | QD-2 của PLAN-PSIM-001; SAD-PSIM-001, mục B.6.4 và D.5.8; ADR-PSIM-003 |
 
 ## 1. Bối cảnh
@@ -58,8 +59,8 @@ Bảng 3 liệt kê chỗ cần sửa. Cách đọc: cột cuối nói khi nào 
 
 | Vị trí | Văn bản mới | Khi nào |
 |---|---|---|
-| NC-PSIM-001, QD-2 và đoạn "Licence" ở §2 | Repo theo Apache-2.0, trừ bốn phần trong `NOTICE` | Sau khi PR 259 merge, vì PR đó đổi cùng file |
-| EXC-001 | Repo đã có licence; catalog spec được giữ lại theo quyết định của Owner | Cùng lúc với dòng trên |
+| NC-PSIM-001, QD-2 và đoạn "Licence" ở §2 | Repo theo Apache-2.0, trừ bốn phần trong `NOTICE` | Đã làm cùng ADR này, ở NC-PSIM-001 bản 1.5 |
+| EXC-001 | Ngoại lệ đóng, vì repo đã có licence; ghi quyết định giữ catalog spec | Đã làm cùng ADR này |
 | SAD B.6.4 | Thêm: "Mã của dự án theo Apache-2.0, theo ADR-PSIM-072" | Bản SAD kế tiếp |
 | Gói phát hành, thư mục `licenses/` | Thêm `LICENSE` và `NOTICE` của PSIM | Trước bản phát hành 0.2.0 |
 
