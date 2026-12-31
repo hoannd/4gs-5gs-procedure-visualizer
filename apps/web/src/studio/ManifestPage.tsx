@@ -10,12 +10,13 @@ import {
   listTracePacks,
 } from "../data/studio-api";
 import type { DetectionLine, Stage } from "../schema/api.gen";
+import { OUTCOME_CLASSES } from "../ui/outcome";
 import { ApiProblem } from "./ApiProblem";
 import { shortenId, useFormats } from "./format";
 import { InstanceTable } from "./InstanceTable";
 import { JobProgress } from "./JobProgress";
 import { MoreButton, Waiting } from "./ListParts";
-import { OUTCOME_CLASSES, TO_CHECK } from "./outcome";
+import { TO_CHECK } from "./outcome";
 import { useReviewMessages } from "./review-messages";
 import {
   buildInstanceLink,

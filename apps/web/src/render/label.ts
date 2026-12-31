@@ -13,7 +13,7 @@ import {
 /** The space between a label and the two ends of its arrow. */
 export const LABEL_PADDING = 12;
 export const SYMBOL_WIDTH = 20;
-const NUMBER_GAP = 6;
+export const NUMBER_GAP = 6;
 
 /** The text of a step: its number, its lines, and a small line below. */
 export interface Label {

@@ -13,12 +13,13 @@ import {
   readInstance,
 } from "../data/studio-api";
 import type { ProcedureInstance, Stage } from "../schema/api.gen";
+import { describeOutcome } from "../ui/outcome";
 import { ApiProblem } from "./ApiProblem";
 import { useFormats } from "./format";
 import { Confidence, describeCoverage, PackLinks } from "./InstanceTable";
 import { JobProgress } from "./JobProgress";
 import { MoreButton, Waiting } from "./ListParts";
-import { describeOutcome, widenRange } from "./outcome";
+import { widenRange } from "./outcome";
 import { useReviewMessages } from "./review-messages";
 import { useActiveVariants } from "./ScenarioFrame";
 import {

@@ -19,12 +19,12 @@ import type {
   Stage,
 } from "../schema/api.gen";
 import type { BuiltVariant } from "../schema/built-content-1.gen";
+import { describeOutcome } from "../ui/outcome";
 import { ApiProblem } from "./ApiProblem";
 import { ApprovalForm } from "./ApprovalForm";
 import { useFormats } from "./format";
 import { JobProgress } from "./JobProgress";
 import { Waiting } from "./ListParts";
-import { describeOutcome } from "./outcome";
 import { ReturnForm } from "./ReturnForm";
 import { useReviewMessages } from "./review-messages";
 import { ScenarioFrame, type StudioContent, useVariant } from "./ScenarioFrame";

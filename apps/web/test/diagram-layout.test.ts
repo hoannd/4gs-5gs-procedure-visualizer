@@ -445,7 +445,44 @@ describe("Hidden lifelines (table E3-2)", () => {
   });
 });
 
+describe("Name of a timer", () => {
+  it.each(["a", "d"])(
+    "given a long step number at the lifeline %s, then the name stays whole inside the diagram",
+    (at) => {
+      const diagram = layout({
+        ...STEP_KINDS_SCREEN,
+        steps: [
+          {
+            id: "s12a",
+            kind: "timer",
+            at,
+            label: { vi: "Timer" },
+            timer: "T3512",
+            event: "start",
+          },
+        ],
+      });
+
+      const texts = diagram.steps[0]?.texts ?? [];
+      expect(texts.map((item) => item.text)).toEqual([
+        "12a",
+        "T3512",
+        "bắt đầu",
+      ]);
+      for (const { x, width } of texts) {
+        expect(x + width).toBeLessThanOrEqual(diagram.width);
+      }
+    },
+  );
+});
+
 describe("wrapText", () => {
+  it("given a word with a sign, then the cut comes after the sign", () => {
+    expect(
+      wrapText("CM-CONNECTED, RRC_IDLE", "box", 95, estimateTextWidth, true),
+    ).toEqual(["CM-", "CONNECTED,", "RRC_IDLE"]);
+  });
+
   it("given a long word, then it is cut only when that is allowed", () => {
     const word = "Nsmf_PDUSession_CreateSMContext";
     const wrap = (canCutWords: boolean) =>

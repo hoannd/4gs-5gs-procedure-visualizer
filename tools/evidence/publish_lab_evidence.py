@@ -65,7 +65,11 @@ def index_trace(golden: Path, data_dir: Path) -> str:
 
 
 def publish_trace(
-    golden: Path, data_dir: Path, content_rev: str, approved_by: str
+    golden: Path,
+    data_dir: Path,
+    content_rev: str,
+    approved_by: str,
+    variant: str | None = None,
 ) -> str:
     """Publish the pack of one lab trace and return its `pack_id`.
 
@@ -74,16 +78,19 @@ def publish_trace(
         data_dir: Evidence store with the built content in `publish/`.
         content_rev: Build of the content whose steps get the messages.
         approved_by: Person who approves the pack.
+        variant: Variant of the pack, such as `4g/3a`. None means the variant
+            in the handover sheet.
 
     Raises:
         EvidenceError: A stage failed.
     """
-    sheet = load_yaml(golden / "handover.yaml")
+    if variant is None:
+        variant = load_yaml(golden / "handover.yaml")["variant"]
     environment = build_environment(data_dir)
     manifest_id = index_trace(golden, data_dir)
     correlation_rev = run_psim(environment, "correlate", manifest_id)
     instance_id = run_psim(
-        environment, "detect", correlation_rev, f"--variant={sheet['variant']}"
+        environment, "detect", correlation_rev, f"--variant={variant}"
     )
     revision = f"--content-rev={content_rev}"
     run_psim(environment, "bind", instance_id, revision)
@@ -107,7 +114,9 @@ def publish_trace(
         *(f"--check={check}" for check in ReviewCheck),
         approver,
     )
-    return run_psim(environment, "publish", pack_id, approver)
+    # Several packs of one variant need names that a person can tell apart.
+    label = f"--label={golden.parent.name}/{golden.name}"
+    return run_psim(environment, "publish", pack_id, label, approver)
 
 
 def run_psim(environment: Mapping[str, str], *arguments: str) -> str:
@@ -140,16 +149,26 @@ def run(argv: Sequence[str]) -> int:
     parser = argparse.ArgumentParser(
         prog=TOOL_NAME, description=__doc__, allow_abbrev=False
     )
-    parser.add_argument("traces", type=Path, nargs="+", metavar="DIRECTORY")
+    parser.add_argument(
+        "traces",
+        nargs="+",
+        metavar="DIRECTORY[=VARIANT]",
+        help="Trace, and the variant to publish when the trace has several.",
+    )
     parser.add_argument("--data-dir", type=Path, required=True)
     parser.add_argument("--content-rev", required=True)
     parser.add_argument("--approved-by", required=True)
     args = parser.parse_args(argv)
     try:
         run_psim(os.environ, "database", "migrate")
-        for golden in args.traces:
+        for trace in args.traces:
+            directory, _, variant = trace.partition("=")
             pack_id = publish_trace(
-                golden, args.data_dir, args.content_rev, args.approved_by
+                Path(directory),
+                args.data_dir,
+                args.content_rev,
+                args.approved_by,
+                variant or None,
             )
             sys.stdout.write(f"{pack_id}\n")
     except (EvidenceError, OSError, KeyError) as err:

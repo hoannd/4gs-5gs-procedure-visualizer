@@ -1,4 +1,5 @@
 import { type Language } from "../ui/messages";
+import { OUTCOME_WORDS } from "../ui/outcome";
 import { usePreferences } from "../ui/preferences";
 
 // The words of the screens after the decoding: UEs, instances, bindings,
@@ -46,11 +47,7 @@ const VI = {
   otherVariants: "biến thể khác: {}",
   outcome: "Kết cục",
   anyOutcome: "mọi kết cục",
-  outcomesuccess: "thành công",
-  outcomefailure: "thất bại",
-  outcomelate: "đến muộn",
-  outcometimeout: "hết giờ chờ",
-  outcomeincomplete: "chưa hoàn chỉnh",
+  ...OUTCOME_WORDS.vi,
   confidence: "Tin cậy",
   levelsure: "Chắc",
   levelcheck: "Cần xem",
@@ -256,11 +253,7 @@ const EN: ReviewMessages = {
   otherVariants: "other variants: {}",
   outcome: "Outcome",
   anyOutcome: "all outcomes",
-  outcomesuccess: "success",
-  outcomefailure: "failure",
-  outcomelate: "late",
-  outcometimeout: "timeout",
-  outcomeincomplete: "incomplete",
+  ...OUTCOME_WORDS.en,
   confidence: "Confidence",
   levelsure: "Sure",
   levelcheck: "To check",

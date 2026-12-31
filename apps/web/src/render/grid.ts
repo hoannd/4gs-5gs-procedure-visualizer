@@ -1,14 +1,16 @@
 import type { BuiltLifeline } from "../schema/built-content-1.gen";
 import { computeSpaces, sumSpaces, type WidthNeed } from "./columns";
 import type { DiagramInput } from "./diagram";
-import { LABEL_PADDING, makeLabel } from "./label";
-import { listStepLifelines, type Step } from "./step";
+import { LABEL_PADDING, makeLabel, NUMBER_GAP } from "./label";
+import { getStepNumber, listStepLifelines, type Step } from "./step";
 
 /** The usual width of a label. It grows until the label has two lines. */
 const LABEL_WIDTH = 200;
 const LABEL_WIDTH_STEP = 20;
 const MAX_LABEL_LINES = 2;
 const BOX_MARGIN = 6;
+/** From the lifeline to the text of a timer, past its clock. */
+export const TIMER_TEXT_X = 17;
 /** The space between a short arrow and the next lifeline. */
 const STUB_GAP = 20;
 
@@ -162,8 +164,29 @@ export class Grid {
       : { left: start + STUB_GAP, right: end };
   }
 
-  /** Only arrows, and tunnels with a hidden end, make a space wider. */
+  /**
+   * Only arrows, tunnels with a hidden end, and the names of timers make a
+   * space wider.
+   */
   private getWidthNeed(step: Step, input: DiagramInput): WidthNeed | null {
+    if (step.kind === "timer") {
+      const index = this.findIndex(step.at);
+      if (index === null || this.findOwner(step) !== null) {
+        return null;
+      }
+      const { measureText } = input;
+      const words = step.timer.split(/\s+/);
+      return {
+        first: index + 1,
+        last: index + 1,
+        width:
+          TIMER_TEXT_X +
+          measureText(getStepNumber(step), "number") +
+          NUMBER_GAP +
+          Math.max(...words.map((word) => measureText(word, "box"))) +
+          BOX_MARGIN,
+      };
+    }
     if (step.kind !== "message" && step.kind !== "tunnel") {
       return null;
     }

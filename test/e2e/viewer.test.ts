@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-/** The steps of the two lab traces that have a packet, by their protocol. */
+/** The steps of the two default packs that have a packet, by their protocol. */
 const VARIANTS = [
   {
     path: "/s/4g/3a/main",
@@ -361,4 +361,110 @@ test("given the zoom modes then the drawing fits its box", async ({ page }) => {
       return isWide || isHigh;
     })
     .toBe(false);
+});
+
+/** What the arrows of 4g/3a tell: the step, its state and its words. */
+function readArrows(page: Page) {
+  return page
+    .locator(".diagram-step")
+    .evaluateAll((steps) =>
+      steps.map((step) => [
+        step.getAttribute("data-step"),
+        step.getAttribute("data-state"),
+        step.querySelector("a")?.getAttribute("aria-label"),
+      ]),
+    );
+}
+
+function getPicker(page: Page) {
+  return page.getByRole("combobox", { name: "Chọn bằng chứng" });
+}
+
+test("given another pack when it is chosen then the popup follows, and the link keeps it", async ({
+  page,
+  context,
+}) => {
+  await page.goto(`${FIRST_STEP}&tab=decoded`);
+  const popup = getPopup(page);
+  const frame = popup.getByText(/Frame \d+/);
+  const firstFrame = await frame.textContent();
+  const arrows = await readArrows(page);
+  const picker = getPicker(page);
+  await expect(picker.locator("option")).toHaveText([
+    "4g/3a – thành công (mặc định)",
+    "4g/one-ue – thành công",
+  ]);
+
+  await picker.selectOption({ index: 1 });
+
+  await expect(frame).not.toHaveText(firstFrame ?? "");
+  const secondFrame = await frame.textContent();
+  await expect(page).toHaveURL(/[?&]pack=ep-[0-9a-f]+-\d+/);
+  await expect(page.locator(".evidence")).toContainText("4g/one-ue");
+  // The diagram has the same steps, whatever the pack.
+  expect((await readArrows(page)).map(([id]) => id)).toEqual(
+    arrows.map(([id]) => id),
+  );
+  await popup.getByRole("tab", { name: "Hex" }).click();
+  await expect(popup.locator("[data-pdu]").first()).toBeVisible();
+
+  // Another person opens the link.
+  const other = await context.newPage();
+  await other.goto(page.url());
+  await expect(getPopup(other).getByText(/Frame \d+/)).toHaveText(
+    secondFrame ?? "",
+  );
+  const chosen = await picker.inputValue();
+  await expect(getPicker(other)).toHaveValue(chosen);
+  await other.keyboard.press("Escape");
+  await other.locator('[data-step="s4"] a').click();
+  await expect(other).toHaveURL(new RegExp(`pack=${chosen}.*step=s4`));
+
+  await picker.selectOption({ index: 0 });
+  await expect(frame).toHaveText(firstFrame ?? "");
+  await expect(page).not.toHaveURL(/pack=/);
+});
+
+test("given a pack without one packet and with a failure when it is chosen then the arrow and the notice tell it", async ({
+  page,
+}) => {
+  // No lab trace has a failure yet, so the files of a real pack change here.
+  let packId = "";
+  await page.route("**/static/evidence/index.json", async (route) => {
+    const response = await route.fetch();
+    const index = await response.json();
+    const pack = index.variants["4g/3a"].packs[1];
+    packId = pack.pack_id;
+    pack.outcome = "failure::s1ap.Example:15";
+    await route.fulfill({ response, json: index });
+  });
+  await page.route("**/static/evidence/*/bindings.json", async (route) => {
+    const response = await route.fetch();
+    const document = await response.json();
+    if (document.pack_id === packId) {
+      const binding = document.bindings.find(
+        ({ step }: { step: string }) => step === "4g/3a/main/s2",
+      );
+      Object.assign(binding, { state: "NO_PACKET", message_keys: [] });
+    }
+    await route.fulfill({ response, json: document });
+  });
+  await page.goto("/s/4g/3a/main");
+  const step = page.locator('.diagram-step[data-step="s2"]');
+  await expect(step).toHaveAttribute("data-state", "BOUND");
+  const notice = page.locator('[data-outcome="failure"]');
+  await expect(notice).toHaveCount(0);
+
+  await getPicker(page).selectOption({ index: 1 });
+
+  await expect(step).toHaveAttribute("data-state", "NO_PACKET");
+  await expect(notice).toContainText("s1ap.Example:15");
+  await step.locator("a").click();
+  await expect(
+    getPopup(page).getByRole("tab", { name: "Decoded" }),
+  ).toBeDisabled();
+  await page.goBack();
+  await page.goBack();
+  await expect(step).toHaveAttribute("data-state", "BOUND");
+  await expect(notice).toHaveCount(0);
 });
