@@ -3,26 +3,26 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-069 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-31 |
 | Work package | R1-16b (`PSIM-137`), R1-16c (`PSIM-138`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả chín điểm ngày 2026-12-31 |
 | Bản vá của SAD | Văn bản ở Bảng 5; gom vào bản SAD kế tiếp, không sửa SAD ở pull request này |
 | Nguồn | SAD-PSIM-001 bản 1.23, mục D.3.3, D.4.2, D.4.3, Z.2.9 và Z.3; ADR-PSIM-043; ADR-PSIM-045; ADR-PSIM-046 |
 
 ## 1. Bối cảnh
 
-R1-16b viết nội dung của 5g/1a và 5g/1b. R1-16c viết nội dung của 4g/2a và 5g/2a. Khi viết, có chín điểm mà SAD để ngỏ, hoặc SAD, spec và trace lab nói khác nhau. Tài liệu này ghi chín điểm đó, cách nội dung đang làm, và lý do.
+R1-16b viết nội dung của 5g/1a và 5g/1b. R1-16c viết nội dung của 4g/2a và 5g/2a. Khi viết, có chín điểm mà SAD để ngỏ, hoặc SAD, spec và trace lab nói khác nhau. Tài liệu này ghi chín điểm đó, cách nội dung đang làm, và lý do. Owner đã duyệt cả chín điểm ngày 2026-12-31.
 
 Cách tìm ra: mỗi bước được so với clause đang mở trong kho spec, rồi được so với message của trace lab. Sau đó pipeline chạy trên bốn trace lab. Clause và phiên bản của từng bước nằm ở `verification.yaml`, cạnh file biến thể.
 
 ## 2. Quyết định
 
-Bảng 1 nêu chín điểm. Cách đọc: cột "SAD nói" lấy từ bản 1.23; cột "Nội dung đang làm" là đề xuất, chờ Owner duyệt; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu chín điểm. Cách đọc: cột "SAD nói" lấy từ bản 1.23; cột "Nội dung đang làm" là cách Owner đã duyệt; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Chín điểm chờ duyệt**
+**Bảng 1 - Chín điểm Owner đã duyệt**
 
 | Mã | SAD nói | Nội dung đang làm | Đổi về sau |
 |---|---|---|---|
@@ -110,7 +110,7 @@ Theo Bảng 4, N-7 là điểm nên xem lại khi có lý do khác để đổi 
 
 ## 5. Hệ quả
 
-Khi Owner duyệt, bốn biến thể đi vào bản phát hành, và Bảng 5 được đưa vào bản SAD kế tiếp. Khi Owner chọn khác ở một điểm, chỉ nội dung và golden của biến thể đó đổi; mã không đổi.
+Bốn biến thể đi vào bản phát hành, và Bảng 5 được đưa vào bản SAD kế tiếp. Nếu sau này Owner chọn khác ở một điểm, chỉ nội dung và golden của biến thể đó đổi; mã không đổi.
 
 R1-16b cũng sửa một lỗi của lệnh build: biến thể không có `tunnels` hoặc không có `counterpart` thì build dừng. 5g/1a và 5g/1b là hai biến thể đầu tiên như vậy.
 
