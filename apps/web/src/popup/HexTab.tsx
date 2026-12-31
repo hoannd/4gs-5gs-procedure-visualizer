@@ -21,6 +21,7 @@ import {
   listPath,
   type TreeItem,
 } from "./ie-tree";
+import { readDraggedBytes, writeBytes } from "./node-text";
 import { SourceNote } from "./SourceNote";
 
 const ROW_HEIGHT = 22;
@@ -184,6 +185,18 @@ export function HexTab(props: HexTabProps) {
         role="group"
         tabIndex={0}
         aria-label={messages.messageBytes}
+        data-source={cursor.source}
+        onCopy={(event) => {
+          // Without this, the copy also has the offsets and the characters.
+          const range = readDraggedBytes();
+          if (range) {
+            event.clipboardData.setData(
+              "text/plain",
+              writeBytes(detail, range),
+            );
+            event.preventDefault();
+          }
+        }}
         onClick={handleClick}
         onKeyDown={handleKey}
       >

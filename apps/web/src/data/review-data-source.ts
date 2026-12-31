@@ -1,6 +1,8 @@
 import type { BindingSetView } from "../schema/api.gen";
 import type {
+  AnnotationsDocument,
   BindingsDocument,
+  EvidencePack,
   IndexedPack,
   PackBinding,
 } from "../schema/evidence-pack-1.gen";
@@ -14,7 +16,7 @@ import type { ViewerDataSource } from "./viewer-data-source";
 /** The scenario and the spec come from the static root, as for a viewer. */
 type EvidenceSource = Pick<
   ViewerDataSource,
-  "readBindings" | "readMessageDetail"
+  "readPack" | "readAnnotations" | "readBindings" | "readMessageDetail"
 >;
 
 function combine(
@@ -58,6 +60,9 @@ export function makeBindingSetSource(
 ): ViewerDataSource {
   const document = buildBindings(set);
   return combine(files, {
+    readPack: () => Promise.resolve(null),
+    readAnnotations: (setId) =>
+      Promise.resolve({ schema_version: 1, pack_id: setId, annotations: [] }),
     readBindings: () => Promise.resolve(document),
     readMessageDetail: (_, messageKey) =>
       readAsFile(
@@ -72,10 +77,26 @@ export function makePackSource(
   api: ApiClient,
   files: StaticDataSource,
 ): ViewerDataSource {
+  const packs = new Map<string, EvidencePack>();
+  // The audit log notes an opening of a raw pack when this file is read.
+  const openPack = async (packId: string): Promise<EvidencePack> => {
+    const pack = await readAsFile(
+      "pack.json",
+      readPackFile(api, packId, "pack.json"),
+    );
+    packs.set(packId, pack as EvidencePack);
+    return pack as EvidencePack;
+  };
   return combine(files, {
+    // The bindings come first, so this is not one more opening.
+    readPack: async (packId) => packs.get(packId) ?? openPack(packId),
+    readAnnotations: async (packId) => {
+      const path = "annotations.json";
+      const file = await readAsFile(path, readPackFile(api, packId, path));
+      return file as AnnotationsDocument;
+    },
     readBindings: async (packId) => {
-      // The audit log notes an opening of a raw pack when this file is read.
-      await readPackFile(api, packId, "pack.json");
+      await openPack(packId);
       return (await readPackFile(
         api,
         packId,
