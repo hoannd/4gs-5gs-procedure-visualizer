@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Quy trình biên soạn |
-| Version | 1.25 |
+| Version | 1.26 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -56,6 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | Ngoại lệ của phép kiểm "Tương ứng"; số họ đơn ở Bảng D6-4 | ADR-PSIM-074 đến 081, 084 | Platform Architect (Hoan) |
 
 ---
 ## D.6 Quy trình biên soạn và kiểm duyệt nội dung
@@ -191,7 +192,7 @@ Theo Hình D6-2, ba kiểm tra đầu là lỗi chặn; bốn kiểm tra sau cho
 |---|---|---|
 | Story | Cặp `before` và `after` của mỗi biến thể là một cạnh của đồ thị ở Hình D2-3 hoặc Hình D2-5; ngoại lệ phải được khai trong `story.yaml` | Lỗi |
 | Chặng của story | `after` của một biến thể bằng `before` của biến thể kế tiếp trong `journey`; mọi biến thể trong `journey` có file (mục D.2.4) | Lỗi |
-| Tương ứng | `counterpart` đối xứng: nếu bước A trỏ tới B thì B trỏ tới A | Lỗi |
+| Tương ứng | `counterpart` đối xứng: nếu bước A trỏ tới B thì B trỏ tới A. Trừ bước có hai bước cùng trỏ tới nó từ hai biến thể, như 4g/1a | Lỗi |
 | Bản chép | Hai bước nối bằng `same_as` có cùng `match`, cùng `interface`, cùng loại | Lỗi |
 | Signature | Mọi `msg_type` trong signature có trong sổ tên chuẩn, ở Phụ lục Z.3 | Lỗi |
 | Trình bày | Các dòng "máy" của Bảng D6-2 | Cảnh báo |
@@ -267,7 +268,7 @@ Bảng D6-4 nêu số đơn vị. Cách đọc: cột "Nguồn" là nơi con s�
 | Bước, tổng | Khoảng 1 000: khoảng 440 của 4G và 580 của 5GS | Đếm từ các bảng bước của chương D.3 và D.4, sau khi tách dòng "x2" |
 | Bước viết mới | Khoảng 560 | Tổng trừ các bước chép bằng `same_as` |
 | Bước chép | Khoảng 460 | Các biến thể dùng lại luồng của biến thể khác |
-| Signature | 26: 16 họ đơn và 10 signature ghép | Phụ lục Z.3 |
+| Signature | 26 khi ước lượng: 16 họ đơn và 10 signature ghép. Từ bản 1.26 có 17 họ đơn | Phụ lục Z.3 |
 | Spec Entry cần đối chiếu | Khoảng 250 | Mục D.5.1 |
 
 Theo Bảng D6-4, gần một nửa số bước là bản chép. Đây là hệ quả của cách 53 biến thể được xây: các biến thể P2 và P3 phần lớn là biến tấu của biến thể P1. Con số bước là ước lượng của tôi từ các bảng đặc tả; sai số có thể tới hai mươi phần trăm.

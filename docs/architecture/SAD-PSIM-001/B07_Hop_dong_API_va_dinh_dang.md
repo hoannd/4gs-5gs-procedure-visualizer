@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Hợp đồng API và định dạng |
-| Version | 1.25 |
+| Version | 1.26 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -56,6 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Endpoint mới ở Bảng B7-3; kích hoạt nội dung và khoá của thư mục publish; `psim pack export`; bỏ câu dẫn tới ngoại lệ của pack `raw` | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Bảng B7-3: danh sách bộ binding, pack và lần phát hiện, xem thử pack, phạm vi của message; mục B.7.3: job S9 và mã của bộ binding; Bảng B7-7: `state.not_allowed` | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | `Idempotency-Key`, mã 507 và upload bỏ dở; quy tắc của `msg` | ADR-PSIM-074 đến 081, 084 | Platform Architect (Hoan) |
 
 ---
 ## B.7 Hợp đồng API và định dạng trao đổi
@@ -84,7 +85,7 @@ Bảng B7-1 liệt kê các quy tắc. Cách đọc: cột "Lý do" gắn mỗi 
 | Thời gian | Thời điểm của message là số nguyên nano giây từ epoch; các thời điểm khác là chuỗi ISO 8601 ở UTC | Không mất độ chính xác; không phụ thuộc múi giờ |
 | Danh sách | Phân trang bằng con trỏ; có giới hạn kích thước trang | Trace dài có hàng nghìn instance |
 | Việc dài | Trả `202 Accepted` kèm một job; tiến độ đọc qua job hoặc qua kênh sự kiện | Pipeline chạy hàng phút |
-| Lặp an toàn | Lệnh tạo nhận header `Idempotency-Key` | Gửi lại sau lỗi mạng không tạo hai job |
+| Lặp an toàn | Endpoint tạo job nhận header `Idempotency-Key`, 16 đến 64 ký tự. Cùng khoá và cùng nội dung thì trả job cũ | Gửi lại sau lỗi mạng không tạo hai job |
 | Xác thực | Bearer token của OIDC; vai lấy từ claim của token | AD-14; chi tiết ở mục G.1.2 |
 | Lỗi | Định dạng Problem Details, theo mục B.7.6 | Một cách xử lý lỗi cho mọi endpoint |
 
@@ -182,7 +183,7 @@ Theo Bảng B7-3, một tập Binding đang được soạn là một tài nguy�
 
 Sáu điểm về thiết kế của các endpoint này:
 
-- **Tải file lớn.** Trace có thể tới hàng gigabyte. Trình duyệt tải theo từng phần; mỗi phần là một `PATCH` có tối đa 16 MiB, với vị trí bắt đầu ở header `Upload-Offset`. Server kiểm hash của cả file khi xong. Nếu kết nối đứt, trình duyệt hỏi `GET /uploads/{id}` để biết số byte đã nhận, rồi tải tiếp từ đó (ADR-PSIM-009, điểm H-1).
+- **Tải file lớn.** Trace có thể tới hàng gigabyte. Trình duyệt tải theo từng phần; mỗi phần là một `PATCH` có tối đa 16 MiB, với vị trí bắt đầu ở header `Upload-Offset`. Server kiểm hash của cả file khi xong. Nếu kết nối đứt, trình duyệt hỏi `GET /uploads/{id}` để biết số byte đã nhận, rồi tải tiếp từ đó (ADR-PSIM-009, điểm H-1). Upload không có dữ liệu mới trong 24 giờ thì bị xoá, trừ khi một job S1 cần nó.
 - **S1 kéo theo S2.** S1 xong thì worker tự xếp S2, và mã của job S2 nằm trong kết quả của job S1. Chuỗi dừng sau S2, vì người dùng phải chọn key và Topology Map cho S3, theo mục E.5.1 (điểm H-5).
 - **Chưa nhận trace thật.** Cho tới R1-24a, `POST /traces` từ chối `trace_class` là `real` với mã 422.
 - **Sửa binding bằng thao tác.** `PATCH /bindingsets/{id}` không nhận cả tập binding mới. Nó nhận một danh sách thao tác, ví dụ "gán message 1532.0 cho bước s2". Server áp thao tác, chạy lại thuật toán cho các bước xung quanh như mục C.8.4 đã nêu, và trả về tập binding mới. Cách này cho audit log có nghĩa: mỗi dòng là một việc người dùng đã làm.
@@ -278,10 +279,11 @@ Bảng B7-5 nêu từng phần. Cách đọc: chỉ ba phần đầu trong đư�
 
 Theo Bảng B7-5, một link ngắn như `/s/4g/3a/main?step=s2` luôn mở bản mới nhất. Một link đầy đủ, có `pack` và `rev`, mở đúng thứ người gửi đã thấy. Giao diện cho người dùng chọn chép loại nào.
 
-Hai tham số của popup có thêm quy tắc, theo ADR-PSIM-015, điểm Y-1 và Y-8:
+Ba tham số của popup có thêm quy tắc, theo ADR-PSIM-015, điểm Y-1 và Y-8, và ADR-PSIM-079, điểm SM-1:
 
 - **`step`.** Khi bước là một message, chỉ `step` là đủ để popup mở. Tham số `tab` chỉ chọn tab.
 - **`ie`.** Mỗi số là thứ tự của node trong tầng của nó, tính từ 0. Nhóm "Tầng dưới" của mục E.4.2 được ghi là `c`. Đường này bền trong một pack, vì pack không bao giờ đổi. Khi người xem đổi sang bước khác, `ie` bị bỏ.
+- **`msg`.** Có thể là một message của bước, hoặc một message bao ngoài của nó. Với message chính, link bỏ `msg`. Giá trị khác mở message chính. Khi đổi bước hoặc đổi pack, `msg` bị bỏ.
 
 Vì vậy, một link có `ie` nên có cả `pack`: khi pack mặc định đổi, cùng một đường có thể chỉ tới một node khác.
 
@@ -341,9 +343,10 @@ Bảng B7-7 nối mã trạng thái HTTP với tình huống. Cách đọc: cộ
 | 403 | Vai không đủ; hoặc người duyệt trùng người chuẩn bị, khi `PSIM_FOUR_EYES` được bật | `auth.forbidden`, `review.same_person` | — |
 | 404 | Tài nguyên không tồn tại, hoặc người gọi không được biết nó tồn tại | `trace.not_found` | — |
 | 409 | Trạng thái không cho phép thao tác | `pack.already_published`, `trace.busy`, `state.not_allowed` | — |
-| 422 | Dữ liệu đúng cú pháp nhưng không hợp lệ | `trace.invalid_format`, `key.invalid_length`, `scenario.validation_failed` | Lỗi đầu vào |
+| 422 | Dữ liệu đúng cú pháp nhưng không hợp lệ | `trace.invalid_format`, `key.invalid_length`, `scenario.validation_failed`, `idempotency.key_reused` | Lỗi đầu vào |
 | 429 | Quá giới hạn tần suất | `rate.limited` | — |
 | 503 | Phụ thuộc tạm thời không sẵn sàng | `storage.unavailable` | Lỗi tạm thời |
+| 507 | Đĩa còn dưới 10 phần trăm | `storage.full` | — |
 
 Theo Bảng B7-7, lỗi của công cụ và lỗi dữ liệu cục bộ không có dòng nào. Chúng không phải lỗi của một lời gọi API. Chúng xảy ra bên trong job, sau khi API đã trả `202`. Không lấy được khoá công khai của IdP thì API trả 503 và `retryable` là `true`.
 

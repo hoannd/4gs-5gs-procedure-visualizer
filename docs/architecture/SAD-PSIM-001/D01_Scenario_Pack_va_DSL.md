@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Scenario Pack và DSL |
-| Version | 1.25 |
+| Version | 1.26 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -56,6 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Trường `passes` ở mục D.1.3 và trường `through` ở mục D.1.4 | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | Bảng D1-1: `signature` được vắng khi không bước nào quan sát được | ADR-PSIM-074 đến 081, 084 | Platform Architect (Hoan) |
 
 ---
 ## D.1 Scenario Pack: mô hình nội dung và DSL
@@ -152,7 +153,7 @@ Bảng D1-1 liệt kê các trường của ba cấp trên. Cách đọc: cột 
 | Biến thể | `scope` | `P1`, `P2` hoặc `P3` | Có |
 | Biến thể | `spec_refs` | Danh sách spec và clause mô tả procedure | Có |
 | Biến thể | `sources` | Nguồn tham khảo ngoài spec, ví dụ tài liệu của Netmanias; chỉ ghi tham chiếu | Không |
-| Biến thể | `signature` | Khoá của signature nhận diện biến thể | Có |
+| Biến thể | `signature` | Khoá của signature nhận diện biến thể | Có, trừ khi không bước nào quan sát được |
 | Biến thể | `before`, `after` | Trạng thái của UE trước và sau, theo mục D.1.5 | Có |
 | Biến thể | `counterpart` | Biến thể tương ứng ở thế hệ kia, ví dụ `5g/3a` | Không |
 | Màn hình | `key` | Tên màn hình, ví dụ `main` | Có |

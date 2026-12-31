@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Bảo mật và kiểm soát truy cập |
-| Version | 1.25 |
+| Version | 1.26 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -56,6 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Bảng G1-4: năm dòng mới; cách giữ một tài khoản Reviewer; pack bị xoá cùng trace; bỏ câu dẫn tới ngoại lệ của pack `raw` | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Bảng G1-4: hai dòng sao lưu và phục hồi dữ liệu | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | Hai tài khoản của cơ sở dữ liệu; giới hạn tần suất ở `api` | ADR-PSIM-074 đến 081, 084 | Platform Architect (Hoan) |
 
 ---
 ## G.1 Bảo mật và kiểm soát truy cập
@@ -181,7 +182,7 @@ Có ba loại danh tính ngoài người dùng qua trình duyệt:
 
 - **Phiên MCP.** Dùng token riêng do Admin cấp, theo mục E.7.1. Token gắn với một người dùng và mang vai của người đó.
 - **CLI trên máy chủ.** Lệnh `psim` chạy bởi người vận hành dùng một tài khoản dịch vụ có vai được khai rõ. Audit ghi cả tài khoản dịch vụ lẫn tên người dùng hệ điều hành.
-- **Giữa các container.** `api` và `worker` nối với PostgreSQL bằng tài khoản riêng của từng container, với quyền riêng. Capture Agent đẩy dữ liệu với một thông tin xác thực riêng cho từng agent.
+- **Giữa các container.** `api` và `worker` nối với PostgreSQL bằng tài khoản riêng của từng container, với quyền riêng. Chủ sở hữu của cơ sở dữ liệu chỉ dùng cho migration, xuất dữ liệu và phục hồi. Tài khoản `psim_api` và `psim_worker` không sửa được audit log. Capture Agent đẩy dữ liệu với một thông tin xác thực riêng cho từng agent.
 
 **Có đòi đăng nhập để xem hay không.** Pack `pseudonymized` được thiết kế để xuất bản rộng, nhưng "rộng" tới đâu là quyết định của Anh. Bảng G1-3 nêu ba lựa chọn triển khai. Cách đọc: cả ba dùng cùng một bản build; khác nhau ở cấu hình của proxy.
 
@@ -363,8 +364,8 @@ Bảng G1-7 nêu biện pháp theo container. Cách đọc: bốn biện pháp �
 | Container | Mạng | Biện pháp riêng |
 |---|---|---|
 | Mọi container | — | Chạy bằng user không phải root; hệ thống file gốc chỉ đọc; bỏ mọi capability không cần; cấm leo quyền; giới hạn bộ nhớ, CPU và số tiến trình |
-| `proxy` | Mạng người dùng và mạng trong | Là container duy nhất mở cổng ra ngoài; kết thúc TLS; giới hạn kích thước tải lên và tần suất gọi; đặt các header bảo mật |
-| `api` | Mạng trong | Không có Wireshark; không đọc được Trace Vault; chỉ có khoá công khai của Key Store |
+| `proxy` | Mạng người dùng và mạng trong | Là container duy nhất mở cổng ra ngoài; kết thúc TLS; giới hạn kích thước tải lên; đặt các header bảo mật |
+| `api` | Mạng trong | Không có Wireshark; không đọc được Trace Vault; chỉ có khoá công khai của Key Store; giới hạn tần suất theo từng người |
 | `worker` | Mạng trong, không có đường ra ngoài | Chỉ nối tới PostgreSQL; mỗi lần chạy tshark, sharkd hoặc `nas-decipher` là một tiến trình con có hạn thời gian và hạn bộ nhớ; thư mục tạm riêng cho từng job, xoá khi job xong; không dùng vùng hoán đổi; không ghi core dump |
 | `postgres` | Mạng trong | Không mở cổng ra ngoài; mỗi container một tài khoản, với quyền tối thiểu |
 | `keycloak` | Mạng trong, sau proxy | Ở `/auth/` của cùng tên máy. Proxy chỉ mở trang quản trị và realm `master` cho mạng ở `PSIM_ADMIN_NETWORK` |

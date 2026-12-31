@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Message Spec Catalog |
-| Version | 1.25 |
+| Version | 1.26 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -56,6 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Mục D.5.8: tuỳ chọn của gói mang đi bỏ mọi IE khỏi các Spec Entry | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | Mục D.5.7: khoá ghép của NAS, `match-rules.yaml`, chọn entry theo chiều, ghép lại khi S8 chạy lại | ADR-PSIM-074 đến 081, 084 | Platform Architect (Hoan) |
 
 ---
 ## D.5 Message Spec Catalog
@@ -279,7 +280,7 @@ Thư mục nguồn ở bước 1 không nằm trong Git và không được xu�
 
 ### D.5.7 Ghép IE trong spec với field đã giải mã
 
-Tab Spec có ích nhất khi nó đặt giá trị thật cạnh từng IE của spec. Muốn vậy, phải biết node nào của cây giải mã ứng với IE nào của entry. Mục này nêu cách ghép. Kết quả là trường `spec_ie` của node trong Message Detail, theo Bảng Z2-2.
+Tab Spec có ích nhất khi nó đặt giá trị thật cạnh từng IE của spec. Muốn vậy, phải biết node nào của cây giải mã ứng với IE nào của entry. Mục này nêu cách ghép. Kết quả là trường `spec_ie` của node trong Message Detail, theo Bảng Z2-2. `spec_ie` là `id` của IE ở cấp của nó. Đường đi đầy đủ là các `spec_ie` của những node bao ngoài.
 
 Khó khăn là hai phía dùng hai bộ tên. Spec gọi IE là "MME UE S1AP ID". Wireshark gọi field là `s1ap.MME_UE_S1AP_ID`. Ghép theo tên thì dễ gãy. Cách bền hơn là ghép theo mã mà chính giao thức mang trong message. Bảng D5-6 nêu khoá ghép cho từng họ. Cách đọc: các field ở cột giữa đã được **Đã kiểm** là tồn tại trên tshark 4.2.2.
 
@@ -291,12 +292,14 @@ Khó khăn là hai phía dùng hai bộ tên. Spec gọi IE là "MME UE S1AP ID"
 | GTPv2-C | `gtpv2.ie_type` và `gtpv2.instance` | `attrs.ie_type` và `attrs.instance`. Với MM Context, mã 103 đến 108 đều ghép với cùng một IE |
 | PFCP | `pfcp.ie_type` | `attrs.ie_type` |
 | Diameter | `diameter.avp.code` và `diameter.avp.vendorId` | `attrs.avp_code` và `attrs.vendor_id` |
-| NAS, IE tuỳ chọn | Giá trị của field element ID, ví dụ `nas-eps.emm.elem_id` và `nas-5gs.mm.elem_id` | `attrs.iei` |
-| NAS, IE bắt buộc | Thứ tự trong message | Thứ tự trong `ies` |
+| NAS, IE tuỳ chọn | Octet đầu tiên của node: IEI, hoặc bốn bit cao của nó khi IE dài một octet | `attrs.iei` |
+| NAS, IE bắt buộc | Vị trí octet, đếm từ đầu message theo độ dài của từng IE; hai IE có thể chung một octet | Thứ tự trong `ies` |
 | SBI | Đường đi trong cây JSON, từ `json.key` | Đường đi trong cây thuộc tính, bỏ qua IE có `attrs.branch` hoặc `attrs.in` |
-| RRC và phần lồng sâu của ASN.1 | Tên field, theo `field_hints` | `field_hints` |
+| RRC và phần lồng sâu của ASN.1 | Tên field, theo `field_hints` | `field_hints`, `id`, hoặc `type` khi chỉ một phần của cấp đó có kiểu này |
 
-Theo Bảng D5-6, bảy trong tám dòng ghép theo cấu trúc, không theo tên. Chỉ dòng cuối dựa vào `field_hints`. Với các giao thức ASN.1, gợi ý đó sinh được theo quy tắc: Wireshark đặt tên field từ tên kiểu ASN.1, đổi dấu gạch nối thành gạch dưới. Ví dụ đã kiểm: kiểu MME-UE-S1AP-ID thành field `s1ap.MME_UE_S1AP_ID`.
+Theo Bảng D5-6, bảy trong tám dòng ghép theo cấu trúc, không theo tên. Chỉ dòng cuối dựa vào tên: `field_hints`, `id` hoặc `type`. Với các giao thức ASN.1, gợi ý đó sinh được theo quy tắc: Wireshark đặt tên field từ tên kiểu ASN.1, đổi dấu gạch nối thành gạch dưới. Ví dụ đã kiểm: kiểu MME-UE-S1AP-ID thành field `s1ap.MME_UE_S1AP_ID`.
+
+Tên giao thức và tên field của phép ghép nằm ở `content/spec-catalog/match-rules.yaml`. File này không thuộc `adapter_rev`: đổi nó thì S4 không chạy lại. Mã được đọc từ byte, không từ nhãn. Khi hai IE của một cấp có cùng mã, IE đứng trước trong entry được chọn.
 
 Sau khi ghép, mỗi IE của entry rơi vào một trong năm tình trạng. Bảng D5-7 nêu chúng. Cách đọc: cột cuối là cách tab Spec hiện.
 
@@ -314,7 +317,7 @@ Theo Bảng D5-7, dòng thứ tư là lợi ích trực tiếp của việc tác
 
 Dòng thứ ba và dòng thứ năm cần được đọc cẩn thận. Một IE bắt buộc vắng mặt có thể là lỗi của message, nhưng cũng có thể là lỗi ghép, hoặc do message bị cắt. Một node ngoài entry có thể là IE của release khác. Tab Spec vì vậy trình bày chúng là điều cần xem, không phải kết luận. Deviation engine không dùng hai tình trạng này làm sai lệch; nó chỉ dùng `expect` của `key_ies`, do người soạn đặt.
 
-Việc ghép chạy ở stage S8, khi Message Detail được tạo, không chạy ở trình duyệt. Message bị mã hoá không được ghép; tab Spec khi đó hiện entry không kèm giá trị.
+Việc ghép chạy ở stage S8, khi Message Detail được tạo, không chạy ở trình duyệt. Message bị mã hoá không được ghép; tab Spec khi đó hiện entry không kèm giá trị. Khi một loại message có một entry cho mỗi chiều, S8 chọn entry theo `direction` và node gửi. Khi S8 chạy lại, nó ghép lại các Message Detail đã có theo catalog hiện tại, và chỉ ghi file khi kết quả đổi.
 
 ### D.5.8 Release baseline và bản quyền nội dung
 

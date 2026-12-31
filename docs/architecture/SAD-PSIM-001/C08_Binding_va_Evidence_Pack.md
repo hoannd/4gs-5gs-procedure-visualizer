@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Binding và Evidence Pack |
-| Version | 1.25 |
+| Version | 1.26 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -56,6 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Mục C.8.2: nhiều màn hình, mâu thuẫn về vai, pha 4 và pha 5; Mục C.8.5 và C.8.6: `psim review`, trả lại, pack mặc định, gỡ pack | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | Pha 1: một vai nhận hai phần của một chức năng; pha 3: bước bắt buộc trước bước tuỳ chọn | ADR-PSIM-074 đến 081, 084 | Platform Architect (Hoan) |
 
 ---
 ## C.8 Binding bước sang frame và Evidence Pack
@@ -127,11 +128,11 @@ Theo Hình C8-1, các pha đi từ căn cứ mạnh tới căn cứ yếu. Một
 
 **Pha 0, phạm vi.** Tập message là mọi bản ghi của UE có `ts` nằm giữa `t_start` và `t_end` của instance, mở rộng mỗi phía một lề. Lề cần vì signature chỉ khớp phần lõi của procedure; các bước đầu và cuối của scenario có thể nằm ngoài. Bản ghi có `dup_of` bị loại. Lề là 1 giây ở mỗi phía.
 
-**Pha 1, vai.** Một màn hình có thể dùng vai, như `source_enb` và `target_enb`, theo Bảng D1-2. Pha này tìm node thật cho từng vai. Nó xét các bước theo thứ tự, và với mỗi vai, lấy node của message đầu tiên khớp với một bước có vai đó ở `from` hoặc `to`. Ví dụ: node gửi Handover Required là `source_enb`. Sau khi gán, mọi bước dùng vai đó phải khớp đúng node đó. Nếu hai bước cho hai node khác nhau cho cùng một vai, bước sau là NO_PACKET với lý do `role_conflict:<lifeline>`, và Trace Custodian gán tay.
+**Pha 1, vai.** Một màn hình có thể dùng vai, như `source_enb` và `target_enb`, theo Bảng D1-2. Pha này tìm node thật cho từng vai. Nó xét các bước theo thứ tự, và với mỗi vai, lấy node của message đầu tiên khớp với một bước có vai đó ở `from` hoặc `to`. Ví dụ: node gửi Handover Required là `source_enb`. Sau khi gán, mọi bước dùng vai đó phải khớp đúng node đó. Nếu hai bước cho hai node khác nhau cho cùng một vai, bước sau là NO_PACKET với lý do `role_conflict:<lifeline>`, và Trace Custodian gán tay. Có một ngoại lệ: hai node cùng loại, không có giao diện chung tới node khác, là hai phần của một chức năng, là control plane và user plane. Một vai khi đó nhận cả hai node.
 
 **Pha 2, neo.** Mỗi message trong `message_keys` của instance mang `ref` của điều kiện signature mà nó khớp. Bước nào của scenario có `match` trùng loại message đó, và qua được step matcher, thì nhận message đó. Các điểm neo chia màn hình thành các đoạn.
 
-**Pha 3, lấp.** Trong mỗi đoạn giữa hai điểm neo, thuật toán duyệt các bước theo thứ tự của scenario. Với mỗi bước, nó tìm message khớp trong khoảng thời gian của đoạn, theo ba quy tắc:
+**Pha 3, lấp.** Trong mỗi đoạn giữa hai điểm neo, thuật toán duyệt các bước theo thứ tự của scenario. Bước bắt buộc được xét trước bước tuỳ chọn. Với mỗi bước, nó tìm message khớp trong khoảng thời gian của đoạn, theo ba quy tắc:
 
 - Nếu có đúng một message khớp, gán.
 - Nếu có nhiều message khớp và bước có `multi`, gán tất cả.

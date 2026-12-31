@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Phát hiện procedure và biến thể |
-| Version | 1.25 |
+| Version | 1.26 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -56,6 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Mục C.7.3: instance thủ công | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | Đề xuất khi 10a và 2b hoà điểm; độ đủ của instance con; tên họ `Registration update` ở Bảng C7-3 | ADR-PSIM-074 đến 081, 084 | Platform Architect (Hoan) |
 
 ---
 ## C.7 Phát hiện procedure và biến thể
@@ -230,7 +231,7 @@ Theo Bảng C7-2, có ba loại dấu hiệu. Loại thứ nhất là giá trị
 
 Loại thứ ba cần trạng thái của UE. Bộ máy theo dõi một trạng thái đơn giản cho mỗi UE trong lúc duyệt: đang có kết nối signalling hay không, và đã đăng ký hay chưa. Trạng thái này được suy ra từ chính các instance đã đóng. Khi trace bắt đầu giữa chừng, trạng thái đầu là chưa biết, và các điều kiện dựa trên nó là không xét được.
 
-Một số cặp biến thể không phân biệt được bằng trace. 2b và 10a có cùng luồng; chúng khác nhau ở tình huống của story. Tương tự với 2c và 10b. Khi điểm của hai biến thể bằng nhau, instance được ghi với cả hai, và Trace Custodian chọn. Đây là hành vi đúng, không phải thiếu sót: bằng chứng thật sự dùng được cho cả hai biến thể.
+Một số cặp biến thể không phân biệt được bằng trace. 2b và 10a có cùng luồng; chúng khác nhau ở tình huống của story. Tương tự với 2c và 10b. Khi điểm của hai biến thể bằng nhau, instance được ghi với cả hai, và Trace Custodian chọn. Biến thể đứng trước trong file signature là đề xuất; 10a đứng trước 2b. Đây là hành vi đúng, không phải thiếu sót: bằng chứng thật sự dùng được cho cả hai biến thể.
 
 Bảng C7-3 nêu discriminator của 5GS. Cách đọc: giống Bảng C7-2.
 
@@ -243,10 +244,10 @@ Bảng C7-3 nêu discriminator của 5GS. Cách đọc: giống Bảng C7-2.
 | Registration | 1d | Initial; định danh là 5G-GUTI; không có Authentication Request |
 | Registration | 11a | Initial; 5G-GUTI; có chuyển UE context giữa hai AMF thành công trên SBI |
 | Registration | 11b | Chuyển UE context thất bại; rồi Identity Request và Authentication Request |
-| Registration | 5a | Loại đăng ký là periodic (bằng 3); không có Uplink data status; theo sau là AN Release |
-| Registration | 5b | Periodic; có Uplink data status |
-| Registration | 9a | Loại đăng ký là mobility (bằng 2); UE ở CM-IDLE trước đó; theo sau là AN Release |
-| Registration | 8a, 8b | Mobility; đi ngay sau một handover |
+| Registration update | 5a | Loại đăng ký là periodic (bằng 3); không có Uplink data status; theo sau là AN Release |
+| Registration update | 5b | Periodic; có Uplink data status |
+| Registration update | 9a | Loại đăng ký là mobility (bằng 2); UE ở CM-IDLE trước đó; theo sau là AN Release |
+| Registration update | 8a, 8b | Mobility; đi ngay sau một handover |
 | PDU Session | 1b | PDU Session Establishment Request trong UL NAS Transport; request type là initial request |
 | Deregistration | 2a | Deregistration Request do UE gửi (loại message 69) |
 | Deregistration | 2b, 10a | Deregistration Request do mạng gửi (loại message 71) |
@@ -342,7 +343,7 @@ Không phải instance nào cũng chắc như nhau. Mục này nêu cách tính 
 | Phân loại | Điểm của biến thể được chọn, nhân với `min(1; 0,5 + khoảng cách tới biến thể thứ hai)` | 0,3 |
 | Liên kết | Tỉ lệ message của instance có `strength` là `strong` trong UE Timeline | 0,1 |
 
-Theo Bảng C7-5, độ đủ được tính so với cái có thể thấy, không so với cái lý tưởng. Một instance trong trace chỉ có S1-MME vẫn có thể đạt điểm cao, nếu mọi message S1AP và NAS của nó có mặt. Số message mà trace không thể có được ghi riêng, ở trường `coverage` của instance, để Trace Custodian biết instance đó sẽ cho bao nhiêu bước NO_PACKET. Với instance ghép, độ đủ và liên kết là giá trị thấp nhất của các con.
+Theo Bảng C7-5, độ đủ được tính so với cái có thể thấy, không so với cái lý tưởng. Một instance trong trace chỉ có S1-MME vẫn có thể đạt điểm cao, nếu mọi message S1AP và NAS của nó có mặt. Số message mà trace không thể có được ghi riêng, ở trường `coverage` của instance, để Trace Custodian biết instance đó sẽ cho bao nhiêu bước NO_PACKET. Với instance ghép, độ đủ và liên kết là giá trị thấp nhất của các con. Khi đó, instance con không tính message mà chỉ một biến thể riêng của họ cần. Ví dụ: 5a không bị trừ điểm vì thiếu message mà chỉ 5b có.
 
 Message bị mã hoá ảnh hưởng tới điểm theo một cách có kiểm soát. Một message `required` hoặc `expected` có `inside`, không đọc được, nhưng có bản ghi mã hoá trong đúng message đó, được tính nửa điểm. Điều này phản ánh đúng mức chắc chắn: có một message ở đó, nhưng không biết chắc nó là message nào.
 

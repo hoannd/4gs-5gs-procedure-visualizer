@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — JSON Schema |
-| Version | 1.25 |
+| Version | 1.26 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -56,6 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Mục Z.2.8: `interface` và `activity` trong `tls` của hai báo cáo | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Lược đồ có `through` và `passes`; ví dụ `4g/detach` theo signature đang dùng | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | `signature` tuỳ chọn; ví dụ của `spec_ie` theo cấp; dòng "Luật ghép IE" ở Bảng Z2-1 | ADR-PSIM-074 đến 081, 084 | Platform Architect (Hoan) |
 
 ---
 ## Z.2 JSON Schema
@@ -94,8 +95,9 @@ Bảng Z2-1 liệt kê mười sáu lược đồ. Cách đọc: cột "Viết b
 | Z.2.12 | Nguồn spec | `content/spec-catalog/sources.yaml` | Content Author | `make spec-check`; lệnh build |
 | Z.2.12 | Nội dung đã build | `scenario/<content_rev>/`, `spec/<content_rev>/index.json`, và `current.json` | Lệnh build; bước xuất bản với `current.json` | Frontend |
 | Z.2.12 | File ghi đè | `content/spec-catalog/overrides/*.yaml` | Content Author | Lệnh build |
+| D.5.7 | Luật ghép IE | `content/spec-catalog/match-rules.yaml` | Content Author | S8 |
 
-Theo Bảng Z2-1, mỗi file có đúng một bên viết. Đây là hệ quả của việc pipeline chia thành stage có hợp đồng, ở Bảng C1-1. Từ dòng Topology Map đến dòng Z.2.10 là phần thêm ở bản 0.2: ba loại file cấu hình của pipeline, bốn bản ghi do máy viết, và các file do Content Author viết. Hai dòng đầu của Z.2.12 được thêm ở bản 1.3; dòng "File ghi đè" được thêm ở bản 1.21, theo ADR-PSIM-038.
+Theo Bảng Z2-1, mỗi file có đúng một bên viết. Đây là hệ quả của việc pipeline chia thành stage có hợp đồng, ở Bảng C1-1. Từ dòng Topology Map đến dòng Z.2.10 là phần thêm ở bản 0.2: ba loại file cấu hình của pipeline, bốn bản ghi do máy viết, và các file do Content Author viết. Hai dòng đầu của Z.2.12 được thêm ở bản 1.3; dòng "File ghi đè" được thêm ở bản 1.21, theo ADR-PSIM-038. Dòng "Luật ghép IE" được thêm ở bản 1.26, theo ADR-PSIM-081. File này chưa có lược đồ ở phụ lục: model trong mã kiểm nó khi S8 đọc.
 
 Hình Z2-1 vẽ cách các loại dữ liệu trỏ tới nhau. Cách đọc: mũi tên đi từ dữ liệu chứa tham chiếu tới dữ liệu được tham chiếu; nhãn là trường mang tham chiếu.
 
@@ -143,7 +145,7 @@ $schema: https://json-schema.org/draft/2020-12/schema
 $id: https://psim.example/schemas/scenario-variant-1.json
 title: Scenario variant
 type: object
-required: [variant, title, summary, scope, spec_refs, signature, before, after, screens]
+required: [variant, title, summary, scope, spec_refs, before, after, screens]
 additionalProperties: false
 properties:
   variant: {type: string, pattern: "^(4g|5g)/([1-9]|1[01])[a-d]$"}
@@ -296,6 +298,8 @@ $defs:
 ```
 
 Bốn điểm của lược đồ cần giải thích. Thứ nhất, khối `allOf` trong `step` làm cho các trường bắt buộc phụ thuộc vào `kind`: một step loại `timer` phải có `at`, `timer` và `event`; một step loại `tunnel` phải có `between`, `name` và `event`. Thứ hai, quy tắc về `observable` được diễn đạt trực tiếp: một message có `observable` là `false` không được có `match`; mọi message khác phải có `match` và `spec`. Thứ ba, `text` nhận một chuỗi hoặc một bảng theo mã ngôn ngữ, trong đó `vi` là bắt buộc. Thứ tư, `unevaluatedProperties` làm cho một step từ chối mọi trường không thuộc `kind` của nó; `additionalProperties` không dùng được ở đây, vì nó không thấy các trường khai trong `allOf`.
+
+Trường `signature` chỉ được vắng khi không bước nào của biến thể quan sát được, như hai biến thể 7a. Lệnh build báo lỗi khi biến thể có bước quan sát được mà thiếu trường này.
 
 Lược đồ không diễn đạt được mọi quy tắc. Các quy tắc về tham chiếu, ngữ nghĩa và tính ổn định ở Bảng D1-8 cần biết nội dung của các file khác; chúng được kiểm bằng mã. Ví dụ: lược đồ chỉ kiểm `from` là một chuỗi; việc chuỗi đó có trong danh sách lifeline của màn hình là việc của lớp kiểm thứ hai.
 
@@ -844,14 +848,26 @@ Ví dụ dưới đây là Message Detail rút gọn của cùng message ở bư
           "masked": false
         },
         {
-          "label": "Cause: radioNetwork: user-inactivity (20)",
-          "field": "s1ap.radioNetwork",
+          "label": "Cause: radioNetwork (0)",
+          "field": "s1ap.Cause",
           "kind": "field",
           "source": 0,
           "offset": 85,
           "length": 1,
           "quality": "ok",
-          "spec_ie": "Cause"
+          "spec_ie": "Cause",
+          "children": [
+            {
+              "label": "radioNetwork: user-inactivity (20)",
+              "field": "s1ap.radioNetwork",
+              "kind": "field",
+              "source": 0,
+              "offset": 85,
+              "length": 1,
+              "quality": "ok",
+              "spec_ie": "radioNetwork"
+            }
+          ]
         }
       ]
     }
@@ -1718,7 +1734,7 @@ Bảng Z3-1, Bảng Z3-4, Bảng Z3-8 và Bảng Z3-9 mô tả nhiều điều k
 | `ue_state` | Trạng thái của UE ngay trước message, theo bộ theo dõi ở mục C.7.3. Trạng thái chưa biết không loại message nào | Delete Session Request khi UE đang idle, ở `4g/detach` |
 | `without_prior` | Trong khoảng `within` trước đó không có message này, hoặc không có message nào của giao thức này | "Không có message NAS đi trước", ở `4g/detach` và `5g/deregistration` |
 | `without_next` | Trong khoảng `within` sau đó không có message này. Điều kiện chỉ đúng khi trace còn kéo dài hết `within` | Paging không có Service Request theo sau, ở `4g/service-request` |
-| `fallback` | Mục này chỉ được dùng khi hết `window` mà không lựa chọn nào khác khớp. `fallback` cũng dùng khi trace hết, hoặc khi có một `start` mới. Instance dừng ở message của `fallback`; message sau đó bị bỏ. Chỉ đặt trong `end` | "Accept khi không có Complete", ở `4g/tau` và `5g/registration` |
+| `fallback` | Mục này chỉ được dùng khi hết `window` mà không lựa chọn nào khác khớp. `fallback` cũng dùng khi trace hết, hoặc khi có một `start` mới. Instance dừng ở message của `fallback`; message sau đó bị bỏ. Chỉ đặt trong `end` | "Accept khi không có Complete", ở `4g/tau`, `5g/registration` và `5g/registration-update` |
 | `last` | Lấy lần khớp cuối cùng trong `window`, không phải lần đầu. Chỉ đặt trong `end`. Khi họ có `last`, một message `start` lặp lại thì nhập vào instance đang mở | "Response cuối của việc giải phóng", ở `5g/deregistration` |
 | `start_ref` | Thành phần của signature ghép phải được mở bằng lựa chọn `start` này | Detach không có message NAS, ở 10c |
 | `before` | Có hoặc không có message này trong khoảng thời gian trước khi instance mở. `interface` nêu giao diện của message đó. Phép thử không xét được khi trace không có `interface` của phép thử, hoặc khi trace bắt đầu muộn hơn khoảng `before` | "Paging trong 10 giây trước", ở 4a và 4b |

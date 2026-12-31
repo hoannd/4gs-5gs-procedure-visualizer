@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Triển khai và vận hành |
-| Version | 1.25 |
+| Version | 1.26 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -56,6 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | `psim content activate`; bản build web cho gói mang đi trong image `psim-worker` | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Sao lưu hằng ngày, `restore.sh`, Hình G2-2 vẽ lại, cảnh báo sau 26 giờ | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | Tài khoản `psim_api` và `psim_worker`; hai tham số mới ở Bảng G2-3; tên secret | ADR-PSIM-074 đến 081, 084 | Platform Architect (Hoan) |
 
 ---
 ## G.2 Triển khai và vận hành
@@ -154,7 +155,7 @@ Bảng G2-2 nêu các container. Cách đọc: cột "Gắn" là các thư mục
 | `backup` | `psim-worker` | `vault`, `packs` và `publish`, chỉ đọc; thư mục sao lưu | Không có; chạy một lần | Chỉ chạy khi được gọi |
 | `restore` | `psim-worker` | Bản sao lưu, chỉ đọc; `/data`, để ghi | Không có; chạy một lần | Chỉ chạy khi được gọi |
 
-Theo Bảng G2-2, có năm image do dự án build: `psim-api`, `psim-worker`, `psim-proxy`, `psim-keycloak` và `psim-agent`. Frontend không có container riêng; bản build của nó nằm trong image của `proxy`. Image `psim-worker` có bản build web cho gói mang đi, ở `/opt/psim/portable`. Trước mỗi lần khởi động, một container chạy một lần tên `migrate` dùng image `psim-worker` để chạy lệnh `psim database migrate`; `api` và `worker` chờ nó xong. Máy phát triển dùng đúng các image và file Compose này, với một file phụ chỉ đổi cổng, HTTPS và bộ nhớ (ADR-PSIM-009, điểm H-8 và H-9). Mọi container dùng các biện pháp gia cố của Bảng G1-7. Khi có Keycloak, container chạy một lần tên `keycloak-database` tạo tài khoản và cơ sở dữ liệu riêng của nó trong `postgres`.
+Theo Bảng G2-2, có năm image do dự án build: `psim-api`, `psim-worker`, `psim-proxy`, `psim-keycloak` và `psim-agent`. Frontend không có container riêng; bản build của nó nằm trong image của `proxy`. Image `psim-worker` có bản build web cho gói mang đi, ở `/opt/psim/portable`. Trước mỗi lần khởi động, một container chạy một lần tên `migrate` dùng image `psim-worker` để chạy lệnh `psim database migrate`; `api` và `worker` chờ nó xong. Lệnh này cũng tạo hai tài khoản `psim_api` và `psim_worker`, và cấp quyền cho chúng. Máy phát triển dùng đúng các image và file Compose này, với một file phụ chỉ đổi cổng, HTTPS và bộ nhớ (ADR-PSIM-009, điểm H-8 và H-9). Mọi container dùng các biện pháp gia cố của Bảng G1-7. Khi có Keycloak, container chạy một lần tên `keycloak-database` tạo tài khoản và cơ sở dữ liệu riêng của nó trong `postgres`.
 
 Đoạn dưới đây minh hoạ phần của `worker` trong file Compose, với các biện pháp đó. Nó là minh hoạ của thiết kế, chưa được chạy; tên của image và của secret là ví dụ.
 
@@ -175,7 +176,7 @@ services:
       - /run/psim-keys:size=64m,mode=0700
     volumes:
       - /srv/psim/data:/data
-    secrets: [keystore_private_key, db_password_worker]
+    secrets: [keystore_private_key, database_password_worker]
     networks: [inner]
     environment:
       PSIM_DATA_DIR: /data
@@ -189,8 +190,8 @@ networks:
 secrets:
   keystore_private_key:
     file: /srv/psim/secrets/keystore_private_key.pem
-  db_password_worker:
-    file: /srv/psim/secrets/db_password_worker
+  database_password_worker:
+    file: /srv/psim/secrets/database_password_worker
 ```
 
 **Cấu hình.** Cấu hình nằm ở ba nơi, tách theo bản chất:
@@ -217,6 +218,8 @@ Bảng G2-3 nêu các tham số chính của file môi trường. Cách đọc: 
 | `PSIM_UPLOAD_MAX_GB` | 50 | Kích thước tối đa của một lần tải trace; giả định AS-07 coi một trace dài có thể tới vài chục gigabyte |
 | `PSIM_DATABASE_URL` | — | Địa chỉ của PostgreSQL. Lệnh `psim` không có option cho giá trị này, vì option hiện trong danh sách tiến trình |
 | `PSIM_DATABASE_PASSWORD_FILE` | — | Đường dẫn của file secret chứa mật khẩu cơ sở dữ liệu. Mật khẩu không nằm trong `PSIM_DATABASE_URL` |
+| `PSIM_DATABASE_API_PASSWORD_FILE` | — | Đường dẫn của file secret chứa mật khẩu của tài khoản `psim_api`. Chỉ dùng cho `migrate` |
+| `PSIM_DATABASE_WORKER_PASSWORD_FILE` | — | Như trên, cho tài khoản `psim_worker`. Chỉ dùng cho `migrate` |
 | `PSIM_CONTENT_DIR` | Thư mục nội dung trong image | Nơi `worker` đọc luật của các stage |
 | `PSIM_IMAGE` | — | Digest của image đang chạy; được ghi vào `run.json` |
 | `PSIM_WORKER_CONCURRENCY` | Số nhân trừ 2, nhưng không quá một cho mỗi 4 GB bộ nhớ của worker | Số job chạy cùng lúc, và số phần của trace được giải mã cùng lúc trong một worker |
@@ -385,7 +388,7 @@ Bảng G2-7 nêu các số đo đáng đặt cảnh báo. Cách đọc: cột "N
 
 | Số đo | Ngưỡng | Nghĩa |
 |---|---|---|
-| Dung lượng trống của phân vùng dữ liệu | Dưới 20 phần trăm: cảnh báo; dưới 10: từ chối trace mới | Sắp không nhận được trace |
+| Dung lượng trống của phân vùng dữ liệu | Dưới 20 phần trăm: cảnh báo; dưới 10: từ chối trace mới. API từ chối ở `POST /uploads` và `POST /traces` | Sắp không nhận được trace |
 | Tuổi của job cũ nhất đang chờ | Trên 30 phút | `worker` chết hoặc quá tải |
 | Số job thất bại theo stage | Bất kỳ lỗi nào của công cụ lặp lại | tshark hoặc sharkd có vấn đề với một loại trace |
 | Thời gian của Index pass theo gigabyte | Gấp đôi mức thường thấy | Suy giảm hiệu năng; hoặc một loại trace mới |

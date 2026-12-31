@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Popup message |
-| Version | 1.25 |
+| Version | 1.26 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -56,6 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Hai mã lý do `ciphered_not_assigned` và `role_conflict`; tab Spec khi `spec_details` là `reference` | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | Bộ chọn message, message bao ngoài, entry của message phụ | ADR-PSIM-074 đến 081, 084 | Platform Architect (Hoan) |
 
 ---
 ## E.4 Popup message
@@ -278,7 +279,7 @@ Tab này cố ý không hiện lời định nghĩa của IE. Nó hiện tên, c
 
 Khi `config.json` có `spec_details` là `reference`, tab chỉ hiện tên message, nguồn, clause và link tới tài liệu ở 3GPP.
 
-Khi một bước không có `spec`, ví dụ một message mà catalog chưa có entry, tab bị làm mờ và ghi "chưa có entry cho message này". Kiểm tra của Scenario Pack ngăn điều này cho mọi step quan sát được, theo Bảng D1-8; nó chỉ xảy ra với message ngoài scenario, do lớp sai lệch hiện.
+Khi một bước không có `spec`, ví dụ một message mà catalog chưa có entry, tab bị làm mờ và ghi "chưa có entry cho message này". Kiểm tra của Scenario Pack ngăn điều này cho mọi step quan sát được, theo Bảng D1-8; nó chỉ xảy ra với message ngoài scenario, do lớp sai lệch hiện. Message không phải message chính dùng loại của chính nó làm mã của entry.
 
 ### E.4.6 Trạng thái No packet và Ciphered
 
@@ -365,11 +366,13 @@ Có ba lý do khiến một bước có nhiều message, và popup gọi tên t�
 
 Theo Bảng E4-8, bản gửi lại không tạo ra BOUND_MULTI. Một message được gửi lại ba lần vẫn là một bước BOUND với một message chính; số lần gửi lại được hiện ở phần đầu, và danh sách các bản gửi lại nằm trong lớp sai lệch.
 
+Mỗi dòng luôn có thứ tự, thời điểm, hai đầu và số frame. Nhãn 'Thêm thủ công' chờ một trường mới của `bindings.json`.
+
 Khi bước có nhiều message, chân của popup có một bộ chọn: danh sách message key, mỗi dòng kèm thời điểm và nhãn ở Bảng E4-8. Message đầu trong `message_keys` là message chính và được mở sẵn. Chọn message khác đổi nội dung của ba tab, và ghi `msg` vào URL. Hai phím ngoặc vuông chuyển giữa các message mà không cần chuột.
 
-**Message lồng nhau.** Một bước NAS trỏ tới bản ghi của NAS, ví dụ `1532.1`. Message đó nằm trong một message S1AP, là `1532.0`. Đây không phải BOUND_MULTI: bước có một message. Nhưng người xem có thể muốn thấy cái bao ngoài. Popup có một dòng "nằm trong", ghi tên của message bao ngoài, và một nút mở nó. Message bao ngoài mở trong cùng popup, với một dòng dẫn để quay lại. Chuỗi bao ngoài có thể dài hơn một tầng: một message session management nằm trong một message mobility management, nằm trong một message NGAP.
+**Message lồng nhau.** Một bước NAS trỏ tới bản ghi của NAS, ví dụ `1532.1`. Message đó nằm trong một message S1AP, là `1532.0`. Đây không phải BOUND_MULTI: bước có một message. Nhưng người xem có thể muốn thấy cái bao ngoài. Popup có một dòng cho cả chuỗi, từ trong ra ngoài, ví dụ 'Attach Request nằm trong Initial UE Message'. Mỗi tên là một nút, và tên đang mở được tô. Khi mở message bao ngoài, hai đầu, giao diện, frame và tab Spec theo message đó. Tiêu đề và lời giải thích vẫn của bước. Ngôi sao của key IE và câu về cách gán bị ẩn. Chuỗi bao ngoài có thể dài hơn một tầng: một message session management nằm trong một message mobility management, nằm trong một message NGAP.
 
-Để nút đó hoạt động, Evidence Pack phải có Message Detail của message bao ngoài. Stage S8 vì vậy lấy chi tiết cho cả chuỗi cha của mỗi message được bind, theo `parent_frame` và `parent_sub`. Đây là một bổ sung cho mô tả ở mục C.8.6, nơi tôi chỉ nêu các message được bind.
+Để các nút đó hoạt động, Evidence Pack phải có Message Detail của message bao ngoài. Stage S8 vì vậy lấy chi tiết cho cả chuỗi cha của mỗi message được bind, theo `parent_frame` và `parent_sub`. Đây là một bổ sung cho mô tả ở mục C.8.6, nơi tôi chỉ nêu các message được bind.
 
 ### E.4.8 Thông tin frame, chú thích và sao chép
 
