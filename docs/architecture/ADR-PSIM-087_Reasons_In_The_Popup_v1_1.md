@@ -4,12 +4,12 @@
 |---|---|
 | Document ID | ADR-PSIM-087 |
 | Version | 1.1 |
-| Status | Proposed (CR-1 đến CR-6 đã duyệt ở bản 1.0; CR-7 đến CR-10 chờ duyệt) |
+| Status | Approved |
 | Date | 2026-12-31 |
 | Work package | R1-19b (`PSIM-155`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), duyệt CR-1 đến CR-6 ngày 2026-12-31; chưa duyệt CR-7 đến CR-10 |
-| Bản vá của SAD | Văn bản ở Bảng 5. CR-1 đến CR-6 đã vào SAD 1.26; CR-7 đến CR-10 vào bản SAD sau đó, khi được duyệt |
+| Approver | Platform Architect (Hoan), duyệt CR-1 đến CR-6, rồi CR-7 đến CR-10, đều ngày 2026-12-31 |
+| Bản vá của SAD | Văn bản ở Bảng 5. CR-1 đến CR-6 đã vào SAD 1.26; CR-7 đến CR-10 vào bản SAD sau đó |
 | Thay đổi của bản 1.1 | Thêm Mục 5 với bốn điểm CR-7 đến CR-10, bù hai giới hạn đầu của Bảng 3 |
 | Nguồn | SAD-PSIM-001 bản 1.25, mục C.3.10 và E.4.6; ADR-PSIM-052; ADR-PSIM-056; ADR-PSIM-079; ADR-PSIM-080 |
 
@@ -87,7 +87,7 @@ Theo Bảng 3, hai việc đầu đều đổi golden, nên làm cùng một l�
 
 ## 5. Bù hai giới hạn đầu
 
-Mục này thêm ở bản 1.1. Nó nêu cách pack có tóm tắt của kết nối TLS, và cách message NAS của 4G có vùng mã hoá ở tab Hex. Bốn điểm dưới đây chờ Owner duyệt.
+Mục này thêm ở bản 1.1. Nó nêu cách pack có tóm tắt của kết nối TLS, và cách message NAS của 4G có vùng mã hoá ở tab Hex. Owner đã duyệt cả bốn điểm dưới đây ngày 2026-12-31.
 
 Hình 2 vẽ đường đi của tóm tắt TLS. Cách đọc: mỗi ô là một stage; chữ trên mũi tên là dữ liệu mà stage sau nhận.
 
@@ -103,9 +103,9 @@ flowchart LR
 
 Theo Hình 2, tên server thật không ra khỏi máy chủ khi pack có chế độ `pseudonymized`.
 
-Bảng 4 nêu bốn điểm. Cách đọc: cột "SAD nói" là ý của bản 1.25; cột "Mã đang làm" là điều chờ duyệt; cột cuối là phương án không chọn.
+Bảng 4 nêu bốn điểm. Cách đọc: cột "SAD nói" là ý của bản 1.25; cột "Mã đang làm" là điều đã duyệt; cột cuối là phương án không chọn.
 
-**Bảng 4 - Bốn điểm chờ duyệt**
+**Bảng 4 - Bốn điểm của bản 1.1**
 
 | Mã | SAD nói | Mã đang làm | Phương án không chọn |
 |---|---|---|---|
@@ -138,4 +138,4 @@ Bảng 5 cho văn bản cần đổi trong SAD. Cách đọc: tìm chỗ ở c�
 | CR-9 | C09, mục C.9.2 | Thêm: "Tên server của một kết nối TLS được thay như tên của một node." |
 | CR-10 | C04, mục C.4.5 | Thêm: "`content_field` nêu node của phần không đọc được; S8 ghi `quality` của nó là `ciphered`." |
 
-Theo Bảng 5, CR-1 đến CR-6 chỉ đổi part E04. Bốn dòng cuối chỉ vào SAD sau khi Owner duyệt.
+Theo Bảng 5, CR-1 đến CR-6 chỉ đổi part E04. Bốn dòng cuối vào bản SAD kế tiếp.

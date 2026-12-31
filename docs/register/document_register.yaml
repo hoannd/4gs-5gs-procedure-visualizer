@@ -846,7 +846,7 @@
   title: "Câu lý do của No packet và Ciphered"
   document_class: Design
   id_state: Issued
-  document_status: Proposed
+  document_status: Approved
   current_version: "1.1"
   owner: Platform Architect
   location: docs/architecture/ADR-PSIM-087_Reasons_In_The_Popup_v1_1.md
