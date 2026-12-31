@@ -133,6 +133,7 @@ export interface MessageStep {
   from: string;
   to: string;
   interface: string;
+  through?: string;
   match?: StepMatch;
   spec?: string;
   key_ies?: KeyIE[];

@@ -2,6 +2,7 @@
 
 from collections.abc import Iterator, Sequence
 
+from psim_core.authoring.content_build import list_passed_lifelines
 from psim_core.authoring.content_issue import (
     ContentIssue,
     ContentRule,
@@ -57,6 +58,7 @@ def list_meaning_issues(content: ContentSet) -> Iterator[ContentIssue]:
     yield from list_story_state_issues(content)
     for file in content.list_files(ScenarioVariant):
         yield from _check_interfaces(file, content)
+        yield from _check_passed_nodes(file, content)
         yield from _check_states(file)
         yield from _check_tunnels(file)
         yield from _check_phases(file)
@@ -81,7 +83,7 @@ def _check_interfaces(
         return
     for placed, step in list_message_steps(file):
         left, right = (
-            _get_node_type(vocabulary, key) for key in (step.from_, step.to)
+            vocabulary.get_node_type(key) for key in (step.from_, step.to)
         )
         rule = table.get(step.interface)
         if rule is None:
@@ -93,9 +95,23 @@ def _check_interfaces(
         yield placed.report(ContentRule.MEANING_INTERFACE, "interface", message)
 
 
-def _get_node_type(vocabulary: LifelinesFile, key: str) -> str:
-    role = vocabulary.roles.get(key)
-    return vocabulary.lifelines[role.base if role else key].type
+def _check_passed_nodes(
+    file: ContentFile[ScenarioVariant], content: ContentSet
+) -> Iterator[ContentIssue]:
+    """Compare `through` with the nodes that the interface can go through."""
+    rule = ContentRule.MEANING_INTERFACE
+    vocabulary = content.get_model(LifelinesFile)
+    if vocabulary is None:
+        return
+    for placed, step in list_message_steps(file):
+        screen = file.model.screens[int(placed.location[1])]
+        passed = list_passed_lifelines(step, screen, vocabulary)
+        if step.through is not None and step.through not in passed:
+            message = f"{step.interface} does not go through {step.through}"
+            yield placed.report(rule, "through", message)
+        elif step.through is None and len(passed) > 1:
+            message = f"write through: one of {', '.join(passed)}"
+            yield placed.report(rule, "interface", message)
 
 
 def _check_states(

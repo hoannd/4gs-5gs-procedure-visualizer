@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import type { Box, DiagramLayout, StepLayout } from "../src/render/diagram";
+import type {
+  Box,
+  DiagramInput,
+  DiagramLayout,
+  StepLayout,
+} from "../src/render/diagram";
 import { layoutDiagram } from "../src/render/layout-diagram";
 import {
   estimateTextWidth,
@@ -12,7 +17,7 @@ import type {
   BuiltScreen,
   BuiltVariant,
 } from "../src/schema/built-content-1.gen";
-import { makeDiagramInput } from "./diagram-input";
+import { HANDOVER_BANDS, makeDiagramInput } from "./diagram-input";
 import { HANDOVER_SCREEN } from "./handover-screen";
 import { readBuiltFile, readContentRev } from "./static-root";
 import { STEP_KINDS_SCREEN } from "./step-kinds-screen";
@@ -20,6 +25,28 @@ import { STEP_KINDS_SCREEN } from "./step-kinds-screen";
 function layout(screen: BuiltScreen, ...hidden: string[]): DiagramLayout {
   return layoutDiagram(
     makeDiagramInput(screen, { hiddenLifelines: new Set(hidden) }),
+  );
+}
+
+/** The handover with some phases and some groups folded. */
+function fold(
+  phases: string[],
+  groups: string[],
+  changes: Partial<DiagramInput> = {},
+): DiagramLayout {
+  return layoutDiagram(
+    makeDiagramInput(HANDOVER_SCREEN, {
+      collapsedPhases: new Set(phases),
+      collapsedGroups: new Set(groups),
+      bands: HANDOVER_BANDS,
+      ...changes,
+    }),
+  );
+}
+
+function listChoices(keys: string[]): string[][] {
+  return Array.from({ length: 2 ** keys.length }, (_, choice) =>
+    keys.filter((_key, index) => choice & (2 ** index)),
   );
 }
 
@@ -47,8 +74,20 @@ function listFaults(diagram: DiagramLayout): string[] {
     ...diagram.phases.flatMap((item) => item.texts),
     ...diagram.hidden.flatMap((item) => item.texts),
     ...diagram.steps.flatMap((item) => item.texts),
+    ...diagram.bands.flatMap((item) => item.texts),
   ];
+  const summaries = diagram.phases.flatMap((item) => item.summary ?? []);
   const faults: string[] = [];
+  for (const summary of summaries) {
+    if (summary.x + summary.width > diagram.width) {
+      faults.push("a summary is outside");
+    }
+    for (const line of body) {
+      if (overlaps(summary, getBox(line))) {
+        faults.push(`summary / ${line.text}`);
+      }
+    }
+  }
   for (const [lines, height] of [
     [header, diagram.headerHeight],
     [body, diagram.bodyHeight],
@@ -101,9 +140,7 @@ describe("layoutDiagram", () => {
     "given %s, when any lifelines are hidden, then no labels overlap",
     (_, screen) => {
       const keys = screen.lifelines.map((item) => item.key);
-      for (let choice = 0; choice < 2 ** keys.length; choice += 1) {
-        const hidden = keys.filter((_key, index) => choice & (2 ** index));
-
+      for (const hidden of listChoices(keys)) {
         expect(listFaults(layout(screen, ...hidden)), hidden.join()).toEqual(
           [],
         );
@@ -199,6 +236,118 @@ describe("layoutDiagram", () => {
   });
 });
 
+const PHASES = HANDOVER_SCREEN.phases.map((item) => item.key);
+const GROUPS = ["E-UTRAN", "EPC"];
+
+describe("Folding", () => {
+  it("given any fold with bands, then no labels overlap", () => {
+    const lifelines = HANDOVER_SCREEN.lifelines.map((item) => item.key);
+    for (const phases of listChoices(PHASES)) {
+      for (const groups of listChoices(GROUPS)) {
+        for (const hidden of listChoices(lifelines)) {
+          const diagram = fold(phases, groups, {
+            hiddenLifelines: new Set(hidden),
+          });
+
+          expect(
+            listFaults(diagram),
+            [...phases, ...groups, ...hidden].join(),
+          ).toEqual([]);
+        }
+      }
+    }
+  });
+
+  it("given a collapsed phase, then one row tells about its steps", () => {
+    const open = fold([], []);
+    const diagram = fold(["preparation"], []);
+
+    const [phase, next] = diagram.phases;
+    expect(phase?.texts.map((line) => line.text)).toEqual([
+      "Preparation",
+      "8 bước",
+    ]);
+    expect(phase?.stepIds).toHaveLength(8);
+    expect(phase?.summary).not.toBeNull();
+    expect(next?.summary).toBeNull();
+    expect(diagram.steps.map((item) => item.step.id)).toEqual(
+      open.steps.slice(8).map((item) => item.step.id),
+    );
+    expect(diagram.hidden).toEqual([]);
+    expect(diagram.bodyHeight).toBeLessThan(open.bodyHeight);
+    expect(diagram.width).toBe(open.width);
+  });
+
+  it("given a collapsed group, then it is one column", () => {
+    const diagram = fold([], ["EPC"]);
+
+    expect(diagram.lifelines.map((item) => item.members)).toEqual([
+      ["ue"],
+      ["source_enb"],
+      ["target_enb"],
+      ["mme", "sgw"],
+    ]);
+    const x = diagram.lifelines[3]?.x;
+    // One end in the group: the arrow goes to the column of the group.
+    expect(getArrow(diagram, "s3").toX).toBe(x);
+    expect(getArrow(diagram, "s20").fromX).toBe(x);
+    // Both ends in the group: the mark is on the column of the group.
+    expect(diagram.hidden.map((item) => item.stepId)).toEqual([
+      "s7",
+      "s17",
+      "s23",
+    ]);
+    const [line] = diagram.hidden[0]?.texts ?? [];
+    expect(line?.text).toBe("2 bước đang ẩn");
+    expect((line?.x ?? 0) + (line?.width ?? 0) / 2).toBe(x);
+  });
+
+  it("given a hidden end, then the arrow leaves the group", () => {
+    const diagram = fold([], ["E-UTRAN"], {
+      hiddenLifelines: new Set(["mme"]),
+    });
+
+    expect(getArrow(diagram, "s3").words).toContain("MME đang ẩn");
+  });
+
+  it("given a group with one visible lifeline, then it stays", () => {
+    const diagram = fold([], ["EPC"], { hiddenLifelines: new Set(["sgw"]) });
+
+    expect(diagram.lifelines.at(-1)?.texts[0]?.text).toBe("MME");
+    expect(diagram.groups.at(-1)?.marker).toBeNull();
+  });
+});
+
+describe("Bands", () => {
+  it("given tunnels, then a line joins the lifelines it knows", () => {
+    const diagram = fold([], []);
+    const [enter, leave] = diagram.bands;
+
+    expect(enter?.tunnels).toMatchObject([
+      {
+        left: getX(diagram, "source_enb"),
+        right: getX(diagram, "sgw"),
+        event: "established",
+      },
+    ]);
+    expect(leave?.tunnels[0]?.left).toBe(getX(diagram, "target_enb"));
+    expect(enter?.texts.map((line) => line.text)).toContain(
+      "S5 bearer: đã thiết lập",
+    );
+  });
+
+  it("given an end that is hidden, then only the words tell it", () => {
+    const [enter] = fold([], [], {
+      hiddenLifelines: new Set(["sgw"]),
+    }).bands;
+
+    expect(enter?.tunnels).toEqual([]);
+    expect(enter?.texts.map((line) => line.text)).toContain(
+      "S1 bearer: đã thiết lập",
+    );
+  });
+});
+
 describe("Arrows", () => {
   it("given a message, then the arrow goes from its sender to its receiver", () => {
     const diagram = layout(HANDOVER_SCREEN);
@@ -225,6 +374,28 @@ describe("Arrows", () => {
 
     expect(getArrow(diagram, "s1").stops).toEqual([getX(diagram, "b")]);
     expect(getArrow(layout(STEP_KINDS_SCREEN, "b"), "s1").stops).toEqual([]);
+  });
+});
+
+describe("Messages that go through a node", () => {
+  const [first] = HANDOVER_SCREEN.steps;
+  const nas: BuiltScreen = {
+    ...HANDOVER_SCREEN,
+    phases: [],
+    steps:
+      first?.kind === "message"
+        ? [{ ...first, to: "mme", interface: "NAS", through: "target_enb" }]
+        : [],
+  };
+
+  it("given two stations, then the mark is on the one of the step", () => {
+    const diagram = layout(nas);
+
+    expect(getArrow(diagram, "s1").passedX).toBe(getX(diagram, "target_enb"));
+  });
+
+  it("given a hidden station, then there is no mark", () => {
+    expect(getArrow(layout(nas, "target_enb"), "s1").passedX).toBeNull();
   });
 });
 

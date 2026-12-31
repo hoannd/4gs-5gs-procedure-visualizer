@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { format } from "prettier";
 import { describe, expect, it } from "vitest";
 
+import type { DiagramInput } from "../src/render/diagram";
 import { layoutDiagram } from "../src/render/layout-diagram";
 import { DiagramBody, DiagramHeader } from "../src/scenario/SequenceDiagram";
 import type {
@@ -16,7 +17,7 @@ import type {
   BindingState,
   PackBinding,
 } from "../src/schema/evidence-pack-1.gen";
-import { makeDiagramInput } from "./diagram-input";
+import { HANDOVER_BANDS, makeDiagramInput } from "./diagram-input";
 import { HANDOVER_SCREEN } from "./handover-screen";
 import { readBuiltFile, readContentRev } from "./static-root";
 import { STEP_KINDS_SCREEN } from "./step-kinds-screen";
@@ -41,14 +42,14 @@ const STYLE = ["ui/theme.css", "scenario/sequence-diagram.css"]
 async function drawImage(
   screen: BuiltScreen,
   bindings: ReadonlyMap<string, PackBinding> | null,
-  roles: Record<string, string> = {},
+  changes: Partial<DiagramInput> = {},
 ): Promise<string> {
   const idleSteps = new Map(
     screen.steps
       .filter((step) => step.kind === "state")
       .map((step) => [step.id, IDLE]),
   );
-  const layout = layoutDiagram(makeDiagramInput(screen, { roles }));
+  const layout = layoutDiagram(makeDiagramInput(screen, changes));
   const { width, headerHeight, bodyHeight } = layout;
   const header = renderToStaticMarkup(<DiagramHeader layout={layout} />);
   const body = renderToStaticMarkup(
@@ -125,16 +126,33 @@ describe("Image of the diagram", () => {
 
     await expect(
       await drawImage(await readReleaseScreen(), bindings, {
-        enb: "eNB-A",
-        mme: "MME-1",
+        roles: { enb: "eNB-A", mme: "MME-1" },
       }),
     ).toMatchFileSnapshot("expected/4g-3a-all-states.svg");
   });
 
   it("given the long handover, then the image is the same", async () => {
-    await expect(await drawImage(HANDOVER_SCREEN, null)).toMatchFileSnapshot(
-      "expected/4g-6a-handover.svg",
-    );
+    await expect(
+      await drawImage(HANDOVER_SCREEN, null, { bands: HANDOVER_BANDS }),
+    ).toMatchFileSnapshot("expected/4g-6a-handover.svg");
+  });
+
+  it("given a folded handover, then the image is the same", async () => {
+    const bindings = bind("4g/6a/main", {
+      s1: ["NO_PACKET", 0],
+      s3: ["BOUND", 1],
+      s4: ["BOUND", 1],
+      s6: ["BOUND_MULTI", 2],
+      s16: ["BOUND", 1],
+    });
+
+    await expect(
+      await drawImage(HANDOVER_SCREEN, bindings, {
+        bands: HANDOVER_BANDS,
+        collapsedPhases: new Set(["preparation", "execution"]),
+        collapsedGroups: new Set(["EPC"]),
+      }),
+    ).toMatchFileSnapshot("expected/4g-6a-handover-folded.svg");
   });
 
   it("given all kinds of steps, then the image is the same", async () => {

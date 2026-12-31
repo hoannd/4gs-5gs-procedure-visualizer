@@ -16,6 +16,8 @@ import {
 
 const FRAME_MARGIN = 5;
 const PADDING = 6;
+/** The sign before the name of a group, with the space after it. */
+const MARKER_WIDTH = 16;
 
 /** The names of the lifelines and of their groups (E.3.2). */
 export function layoutHeader(
@@ -47,33 +49,50 @@ export function layoutHeader(
 
   const groups: GroupLayout[] = [];
   let groupBottom = PADDING;
-  for (const { first, last, label, key } of listGroups(grid)) {
+  for (const item of listGroups(grid)) {
+    const { first, last } = item;
     const x = grid.getX(first) - grid.getReach(first).left + FRAME_MARGIN;
     const right = grid.getX(last) + grid.getReach(last).right - FRAME_MARGIN;
     const width = right - x;
     const { lines, bottom } = placeCentered(
-      texts.pickText(label),
+      texts.pickText(item.label),
       "group",
       x + width / 2,
       PADDING,
-      width - 2 * PADDING,
+      width - 2 * (PADDING + MARKER_WIDTH),
     );
-    groups.push({ key, x, width, texts: lines });
+    const left = Math.min(...lines.map((line) => line.x));
+    const canFold = item.isCollapsed || last > first;
+    groups.push({
+      key: item.key,
+      group: item.group,
+      isCollapsed: item.isCollapsed,
+      x,
+      width,
+      marker: canFold
+        ? {
+            x: left - MARKER_WIDTH / 2,
+            y: PADDING + getLineHeight("group") / 2,
+          }
+        : null,
+      texts: lines,
+    });
     groupBottom = Math.max(groupBottom, bottom);
   }
 
   const top = groupBottom + PADDING;
-  const lifelines: LifelineLayout[] = grid.lifelines.map((item, index) => {
+  const lifelines: LifelineLayout[] = grid.columns.map((column, index) => {
     const x = grid.getX(index);
     const maxWidth = grid.getBoxWidth(index) - 2 * PADDING;
     const name = placeCentered(
-      item.label,
+      column.members.map((item) => item.label).join(", "),
       "lifeline",
       x,
       top + PADDING,
       maxWidth,
     );
-    const node = roles[item.key];
+    const [first, ...others] = column.members;
+    const node = first && others.length === 0 ? roles[first.key] : undefined;
     const nodeName = node
       ? placeCentered(node, "node", x, name.bottom, maxWidth)
       : { lines: [], bottom: name.bottom };
@@ -81,7 +100,8 @@ export function layoutHeader(
     const width =
       Math.max(48, ...lines.map((line) => line.width)) + 2 * PADDING;
     return {
-      key: item.key,
+      key: column.key,
+      members: column.members.map((item) => item.key),
       x,
       box: {
         x: x - width / 2,
@@ -107,13 +127,18 @@ interface Group {
   label: BuiltLifeline["group_label"];
   first: number;
   last: number;
+  isCollapsed: boolean;
 }
 
 /** Lifelines of one group that stand next to each other. */
-function listGroups({ lifelines }: Grid): Group[] {
+function listGroups({ columns }: Grid): Group[] {
   const groups: Group[] = [];
-  for (const [index, item] of lifelines.entries()) {
+  for (const [index, { members, isCollapsed }] of columns.entries()) {
     const current = groups.at(-1);
+    const [item] = members;
+    if (!item) {
+      continue;
+    }
     if (current?.group === item.group) {
       current.last = index;
     } else {
@@ -123,6 +148,7 @@ function listGroups({ lifelines }: Grid): Group[] {
         label: item.group_label,
         first: index,
         last: index,
+        isCollapsed,
       });
     }
   }

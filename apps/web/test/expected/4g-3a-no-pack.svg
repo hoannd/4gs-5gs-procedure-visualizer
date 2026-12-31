@@ -98,8 +98,56 @@
       stroke-width: 1;
     }
 
+    .lifeline[data-highlighted] {
+      stroke: var(--accent);
+      stroke-width: 2.5;
+    }
+
+    [data-highlighted] .lifeline-box {
+      fill: var(--selected);
+      stroke: var(--accent);
+    }
+
     .phase {
       fill: var(--phase);
+    }
+
+    /* The state at the two ends of a screen. */
+    .band-box {
+      fill: var(--background);
+    }
+
+    .diagram-body .phase ~ .band text,
+    .diagram-body .band text {
+      stroke: var(--background);
+    }
+
+    /* The titles of phases and groups fold them. */
+    .fold-area {
+      fill: transparent;
+    }
+
+    .fold-marker {
+      fill: var(--text-muted);
+    }
+
+    .phase-title,
+    g.fold {
+      cursor: pointer;
+    }
+
+    .phase-title:hover .text-phase,
+    g.fold:hover .text-group {
+      text-decoration: underline;
+    }
+
+    .phase-title:focus-visible {
+      outline: none;
+    }
+
+    .phase-title:focus-visible .fold-area {
+      stroke: var(--accent);
+      stroke-width: 3;
     }
 
     /* The color of a step. Its line, its arrow head and its symbol use it. */
@@ -138,6 +186,22 @@
       stroke: var(--selected);
     }
 
+    /* A found step, or a collapsed phase that has one. */
+    .diagram-step[data-found] .step-area,
+    .phase-title[data-found] .fold-area {
+      fill: var(--notice);
+    }
+
+    .diagram-step[data-found] text,
+    .diagram-body .phase-title[data-found] text {
+      stroke: var(--notice);
+    }
+
+    /* A filter makes a step pale. Its place and its link stay. */
+    .diagram-step[data-dimmed] {
+      opacity: 0.3;
+    }
+
     .diagram-step a:focus-visible {
       outline: none;
     }
@@ -170,6 +234,13 @@
     .arrow-stop,
     .symbol-fill {
       fill: currentcolor;
+    }
+
+    /* Empty, so that it does not look like a stop at a node between. */
+    .arrow-pass {
+      fill: var(--surface);
+      stroke: currentcolor;
+      stroke-width: 1.5;
     }
 
     .symbol-line {
@@ -248,11 +319,27 @@
   <svg class="diagram-header" width="877" height="62" viewBox="0 0 877 62" aria-hidden="true">
     <g>
       <rect class="group" x="5" y="1" width="342" height="72" rx="6"></rect>
-      <text class="text-group" x="148.5" y="18" font-size="12" font-weight="400">E-UTRAN</text>
+      <g class="fold">
+        <rect class="fold-area" x="5" y="1" width="342" height="24"></rect>
+        <path
+          class="fold-marker"
+          transform="translate(140.5 14.5)"
+          d="M-4.5 -3L0 3.5L4.5 -3Z"
+        ></path>
+        <text class="text-group" x="148.5" y="18" font-size="12" font-weight="400">E-UTRAN</text>
+      </g>
     </g>
     <g>
       <rect class="group" x="357" y="1" width="515" height="72" rx="6"></rect>
-      <text class="text-group" x="601.5" y="18" font-size="12" font-weight="400">EPC</text>
+      <g class="fold">
+        <rect class="fold-area" x="357" y="1" width="515" height="24"></rect>
+        <path
+          class="fold-marker"
+          transform="translate(593.5 14.5)"
+          d="M-4.5 -3L0 3.5L4.5 -3Z"
+        ></path>
+        <text class="text-group" x="601.5" y="18" font-size="12" font-weight="400">EPC</text>
+      </g>
     </g>
     <g data-lifeline="ue">
       <rect class="lifeline-box" x="54" y="29" width="60" height="32" rx="4"></rect>
@@ -286,15 +373,33 @@
     <line class="lifeline" x1="450" y1="0" x2="450" y2="833"></line>
     <line class="lifeline" x1="633" y1="0" x2="633" y2="833"></line>
     <line class="lifeline" x1="793" y1="0" x2="793" y2="833"></line>
-    <text class="text-phase" x="12" y="39" font-size="13" font-weight="600">
-      eNB xin giải phóng
-    </text>
-    <text class="text-phase" x="12" y="226" font-size="13" font-weight="600">
-      Giải phóng S1 bearer
-    </text>
-    <text class="text-phase" x="12" y="515" font-size="13" font-weight="600">
-      Giải phóng kết nối của UE
-    </text>
+    <g class="fold phase-title" data-phase="detect" role="button" tabindex="0" aria-expanded="true">
+      <rect class="fold-area" x="0" y="20" width="877" height="24"></rect>
+      <path class="fold-marker" transform="translate(17 35)" d="M-4.5 -3L0 3.5L4.5 -3Z"></path>
+      <text class="text-phase" x="28" y="39" font-size="13" font-weight="600">
+        eNB xin giải phóng
+      </text>
+    </g>
+    <g class="fold phase-title" data-phase="bearer" role="button" tabindex="0" aria-expanded="true">
+      <rect class="fold-area" x="0" y="207" width="877" height="24"></rect>
+      <path class="fold-marker" transform="translate(17 222)" d="M-4.5 -3L0 3.5L4.5 -3Z"></path>
+      <text class="text-phase" x="28" y="226" font-size="13" font-weight="600">
+        Giải phóng S1 bearer
+      </text>
+    </g>
+    <g
+      class="fold phase-title"
+      data-phase="release"
+      role="button"
+      tabindex="0"
+      aria-expanded="true"
+    >
+      <rect class="fold-area" x="0" y="496" width="877" height="24"></rect>
+      <path class="fold-marker" transform="translate(17 511)" d="M-4.5 -3L0 3.5L4.5 -3Z"></path>
+      <text class="text-phase" x="28" y="515" font-size="13" font-weight="600">
+        Giải phóng kết nối của UE
+      </text>
+    </g>
     <g class="diagram-step" data-step="s1" data-kind="action">
       <title>s1 Phát hiện UE không hoạt động</title>
       <rect class="step-area" x="181" y="45" width="146" height="66" rx="4"></rect>
@@ -304,7 +409,6 @@
       <text class="text-box" x="208" y="91" font-size="13" font-weight="400">không hoạt động</text>
     </g>
     <g class="diagram-step" data-step="s2" data-kind="message">
-      <title>s2 UE Context Release Request</title>
       <rect class="step-area" x="250" y="113" width="204" height="77" rx="4"></rect>
       <line class="arrow" x1="254" y1="162" x2="450" y2="162"></line>
       <path class="arrow-head" d="M450 162l-10 -5v10z"></path>
@@ -316,7 +420,6 @@
       <text class="text-detail" x="301" y="178" font-size="12" font-weight="400">S1-MME</text>
     </g>
     <g class="diagram-step" data-step="s3" data-kind="message">
-      <title>s3 Release Access Bearers Request</title>
       <rect class="step-area" x="446" y="232" width="191" height="77" rx="4"></rect>
       <line class="arrow" x1="450" y1="281" x2="633" y2="281"></line>
       <path class="arrow-head" d="M633 281l-10 -5v10z"></path>
@@ -330,7 +433,6 @@
       <text class="text-detail" x="502.5" y="297" font-size="12" font-weight="400">S11</text>
     </g>
     <g class="diagram-step" data-step="s4" data-kind="message">
-      <title>s4 Release Access Bearers Response</title>
       <rect class="step-area" x="446" y="311" width="191" height="77" rx="4"></rect>
       <line class="arrow" x1="633" y1="360" x2="450" y2="360"></line>
       <path class="arrow-head" d="M450 360l10 -5v10z"></path>
@@ -359,7 +461,6 @@
       </text>
     </g>
     <g class="diagram-step" data-step="s6" data-kind="message">
-      <title>s6 UE Context Release Command</title>
       <rect class="step-area" x="250" y="521" width="204" height="77" rx="4"></rect>
       <line class="arrow" x1="450" y1="570" x2="254" y2="570"></line>
       <path class="arrow-head" d="M254 570l10 -5v10z"></path>
@@ -371,7 +472,6 @@
       <text class="text-detail" x="301" y="586" font-size="12" font-weight="400">S1-MME</text>
     </g>
     <g class="diagram-step" data-step="s7" data-kind="message">
-      <title>s7 RRC Connection Release</title>
       <rect class="step-area" x="80" y="600" width="178" height="77" rx="4"></rect>
       <line class="arrow" x1="254" y1="649" x2="84" y2="649"></line>
       <path class="arrow-head" d="M84 649l10 -5v10z"></path>
@@ -383,7 +483,6 @@
       <text class="text-detail" x="131" y="665" font-size="12" font-weight="400">Uu</text>
     </g>
     <g class="diagram-step" data-step="s8" data-kind="message">
-      <title>s8 UE Context Release Complete</title>
       <rect class="step-area" x="250" y="679" width="204" height="77" rx="4"></rect>
       <line class="arrow" x1="254" y1="728" x2="450" y2="728"></line>
       <path class="arrow-head" d="M450 728l-10 -5v10z"></path>

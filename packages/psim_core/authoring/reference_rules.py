@@ -140,6 +140,11 @@ def _check_lifelines_file(content: ContentSet) -> Iterator[ContentIssue]:
             if key in file.model.lifelines:
                 message = f"{key} is a role and a lifeline"
                 yield file.report(rule, ("roles", key), message)
+        types = {item.type for item in file.model.lifelines.values()}
+        for name, passed in file.model.passes.items():
+            for unknown in sorted(set(passed) - types):
+                message = f"no lifeline has the type {unknown}"
+                yield file.report(rule, ("passes", name), message)
 
 
 def _check_screens(
@@ -185,7 +190,10 @@ def _list_step_lifelines(step: Step) -> list[tuple[str, str]]:
     """Return the field and the key of each lifeline of a step."""
     match step:
         case MessageStep():
-            return [("from", step.from_), ("to", step.to)]
+            ends = [("from", step.from_), ("to", step.to)]
+            if step.through is not None:
+                ends.append(("through", step.through))
+            return ends
         case ActionStep() | TimerStep() | StateStep():
             return [("at", step.at)]
         case NoteStep():

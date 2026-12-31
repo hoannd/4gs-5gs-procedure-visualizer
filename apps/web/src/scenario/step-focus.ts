@@ -8,6 +8,8 @@ import type { Location } from "react-router";
 export interface StepFocus {
   /** `null` is the diagram or the list as a whole. */
   focusedStepId: string | null;
+  /** The search chose the step, and the person goes on there. */
+  staysInSearch?: boolean;
 }
 
 export function readStepFocus(location: Location): StepFocus | null {
@@ -18,7 +20,10 @@ export function readStepFocus(location: Location): StepFocus | null {
     "focusedStepId" in state &&
     (typeof state.focusedStepId === "string" || state.focusedStepId === null)
   ) {
-    return { focusedStepId: state.focusedStepId };
+    return {
+      focusedStepId: state.focusedStepId,
+      staysInSearch: "staysInSearch" in state && state.staysInSearch === true,
+    };
   }
   return null;
 }
