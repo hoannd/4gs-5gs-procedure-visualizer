@@ -189,8 +189,6 @@ class EvidencePack(Contract):
     outcome: Outcome
     content_rev: str
     manifest_id: ManifestId
-    # The version that decoded the messages. An older pack does not have it.
-    wireshark: Omittable[str] = None
     trace_id12: TracePrefix
     trace_class: Omittable[TraceClass] = None
     privacy_profile: PrivacyProfile

@@ -19,9 +19,6 @@ CONTENT_SCHEMAS = {
     "signature-family-1.json",
     "spec-entry-1.json",
 }
-# ADR-PSIM-085 adds the version of Wireshark, for the facts about the frame.
-_pack = SAD_SCHEMAS["evidence-pack-1.json"]["$defs"]["pack_json"]
-_pack["properties"]["wireshark"] = {"type": "string"}
 # Z.2.12 of the SAD names these files, but does not repeat their text.
 NEW_SCHEMAS = {"built-content-1.json", "spec-generation-1.json"}
 ROOTS = [

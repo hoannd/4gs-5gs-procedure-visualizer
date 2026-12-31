@@ -195,9 +195,6 @@
           "pattern": "^mf-[0-9a-f]{12}$",
           "type": "string"
         },
-        "wireshark": {
-          "type": "string"
-        },
         "trace_id12": {
           "pattern": "^[0-9a-f]{12}$",
           "type": "string"

@@ -23,7 +23,6 @@ const PACK_FILE: EvidencePack = {
   outcome: "success::normal",
   content_rev: "c0ffee1",
   manifest_id: "mf-0123456789ab",
-  wireshark: "4.6.11",
   trace_id12: "3f9a0c11d2e7",
   privacy_profile: "pseudonymized",
   status: "published",
@@ -124,7 +123,7 @@ describe("Facts about the frame", () => {
     await userEvent.click(summary);
 
     const facts = summary.closest("details");
-    await within(facts as HTMLElement).findByText(/Wireshark 4\.6\.11/);
+    await within(facts as HTMLElement).findByText("mf-0123456789ab");
     for (const text of [
       "1540.0",
       "+250.0 ms từ message của bước trước",
