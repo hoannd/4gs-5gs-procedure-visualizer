@@ -176,7 +176,7 @@ describe("Diagram", () => {
       await screen.findByRole("button", { name: "Danh sách" }),
     );
 
-    expect(screen.queryByRole("checkbox")).toBeNull();
+    expect(screen.queryByRole("group", { name: "Lifeline" })).toBeNull();
     expect(screen.getByRole("link", { name: /^2/ })).toHaveAttribute(
       "aria-current",
       "step",

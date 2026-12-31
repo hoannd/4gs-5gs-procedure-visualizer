@@ -33,6 +33,8 @@ export interface ScenarioView {
   pack: IndexedPack | null;
   /** The bindings of this screen, by the id of the step, such as `s2`. */
   bindings: ReadonlyMap<string, PackBinding>;
+  /** The bindings of each screen, by the key of the screen. */
+  screenBindings: ReadonlyMap<string, ReadonlyMap<string, PackBinding>>;
   /** The node of the trace for each lifeline, such as `enb`: `eNB-A`. */
   roles: Readonly<Record<string, string>>;
   notices: LinkNotice[];
@@ -94,19 +96,40 @@ export async function readScenarioView(
   if (!screen) {
     return null;
   }
-  const bindings = new Map<string, PackBinding>();
+  const screenBindings = new Map(
+    variant.screens.map((item) => [item.key, new Map<string, PackBinding>()]),
+  );
   let roles: ScenarioView["roles"] = {};
   if (pack) {
     const document = await source.readBindings(pack.pack_id);
     roles = document.roles;
-    const prefix = `${variant.variant}/${screen.key}/`;
     for (const item of document.bindings) {
-      if (item.step.startsWith(prefix)) {
-        bindings.set(item.step.slice(prefix.length), item);
+      // Such as `4g/3a/main/s2`.
+      const [generation, id, key = "", stepId = ""] = item.step.split("/");
+      if (`${generation ?? ""}/${id ?? ""}` === variant.variant) {
+        screenBindings.get(key)?.set(stepId, item);
       }
     }
   }
-  return { scenarios, variant, screen, pack, bindings, roles, notices };
+  return {
+    scenarios,
+    variant,
+    screen,
+    pack,
+    bindings: screenBindings.get(screen.key) ?? new Map(),
+    screenBindings,
+    roles,
+    notices,
+  };
+}
+
+/** The same view with another screen of the variant. */
+export function showScreen(
+  view: ScenarioView,
+  screen: BuiltScreen,
+): ScenarioView {
+  const bindings = view.screenBindings.get(screen.key) ?? new Map();
+  return { ...view, screen, bindings };
 }
 
 export function findVariant(

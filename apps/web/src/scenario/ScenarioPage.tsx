@@ -16,9 +16,11 @@ import {
   makeComparePath,
   makeStepKey,
 } from "./compare-view";
+import { DiagramExport } from "./DiagramExport";
 import { DiagramToolbar, type ViewForm } from "./DiagramToolbar";
 import { DiagramView } from "./DiagramView";
 import { EvidenceSummary } from "./EvidenceSummary";
+import { listHiddenLifelines } from "./layout-screen";
 import { PackPicker } from "./PackPicker";
 import {
   findVariant,
@@ -33,6 +35,7 @@ import {
   listCollapsedPhases,
   settlePhases,
 } from "./phase-folding";
+import { PrintCopy } from "./PrintCopy";
 import { ScreenBands } from "./ScreenBands";
 import type { StepFocus } from "./step-focus";
 import {
@@ -150,12 +153,7 @@ export function Scenario(props: ScenarioProps) {
   const article = useRef<HTMLElement>(null);
   const searchField = useRef<HTMLInputElement>(null);
   const hiddenLifelines = useMemo(
-    () =>
-      new Set(
-        screen.lifelines
-          .filter((item) => !(visibility[item.key] ?? !item.collapsed))
-          .map((item) => item.key),
-      ),
+    () => listHiddenLifelines(screen, visibility),
     [screen, visibility],
   );
   const selectedStep =
@@ -302,6 +300,8 @@ export function Scenario(props: ScenarioProps) {
           );
         }}
       />
+      <DiagramExport view={view} generation={generation} options={options} />
+      <PrintCopy view={view} generation={generation} options={options} />
       <StepFinder
         screen={screen}
         filters={filters}
