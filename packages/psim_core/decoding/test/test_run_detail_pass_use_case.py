@@ -3,12 +3,15 @@ from pathlib import Path
 
 import pytest
 
+from psim_core.decoding.spec_matcher import SpecMatcher
 from psim_core.decoding.usecases.run_detail_pass_use_case import (
     RunDetailPassUseCase,
 )
 from psim_core.model import DecodeManifest, MessageDetail
 from psim_core.model.artifact_paths import get_message_detail_path
 from psim_core.model.errors import NotFoundError, ToolError
+from psim_core.model.spec_entry import SpecEntry
+from psim_core.model.spec_match_rules import CodeMatching, CodePart
 from psim_core.test.catalog_entries_contract import (
     INSTANCE,
     INSTANCE_ID,
@@ -26,6 +29,18 @@ from psim_core.test.fake_catalog_entries_adapter import (
 from psim_core.test.fake_message_details_adapter import (
     FakeMessageDetailsAdapter,
 )
+from psim_core.test.fake_spec_entries_adapter import FakeSpecEntriesAdapter
+from psim_core.test.sad_contract import load_json_example
+
+
+def _build(
+    decoder: FakeMessageDetailsAdapter,
+    entries: FakeCatalogEntriesAdapter,
+    artifacts: FakeArtifactsAdapter,
+    spec_entries: FakeSpecEntriesAdapter | None = None,
+) -> RunDetailPassUseCase:
+    matcher = SpecMatcher(spec_entries or FakeSpecEntriesAdapter())
+    return RunDetailPassUseCase(decoder, entries, artifacts, matcher)
 
 
 class _BrokenDecoder(FakeMessageDetailsAdapter):
@@ -70,9 +85,7 @@ def test_given_bound_messages_when_run_then_each_detail_is_stored_once(
 ) -> None:
     decoder = FakeMessageDetailsAdapter()
 
-    count = RunDetailPassUseCase(decoder, entries, artifacts).execute(
-        INSTANCE_ID
-    )
+    count = _build(decoder, entries, artifacts).execute(INSTANCE_ID)
 
     assert count == 2
     assert decoder.calls == [(MANIFEST_ID, ["99.1", "1540.0"])]
@@ -84,7 +97,7 @@ def test_given_stored_details_when_run_again_then_only_new_keys_are_decoded(
     entries: FakeCatalogEntriesAdapter, artifacts: FakeArtifactsAdapter
 ) -> None:
     decoder = FakeMessageDetailsAdapter()
-    use_case = RunDetailPassUseCase(decoder, entries, artifacts)
+    use_case = _build(decoder, entries, artifacts)
     use_case.execute(INSTANCE_ID)
 
     assert use_case.execute(INSTANCE_ID) == 0
@@ -101,7 +114,7 @@ def test_given_stored_details_when_run_again_then_only_new_keys_are_decoded(
 def test_given_decoder_that_fails_when_run_then_finished_details_stay(
     entries: FakeCatalogEntriesAdapter, artifacts: FakeArtifactsAdapter
 ) -> None:
-    use_case = RunDetailPassUseCase(_BrokenDecoder(), entries, artifacts)
+    use_case = _build(_BrokenDecoder(), entries, artifacts)
 
     with pytest.raises(ToolError):
         use_case.execute(INSTANCE_ID)
@@ -114,7 +127,7 @@ def test_given_decoder_that_fails_when_run_then_finished_details_stay(
 def test_given_unknown_instance_when_run_then_not_found(
     artifacts: FakeArtifactsAdapter,
 ) -> None:
-    use_case = RunDetailPassUseCase(
+    use_case = _build(
         FakeMessageDetailsAdapter(), FakeCatalogEntriesAdapter(), artifacts
     )
 
@@ -126,7 +139,7 @@ def test_given_nested_message_when_run_then_messages_around_it_too(
     entries: FakeCatalogEntriesAdapter, artifacts: FakeArtifactsAdapter
 ) -> None:
     decoder = _NestedDecoder()
-    use_case = RunDetailPassUseCase(decoder, entries, artifacts)
+    use_case = _build(decoder, entries, artifacts)
 
     assert use_case.execute(INSTANCE_ID) == 4
 
@@ -136,3 +149,28 @@ def test_given_nested_message_when_run_then_messages_around_it_too(
         ["98.0"],
     ]
     assert use_case.execute(INSTANCE_ID) == 0
+
+
+def test_given_new_catalog_when_run_again_then_only_the_ies_change(
+    entries: FakeCatalogEntriesAdapter, artifacts: FakeArtifactsAdapter
+) -> None:
+    decoder = FakeMessageDetailsAdapter()
+    path = get_message_detail_path(TRACE_ID, MANIFEST_ID, "1540.0")
+    _build(decoder, entries, artifacts).execute(INSTANCE_ID)
+    before = MessageDetail.from_json(artifacts.retrieve(path))
+    entry = SpecEntry.from_document(load_json_example("Z02", "spec_key"))
+    rule = CodeMatching(
+        method="code",
+        code=(CodePart(attr="avp_code", field="none"),),
+        name_prefix="s1ap.",
+    )
+    spec_entries = FakeSpecEntriesAdapter({entry.protocol: rule}, (entry,))
+
+    count = _build(decoder, entries, artifacts, spec_entries).execute(
+        INSTANCE_ID
+    )
+
+    after = MessageDetail.from_json(artifacts.retrieve(path))
+    assert (count, len(decoder.calls)) == (0, 1)
+    assert after.tree != before.tree
+    assert after.model_copy(update={"tree": before.tree}) == before

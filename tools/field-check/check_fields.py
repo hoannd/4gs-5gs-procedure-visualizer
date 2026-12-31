@@ -3,9 +3,10 @@
 
 Without a name, the tool checks everything that annex Z.1 and table C4-2 of
 SAD-PSIM-001 say: field names and types, message codes, and default values of
-preferences. It also looks for each field of the privacy catalogue: a filter
-with a wrong name would let a real value pass. With names, it shows only these
-protocols and fields.
+preferences. It also looks for each field of the privacy catalogue and of the
+rules that match IEs with the spec: a filter with a wrong name would let a real
+value pass, and a rule with a wrong name would find nothing. With names, it
+shows only these protocols and fields.
 """
 
 import argparse
@@ -28,6 +29,7 @@ from catalogue import (
 from psim_adapters.input_files import read_input_file
 from psim_core.model.errors import InputDataError
 from psim_core.model.privacy_rules import PrivacyRules
+from psim_core.model.spec_match_rules import SpecMatchRules
 from wireshark_image import (
     FieldCheckError,
     Finding,
@@ -223,6 +225,7 @@ def run(argv: list[str]) -> int:
     parser.add_argument("--fields", type=Path, required=True)
     parser.add_argument("--preferences", type=Path, required=True)
     parser.add_argument("--privacy", type=Path, required=True)
+    parser.add_argument("--match-rules", type=Path, required=True)
     parser.add_argument(
         "names", nargs="*", help="protocol such as s1ap, or a full field name"
     )
@@ -242,9 +245,11 @@ def run(argv: list[str]) -> int:
                 image.read(["tshark", "-G", "defaultprefs"])
             )
             privacy = read_input_file(options.privacy, PrivacyRules)
+            matching = read_input_file(options.match_rules, SpecMatchRules)
             findings = [
                 *check_fields(catalogue, catalogue, fields),
                 *check_presence(privacy.list_fields(), fields),
+                *check_presence(matching.list_fields(), fields),
                 *(check_code(c, values) for c in list_codes(field_text)),
                 *(
                     check_preference(p, preferences)

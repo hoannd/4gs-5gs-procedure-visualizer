@@ -16,6 +16,7 @@ from psim_core.correlation.link_rule_set import LinkRuleSet
 from psim_core.correlation.usecases.correlate_messages_use_case import (
     CorrelateMessagesUseCase,
 )
+from psim_core.decoding.spec_matcher import SpecMatcher
 from psim_core.decoding.usecases.run_detail_pass_use_case import (
     RunDetailPassUseCase,
 )
@@ -96,6 +97,7 @@ from psim_core.test.fake_pseudonym_secrets_adapter import (
     FakePseudonymSecretsAdapter,
 )
 from psim_core.test.fake_reviewer_adapter import FakeReviewerAdapter
+from psim_core.test.fake_spec_entries_adapter import FakeSpecEntriesAdapter
 from psim_core.test.fake_time_adapter import FakeTimeAdapter
 from psim_core.test.fake_timelines_adapter import FakeTimelinesAdapter
 from psim_core.test.message_filter_samples import FILTER_RULES
@@ -215,7 +217,10 @@ class EvidenceStages:
     def detail(self) -> RunDetailPassUseCase:
         """Return S8."""
         return RunDetailPassUseCase(
-            ReleaseDetailsAdapter(self.index), self.entries, self.artifacts
+            ReleaseDetailsAdapter(self.index),
+            self.entries,
+            self.artifacts,
+            SpecMatcher(FakeSpecEntriesAdapter()),
         )
 
     @property
