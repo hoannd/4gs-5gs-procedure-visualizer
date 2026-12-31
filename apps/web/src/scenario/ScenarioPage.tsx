@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
-import { Link, NavLink, useSearchParams } from "react-router";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, NavLink, useNavigate, useSearchParams } from "react-router";
 
 import { usePublication } from "../data/publication";
 import { makeStepSearch } from "../popup/popup-link";
@@ -18,9 +18,27 @@ import {
   type ScenarioLink,
   type ScenarioView,
 } from "./resolve-link";
+import {
+  type CollapsedPhases,
+  foldPhases,
+  listCollapsedPhases,
+  settlePhases,
+} from "./phase-folding";
+import { ScreenBands } from "./ScreenBands";
+import type { StepFocus } from "./step-focus";
+import {
+  findNextFound,
+  keepUsableFilters,
+  listDimmedSteps,
+  listFoundSteps,
+  NO_FILTERS,
+  type StepFilters,
+} from "./step-search";
 import { SpecReferenceText } from "./StepExplanation";
+import { StepFinder } from "./StepFinder";
 import { StepLayout } from "./StepLayout";
 import { StepList } from "./StepList";
+import { focusStep } from "./use-step-keys";
 import type { Zoom } from "./use-zoom";
 
 interface ScenarioPageProps {
@@ -35,12 +53,18 @@ export interface ViewOptions {
   /** The lifelines that the person showed or hid. */
   visibility: Readonly<Record<string, boolean>>;
   zoom: Zoom;
+  collapsedGroups: ReadonlySet<string>;
+  collapsedPhases: CollapsedPhases;
+  filters: StepFilters;
 }
 
 export const FIRST_OPTIONS: ViewOptions = {
   form: "diagram",
   visibility: {},
   zoom: 1,
+  collapsedGroups: new Set(),
+  collapsedPhases: {},
+  filters: NO_FILTERS,
 };
 
 export function ScenarioPage(props: ScenarioPageProps) {
@@ -105,7 +129,11 @@ export function Scenario(props: ScenarioProps) {
   const { view, generation, stepId, options, onOptionsChange, path } = props;
   const { messages, pickText } = useTranslation();
   const { variant, screen, scenarios } = view;
-  const { form, visibility, zoom } = options;
+  const { form, visibility, zoom, collapsedGroups } = options;
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const article = useRef<HTMLElement>(null);
+  const searchField = useRef<HTMLInputElement>(null);
   const hiddenLifelines = useMemo(
     () =>
       new Set(
@@ -125,8 +153,65 @@ export function Scenario(props: ScenarioProps) {
   const setZoom = (value: Zoom) => {
     onOptionsChange({ ...options, zoom: value });
   };
+
+  const selectedId = selectedStep?.id ?? null;
+  const settledPhases = settlePhases(
+    screen,
+    options.collapsedPhases,
+    selectedId,
+  );
+  useEffect(() => {
+    if (settledPhases !== options.collapsedPhases) {
+      onOptionsChange({ ...options, collapsedPhases: settledPhases });
+    }
+  }, [settledPhases, options, onOptionsChange]);
+  const collapsedPhases = useMemo(
+    () => listCollapsedPhases(screen, options.collapsedPhases, selectedId),
+    [screen, options.collapsedPhases, selectedId],
+  );
+  const setPhases = (keys: string[], isCollapsed: boolean) => {
+    onOptionsChange({
+      ...options,
+      collapsedPhases: foldPhases(
+        screen,
+        options.collapsedPhases,
+        selectedId,
+        keys,
+        isCollapsed,
+      ),
+    });
+  };
+  const togglePhase = (key: string) => {
+    setPhases([key], !collapsedPhases.has(key));
+  };
+  const toggleGroup = (group: string) => {
+    const groups = new Set(collapsedGroups);
+    if (!groups.delete(group)) {
+      groups.add(group);
+    }
+    onOptionsChange({ ...options, collapsedGroups: groups });
+  };
+
+  const filters = keepUsableFilters(
+    options.filters,
+    screen,
+    view.pack !== null,
+  );
+  const found = listFoundSteps(screen, filters.query, pickText);
+  const foundSteps = new Set(found);
+  const dimmedSteps = listDimmedSteps(screen, filters, view.bindings);
+  const goToFound = (isBackward: boolean) => {
+    const id = findNextFound(screen, found, selectedId, isBackward);
+    if (id !== undefined && id !== selectedId) {
+      const focus: StepFocus = { focusedStepId: id, staysInSearch: true };
+      void navigate(makeStepSearch(searchParams, id), {
+        preventScrollReset: true,
+        state: focus,
+      });
+    }
+  };
   return (
-    <article className="scenario">
+    <article ref={article} className="scenario">
       <title>{`${variant.variant} ${pickText(variant.title)} · PSIM`}</title>
       <header>
         <p className="variant-key">{variant.variant}</p>
@@ -181,6 +266,38 @@ export function Scenario(props: ScenarioProps) {
             visibility: { ...visibility, ...Object.fromEntries(changes) },
           });
         }}
+        collapsedGroups={collapsedGroups}
+        onGroupToggle={toggleGroup}
+        onShowAll={() => {
+          const all = screen.lifelines.map((item) => [item.key, true] as const);
+          onOptionsChange({
+            ...options,
+            visibility: { ...visibility, ...Object.fromEntries(all) },
+            collapsedGroups: new Set(),
+          });
+        }}
+        phases={screen.phases}
+        collapsedPhases={collapsedPhases}
+        onPhasesFold={(isCollapsed) => {
+          setPhases(
+            screen.phases.map((phase) => phase.key),
+            isCollapsed,
+          );
+        }}
+      />
+      <StepFinder
+        screen={screen}
+        filters={filters}
+        onFiltersChange={(value) => {
+          onOptionsChange({ ...options, filters: value });
+        }}
+        foundCount={found.length}
+        hasPack={view.pack !== null}
+        searchField={searchField}
+        onFoundStep={goToFound}
+        onLeave={() => {
+          focusStep(article.current, selectedId);
+        }}
       />
       <StepLayout
         view={view}
@@ -191,22 +308,36 @@ export function Scenario(props: ScenarioProps) {
             form: form === "diagram" ? "list" : "diagram",
           });
         }}
+        onPhaseToggle={togglePhase}
+        onSearchOpen={() => {
+          searchField.current?.focus();
+        }}
       >
         {form === "diagram" ? (
           <DiagramView
             view={view}
             generation={generation}
             hiddenLifelines={hiddenLifelines}
+            collapsedGroups={collapsedGroups}
+            onGroupToggle={toggleGroup}
+            collapsedPhases={collapsedPhases}
+            onPhaseToggle={togglePhase}
+            dimmedSteps={dimmedSteps}
+            foundSteps={foundSteps}
             selectedStep={selectedStep}
             zoom={zoom}
             onZoomChange={setZoom}
           />
         ) : (
-          <StepList
-            screen={screen}
-            bindings={view.bindings}
-            selectedStep={selectedStep}
-          />
+          <ScreenBands view={view} generation={generation}>
+            <StepList
+              screen={screen}
+              bindings={view.bindings}
+              selectedStep={selectedStep}
+              dimmedSteps={dimmedSteps}
+              foundSteps={foundSteps}
+            />
+          </ScreenBands>
         )}
       </StepLayout>
     </article>

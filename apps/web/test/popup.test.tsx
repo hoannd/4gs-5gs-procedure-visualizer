@@ -156,7 +156,8 @@ describe("Popup of a message", () => {
     servePack();
     openPage("?step=s2");
 
-    await userEvent.type(await screen.findByRole("searchbox"), "sctp");
+    const popup = within(await screen.findByRole("dialog"));
+    await userEvent.type(await popup.findByRole("searchbox"), "sctp");
 
     expect(listRowPaths()).toEqual(["▾Tầng dưới", "SCTP"]);
     expect(screen.getByText("1 dòng khớp")).toBeVisible();

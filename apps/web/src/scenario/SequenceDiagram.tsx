@@ -1,9 +1,25 @@
-import type { ReactNode } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 
-import type { DiagramLayout, StepLayout, StepShape } from "../render/diagram";
+import type {
+  BandLayout,
+  DiagramLayout,
+  LifelineLayout,
+  PhaseLayout,
+  Point,
+  StepLayout,
+  StepShape,
+  TunnelShape,
+} from "../render/diagram";
+import { SUMMARY_SLOT } from "../render/layout-body";
+import { TUNNEL_HEIGHT } from "../render/plan-step";
 import { isSelectable, type Step } from "../render/step";
 import { TEXT_STYLES, type TextLine } from "../render/text";
 import type { DisplayedState } from "../schema/built-content-1.gen";
+import {
+  countStates,
+  type PhaseDescription,
+  type StateCounts,
+} from "./step-states";
 import type { PackBinding } from "../schema/evidence-pack-1.gen";
 import {
   BindingSymbol,
@@ -12,14 +28,27 @@ import {
   UEStateSymbol,
 } from "./DiagramSymbols";
 
+/** The lifelines of the step below the pointer. */
+type Highlight = ReadonlySet<string>;
+
+const NOTHING: ReadonlySet<string> = new Set();
+
+function isHighlighted({ members }: LifelineLayout, keys: Highlight) {
+  return members.some((key) => keys.has(key)) || undefined;
+}
+
 export interface DiagramHeaderProps {
   layout: DiagramLayout;
+  highlighted?: Highlight;
+  /** Fold or open a group. The toolbar has the same for the keyboard. */
+  onGroupToggle?: (group: string) => void;
   /** The size on the page for one unit of the layout. */
   scale?: number;
 }
 
 /** The names of the lifelines. They stay visible while the body scrolls. */
-export function DiagramHeader({ layout, scale = 1 }: DiagramHeaderProps) {
+export function DiagramHeader(props: DiagramHeaderProps) {
+  const { layout, scale = 1, highlighted = NOTHING, onGroupToggle } = props;
   const { width, headerHeight, groups, lifelines } = layout;
   return (
     <svg
@@ -39,11 +68,38 @@ export function DiagramHeader({ layout, scale = 1 }: DiagramHeaderProps) {
             height={headerHeight + 10}
             rx={6}
           />
-          <TextLines lines={group.texts} />
+          <g
+            className={group.marker ? "fold" : undefined}
+            onClick={
+              group.marker && onGroupToggle
+                ? () => {
+                    onGroupToggle(group.group);
+                  }
+                : undefined
+            }
+          >
+            {group.marker && (
+              <>
+                <rect
+                  className="fold-area"
+                  x={group.x}
+                  y={1}
+                  width={group.width}
+                  height={24}
+                />
+                <FoldMarker at={group.marker} isFolded={group.isCollapsed} />
+              </>
+            )}
+            <TextLines lines={group.texts} />
+          </g>
         </g>
       ))}
       {lifelines.map((lifeline) => (
-        <g key={lifeline.key} data-lifeline={lifeline.key}>
+        <g
+          key={lifeline.key}
+          data-lifeline={lifeline.key}
+          data-highlighted={isHighlighted(lifeline, highlighted)}
+        >
           <rect className="lifeline-box" {...lifeline.box} rx={4} />
           <TextLines lines={lifeline.texts} />
         </g>
@@ -59,6 +115,13 @@ export interface DiagramBodyProps {
   bindings: ReadonlyMap<string, PackBinding> | null;
   displayedStates: ReadonlyMap<string, DisplayedState>;
   selectedStepId: string | null;
+  highlighted?: Highlight;
+  /** Steps that a filter does not want. They stay, but they are pale. */
+  dimmedSteps?: ReadonlySet<string>;
+  /** Steps that the search found. */
+  foundSteps?: ReadonlySet<string>;
+  describePhase?: (phase: PhaseDescription) => string;
+  onPhaseToggle?: (key: string) => void;
   describeStep: (step: Step) => string;
   /** Put the elements of a step into its link. */
   renderLink: (step: Step, content: ReactNode) => ReactNode;
@@ -66,7 +129,7 @@ export interface DiagramBodyProps {
 
 /** Draw the layout. This component does not choose any place (E.3.1). */
 export function DiagramBody(props: DiagramBodyProps) {
-  const { layout, scale = 1 } = props;
+  const { layout, scale = 1, highlighted = NOTHING } = props;
   const { width, bodyHeight } = layout;
   return (
     <svg
@@ -77,6 +140,9 @@ export function DiagramBody(props: DiagramBodyProps) {
     >
       {layout.phases.map((phase) => (
         <rect key={phase.key} className="phase" {...phase.box} />
+      ))}
+      {layout.bands.map((band) => (
+        <rect key={band.key} className="band-box" {...band.box} />
       ))}
       {layout.groups.map((group) => (
         <rect
@@ -93,14 +159,18 @@ export function DiagramBody(props: DiagramBodyProps) {
         <line
           key={lifeline.key}
           className="lifeline"
+          data-highlighted={isHighlighted(lifeline, highlighted)}
           x1={lifeline.x}
           y1={0}
           x2={lifeline.x}
           y2={bodyHeight - 8}
         />
       ))}
+      {layout.bands.map((band) => (
+        <BandGroup key={band.key} band={band} />
+      ))}
       {layout.phases.map((phase) => (
-        <TextLines key={phase.key} lines={phase.texts} />
+        <PhaseTitle key={phase.key} phase={phase} {...props} />
       ))}
       {layout.hidden.map((item) => (
         <g key={item.stepId} data-hidden-from={item.stepId}>
@@ -114,8 +184,113 @@ export function DiagramBody(props: DiagramBodyProps) {
   );
 }
 
+function BandGroup({ band }: { band: BandLayout }) {
+  const { displayed, symbol } = band;
+  return (
+    <g className="band" data-band={band.key}>
+      {symbol && displayed && (
+        <UEStateSymbol
+          {...symbol}
+          color={displayed.color}
+          shape={displayed.shape}
+        />
+      )}
+      {band.tunnels.map((tunnel) => (
+        <Tunnel key={tunnel.y} {...tunnel} />
+      ))}
+      <TextLines lines={band.texts} />
+    </g>
+  );
+}
+
+/** The title folds and opens its phase, like a button (E.3.5). */
+function PhaseTitle(props: DiagramBodyProps & { phase: PhaseLayout }) {
+  const { phase, bindings, foundSteps, describePhase, onPhaseToggle } = props;
+  const { key, isCollapsed, summary, stepIds } = phase;
+  const counts = bindings ? countStates(bindings, stepIds) : null;
+  const toggle = () => {
+    onPhaseToggle?.(key);
+  };
+  return (
+    <g
+      className="fold phase-title"
+      data-phase={key}
+      data-found={
+        (isCollapsed && stepIds.some((id) => foundSteps?.has(id))) || undefined
+      }
+      role="button"
+      tabIndex={0}
+      aria-expanded={!isCollapsed}
+      aria-label={describePhase?.({ key, stepCount: stepIds.length, counts })}
+      onClick={toggle}
+      onKeyDown={(event: KeyboardEvent) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          toggle();
+        }
+      }}
+    >
+      <rect className="fold-area" {...phase.titleArea} />
+      <FoldMarker at={phase.marker} isFolded={isCollapsed} />
+      <TextLines lines={phase.texts} />
+      {summary &&
+        listSummary(counts).map(([state, count], index) => {
+          const x = summary.x + index * SUMMARY_SLOT + 8;
+          const y = summary.y + summary.height / 2;
+          return (
+            <g key={state} data-state={state}>
+              <BindingSymbol
+                x={x}
+                y={y}
+                state={state}
+                messageCount={1}
+                isObservable
+              />
+              <text
+                className="text-detail"
+                x={x + 10}
+                y={y + 4}
+                fontSize={TEXT_STYLES.detail.size}
+              >
+                {count}
+              </text>
+            </g>
+          );
+        })}
+    </g>
+  );
+}
+
+/**
+ * One symbol for each state that occurs. The symbol of several packets has a
+ * number inside, which would be hard to read next to the count.
+ */
+function listSummary(counts: StateCounts | null) {
+  if (!counts) {
+    return [];
+  }
+  const items = [
+    ["BOUND", counts.BOUND + counts.BOUND_MULTI],
+    ["CIPHERED", counts.CIPHERED],
+    ["NO_PACKET", counts.NO_PACKET],
+  ] as const;
+  return items.filter(([, count]) => count > 0);
+}
+
+function FoldMarker({ at, isFolded }: { at: Point; isFolded: boolean }) {
+  return (
+    <path
+      className="fold-marker"
+      transform={`translate(${String(at.x)} ${String(at.y)})`}
+      d={isFolded ? "M-3 -4.5L3.5 0L-3 4.5Z" : "M-4.5 -3L0 3.5L4.5 -3Z"}
+    />
+  );
+}
+
 function StepGroup({
   item,
+  dimmedSteps,
+  foundSteps,
   bindings,
   displayedStates,
   selectedStepId,
@@ -127,7 +302,8 @@ function StepGroup({
   const displayed = displayedStates.get(step.id);
   const content = (
     <>
-      <title>{describeStep(step)}</title>
+      {/* The frame at the pointer tells more about a message. */}
+      {step.kind !== "message" && <title>{describeStep(step)}</title>}
       <rect className="step-area" {...area} rx={4} />
       <Shape shape={shape} />
       {symbol && binding && step.kind === "message" && (
@@ -158,6 +334,8 @@ function StepGroup({
       data-kind={step.kind}
       data-state={binding?.state}
       data-selected={step.id === selectedStepId || undefined}
+      data-dimmed={dimmedSteps?.has(step.id) ? true : undefined}
+      data-found={foundSteps?.has(step.id) ? true : undefined}
     >
       {isSelectable(step) ? renderLink(step, content) : content}
     </g>
@@ -167,7 +345,7 @@ function StepGroup({
 function Shape({ shape }: { shape: StepShape }) {
   switch (shape.kind) {
     case "arrow": {
-      const { fromX, toX, y, stops } = shape;
+      const { fromX, toX, y, stops, passedX } = shape;
       const back = toX > fromX ? -1 : 1;
       return (
         <>
@@ -179,6 +357,9 @@ function Shape({ shape }: { shape: StepShape }) {
           {stops.map((x) => (
             <circle key={x} className="arrow-stop" cx={x} cy={y} r={4} />
           ))}
+          {passedX !== null && (
+            <circle className="arrow-pass" cx={passedX} cy={y} r={3.5} />
+          )}
         </>
       );
     }
@@ -195,9 +376,7 @@ function Shape({ shape }: { shape: StepShape }) {
   }
 }
 
-const TUNNEL_HEIGHT = 12;
-
-function Tunnel(shape: Extract<StepShape, { kind: "tunnel" }>) {
+function Tunnel(shape: TunnelShape) {
   const { left, right, y, event, blockedX } = shape;
   return (
     <g className="tunnel" data-event={event}>

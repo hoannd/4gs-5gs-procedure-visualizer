@@ -8,7 +8,8 @@ import type { ScenarioView } from "./resolve-link";
 /** A pointer that only crosses a step does not load its files. */
 const REST_MILLISECONDS = 100;
 
-function findStepId(target: EventTarget): string | null {
+/** The step around an element of the page. */
+export function findStepId(target: EventTarget): string | null {
   const step =
     target instanceof Element
       ? target.closest<HTMLElement | SVGElement>("[data-step]")

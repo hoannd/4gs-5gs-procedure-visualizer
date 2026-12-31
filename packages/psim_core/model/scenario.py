@@ -133,6 +133,9 @@ class MessageStep(_Step):
     from_: Annotated[str, Field(alias="from")]
     to: str
     interface: str
+    # The lifeline that the message goes through without an end there. The
+    # build finds it when the screen has only one node of the right type.
+    through: Omittable[str] = None
     match: Omittable[StepMatch] = None
     spec: Omittable[str] = None
     key_ies: tuple[KeyIE, ...] = ()

@@ -45,8 +45,8 @@ describe("Viewer on the static files of 4g/3a", () => {
       }),
     ).toBeVisible();
     expect(router.state.location.pathname).toBe("/s/4g/3a/main");
-    expect(screen.getByText("Connected")).toBeVisible();
-    expect(screen.getByText("Idle")).toBeVisible();
+    const facts = screen.getByRole("heading", { level: 1 }).parentElement;
+    expect(facts).toHaveTextContent(/Connected.*Idle/);
     expect(screen.getByText(/chưa có trace/)).toBeVisible();
   });
 
@@ -68,10 +68,10 @@ describe("Viewer on the static files of 4g/3a", () => {
     const steps = await findSteps();
 
     expect(steps).toHaveLength(9);
-    expect(steps[1]).toHaveTextContent(
+    expect(steps[1]).toHaveAccessibleName(
       /2.*eNB → MME.*UE Context Release Request.*S1-MME/,
     );
-    expect(steps[4]).toHaveTextContent(/5.*eNB ↔ S-GW/);
+    expect(steps[4]).toHaveAccessibleName(/5.*eNB ↔ S-GW/);
   });
 
   it("given the screen, when a step is chosen, then the address has it", async () => {
@@ -124,12 +124,12 @@ describe("Viewer on the static files of 4g/3a", () => {
     });
     openPage("/s/4g/3a/main");
 
-    expect(await screen.findByRole("link", { name: /^2/ })).toHaveTextContent(
-      "Có gói",
-    );
-    expect(screen.getByRole("link", { name: /^6/ })).toHaveTextContent(
-      "Có gói, không đọc được",
-    );
+    expect(
+      await screen.findByRole("link", { name: /^2.*Có gói$/ }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: /^6.*Có gói, không đọc được$/ }),
+    ).toBeVisible();
     expect(screen.getByText("Bằng chứng: Lab 1")).toBeVisible();
     expect(screen.getByText("Có gói: 1")).toBeVisible();
     expect(screen.getByText("eNB-A")).toBeVisible();

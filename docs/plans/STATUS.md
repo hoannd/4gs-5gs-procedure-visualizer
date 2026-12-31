@@ -62,7 +62,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-03d Web đăng nhập bằng PKCE (`PSIM-89`) | Xong | `feat/PSIM-89-add-web-login` | #210 | 2026-12-30 02:03 | 2026-12-30 08:19 | 1 | 0 |
 | R1-03e Phần API còn lại của ADR-PSIM-009 (`PSIM-90`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-04a Lệnh psim backup (`PSIM-91`) | Xong | `feat/PSIM-91-add-backup-command` | #256 | 2026-12-31 09:39 | 2026-12-31 10:18 | 1 | 0 |
-| R1-04b Lệnh psim restore, cảnh báo và runbook (`PSIM-92`) | Xong | `feat/PSIM-92-add-restore-command` | #265 | 2026-12-31 11:09 | — | 1 | 0 |
+| R1-04b Lệnh psim restore, cảnh báo và runbook (`PSIM-92`) | Xong | `feat/PSIM-92-add-restore-command` | #265 | 2026-12-31 11:09 | 2026-12-31 11:35 | 1 | 0 |
 | R1-05a Gộp nhiều điểm bắt, chỉnh lệch đồng hồ (`PSIM-93`) | Xong | `feat/PSIM-93-align-capture-clocks` | #185 | 2026-12-29 16:23 | 2026-12-29 20:50 | 1 | 0 |
 | R1-05b Bỏ mảnh IP của user plane, Probe gán đúng NAS (`PSIM-94`) | Xong | `test/PSIM-94-update-golden-3a` | #189 | 2026-12-29 19:10 | 2026-12-30 00:21 | 1 | 0 |
 | R1-05c Bản nháp Topology Map (`PSIM-95`) | Xong | `feat/PSIM-95-draft-topology-map` | #208 | 2026-12-30 00:40 | 2026-12-30 01:20 | 1 | 0 |
@@ -124,7 +124,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-17c Nhãn của case 6 đến 11 (`PSIM-147`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-17d Golden mức 3 đến 6 (`PSIM-148`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-18a Phím tắt, zoom, kéo, tải trước (`PSIM-149`) | Xong | `feat/PSIM-149-add-diagram-keyboard` | #181 | 2026-12-29 16:13 | 2026-12-29 20:49 | 1 | 0 |
-| R1-18b Gập phase, gập lifeline, nhiều màn hình (`PSIM-150`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-18b Gập phase, gập lifeline, nhiều màn hình (`PSIM-150`) | Xong | `feat/PSIM-150-fold-phases-and-lifelines` | #267 | 2026-12-31 11:28 | — | 1 | 0 |
 | R1-18c Bộ chọn pack và dải outcome (`PSIM-151`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-18d So sánh 4G và 5GS (`PSIM-152`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-18e Xuất SVG, in, tiếp cận, hiệu năng (`PSIM-153`) | Chưa bắt đầu | — | — | — | — | — | — |

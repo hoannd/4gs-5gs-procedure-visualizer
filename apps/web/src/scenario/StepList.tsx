@@ -12,10 +12,13 @@ interface StepListProps {
   screen: BuiltScreen;
   bindings: ReadonlyMap<string, PackBinding>;
   selectedStep: Step | null;
+  dimmedSteps: ReadonlySet<string>;
+  foundSteps: ReadonlySet<string>;
 }
 
 /** The screen as an ordered list, the second form of table E1-5. */
-export function StepList({ screen, bindings, selectedStep }: StepListProps) {
+export function StepList(props: StepListProps) {
+  const { screen, bindings, selectedStep, dimmedSteps, foundSteps } = props;
   const { pickText } = useTranslation();
   const phaseStarts = new Map(screen.phases.map((item) => [item.from, item]));
   return (
@@ -23,7 +26,11 @@ export function StepList({ screen, bindings, selectedStep }: StepListProps) {
       {screen.steps.map((step) => {
         const phase = phaseStarts.get(step.id);
         return (
-          <li key={step.id}>
+          <li
+            key={step.id}
+            data-dimmed={dimmedSteps.has(step.id) || undefined}
+            data-found={foundSteps.has(step.id) || undefined}
+          >
             {phase && <h3>{pickText(phase.title)}</h3>}
             <StepRow
               step={step}

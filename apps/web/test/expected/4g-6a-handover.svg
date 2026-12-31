@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1091" height="1909">
+<svg xmlns="http://www.w3.org/2000/svg" width="1091" height="2181">
   <style>
     /* Colors by role (SAD-PSIM-001, E.1.5). No other file has a color code.
    Content files name the tokens `state-*`. */
@@ -98,8 +98,56 @@
       stroke-width: 1;
     }
 
+    .lifeline[data-highlighted] {
+      stroke: var(--accent);
+      stroke-width: 2.5;
+    }
+
+    [data-highlighted] .lifeline-box {
+      fill: var(--selected);
+      stroke: var(--accent);
+    }
+
     .phase {
       fill: var(--phase);
+    }
+
+    /* The state at the two ends of a screen. */
+    .band-box {
+      fill: var(--background);
+    }
+
+    .diagram-body .phase ~ .band text,
+    .diagram-body .band text {
+      stroke: var(--background);
+    }
+
+    /* The titles of phases and groups fold them. */
+    .fold-area {
+      fill: transparent;
+    }
+
+    .fold-marker {
+      fill: var(--text-muted);
+    }
+
+    .phase-title,
+    g.fold {
+      cursor: pointer;
+    }
+
+    .phase-title:hover .text-phase,
+    g.fold:hover .text-group {
+      text-decoration: underline;
+    }
+
+    .phase-title:focus-visible {
+      outline: none;
+    }
+
+    .phase-title:focus-visible .fold-area {
+      stroke: var(--accent);
+      stroke-width: 3;
     }
 
     /* The color of a step. Its line, its arrow head and its symbol use it. */
@@ -138,6 +186,22 @@
       stroke: var(--selected);
     }
 
+    /* A found step, or a collapsed phase that has one. */
+    .diagram-step[data-found] .step-area,
+    .phase-title[data-found] .fold-area {
+      fill: var(--notice);
+    }
+
+    .diagram-step[data-found] text,
+    .diagram-body .phase-title[data-found] text {
+      stroke: var(--notice);
+    }
+
+    /* A filter makes a step pale. Its place and its link stay. */
+    .diagram-step[data-dimmed] {
+      opacity: 0.3;
+    }
+
     .diagram-step a:focus-visible {
       outline: none;
     }
@@ -170,6 +234,13 @@
     .arrow-stop,
     .symbol-fill {
       fill: currentcolor;
+    }
+
+    /* Empty, so that it does not look like a stop at a node between. */
+    .arrow-pass {
+      fill: var(--surface);
+      stroke: currentcolor;
+      stroke-width: 1.5;
     }
 
     .symbol-line {
@@ -248,11 +319,27 @@
   <svg class="diagram-header" width="1091" height="62" viewBox="0 0 1091 62" aria-hidden="true">
     <g>
       <rect class="group" x="5" y="1" width="621.5" height="72" rx="6"></rect>
-      <text class="text-group" x="288.25" y="18" font-size="12" font-weight="400">E-UTRAN</text>
+      <g class="fold">
+        <rect class="fold-area" x="5" y="1" width="621.5" height="24"></rect>
+        <path
+          class="fold-marker"
+          transform="translate(280.25 14.5)"
+          d="M-4.5 -3L0 3.5L4.5 -3Z"
+        ></path>
+        <text class="text-group" x="288.25" y="18" font-size="12" font-weight="400">E-UTRAN</text>
+      </g>
     </g>
     <g>
       <rect class="group" x="636.5" y="1" width="449.5" height="72" rx="6"></rect>
-      <text class="text-group" x="848.25" y="18" font-size="12" font-weight="400">EPC</text>
+      <g class="fold">
+        <rect class="fold-area" x="636.5" y="1" width="449.5" height="24"></rect>
+        <path
+          class="fold-marker"
+          transform="translate(840.25 14.5)"
+          d="M-4.5 -3L0 3.5L4.5 -3Z"
+        ></path>
+        <text class="text-group" x="848.25" y="18" font-size="12" font-weight="400">EPC</text>
+      </g>
     </g>
     <g data-lifeline="ue">
       <rect class="lifeline-box" x="54" y="29" width="60" height="32" rx="4"></rect>
@@ -277,315 +364,368 @@
       <text class="text-lifeline" x="987" y="49" font-size="14" font-weight="700">S-GW</text>
     </g>
   </svg>
-  <svg y="62" class="diagram-body" width="1091" height="1847" viewBox="0 0 1091 1847">
-    <rect class="phase" x="0" y="20" width="1091" height="622"></rect>
-    <rect class="phase" x="0" y="652" width="1091" height="548"></rect>
-    <rect class="phase" x="0" y="1210" width="1091" height="627"></rect>
-    <rect class="group" x="5" y="-10" width="621.5" height="1856" rx="6"></rect>
-    <rect class="group" x="636.5" y="-10" width="449.5" height="1856" rx="6"></rect>
-    <line class="lifeline" x1="84" y1="0" x2="84" y2="1839"></line>
-    <line class="lifeline" x1="365" y1="0" x2="365" y2="1839"></line>
-    <line class="lifeline" x1="525" y1="0" x2="525" y2="1839"></line>
-    <line class="lifeline" x1="738" y1="0" x2="738" y2="1839"></line>
-    <line class="lifeline" x1="1007" y1="0" x2="1007" y2="1839"></line>
-    <text class="text-phase" x="12" y="39" font-size="13" font-weight="600">Preparation</text>
-    <text class="text-phase" x="12" y="671" font-size="13" font-weight="600">Execution</text>
-    <text class="text-phase" x="12" y="1229" font-size="13" font-weight="600">Completion</text>
+  <svg y="62" class="diagram-body" width="1091" height="2119" viewBox="0 0 1091 2119">
+    <rect class="phase" x="0" y="151" width="1091" height="622"></rect>
+    <rect class="phase" x="0" y="783" width="1091" height="548"></rect>
+    <rect class="phase" x="0" y="1341" width="1091" height="627"></rect>
+    <rect class="band-box" x="0" y="10" width="1091" height="131"></rect>
+    <rect class="band-box" x="0" y="1978" width="1091" height="131"></rect>
+    <rect class="group" x="5" y="-10" width="621.5" height="2128" rx="6"></rect>
+    <rect class="group" x="636.5" y="-10" width="449.5" height="2128" rx="6"></rect>
+    <line class="lifeline" x1="84" y1="0" x2="84" y2="2111"></line>
+    <line class="lifeline" x1="365" y1="0" x2="365" y2="2111"></line>
+    <line class="lifeline" x1="525" y1="0" x2="525" y2="2111"></line>
+    <line class="lifeline" x1="738" y1="0" x2="738" y2="2111"></line>
+    <line class="lifeline" x1="1007" y1="0" x2="1007" y2="2111"></line>
+    <g class="band" data-band="enter">
+      <g data-color="state-connected" transform="translate(20 47)">
+        <circle class="symbol-fill" r="4.5"></circle>
+        <circle class="symbol-line" r="7.5"></circle>
+      </g>
+      <g class="tunnel" data-event="established">
+        <rect x="365" y="98" width="642" height="12"></rect>
+      </g>
+      <text class="text-phase" x="12" y="29" font-size="13" font-weight="600">Trước procedure</text>
+      <text class="text-message" x="32" y="51" font-size="13" font-weight="600">Connected</text>
+      <text class="text-detail" x="32" y="68" font-size="12" font-weight="400">
+        EMM-REGISTERED, ECM-CONNECTED, RRC-CONNECTED
+      </text>
+      <text class="text-detail" x="377" y="89" font-size="12" font-weight="400">
+        S1 bearer: đã thiết lập
+      </text>
+      <text class="text-detail" x="12" y="130" font-size="12" font-weight="400">
+        S5 bearer: đã thiết lập
+      </text>
+    </g>
+    <g class="band" data-band="leave">
+      <g data-color="state-connected" transform="translate(20 2015)">
+        <circle class="symbol-fill" r="4.5"></circle>
+        <circle class="symbol-line" r="7.5"></circle>
+      </g>
+      <g class="tunnel" data-event="established">
+        <rect x="525" y="2066" width="482" height="12"></rect>
+      </g>
+      <text class="text-phase" x="12" y="1997" font-size="13" font-weight="600">Sau procedure</text>
+      <text class="text-message" x="32" y="2019" font-size="13" font-weight="600">Connected</text>
+      <text class="text-detail" x="32" y="2036" font-size="12" font-weight="400">
+        EMM-REGISTERED, ECM-CONNECTED, RRC-CONNECTED
+      </text>
+      <text class="text-detail" x="537" y="2057" font-size="12" font-weight="400">
+        S1 bearer: đã thiết lập
+      </text>
+      <text class="text-detail" x="12" y="2098" font-size="12" font-weight="400">
+        S5 bearer: đã thiết lập
+      </text>
+    </g>
+    <g
+      class="fold phase-title"
+      data-phase="preparation"
+      role="button"
+      tabindex="0"
+      aria-expanded="true"
+    >
+      <rect class="fold-area" x="0" y="151" width="1091" height="24"></rect>
+      <path class="fold-marker" transform="translate(17 166)" d="M-4.5 -3L0 3.5L4.5 -3Z"></path>
+      <text class="text-phase" x="28" y="170" font-size="13" font-weight="600">Preparation</text>
+    </g>
+    <g
+      class="fold phase-title"
+      data-phase="execution"
+      role="button"
+      tabindex="0"
+      aria-expanded="true"
+    >
+      <rect class="fold-area" x="0" y="783" width="1091" height="24"></rect>
+      <path class="fold-marker" transform="translate(17 798)" d="M-4.5 -3L0 3.5L4.5 -3Z"></path>
+      <text class="text-phase" x="28" y="802" font-size="13" font-weight="600">Execution</text>
+    </g>
+    <g
+      class="fold phase-title"
+      data-phase="completion"
+      role="button"
+      tabindex="0"
+      aria-expanded="true"
+    >
+      <rect class="fold-area" x="0" y="1341" width="1091" height="24"></rect>
+      <path class="fold-marker" transform="translate(17 1356)" d="M-4.5 -3L0 3.5L4.5 -3Z"></path>
+      <text class="text-phase" x="28" y="1360" font-size="13" font-weight="600">Completion</text>
+    </g>
     <g class="diagram-step" data-step="s1" data-kind="message">
-      <title>s1 Measurement Report</title>
-      <rect class="step-area" x="80" y="45" width="289" height="59" rx="4"></rect>
-      <line class="arrow" x1="84" y1="76" x2="365" y2="76"></line>
-      <path class="arrow-head" d="M365 76l-10 -5v10z"></path>
-      <text class="text-number" x="156.5" y="65" font-size="13" font-weight="700">1</text>
-      <text class="text-message" x="171.5" y="65" font-size="13" font-weight="600">
+      <rect class="step-area" x="80" y="176" width="289" height="59" rx="4"></rect>
+      <line class="arrow" x1="84" y1="207" x2="365" y2="207"></line>
+      <path class="arrow-head" d="M365 207l-10 -5v10z"></path>
+      <text class="text-number" x="156.5" y="196" font-size="13" font-weight="700">1</text>
+      <text class="text-message" x="171.5" y="196" font-size="13" font-weight="600">
         Measurement Report
       </text>
-      <text class="text-detail" x="171.5" y="92" font-size="12" font-weight="400">Uu</text>
+      <text class="text-detail" x="171.5" y="223" font-size="12" font-weight="400">Uu</text>
     </g>
     <g class="diagram-step" data-step="s2" data-kind="action">
       <title>s2 Quyết định handover qua S1, vì không có X2 tới đích</title>
-      <rect class="step-area" x="289" y="106" width="152" height="102" rx="4"></rect>
-      <rect class="action" x="293" y="113" width="144" height="88" rx="8"></rect>
-      <text class="text-number" x="301" y="134" font-size="13" font-weight="700">2</text>
-      <text class="text-box" x="316" y="134" font-size="13" font-weight="400">Quyết định</text>
-      <text class="text-box" x="316" y="152" font-size="13" font-weight="400">
+      <rect class="step-area" x="289" y="237" width="152" height="102" rx="4"></rect>
+      <rect class="action" x="293" y="244" width="144" height="88" rx="8"></rect>
+      <text class="text-number" x="301" y="265" font-size="13" font-weight="700">2</text>
+      <text class="text-box" x="316" y="265" font-size="13" font-weight="400">Quyết định</text>
+      <text class="text-box" x="316" y="283" font-size="13" font-weight="400">
         handover qua S1,
       </text>
-      <text class="text-box" x="316" y="170" font-size="13" font-weight="400">vì không có X2</text>
-      <text class="text-box" x="316" y="188" font-size="13" font-weight="400">tới đích</text>
+      <text class="text-box" x="316" y="301" font-size="13" font-weight="400">vì không có X2</text>
+      <text class="text-box" x="316" y="319" font-size="13" font-weight="400">tới đích</text>
     </g>
     <g class="diagram-step" data-step="s3" data-kind="message">
-      <title>s3 Handover Required</title>
-      <rect class="step-area" x="361" y="210" width="381" height="59" rx="4"></rect>
-      <line class="arrow" x1="365" y1="241" x2="738" y2="241"></line>
-      <path class="arrow-head" d="M738 241l-10 -5v10z"></path>
-      <text class="text-number" x="489.5" y="230" font-size="13" font-weight="700">3</text>
-      <text class="text-message" x="504.5" y="230" font-size="13" font-weight="600">
+      <rect class="step-area" x="361" y="341" width="381" height="59" rx="4"></rect>
+      <line class="arrow" x1="365" y1="372" x2="738" y2="372"></line>
+      <path class="arrow-head" d="M738 372l-10 -5v10z"></path>
+      <text class="text-number" x="489.5" y="361" font-size="13" font-weight="700">3</text>
+      <text class="text-message" x="504.5" y="361" font-size="13" font-weight="600">
         Handover Required
       </text>
-      <text class="text-detail" x="504.5" y="257" font-size="12" font-weight="400">S1-MME</text>
+      <text class="text-detail" x="504.5" y="388" font-size="12" font-weight="400">S1-MME</text>
     </g>
     <g class="diagram-step" data-step="s4" data-kind="message">
-      <title>s4 Handover Request</title>
-      <rect class="step-area" x="521" y="271" width="221" height="59" rx="4"></rect>
-      <line class="arrow" x1="738" y1="302" x2="525" y2="302"></line>
-      <path class="arrow-head" d="M525 302l10 -5v10z"></path>
-      <text class="text-number" x="572" y="291" font-size="13" font-weight="700">4</text>
-      <text class="text-message" x="587" y="291" font-size="13" font-weight="600">
+      <rect class="step-area" x="521" y="402" width="221" height="59" rx="4"></rect>
+      <line class="arrow" x1="738" y1="433" x2="525" y2="433"></line>
+      <path class="arrow-head" d="M525 433l10 -5v10z"></path>
+      <text class="text-number" x="572" y="422" font-size="13" font-weight="700">4</text>
+      <text class="text-message" x="587" y="422" font-size="13" font-weight="600">
         Handover Request
       </text>
-      <text class="text-detail" x="587" y="318" font-size="12" font-weight="400">S1-MME</text>
+      <text class="text-detail" x="587" y="449" font-size="12" font-weight="400">S1-MME</text>
     </g>
     <g class="diagram-step" data-step="s5" data-kind="action">
       <title>s5 Cấp tài nguyên vô tuyến</title>
-      <rect class="step-area" x="447" y="332" width="156" height="66" rx="4"></rect>
-      <rect class="action" x="451" y="339" width="148" height="52" rx="8"></rect>
-      <text class="text-number" x="459" y="360" font-size="13" font-weight="700">5</text>
-      <text class="text-box" x="474" y="360" font-size="13" font-weight="400">
+      <rect class="step-area" x="447" y="463" width="156" height="66" rx="4"></rect>
+      <rect class="action" x="451" y="470" width="148" height="52" rx="8"></rect>
+      <text class="text-number" x="459" y="491" font-size="13" font-weight="700">5</text>
+      <text class="text-box" x="474" y="491" font-size="13" font-weight="400">
         Cấp tài nguyên vô
       </text>
-      <text class="text-box" x="474" y="378" font-size="13" font-weight="400">tuyến</text>
+      <text class="text-box" x="474" y="509" font-size="13" font-weight="400">tuyến</text>
     </g>
     <g class="diagram-step" data-step="s6" data-kind="message">
-      <title>s6 Handover Request Acknowledge</title>
-      <rect class="step-area" x="521" y="400" width="221" height="77" rx="4"></rect>
-      <line class="arrow" x1="525" y1="449" x2="738" y2="449"></line>
-      <path class="arrow-head" d="M738 449l-10 -5v10z"></path>
-      <text class="text-number" x="572" y="420" font-size="13" font-weight="700">6</text>
-      <text class="text-message" x="587" y="420" font-size="13" font-weight="600">
+      <rect class="step-area" x="521" y="531" width="221" height="77" rx="4"></rect>
+      <line class="arrow" x1="525" y1="580" x2="738" y2="580"></line>
+      <path class="arrow-head" d="M738 580l-10 -5v10z"></path>
+      <text class="text-number" x="572" y="551" font-size="13" font-weight="700">6</text>
+      <text class="text-message" x="587" y="551" font-size="13" font-weight="600">
         Handover Request
       </text>
-      <text class="text-message" x="587" y="438" font-size="13" font-weight="600">Acknowledge</text>
-      <text class="text-detail" x="587" y="465" font-size="12" font-weight="400">S1-MME</text>
+      <text class="text-message" x="587" y="569" font-size="13" font-weight="600">Acknowledge</text>
+      <text class="text-detail" x="587" y="596" font-size="12" font-weight="400">S1-MME</text>
     </g>
     <g class="diagram-step" data-step="s7" data-kind="message">
-      <title>s7 Create Indirect Data Forwarding Tunnel Request</title>
-      <rect class="step-area" x="734" y="479" width="277" height="77" rx="4"></rect>
-      <line class="arrow" x1="738" y1="528" x2="1007" y2="528"></line>
-      <path class="arrow-head" d="M1007 528l-10 -5v10z"></path>
-      <text class="text-number" x="780" y="499" font-size="13" font-weight="700">7</text>
-      <text class="text-message" x="795" y="499" font-size="13" font-weight="600">
+      <rect class="step-area" x="734" y="610" width="277" height="77" rx="4"></rect>
+      <line class="arrow" x1="738" y1="659" x2="1007" y2="659"></line>
+      <path class="arrow-head" d="M1007 659l-10 -5v10z"></path>
+      <text class="text-number" x="780" y="630" font-size="13" font-weight="700">7</text>
+      <text class="text-message" x="795" y="630" font-size="13" font-weight="600">
         Create Indirect Data
       </text>
-      <text class="text-message" x="795" y="517" font-size="13" font-weight="600">
+      <text class="text-message" x="795" y="648" font-size="13" font-weight="600">
         Forwarding Tunnel Request
       </text>
-      <text class="text-detail" x="795" y="544" font-size="12" font-weight="400">
+      <text class="text-detail" x="795" y="675" font-size="12" font-weight="400">
         S11 · tuỳ chọn
       </text>
     </g>
     <g class="diagram-step" data-step="s8" data-kind="message">
-      <title>s8 Create Indirect Data Forwarding Tunnel Response</title>
-      <rect class="step-area" x="734" y="558" width="277" height="77" rx="4"></rect>
-      <line class="arrow" x1="1007" y1="607" x2="738" y2="607"></line>
-      <path class="arrow-head" d="M738 607l10 -5v10z"></path>
-      <text class="text-number" x="774" y="578" font-size="13" font-weight="700">8</text>
-      <text class="text-message" x="789" y="578" font-size="13" font-weight="600">
+      <rect class="step-area" x="734" y="689" width="277" height="77" rx="4"></rect>
+      <line class="arrow" x1="1007" y1="738" x2="738" y2="738"></line>
+      <path class="arrow-head" d="M738 738l10 -5v10z"></path>
+      <text class="text-number" x="774" y="709" font-size="13" font-weight="700">8</text>
+      <text class="text-message" x="789" y="709" font-size="13" font-weight="600">
         Create Indirect Data
       </text>
-      <text class="text-message" x="789" y="596" font-size="13" font-weight="600">
+      <text class="text-message" x="789" y="727" font-size="13" font-weight="600">
         Forwarding Tunnel Response
       </text>
-      <text class="text-detail" x="789" y="623" font-size="12" font-weight="400">
+      <text class="text-detail" x="789" y="754" font-size="12" font-weight="400">
         S11 · tuỳ chọn
       </text>
     </g>
     <g class="diagram-step" data-step="s9" data-kind="message">
-      <title>s9 Handover Command</title>
-      <rect class="step-area" x="361" y="677" width="381" height="59" rx="4"></rect>
-      <line class="arrow" x1="738" y1="708" x2="365" y2="708"></line>
-      <path class="arrow-head" d="M365 708l10 -5v10z"></path>
-      <text class="text-number" x="486" y="697" font-size="13" font-weight="700">9</text>
-      <text class="text-message" x="501" y="697" font-size="13" font-weight="600">
+      <rect class="step-area" x="361" y="808" width="381" height="59" rx="4"></rect>
+      <line class="arrow" x1="738" y1="839" x2="365" y2="839"></line>
+      <path class="arrow-head" d="M365 839l10 -5v10z"></path>
+      <text class="text-number" x="486" y="828" font-size="13" font-weight="700">9</text>
+      <text class="text-message" x="501" y="828" font-size="13" font-weight="600">
         Handover Command
       </text>
-      <text class="text-detail" x="501" y="724" font-size="12" font-weight="400">S1-MME</text>
+      <text class="text-detail" x="501" y="855" font-size="12" font-weight="400">S1-MME</text>
     </g>
     <g class="diagram-step" data-step="s10" data-kind="message">
-      <title>s10 RRC Connection Reconfiguration, lệnh handover</title>
-      <rect class="step-area" x="80" y="738" width="289" height="77" rx="4"></rect>
-      <line class="arrow" x1="365" y1="787" x2="84" y2="787"></line>
-      <path class="arrow-head" d="M84 787l10 -5v10z"></path>
-      <text class="text-number" x="116" y="758" font-size="13" font-weight="700">10</text>
-      <text class="text-message" x="139" y="758" font-size="13" font-weight="600">
+      <rect class="step-area" x="80" y="869" width="289" height="77" rx="4"></rect>
+      <line class="arrow" x1="365" y1="918" x2="84" y2="918"></line>
+      <path class="arrow-head" d="M84 918l10 -5v10z"></path>
+      <text class="text-number" x="116" y="889" font-size="13" font-weight="700">10</text>
+      <text class="text-message" x="139" y="889" font-size="13" font-weight="600">
         RRC Connection
       </text>
-      <text class="text-message" x="139" y="776" font-size="13" font-weight="600">
+      <text class="text-message" x="139" y="907" font-size="13" font-weight="600">
         Reconfiguration, lệnh handover
       </text>
-      <text class="text-detail" x="139" y="803" font-size="12" font-weight="400">Uu</text>
+      <text class="text-detail" x="139" y="934" font-size="12" font-weight="400">Uu</text>
     </g>
     <g class="diagram-step" data-step="s11" data-kind="message">
-      <title>s11 eNB Status Transfer</title>
-      <rect class="step-area" x="361" y="817" width="381" height="59" rx="4"></rect>
-      <line class="arrow" x1="365" y1="848" x2="738" y2="848"></line>
-      <path class="arrow-head" d="M738 848l-10 -5v10z"></path>
-      <text class="text-number" x="480.5" y="837" font-size="13" font-weight="700">11</text>
-      <text class="text-message" x="503.5" y="837" font-size="13" font-weight="600">
+      <rect class="step-area" x="361" y="948" width="381" height="59" rx="4"></rect>
+      <line class="arrow" x1="365" y1="979" x2="738" y2="979"></line>
+      <path class="arrow-head" d="M738 979l-10 -5v10z"></path>
+      <text class="text-number" x="480.5" y="968" font-size="13" font-weight="700">11</text>
+      <text class="text-message" x="503.5" y="968" font-size="13" font-weight="600">
         eNB Status Transfer
       </text>
-      <text class="text-detail" x="503.5" y="864" font-size="12" font-weight="400">S1-MME</text>
+      <text class="text-detail" x="503.5" y="995" font-size="12" font-weight="400">S1-MME</text>
     </g>
     <g class="diagram-step" data-step="s12" data-kind="message">
-      <title>s12 MME Status Transfer</title>
-      <rect class="step-area" x="521" y="878" width="221" height="59" rx="4"></rect>
-      <line class="arrow" x1="738" y1="909" x2="525" y2="909"></line>
-      <path class="arrow-head" d="M525 909l10 -5v10z"></path>
-      <text class="text-number" x="557" y="898" font-size="13" font-weight="700">12</text>
-      <text class="text-message" x="580" y="898" font-size="13" font-weight="600">
+      <rect class="step-area" x="521" y="1009" width="221" height="59" rx="4"></rect>
+      <line class="arrow" x1="738" y1="1040" x2="525" y2="1040"></line>
+      <path class="arrow-head" d="M525 1040l10 -5v10z"></path>
+      <text class="text-number" x="557" y="1029" font-size="13" font-weight="700">12</text>
+      <text class="text-message" x="580" y="1029" font-size="13" font-weight="600">
         MME Status Transfer
       </text>
-      <text class="text-detail" x="580" y="925" font-size="12" font-weight="400">S1-MME</text>
+      <text class="text-detail" x="580" y="1056" font-size="12" font-weight="400">S1-MME</text>
     </g>
     <g class="diagram-step" data-step="s13" data-kind="tunnel">
       <title>s13 Dữ liệu downlink được chuyển tiếp qua S-GW</title>
-      <rect class="step-area" x="361" y="939" width="168" height="107" rx="4"></rect>
+      <rect class="step-area" x="361" y="1070" width="168" height="107" rx="4"></rect>
       <g class="tunnel" data-event="modified">
-        <rect x="365" y="1006" width="160" height="12"></rect>
-        <line x1="365" y1="1012" x2="525" y2="1012"></line>
+        <rect x="365" y="1137" width="160" height="12"></rect>
+        <line x1="365" y1="1143" x2="525" y2="1143"></line>
       </g>
-      <text class="text-number" x="378" y="959" font-size="13" font-weight="700">13</text>
-      <text class="text-box" x="401" y="959" font-size="13" font-weight="400">
+      <text class="text-number" x="378" y="1090" font-size="13" font-weight="700">13</text>
+      <text class="text-box" x="401" y="1090" font-size="13" font-weight="400">
         Dữ liệu downlink
       </text>
-      <text class="text-box" x="401" y="977" font-size="13" font-weight="400">
+      <text class="text-box" x="401" y="1108" font-size="13" font-weight="400">
         được chuyển tiếp
       </text>
-      <text class="text-box" x="401" y="995" font-size="13" font-weight="400">qua S-GW</text>
-      <text class="text-detail" x="401" y="1034" font-size="12" font-weight="400">đã sửa đổi</text>
+      <text class="text-box" x="401" y="1126" font-size="13" font-weight="400">qua S-GW</text>
+      <text class="text-detail" x="401" y="1165" font-size="12" font-weight="400">đã sửa đổi</text>
     </g>
     <g class="diagram-step" data-step="s14" data-kind="action">
       <title>s14 Rời cell nguồn, đồng bộ với cell đích</title>
-      <rect class="step-area" x="8" y="1048" width="152" height="84" rx="4"></rect>
-      <rect class="action" x="12" y="1055" width="144" height="70" rx="8"></rect>
-      <text class="text-number" x="20" y="1076" font-size="13" font-weight="700">14</text>
-      <text class="text-box" x="43" y="1076" font-size="13" font-weight="400">Rời cell nguồn,</text>
-      <text class="text-box" x="43" y="1094" font-size="13" font-weight="400">
+      <rect class="step-area" x="8" y="1179" width="152" height="84" rx="4"></rect>
+      <rect class="action" x="12" y="1186" width="144" height="70" rx="8"></rect>
+      <text class="text-number" x="20" y="1207" font-size="13" font-weight="700">14</text>
+      <text class="text-box" x="43" y="1207" font-size="13" font-weight="400">Rời cell nguồn,</text>
+      <text class="text-box" x="43" y="1225" font-size="13" font-weight="400">
         đồng bộ với cell
       </text>
-      <text class="text-box" x="43" y="1112" font-size="13" font-weight="400">đích</text>
+      <text class="text-box" x="43" y="1243" font-size="13" font-weight="400">đích</text>
     </g>
     <g class="diagram-step" data-step="s15" data-kind="message">
-      <title>s15 RRC Connection Reconfiguration Complete</title>
-      <rect class="step-area" x="80" y="1134" width="449" height="59" rx="4"></rect>
-      <line class="arrow" x1="84" y1="1165" x2="525" y2="1165"></line>
-      <path class="arrow-head" d="M525 1165l-10 -5v10z"></path>
-      <text class="text-number" x="156.5" y="1154" font-size="13" font-weight="700">15</text>
-      <text class="text-message" x="179.5" y="1154" font-size="13" font-weight="600">
+      <rect class="step-area" x="80" y="1265" width="449" height="59" rx="4"></rect>
+      <line class="arrow" x1="84" y1="1296" x2="525" y2="1296"></line>
+      <path class="arrow-head" d="M525 1296l-10 -5v10z"></path>
+      <text class="text-number" x="156.5" y="1285" font-size="13" font-weight="700">15</text>
+      <text class="text-message" x="179.5" y="1285" font-size="13" font-weight="600">
         RRC Connection Reconfiguration Complete
       </text>
-      <text class="text-detail" x="179.5" y="1181" font-size="12" font-weight="400">Uu</text>
+      <text class="text-detail" x="179.5" y="1312" font-size="12" font-weight="400">Uu</text>
     </g>
     <g class="diagram-step" data-step="s16" data-kind="message">
-      <title>s16 Handover Notify</title>
-      <rect class="step-area" x="521" y="1235" width="221" height="59" rx="4"></rect>
-      <line class="arrow" x1="525" y1="1266" x2="738" y2="1266"></line>
-      <path class="arrow-head" d="M738 1266l-10 -5v10z"></path>
-      <text class="text-number" x="575" y="1255" font-size="13" font-weight="700">16</text>
-      <text class="text-message" x="598" y="1255" font-size="13" font-weight="600">
+      <rect class="step-area" x="521" y="1366" width="221" height="59" rx="4"></rect>
+      <line class="arrow" x1="525" y1="1397" x2="738" y2="1397"></line>
+      <path class="arrow-head" d="M738 1397l-10 -5v10z"></path>
+      <text class="text-number" x="575" y="1386" font-size="13" font-weight="700">16</text>
+      <text class="text-message" x="598" y="1386" font-size="13" font-weight="600">
         Handover Notify
       </text>
-      <text class="text-detail" x="598" y="1282" font-size="12" font-weight="400">S1-MME</text>
+      <text class="text-detail" x="598" y="1413" font-size="12" font-weight="400">S1-MME</text>
     </g>
     <g class="diagram-step" data-step="s17" data-kind="message">
-      <title>s17 Modify Bearer Request</title>
-      <rect class="step-area" x="734" y="1296" width="277" height="59" rx="4"></rect>
-      <line class="arrow" x1="738" y1="1327" x2="1007" y2="1327"></line>
-      <path class="arrow-head" d="M1007 1327l-10 -5v10z"></path>
-      <text class="text-number" x="793" y="1316" font-size="13" font-weight="700">17</text>
-      <text class="text-message" x="816" y="1316" font-size="13" font-weight="600">
+      <rect class="step-area" x="734" y="1427" width="277" height="59" rx="4"></rect>
+      <line class="arrow" x1="738" y1="1458" x2="1007" y2="1458"></line>
+      <path class="arrow-head" d="M1007 1458l-10 -5v10z"></path>
+      <text class="text-number" x="793" y="1447" font-size="13" font-weight="700">17</text>
+      <text class="text-message" x="816" y="1447" font-size="13" font-weight="600">
         Modify Bearer Request
       </text>
-      <text class="text-detail" x="816" y="1343" font-size="12" font-weight="400">S11</text>
+      <text class="text-detail" x="816" y="1474" font-size="12" font-weight="400">S11</text>
     </g>
     <g class="diagram-step" data-step="s18" data-kind="message">
-      <title>s18 Modify Bearer Response</title>
-      <rect class="step-area" x="734" y="1357" width="277" height="59" rx="4"></rect>
-      <line class="arrow" x1="1007" y1="1388" x2="738" y2="1388"></line>
-      <path class="arrow-head" d="M738 1388l10 -5v10z"></path>
-      <text class="text-number" x="787" y="1377" font-size="13" font-weight="700">18</text>
-      <text class="text-message" x="810" y="1377" font-size="13" font-weight="600">
+      <rect class="step-area" x="734" y="1488" width="277" height="59" rx="4"></rect>
+      <line class="arrow" x1="1007" y1="1519" x2="738" y2="1519"></line>
+      <path class="arrow-head" d="M738 1519l10 -5v10z"></path>
+      <text class="text-number" x="787" y="1508" font-size="13" font-weight="700">18</text>
+      <text class="text-message" x="810" y="1508" font-size="13" font-weight="600">
         Modify Bearer Response
       </text>
-      <text class="text-detail" x="810" y="1404" font-size="12" font-weight="400">S11</text>
+      <text class="text-detail" x="810" y="1535" font-size="12" font-weight="400">S11</text>
     </g>
     <g class="diagram-step" data-step="s19" data-kind="tunnel">
       <title>s19 S1 bearer đi tới eNB đích</title>
-      <rect class="step-area" x="521" y="1418" width="490" height="71" rx="4"></rect>
+      <rect class="step-area" x="521" y="1549" width="490" height="71" rx="4"></rect>
       <g class="tunnel" data-event="modified">
-        <rect x="525" y="1449" width="482" height="12"></rect>
-        <line x1="525" y1="1455" x2="1007" y2="1455"></line>
+        <rect x="525" y="1580" width="482" height="12"></rect>
+        <line x1="525" y1="1586" x2="1007" y2="1586"></line>
       </g>
-      <text class="text-number" x="672.5" y="1438" font-size="13" font-weight="700">19</text>
-      <text class="text-box" x="695.5" y="1438" font-size="13" font-weight="400">
+      <text class="text-number" x="672.5" y="1569" font-size="13" font-weight="700">19</text>
+      <text class="text-box" x="695.5" y="1569" font-size="13" font-weight="400">
         S1 bearer đi tới eNB đích
       </text>
-      <text class="text-detail" x="695.5" y="1477" font-size="12" font-weight="400">
+      <text class="text-detail" x="695.5" y="1608" font-size="12" font-weight="400">
         đã sửa đổi
       </text>
     </g>
     <g class="diagram-step" data-step="s20" data-kind="message">
-      <title>s20 End Marker</title>
-      <rect class="step-area" x="361" y="1491" width="650" height="59" rx="4"></rect>
-      <line class="arrow" x1="1007" y1="1522" x2="365" y2="1522"></line>
-      <path class="arrow-head" d="M365 1522l10 -5v10z"></path>
-      <text class="text-number" x="645.5" y="1511" font-size="13" font-weight="700">20</text>
-      <text class="text-message" x="668.5" y="1511" font-size="13" font-weight="600">
+      <rect class="step-area" x="361" y="1622" width="650" height="59" rx="4"></rect>
+      <line class="arrow" x1="1007" y1="1653" x2="365" y2="1653"></line>
+      <path class="arrow-head" d="M365 1653l10 -5v10z"></path>
+      <text class="text-number" x="645.5" y="1642" font-size="13" font-weight="700">20</text>
+      <text class="text-message" x="668.5" y="1642" font-size="13" font-weight="600">
         End Marker
       </text>
-      <text class="text-detail" x="668.5" y="1538" font-size="12" font-weight="400">S1-U</text>
+      <text class="text-detail" x="668.5" y="1669" font-size="12" font-weight="400">S1-U</text>
     </g>
     <g class="diagram-step" data-step="s21" data-kind="message">
-      <title>s21 UE Context Release Command</title>
-      <rect class="step-area" x="361" y="1552" width="381" height="59" rx="4"></rect>
-      <line class="arrow" x1="738" y1="1583" x2="365" y2="1583"></line>
-      <path class="arrow-head" d="M365 1583l10 -5v10z"></path>
-      <text class="text-number" x="445.5" y="1572" font-size="13" font-weight="700">21</text>
-      <text class="text-message" x="468.5" y="1572" font-size="13" font-weight="600">
+      <rect class="step-area" x="361" y="1683" width="381" height="59" rx="4"></rect>
+      <line class="arrow" x1="738" y1="1714" x2="365" y2="1714"></line>
+      <path class="arrow-head" d="M365 1714l10 -5v10z"></path>
+      <text class="text-number" x="445.5" y="1703" font-size="13" font-weight="700">21</text>
+      <text class="text-message" x="468.5" y="1703" font-size="13" font-weight="600">
         UE Context Release Command
       </text>
-      <text class="text-detail" x="468.5" y="1599" font-size="12" font-weight="400">S1-MME</text>
+      <text class="text-detail" x="468.5" y="1730" font-size="12" font-weight="400">S1-MME</text>
     </g>
     <g class="diagram-step" data-step="s22" data-kind="message">
-      <title>s22 UE Context Release Complete</title>
-      <rect class="step-area" x="361" y="1613" width="381" height="59" rx="4"></rect>
-      <line class="arrow" x1="365" y1="1644" x2="738" y2="1644"></line>
-      <path class="arrow-head" d="M738 1644l-10 -5v10z"></path>
-      <text class="text-number" x="446.5" y="1633" font-size="13" font-weight="700">22</text>
-      <text class="text-message" x="469.5" y="1633" font-size="13" font-weight="600">
+      <rect class="step-area" x="361" y="1744" width="381" height="59" rx="4"></rect>
+      <line class="arrow" x1="365" y1="1775" x2="738" y2="1775"></line>
+      <path class="arrow-head" d="M738 1775l-10 -5v10z"></path>
+      <text class="text-number" x="446.5" y="1764" font-size="13" font-weight="700">22</text>
+      <text class="text-message" x="469.5" y="1764" font-size="13" font-weight="600">
         UE Context Release Complete
       </text>
-      <text class="text-detail" x="469.5" y="1660" font-size="12" font-weight="400">S1-MME</text>
+      <text class="text-detail" x="469.5" y="1791" font-size="12" font-weight="400">S1-MME</text>
     </g>
     <g class="diagram-step" data-step="s23" data-kind="message">
-      <title>s23 Delete Indirect Data Forwarding Tunnel Request</title>
-      <rect class="step-area" x="734" y="1674" width="277" height="77" rx="4"></rect>
-      <line class="arrow" x1="738" y1="1723" x2="1007" y2="1723"></line>
-      <path class="arrow-head" d="M1007 1723l-10 -5v10z"></path>
-      <text class="text-number" x="776" y="1694" font-size="13" font-weight="700">23</text>
-      <text class="text-message" x="799" y="1694" font-size="13" font-weight="600">
+      <rect class="step-area" x="734" y="1805" width="277" height="77" rx="4"></rect>
+      <line class="arrow" x1="738" y1="1854" x2="1007" y2="1854"></line>
+      <path class="arrow-head" d="M1007 1854l-10 -5v10z"></path>
+      <text class="text-number" x="776" y="1825" font-size="13" font-weight="700">23</text>
+      <text class="text-message" x="799" y="1825" font-size="13" font-weight="600">
         Delete Indirect Data
       </text>
-      <text class="text-message" x="799" y="1712" font-size="13" font-weight="600">
+      <text class="text-message" x="799" y="1843" font-size="13" font-weight="600">
         Forwarding Tunnel Request
       </text>
-      <text class="text-detail" x="799" y="1739" font-size="12" font-weight="400">
+      <text class="text-detail" x="799" y="1870" font-size="12" font-weight="400">
         S11 · tuỳ chọn
       </text>
     </g>
     <g class="diagram-step" data-step="s24" data-kind="message">
-      <title>s24 Delete Indirect Data Forwarding Tunnel Response</title>
-      <rect class="step-area" x="734" y="1753" width="277" height="77" rx="4"></rect>
-      <line class="arrow" x1="1007" y1="1802" x2="738" y2="1802"></line>
-      <path class="arrow-head" d="M738 1802l10 -5v10z"></path>
-      <text class="text-number" x="770" y="1773" font-size="13" font-weight="700">24</text>
-      <text class="text-message" x="793" y="1773" font-size="13" font-weight="600">
+      <rect class="step-area" x="734" y="1884" width="277" height="77" rx="4"></rect>
+      <line class="arrow" x1="1007" y1="1933" x2="738" y2="1933"></line>
+      <path class="arrow-head" d="M738 1933l10 -5v10z"></path>
+      <text class="text-number" x="770" y="1904" font-size="13" font-weight="700">24</text>
+      <text class="text-message" x="793" y="1904" font-size="13" font-weight="600">
         Delete Indirect Data
       </text>
-      <text class="text-message" x="793" y="1791" font-size="13" font-weight="600">
+      <text class="text-message" x="793" y="1922" font-size="13" font-weight="600">
         Forwarding Tunnel Response
       </text>
-      <text class="text-detail" x="793" y="1818" font-size="12" font-weight="400">
+      <text class="text-detail" x="793" y="1949" font-size="12" font-weight="400">
         S11 · tuỳ chọn
       </text>
     </g>

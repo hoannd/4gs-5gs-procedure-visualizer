@@ -1,0 +1,521 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="822" height="877">
+  <style>
+    /* Colors by role (SAD-PSIM-001, E.1.5). No other file has a color code.
+   Content files name the tokens `state-*`. */
+    :root {
+      color-scheme: light dark;
+      --background: light-dark(#f6f8fa, #10161d);
+      --surface: light-dark(#ffffff, #18212b);
+      --text: light-dark(#17212b, #e6edf3);
+      --text-muted: light-dark(#52606d, #9fb0c0);
+      --border: light-dark(#d3dbe3, #2f3c49);
+      --accent: light-dark(#0b5fa5, #7cc0f5);
+      --selected: light-dark(#e3f0fb, #1d3448);
+      --notice: light-dark(#fff4d6, #3d3213);
+      --notice-border: light-dark(#b37a00, #d9a520);
+      --packet: light-dark(#0b5fa5, #7cc0f5);
+      --packet-unreadable: light-dark(#8a4600, #f0a04b);
+      --no-packet: light-dark(#6b7785, #8b99a7);
+      --neutral: light-dark(#3b4753, #c3ced9);
+      --phase: light-dark(#eaf0f6, #1a2530);
+      --state-off: light-dark(#6b7785, #8b99a7);
+      --state-connected: light-dark(#0f7b4f, #4cc38a);
+      --state-idle: light-dark(#a35200, #f0a04b);
+      --state-inactive: light-dark(#6a4bc4, #b09af5);
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+    }
+
+    [data-color="state-off"] {
+      color: var(--state-off);
+    }
+
+    [data-color="state-connected"] {
+      color: var(--state-connected);
+    }
+
+    [data-color="state-idle"] {
+      color: var(--state-idle);
+    }
+
+    [data-color="state-inactive"] {
+      color: var(--state-inactive);
+    }
+
+    /* Colors and lines of the diagram. The layout gives all places and sizes. */
+    .diagram-header,
+    .diagram-body {
+      display: block;
+      font-family: system-ui, sans-serif;
+      text-rendering: geometricprecision;
+    }
+
+    .diagram-header text,
+    .diagram-body text {
+      fill: var(--text);
+    }
+
+    /* An edge in the color of the ground keeps text clear of the lifelines. */
+    .diagram-body text {
+      stroke: var(--surface);
+      stroke-linejoin: round;
+      stroke-width: 4px;
+      paint-order: stroke;
+    }
+
+    .diagram-body .phase ~ text,
+    .phase ~ g text {
+      stroke: var(--phase);
+    }
+
+    .diagram-header .text-group,
+    .diagram-header .text-node,
+    .diagram-body .text-phase,
+    .diagram-body .text-detail {
+      fill: var(--text-muted);
+    }
+
+    .group {
+      fill: none;
+      stroke: var(--border);
+      stroke-dasharray: 2 3;
+    }
+
+    .lifeline-box {
+      fill: var(--surface);
+      stroke: var(--neutral);
+      stroke-width: 1.5;
+    }
+
+    .lifeline {
+      stroke: var(--no-packet);
+      stroke-width: 1;
+    }
+
+    .lifeline[data-highlighted] {
+      stroke: var(--accent);
+      stroke-width: 2.5;
+    }
+
+    [data-highlighted] .lifeline-box {
+      fill: var(--selected);
+      stroke: var(--accent);
+    }
+
+    .phase {
+      fill: var(--phase);
+    }
+
+    /* The state at the two ends of a screen. */
+    .band-box {
+      fill: var(--background);
+    }
+
+    .diagram-body .phase ~ .band text,
+    .diagram-body .band text {
+      stroke: var(--background);
+    }
+
+    /* The titles of phases and groups fold them. */
+    .fold-area {
+      fill: transparent;
+    }
+
+    .fold-marker {
+      fill: var(--text-muted);
+    }
+
+    .phase-title,
+    g.fold {
+      cursor: pointer;
+    }
+
+    .phase-title:hover .text-phase,
+    g.fold:hover .text-group {
+      text-decoration: underline;
+    }
+
+    .phase-title:focus-visible {
+      outline: none;
+    }
+
+    .phase-title:focus-visible .fold-area {
+      stroke: var(--accent);
+      stroke-width: 3;
+    }
+
+    /* The color of a step. Its line, its arrow head and its symbol use it. */
+    .diagram-step {
+      color: var(--neutral);
+    }
+
+    .diagram-step a {
+      color: inherit;
+    }
+
+    [data-state="BOUND"],
+    [data-state="BOUND_MULTI"] {
+      color: var(--packet);
+    }
+
+    [data-state="CIPHERED"] {
+      color: var(--packet-unreadable);
+    }
+
+    [data-state="NO_PACKET"] {
+      color: var(--no-packet);
+    }
+
+    .step-area {
+      fill: transparent;
+    }
+
+    .diagram-step[data-selected] .step-area {
+      fill: var(--selected);
+      stroke: var(--accent);
+      stroke-width: 1.5;
+    }
+
+    .diagram-step[data-selected] text {
+      stroke: var(--selected);
+    }
+
+    /* A found step, or a collapsed phase that has one. */
+    .diagram-step[data-found] .step-area,
+    .phase-title[data-found] .fold-area {
+      fill: var(--notice);
+    }
+
+    .diagram-step[data-found] text,
+    .diagram-body .phase-title[data-found] text {
+      stroke: var(--notice);
+    }
+
+    /* A filter makes a step pale. Its place and its link stay. */
+    .diagram-step[data-dimmed] {
+      opacity: 0.3;
+    }
+
+    .diagram-step a:focus-visible {
+      outline: none;
+    }
+
+    .diagram-step a:focus-visible .step-area {
+      stroke: var(--accent);
+      stroke-width: 3;
+    }
+
+    .diagram-step a:hover .text-message,
+    .diagram-step a:hover .text-box {
+      text-decoration: underline;
+    }
+
+    .arrow {
+      stroke: currentcolor;
+      stroke-width: 1.5;
+    }
+
+    .diagram-step[data-state^="BOUND"] .arrow,
+    .diagram-step[data-state="CIPHERED"] .arrow {
+      stroke-width: 2.5;
+    }
+
+    .diagram-step[data-state="NO_PACKET"] .arrow {
+      stroke-dasharray: 6 4;
+    }
+
+    .arrow-head,
+    .arrow-stop,
+    .symbol-fill {
+      fill: currentcolor;
+    }
+
+    /* Empty, so that it does not look like a stop at a node between. */
+    .arrow-pass {
+      fill: var(--surface);
+      stroke: currentcolor;
+      stroke-width: 1.5;
+    }
+
+    .symbol-line {
+      fill: none;
+      stroke: currentcolor;
+      stroke-width: 1.5;
+    }
+
+    .symbol-count,
+    .diagram-body .symbol-count {
+      fill: var(--surface);
+      stroke: none;
+      font-size: 9px;
+      font-weight: 700;
+    }
+
+    .partial-mark {
+      fill: var(--notice);
+      stroke: var(--notice-border);
+      stroke-linejoin: round;
+      stroke-width: 1.5;
+    }
+
+    .action,
+    .state {
+      fill: var(--surface);
+      stroke: var(--neutral);
+    }
+
+    .note {
+      fill: var(--notice);
+      stroke: var(--notice-border);
+    }
+
+    .diagram-body .action ~ text,
+    .diagram-body .state ~ text,
+    .diagram-body .note ~ text {
+      stroke: none;
+    }
+
+    .timer {
+      fill: var(--surface);
+      stroke: currentcolor;
+      stroke-width: 1.5;
+    }
+
+    .timer path {
+      fill: none;
+    }
+
+    .timer[data-event="expire"] circle {
+      fill: currentcolor;
+    }
+
+    .timer[data-event="expire"] path {
+      stroke: var(--surface);
+    }
+
+    .tunnel {
+      fill: var(--selected);
+      stroke: var(--accent);
+      stroke-width: 1.5;
+    }
+
+    .tunnel[data-event="released"] {
+      fill: none;
+      stroke: var(--no-packet);
+      stroke-dasharray: 6 4;
+    }
+
+    .tunnel .tunnel-end {
+      stroke-width: 5;
+    }
+  </style>
+  <rect width="100%" height="100%" style="fill: var(--surface)" />
+  <svg class="diagram-header" width="822" height="62" viewBox="0 0 822 62" aria-hidden="true">
+    <g>
+      <rect class="group" x="5" y="1" width="621.5" height="72" rx="6"></rect>
+      <g class="fold">
+        <rect class="fold-area" x="5" y="1" width="621.5" height="24"></rect>
+        <path
+          class="fold-marker"
+          transform="translate(280.25 14.5)"
+          d="M-4.5 -3L0 3.5L4.5 -3Z"
+        ></path>
+        <text class="text-group" x="288.25" y="18" font-size="12" font-weight="400">E-UTRAN</text>
+      </g>
+    </g>
+    <g>
+      <rect class="group" x="636.5" y="1" width="180.5" height="72" rx="6"></rect>
+      <g class="fold">
+        <rect class="fold-area" x="636.5" y="1" width="180.5" height="24"></rect>
+        <path
+          class="fold-marker"
+          transform="translate(705.75 14.5)"
+          d="M-3 -4.5L3.5 0L-3 4.5Z"
+        ></path>
+        <text class="text-group" x="713.75" y="18" font-size="12" font-weight="400">EPC</text>
+      </g>
+    </g>
+    <g data-lifeline="ue">
+      <rect class="lifeline-box" x="54" y="29" width="60" height="32" rx="4"></rect>
+      <text class="text-lifeline" x="73.5" y="49" font-size="14" font-weight="700">UE</text>
+    </g>
+    <g data-lifeline="source_enb">
+      <rect class="lifeline-box" x="316" y="29" width="98" height="32" rx="4"></rect>
+      <text class="text-lifeline" x="322" y="49" font-size="14" font-weight="700">Source eNB</text>
+    </g>
+    <g data-lifeline="target_enb">
+      <rect class="lifeline-box" x="477.5" y="29" width="95" height="32" rx="4"></rect>
+      <text class="text-lifeline" x="483.5" y="49" font-size="14" font-weight="700">
+        Target eNB
+      </text>
+    </g>
+    <g data-lifeline="group-EPC">
+      <rect class="lifeline-box" x="688" y="29" width="100" height="32" rx="4"></rect>
+      <text class="text-lifeline" x="694" y="49" font-size="14" font-weight="700">MME, S-GW</text>
+    </g>
+  </svg>
+  <svg y="62" class="diagram-body" width="822" height="815" viewBox="0 0 822 815">
+    <rect class="phase" x="0" y="151" width="822" height="48"></rect>
+    <rect class="phase" x="0" y="209" width="822" height="48"></rect>
+    <rect class="phase" x="0" y="267" width="822" height="397"></rect>
+    <rect class="band-box" x="0" y="10" width="822" height="131"></rect>
+    <rect class="band-box" x="0" y="674" width="822" height="131"></rect>
+    <rect class="group" x="5" y="-10" width="621.5" height="824" rx="6"></rect>
+    <rect class="group" x="636.5" y="-10" width="180.5" height="824" rx="6"></rect>
+    <line class="lifeline" x1="84" y1="0" x2="84" y2="807"></line>
+    <line class="lifeline" x1="365" y1="0" x2="365" y2="807"></line>
+    <line class="lifeline" x1="525" y1="0" x2="525" y2="807"></line>
+    <line class="lifeline" x1="738" y1="0" x2="738" y2="807"></line>
+    <g class="band" data-band="enter">
+      <g data-color="state-connected" transform="translate(20 47)">
+        <circle class="symbol-fill" r="4.5"></circle>
+        <circle class="symbol-line" r="7.5"></circle>
+      </g>
+      <g class="tunnel" data-event="established">
+        <rect x="365" y="98" width="373" height="12"></rect>
+      </g>
+      <text class="text-phase" x="12" y="29" font-size="13" font-weight="600">Trước procedure</text>
+      <text class="text-message" x="32" y="51" font-size="13" font-weight="600">Connected</text>
+      <text class="text-detail" x="32" y="68" font-size="12" font-weight="400">
+        EMM-REGISTERED, ECM-CONNECTED, RRC-CONNECTED
+      </text>
+      <text class="text-detail" x="377" y="89" font-size="12" font-weight="400">
+        S1 bearer: đã thiết lập
+      </text>
+      <text class="text-detail" x="12" y="130" font-size="12" font-weight="400">
+        S5 bearer: đã thiết lập
+      </text>
+    </g>
+    <g class="band" data-band="leave">
+      <g data-color="state-connected" transform="translate(20 711)">
+        <circle class="symbol-fill" r="4.5"></circle>
+        <circle class="symbol-line" r="7.5"></circle>
+      </g>
+      <g class="tunnel" data-event="established">
+        <rect x="525" y="762" width="213" height="12"></rect>
+      </g>
+      <text class="text-phase" x="12" y="693" font-size="13" font-weight="600">Sau procedure</text>
+      <text class="text-message" x="32" y="715" font-size="13" font-weight="600">Connected</text>
+      <text class="text-detail" x="32" y="732" font-size="12" font-weight="400">
+        EMM-REGISTERED, ECM-CONNECTED, RRC-CONNECTED
+      </text>
+      <text class="text-detail" x="537" y="753" font-size="12" font-weight="400">
+        S1 bearer: đã thiết lập
+      </text>
+      <text class="text-detail" x="12" y="794" font-size="12" font-weight="400">
+        S5 bearer: đã thiết lập
+      </text>
+    </g>
+    <g
+      class="fold phase-title"
+      data-phase="preparation"
+      role="button"
+      tabindex="0"
+      aria-expanded="false"
+    >
+      <rect class="fold-area" x="0" y="151" width="822" height="42"></rect>
+      <path class="fold-marker" transform="translate(17 166)" d="M-3 -4.5L3.5 0L-3 4.5Z"></path>
+      <text class="text-phase" x="28" y="170" font-size="13" font-weight="600">Preparation</text>
+      <text class="text-detail" x="28" y="187" font-size="12" font-weight="400">8 bước</text>
+      <g data-state="BOUND">
+        <circle class="symbol-fill" cx="88" cy="184" r="5"></circle>
+        <text class="text-detail" x="98" y="188" font-size="12">3</text>
+      </g>
+      <g data-state="NO_PACKET">
+        <circle class="symbol-line" cx="122" cy="184" r="4.5"></circle>
+        <text class="text-detail" x="132" y="188" font-size="12">1</text>
+      </g>
+    </g>
+    <g
+      class="fold phase-title"
+      data-phase="execution"
+      role="button"
+      tabindex="0"
+      aria-expanded="false"
+    >
+      <rect class="fold-area" x="0" y="209" width="822" height="42"></rect>
+      <path class="fold-marker" transform="translate(17 224)" d="M-3 -4.5L3.5 0L-3 4.5Z"></path>
+      <text class="text-phase" x="28" y="228" font-size="13" font-weight="600">Execution</text>
+      <text class="text-detail" x="28" y="245" font-size="12" font-weight="400">7 bước</text>
+    </g>
+    <g
+      class="fold phase-title"
+      data-phase="completion"
+      role="button"
+      tabindex="0"
+      aria-expanded="true"
+    >
+      <rect class="fold-area" x="0" y="267" width="822" height="24"></rect>
+      <path class="fold-marker" transform="translate(17 282)" d="M-4.5 -3L0 3.5L4.5 -3Z"></path>
+      <text class="text-phase" x="28" y="286" font-size="13" font-weight="600">Completion</text>
+    </g>
+    <g data-hidden-from="s17">
+      <text class="text-detail" x="692.5" y="368" font-size="12" font-weight="400">
+        2 bước đang ẩn
+      </text>
+    </g>
+    <g data-hidden-from="s23">
+      <text class="text-detail" x="692.5" y="649" font-size="12" font-weight="400">
+        2 bước đang ẩn
+      </text>
+    </g>
+    <g class="diagram-step" data-step="s16" data-kind="message" data-state="BOUND">
+      <rect class="step-area" x="521" y="292" width="221" height="59" rx="4"></rect>
+      <line class="arrow" x1="525" y1="323" x2="738" y2="323"></line>
+      <path class="arrow-head" d="M738 323l-10 -5v10z"></path>
+      <circle class="symbol-fill" cx="563" cy="308" r="5"></circle>
+      <text class="text-number" x="575" y="312" font-size="13" font-weight="700">16</text>
+      <text class="text-message" x="598" y="312" font-size="13" font-weight="600">
+        Handover Notify
+      </text>
+      <text class="text-detail" x="598" y="339" font-size="12" font-weight="400">S1-MME</text>
+    </g>
+    <g class="diagram-step" data-step="s19" data-kind="tunnel">
+      <title>s19 S1 bearer đi tới eNB đích</title>
+      <rect class="step-area" x="521" y="378" width="221" height="71" rx="4"></rect>
+      <g class="tunnel" data-event="modified">
+        <rect x="525" y="409" width="213" height="12"></rect>
+        <line x1="525" y1="415" x2="738" y2="415"></line>
+      </g>
+      <text class="text-number" x="538" y="398" font-size="13" font-weight="700">19</text>
+      <text class="text-box" x="561" y="398" font-size="13" font-weight="400">
+        S1 bearer đi tới eNB đích
+      </text>
+      <text class="text-detail" x="561" y="437" font-size="12" font-weight="400">đã sửa đổi</text>
+    </g>
+    <g class="diagram-step" data-step="s20" data-kind="message">
+      <rect class="step-area" x="361" y="451" width="381" height="59" rx="4"></rect>
+      <line class="arrow" x1="738" y1="482" x2="365" y2="482"></line>
+      <path class="arrow-head" d="M365 482l10 -5v10z"></path>
+      <text class="text-number" x="511" y="471" font-size="13" font-weight="700">20</text>
+      <text class="text-message" x="534" y="471" font-size="13" font-weight="600">End Marker</text>
+      <text class="text-detail" x="534" y="498" font-size="12" font-weight="400">S1-U</text>
+    </g>
+    <g class="diagram-step" data-step="s21" data-kind="message">
+      <rect class="step-area" x="361" y="512" width="381" height="59" rx="4"></rect>
+      <line class="arrow" x1="738" y1="543" x2="365" y2="543"></line>
+      <path class="arrow-head" d="M365 543l10 -5v10z"></path>
+      <text class="text-number" x="445.5" y="532" font-size="13" font-weight="700">21</text>
+      <text class="text-message" x="468.5" y="532" font-size="13" font-weight="600">
+        UE Context Release Command
+      </text>
+      <text class="text-detail" x="468.5" y="559" font-size="12" font-weight="400">S1-MME</text>
+    </g>
+    <g class="diagram-step" data-step="s22" data-kind="message">
+      <rect class="step-area" x="361" y="573" width="381" height="59" rx="4"></rect>
+      <line class="arrow" x1="365" y1="604" x2="738" y2="604"></line>
+      <path class="arrow-head" d="M738 604l-10 -5v10z"></path>
+      <text class="text-number" x="446.5" y="593" font-size="13" font-weight="700">22</text>
+      <text class="text-message" x="469.5" y="593" font-size="13" font-weight="600">
+        UE Context Release Complete
+      </text>
+      <text class="text-detail" x="469.5" y="620" font-size="12" font-weight="400">S1-MME</text>
+    </g>
+  </svg>
+</svg>

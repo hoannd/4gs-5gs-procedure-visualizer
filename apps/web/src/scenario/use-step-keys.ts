@@ -4,6 +4,7 @@ import { useLocation, useNavigate, useSearchParams } from "react-router";
 
 import { makeStepSearch } from "../popup/popup-link";
 import type { Step } from "../render/step";
+import { findPhase } from "./phase-folding";
 import type { ScenarioView } from "./resolve-link";
 import { hasModifier, readStepFocus, type StepFocus } from "./step-focus";
 
@@ -14,6 +15,9 @@ interface StepKeysInput {
   stepView: RefObject<HTMLElement | null>;
   /** Change between the diagram and the list. */
   onFormToggle: () => void;
+  /** Fold or open a phase. */
+  onPhaseToggle: (phaseKey: string) => void;
+  onSearchOpen: () => void;
 }
 
 /** Go through the steps and the screens with the keyboard (table E3-5). */
@@ -52,14 +56,15 @@ export function useStepKeys(input: StepKeysInput) {
   useEffect(() => {
     wantedStepId.current = null;
     const focus = readStepFocus(location);
-    if (focus) {
+    if (focus && !focus.staysInSearch) {
       focusStep(stepView.current, focus.focusedStepId);
     }
   }, [location, stepView]);
 
   const goToStep = (key: StepKey, shownId: string | undefined) => {
     const currentId = wantedStepId.current ?? shownId;
-    // A step between hidden lifelines is not in the diagram.
+    // A step between hidden lifelines, or in a collapsed phase, is not in the
+    // diagram.
     const next = findStep(
       screen.steps,
       key,
@@ -81,6 +86,26 @@ export function useStepKeys(input: StepKeysInput) {
     return next !== undefined;
   };
 
+  /** Fold or open a phase, and keep the focus at the same place. */
+  const togglePhase = (key: string | undefined, stepId: string | undefined) => {
+    const diagram = stepView.current?.querySelector(".diagram");
+    if (key === undefined || !diagram) {
+      return false;
+    }
+    flushSync(() => {
+      input.onPhaseToggle(key);
+    });
+    const link =
+      findPhase(screen, stepId)?.key === key && stepId !== undefined
+        ? findLink(diagram, stepId)
+        : null;
+    (
+      link ??
+      diagram.querySelector<SVGElement>(`[data-phase="${CSS.escape(key)}"]`)
+    )?.focus();
+    return true;
+  };
+
   /** Returns whether the key had an effect. */
   const applyKey = (event: KeyboardEvent, target: Element): boolean => {
     const { key } = event;
@@ -95,8 +120,14 @@ export function useStepKeys(input: StepKeysInput) {
     }
     const focusedId = target.closest<HTMLElement | SVGElement>("[data-step]")
       ?.dataset.step;
+    const phaseKey = target.closest<SVGElement>("[data-phase]")?.dataset.phase;
+    const phase = screen.phases.find((item) => item.key === phaseKey);
     if (isStepKey(key)) {
-      goToStep(key, focusedId ?? selectedStep?.id);
+      // From the title of a phase, the steps of the phase come next.
+      const start = screen.steps.findIndex((step) => step.id === phase?.from);
+      const nearId =
+        key === "ArrowDown" ? screen.steps[start - 1]?.id : phase?.from;
+      goToStep(key, phase ? nearId : (focusedId ?? selectedStep?.id));
       return true;
     }
     switch (key) {
@@ -108,6 +139,14 @@ export function useStepKeys(input: StepKeysInput) {
       case "L":
         flushSync(onFormToggle);
         focusStep(stepView.current, focusedId ?? selectedStep?.id ?? null);
+        return true;
+      case "p":
+      case "P": {
+        const stepId = focusedId ?? selectedStep?.id;
+        return togglePhase(phaseKey ?? findPhase(screen, stepId)?.key, stepId);
+      }
+      case "/":
+        input.onSearchOpen();
         return true;
       case "Enter": {
         // The popup is open already, so the link would do nothing.
@@ -179,7 +218,7 @@ function findLink(stepView: Element | null, stepId: string) {
   );
 }
 
-function focusStep(stepView: Element | null, stepId: string | null) {
+export function focusStep(stepView: Element | null, stepId: string | null) {
   const link = stepId === null ? null : findLink(stepView, stepId);
   if (link) {
     link.focus();
