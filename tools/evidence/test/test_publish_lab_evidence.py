@@ -13,6 +13,7 @@ source: {source}
 variant: 4g/3a
 files:
   - {{name: core.pcap}}
+keys: {{tls: {tls}}}
 """
 
 
@@ -36,7 +37,9 @@ class _FakePsim:
 def golden(tmp_path: Path) -> Path:
     directory = tmp_path / "4g" / "3a"
     directory.mkdir(parents=True)
-    (directory / "handover.yaml").write_text(HANDOVER.format(source="lab"))
+    (directory / "handover.yaml").write_text(
+        HANDOVER.format(source="lab", tls="none")
+    )
     (directory / "topology.yaml").write_text("schema_version: 1\nnodes: []\n")
     return directory
 
@@ -98,6 +101,23 @@ def test_given_variant_when_run_then_that_one_is_published(
     assert "--label=4g/3a" in psim.calls[-1]
 
 
+def test_given_key_log_when_run_then_two_stages_use_it(
+    golden: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    psim = _FakePsim()
+    monkeypatch.setattr(subprocess, "run", psim)
+    (golden / "handover.yaml").write_text(
+        HANDOVER.format(source="lab", tls="sbi.keys")
+    )
+
+    assert _run(golden) == 0
+
+    (key,) = (call for call in psim.calls if call[0] == "key")
+    assert key[-2:] == ["ingest-id", str(golden / "keys" / "sbi.keys")]
+    with_key = [call[0] for call in psim.calls if "--key=key-id" in call]
+    assert with_key == ["probe", "decipher"]
+
+
 def test_given_stage_that_fails_when_run_then_stops(
     golden: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -119,7 +139,9 @@ def test_given_real_trace_when_run_then_refused(
 ) -> None:
     psim = _FakePsim()
     monkeypatch.setattr(subprocess, "run", psim)
-    (golden / "handover.yaml").write_text(HANDOVER.format(source="real"))
+    (golden / "handover.yaml").write_text(
+        HANDOVER.format(source="real", tls="none")
+    )
 
     assert _run(golden) == 1
 
