@@ -1,20 +1,29 @@
 """Find the mandatory IEs of a message that no node of its tree shows."""
 
 from collections.abc import Iterator, Sequence
+from typing import Final
 
 from psim_core.model.message_detail import DetailNode
 from psim_core.model.spec_entry import SpecIE
+
+# These four bits have no meaning. Wireshark does not show them in each
+# message, such as after the type of a 5GS deregistration by the network.
+_SPARE_TYPE: Final = "Spare half octet"
 
 
 def list_missing_ies(
     nodes: Sequence[DetailNode], ies: Sequence[SpecIE], path: str = ""
 ) -> Iterator[str]:
-    """Return the path of each mandatory IE whose parent is in the tree."""
+    """Return the path of each mandatory IE whose parent is in the tree.
+
+    Spare bits do not count.
+    """
     found = list(_find_ies(nodes))
     ids = {node.spec_ie for node in found}
     expected = {ie.id: ie for ie in _list_expected(ies, ids)}
     for ie in expected.values():
-        if ie.presence == "M" and ie.id not in ids:
+        is_needed = ie.presence == "M" and ie.type != _SPARE_TYPE
+        if is_needed and ie.id not in ids:
             yield f"{path}{ie.id}"
     for node in found:
         children = expected[node.spec_ie or ""].children
