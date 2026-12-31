@@ -23,6 +23,7 @@ expected:
 end:
   any:
     - {ref: att_cpl, msg_type: nas-eps.AttachComplete, after: att_acc}
+ue_state_after: [connected, registered]
 window: 30s
 variants:
   - variant: 4g/1a

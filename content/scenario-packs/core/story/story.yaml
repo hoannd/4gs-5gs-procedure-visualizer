@@ -5,6 +5,11 @@ cases:
     story: >-
       UE A được bật máy lần đầu. Mạng kiểm tra thuê bao, rồi cho UE đăng ký.
       Khi xong, UE có địa chỉ IP và truyền được dữ liệu.
+  - no: 2
+    title: {4g: Detach, 5g: Deregistration}
+    story: >-
+      UE A tắt máy. Mạng xoá phiên dữ liệu và bỏ kết nối của UE. Đây là một
+      nhánh rẽ: sau đó UE A bật máy lại, và câu chuyện đi tiếp từ case 1.
   - no: 3
     title: {4g: S1 Release, 5g: AN Release}
     story: >-
@@ -16,6 +21,8 @@ cases:
       UE A đang idle và có dữ liệu cần gửi. UE xin mạng nối lại. Mạng dựng lại
       đường dữ liệu, và UE dùng tiếp địa chỉ IP cũ.
 journey:
-  - {case: 1, variants: {4g: [4g/1a]}}
+  - {case: 1, variants: {4g: [4g/1a], 5g: [5g/1a, 5g/1b]}}
+  - {case: 2, variants: {4g: [4g/2a], 5g: [5g/2a]}}
+  - {case: 1, note: UE A bật máy lại để đi tiếp.}
   - {case: 3, variants: {4g: [4g/3a], 5g: [5g/3a]}}
   - {case: 4, variants: {4g: [4g/4a], 5g: [5g/4a]}}

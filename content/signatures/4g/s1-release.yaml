@@ -17,6 +17,7 @@ exclude:
   # The larger family has these messages: detach, or the source of a handover.
   - {msg_type: nas-eps.DetachRequest}
   - {msg_type: s1ap.HandoverNotify}
+ue_state_after: [idle]
 window: 10s
 variants:
   - variant: 4g/3a

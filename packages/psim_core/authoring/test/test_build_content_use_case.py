@@ -120,6 +120,26 @@ def test_given_nas_message_when_built_then_step_names_the_station(
     assert steps[-1]["through"] == "enb"
 
 
+def test_given_variant_without_optional_parts_when_built_then_absent(
+    workspace: Workspace,
+) -> None:
+    variant = workspace.files[VARIANT]
+    del variant["counterpart"], variant["tunnels"]
+    for step in workspace.steps:
+        if step["kind"] == "tunnel":
+            for name in ("between", "name", "event"):
+                del step[name]
+            step.update(kind="action", at="sgw")
+
+    workspace.scenarios.execute(REV)
+
+    directory = get_scenario_directory(REV)
+    built = json.loads(workspace.artifacts.retrieve(directory / "4g/3a.json"))
+    index = json.loads(workspace.artifacts.retrieve(directory / "index.json"))
+    assert {"counterpart", "tunnels"}.isdisjoint(built)
+    assert "counterpart" not in index["variants"][0]
+
+
 def test_given_built_files_when_checked_with_schema_then_valid(
     workspace: Workspace,
 ) -> None:
