@@ -32,6 +32,7 @@ VARIANTS = (
     "4g/4a",
     "4g/5a",
     "4g/6a",
+    "4g/8a",
     "4g/9a",
     "4g/10a",
     "5g/1a",
@@ -41,6 +42,7 @@ VARIANTS = (
     "5g/4a",
     "5g/5a",
     "5g/6a",
+    "5g/8a",
     "5g/9a",
     "5g/10a",
 )
@@ -67,6 +69,16 @@ STEPS_WITHOUT_MESSAGE = {
     "5g/6a/execution/s4",
     "5g/6a/execution/s15",
     "5g/6a/execution/s15a",
+    "5g/8a/preparation/s9",
+    "5g/8a/preparation/s9a",
+    "5g/8a/execution/s3",
+    "5g/8a/execution/s4",
+    "5g/8a/execution/s15",
+    "5g/8a/execution/s15a",
+    # The MME keeps the GUTI, and the PCF asks for no report of the area.
+    "4g/8a/tau/s4",
+    "5g/8a/registration/s3",
+    "5g/8a/registration/s3a",
 }
 # The MME of the lab asks for the end of the session one frame before it tells
 # the UE (ADR-PSIM-080).
@@ -83,6 +95,8 @@ STEPS_OUT_OF_ORDER = {
     "5g/10a/main/s4",
     "4g/6a/completion/s5",
     "5g/6a/execution/s10",
+    "4g/8a/completion/s5",
+    "5g/8a/execution/s10",
 }
 # Both calls of the AMF to the AUSF have one name. The first one asks for the
 # challenge, and the second one has the answer of the UE (ADR-PSIM-069). The
@@ -95,6 +109,8 @@ PLACE_AMONG_EQUAL_STEPS = {
     "5g/1a/security/s10a": 1,
     "5g/6a/execution/s8": 2,
     "5g/6a/execution/s11": 2,
+    "5g/8a/execution/s8": 2,
+    "5g/8a/execution/s11": 2,
 }
 # NAS-5GS repeats a whole message in this one.
 COPYING_MESSAGE = "nas-5gs.SecurityModeComplete"

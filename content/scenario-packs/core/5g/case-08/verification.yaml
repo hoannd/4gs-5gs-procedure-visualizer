@@ -1,0 +1,302 @@
+# The clause that was open when each step was written (SAD-PSIM-001, D.6.4).
+# The Author Agent compared the steps. The Owner approves the content (D-5).
+- step: 5g/8a/preparation/s1
+  step_hash: '436d407d16cd'
+  spec: {doc: TS 38.331, version: 19.5.0, clause: 5.5.5.1}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Clause cho UE gửi kết quả đo khi việc báo cáo bị kích hoạt. Bước
+    này không quan sát được trong trace của mạng lõi. Bước này chép từ 6a,
+    với cùng clause.
+- step: 5g/8a/preparation/s2
+  step_hash: '12a55aa9d15b'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.9.1.3.1}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Không có Xn và lỗi của lần thử qua Xn là hai ví dụ của clause.
+    Bước này không quan sát được trong trace của mạng lõi. Bước này chép
+    từ 6a, với cùng clause.
+- step: 5g/8a/preparation/s3
+  step_hash: '65edb25622d2'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.9.1.3.2, step: 1}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Mọi phiên PDU có user plane đều phải nằm trong message. Bước này
+    chép từ 6a, với cùng clause.
+- step: 5g/8a/preparation/s4
+  step_hash: '027f476abac8'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.9.1.3.2, step: 4}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Không đổi AMF, nên bước 2, 3 và 12 của clause không có. Bước này
+    chép từ 6a, với cùng clause.
+- step: 5g/8a/preparation/s4a
+  step_hash: 'ed893f5b5467'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.9.1.3.2, step: 7}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. SAD ghi s4 và s4a chung một dòng. Không chọn UPF mới, nên bước
+    6a đến 6d không có. Bước này chép từ 6a, với cùng clause.
+- step: 5g/8a/preparation/s5
+  step_hash: '042a8fd334bc'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.9.1.3.2, step: 9}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Bước này chép từ 6a, với cùng clause.
+- step: 5g/8a/preparation/s6
+  step_hash: '2f5c96c51ac3'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.9.1.3.2, step: 10}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. gNB đích lập danh sách phiên thất bại kèm lý do. Bước này chép
+    từ 6a, với cùng clause.
+- step: 5g/8a/preparation/s7
+  step_hash: 'b7ac39d8a049'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.9.1.3.2, step: 10}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Bước này chép từ 6a, với cùng clause.
+- step: 5g/8a/preparation/s8
+  step_hash: '8d7cd60402fc'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.9.1.3.2, step: 11a}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Khi không chọn UPF mới, SMF lưu địa chỉ N3 của gNB đích. Bước
+    này chép từ 6a, với cùng clause.
+- step: 5g/8a/preparation/s9
+  step_hash: '4ed4dd0c40ee'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.9.1.3.2, step: 11d}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Bước có điều kiện: chỉ khi chuyển tiếp gián tiếp. UPF không đổi,
+    nên là bước 11d, không phải 11b. Bước này chép từ 6a, với cùng clause.
+- step: 5g/8a/preparation/s9a
+  step_hash: '584e82833e80'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.9.1.3.2, step: 11e}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. SAD ghi s9 và s9a chung một dòng. Cùng điều kiện với s9. Bước
+    này chép từ 6a, với cùng clause.
+- step: 5g/8a/preparation/s10
+  step_hash: 'eb86a7b29cc8'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.9.1.3.2, step: 11f}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. AMF chờ theo cách nêu ở bước 12 của clause. Bước này chép từ 6a,
+    với cùng clause.
+- step: 5g/8a/execution/s1
+  step_hash: '34142489fb65'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.9.1.3.3, step: 1}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Bước này chép từ 6a, với cùng clause.
+- step: 5g/8a/execution/s2
+  step_hash: 'a75dd6e66b82'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.9.1.3.3, step: 2}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Clause gọi lệnh này là Handover Command. Message RRC là
+    RRCReconfiguration của TS 38.331. Bước này chép từ 6a, với cùng
+    clause.
+- step: 5g/8a/execution/s3
+  step_hash: 'd4e09023e1ba'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.9.1.3.3, step: 2a}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khác SAD: bước này là tuỳ chọn. Clause cho gNB nguồn bỏ message khi
+    không bearer vô tuyến nào cần giữ trạng thái PDCP. Xem ADR-PSIM-077.
+    Bước này chép từ 6a, với cùng clause.
+- step: 5g/8a/execution/s4
+  step_hash: 'cb6ab6e454e2'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.9.1.3.3, step: 2c}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khác SAD: tuỳ chọn, cùng lý do với s3. Không đổi AMF, nên AMF gửi
+    thẳng cho gNB đích. Bước này chép từ 6a, với cùng clause.
+- step: 5g/8a/execution/s5
+  step_hash: 'fc8c616363db'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.9.1.3.3, step: 3}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Clause có hai cách: trực tiếp (bước 3a) và gián tiếp (bước 3b).
+    Bước này chép từ 6a, với cùng clause.
+- step: 5g/8a/execution/s6
+  step_hash: '5d3d9beab704'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.9.1.3.3, step: 4}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Clause gọi message này là Handover Confirm. Bước này chép từ 6a,
+    với cùng clause.
+- step: 5g/8a/execution/s7
+  step_hash: '5f4e0953f83b'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.9.1.3.3, step: 5}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Bước 12 của clause là Mobility Registration Update. Theo clause
+    4.2.2.2.1, loại này dùng khi UE ra khỏi Registration Area, nên 6a
+    không có nó. Bước này chép từ 6a, với cùng clause.
+- step: 5g/8a/execution/s8
+  step_hash: '998c6fb1f6f2'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.9.1.3.3, step: 7}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Không đổi AMF, nên bước 6a đến 6c của clause không có. Bước này
+    chép từ 6a, với cùng clause.
+- step: 5g/8a/execution/s9
+  step_hash: 'babe8061eca6'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.9.1.3.3, step: 9a}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. UPF không đổi, nên là bước 9a, không phải 8a hay 10a. Bước này
+    chép từ 6a, với cùng clause.
+- step: 5g/8a/execution/s9a
+  step_hash: '515c0fec6ff0'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.9.1.3.3, step: 9b}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. SAD ghi s9 và s9a chung một dòng. Bước này chép từ 6a, với cùng
+    clause.
+- step: 5g/8a/execution/s10
+  step_hash: '05fef82a57c4'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.9.1.3.3, step: 10b}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Clause chỉ nêu End Marker ở bước 10b, là bước của trường hợp có UPF
+    trung gian mới. Ở 6a chỉ có một UPF, và nó là UPF neo phiên, nên việc
+    này xảy ra ngay sau bước 9a. Bước này chép từ 6a, với cùng clause.
+- step: 5g/8a/execution/s11
+  step_hash: '73970e2e83ff'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.9.1.3.3, step: 11}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. SMF cũng chạy timer cho đường chuyển tiếp gián tiếp từ bước này.
+    Bước này chép từ 6a, với cùng clause.
+- step: 5g/8a/execution/s12
+  step_hash: '3361a899bac0'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.9.1.3.3, step: 9a}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Request ở bước 9a mang địa chỉ N3 của gNB đích. Bước này chép từ
+    6a, với cùng clause.
+- step: 5g/8a/execution/s13
+  step_hash: 'fb4e737d6829'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.9.1.3.3, step: 14a}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Clause nói tới timer ở bước 6a. Khi AMF không đổi, bước 6a không
+    có, nên lời giải thích chỉ nói AMF chờ một lúc. Bước này chép từ 6a,
+    với cùng clause.
+- step: 5g/8a/execution/s14
+  step_hash: 'baa587b043a5'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.9.1.3.3, step: 14b}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Bước này chép từ 6a, với cùng clause.
+- step: 5g/8a/execution/s15
+  step_hash: 'e588909b9daa'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.9.1.3.3, step: 13a}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khác clause: clause gọi đây là N4 Session Release. UPF không đổi, nên
+    phiên N4 của phiên PDU phải còn; SMF chỉ gỡ các luật chuyển tiếp. Giữ
+    message của SAD. Xem ADR-PSIM-077. Bước này chép từ 6a, với cùng
+    clause.
+- step: 5g/8a/execution/s15a
+  step_hash: 'ff1d95e2be17'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.9.1.3.3, step: 13b}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Như s15. SAD ghi s15 và s15a chung một dòng. Bước này chép từ 6a, với
+    cùng clause.
+- step: 5g/8a/execution/s15b
+  step_hash: '5c6f95213d03'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.9.1.3.3, step: 13b}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khác SAD: SAD không có bước này. Nó cho dải trạng thái biết đường
+    chuyển tiếp đã hết. Xem ADR-PSIM-077. Bước này chép từ 6a, với cùng
+    clause.
+- step: 5g/8a/registration/s1
+  step_hash: '08ba05cb0cc6'
+  spec: {doc: TS 24.501, version: 19.9.0, clause: 5.5.1.3.2}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Đây là trường hợp a của clause: TAI hiện tại không có trong danh
+    sách đã đăng ký.
+- step: 5g/8a/registration/s2
+  step_hash: '321175c5aa75'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.9.1.3.3, step: 12}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Clause đặt bước này trước lệnh giải phóng gNB nguồn, là bước
+    14a; trace lab có thứ tự ngược lại. Uplink NAS Transport theo TS
+    38.413, clause 8.6.3.
+- step: 5g/8a/registration/s3
+  step_hash: 'd3c7c9539357'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.16.2.1.1, step: 1}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Bước có điều kiện, theo điều kiện mà PCF đã đặt. SAD gộp request
+    và response ở một dòng.
+- step: 5g/8a/registration/s3a
+  step_hash: '46ed6a33f187'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.16.2.1.1, step: 3}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. SAD gộp request và response ở một dòng.
+- step: 5g/8a/registration/s4
+  step_hash: '23e821807a09'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.2.2, step: 21}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Số tạm mới là bắt buộc theo TS 24.501, clause 5.5.1.3.4.
+- step: 5g/8a/registration/s5
+  step_hash: 'c4cba2af6355'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.2.2, step: 22}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Bước có điều kiện, theo TS 24.501, clause 5.5.1.3.4.
+- step: 5g/8a/registration/s6
+  step_hash: '0a8ac779e936'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.2.2.2, step: 22}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Clause chỉ cho AMF giải phóng kết nối khi việc đăng ký không bắt
+    đầu ở CM-CONNECTED.

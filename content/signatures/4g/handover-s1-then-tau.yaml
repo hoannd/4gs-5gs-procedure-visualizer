@@ -1,0 +1,8 @@
+# SAD-PSIM-001, C.7.4 and table Z3-2. The Active Flag has no condition: the UE
+# is connected already, so its value says nothing about 8a.
+family: 4g/handover-s1-then-tau
+sequence:
+  - {ref: ho, family: 4g/handover-s1}
+  - {ref: tau, family: 4g/tau, where: {attrs.update_type: ta}, within: 10s}
+variants:
+  - {variant: 4g/8a, signature: 4g/8a}

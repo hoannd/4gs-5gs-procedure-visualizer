@@ -1,0 +1,112 @@
+{
+ "schema_version": 1,
+ "key": "972.2",
+ "parent": "972.0",
+ "frame": {
+  "number": 972,
+  "ts": 1798620707513866120,
+  "len": 652,
+  "cap_len": 652,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "ngap",
+  "msg_type": "ngap.InformationElement",
+  "msg_name": "Handover Required Transfer",
+  "interface": "SBI",
+  "src_node": "AMF",
+  "dst_node": "SMF",
+  "src": "10.50.0.5:38126",
+  "dst": "10.50.0.4:7777"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 652,
+   "bytes": "vpRPo3+n7pahLF9VCABFAAJ+JA9AAEAG//4KMgAFCjIABJTuHmGuOsWGqmEDTYAYAD8W3QAAAQEICmC+YNSxBRDPAAB1AQQAAAAFg4bGBJ1ipFMq1clqCoQY9THcLCKViHqSXylDAWKTyGl9f79+meRZPpRkCl8pFBAE4oB642G406u2ESmLRv/EX62m2hJqx2JYsLQNJZPtSM9tUg7PUH8wLete7hV0AjA5q9eOP++Pm6Hz1hgg/n/DDw0DNDUxAAHDAAEAAAAFLS09LXlQU1VuajBzRTZPeXdWK1Z4QjF4a0E9PQ0KQ29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9qc29uDQoNCnsiaG9TdGF0ZSI6IlBSRVBBUklORyIsIm4yU21JbmZvIjp7ImNvbnRlbnRJZCI6Im5nYXAtc20ifSwibjJTbUluZm9UeXBlIjoiSEFORE9WRVJfUkVRVUlSRUQiLCJ0YXJnZXRJZCI6eyJyYW5Ob2RlSWQiOnsicGxtbklkIjp7Im1jYyI6IjAwMSIsIm1uYyI6IjAxIn0sImdOYklkIjp7ImJpdExlbmd0aCI6MzIsImdOQlZhbHVlIjoiMDAwMDAyIn19LCJ0YWkiOnsicGxtbklkIjp7Im1jYyI6IjAwMSIsIm1uYyI6IjAxIn0sInRhYyI6IjAwMDAwMiJ9fX0NCi0tPS15UFNVbmowc0U2T3l3VitWeEIxeGtBPT0NCkNvbnRlbnQtSWQ6IG5nYXAtc20NCkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vdm5kLjNncHAubmdhcA0KDQoADQotLT0teVBTVW5qMHNFNk95d1YrVnhCMXhrQT09LS0NCg=="
+  },
+  {
+   "id": 1,
+   "name": "Decompressed Header (400 bytes)",
+   "length": 400,
+   "bytes": "AAAABzptZXRob2QAAAAEUE9TVAAAAAc6c2NoZW1lAAAABGh0dHAAAAAKOmF1dGhvcml0eQAAAA4xMC41MC4wLjQ6Nzc3NwAAAAU6cGF0aAAAACgvbnNtZi1wZHVzZXNzaW9uL3YxL3NtLWNvbnRleHRzLzEvbW9kaWZ5AAAABmFjY2VwdAAAAClhcHBsaWNhdGlvbi9qc29uLGFwcGxpY2F0aW9uL3Byb2JsZW0ranNvbgAAABkzZ3BwLXNiaS1zZW5kZXItdGltZXN0YW1wAAAAIVdlZCwgMzAgRGVjIDIwMjYgMDg6NTE6NDcuNTEyIEdNVAAAABUzZ3BwLXNiaS1tYXgtcnNwLXRpbWUAAAAFMTAwMDAAAAAMY29udGVudC10eXBlAAAAOG11bHRpcGFydC9yZWxhdGVkOyBib3VuZGFyeT0iPS15UFNVbmowc0U2T3l3VitWeEIxeGtBPT0iAAAACnVzZXItYWdlbnQAAAADQU1GAAAADmNvbnRlbnQtbGVuZ3RoAAAAAzQ1MQ=="
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 617,
+  "length": 1
+ },
+ "carrier": [
+  {
+   "label": "Frame 972: Packet, 652 bytes on wire (5216 bits), 652 bytes captured (5216 bits) on interface br-lab5g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 652,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: ee:96:a1:2c:5f:55 (ee:96:a1:2c:5f:55), Dst: be:94:4f:a3:7f:a7 (be:94:4f:a3:7f:a7)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.50.0.5, Dst: 10.50.0.4",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Transmission Control Protocol, Src Port: 38126, Dst Port: 7777, Seq: 1717, Ack: 180, Len: 586",
+   "field": "tcp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 32,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "NG Application Protocol",
+   "field": "ngap",
+   "kind": "proto",
+   "source": 0,
+   "offset": 617,
+   "length": 1,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "HandoverRequiredTransfer",
+     "field": "ngap.HandoverRequiredTransfer_element",
+     "kind": "field",
+     "source": 0,
+     "offset": 617,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    }
+   ]
+  }
+ ]
+}

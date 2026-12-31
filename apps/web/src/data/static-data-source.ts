@@ -40,6 +40,12 @@ export class StaticDataSource implements ViewerDataSource {
   readSpecEntry: ViewerDataSource["readSpecEntry"] = (contentRev, specKey) =>
     this.#readFixedFile(`spec/${contentRev}/${specKey}.json`);
 
+  readPack: ViewerDataSource["readPack"] = (packId) =>
+    this.#readFixedFile(`evidence/${packId}/pack.json`);
+
+  readAnnotations: ViewerDataSource["readAnnotations"] = (packId) =>
+    this.#readFixedFile(`evidence/${packId}/annotations.json`);
+
   readBindings: ViewerDataSource["readBindings"] = (packId) =>
     this.#readFixedFile(`evidence/${packId}/bindings.json`);
 

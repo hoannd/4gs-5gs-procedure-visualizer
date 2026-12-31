@@ -70,3 +70,42 @@ export function makePackSearch(
   }
   return { search: search.toString() };
 }
+
+/** Where the Viewer shows a step, for the links that a person sends. */
+export interface StepAddress {
+  /** Such as `/s/4g/3a/main`. */
+  pathname: string;
+  /** The id in its screen, such as `s2`. */
+  step: string;
+  /** The open pack, if the Viewer can open it too. */
+  pack: string | null;
+  contentRev: string;
+}
+
+/** The link that always shows the newest content and evidence (B.7.5). */
+export function makeShortLink({ pathname, step }: StepAddress) {
+  return { pathname, search: new URLSearchParams({ step }).toString() };
+}
+
+/** The link that shows what this person sees now (B.7.5). */
+export function makeFullLink(
+  address: StepAddress,
+  tab: Tab,
+  /** `null` for the main message of the step. */
+  messageKey: string | null,
+  node: string | null,
+) {
+  const search = new URLSearchParams({ step: address.step });
+  if (address.pack !== null) {
+    search.set("pack", address.pack);
+  }
+  if (messageKey !== null) {
+    search.set("msg", messageKey);
+  }
+  search.set("tab", tab);
+  if (node !== null) {
+    search.set("ie", node);
+  }
+  search.set("rev", address.contentRev);
+  return { pathname: address.pathname, search: search.toString() };
+}
