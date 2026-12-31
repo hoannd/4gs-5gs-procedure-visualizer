@@ -7,6 +7,7 @@ from psim_core.binding.bound_step import BoundStep
 from psim_core.binding.hidden_traffic import HiddenTraffic, find_hidden_traffic
 from psim_core.binding.variant_binder import TraceEvidence, VariantBinder
 from psim_core.model import MessageRecord, TopologyMap
+from psim_core.model.evidence_pack import HiddenConnection
 from psim_core.test.signalling_samples import (
     RELEASE_STEPS,
     SECOND,
@@ -467,7 +468,7 @@ def test_given_two_capture_points_when_bound_then_clock_can_differ() -> None:
 def test_given_unread_traffic_when_bound_then_window(
     ends: tuple[str, str],
 ) -> None:
-    traffic = HiddenTraffic("Core", *ends, "tls_no_secret")
+    traffic = _hide_traffic("Core", *ends)
 
     results = _bind([ASK, DONE], [ASK, DONE], traffic=[traffic])
 
@@ -480,8 +481,8 @@ def test_given_unread_traffic_when_bound_then_window(
 
 def test_given_traffic_of_others_when_bound_then_no_window() -> None:
     traffic = [
-        HiddenTraffic("Other", "Office", "Gate", "tls_no_secret"),
-        HiddenTraffic("Core", "Station", "Gate", "tls_no_secret"),
+        _hide_traffic("Other", "Office", "Gate"),
+        _hide_traffic("Core", "Station", "Gate"),
     ]
 
     results = _bind([ASK, DONE], [ASK, DONE], traffic=traffic)
@@ -530,5 +531,62 @@ def test_given_connection_when_searched_then_unread_data_in_the_time(
         )
     )
 
-    expected = HiddenTraffic("Core", "Office", "Gate", "tls_no_secret")
-    assert found == [expected] * count
+    assert found == [_hide_traffic("Core", "Office", "Gate")] * count
+
+
+def test_given_two_active_times_when_searched_then_only_those_count() -> None:
+    times = [
+        (START - 5 * SECOND, 1, 10),
+        (START, 2, 200),
+        (START + SECOND, 3, 3000),
+    ]
+    connection = build_connection(
+        sni="gate.test",
+        version="New",
+        activity=[
+            {
+                "first_ts": first,
+                "last_ts": first + 1,
+                "frames": 1,
+                "records": records,
+                "size": size,
+            }
+            for first, records, size in times
+        ],
+    )
+
+    (found,) = find_hidden_traffic(
+        [connection], build_topology(), START, START + SECOND
+    )
+
+    assert found.connection == HiddenConnection(
+        client="Office",
+        server="Gate",
+        server_name="gate.test",
+        version="New",
+        records=5,
+        size=3200,
+    )
+
+
+def test_given_two_connections_when_bound_then_step_has_both() -> None:
+    traffic = [
+        _hide_traffic("Core", "Office", "Gate"),
+        _hide_traffic("Core", "Station", "Gate"),
+        _hide_traffic("Core", "Gate", "Office"),
+    ]
+
+    results = _bind([ASK, DONE], [ASK, DONE], traffic=traffic)
+
+    assert [item.client for item in results[1].connections] == [
+        "Office",
+        "Gate",
+    ]
+
+
+def _hide_traffic(interface: str, client: str, server: str) -> HiddenTraffic:
+    return HiddenTraffic(
+        interface,
+        HiddenConnection(client=client, server=server),
+        "tls_no_secret",
+    )

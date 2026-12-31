@@ -2891,6 +2891,14 @@
             "title": "Alternatives",
             "default": []
           },
+          "hidden_connections": {
+            "items": {
+              "$ref": "#/components/schemas/HiddenConnection"
+            },
+            "type": "array",
+            "title": "Hidden Connections",
+            "default": []
+          },
           "decode_quality": {
             "anyOf": [
               {
@@ -3929,6 +3937,44 @@
         ],
         "title": "FieldProblem",
         "description": "One wrong field of a request. The value stays out."
+      },
+      "HiddenConnection": {
+        "properties": {
+          "client": {
+            "type": "string",
+            "title": "Client"
+          },
+          "server": {
+            "type": "string",
+            "title": "Server"
+          },
+          "server_name": {
+            "type": "string",
+            "title": "Server Name"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "records": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Records"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Size"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "client",
+          "server"
+        ],
+        "title": "HiddenConnection",
+        "description": "What is known about TLS data that nobody can read (table C3-13).\n\nThe two ends are nodes of the Topology Map."
       },
       "IngestReport": {
         "properties": {
@@ -6048,6 +6094,16 @@
             "type": "integer",
             "minimum": 0.0,
             "title": "Frames"
+          },
+          "records": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Records"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Size"
           }
         },
         "additionalProperties": false,

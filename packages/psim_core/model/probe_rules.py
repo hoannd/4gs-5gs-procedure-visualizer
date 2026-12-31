@@ -122,6 +122,8 @@ class TLSRules(Contract):
     # A ciphered record of TLS 1.3 has this field. It has the first field too
     # when the decoder opened it.
     protected_field: FieldName
+    # Bytes of a record after its header. Each record has one.
+    length_field: FieldName
     # Value of a record with data.
     data_record: str
     handshake_field: FieldName
@@ -199,6 +201,7 @@ class ProbeRules(Contract):
             yield from nas.pdu_fields
         yield self.tls.record_field
         yield self.tls.protected_field
+        yield self.tls.length_field
         yield self.tls.handshake_field
         yield self.tls.random_field
         yield self.tls.server_name_field

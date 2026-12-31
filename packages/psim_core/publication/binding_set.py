@@ -1,7 +1,7 @@
 """The bindings that a person reviews, with the data around them."""
 
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import PurePosixPath
 from typing import Final
 
@@ -48,10 +48,21 @@ class BindingSet:
     bindings: Sequence[Binding]
     steps: Mapping[str, MessageStep]
     details: Mapping[MessageKey, MessageDetail]
+    # The name that the pack shows for each server of a TLS connection.
+    server_names: Mapping[str, str] = field(default_factory=dict)
 
     def find_steps_to_confirm(self) -> dict[str, str]:
         """Return why the reviewer must look at a step, by its ID."""
         return find_steps_to_confirm(self.bindings)
+
+    def list_server_names(self) -> frozenset[str]:
+        """Return the names of servers in the TLS connections."""
+        return frozenset(
+            connection.server_name
+            for binding in self.bindings
+            for connection in binding.hidden_connections
+            if connection.server_name is not None
+        )
 
     def find_roles(self) -> dict[str, str]:
         """Return the node of the trace for each lifeline (Z.2.4)."""

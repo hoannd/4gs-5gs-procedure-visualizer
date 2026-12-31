@@ -60,6 +60,31 @@ _detail["bodies"] = {
         },
     },
 }
+# ADR-PSIM-087 adds what is known about TLS data that nobody can read.
+for _report in ("decipher_report", "decode_report"):
+    _tls = SAD_SCHEMAS["run-records-1.json"]["$defs"][_report]["properties"]
+    _activity = _tls["tls"]["items"]["properties"]["activity"]["items"]
+    _activity["properties"] |= {"records": _COUNT, "size": _COUNT}
+_bindings = SAD_SCHEMAS["evidence-pack-1.json"]["$defs"]["bindings_json"]
+_bindings["properties"]["bindings"]["items"]["properties"] |= {
+    "hidden_connections": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+            "type": "object",
+            "required": ["client", "server"],
+            "additionalProperties": False,
+            "properties": {
+                "client": {"type": "string"},
+                "server": {"type": "string"},
+                "server_name": {"type": "string"},
+                "version": {"type": "string"},
+                "records": _COUNT,
+                "size": _COUNT,
+            },
+        },
+    }
+}
 # Z.2.12 of the SAD names these files, but does not repeat their text.
 NEW_SCHEMAS = {"built-content-1.json", "spec-generation-1.json"}
 ROOTS = [

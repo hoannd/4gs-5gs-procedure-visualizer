@@ -3,7 +3,7 @@
 import hashlib
 from collections import Counter
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import PurePosixPath
 
 from psim_core.model import (
@@ -42,6 +42,8 @@ class PackContents:
     bindings: Sequence[Binding]
     # The bound messages and the messages around them.
     details: Mapping[MessageKey, MessageDetail]
+    # The name that the pack shows for each server of a TLS connection.
+    server_names: Mapping[str, str] = field(default_factory=dict)
 
 
 def build_pack_files(
@@ -57,7 +59,10 @@ def build_pack_files(
         schema_version=1,
         pack_id=pack.pack_id,
         roles=dict(contents.roles),
-        bindings=tuple(map(_build_pack_binding, contents.bindings)),
+        bindings=tuple(
+            _build_pack_binding(item, contents.server_names)
+            for item in contents.bindings
+        ),
     )
     files = {PurePosixPath(BINDINGS_FILE): document.to_json()}
     for key, detail in contents.details.items():
@@ -121,8 +126,18 @@ def check_pack_files(
         )
 
 
-def _build_pack_binding(binding: Binding) -> PackBinding:
-    return PackBinding(
+def _build_pack_binding(
+    binding: Binding, server_names: Mapping[str, str]
+) -> PackBinding:
+    connections = tuple(
+        item
+        if item.server_name is None
+        else item.model_copy(
+            update={"server_name": server_names[item.server_name]}
+        )
+        for item in binding.hidden_connections
+    )
+    pack_binding = PackBinding(
         step=binding.step_id,
         state=binding.state,
         message_keys=binding.message_keys,
@@ -133,6 +148,9 @@ def _build_pack_binding(binding: Binding) -> PackBinding:
         alternatives=binding.alternatives,
         reviewed_by=binding.reviewed_by,
     )
+    if not connections:
+        return pack_binding
+    return pack_binding.model_copy(update={"hidden_connections": connections})
 
 
 def _hash(data: bytes) -> str:

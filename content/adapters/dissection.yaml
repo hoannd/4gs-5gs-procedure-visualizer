@@ -18,6 +18,8 @@ schema_version: 1
 #                   `guards_inner_layer`: a layer of the protocol inside
 #                   another one is a NAS message container. Its content stays
 #                   only when S3 knows that it is in clear text.
+#                   `content_field`: the node that Wireshark makes for the
+#                   bytes that it cannot read (ADR-PSIM-087).
 # unknown           How Wireshark shows an information element that it cannot
 #                   name (table C4-7). `remarks` are fields of its remarks.
 #                   For S1AP and NGAP it only shows the number: the pinned
@@ -64,6 +66,7 @@ protocols:
     ciphered:
       header_field: nas-eps.security_header_type
       values: ["2", "4", "5"]
+      content_field: nas-eps.ciphered_msg
     unknown: {remarks: [nas-eps.extraneous_data]}
   - name: nas-5gs
     message_fields: [nas-5gs.mm.message_type, nas-5gs.sm.message_type]

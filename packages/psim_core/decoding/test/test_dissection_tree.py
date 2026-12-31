@@ -96,6 +96,19 @@ def test_given_ciphered_header_when_split_then_guess_is_dropped() -> None:
     assert outer.root.children[0] is inner.root
 
 
+def test_given_node_of_ciphered_bytes_when_split_then_it_says_so() -> None:
+    header = build_field("sealed.header", "2")
+    content = build_field("sealed.content", "79cf", offset=26)
+
+    (pdu,) = _split(build_layer("sealed", header, content))
+
+    first, last = pdu.root.children
+    assert first is header
+    assert last.quality is NodeQuality.CIPHERED
+    assert (last.label, last.offset) == (content.label, 26)
+    assert (pdu.is_ciphered, pdu.decode_quality) == (True, DecodeQuality.FULL)
+
+
 def test_given_plain_header_when_split_then_content_stays() -> None:
     header = build_field("inner.header", "1")
     layer = build_layer("inner", header, build_field("inner.main", "5"))

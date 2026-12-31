@@ -5,7 +5,7 @@ values that stayed. With a real value left, there is no result, so no pack
 can be made from these messages.
 """
 
-from collections.abc import Iterable, Iterator, Mapping
+from collections.abc import Collection, Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from typing import Final
 
@@ -45,15 +45,18 @@ class FilteredDetails:
 
     details: Mapping[MessageKey, MessageDetail]
     scanner: LeakScanner
+    # The name that the pack shows for each name of a server.
+    server_names: Mapping[str, str]
 
 
-def filter_details(
+def filter_details(  # noqa: PLR0913 - the parts of one pack
     details: Mapping[MessageKey, MessageDetail],
     profile: PrivacyProfile,
     *,
     secret: bytes,
     rules: PrivacyRules,
     identifiers: TraceIdentifiers,
+    server_names: Collection[str] = (),
 ) -> FilteredDetails:
     """Return the messages of a pack as this profile shows them.
 
@@ -64,6 +67,7 @@ def filter_details(
         secret: The secret of the trace.
         rules: The catalogue.
         identifiers: The real values that must not stay.
+        server_names: Names of servers from the start of a TLS connection.
 
     Raises:
         InputDataError: A real value is in a place that the catalogue does
@@ -73,6 +77,12 @@ def filter_details(
     layer_one = MessageFilter(secret, rules, details.values())
     changed = {
         key: layer_one.apply(detail, profile) for key, detail in details.items()
+    }
+    names = {
+        name: name
+        if profile is PrivacyProfile.RAW
+        else layer_one.change_server_name(name)
+        for name in server_names
     }
     values = layer_one.list_real_values()
     if profile is PrivacyProfile.RAW:
@@ -92,7 +102,7 @@ def filter_details(
     leaks = [leak for item in changed.values() for leak in scanner.scan(item)]
     if leaks:
         raise InputDataError(_describe(leaks))
-    return FilteredDetails(changed, scanner)
+    return FilteredDetails(changed, scanner, names)
 
 
 def _list_node_addresses(

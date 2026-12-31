@@ -20,7 +20,7 @@ from psim_core.model.vocabulary import KeyKind, TraceClass
 
 EngineRev = Annotated[int, Field(ge=1)]
 # Add 1 when a change of the code of S2 to S4 changes their results (B.5.6).
-DECODING_ENGINE_REV: Final = 10
+DECODING_ENGINE_REV: Final = 11
 
 
 class WiresharkVersion(Contract):

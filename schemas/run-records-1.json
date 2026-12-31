@@ -524,6 +524,14 @@
         "frames": {
           "minimum": 0,
           "type": "integer"
+        },
+        "records": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "size": {
+          "minimum": 0,
+          "type": "integer"
         }
       },
       "required": [

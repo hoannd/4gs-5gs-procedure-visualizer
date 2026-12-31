@@ -12,6 +12,7 @@ from psim_core.model import DecodeManifest, KeyReference
 from psim_core.model.access import TracePerson
 from psim_core.model.catalog import CatalogedManifest, SavedTopology
 from psim_core.model.errors import ConflictError, NotFoundError
+from psim_core.model.evidence_pack import HiddenConnection
 from psim_core.model.jobs import JobError, JobId, JobOutcome
 from psim_core.model.review import BindingReview, ReviewPerson
 from psim_core.model.topology_map import TopologyMap, TopologyNode
@@ -477,12 +478,17 @@ class CatalogEntriesContract:
         entries.store_review(REVIEW, returned)
         assert entries.retrieve_review(INSTANCE_ID, "c0ffee1") == REVIEW
 
-    def test_given_binding_with_alternatives_when_read_then_they_stay(
+    def test_given_binding_with_lists_when_read_then_they_stay(
         self, entries: ForStoringCatalogEntries
     ) -> None:
         store_instance(entries)
         binding = build_binding(INSTANCE).model_copy(
-            update={"alternatives": ("1540.0", "99.1")}
+            update={
+                "alternatives": ("1540.0", "99.1"),
+                "hidden_connections": (
+                    HiddenConnection(client="A", server="B", records=2),
+                ),
+            }
         )
 
         entries.store_bindings([binding])

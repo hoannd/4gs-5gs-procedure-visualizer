@@ -184,8 +184,16 @@ def test_given_tls_when_probed_then_handshake_decides_state() -> None:
     }
     report = _probe(
         build_frame(1, stream=0, fields=hello),
-        build_frame(2, CORE, NODE, stream=0, fields={"secure.record": "23"}),
-        build_frame(3, stream=1, fields={"secure.record": "23"}),
+        build_frame(
+            2,
+            CORE,
+            NODE,
+            stream=0,
+            fields={"secure.record": "23", "secure.length": "9"},
+        ),
+        build_frame(
+            3, stream=1, fields={"secure.record": "23", "secure.length": "9"}
+        ),
         build_frame(4, stream=2, fields={"web.type": "1"}),
         build_frame(5, stream=3),
     )
@@ -224,6 +232,7 @@ NEW_SERVER_HELLO = build_frame(
     fields={
         "secure.record": "22",
         "secure.protected": "23 23",
+        "secure.length": "9 9 9",
         "secure.handshake": "2",
         "secure.random": "bb",
         "secure.new_version": "4",
@@ -241,9 +250,13 @@ OLD_SERVER_HELLO = build_frame(
         "secure.version": "3",
     },
 )
-DATA = build_frame(4, stream=0, fields={"secure.record": "23"})
+DATA = build_frame(
+    4, stream=0, fields={"secure.record": "23", "secure.length": "9"}
+)
 READABLE = build_frame(
-    4, stream=0, fields={"secure.record": "23", "web.type": "1"}
+    4,
+    stream=0,
+    fields={"secure.record": "23", "secure.length": "9", "web.type": "1"},
 )
 ANSWER = build_frame(
     5,
@@ -253,6 +266,7 @@ ANSWER = build_frame(
     fields={
         "secure.record": "23",
         "secure.protected": "23",
+        "secure.length": "9",
         "web.type": "1",
     },
 )
@@ -356,12 +370,17 @@ def test_given_nas_without_carrier_when_rules_are_read_then_refused() -> None:
 
 
 def test_given_data_after_a_pause_when_probed_then_two_activities() -> None:
-    data = {"secure.record": "23", "secure.protected": "aa"}
+    data = {"secure.record": "23", "secure.length": "9"}
     times = (0, 400_000_000, 1_300_000_000, 9_000_000_000)
 
     report = _probe(
         # A record of the handshake is no data.
-        build_frame(1, stream=0, ts=0, fields={"secure.record": "22"}),
+        build_frame(
+            1,
+            stream=0,
+            ts=0,
+            fields={"secure.record": "22", "secure.length": "9"},
+        ),
         *(
             build_frame(number, stream=0, ts=ts, fields=data)
             for number, ts in enumerate(times, start=2)
@@ -374,6 +393,29 @@ def test_given_data_after_a_pause_when_probed_then_two_activities() -> None:
         (part.first_ts, part.last_ts, part.frames)
         for part in item.activity or ()
     ] == [(0, times[2], 3), (times[3], times[3], 1)]
+
+
+def test_given_records_with_data_when_probed_then_only_they_count() -> None:
+    report = _probe(
+        # The first two records are in clear text, and the others are closed.
+        build_frame(
+            1,
+            stream=0,
+            fields={
+                "secure.record": "22 20",
+                "secure.protected": "23 23",
+                "secure.length": "155 1 32 430",
+            },
+        ),
+        build_frame(
+            2,
+            stream=0,
+            fields={"secure.record": "21 23", "secure.length": "2 50"},
+        ),
+    )
+
+    (activity,) = report.tls[0].activity or ()
+    assert (activity.records, activity.size) == (3, 32 + 430 + 50)
 
 
 def test_given_clear_connection_when_probed_then_no_activity() -> None:

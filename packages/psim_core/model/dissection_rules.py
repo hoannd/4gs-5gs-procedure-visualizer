@@ -33,6 +33,8 @@ class CipheredHeader(Contract):
     # Whether a layer of the protocol inside another one is a container that
     # can be ciphered. No header says so, and S3 knows it (ADR-PSIM-052).
     guards_inner_layer: bool = False
+    # The bytes that nobody can read, when the dissector shows them itself.
+    content_field: Omittable[FieldName] = None
 
 
 class NumberedElements(Contract):

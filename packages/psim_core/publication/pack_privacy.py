@@ -4,7 +4,7 @@ S9 has no way around this filter (ADR-PSIM-061). With the profile `raw`, only
 the keys and the contents of a user go (ADR-PSIM-065).
 """
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 
 from psim_core.model import MessageDetail, MessageKey
 from psim_core.model.catalog import CatalogedPack, ProcedureInstance
@@ -40,13 +40,14 @@ class PackPrivacy:
         self._secrets = secrets
         self._rules = rules
 
-    def filter_messages(
+    def filter_messages(  # noqa: PLR0913, PLR0917 - the parts of one pack
         self,
         trace_id: str,
         packs: Sequence[CatalogedPack],
         instance: ProcedureInstance,
         details: Mapping[MessageKey, MessageDetail],
         profile: PrivacyProfile,
+        server_names: Collection[str] = (),
     ) -> FilteredDetails:
         """Return the messages as the profile shows them, and the scanner.
 
@@ -56,6 +57,7 @@ class PackPrivacy:
             instance: The instance of the pack. Its UE is the own one.
             details: The messages of the pack with their real values.
             profile: `raw` keeps the identifiers.
+            server_names: Names of servers in the bindings.
 
         Raises:
             InputDataError: The secret of the trace is lost, or a real value
@@ -67,6 +69,7 @@ class PackPrivacy:
             secret=open_secret(self._secrets, trace_id, packs),
             rules=self._rules,
             identifiers=self._read_identifiers(instance),
+            server_names=server_names,
         )
 
     def _read_identifiers(

@@ -663,3 +663,48 @@ def test_given_tls_that_nobody_can_read_when_bound_then_step_has_its_reason(
     (binding,) = stages.entries.retrieve_bindings(instance_id, OTHER_REV)
     assert (binding.state, binding.method) == ("CIPHERED", "window")
     assert (binding.message_keys, binding.reason) == ((), "tls_no_secret")
+
+
+@pytest.mark.parametrize("profile", PrivacyProfile)
+def test_given_server_name_when_approved_then_only_raw_pack_has_it(
+    stages: EvidenceStages, profile: PrivacyProfile
+) -> None:
+    name = "gate01.example"
+    place = get_manifest_directory(INPUTS.trace_id, MANIFEST_ID)
+    stages.artifacts.store(
+        place / DECODE_REPORT_FILE,
+        build_decode_report(build_connection(sni=name)).to_json(),
+    )
+    store_content(
+        stages.artifacts,
+        OTHER_REV,
+        [
+            RELEASE_STEPS[0],
+            build_step(2, "office", "gate", {"msg_type": "core.Hidden"}),
+        ],
+    )
+    is_raw = profile is PrivacyProfile.RAW
+    identity = REVIEWER.identity.model_copy(update={"raw_permission": is_raw})
+    instance_id = stages.prepare_pack(MANIFEST_ID, OTHER_REV)
+    stages.submit.execute(instance_id, OTHER_REV, CUSTODIAN)
+    pack_id = stages.approve.execute(
+        build_approval(
+            instance_id,
+            content_rev=OTHER_REV,
+            confirmed_steps=frozenset({f"{STEP}/s2"}),
+            privacy_profile=profile,
+            raw_reason="look at the names" if is_raw else None,
+        ),
+        REVIEWER.model_copy(update={"identity": identity}),
+    ).identifier
+
+    document = BindingsDocument.from_json(
+        stages.artifacts.retrieve(get_pack_directory(pack_id) / "bindings.json")
+    )
+    (connection,) = document.bindings[1].hidden_connections or ()
+    assert (connection.client, connection.server) == ("Office", "Gate")
+    assert (connection.server_name == name) == is_raw
+    assert len(connection.server_name or "") == len(name)
+    # The catalog keeps the real name for the next review.
+    known = stages.entries.retrieve_bindings(instance_id, OTHER_REV)
+    assert known[1].hidden_connections[0].server_name == name

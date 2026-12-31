@@ -11,6 +11,7 @@ from psim_core.model.contract import (
     Count,
     FirstVersion,
     Fraction,
+    NonEmptyTuple,
     Omittable,
 )
 from psim_core.model.identifiers import (
@@ -127,6 +128,22 @@ _BINDING_RULES: Final[dict[str, Any]] = {
 }
 
 
+class HiddenConnection(Contract):
+    """What is known about TLS data that nobody can read (table C3-13).
+
+    The two ends are nodes of the Topology Map.
+    """
+
+    client: str
+    server: str
+    server_name: Omittable[str] = None
+    version: Omittable[str] = None
+    # All data of the times in which the connection was active during the
+    # procedure. A record has no known border of a message.
+    records: Omittable[Count] = None
+    size: Omittable[Count] = None
+
+
 class PackBinding(Contract):
     """Binding of one step in `bindings.json`."""
 
@@ -140,6 +157,8 @@ class PackBinding(Contract):
     confidence: Fraction
     reason: BindingReason | None = None
     alternatives: tuple[MessageKey, ...] = ()
+    # Only for the method `window`.
+    hidden_connections: Omittable[NonEmptyTuple[HiddenConnection]] = None
     carried: Omittable[bool] = None
     reviewed_by: str | None = None
 

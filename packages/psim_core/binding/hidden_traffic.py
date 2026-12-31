@@ -1,10 +1,11 @@
 """TLS traffic that nobody can read, for phase 5 of the Binder (C.8.2)."""
 
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass
 
 from psim_core.model import TopologyMap
-from psim_core.model.run_records import TLSConnectionReport
+from psim_core.model.evidence_pack import HiddenConnection
+from psim_core.model.run_records import TLSActivity, TLSConnectionReport
 
 
 @dataclass(frozen=True, slots=True)
@@ -12,8 +13,7 @@ class HiddenTraffic:
     """Records between two nodes. Their messages have no known border."""
 
     interface: str
-    client: str
-    server: str
+    connection: HiddenConnection
     # A code of table E4-6.
     reason: str
 
@@ -36,19 +36,47 @@ def find_hidden_traffic(
             nodes.get(end) or nodes.get(_drop_port(end))
             for end in (connection.client, connection.server)
         )
+        activity = [
+            item
+            for item in connection.activity or ()
+            if item.first_ts <= last_ts and item.last_ts >= first_ts
+        ]
         if (
             connection.reason is not None
             and connection.interface is not None
             and client is not None
             and server is not None
-            and any(
-                item.first_ts <= last_ts and item.last_ts >= first_ts
-                for item in connection.activity or ()
-            )
+            and activity
         ):
             yield HiddenTraffic(
-                connection.interface, client, server, connection.reason.value
+                connection.interface,
+                _describe(connection, activity, client, server),
+                connection.reason.value,
             )
+
+
+def _describe(
+    connection: TLSConnectionReport,
+    activity: Sequence[TLSActivity],
+    client: str,
+    server: str,
+) -> HiddenConnection:
+    optional = {
+        "server_name": connection.sni,
+        "version": connection.version,
+        "records": _add_up(item.records for item in activity),
+        "size": _add_up(item.size for item in activity),
+    }
+    # A field of the contract without a value must stay out.
+    return HiddenConnection(client=client, server=server).model_copy(
+        update={k: v for k, v in optional.items() if v is not None}
+    )
+
+
+def _add_up(numbers: Iterable[int | None]) -> int | None:
+    """Return the sum, or None when a number is not known."""
+    known = list(numbers)
+    return None if None in known else sum(filter(None, known))
 
 
 def _drop_port(endpoint: str) -> str:
