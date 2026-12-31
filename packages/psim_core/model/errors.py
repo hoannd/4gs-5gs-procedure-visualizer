@@ -28,6 +28,12 @@ class StateError(InputDataError):
     code: ClassVar[str] = "state.not_allowed"
 
 
+class RepeatedKeyError(InputDataError):
+    """A client used one `Idempotency-Key` for two different requests."""
+
+    code: ClassVar[str] = "idempotency.key_reused"
+
+
 class CanonicalJSONError(InputDataError, ValueError):
     """A value has no canonical JSON form, so it has no hash."""
 
@@ -49,6 +55,25 @@ class TemporaryError(PsimError):
 
     retry_limit: ClassVar[int] = 3
     code: ClassVar[str] = "storage.unavailable"
+
+
+class StorageFullError(PsimError):
+    """The disk has too little space. A person must make room first."""
+
+    code: ClassVar[str] = "storage.full"
+
+
+class RateLimitError(PsimError):
+    """A person sends too many requests. A later one succeeds."""
+
+    code: ClassVar[str] = "rate.limited"
+
+    def __init__(self, wait_seconds: int) -> None:
+        """Take the time after which the next request is possible."""
+        super().__init__(
+            f"too many requests, try again after {wait_seconds} seconds"
+        )
+        self.wait_seconds = wait_seconds
 
 
 class ToolError(PsimError):

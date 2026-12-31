@@ -1,4 +1,4 @@
-import { ApiError } from "../data/api-client";
+import { ApiError, STORAGE_FULL, TOO_MANY_REQUESTS } from "../data/api-client";
 import { LoginError } from "../data/login-error";
 import { type StudioMessages, useStudioMessages } from "./studio-messages";
 
@@ -36,7 +36,8 @@ function isInputProblem({ status }: ApiError): boolean {
     status >= 400 &&
     status < 500 &&
     status !== 403 &&
-    status !== 404
+    status !== 404 &&
+    status !== TOO_MANY_REQUESTS
   );
 }
 
@@ -59,6 +60,10 @@ function getText(error: unknown, messages: StudioMessages): string {
       return messages.noRole;
     case 404:
       return messages.notFound;
+    case TOO_MANY_REQUESTS:
+      return messages.tooManyRequests;
+    case STORAGE_FULL:
+      return messages.diskFull;
     default:
       return messages.serverFault;
   }

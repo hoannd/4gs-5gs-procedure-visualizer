@@ -9,10 +9,15 @@ from collections.abc import Mapping, Sequence
 from http import HTTPStatus
 from typing import Annotated
 
-from fastapi import APIRouter, Query, Response
+from fastapi import APIRouter, Query
 from pydantic import BaseModel, ConfigDict, Field
 
-from psim_api.job_views import PREFIX, JobView, accept_job
+from psim_api.job_views import (
+    PREFIX,
+    JobStarter,
+    JobView,
+    StarterParameter,
+)
 from psim_api.paging import PageParameters
 from psim_api.parameters import ContentRev
 from psim_api.problems import Problem
@@ -197,22 +202,21 @@ class Withdrawal(BaseModel):
 def create_bindings(
     caller: CallerParameter,
     instance_id: str,
-    response: Response,
+    starter: StarterParameter,
     services: ServicesParameter,
     binding_set: NewBindingSet | None = None,
 ) -> JobView:
     """Queue S7. S8 follows by itself."""
-    use_case = QueueBindingUseCase(
-        services.jobs,
-        services.content,
-        services.entries,
-        services.artifacts,
-        services.guard,
+    content_rev = binding_set.content_rev if binding_set else None
+    return starter.start(
+        lambda jobs: QueueBindingUseCase(
+            jobs,
+            services.content,
+            services.entries,
+            services.artifacts,
+            services.guard,
+        ).execute(instance_id, content_rev, caller)
     )
-    job_id = use_case.execute(
-        instance_id, binding_set.content_rev if binding_set else None, caller
-    )
-    return accept_job(job_id, response, services)
 
 
 @router.get("/bindingsets")
@@ -277,7 +281,7 @@ def return_binding_set(
     caller: CallerParameter,
     binding_set_id: str,
     returned: ReturnedReview,
-    response: Response,
+    starter: StarterParameter,
     services: ServicesParameter,
 ) -> JobView:
     """Queue S9 to send the bindings back to the custodian."""
@@ -285,7 +289,7 @@ def return_binding_set(
     decision = ReturnDecision(
         content_rev=key.content_rev, comment=returned.comment
     )
-    return _decide_review(key, decision, caller, response, services)
+    return _decide_review(key, decision, caller, starter, services)
 
 
 @router.post(
@@ -295,7 +299,7 @@ def approve_binding_set(
     caller: CallerParameter,
     binding_set_id: str,
     approval: Approval,
-    response: Response,
+    starter: StarterParameter,
     services: ServicesParameter,
 ) -> JobView:
     """Queue S9 to close the pack. The viewers do not see it yet."""
@@ -307,7 +311,7 @@ def approve_binding_set(
         privacy_profile=approval.privacy_profile,
         raw_reason=approval.raw_reason,
     )
-    return _decide_review(key, decision, caller, response, services)
+    return _decide_review(key, decision, caller, starter, services)
 
 
 @router.get("/packs")
@@ -346,7 +350,7 @@ def get_pack(
 def publish_pack(
     caller: CallerParameter,
     pack_id: PackId,
-    response: Response,
+    starter: StarterParameter,
     services: ServicesParameter,
     publication: NewPublication | None = None,
 ) -> JobView:
@@ -355,7 +359,7 @@ def publish_pack(
     decision = PublishDecision(
         pack_id=pack_id, label=choices.label, make_default=choices.make_default
     )
-    return _decide_pack(decision, caller, response, services)
+    return _decide_pack(decision, caller, starter, services)
 
 
 @router.post("/packs/{pack_id}/withdraw", status_code=HTTPStatus.ACCEPTED)
@@ -363,24 +367,24 @@ def withdraw_pack(
     caller: CallerParameter,
     pack_id: PackId,
     withdrawal: Withdrawal,
-    response: Response,
+    starter: StarterParameter,
     services: ServicesParameter,
 ) -> JobView:
     """Queue S9 to take a pack away from the viewers."""
     decision = WithdrawDecision(pack_id=pack_id, reason=withdrawal.reason)
-    return _decide_pack(decision, caller, response, services)
+    return _decide_pack(decision, caller, starter, services)
 
 
 @router.post("/packs/{pack_id}/default", status_code=HTTPStatus.ACCEPTED)
 def set_default_pack(
     caller: CallerParameter,
     pack_id: PackId,
-    response: Response,
+    starter: StarterParameter,
     services: ServicesParameter,
 ) -> JobView:
     """Queue S9 to show this pack first in its variant."""
     return _decide_pack(
-        DefaultDecision(pack_id=pack_id), caller, response, services
+        DefaultDecision(pack_id=pack_id), caller, starter, services
     )
 
 
@@ -420,27 +424,28 @@ def _decide_review(
     key: BindingSetId,
     decision: ReturnDecision | ApproveDecision,
     caller: Caller,
-    response: Response,
+    starter: JobStarter,
     services: Services,
 ) -> JobView:
-    use_case = QueueReviewDecisionUseCase(
-        services.jobs,
-        services.content,
-        services.entries,
-        services.artifacts,
-        services.guard,
+    return starter.start(
+        lambda jobs: QueueReviewDecisionUseCase(
+            jobs,
+            services.content,
+            services.entries,
+            services.artifacts,
+            services.guard,
+        ).execute(key.instance_id, decision, caller)
     )
-    job_id = use_case.execute(key.instance_id, decision, caller)
-    return accept_job(job_id, response, services)
 
 
 def _decide_pack(
     decision: PublishDecision | WithdrawDecision | DefaultDecision,
     caller: Caller,
-    response: Response,
+    starter: JobStarter,
     services: Services,
 ) -> JobView:
-    use_case = QueuePackDecisionUseCase(
-        services.jobs, services.entries, services.artifacts, services.guard
+    return starter.start(
+        lambda jobs: QueuePackDecisionUseCase(
+            jobs, services.entries, services.artifacts, services.guard
+        ).execute(decision, caller)
     )
-    return accept_job(use_case.execute(decision, caller), response, services)

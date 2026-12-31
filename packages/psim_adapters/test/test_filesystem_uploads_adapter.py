@@ -3,6 +3,7 @@
 import errno
 import fcntl
 import hashlib
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -155,3 +156,18 @@ def test_given_directory_when_missing_then_not_writable(
     assert not uploads.is_writable()
     uploads.create(REQUEST)
     assert uploads.is_writable()
+
+
+def test_given_disk_when_measured_then_free_space_fits_in_the_disk(
+    tmp_path: Path,
+) -> None:
+    space = FilesystemUploadsAdapter(tmp_path).measure_space()
+
+    assert 0 <= space.free <= space.total
+    assert space.total > 0
+
+
+def test_given_no_directory_when_idle_asked_then_nothing(
+    uploads: FilesystemUploadsAdapter,
+) -> None:
+    assert uploads.retrieve_idle(datetime.now(UTC)) == []

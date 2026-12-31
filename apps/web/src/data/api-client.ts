@@ -26,10 +26,17 @@ export class ApiError extends Error {
   }
 }
 
+/** A person sends too many requests. */
+export const TOO_MANY_REQUESTS = 429;
+/** The disk of the server is full, and only an administrator can help. */
+export const STORAGE_FULL = 507;
+
 /** Tell whether the same request can succeed a moment later. */
 export function isTemporary(error: unknown): boolean {
   return error instanceof ApiError
-    ? error.status === null || error.status >= 500
+    ? error.status === null ||
+        error.status === TOO_MANY_REQUESTS ||
+        (error.status >= 500 && error.status !== STORAGE_FULL)
     : error instanceof LoginError && error.problem === "unreachable";
 }
 

@@ -23,6 +23,7 @@ _FIRST_WAIT_SECONDS: Final = 5
 _RECOVERY_LIMIT: Final = 3
 _RECOVER_TASK: Final = "psim.recover_jobs"
 _BACKUP_TASK: Final = "psim.check_backup_age"
+_UPLOADS_TASK: Final = "psim.remove_idle_uploads"
 _MAINTENANCE_QUEUE: Final = "maintenance"
 
 
@@ -47,6 +48,7 @@ def build_app(
     run_stage: Callable[[JobId, JobRequest], None],
     abandon: Callable[[JobId], None],
     check_backup: Callable[[], None],
+    remove_uploads: Callable[[], None],
 ) -> procrastinate.App:
     """Return the queue with the tasks of the worker.
 
@@ -55,6 +57,7 @@ def build_app(
         run_stage: Runs one job.
         abandon: Learns about a job that stopped its workers too often.
         check_backup: Warns when the last backup is too old.
+        remove_uploads: Deletes the uploads that nobody continues.
     """
     app = procrastinate.App(
         connector=procrastinate.PsycopgConnector(conninfo=database_url)
@@ -109,5 +112,15 @@ def build_app(
     def check_backup_age(timestamp: int) -> None:
         del timestamp
         check_backup()
+
+    @app.periodic(cron="30 * * * *")
+    @app.task(
+        name=_UPLOADS_TASK,
+        queue=_MAINTENANCE_QUEUE,
+        queueing_lock=_UPLOADS_TASK,
+    )
+    def remove_idle_uploads(timestamp: int) -> None:
+        del timestamp
+        remove_uploads()
 
     return app

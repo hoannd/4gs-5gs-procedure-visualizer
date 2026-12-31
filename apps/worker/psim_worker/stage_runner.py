@@ -350,7 +350,10 @@ class StageRunner:
         self, job_id: JobId, result: str, request: JobRequest
     ) -> JobOutcome:
         """Queue the next stage, and return the outcome of this one."""
-        next_job_id = self._jobs.enqueue(request)
+        # The key of the client belongs to the first job only.
+        next_job_id = self._jobs.enqueue(
+            request.model_copy(update={"client_key": None})
+        )
         return JobOutcome(job_id=job_id, result=result, next_job_id=next_job_id)
 
     def _run_probe(

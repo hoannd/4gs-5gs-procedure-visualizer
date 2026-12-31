@@ -1,9 +1,11 @@
 """Port to the waiting directory of the Trace Vault."""
 
+from collections.abc import Sequence
+from datetime import datetime
 from pathlib import Path
 from typing import Protocol
 
-from psim_core.model.uploads import Upload, UploadRequest
+from psim_core.model.uploads import DiskSpace, Upload, UploadRequest
 
 
 class ForStoringUploads(Protocol):
@@ -42,6 +44,14 @@ class ForStoringUploads(Protocol):
 
     def remove(self, upload_id: str) -> None:
         """Delete an upload. A missing upload is not an error."""
+        ...
+
+    def retrieve_idle(self, since: datetime) -> Sequence[str]:
+        """Return the uploads that got no data after `since`, by their IDs."""
+        ...
+
+    def measure_space(self) -> DiskSpace:
+        """Return the space of the disk with the uploads."""
         ...
 
     def is_writable(self) -> bool:

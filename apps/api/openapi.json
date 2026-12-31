@@ -303,6 +303,27 @@
             "HTTPBearer": []
           }
         ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{16,64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A new UUID for each request. The same request with the same key gives the same job.",
+              "title": "Idempotency-Key"
+            },
+            "description": "A new UUID for each request. The same request with the same key gives the same job."
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -916,6 +937,25 @@
               "type": "string",
               "title": "Trace Id"
             }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{16,64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A new UUID for each request. The same request with the same key gives the same job.",
+              "title": "Idempotency-Key"
+            },
+            "description": "A new UUID for each request. The same request with the same key gives the same job."
           }
         ],
         "requestBody": {
@@ -1061,6 +1101,25 @@
               "type": "string",
               "title": "Manifest Id"
             }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{16,64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A new UUID for each request. The same request with the same key gives the same job.",
+              "title": "Idempotency-Key"
+            },
+            "description": "A new UUID for each request. The same request with the same key gives the same job."
           }
         ],
         "responses": {
@@ -1106,6 +1165,25 @@
               "type": "string",
               "title": "Manifest Id"
             }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{16,64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A new UUID for each request. The same request with the same key gives the same job.",
+              "title": "Idempotency-Key"
+            },
+            "description": "A new UUID for each request. The same request with the same key gives the same job."
           }
         ],
         "responses": {
@@ -1773,6 +1851,25 @@
               "type": "string",
               "title": "Instance Id"
             }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{16,64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A new UUID for each request. The same request with the same key gives the same job.",
+              "title": "Idempotency-Key"
+            },
+            "description": "A new UUID for each request. The same request with the same key gives the same job."
           }
         ],
         "requestBody": {
@@ -1998,6 +2095,25 @@
               "type": "string",
               "title": "Binding Set Id"
             }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{16,64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A new UUID for each request. The same request with the same key gives the same job.",
+              "title": "Idempotency-Key"
+            },
+            "description": "A new UUID for each request. The same request with the same key gives the same job."
           }
         ],
         "requestBody": {
@@ -2053,6 +2169,25 @@
               "type": "string",
               "title": "Binding Set Id"
             }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{16,64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A new UUID for each request. The same request with the same key gives the same job.",
+              "title": "Idempotency-Key"
+            },
+            "description": "A new UUID for each request. The same request with the same key gives the same job."
           }
         ],
         "requestBody": {
@@ -2251,6 +2386,25 @@
               "pattern": "^ep-[0-9a-f]{12}-[0-9]+$",
               "title": "Pack Id"
             }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{16,64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A new UUID for each request. The same request with the same key gives the same job.",
+              "title": "Idempotency-Key"
+            },
+            "description": "A new UUID for each request. The same request with the same key gives the same job."
           }
         ],
         "requestBody": {
@@ -2314,6 +2468,25 @@
               "pattern": "^ep-[0-9a-f]{12}-[0-9]+$",
               "title": "Pack Id"
             }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{16,64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A new UUID for each request. The same request with the same key gives the same job.",
+              "title": "Idempotency-Key"
+            },
+            "description": "A new UUID for each request. The same request with the same key gives the same job."
           }
         ],
         "requestBody": {
@@ -2370,6 +2543,25 @@
               "pattern": "^ep-[0-9a-f]{12}-[0-9]+$",
               "title": "Pack Id"
             }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{16,64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A new UUID for each request. The same request with the same key gives the same job.",
+              "title": "Idempotency-Key"
+            },
+            "description": "A new UUID for each request. The same request with the same key gives the same job."
           }
         ],
         "responses": {
