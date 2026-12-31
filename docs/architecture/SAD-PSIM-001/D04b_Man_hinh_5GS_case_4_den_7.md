@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Màn hình 5GS, case 4 đến 7 |
-| Version | 1.26 |
+| Version | 1.27 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -57,6 +57,7 @@
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
 | 1.26 | 2026-12-31 | Author Agent (Claude) | Các bước của 5a, 6a và 7a theo nội dung đã duyệt | ADR-PSIM-074 đến 085, 087, 088 | Platform Architect (Hoan) |
+| 1.27 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-086 | Platform Architect (Hoan) |
 
 ---
 ## D.4 Đặc tả màn hình 5GS: 29 biến thể (tiếp theo)
