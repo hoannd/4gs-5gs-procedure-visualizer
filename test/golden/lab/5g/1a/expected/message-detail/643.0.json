@@ -983,7 +983,7 @@
            "offset": 92,
            "length": 38,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "amfInstanceId"
           },
           {
            "label": "Key: amfInstanceId",
@@ -1045,7 +1045,7 @@
            "offset": 137,
            "length": 25,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "pei"
           },
           {
            "label": "Key: pei",
@@ -1107,7 +1107,7 @@
            "offset": 183,
            "length": 72,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "deregCallbackUri"
           },
           {
            "label": "Key: deregCallbackUri",
@@ -1169,7 +1169,7 @@
            "offset": 282,
            "length": 4,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "initialRegistrationInd"
           },
           {
            "label": "Key: initialRegistrationInd",
@@ -1201,7 +1201,7 @@
          "offset": 287,
          "length": 60,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "guami",
          "children": [
           {
            "label": "Object",
@@ -1221,7 +1221,7 @@
              "offset": 296,
              "length": 33,
              "quality": "ok",
-             "spec_ie": null,
+             "spec_ie": "plmnId",
              "children": [
               {
                "label": "Object",
@@ -1271,7 +1271,7 @@
                    "offset": 312,
                    "length": 5,
                    "quality": "ok",
-                   "spec_ie": null
+                   "spec_ie": "mcc"
                   },
                   {
                    "label": "Key: mcc",
@@ -1333,7 +1333,7 @@
                    "offset": 324,
                    "length": 4,
                    "quality": "ok",
-                   "spec_ie": null
+                   "spec_ie": "mnc"
                   },
                   {
                    "label": "Key: mnc",
@@ -1419,7 +1419,7 @@
                "offset": 338,
                "length": 8,
                "quality": "ok",
-               "spec_ie": null
+               "spec_ie": "amfId"
               },
               {
                "label": "Key: amfId",
@@ -1505,7 +1505,7 @@
            "offset": 358,
            "length": 4,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "ratType"
           },
           {
            "label": "Key: ratType",

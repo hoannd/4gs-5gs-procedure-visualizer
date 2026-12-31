@@ -1277,7 +1277,7 @@
            "offset": 190,
            "length": 38,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "nfInstanceId"
           },
           {
            "label": "Key: nfInstanceId",
@@ -1339,7 +1339,7 @@
            "offset": 251,
            "length": 4,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "implicitUnsubscribe"
           },
           {
            "label": "Key: implicitUnsubscribe",
@@ -1401,7 +1401,7 @@
            "offset": 277,
            "length": 82,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "callbackReference"
           },
           {
            "label": "Key: callbackReference",
@@ -1433,7 +1433,7 @@
          "offset": 361,
          "length": 56,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "monitoredResourceUris",
          "children": [
           {
            "label": "Array",
@@ -1507,7 +1507,7 @@
          "offset": 418,
          "length": 23,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "singleNssai",
          "children": [
           {
            "label": "Object",
@@ -1557,7 +1557,7 @@
                "offset": 439,
                "length": 1,
                "quality": "ok",
-               "spec_ie": null
+               "spec_ie": "sst"
               },
               {
                "label": "Key: sst",
@@ -1643,7 +1643,7 @@
            "offset": 448,
            "length": 10,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "dnn"
           },
           {
            "label": "Key: dnn",
@@ -1675,7 +1675,7 @@
          "offset": 459,
          "length": 33,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "plmnId",
          "children": [
           {
            "label": "Object",
@@ -1725,7 +1725,7 @@
                "offset": 475,
                "length": 5,
                "quality": "ok",
-               "spec_ie": null
+               "spec_ie": "mcc"
               },
               {
                "label": "Key: mcc",
@@ -1787,7 +1787,7 @@
                "offset": 487,
                "length": 4,
                "quality": "ok",
-               "spec_ie": null
+               "spec_ie": "mnc"
               },
               {
                "label": "Key: mnc",
@@ -1873,7 +1873,7 @@
            "offset": 514,
            "length": 4,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "supportedFeatures"
           },
           {
            "label": "Supported Features: 1000",
@@ -1987,7 +1987,7 @@
            "offset": 541,
            "length": 4,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "uniqueSubscription"
           },
           {
            "label": "Key: uniqueSubscription",

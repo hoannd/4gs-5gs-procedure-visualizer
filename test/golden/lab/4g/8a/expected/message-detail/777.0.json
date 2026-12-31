@@ -200,7 +200,7 @@
      "offset": 54,
      "length": 6,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Cause",
      "children": [
       {
        "label": "IE Type: Cause (2)",
@@ -302,7 +302,7 @@
      "offset": 60,
      "length": 28,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Bearer-Contexts-modified",
      "children": [
       {
        "label": "IE Type: Bearer Context (93)",
@@ -352,7 +352,7 @@
        "offset": 64,
        "length": 5,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "EPS-Bearer-ID",
        "children": [
         {
          "label": "IE Type: EPS Bearer ID (EBI) (73)",
@@ -424,7 +424,7 @@
        "offset": 69,
        "length": 13,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "S1-U-SGW-F-TEID",
        "children": [
         {
          "label": "IE Type: Fully Qualified Tunnel Endpoint Identifier (F-TEID) (87)",
@@ -526,7 +526,7 @@
        "offset": 82,
        "length": 6,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Cause",
        "children": [
         {
          "label": "IE Type: Cause (2)",

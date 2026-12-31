@@ -1,0 +1,99 @@
+# No message of this variant goes to the core, so it has no signature. No trace
+# can have evidence of it. See ADR-PSIM-080.
+variant: 4g/7a
+title: UE idle đổi cell trong TAI list
+summary: >-
+  UE đang idle và đi sang một cell khác, vẫn trong các vùng mà MME đã cho. UE tự
+  chọn cell mới và không báo cho mạng. Mạng lõi không nhận message nào.
+scope: P1
+spec_refs:
+  - {doc: TS 36.304, clause: 5.2.4, title: Cell Reselection evaluation process}
+  - {doc: TS 23.401, clause: 4.3.5.3, title: Tracking Area list management}
+sources:
+  - {kind: netmanias, ref: "EMM Procedure, case 7"}
+counterpart: 5g/7a
+before: {emm: EMM-REGISTERED, ecm: ECM-IDLE, rrc: RRC-IDLE}
+after: {emm: EMM-REGISTERED, ecm: ECM-IDLE, rrc: RRC-IDLE}
+tunnels:
+  before: {s1_bearer: released, s5_bearer: established}
+  after: {s1_bearer: released, s5_bearer: established}
+
+screens:
+  - key: main
+    title: UE idle đổi cell trong TAI list
+    lifelines: [ue, enb, mme]
+    phases:
+      - {key: move, title: UE chọn cell mới, from: s1, to: s2}
+      - {key: check, title: UE kiểm tra vùng, from: s3, to: s4}
+      - {key: silence, title: Không báo cho mạng, from: s4a, to: s5}
+    steps:
+      - id: s1
+        kind: action
+        at: ue
+        label: Đo thấy một cell tốt hơn
+        text: >-
+          UE idle tự đo sóng của cell đang dùng. Khi cell này yếu đi, UE đo cả
+          các cell bên cạnh. Mạng không ra lệnh đo cho từng UE; các ngưỡng đo
+          được phát cho mọi UE trong cell. Ở case 6 thì khác: UE đang connected,
+          nên mạng quyết định việc đổi cell.
+        spec_ref: {doc: TS 36.304, clause: 5.2.4.2}
+        counterpart: 5g/7a/main/s1
+
+      - id: s2
+        kind: action
+        at: ue
+        label: Chọn cell mới
+        text: >-
+          UE xếp hạng các cell và chọn cell tốt nhất. Cell mới phải tốt hơn cell
+          cũ một mức đủ lớn và trong một thời gian đủ dài. Nhờ vậy, UE không đổi
+          qua đổi lại khi đứng giữa hai cell.
+        spec_ref: {doc: TS 36.304, clause: 5.2.4.6}
+        counterpart: 5g/7a/main/s2
+
+      - id: s3
+        kind: message
+        from: enb
+        to: ue
+        interface: Uu
+        label: System Information (SIB1)
+        text: >-
+          Cell mới phát thông tin này cho mọi UE, không riêng UE nào. Trong đó
+          có mã vùng của cell, và cho biết UE có được dùng cell này hay không.
+          UE chỉ nghe, không gửi gì.
+        observable: false
+        spec_ref: {doc: TS 36.331, clause: 5.2.2.7}
+        counterpart: 5g/7a/main/s3
+
+      - id: s4
+        kind: action
+        at: ue
+        label: So mã vùng với TAI list
+        text: >-
+          UE tìm mã vùng của cell mới trong TAI list mà MME đã cho. Mã này có
+          trong danh sách, nên UE không cần báo. Nếu mã không có trong danh
+          sách, UE phải báo vùng mới; đó là case 9.
+        spec_ref: {doc: TS 24.301, clause: 5.5.3.2.2}
+        counterpart: 5g/7a/main/s4
+
+      - id: s4a
+        kind: note
+        over: [mme]
+        label: MME không biết UE đã đổi cell
+        text: >-
+          Không có message nào tới MME. MME chỉ biết UE ở đâu đó trong TAI list.
+          Vì vậy, khi có dữ liệu tới, MME có thể phải gọi UE qua mọi eNB của các
+          vùng này. Danh sách dài thì UE ít phải báo, nhưng mỗi lần gọi tốn
+          nhiều tài nguyên hơn.
+        spec_ref: {doc: TS 23.401, clause: 5.3.4.3, step: 3a}
+        counterpart: 5g/7a/main/s4a
+
+      - id: s5
+        kind: state
+        at: ue
+        label: UE vẫn idle, ở cell mới
+        text: >-
+          Đăng ký, địa chỉ IP và TAI list không đổi. Timer T3412 chạy tiếp,
+          không bắt đầu lại; khi nó hết hạn, UE vẫn phải báo như ở case 5.
+        set: {ecm: ECM-IDLE, rrc: RRC-IDLE}
+        spec_ref: {doc: TS 23.401, clause: 4.6.3.1}
+        counterpart: 5g/7a/main/s5

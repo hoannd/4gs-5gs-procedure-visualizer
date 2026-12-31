@@ -272,7 +272,7 @@
                      "offset": 74,
                      "length": 2,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "AMF-UE-NGAP-ID"
                     }
                    ]
                   }
@@ -338,7 +338,7 @@
                      "offset": 80,
                      "length": 1,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "HandoverType"
                     }
                    ]
                   }
@@ -404,7 +404,7 @@
                      "offset": 85,
                      "length": 1,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "Cause",
                      "children": [
                       {
                        "label": "radioNetwork: handover-desirable-for-radio-reason (16)",
@@ -414,7 +414,7 @@
                        "offset": 85,
                        "length": 1,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "radioNetwork"
                       }
                      ]
                     }
@@ -482,7 +482,7 @@
                      "offset": 91,
                      "length": 10,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "UEAggregateMaximumBitRate",
                      "children": [
                       {
                        "label": "uEAggregateMaximumBitRateDL: 100000000bits/s",
@@ -492,7 +492,7 @@
                        "offset": 91,
                        "length": 5,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "uEAggregateMaximumBitRateDL"
                       },
                       {
                        "label": "uEAggregateMaximumBitRateUL: 100000000bits/s",
@@ -502,7 +502,7 @@
                        "offset": 96,
                        "length": 5,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "uEAggregateMaximumBitRateUL"
                       }
                      ]
                     }
@@ -570,7 +570,7 @@
                      "offset": 105,
                      "length": 8,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "UESecurityCapabilities",
                      "children": [
                       {
                        "label": "nRencryptionAlgorithms: 4000 [bit length 16, 0100 0000  0000 0000 decimal value 16384]",
@@ -580,7 +580,7 @@
                        "offset": 0,
                        "length": 2,
                        "quality": "ok",
-                       "spec_ie": null,
+                       "spec_ie": "nRencryptionAlgorithms",
                        "children": [
                         {
                          "label": "0... .... .... .... = 128-NEA1: Not supported",
@@ -632,7 +632,7 @@
                        "offset": 0,
                        "length": 2,
                        "quality": "ok",
-                       "spec_ie": null,
+                       "spec_ie": "nRintegrityProtectionAlgorithms",
                        "children": [
                         {
                          "label": "0... .... .... .... = 128-NIA1: Not supported",
@@ -684,7 +684,7 @@
                        "offset": 0,
                        "length": 2,
                        "quality": "ok",
-                       "spec_ie": null,
+                       "spec_ie": "eUTRAencryptionAlgorithms",
                        "children": [
                         {
                          "label": "0... .... .... .... = 128-EEA1: Not supported",
@@ -736,7 +736,7 @@
                        "offset": 0,
                        "length": 2,
                        "quality": "ok",
-                       "spec_ie": null,
+                       "spec_ie": "eUTRAintegrityProtectionAlgorithms",
                        "children": [
                         {
                          "label": "0... .... .... .... = 128-EIA1: Not supported",
@@ -856,7 +856,7 @@
                      "offset": 118,
                      "length": 33,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "SecurityContext",
                      "children": [
                       {
                        "label": "nextHopChainingCount: 2",
@@ -866,7 +866,7 @@
                        "offset": 118,
                        "length": 1,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "nextHopChainingCount"
                       },
                       {
                        "label": "nextHopNH: 3266580f5d35630f7877da9222cd211131448332346d7b41cf48c7d4cfc67677 [bit length 256]",
@@ -876,7 +876,7 @@
                        "offset": 119,
                        "length": 32,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "nextHopNH"
                       }
                      ]
                     }
@@ -944,7 +944,7 @@
                      "offset": 156,
                      "length": 57,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "PDUSessionResourceSetupListHOReq",
                      "children": [
                       {
                        "label": "Item 0",
@@ -964,7 +964,7 @@
                          "offset": 156,
                          "length": 57,
                          "quality": "ok",
-                         "spec_ie": null,
+                         "spec_ie": "PDUSessionResourceSetupItemHOReq",
                          "children": [
                           {
                            "label": "pDUSessionID: 1",
@@ -974,7 +974,7 @@
                            "offset": 157,
                            "length": 1,
                            "quality": "ok",
-                           "spec_ie": null
+                           "spec_ie": "pDUSessionID"
                           },
                           {
                            "label": "s-NSSAI",
@@ -984,7 +984,7 @@
                            "offset": 158,
                            "length": 1,
                            "quality": "ok",
-                           "spec_ie": null,
+                           "spec_ie": "s-NSSAI",
                            "children": [
                             {
                              "label": "sST: 01",
@@ -994,7 +994,7 @@
                              "offset": 0,
                              "length": 1,
                              "quality": "ok",
-                             "spec_ie": null
+                             "spec_ie": "sST"
                             }
                            ]
                           },
@@ -1006,7 +1006,7 @@
                            "offset": 161,
                            "length": 52,
                            "quality": "ok",
-                           "spec_ie": null,
+                           "spec_ie": "handoverRequestTransfer",
                            "children": [
                             {
                              "label": "PDUSessionResourceSetupRequestTransfer",
@@ -1026,7 +1026,7 @@
                                "offset": 164,
                                "length": 49,
                                "quality": "ok",
-                               "spec_ie": null,
+                               "spec_ie": "protocolIEs",
                                "children": [
                                 {
                                  "label": "Item 0: id-PDUSessionAggregateMaximumBitRate",
@@ -1626,7 +1626,7 @@
                      "offset": 217,
                      "length": 2,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "AllowedNSSAI",
                      "children": [
                       {
                        "label": "Item 0",
@@ -1646,7 +1646,7 @@
                          "offset": 217,
                          "length": 2,
                          "quality": "ok",
-                         "spec_ie": null,
+                         "spec_ie": "AllowedNSSAI-Item",
                          "children": [
                           {
                            "label": "s-NSSAI",
@@ -1656,7 +1656,7 @@
                            "offset": 217,
                            "length": 2,
                            "quality": "ok",
-                           "spec_ie": null,
+                           "spec_ie": "s-NSSAI",
                            "children": [
                             {
                              "label": "sST: 01",
@@ -1666,7 +1666,7 @@
                              "offset": 218,
                              "length": 1,
                              "quality": "ok",
-                             "spec_ie": null
+                             "spec_ie": "sST"
                             }
                            ]
                           }
@@ -1740,7 +1740,7 @@
                      "offset": 223,
                      "length": 8,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "MaskedIMEISV"
                     }
                    ]
                   }
@@ -1806,7 +1806,7 @@
                      "offset": 236,
                      "length": 34,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "SourceToTarget-TransparentContainer",
                      "children": [
                       {
                        "label": "SourceNGRANNode-ToTargetNGRANNode-TransparentContainer",
@@ -2279,7 +2279,7 @@
                      "offset": 274,
                      "length": 7,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "GUAMI",
                      "children": [
                       {
                        "label": "pLMNIdentity: 00f110",
@@ -2289,7 +2289,7 @@
                        "offset": 275,
                        "length": 3,
                        "quality": "ok",
-                       "spec_ie": null,
+                       "spec_ie": "pLMNIdentity",
                        "children": [
                         {
                          "label": "Mobile Country Code (MCC): Test network (001)",
@@ -2321,7 +2321,7 @@
                        "offset": 278,
                        "length": 1,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "aMFRegionID"
                       },
                       {
                        "label": "aMFSetID: 0040 [bit length 10, 6 LSB pad bits, 0000 0000  01.. .... decimal value 1]",
@@ -2331,7 +2331,7 @@
                        "offset": 0,
                        "length": 2,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "aMFSetID"
                       },
                       {
                        "label": "aMFPointer: 00 [bit length 6, 2 LSB pad bits, 0000 00.. decimal value 0]",
@@ -2341,7 +2341,7 @@
                        "offset": 0,
                        "length": 1,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "aMFPointer"
                       }
                      ]
                     }

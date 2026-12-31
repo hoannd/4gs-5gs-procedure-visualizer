@@ -801,6 +801,19 @@
   legacy: false
   reserved_on: 2026-12-31
   issued_on: 2026-12-31
+- id: ADR-PSIM-080
+  type: ADR
+  project: PSIM
+  title: "Nội dung của case 7 và case 10"
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-080_Content_Of_Case_7_And_10_v1_0.md
+  legacy: false
+  reserved_on: 2026-12-31
+  issued_on: 2026-12-31
 - id: ADR-PSIM-084
   type: ADR
   project: PSIM

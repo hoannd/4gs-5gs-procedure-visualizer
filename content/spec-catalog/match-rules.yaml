@@ -1,0 +1,49 @@
+# How S8 finds the node of each IE of a Spec Entry (SAD-PSIM-001, D.5.7).
+# `make field-check` compares each field name with the pinned Wireshark. The
+# file is not in `adapters/`: a change here does not make S4 run again.
+schema_version: 1
+protocols:
+  s1ap:
+    method: code
+    code:
+      - {attr: ie_id, field: s1ap.id}
+    value_fields: [s1ap.ie_field_value_element, s1ap.extensionValue_element]
+    name_prefix: s1ap.
+  ngap:
+    method: code
+    code:
+      - {attr: ie_id, field: ngap.id}
+    value_fields: [ngap.ie_field_value_element, ngap.extensionValue_element]
+    name_prefix: ngap.
+  gtpv2:
+    method: code
+    code:
+      # MM Context has six types, one for each kind of security context.
+      - {attr: ie_type, field: gtpv2.ie_type, same: [[103, 104, 105, 106, 107, 108]]}
+      - {attr: instance, field: gtpv2.instance, mask: 0x0f}
+  pfcp:
+    method: code
+    code:
+      - {attr: ie_type, field: pfcp.ie_type}
+  diameter:
+    method: code
+    code:
+      - {attr: avp_code, field: diameter.avp.code}
+      - {attr: vendor_id, field: diameter.avp.vendorId}
+  nas-eps:
+    method: octets
+    message_type: Message type
+    message_type_fields: [nas-eps.nas_msg_emm_type, nas-eps.nas_msg_esm_type]
+    spare_fields: [nas-eps.spare_bits]
+  nas-5gs:
+    method: octets
+    message_type: Message type
+    message_type_fields: [nas-5gs.mm.message_type, nas-5gs.sm.message_type]
+    spare_fields: [nas-5gs.spare_bits]
+  sbi:
+    method: json
+    member_field: json.member
+    key_field: json.key
+    group_fields: [json.object, json.array]
+    part_field: mime_multipart.part
+    part_type_field: mime_multipart.header.content-type

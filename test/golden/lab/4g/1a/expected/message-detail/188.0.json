@@ -264,7 +264,7 @@
      "offset": 98,
      "length": 44,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Session-Id",
      "children": [
       {
        "label": "AVP Code: 263 Session-Id",
@@ -408,7 +408,7 @@
      "offset": 142,
      "length": 12,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Auth-Application-Id",
      "children": [
       {
        "label": "AVP Code: 258 Auth-Application-Id",
@@ -542,7 +542,7 @@
      "offset": 154,
      "length": 12,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "CC-Request-Type",
      "children": [
       {
        "label": "AVP Code: 416 CC-Request-Type",
@@ -676,7 +676,7 @@
      "offset": 166,
      "length": 12,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "CC-Request-Number",
      "children": [
       {
        "label": "AVP Code: 415 CC-Request-Number",
@@ -810,7 +810,7 @@
      "offset": 178,
      "length": 44,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "QoS-Information",
      "children": [
       {
        "label": "AVP Code: 1016 QoS-Information",
@@ -952,7 +952,7 @@
          "offset": 190,
          "length": 16,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "APN-Aggregate-Max-Bitrate-UL",
          "children": [
           {
            "label": "AVP Code: 1041 APN-Aggregate-Max-Bitrate-UL",
@@ -1096,7 +1096,7 @@
          "offset": 206,
          "length": 16,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "APN-Aggregate-Max-Bitrate-DL",
          "children": [
           {
            "label": "AVP Code: 1040 APN-Aggregate-Max-Bitrate-DL",
@@ -1244,7 +1244,7 @@
      "offset": 222,
      "length": 88,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Default-EPS-Bearer-QoS",
      "children": [
       {
        "label": "AVP Code: 1049 Default-EPS-Bearer-QoS",
@@ -1386,7 +1386,7 @@
          "offset": 234,
          "length": 16,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "QoS-Class-Identifier",
          "children": [
           {
            "label": "AVP Code: 1028 QoS-Class-Identifier",
@@ -1530,7 +1530,7 @@
          "offset": 250,
          "length": 60,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "Allocation-Retention-Priority",
          "children": [
           {
            "label": "AVP Code: 1034 Allocation-Retention-Priority",
@@ -1672,7 +1672,7 @@
              "offset": 262,
              "length": 16,
              "quality": "ok",
-             "spec_ie": null,
+             "spec_ie": "Priority-Level",
              "children": [
               {
                "label": "AVP Code: 1046 Priority-Level",
@@ -1816,7 +1816,7 @@
              "offset": 278,
              "length": 16,
              "quality": "ok",
-             "spec_ie": null,
+             "spec_ie": "Pre-emption-Capability",
              "children": [
               {
                "label": "AVP Code: 1047 Pre-emption-Capability",
@@ -1960,7 +1960,7 @@
              "offset": 294,
              "length": 16,
              "quality": "ok",
-             "spec_ie": null,
+             "spec_ie": "Pre-emption-Vulnerability",
              "children": [
               {
                "label": "AVP Code: 1048 Pre-emption-Vulnerability",
@@ -2112,7 +2112,7 @@
      "offset": 310,
      "length": 56,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Supported-Features",
      "children": [
       {
        "label": "AVP Code: 628 Supported-Features",
@@ -3012,7 +3012,7 @@
      "offset": 366,
      "length": 24,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Origin-Host",
      "children": [
       {
        "label": "AVP Code: 264 Origin-Host",
@@ -3146,7 +3146,7 @@
      "offset": 390,
      "length": 20,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Origin-Realm",
      "children": [
       {
        "label": "AVP Code: 296 Origin-Realm",
@@ -3290,7 +3290,7 @@
      "offset": 410,
      "length": 12,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Result-Code",
      "children": [
       {
        "label": "AVP Code: 268 Result-Code",

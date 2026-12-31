@@ -40,6 +40,13 @@ variants:
     signature: 5g/2a
     when:
       - {present: ue_req, weight: 3}
+  # No trace can tell 10a from 2b: only the story is different (C.7.3). The first
+  # one of two equal variants is the proposal, so 10a is first.
+  - variant: 5g/10a
+    signature: 5g/10a
+    when:
+      - {present: nw_req, weight: 3}
+      - {absent: {msg_type: sbi.Nudm_UECM_DeregistrationNotification, interface: SBI, before: 10s}, weight: 1}
   - variant: 5g/2b
     signature: 5g/2b
     when:

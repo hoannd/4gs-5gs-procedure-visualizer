@@ -230,7 +230,7 @@
                      "offset": 89,
                      "length": 2,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "RAN-UE-NGAP-ID"
                     }
                    ]
                   }
@@ -296,7 +296,7 @@
                      "offset": 96,
                      "length": 25,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "NAS-PDU",
                      "children": [
                       {
                        "label": "Non-Access-Stratum 5GS (NAS)PDU",
@@ -966,7 +966,7 @@
                      "offset": 125,
                      "length": 19,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "UserLocationInformation",
                      "children": [
                       {
                        "label": "userLocationInformationNR",
@@ -976,7 +976,7 @@
                        "offset": 125,
                        "length": 19,
                        "quality": "ok",
-                       "spec_ie": null,
+                       "spec_ie": "userLocationInformationNR",
                        "children": [
                         {
                          "label": "nR-CGI",
@@ -986,7 +986,7 @@
                          "offset": 125,
                          "length": 8,
                          "quality": "ok",
-                         "spec_ie": null,
+                         "spec_ie": "nR-CGI",
                          "children": [
                           {
                            "label": "pLMNIdentity: 00f110",
@@ -996,7 +996,7 @@
                            "offset": 126,
                            "length": 3,
                            "quality": "ok",
-                           "spec_ie": null,
+                           "spec_ie": "pLMNIdentity",
                            "children": [
                             {
                              "label": "Mobile Country Code (MCC): Test network (001)",
@@ -1028,7 +1028,7 @@
                            "offset": 0,
                            "length": 5,
                            "quality": "ok",
-                           "spec_ie": null
+                           "spec_ie": "nRCellIdentity"
                           }
                          ]
                         },
@@ -1040,7 +1040,7 @@
                          "offset": 133,
                          "length": 7,
                          "quality": "ok",
-                         "spec_ie": null,
+                         "spec_ie": "tAI",
                          "children": [
                           {
                            "label": "pLMNIdentity: 00f110",
@@ -1050,7 +1050,7 @@
                            "offset": 134,
                            "length": 3,
                            "quality": "ok",
-                           "spec_ie": null,
+                           "spec_ie": "pLMNIdentity",
                            "children": [
                             {
                              "label": "Mobile Country Code (MCC): Test network (001)",
@@ -1082,7 +1082,7 @@
                            "offset": 137,
                            "length": 3,
                            "quality": "ok",
-                           "spec_ie": null
+                           "spec_ie": "tAC"
                           }
                          ]
                         },
@@ -1094,7 +1094,7 @@
                          "offset": 140,
                          "length": 4,
                          "quality": "ok",
-                         "spec_ie": null
+                         "spec_ie": "timeStamp"
                         }
                        ]
                       }
@@ -1164,7 +1164,7 @@
                      "offset": 148,
                      "length": 1,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "RRCEstablishmentCause"
                     }
                    ]
                   }
@@ -1230,7 +1230,7 @@
                      "offset": 153,
                      "length": 1,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "UEContextRequest"
                     }
                    ]
                   }

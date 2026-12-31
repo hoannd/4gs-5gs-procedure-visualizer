@@ -901,7 +901,7 @@
            "offset": 87,
            "length": 8,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "authType"
           },
           {
            "label": "Key: authType",
@@ -933,7 +933,7 @@
          "offset": 96,
          "length": 250,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "authenticationVector",
          "children": [
           {
            "label": "Object",
@@ -983,7 +983,7 @@
                "offset": 129,
                "length": 11,
                "quality": "ok",
-               "spec_ie": null
+               "spec_ie": "avType"
               },
               {
                "label": "Key: avType",
@@ -1045,7 +1045,7 @@
                "offset": 148,
                "length": 34,
                "quality": "ok",
-               "spec_ie": null
+               "spec_ie": "rand"
               },
               {
                "label": "Key: rand",
@@ -1107,7 +1107,7 @@
                "offset": 190,
                "length": 34,
                "quality": "ok",
-               "spec_ie": null
+               "spec_ie": "autn"
               },
               {
                "label": "Key: autn",
@@ -1169,7 +1169,7 @@
                "offset": 236,
                "length": 34,
                "quality": "ok",
-               "spec_ie": null
+               "spec_ie": "xresStar"
               },
               {
                "label": "Key: xresStar",
@@ -1231,7 +1231,7 @@
                "offset": 279,
                "length": 66,
                "quality": "ok",
-               "spec_ie": null
+               "spec_ie": "kausf"
               },
               {
                "label": "Key: kausf",
@@ -1317,7 +1317,7 @@
            "offset": 355,
            "length": 20,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "supi"
           },
           {
            "label": "Association IMSI: 001010000000001",

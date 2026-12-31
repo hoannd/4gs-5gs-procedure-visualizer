@@ -236,7 +236,7 @@
                      "offset": 73,
                      "length": 2,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "RAN-UE-NGAP-ID"
                     }
                    ]
                   }
@@ -302,7 +302,7 @@
                      "offset": 80,
                      "length": 44,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "NAS-PDU",
                      "children": [
                       {
                        "label": "Non-Access-Stratum 5GS (NAS)PDU",
@@ -664,7 +664,7 @@
                      "offset": 128,
                      "length": 19,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "UserLocationInformation",
                      "children": [
                       {
                        "label": "userLocationInformationNR",
@@ -674,7 +674,7 @@
                        "offset": 128,
                        "length": 19,
                        "quality": "ok",
-                       "spec_ie": null,
+                       "spec_ie": "userLocationInformationNR",
                        "children": [
                         {
                          "label": "nR-CGI",
@@ -684,7 +684,7 @@
                          "offset": 128,
                          "length": 8,
                          "quality": "ok",
-                         "spec_ie": null,
+                         "spec_ie": "nR-CGI",
                          "children": [
                           {
                            "label": "pLMNIdentity: 00f110",
@@ -694,7 +694,7 @@
                            "offset": 129,
                            "length": 3,
                            "quality": "ok",
-                           "spec_ie": null,
+                           "spec_ie": "pLMNIdentity",
                            "children": [
                             {
                              "label": "Mobile Country Code (MCC): Test network (001)",
@@ -726,7 +726,7 @@
                            "offset": 0,
                            "length": 5,
                            "quality": "ok",
-                           "spec_ie": null
+                           "spec_ie": "nRCellIdentity"
                           }
                          ]
                         },
@@ -738,7 +738,7 @@
                          "offset": 136,
                          "length": 7,
                          "quality": "ok",
-                         "spec_ie": null,
+                         "spec_ie": "tAI",
                          "children": [
                           {
                            "label": "pLMNIdentity: 00f110",
@@ -748,7 +748,7 @@
                            "offset": 137,
                            "length": 3,
                            "quality": "ok",
-                           "spec_ie": null,
+                           "spec_ie": "pLMNIdentity",
                            "children": [
                             {
                              "label": "Mobile Country Code (MCC): Test network (001)",
@@ -780,7 +780,7 @@
                            "offset": 140,
                            "length": 3,
                            "quality": "ok",
-                           "spec_ie": null
+                           "spec_ie": "tAC"
                           }
                          ]
                         },
@@ -792,7 +792,7 @@
                          "offset": 143,
                          "length": 4,
                          "quality": "ok",
-                         "spec_ie": null
+                         "spec_ie": "timeStamp"
                         }
                        ]
                       }
@@ -862,7 +862,7 @@
                      "offset": 151,
                      "length": 1,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "RRCEstablishmentCause"
                     }
                    ]
                   }
@@ -928,7 +928,7 @@
                      "offset": 156,
                      "length": 7,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "FiveG-S-TMSI",
                      "children": [
                       {
                        "label": "aMFSetID: 0040 [bit length 10, 6 LSB pad bits, 0000 0000  01.. .... decimal value 1]",
@@ -938,7 +938,7 @@
                        "offset": 0,
                        "length": 2,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "aMFSetID"
                       },
                       {
                        "label": "aMFPointer: 00 [bit length 6, 2 LSB pad bits, 0000 00.. decimal value 0]",
@@ -948,7 +948,7 @@
                        "offset": 0,
                        "length": 1,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "aMFPointer"
                       },
                       {
                        "label": "fiveG-TMSI: 3221225484 (0xc000000c)",
@@ -958,7 +958,7 @@
                        "offset": 159,
                        "length": 4,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "fiveG-TMSI"
                       }
                      ]
                     }
@@ -1026,7 +1026,7 @@
                      "offset": 167,
                      "length": 1,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "UEContextRequest"
                     }
                    ]
                   }

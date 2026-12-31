@@ -983,7 +983,7 @@
            "offset": 91,
            "length": 38,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "nfInstanceId"
           },
           {
            "label": "Key: nfInstanceId",
@@ -1045,7 +1045,7 @@
            "offset": 152,
            "length": 4,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "implicitUnsubscribe"
           },
           {
            "label": "Key: implicitUnsubscribe",
@@ -1107,7 +1107,7 @@
            "offset": 178,
            "length": 82,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "callbackReference"
           },
           {
            "label": "Key: callbackReference",
@@ -1139,7 +1139,7 @@
          "offset": 262,
          "length": 56,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "monitoredResourceUris",
          "children": [
           {
            "label": "Array",
@@ -1243,7 +1243,7 @@
            "offset": 340,
            "length": 4,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "supportedFeatures"
           },
           {
            "label": "Supported Features: 1000",
@@ -1357,7 +1357,7 @@
            "offset": 367,
            "length": 4,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "uniqueSubscription"
           },
           {
            "label": "Key: uniqueSubscription",

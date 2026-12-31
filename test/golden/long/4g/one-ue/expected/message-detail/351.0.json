@@ -200,7 +200,7 @@
      "offset": 54,
      "length": 17,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "User-Location-Information-ULI",
      "children": [
       {
        "label": "IE Type: User Location Info (ULI) (86)",
@@ -460,7 +460,7 @@
      "offset": 71,
      "length": 5,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Delay-Downlink-Packet-Notification-Request",
      "children": [
       {
        "label": "IE Type: Delay Value (92)",
@@ -522,7 +522,7 @@
      "offset": 76,
      "length": 22,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Bearer-Contexts-to-be-modified",
      "children": [
       {
        "label": "IE Type: Bearer Context (93)",
@@ -572,7 +572,7 @@
        "offset": 80,
        "length": 5,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "EPS-Bearer-ID",
        "children": [
         {
          "label": "IE Type: EPS Bearer ID (EBI) (73)",
@@ -644,7 +644,7 @@
        "offset": 85,
        "length": 13,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "S1-eNodeB-F-TEID",
        "children": [
         {
          "label": "IE Type: Fully Qualified Tunnel Endpoint Identifier (F-TEID) (87)",

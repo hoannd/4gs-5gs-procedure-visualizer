@@ -283,7 +283,7 @@ export interface BuiltVariant {
    */
   spec_refs: [SpecReference, ...SpecReference[]];
   sources?: ContentSource[];
-  signature: string;
+  signature?: string;
   counterpart?: string;
   before: UEState;
   after: UEState;

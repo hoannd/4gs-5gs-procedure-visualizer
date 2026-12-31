@@ -1,0 +1,213 @@
+{
+ "schema_version": 1,
+ "key": "208.1",
+ "parent": "208.0",
+ "frame": {
+  "number": 208,
+  "ts": 1798621101475158340,
+  "len": 98,
+  "cap_len": 98,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "nas-eps",
+  "msg_type": "nas-eps.DetachRequest",
+  "msg_name": "Detach Request",
+  "interface": "NAS",
+  "src_node": "MME",
+  "dst_node": "ue",
+  "src": "10.40.0.12:36412",
+  "dst": "10.40.0.20:48092"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 98,
+   "bytes": "2kTFOA1IjmlTjVcNCABFAgBUNbBAAECE8AQKKAAMCigAFI48u9wIlN10AAAAAAADADE5gDfWAAEABQAAABIAC0AdAAADAAAAAgABAAgAAgABABoACgkXYZ90ogQHRQIAAAA="
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 86,
+  "length": 9
+ },
+ "carrier": [
+  {
+   "label": "Packet comments",
+   "field": "pkt_comment",
+   "kind": "proto",
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Frame 208: Packet, 98 bytes on wire (784 bits), 98 bytes captured (784 bits) on interface br-lab4g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 98,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: 8e:69:53:8d:57:0d (8e:69:53:8d:57:0d), Dst: da:44:c5:38:0d:48 (da:44:c5:38:0d:48)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.40.0.12, Dst: 10.40.0.20",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Stream Control Transmission Protocol, Src Port: 36412 (36412), Dst Port: 48092 (48092)",
+   "field": "sctp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 28,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "Non-Access-Stratum (NAS)PDU",
+   "field": "nas-eps",
+   "kind": "proto",
+   "source": 0,
+   "offset": 86,
+   "length": 9,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "0001 .... = Security header type: Integrity protected (1)",
+     "field": "nas-eps.security_header_type",
+     "kind": "field",
+     "source": 0,
+     "offset": 86,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": ".... 0111 = Protocol discriminator: EPS mobility management messages (0x7)",
+     "field": "gsm_a.L3_protocol_discriminator",
+     "kind": "field",
+     "source": 0,
+     "offset": 86,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Message authentication code: 0x619f74a2",
+     "field": "nas-eps.msg_auth_code",
+     "kind": "field",
+     "source": 0,
+     "offset": 87,
+     "length": 4,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Sequence number: 4",
+     "field": "nas-eps.seq_no",
+     "kind": "field",
+     "source": 0,
+     "offset": 91,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "0000 .... = Security header type: Plain NAS message, not security protected (0)",
+     "field": "nas-eps.security_header_type",
+     "kind": "field",
+     "source": 0,
+     "offset": 92,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": "Security-header-type"
+    },
+    {
+     "label": ".... 0111 = Protocol discriminator: EPS mobility management messages (0x7)",
+     "field": "gsm_a.L3_protocol_discriminator",
+     "kind": "field",
+     "source": 0,
+     "offset": 92,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": "Protocol-discriminator"
+    },
+    {
+     "label": "NAS EPS Mobility Management Message Type: Detach request (0x45)",
+     "field": "nas-eps.nas_msg_emm_type",
+     "kind": "field",
+     "source": 0,
+     "offset": 93,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": "Detach-request-message-identity"
+    },
+    {
+     "label": "Downlink",
+     "field": "nas-eps.emm.detach_req_dl",
+     "kind": "field",
+     "source": 0,
+     "offset": 94,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "0000 .... = Spare bit(s): 0x00",
+     "field": "nas-eps.spare_bits",
+     "kind": "field",
+     "source": 0,
+     "offset": 94,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": "Spare-half-octet"
+    },
+    {
+     "label": ".... 0... = Spare bit(s): 0x00",
+     "field": "nas-eps.spare_bits",
+     "kind": "field",
+     "source": 0,
+     "offset": 94,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": ".... .010 = Detach Type: Re-attach not required (2)",
+     "field": "nas-eps.emm.detach_type_dl",
+     "kind": "field",
+     "source": 0,
+     "offset": 94,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": "Detach-type"
+    }
+   ]
+  }
+ ]
+}

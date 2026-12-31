@@ -257,7 +257,8 @@ class _Variant(Contract):
     scope: Scope
     spec_refs: NonEmptyTuple[SpecReference]
     sources: tuple[ContentSource, ...] = ()
-    signature: str
+    # A variant without messages in the core has no signature (C.7.3).
+    signature: Omittable[str] = None
     counterpart: Omittable[str] = None
     before: UEState
     after: UEState

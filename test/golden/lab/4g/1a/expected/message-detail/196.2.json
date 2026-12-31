@@ -117,7 +117,7 @@
      "offset": 139,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "EPS-bearer-identity"
     },
     {
      "label": ".... 0010 = Protocol discriminator: EPS session management messages (0x2)",
@@ -127,7 +127,7 @@
      "offset": 139,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Protocol-discriminator"
     },
     {
      "label": "Procedure transaction identity: 1",
@@ -137,7 +137,7 @@
      "offset": 140,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Procedure-transaction-identity"
     },
     {
      "label": "NAS EPS session management messages: Activate default EPS bearer context request (0xc1)",
@@ -147,7 +147,7 @@
      "offset": 141,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Activate-default-EPS-bearer-context-request-message-identity"
     },
     {
      "label": "EPS quality of service",
@@ -157,7 +157,7 @@
      "offset": 142,
      "length": 2,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "EPS-QoS",
      "children": [
       {
        "label": "Length: 1",
@@ -189,7 +189,7 @@
      "offset": 144,
      "length": 10,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Access-point-name",
      "children": [
       {
        "label": "Length: 9",
@@ -221,7 +221,7 @@
      "offset": 154,
      "length": 6,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "PDN-address",
      "children": [
       {
        "label": "Length: 5",
@@ -273,7 +273,7 @@
      "offset": 160,
      "length": 6,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "APN-AMBR",
      "children": [
       {
        "label": "Element ID: 0x5e",

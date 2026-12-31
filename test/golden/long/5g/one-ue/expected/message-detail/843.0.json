@@ -948,7 +948,7 @@
                "offset": 153,
                "length": 12,
                "quality": "ok",
-               "spec_ie": null
+               "spec_ie": "upCnxState"
               },
               {
                "label": "Key: upCnxState",
@@ -980,7 +980,7 @@
              "offset": 166,
              "length": 34,
              "quality": "ok",
-             "spec_ie": null,
+             "spec_ie": "n2SmInfo",
              "children": [
               {
                "label": "Object",
@@ -1030,7 +1030,7 @@
                    "offset": 190,
                    "length": 9,
                    "quality": "ok",
-                   "spec_ie": null
+                   "spec_ie": "contentId"
                   },
                   {
                    "label": "Key: contentId",
@@ -1116,7 +1116,7 @@
                "offset": 216,
                "length": 19,
                "quality": "ok",
-               "spec_ie": null
+               "spec_ie": "n2SmInfoType"
               },
               {
                "label": "Key: n2SmInfoType",
@@ -1164,7 +1164,7 @@
        "offset": 268,
        "length": 111,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "binaryDataN2SmInformation",
        "children": [
         {
          "label": "Content-Id: ngap-sm\\r\\n",

@@ -28,6 +28,9 @@ from psim_adapters.filesystem.filesystem_keys_adapter import (
 from psim_adapters.filesystem.filesystem_pseudonym_secrets_adapter import (
     FilesystemPseudonymSecretsAdapter,
 )
+from psim_adapters.filesystem.filesystem_spec_entries_adapter import (
+    FilesystemSpecEntriesAdapter,
+)
 from psim_adapters.filesystem.filesystem_traces_adapter import (
     FilesystemTracesAdapter,
 )
@@ -108,6 +111,7 @@ from psim_core.correlation.usecases.correlate_messages_use_case import (
 from psim_core.correlation.usecases.retrieve_node_timelines_use_case import (
     RetrieveNodeTimelinesUseCase,
 )
+from psim_core.decoding.spec_matcher import SpecMatcher
 from psim_core.decoding.usecases.build_decode_inputs_use_case import (
     BuildDecodeInputsUseCase,
     ManifestSetup,
@@ -532,6 +536,7 @@ def open_detail_use_case(
             ),
             entries=entries,
             artifacts=artifacts,
+            matcher=SpecMatcher(FilesystemSpecEntriesAdapter(content_dir)),
         )
     finally:
         engine.dispose()

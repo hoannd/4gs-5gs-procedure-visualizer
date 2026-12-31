@@ -225,7 +225,7 @@
                      "offset": 89,
                      "length": 2,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "MME-UE-S1AP-ID"
                     }
                    ]
                   }
@@ -291,7 +291,7 @@
                      "offset": 95,
                      "length": 2,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "eNB-UE-S1AP-ID"
                     }
                    ]
                   }
@@ -357,7 +357,7 @@
                      "offset": 102,
                      "length": 27,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "NAS-PDU"
                     },
                     {
                      "label": "Non-Access-Stratum (NAS)PDU",
