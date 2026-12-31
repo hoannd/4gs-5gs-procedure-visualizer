@@ -79,6 +79,12 @@ for name in . evidence keys packs publish vault vault/incoming; do
   fi
   chmod 0750 "$directory/data/$name"
 done
+# The default place of the daily backup. An operator can name another one.
+if [ ! -d "$directory/daily-backup" ]; then
+  mkdir "$directory/daily-backup"
+  own "$directory/daily-backup"
+fi
+chmod 0700 "$directory/daily-backup"
 
 # The containers have different accounts and must all read their secrets, so
 # the files are open and the directory is closed.

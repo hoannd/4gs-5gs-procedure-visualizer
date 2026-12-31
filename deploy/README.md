@@ -70,7 +70,7 @@ The realm `psim` is there after the first start, without users. Make them in the
 
 ## Upgrade and the way back
 
-In the directory of the new bundle, do step 1 of Table 2, then run `sudo ./scripts/upgrade.sh /srv/psim`. The script lets the worker end its job, saves the databases and the settings in `/srv/psim/backup/`, then changes the images, migrates the database and runs `smoke.sh`. Traces, packs, secrets, settings and the published content stay. This copy is not the daily backup: it does not hold the files in `data/`.
+In the directory of the new bundle, do step 1 of Table 2, then run `sudo ./scripts/upgrade.sh /srv/psim`. The script lets the worker end its job, saves the databases and the settings in `/srv/psim/backup/`, then changes the images, migrates the database and runs `smoke.sh`. Traces, packs, secrets, settings and the published content stay. This copy is not the daily backup of the last section: it does not hold the files in `data/`.
 
 When the upgrade fails, the script writes the command that goes back, `upgrade.sh --back <saved state> /srv/psim`. It needs the old images, so keep them on the server until the new version is accepted. All changes in the databases after the upgrade are lost.
 
@@ -127,7 +127,7 @@ To delete a trace for ever, run `psim trace purge <trace> --reason=<text> --by=<
 - Nobody can undo this, and PSIM does not take the same packets again.
 - The command stops when a job of the trace runs. Wait for its end, and run the command again.
 - When the command stops in the middle, run the same command again. It continues.
-- The backups keep the trace until they are too old. After you restore an old backup, delete the trace again.
+- The daily backups keep the trace until they are too old, 12 months by default. After you restore an old backup, delete the trace again.
 
 ## A copy for a computer without a network
 
@@ -149,4 +149,47 @@ Table 5 shows the options. Without them, the file has all packs that no newer pa
 
 Use `--without-spec` of Table 5 for a file that leaves the organization, because the question about the copyright of the 3GPP content is open. The command refuses a pack with real values. Only the reviewer can run it, and the audit log keeps the names of the packs in each file. It cannot take back a file: a pack that you withdraw later stays in the copies. The names of the people who prepared and approved a pack are in the file too.
 
-`make test-staging` does this page, except the last section, on a simulated server without Internet. `make test-staging BUNDLE=<directory>` takes a bundle that is there already.
+## Daily backup
+
+One command saves the databases, the traces and the packs. It does not restore them: `psim restore` comes with work package R1-04b. Until then, do not count on the backup for a real trace.
+
+First give the backups their own disk. The directory must exist, and the account of PSIM must own it:
+
+```bash
+sudo install -d -m 0700 -o 10001 -g 10001 /mnt/backup/psim
+echo PSIM_BACKUP_DIR=/mnt/backup/psim | sudo tee --append /srv/psim/psim.env
+```
+
+Without this setting, the backups go to `/srv/psim/daily-backup/`. That is on the disk of the data, so one broken disk takes both, and the command warns you each time.
+
+Then let the server run the command each night, for example with this file `/etc/cron.d/psim-backup`:
+
+```text
+0 2 * * * root docker compose --env-file /srv/psim/psim.env run --rm backup
+```
+
+Table 6 shows what is in the directory after a run.
+
+**Table 6 - The directory of the backups**
+
+| Path | Content |
+|---|---|
+| `backups/<name>/record.json` | The record: the times, each file with its SHA-256, and the end of the audit log |
+| `backups/<name>/psim.dump`, `keycloak.dump` | All data of the two databases. The second one has the users and roles of Keycloak, and is there only with Keycloak |
+| `files/vault/`, `files/packs/` | One copy of each file, which all backups share. A run copies only the new files |
+| `waiting/` | The dumps of a run that has not ended |
+
+Do not delete a file of Table 6 by hand. The command keeps the newest backup of each of the last 30 days and 12 months that have one, and deletes the others with the files that no backup needs. `PSIM_RETENTION_BACKUP_DAYS` and `PSIM_RETENTION_BACKUP_MONTHS` in `psim.env` change the two numbers.
+
+Each run prints one line: the name of the backup, and the number and the hash of the last event in the audit log. Send this line and `record.json` to a place that the administrator of the server cannot change, such as the log server of the organization. Only a copy outside shows later that somebody wrote the audit log again. When the command ends with code 1, read its last lines. A line that starts with `look at this:` names a problem that a person must look at, and that backup is still complete. Other errors mean that there is no new backup.
+
+The backup has real traces and packs with real values, and nothing in it is encrypted. So the disk must be encrypted, and only the people who may read the server may read it. Four things are not in the backup:
+
+- `data/keys/`: import the TLS key logs again. The secrets of the false values must not be in a backup, so a restored server gives other false values to the new packs of an old trace.
+- `data/evidence/` and `data/publish/`: PSIM makes them again from the traces, the packs and the content.
+- `psim.env` and `secrets/`: keep `psim.env` with the files of your deployment. New passwords are fine for a new server.
+- The release bundle: keep the bundle of each version that made a pack.
+
+## How this page is tested
+
+`make test-staging` does this page, except the copy for a computer without a network, on a simulated server without Internet. `make test-staging BUNDLE=<directory>` takes a bundle that is there already.

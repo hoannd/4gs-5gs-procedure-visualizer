@@ -6,6 +6,7 @@ import typer
 
 from psim_cli import (
     audit_commands,
+    backup_command,
     content_commands,
     database_commands,
     instance_commands,
@@ -28,6 +29,7 @@ app = typer.Typer(
     pretty_exceptions_enable=False,
 )
 stage_commands.add_commands(app)
+app.command(name="backup")(backup_command.back_up)
 app.add_typer(audit_commands.app, name="audit")
 app.add_typer(content_commands.app, name="content")
 app.add_typer(database_commands.app, name="database")
