@@ -61,7 +61,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-03c API kiểm token OIDC, Keycloak cho dev (`PSIM-88`) | Xong | `feat/PSIM-88-validate-oidc-tokens` | #197 | 2026-12-29 19:46 | 2026-12-30 01:41 | 1 | 0 |
 | R1-03d Web đăng nhập bằng PKCE (`PSIM-89`) | Xong | `feat/PSIM-89-add-web-login` | #210 | 2026-12-30 02:03 | 2026-12-30 08:19 | 1 | 0 |
 | R1-03e Phần API còn lại của ADR-PSIM-009 (`PSIM-90`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-04a Lệnh psim backup (`PSIM-91`) | Xong | `feat/PSIM-91-add-backup-command` | #256 | 2026-12-31 09:39 | — | 1 | 0 |
+| R1-04a Lệnh psim backup (`PSIM-91`) | Xong | `feat/PSIM-91-add-backup-command` | #256 | 2026-12-31 09:39 | 2026-12-31 10:18 | 1 | 0 |
 | R1-04b Lệnh psim restore, cảnh báo và runbook (`PSIM-92`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-05a Gộp nhiều điểm bắt, chỉnh lệch đồng hồ (`PSIM-93`) | Xong | `feat/PSIM-93-align-capture-clocks` | #185 | 2026-12-29 16:23 | 2026-12-29 20:50 | 1 | 0 |
 | R1-05b Bỏ mảnh IP của user plane, Probe gán đúng NAS (`PSIM-94`) | Xong | `test/PSIM-94-update-golden-3a` | #189 | 2026-12-29 19:10 | 2026-12-30 00:21 | 1 | 0 |
@@ -111,7 +111,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-15f File ghi đè, cờ reviewed, báo cáo thay đổi (`PSIM-134`) | Xong | `feat/PSIM-134-add-spec-overrides` | #214 | 2026-12-30 08:13 | 2026-12-30 08:51 | 1 | 0 |
 | R1-15g S8 ghép IE của spec với cây (`PSIM-135`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-16a Nội dung 4g/4a, 4g/1a, 5g/4a, đo công thật (`PSIM-136`) | Xong | `test/PSIM-136-update-golden-first-r1-variants` | #221 | 2026-12-30 11:39 | 2026-12-30 12:27 | 1 | 0 |
-| R1-16b Nội dung 5g/1a, 5g/1b (`PSIM-137`) | Xong | `test/PSIM-137-update-golden-5g-registration` | — | — | — | 1 | 0 |
+| R1-16b Nội dung 5g/1a, 5g/1b (`PSIM-137`) | Xong | `test/PSIM-137-update-golden-5g-registration` | #260 | 2026-12-31 10:23 | — | 1 | 0 |
 | R1-16c Nội dung 4g/2a, 5g/2a (`PSIM-138`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-16d Nội dung 5a và 9a, hai thế hệ (`PSIM-139`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-16e Nội dung 6a, hai thế hệ (`PSIM-140`) | Chưa bắt đầu | — | — | — | — | — | — |
