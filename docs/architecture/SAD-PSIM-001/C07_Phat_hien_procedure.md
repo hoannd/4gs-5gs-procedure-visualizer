@@ -56,7 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Mục C.7.3: instance thủ công | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
-| 1.26 | 2026-12-31 | Author Agent (Claude) | Đề xuất khi 10a và 2b hoà điểm; độ đủ của instance con; tên họ `Registration update` ở Bảng C7-3 | ADR-PSIM-074 đến 082, 084, 085 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | Đề xuất khi 10a và 2b hoà điểm; độ đủ của instance con; tên họ `Registration update` ở Bảng C7-3 | ADR-PSIM-074 đến 085 | Platform Architect (Hoan) |
 
 ---
 ## C.7 Phát hiện procedure và biến thể

@@ -56,7 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Mục E.1.6: trường `spec_details` của `config.json` | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
-| 1.26 | 2026-12-31 | Author Agent (Claude) | Bảng E1-2: `step` của màn hình so sánh là khoá đầy đủ | ADR-PSIM-074 đến 082, 084, 085 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | Bảng E1-2: `step` của màn hình so sánh là khoá đầy đủ | ADR-PSIM-074 đến 085 | Platform Architect (Hoan) |
 
 ---
 ## E.1 Kiến trúc frontend

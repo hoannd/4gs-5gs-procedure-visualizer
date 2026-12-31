@@ -56,7 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Mục Z.2.8: `interface` và `activity` trong `tls` của hai báo cáo | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Lược đồ có `through` và `passes`; ví dụ `4g/detach` theo signature đang dùng | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
-| 1.26 | 2026-12-31 | Author Agent (Claude) | `signature` tuỳ chọn; ví dụ của `spec_ie` theo cấp; dòng "Luật ghép IE" ở Bảng Z2-1 | ADR-PSIM-074 đến 082, 084, 085 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | `signature` tuỳ chọn; ví dụ của `spec_ie` theo cấp; dòng "Luật ghép IE" ở Bảng Z2-1; `note`, `fragments` và `bodies` của Message Detail | ADR-PSIM-074 đến 085 | Platform Architect (Hoan) |
 
 ---
 ## Z.2 JSON Schema
@@ -725,6 +725,25 @@ properties:
         kind: {enum: [frame, reassembled, decrypted, deciphered, original]}
         length: {type: integer, minimum: 0}
         bytes: {type: string, contentEncoding: base64}
+        note: {type: string}
+        fragments:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [frame, offset, length]
+            additionalProperties: false
+            properties:
+              frame: {type: integer, minimum: 0}
+              offset: {type: integer, minimum: 0}
+              length: {type: integer, minimum: 0}
+              place:
+                type: object
+                required: [source, offset]
+                additionalProperties: false
+                properties:
+                  source: {type: integer, minimum: 0}
+                  offset: {type: integer, minimum: 0}
   pdu:
     type: object
     required: [source, offset, length]
@@ -735,6 +754,18 @@ properties:
       length: {type: integer}
   carrier: {type: array, items: {$ref: "#/$defs/node"}}
   tree: {type: array, items: {$ref: "#/$defs/node"}}
+  bodies:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      required: [source, offset, length, format]
+      additionalProperties: false
+      properties:
+        source: {type: integer, minimum: 0}
+        offset: {type: integer, minimum: 0}
+        length: {type: integer, minimum: 0}
+        format: {enum: [json]}
   privacy:
     type: object
     required: [profile]
@@ -877,6 +908,8 @@ Ví dụ dưới đây là Message Detail rút gọn của cùng message ở bư
 ```
 
 Ba trường cần chú ý. `pdu` chỉ ra vùng byte của đúng PDU này trong frame; tab Hex tô vùng đó. `carrier` là các tầng bên dưới ở dạng thu gọn. `sources` là danh sách khối byte; với một message NAS đã giải mã, danh sách có thêm một mục loại `original`, theo mục C.3.5.
+
+Ba trường được phép vắng: `note` và `fragments` của một khối byte, và `bodies` của message. Tên field để tìm mảnh và body nằm ở hai khoá `fragment_fields` và `text_bodies` của `dissection.yaml`, theo mục C.4.4.
 
 ### Z.2.6 Spec Entry
 

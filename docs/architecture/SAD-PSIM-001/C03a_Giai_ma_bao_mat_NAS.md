@@ -56,7 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
-| 1.26 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-074 đến 082, 084, 085 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | Mục C.3.5: khi nào có khối "Original", và trường `note` | ADR-PSIM-074 đến 085 | Platform Architect (Hoan) |
 
 ---
 ## C.3 Giải mã bảo mật: NAS, TLS, HTTP/2 và IPsec
@@ -354,7 +354,7 @@ Ba hệ quả của việc sửa byte cần được nói rõ:
 
 - **Mã MAC không còn khớp.** MAC được tính trên bản mã. Wireshark không kiểm MAC của NAS, nên cây IE không bị ảnh hưởng. Popup ghi rõ message đã được giải mã.
 - **Checksum của SCTP không còn khớp.** **Đã kiểm**: preference `sctp.checksum` mặc định là không kiểm. Profile `psim` ghi giá trị này tường minh.
-- **Byte ở tab Hex là byte đã giải mã.** Để người xem vẫn thấy byte gốc, Detail pass đọc thêm frame tương ứng từ trace đã gộp và lưu nó làm một data source tên "Original". Mục E.4.4 mô tả cách hiển thị.
+- **Byte ở tab Hex là byte đã giải mã.** Để người xem vẫn thấy byte gốc, Detail pass đọc thêm frame tương ứng từ trace đã gộp và lưu nó làm một data source tên "Original". Việc này chỉ làm khi frame có ghi chú của S3 và byte khác nhau. Khối của frame khi đó có loại `deciphered`, và mang ghi chú ở trường `note`. Mục E.4.4 mô tả cách hiển thị.
 
 **Báo cáo.** `nas-decipher` ghi một báo cáo JSON: với mỗi ngữ cảnh, thuật toán, nguồn của thuật toán, `key_id` đã dùng, số message đã giải mã và số message còn `ciphered` kèm lý do. Báo cáo thành nhóm `nas` của Decode Report, như ví dụ ở mục C.1.4. Báo cáo không chứa giá trị key và không chứa bản rõ.
 

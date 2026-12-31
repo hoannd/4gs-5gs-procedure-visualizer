@@ -56,7 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Hai mã lý do `ciphered_not_assigned` và `role_conflict`; tab Spec khi `spec_details` là `reference` | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
-| 1.26 | 2026-12-31 | Author Agent (Claude) | Bộ chọn message, message bao ngoài, entry của message phụ; cột giá trị của tab Spec, chú thích và sao chép | ADR-PSIM-074 đến 082, 084, 085 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | Bộ chọn message, message bao ngoài, entry của message phụ; cột giá trị của tab Spec, chú thích và sao chép; mảnh của message, byte gốc và văn bản JSON | ADR-PSIM-074 đến 085 | Platform Architect (Hoan) |
 
 ---
 ## E.4 Popup message
@@ -151,7 +151,7 @@ Theo Bảng E4-2, kết quả so giá trị mong đợi không do trình duyệt
 
 **Tìm.** Một ô tìm lọc cây theo chữ trong nhãn hoặc theo tên field. Các nhánh chứa kết quả được mở; các dòng khớp được tô. Với cây đã ảo hoá, việc tìm chạy trên dữ liệu, không trên phần tử của trang, nên nó tìm được cả trong nhánh đang gập.
 
-**Body JSON.** Với message của SBI, cây IE là cây JSON do Wireshark dựng. Tab có thêm một nút chuyển sang dạng văn bản JSON có thụt lề. Hai dạng dùng chung lựa chọn: chọn một thuộc tính ở dạng này thì dạng kia cũng chọn. Dạng văn bản thuộc R1-19. Nó cần một dấu mới trong lược đồ Message Detail, cho biết khối byte nào là JSON, vì mã web không được chứa tên giao thức. Điều này theo ADR-PSIM-015, điểm Y-7.
+**Body JSON.** Với message của SBI, cây IE là cây JSON do Wireshark dựng. Tab có thêm một ô đánh dấu chuyển sang dạng văn bản JSON có thụt lề. Hai dạng dùng chung lựa chọn: chọn một thuộc tính ở dạng này thì dạng kia cũng chọn. Trường `bodies` của Message Detail cho biết phần nào của khối byte là JSON, vì mã web không được chứa tên giao thức. Ô đánh dấu này chỉ có khi Message Detail có `bodies`. Phím mũi tên đi qua từng tên và giá trị.
 
 Node đang chọn nằm trong URL, ở tham số `ie`, theo Bảng B7-5. Một người có thể gửi link trỏ tới đúng một IE của một message.
 
@@ -213,7 +213,7 @@ Message Detail mang một danh sách khối byte, ở trường `sources`. Mỗi
 
 | Loại | Chứa gì | Xuất hiện khi |
 |---|---|---|
-| `frame` | Byte của frame, như trong trace dẫn xuất | Luôn |
+| `frame` | Byte của frame, như trong trace dẫn xuất | Luôn, trừ khi khối của frame có loại `deciphered` |
 | `reassembled` | Một PDU đã được ghép từ nhiều frame hoặc nhiều segment | Message S1AP bị chia mảnh; message SBI trên nhiều segment, theo mục C.3.7 |
 | `decrypted` | Dữ liệu sau khi giải mã TLS hoặc ESP | SBI có TLS và có key log, theo mục C.3.6 |
 | `deciphered` | Byte của frame sau khi `nas-decipher` ghi bản rõ | NAS có key, theo mục C.3.5 |
@@ -237,11 +237,11 @@ flowchart LR
   T -.->|"offset và length"| D
 ```
 
-Theo Hình E4-3, cây IE trỏ tới khối `deciphered`, vì đó là byte mà Wireshark đã đọc. Hai khối có cùng độ dài, theo Bảng C3-7. Tab Hex tận dụng điều đó: nó có một nút "so với byte gốc", tô các byte khác nhau giữa hai khối. Vùng được tô chính là payload của NAS và nửa byte của security header. Người xem thấy bằng mắt việc giải mã đã đổi gì.
+Theo Hình E4-3, cây IE trỏ tới khối `deciphered`, vì đó là byte mà Wireshark đã đọc. Hai khối có cùng độ dài, theo Bảng C3-7. Tab Hex tận dụng điều đó: nó có một ô đánh dấu, có ở cả hai khối, tên "so với byte gốc", viền các byte khác nhau giữa hai khối. Tab ghi số byte khác nhau. Vùng được viền chính là payload của NAS và nửa byte của security header. Người xem thấy bằng mắt việc giải mã đã đổi gì.
 
 Khi đang xem một khối không phải byte của trace gốc, tab hiện một dòng nói rõ: ví dụ "byte đã giải mã NAS, bằng key của ngữ cảnh nas-0003". Dòng này không chứa giá trị key. Mã ngữ cảnh và cách kiểm, là `mac` hoặc `parse`, lấy từ Message Detail và Decode Manifest.
 
-Vùng của PDU ở Bảng E4-3 được tính trên khối chứa nó. Với một message đã ghép, khối `frame` không có vùng PDU liên tục; tab khi đó tô các mảnh thuộc message trong frame đang xem, và ghi số frame của các mảnh còn lại.
+Vùng của PDU ở Bảng E4-3 được tính trên khối chứa nó. Với một message đã ghép, khối `frame` không có vùng PDU liên tục; tab khi đó tô các mảnh thuộc message trong frame đang xem, và ghi số frame của các mảnh còn lại. Số frame và chỗ của từng mảnh lấy từ trường `fragments` của khối đã ghép.
 
 ### E.4.5 Tab cấu trúc theo spec
 
