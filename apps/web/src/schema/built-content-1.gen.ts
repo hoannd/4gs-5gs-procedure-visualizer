@@ -30,6 +30,8 @@ export type StateShape =
   "dashed_outline" | "solid_wave" | "solid" | "half_wave";
 /**
  * Place where a person opens a case.
+ *
+ * The UE is at the end of `path` after the case.
  */
 export type Hotspot = Hotspot1 & Hotspot2;
 export type Hotspot1 =
@@ -353,6 +355,10 @@ export interface Hotspot2 {
    * @minItems 2
    */
   path?: [string, string, ...string[]];
+  /**
+   * @minItems 1
+   */
+  tai_list?: [string, ...string[]];
 }
 /**
  * Line of the index of the catalog.
@@ -414,6 +420,23 @@ export interface MapArea {
    */
   cells: [number, number, number, number];
   parent?: string;
+  shared?: boolean;
+}
+/**
+ * Horizontal line that joins many nodes, each by a vertical line.
+ */
+export interface MapBus {
+  interface: string;
+  row: number;
+  /**
+   * @minItems 2
+   * @maxItems 2
+   */
+  cols: [number, number];
+  /**
+   * @minItems 2
+   */
+  nodes: [string, string, ...string[]];
 }
 /**
  * Line between two nodes.
@@ -422,9 +445,18 @@ export interface MapLink {
   from: string;
   to: string;
   interface: string;
+  /**
+   * @minItems 1
+   */
+  via?: [[number, number], ...[number, number][]];
+  /**
+   * @minItems 1
+   */
+  only_for?: [string, ...string[]];
+  hidden?: boolean;
 }
 /**
- * Node on the map.
+ * Node on the map, in the middle of its cell.
  */
 export interface MapNode {
   key: string;
@@ -439,6 +471,7 @@ export interface MapNode {
    */
   at: [number, number];
   area?: string;
+  hidden?: boolean;
 }
 /**
  * Place on a path that is not a node.
@@ -544,6 +577,7 @@ export interface TopologyFile {
   nodes: [MapNode, ...MapNode[]];
   points?: MapPoint[];
   links: MapLink[];
+  buses?: MapBus[];
   ue: MapUE;
   hotspots: Hotspot[];
 }

@@ -118,7 +118,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-16f Nội dung 8a, hai thế hệ (`PSIM-141`) | Xong | `test/PSIM-141-update-golden-handover-with-tracking-area` | #276 | 2026-12-31 14:07 | 2026-12-31 15:48 | 1 | 0 |
 | R1-16g Nội dung 7a và 10a, hai thế hệ (`PSIM-142`) | Xong | `test/PSIM-142-update-golden-coverage-loss` | #275 | 2026-12-31 14:01 | 2026-12-31 15:06 | 1 | 0 |
 | R1-16h Nội dung 11a, hai thế hệ (`PSIM-143`) | Xong | `test/PSIM-143-update-golden-new-core-node` | #281 | 2026-12-31 15:17 | 2026-12-31 17:36 | 1 | 0 |
-| R1-16i Story và lời kể nối giữa các case (`PSIM-144`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-16i Story và lời kể nối giữa các case (`PSIM-144`) | Xong | `feat/PSIM-144-write-story-and-maps` | #290 | 2026-12-31 17:49 | 2026-12-31 20:17 | 1 | 0 |
 | R1-17a Lược đồ nhãn, COVERAGE.md, make accuracy (`PSIM-145`) | Xong | `feat/PSIM-145-add-accuracy-labels` | #179 | 2026-12-29 16:07 | 2026-12-29 20:48 | 1 | 0 |
 | R1-17b Nhãn của case 1 đến 5 (`PSIM-146`) | Xong | `test/PSIM-146-label-cases-1-to-5` | #288 | 2026-12-31 17:41 | 2026-12-31 18:06 | 1 | 0 |
 | R1-17c Nhãn của case 6 đến 11 (`PSIM-147`) | Xong | `test/PSIM-147-label-cases-6-to-11` | #292 | 2026-12-31 17:53 | — | 1 | 0 |

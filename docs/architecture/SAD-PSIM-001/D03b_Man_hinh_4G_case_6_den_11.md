@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Màn hình 4G, case 6 đến 11 |
-| Version | 1.26 |
+| Version | 1.27 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -57,6 +57,7 @@
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
 | 1.26 | 2026-12-31 | Author Agent (Claude) | Các bước của 6a, 7a, 8a, 9a và 10a theo nội dung đã duyệt | ADR-PSIM-074 đến 085, 087, 088 | Platform Architect (Hoan) |
+| 1.27 | 2026-12-31 | Author Agent (Claude) | Bảng D3-24 và D3-25: các bước của 11a theo nội dung đã duyệt; hai giả định của story | ADR-PSIM-086 | Platform Architect (Hoan) |
 
 ---
 ## D.3 Đặc tả màn hình 4G EPS: 24 biến thể (tiếp theo)
@@ -363,9 +364,12 @@ Bảng D3-24 liệt kê các bước của màn hình `identification`.
 | s5 | M | new_mme → old_mme | S10 | Identification Request | Mang GUTI và nguyên message Attach Request |
 | s6 | A | old_mme | — | Kiểm toàn vẹn của Attach Request | |
 | s7 | M | old_mme → new_mme | S10 | Identification Response | Mang IMSI và ngữ cảnh bảo mật |
-| s8 | M | new_mme → ue | NAS | Authentication Request và Response | tc |
+| s8 | M | new_mme → ue | NAS | Authentication Request | tc |
+| s8a | M | ue → new_mme | NAS | Authentication Response | tc |
 | s9 | M | new_mme → ue | NAS | Security Mode Command | tc: khi MME mới đổi thuật toán |
 | s10 | M | ue → new_mme | NAS | Security Mode Complete | tc |
+| s11 | M | new_mme → ue | NAS | ESM Information Request | tc |
+| s12 | M | ue → new_mme | NAS | ESM Information Response | tc |
 
 Theo Bảng D3-24, hai bước trên S10 là dấu hiệu của case 11, theo Bảng C7-2. Chúng cũng là đường nối của stage Correlate khi UE đổi MME: Identification Response mang IMSI, theo Bảng C6-4.
 
@@ -378,13 +382,13 @@ Bảng D3-25 nêu phần khác của hai màn hình còn lại so với 1a. Các
 | `session` | s1 | Update Location Request đi từ `new_mme` |
 | `session` | Sau s1 | Thêm `s1a`: Cancel Location Request, từ `hss` tới `old_mme` trên S6a |
 | `session` | Sau `s1a` | Thêm `s1b`: Cancel Location Answer, từ `old_mme` tới `hss` |
-| `session` | Sau `s1b` | Thêm `s1c`: step `state` tại `old_mme`, xoá context của UE |
+| `session` | Sau `s1b` | Thêm `s1c`: step `action` tại `old_mme`, xoá context của UE |
 | `session` | s3 đến s10 | Node là S-GW và P-GW của City 2 |
 | `completion` | Mọi bước | `mme` thành `new_mme`; Attach Accept mang GUTI mới do MME mới cấp |
 
 Theo Bảng D3-25, HSS là node duy nhất thấy cả hai MME. Cặp Cancel Location là cách nó báo cho MME cũ rằng UE đã đi nơi khác. Trên bản đồ Home, đây là lúc đường nối giữa hai thành phố sáng lên, theo Bảng E2-3.
 
-Có một điểm cần Content Author quyết định khi soạn. Nếu story đi theo đúng thứ tự, UE đã bị xoá đăng ký ở case 10, và MME cũ có thể không còn context. Để 11a có nghĩa, story giả định rằng MME cũ còn giữ context một thời gian sau khi detach. Lời kể của case nên nói rõ giả định đó.
+Story của case 11 cần một giả định. Nếu story đi theo đúng thứ tự, UE đã bị xoá đăng ký ở case 10, và MME cũ có thể không còn context. Để 11a có nghĩa, story giả định hai điều. Lệnh rời mạng ở case 10 cho phép UE vào lại, nên UE còn giữ số tạm. MME cũ còn giữ context một thời gian sau khi detach. Lời kể của case nói rõ hai giả định đó. Trong trường hợp ngược lại, UE dùng danh tính thật, và luồng là 1a.
 
 **Biến thể 11b.** MME cũ không trả được context: nó không còn, hoặc phép kiểm toàn vẹn thất bại. MME mới phải hỏi danh tính và xác thực lại từ đầu. Phạm vi P3. Ba màn hình như 11a. Bảng D3-26 nêu phần khác so với 11a.
 

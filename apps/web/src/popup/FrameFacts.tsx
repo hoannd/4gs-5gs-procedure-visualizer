@@ -86,6 +86,7 @@ function Facts({ packId, binding, detail }: FrameFactsProps) {
       )}
       <Fact name={messages.decoding}>
         {[
+          ...(pack.data?.wireshark ? [`Wireshark ${pack.data.wireshark}`] : []),
           messages[`cipher${detail.cipher_state}`],
           messages[`decode${detail.decode_quality}`],
         ].join(", ")}

@@ -311,6 +311,7 @@ class ApprovePackUseCase:
                 roles=material.find_roles(),
                 bindings=approved,
                 details=material.details,
+                wireshark=manifest.inputs.tools.wireshark.version,
             ),
         )
         directory = get_pack_directory(pack.pack_id)

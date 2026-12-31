@@ -75,7 +75,7 @@
     },
     "Hotspot": {
       "additionalProperties": false,
-      "description": "Place where a person opens a case.",
+      "description": "Place where a person opens a case.\n\nThe UE is at the end of `path` after the case.",
       "oneOf": [
         {
           "required": [
@@ -121,6 +121,14 @@
             "type": "string"
           },
           "minItems": 2,
+          "type": "array"
+        },
+        "tai_list": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_-]*$",
+            "type": "string"
+          },
+          "minItems": 1,
           "type": "array"
         }
       },
@@ -425,6 +433,9 @@
         "parent": {
           "pattern": "^[a-z][a-z0-9_-]*$",
           "type": "string"
+        },
+        "shared": {
+          "type": "boolean"
         }
       },
       "required": [
@@ -433,6 +444,50 @@
         "cells"
       ],
       "title": "MapArea",
+      "type": "object"
+    },
+    "MapBus": {
+      "additionalProperties": false,
+      "description": "Horizontal line that joins many nodes, each by a vertical line.",
+      "properties": {
+        "interface": {
+          "type": "string"
+        },
+        "row": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "cols": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "minimum": 0,
+              "type": "integer"
+            }
+          ],
+          "type": "array"
+        },
+        "nodes": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_-]*$",
+            "type": "string"
+          },
+          "minItems": 2,
+          "type": "array"
+        }
+      },
+      "required": [
+        "interface",
+        "row",
+        "cols",
+        "nodes"
+      ],
+      "title": "MapBus",
       "type": "object"
     },
     "MapLink": {
@@ -449,6 +504,36 @@
         },
         "interface": {
           "type": "string"
+        },
+        "via": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "minimum": 0,
+                "type": "integer"
+              }
+            ],
+            "type": "array"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "only_for": {
+          "items": {
+            "pattern": "^(4g|5g)/([1-9]|1[01])[a-d]$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "hidden": {
+          "type": "boolean"
         }
       },
       "required": [
@@ -461,7 +546,7 @@
     },
     "MapNode": {
       "additionalProperties": false,
-      "description": "Node on the map.",
+      "description": "Node on the map, in the middle of its cell.",
       "properties": {
         "key": {
           "pattern": "^[a-z][a-z0-9_-]*$",
@@ -506,6 +591,9 @@
         "area": {
           "pattern": "^[a-z][a-z0-9_-]*$",
           "type": "string"
+        },
+        "hidden": {
+          "type": "boolean"
         }
       },
       "required": [
@@ -798,6 +886,13 @@
         "links": {
           "items": {
             "$ref": "#/$defs/MapLink"
+          },
+          "type": "array"
+        },
+        "buses": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/MapBus"
           },
           "type": "array"
         },

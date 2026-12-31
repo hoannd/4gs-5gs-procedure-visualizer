@@ -9,10 +9,11 @@ import pytest
 from psim_core.authoring.content_set import ContentFile, ContentSet
 from psim_core.authoring.source_document import SourceDocument
 from psim_core.authoring.story_rules import (
+    list_state_change_issues,
     list_story_reference_issues,
     list_story_state_issues,
 )
-from psim_core.model.content_files import StoryFile
+from psim_core.model.content_files import StatesFile, StoryFile
 from psim_core.model.scenario import ScenarioVariant
 from psim_core.test.fake_content_sources_adapter import load_example_content
 from psim_core.test.sad_contract import load_yaml_example
@@ -20,13 +21,30 @@ from psim_core.test.sad_contract import load_yaml_example
 STATES = {
     "4g": {
         "off": {"emm": "EMM-DEREGISTERED"},
-        "connected": {"emm": "EMM-REGISTERED", "ecm": "ECM-CONNECTED"},
-        "idle": {"emm": "EMM-REGISTERED", "ecm": "ECM-IDLE"},
+        "connected": {
+            "emm": "EMM-REGISTERED",
+            "ecm": "ECM-CONNECTED",
+            "rrc": "RRC-CONNECTED",
+        },
+        "idle": {
+            "emm": "EMM-REGISTERED",
+            "ecm": "ECM-IDLE",
+            "rrc": "RRC-IDLE",
+        },
     },
     "5g": {
         "off": {"rm": "RM-DEREGISTERED"},
-        "connected": {"rm": "RM-REGISTERED", "cm": "CM-CONNECTED"},
-        "idle": {"rm": "RM-REGISTERED", "cm": "CM-IDLE"},
+        "connected": {
+            "rm": "RM-REGISTERED",
+            "cm": "CM-CONNECTED",
+            "rrc": "RRC_CONNECTED",
+        },
+        "idle": {"rm": "RM-REGISTERED", "cm": "CM-IDLE", "rrc": "RRC_IDLE"},
+        "inactive": {
+            "rm": "RM-REGISTERED",
+            "cm": "CM-CONNECTED",
+            "rrc": "RRC_INACTIVE",
+        },
     },
 }
 # State before and after the variant `a` of each case (D.3 and D.4).
@@ -45,7 +63,7 @@ CASES = {
 }
 
 
-def _make_file[M: (StoryFile, ScenarioVariant)](
+def _make_file[M: (StoryFile, StatesFile, ScenarioVariant)](
     model: type[M], name: str, value: Any
 ) -> ContentFile[M]:
     document = SourceDocument(PurePosixPath(name), value)
@@ -122,7 +140,8 @@ def test_given_stage_of_one_generation_when_followed_then_other_skips() -> None:
 
     assert issue.message == (
         "the story jumps between 5g/1a and 5g/5a: "
-        "cm from CM-CONNECTED to CM-IDLE"
+        "cm from CM-CONNECTED to CM-IDLE, "
+        "rrc from RRC_CONNECTED to RRC_IDLE"
     )
 
 
@@ -147,3 +166,67 @@ def test_given_wrong_variant_in_stage_when_checked_then_error(
     issues = list(list_story_reference_issues(content))
 
     assert want in [issue.message for issue in issues]
+
+
+def _list_state_changes(
+    name: str, before: str, after: str, exceptions: list[Any]
+) -> list[str]:
+    """Check one variant against the graph of figures D2-3 and D2-5."""
+    example = load_example_content()["scenario-packs/core/4g/case-03/3a.yaml"]
+    states = STATES[name[:2]]
+    variant = example | {
+        "variant": name,
+        "before": states[before],
+        "after": states[after],
+    }
+    story = load_yaml_example("D02", "journey") | {"exceptions": exceptions}
+    content = ContentSet(
+        [
+            _make_file(ScenarioVariant, "variant.yaml", variant),
+            _make_file(StoryFile, "story.yaml", story),
+            _make_file(
+                StatesFile, "states.yaml", load_yaml_example("D02", "states")
+            ),
+        ]
+    )
+    return [issue.message for issue in list_state_change_issues(content)]
+
+
+@pytest.mark.parametrize("generation", STATES)
+@pytest.mark.parametrize("case", CASES)
+def test_given_variant_of_case_when_checked_then_edge_of_graph(
+    generation: str, case: int
+) -> None:
+    before, after = CASES[case]
+
+    assert _list_state_changes(f"{generation}/{case}a", before, after, []) == []
+
+
+@pytest.mark.parametrize(
+    ("name", "before", "after"),
+    [
+        pytest.param("5g/3c", "connected", "inactive", id="suspend"),
+        pytest.param("5g/4c", "inactive", "connected", id="resume"),
+        pytest.param("5g/7b", "inactive", "inactive", id="area-update"),
+    ],
+)
+def test_given_inactive_variant_when_checked_then_edge_of_graph(
+    name: str, before: str, after: str
+) -> None:
+    assert _list_state_changes(name, before, after, []) == []
+
+
+def test_given_change_of_other_case_when_checked_then_error() -> None:
+    assert _list_state_changes("4g/3a", "connected", "connected", []) == [
+        "case 3 does not go from connected to connected: correct the states, "
+        "or give a reason in the exceptions of the story"
+    ]
+
+
+def test_given_exception_when_checked_then_no_error() -> None:
+    exceptions = [{"variant": "5g/1b", "reason": "Second part of case 1"}]
+
+    assert _list_state_changes("5g/1b", "connected", "connected", []) != []
+    assert (
+        _list_state_changes("5g/1b", "connected", "connected", exceptions) == []
+    )

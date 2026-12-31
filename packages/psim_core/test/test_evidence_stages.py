@@ -262,6 +262,7 @@ def test_given_bound_instance_when_published_then_pack_and_pointers(
         "lab",
     )
     assert (pack.counts.BOUND, pack.counts.NO_PACKET) == (5, 1)
+    assert pack.wireshark == PLAIN_MANIFEST.inputs.tools.wireshark.version
     assert (pack.prepared_by, pack.approved_by) == ("custodian01", "reviewer02")
     bindings = BindingsDocument.from_json(
         stages.artifacts.retrieve(target / "bindings.json")

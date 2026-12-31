@@ -368,6 +368,7 @@
   "outcome": "success::normal",
   "content_rev": "c0ffee123456",
   "manifest_id": "mf-3aaba66d7d1d",
+  "wireshark": "4.6.11",
   "trace_id12": "f5ddbce9e5c9",
   "trace_class": "lab",
   "privacy_profile": "pseudonymized",
