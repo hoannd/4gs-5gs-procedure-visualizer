@@ -115,7 +115,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-16c Nội dung 4g/2a, 5g/2a (`PSIM-138`) | Xong | `test/PSIM-138-update-golden-detach` | #261 | 2026-12-31 10:23 | 2026-12-31 11:11 | 1 | 0 |
 | R1-16d Nội dung 5a và 9a, hai thế hệ (`PSIM-139`) | Xong | `test/PSIM-139-update-golden-periodic-and-idle-mobility` | #268 | 2026-12-31 11:56 | 2026-12-31 12:34 | 1 | 0 |
 | R1-16e Nội dung 6a, hai thế hệ (`PSIM-140`) | Xong | `test/PSIM-140-update-golden-handover` | #272 | 2026-12-31 13:06 | 2026-12-31 13:47 | 1 | 0 |
-| R1-16f Nội dung 8a, hai thế hệ (`PSIM-141`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-16f Nội dung 8a, hai thế hệ (`PSIM-141`) | Xong | `test/PSIM-141-update-golden-handover-with-tracking-area` | #276 | 2026-12-31 14:07 | — | 1 | 0 |
 | R1-16g Nội dung 7a và 10a, hai thế hệ (`PSIM-142`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-16h Nội dung 11a, hai thế hệ (`PSIM-143`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-16i Story và lời kể nối giữa các case (`PSIM-144`) | Chưa bắt đầu | — | — | — | — | — | — |
