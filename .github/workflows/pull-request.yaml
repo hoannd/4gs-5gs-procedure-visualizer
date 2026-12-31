@@ -1,0 +1,42 @@
+name: pull-request
+
+# The title and the description become the commit on main. Only this file runs
+# again after an edit of them, so the jobs of ci.yaml go on.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  lint-commit-msg:
+    name: lint-commit-msg
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      COMMITLINT_VERSION: "21.3.0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - name: Install commitlint
+        run: >-
+          npm install --no-save --no-package-lock --ignore-scripts
+          "@commitlint/cli@${COMMITLINT_VERSION}"
+          "@commitlint/config-conventional@${COMMITLINT_VERSION}"
+      - name: Check the title and the description of the pull request
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          set -euo pipefail
+          python3 tools/ci/get_commit_message.py > "$RUNNER_TEMP/message.txt"
+          npx --no-install commitlint --verbose < "$RUNNER_TEMP/message.txt"

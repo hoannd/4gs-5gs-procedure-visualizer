@@ -8,9 +8,9 @@
 | Document Class | Standard |
 | Title | PSIM profile của bộ quy ước đặt tên và viết mã |
 | Short Name | PSIM Profile |
-| Version | 1.3 |
+| Version | 1.4 |
 | Status | Approved |
-| Date | 2026-12-30 |
+| Date | 2026-12-31 |
 | Classification | Internal |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -31,6 +31,7 @@
 | 1.1 | 2026-12-28 | Author Agent (Claude) | Thêm job `test-unit-web` vào Bảng 8; Appendix A ghi chỗ ghim phiên bản công cụ | ADR-PSIM-006 | Platform Architect (Hoan) |
 | 1.2 | 2026-12-28 | Author Agent (Claude) | Licence của `tools/nas-decipher` là GPL-2.0-only | ADR-PSIM-003 | Platform Architect (Hoan) |
 | 1.3 | 2026-12-30 | Author Agent (Claude) | Bảng 9: thêm binary `psim-keycloak` | ADR-PSIM-016 | Platform Architect (Hoan) |
+| 1.4 | 2026-12-31 | Author Agent (Claude) | Mục 5: thêm pipeline `pull-request` và năm job vào Hình 4 và Bảng 8 | ADR-PSIM-070 | Platform Architect (Hoan) |
 
 ---
 
@@ -260,17 +261,18 @@ Bảng 7 cho thấy chỉ hai dòng cần ngoại lệ. Mọi quy tắc về tê
 
 **Ngữ cảnh.** IMP mục 6 có tám bước CI nhưng chưa chọn hệ CI. NC-CUDP-009 có bốn pipeline và bảy stage. Mục này ghép hai bên lại và đặt tên cho từng job.
 
-Hình 4 vẽ bốn pipeline và thời điểm chúng chạy.
+Hình 4 vẽ năm pipeline và thời điểm chúng chạy.
 
 ```mermaid
 flowchart LR
-    PR["Pull request hoặc push vào main"] --> CI["ci - lint, build, test, scan"]
+    PR["Commit mới của pull request, hoặc push vào main"] --> CI["ci - lint, build, test, scan"]
+    D["Pull request mở, hoặc đổi tiêu đề hay mô tả"] --> PU["pull-request - lint-commit-msg"]
     N["Mỗi đêm"] --> NI["nightly - test đầy đủ, scan"]
     T["Tag trên release branch"] --> RE["release - build, test, package, publish"]
     H["Người bấm"] --> MA["manual - deploy lên staging"]
 ```
 
-**Hình 4 - Bốn pipeline của PSIM**
+**Hình 4 - Năm pipeline của PSIM**
 
 Hình 4 cho thấy `prod` không có pipeline nào. Máy `prod` không có Internet, nên người vận hành cài bằng tay theo runbook. Bảng 8 đặt tên cho các job.
 
@@ -279,23 +281,27 @@ Hình 4 cho thấy `prod` không có pipeline nào. Máy `prod` không có Inter
 | Stage | Job | Bước của IMP | Có từ step |
 |---|---|---|---|
 | `lint` | `lint-branch-name`, `lint-commit-msg` | Mới | PRE-03 |
+| `lint` | `lint-changed-paths` | Mới | ADR-PSIM-070 |
 | `lint` | `lint-format`, `lint-names`, `lint-types`, `lint-imports` | 1 | R0-01 |
 | `build` | `build-psim-api`, `build-psim-worker`, `build-psim-proxy` | 3 | R0-02, R0-16 |
+| `build` | `build-runtime-wireshark` | 3 | ADR-PSIM-070 |
 | `test` | `test-unit`, `test-unit-tools` | 2 | R0-01; PRE-03 cho tool |
 | `test` | `test-unit-web` | 2 | R0-12 |
 | `test` | `test-integration` | 4 | R0-08 |
 | `test` | `test-golden` | 5 | R0-09 |
 | `test` | `test-content` | 6 | R0-10a |
+| `test` | `test-integration-database` | 4 | R0-05 |
 | `test` | `test-e2e` | 7 | R0-16 |
+| `test` | `test-staging`, `test-all-jobs` | 7 | ADR-PSIM-070 |
 | `scan` | `scan-secrets` | Mới | PRE-03 |
 | `scan` | `scan-deps`, `scan-sast` | Mới | R0-01 |
 | `package` | `package-tarball` | 8 | Cuối R0 |
 | `publish` | `publish-artifacts`, `publish-images` | 8 | Cuối R0 |
 | `deploy` | `deploy-staging` | Mới | R0-16 |
 
-Bảng 8 cho thấy mọi bước cũ còn đủ. Bảy tên việc `types`, `imports`, `content`, `golden`, `secrets`, `unit-tools` và `unit-web` chưa có trong danh sách của NC-CUDP-009; EXC-012 ghi điều đó. Các action của bên ngoài được ghim bằng SHA của commit, không bằng tag.
+Bảng 8 cho thấy mọi bước cũ còn đủ. Pipeline `nightly` chạy mọi job của `ci`. Mười một tên việc `types`, `imports`, `content`, `golden`, `secrets`, `unit-tools`, `unit-web`, `changed-paths`, `runtime-wireshark`, `staging` và `all-jobs` chưa có trong danh sách của NC-CUDP-009; EXC-012 ghi điều đó. Các action của bên ngoài được ghim bằng SHA của commit, không bằng tag.
 
-**Tổng kết §5.** Có bốn pipeline (Hình 4) và mỗi job có một step tạo ra nó (Bảng 8). Mục 6 nói về nơi các image chạy.
+**Tổng kết §5.** Có năm pipeline (Hình 4) và mỗi job có một step tạo ra nó (Bảng 8). Mục 6 nói về nơi các image chạy.
 
 ---
 
