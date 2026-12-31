@@ -1,0 +1,26 @@
+# SAD-PSIM-001, tables Z3-1 and Z3-8. Modify Bearer and the release at the
+# source come after the end, as late messages. The Status Transfer is optional
+# in TS 23.401, clause 5.5.1.2.2, step 10, so it is not here (ADR-PSIM-077).
+family: 4g/handover-s1
+start:
+  any:
+    - {ref: ho_rqd, msg_type: s1ap.HandoverRequired}
+required:
+  - {ref: ho_req, msg_type: s1ap.HandoverRequest, after: ho_rqd}
+  - {ref: ho_ack, msg_type: s1ap.HandoverRequestAcknowledge, after: ho_req}
+  - {ref: ho_cmd, msg_type: s1ap.HandoverCommand, after: ho_ack}
+expected:
+  - {ref: mb_req, msg_type: gtpv2.ModifyBearerRequest, interface: S11, after: ho_cmd}
+  - {ref: mb_rsp, msg_type: gtpv2.ModifyBearerResponse, interface: S11, after: mb_req}
+  - {ref: rel_cmd, msg_type: s1ap.UEContextReleaseCommand, after: ho_cmd}
+end:
+  any:
+    - {ref: ho_ntf, msg_type: s1ap.HandoverNotify, after: ho_cmd}
+ue_state_after: [connected, registered]
+window: 20s
+variants:
+  - variant: 4g/6a
+    signature: 4g/6a
+    when:
+      - {present: ho_rqd, weight: 3}
+failures: [4g/handover-s1/reject, 4g/handover-s1/cause, 4g/handover-s1/timeout]

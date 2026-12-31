@@ -1,6 +1,7 @@
 """Step matcher: can a message be the evidence of a step (SAD C.8.1)."""
 
-from collections.abc import Iterable, Set
+from collections import defaultdict
+from collections.abc import Iterable, Mapping, Set
 from enum import IntEnum
 
 from psim_core.model import MessageRecord, TopologyMap
@@ -19,13 +20,18 @@ class StepMatcher:
     """Compare the messages of a trace with the steps of one variant.
 
     A lifeline gets a node with the first message that fits one of its
-    steps. From then on it stands for this node only (phase 1 of C.8.2).
+    steps. From then on it stands for this node only (phase 1 of C.8.2). The
+    exception is a function on two nodes, one for its control plane and one
+    for its user plane: the lifeline then stands for both.
     """
 
     def __init__(
-        self, lifelines: Iterable[BuiltLifeline], topology: TopologyMap
+        self,
+        lifelines: Iterable[BuiltLifeline],
+        topology: TopologyMap,
+        records: Iterable[MessageRecord],
     ) -> None:
-        """Take the lifelines of all screens and the nodes of the trace."""
+        """Take the lifelines of all screens, the nodes and the messages."""
         self._types = {line.key: line.type for line in lifelines}
         self._nodes: dict[str, Set[str]] = {
             node.name: (
@@ -35,7 +41,8 @@ class StepMatcher:
             )
             for node in topology.nodes
         }
-        self._roles: dict[str, str] = {}
+        self._interfaces = _map_interfaces(records)
+        self._roles: defaultdict[str, set[str]] = defaultdict(set)
 
     def assign(self, step: MessageStep, record: MessageRecord) -> None:
         """Give the nodes of a matching message to the lifelines of a step."""
@@ -43,8 +50,8 @@ class StepMatcher:
             if self._fits(source, record.src_node) and self._fits(
                 target, record.dst_node
             ):
-                self._roles.setdefault(source, record.src_node or "")
-                self._roles.setdefault(target, record.dst_node or "")
+                self._roles[source].add(record.src_node or "")
+                self._roles[target].add(record.dst_node or "")
                 return
 
     def is_inside_one_node(self, step: MessageStep) -> bool:
@@ -106,11 +113,50 @@ class StepMatcher:
     ) -> bool:
         if node is None:
             return False
-        if use_roles and lifeline in self._roles:
-            return self._roles[lifeline] == node
         # The UE is no node of the map: its name is its type (C.5.5).
         types = self._nodes.get(node, frozenset({node}))
-        return self._types.get(lifeline) in types
+        if self._types.get(lifeline) not in types:
+            return False
+        roles = self._roles.get(lifeline)
+        return (
+            not use_roles
+            or not roles
+            or node in roles
+            or all(self._is_other_plane(node, known) for known in roles)
+        )
+
+    def _is_other_plane(self, node: str, known: str) -> bool:
+        """Tell whether two nodes of one type share the work of one function.
+
+        Then each one has its own interfaces to the other functions. Two
+        separate functions of one type have the same interfaces.
+        """
+        first, second = (
+            {
+                interface
+                for interface, other in self._interfaces.get(name, ())
+                if other not in {node, known}
+            }
+            for name in (node, known)
+        )
+        return bool(first and second) and first.isdisjoint(second)
+
+
+def _map_interfaces(
+    records: Iterable[MessageRecord],
+) -> Mapping[str, Set[tuple[str, str | None]]]:
+    """Return the interfaces of each node, with the node at the other end."""
+    found: defaultdict[str, set[tuple[str, str | None]]] = defaultdict(set)
+    for record in records:
+        if record.interface is None:
+            continue
+        for node, other in (
+            (record.src_node, record.dst_node),
+            (record.dst_node, record.src_node),
+        ):
+            if node is not None:
+                found[node].add((record.interface, other))
+    return found
 
 
 def _list_hops(step: MessageStep) -> list[tuple[str, str]]:
