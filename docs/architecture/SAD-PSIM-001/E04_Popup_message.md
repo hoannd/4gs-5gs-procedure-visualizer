@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Popup message |
-| Version | 1.27 |
+| Version | 1.28 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -58,6 +58,7 @@
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
 | 1.26 | 2026-12-31 | Author Agent (Claude) | Bộ chọn message, message bao ngoài, entry của message phụ; cột giá trị của tab Spec, chú thích và sao chép; mảnh của message, byte gốc và văn bản JSON; câu lý do của No packet và Ciphered | ADR-PSIM-074 đến 085, 087, 088 | Platform Architect (Hoan) |
 | 1.27 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-086 | Platform Architect (Hoan) |
+| 1.28 | 2026-12-31 | Author Agent (Claude) | Bảng E4-7: tóm tắt của kết nối TLS lấy từ các đợt hoạt động | ADR-PSIM-085, 087, 089 đến 091 | Platform Architect (Hoan) |
 
 ---
 ## E.4 Popup message
@@ -345,11 +346,11 @@ Khi biến thể chưa có pack, bước không quan sát được dùng câu c�
 | Phần | NAS, gán theo vị trí | SBI, gán theo khoảng thời gian |
 |---|---|---|
 | Đầu | Trạng thái, lý do, và câu "gán theo vị trí" | Trạng thái, lý do, và câu "không chỉ ra được record nào là message của bước" |
-| Decoded | Security header của NAS: loại, sequence number. Bên dưới là message S1AP hoặc NGAP bao ngoài, đọc được đầy đủ | Tóm tắt của kết nối: hai đầu, tên server, phiên bản TLS, số record và kích thước trong khoảng thời gian của instance. Khi pack chưa có tóm tắt của kết nối, tab chỉ nêu hai đầu |
+| Decoded | Security header của NAS: loại, sequence number. Bên dưới là message S1AP hoặc NGAP bao ngoài, đọc được đầy đủ | Tóm tắt của kết nối: hai đầu, tên server, phiên bản TLS, số record và kích thước trong các đợt hoạt động có phần chung với instance. Pack cũ không có tóm tắt của kết nối; khi đó tab chỉ nêu hai đầu |
 | Hex | Byte của frame; vùng của payload mã hoá có hoa văn riêng. Vùng này là byte của node có `quality` là `ciphered` | Bị làm mờ |
 | Spec | Entry của message mà bước mong đợi, không kèm giá trị | Như bên trái |
 
-Theo Bảng E4-7, với NAS, người xem vẫn có một frame thật để nhìn, và thấy đúng chỗ payload bị khoá. Với SBI, không có frame nào để chỉ; popup nói thẳng điều đó.
+Theo Bảng E4-7, với NAS, người xem vẫn có một frame thật để nhìn, và thấy đúng chỗ payload bị khoá. Với SBI, không có frame nào để chỉ; popup nói thẳng điều đó. Popup cũng nói rõ rằng số record có thể gồm message của việc khác, vì một đợt hoạt động có thể dài hơn procedure.
 
 Mục C.3.7 đã nêu một điểm lợi: nội dung của một message session management bị mã hoá trên N1 có thể đọc được ở bước SBI tương ứng. Popup không tự suy ra mối nối này. Nếu Content Author đã ghi nó trong lời giải thích của bước, người xem thấy nó ở phần của bước. Đây là một ví dụ của việc đặt hiểu biết vào nội dung, không vào mã.
 

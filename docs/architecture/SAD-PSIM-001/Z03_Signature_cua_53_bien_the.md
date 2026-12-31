@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Signature của 53 biến thể |
-| Version | 1.27 |
+| Version | 1.28 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -58,6 +58,7 @@
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Năm chỗ của signature: `registration`, `pdu-session-establishment`, `detach`, `deregistration` | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
 | 1.26 | 2026-12-31 | Author Agent (Claude) | Họ `5g/registration-update`; Status Transfer và Modify Bearer không còn ở cột mong đợi; năm timeout chờ R2-04 | ADR-PSIM-074 đến 085, 087, 088 | Platform Architect (Hoan) |
 | 1.27 | 2026-12-31 | Author Agent (Claude) | Message mở đầu của họ `4g/attach` phải nằm trong S1AP | ADR-PSIM-086 | Platform Architect (Hoan) |
+| 1.28 | 2026-12-31 | Author Agent (Claude) | Bảng Z3-9: điều kiện mới của 1d | ADR-PSIM-085, 087, 089 đến 091 | Platform Architect (Hoan) |
 
 ---
 ## Z.3 Danh mục signature của 53 biến thể
@@ -615,7 +616,7 @@ Bảng Z3-9 nêu discriminator của 5GS. Cách đọc: giống Bảng Z3-8.
 |---|---|---|
 | registration | 1a | `attrs.reg_type` là initial (2); `attrs.id_type` là SUCI (2) |
 | registration | 1c | Initial (2); `attrs.id_type` là 5G-GUTI (2); có Identity Request (3); không có UEContextTransfer (1) |
-| registration | 1d | Initial (2); 5G-GUTI (2); không có Authentication Request (1) |
+| registration | 1d | Initial (2); 5G-GUTI (2); không có Authentication Request (1); không có UEContextTransfer (1) |
 | registration | 11a | Initial (2); có UEContextTransfer với response thành công (3) |
 | registration | 11b | Initial (2); có UEContextTransfer với response lỗi (3); có Identity Request (2) |
 | registration-update | 5b | `attrs.reg_type` là periodic (2); có UpdateSMContext kích hoạt user plane (2) |

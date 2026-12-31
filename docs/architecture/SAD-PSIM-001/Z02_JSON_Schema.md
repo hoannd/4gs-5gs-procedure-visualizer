@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — JSON Schema |
-| Version | 1.27 |
+| Version | 1.28 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -58,6 +58,7 @@
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Lược đồ có `through` và `passes`; ví dụ `4g/detach` theo signature đang dùng | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
 | 1.26 | 2026-12-31 | Author Agent (Claude) | `signature` tuỳ chọn; ví dụ của `spec_ie` theo cấp; dòng "Luật ghép IE" ở Bảng Z2-1; `note`, `fragments` và `bodies` của Message Detail | ADR-PSIM-074 đến 085, 087, 088 | Platform Architect (Hoan) |
 | 1.27 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-086 | Platform Architect (Hoan) |
+| 1.28 | 2026-12-31 | Author Agent (Claude) | `wireshark` và `hidden_connections` ở Z.2.4; `records` và `size` của `activity` ở Z.2.8; các trường mới của `topology_yaml` ở Z.2.10 | ADR-PSIM-085, 087, 089 đến 091 | Platform Architect (Hoan) |
 
 ---
 ## Z.2 JSON Schema
@@ -514,6 +515,7 @@ $defs:
       outcome: {type: string, pattern: "^(success|failure|late|timeout|incomplete)::.+$"}
       content_rev: {type: string}
       manifest_id: {type: string, pattern: "^mf-[0-9a-f]{12}$"}
+      wireshark: {type: string}
       trace_id12: {type: string, pattern: "^[0-9a-f]{12}$"}
       trace_class: {enum: [real, lab]}
       privacy_profile: {enum: [raw, pseudonymized]}
@@ -556,6 +558,20 @@ $defs:
             confidence: {type: number, minimum: 0, maximum: 1}
             reason: {type: [string, "null"], pattern: "\\S"}
             alternatives: {type: array, items: {$ref: "#/$defs/message_key"}}
+            hidden_connections:
+              type: array
+              minItems: 1
+              items:
+                type: object
+                required: [client, server]
+                additionalProperties: false
+                properties:
+                  client: {type: string}
+                  server: {type: string}
+                  server_name: {type: string}
+                  version: {type: string}
+                  records: {type: integer, minimum: 0}
+                  size: {type: integer, minimum: 0}
             carried: {type: boolean}
             reviewed_by: {type: [string, "null"]}
           allOf:
@@ -666,6 +682,8 @@ Ví dụ dưới đây là `bindings.json` rút gọn của biến thể 4g/3a, 
 ```
 
 Trong ví dụ, `roles` nối khoá lifeline với tên node của Topology Map. Bước s7 là message RRC; nó ở trạng thái NO_PACKET với lý do `not_observable:Uu`, và `method` là `none`.
+
+Hai trường của pack được phép vắng, vì pack cũ không có chúng. `wireshark` trong `pack.json` là phiên bản Wireshark đã giải mã trace. `hidden_connections` của một binding nêu mọi kết nối TLS không đọc được mà hợp với bước, khi bước được gán theo khoảng thời gian. `client` và `server` là tên node của Topology Map, không phải địa chỉ.
 
 Về `annotations.json`: lược đồ đòi một chú thích có `origin` là `ai_draft` phải có `accepted_by` là tên một người. Một bản nháp của AI chưa ai chấp nhận vì vậy không thể nằm trong một pack hợp lệ. Đây là cách lược đồ thực thi quy tắc ở mục C.8.4.
 
@@ -1456,6 +1474,8 @@ $defs:
                   first_ts: {$ref: "#/$defs/count"}
                   last_ts: {$ref: "#/$defs/count"}
                   frames: {$ref: "#/$defs/count"}
+                  records: {$ref: "#/$defs/count"}
+                  size: {$ref: "#/$defs/count"}
       derived_trace:
         type: object
         required: [id, file]
@@ -1512,6 +1532,8 @@ $defs:
                   first_ts: {$ref: "#/$defs/count"}
                   last_ts: {$ref: "#/$defs/count"}
                   frames: {$ref: "#/$defs/count"}
+                  records: {$ref: "#/$defs/count"}
+                  size: {$ref: "#/$defs/count"}
       derived_trace:
         type: object
         required: [id, file]
@@ -1962,6 +1984,7 @@ $defs:
             label: {$ref: "#/$defs/text"}
             cells: {type: array, minItems: 4, maxItems: 4, items: {type: integer, minimum: 0}}
             parent: {$ref: "#/$defs/key"}
+            shared: {type: boolean}
       nodes:
         type: array
         minItems: 1
@@ -1975,6 +1998,7 @@ $defs:
             label: {$ref: "#/$defs/text"}
             at: {$ref: "#/$defs/cell"}
             area: {$ref: "#/$defs/key"}
+            hidden: {type: boolean}
       points:
         type: array
         items:
@@ -1988,7 +2012,24 @@ $defs:
           type: object
           required: [from, to, interface]
           additionalProperties: false
-          properties: {from: {$ref: "#/$defs/key"}, to: {$ref: "#/$defs/key"}, interface: {type: string}}
+          properties:
+            from: {$ref: "#/$defs/key"}
+            to: {$ref: "#/$defs/key"}
+            interface: {type: string}
+            via: {type: array, minItems: 1, items: {$ref: "#/$defs/cell"}}
+            only_for: {type: array, minItems: 1, items: {$ref: "#/$defs/variant"}}
+            hidden: {type: boolean}
+      buses:
+        type: array
+        items:
+          type: object
+          required: [interface, row, cols, nodes]
+          additionalProperties: false
+          properties:
+            interface: {type: string}
+            row: {type: integer, minimum: 0}
+            cols: {$ref: "#/$defs/cell"}
+            nodes: {type: array, minItems: 2, items: {$ref: "#/$defs/key"}}
       ue:
         type: object
         required: [start, tai_list]
@@ -2014,6 +2055,7 @@ $defs:
             label: {$ref: "#/$defs/text"}
             at: {$ref: "#/$defs/key"}
             path: {type: array, minItems: 2, items: {$ref: "#/$defs/key"}}
+            tai_list: {type: array, minItems: 1, items: {$ref: "#/$defs/key"}}
   story_yaml:
     type: object
     required: [cases, journey]
@@ -2144,6 +2186,16 @@ Bảng Z2-7 nối từng định nghĩa với file của nó. Cách đọc: cộ
 Hai file luật `content/adapters/probe.yaml` và `content/adapters/dissection.yaml` không có dòng ở Bảng Z2-7. Hợp đồng của chúng là hai model `ProbeRules` và `DissectionRules` trong `psim_core.model`, và lệnh build kiểm chúng bằng hai model đó. File `content/adapters/topology/node-types.yaml` cũng vậy, với model `NodeTypeRules`. tshark của bản pin từ chối một tên field không có thật.
 
 Theo Bảng Z2-7, lược đồ chỉ là lớp kiểm đầu. Nó bắt lỗi gõ và lỗi cấu trúc; lỗi tham chiếu và lỗi nghĩa vẫn cần mã, như với file biến thể. Trong `interfaces_yaml`, `between` nêu các cặp loại node mà giao diện nối, không kể chiều; `among` nêu một nhóm loại node mà hai loại bất kỳ nối được với nhau, ví dụ các chức năng trên một bus dịch vụ.
+
+Trong `topology_yaml`, các trường sau là tuỳ chọn:
+
+- `shared` của một vùng: khung quanh các node phục vụ cả hai thành phố.
+- `hidden` của một node: node chỉ hiện khi người xem bật, như NRF.
+- `via` của một đường nối: các ô mà đường rẽ qua, theo thứ tự từ `from` tới `to`.
+- `only_for` của một đường nối: các biến thể dùng đường này. Bản đồ vẽ nó bằng nét đứt, như S10.
+- `hidden` của một đường nối: đường chỉ hiện khi người xem mở một biến thể của `only_for`, như X2 và Xn.
+- `buses`: các đường ngang, như SBI. `row` là hàng của đường, `cols` là cột đầu và cột cuối; mỗi node trong `nodes` nối tới nó bằng một đường dọc.
+- `tai_list` của một hotspot: danh sách vùng mới của UE, khi case thay danh sách cũ.
 
 ### Z.2.11 Kết quả kiểm của các lược đồ thêm ở bản 0.2
 

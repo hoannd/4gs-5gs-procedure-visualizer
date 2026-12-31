@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Kiến trúc frontend và Home |
-| Version | 1.27 |
+| Version | 1.28 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -58,6 +58,7 @@
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
 | 1.26 | 2026-12-31 | Author Agent (Claude) | Bảng E1-2: `step` của màn hình so sánh là khoá đầy đủ | ADR-PSIM-074 đến 085, 087, 088 | Platform Architect (Hoan) |
 | 1.27 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-086 | Platform Architect (Hoan) |
+| 1.28 | 2026-12-31 | Author Agent (Claude) | Chỗ của UE khi chưa chọn case, đường nối được tô đậm, viền của vùng đã đăng ký, công tắc, bề rộng của bản đồ, ô "Hiện NRF", token `journey` | ADR-PSIM-085, 087, 089 đến 091 | Platform Architect (Hoan) |
 
 ---
 ## E.1 Kiến trúc frontend
@@ -280,7 +281,7 @@ Theo Bảng E1-5, dạng danh sách không phải là phần phụ. Nó dùng c�
 
 Tên message, tên IE, tên giao diện và tên node không được dịch. Chúng là thuật ngữ của 3GPP, và người xem cần đúng những chữ đó để tra spec. Nhãn trong cây giải mã cũng không được dịch; chúng là đầu ra của Wireshark.
 
-**Theme.** Có hai theme: sáng và tối. Mọi màu đến từ một bộ token đặt tên theo vai trò, ví dụ "nền", "chữ chính", "trạng thái connected", "mũi tên có gói". Component không ghi mã màu trực tiếp. File `states.yaml` của Scenario Pack tham chiếu tên token, không tham chiếu mã màu, theo mục D.2.3. Bản in dùng một bộ token thứ ba, đen trên trắng, ở mục E.3.8.
+**Theme.** Có hai theme: sáng và tối. Mọi màu đến từ một bộ token đặt tên theo vai trò, ví dụ "nền", "chữ chính", "trạng thái connected", "mũi tên có gói". Token `journey`, màu cam đậm, dành cho hotspot và đường đi của UE trên bản đồ Home. Component không ghi mã màu trực tiếp. File `states.yaml` của Scenario Pack tham chiếu tên token, không tham chiếu mã màu, theo mục D.2.3. Bản in dùng một bộ token thứ ba, đen trên trắng, ở mục E.3.8.
 
 ### E.1.6 Chế độ static và chế độ online
 
@@ -376,13 +377,17 @@ Bảng E2-1 nêu các thành phần và nguồn dữ liệu của chúng. Cách 
 | Biểu tượng UE | Một biểu tượng, ở vị trí và trạng thái hiện tại của story | Hành trình và `states.yaml`, mục D.2.3 |
 | Bảng của case | Tình huống, trạng thái trước và sau, danh sách biến thể | `story.yaml` và chỉ mục biến thể; Bảng D2-5 |
 | Điều khiển story | Nút lui và tới; mười một mốc trên thanh tiến độ | Danh sách chặng trong `story.yaml` |
-| Chú giải | Các dòng của Bảng D2-4 áp dụng cho thế hệ đang chọn | `states.yaml` |
+| Chú giải | Các dòng của Bảng D2-4 áp dụng cho thế hệ đang chọn; ở 5GS có thêm ô đánh dấu "Hiện NRF". Lựa chọn ở ô này không được nhớ sau khi rời trang | `states.yaml` |
 
 Theo Bảng E2-1, mọi thành phần vẽ từ dữ liệu. Không có hình nền vẽ sẵn. Thêm một eNB vào file topology thì bản đồ có thêm một eNB, không cần sửa mã. Điều này cũng phục vụ Extension Pack: bản đồ hai PLMN cho roaming, ở mục F.3.3, là một file topology khác, vẽ bằng cùng thành phần.
 
+**Đường nối.** Khi UE có kết nối với mạng lõi, các đường từ trạm của nó tới mạng lõi được tô đậm và có tên. Đường của các trạm khác thì nhạt; tên của chúng hiện khi rê chuột. SBI và S10 dùng màu trung tính.
+
+**Vùng đã đăng ký.** Các vùng cạnh nhau trong danh sách của UE có một viền nét đứt chung, với chữ "Vùng đã đăng ký" ở cả hai thế hệ. UE ở trạng thái Off thì không có viền này.
+
 Node trên bản đồ dùng cùng biểu tượng và cùng nhãn với lifeline của diagram, qua trường `lifeline` của file topology. Người xem thấy MME trên bản đồ và thấy lại đúng biểu tượng đó ở đầu một cột của diagram.
 
-Trên màn hình hẹp, bảng của case mở thành một lớp phủ từ dưới lên, và thanh dưới thu lại còn điều khiển story. Bản đồ co theo chiều rộng nhờ lưới ô.
+Trên màn hình hẹp, bảng của case mở thành một lớp phủ từ dưới lên, và thanh dưới thu lại còn điều khiển story. Bản đồ co tới 832 pixel nhờ lưới ô. Hẹp hơn mức đó, khung của bản đồ cuộn ngang, và tự cuộn tới chỗ của UE; nhờ vậy chữ vẫn đọc được trên điện thoại.
 
 ### E.2.2 Công tắc 4G và 5GS
 
@@ -394,7 +399,7 @@ Nguyên tắc đã nêu ở mục D.2.2: hai bản đồ dùng chung địa lý.
 
 | Phần | Khi đổi công tắc |
 |---|---|
-| URL | Đổi từ `/h/4g` sang `/h/5g`, hoặc ngược lại; các tham số khác được giữ |
+| URL | Đổi từ `/h/4g` sang `/h/5g`, hoặc ngược lại; các tham số khác được giữ khi người xem đang ở Home. Từ màn hình Scenario, công tắc mở Home không có tham số |
 | Case đang chọn | Giữ nguyên số case; bảng của case hiện tên và biến thể của thế hệ mới |
 | Vị trí trong story | Giữ nguyên chặng |
 | Node của bản đồ | Node có tương ứng thì đổi nhãn tại chỗ; node chỉ có ở một thế hệ thì hiện ra hoặc ẩn đi |
@@ -403,7 +408,7 @@ Nguyên tắc đã nêu ở mục D.2.2: hai bản đồ dùng chung địa lý.
 
 Theo Bảng E2-2, công tắc không đưa người xem về đầu. Một người đang xem case 6 ở 4G bấm công tắc thì thấy case 6 ở 5GS. Đây là cách màn hình Home phục vụ quyết định Q2: cùng một câu chuyện, kể bằng hai thế hệ.
 
-Việc đổi nhãn tại chỗ có một hoạt cảnh ngắn, để mắt người xem theo được node nào thành node nào. Hai node S-GW và P-GW của 4G hội lại thành SMF và UPF theo cách Bảng D2-3 mô tả. Hoạt cảnh này tuân theo cùng quy tắc giảm chuyển động ở Bảng E1-5.
+Việc đổi nhãn tại chỗ có một hoạt cảnh ngắn, để mắt người xem theo được node nào thành node nào. S-GW thành SMF và P-GW thành UPF tại chỗ, theo Bảng D2-8. Hoạt cảnh này tuân theo cùng quy tắc giảm chuyển động ở Bảng E1-5.
 
 Có một trường hợp không đối xứng: người xem đang ở nhánh RRC_INACTIVE của 5GS và bấm sang 4G. 4G không có nhánh đó. Màn hình khi đó chuyển về nhánh idle của cùng case, và hiện một dòng báo rằng 4G không có trạng thái tương ứng.
 
@@ -453,7 +458,7 @@ Theo Bảng E2-3, vùng đã đăng ký, tức TAI list hoặc Registration Area
 
 Hoạt cảnh chỉ minh hoạ. Nó không chứa nội dung nào mà bảng của case không có ở dạng chữ. Người dùng trình đọc màn hình, hoặc người đã tắt chuyển động, nhận đủ thông tin từ bảng.
 
-Người xem không bắt buộc phải đi theo thứ tự. Thanh tiến độ có mười một mốc bấm được, mỗi case một mốc. Chặng nối của Bảng D2-7 không có mốc riêng: nó nằm giữa hai mốc và chạy khi người xem bấm tới. Ngoài ra, hotspot nào trên bản đồ cũng bấm được. Khi nhảy tới một case, biểu tượng UE được đặt vào vị trí và trạng thái trước case đó, tính từ danh sách chặng.
+Người xem không bắt buộc phải đi theo thứ tự. Thanh tiến độ có mười một mốc bấm được, mỗi case một mốc. Chặng nối của Bảng D2-7 không có mốc riêng: nó nằm giữa hai mốc và chạy khi người xem bấm tới. Ngoài ra, hotspot nào trên bản đồ cũng bấm được. Khi nhảy tới một case, biểu tượng UE được đặt vào vị trí và trạng thái trước case đó, tính từ danh sách chặng. Khi chưa chọn case, UE ở điểm bắt đầu của câu chuyện: trạm 1, trạng thái Off. Số case không có trong thế hệ đang xem được coi như chưa chọn.
 
 ### E.2.4 Chọn case và chọn biến thể
 
