@@ -6,7 +6,7 @@ instance is the answer for a real procedure.
 
 from collections import Counter, defaultdict
 from collections.abc import Iterator, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Final, NamedTuple, Self
 
 from accuracy_labels import (
@@ -48,6 +48,8 @@ class FoundInstance:
     bindings: tuple[FoundBinding, ...]
     # One part of a larger instance, such as the TAU of variant 5a.
     is_part: bool = False
+    # Score of each other variant of the family, from its discriminators.
+    alternatives: Mapping[str, float] = field(default_factory=dict)
 
 
 @dataclass(frozen=True, slots=True)
@@ -86,6 +88,7 @@ class Result:
                         for binding in item["bindings"]
                     ),
                     is_part=item.get("is_part", False),
+                    alternatives=item.get("alternatives", {}),
                 )
                 for item in document["instances"]
             ],
@@ -135,6 +138,25 @@ _FROM_95: Final = Target(">= 95 %", 0.95, is_minimum=True)
 _FROM_99: Final = Target(">= 99 %", 0.99, is_minimum=True)
 
 
+@dataclass(frozen=True, slots=True)
+class Margin:
+    """How safe the choice of one variant was, in its worst instance."""
+
+    # Lowest confidence of an instance with the right variant.
+    score: float
+    # The other variant that came closest, from any of these instances.
+    rival: str | None = None
+    rival_score: float = 0.0
+
+    def include(self, instance: FoundInstance) -> Margin:
+        """Return the margin with one more instance."""
+        rival, rival_score = self.rival, self.rival_score
+        for variant, score in instance.alternatives.items():
+            if rival is None or score > rival_score:
+                rival, rival_score = variant, score
+        return Margin(min(self.score, instance.score), rival, rival_score)
+
+
 class Accuracy:
     """Counts of all labelled traces, and the list of the wrong cases."""
 
@@ -143,6 +165,8 @@ class Accuracy:
         self.mistakes: list[str] = []
         # Real variant and found variant of each pair, for the matrix.
         self.confusion: Counter[tuple[str, str]] = Counter()
+        # The right variants, to show which discriminators are weak.
+        self.margins: dict[str, Margin] = {}
         self._counts: Counter[str] = Counter()
         self._methods: defaultdict[str, Counter[bool]] = defaultdict(Counter)
 
@@ -238,6 +262,8 @@ class Accuracy:
         if instance.variant == procedure.variant:
             self._counts["right variant"] += 1
             self._counts["sure and right"] += instance.score >= _SURE_SCORE
+            margin = self.margins.get(instance.variant, Margin(instance.score))
+            self.margins[instance.variant] = margin.include(instance)
         else:
             yield (
                 f"{procedure.name} is {procedure.variant}, found as "

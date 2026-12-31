@@ -91,7 +91,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-11a Ngôn ngữ signature đầy đủ (`PSIM-115`) | Xong | `feat/PSIM-115-complete-signature-language` | #222 | 2026-12-30 12:14 | 2026-12-30 12:50 | 1 | 0 |
 | R1-11b Discriminator và điểm tin cậy (`PSIM-116`) | Xong | `test/PSIM-116-update-golden-confidence` | #226 | 2026-12-30 13:17 | 2026-12-30 14:03 | 1 | 0 |
 | R1-11c Tự nhận kiểu đầu vào, xếp hạng instance (`PSIM-117`) | Xong | `feat/PSIM-117-recognize-input-kind` | #231 | 2026-12-30 15:21 | 2026-12-30 15:54 | 1 | 0 |
-| R1-11d Đo Detect và chỉnh trọng số (`PSIM-118`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-11d Đo Detect và chỉnh trọng số (`PSIM-118`) | Xong | `test/PSIM-118-update-golden-detection` | #295 | 2026-12-31 21:00 | — | 1 | 0 |
 | R1-12a Bind đầy đủ (`PSIM-119`) | Xong | `test/PSIM-119-update-golden-full-binding` | #243 | 2026-12-30 20:48 | 2026-12-30 21:42 | 1 | 0 |
 | R1-12b Cổng bind thử của nội dung, đo Bind (`PSIM-120`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-12c Xuất bản nhiều pack (`PSIM-121`) | Xong | `feat/PSIM-121-publish-several-packs` | #245 | 2026-12-30 22:12 | 2026-12-30 23:23 | 1 | 0 |
@@ -121,7 +121,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-16i Story và lời kể nối giữa các case (`PSIM-144`) | Xong | `feat/PSIM-144-write-story-and-maps` | #290 | 2026-12-31 17:49 | 2026-12-31 20:17 | 1 | 0 |
 | R1-17a Lược đồ nhãn, COVERAGE.md, make accuracy (`PSIM-145`) | Xong | `feat/PSIM-145-add-accuracy-labels` | #179 | 2026-12-29 16:07 | 2026-12-29 20:48 | 1 | 0 |
 | R1-17b Nhãn của case 1 đến 5 (`PSIM-146`) | Xong | `test/PSIM-146-label-cases-1-to-5` | #288 | 2026-12-31 17:41 | 2026-12-31 18:06 | 1 | 0 |
-| R1-17c Nhãn của case 6 đến 11 (`PSIM-147`) | Xong | `test/PSIM-147-label-cases-6-to-11` | #292 | 2026-12-31 17:53 | — | 1 | 0 |
+| R1-17c Nhãn của case 6 đến 11 (`PSIM-147`) | Xong | `test/PSIM-147-label-cases-6-to-11` | #292 | 2026-12-31 17:53 | 2026-12-31 20:34 | 1 | 0 |
 | R1-17d Golden mức 3 đến 6 (`PSIM-148`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-18a Phím tắt, zoom, kéo, tải trước (`PSIM-149`) | Xong | `feat/PSIM-149-add-diagram-keyboard` | #181 | 2026-12-29 16:13 | 2026-12-29 20:49 | 1 | 0 |
 | R1-18b Gập phase, gập lifeline, nhiều màn hình (`PSIM-150`) | Xong | `feat/PSIM-150-fold-phases-and-lifelines` | #267 | 2026-12-31 11:28 | 2026-12-31 11:49 | 1 | 0 |

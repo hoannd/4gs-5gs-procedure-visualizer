@@ -53,6 +53,9 @@ variants:
       - {on: reg_req, where: {attrs.reg_type: initial}, weight: 2}
       - {on: reg_req, where: {attrs.id_type: 5g_guti}, weight: 2}
       - {absent: auth_req, weight: 1}
+      # The AMF of 11a can skip the authentication too (TS 23.502, clause
+      # 4.2.2.2.2, step 8). Then only the call to the old AMF tells them apart.
+      - {absent: ctx_req, weight: 1}
   - variant: 5g/11a
     signature: 5g/11a
     when:

@@ -99,7 +99,11 @@ def write_labelled_trace(golden: Path, output: Path, size_bytes: int) -> None:
         "topology.yaml": build_topology(golden, _NO_TRACE_ID).model_dump(
             mode="json"
         ),
-        "handover.yaml": {"source": "lab", "files": [{"name": TRACE_FILE}]},
+        "handover.yaml": {
+            "source": "lab",
+            "files": [{"name": TRACE_FILE}],
+            "keys": {"nas": "none", "tls": "none"},
+        },
     }
     for name, document in documents.items():
         # JSON is YAML too, and it is faster to write.
