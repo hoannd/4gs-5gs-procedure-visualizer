@@ -393,7 +393,9 @@ test.describe("published files @viewer-login", () => {
       // The session at Keycloak is over too, so it asks for the password.
       await expect(page.locator("#password")).toBeVisible();
     } else {
-      await expect(page.getByRole("link", { name: "4g/3a" })).toBeVisible();
+      await expect(
+        page.getByRole("link", { name: /^Case 3\b/ }).first(),
+      ).toBeVisible();
       await expect(page.getByText("test-viewer")).toHaveCount(0);
     }
     const after = await page.request.get("/static/current.json");
