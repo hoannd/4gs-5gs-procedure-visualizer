@@ -1247,7 +1247,7 @@
          "offset": 160,
          "length": 210,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "userLocationInfo",
          "children": [
           {
            "label": "Object",
@@ -1267,7 +1267,7 @@
              "offset": 180,
              "length": 189,
              "quality": "ok",
-             "spec_ie": null,
+             "spec_ie": "nrLocation",
              "children": [
               {
                "label": "Object",
@@ -1287,7 +1287,7 @@
                  "offset": 194,
                  "length": 56,
                  "quality": "ok",
-                 "spec_ie": null,
+                 "spec_ie": "tai",
                  "children": [
                   {
                    "label": "Object",
@@ -1307,7 +1307,7 @@
                      "offset": 201,
                      "length": 33,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "plmnId",
                      "children": [
                       {
                        "label": "Object",
@@ -1505,7 +1505,7 @@
                        "offset": 241,
                        "length": 8,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "tac"
                       },
                       {
                        "label": "Key: tac",
@@ -1561,7 +1561,7 @@
                  "offset": 251,
                  "length": 65,
                  "quality": "ok",
-                 "spec_ie": null,
+                 "spec_ie": "ncgi",
                  "children": [
                   {
                    "label": "Object",
@@ -1581,7 +1581,7 @@
                      "offset": 259,
                      "length": 33,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "plmnId",
                      "children": [
                       {
                        "label": "Object",
@@ -1779,7 +1779,7 @@
                        "offset": 304,
                        "length": 11,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "nrCellId"
                       },
                       {
                        "label": "Key: nrCellId",
@@ -1865,7 +1865,7 @@
                    "offset": 339,
                    "length": 29,
                    "quality": "ok",
-                   "spec_ie": null
+                   "spec_ie": "ueLocationTimestamp"
                   },
                   {
                    "label": "Key: ueLocationTimestamp",
@@ -1975,7 +1975,7 @@
            "offset": 384,
            "length": 8,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "ueTimeZone"
           },
           {
            "label": "Key: ueTimeZone",
@@ -2007,7 +2007,7 @@
          "offset": 393,
          "length": 41,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "servingNetwork",
          "children": [
           {
            "label": "Object",
@@ -2057,7 +2057,7 @@
                "offset": 417,
                "length": 5,
                "quality": "ok",
-               "spec_ie": null
+               "spec_ie": "mcc"
               },
               {
                "label": "Key: mcc",
@@ -2119,7 +2119,7 @@
                "offset": 429,
                "length": 4,
                "quality": "ok",
-               "spec_ie": null
+               "spec_ie": "mnc"
               },
               {
                "label": "Key: mnc",

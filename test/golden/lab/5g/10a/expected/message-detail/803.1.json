@@ -183,7 +183,7 @@
        "offset": 109,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Extended-protocol-discriminator"
       },
       {
        "label": "0000 .... = Spare Half Octet: 0",
@@ -193,7 +193,7 @@
        "offset": 110,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Spare-half-octet"
       },
       {
        "label": ".... 0000 = Security header type: Plain NAS message, not security protected (0)",
@@ -203,7 +203,7 @@
        "offset": 110,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Security-header-type"
       },
       {
        "label": "Message type: Deregistration accept (UE terminated) (0x48)",
@@ -213,7 +213,7 @@
        "offset": 111,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "De-registration-accept-message-identity"
       }
      ]
     }

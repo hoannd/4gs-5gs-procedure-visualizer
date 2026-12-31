@@ -151,7 +151,7 @@
      "offset": 92,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Security-header-type"
     },
     {
      "label": ".... 0111 = Protocol discriminator: EPS mobility management messages (0x7)",
@@ -161,7 +161,7 @@
      "offset": 92,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Protocol-discriminator"
     },
     {
      "label": "NAS EPS Mobility Management Message Type: Detach accept (0x46)",
@@ -171,7 +171,7 @@
      "offset": 93,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Detach-accept-message-identity"
     }
    ]
   }

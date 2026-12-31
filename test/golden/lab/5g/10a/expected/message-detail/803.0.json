@@ -231,7 +231,7 @@
                      "offset": 89,
                      "length": 2,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "AMF-UE-NGAP-ID"
                     }
                    ]
                   }
@@ -297,7 +297,7 @@
                      "offset": 95,
                      "length": 2,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "RAN-UE-NGAP-ID"
                     }
                    ]
                   }
@@ -363,7 +363,7 @@
                      "offset": 102,
                      "length": 10,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "NAS-PDU",
                      "children": [
                       {
                        "label": "Non-Access-Stratum 5GS (NAS)PDU",
@@ -557,7 +557,7 @@
                      "offset": 116,
                      "length": 19,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "UserLocationInformation",
                      "children": [
                       {
                        "label": "userLocationInformationNR",
@@ -567,7 +567,7 @@
                        "offset": 116,
                        "length": 19,
                        "quality": "ok",
-                       "spec_ie": null,
+                       "spec_ie": "userLocationInformationNR",
                        "children": [
                         {
                          "label": "nR-CGI",
@@ -577,7 +577,7 @@
                          "offset": 116,
                          "length": 8,
                          "quality": "ok",
-                         "spec_ie": null,
+                         "spec_ie": "nR-CGI",
                          "children": [
                           {
                            "label": "pLMNIdentity: 00f110",
@@ -587,7 +587,7 @@
                            "offset": 117,
                            "length": 3,
                            "quality": "ok",
-                           "spec_ie": null,
+                           "spec_ie": "pLMNIdentity",
                            "children": [
                             {
                              "label": "Mobile Country Code (MCC): Test network (001)",
@@ -619,7 +619,7 @@
                            "offset": 0,
                            "length": 5,
                            "quality": "ok",
-                           "spec_ie": null
+                           "spec_ie": "nRCellIdentity"
                           }
                          ]
                         },
@@ -631,7 +631,7 @@
                          "offset": 124,
                          "length": 7,
                          "quality": "ok",
-                         "spec_ie": null,
+                         "spec_ie": "tAI",
                          "children": [
                           {
                            "label": "pLMNIdentity: 00f110",
@@ -641,7 +641,7 @@
                            "offset": 125,
                            "length": 3,
                            "quality": "ok",
-                           "spec_ie": null,
+                           "spec_ie": "pLMNIdentity",
                            "children": [
                             {
                              "label": "Mobile Country Code (MCC): Test network (001)",
@@ -673,7 +673,7 @@
                            "offset": 128,
                            "length": 3,
                            "quality": "ok",
-                           "spec_ie": null
+                           "spec_ie": "tAC"
                           }
                          ]
                         },
@@ -685,7 +685,7 @@
                          "offset": 131,
                          "length": 4,
                          "quality": "ok",
-                         "spec_ie": null
+                         "spec_ie": "timeStamp"
                         }
                        ]
                       }

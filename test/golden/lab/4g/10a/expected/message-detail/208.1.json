@@ -145,7 +145,7 @@
      "offset": 92,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Security-header-type"
     },
     {
      "label": ".... 0111 = Protocol discriminator: EPS mobility management messages (0x7)",
@@ -155,7 +155,7 @@
      "offset": 92,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Protocol-discriminator"
     },
     {
      "label": "NAS EPS Mobility Management Message Type: Detach request (0x45)",
@@ -165,7 +165,7 @@
      "offset": 93,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Detach-request-message-identity"
     },
     {
      "label": "Downlink",
@@ -185,7 +185,7 @@
      "offset": 94,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Spare-half-octet"
     },
     {
      "label": ".... 0... = Spare bit(s): 0x00",
@@ -205,7 +205,7 @@
      "offset": 94,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Detach-type"
     }
    ]
   }
