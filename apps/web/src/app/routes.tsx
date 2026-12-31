@@ -17,6 +17,9 @@ const HomePage = lazy(async () => ({
 const ScenarioPage = lazy(async () => ({
   default: (await import("../scenario/ScenarioPage")).ScenarioPage,
 }));
+const ComparePage = lazy(async () => ({
+  default: (await import("../scenario/ComparePage")).ComparePage,
+}));
 const StudioRoutes = lazy(async () => ({
   default: (await import("../studio/StudioRoutes")).StudioRoutes,
 }));
@@ -59,6 +62,15 @@ function ScenarioRoute() {
   );
 }
 
+function CompareRoute() {
+  const { generation, variantId = "" } = useParams();
+  return isGeneration(generation) ? (
+    <ComparePage generation={generation} variantId={variantId} />
+  ) : (
+    <NotFoundPage />
+  );
+}
+
 function StudioRoute() {
   const { data: config } = useAppConfig();
   const { data: login } = useLogin();
@@ -91,9 +103,8 @@ function PageLoader() {
 }
 
 /**
- * The routes of table E1-2 that exist. The comparison `/c/` and Live come with
- * their own work packages. Studio needs a login, so it never opens in the
- * static mode.
+ * The routes of table E1-2 that exist. Live comes with its own work package.
+ * Studio needs a login, so it never opens in the static mode.
  */
 export const ROUTES: RouteObject[] = [
   {
@@ -115,6 +126,7 @@ export const ROUTES: RouteObject[] = [
                 path: "/s/:generation/:variantId/:screenKey",
                 element: <ScenarioRoute />,
               },
+              { path: "/c/:generation/:variantId", element: <CompareRoute /> },
               { path: "*", element: <NotFoundPage /> },
             ],
           },
