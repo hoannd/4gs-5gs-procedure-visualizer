@@ -12,6 +12,7 @@ from psim_cli import (
     instance_commands,
     key_commands,
     pack_commands,
+    restore_commands,
     review_commands,
     reviewer_commands,
     scenario_commands,
@@ -30,12 +31,14 @@ app = typer.Typer(
 )
 stage_commands.add_commands(app)
 app.command(name="backup")(backup_command.back_up)
+app.command(name="backup-age")(backup_command.show_backup_age)
 app.add_typer(audit_commands.app, name="audit")
 app.add_typer(content_commands.app, name="content")
 app.add_typer(database_commands.app, name="database")
 app.add_typer(instance_commands.app, name="instance")
 app.add_typer(key_commands.app, name="key")
 app.add_typer(pack_commands.app, name="pack")
+app.add_typer(restore_commands.app, name="restore")
 app.add_typer(review_commands.app, name="review")
 app.add_typer(reviewer_commands.app, name="reviewer")
 app.add_typer(scenario_commands.app, name="scenario")

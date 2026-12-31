@@ -39,11 +39,17 @@ from psim_adapters.pipeline_factory import (
     read_decoding_setup,
 )
 from psim_adapters.postgres.database import build_engine
+from psim_adapters.postgres.postgres_audit_events_adapter import (
+    PostgresAuditEventsAdapter,
+)
 from psim_adapters.postgres.postgres_catalog_entries_adapter import (
     PostgresCatalogEntriesAdapter,
 )
 from psim_adapters.procrastinate_jobs_adapter import open_jobs_adapter
 from psim_adapters.system_time_adapter import SystemTimeAdapter
+from psim_core.access.usecases.check_backup_age_use_case import (
+    CheckBackupAgeUseCase,
+)
 from psim_core.intake.usecases.record_uploader_use_case import (
     RecordUploaderUseCase,
 )
@@ -55,6 +61,7 @@ from psim_core.model.node_type_rules import (
 )
 from psim_core.model.privacy_rules import PRIVACY_RULES_FILE, PrivacyRules
 from psim_core.model.probe_rules import PROBE_RULES_FILE, ProbeRules
+from psim_worker.backup_alarm import warn_about_old_backup
 from psim_worker.queue import build_app
 from psim_worker.stage_runner import StageFactories, StageRunner
 
@@ -137,7 +144,15 @@ def _run_worker() -> None:
                     ),
                 ),
             )
-            app = build_app(url, runner.execute, runner.abandon)
+            backup_age = CheckBackupAgeUseCase(
+                PostgresAuditEventsAdapter(engine), time
+            )
+            app = build_app(
+                url,
+                runner.execute,
+                runner.abandon,
+                partial(warn_about_old_backup, backup_age),
+            )
             app.run_worker(concurrency=concurrency)
     finally:
         engine.dispose()

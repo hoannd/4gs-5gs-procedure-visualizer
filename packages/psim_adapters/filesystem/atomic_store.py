@@ -16,7 +16,7 @@ from pathlib import Path, PurePosixPath
 from typing import Final
 
 from psim_adapters.filesystem.temporary_area import TemporaryArea
-from psim_core.model.errors import InputDataError
+from psim_core.model.errors import ConflictError, InputDataError
 
 _STAGING: Final = ".staging"
 _LOCKS: Final = ".locks"
@@ -96,8 +96,18 @@ class AtomicStore:
         """
         self._put(path, lambda staged: self._link_or_copy(source, staged))
 
-    def copy_with_hash(self, path: PurePosixPath, source: Path) -> str:
-        """Copy a file, and return the SHA-256 of the data in the copy."""
+    def copy_with_hash(
+        self,
+        path: PurePosixPath,
+        source: Path,
+        expected: str | None = None,
+    ) -> str:
+        """Copy a file, and return the SHA-256 of the data in the copy.
+
+        Raises:
+            ConflictError: The data do not have the expected hash. The place
+                stays as it is.
+        """
         digest = hashlib.sha256()
 
         def write(staged: Path) -> None:
@@ -105,6 +115,8 @@ class AtomicStore:
                 while part := reader.read(_COPY_BYTES):
                     digest.update(part)
                     writer.write(part)
+            if expected not in {None, digest.hexdigest()}:
+                raise ConflictError(f"{path} does not have the expected hash")
 
         self._put(path, write)
         return digest.hexdigest()

@@ -22,6 +22,7 @@ _LOG: Final = logging.getLogger(__name__)
 _FIRST_WAIT_SECONDS: Final = 5
 _RECOVERY_LIMIT: Final = 3
 _RECOVER_TASK: Final = "psim.recover_jobs"
+_BACKUP_TASK: Final = "psim.check_backup_age"
 _MAINTENANCE_QUEUE: Final = "maintenance"
 
 
@@ -45,6 +46,7 @@ def build_app(
     database_url: str,
     run_stage: Callable[[JobId, JobRequest], None],
     abandon: Callable[[JobId], None],
+    check_backup: Callable[[], None],
 ) -> procrastinate.App:
     """Return the queue with the tasks of the worker.
 
@@ -52,6 +54,7 @@ def build_app(
         database_url: Database with the tables of the queue.
         run_stage: Runs one job.
         abandon: Learns about a job that stopped its workers too often.
+        check_backup: Warns when the last backup is too old.
     """
     app = procrastinate.App(
         connector=procrastinate.PsycopgConnector(conninfo=database_url)
@@ -98,5 +101,13 @@ def build_app(
                 )
         # This task runs each minute, so its old jobs must not pile up.
         await manager.delete_old_jobs(nb_hours=1, queue=_MAINTENANCE_QUEUE)
+
+    @app.periodic(cron="0 * * * *")
+    @app.task(
+        name=_BACKUP_TASK, queue=_MAINTENANCE_QUEUE, queueing_lock=_BACKUP_TASK
+    )
+    def check_backup_age(timestamp: int) -> None:
+        del timestamp
+        check_backup()
 
     return app

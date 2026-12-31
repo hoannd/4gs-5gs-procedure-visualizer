@@ -4,7 +4,15 @@ from contextlib import contextmanager
 
 from psim_core.access.ports.for_storing_backups import FileCopy
 from psim_core.model.audit import AuditAnchor
-from psim_core.model.backup import BackupHistory, BackupRecord, SavedDatabase
+from psim_core.model.backup import (
+    BackupHistory,
+    BackupRecord,
+    SavedDatabase,
+    SavedFile,
+    SavedPublication,
+)
+
+_DUMP = b"dump"
 
 
 class FakeBackupsAdapter:
@@ -16,6 +24,8 @@ class FakeBackupsAdapter:
         self.records: dict[str, BackupRecord] = {}
         self.unreadable: tuple[str, ...] = ()
         self.anchor: AuditAnchor | None = None
+        self.publication: SavedPublication | None = None
+        self.damaged_dumps: set[str] = set()
         # Files that somebody deletes between the list and the copy.
         self.deleted: set[str] = set()
 
@@ -36,7 +46,12 @@ class FakeBackupsAdapter:
         return self.anchor
 
     def describe_waiting_dumps(self) -> Sequence[SavedDatabase]:
-        return [SavedDatabase(name="psim", size=1, sha256="0" * 64)]
+        return [
+            SavedDatabase(name="psim", size=len(_DUMP), sha256=_hash(_DUMP))
+        ]
+
+    def retrieve_publication(self) -> SavedPublication | None:
+        return self.publication
 
     def list_data_files(self) -> Mapping[str, int]:
         return {path: len(data) for path, data in self.data.items()}
@@ -49,7 +64,21 @@ class FakeBackupsAdapter:
             return None
         data = self.data[path]
         self.copies[path] = data
-        return FileCopy(len(data), hashlib.sha256(data).hexdigest())
+        return FileCopy(len(data), _hash(data))
+
+    def compute_dump_hash(self, backup_id: str, database: str) -> str | None:
+        del database
+        return _hash(b"" if backup_id in self.damaged_dumps else _DUMP)
+
+    def compute_data_hash(self, path: str) -> str | None:
+        return _hash(self.data[path]) if path in self.data else None
+
+    def restore_file(self, file: SavedFile) -> bool:
+        copy = self.copies.get(file.path)
+        if copy is None or _hash(copy) != file.sha256:
+            return False
+        self.data[file.path] = copy
+        return True
 
     def store(self, record: BackupRecord) -> None:
         self.records[record.backup_id] = record
@@ -59,3 +88,7 @@ class FakeBackupsAdapter:
 
     def remove_copy(self, path: str) -> None:
         del self.copies[path]
+
+
+def _hash(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()

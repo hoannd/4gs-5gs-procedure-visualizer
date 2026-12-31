@@ -18,7 +18,8 @@ This page tells how to put a release of PSIM on a server that has Docker but no 
 | `sbom/` | The components of each image and of the web application, in the format SPDX 2.3 |
 | `licenses/` | The licence texts and one table of all licences, see `licenses/README.md` |
 | `pylock.toml` | The Python libraries (PEP 751) |
-| `scripts/` | `preflight.sh`, `install.sh`, `upgrade.sh`, `smoke.sh` |
+| `guides/` | The runbooks in Vietnamese: GUIDE-PSIM-001 for a first installation, GUIDE-PSIM-002 for a restoration |
+| `scripts/` | `preflight.sh`, `install.sh`, `upgrade.sh`, `restore.sh`, `smoke.sh` |
 
 Table 1 shows that the server needs nothing else but Docker. `psim-agent` joins the images in R3.
 
@@ -151,7 +152,7 @@ Use `--without-spec` of Table 5 for a file that leaves the organization, because
 
 ## Daily backup
 
-One command saves the databases, the traces and the packs. It does not restore them: `psim restore` comes with work package R1-04b. Until then, do not count on the backup for a real trace.
+One command saves the databases, the traces and the packs. The next section tells how to restore them. Do that once on another server before you count on the backup.
 
 First give the backups their own disk. The directory must exist, and the account of PSIM must own it:
 
@@ -174,7 +175,7 @@ Table 6 shows what is in the directory after a run.
 
 | Path | Content |
 |---|---|
-| `backups/<name>/record.json` | The record: the times, each file with its SHA-256, and the end of the audit log |
+| `backups/<name>/record.json` | The record: the times, each file with its SHA-256, the end of the audit log, and the list of the packs that the viewers saw |
 | `backups/<name>/psim.dump`, `keycloak.dump` | All data of the two databases. The second one has the users and roles of Keycloak, and is there only with Keycloak |
 | `files/vault/`, `files/packs/` | One copy of each file, which all backups share. A run copies only the new files |
 | `waiting/` | The dumps of a run that has not ended |
@@ -183,13 +184,29 @@ Do not delete a file of Table 6 by hand. The command keeps the newest backup of 
 
 Each run prints one line: the name of the backup, and the number and the hash of the last event in the audit log. Send this line and `record.json` to a place that the administrator of the server cannot change, such as the log server of the organization. Only a copy outside shows later that somebody wrote the audit log again. When the command ends with code 1, read its last lines. A line that starts with `look at this:` names a problem that a person must look at, and that backup is still complete. Other errors mean that there is no new backup.
 
+A backup that does not run is easy to miss. When 26 hours pass without a new one, the worker writes an error into its log each hour. A person reads that line only when some system looks at the log, so let the monitoring of the organization run this command too. It prints the age, and ends with code 1 when the last backup is too old:
+
+```bash
+sudo docker compose --env-file /srv/psim/psim.env exec -T worker psim backup-age
+```
+
 The backup has real traces and packs with real values, and nothing in it is encrypted. So the disk must be encrypted, and only the people who may read the server may read it. Four things are not in the backup:
 
 - `data/keys/`: import the TLS key logs again. The secrets of the false values must not be in a backup, so a restored server gives other false values to the new packs of an old trace.
-- `data/evidence/` and `data/publish/`: PSIM makes them again from the traces, the packs and the content.
-- `psim.env` and `secrets/`: keep `psim.env` with the files of your deployment. New passwords are fine for a new server.
+- `data/evidence/` and `data/publish/`: PSIM makes them again from the traces, the packs and the content. Only the list of the packs, with their labels, is in `record.json`.
+- `psim.env` and `secrets/`: keep `psim.env` with the files of your deployment. New passwords are fine for a new server, except the one of `psim-admin`: a restored Keycloak keeps the old one.
 - The release bundle: keep the bundle of each version that made a pack.
+
+## Restoration
+
+`restore.sh` brings a backup to an **empty** server. The runbook `guides/GUIDE-PSIM-002` has all steps, the meaning of each message, and the work that remains after it. In short, do steps 1 to 4 of Table 2 on the new server with the **same host name** as the old one, set `PSIM_BACKUP_DIR`, and then run:
+
+```bash
+sudo ./scripts/restore.sh --anchor <seq>:<hash> /srv/psim
+```
+
+The anchor is the number and the hash from the copy outside the server. The script checks each file against its SHA-256, loads the databases, compares the audit log with the anchors, shows the published packs again, and starts PSIM. It never replaces a database that has data of PSIM. When it finds a fault, it prints `look at this:` and does not start PSIM. After a repair, run it with `--check --backup <name>`.
 
 ## How this page is tested
 
-`make test-staging` does this page, except the copy for a computer without a network, on a simulated server without Internet. `make test-staging BUNDLE=<directory>` takes a bundle that is there already.
+`make test-staging` does this page, except the restoration and the copy for a computer without a network, on a simulated server without Internet. `make test-restore` makes a backup on one simulated server, removes it, and restores the backup on a second one. Both take `BUNDLE=<directory>` for a bundle that is there already.

@@ -1,11 +1,14 @@
-"""Command `psim backup`: save the databases, the traces and the packs."""
+"""Commands `psim backup` and `psim backup-age`."""
 
 from pathlib import Path
 from typing import Annotated
 
 import typer
 
-from psim_adapters.pipeline_factory import open_backup_use_case
+from psim_adapters.pipeline_factory import (
+    open_backup_age_use_case,
+    open_backup_use_case,
+)
 from psim_cli.caller_options import PersonOption, build_caller
 from psim_cli.stage_commands import DataDirectory
 from psim_core.access.backup_rotation import BackupLimits
@@ -65,6 +68,27 @@ def back_up(
     for fault in record.faults:
         typer.echo(f"look at this: {fault}", err=True)
     if record.faults:
+        raise typer.Exit(1)
+
+
+def show_backup_age() -> None:
+    """Tell when the last backup ended, for a monitoring system.
+
+    The exit code is 1 when that is more than 26 hours ago.
+    """
+    with open_backup_age_use_case() as use_case:
+        result = use_case.execute()
+    if result is None:
+        typer.echo("there is no data yet")
+        return
+    last = result.last_backup_at
+    typer.echo(
+        f"last backup: {last.isoformat(timespec='seconds')}, "
+        f"{result.hours} hours ago"
+        if last
+        else f"no backup in {result.hours} hours of use"
+    )
+    if result.is_too_old:
         raise typer.Exit(1)
 
 

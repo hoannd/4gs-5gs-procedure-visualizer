@@ -81,6 +81,16 @@ from psim_core.access.usecases.back_up_data_use_case import (
 from psim_core.access.usecases.change_reviewer_use_case import (
     ChangeReviewerUseCase,
 )
+from psim_core.access.usecases.check_backup_age_use_case import (
+    CheckBackupAgeUseCase,
+)
+from psim_core.access.usecases.check_restored_data_use_case import (
+    CheckRestoredDataUseCase,
+    RestoredStores,
+)
+from psim_core.access.usecases.restore_files_use_case import (
+    RestoreFilesUseCase,
+)
 from psim_core.access.usecases.verify_audit_log_use_case import (
     VerifyAuditLogUseCase,
 )
@@ -155,6 +165,9 @@ from psim_core.publication.usecases.read_review_use_case import (
 )
 from psim_core.publication.usecases.renew_pseudonym_secret_use_case import (
     RenewPseudonymSecretUseCase,
+)
+from psim_core.publication.usecases.restore_publication_use_case import (
+    RestorePublicationUseCase,
 )
 from psim_core.publication.usecases.return_review_use_case import (
     ReturnReviewUseCase,
@@ -933,6 +946,73 @@ def open_backup_use_case(
             PostgresAuditEventsAdapter(engine),
             build_access_guard(engine),
             SystemTimeAdapter(),
+        )
+    finally:
+        engine.dispose()
+
+
+@contextmanager
+def open_backup_age_use_case() -> Iterator[CheckBackupAgeUseCase]:
+    """Give the use case that looks for the last backup.
+
+    Raises:
+        InputDataError: A setting is missing.
+    """
+    engine = build_engine(read_database_url())
+    try:
+        yield CheckBackupAgeUseCase(
+            PostgresAuditEventsAdapter(engine), SystemTimeAdapter()
+        )
+    finally:
+        engine.dispose()
+
+
+def build_restore_files_use_case(
+    data_dir: Path, source: Path
+) -> RestoreFilesUseCase:
+    """Return the first part of a restoration. It needs no database."""
+    return RestoreFilesUseCase(FilesystemBackupsAdapter(data_dir, source))
+
+
+@contextmanager
+def open_check_restored_use_case(
+    data_dir: Path, source: Path
+) -> Iterator[CheckRestoredDataUseCase]:
+    """Give the use case that checks a restored server.
+
+    Raises:
+        InputDataError: A setting is missing.
+    """
+    engine = build_engine(read_database_url())
+    try:
+        yield CheckRestoredDataUseCase(
+            RestoredStores(
+                backups=FilesystemBackupsAdapter(data_dir, source),
+                events=PostgresAuditEventsAdapter(engine),
+                entries=PostgresCatalogEntriesAdapter(engine),
+                traces=FilesystemTracesAdapter(data_dir / "vault"),
+                artifacts=FilesystemArtifactsAdapter(data_dir),
+            ),
+            build_access_guard(engine),
+        )
+    finally:
+        engine.dispose()
+
+
+@contextmanager
+def open_restore_publication_use_case(
+    data_dir: Path,
+) -> Iterator[RestorePublicationUseCase]:
+    """Give the use case that shows the packs of a backup again.
+
+    Raises:
+        InputDataError: A setting is missing.
+    """
+    engine = build_engine(read_database_url())
+    try:
+        yield RestorePublicationUseCase(
+            PostgresCatalogEntriesAdapter(engine),
+            FilesystemArtifactsAdapter(data_dir),
         )
     finally:
         engine.dispose()

@@ -634,6 +634,43 @@
   legacy: false
   reserved_on: 2026-12-31
   issued_on: 2026-12-31
+- id: GUIDE-PSIM-001
+  type: GUIDE
+  project: PSIM
+  title: "Cài đặt PSIM lần đầu"
+  document_class: Guide
+  id_state: Reserved
+  document_status: Draft
+  current_version: "0.1"
+  owner: Platform Architect
+  location: docs/guides/GUIDE-PSIM-001_Installation_v0_1.md
+  legacy: false
+  reserved_on: 2026-12-31
+- id: GUIDE-PSIM-002
+  type: GUIDE
+  project: PSIM
+  title: "Phục hồi PSIM từ bản sao lưu"
+  document_class: Guide
+  id_state: Reserved
+  document_status: Draft
+  current_version: "0.1"
+  owner: Platform Architect
+  location: docs/guides/GUIDE-PSIM-002_Restoration_v0_1.md
+  legacy: false
+  reserved_on: 2026-12-31
+- id: ADR-PSIM-071
+  type: ADR
+  project: PSIM
+  title: "Phục hồi từ bản sao lưu và cảnh báo sau 26 giờ"
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-071_Restore_And_Backup_Alarm_v1_0.md
+  legacy: false
+  reserved_on: 2026-12-31
+  issued_on: 2026-12-31
 - id: ADR-PSIM-068
   type: ADR
   project: PSIM
