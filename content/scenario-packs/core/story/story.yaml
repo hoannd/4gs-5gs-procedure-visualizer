@@ -69,7 +69,10 @@ cases:
 journey:
   - {case: 1, variants: {4g: [4g/1a], 5g: [5g/1a, 5g/1b]}}
   - {case: 2, variants: {4g: [4g/2a], 5g: [5g/2a]}}
-  - {case: 1, note: "UE A bật máy lại ở trạm 1, và câu chuyện quay về luồng chính."}
+  - case: 1
+    note: >-
+      UE A bật máy lại ở trạm 1, và câu chuyện quay về luồng chính. Để gọn, câu
+      chuyện diễn lại lần đăng ký đầu tiên; UE thật thường gửi số tạm nó còn giữ.
   - {case: 3, variants: {4g: [4g/3a], 5g: [5g/3a]}}
   - {case: 4, variants: {4g: [4g/4a], 5g: [5g/4a]}}
   - {case: 3, note: "UE A dùng xong dữ liệu. UE về idle ở trạm 1 và nằm yên."}
