@@ -56,7 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | `psim content activate`; bản build web cho gói mang đi trong image `psim-worker` | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Sao lưu hằng ngày, `restore.sh`, Hình G2-2 vẽ lại, cảnh báo sau 26 giờ | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
-| 1.26 | 2026-12-31 | Author Agent (Claude) | Tài khoản `psim_api` và `psim_worker`; hai tham số mới ở Bảng G2-3; tên secret | ADR-PSIM-074 đến 085, 088 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | Tài khoản `psim_api` và `psim_worker`; hai tham số mới ở Bảng G2-3; tên secret | ADR-PSIM-074 đến 085, 087, 088 | Platform Architect (Hoan) |
 
 ---
 ## G.2 Triển khai và vận hành

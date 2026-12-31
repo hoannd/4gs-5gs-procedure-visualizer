@@ -56,7 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Hai mã lý do `ciphered_not_assigned` và `role_conflict`; tab Spec khi `spec_details` là `reference` | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
-| 1.26 | 2026-12-31 | Author Agent (Claude) | Bộ chọn message, message bao ngoài, entry của message phụ; cột giá trị của tab Spec, chú thích và sao chép; mảnh của message, byte gốc và văn bản JSON | ADR-PSIM-074 đến 085, 088 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | Bộ chọn message, message bao ngoài, entry của message phụ; cột giá trị của tab Spec, chú thích và sao chép; mảnh của message, byte gốc và văn bản JSON; câu lý do của No packet và Ciphered | ADR-PSIM-074 đến 085, 087, 088 | Platform Architect (Hoan) |
 
 ---
 ## E.4 Popup message
@@ -320,7 +320,7 @@ Theo Hình E4-4, một bước NO_PACKET mở thẳng vào tab Spec. Người xe
 | `not_found` | NO_PACKET | Trace có giao diện này, nhưng không tìm thấy message của bước |
 | `same_node` | NO_PACKET | Hai chức năng nằm trên cùng một node; message không đi ra mạng |
 | `ciphered_not_assigned` | NO_PACKET | Có message mã hoá ở khoảng này, nhưng không rõ message nào là của bước |
-| `role_conflict:<lifeline>` | NO_PACKET | Có message đúng loại, nhưng ở một node khác với node của lifeline |
+| `role_conflict:<lifeline>` | NO_PACKET | Có message đúng loại, nhưng ở một node khác với node của lifeline; cuối câu nêu tên lifeline đó |
 | `nas_no_key` | CIPHERED | Message NAS bị mã hoá, và không có key cho ngữ cảnh này |
 | `nas_verify_failed` | CIPHERED | Có key, nhưng kết quả giải mã không qua được phép kiểm |
 | `nas_fragmented` | CIPHERED | Message NAS nằm trên nhiều frame; chưa hỗ trợ giải mã |
@@ -333,6 +333,8 @@ Theo Hình E4-4, một bước NO_PACKET mở thẳng vào tab Spec. Người xe
 
 Theo Bảng E4-6, bảy lý do của NO_PACKET khác nhau về ý nghĩa. Ba lý do đầu nói về giới hạn của trace. Lý do `same_node` là bình thường: message không đi ra mạng nên không trace nào có nó. Lý do `not_found` thì khác: giao diện có, mà message không có. Với một bước không phải `optional`, đó có thể là một sai lệch thật, và deviation engine báo nó. Hai lý do `ciphered_not_assigned` và `role_conflict` nói rằng trace có message, nhưng S7 không gắn message đó với bước. Người duyệt xem lại hai lý do này. Popup vẽ `not_found` nổi hơn sáu lý do kia.
 
+Khi biến thể chưa có pack, bước không quan sát được dùng câu của `not_observable`; bước khác dùng câu của `no_evidence`. Trang của một biến thể không có signature nói rằng không trace nào có nó. Giá trị không có trong bảng là lời của người duyệt, và popup hiện nguyên lời đó.
+
 Ở trạng thái NO_PACKET, tab Decoded và tab Hex bị làm mờ. Phần của bước, với lời giải thích và các key IE, vẫn hiện đầy đủ; tab Spec hiện entry không kèm giá trị.
 
 **Ciphered.** Trạng thái này có nhiều hơn để hiện, theo Bảng C3-13. Bảng E4-7 nêu nội dung của từng tab. Cách đọc: hai cột ứng với hai cách gán ở mục C.3.10.
@@ -342,8 +344,8 @@ Theo Bảng E4-6, bảy lý do của NO_PACKET khác nhau về ý nghĩa. Ba lý
 | Phần | NAS, gán theo vị trí | SBI, gán theo khoảng thời gian |
 |---|---|---|
 | Đầu | Trạng thái, lý do, và câu "gán theo vị trí" | Trạng thái, lý do, và câu "không chỉ ra được record nào là message của bước" |
-| Decoded | Security header của NAS: loại, sequence number. Bên dưới là message S1AP hoặc NGAP bao ngoài, đọc được đầy đủ | Tóm tắt của kết nối: hai đầu, tên server, phiên bản TLS, số record và kích thước trong khoảng thời gian của instance |
-| Hex | Byte của frame; vùng của payload mã hoá có hoa văn riêng | Bị làm mờ |
+| Decoded | Security header của NAS: loại, sequence number. Bên dưới là message S1AP hoặc NGAP bao ngoài, đọc được đầy đủ | Tóm tắt của kết nối: hai đầu, tên server, phiên bản TLS, số record và kích thước trong khoảng thời gian của instance. Khi pack chưa có tóm tắt của kết nối, tab chỉ nêu hai đầu |
+| Hex | Byte của frame; vùng của payload mã hoá có hoa văn riêng. Vùng này là byte của node có `quality` là `ciphered` | Bị làm mờ |
 | Spec | Entry của message mà bước mong đợi, không kèm giá trị | Như bên trái |
 
 Theo Bảng E4-7, với NAS, người xem vẫn có một frame thật để nhìn, và thấy đúng chỗ payload bị khoá. Với SBI, không có frame nào để chỉ; popup nói thẳng điều đó.
@@ -370,7 +372,7 @@ Mỗi dòng luôn có thứ tự, thời điểm, hai đầu và số frame. Nh�
 
 Khi bước có nhiều message, chân của popup có một bộ chọn: danh sách message key, mỗi dòng kèm thời điểm và nhãn ở Bảng E4-8. Message đầu trong `message_keys` là message chính và được mở sẵn. Chọn message khác đổi nội dung của ba tab, và ghi `msg` vào URL. Hai phím ngoặc vuông chuyển giữa các message mà không cần chuột.
 
-**Message lồng nhau.** Một bước NAS trỏ tới bản ghi của NAS, ví dụ `1532.1`. Message đó nằm trong một message S1AP, là `1532.0`. Đây không phải BOUND_MULTI: bước có một message. Nhưng người xem có thể muốn thấy cái bao ngoài. Popup có một dòng cho cả chuỗi, từ trong ra ngoài, ví dụ 'Attach Request nằm trong Initial UE Message'. Mỗi tên là một nút, và tên đang mở được tô. Khi mở message bao ngoài, hai đầu, giao diện, frame và tab Spec theo message đó. Tiêu đề và lời giải thích vẫn của bước. Ngôi sao của key IE và câu về cách gán bị ẩn. Chuỗi bao ngoài có thể dài hơn một tầng: một message session management nằm trong một message mobility management, nằm trong một message NGAP.
+**Message lồng nhau.** Một bước NAS trỏ tới bản ghi của NAS, ví dụ `1532.1`. Message đó nằm trong một message S1AP, là `1532.0`. Đây không phải BOUND_MULTI: bước có một message. Nhưng người xem có thể muốn thấy cái bao ngoài. Popup có một dòng cho cả chuỗi, từ trong ra ngoài, ví dụ 'Attach Request nằm trong Initial UE Message'. Mỗi tên là một nút, và tên đang mở được tô. Khi mở message bao ngoài, hai đầu, giao diện, frame và tab Spec theo message đó. Tiêu đề và lời giải thích vẫn của bước. Ngôi sao của key IE và câu về cách gán bị ẩn. Câu lý do cũng bị ẩn. Chuỗi bao ngoài có thể dài hơn một tầng: một message session management nằm trong một message mobility management, nằm trong một message NGAP.
 
 Để các nút đó hoạt động, Evidence Pack phải có Message Detail của message bao ngoài. Stage S8 vì vậy lấy chi tiết cho cả chuỗi cha của mỗi message được bind, theo `parent_frame` và `parent_sub`. Đây là một bổ sung cho mô tả ở mục C.8.6, nơi tôi chỉ nêu các message được bind.
 
