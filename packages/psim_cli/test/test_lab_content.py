@@ -166,7 +166,11 @@ def _list_procedure_records(variant: str) -> list[Record]:
     because a trace can have another procedure before this one.
     """
     records = _list_records(variant)
-    steps = [step for _, step in _list_observable_steps(variant)]
+    steps = [
+        step
+        for step_id, step in _list_observable_steps(variant)
+        if step_id not in STEPS_WITHOUT_MESSAGE
+    ]
     first, last = (
         [
             _get_frame(record)
@@ -217,6 +221,15 @@ def _joins_nodes(variant: str, step: MessageStep, record: Record) -> bool:
     )
 
 
+def _list_other_keys(variant: str, step: MessageStep) -> set[str]:
+    return {
+        record["key"]
+        for step_id, other in _list_observable_steps(variant)
+        if step_id not in STEPS_WITHOUT_MESSAGE and other.match == step.match
+        for record in _find_evidence(variant, step_id, other)
+    }
+
+
 @pytest.mark.parametrize("variant", VARIANTS)
 def test_given_lab_trace_when_matched_then_each_step_has_its_message(
     variant: str,
@@ -225,7 +238,10 @@ def test_given_lab_trace_when_matched_then_each_step_has_its_message(
         evidence = _find_evidence(variant, step_id, step)
         if step_id in STEPS_WITHOUT_MESSAGE:
             assert step.optional
-            assert not evidence
+            # Another step can have the same message.
+            assert {item["key"] for item in evidence} <= _list_other_keys(
+                variant, step
+            )
             continue
         assert evidence, f"{step_id} has no message"
         assert len(evidence) == 1 or (step.match and step.match.multi)

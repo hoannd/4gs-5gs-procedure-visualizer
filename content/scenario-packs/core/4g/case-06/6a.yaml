@@ -5,9 +5,9 @@
 variant: 4g/6a
 title: S1-based handover, cùng MME và S-GW
 summary: >-
-  UE đang dùng dữ liệu và cần đổi sang một eNB khác. Hai eNB không nói chuyện
-  trực tiếp được, nên MME chuyển lời giữa chúng. UE giữ kết nối, địa chỉ IP và
-  phiên PDN; chỉ eNB phục vụ và đường S1 thay đổi.
+  UE đang dùng dữ liệu và cần đổi sang một eNB khác. Hai eNB không làm handover
+  trực tiếp với nhau được, nên MME chuyển lời giữa chúng. UE giữ kết nối, địa
+  chỉ IP và phiên PDN; chỉ eNB phục vụ và đường S1 thay đổi.
 scope: P1
 spec_refs:
   - {doc: TS 23.401, clause: 5.5.1.2.2, title: "S1-based handover, normal"}
@@ -50,8 +50,8 @@ screens:
         label: Quyết định handover qua S1
         text: >-
           eNB nguồn chọn cell đích cho UE. Nó đi qua MME vì không dùng được X2
-          tới eNB đích: không có kết nối X2, hoặc lần thử qua X2 vừa thất bại.
-          Handover qua X2 là biến thể 6b.
+          tới eNB đích. Ví dụ: không có kết nối X2, hoặc lần thử qua X2 vừa thất
+          bại. Handover qua X2 là biến thể 6b.
         spec_ref: {doc: TS 23.401, clause: 5.5.1.2.2, step: 1}
         counterpart: 5g/6a/preparation/s2
 
@@ -175,7 +175,7 @@ screens:
         spec_ref: {doc: TS 23.401, clause: 5.5.1.2.2, step: 8}
         counterpart: 5g/6a/preparation/s9a
         key_ies:
-          - ie: SGW F-TEID for DL data forwarding
+          - ie: S1-U SGW F-TEID for DL data forwarding
             why: Nơi eNB nguồn gửi dữ liệu cần chuyển tiếp.
 
   - key: execution
@@ -245,7 +245,7 @@ screens:
         counterpart: 5g/6a/execution/s3
         key_ies:
           - ie: eNB Status Transfer Transparent Container
-            why: Số thứ tự của gói kế tiếp, cho mỗi bearer và mỗi chiều.
+            why: Số thứ tự của gói kế tiếp, cho mỗi chiều của bearer cần giữ số thứ tự.
 
       - id: s4
         kind: message
@@ -274,8 +274,9 @@ screens:
         text: >-
           S-GW chưa biết UE đang đổi cell, nên vẫn gửi dữ liệu tới eNB nguồn. eNB
           nguồn chuyển chúng sang eNB đích, và eNB đích giữ chúng cho tới khi UE
-          tới. Dữ liệu đi thẳng qua X2, hoặc đi vòng qua S-GW nếu đã có s7 và s8
-          của màn hình trước.
+          tới. Dữ liệu đi thẳng nếu hai eNB vẫn có X2, ví dụ khi chỉ lần handover
+          qua X2 thất bại. Nếu không, nó đi vòng qua S-GW, theo s7 và s8 của màn
+          hình trước. Bước này chỉ có khi mạng chuyển tiếp dữ liệu.
         spec_ref: {doc: TS 23.401, clause: 5.5.1.2.2, step: 11}
         counterpart: 5g/6a/execution/s5
 
@@ -360,7 +361,8 @@ screens:
         label: Modify Bearer Response
         text: >-
           S-GW đã đổi đường. P-GW không tham gia, vì đường từ P-GW tới S-GW không
-          đổi. S-GW chỉ báo P-GW khi MME gửi kèm vị trí hoặc múi giờ mới của UE.
+          đổi. S-GW chỉ báo P-GW khi MME gửi kèm một số thông tin mới, ví dụ vị trí
+          hoặc múi giờ của UE.
         match: {msg_type: gtpv2.ModifyBearerResponse, multi: true}
         spec: gtpv2.ModifyBearerResponse
         spec_ref: {doc: TS 23.401, clause: 5.5.1.2.2, step: 17}
@@ -474,7 +476,8 @@ screens:
         event: released
         label: Đường chuyển tiếp không còn
         text: >-
-          Mọi dữ liệu giờ đi thẳng qua eNB đích. So với lúc đầu, UE vẫn connected
+          Nếu đã có đường chuyển tiếp, giờ nó được gỡ. Mọi dữ liệu đi thẳng qua
+          eNB đích. So với lúc đầu, UE vẫn connected
           và vẫn có cùng địa chỉ IP; chỉ eNB phục vụ là khác.
         spec_ref: {doc: TS 23.401, clause: 5.5.1.2.2, step: 20}
         counterpart: 5g/6a/execution/s15b

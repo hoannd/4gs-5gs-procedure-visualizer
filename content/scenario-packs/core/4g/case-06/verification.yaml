@@ -59,7 +59,8 @@
   verified_by: Author Agent (Claude)
   verified_on: '2026-12-31'
   note: >-
-    Khớp. Cùng điều kiện với s7.
+    Khớp. Cùng điều kiện với s7. IE theo TS 29.274, clause 7.2.19: MME nguồn
+    nhận F-TEID có tên S1-U.
 - step: 4g/6a/execution/s1
   step_hash: 'c0d3d900a1af'
   spec: {doc: TS 23.401, version: 19.6.0, clause: 5.5.1.2.2, step: 9}

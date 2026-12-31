@@ -1,6 +1,6 @@
 # The three calls of the AMF to the SMF have one name. The type of the N2
-# information tells the first two apart; the third one has none. 8a uses the
-# same screens with `same_as`. See ADR-PSIM-077.
+# information tells the first two apart; the third one has none as a rule. 8a
+# uses the same screens with `same_as`. See ADR-PSIM-077.
 variant: 5g/6a
 title: N2 based handover, cùng AMF và UPF
 summary: >-
@@ -48,8 +48,8 @@ screens:
         label: Quyết định handover qua N2
         text: >-
           gNB nguồn chọn cell đích cho UE. Nó đi qua AMF vì không dùng được Xn
-          tới gNB đích: không có kết nối Xn, hoặc lần thử qua Xn vừa thất bại.
-          Handover qua Xn là biến thể 6b.
+          tới gNB đích. Ví dụ: không có kết nối Xn, hoặc lần thử qua Xn vừa thất
+          bại. Handover qua Xn là biến thể 6b.
         spec_ref: {doc: TS 23.502, clause: 4.9.1.3.1}
         counterpart: 4g/6a/preparation/s2
 
@@ -338,7 +338,7 @@ screens:
         counterpart: 4g/6a/execution/s3
         key_ies:
           - ie: RAN Status Transfer Transparent Container
-            why: Số thứ tự của gói kế tiếp, cho mỗi bearer vô tuyến và mỗi chiều.
+            why: Số thứ tự của gói kế tiếp, cho mỗi chiều của bearer cần giữ số thứ tự.
 
       - id: s4
         kind: message
@@ -368,7 +368,7 @@ screens:
           UPF chưa đổi đường, nên vẫn gửi dữ liệu tới gNB nguồn. gNB nguồn chuyển
           chúng sang gNB đích, và gNB đích giữ chúng cho tới khi UE tới. Dữ liệu
           đi thẳng giữa hai gNB, hoặc đi vòng qua UPF nếu đã có s9 và s9a của màn
-          hình trước.
+          hình trước. Bước này chỉ có khi mạng chuyển tiếp dữ liệu.
         spec_ref: {doc: TS 23.502, clause: 4.9.1.3.3, step: 3}
         counterpart: 4g/6a/execution/s5
 
@@ -413,8 +413,8 @@ screens:
         label: Nsmf_PDUSession_UpdateSMContext Request (hoàn tất)
         text: >-
           Lần gọi thứ ba: AMF báo handover đã xong, cho mỗi phiên PDU. SMF đã có
-          địa chỉ của gNB đích từ lần gọi thứ hai, nên request này không mang
-          phần nào của gNB.
+          địa chỉ của gNB đích từ lần gọi thứ hai, nên request này thường không
+          mang phần nào của gNB.
         match: {msg_type: sbi.Nsmf_PDUSession_UpdateSMContext, multi: true}
         spec: sbi.Nsmf_PDUSession_UpdateSMContext
         spec_ref: {doc: TS 23.502, clause: 4.9.1.3.3, step: 7}
@@ -441,7 +441,9 @@ screens:
             why: Luật chuyển gói downlink, với địa chỉ và TEID của gNB đích.
           - ie: PFCPSMReq-Flags
             expect: SNDEM bằng 1
-            why: Nhờ UPF gửi End Marker trên đường cũ sau khi đổi đường.
+            why: >-
+              Nhờ UPF gửi End Marker trên đường cũ sau khi đổi đường. Vắng mặt khi
+              SMF tự tạo End Marker.
 
       - id: s9a
         kind: message
@@ -579,7 +581,8 @@ screens:
         event: released
         label: Đường chuyển tiếp không còn
         text: >-
-          Mọi dữ liệu giờ đi thẳng qua gNB đích. So với lúc đầu, UE vẫn connected
+          Nếu đã có đường chuyển tiếp, giờ nó được gỡ. Mọi dữ liệu đi thẳng qua
+          gNB đích. So với lúc đầu, UE vẫn connected
           và vẫn có cùng địa chỉ IP; chỉ gNB phục vụ là khác.
         spec_ref: {doc: TS 23.502, clause: 4.9.1.3.3, step: 13b}
         counterpart: 4g/6a/completion/s9a
