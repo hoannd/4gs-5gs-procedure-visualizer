@@ -1,0 +1,224 @@
+# T3412 starts again when the UE is idle, not when it gets the answer. See
+# ADR-PSIM-074.
+variant: 4g/5a
+title: Periodic TAU, UE không có dữ liệu
+summary: >-
+  UE đang idle và im lặng đã lâu. UE báo cho MME rằng nó vẫn còn trong mạng.
+  MME trả lời, rồi giải phóng kết nối ngay, vì UE không có dữ liệu cần gửi.
+scope: P1
+spec_refs:
+  - {doc: TS 23.401, clause: 5.3.3.2, title: E-UTRAN Tracking Area Update without S-GW Change}
+  - {doc: TS 23.401, clause: 5.3.5, title: S1 release procedure}
+sources:
+  - {kind: netmanias, ref: "EMM Procedure, case 5"}
+signature: 4g/5a
+counterpart: 5g/5a
+before: {emm: EMM-REGISTERED, ecm: ECM-IDLE, rrc: RRC-IDLE}
+after: {emm: EMM-REGISTERED, ecm: ECM-IDLE, rrc: RRC-IDLE}
+tunnels:
+  before: {s1_bearer: released, s5_bearer: established}
+  after: {s1_bearer: released, s5_bearer: established}
+
+screens:
+  - key: main
+    title: Periodic TAU
+    lifelines: [ue, enb, mme]
+    phases:
+      - {key: request, title: UE báo nó vẫn còn đó, from: s1, to: s5}
+      - {key: answer, title: MME trả lời, from: s6, to: s7}
+      - {key: release, title: Giải phóng kết nối của UE, from: s9, to: s12a}
+    steps:
+      - id: s1
+        kind: timer
+        at: ue
+        timer: T3412
+        event: expire
+        label: T3412 hết hạn
+        text: >-
+          T3412 chạy khi UE idle. Nó hết hạn nghĩa là UE đã im lặng quá lâu, và
+          phải báo cho mạng. Không có gói tin nào cho thấy timer này, nên trace
+          chỉ có kết quả của nó, từ s3.
+        spec_ref: {doc: TS 24.301, clause: 5.3.5}
+        counterpart: 5g/5a/main/s1
+
+      - id: s2
+        kind: message
+        from: ue
+        to: enb
+        interface: Uu
+        label: RRC Connection Setup
+        text: >-
+          UE và eNB lập kết nối RRC bằng ba message. Bước này gộp cả ba. Message
+          cuối mang theo Tracking Area Update Request.
+        observable: false
+        spec: lte-rrc.RRCConnectionSetup
+        spec_ref: {doc: TS 36.331, clause: 5.3.3.1}
+        counterpart: 5g/5a/main/s2
+
+      - id: s3
+        kind: message
+        from: ue
+        to: mme
+        interface: NAS
+        label: Tracking Area Update Request
+        text: >-
+          UE nói rằng nó vẫn còn trong mạng. UE vẫn ở trong các vùng đã đăng ký;
+          lý do duy nhất là timer đã hết hạn. UE cũng không có dữ liệu cần gửi,
+          nên nó không xin dựng lại đường dữ liệu.
+        match: {msg_type: nas-eps.TrackingAreaUpdateRequest}
+        spec: nas-eps.TrackingAreaUpdateRequest
+        spec_ref: {doc: TS 23.401, clause: 5.3.3.2, step: 2}
+        counterpart: 5g/5a/main/s3
+        key_ies:
+          - ie: EPS update type
+            expect: periodic updating, Active Flag bằng 0
+            why: >-
+              Loại periodic cho biết lý do là timer. Active Flag bằng 0 cho biết
+              UE không cần đường dữ liệu. Hai giá trị này là dấu hiệu của biến
+              thể 5a.
+          - ie: Old GUTI
+            why: Số tạm của UE. MME dùng nó để tìm lại context của UE.
+          - ie: EPS bearer context status
+            why: Các bearer mà UE đang giữ, để hai bên so danh sách với nhau.
+
+      - id: s4
+        kind: message
+        from: enb
+        to: mme
+        interface: S1-MME
+        label: Initial UE Message
+        text: >-
+          eNB chuyển request tới MME đã cấp số tạm cho UE. Đây là message đầu
+          tiên của một kết nối S1 mới cho UE này.
+        match: {msg_type: s1ap.InitialUEMessage}
+        spec: s1ap.InitialUEMessage
+        spec_ref: {doc: TS 23.401, clause: 5.3.3.2, step: 3}
+        counterpart: 5g/5a/main/s4
+        key_ies:
+          - ie: NAS-PDU
+            why: Chứa Tracking Area Update Request của s3.
+          - ie: TAI
+            why: >-
+              Vùng mà UE đang đứng. Ở biến thể này, vùng vẫn nằm trong TAI list
+              của UE.
+          - ie: eNB UE S1AP ID
+            why: Số mà eNB đặt cho UE trên kết nối S1 mới.
+
+      - id: s5
+        kind: state
+        at: ue
+        label: UE connected trong chốc lát
+        text: >-
+          UE có kết nối báo hiệu với MME, nhưng không có đường dữ liệu. Trạng
+          thái này chỉ kéo dài tới khi kết nối được giải phóng.
+        set: {ecm: ECM-CONNECTED, rrc: RRC-CONNECTED}
+        spec_ref: {doc: TS 23.401, clause: 4.6.3.2}
+        counterpart: 5g/5a/main/s5
+
+      - id: s6
+        kind: message
+        from: mme
+        to: ue
+        interface: NAS
+        label: Tracking Area Update Accept
+        text: >-
+          MME ghi nhận UE vẫn còn đó. Nếu UE im lặng quá lâu mà không báo, MME
+          thường ngừng gọi UE, vì cho rằng không liên lạc được với UE nữa.
+        match: {msg_type: nas-eps.TrackingAreaUpdateAccept}
+        spec: nas-eps.TrackingAreaUpdateAccept
+        spec_ref: {doc: TS 23.401, clause: 5.3.3.2, step: 20}
+        counterpart: 5g/5a/main/s6
+        key_ies:
+          - ie: EPS update result
+            why: Cho UE biết việc cập nhật đã thành công.
+          - ie: T3412 value
+            why: Giá trị mới của timer. Vắng mặt thì UE dùng giá trị cũ.
+          - ie: GUTI
+            why: Số tạm mới, nếu MME muốn đổi. Vắng mặt thì UE giữ số cũ.
+
+      - id: s7
+        kind: message
+        from: ue
+        to: mme
+        interface: NAS
+        label: Tracking Area Update Complete
+        text: >-
+          UE xác nhận đã nhận số tạm mới. Bước này thường chỉ có khi s6 mang một
+          GUTI mới.
+        optional: true
+        match: {msg_type: nas-eps.TrackingAreaUpdateComplete}
+        spec: nas-eps.TrackingAreaUpdateComplete
+        spec_ref: {doc: TS 23.401, clause: 5.3.3.2, step: 21}
+        counterpart: 5g/5a/main/s7
+
+      - id: s9
+        kind: message
+        from: mme
+        to: enb
+        interface: S1-MME
+        label: UE Context Release Command
+        text: >-
+          UE không xin đường dữ liệu, nên MME tự giải phóng kết nối, không chờ
+          eNB xin như ở 3a. Ở 3a, MME bảo S-GW cắt S1 bearer trước lệnh này. Ở
+          đây UE không có S1 bearer nào, nên trace có thể có hoặc không có
+          Release Access Bearers Request, và kết quả vẫn như nhau.
+        match: {msg_type: s1ap.UEContextReleaseCommand}
+        spec: s1ap.UEContextReleaseCommand
+        spec_ref: {doc: TS 23.401, clause: 5.3.3.2, step: 21}
+        counterpart: 5g/5a/main/s9
+        key_ies:
+          - ie: Cause
+            why: Lý do của lệnh. Ở đây công việc đã xong, không phải có lỗi.
+          - ie: UE S1AP IDs
+            why: Cho eNB biết phải giải phóng kết nối của UE nào.
+
+      - id: s10
+        kind: message
+        from: enb
+        to: ue
+        interface: Uu
+        label: RRC Connection Release
+        text: eNB báo UE bỏ kết nối vô tuyến.
+        observable: false
+        spec: lte-rrc.RRCConnectionRelease
+        spec_ref: {doc: TS 23.401, clause: 5.3.5, step: 5}
+        counterpart: 5g/5a/main/s10
+
+      - id: s11
+        kind: message
+        from: enb
+        to: mme
+        interface: S1-MME
+        label: UE Context Release Complete
+        text: >-
+          eNB xác nhận ngay, không chờ UE trả lời. Sau message này, kết nối S1
+          của UE không còn.
+        match: {msg_type: s1ap.UEContextReleaseComplete}
+        spec: s1ap.UEContextReleaseComplete
+        spec_ref: {doc: TS 23.401, clause: 5.3.5, step: 6}
+        counterpart: 5g/5a/main/s11
+
+      - id: s12
+        kind: state
+        at: ue
+        label: UE về lại trạng thái idle
+        text: >-
+          UE về trạng thái ban đầu. MME vừa nghe tin của UE, và có thể đã cho UE
+          một số tạm mới hoặc một giá trị timer mới.
+        set: {ecm: ECM-IDLE, rrc: RRC-IDLE}
+        spec_ref: {doc: TS 23.401, clause: 5.3.5}
+        counterpart: 5g/5a/main/s12
+
+      - id: s12a
+        kind: timer
+        at: ue
+        timer: T3412
+        event: start
+        carries_over: true
+        label: T3412 chạy lại từ đầu
+        text: >-
+          T3412 chỉ chạy khi UE idle, nên nó bắt đầu lại ở đây, không phải khi
+          UE nhận trả lời ở s6. Nếu UE lại im lặng đủ lâu, cả biến thể này lặp
+          lại.
+        spec_ref: {doc: TS 24.301, clause: 5.3.5}
+        counterpart: 5g/5a/main/s12a

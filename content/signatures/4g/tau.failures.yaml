@@ -1,0 +1,27 @@
+# SAD-PSIM-001, tables Z3-10 and Z3-11. The timers of NAS are in TS 24.301,
+# table 10.2.2: the network sends the message again four times and stops at the
+# fifth expiry. T3450 runs only for an Accept with a new GUTI. A failure cannot
+# say that yet, so it is not here: each 5a would get a false timeout
+# (ADR-PSIM-074).
+family: 4g/tau
+failures:
+  - id: 4g/tau/reject
+    kind: reject
+    when:
+      any:
+        - {msg_type: nas-eps.TrackingAreaUpdateReject}
+    reason: "{msg_type}:{cause}"
+  - id: 4g/tau/cause
+    kind: cause
+    when:
+      any:
+        - {msg_type: gtpv2.ModifyBearerResponse, where: {cause_class: reject}}
+    reason: "{msg_type}:{cause}"
+  - id: 4g/tau/timeout
+    kind: timeout
+    when:
+      any:
+        - {request: nas-eps.AuthenticationRequest, response: nas-eps.AuthenticationResponse, timer: T3460, limit: 6s, attempts: 5}
+        - {request: nas-eps.SecurityModeCommand, response: nas-eps.SecurityModeComplete, timer: T3460, limit: 6s, attempts: 5}
+        - {request: gtpv2.ModifyBearerRequest, response: gtpv2.ModifyBearerResponse, timer: T3-RESPONSE, limit: 3s, attempts: 3}
+    reason: "{request}:no-response"

@@ -113,5 +113,276 @@
    "990.0",
    "991.0"
   ]
+ },
+ "instances": [
+  {
+   "family": "5g/registration",
+   "variant": "5g/1a",
+   "outcome": "success::normal",
+   "messages": [
+    "555.1 reg_req",
+    "562.0 ausf_req",
+    "602.0 ausf_rsp",
+    "605.1 auth_req",
+    "607.0 ausf_req",
+    "617.0 ausf_rsp",
+    "620.1 smc",
+    "630.0 uecm_req",
+    "639.0 sdm_req",
+    "647.0 sdm_req",
+    "655.0 sdm_req",
+    "668.0 pcf_req",
+    "692.0 ics_req",
+    "692.1 reg_acc",
+    "693.0 ics_rsp",
+    "695.1 reg_cpl"
+   ],
+   "confidence": {
+    "score": 0.9636,
+    "completeness": 0.9091,
+    "ending": 1.0,
+    "classification": 1.0,
+    "linking": 1.0
+   }
+  },
+  {
+   "family": "5g/pdu-session-establishment",
+   "variant": "5g/1b",
+   "outcome": "success::normal",
+   "messages": [
+    "695.4 n1_req",
+    "704.0 sm_ctx",
+    "743.0 pcf_req",
+    "776.0 n4_est",
+    "778.0 n4_rsp",
+    "786.0 n1n2",
+    "789.0 n2_req",
+    "789.2 n1_acc",
+    "793.0 n2_rsp",
+    "794.0 upd_req",
+    "796.0 n4_mod"
+   ],
+   "confidence": {
+    "score": 1.0,
+    "completeness": 1.0,
+    "ending": 1.0,
+    "classification": 1.0,
+    "linking": 1.0
+   }
+  },
+  {
+   "family": "5g/an-release",
+   "variant": "5g/3a",
+   "outcome": "success::normal",
+   "messages": [
+    "868.0 rel_req",
+    "869.0 upd_req",
+    "871.0 n4_req",
+    "872.0 n4_rsp",
+    "873.0 upd_rsp",
+    "877.0 rel_cmd",
+    "878.0 rel_cpl"
+   ],
+   "confidence": {
+    "score": 1.0,
+    "completeness": 1.0,
+    "ending": 1.0,
+    "classification": 1.0,
+    "linking": 1.0
+   }
+  },
+  {
+   "family": "5g/periodic-registration-then-release",
+   "variant": "5g/5a",
+   "outcome": "success::normal",
+   "messages": [
+    "972.1 reg_req",
+    "973.1 reg_acc",
+    "976.1 reg_cpl",
+    "981.0 rel_req",
+    "982.0 upd_req",
+    "984.0 n4_req",
+    "985.0 n4_rsp",
+    "986.0 upd_rsp",
+    "990.0 rel_cmd",
+    "991.0 rel_cpl"
+   ],
+   "confidence": {
+    "score": 1.0,
+    "completeness": 1.0,
+    "ending": 1.0,
+    "classification": 1.0,
+    "linking": 1.0
+   }
+  },
+  {
+   "family": "5g/registration-update",
+   "variant": "5g/5b",
+   "outcome": "success::normal",
+   "messages": [
+    "972.1 reg_req",
+    "973.1 reg_acc",
+    "976.1 reg_cpl"
+   ],
+   "confidence": {
+    "score": 0.85,
+    "completeness": 1.0,
+    "ending": 1.0,
+    "classification": 0.5,
+    "linking": 1.0
+   }
+  },
+  {
+   "family": "5g/an-release",
+   "variant": "5g/3a",
+   "outcome": "success::normal",
+   "messages": [
+    "981.0 rel_req",
+    "982.0 upd_req",
+    "984.0 n4_req",
+    "985.0 n4_rsp",
+    "986.0 upd_rsp",
+    "990.0 rel_cmd",
+    "991.0 rel_cpl"
+   ],
+   "confidence": {
+    "score": 1.0,
+    "completeness": 1.0,
+    "ending": 1.0,
+    "classification": 1.0,
+    "linking": 1.0
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "step": "5g/5a/main/s2",
+   "state": "NO_PACKET",
+   "message_keys": [],
+   "method": "none",
+   "reason": "not_observable:Uu"
+  },
+  {
+   "step": "5g/5a/main/s3",
+   "state": "BOUND",
+   "message_keys": [
+    "972.1"
+   ],
+   "method": "anchor",
+   "reason": null
+  },
+  {
+   "step": "5g/5a/main/s4",
+   "state": "BOUND",
+   "message_keys": [
+    "972.0"
+   ],
+   "method": "typed",
+   "reason": null
+  },
+  {
+   "step": "5g/5a/main/s6",
+   "state": "BOUND",
+   "message_keys": [
+    "973.1"
+   ],
+   "method": "anchor",
+   "reason": null
+  },
+  {
+   "step": "5g/5a/main/s7",
+   "state": "BOUND",
+   "message_keys": [
+    "976.1"
+   ],
+   "method": "anchor",
+   "reason": null
+  },
+  {
+   "step": "5g/5a/main/s9",
+   "state": "BOUND",
+   "message_keys": [
+    "990.0"
+   ],
+   "method": "anchor",
+   "reason": null
+  },
+  {
+   "step": "5g/5a/main/s10",
+   "state": "NO_PACKET",
+   "message_keys": [],
+   "method": "none",
+   "reason": "not_observable:Uu"
+  },
+  {
+   "step": "5g/5a/main/s11",
+   "state": "BOUND",
+   "message_keys": [
+    "991.0"
+   ],
+   "method": "anchor",
+   "reason": null
+  }
+ ],
+ "pack": {
+  "schema_version": 1,
+  "pack_id": "ep-f2ca677d073b-1",
+  "variant": "5g/5a",
+  "instance_id": "pi-b52a5c4371d8-4",
+  "outcome": "success::normal",
+  "content_rev": "c0ffee123456",
+  "manifest_id": "mf-fe8de1aab2a4",
+  "trace_id12": "f2ca677d073b",
+  "trace_class": "lab",
+  "privacy_profile": "pseudonymized",
+  "status": "approved",
+  "supersedes": null,
+  "prepared_by": "custodian01",
+  "approved_by": "reviewer02",
+  "approved_at": "2026-01-01T00:00:00Z",
+  "counts": {
+   "BOUND": 6,
+   "BOUND_MULTI": 0,
+   "CIPHERED": 0,
+   "NO_PACKET": 2
+  },
+  "files": [
+   {
+    "path": "bindings.json",
+    "sha256": "15a9f0b150bb6e04b69a16e33a94433f1c8a18c292ecad48b1850291ec8fb77c"
+   },
+   {
+    "path": "messages/972.0.json",
+    "sha256": "34c9e2e9f2fb85bd6d5786732a7f2ecb7d91936569fe910454c8a9e0bb2dbd01"
+   },
+   {
+    "path": "messages/972.1.json",
+    "sha256": "93e4abdcca2921644142a418efa2c29036d494f3f3fbd1a823c379a0ee23a5ae"
+   },
+   {
+    "path": "messages/973.0.json",
+    "sha256": "e93d913fbc68f24dea10eef82dfe3983ad13cef9c9c38b14d0712ad7676ef609"
+   },
+   {
+    "path": "messages/973.1.json",
+    "sha256": "f9ebbb8059de14e86b818d30bbc6e87fa5ddc2c739754e933f4bd36a7d402aee"
+   },
+   {
+    "path": "messages/976.0.json",
+    "sha256": "db956f3d63cd0617c9cdbab7ea5b5ec7605880d4ded3297d04f56bc7809f21df"
+   },
+   {
+    "path": "messages/976.1.json",
+    "sha256": "4941df150542bac0306ec44cebdb32badb38fc232ba98420092ef7ffddcf08cc"
+   },
+   {
+    "path": "messages/990.0.json",
+    "sha256": "2cf2eedd69ee1863d7736f5248e84e75534dca0cf9a20e3e7f335016aed37a88"
+   },
+   {
+    "path": "messages/991.0.json",
+    "sha256": "0403401de0d70ffad897bd0cc7decc8af5c4b15be4a2891bc7a667abf344ebc7"
+   }
+  ]
  }
 }

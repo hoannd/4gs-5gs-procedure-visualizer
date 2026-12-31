@@ -1,0 +1,294 @@
+variant: 5g/9a
+title: Mobility Registration Update khi UE idle
+summary: >-
+  UE đang idle và đi ra ngoài Registration Area. UE báo vùng mới cho AMF. AMF
+  trả lời với một Registration Area mới, rồi giải phóng kết nối.
+scope: P1
+spec_refs:
+  - {doc: TS 23.502, clause: 4.2.2.2.2, title: General Registration}
+  - {doc: TS 23.502, clause: 4.2.6, title: AN Release}
+signature: 5g/9a
+counterpart: 4g/9a
+before: {rm: RM-REGISTERED, cm: CM-IDLE, rrc: RRC_IDLE}
+after: {rm: RM-REGISTERED, cm: CM-IDLE, rrc: RRC_IDLE}
+tunnels:
+  before: {n3_tunnel: released}
+  after: {n3_tunnel: released}
+
+screens:
+  - key: main
+    title: Mobility Registration Update khi UE idle
+    lifelines: [ue, gnb, amf, pcf]
+    phases:
+      - {key: request, title: UE báo vùng mới, from: s1, to: s4a}
+      - {key: network, title: AMF kiểm tra UE và chính sách, from: s5, to: s6a}
+      - {key: answer, title: AMF trả lời, from: s7, to: s8}
+      - {key: release, title: Giải phóng kết nối của UE, from: s9, to: s12}
+    steps:
+      - id: s1
+        kind: action
+        at: ue
+        label: Chọn cell mới, ở ngoài Registration Area
+        text: >-
+          UE idle tự chọn cell, không hỏi mạng. Mỗi cell phát mã vùng của nó. Mã
+          này không thuộc Registration Area mà AMF đã cho, nên UE phải báo.
+        spec_ref: {doc: TS 24.501, clause: 5.5.1.3.2}
+        counterpart: 4g/9a/main/s1
+
+      - id: s1a
+        kind: note
+        over: [ue, gnb]
+        label: UE đang ở RRC_INACTIVE thì sao?
+        text: >-
+          UE ở RRC_INACTIVE mà đi ra ngoài Registration Area thì cũng gửi
+          Registration Request này. UE không dùng RNA Update, vì việc đó chỉ báo
+          cho gNB, còn AMF phải biết vùng mới. UE đó vẫn còn kết nối với AMF,
+          nên các bước s2, s4 và s9 không diễn ra như ở đây.
+        spec_ref: {doc: TS 24.501, clause: 5.5.1.3.2}
+
+      - id: s2
+        kind: message
+        from: ue
+        to: gnb
+        interface: Uu
+        label: RRC Setup
+        text: >-
+          UE lập kết nối RRC với gNB của cell mới, bằng ba message. Bước này gộp
+          cả ba. Message cuối mang theo Registration Request.
+        observable: false
+        spec: nr-rrc.RRCSetup
+        spec_ref: {doc: TS 38.331, clause: 5.3.3.1}
+        counterpart: 4g/9a/main/s2
+        same_as: 5g/5a/main/s2
+
+      - id: s3
+        kind: message
+        from: ue
+        to: amf
+        interface: N1
+        label: Registration Request
+        text: >-
+          UE báo rằng nó đã sang vùng mới. Đây là cùng một message với 1a và 5a;
+          loại đăng ký cho biết lý do. Không có lần báo này, mạng sẽ gọi UE ở
+          vùng cũ và không tìm thấy.
+        match: {msg_type: nas-5gs.RegistrationRequest}
+        spec: nas-5gs.RegistrationRequest
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 1}
+        counterpart: 4g/9a/main/s3
+        same_as: 5g/5a/main/s3
+        key_ies:
+          - ie: 5GS registration type
+            expect: mobility registration updating
+            why: Lý do là di chuyển. Ở 5a, loại là periodic.
+          - ie: 5GS mobile identity
+            expect: 5G-GUTI
+            why: Số tạm của UE. Nó cũng cho biết AMF nào đã cấp số này.
+          - ie: Last visited registered TAI
+            why: Vùng cũ của UE. AMF dùng nó để chọn Registration Area mới.
+          - ie: Uplink data status
+            why: >-
+              Vắng mặt ở biến thể này, vì UE không có dữ liệu cần gửi và không
+              có phiên always-on. Vì vậy AMF giải phóng kết nối khi xong việc.
+
+      - id: s4
+        kind: message
+        from: gnb
+        to: amf
+        interface: N2
+        label: Initial UE Message
+        text: >-
+          gNB mới chuyển request tới AMF. Ở biến thể này, gNB mới vẫn nối tới
+          AMF cũ, nên AMF đã có context của UE. Nếu phải đổi AMF, AMF mới còn
+          phải lấy context từ AMF cũ; biến thể này không có phần đó.
+        match: {msg_type: ngap.InitialUEMessage}
+        spec: ngap.InitialUEMessage
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 3}
+        counterpart: 4g/9a/main/s4
+        same_as: 5g/5a/main/s4
+        key_ies:
+          - ie: User Location Information
+            why: Cell và vùng mới của UE. gNB thêm thông tin này.
+          - ie: NAS-PDU
+            why: Chứa Registration Request của s3.
+
+      - id: s4a
+        kind: state
+        at: ue
+        label: UE connected trong chốc lát
+        text: >-
+          UE có kết nối báo hiệu với AMF qua gNB mới, nhưng không phiên PDU nào
+          được bật.
+        set: {cm: CM-CONNECTED, rrc: RRC_CONNECTED}
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 3}
+        counterpart: 4g/9a/main/s4a
+        same_as: 5g/5a/main/s5
+
+      - id: s5
+        kind: message
+        from: amf
+        to: ue
+        interface: N1
+        label: Authentication Request
+        text: >-
+          AMF có thể xác thực lại UE ở đây. Khi đó AMF lấy câu đố từ AUSF, như ở
+          1a. Bước này thường không có, vì AMF vẫn giữ bộ khoá cũ.
+        optional: true
+        match: {msg_type: nas-5gs.AuthenticationRequest}
+        spec: nas-5gs.AuthenticationRequest
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 9a}
+        counterpart: 4g/9a/main/s5
+
+      - id: s5a
+        kind: message
+        from: ue
+        to: amf
+        interface: N1
+        label: Authentication Response
+        text: >-
+          UE trả lời câu đố của AMF. Bước này chỉ có khi có s5. Sau đó, AMF bật
+          bộ khoá mới bằng Security Mode Command, như ở 1a.
+        optional: true
+        match: {msg_type: nas-5gs.AuthenticationResponse}
+        spec: nas-5gs.AuthenticationResponse
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 9a}
+        counterpart: 4g/9a/main/s5a
+
+      - id: s6
+        kind: message
+        from: amf
+        to: pcf
+        interface: SBI
+        label: Npcf_AMPolicyControl_Update Request
+        text: >-
+          AMF báo PCF rằng UE đã đổi vùng, vì chính sách di chuyển có thể phụ
+          thuộc vào vùng. Bước này chỉ có khi PCF đã yêu cầu được báo việc này.
+        optional: true
+        match: {msg_type: sbi.Npcf_AMPolicyControl_Update}
+        spec: sbi.Npcf_AMPolicyControl_Update
+        spec_ref: {doc: TS 23.502, clause: 4.16.2.1.1, step: 1}
+        key_ies:
+          - ie: polAssoId
+            why: Chính sách của UE, tạo ra ở 1a.
+          - ie: userLoc
+            why: Vị trí mới của UE.
+
+      - id: s6a
+        kind: message
+        from: pcf
+        to: amf
+        interface: SBI
+        label: Npcf_AMPolicyControl_Update Response
+        text: >-
+          PCF trả lời với chính sách cho vùng mới, nếu có thay đổi. AMF dùng nó
+          khi trả lời UE. Bước này chỉ có khi có s6.
+        optional: true
+        match: {msg_type: sbi.Npcf_AMPolicyControl_Update.response}
+        spec: sbi.Npcf_AMPolicyControl_Update.response
+        spec_ref: {doc: TS 23.502, clause: 4.16.2.1.1, step: 3}
+        key_ies:
+          - ie: servAreaRes
+            why: Vùng mà UE được dùng dịch vụ, nếu nhà khai thác có giới hạn.
+
+      - id: s7
+        kind: message
+        from: amf
+        to: ue
+        interface: N1
+        label: Registration Accept
+        text: >-
+          AMF ghi nhận vùng mới và cho UE một Registration Area mới, có vùng này.
+          AMF không đổi, nên không phải ghi lại ở UDM.
+        match: {msg_type: nas-5gs.RegistrationAccept}
+        spec: nas-5gs.RegistrationAccept
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 21}
+        counterpart: 4g/9a/main/s8
+        same_as: 5g/5a/main/s6
+        key_ies:
+          - ie: TAI list
+            why: >-
+              Registration Area mới: các vùng mà UE được đi lại mà không phải
+              báo. Đây là kết quả chính của biến thể 9a.
+          - ie: 5G-GUTI
+            why: >-
+              Số tạm mới. Với lần cập nhật do di chuyển, 5GS bắt buộc AMF đổi số
+              tạm, trừ khi AMF vừa đổi nó bằng một procedure khác.
+          - ie: Service area list
+            why: Vùng mà UE được dùng dịch vụ, nếu nhà khai thác có giới hạn.
+
+      - id: s8
+        kind: message
+        from: ue
+        to: amf
+        interface: N1
+        label: Registration Complete
+        text: >-
+          UE xác nhận đã nhận số tạm mới. Vì AMF phải đổi số tạm, bước này gần
+          như luôn có. Nó chỉ vắng mặt khi s7 không mang gì cần xác nhận, ví dụ
+          khi AMF vừa đổi số tạm bằng một procedure khác.
+        optional: true
+        match: {msg_type: nas-5gs.RegistrationComplete}
+        spec: nas-5gs.RegistrationComplete
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 22}
+        counterpart: 4g/9a/main/s9
+        same_as: 5g/5a/main/s7
+
+      - id: s9
+        kind: message
+        from: amf
+        to: gnb
+        interface: N2
+        label: UE Context Release Command
+        text: >-
+          UE không xin bật phiên nào, nên AMF tự giải phóng kết nối, như ở 5a.
+          AMF giữ kết nối khi UE báo còn việc cần làm, hoặc khi AMF còn báo hiệu
+          cần gửi. Có mạng để gNB xin giải phóng sau khi UE im lặng, như ở 3a.
+        match: {msg_type: ngap.UEContextReleaseCommand}
+        spec: ngap.UEContextReleaseCommand
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 22}
+        counterpart: 4g/9a/main/s10
+        same_as: 5g/5a/main/s9
+        key_ies:
+          - ie: Cause
+            why: Lý do của lệnh. Nó cho biết AMF hay gNB muốn giải phóng.
+          - ie: UE NGAP IDs
+            why: Cho gNB biết phải giải phóng kết nối của UE nào.
+
+      - id: s10
+        kind: message
+        from: gnb
+        to: ue
+        interface: Uu
+        label: RRC Release
+        text: gNB báo UE bỏ kết nối vô tuyến.
+        observable: false
+        spec: nr-rrc.RRCRelease
+        spec_ref: {doc: TS 23.502, clause: 4.2.6, step: 3}
+        counterpart: 4g/9a/main/s11
+        same_as: 5g/5a/main/s10
+
+      - id: s11
+        kind: message
+        from: gnb
+        to: amf
+        interface: N2
+        label: UE Context Release Complete
+        text: >-
+          gNB xác nhận ngay, không chờ UE trả lời. Sau message này, kết nối N2
+          của UE không còn.
+        match: {msg_type: ngap.UEContextReleaseComplete}
+        spec: ngap.UEContextReleaseComplete
+        spec_ref: {doc: TS 23.502, clause: 4.2.6, step: 4}
+        counterpart: 4g/9a/main/s12
+        same_as: 5g/5a/main/s11
+
+      - id: s12
+        kind: state
+        at: ue
+        label: UE idle, với Registration Area mới
+        text: >-
+          UE về idle ở cell mới. Địa chỉ IP và phiên PDU thường không đổi. Khi
+          có dữ liệu tới, mạng gọi UE trong Registration Area mới.
+        set: {cm: CM-IDLE, rrc: RRC_IDLE}
+        spec_ref: {doc: TS 23.502, clause: 4.2.6}
+        counterpart: 4g/9a/main/s13
+        same_as: 5g/5a/main/s12

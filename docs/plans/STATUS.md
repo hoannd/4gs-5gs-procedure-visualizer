@@ -113,7 +113,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-16a Nội dung 4g/4a, 4g/1a, 5g/4a, đo công thật (`PSIM-136`) | Xong | `test/PSIM-136-update-golden-first-r1-variants` | #221 | 2026-12-30 11:39 | 2026-12-30 12:27 | 1 | 0 |
 | R1-16b Nội dung 5g/1a, 5g/1b (`PSIM-137`) | Xong | `test/PSIM-137-update-golden-5g-registration` | #260 | 2026-12-31 10:23 | 2026-12-31 11:11 | 1 | 0 |
 | R1-16c Nội dung 4g/2a, 5g/2a (`PSIM-138`) | Xong | `test/PSIM-138-update-golden-detach` | #261 | 2026-12-31 10:23 | 2026-12-31 11:11 | 1 | 0 |
-| R1-16d Nội dung 5a và 9a, hai thế hệ (`PSIM-139`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-16d Nội dung 5a và 9a, hai thế hệ (`PSIM-139`) | Xong | `test/PSIM-139-update-golden-periodic-and-idle-mobility` | #268 | 2026-12-31 11:56 | — | 1 | 0 |
 | R1-16e Nội dung 6a, hai thế hệ (`PSIM-140`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-16f Nội dung 8a, hai thế hệ (`PSIM-141`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-16g Nội dung 7a và 10a, hai thế hệ (`PSIM-142`) | Chưa bắt đầu | — | — | — | — | — | — |
@@ -124,7 +124,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-17c Nhãn của case 6 đến 11 (`PSIM-147`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-17d Golden mức 3 đến 6 (`PSIM-148`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-18a Phím tắt, zoom, kéo, tải trước (`PSIM-149`) | Xong | `feat/PSIM-149-add-diagram-keyboard` | #181 | 2026-12-29 16:13 | 2026-12-29 20:49 | 1 | 0 |
-| R1-18b Gập phase, gập lifeline, nhiều màn hình (`PSIM-150`) | Xong | `feat/PSIM-150-fold-phases-and-lifelines` | #267 | 2026-12-31 11:28 | — | 1 | 0 |
+| R1-18b Gập phase, gập lifeline, nhiều màn hình (`PSIM-150`) | Xong | `feat/PSIM-150-fold-phases-and-lifelines` | #267 | 2026-12-31 11:28 | 2026-12-31 11:49 | 1 | 0 |
 | R1-18c Bộ chọn pack và dải outcome (`PSIM-151`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-18d So sánh 4G và 5GS (`PSIM-152`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-18e Xuất SVG, in, tiếp cận, hiệu năng (`PSIM-153`) | Chưa bắt đầu | — | — | — | — | — | — |

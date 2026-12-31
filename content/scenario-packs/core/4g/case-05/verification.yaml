@@ -1,0 +1,93 @@
+# The clause that was open when each step was written (SAD-PSIM-001, D.6.4).
+# The Author Agent compared the steps. The Owner approves the content (D-5).
+- step: 4g/5a/main/s1
+  step_hash: 'd6c1ec61dec2'
+  spec: {doc: TS 24.301, version: 19.8.0, clause: 5.3.5}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Clause cho timer chạy khi UE về idle, dừng khi UE connected, và
+    bắt đầu TAU khi hết hạn.
+- step: 4g/5a/main/s2
+  step_hash: 'd5e23a011739'
+  spec: {doc: TS 36.331, version: 19.5.0, clause: 5.3.3.1}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Bước này gộp ba message của việc lập kết nối RRC.
+- step: 4g/5a/main/s3
+  step_hash: 'efedcbf9b05c'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.3.2, step: 2}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Loại periodic là trường hợp b của TS 24.301, clause 5.5.3.2.2, khi
+    timer là lý do duy nhất.
+- step: 4g/5a/main/s4
+  step_hash: '82604f8f52c6'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.3.2, step: 3}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. eNB thêm TAI và cell của UE khi chuyển request.
+- step: 4g/5a/main/s5
+  step_hash: '6f027ed47214'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 4.6.3.2}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Kết nối báo hiệu gồm phần RRC và phần S1. SAD, Bảng D3-13, cũng có
+    bước này.
+- step: 4g/5a/main/s6
+  step_hash: 'eb512d630adb'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.3.2, step: 20}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Không đổi MME thì các bước 4, 5, 7 và 9 đến 19 không có (lưu ý 2
+    của clause).
+- step: 4g/5a/main/s7
+  step_hash: '4cd99620fbcb'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.3.2, step: 21}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Bước có điều kiện: chỉ khi GUTI đổi, hoặc khi MME nhận một IMSI
+    Offset.
+- step: 4g/5a/main/s9
+  step_hash: '1701e3c6e340'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.3.2, step: 21}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Bước 21 nêu việc giải phóng khi Active Flag không được đặt và TAU
+    bắt đầu từ idle, theo clause 5.3.5, bước 4.
+- step: 4g/5a/main/s10
+  step_hash: 'af7a9dac9a8a'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.5, step: 5}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Bước có điều kiện, khi kết nối RRC chưa được giải phóng.
+- step: 4g/5a/main/s11
+  step_hash: '7fa3b27f463b'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.5, step: 6}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Bước này không chờ UE xác nhận.
+- step: 4g/5a/main/s12
+  step_hash: '01dbccd7b5e4'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.5}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Clause 4.6.3.2 nói thủ tục này đưa UE và MME về ECM-IDLE.
+- step: 4g/5a/main/s12a
+  step_hash: 'd6c1ec61dec2'
+  spec: {doc: TS 24.301, version: 19.8.0, clause: 5.3.5}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khác SAD. Bảng D3-13 đặt việc này ngay sau s7. Clause cho timer chạy lại
+    khi UE đổi từ connected sang idle (ADR-PSIM-074).
