@@ -1,0 +1,29 @@
+4G EPS and 5GS Procedures Visualizer (PSIM)
+Copyright 2026 Lưu Văn Hoan
+
+PSIM is licensed under the Apache License, Version 2.0, see the file LICENSE.
+The licence covers the code and the documents of this repository, except the
+parts below.
+
+1. tools/nas-decipher/
+   GNU General Public License, version 2 only, see tools/nas-decipher/LICENSE.
+   It is a separate program. PSIM starts it as a process and does not link it.
+
+2. lab/images/open5gs/*.patch and lab/images/srsran-4g/*.patch
+   GNU Affero General Public License, version 3 or later, the licence of the
+   projects that they change:
+   Open5GS, Copyright (C) 2019-2025 by Sukchan Lee
+   srsRAN 4G, Copyright (C) 2013-2026 Software Radio Systems Limited
+
+3. packages/psim_adapters/postgres/migrations/procrastinate_3_12_0.sql
+   MIT License, a copy of the schema of Procrastinate. The copyright lines and
+   the text of the licence are at the top of the file.
+
+4. content/spec-catalog/
+   Names, codes and the structure of messages, made from specifications of
+   3GPP. The 3GPP Organizational Partners hold the copyright of these
+   specifications. The Apache License of PSIM gives no right to this
+   directory. Ask 3GPP before you copy it: https://www.3gpp.org/terms-of-use
+
+The patches in lab/images/packetrusher/ change PacketRusher, which also has the
+Apache License, Version 2.0.
