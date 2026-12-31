@@ -1,0 +1,34 @@
+# Labels of the trace, for `make accuracy` (SAD-PSIM-001, section G.3.3).
+# Frames have the numbers of the original file. "669.2" is one message of a
+# frame: the place that the Message Index gives it, from 0.
+# After a change, set status to draft again, until a person confirms it.
+schema_version: 1
+trace: lab-4g-4a.pcapng
+status: draft
+# Claude made the list `ues` by the rule below, and wrote this file from the
+# answer of the Owner. The Owner chose each procedure.
+labelled_by: Platform Architect (Hoan)
+# Blind: the Owner had the messages only, under a neutral name, and no result
+# of the pipeline.
+blind: true
+confirmed_by: null
+confirmed_on: null
+# The lab has one UE. Its messages were read from the trace by this rule:
+# S1AP with an ID of a UE, GTPv2 without echo, PFCP of a session, and
+# Diameter without the messages of a connection (257, 280, 282).
+ues:
+  ue1:
+    [
+      162, 163, 166, 167, 170, 171, 173, 174, 175, 176, 183, 184, 189, 190,
+      191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 203, 211, 213, 217,
+      218, 219, 220, 221, 222, 404, 405, 406, 407, 408, 409, 410, 445, 446,
+      453, 458, 459, 460, 461, 462, 463, 464, 466, 467,
+    ]
+# Note of the Owner, word for word: "Tôi không chắc đây là procedure 4g/1a."
+procedures:
+  - id: p1
+    ue: ue1
+    variant: 4g/1a
+    start: 162
+    end: 217
+    outcome: success
