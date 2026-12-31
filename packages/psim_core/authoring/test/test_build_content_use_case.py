@@ -37,6 +37,7 @@ from psim_core.test.fake_content_sources_adapter import (
 )
 from psim_core.test.sad_contract import load_yaml_example
 
+LIFELINES = "scenario-packs/core/lifelines.yaml"
 VARIANT = "scenario-packs/core/4g/case-03/3a.yaml"
 REV = "0123456789ab"
 NEXT_REV = "ba9876543210"
@@ -88,6 +89,35 @@ def test_given_example_when_built_then_files_follow_contract(
         workspace.artifacts.retrieve(directory / "index.json")
     )
     assert [item.path for item in index.variants] == ["4g/3a.json"]
+
+
+def test_given_nas_message_when_built_then_step_names_the_station(
+    workspace: Workspace,
+) -> None:
+    workspace.files[LIFELINES]["passes"] = {"NAS": ["enb"]}
+    workspace.files["adapters/interfaces.yaml"]["interfaces"].append(
+        {"interface": "NAS", "between": [["ue", "mme"]]}
+    )
+    workspace.steps.append(
+        {
+            "id": "s10",
+            "kind": "message",
+            "from": "ue",
+            "to": "mme",
+            "interface": "NAS",
+            "label": "Test",
+            "observable": False,
+            "spec_ref": {"doc": "TS 23.401", "clause": "5.3.5"},
+        }
+    )
+
+    workspace.scenarios.execute(REV)
+
+    directory = get_scenario_directory(REV)
+    built = json.loads(workspace.artifacts.retrieve(directory / "4g/3a.json"))
+    steps = built["screens"][0]["steps"]
+    assert [step["id"] for step in steps if "through" in step] == ["s10"]
+    assert steps[-1]["through"] == "enb"
 
 
 def test_given_built_files_when_checked_with_schema_then_valid(

@@ -16,10 +16,12 @@ from psim_core.model.scenario import (
     BuiltScreen,
     BuiltVariant,
     IndexedVariant,
+    MessageStep,
     ScenarioIndex,
     ScenarioVariant,
     Screen,
     ScreenLifeline,
+    Step,
 )
 from psim_core.model.spec_entry import IndexedSpecEntry, SpecIndex
 
@@ -58,8 +60,33 @@ def _build_screen(screen: Screen, vocabulary: LifelinesFile) -> BuiltScreen:
             _build_lifeline(item, vocabulary) for item in screen.lifelines
         ),
         phases=screen.phases,
-        steps=screen.steps,
+        steps=tuple(
+            _build_step(step, screen, vocabulary) for step in screen.steps
+        ),
     )
+
+
+def _build_step(step: Step, screen: Screen, vocabulary: LifelinesFile) -> Step:
+    """Name the node that a message goes through, if there is only one."""
+    if not isinstance(step, MessageStep) or step.through is not None:
+        return step
+    passed = list_passed_lifelines(step, screen, vocabulary)
+    if len(passed) != 1:
+        return step
+    return step.model_copy(update={"through": passed[0]})
+
+
+def list_passed_lifelines(
+    step: MessageStep, screen: Screen, vocabulary: LifelinesFile
+) -> list[str]:
+    """Return the lifelines that the message of a step can go through."""
+    types = vocabulary.passes.get(step.interface, ())
+    return [
+        key
+        for key in screen.list_lifeline_keys()
+        if key not in {step.from_, step.to}
+        and vocabulary.get_node_type(key) in types
+    ]
 
 
 def _build_lifeline(

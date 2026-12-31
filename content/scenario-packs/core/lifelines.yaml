@@ -18,3 +18,8 @@ groups:
   core_5g: {label: 5GC}
   subscriber: {label: Dữ liệu thuê bao}
   policy: {label: Chính sách}
+# Messages that go through a node on the way to the core. The diagram puts a dot
+# on that node. A screen with two nodes of the type needs `through` in the step.
+passes:
+  NAS: [enb]
+  N1: [gnb]

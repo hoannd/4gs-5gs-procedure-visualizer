@@ -1,5 +1,6 @@
 """Files that all variants of a Scenario Pack share (Z.2.10)."""
 
+import operator
 from collections.abc import Mapping
 from datetime import date
 from enum import StrEnum
@@ -65,6 +66,15 @@ class LifelinesFile(Contract):
     lifelines: Annotated[Mapping[ContentKey, Lifeline], Field(min_length=1)]
     roles: Mapping[ContentKey, LifelineRole] = Field(default_factory=dict)
     groups: Mapping[ContentKey, LifelineGroup]
+    # From an interface to the types of the nodes that its messages go through.
+    passes: Mapping[str, NonEmptyTuple[ContentKey]] = Field(
+        default_factory=dict, exclude_if=operator.not_
+    )
+
+    def get_node_type(self, key: str) -> str:
+        """Return the type of the node of a lifeline or of a role."""
+        role = self.roles.get(key)
+        return self.lifelines[role.base if role else key].type
 
 
 class Grid(Contract):

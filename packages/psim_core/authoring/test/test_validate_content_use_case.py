@@ -94,6 +94,26 @@ def _add_timer_that_expires(files: Files) -> None:
     _add_timer(files, id="s11", event="expire")
 
 
+def _add_nas_step_with_two_stations(files: Files) -> None:
+    files[LIFELINES]["passes"] = {"NAS": ["enb"]}
+    files["adapters/interfaces.yaml"]["interfaces"].append(
+        {"interface": "NAS", "between": [["ue", "mme"]]}
+    )
+    _screen(files)["lifelines"].append("target_enb")
+    _screen(files)["steps"].append(
+        {
+            "id": "s10",
+            "kind": "message",
+            "from": "ue",
+            "to": "mme",
+            "interface": "NAS",
+            "label": "Test",
+            "observable": False,
+            "spec_ref": {"doc": "TS 23.401", "clause": "5.3.5"},
+        }
+    )
+
+
 def _add_failures(files: Files, msg_type: str) -> None:
     condition = {"any": [{"msg_type": msg_type}]}
     files["signatures/4g/s1-release.failures.yaml"] = {
@@ -117,6 +137,14 @@ def test_given_example_when_checked_then_only_counterpart_is_open() -> None:
         f"{VARIANT}:1: warning [reference-counterpart] "
         "the variant 5g/3a has no file yet"
     ]
+
+
+def test_given_two_stations_when_step_names_one_then_no_error() -> None:
+    files = load_example_content()
+    _add_nas_step_with_two_stations(files)
+    _step(files, 10)["through"] = "target_enb"
+
+    assert not _validate(files).has_errors
 
 
 def test_given_example_when_compared_with_sad_then_same_data() -> None:
@@ -321,6 +349,21 @@ def test_given_example_when_compared_with_sad_then_same_data() -> None:
             ContentRule.MEANING_INTERFACE,
             lambda files: _step(files, 3).update(interface="S99"),
             id="unknown-interface",
+        ),
+        pytest.param(
+            ContentRule.REFERENCE_LIFELINE,
+            lambda files: files[LIFELINES].update(passes={"NAS": ["gnb"]}),
+            id="passed-node-type-without-lifeline",
+        ),
+        pytest.param(
+            ContentRule.MEANING_INTERFACE,
+            lambda files: _step(files, 3).update(through="enb"),
+            id="message-does-not-go-through-node",
+        ),
+        pytest.param(
+            ContentRule.MEANING_INTERFACE,
+            _add_nas_step_with_two_stations,
+            id="message-can-go-through-two-nodes",
         ),
         pytest.param(
             ContentRule.MEANING_STATE,
