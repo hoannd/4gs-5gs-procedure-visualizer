@@ -32,6 +32,33 @@ procedures:
     start: 129
     end: 177
     outcome: success
+    # Read from the trace by type, sender and receiver, not from S7.
+    steps:
+      security/s2: ["129.1", "129.2"]
+      security/s3: ["129.0"]
+      security/s4: [130]
+      security/s5: [131]
+      security/s6: ["132.1"]
+      security/s7: ["135.1"]
+      security/s8: ["136.1"]
+      security/s9: ["138.1"]
+      security/s10: ["141.1"]
+      security/s11: ["144.1"]
+      session/s1: [139]
+      session/s2: [140]
+      session/s3: [145]
+      session/s4: [148]
+      session/s5: [149]
+      session/s6: [150]
+      session/s8: [153]
+      session/s10: [156]
+      completion/s1: ["157.0"]
+      completion/s2: ["157.1", "157.2"]
+      completion/s4: [168]
+      completion/s5: [170]
+      completion/s6: ["172.1", "172.2"]
+      completion/s7: [173]
+      completion/s8: [177]
   # The start is Delete Session Request, 0.3 ms before Detach Request (frame 224).
   - id: p2
     ue: ue1

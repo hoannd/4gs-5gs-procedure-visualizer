@@ -37,12 +37,62 @@ procedures:
     start: 632
     end: "780.1"
     outcome: success
+    # Read from the trace by type, sender and receiver, not from S7.
+    steps:
+      security/s2: ["632.1"]
+      security/s3: ["632.0"]
+      security/s5: [638]
+      security/s6: [650]
+      security/s6a: [672]
+      security/s7: [677]
+      security/s8: ["681.1"]
+      security/s9: ["682.1"]
+      security/s10: [683]
+      security/s10a: [695]
+      security/s11: ["699.1"]
+      security/s12: ["700.1", "700.2"]
+      registration/s2: [706]
+      registration/s2a: [717]
+      registration/s3: [720, 728, 737]
+      registration/s3a: [725, 734, 739]
+      registration/s4: [742]
+      registration/s4a: [743]
+      registration/s5: [751]
+      registration/s5a: [773]
+      registration/s6: ["777.0"]
+      registration/s7: ["777.1"]
+      registration/s9: [778]
+      registration/s10: ["780.1"]
   - id: p2
     ue: ue1
     variant: 5g/1b
     start: "780.2"
     end: 896
     outcome: success
+    # Read from the trace by type, sender and receiver, not from S7.
+    steps:
+      main/s1: ["780.3", "780.4"]
+      main/s3: ["787.0"]
+      main/s4: [801]
+      main/s4a: [811]
+      main/s4b: [815]
+      main/s4c: [816]
+      main/s5: [819]
+      main/s6: [826]
+      main/s6a: [856]
+      main/s8: [861]
+      main/s9: [862]
+      main/s10: ["870.0"]
+      main/s10a: [874]
+      main/s11: ["873.0"]
+      main/s12: ["873.1", "873.2"]
+      main/s14: [880]
+      main/s15: ["881.0"]
+      main/s16: [883]
+      main/s16a: [884]
+      main/s16b: [885]
+      main/s16c: [893]
+      main/s17: [896]
   # N2 handover to tracking area 2, then the mobility registration of the connected
   # UE. Configuration Update (frames 1032 and 1035) comes after the end.
   - id: p3

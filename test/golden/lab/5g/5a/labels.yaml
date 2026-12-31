@@ -35,12 +35,62 @@ procedures:
     start: 555
     end: "695.1"
     outcome: success
+    # Read from the trace by type, sender and receiver, not from S7.
+    steps:
+      security/s2: ["555.1"]
+      security/s3: ["555.0"]
+      security/s5: [562]
+      security/s6: [573]
+      security/s6a: [599]
+      security/s7: [602]
+      security/s8: ["605.1"]
+      security/s9: ["606.1"]
+      security/s10: [607]
+      security/s10a: [617]
+      security/s11: ["620.1"]
+      security/s12: ["621.1", "621.2"]
+      registration/s2: [630]
+      registration/s2a: [636]
+      registration/s3: [639, 647, 655]
+      registration/s3a: [644, 652, 656]
+      registration/s4: [659]
+      registration/s4a: [660]
+      registration/s5: [668]
+      registration/s5a: [688]
+      registration/s6: ["692.0"]
+      registration/s7: ["692.1"]
+      registration/s9: [693]
+      registration/s10: ["695.1"]
   - id: p2
     ue: ue1
     variant: 5g/1b
     start: "695.2"
     end: 806
     outcome: success
+    # Read from the trace by type, sender and receiver, not from S7.
+    steps:
+      main/s1: ["695.3", "695.4"]
+      main/s3: ["704.0"]
+      main/s4: [712]
+      main/s4a: [726]
+      main/s4b: [729]
+      main/s4c: [731]
+      main/s5: [734]
+      main/s6: [743]
+      main/s6a: [772]
+      main/s8: [776]
+      main/s9: [778]
+      main/s10: ["786.0"]
+      main/s10a: [790]
+      main/s11: ["789.0"]
+      main/s12: ["789.1", "789.2"]
+      main/s14: [793]
+      main/s15: ["794.0"]
+      main/s16: [796]
+      main/s16a: [798]
+      main/s16b: [799]
+      main/s16c: [803]
+      main/s17: [806]
   # The gNB asks for the release, with the cause user-inactivity.
   - id: p3
     ue: ue1
@@ -48,6 +98,15 @@ procedures:
     start: 876
     end: 886
     outcome: success
+    # Read from the trace by type, sender and receiver, not from S7.
+    steps:
+      main/s2: [876]
+      main/s3: [877]
+      main/s4: [879]
+      main/s5: [880]
+      main/s7: [881]
+      main/s8: [885]
+      main/s10: [886]
   # The registration type is periodic. The variant includes the AN Release that
   # follows, so frames 989 to 999 are not a second 3a (table A5-3).
   - id: p4

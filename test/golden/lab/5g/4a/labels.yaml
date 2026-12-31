@@ -35,12 +35,62 @@ procedures:
     start: 551
     end: "693.1"
     outcome: success
+    # Read from the trace by type, sender and receiver, not from S7.
+    steps:
+      security/s2: ["551.1"]
+      security/s3: ["551.0"]
+      security/s5: [557]
+      security/s6: [568]
+      security/s6a: [591]
+      security/s7: [594]
+      security/s8: ["597.1"]
+      security/s9: ["599.1"]
+      security/s10: [600]
+      security/s10a: [611]
+      security/s11: ["614.1"]
+      security/s12: ["615.1", "615.2"]
+      registration/s2: [624]
+      registration/s2a: [629]
+      registration/s3: [632, 640, 650]
+      registration/s3a: [637, 647, 652]
+      registration/s4: [655]
+      registration/s4a: [656]
+      registration/s5: [664]
+      registration/s5a: [684]
+      registration/s6: ["688.0"]
+      registration/s7: ["688.1"]
+      registration/s9: [689]
+      registration/s10: ["693.1"]
   - id: p2
     ue: ue1
     variant: 5g/1b
     start: "693.2"
     end: 806
     outcome: success
+    # Read from the trace by type, sender and receiver, not from S7.
+    steps:
+      main/s1: ["693.3", "693.4"]
+      main/s3: ["702.0"]
+      main/s4: [712]
+      main/s4a: [725]
+      main/s4b: [729]
+      main/s4c: [731]
+      main/s5: [734]
+      main/s6: [745]
+      main/s6a: [771]
+      main/s8: [776]
+      main/s9: [777]
+      main/s10: ["783.0"]
+      main/s10a: [790]
+      main/s11: ["789.0"]
+      main/s12: ["789.1", "789.2"]
+      main/s14: [793]
+      main/s15: ["794.0"]
+      main/s16: [796]
+      main/s16a: [797]
+      main/s16b: [798]
+      main/s16c: [803]
+      main/s17: [806]
   # The gNB asks for the release, with the cause user-inactivity.
   - id: p3
     ue: ue1
@@ -48,6 +98,15 @@ procedures:
     start: 854
     end: 864
     outcome: success
+    # Read from the trace by type, sender and receiver, not from S7.
+    steps:
+      main/s2: [854]
+      main/s3: [855]
+      main/s4: [857]
+      main/s5: [858]
+      main/s7: [859]
+      main/s8: [863]
+      main/s10: [864]
   # From Service Request to the last answer of the SMF.
   - id: p4
     ue: ue1

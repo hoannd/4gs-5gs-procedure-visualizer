@@ -31,6 +31,34 @@ procedures:
     start: 143
     end: 207
     outcome: late
+    # Read from the trace by type, sender and receiver, not from S7.
+    # Attach Accept: the first one, in Initial Context Setup Request.
+    steps:
+      security/s2: ["143.1", "143.2"]
+      security/s3: ["143.0"]
+      security/s4: [144]
+      security/s5: [147]
+      security/s6: ["148.1"]
+      security/s7: ["151.1"]
+      security/s8: ["152.1"]
+      security/s9: ["154.1"]
+      security/s10: ["157.1"]
+      security/s11: ["162.1"]
+      session/s1: [155]
+      session/s2: [156]
+      session/s3: [163]
+      session/s4: [166]
+      session/s5: [167]
+      session/s6: [168]
+      session/s8: [171]
+      session/s10: [174]
+      completion/s1: ["175.0"]
+      completion/s2: ["175.1", "175.2"]
+      completion/s4: [190]
+      completion/s5: [200]
+      completion/s6: ["202.1", "202.2"]
+      completion/s7: [203]
+      completion/s8: [207]
   # From Detach Request to UE Context Release Complete. The UE is switched off,
   # thus the MME sends no Detach Accept.
   - id: p2

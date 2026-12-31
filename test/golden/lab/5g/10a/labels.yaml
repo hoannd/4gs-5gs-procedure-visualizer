@@ -38,12 +38,62 @@ procedures:
     start: 508
     end: "646.1"
     outcome: success
+    # Read from the trace by type, sender and receiver, not from S7.
+    steps:
+      security/s2: ["508.1"]
+      security/s3: ["508.0"]
+      security/s5: [514]
+      security/s6: [528]
+      security/s6a: [544]
+      security/s7: [547]
+      security/s8: ["550.1"]
+      security/s9: ["553.1"]
+      security/s10: [554]
+      security/s10a: [566]
+      security/s11: ["569.1"]
+      security/s12: ["570.1", "570.2"]
+      registration/s2: [576]
+      registration/s2a: [586]
+      registration/s3: [589, 597, 605]
+      registration/s3a: [594, 602, 606]
+      registration/s4: [609]
+      registration/s4a: [610]
+      registration/s5: [618]
+      registration/s5a: [639]
+      registration/s6: ["643.0"]
+      registration/s7: ["643.1"]
+      registration/s9: [644]
+      registration/s10: ["646.1"]
   - id: p2
     ue: ue1
     variant: 5g/1b
     start: "646.2"
     end: 750
     outcome: success
+    # Read from the trace by type, sender and receiver, not from S7.
+    steps:
+      main/s1: ["646.3", "646.4"]
+      main/s3: ["653.0"]
+      main/s4: [665]
+      main/s4a: [676]
+      main/s4b: [679]
+      main/s4c: [680]
+      main/s5: [683]
+      main/s6: [692]
+      main/s6a: [718]
+      main/s8: [721]
+      main/s9: [722]
+      main/s10: ["728.0"]
+      main/s10a: [735]
+      main/s11: ["734.0"]
+      main/s12: ["734.1", "734.2"]
+      main/s14: [738]
+      main/s15: ["739.0"]
+      main/s16: [740]
+      main/s16a: [741]
+      main/s16b: [742]
+      main/s16c: [747]
+      main/s17: [750]
   - id: p3
     ue: ue1
     variant: 5g/10a

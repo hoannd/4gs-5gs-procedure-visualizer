@@ -37,12 +37,62 @@ procedures:
     start: 553
     end: "688.1"
     outcome: success
+    # Read from the trace by type, sender and receiver, not from S7.
+    steps:
+      security/s2: ["553.1"]
+      security/s3: ["553.0"]
+      security/s5: [561]
+      security/s6: [572]
+      security/s6a: [590]
+      security/s7: [594]
+      security/s8: ["598.1"]
+      security/s9: ["599.1"]
+      security/s10: [600]
+      security/s10a: [611]
+      security/s11: ["615.1"]
+      security/s12: ["617.1", "617.2"]
+      registration/s2: [626]
+      registration/s2a: [631]
+      registration/s3: [634, 642, 650]
+      registration/s3a: [639, 647, 651]
+      registration/s4: [654]
+      registration/s4a: [655]
+      registration/s5: [666]
+      registration/s5a: [681]
+      registration/s6: ["684.0"]
+      registration/s7: ["684.1"]
+      registration/s9: [686]
+      registration/s10: ["688.1"]
   - id: p2
     ue: ue1
     variant: 5g/1b
     start: "688.2"
     end: 790
     outcome: success
+    # Read from the trace by type, sender and receiver, not from S7.
+    steps:
+      main/s1: ["688.3", "688.4"]
+      main/s3: ["695.0"]
+      main/s4: [706]
+      main/s4a: [718]
+      main/s4b: [722]
+      main/s4c: [723]
+      main/s5: [726]
+      main/s6: [737]
+      main/s6a: [759]
+      main/s8: [763]
+      main/s9: [764]
+      main/s10: ["770.0"]
+      main/s10a: [777]
+      main/s11: ["776.0"]
+      main/s12: ["776.1", "776.2"]
+      main/s14: [780]
+      main/s15: ["781.0"]
+      main/s16: [782]
+      main/s16a: [783]
+      main/s16b: [784]
+      main/s16c: [787]
+      main/s17: [790]
   # The gNB asks for the release: user-inactivity.
   - id: p3
     ue: ue1
@@ -50,6 +100,15 @@ procedures:
     start: 864
     end: 874
     outcome: success
+    # Read from the trace by type, sender and receiver, not from S7.
+    steps:
+      main/s2: [864]
+      main/s3: [865]
+      main/s4: [866]
+      main/s5: [867]
+      main/s7: [869]
+      main/s8: [873]
+      main/s10: [874]
   # The idle UE sends the mobility registration in tracking area 2. The release at
   # the end is a part of 9a, not one more 3a (handover.yaml, and table Z3-2).
   # Frame 912 has the Registration Request two times: the short form, and the full

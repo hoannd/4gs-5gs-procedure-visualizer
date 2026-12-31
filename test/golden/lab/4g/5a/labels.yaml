@@ -38,6 +38,13 @@ procedures:
     start: 396
     end: 402
     outcome: success
+    # Read from the trace by type, sender and receiver, not from S7.
+    steps:
+      main/s2: [396]
+      main/s3: [397]
+      main/s4: [400]
+      main/s6: [401]
+      main/s8: [402]
   - id: p3
     ue: ue1
     variant: 4g/5a
