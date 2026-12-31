@@ -3,26 +3,26 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-082 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-31 |
 | Work package | R1-16f (`PSIM-141`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chờ duyệt |
-| Bản vá của SAD | Văn bản đề xuất ở Bảng 5; gom vào bản SAD kế tiếp, không sửa SAD ở pull request này |
+| Approver | Platform Architect (Hoan), duyệt cả bốn điểm ngày 2026-12-31 |
+| Bản vá của SAD | Văn bản ở Bảng 5; gom vào bản SAD kế tiếp, không sửa SAD ở pull request này |
 | Nguồn | SAD-PSIM-001 bản 1.25, mục C.7.4, D.1.1, D.3.9, D.4.9 và Z.3; ADR-PSIM-046; ADR-PSIM-074; ADR-PSIM-077 |
 
 ## 1. Bối cảnh
 
-R1-16f viết nội dung của 4g/8a và 5g/8a. UE đang có dữ liệu được chuyển sang một trạm ở vùng mà nó chưa đăng ký. Vì vậy, sau handover, UE còn phải báo vùng mới. Phần handover chép từ 6a; phần báo vùng là một màn hình mới. Khi viết, có bốn điểm mà SAD để ngỏ, hoặc khác với cách làm đã duyệt ở các case trước. Tài liệu này ghi bốn điểm đó để Owner quyết.
+R1-16f viết nội dung của 4g/8a và 5g/8a. UE đang có dữ liệu được chuyển sang một trạm ở vùng mà nó chưa đăng ký. Vì vậy, sau handover, UE còn phải báo vùng mới. Phần handover chép từ 6a; phần báo vùng là một màn hình mới. Khi viết, có bốn điểm mà SAD để ngỏ, hoặc khác với cách làm đã duyệt ở các case trước. Tài liệu này ghi bốn điểm đó, cách nội dung đang làm, và lý do. Owner đã duyệt cả bốn điểm ngày 2026-12-31.
 
 Cách tìm ra: mỗi bước mới được so với clause đang mở trong kho spec, rồi với message của trace lab. Sau đó pipeline chạy trên mọi trace golden. Clause và phiên bản của từng bước nằm ở `verification.yaml`, cạnh file biến thể.
 
-## 2. Đề xuất
+## 2. Quyết định
 
 Bảng 1 nêu bốn điểm. Cách đọc: cột "SAD nói" lấy từ bản 1.25; cột "Đang làm" là cách trong pull request này; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Bốn điểm chờ Owner duyệt**
+**Bảng 1 - Bốn điểm Owner đã duyệt**
 
 | Mã | SAD nói | Đang làm | Đổi về sau |
 |---|---|---|---|
@@ -98,7 +98,7 @@ Theo Bảng 3, cả hai phương án làm mất lợi ích chính của case 8: 
 
 ## 6. Hệ quả
 
-Bảng 4 nêu ảnh hưởng tới các work package khác, khi Owner duyệt.
+Bảng 4 nêu ảnh hưởng tới các work package khác.
 
 **Bảng 4 - Ảnh hưởng tới work package khác**
 
@@ -112,9 +112,9 @@ Theo Bảng 4, không việc nào đang chạy bị chặn.
 
 ## 7. Bản vá của SAD
 
-Bảng 5 nêu văn bản vá đề xuất. Cách đọc: mỗi dòng là một chỗ của SAD 1.25.
+Bảng 5 nêu văn bản vá. Cách đọc: mỗi dòng là một chỗ của SAD 1.25.
 
-**Bảng 5 - Văn bản vá đề xuất**
+**Bảng 5 - Văn bản vá của SAD**
 
 | Điểm | Chỗ | Việc sửa |
 |---|---|---|
