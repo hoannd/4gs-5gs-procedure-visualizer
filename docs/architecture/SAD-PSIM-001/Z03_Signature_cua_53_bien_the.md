@@ -56,7 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Năm chỗ của signature: `registration`, `pdu-session-establishment`, `detach`, `deregistration` | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
-| 1.26 | 2026-12-31 | Author Agent (Claude) | Họ `5g/registration-update`; Status Transfer và Modify Bearer không còn ở cột mong đợi; năm timeout chờ R2-04 | ADR-PSIM-074 đến 085, 087, 088 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | Họ `5g/registration-update`; Status Transfer và Modify Bearer không còn ở cột mong đợi; năm timeout chờ R2-04; message mở đầu của `4g/attach` | ADR-PSIM-074 đến 088 | Platform Architect (Hoan) |
 
 ---
 ## Z.3 Danh mục signature của 53 biến thể
@@ -123,7 +123,7 @@ Bảng Z3-1 nêu bảy họ. Cách đọc: các cột ứng với các phần c�
 
 | Họ | Bắt đầu | Bắt buộc | Mong đợi, theo giao diện | Kết thúc | Window |
 |---|---|---|---|---|---|
-| `4g/attach` | Attach Request | Attach Accept | S6a: Authentication Information và Update Location; S11: Create Session và Modify Bearer; S1-MME: Initial Context Setup | Attach Complete | 30 s |
+| `4g/attach` | Attach Request, nằm trực tiếp trong Initial UE Message hoặc Uplink NAS Transport của S1AP | Attach Accept | S6a: Authentication Information và Update Location; S11: Create Session và Modify Bearer; S1-MME: Initial Context Setup | Attach Complete | 30 s |
 | `4g/detach` | Một trong: Detach Request; Cancel Location Request với lý do rút thuê bao; Delete Session Request khi UE đang idle và không có message NAS đi trước | — | S11 và S5/S8: Delete Session; Gx: Credit Control loại termination | UE Context Release Complete; khi không có message đó: Detach Accept, hoặc Delete Session Response | 15 s |
 | `4g/s1-release` | Một trong: UE Context Release Request; Release Access Bearers Request; UE Context Release Command | UE Context Release Command | S11: Release Access Bearers | UE Context Release Complete | 10 s |
 | `4g/service-request` | Service Request | Initial Context Setup Request | S11: Modify Bearer | Initial Context Setup Response | 10 s |
@@ -141,7 +141,7 @@ Ví dụ dưới đây là signature đầy đủ của họ `4g/attach`. Phần
 family: 4g/attach
 start:
   any:
-    - {ref: att_req, msg_type: nas-eps.AttachRequest}
+    - {ref: att_req, msg_type: nas-eps.AttachRequest, inside: [s1ap.InitialUEMessage, s1ap.UplinkNASTransport]}
 required:
   - {ref: att_acc, msg_type: nas-eps.AttachAccept, inside: [s1ap.InitialContextSetupRequest], after: att_req}
 expected:
@@ -163,6 +163,8 @@ end:
     - {ref: att_cpl, msg_type: nas-eps.AttachComplete, after: att_acc}
 window: 30s
 ```
+
+`att_req` có `inside`, vì ở case 11 MME mới chép nguyên Attach Request vào Identification Request trên S10. Bản chép đó không mở một instance.
 
 Ví dụ cho thấy tỉ lệ thường gặp: một message bắt đầu, một message bắt buộc, một message kết thúc, và nhiều message mong đợi. Các message mong đợi không quyết định việc có instance hay không; chúng nuôi điểm tin cậy và discriminator.
 

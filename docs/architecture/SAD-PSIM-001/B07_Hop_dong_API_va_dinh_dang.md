@@ -56,7 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Endpoint mới ở Bảng B7-3; kích hoạt nội dung và khoá của thư mục publish; `psim pack export`; bỏ câu dẫn tới ngoại lệ của pack `raw` | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Bảng B7-3: danh sách bộ binding, pack và lần phát hiện, xem thử pack, phạm vi của message; mục B.7.3: job S9 và mã của bộ binding; Bảng B7-7: `state.not_allowed` | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
-| 1.26 | 2026-12-31 | Author Agent (Claude) | `Idempotency-Key`, mã 507 và upload bỏ dở; quy tắc của `msg` | ADR-PSIM-074 đến 085, 087, 088 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | `Idempotency-Key`, mã 507 và upload bỏ dở; quy tắc của `msg` | ADR-PSIM-074 đến 088 | Platform Architect (Hoan) |
 
 ---
 ## B.7 Hợp đồng API và định dạng trao đổi

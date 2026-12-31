@@ -56,7 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Mục C.7.3: instance thủ công | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
-| 1.26 | 2026-12-31 | Author Agent (Claude) | Đề xuất khi 10a và 2b hoà điểm; độ đủ của instance con; tên họ `Registration update` ở Bảng C7-3 | ADR-PSIM-074 đến 085, 087, 088 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | Đề xuất khi 10a và 2b hoà điểm; độ đủ của instance con; tên họ `Registration update` ở Bảng C7-3; bỏ ví dụ 11a ở Bảng C7-4 | ADR-PSIM-074 đến 088 | Platform Architect (Hoan) |
 
 ---
 ## C.7 Phát hiện procedure và biến thể
@@ -281,7 +281,7 @@ Bảng C7-4 nêu ba quan hệ. Cách đọc: cột "Cách khai" là cú pháp tr
 | Quan hệ | Ví dụ | Cách khai | Kết quả |
 |---|---|---|---|
 | Khối con | Xác thực và security mode bên trong Attach | Signature của họ lớn liệt kê message của khối con trong `expected` | Một instance; khối con không thành instance riêng |
-| Nối tiếp thành biến thể ghép | 5a là TAU rồi S1 Release; 8a là handover rồi TAU; 11a của 5GS là Registration rồi PDU Session Establishment | Một signature ghép, với `sequence` liệt kê các họ thành phần và khoảng cách tối đa giữa chúng | Một instance cha; mỗi thành phần là một instance con |
+| Nối tiếp thành biến thể ghép | 5a là TAU rồi S1 Release; 8a là handover rồi TAU | Một signature ghép, với `sequence` liệt kê các họ thành phần và khoảng cách tối đa giữa chúng | Một instance cha; mỗi thành phần là một instance con |
 | Chồng lấn giữa các họ | UE Context Release Command vừa thuộc `s1-release`, vừa là bước cuối của `detach` | Phần `exclude` của họ nhỏ nêu message của họ lớn | Họ lớn giữ message; ứng viên của họ nhỏ bị huỷ |
 
 Theo Bảng C7-4, quan hệ thứ hai tạo ra cây instance. Ví dụ dưới đây là signature ghép của 5a.

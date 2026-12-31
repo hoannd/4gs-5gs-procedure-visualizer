@@ -56,7 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
-| 1.26 | 2026-12-31 | Author Agent (Claude) | Bảng D4-20 có `s3a`; Bảng D4-21 có `s4a`; Bảng D4-23: vị trí của Deregistration Accept | ADR-PSIM-074 đến 085, 087, 088 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | Bảng D4-20 có `s3a`; Bảng D4-21 có `s4a`; Bảng D4-23: vị trí của Deregistration Accept; Bảng D4-24 đến D4-26: các bước của 11a | ADR-PSIM-074 đến 088 | Platform Architect (Hoan) |
 
 ---
 ## D.4 Đặc tả màn hình 5GS: 29 biến thể (tiếp theo)
@@ -209,9 +209,12 @@ Bảng D4-24 liệt kê các bước của màn hình `context`.
 | s5 | M | new_amf → old_amf | SBI | Namf_Communication_UEContextTransfer, request | Mang nguyên message Registration Request |
 | s6 | A | old_amf | — | Kiểm toàn vẹn của Registration Request | |
 | s7 | M | old_amf → new_amf | SBI | Namf_Communication_UEContextTransfer, response | Mang SUPI và ngữ cảnh bảo mật |
-| s8 | M | new_amf → ue | N1 | Authentication Request và Response | tc |
-| s9 | M | new_amf → ue | N1 | Security Mode Command và Complete | tc: khi AMF mới đổi thuật toán |
-| s10 | M | new_amf → old_amf | SBI | Namf_Communication_RegistrationStatusUpdate | x2; báo việc chuyển context đã xong |
+| s8 | M | new_amf → ue | N1 | Authentication Request | tc |
+| s8a | M | ue → new_amf | N1 | Authentication Response | tc |
+| s9 | M | new_amf → ue | N1 | Security Mode Command | tc: khi AMF mới đổi thuật toán |
+| s9a | M | ue → new_amf | N1 | Security Mode Complete | tc |
+| s10 | M | new_amf → old_amf | SBI | Namf_Communication_RegistrationStatusUpdate, request | Báo việc chuyển context đã xong |
+| s10a | M | old_amf → new_amf | SBI | Namf_Communication_RegistrationStatusUpdate, response | |
 
 Theo Bảng D4-24, operation UEContextTransfer đóng vai của cặp Identification trên S10 của 4G, ở Bảng D3-24. Nó là dấu hiệu của case 11, theo Bảng C7-3, và là đường nối của stage Correlate khi UE đổi AMF, theo Bảng C6-4. Điểm khác với 4G: nó đi trên SBI, nên chỉ thấy được khi SBI đọc được. Với một trace có TLS và không có key log, case 11 không phân biệt được với case 1 ở biến thể 1c hoặc 1d.
 
@@ -222,15 +225,15 @@ Bảng D4-25 nêu phần khác của màn hình `registration` so với 1a.
 | Vị trí | Thay đổi |
 |---|---|
 | Mọi bước | `amf` thành `new_amf` |
-| Sau s2 | Thêm `s2a`: thông báo huỷ đăng ký, từ `udm` tới `old_amf`, x2 |
-| Sau `s2a` | Thêm `s2b`: Nudm_SDM_Unsubscribe, từ `old_amf` tới `udm`, x2 |
-| Sau `s2b` | Thêm `s2c`: Npcf_AMPolicyControl_Delete, từ `old_amf` tới `pcf`, x2; tc |
-| Sau `s2c` | Thêm `s2d`: step `state` tại `old_amf`, xoá context của UE |
+| Sau `s2a`, response của s2 | Thêm `s2b` và `s2c`: request và response của thông báo huỷ đăng ký, từ `udm` tới `old_amf`; tc |
+| Sau `s2c` | Thêm `s2d` và `s2e`: request và response của Nudm_SDM_Unsubscribe, từ `old_amf` tới `udm`; tc |
+| Sau `s2e` | Thêm `s2f` và `s2g`: request và response của Npcf_AMPolicyControl_Delete, từ `old_amf` tới `pcf`; tc |
+| Sau `s2g` | Thêm `s2h`: step `action` tại `old_amf`, xoá context của UE |
 | s7 | Registration Accept mang 5G-GUTI mới, do AMF mới cấp |
 
-Theo Bảng D4-25, UDM làm việc mà HSS làm ở 4G: khi AMF mới đăng ký, UDM báo cho AMF cũ. Thông báo ở `s2a` là cùng loại notification với bước đầu của biến thể 2d, ở Bảng D4-7, với lý do khác.
+Theo Bảng D4-25, UDM làm việc mà HSS làm ở 4G: khi AMF mới đăng ký, UDM báo cho AMF cũ. Sáu bước `s2b` đến `s2g` là tuỳ chọn, vì chúng chỉ có khi UDM còn ghi AMF cũ. Thông báo ở `s2b` là cùng loại notification với bước đầu của biến thể 2d, ở Bảng D4-7, với lý do khác.
 
-Lời kể của case cần cùng giả định như ở 4G: AMF cũ còn giữ context sau case 10. Và nó cần nói thêm một điều: sau 11a, story chạy lại 1b để UE có phiên dữ liệu ở City 2. Bảng A5-3 đã ghi điều đó. Trên Home, hotspot của case 11 ở chế độ 5GS mở ra hai chặng, như hotspot của case 1.
+Lời kể của case cần cùng hai giả định như ở 4G. Lệnh rời mạng ở case 10 cho phép UE vào lại, nên UE còn giữ số tạm. AMF cũ còn giữ context một thời gian sau case 10. Và nó cần nói thêm một điều: sau 11a, story chạy lại 1b để UE có phiên dữ liệu ở City 2. Bảng A5-3 đã ghi điều đó. Trên Home, hotspot của case 11 ở chế độ 5GS mở ra hai chặng, như hotspot của case 1.
 
 **Biến thể 11b.** AMF mới không lấy được context. Phạm vi P3. Hai màn hình như 11a. Bảng D4-26 nêu phần khác so với 11a.
 
@@ -241,9 +244,9 @@ Lời kể của case cần cùng giả định như ở 4G: AMF cũ còn giữ 
 | `context` | s7 | Response của UEContextTransfer mang mã lỗi của HTTP, không mang context |
 | `context` | Sau s7 | Thêm Identity Request, từ `new_amf` tới `ue`, và Identity Response mang SUCI |
 | `context` | Sau đó | Thêm các bước xác thực qua AUSF và UDM, như s4 đến s10 của Bảng D4-2 |
-| `context` | s8, s9 | Xác thực và Security Mode không còn là tuỳ chọn |
-| `context` | s10 | Không có: không có gì để báo cho AMF cũ |
-| `registration` | `s2a` đến `s2d` | Thành tuỳ chọn: chỉ có khi UDM còn ghi AMF cũ |
+| `context` | s8 đến s9a | Xác thực và Security Mode không còn là tuỳ chọn |
+| `context` | s10, s10a | Không có: không có gì để báo cho AMF cũ |
+| `registration` | `s2b` đến `s2h` | Như 11a: `s2b` đến `s2g` chỉ có khi UDM còn ghi AMF cũ |
 
 Theo Bảng D4-26, 11b là 11a bị trượt ở bước lấy context, rồi đi tiếp như 1c. Response lỗi ở s7 không kết thúc procedure; failure signature đánh dấu nó là `final: false`, như với Identification Response của 4G ở mục D.3.12.
 
