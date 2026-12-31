@@ -194,8 +194,10 @@ function ComparedVariants(props: ComparedVariantsProps) {
         view={selectedView}
         keysView={keysView}
         selectedStep={selectedStep}
-        stepAction={counterparts.map((step) => (
-          <Link key={step.id} to={makeStepLink(step)}>
+        // The key is the place in the list: after a click, the same element
+        // leads back, so the focus stays in the popup.
+        stepAction={counterparts.map((step, index) => (
+          <Link key={index} to={makeStepLink(step)}>
             {messages.counterpartStep
               .replace("{}", describeGeneration(step.id))
               .replace("{}", getStepNumber(step))}

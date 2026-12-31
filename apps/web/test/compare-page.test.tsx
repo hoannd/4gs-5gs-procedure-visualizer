@@ -67,6 +67,10 @@ describe("Comparison", () => {
     expect(within(popup).getByRole("heading", { level: 3 })).toHaveTextContent(
       /^7 /,
     );
+    // After the switch, the same link leads back and keeps the focus.
+    expect(
+      within(popup).getByRole("link", { name: "Bước tương ứng ở 4G: 6" }),
+    ).toHaveFocus();
     expect(router.state.location.pathname).toBe("/c/5g/4a");
     expect(new URLSearchParams(router.state.location.search).get("step")).toBe(
       "5g/4a/main/s7",
