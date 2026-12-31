@@ -61,7 +61,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-03c API kiểm token OIDC, Keycloak cho dev (`PSIM-88`) | Xong | `feat/PSIM-88-validate-oidc-tokens` | #197 | 2026-12-29 19:46 | 2026-12-30 01:41 | 1 | 0 |
 | R1-03d Web đăng nhập bằng PKCE (`PSIM-89`) | Xong | `feat/PSIM-89-add-web-login` | #210 | 2026-12-30 02:03 | 2026-12-30 08:19 | 1 | 0 |
 | R1-03e Phần API còn lại của ADR-PSIM-009 (`PSIM-90`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-04a Lệnh psim backup (`PSIM-91`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-04a Lệnh psim backup (`PSIM-91`) | Xong | `feat/PSIM-91-add-backup-command` | #256 | 2026-12-31 09:39 | — | 1 | 0 |
 | R1-04b Lệnh psim restore, cảnh báo và runbook (`PSIM-92`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-05a Gộp nhiều điểm bắt, chỉnh lệch đồng hồ (`PSIM-93`) | Xong | `feat/PSIM-93-align-capture-clocks` | #185 | 2026-12-29 16:23 | 2026-12-29 20:50 | 1 | 0 |
 | R1-05b Bỏ mảnh IP của user plane, Probe gán đúng NAS (`PSIM-94`) | Xong | `test/PSIM-94-update-golden-3a` | #189 | 2026-12-29 19:10 | 2026-12-30 00:21 | 1 | 0 |
@@ -136,7 +136,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-20a Bản đồ của hai thế hệ (`PSIM-159`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-20b Hoạt cảnh của story, bảng case (`PSIM-160`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-21a Worker và API cho S3 đến S6 (`PSIM-161`) | Xong | `feat/PSIM-161-run-analysis-stages` | #244 | 2026-12-30 22:08 | 2026-12-30 22:45 | 1 | 0 |
-| R1-21b Worker và API cho S7 đến S9 (`PSIM-162`) | Xong | `feat/PSIM-162-review-and-publish-by-api` | #255 | 2026-12-31 08:47 | — | 1 | 0 |
+| R1-21b Worker và API cho S7 đến S9 (`PSIM-162`) | Xong | `feat/PSIM-162-review-and-publish-by-api` | #255 | 2026-12-31 08:47 | 2026-12-31 09:27 | 1 | 0 |
 | R1-21c Studio: tải trace, Probe, Topology Map (`PSIM-163`) | Xong | `feat/PSIM-163-add-studio-upload` | #247 | 2026-12-30 23:26 | 2026-12-31 00:03 | 1 | 0 |
 | R1-21d Studio: chọn instance, duyệt, xuất bản (`PSIM-164`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-22a Phép thử bất biến, pipeline nightly (`PSIM-165`) | Chưa bắt đầu | — | — | — | — | — | — |
