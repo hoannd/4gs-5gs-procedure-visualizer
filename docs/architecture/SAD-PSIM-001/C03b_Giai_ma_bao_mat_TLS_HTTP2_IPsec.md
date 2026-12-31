@@ -7,10 +7,10 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — TLS, HTTP/2, IPsec, quản lý key |
-| Version | 1.23 |
+| Version | 1.24 |
 | Status | Approved |
 | Date | 2026-12-31 |
-| Classification | Internal |
+| Classification | Public |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
 | Owner | Platform Architect (Hoan) |
@@ -54,6 +54,7 @@
 | 1.21 | 2026-12-30 | Author Agent (Claude) | Trạng thái và lý do của kết nối TLS; HTTP/2 mất header; Key Store ở R1 | ADR-PSIM-026 đến 045 | Platform Architect (Hoan) |
 | 1.22 | 2026-12-30 | Author Agent (Claude) | Lý do của message không đọc được nằm ở `nas-notes.json` | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Mục C.3.6: `interface` và `activity` của mỗi kết nối TLS | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
+| 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 
 ---
 ## C.3 Giải mã bảo mật: NAS, TLS, HTTP/2 và IPsec (tiếp theo)
