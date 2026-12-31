@@ -183,7 +183,7 @@
        "offset": 114,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Extended-protocol-discriminator"
       },
       {
        "label": "0000 .... = Spare Half Octet: 0",
@@ -193,7 +193,7 @@
        "offset": 115,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Spare-half-octet"
       },
       {
        "label": ".... 0000 = Security header type: Plain NAS message, not security protected (0)",
@@ -203,7 +203,7 @@
        "offset": 115,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Security-header-type"
       },
       {
        "label": "Message type: DL NAS transport (0x68)",
@@ -213,7 +213,7 @@
        "offset": 116,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "DL-NAS-TRANSPORT-message-identity"
       },
       {
        "label": "0000 .... = Spare Half Octet: 0",
@@ -223,7 +223,7 @@
        "offset": 117,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Spare-half-octet-2"
       },
       {
        "label": "Payload container type",
@@ -233,7 +233,7 @@
        "offset": 117,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Payload-container-type",
        "children": [
         {
          "label": ".... 0001 = Payload container type: N1 SM information (1)",
@@ -255,7 +255,7 @@
        "offset": 118,
        "length": 66,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Payload-container",
        "children": [
         {
          "label": "Length: 64",
@@ -974,7 +974,7 @@
        "offset": 184,
        "length": 2,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "PDU-session-ID",
        "children": [
         {
          "label": "Element ID: 0x12",

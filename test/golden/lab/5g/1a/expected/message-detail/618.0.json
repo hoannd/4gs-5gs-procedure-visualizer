@@ -901,7 +901,7 @@
            "offset": 89,
            "length": 24,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "authResult"
           },
           {
            "label": "Key: authResult",
@@ -963,7 +963,7 @@
            "offset": 122,
            "length": 20,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "supi"
           },
           {
            "label": "Association IMSI: 001010000000001",
@@ -1032,7 +1032,7 @@
            "offset": 152,
            "length": 66,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "kseaf"
           },
           {
            "label": "Key: kseaf",

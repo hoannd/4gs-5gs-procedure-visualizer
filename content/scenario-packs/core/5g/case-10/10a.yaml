@@ -1,0 +1,368 @@
+# The flow is that of 5g/2b, with another start of the story. The UE can answer at
+# any time after s1. Here it answers at once, as in the lab. See ADR-PSIM-080.
+variant: 5g/10a
+title: Mạng xoá đăng ký khi UE rời vùng phủ
+summary: >-
+  UE đang dùng dữ liệu trên đường ra khỏi vùng phủ. AMF chủ động xoá đăng ký khi
+  còn báo được cho UE. Mạng xoá phiên PDU, rồi giải phóng kết nối của UE.
+scope: P1
+spec_refs:
+  - {doc: TS 23.502, clause: 4.2.2.3.3, title: Network-initiated Deregistration}
+  - {doc: TS 23.502, clause: 4.2.6, title: AN Release}
+signature: 5g/10a
+counterpart: 4g/10a
+before: {rm: RM-REGISTERED, cm: CM-CONNECTED, rrc: RRC_CONNECTED}
+after: {rm: RM-DEREGISTERED, cm: CM-IDLE, rrc: RRC_IDLE}
+tunnels:
+  before: {n3_tunnel: established}
+  after: {n3_tunnel: released}
+
+screens:
+  - key: main
+    title: Deregistration do AMF khởi tạo
+    lifelines: [ue, gnb, amf, smf, upf, udm, pcf]
+    phases:
+      - {key: request, title: AMF xoá đăng ký và UE trả lời, from: s0, to: s1a}
+      - {key: session, title: Xoá phiên PDU, from: s2, to: s4}
+      - {key: cleanup, title: SMF đóng phần còn lại của phiên, from: s5, to: s6c}
+      - {key: policy, title: AMF đóng chính sách của UE, from: s7, to: s7a}
+      - {key: release, title: Giải phóng kết nối của UE, from: s9, to: s13}
+    steps:
+      - id: s0
+        kind: action
+        at: amf
+        label: Quyết định xoá đăng ký của UE
+        text: >-
+          AMF quyết định xoá đăng ký của UE, ví dụ theo lệnh của người vận hành.
+          AMF không đo được sóng của UE. Vì vậy, khi UE mất sóng đột ngột, bước
+          này không xảy ra: gNB báo mất kết nối, và mạng chỉ xoá UE sau khi các
+          timer hết hạn. Đó là 10c. Khi UE đang idle, đó là 10b.
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.3.3, step: 2}
+        counterpart: 4g/10a/main/s0
+
+      - id: s1
+        kind: message
+        from: amf
+        to: ue
+        interface: N1
+        label: Deregistration Request
+        text: >-
+          AMF báo UE rằng nó không còn đăng ký. Ở 5GS, message này có mã riêng,
+          khác với request do UE gửi ở 2a. AMF báo được vì UE đang connected.
+          Không có message này, UE vẫn tưởng nó còn đăng ký.
+        match: {msg_type: nas-5gs.DeregistrationRequestUETerminated}
+        spec: nas-5gs.DeregistrationRequestUETerminated
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.3.3, step: 2}
+        counterpart: 4g/10a/main/s1
+        key_ies:
+          - ie: De-registration type
+            why: >-
+              Cho UE biết có nên đăng ký lại hay không, và việc xoá là cho loại
+              truy nhập nào.
+          - ie: 5GMM cause
+            why: >-
+              Lý do, nếu AMF muốn nêu. Với một số lý do, UE không được thử lại ở
+              mạng hoặc vùng này.
+
+      - id: s1a
+        kind: message
+        from: ue
+        to: amf
+        interface: N1
+        label: Deregistration Accept
+        text: >-
+          UE xác nhận nó đã rời mạng, và tự xoá các phiên ở phía mình. UE có thể
+          trả lời vào bất cứ lúc nào sau s1. Nếu không có trả lời, AMF gửi lại
+          s1 tối đa bốn lần, theo timer T3522, rồi tự coi UE đã rời mạng. Khi
+          gNB báo đã mất kết nối, AMF dừng ngay và không gửi lại.
+        match: {msg_type: nas-5gs.DeregistrationAcceptUETerminated}
+        spec: nas-5gs.DeregistrationAcceptUETerminated
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.3.3, step: 6}
+        counterpart: 4g/10a/main/s9
+
+      - id: s2
+        kind: message
+        from: amf
+        to: smf
+        interface: SBI
+        label: Nsmf_PDUSession_ReleaseSMContext Request
+        text: >-
+          AMF không quản lý phiên, nên nó nhờ SMF xoá, như ở 2a. AMF gửi một
+          request cho mỗi phiên PDU của UE. UE không có phiên nào thì không có
+          bước này và các bước tới s6c.
+        match:
+          msg_type: sbi.Nsmf_PDUSession_ReleaseSMContext
+          multi: true
+        spec: sbi.Nsmf_PDUSession_ReleaseSMContext
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.3.2, step: 2}
+        counterpart: 4g/10a/main/s2
+        same_as: 5g/2a/main/s2
+        key_ies:
+          - ie: smContextRef
+            why: Phiên cần xoá, theo địa chỉ mà SMF đã cho ở 1b.
+
+      - id: s3
+        kind: message
+        from: smf
+        to: upf
+        interface: N4
+        label: PFCP Session Deletion Request
+        text: >-
+          SMF yêu cầu UPF xoá phiên. UPF bỏ các gói còn lại và mọi luật của
+          phiên này.
+        match:
+          msg_type: pfcp.SessionDeletionRequest
+          multi: true
+        spec: pfcp.SessionDeletionRequest
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.3.2, step: 3a}
+        same_as: 5g/2a/main/s3
+
+      - id: s3a
+        kind: message
+        from: upf
+        to: smf
+        interface: N4
+        label: PFCP Session Deletion Response
+        text: >-
+          UPF xác nhận và có thể gửi số liệu cuối cùng về lượng dữ liệu đã dùng.
+        match:
+          msg_type: pfcp.SessionDeletionResponse
+          multi: true
+        spec: pfcp.SessionDeletionResponse
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.3.2, step: 3b}
+        same_as: 5g/2a/main/s3a
+        key_ies:
+          - ie: Cause
+            expect: Request accepted
+            why: UPF có xoá được phiên hay không.
+          - ie: Usage Report
+            why: Lượng dữ liệu của phiên, khi SMF đã yêu cầu đo.
+
+      - id: s4
+        kind: message
+        from: smf
+        to: amf
+        interface: SBI
+        label: Nsmf_PDUSession_ReleaseSMContext Response
+        text: >-
+          SMF báo AMF rằng phiên không còn. SMF có thể trả lời trước hoặc sau
+          các bước dọn dẹp s5 đến s6c, vì AMF không cần kết quả của chúng.
+        match:
+          msg_type: sbi.Nsmf_PDUSession_ReleaseSMContext.response
+          multi: true
+        spec: sbi.Nsmf_PDUSession_ReleaseSMContext.response
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.3.2, step: 4}
+        counterpart: 4g/10a/main/s8
+        same_as: 5g/2a/main/s4
+
+      - id: s5
+        kind: message
+        from: smf
+        to: pcf
+        interface: SBI
+        label: Npcf_SMPolicyControl_Delete Request
+        text: >-
+          SMF báo PCF rằng phiên đã kết thúc, để PCF bỏ các luật của phiên. Mạng
+          không dùng chính sách động thì không có bước này và s5a.
+        match:
+          msg_type: sbi.Npcf_SMPolicyControl_Delete
+          multi: true
+        spec: sbi.Npcf_SMPolicyControl_Delete
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.3.2, step: 5a}
+        counterpart: 4g/10a/main/s4
+        same_as: 5g/2a/main/s5
+        key_ies:
+          - ie: smPolicyId
+            why: Chính sách của phiên, tạo ra ở 1b.
+
+      - id: s5a
+        kind: message
+        from: pcf
+        to: smf
+        interface: SBI
+        label: Npcf_SMPolicyControl_Delete Response
+        text: PCF xác nhận và quên chính sách của phiên này.
+        match:
+          msg_type: sbi.Npcf_SMPolicyControl_Delete.response
+          multi: true
+        spec: sbi.Npcf_SMPolicyControl_Delete.response
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.3.2, step: 5a}
+        counterpart: 4g/10a/main/s5
+        same_as: 5g/2a/main/s5a
+
+      - id: s6
+        kind: message
+        from: smf
+        to: udm
+        interface: SBI
+        label: Nudm_SDM_Unsubscribe Request
+        text: >-
+          SMF không cần biết thay đổi của hồ sơ nữa, nên nó huỷ theo dõi. Các
+          bước s6 đến s6c chỉ có khi đây là phiên cuối cùng của UE ở SMF cho
+          mạng dữ liệu và lát mạng đó.
+        optional: true
+        match:
+          msg_type: sbi.Nudm_SDM_Unsubscribe
+          multi: true
+        spec: sbi.Nudm_SDM_Unsubscribe
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.3.2, step: 5b}
+        same_as: 5g/2a/main/s6
+        key_ies:
+          - ie: subscriptionId
+            why: Số hiệu theo dõi mà UDM đã cho ở 1b.
+
+      - id: s6a
+        kind: message
+        from: udm
+        to: smf
+        interface: SBI
+        label: Nudm_SDM_Unsubscribe Response
+        text: UDM ngừng gửi thông báo cho SMF.
+        optional: true
+        match:
+          msg_type: sbi.Nudm_SDM_Unsubscribe.response
+          multi: true
+        spec: sbi.Nudm_SDM_Unsubscribe.response
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.3.2, step: 5b}
+        same_as: 5g/2a/main/s6a
+
+      - id: s6b
+        kind: message
+        from: smf
+        to: udm
+        interface: SBI
+        label: Nudm_UECM_Deregistration Request
+        text: >-
+          SMF báo UDM rằng nó không còn giữ phiên này. Nếu không, UDM vẫn chỉ
+          các node khác tới SMF này.
+        optional: true
+        match:
+          msg_type: sbi.Nudm_UECM_Deregistration
+          multi: true
+        spec: sbi.Nudm_UECM_Deregistration
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.3.2, step: 5c}
+        same_as: 5g/2a/main/s6b
+        key_ies:
+          - ie: pduSessionId
+            why: Phiên mà SMF không còn giữ.
+
+      - id: s6c
+        kind: message
+        from: udm
+        to: smf
+        interface: SBI
+        label: Nudm_UECM_Deregistration Response
+        text: UDM xoá liên hệ giữa phiên và SMF.
+        optional: true
+        match:
+          msg_type: sbi.Nudm_UECM_Deregistration.response
+          multi: true
+        spec: sbi.Nudm_UECM_Deregistration.response
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.3.2, step: 5c}
+        same_as: 5g/2a/main/s6c
+
+      - id: s7
+        kind: message
+        from: amf
+        to: pcf
+        interface: SBI
+        label: Npcf_AMPolicyControl_Delete Request
+        text: >-
+          AMF đóng chính sách về truy nhập của UE. Chính sách này là của cả UE,
+          khác với chính sách của từng phiên ở s5. UE còn đăng ký qua một truy
+          nhập khác thì không có bước này và s7a.
+        match: {msg_type: sbi.Npcf_AMPolicyControl_Delete}
+        spec: sbi.Npcf_AMPolicyControl_Delete
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.3.3, step: 5}
+        same_as: 5g/2a/main/s7
+
+      - id: s7a
+        kind: message
+        from: pcf
+        to: amf
+        interface: SBI
+        label: Npcf_AMPolicyControl_Delete Response
+        text: >-
+          PCF xác nhận và xoá chính sách truy nhập của UE. AMF cũng có thể huỷ
+          theo dõi hồ sơ ở UDM, hoặc báo UDM rằng nó không còn giữ UE; màn hình
+          không vẽ việc đó.
+        match: {msg_type: sbi.Npcf_AMPolicyControl_Delete.response}
+        spec: sbi.Npcf_AMPolicyControl_Delete.response
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.3.3, step: 5}
+        same_as: 5g/2a/main/s7a
+
+      - id: s9
+        kind: message
+        from: amf
+        to: gnb
+        interface: N2
+        label: UE Context Release Command
+        text: >-
+          AMF yêu cầu gNB bỏ kết nối của UE. Phần này giống cuối case 3. Lý do
+          trong message cho biết UE rời mạng, không phải chỉ về idle.
+        match: {msg_type: ngap.UEContextReleaseCommand}
+        spec: ngap.UEContextReleaseCommand
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.3.3, step: 7}
+        counterpart: 4g/10a/main/s10
+        same_as: 5g/2a/main/s9
+        key_ies:
+          - ie: Cause
+            expect: deregister
+            why: UE đã rời mạng.
+          - ie: UE NGAP IDs
+            why: Cho gNB biết phải giải phóng kết nối của UE nào.
+
+      - id: s10
+        kind: message
+        from: gnb
+        to: ue
+        interface: Uu
+        label: RRC Release
+        text: >-
+          gNB báo UE bỏ kết nối vô tuyến. Bước này không có khi kết nối RRC đã
+          mất từ trước, ví dụ UE vừa ra khỏi vùng phủ.
+        observable: false
+        spec: nr-rrc.RRCRelease
+        spec_ref: {doc: TS 23.502, clause: 4.2.6, step: 3}
+        counterpart: 4g/10a/main/s11
+        same_as: 5g/2a/main/s10
+
+      - id: s11
+        kind: message
+        from: gnb
+        to: amf
+        interface: N2
+        label: UE Context Release Complete
+        text: >-
+          gNB xác nhận ngay, không chờ UE trả lời. Sau message này, kết nối N2
+          của UE không còn.
+        match: {msg_type: ngap.UEContextReleaseComplete}
+        spec: ngap.UEContextReleaseComplete
+        spec_ref: {doc: TS 23.502, clause: 4.2.6, step: 4}
+        counterpart: 4g/10a/main/s12
+        same_as: 5g/2a/main/s11
+
+      - id: s12
+        kind: tunnel
+        between: [gnb, upf]
+        name: n3_tunnel
+        event: released
+        label: Tunnel N3 được giải phóng
+        text: >-
+          UPF đã xoá đầu của nó ở s3, và giờ gNB cũng xoá đầu còn lại. Khác với
+          case 3, phiên PDU cũng không còn.
+        spec_ref: {doc: TS 23.502, clause: 4.2.6, step: 4}
+        counterpart: 4g/10a/main/s12a
+        same_as: 5g/2a/main/s12
+
+      - id: s13
+        kind: state
+        at: ue
+        label: UE đã rời mạng
+        text: >-
+          AMF không còn biết UE ở đâu và không gọi được UE. Khi có sóng lại, kể
+          cả ở một thành phố khác, UE phải đăng ký. Đó là case 11.
+        set: {rm: RM-DEREGISTERED, cm: CM-IDLE, rrc: RRC_IDLE}
+        spec_ref: {doc: TS 24.501, clause: 5.1.3.2.1.2.2}
+        counterpart: 4g/10a/main/s13
+        same_as: 5g/2a/main/s13

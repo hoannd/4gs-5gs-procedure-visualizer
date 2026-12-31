@@ -264,7 +264,7 @@
      "offset": 98,
      "length": 44,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Session-Id",
      "children": [
       {
        "label": "AVP Code: 263 Session-Id",
@@ -398,7 +398,7 @@
      "offset": 142,
      "length": 372,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Subscription-Data",
      "children": [
       {
        "label": "AVP Code: 1400 Subscription-Data",
@@ -540,7 +540,7 @@
          "offset": 154,
          "length": 16,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "Access-Restriction-Data",
          "children": [
           {
            "label": "AVP Code: 1426 Access-Restriction-Data",
@@ -826,7 +826,7 @@
          "offset": 170,
          "length": 16,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "Subscriber-Status",
          "children": [
           {
            "label": "AVP Code: 1424 Subscriber-Status",
@@ -970,7 +970,7 @@
          "offset": 186,
          "length": 16,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "Network-Access-Mode",
          "children": [
           {
            "label": "AVP Code: 1417 Network-Access-Mode",
@@ -1114,7 +1114,7 @@
          "offset": 202,
          "length": 44,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "AMBR",
          "children": [
           {
            "label": "AVP Code: 1435 AMBR",
@@ -1256,7 +1256,7 @@
              "offset": 214,
              "length": 16,
              "quality": "ok",
-             "spec_ie": null,
+             "spec_ie": "Max-Requested-Bandwidth-UL",
              "children": [
               {
                "label": "AVP Code: 516 Max-Requested-Bandwidth-UL",
@@ -1400,7 +1400,7 @@
              "offset": 230,
              "length": 16,
              "quality": "ok",
-             "spec_ie": null,
+             "spec_ie": "Max-Requested-Bandwidth-DL",
              "children": [
               {
                "label": "AVP Code: 515 Max-Requested-Bandwidth-DL",
@@ -1548,7 +1548,7 @@
          "offset": 246,
          "length": 16,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "Subscribed-Periodic-RAU-TAU-Timer",
          "children": [
           {
            "label": "AVP Code: 1619 Subscribed-Periodic-RAU-TAU-Timer",
@@ -1692,7 +1692,7 @@
          "offset": 262,
          "length": 252,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "APN-Configuration-Profile",
          "children": [
           {
            "label": "AVP Code: 1429 APN-Configuration-Profile",
@@ -1834,7 +1834,7 @@
              "offset": 274,
              "length": 16,
              "quality": "ok",
-             "spec_ie": null,
+             "spec_ie": "Context-Identifier",
              "children": [
               {
                "label": "AVP Code: 1423 Context-Identifier",
@@ -1978,7 +1978,7 @@
              "offset": 290,
              "length": 16,
              "quality": "ok",
-             "spec_ie": null,
+             "spec_ie": "All-APN-Configurations-Included-Indicator",
              "children": [
               {
                "label": "AVP Code: 1428 All-APN-Configurations-Included-Indicator",
@@ -2122,7 +2122,7 @@
              "offset": 306,
              "length": 208,
              "quality": "ok",
-             "spec_ie": null,
+             "spec_ie": "APN-Configuration",
              "children": [
               {
                "label": "AVP Code: 1430 APN-Configuration",
@@ -2264,7 +2264,7 @@
                  "offset": 318,
                  "length": 16,
                  "quality": "ok",
-                 "spec_ie": null,
+                 "spec_ie": "Context-Identifier",
                  "children": [
                   {
                    "label": "AVP Code: 1423 Context-Identifier",
@@ -2408,7 +2408,7 @@
                  "offset": 334,
                  "length": 16,
                  "quality": "ok",
-                 "spec_ie": null,
+                 "spec_ie": "PDN-Type",
                  "children": [
                   {
                    "label": "AVP Code: 1456 PDN-Type",
@@ -2552,7 +2552,7 @@
                  "offset": 350,
                  "length": 16,
                  "quality": "ok",
-                 "spec_ie": null,
+                 "spec_ie": "Service-Selection",
                  "children": [
                   {
                    "label": "AVP Code: 493 Service-Selection",
@@ -2686,7 +2686,7 @@
                  "offset": 366,
                  "length": 88,
                  "quality": "ok",
-                 "spec_ie": null,
+                 "spec_ie": "EPS-Subscribed-QoS-Profile",
                  "children": [
                   {
                    "label": "AVP Code: 1431 EPS-Subscribed-QoS-Profile",
@@ -3554,7 +3554,7 @@
                  "offset": 454,
                  "length": 16,
                  "quality": "ok",
-                 "spec_ie": null,
+                 "spec_ie": "VPLMN-Dynamic-Address-Allowed",
                  "children": [
                   {
                    "label": "AVP Code: 1432 VPLMN-Dynamic-Address-Allowed",
@@ -3698,7 +3698,7 @@
                  "offset": 470,
                  "length": 44,
                  "quality": "ok",
-                 "spec_ie": null,
+                 "spec_ie": "AMBR",
                  "children": [
                   {
                    "label": "AVP Code: 1435 AMBR",
@@ -4144,7 +4144,7 @@
      "offset": 514,
      "length": 24,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Origin-Host",
      "children": [
       {
        "label": "AVP Code: 264 Origin-Host",
@@ -4288,7 +4288,7 @@
      "offset": 538,
      "length": 20,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Origin-Realm",
      "children": [
       {
        "label": "AVP Code: 296 Origin-Realm",
@@ -4432,7 +4432,7 @@
      "offset": 558,
      "length": 12,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Result-Code",
      "children": [
       {
        "label": "AVP Code: 268 Result-Code",
@@ -4576,7 +4576,7 @@
      "offset": 570,
      "length": 12,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Auth-Session-State",
      "children": [
       {
        "label": "AVP Code: 277 Auth-Session-State",
@@ -4710,7 +4710,7 @@
      "offset": 582,
      "length": 16,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "ULA-Flags",
      "children": [
       {
        "label": "AVP Code: 1406 ULA-Flags",
@@ -4886,7 +4886,7 @@
      "offset": 598,
      "length": 32,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Vendor-Specific-Application-Id",
      "children": [
       {
        "label": "AVP Code: 260 Vendor-Specific-Application-Id",
@@ -5300,7 +5300,7 @@
      "offset": 630,
      "length": 56,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Supported-Features",
      "children": [
       {
        "label": "AVP Code: 628 Supported-Features",
@@ -6200,7 +6200,7 @@
      "offset": 686,
      "length": 56,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Supported-Features",
      "children": [
       {
        "label": "AVP Code: 628 Supported-Features",

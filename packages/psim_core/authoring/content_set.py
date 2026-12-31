@@ -60,6 +60,10 @@ from psim_core.model.spec_generation import (
     SpecDifferences,
     TLVCatalog,
 )
+from psim_core.model.spec_match_rules import (
+    SPEC_MATCH_RULES_FILE,
+    SpecMatchRules,
+)
 from psim_core.model.spec_override import SpecOverride
 from psim_core.model.spec_sources import SpecSources
 
@@ -86,6 +90,7 @@ _CONTRACTS: Final[tuple[tuple[str, type[BaseModel]], ...]] = (
     ("adapters/correlation/*.yaml", LinkRules),
     ("adapters/*.yaml", ProtocolAdapter),
     ("spec-catalog/sources.yaml", SpecSources),
+    (SPEC_MATCH_RULES_FILE, SpecMatchRules),
     ("spec-catalog/entries/*.yaml", SpecEntry),
     (f"{_GENERATED}/*.yaml", SpecEntry),
     ("spec-catalog/overrides/*.yaml", SpecOverride),

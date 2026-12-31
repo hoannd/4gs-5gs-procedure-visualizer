@@ -1324,7 +1324,7 @@
                "offset": 276,
                "length": 11,
                "quality": "ok",
-               "spec_ie": null
+               "spec_ie": "hoState"
               },
               {
                "label": "Key: hoState",
@@ -1356,7 +1356,7 @@
              "offset": 288,
              "length": 34,
              "quality": "ok",
-             "spec_ie": null,
+             "spec_ie": "n2SmInfo",
              "children": [
               {
                "label": "Object",
@@ -1406,7 +1406,7 @@
                    "offset": 312,
                    "length": 9,
                    "quality": "ok",
-                   "spec_ie": null
+                   "spec_ie": "contentId"
                   },
                   {
                    "label": "Key: contentId",
@@ -1492,7 +1492,7 @@
                "offset": 338,
                "length": 19,
                "quality": "ok",
-               "spec_ie": null
+               "spec_ie": "n2SmInfoType"
               },
               {
                "label": "Key: n2SmInfoType",
@@ -1524,7 +1524,7 @@
              "offset": 358,
              "length": 162,
              "quality": "ok",
-             "spec_ie": null,
+             "spec_ie": "targetId",
              "children": [
               {
                "label": "Object",
@@ -1544,7 +1544,7 @@
                  "offset": 370,
                  "length": 92,
                  "quality": "ok",
-                 "spec_ie": null,
+                 "spec_ie": "ranNodeId",
                  "children": [
                   {
                    "label": "Object",
@@ -1564,7 +1564,7 @@
                      "offset": 383,
                      "length": 33,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "plmnId",
                      "children": [
                       {
                        "label": "Object",
@@ -1614,7 +1614,7 @@
                            "offset": 399,
                            "length": 5,
                            "quality": "ok",
-                           "spec_ie": null
+                           "spec_ie": "mcc"
                           },
                           {
                            "label": "Key: mcc",
@@ -1676,7 +1676,7 @@
                            "offset": 411,
                            "length": 4,
                            "quality": "ok",
-                           "spec_ie": null
+                           "spec_ie": "mnc"
                           },
                           {
                            "label": "Key: mnc",
@@ -1732,7 +1732,7 @@
                      "offset": 417,
                      "length": 44,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "gNbId",
                      "children": [
                       {
                        "label": "Object",
@@ -1782,7 +1782,7 @@
                            "offset": 438,
                            "length": 2,
                            "quality": "ok",
-                           "spec_ie": null
+                           "spec_ie": "bitLength"
                           },
                           {
                            "label": "Key: bitLength",
@@ -1844,7 +1844,7 @@
                            "offset": 452,
                            "length": 8,
                            "quality": "ok",
-                           "spec_ie": null
+                           "spec_ie": "gNBValue"
                           },
                           {
                            "label": "Key: gNBValue",
@@ -1924,7 +1924,7 @@
                  "offset": 463,
                  "length": 56,
                  "quality": "ok",
-                 "spec_ie": null,
+                 "spec_ie": "tai",
                  "children": [
                   {
                    "label": "Object",
@@ -1944,7 +1944,7 @@
                      "offset": 470,
                      "length": 33,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "plmnId",
                      "children": [
                       {
                        "label": "Object",
@@ -1994,7 +1994,7 @@
                            "offset": 486,
                            "length": 5,
                            "quality": "ok",
-                           "spec_ie": null
+                           "spec_ie": "mcc"
                           },
                           {
                            "label": "Key: mcc",
@@ -2056,7 +2056,7 @@
                            "offset": 498,
                            "length": 4,
                            "quality": "ok",
-                           "spec_ie": null
+                           "spec_ie": "mnc"
                           },
                           {
                            "label": "Key: mnc",
@@ -2142,7 +2142,7 @@
                        "offset": 510,
                        "length": 8,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "tac"
                       },
                       {
                        "label": "Key: tac",
@@ -2238,7 +2238,7 @@
        "offset": 553,
        "length": 65,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "binaryDataN2SmInformation",
        "children": [
         {
          "label": "Content-Id: ngap-sm\\r\\n",

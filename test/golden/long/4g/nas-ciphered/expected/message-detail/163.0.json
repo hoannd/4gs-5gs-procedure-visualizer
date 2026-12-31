@@ -264,7 +264,7 @@
      "offset": 82,
      "length": 44,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Session-Id",
      "children": [
       {
        "label": "AVP Code: 263 Session-Id",
@@ -398,7 +398,7 @@
      "offset": 126,
      "length": 144,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Authentication-Info",
      "children": [
       {
        "label": "AVP Code: 1413 Authentication-Info",
@@ -540,7 +540,7 @@
          "offset": 138,
          "length": 132,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "E-UTRAN-Vector",
          "children": [
           {
            "label": "AVP Code: 1414 E-UTRAN-Vector",
@@ -682,7 +682,7 @@
              "offset": 150,
              "length": 28,
              "quality": "ok",
-             "spec_ie": null,
+             "spec_ie": "RAND",
              "children": [
               {
                "label": "AVP Code: 1447 RAND",
@@ -826,7 +826,7 @@
              "offset": 178,
              "length": 20,
              "quality": "ok",
-             "spec_ie": null,
+             "spec_ie": "XRES",
              "children": [
               {
                "label": "AVP Code: 1448 XRES",
@@ -970,7 +970,7 @@
              "offset": 198,
              "length": 28,
              "quality": "ok",
-             "spec_ie": null,
+             "spec_ie": "AUTN",
              "children": [
               {
                "label": "AVP Code: 1449 AUTN",
@@ -1114,7 +1114,7 @@
              "offset": 226,
              "length": 44,
              "quality": "ok",
-             "spec_ie": null,
+             "spec_ie": "KASME",
              "children": [
               {
                "label": "AVP Code: 1450 KASME",
@@ -1266,7 +1266,7 @@
      "offset": 270,
      "length": 24,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Origin-Host",
      "children": [
       {
        "label": "AVP Code: 264 Origin-Host",
@@ -1410,7 +1410,7 @@
      "offset": 294,
      "length": 20,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Origin-Realm",
      "children": [
       {
        "label": "AVP Code: 296 Origin-Realm",
@@ -1554,7 +1554,7 @@
      "offset": 314,
      "length": 12,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Result-Code",
      "children": [
       {
        "label": "AVP Code: 268 Result-Code",
@@ -1698,7 +1698,7 @@
      "offset": 326,
      "length": 12,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Auth-Session-State",
      "children": [
       {
        "label": "AVP Code: 277 Auth-Session-State",
@@ -1832,7 +1832,7 @@
      "offset": 338,
      "length": 32,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Vendor-Specific-Application-Id",
      "children": [
       {
        "label": "AVP Code: 260 Vendor-Specific-Application-Id",

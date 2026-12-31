@@ -220,7 +220,7 @@
      "offset": 58,
      "length": 23,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Update-FAR",
      "children": [
       {
        "label": "IE Type: Update FAR (10)",
@@ -250,7 +250,7 @@
        "offset": 62,
        "length": 8,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "FAR-ID",
        "children": [
         {
          "label": "IE Type: FAR ID (108)",
@@ -302,7 +302,7 @@
        "offset": 70,
        "length": 6,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Apply-Action",
        "children": [
         {
          "label": "IE Type: Apply Action (44)",
@@ -474,7 +474,7 @@
        "offset": 76,
        "length": 5,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "BAR-ID",
        "children": [
         {
          "label": "IE Type: BAR ID (88)",

@@ -157,7 +157,7 @@
      "offset": 126,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Security-header-type"
     },
     {
      "label": ".... 0111 = Protocol discriminator: EPS mobility management messages (0x7)",
@@ -167,7 +167,7 @@
      "offset": 126,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Protocol-discriminator"
     },
     {
      "label": "NAS EPS Mobility Management Message Type: Attach accept (0x42)",
@@ -177,7 +177,7 @@
      "offset": 127,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Attach-accept-message-identity"
     },
     {
      "label": "0000 .... = Spare half octet: 0",
@@ -187,7 +187,7 @@
      "offset": 128,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Spare-half-octet"
     },
     {
      "label": ".... 0... = Spare bit(s): 0x00",
@@ -207,7 +207,7 @@
      "offset": 128,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "EPS-attach-result"
     },
     {
      "label": "GPRS Timer - T3412 value",
@@ -217,7 +217,7 @@
      "offset": 129,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "T3412-value",
      "children": [
       {
        "label": "GPRS Timer: 9 min",
@@ -261,7 +261,7 @@
      "offset": 130,
      "length": 7,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "TAI-list",
      "children": [
       {
        "label": "Length: 6",
@@ -343,7 +343,7 @@
      "offset": 137,
      "length": 29,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "ESM-message-container",
      "children": [
       {
        "label": "Length: 27",
@@ -625,7 +625,7 @@
      "offset": 166,
      "length": 13,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "GUTI",
      "children": [
       {
        "label": "Element ID: 0x50",
@@ -727,7 +727,7 @@
      "offset": 179,
      "length": 4,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "EPS-network-feature-support",
      "children": [
       {
        "label": "Element ID: 0x64",

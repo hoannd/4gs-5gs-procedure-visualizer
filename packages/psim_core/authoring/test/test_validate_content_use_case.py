@@ -62,6 +62,18 @@ def _move(files: Files, old: str, new: str) -> None:
     files[new] = files.pop(old)
 
 
+def _remove_signature(files: Files, *, observable: bool) -> None:
+    """Remove the signature, and say if the trace still shows a step."""
+    del files[VARIANT]["signature"]
+    del files["signatures/4g/s1-release.yaml"]
+    if observable:
+        return
+    for step in _screen(files)["steps"]:
+        if step["kind"] == "message":
+            step["observable"] = False
+            step.pop("match", None)
+
+
 def _add_stage(files: Files, **stage: Any) -> None:
     files[STORY]["journey"].append(stage)
 
@@ -285,6 +297,11 @@ def test_given_example_when_compared_with_sad_then_same_data() -> None:
         ),
         pytest.param(
             ContentRule.REFERENCE_SIGNATURE,
+            lambda files: _remove_signature(files, observable=True),
+            id="observable-step-without-signature",
+        ),
+        pytest.param(
+            ContentRule.REFERENCE_SIGNATURE,
             lambda files: _add_composite(files, "4g/tau"),
             id="unknown-family-of-composite",
         ),
@@ -504,6 +521,10 @@ def test_given_open_work_when_checked_then_only_warning(
         pytest.param(
             lambda files: _add_composite(files, "4g/s1-release"),
             id="composite-of-known-families",
+        ),
+        pytest.param(
+            lambda files: _remove_signature(files, observable=False),
+            id="no-signature-and-no-observable-step",
         ),
     ],
 )

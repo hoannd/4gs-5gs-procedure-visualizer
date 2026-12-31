@@ -302,7 +302,7 @@
                      "offset": 74,
                      "length": 2,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "MME-UE-S1AP-ID"
                     }
                    ]
                   }
@@ -368,7 +368,7 @@
                      "offset": 80,
                      "length": 1,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "HandoverType"
                     }
                    ]
                   }
@@ -434,7 +434,7 @@
                      "offset": 85,
                      "length": 1,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "Cause",
                      "children": [
                       {
                        "label": "radioNetwork: handover-desirable-for-radio-reason (16)",
@@ -444,7 +444,7 @@
                        "offset": 85,
                        "length": 1,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "radioNetwork"
                       }
                      ]
                     }
@@ -512,7 +512,7 @@
                      "offset": 91,
                      "length": 10,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "uEaggregateMaximumBitrate",
                      "children": [
                       {
                        "label": "uEaggregateMaximumBitRateDL: 100000000bits/s",
@@ -522,7 +522,7 @@
                        "offset": 91,
                        "length": 5,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "uEaggregateMaximumBitRateDL"
                       },
                       {
                        "label": "uEaggregateMaximumBitRateUL: 100000000bits/s",
@@ -532,7 +532,7 @@
                        "offset": 96,
                        "length": 5,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "uEaggregateMaximumBitRateUL"
                       }
                      ]
                     }
@@ -600,7 +600,7 @@
                      "offset": 106,
                      "length": 17,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "E-RABToBeSetupListHOReq",
                      "children": [
                       {
                        "label": "Item 0: id-E-RABToBeSetupItemHOReq",
@@ -660,7 +660,7 @@
                              "offset": 110,
                              "length": 13,
                              "quality": "ok",
-                             "spec_ie": null,
+                             "spec_ie": "E-RABToBeSetupItemHOReq",
                              "children": [
                               {
                                "label": "e-RAB-ID: 5",
@@ -670,7 +670,7 @@
                                "offset": 110,
                                "length": 1,
                                "quality": "ok",
-                               "spec_ie": null
+                               "spec_ie": "e-RAB-ID"
                               },
                               {
                                "label": "transportLayerAddress: 0a280006 [bit length 32, 0000 1010  0010 1000  0000 0000  0000 0110 decimal value 170393606]",
@@ -680,7 +680,7 @@
                                "offset": 112,
                                "length": 4,
                                "quality": "ok",
-                               "spec_ie": null,
+                               "spec_ie": "transportLayerAddress",
                                "children": [
                                 {
                                  "label": "transportLayerAddress(IPv4): 10.40.0.6",
@@ -702,7 +702,7 @@
                                "offset": 116,
                                "length": 4,
                                "quality": "ok",
-                               "spec_ie": null
+                               "spec_ie": "gTP-TEID"
                               },
                               {
                                "label": "e-RABlevelQosParameters",
@@ -712,7 +712,7 @@
                                "offset": 120,
                                "length": 3,
                                "quality": "ok",
-                               "spec_ie": null,
+                               "spec_ie": "e-RABlevelQosParameters",
                                "children": [
                                 {
                                  "label": "qCI: 9",
@@ -722,7 +722,7 @@
                                  "offset": 121,
                                  "length": 1,
                                  "quality": "ok",
-                                 "spec_ie": null
+                                 "spec_ie": "qCI"
                                 },
                                 {
                                  "label": "allocationRetentionPriority",
@@ -732,7 +732,7 @@
                                  "offset": 122,
                                  "length": 1,
                                  "quality": "ok",
-                                 "spec_ie": null,
+                                 "spec_ie": "allocationRetentionPriority",
                                  "children": [
                                   {
                                    "label": "priorityLevel: Unknown (8)",
@@ -842,7 +842,7 @@
                      "offset": 130,
                      "length": 142,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "Source-ToTarget-TransparentContainer",
                      "children": [
                       {
                        "label": "SourceeNB-ToTargeteNB-TransparentContainer",
@@ -4922,7 +4922,7 @@
                      "offset": 276,
                      "length": 4,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "UESecurityCapabilities",
                      "children": [
                       {
                        "label": "encryptionAlgorithms: e000 [bit length 16, 1110 0000  0000 0000 decimal value 57344]",
@@ -4932,7 +4932,7 @@
                        "offset": 0,
                        "length": 2,
                        "quality": "ok",
-                       "spec_ie": null,
+                       "spec_ie": "encryptionAlgorithms",
                        "children": [
                         {
                          "label": "1... .... .... .... = 128-EEA1: Supported",
@@ -4984,7 +4984,7 @@
                        "offset": 0,
                        "length": 2,
                        "quality": "ok",
-                       "spec_ie": null,
+                       "spec_ie": "integrityProtectionAlgorithms",
                        "children": [
                         {
                          "label": "1... .... .... .... = 128-EIA1: Supported",
@@ -5104,7 +5104,7 @@
                      "offset": 285,
                      "length": 33,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "SecurityContext",
                      "children": [
                       {
                        "label": "nextHopChainingCount: 2",
@@ -5114,7 +5114,7 @@
                        "offset": 285,
                        "length": 1,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "nextHopChainingCount"
                       },
                       {
                        "label": "nextHopParameter: 31b4c3ecc6878b1fa958550eb1d2a55f6615438de2b8972e0f6ab3a44fc9eea0 [bit length 256]",
@@ -5124,7 +5124,7 @@
                        "offset": 286,
                        "length": 32,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "nextHopParameter"
                       }
                      ]
                     }
@@ -5192,7 +5192,7 @@
                      "offset": 322,
                      "length": 8,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "Masked-IMEISV"
                     }
                    ]
                   }

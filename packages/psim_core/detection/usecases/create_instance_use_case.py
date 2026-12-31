@@ -161,7 +161,8 @@ class CreateInstanceUseCase:
                 "detection_rev": detection_rev,
                 "ue_id": new.ue_id,
                 "family": _FAMILY,
-                "signature_id": scenario.signature,
+                # 7a has no signature, but a person may still choose it (C.7.6).
+                "signature_id": scenario.signature or _FAMILY,
                 "variant_key": new.variant_key,
                 "outcome": new.outcome,
                 "confidence": _NO_CONFIDENCE.model_dump(),

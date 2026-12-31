@@ -240,7 +240,7 @@
                      "offset": 153,
                      "length": 2,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "AMF-UE-NGAP-ID"
                     }
                    ]
                   }
@@ -306,7 +306,7 @@
                      "offset": 159,
                      "length": 2,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "RAN-UE-NGAP-ID"
                     }
                    ]
                   }
@@ -372,7 +372,7 @@
                      "offset": 166,
                      "length": 16,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "PDUSessionResourceSetupListSURes",
                      "children": [
                       {
                        "label": "Item 0",
@@ -392,7 +392,7 @@
                          "offset": 166,
                          "length": 16,
                          "quality": "ok",
-                         "spec_ie": null,
+                         "spec_ie": "PDUSessionResourceSetupItemSURes",
                          "children": [
                           {
                            "label": "pDUSessionID: 1",
@@ -402,7 +402,7 @@
                            "offset": 167,
                            "length": 1,
                            "quality": "ok",
-                           "spec_ie": null
+                           "spec_ie": "pDUSessionID"
                           },
                           {
                            "label": "pDUSessionResourceSetupResponseTransfer: 0003e00a32001e000000030001",
@@ -412,7 +412,7 @@
                            "offset": 169,
                            "length": 13,
                            "quality": "ok",
-                           "spec_ie": null,
+                           "spec_ie": "pDUSessionResourceSetupResponseTransfer",
                            "children": [
                             {
                              "label": "PDUSessionResourceSetupResponseTransfer",
@@ -432,7 +432,7 @@
                                "offset": 169,
                                "length": 13,
                                "quality": "ok",
-                               "spec_ie": null,
+                               "spec_ie": "dLQosFlowPerTNLInformation",
                                "children": [
                                 {
                                  "label": "uPTransportLayerInformation: gTPTunnel (0)",
@@ -612,7 +612,7 @@
                      "offset": 186,
                      "length": 19,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "UserLocationInformation",
                      "children": [
                       {
                        "label": "userLocationInformationNR",
@@ -622,7 +622,7 @@
                        "offset": 186,
                        "length": 19,
                        "quality": "ok",
-                       "spec_ie": null,
+                       "spec_ie": "userLocationInformationNR",
                        "children": [
                         {
                          "label": "nR-CGI",
@@ -632,7 +632,7 @@
                          "offset": 186,
                          "length": 8,
                          "quality": "ok",
-                         "spec_ie": null,
+                         "spec_ie": "nR-CGI",
                          "children": [
                           {
                            "label": "pLMNIdentity: 00f110",
@@ -642,7 +642,7 @@
                            "offset": 187,
                            "length": 3,
                            "quality": "ok",
-                           "spec_ie": null,
+                           "spec_ie": "pLMNIdentity",
                            "children": [
                             {
                              "label": "Mobile Country Code (MCC): Test network (001)",
@@ -674,7 +674,7 @@
                            "offset": 0,
                            "length": 5,
                            "quality": "ok",
-                           "spec_ie": null
+                           "spec_ie": "nRCellIdentity"
                           }
                          ]
                         },
@@ -686,7 +686,7 @@
                          "offset": 194,
                          "length": 7,
                          "quality": "ok",
-                         "spec_ie": null,
+                         "spec_ie": "tAI",
                          "children": [
                           {
                            "label": "pLMNIdentity: 00f110",
@@ -696,7 +696,7 @@
                            "offset": 195,
                            "length": 3,
                            "quality": "ok",
-                           "spec_ie": null,
+                           "spec_ie": "pLMNIdentity",
                            "children": [
                             {
                              "label": "Mobile Country Code (MCC): Test network (001)",
@@ -728,7 +728,7 @@
                            "offset": 198,
                            "length": 3,
                            "quality": "ok",
-                           "spec_ie": null
+                           "spec_ie": "tAC"
                           }
                          ]
                         },
@@ -740,7 +740,7 @@
                          "offset": 201,
                          "length": 4,
                          "quality": "ok",
-                         "spec_ie": null
+                         "spec_ie": "timeStamp"
                         }
                        ]
                       }

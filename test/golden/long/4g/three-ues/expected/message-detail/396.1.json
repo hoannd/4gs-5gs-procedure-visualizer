@@ -104,7 +104,7 @@
      "offset": 80,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Security-header-type"
     },
     {
      "label": ".... 0111 = Protocol discriminator: EPS mobility management messages (0x7)",
@@ -114,7 +114,7 @@
      "offset": 80,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Protocol-discriminator"
     },
     {
      "label": "NAS EPS Mobility Management Message Type: Attach request (0x41)",
@@ -124,7 +124,7 @@
      "offset": 81,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Attach-request-message-identity"
     },
     {
      "label": "0... .... = Type of security context flag (TSC): Native security context (for KSIasme or KSIamf)",
@@ -144,7 +144,7 @@
      "offset": 82,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "NAS-key-set-identifier"
     },
     {
      "label": ".... 0... = Spare bit(s): 0x00",
@@ -164,7 +164,7 @@
      "offset": 82,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "EPS-attach-type"
     },
     {
      "label": "EPS mobile identity",
@@ -174,7 +174,7 @@
      "offset": 83,
      "length": 9,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "EPS-mobile-identity",
      "children": [
       {
        "label": "Length: 8",
@@ -258,7 +258,7 @@
      "offset": 92,
      "length": 3,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "UE-network-capability",
      "children": [
       {
        "label": "Length: 2",
@@ -440,7 +440,7 @@
      "offset": 95,
      "length": 7,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "ESM-message-container",
      "children": [
       {
        "label": "Length: 5",

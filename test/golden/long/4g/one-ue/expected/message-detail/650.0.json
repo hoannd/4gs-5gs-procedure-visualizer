@@ -218,7 +218,7 @@
                      "offset": 73,
                      "length": 2,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "MME-UE-S1AP-ID"
                     }
                    ]
                   }
@@ -284,7 +284,7 @@
                      "offset": 79,
                      "length": 2,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "eNB-UE-S1AP-ID"
                     }
                    ]
                   }

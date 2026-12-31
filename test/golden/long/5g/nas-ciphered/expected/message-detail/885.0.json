@@ -1294,7 +1294,7 @@
              "offset": 267,
              "length": 34,
              "quality": "ok",
-             "spec_ie": null,
+             "spec_ie": "n2SmInfo",
              "children": [
               {
                "label": "Object",
@@ -1344,7 +1344,7 @@
                    "offset": 291,
                    "length": 9,
                    "quality": "ok",
-                   "spec_ie": null
+                   "spec_ie": "contentId"
                   },
                   {
                    "label": "Key: contentId",
@@ -1430,7 +1430,7 @@
                "offset": 317,
                "length": 19,
                "quality": "ok",
-               "spec_ie": null
+               "spec_ie": "n2SmInfoType"
               },
               {
                "label": "Key: n2SmInfoType",
@@ -1478,7 +1478,7 @@
        "offset": 369,
        "length": 77,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "binaryDataN2SmInformation",
        "children": [
         {
          "label": "Content-Id: ngap-sm\\r\\n",

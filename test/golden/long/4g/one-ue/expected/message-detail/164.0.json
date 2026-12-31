@@ -200,7 +200,7 @@
      "offset": 54,
      "length": 6,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Cause",
      "children": [
       {
        "label": "IE Type: Cause (2)",
@@ -302,7 +302,7 @@
      "offset": 60,
      "length": 13,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "PGW-S5-S8-S2a-S2b-F-TEID-for-PMIP-based-interface-or-for-GTP-based-Control-Plane-interface",
      "children": [
       {
        "label": "IE Type: Fully Qualified Tunnel Endpoint Identifier (F-TEID) (87)",
@@ -404,7 +404,7 @@
      "offset": 73,
      "length": 9,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "PDN-Address-Allocation-PAA",
      "children": [
       {
        "label": "IE Type: PDN Address Allocation (PAA) (79)",
@@ -476,7 +476,7 @@
      "offset": 82,
      "length": 5,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "APN-Restriction",
      "children": [
       {
        "label": "IE Type: APN Restriction (127)",
@@ -538,7 +538,7 @@
      "offset": 87,
      "length": 36,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Bearer-Contexts-created",
      "children": [
       {
        "label": "IE Type: Bearer Context (93)",
@@ -588,7 +588,7 @@
        "offset": 91,
        "length": 5,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "EPS-Bearer-ID",
        "children": [
         {
          "label": "IE Type: EPS Bearer ID (EBI) (73)",
@@ -660,7 +660,7 @@
        "offset": 96,
        "length": 13,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "S5-S8-U-PGW-F-TEID",
        "children": [
         {
          "label": "IE Type: Fully Qualified Tunnel Endpoint Identifier (F-TEID) (87)",
@@ -762,7 +762,7 @@
        "offset": 109,
        "length": 6,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Cause",
        "children": [
         {
          "label": "IE Type: Cause (2)",
@@ -864,7 +864,7 @@
        "offset": 115,
        "length": 8,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Charging-Id",
        "children": [
         {
          "label": "IE Type: Charging ID (94)",

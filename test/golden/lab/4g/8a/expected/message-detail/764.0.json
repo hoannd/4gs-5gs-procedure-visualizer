@@ -230,7 +230,7 @@
                      "offset": 73,
                      "length": 2,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "MME-UE-S1AP-ID"
                     }
                    ]
                   }
@@ -296,7 +296,7 @@
                      "offset": 79,
                      "length": 2,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "eNB-UE-S1AP-ID"
                     }
                    ]
                   }
@@ -362,7 +362,7 @@
                      "offset": 85,
                      "length": 1,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "HandoverType"
                     }
                    ]
                   }
@@ -428,7 +428,7 @@
                      "offset": 91,
                      "length": 15,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "E-RABSubjecttoDataForwardingList",
                      "children": [
                       {
                        "label": "Item 0: id-E-RABDataForwardingItem",
@@ -488,7 +488,7 @@
                              "offset": 95,
                              "length": 11,
                              "quality": "ok",
-                             "spec_ie": null,
+                             "spec_ie": "E-RABDataForwardingItem",
                              "children": [
                               {
                                "label": "e-RAB-ID: 5",
@@ -498,7 +498,7 @@
                                "offset": 95,
                                "length": 1,
                                "quality": "ok",
-                               "spec_ie": null
+                               "spec_ie": "e-RAB-ID"
                               },
                               {
                                "label": "dL-transportLayerAddress: 0a280006 [bit length 32, 0000 1010  0010 1000  0000 0000  0000 0110 decimal value 170393606]",
@@ -508,7 +508,7 @@
                                "offset": 98,
                                "length": 4,
                                "quality": "ok",
-                               "spec_ie": null,
+                               "spec_ie": "dL-transportLayerAddress",
                                "children": [
                                 {
                                  "label": "transportLayerAddress(IPv4): 10.40.0.6",
@@ -530,7 +530,7 @@
                                "offset": 102,
                                "length": 4,
                                "quality": "ok",
-                               "spec_ie": null
+                               "spec_ie": "dL-gTP-TEID"
                               }
                              ]
                             }
@@ -606,7 +606,7 @@
                      "offset": 111,
                      "length": 53,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "Target-ToSource-TransparentContainer",
                      "children": [
                       {
                        "label": "TargeteNB-ToSourceeNB-TransparentContainer",

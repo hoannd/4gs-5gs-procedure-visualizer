@@ -983,7 +983,7 @@
            "offset": 92,
            "length": 38,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "smfInstanceId"
           },
           {
            "label": "Key: smfInstanceId",
@@ -1045,7 +1045,7 @@
            "offset": 146,
            "length": 1,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "pduSessionId"
           },
           {
            "label": "Key: pduSessionId",
@@ -1077,7 +1077,7 @@
          "offset": 148,
          "length": 23,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "singleNssai",
          "children": [
           {
            "label": "Object",
@@ -1127,7 +1127,7 @@
                "offset": 169,
                "length": 1,
                "quality": "ok",
-               "spec_ie": null
+               "spec_ie": "sst"
               },
               {
                "label": "Key: sst",
@@ -1213,7 +1213,7 @@
            "offset": 178,
            "length": 10,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "dnn"
           },
           {
            "label": "Key: dnn",
@@ -1245,7 +1245,7 @@
          "offset": 189,
          "length": 33,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "plmnId",
          "children": [
           {
            "label": "Object",
@@ -1295,7 +1295,7 @@
                "offset": 205,
                "length": 5,
                "quality": "ok",
-               "spec_ie": null
+               "spec_ie": "mcc"
               },
               {
                "label": "Key: mcc",
@@ -1357,7 +1357,7 @@
                "offset": 217,
                "length": 4,
                "quality": "ok",
-               "spec_ie": null
+               "spec_ie": "mnc"
               },
               {
                "label": "Key: mnc",

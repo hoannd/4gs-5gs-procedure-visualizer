@@ -1,10 +1,12 @@
 """Stage S8: decode some messages in full, such as those of an instance."""
 
 from collections.abc import Iterable
+from pathlib import PurePosixPath
 
 from psim_core.decoding.ports.for_decoding_message_details import (
     ForDecodingMessageDetails,
 )
+from psim_core.decoding.spec_matcher import SpecMatcher
 from psim_core.model import DecodeManifest, MessageDetail, MessageKey
 from psim_core.model.artifact_paths import get_message_detail_path
 from psim_core.model.identifiers import parse_message_key
@@ -22,11 +24,13 @@ class RunDetailPassUseCase:
         decoder: ForDecodingMessageDetails,
         entries: ForStoringCatalogEntries,
         artifacts: ForStoringArtifacts,
+        matcher: SpecMatcher,
     ) -> None:
-        """Take the three ports that the stage needs."""
+        """Take the ports of the stage, and what knows the spec catalog."""
         self._decoder = decoder
         self._entries = entries
         self._artifacts = artifacts
+        self._matcher = matcher
 
     def execute(self, instance_id: str) -> int:
         """Decode the bound messages, and the messages around them.
@@ -71,6 +75,8 @@ class RunDetailPassUseCase:
     def execute_keys(self, manifest_id: str, keys: Iterable[MessageKey]) -> int:
         """Decode the given messages that have no detail yet.
 
+        A detail that is there already gets the IEs of the present catalog.
+
         Returns:
             The number of new message details.
 
@@ -88,11 +94,12 @@ class RunDetailPassUseCase:
             key: get_message_detail_path(trace_id, manifest.manifest_id, key)
             for key in keys
         }
-        missing = [
-            key
-            for key, path in paths.items()
-            if not self._artifacts.exists(path)
-        ]
+        missing = []
+        for key, path in paths.items():
+            if self._artifacts.exists(path):
+                self._match_again(path)
+            else:
+                missing.append(key)
         if not missing:
             return 0
         count = 0
@@ -100,6 +107,17 @@ class RunDetailPassUseCase:
             path = get_message_detail_path(
                 trace_id, manifest.manifest_id, detail.key
             )
-            self._artifacts.store(path, detail.to_json())
+            self._artifacts.store(path, self._matcher.match(detail).to_json())
             count += 1
         return count
+
+    def _match_again(self, path: PurePosixPath) -> None:
+        """Change a stored detail only if the catalog gives other IEs.
+
+        The catalog is not a part of the manifest, so a change of it does not
+        make S8 decode the message again.
+        """
+        stored = MessageDetail.from_json(self._artifacts.retrieve(path))
+        matched = self._matcher.match(stored)
+        if matched is not stored:
+            self._artifacts.store(path, matched.to_json())
