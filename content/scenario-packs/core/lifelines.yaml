@@ -21,6 +21,10 @@ roles:
   target_enb: {label: Target eNB, base: enb}
   source_gnb: {label: Source gNB, base: gnb}
   target_gnb: {label: Target gNB, base: gnb}
+  new_mme: {label: MME mới, base: mme}
+  old_mme: {label: MME cũ, base: mme}
+  new_amf: {label: AMF mới, base: amf}
+  old_amf: {label: AMF cũ, base: amf}
 groups:
   radio: {label: UE và mạng vô tuyến}
   epc: {label: EPC}

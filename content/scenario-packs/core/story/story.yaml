@@ -50,6 +50,13 @@ cases:
     story: >-
       UE A đi sang thành phố khác và sắp ra khỏi vùng phủ, trong khi đang dùng
       dữ liệu. Mạng chủ động cho UE rời mạng, rồi xoá phiên và kết nối của UE.
+  - no: 11
+    title: {4g: Attach ở thành phố khác, 5g: Initial Registration ở thành phố khác}
+    story: >-
+      UE A được bật lại ở một thành phố khác, với số tạm do mạng ở thành phố cũ
+      cấp. Mạng mới hỏi mạng cũ để biết UE A là ai. Câu chuyện giả định rằng lần
+      rời mạng ở case 10 cho phép UE A vào lại, nên UE A còn giữ số tạm, và mạng
+      cũ còn nhớ UE A một thời gian.
 journey:
   - {case: 1, variants: {4g: [4g/1a], 5g: [5g/1a, 5g/1b]}}
   - {case: 2, variants: {4g: [4g/2a], 5g: [5g/2a]}}
@@ -66,3 +73,4 @@ journey:
   - {case: 9, variants: {4g: [4g/9a], 5g: [5g/9a]}}
   - {case: 4, note: UE A có dữ liệu trên đường rời thành phố.}
   - {case: 10, variants: {4g: [4g/10a], 5g: [5g/10a]}}
+  - {case: 11, variants: {4g: [4g/11a], 5g: [5g/11a, 5g/1b]}}

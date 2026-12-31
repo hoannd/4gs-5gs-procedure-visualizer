@@ -1,0 +1,690 @@
+# The second screen is a copy of `registration` of 1a, with `same_as` and with the
+# steps for the old AMF. The lab has no step from s2b to s2g, because its UDM does
+# not tell the old AMF. See ADR-PSIM-086.
+variant: 5g/11a
+title: Initial Registration ở AMF mới, AMF cũ còn context
+summary: >-
+  UE bật máy ở một thành phố khác và xin đăng ký bằng 5G-GUTI do AMF cũ cấp. AMF
+  mới lấy context của UE từ AMF cũ. Nếu UDM còn ghi tên AMF cũ, UDM báo AMF cũ
+  xoá UE. UE chưa có phiên dữ liệu; sau đó UE xin phiên như ở 1b.
+scope: P1
+spec_refs:
+  - {doc: TS 23.502, clause: 4.2.2.2.2, title: General Registration}
+signature: 5g/11a
+counterpart: 4g/11a
+before: {rm: RM-DEREGISTERED, cm: CM-IDLE, rrc: RRC_IDLE}
+after: {rm: RM-REGISTERED, cm: CM-CONNECTED, rrc: RRC_CONNECTED}
+
+screens:
+  - key: context
+    title: Lấy context từ AMF cũ
+    lifelines: [ue, gnb, new_amf, old_amf]
+    phases:
+      - {key: request, title: UE xin vào mạng bằng 5G-GUTI cũ, from: s1, to: s3}
+      - {key: transfer, title: Hỏi AMF cũ, from: s4, to: s7}
+      - {key: protection, title: Xác thực và bảo mật lại khi cần, from: s8, to: s9a}
+      - {key: confirmation, title: Báo AMF cũ rằng đã nhận UE, from: s10, to: s10a}
+    steps:
+      - id: s1
+        kind: message
+        from: ue
+        to: gnb
+        interface: Uu
+        label: RRC Setup
+        text: >-
+          UE chọn cell và lập kết nối RRC với gNB bằng ba message. Bước này gộp
+          cả ba. Message cuối mang theo Registration Request.
+        observable: false
+        spec: nr-rrc.RRCSetup
+        spec_ref: {doc: TS 38.331, clause: 5.3.3.1}
+        counterpart: 4g/11a/identification/s1
+        same_as: 5g/1a/security/s1
+
+      - id: s2
+        kind: message
+        from: ue
+        to: new_amf
+        interface: N1
+        label: Registration Request
+        text: >-
+          UE xin đăng ký. UE còn giữ 5G-GUTI của lần đăng ký trước, nên UE gửi
+          số này thay cho SUCI. UE cũng còn khoá cũ, nên nó bảo vệ toàn vẹn
+          message này. Loại vẫn là initial, vì UE đã rời mạng trước đó. Nếu lần
+          rời mạng trước đã làm UE xoá 5G-GUTI, UE phải gửi SUCI, và đó là 1a.
+        match: {msg_type: nas-5gs.RegistrationRequest}
+        spec: nas-5gs.RegistrationRequest
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 1}
+        counterpart: 4g/11a/identification/s2
+        same_as: 5g/1a/security/s2
+        key_ies:
+          - ie: 5GS registration type
+            expect: initial registration
+            why: Lý do đăng ký. UE vừa bật máy, không phải đang đi lại.
+          - ie: 5GS mobile identity
+            expect: 5G-GUTI
+            why: >-
+              Số tạm do AMF cũ cấp. Nó không cho biết số thật của UE, nhưng cho
+              biết AMF nào đã cấp nó.
+          - ie: UE security capability
+            why: >-
+              Các thuật toán bảo mật mà UE có. AMF chọn từ danh sách này ở s9.
+          - ie: ngKSI
+            why: >-
+              Số hiệu của khoá mà UE đang dùng. AMF cũ tìm khoá theo số này.
+
+      - id: s3
+        kind: message
+        from: gnb
+        to: new_amf
+        interface: N2
+        label: Initial UE Message
+        text: >-
+          gNB không có kết nối tới AMF cũ, nên nó chọn một AMF khác và chuyển
+          Registration Request tới đó. AMF này chưa biết gì về UE.
+        match: {msg_type: ngap.InitialUEMessage}
+        spec: ngap.InitialUEMessage
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 3}
+        counterpart: 4g/11a/identification/s3
+        same_as: 5g/1a/security/s3
+        key_ies:
+          - ie: RAN UE NGAP ID
+            why: >-
+              Số mà gNB đặt cho UE trên kết nối N2. Các message sau dùng số này.
+          - ie: NAS-PDU
+            why: Chứa Registration Request của s2.
+          - ie: User Location Information
+            why: Cho AMF biết UE đang ở cell và vùng nào.
+
+      - id: s4
+        kind: action
+        at: new_amf
+        label: Tìm AMF cũ từ 5G-GUTI
+        text: >-
+          Trong 5G-GUTI có mã của AMF đã cấp nó. AMF mới thấy mã này không phải
+          của mình, và từ đó tìm ra AMF cũ. AMF mới có thể hỏi NRF để biết địa
+          chỉ.
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 4}
+        counterpart: 4g/11a/identification/s4
+
+      - id: s5
+        kind: message
+        from: new_amf
+        to: old_amf
+        interface: SBI
+        label: Namf_Communication_UEContextTransfer Request
+        text: >-
+          AMF mới xin AMF cũ trao context của UE. Nó gửi kèm nguyên Registration
+          Request, để AMF cũ tự kiểm tra. Ở 4G, việc này là Identification
+          Request trên S10. Cặp s5 và s7 là dấu hiệu của case 11; trace chỉ cho
+          thấy chúng khi đọc được SBI.
+        match: {msg_type: sbi.Namf_Communication_UEContextTransfer}
+        spec: sbi.Namf_Communication_UEContextTransfer
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 4}
+        counterpart: 4g/11a/identification/s5
+        key_ies:
+          - ie: ueContextId
+            why: >-
+              5G-GUTI cũ, nằm trong đường dẫn của request. AMF cũ dùng nó để tìm
+              UE.
+          - ie: reason
+            expect: INIT_REG
+            why: >-
+              Lý do là đăng ký lần đầu. Khi UE đang đi lại, giá trị là MOBI_REG.
+          - ie: regRequest
+            why: >-
+              Nguyên message của s2. AMF cũ kiểm mã bảo vệ của nó. Có mạng không
+              gửi phần này.
+
+      - id: s6
+        kind: action
+        at: old_amf
+        label: Kiểm tra Registration Request
+        text: >-
+          AMF cũ còn giữ khoá của UE, nên nó tính lại mã bảo vệ và so với mã
+          trong message. Khi s5 không mang Registration Request, AMF cũ không
+          kiểm được. Câu chuyện ở đây giả định rằng AMF cũ còn giữ context
+          một thời gian sau khi UE rời mạng. Khi context không còn, hoặc mã sai,
+          AMF cũ trả lời lỗi. Đó là 11b.
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 4}
+        counterpart: 4g/11a/identification/s6
+
+      - id: s7
+        kind: message
+        from: old_amf
+        to: new_amf
+        interface: SBI
+        label: Namf_Communication_UEContextTransfer Response
+        text: >-
+          AMF cũ trao SUPI và khoá của UE. AMF mới biết UE là ai mà không phải
+          hỏi UE. Vì đây là đăng ký lần đầu, context không có danh sách phiên
+          PDU. Trong trace, đây cũng là chỗ nối 5G-GUTI cũ với SUPI.
+        match: {msg_type: sbi.Namf_Communication_UEContextTransfer.response}
+        spec: sbi.Namf_Communication_UEContextTransfer.response
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 5}
+        counterpart: 4g/11a/identification/s7
+        key_ies:
+          - ie: supi
+            why: Số thật của thuê bao.
+          - ie: seafData
+            why: Khoá để AMF mới tạo các khoá NAS của mình.
+
+      - id: s8
+        kind: message
+        from: new_amf
+        to: ue
+        interface: N1
+        label: Authentication Request
+        text: >-
+          AMF mới có thể xác thực lại UE, dù đã có khoá từ AMF cũ. Bước này chỉ
+          có khi mạng muốn vậy. Khi đó AMF xin AUSF câu đố, như ở s5 đến s7 của
+          1a; màn hình không vẽ việc này.
+        optional: true
+        match: {msg_type: nas-5gs.AuthenticationRequest}
+        spec: nas-5gs.AuthenticationRequest
+        spec_ref: {doc: TS 24.501, clause: 5.4.1.3.2}
+        counterpart: 4g/11a/identification/s8
+        same_as: 5g/1a/security/s8
+        key_ies:
+          - ie: Authentication parameter RAND (5G authentication challenge)
+            why: Câu đố, là một số ngẫu nhiên.
+          - ie: Authentication parameter AUTN (5G authentication challenge)
+            why: Mã chứng minh câu đố đến từ mạng thật.
+          - ie: ngKSI
+            why: >-
+              Số hiệu của khoá sắp được tạo. Các message sau dùng nó để chỉ đúng
+              khoá.
+
+      - id: s8a
+        kind: message
+        from: ue
+        to: new_amf
+        interface: N1
+        label: Authentication Response
+        text: >-
+          SIM tính đáp án từ câu đố và khoá gốc, như ở 1a. AMF kiểm đáp án rồi
+          chuyển nó cho AUSF kiểm lần nữa. Bước này chỉ có khi có s8.
+        optional: true
+        match: {msg_type: nas-5gs.AuthenticationResponse}
+        spec: nas-5gs.AuthenticationResponse
+        spec_ref: {doc: TS 24.501, clause: 5.4.1.3.3}
+        counterpart: 4g/11a/identification/s8a
+        same_as: 5g/1a/security/s9
+        key_ies:
+          - ie: Authentication response parameter
+            why: >-
+              Đáp án của UE. Đáp án sai thì AMF nên hỏi SUCI rồi xác thực lại,
+              vì 5G-GUTI có thể trỏ nhầm thuê bao.
+
+      - id: s9
+        kind: message
+        from: new_amf
+        to: ue
+        interface: N1
+        label: Security Mode Command
+        text: >-
+          AMF mới yêu cầu UE dùng khoá mới hoặc thuật toán mới. Bước này
+          thường có khi AMF vừa xác thực lại UE, hoặc khi AMF mới chọn thuật
+          toán khác với AMF cũ. Khi không có gì để đổi, UE và AMF mới dùng tiếp
+          ngữ cảnh bảo mật cũ.
+        optional: true
+        match: {msg_type: nas-5gs.SecurityModeCommand}
+        spec: nas-5gs.SecurityModeCommand
+        spec_ref: {doc: TS 24.501, clause: 5.4.2.2}
+        counterpart: 4g/11a/identification/s9
+        same_as: 5g/1a/security/s11
+        key_ies:
+          - ie: Selected NAS security algorithms
+            why: >-
+              Thuật toán mã hoá và bảo vệ toàn vẹn. 5G-EA0 nghĩa là NAS không bị
+              mã hoá, nên trace đọc được không cần key.
+          - ie: Replayed UE security capabilities
+            why: >-
+              AMF gửi lại danh sách của UE. UE so với danh sách gốc để biết có
+              ai đã sửa nó trên đường đi hay không.
+
+      - id: s9a
+        kind: message
+        from: ue
+        to: new_amf
+        interface: N1
+        label: Security Mode Complete
+        text: >-
+          UE xác nhận bằng một message đã dùng khoá và thuật toán vừa chọn. Bước
+          này chỉ có khi có s9.
+        optional: true
+        match: {msg_type: nas-5gs.SecurityModeComplete}
+        spec: nas-5gs.SecurityModeComplete
+        spec_ref: {doc: TS 24.501, clause: 5.4.2.3}
+        counterpart: 4g/11a/identification/s10
+        same_as: 5g/1a/security/s12
+        key_ies:
+          - ie: NAS message container
+            why: >-
+              Chỉ có khi AMF yêu cầu UE gửi lại Registration Request đầy đủ, ví
+              dụ khi AMF không kiểm được hoặc không giải mã được s2. Khi đó trace
+              có hai Registration Request, và bản này không phải là một lần đăng
+              ký mới.
+
+      - id: s10
+        kind: message
+        from: new_amf
+        to: old_amf
+        interface: SBI
+        label: Namf_Communication_RegistrationStatusUpdate Request
+        text: >-
+          AMF mới báo rằng nó đã nhận UE. AMF cũ chờ tin này rồi mới coi context
+          là không còn dùng. Nếu xác thực thất bại, AMF mới báo ngược lại, và
+          AMF cũ làm như chưa hề trao context. 4G không có bước này.
+        match: {msg_type: sbi.Namf_Communication_RegistrationStatusUpdate}
+        spec: sbi.Namf_Communication_RegistrationStatusUpdate
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 10}
+        key_ies:
+          - ie: transferStatus
+            expect: TRANSFERRED
+            why: Việc chuyển UE đã xong hay không.
+          - ie: toReleaseSessionList
+            why: >-
+              Các phiên PDU mà AMF mới không nhận. Ở case này không có phiên
+              nào.
+
+      - id: s10a
+        kind: message
+        from: old_amf
+        to: new_amf
+        interface: SBI
+        label: Namf_Communication_RegistrationStatusUpdate Response
+        text: >-
+          AMF cũ xác nhận. Nó chưa xoá context ngay; việc đó ở s2h của màn hình
+          sau.
+        match: {msg_type: sbi.Namf_Communication_RegistrationStatusUpdate.response}
+        spec: sbi.Namf_Communication_RegistrationStatusUpdate.response
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 10}
+        key_ies:
+          - ie: regStatusTransferComplete
+            why: Cho AMF mới biết AMF cũ đã xử lý xong tin này.
+
+  - key: registration
+    title: Ghi nhận AMF mới và hoàn tất đăng ký
+    lifelines: [ue, gnb, new_amf, old_amf, udm, pcf]
+    phases:
+      - {key: serving, title: Báo UDM, from: s1, to: s2a}
+      - {key: cleaning, title: Dọn AMF cũ, from: s2b, to: s2h}
+      - {key: subscription, title: Lấy dữ liệu thuê bao, from: s3, to: s4a}
+      - {key: policy, title: Hỏi chính sách về truy nhập, from: s5, to: s5a}
+      - {key: accept, title: Dựng context ở gNB và chấp nhận UE, from: s6, to: s9}
+      - {key: confirmation, title: UE xác nhận, from: s10, to: s11}
+    steps:
+      - id: s1
+        kind: action
+        at: new_amf
+        label: Chọn UDM
+        text: >-
+          AMF mới đã biết SUPI từ AMF cũ, nên chọn được UDM giữ dữ liệu của thuê
+          bao này. AMF có thể hỏi NRF để biết địa chỉ.
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 13}
+        same_as: 5g/1a/registration/s1
+
+      - id: s2
+        kind: message
+        from: new_amf
+        to: udm
+        interface: SBI
+        label: Nudm_UECM_Registration Request
+        text: >-
+          AMF mới báo UDM rằng từ giờ nó phục vụ UE này. Nếu UDM còn ghi tên AMF
+          cũ, UDM biết rằng UE đã đổi AMF.
+        match: {msg_type: sbi.Nudm_UECM_Registration}
+        spec: sbi.Nudm_UECM_Registration
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 14a}
+        counterpart: 4g/11a/session/s1
+        same_as: 5g/1a/registration/s2
+        key_ies:
+          - ie: amfInstanceId
+            why: AMF đang phục vụ UE.
+          - ie: deregCallbackUri
+            why: Địa chỉ mà UDM gọi khi AMF này không còn phục vụ UE.
+
+      - id: s2a
+        kind: message
+        from: udm
+        to: new_amf
+        interface: SBI
+        label: Nudm_UECM_Registration Response
+        text: >-
+          UDM ghi nhận AMF mới. UDM chỉ xác nhận; hồ sơ thuê bao đến ở s3a. Ở
+          4G, HSS gửi cả hai trong một message.
+        match: {msg_type: sbi.Nudm_UECM_Registration.response}
+        spec: sbi.Nudm_UECM_Registration.response
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 14a}
+        counterpart: 4g/11a/session/s2
+        same_as: 5g/1a/registration/s2a
+
+      - id: s2b
+        kind: message
+        from: udm
+        to: old_amf
+        interface: SBI
+        label: Nudm_UECM_DeregistrationNotification Request
+        text: >-
+          UDM báo AMF cũ rằng UE đã đăng ký ở AMF khác. Ở 4G, HSS làm việc này
+          bằng Cancel Location. Các bước s2b đến s2g chỉ có khi UDM còn ghi tên
+          AMF cũ. AMF cũ có thể đã tự xoá tên của nó khi UE rời mạng ở case 10.
+        optional: true
+        match: {msg_type: sbi.Nudm_UECM_DeregistrationNotification}
+        spec: sbi.Nudm_UECM_DeregistrationNotification
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 14d}
+        counterpart: 4g/11a/session/s1a
+        key_ies:
+          - ie: deregReason
+            expect: UE_INITIAL_REGISTRATION
+            why: >-
+              Lý do là UE đã đăng ký lần đầu ở AMF khác. Khi thuê bao bị rút,
+              giá trị khác đi, và đó là 2d.
+          - ie: accessType
+            why: Truy nhập nào bị đổi AMF. Ở đây là truy nhập của 3GPP.
+
+      - id: s2c
+        kind: message
+        from: old_amf
+        to: udm
+        interface: SBI
+        label: Nudm_UECM_DeregistrationNotification Response
+        text: >-
+          AMF cũ xác nhận đã nhận tin. UDM không phải chờ AMF cũ dọn xong.
+        optional: true
+        match: {msg_type: sbi.Nudm_UECM_DeregistrationNotification.response}
+        spec: sbi.Nudm_UECM_DeregistrationNotification.response
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 14d}
+        counterpart: 4g/11a/session/s1b
+
+      - id: s2d
+        kind: message
+        from: old_amf
+        to: udm
+        interface: SBI
+        label: Nudm_SDM_Unsubscribe Request
+        text: >-
+          AMF cũ không cần biết thay đổi của hồ sơ nữa, nên nó huỷ theo dõi. Nếu
+          UE còn đăng ký ở AMF cũ qua một truy nhập khác, ví dụ Wi-Fi, thì không
+          có bước này và s2e.
+        optional: true
+        match: {msg_type: sbi.Nudm_SDM_Unsubscribe}
+        spec: sbi.Nudm_SDM_Unsubscribe
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 14e}
+        key_ies:
+          - ie: subscriptionId
+            why: Số hiệu theo dõi mà UDM đã cho AMF cũ.
+
+      - id: s2e
+        kind: message
+        from: udm
+        to: old_amf
+        interface: SBI
+        label: Nudm_SDM_Unsubscribe Response
+        text: >-
+          UDM ngừng gửi thông báo cho AMF cũ.
+        optional: true
+        match: {msg_type: sbi.Nudm_SDM_Unsubscribe.response}
+        spec: sbi.Nudm_SDM_Unsubscribe.response
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 14e}
+
+      - id: s2f
+        kind: message
+        from: old_amf
+        to: pcf
+        interface: SBI
+        label: Npcf_AMPolicyControl_Delete Request
+        text: >-
+          AMF cũ đóng chính sách truy nhập mà nó đã mở cho UE. Bước này chỉ có
+          khi chính sách đó còn mở, và AMF mới không dùng lại nó. Case 10 thường
+          đã đóng chính sách này.
+        optional: true
+        match: {msg_type: sbi.Npcf_AMPolicyControl_Delete}
+        spec: sbi.Npcf_AMPolicyControl_Delete
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 14d}
+        key_ies:
+          - ie: polAssoId
+            why: Chính sách cần đóng.
+
+      - id: s2g
+        kind: message
+        from: pcf
+        to: old_amf
+        interface: SBI
+        label: Npcf_AMPolicyControl_Delete Response
+        text: >-
+          PCF xác nhận và xoá chính sách cũ. AMF mới xin chính sách riêng ở s5.
+        optional: true
+        match: {msg_type: sbi.Npcf_AMPolicyControl_Delete.response}
+        spec: sbi.Npcf_AMPolicyControl_Delete.response
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 14d}
+
+      - id: s2h
+        kind: action
+        at: old_amf
+        label: Xoá context của UE
+        text: >-
+          Khi UDM báo, AMF cũ xoá context của UE cho truy nhập 3GPP. AMF cũ có
+          thể chờ một timer hết hạn rồi mới xoá. Nếu ở đó còn phiên PDU của UE,
+          AMF cũ báo SMF xoá các phiên này.
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 14d}
+        counterpart: 4g/11a/session/s1c
+
+      - id: s3
+        kind: message
+        from: new_amf
+        to: udm
+        interface: SBI
+        label: Nudm_SDM_Get Request
+        text: >-
+          AMF xin hồ sơ thuê bao. AMF có thể gửi nhiều request, mỗi request cho
+          một loại dữ liệu: quyền truy nhập, cách chọn SMF, và các phiên đang
+          có.
+        match:
+          msg_type: sbi.Nudm_SDM_Get
+          multi: true
+        spec: sbi.Nudm_SDM_Get
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 14b}
+        same_as: 5g/1a/registration/s3
+        key_ies:
+          - ie: supi
+            why: Thuê bao mà AMF hỏi.
+
+      - id: s3a
+        kind: message
+        from: udm
+        to: new_amf
+        interface: SBI
+        label: Nudm_SDM_Get Response
+        text: >-
+          UDM gửi từng phần của hồ sơ. AMF đọc nó để biết UE được dùng lát mạng
+          nào, ở vùng nào và với tốc độ nào.
+        match:
+          msg_type: sbi.Nudm_SDM_Get.response
+          multi: true
+        spec: sbi.Nudm_SDM_Get.response
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 14b}
+        same_as: 5g/1a/registration/s3a
+        key_ies:
+          - ie: nssai
+            why: Các lát mạng mà thuê bao được dùng.
+          - ie: subscribedUeAmbr
+            why: Tốc độ tối đa của UE.
+
+      - id: s4
+        kind: message
+        from: new_amf
+        to: udm
+        interface: SBI
+        label: Nudm_SDM_Subscribe Request
+        text: >-
+          AMF xin được báo khi hồ sơ thay đổi. Nhờ vậy AMF không phải hỏi lại
+          UDM trong lúc UE còn đăng ký.
+        match: {msg_type: sbi.Nudm_SDM_Subscribe}
+        spec: sbi.Nudm_SDM_Subscribe
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 14c}
+        same_as: 5g/1a/registration/s4
+        key_ies:
+          - ie: callbackReference
+            why: Địa chỉ mà UDM gửi thông báo tới.
+          - ie: monitoredResourceUris
+            why: Phần nào của hồ sơ được theo dõi.
+
+      - id: s4a
+        kind: message
+        from: udm
+        to: new_amf
+        interface: SBI
+        label: Nudm_SDM_Subscribe Response
+        text: >-
+          UDM nhận yêu cầu theo dõi và cho nó một số hiệu. AMF dùng số hiệu này
+          khi muốn huỷ theo dõi, ví dụ lúc UE rời mạng.
+        match: {msg_type: sbi.Nudm_SDM_Subscribe.response}
+        spec: sbi.Nudm_SDM_Subscribe.response
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 14c}
+        same_as: 5g/1a/registration/s4a
+
+      - id: s5
+        kind: message
+        from: new_amf
+        to: pcf
+        interface: SBI
+        label: Npcf_AMPolicyControl_Create Request
+        text: >-
+          AMF mới hỏi PCF về chính sách truy nhập và di động của UE. 4G không có
+          việc này. Mạng không dùng chính sách động thì không có bước này và
+          s5a. Khi AMF mới dùng tiếp chính sách của AMF cũ, nó sửa chính sách đó
+          thay cho việc tạo mới.
+        match: {msg_type: sbi.Npcf_AMPolicyControl_Create}
+        spec: sbi.Npcf_AMPolicyControl_Create
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 16}
+        same_as: 5g/1a/registration/s5
+        key_ies:
+          - ie: supi
+            why: Thuê bao cần chính sách.
+          - ie: notificationUri
+            why: Địa chỉ mà PCF gọi khi chính sách đổi.
+
+      - id: s5a
+        kind: message
+        from: pcf
+        to: new_amf
+        interface: SBI
+        label: Npcf_AMPolicyControl_Create Response
+        text: >-
+          PCF trả lời bằng các giới hạn cho UE, ví dụ vùng được phục vụ. AMF áp
+          dụng chúng, và gửi cho gNB những phần mà gNB cần.
+        match: {msg_type: sbi.Npcf_AMPolicyControl_Create.response}
+        spec: sbi.Npcf_AMPolicyControl_Create.response
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 16}
+        same_as: 5g/1a/registration/s5a
+        key_ies:
+          - ie: Location
+            why: Địa chỉ của chính sách ở PCF. AMF dùng nó khi UE rời mạng.
+
+      - id: s6
+        kind: message
+        from: new_amf
+        to: gnb
+        interface: N2
+        label: Initial Context Setup Request
+        text: >-
+          AMF đưa cho gNB những gì cần để phục vụ UE, trong đó có khoá. Message
+          này cũng mang Registration Accept của s7. UE chưa có phiên dữ liệu,
+          nên thường chưa có tunnel nào cần dựng.
+        match: {msg_type: ngap.InitialContextSetupRequest}
+        spec: ngap.InitialContextSetupRequest
+        spec_ref: {doc: TS 38.413, clause: 8.3.1.2}
+        counterpart: 4g/11a/completion/s1
+        same_as: 5g/1a/registration/s6
+        key_ies:
+          - ie: Security Key
+            why: gNB dùng khoá này để bảo vệ đường vô tuyến.
+          - ie: NAS-PDU
+            why: Chứa Registration Accept của s7.
+          - ie: Allowed NSSAI
+            why: Các lát mạng mà UE được dùng ở vùng này.
+
+      - id: s7
+        kind: message
+        from: new_amf
+        to: ue
+        interface: N1
+        label: Registration Accept
+        text: >-
+          AMF mới chấp nhận UE và cấp một 5G-GUTI mới, vì số cũ mang mã của AMF
+          cũ. Message này không có địa chỉ IP; phiên dữ liệu được xin riêng ở
+          1b.
+        match: {msg_type: nas-5gs.RegistrationAccept}
+        spec: nas-5gs.RegistrationAccept
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 21}
+        counterpart: 4g/11a/completion/s2
+        same_as: 5g/1a/registration/s7
+        key_ies:
+          - ie: 5G-GUTI
+            why: Số tạm mới, có mã của AMF mới. Lần sau, mạng tìm tới AMF này.
+          - ie: TAI list
+            why: >-
+              Vùng đăng ký. UE đi lại trong vùng này không phải báo mạng về việc
+              đổi vùng.
+          - ie: T3512 value
+            why: Bao lâu thì UE phải báo mạng rằng nó còn đó; đó là case 5.
+
+      - id: s8
+        kind: message
+        from: gnb
+        to: ue
+        interface: Uu
+        label: AS Security Mode Command, RRC Reconfiguration
+        text: >-
+          gNB bật bảo mật vô tuyến, rồi chuyển Registration Accept cho UE. Khi
+          UE chưa có phiên dữ liệu, gNB có thể dùng DL Information Transfer để
+          chuyển. Bước này gộp cả các message trả lời của UE.
+        observable: false
+        spec: nr-rrc.RRCReconfiguration
+        spec_ref: {doc: TS 38.331, clause: 5.3.5.1}
+        counterpart: 4g/11a/completion/s3
+        same_as: 5g/1a/registration/s8
+
+      - id: s9
+        kind: message
+        from: gnb
+        to: new_amf
+        interface: N2
+        label: Initial Context Setup Response
+        text: >-
+          gNB báo đã có context của UE. Khác với 4G, message này chưa mang địa
+          chỉ của tunnel nào khi UE chưa có phiên dữ liệu.
+        match: {msg_type: ngap.InitialContextSetupResponse}
+        spec: ngap.InitialContextSetupResponse
+        spec_ref: {doc: TS 38.413, clause: 8.3.1.2}
+        counterpart: 4g/11a/completion/s5
+        same_as: 5g/1a/registration/s9
+
+      - id: s10
+        kind: message
+        from: ue
+        to: new_amf
+        interface: N1
+        label: Registration Complete
+        text: >-
+          UE xác nhận đã nhận số tạm mới. Chưa có xác nhận này, AMF gửi lại
+          Registration Accept, vì AMF phải chắc rằng UE đã có số tạm mới.
+        match: {msg_type: nas-5gs.RegistrationComplete}
+        spec: nas-5gs.RegistrationComplete
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 22}
+        counterpart: 4g/11a/completion/s6
+        same_as: 5g/1a/registration/s10
+
+      - id: s11
+        kind: state
+        at: ue
+        label: UE đã đăng ký và connected
+        text: >-
+          Chỉ AMF mới còn phục vụ UE. UE chưa truyền được dữ liệu. Vì vậy câu
+          chuyện chạy lại 1b: UE xin một phiên PDU, với SMF và UPF ở thành phố
+          mới. Ở 4G, phiên này đã có ngay trong lần attach.
+        set: {rm: RM-REGISTERED, cm: CM-CONNECTED, rrc: RRC_CONNECTED}
+        spec_ref: {doc: TS 24.501, clause: 5.5.1.2.4}
+        counterpart: 4g/11a/completion/s10
+        same_as: 5g/1a/registration/s11
