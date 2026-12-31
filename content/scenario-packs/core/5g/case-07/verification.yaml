@@ -1,0 +1,51 @@
+# The clause that was open when each step was written (SAD-PSIM-001, D.6.4).
+# The Author Agent compared the steps. The Owner approves the content (D-5).
+- step: 5g/7a/main/s1
+  step_hash: 'b298986133c2'
+  spec: {doc: TS 38.304, version: 19.3.0, clause: 5.2.4.2}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Clause nêu khi nào UE được bỏ việc đo cell bên cạnh. Clause
+    5.2.4.1 cho mạng gửi mức ưu tiên tần số riêng cho một UE, nhưng không ra
+    lệnh đo.
+- step: 5g/7a/main/s2
+  step_hash: 'ce457c200ca0'
+  spec: {doc: TS 38.304, version: 19.3.0, clause: 5.2.4.6}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Điều kiện là cell mới xếp hạng cao hơn trong khoảng Treselection.
+    Giữa hai tần số có ưu tiên khác nhau thì dùng clause 5.2.4.5.
+- step: 5g/7a/main/s3
+  step_hash: '565b1b3e56fd'
+  spec: {doc: TS 38.331, version: 19.5.0, clause: 5.2.2.4.2}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. UE chuyển trackingAreaCode trong SIB1 cho lớp NAS. Clause
+    5.2.2.2.1 nêu UE đọc lại thông tin này mỗi khi chọn lại cell.
+- step: 5g/7a/main/s4
+  step_hash: '6c61bd0f737e'
+  spec: {doc: TS 24.501, version: 19.9.0, clause: 5.3.4}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Điểm c của clause: UE không cần đăng ký lại khi còn ở một vùng
+    trong danh sách.
+- step: 5g/7a/main/s4a
+  step_hash: '5343646ed7e5'
+  spec: {doc: TS 23.502, version: 19.10.0, clause: 4.2.3.3, step: 4b}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Bước 4b nêu AMF gửi Paging tới các node của Registration Area.
+- step: 5g/7a/main/s5
+  step_hash: 'e8a01a58c5a5'
+  spec: {doc: TS 24.501, version: 19.9.0, clause: 5.3.7}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Ở trường hợp thường, clause cho T3512 bắt đầu lại khi UE từ
+    connected về idle. Trường hợp strictly periodic registration timer không
+    có ở đây.

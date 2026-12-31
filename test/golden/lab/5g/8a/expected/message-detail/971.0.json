@@ -1,0 +1,1273 @@
+{
+ "schema_version": 1,
+ "key": "971.0",
+ "parent": null,
+ "frame": {
+  "number": 971,
+  "ts": 1798620707506405512,
+  "len": 162,
+  "cap_len": 162,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "ngap",
+  "msg_type": "ngap.HandoverRequired",
+  "msg_name": "Handover Required",
+  "interface": "N2",
+  "src_node": "gNB",
+  "dst_node": "AMF",
+  "src": "10.50.0.30:9487",
+  "dst": "10.50.0.5:38412"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 162,
+   "bytes": "7pahLF9VZtb7XkPKCABFAgCUAA1AAECEJVEKMgAeCjIABSUPlgxxOLU4AAAAAAADAHF2g2+/AAAACQAAADwADABdAAAHAAoAAgABAFUAAgABAB0AAQAAD0ACBAAAaQAPAADxEBAAAAIAAPEQAAACAD0ABQAAAQEAAGUAIyJQAwAAEQAAAQABAADxEAAAAgAAAAAAAADxEAAAAQAAAAAKAAAA"
+  },
+  {
+   "id": 1,
+   "name": "Bitstring tvb (5 bytes)",
+   "length": 5,
+   "bytes": "AAACAAA="
+  },
+  {
+   "id": 2,
+   "name": "Bitstring tvb (5 bytes)",
+   "length": 5,
+   "bytes": "AAABAAA="
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 62,
+  "length": 97
+ },
+ "carrier": [
+  {
+   "label": "Frame 971: Packet, 162 bytes on wire (1296 bits), 162 bytes captured (1296 bits) on interface br-lab5g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 162,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: 66:d6:fb:5e:43:ca (66:d6:fb:5e:43:ca), Dst: ee:96:a1:2c:5f:55 (ee:96:a1:2c:5f:55)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.50.0.30, Dst: 10.50.0.5",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Stream Control Transmission Protocol, Src Port: 9487 (9487), Dst Port: 38412 (38412)",
+   "field": "sctp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 28,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "NG Application Protocol (HandoverRequired)",
+   "field": "ngap",
+   "kind": "proto",
+   "source": 0,
+   "offset": 62,
+   "length": 97,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "NGAP-PDU: initiatingMessage (0)",
+     "field": "ngap.NGAP_PDU",
+     "kind": "field",
+     "source": 0,
+     "offset": 62,
+     "length": 97,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "initiatingMessage",
+       "field": "ngap.initiatingMessage_element",
+       "kind": "field",
+       "source": 0,
+       "offset": 62,
+       "length": 97,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "procedureCode: id-HandoverPreparation (12)",
+         "field": "ngap.procedureCode",
+         "kind": "field",
+         "source": 0,
+         "offset": 63,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "criticality: reject (0)",
+         "field": "ngap.criticality",
+         "kind": "field",
+         "source": 0,
+         "offset": 64,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "value",
+         "field": "ngap.initiatingMessagevalue_element",
+         "kind": "field",
+         "source": 0,
+         "offset": 66,
+         "length": 93,
+         "quality": "ok",
+         "spec_ie": null,
+         "children": [
+          {
+           "label": "HandoverRequired",
+           "field": "ngap.HandoverRequired_element",
+           "kind": "field",
+           "source": 0,
+           "offset": 66,
+           "length": 93,
+           "quality": "ok",
+           "spec_ie": null,
+           "children": [
+            {
+             "label": "protocolIEs: 7 items",
+             "field": "ngap.protocolIEs",
+             "kind": "field",
+             "source": 0,
+             "offset": 69,
+             "length": 90,
+             "quality": "ok",
+             "spec_ie": null,
+             "children": [
+              {
+               "label": "Item 0: id-AMF-UE-NGAP-ID",
+               "field": null,
+               "kind": "field",
+               "source": 0,
+               "offset": 69,
+               "length": 6,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "ProtocolIE-Field",
+                 "field": "ngap.ProtocolIE_Field_element",
+                 "kind": "field",
+                 "source": 0,
+                 "offset": 69,
+                 "length": 6,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "id: id-AMF-UE-NGAP-ID (10)",
+                   "field": "ngap.id",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 69,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "criticality: reject (0)",
+                   "field": "ngap.criticality",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 71,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "value",
+                   "field": "ngap.ie_field_value_element",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 73,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "AMF-UE-NGAP-ID: 1",
+                     "field": "ngap.AMF_UE_NGAP_ID",
+                     "kind": "field",
+                     "source": 0,
+                     "offset": 73,
+                     "length": 2,
+                     "quality": "ok",
+                     "spec_ie": "AMF-UE-NGAP-ID"
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "label": "Item 1: id-RAN-UE-NGAP-ID",
+               "field": null,
+               "kind": "field",
+               "source": 0,
+               "offset": 75,
+               "length": 6,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "ProtocolIE-Field",
+                 "field": "ngap.ProtocolIE_Field_element",
+                 "kind": "field",
+                 "source": 0,
+                 "offset": 75,
+                 "length": 6,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "id: id-RAN-UE-NGAP-ID (85)",
+                   "field": "ngap.id",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 75,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "criticality: reject (0)",
+                   "field": "ngap.criticality",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 77,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "value",
+                   "field": "ngap.ie_field_value_element",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 79,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "RAN-UE-NGAP-ID: 1",
+                     "field": "ngap.RAN_UE_NGAP_ID",
+                     "kind": "field",
+                     "source": 0,
+                     "offset": 79,
+                     "length": 2,
+                     "quality": "ok",
+                     "spec_ie": "RAN-UE-NGAP-ID"
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "label": "Item 2: id-HandoverType",
+               "field": null,
+               "kind": "field",
+               "source": 0,
+               "offset": 81,
+               "length": 5,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "ProtocolIE-Field",
+                 "field": "ngap.ProtocolIE_Field_element",
+                 "kind": "field",
+                 "source": 0,
+                 "offset": 81,
+                 "length": 5,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "id: id-HandoverType (29)",
+                   "field": "ngap.id",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 81,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "criticality: reject (0)",
+                   "field": "ngap.criticality",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 83,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "value",
+                   "field": "ngap.ie_field_value_element",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 85,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "HandoverType: intra5gs (0)",
+                     "field": "ngap.HandoverType",
+                     "kind": "field",
+                     "source": 0,
+                     "offset": 85,
+                     "length": 1,
+                     "quality": "ok",
+                     "spec_ie": "HandoverType"
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "label": "Item 3: id-Cause",
+               "field": null,
+               "kind": "field",
+               "source": 0,
+               "offset": 86,
+               "length": 6,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "ProtocolIE-Field",
+                 "field": "ngap.ProtocolIE_Field_element",
+                 "kind": "field",
+                 "source": 0,
+                 "offset": 86,
+                 "length": 6,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "id: id-Cause (15)",
+                   "field": "ngap.id",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 86,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "criticality: ignore (1)",
+                   "field": "ngap.criticality",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 88,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "value",
+                   "field": "ngap.ie_field_value_element",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 90,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "Cause: radioNetwork (0)",
+                     "field": "ngap.Cause",
+                     "kind": "field",
+                     "source": 0,
+                     "offset": 90,
+                     "length": 1,
+                     "quality": "ok",
+                     "spec_ie": "Cause",
+                     "children": [
+                      {
+                       "label": "radioNetwork: handover-desirable-for-radio-reason (16)",
+                       "field": "ngap.radioNetwork",
+                       "kind": "field",
+                       "source": 0,
+                       "offset": 90,
+                       "length": 1,
+                       "quality": "ok",
+                       "spec_ie": "radioNetwork"
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "label": "Item 4: id-TargetID",
+               "field": null,
+               "kind": "field",
+               "source": 0,
+               "offset": 92,
+               "length": 19,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "ProtocolIE-Field",
+                 "field": "ngap.ProtocolIE_Field_element",
+                 "kind": "field",
+                 "source": 0,
+                 "offset": 92,
+                 "length": 19,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "id: id-TargetID (105)",
+                   "field": "ngap.id",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 92,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "criticality: reject (0)",
+                   "field": "ngap.criticality",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 94,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "value",
+                   "field": "ngap.ie_field_value_element",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 96,
+                   "length": 15,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "TargetID: targetRANNodeID (0)",
+                     "field": "ngap.TargetID",
+                     "kind": "field",
+                     "source": 0,
+                     "offset": 96,
+                     "length": 15,
+                     "quality": "ok",
+                     "spec_ie": "TargetID",
+                     "children": [
+                      {
+                       "label": "targetRANNodeID",
+                       "field": "ngap.targetRANNodeID_element",
+                       "kind": "field",
+                       "source": 0,
+                       "offset": 96,
+                       "length": 15,
+                       "quality": "ok",
+                       "spec_ie": "targetRANNodeID",
+                       "children": [
+                        {
+                         "label": "globalRANNodeID: globalGNB-ID (0)",
+                         "field": "ngap.globalRANNodeID",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 96,
+                         "length": 8,
+                         "quality": "ok",
+                         "spec_ie": "globalRANNodeID",
+                         "children": [
+                          {
+                           "label": "globalGNB-ID",
+                           "field": "ngap.globalGNB_ID_element",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 96,
+                           "length": 8,
+                           "quality": "ok",
+                           "spec_ie": "globalGNB-ID",
+                           "children": [
+                            {
+                             "label": "pLMNIdentity: 00f110",
+                             "field": "ngap.pLMNIdentity",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 97,
+                             "length": 3,
+                             "quality": "ok",
+                             "spec_ie": null,
+                             "children": [
+                              {
+                               "label": "Mobile Country Code (MCC): Test network (001)",
+                               "field": "e212.mcc",
+                               "kind": "field",
+                               "source": 0,
+                               "offset": 97,
+                               "length": 2,
+                               "quality": "ok",
+                               "spec_ie": null
+                              },
+                              {
+                               "label": "Mobile Network Code (MNC): Test network (01)",
+                               "field": "e212.mnc",
+                               "kind": "field",
+                               "source": 0,
+                               "offset": 98,
+                               "length": 2,
+                               "quality": "ok",
+                               "spec_ie": null
+                              }
+                             ]
+                            },
+                            {
+                             "label": "gNB-ID: gNB-ID (0)",
+                             "field": "ngap.globalGNB_ID.gNB_ID",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 100,
+                             "length": 4,
+                             "quality": "ok",
+                             "spec_ie": null,
+                             "children": [
+                              {
+                               "label": "gNB-ID: 000002 [bit length 24, 0000 0000  0000 0000  0000 0010 decimal value 2]",
+                               "field": "ngap.gNB_ID",
+                               "kind": "field",
+                               "source": 0,
+                               "offset": 101,
+                               "length": 3,
+                               "quality": "ok",
+                               "spec_ie": null
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        },
+                        {
+                         "label": "selectedTAI",
+                         "field": "ngap.selectedTAI_element",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 104,
+                         "length": 7,
+                         "quality": "ok",
+                         "spec_ie": "selectedTAI",
+                         "children": [
+                          {
+                           "label": "pLMNIdentity: 00f110",
+                           "field": "ngap.pLMNIdentity",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 105,
+                           "length": 3,
+                           "quality": "ok",
+                           "spec_ie": "pLMNIdentity",
+                           "children": [
+                            {
+                             "label": "Mobile Country Code (MCC): Test network (001)",
+                             "field": "e212.5gstai.mcc",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 105,
+                             "length": 2,
+                             "quality": "ok",
+                             "spec_ie": null
+                            },
+                            {
+                             "label": "Mobile Network Code (MNC): Test network (01)",
+                             "field": "e212.5gstai.mnc",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 106,
+                             "length": 2,
+                             "quality": "ok",
+                             "spec_ie": null
+                            }
+                           ]
+                          },
+                          {
+                           "label": "tAC: 2 (0x000002)",
+                           "field": "ngap.tAC",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 108,
+                           "length": 3,
+                           "quality": "ok",
+                           "spec_ie": "tAC"
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "label": "Item 5: id-PDUSessionResourceListHORqd",
+               "field": null,
+               "kind": "field",
+               "source": 0,
+               "offset": 111,
+               "length": 9,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "ProtocolIE-Field",
+                 "field": "ngap.ProtocolIE_Field_element",
+                 "kind": "field",
+                 "source": 0,
+                 "offset": 111,
+                 "length": 9,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "id: id-PDUSessionResourceListHORqd (61)",
+                   "field": "ngap.id",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 111,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "criticality: reject (0)",
+                   "field": "ngap.criticality",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 113,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "value",
+                   "field": "ngap.ie_field_value_element",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 115,
+                   "length": 5,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "PDUSessionResourceListHORqd: 1 item",
+                     "field": "ngap.PDUSessionResourceListHORqd",
+                     "kind": "field",
+                     "source": 0,
+                     "offset": 116,
+                     "length": 4,
+                     "quality": "ok",
+                     "spec_ie": "PDUSessionResourceListHORqd",
+                     "children": [
+                      {
+                       "label": "Item 0",
+                       "field": null,
+                       "kind": "field",
+                       "source": 0,
+                       "offset": 116,
+                       "length": 4,
+                       "quality": "ok",
+                       "spec_ie": null,
+                       "children": [
+                        {
+                         "label": "PDUSessionResourceItemHORqd",
+                         "field": "ngap.PDUSessionResourceItemHORqd_element",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 116,
+                         "length": 4,
+                         "quality": "ok",
+                         "spec_ie": "PDUSessionResourceItemHORqd",
+                         "children": [
+                          {
+                           "label": "pDUSessionID: 1",
+                           "field": "ngap.pDUSessionID",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 117,
+                           "length": 1,
+                           "quality": "ok",
+                           "spec_ie": "pDUSessionID"
+                          },
+                          {
+                           "label": "handoverRequiredTransfer: 00",
+                           "field": "ngap.handoverRequiredTransfer",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 119,
+                           "length": 1,
+                           "quality": "ok",
+                           "spec_ie": "handoverRequiredTransfer",
+                           "children": [
+                            {
+                             "label": "HandoverRequiredTransfer",
+                             "field": "ngap.HandoverRequiredTransfer_element",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 119,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "label": "Item 6: id-SourceToTarget-TransparentContainer",
+               "field": null,
+               "kind": "field",
+               "source": 0,
+               "offset": 120,
+               "length": 39,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "ProtocolIE-Field",
+                 "field": "ngap.ProtocolIE_Field_element",
+                 "kind": "field",
+                 "source": 0,
+                 "offset": 120,
+                 "length": 39,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "id: id-SourceToTarget-TransparentContainer (101)",
+                   "field": "ngap.id",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 120,
+                   "length": 2,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "criticality: reject (0)",
+                   "field": "ngap.criticality",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 122,
+                   "length": 1,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "value",
+                   "field": "ngap.ie_field_value_element",
+                   "kind": "field",
+                   "source": 0,
+                   "offset": 124,
+                   "length": 35,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "SourceToTarget-TransparentContainer: 500300001100000100010000f11000000200000000000000f110000001000000000a",
+                     "field": "ngap.SourceToTarget_TransparentContainer",
+                     "kind": "field",
+                     "source": 0,
+                     "offset": 125,
+                     "length": 34,
+                     "quality": "ok",
+                     "spec_ie": "SourceToTarget-TransparentContainer",
+                     "children": [
+                      {
+                       "label": "SourceNGRANNode-ToTargetNGRANNode-TransparentContainer",
+                       "field": "ngap.SourceNGRANNode_ToTargetNGRANNode_TransparentContainer_element",
+                       "kind": "field",
+                       "source": 0,
+                       "offset": 125,
+                       "length": 34,
+                       "quality": "ok",
+                       "spec_ie": null,
+                       "children": [
+                        {
+                         "label": "rRCContainer: 000011",
+                         "field": "ngap.rRCContainer",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 127,
+                         "length": 3,
+                         "quality": "ok",
+                         "spec_ie": null,
+                         "children": [
+                          {
+                           "label": "HandoverPreparationInformation",
+                           "field": "nr-rrc.HandoverPreparationInformation_element",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 127,
+                           "length": 1,
+                           "quality": "ok",
+                           "spec_ie": null,
+                           "children": [
+                            {
+                             "label": "criticalExtensions: c1 (0)",
+                             "field": "nr-rrc.criticalExtensions",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 127,
+                             "length": 1,
+                             "quality": "ok",
+                             "spec_ie": null,
+                             "children": [
+                              {
+                               "label": "c1: handoverPreparationInformation (0)",
+                               "field": "nr-rrc.c1",
+                               "kind": "field",
+                               "source": 0,
+                               "offset": 127,
+                               "length": 1,
+                               "quality": "ok",
+                               "spec_ie": null,
+                               "children": [
+                                {
+                                 "label": "handoverPreparationInformation",
+                                 "field": "nr-rrc.handoverPreparationInformation_element",
+                                 "kind": "field",
+                                 "source": 0,
+                                 "offset": 127,
+                                 "length": 1,
+                                 "quality": "ok",
+                                 "spec_ie": null,
+                                 "children": [
+                                  {
+                                   "label": "ue-CapabilityRAT-List: 0 items",
+                                   "field": "nr-rrc.ue_CapabilityRAT_List",
+                                   "kind": "field",
+                                   "quality": "ok",
+                                   "spec_ie": null
+                                  }
+                                 ]
+                                }
+                               ]
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        },
+                        {
+                         "label": "pDUSessionResourceInformationList: 1 item",
+                         "field": "ngap.pDUSessionResourceInformationList",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 131,
+                         "length": 4,
+                         "quality": "ok",
+                         "spec_ie": null,
+                         "children": [
+                          {
+                           "label": "Item 0",
+                           "field": null,
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 131,
+                           "length": 4,
+                           "quality": "ok",
+                           "spec_ie": null,
+                           "children": [
+                            {
+                             "label": "PDUSessionResourceInformationItem",
+                             "field": "ngap.PDUSessionResourceInformationItem_element",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 131,
+                             "length": 4,
+                             "quality": "ok",
+                             "spec_ie": null,
+                             "children": [
+                              {
+                               "label": "pDUSessionID: 1",
+                               "field": "ngap.pDUSessionID",
+                               "kind": "field",
+                               "source": 0,
+                               "offset": 132,
+                               "length": 1,
+                               "quality": "ok",
+                               "spec_ie": null
+                              },
+                              {
+                               "label": "qosFlowInformationList: 1 item",
+                               "field": "ngap.qosFlowInformationList",
+                               "kind": "field",
+                               "source": 0,
+                               "offset": 133,
+                               "length": 2,
+                               "quality": "ok",
+                               "spec_ie": null,
+                               "children": [
+                                {
+                                 "label": "Item 0",
+                                 "field": null,
+                                 "kind": "field",
+                                 "source": 0,
+                                 "offset": 133,
+                                 "length": 2,
+                                 "quality": "ok",
+                                 "spec_ie": null,
+                                 "children": [
+                                  {
+                                   "label": "QosFlowInformationItem",
+                                   "field": "ngap.QosFlowInformationItem_element",
+                                   "kind": "field",
+                                   "source": 0,
+                                   "offset": 133,
+                                   "length": 2,
+                                   "quality": "ok",
+                                   "spec_ie": null,
+                                   "children": [
+                                    {
+                                     "label": "qosFlowIdentifier: 1",
+                                     "field": "ngap.qosFlowIdentifier",
+                                     "kind": "field",
+                                     "source": 0,
+                                     "offset": 134,
+                                     "length": 1,
+                                     "quality": "ok",
+                                     "spec_ie": null
+                                    }
+                                   ]
+                                  }
+                                 ]
+                                }
+                               ]
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        },
+                        {
+                         "label": "targetCell-ID: nR-CGI (0)",
+                         "field": "ngap.targetCell_ID",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 135,
+                         "length": 8,
+                         "quality": "ok",
+                         "spec_ie": null,
+                         "children": [
+                          {
+                           "label": "nR-CGI",
+                           "field": "ngap.nR_CGI_element",
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 135,
+                           "length": 8,
+                           "quality": "ok",
+                           "spec_ie": null,
+                           "children": [
+                            {
+                             "label": "pLMNIdentity: 00f110",
+                             "field": "ngap.pLMNIdentity",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 136,
+                             "length": 3,
+                             "quality": "ok",
+                             "spec_ie": null,
+                             "children": [
+                              {
+                               "label": "Mobile Country Code (MCC): Test network (001)",
+                               "field": "e212.nrcgi.mcc",
+                               "kind": "field",
+                               "source": 0,
+                               "offset": 136,
+                               "length": 2,
+                               "quality": "ok",
+                               "spec_ie": null
+                              },
+                              {
+                               "label": "Mobile Network Code (MNC): Test network (01)",
+                               "field": "e212.nrcgi.mnc",
+                               "kind": "field",
+                               "source": 0,
+                               "offset": 137,
+                               "length": 2,
+                               "quality": "ok",
+                               "spec_ie": null
+                              }
+                             ]
+                            },
+                            {
+                             "label": "0000 0000 0000 0000 0000 0010 0000 0000 0000 .... = nRCellIdentity: 0x000002000",
+                             "field": "ngap.NRCellIdentity",
+                             "kind": "field",
+                             "source": 1,
+                             "offset": 0,
+                             "length": 5,
+                             "quality": "ok",
+                             "spec_ie": null
+                            }
+                           ]
+                          }
+                         ]
+                        },
+                        {
+                         "label": "indexToRFSP: 1",
+                         "field": "ngap.indexToRFSP",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 144,
+                         "length": 1,
+                         "quality": "ok",
+                         "spec_ie": null
+                        },
+                        {
+                         "label": "uEHistoryInformation: 1 item",
+                         "field": "ngap.uEHistoryInformation",
+                         "kind": "field",
+                         "source": 0,
+                         "offset": 145,
+                         "length": 14,
+                         "quality": "ok",
+                         "spec_ie": null,
+                         "children": [
+                          {
+                           "label": "Item 0",
+                           "field": null,
+                           "kind": "field",
+                           "source": 0,
+                           "offset": 145,
+                           "length": 14,
+                           "quality": "ok",
+                           "spec_ie": null,
+                           "children": [
+                            {
+                             "label": "LastVisitedCellItem",
+                             "field": "ngap.LastVisitedCellItem_element",
+                             "kind": "field",
+                             "source": 0,
+                             "offset": 145,
+                             "length": 14,
+                             "quality": "ok",
+                             "spec_ie": null,
+                             "children": [
+                              {
+                               "label": "lastVisitedCellInformation: nGRANCell (0)",
+                               "field": "ngap.lastVisitedCellInformation",
+                               "kind": "field",
+                               "source": 0,
+                               "offset": 145,
+                               "length": 14,
+                               "quality": "ok",
+                               "spec_ie": null,
+                               "children": [
+                                {
+                                 "label": "nGRANCell",
+                                 "field": "ngap.nGRANCell_element",
+                                 "kind": "field",
+                                 "source": 0,
+                                 "offset": 146,
+                                 "length": 13,
+                                 "quality": "ok",
+                                 "spec_ie": null,
+                                 "children": [
+                                  {
+                                   "label": "globalCellID: nR-CGI (0)",
+                                   "field": "ngap.globalCellID",
+                                   "kind": "field",
+                                   "source": 0,
+                                   "offset": 146,
+                                   "length": 9,
+                                   "quality": "ok",
+                                   "spec_ie": null,
+                                   "children": [
+                                    {
+                                     "label": "nR-CGI",
+                                     "field": "ngap.nR_CGI_element",
+                                     "kind": "field",
+                                     "source": 0,
+                                     "offset": 146,
+                                     "length": 9,
+                                     "quality": "ok",
+                                     "spec_ie": null,
+                                     "children": [
+                                      {
+                                       "label": "pLMNIdentity: 00f110",
+                                       "field": "ngap.pLMNIdentity",
+                                       "kind": "field",
+                                       "source": 0,
+                                       "offset": 148,
+                                       "length": 3,
+                                       "quality": "ok",
+                                       "spec_ie": null,
+                                       "children": [
+                                        {
+                                         "label": "Mobile Country Code (MCC): Test network (001)",
+                                         "field": "e212.nrcgi.mcc",
+                                         "kind": "field",
+                                         "source": 0,
+                                         "offset": 148,
+                                         "length": 2,
+                                         "quality": "ok",
+                                         "spec_ie": null
+                                        },
+                                        {
+                                         "label": "Mobile Network Code (MNC): Test network (01)",
+                                         "field": "e212.nrcgi.mnc",
+                                         "kind": "field",
+                                         "source": 0,
+                                         "offset": 149,
+                                         "length": 2,
+                                         "quality": "ok",
+                                         "spec_ie": null
+                                        }
+                                       ]
+                                      },
+                                      {
+                                       "label": "0000 0000 0000 0000 0000 0001 0000 0000 0000 .... = nRCellIdentity: 0x000001000",
+                                       "field": "ngap.NRCellIdentity",
+                                       "kind": "field",
+                                       "source": 2,
+                                       "offset": 0,
+                                       "length": 5,
+                                       "quality": "ok",
+                                       "spec_ie": null
+                                      }
+                                     ]
+                                    }
+                                   ]
+                                  },
+                                  {
+                                   "label": "cellType",
+                                   "field": "ngap.cellType_element",
+                                   "kind": "field",
+                                   "source": 0,
+                                   "offset": 155,
+                                   "length": 1,
+                                   "quality": "ok",
+                                   "spec_ie": null,
+                                   "children": [
+                                    {
+                                     "label": "cellSize: verysmall (0)",
+                                     "field": "ngap.cellSize",
+                                     "kind": "field",
+                                     "source": 0,
+                                     "offset": 155,
+                                     "length": 1,
+                                     "quality": "ok",
+                                     "spec_ie": null
+                                    }
+                                   ]
+                                  },
+                                  {
+                                   "label": "timeUEStayedInCell: 10s",
+                                   "field": "ngap.timeUEStayedInCell",
+                                   "kind": "field",
+                                   "source": 0,
+                                   "offset": 157,
+                                   "length": 2,
+                                   "quality": "ok",
+                                   "spec_ie": null
+                                  }
+                                 ]
+                                }
+                               ]
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
