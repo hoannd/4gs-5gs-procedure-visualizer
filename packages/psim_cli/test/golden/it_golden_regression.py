@@ -60,6 +60,7 @@ WITH_CONTENT = (
     "lab/4g/4a",
     "lab/4g/5a",
     "lab/4g/6a",
+    "lab/4g/8a",
     "lab/4g/9a",
     "lab/5g/1a",
     "lab/5g/1b",
@@ -68,10 +69,10 @@ WITH_CONTENT = (
     "lab/5g/4a",
     "lab/5g/5a",
     "lab/5g/6a",
+    "lab/5g/8a",
     "lab/5g/9a",
 )
 WITHOUT_CONTENT = (
-    "lab/4g/8a",
     "long/4g/one-ue",
     "long/4g/three-ues",
     "long/5g/one-ue",

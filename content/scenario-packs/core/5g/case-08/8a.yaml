@@ -1,0 +1,766 @@
+# The first two screens are a copy of 6a, with `same_as`. Only the texts about
+# the area and about 8b are different. The last screen is the update. See
+# ADR-PSIM-082.
+variant: 5g/8a
+title: N2 based handover, rồi Mobility Registration Update
+summary: >-
+  UE đang dùng dữ liệu và được chuyển sang một gNB ở ngoài Registration Area.
+  Phần handover giống 6a. Sau đó UE báo vùng mới cho AMF bằng một Mobility
+  Registration Update. UE giữ kết nối trong suốt cả hai phần.
+scope: P1
+spec_refs:
+  - {doc: TS 23.502, clause: 4.9.1.3, title: Inter NG-RAN node N2 based handover}
+  - {doc: TS 23.502, clause: 4.2.2.2.2, title: General Registration}
+signature: 5g/8a
+counterpart: 4g/8a
+before: {rm: RM-REGISTERED, cm: CM-CONNECTED, rrc: RRC_CONNECTED}
+after: {rm: RM-REGISTERED, cm: CM-CONNECTED, rrc: RRC_CONNECTED}
+tunnels:
+  before: {n3_tunnel: established}
+  after: {n3_tunnel: established, forwarding_tunnel: released}
+
+screens:
+  - key: preparation
+    title: Chuẩn bị chỗ ở gNB đích
+    lifelines: [ue, source_gnb, target_gnb, amf, smf, upf]
+    phases:
+      - {key: decide, title: gNB nguồn chọn handover, from: s1, to: s3}
+      - {key: session, title: Lấy thông tin của phiên PDU, from: s4, to: s4a}
+      - {key: reserve, title: gNB đích giữ chỗ cho UE, from: s5, to: s7}
+      - {key: forwarding, title: Báo SMF và dựng đường chuyển tiếp, from: s8, to: s10}
+    steps:
+      - id: s1
+        kind: message
+        from: ue
+        to: source_gnb
+        interface: Uu
+        label: Measurement Report
+        text: >-
+          UE đo sóng của cell đang dùng và của các cell bên cạnh. UE báo kết quả
+          khi điều kiện mà gNB đã đặt xảy ra, ví dụ một cell khác mạnh hơn. UE
+          chỉ báo; mạng là bên quyết định.
+        observable: false
+        spec_ref: {doc: TS 38.331, clause: 5.5.5.1}
+        counterpart: 4g/8a/preparation/s1
+        same_as: 5g/6a/preparation/s1
+
+      - id: s2
+        kind: action
+        at: source_gnb
+        label: Quyết định handover qua N2
+        text: >-
+          gNB nguồn chọn cell đích cho UE. Nó đi qua AMF vì không dùng được Xn
+          tới gNB đích. Ví dụ: không có kết nối Xn, hoặc lần thử qua Xn vừa thất
+          bại. Handover qua Xn là biến thể 8b.
+        spec_ref: {doc: TS 23.502, clause: 4.9.1.3.1}
+        counterpart: 4g/8a/preparation/s2
+        same_as: 5g/6a/preparation/s2
+
+      - id: s3
+        kind: message
+        from: source_gnb
+        to: amf
+        interface: N2
+        label: Handover Required
+        text: >-
+          gNB nguồn nhờ AMF chuẩn bị handover. Nó nêu gNB đích và mọi phiên PDU
+          đang có user plane. UE vẫn dùng cell cũ trong suốt màn hình này.
+        match: {msg_type: ngap.HandoverRequired}
+        spec: ngap.HandoverRequired
+        spec_ref: {doc: TS 23.502, clause: 4.9.1.3.2, step: 1}
+        counterpart: 4g/8a/preparation/s3
+        same_as: 5g/6a/preparation/s3
+        key_ies:
+          - ie: Target ID
+            why: gNB đích và vùng của nó. AMF dựa vào đây để tìm đường tới gNB đích.
+          - ie: PDUSessionResourceListHORqd
+            why: >-
+              Các phiên đang có user plane. Mỗi phiên có một phần riêng cho SMF;
+              phần này nêu hai gNB có gửi thẳng dữ liệu cho nhau được không.
+          - ie: Source to Target Transparent Container
+            why: >-
+              Thông tin vô tuyến của UE, do gNB nguồn viết cho gNB đích. AMF
+              chuyển nguyên gói này và không đọc nó.
+          - ie: Cause
+            why: Lý do của handover, ví dụ sóng của cell khác tốt hơn.
+
+      - id: s4
+        kind: message
+        from: amf
+        to: smf
+        interface: SBI
+        label: Nsmf_PDUSession_UpdateSMContext Request (chuẩn bị)
+        text: >-
+          AMF không quản lý phiên, nên nó phải hỏi SMF. Đây là lần đầu trong ba
+          lần gọi cùng một operation. AMF gửi một request cho mỗi phiên PDU. Ở
+          4G, MME tự có thông tin này và không phải hỏi ai.
+        match:
+          msg_type: sbi.Nsmf_PDUSession_UpdateSMContext
+          where: {attrs.n2_sm_info_type: HANDOVER_REQUIRED}
+          multi: true
+        spec: sbi.Nsmf_PDUSession_UpdateSMContext
+        spec_ref: {doc: TS 23.502, clause: 4.9.1.3.2, step: 4}
+        same_as: 5g/6a/preparation/s4
+        key_ies:
+          - ie: hoState
+            expect: PREPARING
+            why: Cho SMF biết handover của phiên đang ở bước nào.
+          - ie: targetId
+            why: gNB đích. SMF kiểm tra UPF hiện tại có phục vụ được gNB này không.
+          - ie: n2SmInfoType
+            expect: HANDOVER_REQUIRED
+            why: Phần kèm theo là phần mà gNB nguồn viết cho SMF ở s3.
+
+      - id: s4a
+        kind: message
+        from: smf
+        to: amf
+        interface: SBI
+        label: Nsmf_PDUSession_UpdateSMContext Response (chuẩn bị)
+        text: >-
+          Ở biến thể này, UPF hiện tại phục vụ được gNB đích, nên SMF giữ UPF đó.
+          SMF trả thông tin mà gNB đích cần để gửi dữ liệu uplink.
+        match:
+          msg_type: sbi.Nsmf_PDUSession_UpdateSMContext.response
+          where: {attrs.n2_sm_info_type: PDU_RES_SETUP_REQ}
+          multi: true
+        spec: sbi.Nsmf_PDUSession_UpdateSMContext.response
+        spec_ref: {doc: TS 23.502, clause: 4.9.1.3.2, step: 7}
+        same_as: 5g/6a/preparation/s4a
+        key_ies:
+          - ie: n2SmInfo
+            why: Phần dành cho gNB đích, có địa chỉ và TEID uplink của UPF cùng với QoS.
+          - ie: n2SmInfoType
+            expect: PDU_RES_SETUP_REQ
+            why: Cho biết phần trên là yêu cầu dựng tài nguyên cho phiên.
+
+      - id: s5
+        kind: message
+        from: amf
+        to: target_gnb
+        interface: N2
+        label: Handover Request
+        text: >-
+          AMF xin gNB đích nhận UE. Message này tạo context của UE ở gNB đích,
+          trước khi UE tới. Từ đây UE có hai kết nối N2 ở AMF, một cho mỗi gNB.
+        match: {msg_type: ngap.HandoverRequest}
+        spec: ngap.HandoverRequest
+        spec_ref: {doc: TS 23.502, clause: 4.9.1.3.2, step: 9}
+        counterpart: 4g/8a/preparation/s4
+        same_as: 5g/6a/preparation/s5
+        key_ies:
+          - ie: PDUSessionResourceSetupListHOReq
+            why: Các phiên cần dựng, kèm phần mà SMF đã viết cho gNB đích ở s4a.
+          - ie: Security Context
+            why: Thông tin để gNB đích tạo khoá mới cho đường vô tuyến.
+          - ie: Source to Target Transparent Container
+            why: Gói thông tin của gNB nguồn ở s3, được chuyển nguyên vẹn.
+
+      - id: s6
+        kind: action
+        at: target_gnb
+        label: Giữ tài nguyên cho UE
+        text: >-
+          gNB đích kiểm tra xem nó còn đủ chỗ không, rồi giữ tài nguyên vô tuyến
+          và cấp TEID cho từng phiên. Nó có thể từ chối một số phiên, và phải nêu
+          lý do.
+        spec_ref: {doc: TS 23.502, clause: 4.9.1.3.2, step: 10}
+        counterpart: 4g/8a/preparation/s5
+        same_as: 5g/6a/preparation/s6
+
+      - id: s7
+        kind: message
+        from: target_gnb
+        to: amf
+        interface: N2
+        label: Handover Request Acknowledge
+        text: >-
+          gNB đích đã sẵn sàng. Nó gửi hai thứ: địa chỉ nhận dữ liệu cho SMF, và
+          lệnh handover cho UE. Lệnh này do gNB đích viết, nhưng sẽ tới UE qua
+          AMF và gNB nguồn.
+        match: {msg_type: ngap.HandoverRequestAcknowledge}
+        spec: ngap.HandoverRequestAcknowledge
+        spec_ref: {doc: TS 23.502, clause: 4.9.1.3.2, step: 10}
+        counterpart: 4g/8a/preparation/s6
+        same_as: 5g/6a/preparation/s7
+        key_ies:
+          - ie: PDUSessionResourceAdmittedList
+            why: >-
+              Các phiên được nhận. Mỗi phiên có một phần cho SMF, chứa địa chỉ và
+              TEID downlink của gNB đích.
+          - ie: Target to Source Transparent Container
+            why: Chứa lệnh handover mà gNB đích viết cho UE.
+
+      - id: s8
+        kind: message
+        from: amf
+        to: smf
+        interface: SBI
+        label: Nsmf_PDUSession_UpdateSMContext Request (đã chuẩn bị)
+        text: >-
+          Lần gọi thứ hai: AMF chuyển câu trả lời của gNB đích cho SMF. SMF lưu
+          địa chỉ của gNB đích nhưng chưa dùng, vì UE chưa sang.
+        match:
+          msg_type: sbi.Nsmf_PDUSession_UpdateSMContext
+          where: {attrs.n2_sm_info_type: HANDOVER_REQ_ACK}
+          multi: true
+        spec: sbi.Nsmf_PDUSession_UpdateSMContext
+        spec_ref: {doc: TS 23.502, clause: 4.9.1.3.2, step: 11a}
+        same_as: 5g/6a/preparation/s8
+        key_ies:
+          - ie: hoState
+            expect: PREPARED
+            why: gNB đích đã giữ chỗ cho phiên này.
+          - ie: n2SmInfoType
+            expect: HANDOVER_REQ_ACK
+            why: Phần kèm theo là phần mà gNB đích viết cho SMF ở s7.
+
+      - id: s9
+        kind: message
+        from: smf
+        to: upf
+        interface: N4
+        label: PFCP Session Modification Request (chuyển tiếp)
+        text: >-
+          Trong lúc UE đổi cell, dữ liệu downlink vẫn tới gNB nguồn. gNB nguồn
+          phải chuyển tiếp chúng. Khi hai gNB không gửi thẳng cho nhau được, SMF
+          nhờ UPF làm trạm trung chuyển. Bước này không có khi dữ liệu được gửi
+          thẳng, hoặc không được chuyển tiếp.
+        optional: true
+        match: {msg_type: pfcp.SessionModificationRequest, multi: true}
+        spec: pfcp.SessionModificationRequest
+        spec_ref: {doc: TS 23.502, clause: 4.9.1.3.2, step: 11d}
+        counterpart: 4g/8a/preparation/s7
+        same_as: 5g/6a/preparation/s9
+        key_ies:
+          - ie: Create PDR
+            why: Luật nhận các gói mà gNB nguồn gửi trả lại.
+          - ie: Create FAR
+            why: Luật chuyển các gói đó tới gNB đích.
+
+      - id: s9a
+        kind: message
+        from: upf
+        to: smf
+        interface: N4
+        label: PFCP Session Modification Response (chuyển tiếp)
+        text: >-
+          UPF đã dựng xong trạm trung chuyển và cho biết địa chỉ của nó. SMF sẽ
+          gửi địa chỉ này cho gNB nguồn, qua AMF. Bước này chỉ có khi có s9.
+        optional: true
+        match: {msg_type: pfcp.SessionModificationResponse, multi: true}
+        spec: pfcp.SessionModificationResponse
+        spec_ref: {doc: TS 23.502, clause: 4.9.1.3.2, step: 11e}
+        counterpart: 4g/8a/preparation/s8
+        same_as: 5g/6a/preparation/s9a
+        key_ies:
+          - ie: Created PDR
+            why: Địa chỉ và TEID mà gNB nguồn sẽ gửi dữ liệu chuyển tiếp tới.
+
+      - id: s10
+        kind: message
+        from: smf
+        to: amf
+        interface: SBI
+        label: Nsmf_PDUSession_UpdateSMContext Response (đã chuẩn bị)
+        text: >-
+          SMF xác nhận và gửi phần dành cho gNB nguồn. Khi có câu trả lời của mọi
+          SMF, hoặc khi đã chờ quá lâu, AMF ra lệnh handover.
+        match:
+          msg_type: sbi.Nsmf_PDUSession_UpdateSMContext.response
+          where: {attrs.n2_sm_info_type: HANDOVER_CMD}
+          multi: true
+        spec: sbi.Nsmf_PDUSession_UpdateSMContext.response
+        spec_ref: {doc: TS 23.502, clause: 4.9.1.3.2, step: 11f}
+        same_as: 5g/6a/preparation/s10
+        key_ies:
+          - ie: hoState
+            expect: PREPARED
+            why: SMF đã sẵn sàng đổi đường cho phiên này.
+          - ie: n2SmInfoType
+            expect: HANDOVER_CMD
+            why: >-
+              Phần kèm theo dành cho gNB nguồn. Nó có địa chỉ để chuyển tiếp dữ
+              liệu, khi cần chuyển tiếp.
+
+  - key: execution
+    title: Chuyển UE và đổi đường dữ liệu
+    lifelines: [ue, source_gnb, target_gnb, amf, smf, upf]
+    phases:
+      - {key: move, title: Chuyển UE sang gNB đích, from: s1, to: s6}
+      - {key: switch, title: Đổi đường downlink, from: s7, to: s12}
+      - {key: release, title: Dọn gNB nguồn, from: s13, to: s15b}
+    steps:
+      - id: s1
+        kind: message
+        from: amf
+        to: source_gnb
+        interface: N2
+        label: Handover Command
+        text: >-
+          Mọi thứ ở phía đích đã sẵn sàng. AMF trả lời Handover Required bằng
+          message này, và gNB nguồn bắt đầu chuyển UE đi.
+        match: {msg_type: ngap.HandoverCommand}
+        spec: ngap.HandoverCommand
+        spec_ref: {doc: TS 23.502, clause: 4.9.1.3.3, step: 1}
+        counterpart: 4g/8a/execution/s1
+        same_as: 5g/6a/execution/s1
+        key_ies:
+          - ie: Target to Source Transparent Container
+            why: Lệnh handover mà gNB đích đã viết cho UE.
+          - ie: PDUSessionResourceHandoverList
+            why: >-
+              Các phiên được chuyển, kèm phần mà SMF viết cho gNB nguồn. Phần này
+              có địa chỉ để chuyển tiếp dữ liệu, khi cần.
+          - ie: PDUSessionResourceToReleaseListHOCmd
+            why: Các phiên không được nhận. Vắng mặt khi mọi phiên được nhận.
+
+      - id: s2
+        kind: message
+        from: source_gnb
+        to: ue
+        interface: Uu
+        label: RRC Reconfiguration (lệnh handover)
+        text: >-
+          gNB nguồn đưa cho UE lệnh của gNB đích. UE rời cell nguồn và đồng bộ
+          với cell đích. UE vẫn là connected, không đi qua idle.
+        observable: false
+        spec: nr-rrc.RRCReconfiguration
+        spec_ref: {doc: TS 23.502, clause: 4.9.1.3.3, step: 2}
+        counterpart: 4g/8a/execution/s2
+        same_as: 5g/6a/execution/s2
+        key_ies:
+          - ie: masterCellGroup
+            why: >-
+              Cấu hình vô tuyến của cell đích. Phần reconfigurationWithSync bên
+              trong biến một lần đổi cấu hình thường thành một lệnh handover.
+
+      - id: s3
+        kind: message
+        from: source_gnb
+        to: amf
+        interface: N2
+        label: Uplink RAN Status Transfer
+        text: >-
+          gNB nguồn cho biết nó đã gửi và nhận tới gói số mấy trên đường vô
+          tuyến. Nhờ đó gNB đích làm tiếp đúng chỗ, không mất gói và không lặp
+          gói. Bước này có thể không có, khi không bearer vô tuyến nào cần giữ số
+          thứ tự.
+        optional: true
+        match: {msg_type: ngap.UplinkRANStatusTransfer}
+        spec: ngap.UplinkRANStatusTransfer
+        spec_ref: {doc: TS 23.502, clause: 4.9.1.3.3, step: 2a}
+        counterpart: 4g/8a/execution/s3
+        same_as: 5g/6a/execution/s3
+        key_ies:
+          - ie: RAN Status Transfer Transparent Container
+            why: Số thứ tự của gói kế tiếp, cho mỗi chiều của bearer cần giữ số thứ tự.
+
+      - id: s4
+        kind: message
+        from: amf
+        to: target_gnb
+        interface: N2
+        label: Downlink RAN Status Transfer
+        text: >-
+          AMF chuyển nguyên thông tin của s3 tới gNB đích. Bước này chỉ có khi có
+          s3.
+        optional: true
+        match: {msg_type: ngap.DownlinkRANStatusTransfer}
+        spec: ngap.DownlinkRANStatusTransfer
+        spec_ref: {doc: TS 23.502, clause: 4.9.1.3.3, step: 2c}
+        counterpart: 4g/8a/execution/s4
+        same_as: 5g/6a/execution/s4
+        key_ies:
+          - ie: RAN Status Transfer Transparent Container
+            why: Cùng nội dung với s3. AMF không đọc và không sửa nó.
+
+      - id: s5
+        kind: tunnel
+        between: [source_gnb, target_gnb]
+        name: forwarding_tunnel
+        event: established
+        label: Dữ liệu downlink được chuyển tiếp sang gNB đích
+        text: >-
+          UPF chưa đổi đường, nên vẫn gửi dữ liệu tới gNB nguồn. gNB nguồn chuyển
+          chúng sang gNB đích, và gNB đích giữ chúng cho tới khi UE tới. Dữ liệu
+          đi thẳng giữa hai gNB, hoặc đi vòng qua UPF nếu đã có s9 và s9a của màn
+          hình trước. Bước này chỉ có khi mạng chuyển tiếp dữ liệu.
+        spec_ref: {doc: TS 23.502, clause: 4.9.1.3.3, step: 3}
+        counterpart: 4g/8a/execution/s5
+        same_as: 5g/6a/execution/s5
+
+      - id: s6
+        kind: message
+        from: ue
+        to: target_gnb
+        interface: Uu
+        label: RRC Reconfiguration Complete
+        text: >-
+          UE báo nó đã tới. Đây là câu trả lời cho lệnh ở s2, nhưng được gửi tới
+          gNB đích. Từ đây UE gửi dữ liệu uplink qua gNB đích tới UPF.
+        observable: false
+        spec: nr-rrc.RRCReconfigurationComplete
+        spec_ref: {doc: TS 23.502, clause: 4.9.1.3.3, step: 4}
+        counterpart: 4g/8a/execution/s7
+        same_as: 5g/6a/execution/s6
+
+      - id: s7
+        kind: message
+        from: target_gnb
+        to: amf
+        interface: N2
+        label: Handover Notify
+        text: >-
+          gNB đích báo UE đã tới. Với mạng, đây là lúc handover thành công. Từ
+          giờ AMF nói chuyện với UE qua gNB đích.
+        match: {msg_type: ngap.HandoverNotify}
+        spec: ngap.HandoverNotify
+        spec_ref: {doc: TS 23.502, clause: 4.9.1.3.3, step: 5}
+        counterpart: 4g/8a/completion/s1
+        same_as: 5g/6a/execution/s7
+        key_ies:
+          - ie: User Location Information
+            why: >-
+              Cell và vùng mới của UE. Ở 8a, vùng này không thuộc Registration
+              Area, nên UE phải đăng ký lại, ở màn hình sau. Nếu thuộc, đó là 6a.
+
+      - id: s8
+        kind: message
+        from: amf
+        to: smf
+        interface: SBI
+        label: Nsmf_PDUSession_UpdateSMContext Request (hoàn tất)
+        text: >-
+          Lần gọi thứ ba: AMF báo handover đã xong, cho mỗi phiên PDU. SMF đã có
+          địa chỉ của gNB đích từ lần gọi thứ hai, nên request này thường không
+          mang phần nào của gNB.
+        match: {msg_type: sbi.Nsmf_PDUSession_UpdateSMContext, multi: true}
+        spec: sbi.Nsmf_PDUSession_UpdateSMContext
+        spec_ref: {doc: TS 23.502, clause: 4.9.1.3.3, step: 7}
+        counterpart: 4g/8a/completion/s2
+        same_as: 5g/6a/execution/s8
+        key_ies:
+          - ie: hoState
+            expect: COMPLETED
+            why: UE đã sang gNB đích. SMF giờ đổi đường dữ liệu.
+
+      - id: s9
+        kind: message
+        from: smf
+        to: upf
+        interface: N4
+        label: PFCP Session Modification Request (đổi đường)
+        text: >-
+          SMF đổi luật downlink ở UPF: từ giờ gửi dữ liệu tới gNB đích. SMF cũng
+          thường nhờ UPF gửi End Marker trên đường cũ.
+        match: {msg_type: pfcp.SessionModificationRequest, multi: true}
+        spec: pfcp.SessionModificationRequest
+        spec_ref: {doc: TS 23.502, clause: 4.9.1.3.3, step: 9a}
+        same_as: 5g/6a/execution/s9
+        key_ies:
+          - ie: Update FAR
+            why: Luật chuyển gói downlink, với địa chỉ và TEID của gNB đích.
+          - ie: PFCPSMReq-Flags
+            expect: SNDEM bằng 1
+            why: >-
+              Nhờ UPF gửi End Marker trên đường cũ sau khi đổi đường. Vắng mặt khi
+              SMF tự tạo End Marker.
+
+      - id: s9a
+        kind: message
+        from: upf
+        to: smf
+        interface: N4
+        label: PFCP Session Modification Response (đổi đường)
+        text: UPF xác nhận đã đổi đường cho chiều downlink.
+        match: {msg_type: pfcp.SessionModificationResponse, multi: true}
+        spec: pfcp.SessionModificationResponse
+        spec_ref: {doc: TS 23.502, clause: 4.9.1.3.3, step: 9b}
+        same_as: 5g/6a/execution/s9a
+        key_ies:
+          - ie: Cause
+            expect: Request accepted(success)
+            why: Cho SMF biết UPF có nhận thay đổi hay không.
+
+      - id: s10
+        kind: message
+        from: upf
+        to: source_gnb
+        interface: N3
+        label: End Marker
+        text: >-
+          UPF gửi gói đánh dấu này trên đường cũ, ngay sau khi đổi đường. Nó có
+          nghĩa là sau nó không còn dữ liệu nào trên đường cũ. gNB nguồn chuyển nó
+          sang gNB đích. Nhờ đó gNB đích biết khi nào đã gửi hết gói cũ, và gửi
+          gói mới theo đúng thứ tự. Trong trace, nó có thể đến trước s9a.
+        match: {msg_type: gtp.EndMarker, multi: true}
+        spec: gtp.EndMarker
+        spec_ref: {doc: TS 23.502, clause: 4.9.1.3.3, step: 10b}
+        counterpart: 4g/8a/completion/s5
+        same_as: 5g/6a/execution/s10
+
+      - id: s11
+        kind: message
+        from: smf
+        to: amf
+        interface: SBI
+        label: Nsmf_PDUSession_UpdateSMContext Response (hoàn tất)
+        text: SMF báo phiên đã dùng đường mới.
+        match: {msg_type: sbi.Nsmf_PDUSession_UpdateSMContext.response, multi: true}
+        spec: sbi.Nsmf_PDUSession_UpdateSMContext.response
+        spec_ref: {doc: TS 23.502, clause: 4.9.1.3.3, step: 11}
+        counterpart: 4g/8a/completion/s3
+        same_as: 5g/6a/execution/s11
+        key_ies:
+          - ie: hoState
+            expect: COMPLETED
+            why: Xác nhận handover của phiên đã hoàn tất.
+
+      - id: s12
+        kind: tunnel
+        between: [target_gnb, upf]
+        name: n3_tunnel
+        event: modified
+        label: Tunnel N3 đi tới gNB đích
+        text: >-
+          Dữ liệu downlink mới đi thẳng từ UPF tới gNB đích. Phiên PDU vẫn là
+          phiên cũ; chỉ đầu phía gNB của tunnel thay đổi. Địa chỉ IP của UE giữ
+          nguyên, nên ứng dụng trên UE không phải kết nối lại.
+        spec_ref: {doc: TS 23.502, clause: 4.9.1.3.3, step: 9a}
+        counterpart: 4g/8a/completion/s4
+        same_as: 5g/6a/execution/s12
+
+      - id: s13
+        kind: message
+        from: amf
+        to: source_gnb
+        interface: N2
+        label: UE Context Release Command
+        text: >-
+          AMF bảo gNB nguồn xoá context của UE. AMF chờ một lúc rồi mới gửi lệnh
+          này, để gNB nguồn có đủ thời gian chuyển tiếp dữ liệu. Đây không phải AN
+          Release của case 3: UE vẫn connected qua gNB đích.
+        match: {msg_type: ngap.UEContextReleaseCommand}
+        spec: ngap.UEContextReleaseCommand
+        spec_ref: {doc: TS 23.502, clause: 4.9.1.3.3, step: 14a}
+        counterpart: 4g/8a/completion/s6
+        same_as: 5g/6a/execution/s13
+        key_ies:
+          - ie: Cause
+            expect: "radioNetwork: successful-handover"
+            why: Cho biết UE đã sang gNB khác, không phải về idle.
+          - ie: UE NGAP IDs
+            why: Kết nối N2 cũ của UE. Kết nối mới, ở gNB đích, có số khác.
+
+      - id: s14
+        kind: message
+        from: source_gnb
+        to: amf
+        interface: N2
+        label: UE Context Release Complete
+        text: >-
+          gNB nguồn đã giải phóng tài nguyên của UE. UE giờ chỉ còn một kết nối
+          N2, qua gNB đích.
+        match: {msg_type: ngap.UEContextReleaseComplete}
+        spec: ngap.UEContextReleaseComplete
+        spec_ref: {doc: TS 23.502, clause: 4.9.1.3.3, step: 14b}
+        counterpart: 4g/8a/completion/s7
+        same_as: 5g/6a/execution/s14
+
+      - id: s15
+        kind: message
+        from: smf
+        to: upf
+        interface: N4
+        label: PFCP Session Modification Request (gỡ chuyển tiếp)
+        text: >-
+          SMF có timer riêng cho đường chuyển tiếp. Khi timer hết hạn, SMF bảo UPF
+          gỡ trạm trung chuyển. Bước này chỉ có khi đã có s9 của giai đoạn chuẩn
+          bị, và có thể đến trước s13.
+        optional: true
+        match: {msg_type: pfcp.SessionModificationRequest, multi: true}
+        spec: pfcp.SessionModificationRequest
+        spec_ref: {doc: TS 23.502, clause: 4.9.1.3.3, step: 13a}
+        counterpart: 4g/8a/completion/s8
+        same_as: 5g/6a/execution/s15
+        key_ies:
+          - ie: Remove PDR
+            why: Bỏ luật nhận các gói chuyển tiếp.
+          - ie: Remove FAR
+            why: Bỏ luật chuyển các gói đó. Luật của phiên PDU không đổi.
+
+      - id: s15a
+        kind: message
+        from: upf
+        to: smf
+        interface: N4
+        label: PFCP Session Modification Response (gỡ chuyển tiếp)
+        text: UPF xác nhận đã gỡ. Tunnel N3 tới gNB đích không bị ảnh hưởng.
+        optional: true
+        match: {msg_type: pfcp.SessionModificationResponse, multi: true}
+        spec: pfcp.SessionModificationResponse
+        spec_ref: {doc: TS 23.502, clause: 4.9.1.3.3, step: 13b}
+        counterpart: 4g/8a/completion/s9
+        same_as: 5g/6a/execution/s15a
+
+      - id: s15b
+        kind: tunnel
+        between: [source_gnb, target_gnb]
+        name: forwarding_tunnel
+        event: released
+        label: Đường chuyển tiếp không còn
+        text: >-
+          Nếu đã có đường chuyển tiếp, giờ nó được gỡ. Mọi dữ liệu đi thẳng qua
+          gNB đích. So với lúc đầu, UE vẫn connected
+          và vẫn có cùng địa chỉ IP; chỉ gNB phục vụ là khác.
+        spec_ref: {doc: TS 23.502, clause: 4.9.1.3.3, step: 13b}
+        counterpart: 4g/8a/completion/s9a
+        same_as: 5g/6a/execution/s15b
+
+  - key: registration
+    title: Đăng ký vùng mới với AMF
+    lifelines: [ue, target_gnb, amf, pcf]
+    phases:
+      - {key: request, title: UE báo vùng mới, from: s1, to: s2}
+      - {key: network, title: AMF hỏi chính sách, from: s3, to: s3a}
+      - {key: answer, title: AMF trả lời, from: s4, to: s6}
+    steps:
+      - id: s1
+        kind: action
+        at: ue
+        label: Thấy vùng của cell mới không thuộc Registration Area
+        text: >-
+          Handover do mạng chọn, nên mạng có thể đưa UE sang một vùng mà UE
+          chưa đăng ký. UE đọc mã vùng của cell mới và so với Registration Area
+          của nó. Mã này không thuộc Registration Area, nên UE phải báo cho AMF,
+          dù nó đang connected.
+        spec_ref: {doc: TS 24.501, clause: 5.5.1.3.2}
+        counterpart: 4g/8a/tau/s1
+        same_as: 5g/9a/main/s1
+
+      - id: s2
+        kind: message
+        from: ue
+        to: amf
+        interface: N1
+        label: Registration Request
+        text: >-
+          UE báo rằng nó đã sang vùng mới. Một message này dùng cho ba việc, và
+          loại đăng ký cho biết việc nào: initial ở case 1 và 11, periodic ở
+          case 5, mobility ở case 8 và 9. UE đã có kết nối, nên gNB đích chuyển
+          request trong Uplink NAS Transport, không phải Initial UE Message. UE
+          không đợi gNB nguồn được dọn xong, nên trong trace, bước này có thể
+          đến trước s13 của màn hình trước.
+        match: {msg_type: nas-5gs.RegistrationRequest}
+        spec: nas-5gs.RegistrationRequest
+        spec_ref: {doc: TS 23.502, clause: 4.9.1.3.3, step: 12}
+        counterpart: 4g/8a/tau/s2
+        same_as: 5g/5a/main/s3
+        key_ies:
+          - ie: 5GS registration type
+            expect: mobility registration updating
+            why: Lý do là di chuyển, như ở 9a.
+          - ie: 5GS mobile identity
+            expect: 5G-GUTI
+            why: Số tạm của UE. AMF không đổi, nên AMF nhận ra số này ngay.
+          - ie: Last visited registered TAI
+            why: Vùng cũ của UE. AMF dùng nó để chọn Registration Area mới.
+          - ie: Uplink data status
+            why: >-
+              Các phiên PDU mà UE xin bật user plane. Thường vắng mặt ở đây, vì
+              các phiên đang dùng đã có đường dữ liệu qua gNB đích.
+
+      - id: s3
+        kind: message
+        from: amf
+        to: pcf
+        interface: SBI
+        label: Npcf_AMPolicyControl_Update Request
+        text: >-
+          AMF báo PCF rằng UE đã đổi vùng, vì chính sách di chuyển có thể phụ
+          thuộc vào vùng. Bước này chỉ có khi PCF đã yêu cầu được báo việc này.
+        optional: true
+        match: {msg_type: sbi.Npcf_AMPolicyControl_Update}
+        spec: sbi.Npcf_AMPolicyControl_Update
+        spec_ref: {doc: TS 23.502, clause: 4.16.2.1.1, step: 1}
+        same_as: 5g/9a/main/s6
+        key_ies:
+          - ie: polAssoId
+            why: Chính sách của UE, tạo ra ở 1a.
+          - ie: userLoc
+            why: Vị trí mới của UE.
+
+      - id: s3a
+        kind: message
+        from: pcf
+        to: amf
+        interface: SBI
+        label: Npcf_AMPolicyControl_Update Response
+        text: >-
+          PCF trả lời với chính sách cho vùng mới, nếu có thay đổi. AMF dùng nó
+          khi trả lời UE. Bước này chỉ có khi có s3.
+        optional: true
+        match: {msg_type: sbi.Npcf_AMPolicyControl_Update.response}
+        spec: sbi.Npcf_AMPolicyControl_Update.response
+        spec_ref: {doc: TS 23.502, clause: 4.16.2.1.1, step: 3}
+        same_as: 5g/9a/main/s6a
+        key_ies:
+          - ie: servAreaRes
+            why: Vùng mà UE được dùng dịch vụ, nếu nhà khai thác có giới hạn.
+
+      - id: s4
+        kind: message
+        from: amf
+        to: ue
+        interface: N1
+        label: Registration Accept
+        text: >-
+          AMF ghi nhận vùng mới và cho UE một Registration Area mới, có vùng này.
+          AMF không đổi và đã có context của UE, nên lần đăng ký này ngắn hơn
+          nhiều so với 1a.
+        match: {msg_type: nas-5gs.RegistrationAccept}
+        spec: nas-5gs.RegistrationAccept
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 21}
+        counterpart: 4g/8a/tau/s3
+        same_as: 5g/5a/main/s6
+        key_ies:
+          - ie: TAI list
+            why: >-
+              Registration Area mới: các vùng mà UE được đi lại mà không phải
+              báo. Đây là phần mà 8a có và 6a không có.
+          - ie: 5G-GUTI
+            why: >-
+              Số tạm mới. Với lần cập nhật do di chuyển, 5GS bắt buộc AMF đổi số
+              tạm, trừ khi AMF vừa đổi nó bằng một procedure khác.
+          - ie: Service area list
+            why: Vùng mà UE được dùng dịch vụ, nếu nhà khai thác có giới hạn.
+
+      - id: s5
+        kind: message
+        from: ue
+        to: amf
+        interface: N1
+        label: Registration Complete
+        text: >-
+          UE xác nhận đã nhận số tạm mới. Vì AMF phải đổi số tạm, bước này gần
+          như luôn có. Nó chỉ vắng mặt khi s4 không mang gì cần xác nhận, ví dụ
+          khi AMF vừa đổi số tạm bằng một procedure khác.
+        optional: true
+        match: {msg_type: nas-5gs.RegistrationComplete}
+        spec: nas-5gs.RegistrationComplete
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 22}
+        counterpart: 4g/8a/tau/s4
+        same_as: 5g/5a/main/s7
+
+      - id: s6
+        kind: state
+        at: ue
+        label: UE vẫn connected, với Registration Area mới
+        text: >-
+          UE giữ kết nối và tiếp tục dùng dữ liệu. AMF không giải phóng kết nối
+          sau lần cập nhật này, vì UE đã connected từ trước. Đây là chỗ khác với
+          5a và 9a, nơi UE về idle.
+        set: {cm: CM-CONNECTED, rrc: RRC_CONNECTED}
+        spec_ref: {doc: TS 23.502, clause: 4.2.2.2.2, step: 22}
+        counterpart: 4g/8a/tau/s5
