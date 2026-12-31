@@ -1,0 +1,7 @@
+# SAD-PSIM-001, C.7.4 and Z.3.2.
+family: 5g/handover-n2-then-registration
+sequence:
+  - {ref: ho, family: 5g/handover-n2}
+  - {ref: reg, family: 5g/registration-update, where: {attrs.reg_type: mobility}, within: 10s}
+variants:
+  - {variant: 5g/8a, signature: 5g/8a}

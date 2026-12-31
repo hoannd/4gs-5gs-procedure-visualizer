@@ -1,0 +1,609 @@
+# The first three screens are a copy of 6a, with `same_as`. Only the texts about
+# the area and about 8b are different. The last screen is the update. See
+# ADR-PSIM-082.
+variant: 4g/8a
+title: S1-based handover, rồi TAU vì UE sang vùng mới
+summary: >-
+  UE đang dùng dữ liệu và được chuyển sang một eNB ở ngoài các vùng mà MME đã
+  cho. Phần handover giống 6a. Sau đó UE báo vùng mới cho MME bằng một Tracking
+  Area Update. UE giữ kết nối trong suốt cả hai phần.
+scope: P1
+spec_refs:
+  - {doc: TS 23.401, clause: 5.5.1.2.2, title: "S1-based handover, normal"}
+  - {doc: TS 23.401, clause: 5.3.3.2, title: E-UTRAN Tracking Area Update without S-GW Change}
+sources:
+  - {kind: netmanias, ref: "EMM Procedure, case 8"}
+signature: 4g/8a
+counterpart: 5g/8a
+before: {emm: EMM-REGISTERED, ecm: ECM-CONNECTED, rrc: RRC-CONNECTED}
+after: {emm: EMM-REGISTERED, ecm: ECM-CONNECTED, rrc: RRC-CONNECTED}
+tunnels:
+  before: {s1_bearer: established, s5_bearer: established}
+  after: {s1_bearer: established, s5_bearer: established, forwarding_tunnel: released}
+
+screens:
+  - key: preparation
+    title: Chuẩn bị chỗ ở eNB đích
+    lifelines: [ue, source_enb, target_enb, mme, sgw]
+    phases:
+      - {key: decide, title: eNB nguồn chọn handover, from: s1, to: s3}
+      - {key: reserve, title: eNB đích giữ chỗ cho UE, from: s4, to: s6}
+      - {key: forwarding, title: Dựng đường chuyển tiếp, from: s7, to: s8}
+    steps:
+      - id: s1
+        kind: message
+        from: ue
+        to: source_enb
+        interface: Uu
+        label: Measurement Report
+        text: >-
+          UE đo sóng của cell đang dùng và của các cell bên cạnh. UE báo kết quả
+          khi điều kiện mà eNB đã đặt xảy ra, ví dụ một cell khác mạnh hơn. UE
+          chỉ báo; nó không tự chọn cell khi đang connected.
+        observable: false
+        spec_ref: {doc: TS 36.331, clause: 5.5.5.1}
+        counterpart: 5g/8a/preparation/s1
+        same_as: 4g/6a/preparation/s1
+
+      - id: s2
+        kind: action
+        at: source_enb
+        label: Quyết định handover qua S1
+        text: >-
+          eNB nguồn chọn cell đích cho UE. Nó đi qua MME vì không dùng được X2
+          tới eNB đích. Ví dụ: không có kết nối X2, hoặc lần thử qua X2 vừa thất
+          bại. Handover qua X2 là biến thể 8b.
+        spec_ref: {doc: TS 23.401, clause: 5.5.1.2.2, step: 1}
+        counterpart: 5g/8a/preparation/s2
+        same_as: 4g/6a/preparation/s2
+
+      - id: s3
+        kind: message
+        from: source_enb
+        to: mme
+        interface: S1-MME
+        label: Handover Required
+        text: >-
+          eNB nguồn nhờ MME chuẩn bị handover. Nó nêu eNB đích, và gửi kèm một
+          gói thông tin vô tuyến cho eNB đó. UE vẫn dùng cell cũ trong suốt màn
+          hình này.
+        match: {msg_type: s1ap.HandoverRequired}
+        spec: s1ap.HandoverRequired
+        spec_ref: {doc: TS 23.401, clause: 5.5.1.2.2, step: 2}
+        counterpart: 5g/8a/preparation/s3
+        same_as: 4g/6a/preparation/s3
+        key_ies:
+          - ie: Target ID
+            why: eNB đích và vùng của nó. MME dựa vào đây để tìm đường tới eNB đích.
+          - ie: Source To Target Transparent Container
+            why: >-
+              Thông tin vô tuyến của UE, do eNB nguồn viết cho eNB đích. MME
+              chuyển nguyên gói này và không đọc nó.
+          - ie: Direct Forwarding Path Availability
+            why: >-
+              Có mặt khi eNB nguồn gửi thẳng dữ liệu tới eNB đích được. Vắng mặt
+              thì dữ liệu chuyển tiếp phải đi qua S-GW, ở s7.
+          - ie: Cause
+            why: Lý do của handover, ví dụ sóng của cell khác tốt hơn.
+
+      - id: s4
+        kind: message
+        from: mme
+        to: target_enb
+        interface: S1-MME
+        label: Handover Request
+        text: >-
+          MME xin eNB đích nhận UE. Message này tạo context của UE ở eNB đích,
+          trước khi UE tới. Từ đây UE có hai kết nối S1 ở MME, một cho mỗi eNB.
+        match: {msg_type: s1ap.HandoverRequest}
+        spec: s1ap.HandoverRequest
+        spec_ref: {doc: TS 23.401, clause: 5.5.1.2.2, step: 5}
+        counterpart: 5g/8a/preparation/s5
+        same_as: 4g/6a/preparation/s4
+        key_ies:
+          - ie: E-RABToBeSetupListHOReq
+            why: >-
+              Các bearer cần dựng, kèm QoS, địa chỉ và TEID uplink của S-GW. S-GW
+              không đổi, nên các giá trị này giống như ở eNB nguồn.
+          - ie: Security Context
+            why: Thông tin để eNB đích tạo khoá mới cho đường vô tuyến.
+          - ie: Source To Target Transparent Container
+            why: Gói thông tin của eNB nguồn ở s3, được chuyển nguyên vẹn.
+
+      - id: s5
+        kind: action
+        at: target_enb
+        label: Giữ tài nguyên cho UE
+        text: >-
+          eNB đích kiểm tra xem nó còn đủ chỗ không, rồi giữ tài nguyên vô tuyến
+          và cấp TEID cho từng bearer. Nó có thể từ chối một số bearer. Nếu không
+          nhận bearer mặc định nào, handover thất bại.
+        spec_ref: {doc: TS 23.401, clause: 5.5.1.2.2, step: 5}
+        counterpart: 5g/8a/preparation/s6
+        same_as: 4g/6a/preparation/s5
+
+      - id: s6
+        kind: message
+        from: target_enb
+        to: mme
+        interface: S1-MME
+        label: Handover Request Acknowledge
+        text: >-
+          eNB đích đã sẵn sàng. Nó gửi hai thứ: địa chỉ nhận dữ liệu cho mạng lõi,
+          và lệnh handover cho UE. Lệnh này do eNB đích viết, nhưng sẽ tới UE
+          qua MME và eNB nguồn.
+        match: {msg_type: s1ap.HandoverRequestAcknowledge}
+        spec: s1ap.HandoverRequestAcknowledge
+        spec_ref: {doc: TS 23.401, clause: 5.5.1.2.2, step: 5}
+        counterpart: 5g/8a/preparation/s7
+        same_as: 4g/6a/preparation/s6
+        key_ies:
+          - ie: E-RABAdmittedList
+            why: >-
+              Các bearer được nhận, kèm địa chỉ và TEID downlink của eNB đích.
+              MME giữ chúng cho tới khi UE sang xong. Danh sách cũng có TEID để
+              nhận dữ liệu chuyển tiếp, khi cần.
+          - ie: Target To Source Transparent Container
+            why: Chứa lệnh handover mà eNB đích viết cho UE.
+
+      - id: s7
+        kind: message
+        from: mme
+        to: sgw
+        interface: S11
+        label: Create Indirect Data Forwarding Tunnel Request
+        text: >-
+          Trong lúc UE đổi cell, dữ liệu downlink vẫn tới eNB nguồn. eNB nguồn
+          phải chuyển tiếp chúng. Khi hai eNB không gửi thẳng cho nhau được, MME
+          nhờ S-GW làm trạm trung chuyển. Bước này không có khi dữ liệu được gửi
+          thẳng, hoặc không được chuyển tiếp.
+        optional: true
+        match: {msg_type: gtpv2.CreateIndirectDataForwardingTunnelRequest}
+        spec: gtpv2.CreateIndirectDataForwardingTunnelRequest
+        spec_ref: {doc: TS 23.401, clause: 5.5.1.2.2, step: 8}
+        counterpart: 5g/8a/preparation/s9
+        same_as: 4g/6a/preparation/s7
+        key_ies:
+          - ie: eNodeB F-TEID for DL data forwarding
+            why: Nơi eNB đích nhận dữ liệu chuyển tiếp. S-GW gửi dữ liệu tới đây.
+
+      - id: s8
+        kind: message
+        from: sgw
+        to: mme
+        interface: S11
+        label: Create Indirect Data Forwarding Tunnel Response
+        text: >-
+          S-GW đã dựng xong trạm trung chuyển và cho biết địa chỉ của nó. MME sẽ
+          đưa địa chỉ này cho eNB nguồn trong Handover Command.
+        optional: true
+        match: {msg_type: gtpv2.CreateIndirectDataForwardingTunnelResponse}
+        spec: gtpv2.CreateIndirectDataForwardingTunnelResponse
+        spec_ref: {doc: TS 23.401, clause: 5.5.1.2.2, step: 8}
+        counterpart: 5g/8a/preparation/s9a
+        same_as: 4g/6a/preparation/s8
+        key_ies:
+          - ie: S1-U SGW F-TEID for DL data forwarding
+            why: Nơi eNB nguồn gửi dữ liệu cần chuyển tiếp.
+
+  - key: execution
+    title: Chuyển UE sang eNB đích
+    lifelines: [ue, source_enb, target_enb, mme, sgw]
+    phases:
+      - {key: command, title: Ra lệnh cho UE, from: s1, to: s2}
+      - {key: forwarding, title: Chuyển trạng thái và dữ liệu, from: s3, to: s5}
+      - {key: move, title: UE đổi cell, from: s6, to: s7}
+    steps:
+      - id: s1
+        kind: message
+        from: mme
+        to: source_enb
+        interface: S1-MME
+        label: Handover Command
+        text: >-
+          Mọi thứ ở phía đích đã sẵn sàng. MME trả lời Handover Required bằng
+          message này, và eNB nguồn bắt đầu chuyển UE đi.
+        match: {msg_type: s1ap.HandoverCommand}
+        spec: s1ap.HandoverCommand
+        spec_ref: {doc: TS 23.401, clause: 5.5.1.2.2, step: 9}
+        counterpart: 5g/8a/execution/s1
+        same_as: 4g/6a/execution/s1
+        key_ies:
+          - ie: Target To Source Transparent Container
+            why: Lệnh handover mà eNB đích đã viết cho UE.
+          - ie: E-RABSubjecttoDataForwardingList
+            why: >-
+              Các bearer cần chuyển tiếp dữ liệu, kèm địa chỉ để gửi tới. Địa chỉ
+              này là của S-GW hoặc của eNB đích.
+          - ie: E-RABtoReleaseListHOCmd
+            why: Các bearer mà eNB đích không nhận. Vắng mặt khi mọi bearer được nhận.
+
+      - id: s2
+        kind: message
+        from: source_enb
+        to: ue
+        interface: Uu
+        label: RRC Connection Reconfiguration (lệnh handover)
+        text: >-
+          eNB nguồn đưa cho UE lệnh của eNB đích. UE phải sang cell đích ngay,
+          và không cần trả lời eNB nguồn.
+        observable: false
+        spec: lte-rrc.RRCConnectionReconfiguration
+        spec_ref: {doc: TS 23.401, clause: 5.5.1.2.2, step: 9a}
+        counterpart: 5g/8a/execution/s2
+        same_as: 4g/6a/execution/s2
+        key_ies:
+          - ie: mobilityControlInfo
+            why: >-
+              Cell đích và cách vào cell đó. IE này biến một lần đổi cấu hình
+              thường thành một lệnh handover.
+
+      - id: s3
+        kind: message
+        from: source_enb
+        to: mme
+        interface: S1-MME
+        label: eNB Status Transfer
+        text: >-
+          eNB nguồn cho biết nó đã gửi và nhận tới gói số mấy trên đường vô
+          tuyến. Nhờ đó eNB đích làm tiếp đúng chỗ, không mất gói và không lặp
+          gói. Bước này có thể không có, khi không bearer nào cần giữ số thứ tự.
+        optional: true
+        match: {msg_type: s1ap.ENBStatusTransfer}
+        spec: s1ap.ENBStatusTransfer
+        spec_ref: {doc: TS 23.401, clause: 5.5.1.2.2, step: 10}
+        counterpart: 5g/8a/execution/s3
+        same_as: 4g/6a/execution/s3
+        key_ies:
+          - ie: eNB Status Transfer Transparent Container
+            why: Số thứ tự của gói kế tiếp, cho mỗi chiều của bearer cần giữ số thứ tự.
+
+      - id: s4
+        kind: message
+        from: mme
+        to: target_enb
+        interface: S1-MME
+        label: MME Status Transfer
+        text: >-
+          MME chuyển nguyên thông tin của s3 tới eNB đích. Bước này chỉ có khi có
+          s3.
+        optional: true
+        match: {msg_type: s1ap.MMEStatusTransfer}
+        spec: s1ap.MMEStatusTransfer
+        spec_ref: {doc: TS 23.401, clause: 5.5.1.2.2, step: 10}
+        counterpart: 5g/8a/execution/s4
+        same_as: 4g/6a/execution/s4
+        key_ies:
+          - ie: eNB Status Transfer Transparent Container
+            why: Cùng nội dung với s3. MME không đọc và không sửa nó.
+
+      - id: s5
+        kind: tunnel
+        between: [source_enb, target_enb]
+        name: forwarding_tunnel
+        event: established
+        label: Dữ liệu downlink được chuyển tiếp sang eNB đích
+        text: >-
+          S-GW chưa biết UE đang đổi cell, nên vẫn gửi dữ liệu tới eNB nguồn. eNB
+          nguồn chuyển chúng sang eNB đích, và eNB đích giữ chúng cho tới khi UE
+          tới. Dữ liệu đi thẳng nếu hai eNB vẫn có X2, ví dụ khi chỉ lần handover
+          qua X2 thất bại. Nếu không, nó đi vòng qua S-GW, theo s7 và s8 của màn
+          hình trước. Bước này chỉ có khi mạng chuyển tiếp dữ liệu.
+        spec_ref: {doc: TS 23.401, clause: 5.5.1.2.2, step: 11}
+        counterpart: 5g/8a/execution/s5
+        same_as: 4g/6a/execution/s5
+
+      - id: s6
+        kind: action
+        at: ue
+        label: Rời cell nguồn, đồng bộ với cell đích
+        text: >-
+          UE ngừng nói chuyện với eNB nguồn và bắt sóng của cell đích. Trong
+          khoảng rất ngắn này, UE không gửi và không nhận được dữ liệu. UE vẫn là
+          connected, không đi qua idle.
+        spec_ref: {doc: TS 36.331, clause: 5.3.5.4}
+        same_as: 4g/6a/execution/s6
+
+      - id: s7
+        kind: message
+        from: ue
+        to: target_enb
+        interface: Uu
+        label: RRC Connection Reconfiguration Complete
+        text: >-
+          UE báo nó đã tới. Đây là câu trả lời cho lệnh ở s2, nhưng được gửi tới
+          eNB đích. Từ đây UE nhận các gói đã chuyển tiếp, và gửi dữ liệu uplink
+          qua eNB đích tới S-GW.
+        observable: false
+        spec: lte-rrc.RRCConnectionReconfigurationComplete
+        spec_ref: {doc: TS 23.401, clause: 5.5.1.2.2, step: 12}
+        counterpart: 5g/8a/execution/s6
+        same_as: 4g/6a/execution/s7
+
+  - key: completion
+    title: Đổi đường dữ liệu và dọn eNB nguồn
+    lifelines: [ue, source_enb, target_enb, mme, sgw]
+    phases:
+      - {key: switch, title: Đổi đường downlink, from: s1, to: s5}
+      - {key: release, title: Giải phóng eNB nguồn, from: s6, to: s7}
+      - {key: forwarding, title: Gỡ đường chuyển tiếp, from: s8, to: s9a}
+    steps:
+      - id: s1
+        kind: message
+        from: target_enb
+        to: mme
+        interface: S1-MME
+        label: Handover Notify
+        text: >-
+          eNB đích báo UE đã tới. Với MME, đây là lúc handover thành công. Từ
+          giờ MME nói chuyện với UE qua eNB đích.
+        match: {msg_type: s1ap.HandoverNotify}
+        spec: s1ap.HandoverNotify
+        spec_ref: {doc: TS 23.401, clause: 5.5.1.2.2, step: 13}
+        counterpart: 5g/8a/execution/s7
+        same_as: 4g/6a/completion/s1
+        key_ies:
+          - ie: E-UTRAN CGI
+            why: Cell mới của UE.
+          - ie: TAI
+            why: >-
+              Vùng mới của UE. Ở 8a, vùng này không có trong TAI list của UE,
+              nên UE phải gửi Tracking Area Update, ở màn hình sau. Nếu có, đó
+              là 6a.
+
+      - id: s2
+        kind: message
+        from: mme
+        to: sgw
+        interface: S11
+        label: Modify Bearer Request
+        text: >-
+          MME đưa cho S-GW địa chỉ nhận dữ liệu của eNB đích, là địa chỉ đã có từ
+          giai đoạn chuẩn bị. MME gửi một request cho mỗi kết nối PDN.
+        match: {msg_type: gtpv2.ModifyBearerRequest, multi: true}
+        spec: gtpv2.ModifyBearerRequest
+        spec_ref: {doc: TS 23.401, clause: 5.5.1.2.2, step: 15}
+        counterpart: 5g/8a/execution/s8
+        same_as: 4g/6a/completion/s2
+        key_ies:
+          - ie: Bearer Contexts to be modified
+            why: >-
+              Các bearer cần đổi đường, kèm S1 eNodeB F-TEID: địa chỉ và TEID
+              downlink của eNB đích.
+
+      - id: s3
+        kind: message
+        from: sgw
+        to: mme
+        interface: S11
+        label: Modify Bearer Response
+        text: >-
+          S-GW đã đổi đường. P-GW không tham gia, vì đường từ P-GW tới S-GW không
+          đổi. S-GW chỉ báo P-GW khi MME gửi kèm một số thông tin mới, ví dụ vị trí
+          hoặc múi giờ của UE.
+        match: {msg_type: gtpv2.ModifyBearerResponse, multi: true}
+        spec: gtpv2.ModifyBearerResponse
+        spec_ref: {doc: TS 23.401, clause: 5.5.1.2.2, step: 17}
+        counterpart: 5g/8a/execution/s11
+        same_as: 4g/6a/completion/s3
+        key_ies:
+          - ie: Cause
+            expect: Request accepted
+            why: Cho MME biết S-GW có nhận thay đổi hay không.
+
+      - id: s4
+        kind: tunnel
+        between: [target_enb, sgw]
+        name: s1_bearer
+        event: modified
+        label: S1 bearer đi tới eNB đích
+        text: >-
+          Dữ liệu downlink mới đi thẳng từ S-GW tới eNB đích. Bearer vẫn là
+          bearer cũ; chỉ đầu phía eNB thay đổi. Địa chỉ IP của UE giữ nguyên, nên
+          ứng dụng trên UE không phải kết nối lại.
+        spec_ref: {doc: TS 23.401, clause: 5.5.1.2.2, step: 16}
+        counterpart: 5g/8a/execution/s12
+        same_as: 4g/6a/completion/s4
+
+      - id: s5
+        kind: message
+        from: sgw
+        to: source_enb
+        interface: S1-U
+        label: End Marker
+        text: >-
+          S-GW gửi gói đánh dấu này trên đường cũ, ngay sau khi đổi đường. Nó có
+          nghĩa là sau nó không còn dữ liệu nào trên đường cũ. eNB nguồn chuyển nó
+          sang eNB đích. Nhờ đó eNB đích biết khi nào đã gửi hết gói cũ, và gửi
+          gói mới theo đúng thứ tự. Trong trace, nó có thể đến trước s3.
+        match: {msg_type: gtp.EndMarker, multi: true}
+        spec: gtp.EndMarker
+        spec_ref: {doc: TS 23.401, clause: 5.5.1.2.2, step: 17}
+        counterpart: 5g/8a/execution/s10
+        same_as: 4g/6a/completion/s5
+
+      - id: s6
+        kind: message
+        from: mme
+        to: source_enb
+        interface: S1-MME
+        label: UE Context Release Command
+        text: >-
+          MME bảo eNB nguồn xoá context của UE. MME chạy một timer từ khi nhận
+          Handover Notify và chỉ gửi lệnh này khi timer hết hạn, để eNB nguồn có
+          đủ thời gian chuyển tiếp dữ liệu. Đây không phải S1 Release của case 3:
+          UE vẫn connected qua eNB đích.
+        match: {msg_type: s1ap.UEContextReleaseCommand}
+        spec: s1ap.UEContextReleaseCommand
+        spec_ref: {doc: TS 23.401, clause: 5.5.1.2.2, step: 19}
+        counterpart: 5g/8a/execution/s13
+        same_as: 4g/6a/completion/s6
+        key_ies:
+          - ie: Cause
+            expect: "radioNetwork: successful-handover"
+            why: Cho biết UE đã sang eNB khác, không phải về idle.
+          - ie: UE S1AP IDs
+            why: Kết nối S1 cũ của UE. Kết nối mới, ở eNB đích, có số khác.
+
+      - id: s7
+        kind: message
+        from: source_enb
+        to: mme
+        interface: S1-MME
+        label: UE Context Release Complete
+        text: >-
+          eNB nguồn đã giải phóng tài nguyên của UE. UE giờ chỉ còn một kết nối
+          S1, qua eNB đích.
+        match: {msg_type: s1ap.UEContextReleaseComplete}
+        spec: s1ap.UEContextReleaseComplete
+        spec_ref: {doc: TS 23.401, clause: 5.5.1.2.2, step: 19}
+        counterpart: 5g/8a/execution/s14
+        same_as: 4g/6a/completion/s7
+
+      - id: s8
+        kind: message
+        from: mme
+        to: sgw
+        interface: S11
+        label: Delete Indirect Data Forwarding Tunnel Request
+        text: >-
+          Khi cùng timer đó hết hạn, MME bảo S-GW gỡ trạm trung chuyển. Bước này
+          chỉ có khi đã có s7 và s8 của giai đoạn chuẩn bị.
+        optional: true
+        match: {msg_type: gtpv2.DeleteIndirectDataForwardingTunnelRequest}
+        spec: gtpv2.DeleteIndirectDataForwardingTunnelRequest
+        spec_ref: {doc: TS 23.401, clause: 5.5.1.2.2, step: 20}
+        counterpart: 5g/8a/execution/s15
+        same_as: 4g/6a/completion/s8
+
+      - id: s9
+        kind: message
+        from: sgw
+        to: mme
+        interface: S11
+        label: Delete Indirect Data Forwarding Tunnel Response
+        text: S-GW xác nhận đã gỡ. S1 bearer tới eNB đích không bị ảnh hưởng.
+        optional: true
+        match: {msg_type: gtpv2.DeleteIndirectDataForwardingTunnelResponse}
+        spec: gtpv2.DeleteIndirectDataForwardingTunnelResponse
+        spec_ref: {doc: TS 29.274, clause: 7.2.13}
+        counterpart: 5g/8a/execution/s15a
+        same_as: 4g/6a/completion/s9
+        key_ies:
+          - ie: Cause
+            expect: Request accepted
+            why: Cho MME biết S-GW đã gỡ xong hay chưa.
+
+      - id: s9a
+        kind: tunnel
+        between: [source_enb, target_enb]
+        name: forwarding_tunnel
+        event: released
+        label: Đường chuyển tiếp không còn
+        text: >-
+          Nếu đã có đường chuyển tiếp, giờ nó được gỡ. Mọi dữ liệu đi thẳng qua
+          eNB đích. So với lúc đầu, UE vẫn connected
+          và vẫn có cùng địa chỉ IP; chỉ eNB phục vụ là khác.
+        spec_ref: {doc: TS 23.401, clause: 5.5.1.2.2, step: 20}
+        counterpart: 5g/8a/execution/s15b
+        same_as: 4g/6a/completion/s9a
+
+  - key: tau
+    title: Báo vùng mới cho MME
+    lifelines: [ue, target_enb, mme]
+    phases:
+      - {key: request, title: UE báo vùng mới, from: s1, to: s2}
+      - {key: answer, title: MME trả lời, from: s3, to: s5}
+    steps:
+      - id: s1
+        kind: action
+        at: ue
+        label: Thấy vùng của cell mới không có trong TAI list
+        text: >-
+          Handover do mạng chọn, nên mạng có thể đưa UE sang một vùng mà UE
+          chưa đăng ký. UE đọc mã vùng của cell mới và so với TAI list của nó.
+          Mã này không có trong danh sách, nên UE phải báo cho MME, dù nó đang
+          connected.
+        spec_ref: {doc: TS 24.301, clause: 5.5.3.2.2}
+        counterpart: 5g/8a/registration/s1
+        same_as: 4g/9a/main/s1
+
+      - id: s2
+        kind: message
+        from: ue
+        to: mme
+        interface: NAS
+        label: Tracking Area Update Request
+        text: >-
+          UE báo rằng nó đã sang vùng mới. Đây là cùng một message với 5a và 9a.
+          Ở hai biến thể đó, UE đang idle, nên phải lập kết nối trước. Ở đây UE
+          đã có kết nối, nên eNB đích chuyển request trong Uplink NAS Transport,
+          không phải Initial UE Message. UE không đợi eNB nguồn được dọn xong,
+          nên trong trace, bước này có thể đến trước s6 của màn hình trước.
+        match: {msg_type: nas-eps.TrackingAreaUpdateRequest}
+        spec: nas-eps.TrackingAreaUpdateRequest
+        spec_ref: {doc: TS 23.401, clause: 5.5.1.2.2, step: 18}
+        counterpart: 5g/8a/registration/s2
+        same_as: 4g/5a/main/s3
+        key_ies:
+          - ie: EPS update type
+            expect: TA updating
+            why: >-
+              Lý do là UE sang vùng mới, như ở 9a. Active Flag không quan trọng ở
+              đây, vì UE đã có đường dữ liệu. Ở 9a, cờ này cho biết UE có cần
+              đường dữ liệu hay không.
+          - ie: Old GUTI
+            why: Số tạm của UE. MME không đổi, nên MME nhận ra số này ngay.
+          - ie: Last visited registered TAI
+            why: Vùng cũ của UE. MME dùng nó để chọn TAI list mới cho hợp lý.
+
+      - id: s3
+        kind: message
+        from: mme
+        to: ue
+        interface: NAS
+        label: Tracking Area Update Accept
+        text: >-
+          MME ghi nhận vùng mới và cho UE một TAI list mới, có vùng này. MME
+          không đổi và đã có context của UE, nên lần cập nhật này chỉ cần UE và
+          MME.
+        match: {msg_type: nas-eps.TrackingAreaUpdateAccept}
+        spec: nas-eps.TrackingAreaUpdateAccept
+        spec_ref: {doc: TS 23.401, clause: 5.3.3.2, step: 20}
+        counterpart: 5g/8a/registration/s4
+        same_as: 4g/5a/main/s6
+        key_ies:
+          - ie: TAI list
+            why: >-
+              Các vùng mà UE được đi lại mà không phải báo. Đây là phần mà 8a có
+              và 6a không có.
+          - ie: GUTI
+            why: Số tạm mới, nếu MME muốn đổi. Vắng mặt thì UE giữ số cũ.
+
+      - id: s4
+        kind: message
+        from: ue
+        to: mme
+        interface: NAS
+        label: Tracking Area Update Complete
+        text: >-
+          UE xác nhận đã nhận số tạm mới. Bước này thường chỉ có khi s3 mang một
+          GUTI mới. Chỉ có TAI list mới thì UE không trả lời.
+        optional: true
+        match: {msg_type: nas-eps.TrackingAreaUpdateComplete}
+        spec: nas-eps.TrackingAreaUpdateComplete
+        spec_ref: {doc: TS 23.401, clause: 5.3.3.2, step: 21}
+        counterpart: 5g/8a/registration/s5
+        same_as: 4g/5a/main/s7
+
+      - id: s5
+        kind: state
+        at: ue
+        label: UE vẫn connected, với TAI list mới
+        text: >-
+          UE giữ kết nối và tiếp tục dùng dữ liệu. MME không giải phóng kết nối
+          sau lần cập nhật này, vì UE đã connected từ trước. Đây là chỗ khác với
+          5a và 9a, nơi UE về idle ngay.
+        set: {ecm: ECM-CONNECTED, rrc: RRC-CONNECTED}
+        spec_ref: {doc: TS 23.401, clause: 5.3.3.2, step: 21}
+        counterpart: 5g/8a/registration/s6
