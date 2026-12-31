@@ -28,13 +28,15 @@ interface StepLayoutProps {
   selectedStep: Step | null;
   /** Change between the diagram and the list. */
   onFormToggle: () => void;
+  onPhaseToggle: (phaseKey: string) => void;
+  onSearchOpen: () => void;
   /** The diagram or the list. */
   children: ReactNode;
 }
 
 /** The steps, and beside them what there is to read about the chosen one. */
 export function StepLayout(props: StepLayoutProps) {
-  const { view, selectedStep, onFormToggle, children } = props;
+  const { view, selectedStep, children } = props;
   const { messages } = useTranslation();
   const stepView = useRef<HTMLDivElement>(null);
   const [popupShare, setPopupShare] = useState(FIRST_SHARE);
@@ -43,7 +45,9 @@ export function StepLayout(props: StepLayoutProps) {
     view,
     selectedStep,
     stepView,
-    onFormToggle,
+    onFormToggle: props.onFormToggle,
+    onPhaseToggle: props.onPhaseToggle,
+    onSearchOpen: props.onSearchOpen,
   });
   const preload = usePreload(view);
   // The page and the popup divide the window, so both read this value.

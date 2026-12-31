@@ -98,8 +98,56 @@
       stroke-width: 1;
     }
 
+    .lifeline[data-highlighted] {
+      stroke: var(--accent);
+      stroke-width: 2.5;
+    }
+
+    [data-highlighted] .lifeline-box {
+      fill: var(--selected);
+      stroke: var(--accent);
+    }
+
     .phase {
       fill: var(--phase);
+    }
+
+    /* The state at the two ends of a screen. */
+    .band-box {
+      fill: var(--background);
+    }
+
+    .diagram-body .phase ~ .band text,
+    .diagram-body .band text {
+      stroke: var(--background);
+    }
+
+    /* The titles of phases and groups fold them. */
+    .fold-area {
+      fill: transparent;
+    }
+
+    .fold-marker {
+      fill: var(--text-muted);
+    }
+
+    .phase-title,
+    g.fold {
+      cursor: pointer;
+    }
+
+    .phase-title:hover .text-phase,
+    g.fold:hover .text-group {
+      text-decoration: underline;
+    }
+
+    .phase-title:focus-visible {
+      outline: none;
+    }
+
+    .phase-title:focus-visible .fold-area {
+      stroke: var(--accent);
+      stroke-width: 3;
     }
 
     /* The color of a step. Its line, its arrow head and its symbol use it. */
@@ -138,6 +186,22 @@
       stroke: var(--selected);
     }
 
+    /* A found step, or a collapsed phase that has one. */
+    .diagram-step[data-found] .step-area,
+    .phase-title[data-found] .fold-area {
+      fill: var(--notice);
+    }
+
+    .diagram-step[data-found] text,
+    .diagram-body .phase-title[data-found] text {
+      stroke: var(--notice);
+    }
+
+    /* A filter makes a step pale. Its place and its link stay. */
+    .diagram-step[data-dimmed] {
+      opacity: 0.3;
+    }
+
     .diagram-step a:focus-visible {
       outline: none;
     }
@@ -170,6 +234,13 @@
     .arrow-stop,
     .symbol-fill {
       fill: currentcolor;
+    }
+
+    /* Empty, so that it does not look like a stop at a node between. */
+    .arrow-pass {
+      fill: var(--surface);
+      stroke: currentcolor;
+      stroke-width: 1.5;
     }
 
     .symbol-line {
@@ -248,15 +319,29 @@
   <svg class="diagram-header" width="867" height="62" viewBox="0 0 867 62" aria-hidden="true">
     <g>
       <rect class="group" x="5" y="1" width="423.5" height="72" rx="6"></rect>
-      <text class="text-group" x="186.75" y="18" font-size="12" font-weight="400">Group one</text>
+      <g class="fold">
+        <rect class="fold-area" x="5" y="1" width="423.5" height="24"></rect>
+        <path
+          class="fold-marker"
+          transform="translate(178.75 14.5)"
+          d="M-4.5 -3L0 3.5L4.5 -3Z"
+        ></path>
+        <text class="text-group" x="186.75" y="18" font-size="12" font-weight="400">Group one</text>
+      </g>
     </g>
     <g>
       <rect class="group" x="438.5" y="1" width="259.5" height="72" rx="6"></rect>
-      <text class="text-group" x="537.75" y="18" font-size="12" font-weight="400">Group two</text>
+      <g>
+        <text class="text-group" x="537.75" y="18" font-size="12" font-weight="400">Group two</text>
+      </g>
     </g>
     <g>
       <rect class="group" x="708" y="1" width="154" height="72" rx="6"></rect>
-      <text class="text-group" x="750.5" y="18" font-size="12" font-weight="400">Group three</text>
+      <g>
+        <text class="text-group" x="750.5" y="18" font-size="12" font-weight="400">
+          Group three
+        </text>
+      </g>
     </g>
     <g data-lifeline="a">
       <rect class="lifeline-box" x="54" y="29" width="60" height="32" rx="4"></rect>
@@ -284,7 +369,6 @@
     <line class="lifeline" x1="623" y1="0" x2="623" y2="837"></line>
     <line class="lifeline" x1="783" y1="0" x2="783" y2="837"></line>
     <g class="diagram-step" data-step="s1" data-kind="message">
-      <title>s1 Message with a node between</title>
       <rect class="step-area" x="80" y="11" width="547" height="59" rx="4"></rect>
       <line class="arrow" x1="84" y1="42" x2="623" y2="42"></line>
       <path class="arrow-head" d="M623 42l-10 -5v10z"></path>
@@ -412,7 +496,6 @@
       </text>
     </g>
     <g class="diagram-step" data-step="s12" data-kind="message">
-      <title>s12 Namf_Communication_N1N2MessageTransfer Request</title>
       <rect class="step-area" x="240" y="757" width="387" height="77" rx="4"></rect>
       <line class="arrow" x1="623" y1="806" x2="244" y2="806"></line>
       <path class="arrow-head" d="M244 806l10 -5v10z"></path>

@@ -48,8 +48,56 @@
   stroke-width: 1;
 }
 
+.lifeline[data-highlighted] {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+[data-highlighted] .lifeline-box {
+  fill: var(--selected);
+  stroke: var(--accent);
+}
+
 .phase {
   fill: var(--phase);
+}
+
+/* The state at the two ends of a screen. */
+.band-box {
+  fill: var(--background);
+}
+
+.diagram-body .phase ~ .band text,
+.diagram-body .band text {
+  stroke: var(--background);
+}
+
+/* The titles of phases and groups fold them. */
+.fold-area {
+  fill: transparent;
+}
+
+.fold-marker {
+  fill: var(--text-muted);
+}
+
+.phase-title,
+g.fold {
+  cursor: pointer;
+}
+
+.phase-title:hover .text-phase,
+g.fold:hover .text-group {
+  text-decoration: underline;
+}
+
+.phase-title:focus-visible {
+  outline: none;
+}
+
+.phase-title:focus-visible .fold-area {
+  stroke: var(--accent);
+  stroke-width: 3;
 }
 
 /* The color of a step. Its line, its arrow head and its symbol use it. */
@@ -88,6 +136,22 @@
   stroke: var(--selected);
 }
 
+/* A found step, or a collapsed phase that has one. */
+.diagram-step[data-found] .step-area,
+.phase-title[data-found] .fold-area {
+  fill: var(--notice);
+}
+
+.diagram-step[data-found] text,
+.diagram-body .phase-title[data-found] text {
+  stroke: var(--notice);
+}
+
+/* A filter makes a step pale. Its place and its link stay. */
+.diagram-step[data-dimmed] {
+  opacity: 0.3;
+}
+
 .diagram-step a:focus-visible {
   outline: none;
 }
@@ -120,6 +184,13 @@
 .arrow-stop,
 .symbol-fill {
   fill: currentcolor;
+}
+
+/* Empty, so that it does not look like a stop at a node between. */
+.arrow-pass {
+  fill: var(--surface);
+  stroke: currentcolor;
+  stroke-width: 1.5;
 }
 
 .symbol-line {

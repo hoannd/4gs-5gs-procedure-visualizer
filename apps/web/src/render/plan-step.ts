@@ -23,7 +23,7 @@ const ROW_PADDING = 8;
 const BOX_PADDING = 8;
 const AREA_PADDING = 4;
 const LINE_GAP = 6;
-const TUNNEL_HEIGHT = 12;
+export const TUNNEL_HEIGHT = 12;
 const TIMER_RADIUS = 9;
 
 /** Places the row of a step below `top`. */
@@ -74,6 +74,12 @@ function planSpan(
     ? [ends.left, ends.right]
     : [ends.right, ends.left];
   const thickness = step.kind === "tunnel" ? TUNNEL_HEIGHT : 0;
+  /** The places of the lifelines that are between the two ends. */
+  const listPlaces = (keys: readonly string[]) =>
+    grid
+      .listIndexes(keys)
+      .map((index) => grid.getX(index))
+      .filter((x) => x > ends.left && x < ends.right);
 
   return (top) => {
     const textTop = top + ROW_PADDING;
@@ -88,11 +94,10 @@ function planSpan(
             fromX,
             toX,
             y: lineY,
-            stops: (step.match?.via ?? [])
-              .map((key) => grid.findIndex(key))
-              .filter((index) => index !== null)
-              .map((index) => grid.getX(index))
-              .filter((x) => x > ends.left && x < ends.right),
+            stops: listPlaces(step.match?.via ?? []),
+            passedX:
+              listPlaces(step.through === undefined ? [] : [step.through])[0] ??
+              null,
           }
         : {
             kind: "tunnel",
@@ -138,14 +143,12 @@ function planBox(
   { texts, measureText }: DiagramInput,
   grid: Grid,
 ): PlaceStep | null {
-  const indexes = lifelines
-    .map((key) => grid.findIndex(key))
-    .filter((index) => index !== null);
-  if (indexes.length === 0) {
+  const indexes = grid.listIndexes(lifelines);
+  const [first] = indexes;
+  const last = indexes.at(-1);
+  if (first === undefined || last === undefined) {
     return null;
   }
-  const first = Math.min(...indexes);
-  const last = Math.max(...indexes);
   const left = grid.getX(first) - grid.getBoxWidth(first) / 2;
   const right = grid.getX(last) + grid.getBoxWidth(last) / 2;
   const label = composeLabel(
