@@ -47,6 +47,9 @@ from psim_core.decoding.usecases.read_decode_report_use_case import (
 from psim_core.decoding.usecases.read_manifest_use_case import (
     ReadManifestUseCase,
 )
+from psim_core.decoding.usecases.read_message_detail_use_case import (
+    ReadMessageDetailUseCase,
+)
 from psim_core.decoding.usecases.read_probe_use_case import ReadProbeUseCase
 from psim_core.decoding.usecases.read_topology_use_case import (
     ReadTopologyUseCase,
@@ -58,6 +61,9 @@ from psim_core.detection.signature_matcher import SUCCESS
 from psim_core.detection.usecases.create_instance_use_case import (
     CreateInstanceUseCase,
     NewInstance,
+)
+from psim_core.detection.usecases.list_detections_use_case import (
+    ListDetectionsUseCase,
 )
 from psim_core.detection.usecases.list_instances_use_case import (
     InstanceQuery,
@@ -84,7 +90,7 @@ from psim_core.model import (
 )
 from psim_core.model.catalog import SavedTopology
 from psim_core.model.evidence_pack import Outcome
-from psim_core.model.identifiers import VariantKey
+from psim_core.model.identifiers import MessageKey, VariantKey
 from psim_core.model.link_rules import LinkRuleKind, LinkStrength
 from psim_core.model.topology_draft import TopologyDraft
 from psim_core.model.trace_reports import IngestReport, ProbeReport
@@ -218,6 +224,8 @@ class RankedInstanceView(BaseModel):
 
     instance: ProcedureInstance
     rank: int
+    # Steps that will probably have a message. None without a scenario.
+    expected_steps: int | None
     # Matched messages that PSIM could read only in part.
     partial_messages: int
 
@@ -225,11 +233,33 @@ class RankedInstanceView(BaseModel):
 class InstancePage(BaseModel):
     """Some instances of a detection, in the order of `psim detect`."""
 
+    trace_id: str
     detection: DetectionRun
     input_kind: InputKind
     # The instance to open at once. None when a person must choose.
     proposed: str | None
     items: Sequence[RankedInstanceView]
+    next_cursor: str | None
+
+
+class DetectionLine(BaseModel):
+    """One run of S6 in the list of a manifest."""
+
+    detection_rev: str
+    correlation_rev: str
+    signature_rev: str
+    # None for a run of an older version of PSIM.
+    detected_at: AwareDatetime | None
+    # The lists of the UEs and of the instances come from this run.
+    is_current: bool
+    # Number of instances, by variant.
+    variants: Mapping[str, int]
+
+
+class DetectionPage(BaseModel):
+    """Some runs of S6, the newest one first."""
+
+    items: Sequence[DetectionLine]
     next_cursor: str | None
 
 
@@ -421,6 +451,55 @@ def create_detection(
     return accept_job(job_id, response, services)
 
 
+@router.get("/manifests/{manifest_id}/detections")
+def list_detections(
+    caller: CallerParameter,
+    manifest_id: str,
+    query: Annotated[PageParameters, Query()],
+    services: ServicesParameter,
+) -> DetectionPage:
+    """Return each run of S6, because a pack can point to an older one."""
+    use_case = ListDetectionsUseCase(services.entries, services.guard)
+    page = use_case.execute(manifest_id, query.build_page(), caller)
+    return DetectionPage(
+        items=[
+            DetectionLine(
+                detection_rev=item.entry.run.detection_rev,
+                correlation_rev=item.entry.run.inputs.correlation_rev,
+                signature_rev=item.entry.run.inputs.signature_rev,
+                detected_at=item.entry.detected_at,
+                is_current=item.entry.is_current,
+                variants=item.variants,
+            )
+            for item in page.items
+        ],
+        next_cursor=page.next_cursor,
+    )
+
+
+@router.get(
+    "/manifests/{manifest_id}/messages/{message_key}",
+    response_class=Response,
+    responses={200: {"content": {"application/json": {}}}},
+)
+def get_message_detail(
+    caller: CallerParameter,
+    manifest_id: str,
+    message_key: MessageKey,
+    services: ServicesParameter,
+) -> Response:
+    """Return a message that S8 read, with the real values of the trace."""
+    data = ReadMessageDetailUseCase(
+        services.entries, services.artifacts, services.guard
+    ).execute(manifest_id, message_key, caller)
+    # No cache may keep the real values.
+    return Response(
+        data,
+        media_type="application/json",
+        headers={"Cache-Control": "no-store"},
+    )
+
+
 @router.get("/manifests/{manifest_id}/ues")
 def list_ues(
     caller: CallerParameter,
@@ -506,6 +585,7 @@ def list_instances(
         caller,
     )
     return InstancePage(
+        trace_id=found.trace_id,
         detection=found.detection,
         input_kind=found.input_kind,
         proposed=found.proposed_id,
@@ -513,6 +593,7 @@ def list_instances(
             RankedInstanceView(
                 instance=item.instance,
                 rank=item.rank,
+                expected_steps=item.expected_steps,
                 partial_messages=item.partial_messages,
             )
             for item in found.page.items

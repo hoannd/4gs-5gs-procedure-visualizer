@@ -103,7 +103,7 @@ class DetectProceduresUseCase:
                 self._entries.retrieve_instances(revision),
             )
             return StageResult(revision, was_cached=True)
-        with self._recorder.record(manifest, Stage.DETECT):
+        with self._recorder.record(manifest, Stage.DETECT) as started_at:
             instances = self._detect(manifest, correlation_rev, revision)
             run = DetectionRun.from_inputs(
                 inputs,
@@ -115,7 +115,7 @@ class DetectProceduresUseCase:
                     ),
                 ),
             )
-            self._entries.store_detection(run, instances)
+            self._entries.store_detection(run, instances, started_at)
             self._instances.store(manifest, run, instances)
         return StageResult(revision, was_cached=False)
 

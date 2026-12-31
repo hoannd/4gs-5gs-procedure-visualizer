@@ -1,22 +1,18 @@
 """List the packs, with what the viewers see of them (SAD B7-3)."""
 
-from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Final
 
-from psim_core.model import EvidenceIndex
 from psim_core.model.access import Action
 from psim_core.model.audit import AuditObject, Caller
-from psim_core.model.catalog import CatalogedPack
-from psim_core.model.evidence_pack import IndexedPack
 from psim_core.model.paging import Page, PageRequest, cut_page
 from psim_core.model.vocabulary import AuditObjectKind, PackStatus
 from psim_core.policy.access_guard import AccessGuard
-from psim_core.policy.trace_access import can_view_trace
 from psim_core.ports.for_storing_artifacts import ForStoringArtifacts
 from psim_core.ports.for_storing_catalog_entries import (
     ForStoringCatalogEntries,
 )
+from psim_core.publication.listed_pack import ListedPack, PackLister
 from psim_core.publication.publication_pointers import PublicationPointers
 
 _PACK_LIST: Final = AuditObject(
@@ -30,16 +26,6 @@ class PackQuery:
 
     trace_id: str | None = None
     status: PackStatus | None = None
-
-
-@dataclass(frozen=True, slots=True)
-class ListedPack:
-    """A pack of the catalog, and its line in the index of the viewers."""
-
-    pack: CatalogedPack
-    trace_id: str
-    label: str | None = None
-    is_default: bool = False
 
 
 class ListPacksUseCase:
@@ -69,42 +55,20 @@ class ListPacksUseCase:
             InputDataError: The cursor does not fit.
         """
         self._guard.check(caller, Action.LIST_TRACES, _PACK_LIST)
-        index = self._pointers.read_index()
-        shown = _map_packs(index)
-        defaults = {
-            item.default for item in (index.variants.values() if index else ())
-        }
+        lister = PackLister(self._entries, self._pointers.read_index(), caller)
         found: list[ListedPack] = []
         for trace in self._entries.retrieve_traces():
             if query.trace_id not in {None, trace.trace_id}:
                 continue
-            is_visible = can_view_trace(self._entries, trace, caller)
-            for pack in self._entries.retrieve_packs(trace.trace_id):
-                line = shown.get(pack.pack_id)
-                if query.status not in {None, pack.status} or not (
-                    is_visible or line
-                ):
-                    continue
-                found.append(
-                    ListedPack(
-                        pack=pack,
-                        trace_id=trace.trace_id,
-                        label=line.label if line else None,
-                        is_default=pack.pack_id in defaults,
-                    )
-                )
+            packs = [
+                pack
+                for pack in self._entries.retrieve_packs(trace.trace_id)
+                if query.status in {None, pack.status}
+            ]
+            if packs:
+                found += lister.describe(trace, packs)
         found.sort(
             key=lambda item: (item.pack.approved_at, item.pack.pack_id),
             reverse=True,
         )
         return cut_page(found, lambda item: item.pack.pack_id, page)
-
-
-def _map_packs(index: EvidenceIndex | None) -> Mapping[str, IndexedPack]:
-    if index is None:
-        return {}
-    return {
-        item.pack_id: item
-        for variant in index.variants.values()
-        for item in variant.packs
-    }

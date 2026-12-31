@@ -39,6 +39,7 @@ from psim_core.model.vocabulary import (
     ReviewCheck,
     ReviewState,
 )
+from psim_core.publication.listed_pack import ListedPack
 from psim_core.publication.usecases.list_packs_use_case import (
     ListPacksUseCase,
     PackQuery,
@@ -51,6 +52,9 @@ from psim_core.publication.usecases.queue_pack_decision_use_case import (
 )
 from psim_core.publication.usecases.queue_review_decision_use_case import (
     QueueReviewDecisionUseCase,
+)
+from psim_core.publication.usecases.read_pack_use_case import (
+    ReadPackUseCase,
 )
 from psim_core.publication.usecases.read_review_use_case import (
     ReadReviewUseCase,
@@ -78,6 +82,8 @@ class BindingSetView(BaseModel):
     """The bindings of an instance, and the facts for their review."""
 
     binding_set_id: str
+    trace_id: str
+    manifest_id: str
     instance: ProcedureInstance
     content_rev: str
     # None before the first submission.
@@ -145,6 +151,9 @@ class PackLine(BaseModel):
 
     pack: CatalogedPack
     trace_id: str
+    # None when the pack is withdrawn and its trace is deleted.
+    variant_key: str | None
+    outcome: str | None
     label: str | None
     # The variant shows this pack first.
     is_default: bool
@@ -317,17 +326,20 @@ def list_packs(
         caller,
     )
     return PackPage(
-        items=[
-            PackLine(
-                pack=item.pack,
-                trace_id=item.trace_id,
-                label=item.label,
-                is_default=item.is_default,
-            )
-            for item in page.items
-        ],
+        items=[_build_pack_line(item) for item in page.items],
         next_cursor=page.next_cursor,
     )
+
+
+@router.get("/packs/{pack_id}")
+def get_pack(
+    caller: CallerParameter, pack_id: PackId, services: ServicesParameter
+) -> PackLine:
+    """Return one pack, also when the viewers do not see it."""
+    use_case = ReadPackUseCase(
+        services.entries, services.artifacts, services.guard
+    )
+    return _build_pack_line(use_case.execute(pack_id, caller))
 
 
 @router.post("/packs/{pack_id}/publish", status_code=HTTPStatus.ACCEPTED)
@@ -372,6 +384,17 @@ def set_default_pack(
     )
 
 
+def _build_pack_line(item: ListedPack) -> PackLine:
+    return PackLine(
+        pack=item.pack,
+        trace_id=item.trace_id,
+        variant_key=item.variant_key,
+        outcome=item.outcome,
+        label=item.label,
+        is_default=item.is_default,
+    )
+
+
 def _read_binding_set(
     key: BindingSetId, caller: Caller, services: Services
 ) -> BindingSetView:
@@ -380,6 +403,8 @@ def _read_binding_set(
     ).execute(key.instance_id, key.content_rev, caller)
     return BindingSetView(
         binding_set_id=str(key),
+        trace_id=sheet.manifest.inputs.trace_id,
+        manifest_id=sheet.manifest.manifest_id,
         instance=sheet.instance,
         content_rev=key.content_rev,
         review=sheet.review,
