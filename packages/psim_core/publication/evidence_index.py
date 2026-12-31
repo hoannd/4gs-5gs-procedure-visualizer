@@ -4,7 +4,7 @@ Each function returns the same index when there is nothing to change, so the
 caller sees whether the readers need a new version.
 """
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Set
 from typing import Final
 
 from psim_core.model import EvidenceIndex, EvidencePack
@@ -130,6 +130,55 @@ def set_default(index: EvidenceIndex, pack_id: str) -> EvidenceIndex:
         )
     return _replace_variant(
         index, variant, VariantPacks(default=pack_id, packs=old.packs)
+    )
+
+
+def choose_packs(index: EvidenceIndex, pack_ids: Set[str]) -> EvidenceIndex:
+    """Return the index with only these packs, for a copy of the files.
+
+    Args:
+        index: The index now.
+        pack_ids: The packs of the copy. An empty set means all packs that no
+            newer one has replaced.
+
+    Raises:
+        NotFoundError: A pack is not published.
+        InputDataError: A newer pack has replaced one of them.
+    """
+    packs = {
+        item.pack_id: item
+        for content in index.variants.values()
+        for item in content.packs
+    }
+    if unknown := pack_ids - packs.keys():
+        raise NotFoundError(f"{', '.join(sorted(unknown))} is not published")
+    if old := {
+        pack_id for pack_id in pack_ids if packs[pack_id].status == "superseded"
+    }:
+        raise InputDataError(
+            f"a newer pack replaced {', '.join(sorted(old))}; take that one"
+        )
+    return index.model_copy(
+        update={
+            "variants": {
+                variant: _choose_from_variant(content, pack_ids)
+                for variant, content in index.variants.items()
+            }
+        }
+    )
+
+
+def _choose_from_variant(old: VariantPacks, pack_ids: Set[str]) -> VariantPacks:
+    packs = tuple(
+        item
+        for item in old.packs
+        if item.status != "superseded"
+        and (not pack_ids or item.pack_id in pack_ids)
+    )
+    has_default = any(item.pack_id == old.default for item in packs)
+    return VariantPacks(
+        default=old.default if has_default else _find_next_default(packs, None),
+        packs=packs,
     )
 
 

@@ -41,6 +41,7 @@ Tên và quy ước mã: docs/standards/, file NC-PSIM-001. Chỗ không theo qu
 - `make accuracy`: so S1 đến S7 với `labels.yaml` của các trace golden, cần image như trên. `ARGS="--require detection"` làm lệnh trượt khi chưa đạt mức; `RESULTS=<thư mục>` chỉ so kết quả có sẵn. `LARGE_MB=20` đo trên một trace ghép có 158 UE biết trước (ADR-PSIM-047).
 - `make e2e-studio`: Playwright trên các màn hình Studio của bản đang chạy, gồm ngắt mạng lúc tải (ADR-PSIM-060).
 - `make e2e-viewer`: Playwright trên web ở chế độ static, với hai pack của `make lab-evidence`.
+- `uv run psim pack export <file.zip> --app-dir apps/web/dist-portable`: gói mang đi, chỉ có pack `pseudonymized`; `--pack` chọn pack, `--without-spec` bỏ mọi IE của spec. `make portable` làm hai gói từ `make lab-evidence` và mở chúng trong container không có mạng (ADR-PSIM-063).
 - Chạy một test: `uv run pytest <đường dẫn>::<tên test>`.
 
 ## Luật kiến trúc

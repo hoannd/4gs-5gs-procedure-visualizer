@@ -5,6 +5,7 @@ import { StaticFileError } from "./static-file-error";
 const CONFIG_FILE = "config.json";
 
 const VIEWER_LOGIN = ["required", "open"];
+const SPEC_DETAILS = ["full", "reference"];
 
 /** What the operator sets without a new build (SAD-PSIM-001, E.1.6). */
 export interface AppConfig {
@@ -13,6 +14,8 @@ export interface AppConfig {
   login: LoginSettings | null;
   /** Whether the proxy asks for a login before each published file. */
   isLoginRequired: boolean;
+  /** False for a copy whose Spec Entries name the message without its IEs. */
+  hasSpecIEs: boolean;
 }
 
 /** Read the configuration, which stands beside the root page. */
@@ -50,11 +53,16 @@ export async function readAppConfig(): Promise<AppConfig> {
   if (!VIEWER_LOGIN.includes(viewerLogin)) {
     throw new StaticFileError("broken", CONFIG_FILE);
   }
+  const specDetails = readText("spec_details") || "full";
+  if (!SPEC_DETAILS.includes(specDetails)) {
+    throw new StaticFileError("broken", CONFIG_FILE);
+  }
   const isLoginRequired = viewerLogin === "required";
   const issuer = readText("oidc_issuer");
   return {
     staticRoot: readDirectory("static_root"),
     isLoginRequired,
+    hasSpecIEs: specDetails === "full",
     login:
       issuer === ""
         ? null

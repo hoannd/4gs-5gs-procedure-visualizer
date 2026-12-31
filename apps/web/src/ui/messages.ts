@@ -92,6 +92,9 @@ const VI = {
   chooseByte: "Bấm một byte để thấy nó thuộc field nào.",
   clause: "Clause",
   specNotReviewed: "Entry này chưa được đối chiếu với spec.",
+  specWithoutIEs:
+    "Bản sao này không kèm danh sách IE của spec. Message thật nằm ở tab Decoded và tab Hex.",
+  specArchive: "Mở tài liệu ở 3GPP (cần Internet)",
   specWithoutValues:
     "Bảng này là cấu trúc theo spec. Giá trị thật của message nằm ở tab Decoded.",
   ieName: "Tên IE",
@@ -235,6 +238,9 @@ const EN: Messages = {
   chooseByte: "Choose a byte to see its field.",
   clause: "Clause",
   specNotReviewed: "Nobody has compared this entry with the spec yet.",
+  specWithoutIEs:
+    "This copy does not have the list of IEs from the spec. The real message is in the tabs Decoded and Hex.",
+  specArchive: "Open the document at 3GPP (needs the Internet)",
   specWithoutValues:
     "This table is the structure in the spec. The values of this message are in the tab Decoded.",
   ieName: "IE",

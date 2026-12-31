@@ -3,7 +3,7 @@ import {
   QueryClientProvider,
   useQuery,
 } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Outlet } from "react-router";
 
 import { ApiContext } from "../data/api-client";
@@ -36,13 +36,22 @@ function createQueryClient(): QueryClient {
 export function App() {
   const [queryClient] = useState(createQueryClient);
   const { messages } = useTranslation();
+  const main = useRef<HTMLElement>(null);
   return (
     <QueryClientProvider client={queryClient}>
-      <a className="skip-link" href="#main">
+      <a
+        className="skip-link"
+        href="#main"
+        onClick={(event) => {
+          // After a number sign, the router would look for a page "main".
+          event.preventDefault();
+          main.current?.focus();
+        }}
+      >
         {messages.skipToContent}
       </a>
       <AppHeader />
-      <main id="main" tabIndex={-1}>
+      <main ref={main} id="main" tabIndex={-1}>
         <ConfiguredApp />
       </main>
     </QueryClientProvider>
@@ -104,6 +113,7 @@ function PublishedApp({ config, session }: PublishedAppProps) {
             : undefined,
         ),
         __APP_VERSION__,
+        config.hasSpecIEs,
       ),
     structuralSharing: false,
   });

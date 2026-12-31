@@ -1,6 +1,7 @@
 """Run `psim content` and `psim pack` on files that the stages made."""
 
 from pathlib import Path
+from zipfile import ZipFile
 
 import pytest
 from typer.testing import CliRunner, Result
@@ -69,3 +70,35 @@ def test_given_published_pack_when_listed_then_one_line(data: Path) -> None:
     chosen = _run("pack", "set-default", pack_id)
     assert chosen.stdout == f"{pack_id}\n"
     assert "nothing to do" in chosen.stderr
+
+
+def test_given_published_pack_when_exported_then_zip_and_its_content(
+    data: Path, tmp_path: Path
+) -> None:
+    site = tmp_path / "app" / "site"
+    site.mkdir(parents=True)
+    (site / "index.html").write_text("<!doctype html>")
+    stages = build_fake_stages(data, FilesystemArtifactsAdapter(data))
+    instance_id = stages.prepare_pack(PLAIN_MANIFEST.manifest_id)
+    pack_id = stages.approve_pack(instance_id)
+    stages.publish_pack(pack_id)
+    target = tmp_path / "copy.zip"
+
+    result = _run(
+        "pack",
+        "export",
+        str(target),
+        f"--app-dir={site.parent}",
+        f"--pack={pack_id}",
+        "--without-spec",
+    )
+
+    assert (result.exit_code, result.stdout) == (0, f"{target}\n")
+    assert f"content {CONTENT_REV}, packs {pack_id}" in result.stderr
+    with ZipFile(target) as archive:
+        config = archive.read("psim-portable/site/config.json")
+        names = archive.namelist()
+    assert b'"reference"' in config
+    assert (
+        f"psim-portable/site/static/evidence/{pack_id}/bindings.json" in names
+    )

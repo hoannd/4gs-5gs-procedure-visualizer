@@ -1,5 +1,6 @@
-"""Commands `psim pack`: list, choose and withdraw the published packs."""
+"""Commands `psim pack`: list, choose, withdraw and export published packs."""
 
+from pathlib import Path
 from typing import Annotated
 
 import typer
@@ -7,15 +8,24 @@ import typer
 from psim_adapters.filesystem.filesystem_artifacts_adapter import (
     FilesystemArtifactsAdapter,
 )
+from psim_adapters.filesystem.filesystem_content_adapter import (
+    FilesystemContentAdapter,
+)
+from psim_adapters.filesystem.zip_portable_copies_adapter import (
+    ZipPortableCopiesAdapter,
+)
 from psim_adapters.pipeline_factory import open_withdraw_use_case
 from psim_cli.content_options import DEFAULT_DATA_DIRECTORY, DataDirectory
 from psim_core.publication.publication_pointers import PublicationPointers
+from psim_core.publication.usecases.export_packs_use_case import (
+    ExportPacksUseCase,
+)
 from psim_core.publication.usecases.set_default_pack_use_case import (
     SetDefaultPackUseCase,
 )
 
 app = typer.Typer(
-    help="List, choose and withdraw the published packs.",
+    help="List, choose, withdraw and export the published packs.",
     no_args_is_help=True,
 )
 
@@ -78,4 +88,53 @@ def withdraw(
         typer.echo("the pack is withdrawn already, nothing to do", err=True)
     typer.echo(
         f"{result.variant} shows {result.default or 'no pack'} now", err=True
+    )
+
+
+@app.command()
+def export(
+    target: Annotated[
+        Path, typer.Argument(metavar="FILE", help="The new ZIP file.")
+    ],
+    app_dir: Annotated[
+        Path,
+        typer.Option(
+            envvar="PSIM_PORTABLE_APP_DIR",
+            help="Web application from `npm run build:portable`. The image "
+            "of the worker has it.",
+        ),
+    ],
+    packs: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--pack",
+            metavar="PACK_ID",
+            help="Only this pack. Repeat the option for more packs.",
+        ),
+    ] = None,
+    without_spec: Annotated[  # noqa: FBT002
+        bool,
+        typer.Option(
+            "--without-spec",
+            help="Leave out the IEs of the spec. The tab Spec then has the "
+            "name of the message, the clause and a link.",
+        ),
+    ] = False,
+    data_dir: DataDirectory = DEFAULT_DATA_DIRECTORY,
+) -> None:
+    """Write the published packs into a file for a computer without a network.
+
+    The file has the content that the viewers see now. A pack with real
+    values stops the command.
+    """
+    result = ExportPacksUseCase(
+        FilesystemContentAdapter(data_dir),
+        FilesystemArtifactsAdapter(data_dir),
+        ZipPortableCopiesAdapter(app_dir, target),
+    ).execute(packs or (), has_spec_ies=not without_spec)
+    typer.echo(target)
+    typer.echo(
+        f"content {result.content_rev}, "
+        f"packs {', '.join(result.pack_ids) or 'none'}",
+        err=True,
     )
