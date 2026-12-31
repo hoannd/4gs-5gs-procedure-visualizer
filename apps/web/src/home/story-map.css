@@ -238,3 +238,8 @@
 .map-legend-line[data-line="way"] {
   border-top-color: var(--journey);
 }
+
+.map-ue-place {
+  fill: none;
+  pointer-events: none;
+}

@@ -59,6 +59,38 @@ def list_story_reference_issues(content: ContentSet) -> Iterator[ContentIssue]:
                     )
 
 
+def list_story_plan_issues(content: ContentSet) -> Iterator[ContentIssue]:
+    """Return lines of `planned` and `branches` that are out of date."""
+    known = content.map_variants()
+    states = content.get_model(StatesFile)
+    for file in content.list_files(StoryFile):
+        planned: set[str] = set()
+        for index, item in enumerate(file.model.planned):
+            if item.variant in known or item.variant in planned:
+                yield file.report(
+                    ContentRule.REFERENCE_STORY,
+                    ("planned", index),
+                    f"{item.variant} is not a plan any more, or is here "
+                    "twice: remove this line",
+                )
+            planned.add(item.variant)
+        for index, branch in enumerate(file.model.branches):
+            location = ("branches", index)
+            if states is not None and branch.state not in states.states:
+                yield file.report(
+                    ContentRule.REFERENCE_STORY,
+                    location,
+                    f"no state {branch.state} in states.yaml",
+                )
+            for name in branch.variants:
+                if name not in known and name not in planned:
+                    yield file.report(
+                        ContentRule.REFERENCE_STORY,
+                        location,
+                        f"no variant {name}, and no plan for it",
+                    )
+
+
 def _list_name_errors(
     generation: Generation, case: int, names: Sequence[str], known: Set[str]
 ) -> Iterator[str]:

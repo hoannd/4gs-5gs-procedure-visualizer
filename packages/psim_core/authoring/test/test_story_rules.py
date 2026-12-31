@@ -10,6 +10,7 @@ from psim_core.authoring.content_set import ContentFile, ContentSet
 from psim_core.authoring.source_document import SourceDocument
 from psim_core.authoring.story_rules import (
     list_state_change_issues,
+    list_story_plan_issues,
     list_story_reference_issues,
     list_story_state_issues,
 )
@@ -230,3 +231,48 @@ def test_given_exception_when_checked_then_no_error() -> None:
     assert (
         _list_state_changes("5g/1b", "connected", "connected", exceptions) == []
     )
+
+
+def _list_plan_issues(**changes: Any) -> list[str]:
+    story = load_yaml_example("D02", "journey") | changes
+    states = load_yaml_example("D02", "states")
+    content = ContentSet(
+        [
+            *_make_content(_load_journey()).list_files(ScenarioVariant),
+            _make_file(StoryFile, "story.yaml", story),
+            _make_file(StatesFile, "states.yaml", states),
+        ]
+    )
+    return [issue.message for issue in list_story_plan_issues(content)]
+
+
+def test_given_plan_and_branch_when_checked_then_no_error() -> None:
+    branch = {"state": "inactive", "title": "T", "text": "T"}
+
+    assert (
+        _list_plan_issues(
+            planned=[{"variant": "5g/3c", "title": "Suspend"}],
+            branches=[branch | {"variants": ["5g/3c", "5g/3a"]}],
+        )
+        == []
+    )
+
+
+def test_given_plan_with_a_file_when_checked_then_error() -> None:
+    line = {"variant": "4g/3b", "title": "Release"}
+
+    assert _list_plan_issues(
+        planned=[{"variant": "4g/3a", "title": "Release"}, line, line]
+    ) == [
+        "4g/3a is not a plan any more, or is here twice: remove this line",
+        "4g/3b is not a plan any more, or is here twice: remove this line",
+    ]
+
+
+def test_given_branch_without_its_parts_when_checked_then_error() -> None:
+    branch = {"state": "asleep", "title": "T", "text": "T"}
+
+    assert _list_plan_issues(branches=[branch | {"variants": ["5g/3c"]}]) == [
+        "no state asleep in states.yaml",
+        "no variant 5g/3c, and no plan for it",
+    ]

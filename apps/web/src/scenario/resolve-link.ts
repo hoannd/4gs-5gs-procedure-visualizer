@@ -1,3 +1,4 @@
+import { choosePack, type PackNotice } from "../data/pack-choice";
 import type { Publication } from "../data/publication";
 import { StaticFileError } from "../data/static-file-error";
 import type { ViewerDataSource } from "../data/viewer-data-source";
@@ -7,11 +8,7 @@ import type {
   IndexedVariant,
   ScenarioIndex,
 } from "../schema/built-content-1.gen";
-import type {
-  IndexedPack,
-  PackBinding,
-  VariantPacks,
-} from "../schema/evidence-pack-1.gen";
+import type { IndexedPack, PackBinding } from "../schema/evidence-pack-1.gen";
 
 /** The parts of a deep link that decide which files to read (B.7.5). */
 export interface ScenarioLink {
@@ -23,8 +20,7 @@ export interface ScenarioLink {
 }
 
 /** Something in the link does not exist any more (table B7-6). */
-export type LinkNotice =
-  "rev-gone" | "pack-gone" | "pack-superseded" | "pack-raw" | "step-gone";
+export type LinkNotice = PackNotice | "rev-gone" | "step-gone";
 
 export interface ScenarioView {
   scenarios: ScenarioIndex;
@@ -151,67 +147,4 @@ async function readLinkedIndex(
     }
     throw error;
   }
-}
-
-/**
- * Choose the pack of the link, or the best one of the variant.
- *
- * A raw pack has real values and never opens from the static root
- * (ADR-PSIM-061).
- */
-export function choosePack(
-  variantPacks: VariantPacks | undefined,
-  wanted: string | null,
-): { pack: IndexedPack | null; notice: LinkNotice | null } {
-  const packs = variantPacks?.packs ?? [];
-  const readable = listReadablePacks(variantPacks);
-  const fallback =
-    readable.find((item) => item.pack_id === variantPacks?.default) ??
-    readable.find((item) => item.status !== "superseded") ??
-    null;
-  if (wanted === null) {
-    return { pack: fallback, notice: null };
-  }
-  const pack = packs.find((item) => item.pack_id === wanted);
-  if (!pack) {
-    return { pack: fallback, notice: "pack-gone" };
-  }
-  if (!readable.includes(pack)) {
-    return { pack: fallback, notice: "pack-raw" };
-  }
-  return {
-    pack,
-    notice: pack.status === "superseded" ? "pack-superseded" : null,
-  };
-}
-
-function listReadablePacks(variantPacks: VariantPacks | undefined) {
-  return (variantPacks?.packs ?? []).filter(
-    (item) => item.privacy_profile === "pseudonymized",
-  );
-}
-
-/**
- * The packs that a person can choose, with the first one of the variant at the
- * top. A superseded pack is there only while it is open.
- */
-export function listPackChoices(
-  variantPacks: VariantPacks | undefined,
-  openPackId: string | null,
-): { packs: IndexedPack[]; defaultPackId: string | null } {
-  const defaultPackId = choosePack(variantPacks, null).pack?.pack_id ?? null;
-  const packs = listReadablePacks(variantPacks).filter(
-    (item) =>
-      item.status !== "superseded" ||
-      item.pack_id === openPackId ||
-      item.pack_id === defaultPackId,
-  );
-  const isDefault = (item: IndexedPack) => item.pack_id === defaultPackId;
-  return {
-    packs: [
-      ...packs.filter(isDefault),
-      ...packs.filter((item) => !isDefault(item)),
-    ],
-    defaultPackId,
-  };
 }

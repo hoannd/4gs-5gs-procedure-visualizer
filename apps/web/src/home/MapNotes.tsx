@@ -7,12 +7,13 @@ interface MapStatusProps {
   topology: TopologyFile;
   states: StatesFile | null;
   place: UEPlace;
-  caseNumber: number;
+  /** Such as "Before case 6:". */
+  time: string;
 }
 
 /** What the map shows about the UE, in words (E.2.3). */
 export function MapStatus(props: MapStatusProps) {
-  const { topology, states, place, caseNumber } = props;
+  const { topology, states, place, time } = props;
   const { messages, pickText } = useTranslation();
   const station = topology.nodes.find(({ key }) => key === place.at);
   const areas = topology.areas
@@ -20,7 +21,7 @@ export function MapStatus(props: MapStatusProps) {
     .map(({ label }) => pickText(label));
   return (
     <p className="screen-band" role="status">
-      <strong>{messages.ueBeforeCase.replace("{}", String(caseNumber))}</strong>
+      <strong>{time}</strong>
       <span>
         {station
           ? messages.ueAt.replace("{}", pickText(station.label))

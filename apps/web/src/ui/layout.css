@@ -85,6 +85,15 @@ code,
   color: var(--text-muted);
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .skip-link {
   position: absolute;
   left: -100vw;
@@ -155,42 +164,15 @@ button {
   font: inherit;
 }
 
-/* Home */
-.cases,
-.variants,
 .steps {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.cases > li {
-  margin-top: 1rem;
-  padding: 1rem 1.25rem;
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
-  background: var(--surface);
-}
-
-.cases > li[aria-current] {
-  border-color: var(--journey);
-  border-width: 2px;
-}
-
-.cases h2 {
-  margin-top: 0;
-}
-
 .case-number {
   color: var(--text-muted);
   font-weight: 400;
-}
-
-.variants a {
-  display: flex;
-  gap: 1rem;
-  align-items: baseline;
-  padding: 0.5rem 0;
 }
 
 /* Scenario */

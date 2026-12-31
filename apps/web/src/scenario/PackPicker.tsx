@@ -1,11 +1,12 @@
 import { useNavigate, useSearchParams } from "react-router";
 
+import { choosePack, listPackChoices } from "../data/pack-choice";
 import { usePublication } from "../data/publication";
 import { makePackSearch } from "../popup/popup-link";
 import type { IndexedPack } from "../schema/evidence-pack-1.gen";
 import { type Messages, useTranslation } from "../ui/messages";
 import { describeOutcome } from "../ui/outcome";
-import { choosePack, listPackChoices, type ScenarioView } from "./resolve-link";
+import type { ScenarioView } from "./resolve-link";
 
 /** Another pack for the same diagram, when the variant has several (E.3.4). */
 export function PackPicker({ view }: { view: ScenarioView }) {

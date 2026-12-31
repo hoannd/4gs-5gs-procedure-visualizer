@@ -232,12 +232,35 @@ class StoryException(Contract):
     reason: Text
 
 
+class PlannedVariant(Contract):
+    """Variant that has no file yet. The page of its case names it."""
+
+    variant: VariantKey
+    title: Text
+
+
+class StoryBranch(Contract):
+    """Variants that leave the main way of the story (D.2.5)."""
+
+    # A key of `states.yaml`: the state that the main way never has.
+    state: ContentKey
+    title: Text
+    text: Text
+    variants: NonEmptyTuple[VariantKey]
+
+
 class StoryFile(Contract):
     """The file `story.yaml`."""
 
     cases: NonEmptyTuple[StoryCase]
     journey: NonEmptyTuple[JourneyStage]
     exceptions: tuple[StoryException, ...] = ()
+    branches: tuple[StoryBranch, ...] = Field(
+        default=(), exclude_if=operator.not_
+    )
+    planned: tuple[PlannedVariant, ...] = Field(
+        default=(), exclude_if=operator.not_
+    )
 
 
 class StateShape(StrEnum):

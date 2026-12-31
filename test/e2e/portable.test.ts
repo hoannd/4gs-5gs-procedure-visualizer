@@ -27,6 +27,10 @@ for (const { path, generation, variant } of VARIANTS) {
     });
     await page.goto("/");
     await page.getByRole("link", { name: generation }).click();
+    await page
+      .getByRole("link", { name: /^Case 3\b/ })
+      .first()
+      .click();
     await page.getByRole("link", { name: variant }).click();
     await expect(page).toHaveURL(new RegExp(`/#${path}$`));
     await page.locator('.diagram-step[data-state="BOUND"] a').first().click();
@@ -62,11 +66,11 @@ for (const { path, generation, variant } of VARIANTS) {
 test("given the skip link when it is used then the page stays", async ({
   page,
 }) => {
-  await page.goto("/#/h/4g");
+  await page.goto("/#/h/4g?case=3");
   await expect(page.getByRole("link", { name: /4g\/3a/ })).toBeVisible();
 
   await page.locator(".skip-link").press("Enter");
 
   await expect(page.locator("#main")).toBeFocused();
-  await expect(page).toHaveURL(/#\/h\/4g$/);
+  await expect(page).toHaveURL(/#\/h\/4g\?case=3$/);
 });

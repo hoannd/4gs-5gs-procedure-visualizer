@@ -39,7 +39,7 @@ describe("Way to Studio", () => {
   ])(
     "given the roles %j, when a page opens, then %i link to Studio",
     async (roles, count) => {
-      const { server } = await openStudio("/h/4g", {}, roles);
+      const { server } = await openStudio("/h/4g?case=3", {}, roles);
       await screen.findByRole("link", { name: /4g\/3a/ });
       await vi.waitFor(() => {
         expect(server.listSent()).toContain("GET /api/v1/me");

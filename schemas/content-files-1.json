@@ -692,6 +692,39 @@
       "title": "PackManifest",
       "type": "object"
     },
+    "PlannedVariant": {
+      "additionalProperties": false,
+      "description": "Variant that has no file yet. The page of its case names it.",
+      "properties": {
+        "variant": {
+          "pattern": "^(4g|5g)/([1-9]|1[01])[a-d]$",
+          "type": "string"
+        },
+        "title": {
+          "oneOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "required": [
+                "vi"
+              ],
+              "type": "object"
+            }
+          ]
+        }
+      },
+      "required": [
+        "variant",
+        "title"
+      ],
+      "title": "PlannedVariant",
+      "type": "object"
+    },
     "StateShape": {
       "description": "Shape of the UE symbol, so that color is not the only sign.",
       "enum": [
@@ -722,6 +755,66 @@
         "states"
       ],
       "title": "StatesFile",
+      "type": "object"
+    },
+    "StoryBranch": {
+      "additionalProperties": false,
+      "description": "Variants that leave the main way of the story (D.2.5).",
+      "properties": {
+        "state": {
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "type": "string"
+        },
+        "title": {
+          "oneOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "required": [
+                "vi"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "text": {
+          "oneOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "required": [
+                "vi"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "variants": {
+          "items": {
+            "pattern": "^(4g|5g)/([1-9]|1[01])[a-d]$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "state",
+        "title",
+        "text",
+        "variants"
+      ],
+      "title": "StoryBranch",
       "type": "object"
     },
     "StoryCase": {
@@ -838,6 +931,20 @@
           "default": [],
           "items": {
             "$ref": "#/$defs/StoryException"
+          },
+          "type": "array"
+        },
+        "branches": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/StoryBranch"
+          },
+          "type": "array"
+        },
+        "planned": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/PlannedVariant"
           },
           "type": "array"
         }

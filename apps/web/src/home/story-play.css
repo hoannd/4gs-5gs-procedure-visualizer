@@ -1,0 +1,53 @@
+/* The stage that plays (figure E2-2). `story-play.ts` has the same times. */
+@media (prefers-reduced-motion: no-preference) {
+  .story-map[data-motion="way"] .map-ue {
+    transition: transform 0.9s ease-in-out;
+  }
+
+  .map-ue[data-appears],
+  .map-registered {
+    animation: map-appear 0.6s ease-out;
+  }
+
+  @keyframes map-appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .story-map[data-motion] .map-line {
+    transition:
+      stroke 0.3s,
+      stroke-width 0.3s,
+      opacity 0.3s;
+  }
+
+  .story-map[data-motion] .map-hotspot[data-selected] circle {
+    animation: map-highlight 0.6s ease-out;
+  }
+
+  @keyframes map-highlight {
+    from {
+      stroke: var(--journey);
+      stroke-opacity: 0.5;
+      stroke-width: 18;
+    }
+
+    to {
+      stroke: var(--journey);
+      stroke-opacity: 0;
+      stroke-width: 0;
+    }
+  }
+
+  .story-map[data-motion] [data-flash] {
+    animation: map-flash 1.5s ease-in-out;
+  }
+
+  @keyframes map-flash {
+    50% {
+      stroke: var(--journey);
+      stroke-width: 6;
+    }
+  }
+}

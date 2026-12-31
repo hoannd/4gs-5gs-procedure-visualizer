@@ -307,7 +307,7 @@ test("given the proxy when a person opens a variant then its diagram shows", asy
     if (message.type() === "error") faults.push(message.text());
   });
 
-  await openPage(page, "/h/4g");
+  await openPage(page, "/h/4g?case=3");
   await page.getByRole("link", { name: "4g/3a" }).click();
 
   await expect(page.locator("svg").first()).toBeVisible();
@@ -344,7 +344,7 @@ test.describe("published files @viewer-login", () => {
   }) => {
     test.skip(await isLoginRequired(page.request), "a login is required");
 
-    await page.goto("/h/4g");
+    await page.goto("/h/4g?case=3");
 
     await expect(page.getByRole("link", { name: "4g/3a" })).toBeVisible();
   });

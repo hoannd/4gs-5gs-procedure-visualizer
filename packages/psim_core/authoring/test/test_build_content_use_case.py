@@ -306,3 +306,34 @@ def test_given_step_of_sad_when_hashed_then_value_of_sad(
     step = BuiltVariant.from_json(data).screens[0].steps[2]
 
     assert compute_step_hash(step) == verification["step_hash"]
+
+
+def test_given_state_that_comes_back_when_built_then_index_has_the_middle(
+    workspace: Workspace,
+) -> None:
+    index = _build_index(workspace, "0000001")
+    assert "states_between" not in index["variants"][0]
+
+    values = ["RRC-CONNECTED", "RRC-IDLE"]
+    workspace.steps.extend(
+        {
+            "id": f"s{number}",
+            "kind": "state",
+            "at": "ue",
+            "label": "Test",
+            "set": {"rrc": value},
+        }
+        for number, value in enumerate(values, start=10)
+    )
+
+    index = _build_index(workspace, "0000002")
+    after = index["variants"][0]["after"]
+    assert index["variants"][0]["states_between"] == [
+        after | {"rrc": "RRC-CONNECTED"}
+    ]
+
+
+def _build_index(workspace: Workspace, content_rev: str) -> Any:
+    workspace.scenarios.execute(content_rev)
+    path = get_scenario_directory(content_rev) / "index.json"
+    return json.loads(workspace.artifacts.retrieve(path))

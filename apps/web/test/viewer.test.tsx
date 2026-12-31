@@ -36,7 +36,10 @@ describe("Viewer on the static files of 4g/3a", () => {
     serveStaticRoot();
     const router = openPage("/");
 
-    await userEvent.click(await screen.findByRole("link", { name: /4g\/3a/ }));
+    await userEvent.click(
+      await screen.findByRole("link", { name: "Case 3 S1 Release" }),
+    );
+    await userEvent.click(screen.getByRole("link", { name: /4g\/3a/ }));
 
     expect(
       await screen.findByRole("heading", {
@@ -53,7 +56,7 @@ describe("Viewer on the static files of 4g/3a", () => {
   it("given the skip link, when it is used, then the route stays", async () => {
     serveStaticRoot();
     const router = openPage("/h/4g");
-    await screen.findByRole("link", { name: /4g\/3a/ });
+    await screen.findByRole("navigation", { name: "Chọn một case" });
 
     await userEvent.click(screen.getByText("Tới nội dung chính"));
 
@@ -231,7 +234,7 @@ describe("Header", () => {
   it("given 5GS was open last, when the first page opens, then it is 5GS", async () => {
     serveStaticRoot();
     openPage("/h/5g");
-    await screen.findByText("Chưa có biến thể cho thế hệ này.");
+    await screen.findByRole("navigation", { name: "Chọn một case" });
 
     expect(usePreferences.getState().generation).toBe("5g");
     const router = openPage("/");
@@ -279,7 +282,7 @@ describe("Publication", () => {
     const current = await readBuiltFile("current.json");
     const changes: Record<string, object> = {};
     serveStaticRoot(changes);
-    openPage("/h/4g");
+    openPage("/h/4g?case=3");
     await screen.findByRole("link", { name: /4g\/3a/ });
 
     changes["current.json"] = { ...(current as object), content_rev: "new1" };

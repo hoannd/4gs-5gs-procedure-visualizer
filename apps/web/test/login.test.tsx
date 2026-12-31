@@ -94,7 +94,7 @@ describe("Required login", () => {
 
   it("given a login, when the page shows, then no token is in the storage", async () => {
     const server = serveWithLogin({ config: makeConfig("required") });
-    await logIn(server, "/h/4g");
+    await logIn(server, "/h/4g?case=3");
     await screen.findByRole("link", { name: /4g\/3a/ });
 
     const stored = JSON.stringify([
@@ -111,7 +111,7 @@ describe("Required login", () => {
       lifetime: 1,
     });
 
-    await logIn(server, "/h/4g");
+    await logIn(server, "/h/4g?case=3");
     await screen.findByRole("link", { name: /4g\/3a/ });
 
     const renewals = server
@@ -207,7 +207,7 @@ describe("Required login", () => {
 describe("Open files", () => {
   it("given no login, when a page opens, then it shows and has a login button", async () => {
     const server = serveWithLogin({ config: makeConfig("open") });
-    loadPage("/h/4g");
+    loadPage("/h/4g?case=3");
     await screen.findByRole("link", { name: /4g\/3a/ });
     expect(openAddress).not.toHaveBeenCalled();
 
@@ -246,7 +246,7 @@ describe("Open files", () => {
   it("given an OIDC server that is down, when a page opens, then it still shows", async () => {
     sessionStorage.setItem("psim-login-hint", "1");
     serveWithLogin({ config: makeConfig("open"), isOffline: true });
-    loadPage("/h/4g");
+    loadPage("/h/4g?case=3");
 
     expect(await screen.findByRole("link", { name: /4g\/3a/ })).toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: "Đăng nhập" }));

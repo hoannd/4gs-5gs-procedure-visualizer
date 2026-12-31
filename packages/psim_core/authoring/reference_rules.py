@@ -18,7 +18,10 @@ from psim_core.authoring.content_set import (
     list_steps,
 )
 from psim_core.authoring.map_rules import list_map_issues
-from psim_core.authoring.story_rules import list_story_reference_issues
+from psim_core.authoring.story_rules import (
+    list_story_plan_issues,
+    list_story_reference_issues,
+)
 from psim_core.model.content_files import LifelinesFile, TopologyFile
 from psim_core.model.privacy_rules import PrivacyRules
 from psim_core.model.protocol_adapter import ProtocolAdapter
@@ -56,6 +59,7 @@ def list_reference_issues(content: ContentSet) -> Iterator[ContentIssue]:
     yield from _check_lifelines_file(content)
     yield from list_map_issues(content)
     yield from list_story_reference_issues(content)
+    yield from list_story_plan_issues(content)
     yield from _check_signature_types(content)
     yield from _check_privacy_rules(content)
     for file in content.list_files(ScenarioVariant):

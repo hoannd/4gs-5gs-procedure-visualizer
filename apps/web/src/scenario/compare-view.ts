@@ -1,3 +1,4 @@
+import { choosePack } from "../data/pack-choice";
 import type { Publication } from "../data/publication";
 import type { StepPair } from "../render/compare";
 import type {
@@ -10,7 +11,7 @@ import type {
 } from "../schema/built-content-1.gen";
 import type { ContentText } from "../ui/messages";
 import type { Generation } from "../ui/preferences";
-import { choosePack, findVariant, type ScenarioView } from "./resolve-link";
+import { findVariant, type ScenarioView } from "./resolve-link";
 
 /** The two sides. 4G is always at the left (E.3.7). */
 export interface Comparison {
