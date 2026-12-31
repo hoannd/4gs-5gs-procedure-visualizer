@@ -1,5 +1,6 @@
 import type { Publication } from "../data/publication";
 import { StaticFileError } from "../data/static-file-error";
+import type { ViewerDataSource } from "../data/viewer-data-source";
 import type {
   BuiltScreen,
   BuiltVariant,
@@ -65,12 +66,6 @@ export async function resolveScenarioLink(
     return null;
   }
 
-  const variant = await source.readVariant(scenarios.content_rev, entry.path);
-  const screen = variant.screens.find((item) => item.key === link.screen);
-  if (!screen) {
-    return null;
-  }
-
   const { pack, notice } = choosePack(
     publication.evidence.variants[link.variant],
     link.pack,
@@ -78,12 +73,33 @@ export async function resolveScenarioLink(
   if (notice) {
     notices.push(notice);
   }
+  return readScenarioView(source, scenarios, entry, link.screen, pack, notices);
+}
+
+/**
+ * Read a screen of a variant with the bindings of one pack.
+ *
+ * Returns `null` when the variant does not have the screen.
+ */
+export async function readScenarioView(
+  source: ViewerDataSource,
+  scenarios: ScenarioIndex,
+  entry: IndexedVariant,
+  screenKey: string,
+  pack: IndexedPack | null,
+  notices: LinkNotice[] = [],
+): Promise<ScenarioView | null> {
+  const variant = await source.readVariant(scenarios.content_rev, entry.path);
+  const screen = variant.screens.find((item) => item.key === screenKey);
+  if (!screen) {
+    return null;
+  }
   const bindings = new Map<string, PackBinding>();
   let roles: ScenarioView["roles"] = {};
   if (pack) {
     const document = await source.readBindings(pack.pack_id);
     roles = document.roles;
-    const prefix = `${link.variant}/${screen.key}/`;
+    const prefix = `${variant.variant}/${screen.key}/`;
     for (const item of document.bindings) {
       if (item.step.startsWith(prefix)) {
         bindings.set(item.step.slice(prefix.length), item);
@@ -93,7 +109,7 @@ export async function resolveScenarioLink(
   return { scenarios, variant, screen, pack, bindings, roles, notices };
 }
 
-function findVariant(
+export function findVariant(
   scenarios: ScenarioIndex,
   key: string,
 ): IndexedVariant | undefined {

@@ -18,6 +18,7 @@ from psim_core.model import (
 )
 from psim_core.model.access import TracePerson
 from psim_core.model.catalog import (
+    CatalogedDetection,
     CatalogedManifest,
     CatalogedPack,
     SavedTopology,
@@ -132,9 +133,24 @@ class ForStoringCatalogEntries(Protocol):
         ...
 
     def store_detection(
-        self, run: DetectionRun, instances: Sequence[ProcedureInstance]
+        self,
+        run: DetectionRun,
+        instances: Sequence[ProcedureInstance],
+        detected_at: datetime | None = None,
     ) -> None:
-        """Add a detection and make it the current one of its manifest."""
+        """Add a detection and make it the current one of its manifest.
+
+        A run that the catalog has already keeps its first time.
+        """
+        ...
+
+    def retrieve_detections(
+        self, manifest_id: str
+    ) -> Sequence[CatalogedDetection]:
+        """Return the detections of a manifest, the newest one first.
+
+        Those without a time come last.
+        """
         ...
 
     def retrieve_detection(self, detection_rev: str) -> DetectionRun:

@@ -1,11 +1,14 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 
+import { Link } from "react-router";
+
 import type { ApiClient } from "../data/api-client";
 import { listManifests } from "../data/studio-api";
 import type { ManifestLine, TraceView } from "../schema/api.gen";
 import { useTranslation } from "../ui/messages";
 import { ApiProblem } from "./ApiProblem";
 import { findName, shortenId, useFormats } from "./format";
+import { buildManifestLink } from "./studio-links";
 import { type StudioMessages, useStudioMessages } from "./studio-messages";
 
 interface ManifestTableProps {
@@ -57,9 +60,7 @@ export function ManifestTable({ api, trace }: ManifestTableProps) {
               {manifests.map((line) => (
                 <tr key={line.manifest_id}>
                   <td>
-                    <code title={line.manifest_id}>
-                      {shortenId(line.manifest_id)}
-                    </code>
+                    <ManifestName line={line} />
                   </td>
                   <td>{formats.time(line.created_at)}</td>
                   <td>{findName(trace, line.created_by)}</td>
@@ -83,6 +84,18 @@ export function ManifestTable({ api, trace }: ManifestTableProps) {
         </button>
       )}
     </section>
+  );
+}
+
+/** The instances and the UEs of a manifest are on a page of their own. */
+function ManifestName({ line }: { line: ManifestLine }) {
+  const name = (
+    <code title={line.manifest_id}>{shortenId(line.manifest_id)}</code>
+  );
+  return line.detection_rev === null ? (
+    name
+  ) : (
+    <Link to={buildManifestLink(line.manifest_id)}>{name}</Link>
   );
 }
 

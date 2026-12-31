@@ -74,6 +74,7 @@ services:
     volumes:
       - ${PSIM_INSTALL_DIR}/data/vault/incoming:/data/vault/incoming
       - ${PSIM_INSTALL_DIR}/data/evidence:/data/evidence:ro
+      - ${PSIM_INSTALL_DIR}/data/packs:/data/packs:ro
       - ${PSIM_INSTALL_DIR}/data/publish:/data/publish:ro
     secrets: [database_password]
     networks: [front, back]

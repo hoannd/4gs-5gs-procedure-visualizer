@@ -9,7 +9,7 @@ import {
   readTopology,
   readTrace,
 } from "../data/studio-api";
-import type { Stage, TraceView } from "../schema/api.gen";
+import type { JobView, Stage, TraceView } from "../schema/api.gen";
 import { useTranslation } from "../ui/messages";
 import { ApiProblem } from "./ApiProblem";
 import { DecodePanel } from "./DecodePanel";
@@ -17,6 +17,8 @@ import { shortenId, useFormats } from "./format";
 import { JobProgress } from "./JobProgress";
 import { ManifestTable } from "./ManifestTable";
 import { ProbeSection } from "./ProbeSection";
+import { useReviewMessages } from "./review-messages";
+import { buildManifestLink } from "./studio-links";
 import { useStudioMessages } from "./studio-messages";
 import { readJobId } from "./TraceListPage";
 
@@ -113,10 +115,25 @@ export function TracePage({ api, traceId }: TracePageProps) {
           onOver={() =>
             void client.invalidateQueries({ queryKey: ["manifests", traceId] })
           }
-        />
+        >
+          {(chain) => <ResultsLink chain={chain} />}
+        </JobProgress>
       )}
       <ManifestTable api={api} trace={trace.data} />
     </div>
+  );
+}
+
+function ResultsLink({ chain }: { chain: readonly JobView[] }) {
+  const messages = useReviewMessages();
+  // The result of S3 is the ID of the manifest.
+  const manifestId = chain.find((job) => job.stage === "decipher")?.result;
+  return (
+    manifestId && (
+      <Link to={`${buildManifestLink(manifestId)}?open=best`}>
+        {messages.openResults}
+      </Link>
+    )
   );
 }
 

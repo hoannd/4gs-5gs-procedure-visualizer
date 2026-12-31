@@ -3,6 +3,7 @@
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
+from psim_core.model import DecodeManifest
 from psim_core.model.access import Action
 from psim_core.model.artifact_paths import (
     DECODE_REPORT_FILE,
@@ -30,6 +31,7 @@ class ReviewSheet:
     # None before the first submission.
     review: BindingReview | None
     instance: ProcedureInstance
+    manifest: DecodeManifest
     # Step to the reason, for the steps that need a confirmation.
     steps_to_confirm: Mapping[str, str]
     # Lifeline to the node of the trace.
@@ -87,6 +89,7 @@ class ReadReviewUseCase:
         return ReviewSheet(
             review=find_review(self._entries, instance_id, content_rev),
             instance=material.instance,
+            manifest=manifest,
             steps_to_confirm=material.find_steps_to_confirm(),
             roles=material.find_roles(),
             missing_packets={

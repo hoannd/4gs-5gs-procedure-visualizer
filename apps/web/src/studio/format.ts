@@ -15,6 +15,12 @@ export interface Formats {
   time: (iso: string) => string;
   /** Milliseconds with a sign. */
   offset: (ns: number) => string;
+  /** How long something takes, in milliseconds or seconds. */
+  duration: (ns: number) => string;
+  /** A time of day of the trace, with milliseconds. */
+  clock: (ns: number) => string;
+  /** A share of 1, such as a confidence. */
+  score: (value: number) => string;
 }
 
 function createFormats(locale: string): Formats {
@@ -27,6 +33,16 @@ function createFormats(locale: string): Formats {
   const time = new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
     timeStyle: "medium",
+  });
+  const clock = new Intl.DateTimeFormat(locale, {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    fractionalSecondDigits: 3,
+  });
+  const score = new Intl.NumberFormat(locale, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
   });
   return {
     number: (value) => number.format(value),
@@ -44,6 +60,12 @@ function createFormats(locale: string): Formats {
     traceTime: (ns) => time.format(ns / NS_PER_MS),
     time: (iso) => time.format(new Date(iso)),
     offset: (ns) => offset.format(ns / NS_PER_MS),
+    duration: (ns) =>
+      ns < 1000 * NS_PER_MS
+        ? `${decimal.format(ns / NS_PER_MS)} ms`
+        : `${decimal.format(ns / NS_PER_MS / 1000)} s`,
+    clock: (ns) => clock.format(ns / NS_PER_MS),
+    score: (value) => score.format(value),
   };
 }
 

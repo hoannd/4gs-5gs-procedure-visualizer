@@ -647,6 +647,19 @@
   legacy: false
   reserved_on: 2026-12-31
   issued_on: 2026-12-31
+- id: ADR-PSIM-067
+  type: ADR
+  project: PSIM
+  title: "Chọn instance, duyệt và xuất bản trong Studio"
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-067_Choose_Review_And_Publish_In_Studio_v1_0.md
+  legacy: false
+  reserved_on: 2026-12-31
+  issued_on: 2026-12-31
 - id: ADR-PSIM-065
   type: ADR
   project: PSIM

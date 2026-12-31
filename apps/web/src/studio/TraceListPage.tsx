@@ -8,14 +8,11 @@ import { useTranslation } from "../ui/messages";
 import { ApiProblem } from "./ApiProblem";
 import { useFormats } from "./format";
 import { JobProgress } from "./JobProgress";
+import { buildTraceLink } from "./studio-links";
 import { useStudioMessages } from "./studio-messages";
 import { UploadForm } from "./UploadForm";
 
 const STAGES: readonly Stage[] = ["ingest", "probe"];
-
-export function buildTraceLink(traceId: string): string {
-  return `/studio/traces/${encodeURIComponent(traceId)}`;
-}
 
 /** Read the number of the job in the address, if there is one. */
 export function readJobId(parameters: URLSearchParams): number | null {
