@@ -336,7 +336,7 @@ def test_given_same_key_when_trace_sent_again_then_one_job(
     client: TestClient, world: _World
 ) -> None:
     upload_id = _send_file(client)
-    key = {"Idempotency-Key": "0b9e4c1e-5a57-4a3e-9a51-8f2f3f1c7d10"}
+    key = {"Idempotency-Key": "same-request-twice"}
     first = client.post("traces", json=_build_trace(upload_id), headers=key)
     # S1 deletes the upload, and the client did not see the first answer.
     world.uploads.remove(upload_id)
