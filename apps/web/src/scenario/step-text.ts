@@ -30,15 +30,22 @@ export function describeState(
   if (step.kind !== "message" || !binding) {
     return null;
   }
-  const state = messages[`state${binding.state}`];
-  const parts = [state];
+  const parts = [describePacketState(binding, messages)];
   if (binding.state === "NO_PACKET" && step.observable === false) {
     parts.push(messages.notObservable);
   }
-  if (binding.decode_quality === "partial") {
-    parts.push(messages.partlyDecoded);
-  }
   return parts.join(". ");
+}
+
+/** The state alone, for a place that also gives the reason. */
+export function describePacketState(
+  binding: PackBinding,
+  messages: Translation["messages"],
+): string {
+  const state = messages[`state${binding.state}`];
+  return binding.decode_quality === "partial"
+    ? `${state}. ${messages.partlyDecoded}`
+    : state;
 }
 
 /** A step as one sentence, also for people who do not see the diagram. */

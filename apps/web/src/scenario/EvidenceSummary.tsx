@@ -6,9 +6,16 @@ import { BINDING_STATES, countStates } from "./step-states";
 /** How much evidence this screen has (C.8.3). It also explains the symbols. */
 export function EvidenceSummary({ view }: { view: ScenarioView }) {
   const { messages } = useTranslation();
-  const { pack } = view;
+  const { pack, variant } = view;
   if (!pack) {
-    return <p className="evidence">{messages.noEvidence}</p>;
+    // Only a variant that never reaches the core may have no signature.
+    return (
+      <p className="evidence">
+        {variant.signature === undefined
+          ? messages.noTraceEver
+          : messages.noEvidence}
+      </p>
+    );
   }
   const counts = countStates(view.bindings, [...view.bindings.keys()]);
   return (
