@@ -42,6 +42,8 @@ class PackContents:
     bindings: Sequence[Binding]
     # The bound messages and the messages around them.
     details: Mapping[MessageKey, MessageDetail]
+    # The version that decoded them.
+    wireshark: str
     # The name that the pack shows for each server of a TLS connection.
     server_names: Mapping[str, str] = field(default_factory=dict)
 
@@ -80,6 +82,7 @@ def build_pack_files(
         outcome=contents.instance.outcome,
         content_rev=pack.content_rev,
         manifest_id=pack.manifest_id,
+        wireshark=contents.wireshark,
         trace_id12=shorten_trace_id(contents.trace.trace_id),
         trace_class=contents.trace.trace_class,
         privacy_profile=pack.privacy_profile,

@@ -151,6 +151,7 @@ export interface EvidencePack {
   outcome: string;
   content_rev: string;
   manifest_id: string;
+  wireshark?: string;
   trace_id12: string;
   trace_class?: TraceClass;
   privacy_profile: PrivacyProfile;

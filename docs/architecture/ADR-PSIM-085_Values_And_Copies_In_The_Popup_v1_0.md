@@ -51,7 +51,7 @@ Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" là ý của bản 1.
 | VC-2 | Bảng D5-7: vắng và presence là M thì cảnh báo | Có ba ngoại lệ. IE nằm ở đường dẫn hoặc header của SBI ghi "nằm ngoài thân message". Nửa octet mà Wireshark không hiện, khi nửa kia có mặt, chỉ có ghi chú. Message không có node nào ghép được thì bảng không kèm giá trị, và có một câu nói rõ |
 | VC-3 | Bảng D5-7: node IE không ghép được thì ở nhóm "không có trong entry" | Một node được coi là IE khi nó có cùng dạng với một IE đã ghép bên cạnh: cùng tên field, và cùng field của phần tử đầu, ví dụ mã số. Web không chứa tên giao thức hay tên field nào |
 | VC-4 | Mục E.4.5: nút "chỉ IE có mặt" | IE bắt buộc mà vắng vẫn ở lại bảng, vì đó là điều cần xem. Lựa chọn được nhớ cho lần sau |
-| VC-5 | Bảng E4-9: phiên bản Wireshark | `pack.json` có thêm trường `wireshark`, được phép vắng. Pack cũ chỉ hiện mã Decode Manifest. Phần này làm ở pull request sau; xem Mục 4 |
+| VC-5 | Bảng E4-9: phiên bản Wireshark | `pack.json` có thêm trường `wireshark`, được phép vắng. Pack cũ chỉ hiện mã Decode Manifest. Phần này nằm ở một pull request riêng, vì nó đổi golden |
 | VC-6 | Mục E.4.8: chú thích hiện dưới ba tab | Web chỉ đọc `annotations.json` khi danh sách `files` của `pack.json` có file đó. Chưa pack nào có, và chưa có màn hình để viết chú thích |
 | VC-7 | Bảng E4-10: link đầy đủ có pack, message, tab, node và `content_rev` | Ở Studio, khi bằng chứng chưa xuất bản, link đầy đủ là địa chỉ của trang đang mở. Link ngắn luôn là link của Viewer |
 | VC-8 | Mục E.4.8: nhắc một lần trong phiên với pack `raw` | Câu nhắc hiện ở lần chép nội dung đầu tiên sau mỗi lần tải trang. Khi trang không chạy qua HTTPS, nút chép dùng cách cũ của trình duyệt |
@@ -86,7 +86,7 @@ Bảng 3 nêu năm giới hạn. Cách đọc: cột cuối cho biết khi nào 
 | VC-3 cần ít nhất một IE đã ghép có cùng dạng ở bên cạnh | Một IE lạ có dạng riêng, như IE một octet của NAS, không vào nhóm cuối. Nó vẫn có ở tab Decoded | Khi có trace mang IE của release mới hơn |
 | Lab không gửi message thiếu IE bắt buộc hoặc có IE không đọc được | Hai tình trạng này được thử bằng một message thật của lab mà phép thử sửa đi | Khi có trace như vậy ở `test/golden/` |
 | Cột clause là chữ, chưa là link | Người xem tự tìm clause trong tài liệu | Khi có địa chỉ ổn định cho từng clause |
-| VC-5 chưa có trong mã, vì nó đổi golden. Owner chọn tách ra ngày 2026-12-31 | Thông tin frame có mã Decode Manifest, chưa có phiên bản Wireshark | Sau khi các pull request đang chờ ghi xong golden |
+| Pack xuất bản trước VC-5 không có trường `wireshark` | Thông tin frame của pack đó chỉ có mã Decode Manifest | Khi instance được duyệt và xuất bản lại |
 | Chú thích chưa có nơi viết | Phần chú thích không hiện ở pack nào | Khi có work package cho việc viết chú thích |
 
 Theo Bảng 3, không giới hạn nào làm mất thông tin: tab Decoded luôn có đủ mọi node.
@@ -108,4 +108,4 @@ Bảng 4 cho văn bản cần đổi trong SAD. Cách đọc: tìm chỗ ở c�
 | VC-7 | E04, Bảng E4-10, dòng "Chép link đầy đủ" | Thêm: "Ở Studio, với bằng chứng chưa xuất bản: địa chỉ của trang đang mở" |
 | VC-8 | E04, đoạn sau Bảng E4-10 | Thay "một lần trong phiên" bằng "ở lần chép nội dung đầu tiên sau mỗi lần tải trang" |
 
-Theo Bảng 4, các đổi nằm ở ba part: D05, E04 và Z02. Dòng VC-5 chỉ vá sau khi trường đó có trong mã.
+Theo Bảng 4, các đổi nằm ở ba part: D05, E04 và Z02. Dòng VC-5 vào mã sau các dòng khác, ở một pull request riêng.

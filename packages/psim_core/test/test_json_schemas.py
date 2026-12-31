@@ -60,6 +60,9 @@ _detail["bodies"] = {
         },
     },
 }
+# ADR-PSIM-085 adds the version of Wireshark, for the facts about the frame.
+_pack = SAD_SCHEMAS["evidence-pack-1.json"]["$defs"]["pack_json"]
+_pack["properties"]["wireshark"] = {"type": "string"}
 # ADR-PSIM-087 adds what is known about TLS data that nobody can read.
 for _report in ("decipher_report", "decode_report"):
     _tls = SAD_SCHEMAS["run-records-1.json"]["$defs"][_report]["properties"]

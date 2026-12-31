@@ -327,6 +327,7 @@ class ApprovePackUseCase:
                 roles=material.find_roles(),
                 bindings=approved,
                 details=material.details,
+                wireshark=manifest.inputs.tools.wireshark.version,
                 server_names=material.server_names,
             ),
         )
