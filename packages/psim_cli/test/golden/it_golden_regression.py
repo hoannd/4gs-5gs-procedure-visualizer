@@ -154,7 +154,9 @@ needs_content = pytest.mark.parametrize("golden", WITH_CONTENT, indirect=True)
     ],
 )
 def golden(
-    request: pytest.FixtureRequest, tmp_path_factory: pytest.TempPathFactory
+    request: pytest.FixtureRequest,
+    tmp_path_factory: pytest.TempPathFactory,
+    content: Path,
 ) -> Iterator[Golden]:
     server_url = os.environ.get("PSIM_TEST_DATABASE_URL")
     if not server_url:
@@ -165,6 +167,7 @@ def golden(
         tmp_path_factory.mktemp("data"),
         server_url,
         last_level=6 if request.param in WITH_CONTENT else 3,
+        content=content,
     ):
         expected = directory / "expected"
         if request.config.getoption("--update"):
