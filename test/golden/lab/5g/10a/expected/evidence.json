@@ -1,0 +1,462 @@
+{
+ "ue_contexts": {
+  "1": [
+   "508.0",
+   "508.1",
+   "514.0",
+   "528.0",
+   "538.0",
+   "541.0",
+   "544.0",
+   "547.0",
+   "550.0",
+   "550.1",
+   "553.0",
+   "553.1",
+   "554.0",
+   "555.0",
+   "556.0",
+   "560.0",
+   "562.0",
+   "566.0",
+   "569.0",
+   "569.1",
+   "570.0",
+   "570.1",
+   "570.2",
+   "576.0",
+   "582.0",
+   "584.0",
+   "586.0",
+   "589.0",
+   "590.0",
+   "591.0",
+   "594.0",
+   "597.0",
+   "598.0",
+   "599.0",
+   "602.0",
+   "605.0",
+   "606.0",
+   "609.0",
+   "610.0",
+   "618.0",
+   "631.0",
+   "634.0",
+   "639.0",
+   "643.0",
+   "643.1",
+   "644.0",
+   "646.0",
+   "646.1",
+   "646.2",
+   "646.3",
+   "646.4",
+   "647.0",
+   "647.1",
+   "653.0",
+   "653.2",
+   "665.0",
+   "671.0",
+   "673.0",
+   "676.0",
+   "679.0",
+   "680.0",
+   "683.0",
+   "692.0",
+   "698.0",
+   "701.0",
+   "711.0",
+   "714.0",
+   "718.0",
+   "721.0",
+   "722.0",
+   "728.0",
+   "728.2",
+   "728.3",
+   "734.0",
+   "734.1",
+   "734.2",
+   "735.0",
+   "738.0",
+   "739.0",
+   "739.2",
+   "740.0",
+   "741.0",
+   "742.0",
+   "743.0",
+   "744.0",
+   "747.0",
+   "750.0",
+   "788.0",
+   "788.1",
+   "789.0",
+   "790.0",
+   "791.0",
+   "792.0",
+   "793.0",
+   "795.0",
+   "796.0",
+   "798.0",
+   "800.0",
+   "803.0",
+   "803.1",
+   "804.0",
+   "805.0",
+   "807.0",
+   "808.0",
+   "810.0",
+   "811.0",
+   "812.0",
+   "814.0",
+   "816.0",
+   "817.0",
+   "818.0",
+   "820.0",
+   "821.0",
+   "822.0",
+   "824.0",
+   "826.0",
+   "828.0",
+   "830.0",
+   "833.0",
+   "836.0",
+   "837.0"
+  ]
+ },
+ "instances": [
+  {
+   "family": "5g/registration",
+   "variant": "5g/1a",
+   "outcome": "success::normal",
+   "messages": [
+    "508.1 reg_req",
+    "514.0 ausf_req",
+    "547.0 ausf_rsp",
+    "550.1 auth_req",
+    "554.0 ausf_req",
+    "566.0 ausf_rsp",
+    "569.1 smc",
+    "576.0 uecm_req",
+    "589.0 sdm_req",
+    "597.0 sdm_req",
+    "605.0 sdm_req",
+    "618.0 pcf_req",
+    "643.0 ics_req",
+    "643.1 reg_acc",
+    "644.0 ics_rsp",
+    "646.1 reg_cpl"
+   ],
+   "confidence": {
+    "score": 0.9636,
+    "completeness": 0.9091,
+    "ending": 1.0,
+    "classification": 1.0,
+    "linking": 1.0
+   }
+  },
+  {
+   "family": "5g/pdu-session-establishment",
+   "variant": "5g/1b",
+   "outcome": "success::normal",
+   "messages": [
+    "646.4 n1_req",
+    "653.0 sm_ctx",
+    "692.0 pcf_req",
+    "721.0 n4_est",
+    "722.0 n4_rsp",
+    "728.0 n1n2",
+    "734.0 n2_req",
+    "734.2 n1_acc",
+    "738.0 n2_rsp",
+    "739.0 upd_req",
+    "740.0 n4_mod"
+   ],
+   "confidence": {
+    "score": 1.0,
+    "completeness": 1.0,
+    "ending": 1.0,
+    "classification": 1.0,
+    "linking": 1.0
+   }
+  },
+  {
+   "family": "5g/deregistration",
+   "variant": "5g/10a",
+   "outcome": "success::normal",
+   "messages": [
+    "788.1 nw_req",
+    "803.1 nw_acc",
+    "808.0 rel_req",
+    "810.0 n4_req",
+    "811.0 n4_rsp",
+    "812.0 smp_req",
+    "828.0 rel_rsp",
+    "830.0 amp_req",
+    "836.0 n2_cmd",
+    "837.0 n2_cpl"
+   ],
+   "confidence": {
+    "score": 0.85,
+    "completeness": 1.0,
+    "ending": 1.0,
+    "classification": 0.5,
+    "linking": 1.0
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "step": "5g/10a/main/s1",
+   "state": "BOUND",
+   "message_keys": [
+    "788.1"
+   ],
+   "method": "anchor",
+   "reason": null
+  },
+  {
+   "step": "5g/10a/main/s1a",
+   "state": "BOUND",
+   "message_keys": [
+    "803.1"
+   ],
+   "method": "anchor",
+   "reason": null
+  },
+  {
+   "step": "5g/10a/main/s2",
+   "state": "BOUND",
+   "message_keys": [
+    "808.0"
+   ],
+   "method": "anchor",
+   "reason": null
+  },
+  {
+   "step": "5g/10a/main/s3",
+   "state": "BOUND",
+   "message_keys": [
+    "810.0"
+   ],
+   "method": "anchor",
+   "reason": null
+  },
+  {
+   "step": "5g/10a/main/s3a",
+   "state": "BOUND",
+   "message_keys": [
+    "811.0"
+   ],
+   "method": "anchor",
+   "reason": null
+  },
+  {
+   "step": "5g/10a/main/s4",
+   "state": "BOUND",
+   "message_keys": [
+    "828.0"
+   ],
+   "method": "anchor",
+   "reason": null
+  },
+  {
+   "step": "5g/10a/main/s5",
+   "state": "BOUND",
+   "message_keys": [
+    "812.0"
+   ],
+   "method": "anchor",
+   "reason": null
+  },
+  {
+   "step": "5g/10a/main/s5a",
+   "state": "BOUND",
+   "message_keys": [
+    "817.0"
+   ],
+   "method": "typed",
+   "reason": null
+  },
+  {
+   "step": "5g/10a/main/s6",
+   "state": "BOUND",
+   "message_keys": [
+    "818.0"
+   ],
+   "method": "typed",
+   "reason": null
+  },
+  {
+   "step": "5g/10a/main/s6a",
+   "state": "BOUND",
+   "message_keys": [
+    "820.0"
+   ],
+   "method": "typed",
+   "reason": null
+  },
+  {
+   "step": "5g/10a/main/s6b",
+   "state": "BOUND",
+   "message_keys": [
+    "821.0"
+   ],
+   "method": "typed",
+   "reason": null
+  },
+  {
+   "step": "5g/10a/main/s6c",
+   "state": "BOUND",
+   "message_keys": [
+    "826.0"
+   ],
+   "method": "typed",
+   "reason": null
+  },
+  {
+   "step": "5g/10a/main/s7",
+   "state": "BOUND",
+   "message_keys": [
+    "830.0"
+   ],
+   "method": "anchor",
+   "reason": null
+  },
+  {
+   "step": "5g/10a/main/s7a",
+   "state": "BOUND",
+   "message_keys": [
+    "833.0"
+   ],
+   "method": "typed",
+   "reason": null
+  },
+  {
+   "step": "5g/10a/main/s9",
+   "state": "BOUND",
+   "message_keys": [
+    "836.0"
+   ],
+   "method": "anchor",
+   "reason": null
+  },
+  {
+   "step": "5g/10a/main/s10",
+   "state": "NO_PACKET",
+   "message_keys": [],
+   "method": "none",
+   "reason": "not_observable:Uu"
+  },
+  {
+   "step": "5g/10a/main/s11",
+   "state": "BOUND",
+   "message_keys": [
+    "837.0"
+   ],
+   "method": "anchor",
+   "reason": null
+  }
+ ],
+ "pack": {
+  "schema_version": 1,
+  "pack_id": "ep-190cd06c3902-1",
+  "variant": "5g/10a",
+  "instance_id": "pi-0d1753234de9-3",
+  "outcome": "success::normal",
+  "content_rev": "c0ffee123456",
+  "manifest_id": "mf-ca8791635bd1",
+  "trace_id12": "190cd06c3902",
+  "trace_class": "lab",
+  "privacy_profile": "pseudonymized",
+  "status": "approved",
+  "supersedes": null,
+  "prepared_by": "custodian01",
+  "approved_by": "reviewer02",
+  "approved_at": "2026-01-01T00:00:00Z",
+  "counts": {
+   "BOUND": 16,
+   "BOUND_MULTI": 0,
+   "CIPHERED": 0,
+   "NO_PACKET": 1
+  },
+  "files": [
+   {
+    "path": "bindings.json",
+    "sha256": "52751f9b92aa10c9feb802601cae5279f074a988e5c0062b594ab87988aeea88"
+   },
+   {
+    "path": "messages/788.0.json",
+    "sha256": "3814eaca343a2db995fd50a6e155678f2c931ed409be3d96754bdebe89c4e20c"
+   },
+   {
+    "path": "messages/788.1.json",
+    "sha256": "a2e9d2d0e803b4f1735728dd852fae6e0a335cace763b08708d70e5af28076b9"
+   },
+   {
+    "path": "messages/803.0.json",
+    "sha256": "17be6ba59bd8b7eac5c1df7e7746a00de82d7ba4cc710b0ba438b0c4dd5dbd5e"
+   },
+   {
+    "path": "messages/803.1.json",
+    "sha256": "5547baae4fa660f61a81d9d4c549f5586aae99f8ef8baf50aac380863f8ed497"
+   },
+   {
+    "path": "messages/808.0.json",
+    "sha256": "fa8d04a10b5472b063fef42209c826d0780ccf33a682d90c36c8d6fb0da1bd0b"
+   },
+   {
+    "path": "messages/810.0.json",
+    "sha256": "f2d0a49a9c6f5961329c8c7d8717f012c2d28369fcb9594c4fd3d83e2ea262c7"
+   },
+   {
+    "path": "messages/811.0.json",
+    "sha256": "51a6bc0304a89de455f6d732822ce5e80fa8f1de6e83ffbf1d8a9727e773c794"
+   },
+   {
+    "path": "messages/812.0.json",
+    "sha256": "ab639ded14733d034070b32238b25180b74f987af0c34e579d5eaf4799d41d8a"
+   },
+   {
+    "path": "messages/817.0.json",
+    "sha256": "10ef6604aaf743e2c95d563c8ea2f272d12b8e80169520edb0e619f32a11b3c1"
+   },
+   {
+    "path": "messages/818.0.json",
+    "sha256": "8659f72ee4cda05572032528687672b5ebe195698d05ff754a0e9ea99c1a44b6"
+   },
+   {
+    "path": "messages/820.0.json",
+    "sha256": "206edf594dfdc2ab975b874f44f58c383695b3ca3b83c0552a4a4c2ab036bf4d"
+   },
+   {
+    "path": "messages/821.0.json",
+    "sha256": "1878bf7883ed14136c23fdcc8bc0131d710a3589ff4fae40158d0d33c978d45e"
+   },
+   {
+    "path": "messages/826.0.json",
+    "sha256": "eec2c29a0177235a78628d37c2c7e32d406b52f8a360268069f38639c4640f2b"
+   },
+   {
+    "path": "messages/828.0.json",
+    "sha256": "92be12cb2198916fbc616cf75b459c43e6a58075976f4e65a011001bb6ffc2ce"
+   },
+   {
+    "path": "messages/830.0.json",
+    "sha256": "6cd6a61fb0b026edf89936499f485eeeebddf8ac46b8b1eb6b9b0c759e39394c"
+   },
+   {
+    "path": "messages/833.0.json",
+    "sha256": "3be98dcbc7c08fef758734ae0e94a4bb79c1df610e2f5e190ed82962840804bf"
+   },
+   {
+    "path": "messages/836.0.json",
+    "sha256": "76bd6edfe7b1e40444d7c2ee06422241c786b912499d9f050815fe12efd3cf47"
+   },
+   {
+    "path": "messages/837.0.json",
+    "sha256": "c12a16e40b1fae29ac81f905ead7bca6792e1df172899a6f4f3fcfdfb4ce75ad"
+   }
+  ]
+ }
+}
