@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Studio |
-| Version | 1.25 |
+| Version | 1.26 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -56,6 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Mục E.5.1: hỏi trạng thái của job, độ lệch đồng hồ; Bảng E5-6: ba nhóm sự kiện mới | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Mục E.5.3 đến E.5.6: phần nào thuộc R2, biến thể thay thế, ô "đã xem", trang Pack; Bảng E5-6: nhóm Vận hành | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-074 đến 085, 087, 088 | Platform Architect (Hoan) |
 
 ---
 ## E.5 Studio

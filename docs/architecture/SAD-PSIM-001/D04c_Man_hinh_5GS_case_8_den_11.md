@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Màn hình 5GS, case 8 đến 11 |
-| Version | 1.25 |
+| Version | 1.26 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -56,6 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | Bảng D4-20 có `s3a`; Bảng D4-21 có `s4a`; Bảng D4-23: vị trí của Deregistration Accept | ADR-PSIM-074 đến 085, 087, 088 | Platform Architect (Hoan) |
 
 ---
 ## D.4 Đặc tả màn hình 5GS: 29 biến thể (tiếp theo)
@@ -98,7 +99,7 @@ Case 8 là handover đưa UE ra khỏi Registration Area. Sau handover, UE chạ
 
 **Biến thể 8a.** Phạm vi P1. Có ba màn hình: `preparation` và `execution` của 6a, theo Bảng D4-16 và Bảng D4-17, rồi màn hình `registration`. **Biến thể 8b.** Phạm vi P2. Có hai màn hình: `main` của 6b, theo Bảng D4-18, rồi màn hình `registration`.
 
-Các màn hình handover được chép từ 6a và 6b, với nhãn `same_as`, như ở 4G. Bảng D4-20 liệt kê các bước của màn hình `registration`, dùng chung cho hai biến thể. Lifeline: `ue`, `target_gnb`, `amf`, `pcf`.
+Các màn hình handover được chép từ 6a và 6b, với nhãn `same_as`, như ở 4G. Phần khớp message không đổi. Chỉ lời về vùng của cell mới và về tên biến thể b được viết lại. Bảng D4-20 liệt kê các bước của màn hình `registration`, dùng chung cho hai biến thể. Lifeline: `ue`, `target_gnb`, `amf`, `pcf`.
 
 **Bảng D4-20 – Biến thể 5g/8a và 5g/8b, màn hình registration**
 
@@ -106,12 +107,13 @@ Các màn hình handover được chép từ 6a và 6b, với nhãn `same_as`, n
 |---|---|---|---|---|---|
 | s1 | A | ue | — | Thấy mã vùng của cell mới không thuộc Registration Area | |
 | s2 | M | ue → amf | N1 | Registration Request | Loại là mobility; đi trong Uplink NAS Transport |
-| s3 | M | amf → pcf | SBI | Npcf_AMPolicyControl_Update | x2; tc: khi PCF đã đăng ký nhận thay đổi vị trí |
+| s3 | M | amf → pcf | SBI | Npcf_AMPolicyControl_Update, request | tc: khi PCF đã đăng ký nhận thay đổi vị trí |
+| s3a | M | pcf → amf | SBI | Npcf_AMPolicyControl_Update, response | tc |
 | s4 | M | amf → ue | N1 | Registration Accept | Mang Registration Area mới |
 | s5 | M | ue → amf | N1 | Registration Complete | tc: chỉ khi có 5G-GUTI mới |
 | s6 | S | ue | — | Giữ nguyên CM-CONNECTED; Registration Area đã đổi | |
 
-Theo Bảng D4-20, màn hình này khớp với màn hình `tau` của 4G ở Bảng D3-20, thêm một bước tuỳ chọn tới PCF. Như ở 4G, không có Initial UE Message và không có việc giải phóng ở cuối, vì UE đang connected.
+Theo Bảng D4-20, màn hình này khớp với màn hình `tau` của 4G ở Bảng D3-20, thêm một bước tuỳ chọn tới PCF. Như ở 4G, không có Initial UE Message và không có việc giải phóng ở cuối, vì UE đang connected. Màn hình này đứng sau việc dọn trạm nguồn, nhưng Registration Request có thể đến trước lệnh dọn đó.
 
 Ba loại đăng ký của 5GS xuất hiện ở ba chỗ của story: initial ở case 1 và 11, periodic ở case 5, mobility ở case 8 và 9. Cùng một message Registration Request, với một trường khác nhau, mở ra ba luồng. Lời giải thích của bước s2 nên nói điều đó, và trỏ tới hai case kia.
 
@@ -131,6 +133,7 @@ Bảng D4-21 liệt kê các bước.
 | s2 | M | ue → gnb | Uu | RRC Setup | kq |
 | s3 | M | ue → amf | N1 | Registration Request | Loại là mobility; mang 5G-GUTI |
 | s4 | M | gnb → amf | N2 | Initial UE Message | Mang s3; từ gNB mới |
+| s4a | S | ue | — | CM-CONNECTED, trong chốc lát | |
 | s5 | M | amf → ue | N1 | Authentication Request và Response | tc |
 | s6 | M | amf → pcf | SBI | Npcf_AMPolicyControl_Update | x2; tc |
 | s7 | M | amf → ue | N1 | Registration Accept | Mang Registration Area mới |
@@ -180,10 +183,10 @@ Bảng D4-23 nêu hai biến thể còn lại.
 
 | Biến thể | Tình huống | Luồng |
 |---|---|---|
-| 10a, P1 | UE đang connected; mạng chủ động xoá đăng ký khi còn báo được | Như 2b ở Bảng D4-7: Deregistration Request do mạng gửi, giải phóng phiên, Deregistration Accept, giải phóng kết nối |
+| 10a, P1 | UE đang connected; mạng quyết định xoá đăng ký khi còn báo được, ví dụ theo lệnh của người vận hành | Như 2b ở Bảng D4-7, nhưng Deregistration Accept ở ngay sau Request: một step `action` tại `amf`, Deregistration Request do mạng gửi, Deregistration Accept, giải phóng phiên, giải phóng kết nối |
 | 10c, P3 | UE đang connected và mất sóng đột ngột | Hai phần. Phần đầu như 3a ở Bảng D4-8, với cause là mất kết nối vô tuyến, và không có RRC Release tới UE. Phần sau như s3 đến s13 của Bảng D4-22 |
 
-Theo Bảng D4-23, cách dùng lại giống hệt 4G ở Bảng D3-23. Phần đầu của 10c có một chi tiết riêng của 5GS: sau AN Release, UPF giữ dữ liệu downlink, theo bước s6 của Bảng D4-8. Nếu có dữ liệu tới trong lúc chờ timer, mạng sẽ thử paging và không có trả lời. Một step `note` nêu khả năng đó; nó là một ví dụ về kết cục `timeout` của họ Service Request, theo X-9.
+Theo Bảng D4-23, cách dùng lại giống 4G ở Bảng D3-23, trừ vị trí của câu trả lời ở 10a: 4G vẽ Detach Accept sau khi xoá phiên. Phần đầu của 10c có một chi tiết riêng của 5GS: sau AN Release, UPF giữ dữ liệu downlink, theo bước s6 của Bảng D4-8. Nếu có dữ liệu tới trong lúc chờ timer, mạng sẽ thử paging và không có trả lời. Một step `note` nêu khả năng đó; nó là một ví dụ về kết cục `timeout` của họ Service Request, theo X-9.
 
 Nhu cầu trace của case 10: N2 cho 10a và phần đầu của 10c; SBI đọc được hoặc N4 là bắt buộc cho 10b và phần sau của 10c.
 

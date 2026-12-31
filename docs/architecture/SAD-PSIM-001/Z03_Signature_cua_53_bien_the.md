@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Signature của 53 biến thể |
-| Version | 1.25 |
+| Version | 1.26 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -56,6 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Năm chỗ của signature: `registration`, `pdu-session-establishment`, `detach`, `deregistration` | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | Họ `5g/registration-update`; Status Transfer và Modify Bearer không còn ở cột mong đợi; năm timeout chờ R2-04 | ADR-PSIM-074 đến 085, 087, 088 | Platform Architect (Hoan) |
 
 ---
 ## Z.3 Danh mục signature của 53 biến thể
@@ -126,8 +127,8 @@ Bảng Z3-1 nêu bảy họ. Cách đọc: các cột ứng với các phần c�
 | `4g/detach` | Một trong: Detach Request; Cancel Location Request với lý do rút thuê bao; Delete Session Request khi UE đang idle và không có message NAS đi trước | — | S11 và S5/S8: Delete Session; Gx: Credit Control loại termination | UE Context Release Complete; khi không có message đó: Detach Accept, hoặc Delete Session Response | 15 s |
 | `4g/s1-release` | Một trong: UE Context Release Request; Release Access Bearers Request; UE Context Release Command | UE Context Release Command | S11: Release Access Bearers | UE Context Release Complete | 10 s |
 | `4g/service-request` | Service Request | Initial Context Setup Request | S11: Modify Bearer | Initial Context Setup Response | 10 s |
-| `4g/tau` | Tracking Area Update Request | Tracking Area Update Accept | S11: Modify Bearer | Tracking Area Update Complete, hoặc Accept khi không có Complete | 15 s |
-| `4g/handover-s1` | Handover Required | Handover Request; Handover Request Acknowledge; Handover Command | S11: Modify Bearer; S1-MME: Status Transfer, và UE Context Release ở nguồn | Handover Notify | 20 s |
+| `4g/tau` | Tracking Area Update Request | Tracking Area Update Accept | S1-MME: Initial Context Setup Request, chỉ với 5b | Tracking Area Update Complete, hoặc Accept khi không có Complete | 15 s |
+| `4g/handover-s1` | Handover Required | Handover Request; Handover Request Acknowledge; Handover Command | S11: Modify Bearer; S1-MME: UE Context Release ở nguồn | Handover Notify | 20 s |
 | `4g/handover-x2` | Một trong: Handover Request trên X2; Path Switch Request | Path Switch Request | X2: Handover Request Acknowledge, SN Status Transfer, UE Context Release; S11: Modify Bearer | Path Switch Request Acknowledge | 10 s |
 
 Theo Bảng Z3-1, mỗi họ có một message bắt đầu nằm trên S1-MME, trừ họ `detach` ở hai lựa chọn sau. Vì vậy một trace chỉ có S1-MME vẫn đủ để phát hiện sáu trong bảy họ. Giá trị của `window` là đề xuất; Trace Custodian ghi đè được theo trace.
@@ -325,6 +326,7 @@ Mục này làm cùng việc cho 5GS. Hình Z3-2 vẽ các họ. Cách đọc: g
 ```mermaid
 flowchart LR
   RG["registration"]
+  RU["registration-update"]
   PS["pdu-session-establishment"]
   DR["deregistration"]
   AR["an-release"]
@@ -333,12 +335,13 @@ flowchart LR
   RS["resume"]
   HN["handover-n2"]
   HX["handover-xn"]
-  C5(["registration periodic rồi an-release"])
-  C9(["registration mobility rồi an-release"])
-  C8A(["handover-n2 rồi registration mobility"])
-  C8B(["handover-xn rồi registration mobility"])
+  C5(["registration-update periodic rồi an-release"])
+  C9(["registration-update mobility rồi an-release"])
+  C8A(["handover-n2 rồi registration-update mobility"])
+  C8B(["handover-xn rồi registration-update mobility"])
   C10(["an-release rồi deregistration ngầm"])
-  RG --> V1["1a, 1c, 1d, 11a, 11b, 5b"]
+  RG --> V1["1a, 1c, 1d, 11a, 11b"]
+  RU --> V5B["5b"]
   PS --> V1B["1b"]
   DR --> V2["2a, 2b, 2c, 2d, 10a, 10b"]
   AR --> V3["3a, 3b"]
@@ -347,14 +350,14 @@ flowchart LR
   RS --> V4C["4c, 4d, 7b"]
   HN --> V6A["6a"]
   HX --> V6B["6b"]
-  RG --> C5
+  RU --> C5
   AR --> C5
-  RG --> C9
+  RU --> C9
   AR --> C9
   HN --> C8A
-  RG --> C8A
+  RU --> C8A
   HX --> C8B
-  RG --> C8B
+  RU --> C8B
   AR --> C10
   DR --> C10
   C5 --> V5A["5a"]
@@ -364,22 +367,23 @@ flowchart LR
   C10 --> V10C["10c"]
 ```
 
-Theo Hình Z3-2, 5GS có chín họ đơn và năm signature ghép, phủ 28 trong 29 biến thể; 7a không có signature. Năm signature ghép song song từng cái với 4G. Họ `registration` gánh nhiều việc nhất: sáu biến thể trực tiếp và bốn signature ghép, vì 5GS dùng một procedure cho ba loại đăng ký.
+Theo Hình Z3-2, 5GS có mười họ đơn và năm signature ghép, phủ 28 trong 29 biến thể; 7a không có signature. Năm signature ghép song song từng cái với 4G. 5GS dùng một procedure cho ba loại đăng ký, và signature tách chúng thành hai họ. Họ `registration` nhận loại initial và cho năm biến thể. Họ `registration-update` nhận loại periodic và mobility, và nằm trong bốn signature ghép. Lý do là một lần cập nhật không gọi AUSF và UDM, và chỉ có thể gọi PCF. Nếu dùng chung một họ, điểm của 5a và 9a giảm vì thiếu các message đó.
 
-Bảng Z3-4 nêu chín họ. Cách đọc: giống Bảng Z3-1; tên có tiền tố N là service operation của SBI.
+Bảng Z3-4 nêu mười họ. Cách đọc: giống Bảng Z3-1; tên có tiền tố N là service operation của SBI.
 
-**Bảng Z3-4 – Chín họ procedure của 5GS**
+**Bảng Z3-4 – Mười họ procedure của 5GS**
 
 | Họ | Bắt đầu | Bắt buộc | Mong đợi, theo giao diện | Kết thúc | Window |
 |---|---|---|---|---|---|
-| `5g/registration` | Registration Request loại initial; R1-16d và R1-16f thêm loại periodic và mobility | Registration Accept | SBI: Nausf_UEAuthentication_Authenticate, Nudm_UECM_Registration, Nudm_SDM_Get, Npcf_AMPolicyControl_Create; N2: Initial Context Setup | Registration Complete, hoặc Accept khi không có Complete | 30 s |
+| `5g/registration` | Registration Request loại initial | Registration Accept | SBI: Nausf_UEAuthentication_Authenticate, Nudm_UECM_Registration, Nudm_SDM_Get, Npcf_AMPolicyControl_Create; N2: Initial Context Setup | Registration Complete, hoặc Accept khi không có Complete | 30 s |
+| `5g/registration-update` | Registration Request loại periodic hoặc mobility | Registration Accept | SBI: UpdateSMContext kích hoạt user plane, chỉ với 5b | Registration Complete, hoặc Accept khi không có Complete | 30 s |
 | `5g/pdu-session-establishment` | Một trong: PDU Session Establishment Request; Nsmf_PDUSession_CreateSMContext; PDU Session Resource Setup Request | PDU Session Resource Setup Request | SBI: CreateSMContext, N1N2MessageTransfer, UpdateSMContext, Npcf_SMPolicyControl_Create; N4: Session Establishment và Session Modification | PDU Session Resource Setup Response | 15 s |
 | `5g/deregistration` | Một trong: Deregistration Request do UE gửi; Deregistration Request do mạng gửi; ReleaseSMContext hoặc PFCP Session Deletion khi UE đang idle và không có message NAS đi trước | — | SBI: ReleaseSMContext, Npcf_SMPolicyControl_Delete, Npcf_AMPolicyControl_Delete; N4: Session Deletion | UE Context Release Complete; khi không có message đó: Deregistration Accept, hoặc response cuối của việc giải phóng | 15 s |
 | `5g/an-release` | Một trong: UE Context Release Request; UE Context Release Command | UE Context Release Command | SBI: UpdateSMContext; N4: Session Modification | UE Context Release Complete | 10 s |
 | `5g/inactive-transition` | RRC Inactive Transition Report với trạng thái inactive | — | — | Chính message bắt đầu | — |
 | `5g/service-request` | Service Request | Initial Context Setup Request | N1: Service Accept; SBI: UpdateSMContext, hai lần; N4: Session Modification | Initial Context Setup Response | 10 s |
 | `5g/resume` | Một trong: Retrieve UE Context Request; RAN Paging; RRC Inactive Transition Report với trạng thái connected | — | Xn: Retrieve UE Context Response, UE Context Release; N2: Path Switch Request và Acknowledge | Một trong: Path Switch Request Acknowledge; UE Context Release trên Xn; báo cáo chuyển trạng thái | 10 s |
-| `5g/handover-n2` | Handover Required | Handover Request; Handover Request Acknowledge; Handover Command | SBI: UpdateSMContext; N4: Session Modification; N2: Status Transfer, và UE Context Release ở nguồn | Handover Notify | 20 s |
+| `5g/handover-n2` | Handover Required | Handover Request; Handover Request Acknowledge; Handover Command | SBI: UpdateSMContext; N4: Session Modification; N2: UE Context Release ở nguồn | Handover Notify | 20 s |
 | `5g/handover-xn` | Một trong: Handover Request trên Xn; Path Switch Request | Path Switch Request | Xn: Handover Request Acknowledge, SN Status Transfer, UE Context Release; SBI: UpdateSMContext; N4: Session Modification | Path Switch Request Acknowledge | 10 s |
 
 Theo Bảng Z3-4, hai họ có cấu trúc khác thường. Họ `inactive-transition` chỉ có một message; instance của nó luôn có điểm tin cậy thấp, và luôn cần người xác nhận. Họ `resume` không có message bắt buộc, vì mọi message của nó là tuỳ chọn theo Bảng D4-12; nó được phát hiện khi có ít nhất một trong ba dấu hiệu bắt đầu.
@@ -416,7 +420,7 @@ variants:
 
 Ba lựa chọn `start` ứng với ba tình huống. Khi NAS đọc được, instance bắt đầu ở message của UE. Khi NAS bị mã hoá nhưng SBI đọc được, nó bắt đầu ở lời gọi của AMF tới SMF. Khi cả hai không đọc được, nó bắt đầu ở message N2, là message không bao giờ bị mã hoá. Trong trường hợp cuối, instance chỉ có hai message, và điểm tin cậy phản ánh điều đó.
 
-Năm signature ghép của 5GS giống Bảng Z3-2, với tên họ của 5GS: `registration` thay cho `tau`, `an-release` thay cho `s1-release`, `handover-n2` và `handover-xn` thay cho hai họ handover, và `deregistration` thay cho `detach`. Điều kiện về loại cập nhật thành điều kiện về loại đăng ký: periodic cho 5a, mobility cho 8a, 8b và 9a. Khoảng cách tối đa giữ nguyên, trừ 5a và 9a là 10 giây.
+Năm signature ghép của 5GS giống Bảng Z3-2, với tên họ của 5GS: `registration-update` thay cho `tau`, `an-release` thay cho `s1-release`, `handover-n2` và `handover-xn` thay cho hai họ handover, và `deregistration` thay cho `detach`. Điều kiện về loại cập nhật thành điều kiện về loại đăng ký: periodic cho 5a, mobility cho 8a, 8b và 9a. Khoảng cách tối đa giữ nguyên, trừ 5a và 9a là 30 giây.
 
 Bảng Z3-5 là sổ tên chuẩn của các message 5GS có mã. Cách đọc: giống Bảng Z3-3.
 
@@ -611,7 +615,7 @@ Bảng Z3-9 nêu discriminator của 5GS. Cách đọc: giống Bảng Z3-8.
 | registration | 1d | Initial (2); 5G-GUTI (2); không có Authentication Request (1) |
 | registration | 11a | Initial (2); có UEContextTransfer với response thành công (3) |
 | registration | 11b | Initial (2); có UEContextTransfer với response lỗi (3); có Identity Request (2) |
-| registration | 5b | `attrs.reg_type` là periodic (2); có Uplink data status (2); có Initial Context Setup Request (2) |
+| registration-update | 5b | `attrs.reg_type` là periodic (2); có UpdateSMContext kích hoạt user plane (2) |
 | pdu-session-establishment | 1b | `attrs.request_type` của Nsmf_PDUSession_CreateSMContext là initial request (1) |
 | deregistration | 2a | Deregistration Request do UE gửi (3) |
 | deregistration | 2b, 10a | Deregistration Request do mạng gửi (3); không có notification của UDM đi trước (1) |
@@ -647,10 +651,11 @@ Bảng Z3-10 nêu các failure signature loại `reject` và `cause`. Cách đ�
 | `4g/handover-s1` | Handover Preparation Failure; Handover Failure; Handover Cancel | Modify Bearer Response |
 | `4g/handover-x2` | Path Switch Request Failure; Handover Preparation Failure trên X2; Handover Cancel trên X2 | Modify Bearer Response |
 | `5g/registration` | Registration Reject; Authentication Reject; Security Mode Reject; Initial Context Setup Failure. Authentication Failure và response lỗi của UEContextTransfer: không kết thúc | Response có mã trạng thái 4xx hoặc 5xx của các operation với AUSF, UDM và PCF |
+| `5g/registration-update` | Registration Reject; Authentication Reject; Security Mode Reject; Initial Context Setup Failure. Authentication Failure: không kết thúc | Response lỗi của Npcf_AMPolicyControl_Update |
 | `5g/pdu-session-establishment` | PDU Session Establishment Reject | Response lỗi của CreateSMContext và UpdateSMContext; PFCP Session Establishment Response; PDU Session Resource Setup Response có phiên không thiết lập được |
 | `5g/deregistration` | — | Response lỗi của ReleaseSMContext; PFCP Session Deletion Response |
 | `5g/service-request` | Service Reject; Initial Context Setup Failure | Response lỗi của UpdateSMContext; PFCP Session Modification Response |
-| `5g/handover-n2` | Handover Preparation Failure; Handover Failure; Handover Cancel | Response lỗi của UpdateSMContext |
+| `5g/handover-n2` | Handover Preparation Failure; Handover Failure; Handover Cancel | Response lỗi của UpdateSMContext; PFCP Session Modification Response bị từ chối |
 | `5g/handover-xn` | Path Switch Request Failure; Handover Preparation Failure trên Xn | Response lỗi của UpdateSMContext |
 | `5g/resume` | Retrieve UE Context Failure: không kết thúc với 7b | — |
 
@@ -673,9 +678,9 @@ Bảng Z3-11 nêu các failure signature loại `timeout`. Cách đọc: cột "
 | `4g/handover-s1` | Handover Required | Handover Command | TS1RELOCprep | Do nhà khai thác đặt |
 | `4g/handover-s1` | Handover Command | UE Context Release Command ở nguồn | TS1RELOCoverall | Do nhà khai thác đặt |
 | `4g/s1-release` | UE Context Release Command | UE Context Release Complete | — | 5 s |
-| `5g/registration` | Authentication Request; Security Mode Command | Authentication Response; Security Mode Complete | T3560 | 6 s, 5 lần |
+| `5g/registration`, `5g/registration-update` | Authentication Request; Security Mode Command | Authentication Response; Security Mode Complete | T3560 | 6 s, 5 lần |
 | `5g/registration` | Identity Request | Identity Response | T3570 | 6 s, 5 lần |
-| `5g/registration` | Registration Accept có 5G-GUTI mới | Registration Complete | T3550 | 6 s, 5 lần |
+| `5g/registration`, `5g/registration-update` | Registration Accept có 5G-GUTI mới | Registration Complete | T3550 | 6 s, 5 lần |
 | `5g/deregistration` | Deregistration Request do mạng gửi | Deregistration Accept | T3522 | 6 s, 5 lần |
 | `5g/service-request` | Paging | Service Request | T3513 | Do nhà khai thác đặt |
 | Mọi họ của 5GS | Request của PFCP | Response tương ứng | T1 của PFCP | 3 s, 3 lần |
@@ -685,6 +690,8 @@ Bảng Z3-11 nêu các failure signature loại `timeout`. Cách đọc: cột "
 
 Theo Bảng Z3-11, tên và giá trị mặc định của các timer NAS là theo hiểu biết của tôi về TS 24.301 và TS 24.501; chúng cần được đối chiếu trước khi dùng. Điều đã kiểm là một chi tiết nhỏ: bảng cause của NGAP trong tshark 4.2.2 có giá trị mang tên timer TNGRELOCprep hết hạn, xác nhận tên của timer đó. Các giới hạn của GTPv2-C, PFCP và SBI không có giá trị chuẩn; chúng là cấu hình của từng mạng, và file signature cho Trace Custodian ghi đè.
 
+Năm timeout sau của Bảng Z3-11 đi cùng R2-04, nên chưa có trong file signature. Hai timeout chờ Complete khi Accept có số tạm mới: T3450 của `4g/tau` và T3550 của `5g/registration-update`. Failure signature chưa nói được điều kiện "có số tạm mới", nên mỗi 5a sẽ bị báo một timeout sai. Ba timeout còn lại có giới hạn do nhà khai thác đặt: TS1RELOCprep, TS1RELOCoverall và TNGRELOCprep.
+
 Hai dòng Paging cần được đọc cẩn thận. Paging không có trả lời là một kết cục `timeout` của họ `service-request`, nhưng instance của nó không có Service Request để bắt đầu. Vì vậy họ `service-request` có một lựa chọn `start` phụ cho trường hợp này: một Paging mà sau `limit` không có Service Request từ UE đó. Instance như vậy thuộc biến thể 4b, với outcome `timeout::no-response`.
 
-Tóm lại, phụ lục này cho 16 họ đơn và 10 signature ghép, phủ 51 trong 53 biến thể; hai biến thể 7a không có signature. Tên của mọi message có mã đã được đối chiếu với tshark. Cấu trúc, trọng số và giới hạn là đề xuất, chờ được thử trên trace thật ở R1. Chương D.6 tiếp theo, theo thứ tự tạo, mô tả quy trình mà Content Author dùng để soạn và kiểm duyệt cả scenario lẫn các signature này.
+Tóm lại, phụ lục này cho 17 họ đơn và 10 signature ghép, phủ 51 trong 53 biến thể; hai biến thể 7a không có signature. Tên của mọi message có mã đã được đối chiếu với tshark. Cấu trúc, trọng số và giới hạn là đề xuất, chờ được thử trên trace thật ở R1. Chương D.6 tiếp theo, theo thứ tự tạo, mô tả quy trình mà Content Author dùng để soạn và kiểm duyệt cả scenario lẫn các signature này.

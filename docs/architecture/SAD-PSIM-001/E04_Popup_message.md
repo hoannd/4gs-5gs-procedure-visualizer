@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Popup message |
-| Version | 1.25 |
+| Version | 1.26 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -56,6 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Hai mã lý do `ciphered_not_assigned` và `role_conflict`; tab Spec khi `spec_details` là `reference` | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | Bộ chọn message, message bao ngoài, entry của message phụ; cột giá trị của tab Spec, chú thích và sao chép; mảnh của message, byte gốc và văn bản JSON; câu lý do của No packet và Ciphered | ADR-PSIM-074 đến 085, 087, 088 | Platform Architect (Hoan) |
 
 ---
 ## E.4 Popup message
@@ -150,7 +151,7 @@ Theo Bảng E4-2, kết quả so giá trị mong đợi không do trình duyệt
 
 **Tìm.** Một ô tìm lọc cây theo chữ trong nhãn hoặc theo tên field. Các nhánh chứa kết quả được mở; các dòng khớp được tô. Với cây đã ảo hoá, việc tìm chạy trên dữ liệu, không trên phần tử của trang, nên nó tìm được cả trong nhánh đang gập.
 
-**Body JSON.** Với message của SBI, cây IE là cây JSON do Wireshark dựng. Tab có thêm một nút chuyển sang dạng văn bản JSON có thụt lề. Hai dạng dùng chung lựa chọn: chọn một thuộc tính ở dạng này thì dạng kia cũng chọn. Dạng văn bản thuộc R1-19. Nó cần một dấu mới trong lược đồ Message Detail, cho biết khối byte nào là JSON, vì mã web không được chứa tên giao thức. Điều này theo ADR-PSIM-015, điểm Y-7.
+**Body JSON.** Với message của SBI, cây IE là cây JSON do Wireshark dựng. Tab có thêm một ô đánh dấu chuyển sang dạng văn bản JSON có thụt lề. Hai dạng dùng chung lựa chọn: chọn một thuộc tính ở dạng này thì dạng kia cũng chọn. Trường `bodies` của Message Detail cho biết phần nào của khối byte là JSON, vì mã web không được chứa tên giao thức. Ô đánh dấu này chỉ có khi Message Detail có `bodies`. Phím mũi tên đi qua từng tên và giá trị.
 
 Node đang chọn nằm trong URL, ở tham số `ie`, theo Bảng B7-5. Một người có thể gửi link trỏ tới đúng một IE của một message.
 
@@ -212,7 +213,7 @@ Message Detail mang một danh sách khối byte, ở trường `sources`. Mỗi
 
 | Loại | Chứa gì | Xuất hiện khi |
 |---|---|---|
-| `frame` | Byte của frame, như trong trace dẫn xuất | Luôn |
+| `frame` | Byte của frame, như trong trace dẫn xuất | Luôn, trừ khi khối của frame có loại `deciphered` |
 | `reassembled` | Một PDU đã được ghép từ nhiều frame hoặc nhiều segment | Message S1AP bị chia mảnh; message SBI trên nhiều segment, theo mục C.3.7 |
 | `decrypted` | Dữ liệu sau khi giải mã TLS hoặc ESP | SBI có TLS và có key log, theo mục C.3.6 |
 | `deciphered` | Byte của frame sau khi `nas-decipher` ghi bản rõ | NAS có key, theo mục C.3.5 |
@@ -236,11 +237,11 @@ flowchart LR
   T -.->|"offset và length"| D
 ```
 
-Theo Hình E4-3, cây IE trỏ tới khối `deciphered`, vì đó là byte mà Wireshark đã đọc. Hai khối có cùng độ dài, theo Bảng C3-7. Tab Hex tận dụng điều đó: nó có một nút "so với byte gốc", tô các byte khác nhau giữa hai khối. Vùng được tô chính là payload của NAS và nửa byte của security header. Người xem thấy bằng mắt việc giải mã đã đổi gì.
+Theo Hình E4-3, cây IE trỏ tới khối `deciphered`, vì đó là byte mà Wireshark đã đọc. Hai khối có cùng độ dài, theo Bảng C3-7. Tab Hex tận dụng điều đó: nó có một ô đánh dấu, có ở cả hai khối, tên "so với byte gốc", viền các byte khác nhau giữa hai khối. Tab ghi số byte khác nhau. Vùng được viền chính là payload của NAS và nửa byte của security header. Người xem thấy bằng mắt việc giải mã đã đổi gì.
 
 Khi đang xem một khối không phải byte của trace gốc, tab hiện một dòng nói rõ: ví dụ "byte đã giải mã NAS, bằng key của ngữ cảnh nas-0003". Dòng này không chứa giá trị key. Mã ngữ cảnh và cách kiểm, là `mac` hoặc `parse`, lấy từ Message Detail và Decode Manifest.
 
-Vùng của PDU ở Bảng E4-3 được tính trên khối chứa nó. Với một message đã ghép, khối `frame` không có vùng PDU liên tục; tab khi đó tô các mảnh thuộc message trong frame đang xem, và ghi số frame của các mảnh còn lại.
+Vùng của PDU ở Bảng E4-3 được tính trên khối chứa nó. Với một message đã ghép, khối `frame` không có vùng PDU liên tục; tab khi đó tô các mảnh thuộc message trong frame đang xem, và ghi số frame của các mảnh còn lại. Số frame và chỗ của từng mảnh lấy từ trường `fragments` của khối đã ghép.
 
 ### E.4.5 Tab cấu trúc theo spec
 
@@ -255,16 +256,16 @@ Thân tab là một bảng, mỗi dòng một IE của entry, theo thứ tự c�
 | Cột | Nội dung | Áp dụng cho |
 |---|---|---|
 | Tên IE | `name`; dòng có con thì mở được | Mọi họ |
+| Giá trị trong message này | Nhãn của node đã ghép; trống khi vắng | Mọi họ, khi bước có gói đọc được |
 | Presence | Bắt buộc, tuỳ chọn hoặc có điều kiện | Mọi họ |
 | Kiểu | `type` | Mọi họ |
-| Giá trị trong message này | Nhãn của node đã ghép; trống khi vắng | Mọi họ, khi bước có gói đọc được |
 | Clause | `ref`; với nơi cho phép, là link tới trang tra cứu spec | Mọi họ |
 | IEI, format, độ dài | `attrs.iei`, `attrs.format`, `attrs.length` | NAS |
 | Mã IE, criticality | `attrs.ie_id`, `attrs.criticality` | S1AP, NGAP, X2AP, XnAP |
 | Instance | `attrs.instance` | GTPv2-C |
 | Kiểu JSON | `attrs.json_type` | SBI |
 
-Theo Bảng E4-5, cột "giá trị trong message này" là thứ biến bảng của spec thành một công cụ đọc message. Mỗi dòng ở một trong năm tình trạng của Bảng D5-7, và được vẽ theo cột "hiển thị" của bảng đó: giá trị, dòng mờ, cảnh báo, tên kèm byte thô, hoặc nhóm "không có trong entry" ở cuối.
+Theo Bảng E4-5, cột "giá trị trong message này" là thứ biến bảng của spec thành một công cụ đọc message. Mỗi dòng ở một trong năm tình trạng của Bảng D5-7, và được vẽ theo cột "hiển thị" của bảng đó: giá trị, dòng mờ, cảnh báo, tên kèm byte thô, hoặc nhóm "không có trong entry" ở cuối. Một IE lặp lại hiện ba giá trị đầu; phần còn lại mở bằng một nút. Khi IE cha vắng, các dòng con được thu lại.
 
 Cột này cần `spec_ie`, nên nó có từ R1-15. Trước lúc đó, tab Spec chỉ hiện cấu trúc, và nói rõ rằng giá trị nằm ở tab Decoded, theo ADR-PSIM-015, điểm Y-3.
 
@@ -272,13 +273,13 @@ Ba tương tác:
 
 - **Sang cây.** Bấm vào giá trị của một dòng thì chuyển sang tab Decoded và chọn node tương ứng. Chiều ngược lại cũng có: một node có `spec_ie` có nút "xem trong Spec".
 - **Key IE.** Dòng của một key IE có ngôi sao và lời giải thích của Content Author, giống trong cây.
-- **Lọc.** Một nút chuyển giữa "mọi IE" và "chỉ IE có mặt". Với message có hàng chục IE tuỳ chọn, chế độ thứ hai cho một bảng ngắn.
+- **Lọc.** Một nút chuyển giữa "mọi IE" và "chỉ IE có mặt". Với message có hàng chục IE tuỳ chọn, chế độ thứ hai cho một bảng ngắn. IE bắt buộc mà vắng luôn ở lại bảng.
 
 Tab này cố ý không hiện lời định nghĩa của IE. Nó hiện tên, cấu trúc và nơi tra. Lý do nằm ở mục D.5.8: catalog chỉ giữ sự kiện về cấu trúc. Lời giải thích mà người xem đọc được là lời của Content Author, ở `why`.
 
 Khi `config.json` có `spec_details` là `reference`, tab chỉ hiện tên message, nguồn, clause và link tới tài liệu ở 3GPP.
 
-Khi một bước không có `spec`, ví dụ một message mà catalog chưa có entry, tab bị làm mờ và ghi "chưa có entry cho message này". Kiểm tra của Scenario Pack ngăn điều này cho mọi step quan sát được, theo Bảng D1-8; nó chỉ xảy ra với message ngoài scenario, do lớp sai lệch hiện.
+Khi một bước không có `spec`, ví dụ một message mà catalog chưa có entry, tab bị làm mờ và ghi "chưa có entry cho message này". Kiểm tra của Scenario Pack ngăn điều này cho mọi step quan sát được, theo Bảng D1-8; nó chỉ xảy ra với message ngoài scenario, do lớp sai lệch hiện. Message không phải message chính dùng loại của chính nó làm mã của entry.
 
 ### E.4.6 Trạng thái No packet và Ciphered
 
@@ -319,7 +320,7 @@ Theo Hình E4-4, một bước NO_PACKET mở thẳng vào tab Spec. Người xe
 | `not_found` | NO_PACKET | Trace có giao diện này, nhưng không tìm thấy message của bước |
 | `same_node` | NO_PACKET | Hai chức năng nằm trên cùng một node; message không đi ra mạng |
 | `ciphered_not_assigned` | NO_PACKET | Có message mã hoá ở khoảng này, nhưng không rõ message nào là của bước |
-| `role_conflict:<lifeline>` | NO_PACKET | Có message đúng loại, nhưng ở một node khác với node của lifeline |
+| `role_conflict:<lifeline>` | NO_PACKET | Có message đúng loại, nhưng ở một node khác với node của lifeline; cuối câu nêu tên lifeline đó |
 | `nas_no_key` | CIPHERED | Message NAS bị mã hoá, và không có key cho ngữ cảnh này |
 | `nas_verify_failed` | CIPHERED | Có key, nhưng kết quả giải mã không qua được phép kiểm |
 | `nas_fragmented` | CIPHERED | Message NAS nằm trên nhiều frame; chưa hỗ trợ giải mã |
@@ -332,6 +333,8 @@ Theo Hình E4-4, một bước NO_PACKET mở thẳng vào tab Spec. Người xe
 
 Theo Bảng E4-6, bảy lý do của NO_PACKET khác nhau về ý nghĩa. Ba lý do đầu nói về giới hạn của trace. Lý do `same_node` là bình thường: message không đi ra mạng nên không trace nào có nó. Lý do `not_found` thì khác: giao diện có, mà message không có. Với một bước không phải `optional`, đó có thể là một sai lệch thật, và deviation engine báo nó. Hai lý do `ciphered_not_assigned` và `role_conflict` nói rằng trace có message, nhưng S7 không gắn message đó với bước. Người duyệt xem lại hai lý do này. Popup vẽ `not_found` nổi hơn sáu lý do kia.
 
+Khi biến thể chưa có pack, bước không quan sát được dùng câu của `not_observable`; bước khác dùng câu của `no_evidence`. Trang của một biến thể không có signature nói rằng không trace nào có nó. Giá trị không có trong bảng là lời của người duyệt, và popup hiện nguyên lời đó.
+
 Ở trạng thái NO_PACKET, tab Decoded và tab Hex bị làm mờ. Phần của bước, với lời giải thích và các key IE, vẫn hiện đầy đủ; tab Spec hiện entry không kèm giá trị.
 
 **Ciphered.** Trạng thái này có nhiều hơn để hiện, theo Bảng C3-13. Bảng E4-7 nêu nội dung của từng tab. Cách đọc: hai cột ứng với hai cách gán ở mục C.3.10.
@@ -341,8 +344,8 @@ Theo Bảng E4-6, bảy lý do của NO_PACKET khác nhau về ý nghĩa. Ba lý
 | Phần | NAS, gán theo vị trí | SBI, gán theo khoảng thời gian |
 |---|---|---|
 | Đầu | Trạng thái, lý do, và câu "gán theo vị trí" | Trạng thái, lý do, và câu "không chỉ ra được record nào là message của bước" |
-| Decoded | Security header của NAS: loại, sequence number. Bên dưới là message S1AP hoặc NGAP bao ngoài, đọc được đầy đủ | Tóm tắt của kết nối: hai đầu, tên server, phiên bản TLS, số record và kích thước trong khoảng thời gian của instance |
-| Hex | Byte của frame; vùng của payload mã hoá có hoa văn riêng | Bị làm mờ |
+| Decoded | Security header của NAS: loại, sequence number. Bên dưới là message S1AP hoặc NGAP bao ngoài, đọc được đầy đủ | Tóm tắt của kết nối: hai đầu, tên server, phiên bản TLS, số record và kích thước trong khoảng thời gian của instance. Khi pack chưa có tóm tắt của kết nối, tab chỉ nêu hai đầu |
+| Hex | Byte của frame; vùng của payload mã hoá có hoa văn riêng. Vùng này là byte của node có `quality` là `ciphered` | Bị làm mờ |
 | Spec | Entry của message mà bước mong đợi, không kèm giá trị | Như bên trái |
 
 Theo Bảng E4-7, với NAS, người xem vẫn có một frame thật để nhìn, và thấy đúng chỗ payload bị khoá. Với SBI, không có frame nào để chỉ; popup nói thẳng điều đó.
@@ -365,11 +368,13 @@ Có ba lý do khiến một bước có nhiều message, và popup gọi tên t�
 
 Theo Bảng E4-8, bản gửi lại không tạo ra BOUND_MULTI. Một message được gửi lại ba lần vẫn là một bước BOUND với một message chính; số lần gửi lại được hiện ở phần đầu, và danh sách các bản gửi lại nằm trong lớp sai lệch.
 
+Mỗi dòng luôn có thứ tự, thời điểm, hai đầu và số frame. Nhãn 'Thêm thủ công' chờ một trường mới của `bindings.json`.
+
 Khi bước có nhiều message, chân của popup có một bộ chọn: danh sách message key, mỗi dòng kèm thời điểm và nhãn ở Bảng E4-8. Message đầu trong `message_keys` là message chính và được mở sẵn. Chọn message khác đổi nội dung của ba tab, và ghi `msg` vào URL. Hai phím ngoặc vuông chuyển giữa các message mà không cần chuột.
 
-**Message lồng nhau.** Một bước NAS trỏ tới bản ghi của NAS, ví dụ `1532.1`. Message đó nằm trong một message S1AP, là `1532.0`. Đây không phải BOUND_MULTI: bước có một message. Nhưng người xem có thể muốn thấy cái bao ngoài. Popup có một dòng "nằm trong", ghi tên của message bao ngoài, và một nút mở nó. Message bao ngoài mở trong cùng popup, với một dòng dẫn để quay lại. Chuỗi bao ngoài có thể dài hơn một tầng: một message session management nằm trong một message mobility management, nằm trong một message NGAP.
+**Message lồng nhau.** Một bước NAS trỏ tới bản ghi của NAS, ví dụ `1532.1`. Message đó nằm trong một message S1AP, là `1532.0`. Đây không phải BOUND_MULTI: bước có một message. Nhưng người xem có thể muốn thấy cái bao ngoài. Popup có một dòng cho cả chuỗi, từ trong ra ngoài, ví dụ 'Attach Request nằm trong Initial UE Message'. Mỗi tên là một nút, và tên đang mở được tô. Khi mở message bao ngoài, hai đầu, giao diện, frame và tab Spec theo message đó. Tiêu đề và lời giải thích vẫn của bước. Ngôi sao của key IE và câu về cách gán bị ẩn. Câu lý do cũng bị ẩn. Chuỗi bao ngoài có thể dài hơn một tầng: một message session management nằm trong một message mobility management, nằm trong một message NGAP.
 
-Để nút đó hoạt động, Evidence Pack phải có Message Detail của message bao ngoài. Stage S8 vì vậy lấy chi tiết cho cả chuỗi cha của mỗi message được bind, theo `parent_frame` và `parent_sub`. Đây là một bổ sung cho mô tả ở mục C.8.6, nơi tôi chỉ nêu các message được bind.
+Để các nút đó hoạt động, Evidence Pack phải có Message Detail của message bao ngoài. Stage S8 vì vậy lấy chi tiết cho cả chuỗi cha của mỗi message được bind, theo `parent_frame` và `parent_sub`. Đây là một bổ sung cho mô tả ở mục C.8.6, nơi tôi chỉ nêu các message được bind.
 
 ### E.4.8 Thông tin frame, chú thích và sao chép
 
@@ -391,7 +396,7 @@ Mục cuối nêu ba phần phụ của popup: thông tin về frame, chú thíc
 
 Theo Bảng E4-9, popup cho người xem biết message này được giải mã bằng công cụ nào và ai đã duyệt bằng chứng. Đây là mặt người dùng thấy của nguyên tắc N3 về tính tái lập.
 
-**Chú thích.** Các chú thích của pack gắn với bước này hoặc với message này hiện dưới ba tab. Mỗi chú thích có tên tác giả. Chú thích có nguồn gốc là bản nháp của AI được ghi rõ: "do AI đề xuất, đã được" kèm tên người chấp nhận. Lược đồ ở Phụ lục Z.2.4 bảo đảm không chú thích của AI nào tới được đây mà chưa có người chấp nhận.
+**Chú thích.** Các chú thích của pack gắn với bước này hoặc với message này hiện dưới ba tab. Mỗi chú thích có tên tác giả. Chú thích có nguồn gốc là bản nháp của AI được ghi rõ: "do AI đề xuất, đã được" kèm tên người chấp nhận. Lược đồ ở Phụ lục Z.2.4 bảo đảm không chú thích của AI nào tới được đây mà chưa có người chấp nhận. Web chỉ đọc `annotations.json` khi `files` của `pack.json` có file đó.
 
 Chú thích khác với lời giải thích ở phần của bước. Lời giải thích nói về procedure nói chung và đi cùng Scenario Pack. Chú thích nói về trace này và đi cùng Evidence Pack. Hai thứ được vẽ khác nhau để người xem không lẫn.
 
@@ -402,14 +407,14 @@ Chú thích khác với lời giải thích ở phần của bước. Lời gi�
 | Thao tác | Kết quả | Với pack `raw` |
 |---|---|---|
 | Chép link ngắn | Link tới bước, luôn mở bản mới nhất | Được |
-| Chép link đầy đủ | Link có pack, message, tab, node và `content_rev` | Được; người mở phải có quyền |
+| Chép link đầy đủ | Link có pack, message, tab, node và `content_rev`. Ở Studio, với bằng chứng chưa xuất bản: địa chỉ của trang đang mở | Được; người mở phải có quyền |
 | Chép dòng của cây | Nhãn của node | Được; có nhắc rằng nội dung là dữ liệu thật |
 | Chép nhánh của cây | Node và các con, dạng văn bản thụt lề | Như trên |
 | Chép tên field | Tên field của Wireshark, để dùng trong filter | Được |
 | Chép byte | Dải byte đang chọn, dạng hex | Như dòng của cây |
 | Chép tóm tắt của bước | Số bước, tên message, hai đầu, trạng thái, link ngắn | Được |
 
-Theo Bảng E4-10, link không bao giờ chứa dữ liệu của trace, như mục B.7.5 đã nêu. Các thao tác chép nội dung thì có thể chứa. Với pack `pseudonymized`, nội dung đã được thay, nên chép là an toàn. Với pack `raw`, người xem đã có quyền thấy dữ liệu; giao diện không chặn việc chép, mà nhắc một lần trong phiên rằng nội dung chứa dữ liệu thuê bao thật.
+Theo Bảng E4-10, link không bao giờ chứa dữ liệu của trace, như mục B.7.5 đã nêu. Các thao tác chép nội dung thì có thể chứa. Với pack `pseudonymized`, nội dung đã được thay, nên chép là an toàn. Với pack `raw`, người xem đã có quyền thấy dữ liệu; giao diện không chặn việc chép, mà nhắc ở lần chép nội dung đầu tiên sau mỗi lần tải trang rằng nội dung chứa dữ liệu thuê bao thật.
 
 Popup không có nút tải frame về dạng PCAP. Viewer làm việc với bằng chứng đã đóng gói, không với trace. Trace Custodian lấy được frame từ Studio, ở chương E.5, và việc đó được ghi audit.
 

@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Story và bản đồ Home |
-| Version | 1.25 |
+| Version | 1.26 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -56,6 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | Bố cục bản đồ đã duyệt: khung "Dùng chung", đường S1-U, X2 và Xn ẩn; thêm Bảng D2-8 | ADR-PSIM-074 đến 085, 087, 088 | Platform Architect (Hoan) |
 
 ---
 ## D.2 Story và bản đồ Home
@@ -66,13 +67,13 @@ Story dựa trên cấu trúc 11 case của chuỗi tài liệu về EMM của N
 
 Chương có năm mục. Hai mục đầu nêu topology của 4G và của 5GS. Mục thứ ba nêu trạng thái của UE và màu. Mục thứ tư nêu hotspot, tức điểm bấm của từng case. Mục cuối xử lý RRC_INACTIVE, theo quyết định Q11.
 
-Mọi thứ trong chương là dữ liệu của Scenario Pack, ở thư mục `story/` đã nêu ở mục D.1.1. Chương E.2 mô tả cách màn hình Home vẽ dữ liệu này. Bố cục cụ thể của bản đồ ở đây là đề xuất của tôi, chờ Anh duyệt.
+Mọi thứ trong chương là dữ liệu của Scenario Pack, ở thư mục `story/` đã nêu ở mục D.1.1. Chương E.2 mô tả cách màn hình Home vẽ dữ liệu này. Bố cục của bản đồ ở đây Anh đã duyệt ngày 2026-12-31, ADR-PSIM-088.
 
 ### D.2.1 Topology hai thành phố của 4G
 
 Story cần một mạng đủ lớn để cả 11 case xảy ra, và đủ nhỏ để nhìn một lần là hiểu. Mục này nêu mạng đó cho 4G.
 
-Mạng là một PLMN phủ hai thành phố. Hình D2-1 vẽ các node và vùng. Cách đọc: mỗi khung lớn là một thành phố; mỗi khung nhỏ là một tracking area.
+Mạng là một PLMN phủ hai thành phố. Hình D2-1 vẽ các node và vùng. Cách đọc: khung "Dùng chung" nằm giữa hai thành phố; mỗi khung nhỏ là một tracking area; nét đứt là đường X2, ẩn theo mặc định.
 
 **Hình D2-1 – Topology hai thành phố của 4G**
 
@@ -92,8 +93,10 @@ flowchart LR
     M1["MME-1"]
     S1["S-GW-1"]
     P1["P-GW-1"]
-    H["HSS"]
+  end
+  subgraph SH["Dùng chung"]
     PC["PCRF"]
+    H["HSS"]
   end
   subgraph C2["City 2"]
     subgraph TA4["TA4"]
@@ -107,21 +110,26 @@ flowchart LR
   E2 --- M1
   E3 --- M1
   E4 --- M1
-  E1 --- E2
-  E3 --- E4
+  E1 ---|"S1-U"| S1
+  E2 ---|"S1-U"| S1
+  E3 ---|"S1-U"| S1
+  E4 ---|"S1-U"| S1
+  E1 -.-|"X2"| E2
+  E3 -.-|"X2"| E4
   M1 --- S1
   S1 --- P1
   M1 --- H
   P1 --- PC
   E5 --- M2
+  E5 ---|"S1-U"| S2
   M2 --- S2
   S2 --- P2
-  M2 --- H
-  P2 --- PC
-  M1 --- M2
+  H --- M2
+  PC --- P2
+  M1 ---|"S10"| M2
 ```
 
-Theo Hình D2-1, HSS và PCRF đặt ở City 1 và phục vụ cả hai thành phố. Mỗi thành phố có một bộ MME, S-GW và P-GW riêng. Đường nối giữa hai MME là S10; nó chỉ được dùng ở case 11.
+Theo Hình D2-1, HSS và PCRF đặt giữa hai thành phố và phục vụ cả hai. Mỗi thành phố có một bộ MME, S-GW và P-GW riêng. Đường nối giữa hai MME là S10; nó chỉ được dùng ở case 11.
 
 Bảng D2-1 nêu lý do có mặt của từng phần tử. Cách đọc: cột "Cần cho case" cho biết phần tử đó phục vụ case nào; một phần tử không phục vụ case nào thì không nên có trên bản đồ.
 
@@ -141,7 +149,7 @@ Bảng D2-1 nêu lý do có mặt của từng phần tử. Cách đọc: cột 
 | Đường X2 giữa eNB-1 và eNB-2 | 1 | 6b |
 | Đường X2 giữa eNB-3 và eNB-4 | 1 | 8b |
 
-Theo Bảng D2-1, bản đồ có năm eNB và hai bộ node lõi. Con số này là mức tối thiểu để kể đủ 11 case. Tôi không vẽ SPR, dù SOU-PSIM-001 có nhắc: không biến thể nào trong 53 biến thể có bước tới SPR.
+Theo Bảng D2-1, bản đồ có năm eNB và hai bộ node lõi. Con số này là mức tối thiểu để kể đủ 11 case. Tôi không vẽ SPR, dù SOU-PSIM-001 có nhắc: không biến thể nào trong 53 biến thể có bước tới SPR. Đường X2 và Xn ẩn, chỉ hiện khi mở 6b hoặc 8b.
 
 **Hành trình của UE.** UE của story, gọi là UE A, bắt đầu ở trạng thái tắt máy, trong vùng của eNB-1. Khi attach, nó nhận TAI list gồm TA1 và TA2. Bảng D2-2 nêu hành trình. Cách đọc: cột "Ở đâu" là vị trí của UE trên bản đồ khi case xảy ra.
 
@@ -190,7 +198,7 @@ Bản đồ 5GS kể cùng câu chuyện trên cùng địa lý. Mục này nêu
 
 Nguyên tắc: hai thành phố, bốn vùng và năm trạm giữ nguyên vị trí. Người xem bật công tắc 4G và 5GS thấy cùng một bản đồ với các node khác tên. Cách này giúp so sánh: cùng một chỗ trên màn hình, MME thành AMF.
 
-Hình D2-2 vẽ topology của 5GS. Cách đọc: giống Hình D2-1; khung "SBI" gom các network function nói chuyện với nhau qua giao diện dịch vụ.
+Hình D2-2 vẽ topology của 5GS. Cách đọc: giống Hình D2-1; ba ô "SBI" nối bằng nét đậm là một đường ngang chạy qua ba khung.
 
 **Hình D2-2 – Topology của 5GS**
 
@@ -205,41 +213,52 @@ flowchart LR
     subgraph T3["TA3"]
       G4["gNB-4"]
     end
-    subgraph SB1["SBI của City 1"]
-      A1["AMF-1"]
-      SM1["SMF-1"]
-      UD["UDM"]
-      AU["AUSF"]
-      PF["PCF"]
-      NR["NRF"]
-    end
     U1["UPF-1"]
+    SM1["SMF-1"]
+    A1["AMF-1"]
+    B1["SBI"]
+  end
+  subgraph SH["Dùng chung"]
+    PF["PCF"]
+    B0["SBI"]
+    UD["UDM"]
+    AU["AUSF"]
   end
   subgraph C2["City 2"]
     subgraph T4["TA4"]
       G5["gNB-5"]
     end
-    subgraph SB2["SBI của City 2"]
-      A2["AMF-2"]
-      SM2["SMF-2"]
-    end
+    B2["SBI"]
+    A2["AMF-2"]
+    SM2["SMF-2"]
     U2["UPF-2"]
   end
   G1 --- A1
   G2 --- A1
   G3 --- A1
   G4 --- A1
-  G1 --- G2
-  G3 --- G4
+  G1 -.-|"Xn"| G2
+  G3 -.-|"Xn"| G4
   G1 --- U1
+  G2 --- U1
+  G3 --- U1
+  G4 --- U1
   SM1 --- U1
+  A1 --- B1
+  SM1 --- B1
+  B1 === B0
+  B0 === B2
+  PF --- B0
+  UD --- B0
+  AU --- B0
+  B2 --- A2
+  B2 --- SM2
   G5 --- A2
   G5 --- U2
   SM2 --- U2
-  SB1 --- SB2
 ```
 
-Theo Hình D2-2, các network function của một thành phố không được nối từng đôi. Chúng nằm trong một khung SBI. Đây là cách vẽ đúng với kiến trúc dịch vụ của 5GC, và giữ cho bản đồ không rối. Bốn loại đường được vẽ riêng: N2 từ gNB tới AMF, N3 từ gNB tới UPF, N4 từ SMF tới UPF, và Xn giữa hai cặp gNB.
+Theo Hình D2-2, các network function không được nối từng đôi. SBI là một đường chạy qua ba khung, và mỗi network function nối vào đường đó. UDM, AUSF và PCF đặt giữa hai thành phố, như HSS và PCRF ở Hình D2-1. Đây là cách vẽ đúng với kiến trúc dịch vụ của 5GC, và giữ cho bản đồ không rối. Bốn loại đường được vẽ riêng: N2 từ gNB tới AMF, N3 từ gNB tới UPF, N4 từ SMF tới UPF, và Xn giữa hai cặp gNB. Đường Xn ẩn, chỉ hiện khi mở 6b hoặc 8b. NRF không có trong hình, vì nó ẩn theo mặc định; chỗ của nó khi được bật thuộc R1-16i.
 
 Bảng D2-3 đặt phần tử của hai bản đồ cạnh nhau. Cách đọc: mỗi dòng là một vị trí trên bản đồ; cột cuối nêu điểm khác đáng chú ý.
 
@@ -257,9 +276,25 @@ Bảng D2-3 đặt phần tử của hai bản đồ cạnh nhau. Cách đọc: 
 | PCRF | PCF | Thêm chính sách về truy nhập và di động |
 | Không có | NRF | Chỉ hiện khi người xem bật; mặc định ẩn |
 | Hai đường X2 | Hai đường Xn | Cùng vị trí |
-| Đường S10 giữa hai MME | Khung SBI nối hai thành phố | Chuyển UE context đi trên SBI |
+| Đường S10 giữa hai MME | Đường SBI chạy qua hai thành phố | Chuyển UE context đi trên SBI |
 
-Theo Bảng D2-3, phần lớn ánh xạ là một-một. Hai chỗ lệch là phần lõi gói: 4G có hai node cho mỗi mặt phẳng, 5GS có một. Bảng này cũng là dữ liệu: màn hình Home dùng nó để giữ vị trí của node khi chuyển công tắc, và chế độ so sánh ở mục E.3.7 dùng nó để đặt lifeline cạnh nhau.
+Theo Bảng D2-3, phần lớn ánh xạ là một-một. Hai chỗ lệch là phần lõi gói: 4G có hai node cho mỗi mặt phẳng, 5GS có một. Bảng này cũng là dữ liệu: màn hình Home dùng nó để giữ vị trí của node khi chuyển công tắc, và chế độ so sánh ở mục E.3.7 dùng nó để đặt lifeline cạnh nhau. Trên bản đồ, S-GW đứng ở chỗ của SMF, và P-GW đứng ở chỗ của UPF.
+
+Bảng D2-8 nêu vị trí của từng node. Cách đọc: "trái", "giữa" và "phải" là vị trí trong khung của dòng đó; hàng 1 ở trên cùng.
+
+**Bảng D2-8 – Vị trí của node trên bản đồ**
+
+| Khung | Hàng | 4G | 5GS |
+|---|---|---|---|
+| City 1 | 2, node lõi | Trái P-GW-1, giữa S-GW-1, phải MME-1 | Trái UPF-1, giữa SMF-1, phải AMF-1 |
+| Dùng chung | 1 | PCRF | PCF |
+| Dùng chung | 2, node lõi | HSS | UDM, rồi AUSF ngay dưới |
+| City 2 | 2, node lõi | Trái MME-2, giữa S-GW-2, phải P-GW-2 | Trái AMF-2, giữa SMF-2, phải UPF-2 |
+| City 1 | 3, trạm | eNB-1 và eNB-2 ở TA1, eNB-3 ở TA2 | gNB-1 và gNB-2 ở TA1, gNB-3 ở TA2 |
+| City 1 | 4, trạm | eNB-4 ở TA3, ngay dưới TA2 | gNB-4 ở TA3, ngay dưới TA2 |
+| City 2 | 3, trạm | eNB-5 ở TA4 | gNB-5 ở TA4 |
+
+Theo Bảng D2-8, node giữ chỗ và đổi tên khi người xem đổi công tắc. TA3 nằm dưới TA2, nên ở case 10 UE đi thẳng từ trạm 3 ra ngoài mà không băng qua TA3. Mermaid tự xếp vị trí, nên Hình D2-1 và Hình D2-2 chỉ đúng về nhóm và đường nối; vị trí theo Bảng D2-8. Toạ độ ô lưới thuộc R1-16i.
 
 Hành trình của UE ở 5GS giống Bảng D2-2, với tên procedure của 5GS. Có một điểm khác về nội dung, đã ghi ở Bảng A5-3: case 1 của 5GS gồm hai biến thể P1, là 1a cho đăng ký và 1b cho phiên dữ liệu đầu tiên. Hotspot của case 1 trên bản đồ 5GS vì vậy mở ra hai bước của story thay vì một.
 
@@ -342,7 +377,7 @@ Cùng các khoá này được dùng ở ba nơi: biểu tượng UE trên bản
 
 Hotspot là điểm bấm của một case trên bản đồ. Mục này nêu hotspot chứa gì, và đường đi từ bản đồ tới một diagram.
 
-Mỗi case có một hotspot, đặt tại nơi case xảy ra theo Bảng D2-2. Hotspot là một nhãn có số và tên case, ví dụ "3 S1 Release". Với case có di chuyển, hotspot nằm trên mũi tên giữa hai trạm. Ví dụ trong file topology:
+Mỗi case có một hotspot, đặt tại nơi case xảy ra theo Bảng D2-2. Hotspot là một nhãn có số và tên case, ví dụ "3 S1 Release". Với case có di chuyển, hotspot nằm trên mũi tên giữa hai trạm. Nhiều case ở cùng một trạm thì xếp thành danh sách dưới trạm đó. Ví dụ trong file topology:
 
 ```yaml
 points:

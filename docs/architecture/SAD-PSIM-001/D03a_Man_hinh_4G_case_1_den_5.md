@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Màn hình 4G, case 1 đến 5 |
-| Version | 1.25 |
+| Version | 1.26 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -56,6 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Bảng D3-8: thêm bước s12a | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | Bảng D3-13: T3412 chạy lại khi UE về idle, bỏ lifeline `sgw`; Bảng D3-2 có loại N | ADR-PSIM-074 đến 085, 087, 088 | Platform Architect (Hoan) |
 
 ---
 ## D.3 Đặc tả màn hình 4G EPS: 24 biến thể
@@ -94,7 +95,7 @@ Bảng bước dùng năm cột. Bảng D3-2 giải thích các ký hiệu. Các
 | Cột | Ký hiệu | Ý nghĩa |
 |---|---|---|
 | Bước | `s1`, `s2`, và tiếp theo | Step id trong màn hình; đánh số lại từ `s1` ở mỗi màn hình |
-| Loại | M, A, T, S, U | Step loại `message`, `action`, `timer`, `state`, `tunnel` |
+| Loại | M, A, T, S, U, N | Step loại `message`, `action`, `timer`, `state`, `tunnel`, `note` |
 | Từ và tới | Khoá lifeline hoặc vai, ví dụ `ue`, `enb`, `mme` | `from` và `to`; với loại khác M, là `at` hoặc `between` |
 | Giao diện | Tên giao diện theo Bảng C5-6; `Uu` cho giao diện vô tuyến | `interface` |
 | Ghi chú | "kq" | Không quan sát được: `observable` là `false` |
@@ -354,7 +355,7 @@ Nhu cầu trace của case 4: S1-MME cho cả hai; S11 là bắt buộc để ph
 
 Case 5 là việc UE đang idle báo định kỳ rằng nó còn đó. Trạng thái đầu và cuối đều là `idle` với 5a. Hai biến thể khác nhau ở việc UE có dữ liệu chờ gửi hay không.
 
-**Biến thể 5a.** UE không có dữ liệu. Sau khi cập nhật xong, mạng giải phóng kết nối ngay. Phạm vi P1. Có một màn hình `main`. Lifeline: `ue`, `enb`, `mme`, `sgw`. Bảng D3-13 liệt kê các bước.
+**Biến thể 5a.** UE không có dữ liệu. Sau khi cập nhật xong, mạng giải phóng kết nối ngay. Phạm vi P1. Có một màn hình `main`. Lifeline: `ue`, `enb`, `mme`. Bảng D3-13 liệt kê các bước.
 
 **Bảng D3-13 – Biến thể 4g/5a, màn hình main**
 
@@ -367,15 +368,15 @@ Case 5 là việc UE đang idle báo định kỳ rằng nó còn đó. Trạng 
 | s5 | S | ue | — | ECM-CONNECTED, trong chốc lát | |
 | s6 | M | mme → ue | NAS | Tracking Area Update Accept | Có thể cấp GUTI mới |
 | s7 | M | ue → mme | NAS | Tracking Area Update Complete | tc: chỉ khi có GUTI mới |
-| s8 | T | ue | — | Timer T3412 chạy lại | |
 | s9 | M | mme → enb | S1-MME | UE Context Release Command | |
 | s10 | M | enb → ue | Uu | RRC Connection Release | kq |
 | s11 | M | enb → mme | S1-MME | UE Context Release Complete | |
 | s12 | S | ue | — | ECM-IDLE, RRC-IDLE | |
+| s12a | T | ue | — | Timer T3412 chạy lại từ đầu | Khi UE về idle |
 
 Theo Bảng D3-13, 5a là một biến thể ghép, theo Bảng C7-4: một TAU, rồi một S1 Release do MME khởi đầu. Không có bước nào trên S11, vì S1 bearer không được dựng. Hai step loại `state`, ở s5 và s12, làm cho phép kiểm trạng thái ở Hình D1-2 qua được: UE sang connected rồi về idle.
 
-Biến thể này dùng step loại `timer`. T3412 là lý do procedure chạy, và không có gói tin nào cho thấy nó. Đây là một ví dụ về giá trị của nội dung soạn sẵn so với trace thô.
+Biến thể này dùng step loại `timer`, ở s1 và s12a. T3412 là lý do procedure chạy, và không có gói tin nào cho thấy nó. Timer chỉ chạy lại khi UE về idle, không phải khi UE nhận Tracking Area Update Accept. Đây là một ví dụ về giá trị của nội dung soạn sẵn so với trace thô.
 
 **Biến thể 5b.** UE có dữ liệu chờ gửi, nên đặt Active Flag. Mạng dựng S1 bearer trong cùng procedure, và UE ở lại trạng thái `connected`. Phạm vi P3. Bảng D3-14 nêu phần khác so với 5a.
 
@@ -386,7 +387,7 @@ Biến thể này dùng step loại `timer`. T3412 là lý do procedure chạy, 
 | s3 | Active Flag bằng 1 |
 | s6 | Tracking Area Update Accept đi trong Initial Context Setup Request, không đi trong Downlink NAS Transport |
 | Sau s6 | Thêm các bước dựng bearer như s6 đến s11 của 4a: Initial Context Setup Request và Response, Modify Bearer Request và Response, và step `tunnel` |
-| s9 đến s12 | Không có: kết nối không bị giải phóng |
+| s9 đến s12a | Không có: kết nối không bị giải phóng |
 | Trạng thái sau | `connected` |
 
 Theo Bảng D3-14, 5b kết thúc ở trạng thái khác với 5a. Trên đồ thị ở Hình D2-3, 5a là vòng tự nối trên idle, còn 5b là một cạnh từ idle sang connected. Story đi theo 5a; 5b là nhánh phụ. File `story.yaml` phải khai cạnh của 5b như một ngoại lệ có chủ ý, nếu không phép kiểm ở mức story sẽ báo lỗi.

@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Dissection engine |
-| Version | 1.25 |
+| Version | 1.26 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -56,6 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | Mục C.4.4: ba trường `note`, `fragments`, `bodies`, và hai khoá mới của `dissection.yaml` | ADR-PSIM-074 đến 085, 087, 088 | Platform Architect (Hoan) |
 
 ---
 ## C.4 Dissection engine: tshark và sharkd
@@ -291,6 +292,8 @@ Việc chuẩn hoá gồm bốn bước:
 2. Giữ cây của PDU đó, kèm các node của tầng dưới ở dạng thu gọn: địa chỉ, cổng, thời gian.
 3. Gắn mỗi node với data source mà offset của nó tham chiếu tới.
 4. Ghi cờ chất lượng: node có lỗi giải mã, node không được nhận ra.
+
+Message detail có thêm ba trường được phép vắng. `note` của một khối byte là ghi chú của S3 về frame đó. `fragments` của một khối đã ghép nêu số frame, vị trí và độ dài của từng mảnh; mảnh có thêm chỗ của nó trong frame đang xem, khi byte của mảnh xuất hiện đúng một lần ở đó. `bodies` nêu vị trí và định dạng của mỗi body mà người đọc được như văn bản. Tên field để tìm mảnh và body nằm ở hai khoá `fragment_fields` và `text_bodies` của `dissection.yaml`, không nằm trong mã.
 
 Khi sharkd lỗi hoặc không trả lời trong thời gian cho phép, worker khởi động lại phiên và thử lại một lần. Nếu vẫn lỗi, frame đó được ghi với `decode_quality` là `partial` và một thông báo lỗi; các frame khác vẫn được xử lý.
 

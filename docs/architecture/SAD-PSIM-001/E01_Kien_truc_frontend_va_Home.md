@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Kiến trúc frontend và Home |
-| Version | 1.25 |
+| Version | 1.26 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -56,6 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Mục E.1.6: trường `spec_details` của `config.json` | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | Bảng E1-2: `step` của màn hình so sánh là khoá đầy đủ | ADR-PSIM-074 đến 085, 087, 088 | Platform Architect (Hoan) |
 
 ---
 ## E.1 Kiến trúc frontend
@@ -159,7 +160,7 @@ Bảng E1-2 liệt kê các route. Cách đọc: cột "Cần đăng nhập" áp
 | `/` | Chuyển tới Home của thế hệ dùng lần trước, mặc định là 4G | — | Không |
 | `/h/<gen>` | Home | `case`, `story` | Không |
 | `/s/<gen>/<variant>/<screen>` | Scenario và popup | `step`, `pack`, `msg`, `tab`, `ie`, `rev`, theo Bảng B7-5 | Chỉ khi pack là `raw` |
-| `/c/<variant>` | So sánh 4G và 5GS của một biến thể | `step` | Không |
+| `/c/<variant>` | So sánh 4G và 5GS của một biến thể | `step`, là khoá đầy đủ của bước, ví dụ `5g/4a/main/s7` | Không |
 | `/studio/traces`, `/studio/traces/<id>` | Danh sách trace; một trace | — | Có |
 | `/studio/instances/<id>` | Một Procedure Instance | — | Có |
 | `/studio/bindingsets/<id>` | Binding editor | `step` | Có |

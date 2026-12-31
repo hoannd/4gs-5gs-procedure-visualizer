@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Riêng tư và dữ liệu thuê bao |
-| Version | 1.25 |
+| Version | 1.26 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -56,6 +56,7 @@
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Bảng C9-8 mới; dòng loại D ở Bảng C9-2; quy tắc của hai lớp lọc và của việc dịch thời gian; hết ngoại lệ cho pack `raw`; ba cách giữ log | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Mục C.9.3: một bộ binding chỉ có một pack đang mở | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
+| 1.26 | 2026-12-31 | Author Agent (Claude) | Mục C.9.4: cách che khối `original` | ADR-PSIM-074 đến 085, 087, 088 | Platform Architect (Hoan) |
 
 ---
 ## C.9 Riêng tư và dữ liệu thuê bao
@@ -253,7 +254,7 @@ Bí mật của trace được xoá cùng trace, ở trạng thái `purged` củ
 
 Theo Bảng C9-4, khi có thể, byte được ghi đè bằng chính giá trị giả, không bằng số không. Một IMSI trong GTPv2-C được mã hoá theo kiểu mỗi chữ số một nửa byte; giá trị giả được mã hoá theo đúng kiểu đó và ghi vào đúng chỗ. Nhờ vậy tab Hex và tab Decoded vẫn khớp nhau: người xem chọn node IMSI và thấy đúng các byte của IMSI giả. Tab Hex vẽ hoa văn riêng trên vùng đã ghi đè, theo Bảng E4-3, để không ai nhầm đó là byte của trace.
 
-Mẫu cố định là `*` ở byte và `[removed]` ở nhãn. Một giá trị có thể nằm ở nhiều khối byte. Bộ lọc sửa mọi bản chép; khi vùng gốc có dạng khác, như header đã nén, cả vùng bị che.
+Mẫu cố định là `*` ở byte và `[removed]` ở nhãn. Một giá trị có thể nằm ở nhiều khối byte. Bộ lọc sửa mọi bản chép; khi vùng gốc có dạng khác, như header đã nén, cả vùng bị che. Khối `original` không có node nào. Mỗi byte của nó theo byte cùng vị trí ở khối `deciphered`; byte mà S3 đã sửa bị che khi message che byte đó.
 
 **Hai lớp bảo vệ.** Thay theo danh mục field là lớp thứ nhất. Nó có một điểm yếu: nó chỉ biết các field đã được liệt kê. Một bản Wireshark mới có thể thêm một field mới mang IMSI, và danh mục chưa kịp có nó. Vì vậy filter có lớp thứ hai, độc lập với danh mục. Hình C9-3 vẽ cả hai lớp. Cách đọc: đi từ trên xuống.
 
