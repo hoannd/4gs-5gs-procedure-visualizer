@@ -4,11 +4,11 @@
 |---|---|
 | Document ID | ADR-PSIM-060 |
 | Version | 1.0 |
-| Status | Proposed |
+| Status | Approved |
 | Date | 2026-12-30 |
 | Work package | R1-21c (`PSIM-163`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả bảy điểm ngày 2026-12-31 |
 | Bản vá của SAD | Chưa làm; văn bản ở Mục 6 |
 | Nguồn | SAD-PSIM-001 bản 1.22, mục B.5.4, B.7.3, B.7.7, C.2.1, C.2.3, E.1.2, E.5.1, G.1.2; ADR-PSIM-027, 032, 034, 058 |
 
@@ -40,9 +40,9 @@ Theo Hình 1, chỉ API biết đã nhận tới đâu. Studio luôn hỏi lại
 
 ## 2. Quyết định
 
-Bảng 1 nêu bảy điểm chờ duyệt. Cách đọc: cột "SAD nói" là điều có ở SAD 1.22; cột "Mã đang làm" là đề xuất; cột cuối là lý do ngắn nhất.
+Bảng 1 nêu bảy điểm đã duyệt. Cách đọc: cột "SAD nói" là điều có ở SAD 1.22; cột "Mã đang làm" là quyết định mà Owner đã duyệt ngày 2026-12-31; cột cuối là lý do ngắn nhất.
 
-**Bảng 1 - Bảy điểm chờ duyệt**
+**Bảng 1 - Bảy điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm | Lý do |
 |---|---|---|---|
@@ -118,7 +118,7 @@ Tóm lại, một Trace Custodian nay đi được từ file bắt tới manifes
 
 ## 6. Văn bản cần đổi trong SAD
 
-Bảng 5 nêu các câu cần đổi khi ADR này được duyệt. Cách đọc: "Thêm" nghĩa là giữ câu cũ và viết câu mới ngay sau nó.
+Bảng 5 nêu các câu cần đổi ở bản SAD sau. Cách đọc: "Thêm" nghĩa là giữ câu cũ và viết câu mới ngay sau nó.
 
 **Bảng 5 - Câu cần đổi trong SAD**
 

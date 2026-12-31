@@ -595,6 +595,19 @@
   legacy: false
   reserved_on: 2026-12-31
   issued_on: 2026-12-31
+- id: ADR-PSIM-063
+  type: ADR
+  project: PSIM
+  title: "Gói mang đi: bản sao để xem pack khi không có mạng"
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-063_Portable_Copy_v1_0.md
+  legacy: false
+  reserved_on: 2026-12-31
+  issued_on: 2026-12-31
 - id: ADR-PSIM-062
   type: ADR
   project: PSIM
@@ -627,7 +640,7 @@
   title: "Studio: tải trace, đọc báo cáo Probe và sửa Topology Map"
   document_class: Design
   id_state: Issued
-  document_status: Proposed
+  document_status: Approved
   current_version: "1.0"
   owner: Platform Architect
   location: docs/architecture/ADR-PSIM-060_Studio_Upload_And_Topology_v1_0.md

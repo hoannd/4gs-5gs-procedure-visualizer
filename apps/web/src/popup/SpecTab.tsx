@@ -1,3 +1,4 @@
+import { usePublication } from "../data/publication";
 import type { KeyIE } from "../schema/built-content-1.gen";
 import type {
   SpecEntry,
@@ -29,6 +30,48 @@ function listIERows(ies: SpecIE[], parentPath = "", level = 0): IERow[] {
 
 /** The structure of the message in the spec (E.4.5), without values. */
 export function SpecTab({ entry, keyIEs }: SpecTabProps) {
+  const { messages } = useTranslation();
+  const { hasSpecIEs } = usePublication();
+  const { source } = entry;
+  const archive = getArchiveAddress(source.doc);
+  return (
+    <div className="spec-tab" tabIndex={0} role="group" aria-label={entry.name}>
+      <p>
+        <strong>{entry.name}</strong>
+        <br />
+        {[
+          `${source.doc} v${source.version}`,
+          ...(source.clause ? [`${messages.clause} ${source.clause}`] : []),
+          entry.release,
+        ].join(", ")}
+      </p>
+      {hasSpecIEs ? (
+        <SpecIEs entry={entry} keyIEs={keyIEs} />
+      ) : (
+        <>
+          <p className="notice">{messages.specWithoutIEs}</p>
+          {archive !== null && (
+            <p>
+              <a href={archive} target="_blank" rel="noreferrer">
+                {messages.specArchive}
+              </a>
+            </p>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+/** The directory of 3GPP with all versions of a document. */
+function getArchiveAddress(doc: string): string | null {
+  const match = /^T[SR] ((\d{2})\.\d{3}(?:-\d+)?)$/.exec(doc);
+  return match
+    ? `https://www.3gpp.org/ftp/Specs/archive/${match[2] ?? ""}_series/${match[1] ?? ""}/`
+    : null;
+}
+
+function SpecIEs({ entry, keyIEs }: SpecTabProps) {
   const { messages, pickText } = useTranslation();
   const rows = listIERows(entry.ies);
   // Each family of protocols fills other attributes (table E4-5).
@@ -44,23 +87,13 @@ export function SpecTab({ entry, keyIEs }: SpecTabProps) {
       ["json_type", messages.specJsonType],
     ] satisfies [keyof SpecIEAttributes, string][]
   ).filter(([key]) => rows.some(({ ie }) => ie.attrs?.[key] !== undefined));
-  const { source } = entry;
   const presences = {
     M: messages.presenceM,
     O: messages.presenceO,
     C: messages.presenceC,
   };
   return (
-    <div className="spec-tab" tabIndex={0} role="group" aria-label={entry.name}>
-      <p>
-        <strong>{entry.name}</strong>
-        <br />
-        {[
-          `${source.doc} v${source.version}`,
-          ...(source.clause ? [`${messages.clause} ${source.clause}`] : []),
-          entry.release,
-        ].join(", ")}
-      </p>
+    <>
       {!entry.generated.reviewed && (
         <p className="notice">{messages.specNotReviewed}</p>
       )}
@@ -116,6 +149,6 @@ export function SpecTab({ entry, keyIEs }: SpecTabProps) {
           })}
         </tbody>
       </table>
-    </div>
+    </>
   );
 }

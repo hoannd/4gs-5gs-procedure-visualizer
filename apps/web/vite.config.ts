@@ -14,7 +14,12 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(packageFile.version),
     __HASH_ROUTER__: JSON.stringify(isHashRouter),
   },
-  build: { target: "es2024" },
+  build: {
+    target: "es2024",
+    // A copy of the files leaves the server, so the licences of the libraries
+    // go along.
+    license: isHashRouter && { fileName: "licenses.md" },
+  },
   // `make web-dev` serves the built content on the port of the preview.
   server: { proxy: { "/static": "http://localhost:4173" } },
   // Without this line the preview takes the proxy of the server, which

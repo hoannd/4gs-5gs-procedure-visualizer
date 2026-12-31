@@ -120,4 +120,24 @@ To delete a trace for ever, run `psim trace purge <trace> --reason=<text> --by=<
 - When the command stops in the middle, run the same command again. It continues.
 - The backups keep the trace until they are too old. After you restore an old backup, delete the trace again.
 
-`make test-staging` does all of this page on a simulated server without Internet. `make test-staging BUNDLE=<directory>` takes a bundle that is there already.
+## A copy for a computer without a network
+
+`psim pack export` writes the content that the viewers see now, and its packs, into one ZIP file. A person unpacks it on another computer and runs `start.py`, which needs Python 3.8 or newer; the `README.md` in the file tells how. Make the file in the data directory, which is `/srv/psim/data/` on the server, and move it away from there:
+
+```bash
+sudo docker compose --env-file /srv/psim/psim.env exec worker psim pack export /data/portable/psim.zip
+sudo mv /srv/psim/data/portable/psim.zip .
+```
+
+Table 5 shows the options. Without them, the file has all packs that no newer pack replaced.
+
+**Table 5 - Options of `psim pack export`**
+
+| Option | Result |
+|---|---|
+| `--pack <pack>` | Only this pack goes along. Repeat the option for more packs |
+| `--without-spec` | The tab Spec has the name of the message, the clause and a link, but not the IEs |
+
+Use `--without-spec` of Table 5 for a file that leaves the organization, because the question about the copyright of the 3GPP content is open. The command refuses a pack with real values. It cannot take back a file: a pack that you withdraw later stays in the copies. The names of the people who prepared and approved a pack are in the file too.
+
+`make test-staging` does this page, except the last section, on a simulated server without Internet. `make test-staging BUNDLE=<directory>` takes a bundle that is there already.

@@ -4,6 +4,7 @@
 # repository.
 ARG RUNTIME_WIRESHARK_IMAGE
 ARG UV_IMAGE
+ARG NODE_IMAGE
 
 # The same Python build that uv installs. Ubuntu 24.04 has only Python 3.12.
 FROM ${RUNTIME_WIRESHARK_IMAGE} AS python
@@ -47,6 +48,20 @@ RUN --mount=type=secret,id=ca_bundle \
     uv sync --frozen --no-dev --no-editable \
       --package psim-worker --package psim-cli
 
+# The web application for `psim pack export`. The one of the proxy works only at
+# the root of a server.
+FROM ${NODE_IMAGE} AS portable
+WORKDIR /src
+COPY apps/web/package.json apps/web/package-lock.json ./
+RUN --mount=type=secret,id=ca_bundle \
+    --mount=type=cache,target=/root/.npm \
+    if [ -s /run/secrets/ca_bundle ]; then \
+      export NODE_EXTRA_CA_CERTS=/run/secrets/ca_bundle; \
+    fi; \
+    npm ci --ignore-scripts --no-fund --no-audit
+COPY apps/web ./
+RUN npm run build:portable
+
 # The product image: the worker, and the program psim for the operator.
 FROM ${RUNTIME_WIRESHARK_IMAGE} AS runtime
 COPY --from=build /opt/python /opt/python
@@ -55,11 +70,13 @@ COPY --from=build /opt/psim /opt/psim
 # (SAD-PSIM-001, G.2.2).
 COPY content/adapters /opt/psim/content/adapters
 COPY content/signatures /opt/psim/content/signatures
+COPY --from=portable /src/dist-portable /opt/psim/portable
 ARG WIRESHARK_SHA256
 ENV PATH=/opt/psim/bin:$PATH \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PSIM_CONTENT_DIR=/opt/psim/content \
+    PSIM_PORTABLE_APP_DIR=/opt/psim/portable \
     PSIM_WIRESHARK_SHA256=${WIRESHARK_SHA256}
 RUN psim-worker --help >/dev/null && psim --help >/dev/null \
  && useradd --uid 10001 --no-create-home psim

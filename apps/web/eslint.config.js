@@ -52,7 +52,7 @@ const moduleRules = Object.entries(USES).map(([name, allowed]) => ({
 }));
 
 export default defineConfig(
-  globalIgnores(["dist/"]),
+  globalIgnores(["dist/", "dist-portable/"]),
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
   tseslint.configs.stylisticTypeChecked,
