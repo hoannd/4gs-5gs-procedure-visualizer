@@ -67,6 +67,15 @@
   font-size: 0.875rem;
 }
 
+.popup .step-reason {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.hidden-traffic {
+  padding: 0.5rem;
+}
+
 .popup-explanation {
   max-height: 11rem;
   overflow: auto;
@@ -301,6 +310,14 @@
 
 .hex-digits [data-key-ie] {
   box-shadow: inset 0 -2px var(--accent);
+}
+
+[data-offset][data-ciphered] {
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--packet-unreadable) 40%, transparent) 1px,
+    transparent 1.5px
+  );
+  background-size: 5px 5px;
 }
 
 [data-offset][data-masked] {

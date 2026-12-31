@@ -11,11 +11,12 @@ import { useLocation } from "react-router";
 
 import { usePublication } from "../data/publication";
 import { getStepNumber, type Step } from "../render/step";
+import { describeReason } from "../popup/step-reason";
 import { useTranslation } from "../ui/messages";
 import type { ScenarioView } from "./resolve-link";
 import { makeStepAddress } from "./step-address";
 import { readStepFocus } from "./step-focus";
-import { describePlace, describeState, describeStep } from "./step-text";
+import { describePacketState, describePlace, describeStep } from "./step-text";
 import { StepExplanation } from "./StepExplanation";
 import { usePreload } from "./use-preload";
 import { useStepKeys } from "./use-step-keys";
@@ -157,7 +158,20 @@ function StepMessage(props: StepMessageProps) {
       place={place}
       nodes={nodes === place ? null : nodes}
       interfaceName={step.interface}
-      state={describeState(step, binding, messages)}
+      state={
+        binding
+          ? describePacketState(binding, messages)
+          : pack === null
+            ? messages.stateNO_PACKET
+            : null
+      }
+      reason={describeReason(
+        step.observable !== false,
+        view.screen,
+        binding,
+        pack !== null,
+        messages,
+      )}
       contentRev={view.scenarios.content_rev}
       address={makeStepAddress(view, step.id, evidence)}
       specKey={step.spec ?? null}

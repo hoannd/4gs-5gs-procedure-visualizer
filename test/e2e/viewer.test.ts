@@ -120,6 +120,204 @@ test("given a step without a packet then only the tab Spec opens", async ({
   await expect(popup.getByRole("tab", { name: "Hex" })).toBeDisabled();
 });
 
+/** Table E4-6: the code, the sentence, and how S7 gives it. */
+const NO_PACKET = { state: "NO_PACKET", method: "none" };
+const BY_POSITION = { state: "CIPHERED", method: "positional" };
+const BY_TIME = { state: "CIPHERED", method: "window" };
+const REASONS = [
+  {
+    reason: "not_observable:Uu",
+    binding: NO_PACKET,
+    sentence: "Message đi trên giao diện vô tuyến; trace mạng lõi không có nó",
+  },
+  {
+    reason: "interface_missing:S1-MME",
+    binding: NO_PACKET,
+    sentence: "Trace này không bắt giao diện đó",
+  },
+  {
+    reason: "not_found",
+    binding: NO_PACKET,
+    sentence: "Trace có giao diện này, nhưng không tìm thấy message của bước",
+  },
+  {
+    reason: "same_node",
+    binding: NO_PACKET,
+    sentence: "Hai chức năng nằm trên cùng một node; message không đi ra mạng",
+  },
+  {
+    reason: "ciphered_not_assigned",
+    binding: NO_PACKET,
+    sentence:
+      "Có message mã hoá ở khoảng này, nhưng không rõ message nào là của bước",
+  },
+  {
+    reason: "role_conflict:mme",
+    binding: NO_PACKET,
+    sentence:
+      "Có message đúng loại, nhưng ở một node khác với node của lifeline MME",
+  },
+  {
+    reason: "nas_no_key",
+    binding: BY_POSITION,
+    sentence: "Message NAS bị mã hoá, và không có key cho ngữ cảnh này",
+  },
+  {
+    reason: "nas_verify_failed",
+    binding: BY_POSITION,
+    sentence: "Có key, nhưng kết quả giải mã không qua được phép kiểm",
+  },
+  {
+    reason: "nas_fragmented",
+    binding: BY_POSITION,
+    sentence: "Message NAS nằm trên nhiều frame; chưa hỗ trợ giải mã",
+  },
+  {
+    reason: "nas_no_context",
+    binding: BY_POSITION,
+    sentence:
+      "Message NAS bị mã hoá, và trace không cho biết ngữ cảnh bảo mật của nó",
+  },
+  {
+    reason: "nas_partly_ciphered",
+    binding: BY_POSITION,
+    sentence: "Một phần của message NAS bị mã hoá; chưa hỗ trợ đọc phần đó",
+  },
+  {
+    reason: "tls_no_secret",
+    binding: BY_TIME,
+    sentence: "Kết nối TLS không có secret trong key log",
+  },
+  {
+    reason: "tls_no_handshake",
+    binding: BY_TIME,
+    sentence: "Trace không có phần đầu của kết nối TLS",
+  },
+  {
+    reason: "tls_no_client_hello",
+    binding: BY_TIME,
+    sentence: "Trace có phần mở kết nối, nhưng thiếu Client Hello của TLS",
+  },
+  {
+    reason: "tls_verify_failed",
+    binding: BY_TIME,
+    sentence: "Có secret, nhưng không đọc được message của kết nối TLS",
+  },
+];
+
+for (const { reason, binding, sentence } of REASONS) {
+  test(`given the reason ${reason} when the step opens then its sentence and its tab show`, async ({
+    page,
+  }) => {
+    // The lab traces have only some of the reasons, so a real pack changes.
+    await page.route("**/static/evidence/*/bindings.json", async (route) => {
+      const response = await route.fetch();
+      const document = await response.json();
+      const step = document.bindings.find(
+        (item: { step: string }) => item.step === "4g/3a/main/s2",
+      );
+      if (step) {
+        Object.assign(step, binding, { reason });
+        if (binding !== BY_POSITION) {
+          step.message_keys = [];
+        }
+      }
+      await route.fulfill({ response, json: document });
+    });
+    await page.goto("/s/4g/3a/main");
+    await page.locator('[data-step="s2"] a').click();
+
+    const popup = getPopup(page);
+    await expect(popup.getByText(sentence, { exact: true })).toBeVisible();
+    await expect(popup.getByRole("tab", { selected: true })).toHaveText(
+      binding === NO_PACKET ? "Spec" : "Decoded",
+    );
+    await expect(
+      binding === NO_PACKET
+        ? popup.getByRole("rowheader").first()
+        : binding === BY_POSITION
+          ? popup.getByRole("treeitem").first()
+          : popup.getByText(/lưu lượng mã hoá giữa hai đầu/),
+    ).toBeVisible();
+    await expect(popup.getByRole("alert")).toHaveCount(0);
+  });
+}
+
+test("given no published trace when a step opens then the popup says so", async ({
+  page,
+}) => {
+  await page.goto("/s/4g/4a/main");
+  await page.locator('[data-step="s4"] a').click();
+
+  const popup = getPopup(page);
+  await expect(
+    popup.getByText("Biến thể này chưa có trace được xuất bản"),
+  ).toBeVisible();
+  await expect(popup.getByRole("tab", { selected: true })).toHaveText("Spec");
+});
+
+test("given a variant that never reaches the core then the page does not promise a trace", async ({
+  page,
+}) => {
+  await page.goto("/s/4g/7a/main");
+
+  await expect(page.locator(".evidence")).toContainText(
+    "không trace nào có nó",
+  );
+});
+
+test("given a ciphered NAS message of the lab when its step opens then the popup shows what can be read", async ({
+  page,
+}) => {
+  // S8 made these files from a trace whose NAS has no key.
+  const details = new URL(
+    "../golden/long/4g/nas-ciphered/expected/message-detail/",
+    import.meta.url,
+  );
+  await page.route(/\/messages\/170\.[01]\.json$/, async (route) => {
+    const name = new URL(route.request().url()).pathname.split("/").at(-1);
+    await route.fulfill({
+      contentType: "application/json",
+      body: await readFile(new URL(name ?? "", details), "utf8"),
+    });
+  });
+  await page.route("**/static/evidence/*/bindings.json", async (route) => {
+    const response = await route.fetch();
+    const document = await response.json();
+    const step = document.bindings.find(
+      (item: { step: string }) => item.step === "4g/1a/security/s9",
+    );
+    if (step) {
+      Object.assign(step, BY_POSITION, {
+        message_keys: ["170.1"],
+        reason: "nas_no_key",
+      });
+    }
+    await route.fulfill({ response, json: document });
+  });
+  await page.goto("/s/4g/1a/security?step=s9");
+
+  const popup = getPopup(page);
+  const reason = popup.getByText(/không có key cho ngữ cảnh này/);
+  await expect(reason).toBeVisible();
+  await expect(popup.getByText(/được gán theo vị trí/)).toBeVisible();
+  await expect(popup.getByRole("tab", { selected: true })).toHaveText(
+    "Decoded",
+  );
+  await expect(
+    popup.getByRole("treeitem", { name: /Sequence number/ }),
+  ).toBeVisible();
+  await popup.getByRole("tab", { name: "Spec" }).click();
+  await expect(popup.getByRole("rowheader").first()).toBeVisible();
+  await expect(popup.getByText(/không có message đọc được/)).toBeVisible();
+
+  // The message around it can be read completely.
+  await popup.getByRole("navigation").getByRole("button").last().click();
+  await expect(popup.locator(".popup-facts")).toContainText("s1ap");
+  await expect(reason).toHaveCount(0);
+  await expect(popup.getByRole("alert")).toHaveCount(0);
+});
+
 test("given a narrow window then the popup keeps the focus inside", async ({
   page,
 }) => {
