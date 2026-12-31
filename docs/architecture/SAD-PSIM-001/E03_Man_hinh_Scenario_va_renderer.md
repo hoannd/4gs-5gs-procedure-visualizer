@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Màn hình Scenario và renderer |
-| Version | 1.24 |
+| Version | 1.25 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -55,6 +55,7 @@
 | 1.22 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
+| 1.25 | 2026-12-31 | Author Agent (Claude) | Chấm của message NAS, nhóm và phase đã gập, dải trạng thái, tìm, lọc và rê chuột | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
 
 ---
 ## E.3 Màn hình Scenario và sequence diagram renderer
@@ -137,7 +138,7 @@ Người xem ẩn được một lifeline, hoặc gập cả một nhóm. Câu h
 | Một đầu thuộc nhóm đã gập, đầu kia ở ngoài | Mũi tên tới cột của nhóm |
 | Lifeline trung gian trong `via` bị ẩn | Mũi tên đi thẳng giữa hai đầu; không có điểm dừng |
 
-Theo Bảng E3-2, ẩn một lifeline không bao giờ làm một bước biến mất không dấu vết. Người xem luôn thấy rằng có thứ bị ẩn, và bao nhiêu. Số thứ tự của các bước cũng không đổi khi ẩn; bước 7 vẫn là bước 7. Các bước bị ẩn đứng liền nhau dùng chung một dấu đếm.
+Theo Bảng E3-2, ẩn một lifeline không bao giờ làm một bước biến mất không dấu vết. Người xem luôn thấy rằng có thứ bị ẩn, và bao nhiêu. Số thứ tự của các bước cũng không đổi khi ẩn; bước 7 vẫn là bước 7. Các bước bị ẩn đứng liền nhau dùng chung một dấu đếm. Nhóm đã gập là một cột, và ô đầu liệt kê các lifeline của nó. Chỉ gập được nhóm có từ hai lifeline đang hiện.
 
 Năm loại step còn lại theo cùng tinh thần. Một step `tunnel` theo đúng các dòng của Bảng E3-2. Một step `action`, `timer` hoặc `state` trên một lifeline bị ẩn thì không được vẽ, và được tính vào dấu đếm. Một step `note` co lại theo các lifeline còn hiện của nó; khi không còn lifeline nào, nó cũng vào dấu đếm.
 
@@ -145,7 +146,7 @@ Một lifeline có `collapsed` trong Scenario Pack được ẩn sẵn khi mở 
 
 Hai trường hợp vẽ riêng:
 
-- **Message NAS.** Mũi tên đi từ UE tới MME hoặc AMF, vượt qua cột của trạm. Tại cột của trạm có một chấm nhỏ, cho biết message đi xuyên qua đó. Người xem phân biệt được nó với một message S1AP kết thúc tại trạm. Renderer không tự biết giao diện nào đi xuyên qua trạm, vì tên giao thức chỉ nằm trong nội dung. Vì vậy `interfaces.yaml` sẽ có thêm một trường nêu loại node được đi xuyên qua, theo mục D.1.4. Trường này được thêm ở R1-18b; trước lúc đó chấm chưa được vẽ. Khi mũi tên vượt hai cột cùng loại, như trạm nguồn và trạm đích của handover, một loại node chưa đủ để chọn cột; cách chọn được chốt cùng lúc với trường mới.
+- **Message NAS.** Mũi tên đi từ UE tới MME hoặc AMF, vượt qua cột của trạm. Tại cột của trạm có một chấm nhỏ, cho biết message đi xuyên qua đó. Người xem phân biệt được nó với một message S1AP kết thúc tại trạm. Renderer không tự biết giao diện nào đi xuyên qua trạm, vì tên giao thức chỉ nằm trong nội dung. Vì vậy `lifelines.yaml` có trường `passes`, nêu loại node mà message của một giao diện đi xuyên qua. Chấm là vòng tròn rỗng. Khi màn hình có hai node cùng loại, bước nêu một node bằng `through`.
 - **Node trung gian.** Một message có `via` được vẽ thành một mũi tên có điểm dừng tại cột của node trung gian, khi cột đó hiện. Hai chặng của nó là hai message của trace, và bước có trạng thái BOUND_MULTI, theo mục C.5.5.
 
 ### E.3.3 Vẽ các loại step
@@ -212,9 +213,9 @@ Mục D.1.5 đã định nghĩa ba phương tiện cấu trúc. Mục này nêu 
 
 **Phase.** Mỗi phase là một khung nền nhạt bao các hàng của nó, có tiêu đề ở mép trái. Bấm vào tiêu đề thì gập phase lại thành một hàng. Hàng đó hiện tiêu đề, số bước, và tóm tắt trạng thái binding của các bước bên trong. Gập phase là cách đọc một diagram dài theo từng lớp: xem dàn ý trước, rồi mở phần cần đọc.
 
-Khi một bước nằm trong phase đang gập được chọn qua deep link, phase tự mở.
+Khi một bước nằm trong phase đang gập được chọn qua deep link, phase tự mở. Thanh công cụ có nút gập hết và mở hết. Phase mở bằng deep link hoặc ô tìm thì ở lại trạng thái mở. Mũi tên lên và xuống bỏ qua phase đang gập.
 
-**Dải before và after.** Dải là một hàng ngang ở đầu hoặc cuối diagram. Nó có hai phần: trạng thái của UE, bằng các biểu tượng của Bảng D2-4; và tình trạng của từng tunnel, bằng các dải nhỏ giữa các lifeline liên quan. Hình E3-2 vẽ vị trí của các dải trong một biến thể có ba màn hình. Cách đọc: đi từ trái sang phải theo thứ tự màn hình.
+**Dải before và after.** Dải là một hàng ngang ở đầu hoặc cuối diagram. Nó có hai phần: trạng thái của UE, bằng các biểu tượng của Bảng D2-4; và tình trạng của từng tunnel, bằng các dải nhỏ giữa các lifeline liên quan. Hai đầu của tunnel lấy từ các bước `tunnel`. Khi không bước nào nêu hai đầu, dải ghi tình trạng bằng chữ. Hình E3-2 vẽ vị trí của các dải trong một biến thể có ba màn hình. Cách đọc: đi từ trái sang phải theo thứ tự màn hình.
 
 **Hình E3-2 – Dải trạng thái trong một biến thể nhiều màn hình**
 
@@ -279,9 +280,9 @@ Khi popup đang mở, người xem chuyển sang bước kế tiếp mà không 
 
 Theo Bảng E3-5, mọi việc làm được bằng chuột đều làm được bằng bàn phím. Phím Escape chỉ cần một lần bấm, vì một message được chọn luôn có popup mở, theo ADR-PSIM-015, điểm Y-1. Phím L chuyển sang dạng danh sách ở Bảng E1-5.
 
-**Tìm và lọc.** Ô tìm khớp với tên message, tên IE trong `key_ies` và số bước. Các bước khớp được tô, và phím Enter đi lần lượt qua chúng. Thanh công cụ có ba bộ lọc: theo giao diện, theo lifeline, và "chỉ bước có gói". Bộ lọc làm mờ các bước không khớp; nó không xoá chúng, để thứ tự và ngữ cảnh còn nguyên.
+**Tìm và lọc.** Ô tìm khớp với tên message, tên IE trong `key_ies` và số bước. Các bước khớp được tô, và phím Enter đi lần lượt qua chúng. Thanh công cụ có ba bộ lọc: theo giao diện, theo lifeline, và "chỉ bước có gói". Bộ lọc làm mờ các bước không khớp; nó không xoá chúng, để thứ tự và ngữ cảnh còn nguyên. Ô tìm không phân biệt dấu và chữ hoa. Tiêu điểm ở lại ô tìm sau Enter; Shift và Enter đi ngược. Bước phải khớp với mọi bộ lọc đang bật. Bộ lọc gói chỉ hiện khi có pack.
 
-**Rê chuột.** Rê lên một mũi tên thì hai lifeline ở hai đầu được tô, và hiện một khung nhỏ: tên đầy đủ của message, giao diện, và trạng thái binding bằng chữ. Rê cũng kích hoạt việc tải trước ở mục E.1.4.
+**Rê chuột.** Rê lên một mũi tên thì hai lifeline ở hai đầu được tô, và hiện một khung nhỏ: tên đầy đủ của message, giao diện, và trạng thái binding bằng chữ. Chỉ message có khung này, và chỉ khi dùng chuột hoặc touchpad. Rê cũng kích hoạt việc tải trước ở mục E.1.4.
 
 Màn hình Scenario mở bằng hình vẽ; một nút chuyển sang dạng danh sách ở Bảng E1-5. Tuỳ chỉnh của một phiên xem, gồm dạng xem, mức phóng, lifeline đang ẩn và phase đang gập, được giữ khi người xem chuyển giữa các màn hình của cùng một biến thể, và mất khi rời biến thể. Chúng không vào URL, vì chúng là cách nhìn của từng người, không phải thứ được xem.
 

@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Scenario Pack và DSL |
-| Version | 1.24 |
+| Version | 1.25 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -55,6 +55,7 @@
 | 1.22 | 2026-12-30 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
+| 1.25 | 2026-12-31 | Author Agent (Claude) | Trường `passes` ở mục D.1.3 và trường `through` ở mục D.1.4 | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
 
 ---
 ## D.1 Scenario Pack: mô hình nội dung và DSL
@@ -209,6 +210,8 @@ Vai cần cho các màn hình có hai node cùng loại. Một màn hình handov
 
 Một số node của 5GC ít khi là trọng tâm: NRF, SCP, và đôi khi PCF. Màn hình có thể đánh dấu một lifeline là `collapsed`. Renderer khi đó ẩn nó lúc mở màn hình, và người xem bật lên khi muốn. Mục E.3.2 mô tả.
 
+Trường `passes` của `lifelines.yaml` nối tên giao diện với danh sách loại node mà message của giao diện đó đi xuyên qua, ví dụ `passes: {NAS: [enb]}`. Renderer dùng nó để vẽ chấm của message NAS, theo mục E.3.2.
+
 Topology của bản đồ Home, ở hai file `topology-4g.yaml` và `topology-5g.yaml`, dùng cùng từ vựng lifeline. Nó thêm vị trí trên bản đồ và các hotspot của case. Chương D.2 mô tả.
 
 ### D.1.4 Các loại step: message, action, timer, state, note, tunnel
@@ -221,7 +224,7 @@ Bảng D1-3 liệt kê sáu loại. Cách đọc: cột "Bind được" cho bi�
 
 | Loại | Vẽ thành | Trường riêng | Bind được |
 |---|---|---|---|
-| `message` | Mũi tên giữa hai lifeline | `from`, `to`, `interface`, `match`, `spec`, `key_ies`, `optional`, `observable` | Có |
+| `message` | Mũi tên giữa hai lifeline | `from`, `to`, `interface`, `match`, `spec`, `key_ies`, `optional`, `observable`; tuỳ chọn `through` | Có |
 | `action` | Hộp trên một lifeline | `at`, `text` | Không |
 | `timer` | Ký hiệu đồng hồ trên một lifeline | `at`, `timer`, `event`: `start`, `stop` hoặc `expire`; tuỳ chọn `carries_over` | Không |
 | `state` | Nhãn đổi trạng thái trên một lifeline | `at`, `set` | Không |
@@ -234,7 +237,7 @@ Mọi step có ba trường chung: `id`, theo quy tắc ở Bảng A5-1; `label`
 
 **Hai đầu và giao diện.** `from` và `to` là khoá lifeline hoặc khoá vai. `interface` là tên giao diện, theo từ vựng ở Bảng C5-6. Kiểm tra tự động đối chiếu ba trường này: một message có `interface` là S11 phải đi giữa một lifeline loại `mme` và một lifeline loại `sgw`. Các cặp loại node của mỗi giao diện được khai trong `content/adapters/interfaces.yaml`, với lược đồ ở mục Z.2.10.
 
-**Message NAS.** Diagram vẽ một message NAS thành một mũi tên từ UE tới MME hoặc AMF, đi xuyên qua eNB hoặc gNB. Trong trace, message đó nằm trong một message S1AP hoặc NGAP. Step khai đúng điều người xem thấy: `from: ue`, `to: mme`. Bằng chứng là bản ghi NAS, theo mục C.5.5. Message S1AP mang nó hiện trong popup, như phần bao ngoài. Để renderer đánh dấu trạm mà message đi xuyên qua, `interfaces.yaml` sẽ có thêm một trường nêu loại node đó, theo ADR-PSIM-008. Trường và lược đồ của nó được thêm khi soạn nội dung NAS đầu tiên.
+**Message NAS.** Diagram vẽ một message NAS thành một mũi tên từ UE tới MME hoặc AMF, đi xuyên qua eNB hoặc gNB. Trong trace, message đó nằm trong một message S1AP hoặc NGAP. Step khai đúng điều người xem thấy: `from: ue`, `to: mme`. Bằng chứng là bản ghi NAS, theo mục C.5.5. Message S1AP mang nó hiện trong popup, như phần bao ngoài. Khi màn hình có hai node cùng loại, bước nêu node mà message đi qua bằng `through`; thiếu trường này thì phép kiểm nghĩa báo lỗi.
 
 **Trường `match`.** Trường này nói message nào của trace là bằng chứng cho step. Dạng đơn giản nhất chỉ có loại message:
 

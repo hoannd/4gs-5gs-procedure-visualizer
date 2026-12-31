@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Triển khai và vận hành |
-| Version | 1.24 |
+| Version | 1.25 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -55,6 +55,7 @@
 | 1.22 | 2026-12-30 | Author Agent (Claude) | Bộ nhớ của S2 và S3; `/data/keys/pseudonyms/` không được sao lưu | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
 | 1.23 | 2026-12-31 | Author Agent (Claude) | `psim content activate`; bản build web cho gói mang đi trong image `psim-worker` | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
+| 1.25 | 2026-12-31 | Author Agent (Claude) | Sao lưu hằng ngày, `restore.sh`, Hình G2-2 vẽ lại, cảnh báo sau 26 giờ | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
 
 ---
 ## G.2 Triển khai và vận hành
@@ -144,11 +145,14 @@ Bảng G2-2 nêu các container. Cách đọc: cột "Gắn" là các thư mục
 | Container | Image | Gắn | Kiểm sống | Số bản |
 |---|---|---|---|---|
 | `proxy` | `psim-proxy`: Caddy, kèm bản build của frontend | `publish`, chỉ đọc; chứng chỉ TLS | Cổng của proxy trả lời | 1 |
-| `api` | `psim-api` | `evidence` và `packs`, chỉ đọc; thư mục chờ `vault/incoming`; `keys`, chỉ ghi | Endpoint sẵn sàng | 1 |
+| `api` | `psim-api` | `evidence`, `packs` và `publish`, chỉ đọc; thư mục chờ `vault/incoming`; `keys`, chỉ ghi | Endpoint sẵn sàng | 1 |
 | `worker` | `psim-worker`, có Wireshark được pin | Toàn bộ `/data`; secret của Key Store | Dấu nhịp trong PostgreSQL | 1 trở lên |
 | `postgres` | PostgreSQL 18 | Thư mục dữ liệu của nó | Lệnh kiểm của PostgreSQL | 1 |
 | `keycloak` | `psim-keycloak`: Keycloak, đã dựng trước cho PostgreSQL và đường dẫn `/auth` | Cơ sở dữ liệu riêng trong `postgres` | Endpoint sức khoẻ | 0 hoặc 1 |
 | `capture-agent` | `psim-agent`, chỉ có `dumpcap` | Vùng đệm segment | Báo trạng thái về `api` | 0 trở lên |
+| `backup-database` | PostgreSQL 18 | Thư mục sao lưu | Không có; chạy một lần | Chỉ chạy khi được gọi |
+| `backup` | `psim-worker` | `vault`, `packs` và `publish`, chỉ đọc; thư mục sao lưu | Không có; chạy một lần | Chỉ chạy khi được gọi |
+| `restore` | `psim-worker` | Bản sao lưu, chỉ đọc; `/data`, để ghi | Không có; chạy một lần | Chỉ chạy khi được gọi |
 
 Theo Bảng G2-2, có năm image do dự án build: `psim-api`, `psim-worker`, `psim-proxy`, `psim-keycloak` và `psim-agent`. Frontend không có container riêng; bản build của nó nằm trong image của `proxy`. Image `psim-worker` có bản build web cho gói mang đi, ở `/opt/psim/portable`. Trước mỗi lần khởi động, một container chạy một lần tên `migrate` dùng image `psim-worker` để chạy lệnh `psim database migrate`; `api` và `worker` chờ nó xong. Máy phát triển dùng đúng các image và file Compose này, với một file phụ chỉ đổi cổng, HTTPS và bộ nhớ (ADR-PSIM-009, điểm H-8 và H-9). Mọi container dùng các biện pháp gia cố của Bảng G1-7. Khi có Keycloak, container chạy một lần tên `keycloak-database` tạo tài khoản và cơ sở dữ liệu riêng của nó trong `postgres`.
 
@@ -221,7 +225,10 @@ Bảng G2-3 nêu các tham số chính của file môi trường. Cách đọc: 
 | `PSIM_UID`, `PSIM_GID` | `10001` | Tài khoản chạy `proxy`, `api`, `worker` và sở hữu thư mục dữ liệu |
 | `PSIM_LIVE_ENABLED` | `off` | Bật chế độ live |
 | `PSIM_MCP_ENABLED` | `off` | Cho phép cấp token MCP |
-| `PSIM_RETENTION_*` | Theo Bảng G2-4 | Các thời hạn giữ |
+| `PSIM_BACKUP_DIR` | `daily-backup/` trong thư mục cài đặt | Nơi đặt bản sao lưu. Nên là một đĩa khác với đĩa dữ liệu |
+| `PSIM_RETENTION_BACKUP_DAYS` | 30 | Số bản sao lưu ngày được giữ |
+| `PSIM_RETENTION_BACKUP_MONTHS` | 12 | Số bản sao lưu tháng được giữ |
+| `PSIM_RETENTION_*` | Theo Bảng G2-4 | Các thời hạn giữ khác |
 | `PSIM_AUDIT_ANCHOR` | `backup-record` | Nơi neo audit: biên bản sao lưu, hoặc hệ thống thu log |
 
 Theo Bảng G2-3, không có tham số nào đặt privacy profile mặc định thành `raw`. Mặc định `pseudonymized` là quyết định X-1, và nó không phải là một lựa chọn của người vận hành. Hai tính năng mở thêm lối ra, là live và MCP, ở trạng thái tắt cho tới khi Admin bật.
@@ -243,7 +250,7 @@ Theo Bảng G2-3, không có tham số nào đặt privacy profile mặc định
 | Lần tương quan, lần phát hiện không còn hiện hành, và không có binding hay pack nào trỏ tới | 90 ngày | Lúc mất nhãn hiện hành | Xoá; tính lại được từ Message Index |
 | Kết quả và log của job | 30 ngày | Lúc job xong | Xoá |
 | Audit log | 5 năm | Lúc ghi | Xuất ra lưu trữ, rồi xoá |
-| Bản sao lưu | 30 bản ngày và 12 bản tháng | — | Xoay vòng |
+| Bản sao lưu | 30 bản ngày và 12 bản tháng | — | Lệnh sao lưu tự xoá; chỉ đếm ngày và tháng có bản sao lưu |
 
 Theo Bảng G2-4, trace thật có hạn ngắn nhất và là hạn cứng nhất. Một điểm cần lưu ý: một trace đã `purged` vẫn còn trong các bản sao lưu cho tới khi chúng xoay vòng. Với trace thật, thời hạn thật sự vì vậy là 6 tháng cộng thời gian giữ bản sao lưu. Nếu quy định của tổ chức đòi ngắn hơn, cách xử lý là loại Trace Vault của trace thật khỏi bản sao lưu tháng. Các giá trị trong bảng là việc Anh cần xác nhận, theo mục G.5.4.
 
@@ -296,16 +303,16 @@ Bảng G2-6 phân loại dữ liệu theo đó. Cách đọc: cột "Mất thì 
 | Khoá riêng của Key Store | Một lần, ngoại tuyến, hai người giữ; không nằm trong bản sao lưu dữ liệu | Mọi key trong `/data/keys` thành vô dụng |
 | `/data/vault` | Hằng ngày, chỉ file mới; trace `lab` có thể bỏ nếu bắt lại được | Mất bằng chứng gốc |
 | `/data/evidence` | Không bắt buộc | Tính lại được từ trace và Decode Manifest |
-| `/data/publish` | Không bắt buộc | Dựng lại được từ pack và gói nội dung |
+| `/data/publish` | Chỉ `index.json` và `current.json`, nằm trong biên bản | Dựng lại được từ pack và gói nội dung |
 | Image của mọi bản pin còn được dùng | Lưu cùng mỗi bản phát hành | Không tái lập được kết quả cũ |
 | Nội dung và cấu hình triển khai | Trong Git của tổ chức | Theo sao lưu của Git |
-| Cấu hình của Keycloak | Xuất khi có thay đổi | Phải khai lại người dùng và vai |
+| Cấu hình của Keycloak | Hằng ngày, bản xuất đầy đủ của cơ sở dữ liệu `keycloak` | Phải khai lại người dùng và vai |
 
 Theo Bảng G2-6, dòng về image dễ bị quên. File `run.json` cạnh mỗi Decode Manifest ghi digest của image đã dùng. Bản thân manifest chỉ ghi phiên bản của các công cụ và `engine_rev`, vì digest đổi ở mỗi lần build dù bộ giải mã không đổi. Nếu không còn image nào có đúng các phiên bản đó, lời hứa tái lập của QR-03 không giữ được cho các trace cũ. Vì vậy, với mỗi tổ hợp phiên bản còn Decode Manifest dùng tới, ít nhất một image được giữ lại.
 
 Bản sao lưu chứa trace thật và key đã mã hoá. Nó được mã hoá ở đích, và được giữ dưới cùng mức kiểm soát truy cập với máy chủ. Khoá riêng của Key Store không bao giờ nằm cùng chỗ với bản sao lưu dữ liệu: ai có cả hai thì có mọi key.
 
-**Biên bản sao lưu và điểm neo audit.** Mỗi lần sao lưu ghi một biên bản: thời điểm, danh sách file mới, và điểm neo của audit log, tức số thứ tự và hash cuối của chuỗi ở mục G.1.4. Biên bản được gửi tới một nơi ngoài quyền của người quản trị PSIM. Đây là phương án neo tối thiểu khi tổ chức không có hệ thống thu log tập trung.
+**Biên bản sao lưu và điểm neo audit.** Mỗi lần sao lưu ghi một biên bản: thời điểm, danh sách mọi file, có đánh dấu file mới, và điểm neo của audit log, tức số thứ tự và hash cuối của chuỗi ở mục G.1.4. Biên bản được gửi tới một nơi ngoài quyền của người quản trị PSIM. Đây là phương án neo tối thiểu khi tổ chức không có hệ thống thu log tập trung. Điểm neo được đọc trước khi xuất cơ sở dữ liệu. Mỗi lần chạy so audit log với điểm neo của lần trước. Lỗi của audit log không chặn bản sao lưu; lệnh trả mã 1 và biên bản nêu lỗi. Khi phục hồi, chuỗi được so với cả điểm neo giữ ở ngoài máy chủ.
 
 Mục tiêu tôi đề xuất: mất tối đa một ngày dữ liệu, và phục hồi trong một ngày làm việc. Với một công cụ phân tích và đào tạo, không phải một hệ thống của mạng đang chạy, mức này là hợp lý; Anh có thể đặt mức khác.
 
@@ -314,11 +321,11 @@ Mục tiêu tôi đề xuất: mất tối đa một ngày dữ liệu, và ph�
 - Một lệnh `psim backup` chạy hằng ngày, chép bốn dòng của Bảng G2-6: PostgreSQL, `/data/packs`, `/data/vault`, và cấu hình của Keycloak nếu dùng.
 - Biên bản sao lưu, kèm điểm neo của audit log.
 - Một lệnh `psim restore`, và một lần phục hồi thử trên máy trống. Lần thử này đạt thì bản cài đặt mới được nhận trace thật đầu tiên.
-- Một cảnh báo khi 26 giờ trôi qua mà chưa có biên bản mới.
+- Một cảnh báo khi 26 giờ trôi qua mà chưa có biên bản mới. Worker ghi cảnh báo vào log mỗi giờ; `psim backup-age` trả mã 1 cho hệ thống giám sát.
 
 Phần để lại cho R2 gồm: sao lưu Key Store, vì Key Store tới R2 mới có; phục hồi từng phần; và lịch phục hồi thử mỗi quý.
 
-Hình G2-2 vẽ thủ tục phục hồi. Cách đọc: đi từ trên xuống; hai hình thoi là hai phép kiểm có thể dừng thủ tục.
+Hình G2-2 vẽ thủ tục phục hồi. Cách đọc: đi từ trên xuống; hai hình thoi là hai phép kiểm có thể giữ PSIM ở trạng thái chưa mở; sau khi sửa, thủ tục quay lại lệnh kiểm.
 
 **Hình G2-2 – Thủ tục phục hồi sau khi mất máy chủ**
 
@@ -335,8 +342,8 @@ flowchart TD
   I["Dựng lại static publish root từ pack và gói nội dung"]
   J["Kiểm nhanh: mở một pack, chạy một trace nhỏ qua pipeline"]
   K["Mở lại cho người dùng"]
-  X["Dừng: ghi lại phần thiếu, quyết định tính lại hoặc bỏ"]
-  Y["Dừng: điều tra trước khi mở lại"]
+  X["Nêu mọi điểm lạ, chưa mở lại"]
+  Y["Nêu mọi điểm lạ, chưa mở lại"]
   A --> B
   B --> C
   C --> D
@@ -347,11 +354,15 @@ flowchart TD
   G -->|"Không"| X
   H -->|"Có"| I
   H -->|"Không"| Y
+  X -->|"Sau khi sửa"| F
+  Y -->|"Sau khi sửa"| F
   I --> J
   J --> K
 ```
 
 Theo Hình G2-2, thứ tự phục hồi giữa file và cơ sở dữ liệu không cần khớp từng giây. File là bất biến, nên một bản sao lưu file mới hơn bản xuất của cơ sở dữ liệu chỉ có thêm các file chưa được trỏ tới; chúng vô hại, và một lệnh dọn sẽ gỡ chúng. Trường hợp ngược lại, cơ sở dữ liệu trỏ tới file chưa có, được phép kiểm đầu tiên bắt.
+
+Script `restore.sh` làm các bước này. Nó chỉ nạp vào một cơ sở dữ liệu trống.
 
 Thủ tục này cần được diễn tập. Tôi đề xuất phục hồi thử lên một máy trắng mỗi quý, và trước mỗi lần nâng cấp lớn. Một bản sao lưu chưa từng được phục hồi thử là một giả định.
 
@@ -382,7 +393,7 @@ Bảng G2-7 nêu các số đo đáng đặt cảnh báo. Cách đọc: cột "N
 | Số lần `privacy_blocked` | Lớn hơn 0 | Danh mục field của privacy filter thiếu một field; cần sửa ngay |
 | Số lần bị từ chối quyền theo người dùng | Tăng đột ngột | Cấu hình vai sai, hoặc có người dò quyền |
 | Kết quả kiểm chuỗi audit | Bất kỳ lỗi nào | Audit log bị đụng tới |
-| Tuổi của bản sao lưu cuối | Trên 36 giờ | Sao lưu không chạy |
+| Tuổi của bản sao lưu cuối | Trên 26 giờ | Sao lưu không chạy |
 | Ngày hết hạn của chứng chỉ TLS | Dưới 30 ngày | Sắp mất HTTPS |
 | Độ trễ của phiên live | Theo Hình C10-3 | Phiên đang lùi mức phục vụ |
 | Số phiên MCP và số byte đã trả theo ngày | Tăng bất thường | Một AI client đọc nhiều hơn thường lệ |

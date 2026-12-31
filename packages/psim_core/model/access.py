@@ -140,8 +140,8 @@ _POLICY: Final[Mapping[Action, Mapping[Role, _Rule]]] = {
     Action.CHOOSE_RAW_PROFILE: {Role.REVIEWER: _Rule.RAW},
     Action.READ_AUDIT_LOG: {Role.ADMIN: _Rule.ALWAYS},
     Action.CHANGE_REVIEWER: {Role.ADMIN: _Rule.ALWAYS},
-    # Not in the table. A copy of all traces is the work of the operator, who
-    # does not get the right to read one in PSIM (ADR-PSIM-068).
+    # A copy of all traces is the work of the operator, who does not get the
+    # right to read one in PSIM (ADR-PSIM-068).
     Action.BACK_UP_DATA: {Role.ADMIN: _Rule.ALWAYS},
     Action.RESTORE_DATA: {Role.ADMIN: _Rule.ALWAYS},
 }

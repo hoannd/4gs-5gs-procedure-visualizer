@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Signature của 53 biến thể |
-| Version | 1.24 |
+| Version | 1.25 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -55,6 +55,7 @@
 | 1.22 | 2026-12-30 | Author Agent (Claude) | Bốn message Reset; `inside` trong ví dụ `4g/attach`; khi nào phép thử nhìn lùi không xét được | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
+| 1.25 | 2026-12-31 | Author Agent (Claude) | Năm chỗ của signature: `registration`, `pdu-session-establishment`, `detach`, `deregistration` | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
 
 ---
 ## Z.3 Danh mục signature của 53 biến thể
@@ -122,7 +123,7 @@ Bảng Z3-1 nêu bảy họ. Cách đọc: các cột ứng với các phần c�
 | Họ | Bắt đầu | Bắt buộc | Mong đợi, theo giao diện | Kết thúc | Window |
 |---|---|---|---|---|---|
 | `4g/attach` | Attach Request | Attach Accept | S6a: Authentication Information và Update Location; S11: Create Session và Modify Bearer; S1-MME: Initial Context Setup | Attach Complete | 30 s |
-| `4g/detach` | Một trong: Detach Request; Cancel Location Request; Delete Session Request khi UE đang idle và không có message NAS đi trước | — | S11 và S5/S8: Delete Session; Gx: Credit Control loại termination | Một trong: Detach Accept; UE Context Release Complete; Delete Session Response | 15 s |
+| `4g/detach` | Một trong: Detach Request; Cancel Location Request với lý do rút thuê bao; Delete Session Request khi UE đang idle và không có message NAS đi trước | — | S11 và S5/S8: Delete Session; Gx: Credit Control loại termination | UE Context Release Complete; khi không có message đó: Detach Accept, hoặc Delete Session Response | 15 s |
 | `4g/s1-release` | Một trong: UE Context Release Request; Release Access Bearers Request; UE Context Release Command | UE Context Release Command | S11: Release Access Bearers | UE Context Release Complete | 10 s |
 | `4g/service-request` | Service Request | Initial Context Setup Request | S11: Modify Bearer | Initial Context Setup Response | 10 s |
 | `4g/tau` | Tracking Area Update Request | Tracking Area Update Accept | S11: Modify Bearer | Tracking Area Update Complete, hoặc Accept khi không có Complete | 15 s |
@@ -371,9 +372,9 @@ Bảng Z3-4 nêu chín họ. Cách đọc: giống Bảng Z3-1; tên có tiền 
 
 | Họ | Bắt đầu | Bắt buộc | Mong đợi, theo giao diện | Kết thúc | Window |
 |---|---|---|---|---|---|
-| `5g/registration` | Registration Request | Registration Accept | SBI: Nausf_UEAuthentication_Authenticate, Nudm_UECM_Registration, Nudm_SDM_Get, Npcf_AMPolicyControl_Create; N2: Initial Context Setup | Registration Complete, hoặc Accept khi không có Complete | 30 s |
+| `5g/registration` | Registration Request loại initial; R1-16d và R1-16f thêm loại periodic và mobility | Registration Accept | SBI: Nausf_UEAuthentication_Authenticate, Nudm_UECM_Registration, Nudm_SDM_Get, Npcf_AMPolicyControl_Create; N2: Initial Context Setup | Registration Complete, hoặc Accept khi không có Complete | 30 s |
 | `5g/pdu-session-establishment` | Một trong: PDU Session Establishment Request; Nsmf_PDUSession_CreateSMContext; PDU Session Resource Setup Request | PDU Session Resource Setup Request | SBI: CreateSMContext, N1N2MessageTransfer, UpdateSMContext, Npcf_SMPolicyControl_Create; N4: Session Establishment và Session Modification | PDU Session Resource Setup Response | 15 s |
-| `5g/deregistration` | Một trong: Deregistration Request do UE gửi; Deregistration Request do mạng gửi; notification huỷ đăng ký của UDM; ReleaseSMContext hoặc PFCP Session Deletion khi UE đang idle và không có message NAS đi trước | — | SBI: ReleaseSMContext, Npcf_SMPolicyControl_Delete, Npcf_AMPolicyControl_Delete; N4: Session Deletion | Một trong: Deregistration Accept; UE Context Release Complete; response cuối của việc giải phóng | 15 s |
+| `5g/deregistration` | Một trong: Deregistration Request do UE gửi; Deregistration Request do mạng gửi; ReleaseSMContext hoặc PFCP Session Deletion khi UE đang idle và không có message NAS đi trước | — | SBI: ReleaseSMContext, Npcf_SMPolicyControl_Delete, Npcf_AMPolicyControl_Delete; N4: Session Deletion | UE Context Release Complete; khi không có message đó: Deregistration Accept, hoặc response cuối của việc giải phóng | 15 s |
 | `5g/an-release` | Một trong: UE Context Release Request; UE Context Release Command | UE Context Release Command | SBI: UpdateSMContext; N4: Session Modification | UE Context Release Complete | 10 s |
 | `5g/inactive-transition` | RRC Inactive Transition Report với trạng thái inactive | — | — | Chính message bắt đầu | — |
 | `5g/service-request` | Service Request | Initial Context Setup Request | N1: Service Accept; SBI: UpdateSMContext, hai lần; N4: Session Modification | Initial Context Setup Response | 10 s |
@@ -410,7 +411,7 @@ exclude:
   - {msg_type: ngap.HandoverRequired}
 window: 15s
 variants:
-  - {variant: 5g/1b, signature: 5g/1b, when: [{on: n1_req, where: {attrs.request_type: initial}, weight: 1}]}
+  - {variant: 5g/1b, signature: 5g/1b, when: [{on: sm_ctx, where: {attrs.request_type: INITIAL_REQUEST}, weight: 1}]}
 ```
 
 Ba lựa chọn `start` ứng với ba tình huống. Khi NAS đọc được, instance bắt đầu ở message của UE. Khi NAS bị mã hoá nhưng SBI đọc được, nó bắt đầu ở lời gọi của AMF tới SMF. Khi cả hai không đọc được, nó bắt đầu ở message N2, là message không bao giờ bị mã hoá. Trong trường hợp cuối, instance chỉ có hai message, và điểm tin cậy phản ánh điều đó.
@@ -588,7 +589,7 @@ Bảng Z3-8 nêu discriminator của 4G. Cách đọc: mỗi điều kiện có 
 | detach | 2a | Detach Request theo chiều uplink (3) |
 | detach | 2b, 10a | Detach Request theo chiều downlink (3); không có Cancel Location Request đi trước (1) |
 | detach | 2c, 10b | Không có Detach Request (1); UE ở idle trước đó (1) |
-| detach | 2d | Cancel Location Request đi trước (3); `attrs.cancellation_type` là rút đăng ký (2) |
+| detach | 2d | Có Cancel Location Request với lý do rút thuê bao (3) |
 | s1-release | 3a | Có UE Context Release Request (3); cause là user inactivity (2) |
 | s1-release | 3b | Không có UE Context Release Request (3) |
 | service-request | 4a | Không có Downlink Data Notification trong 10 giây trước (1); không có Paging trong 10 giây trước (1) |
@@ -611,11 +612,11 @@ Bảng Z3-9 nêu discriminator của 5GS. Cách đọc: giống Bảng Z3-8.
 | registration | 11a | Initial (2); có UEContextTransfer với response thành công (3) |
 | registration | 11b | Initial (2); có UEContextTransfer với response lỗi (3); có Identity Request (2) |
 | registration | 5b | `attrs.reg_type` là periodic (2); có Uplink data status (2); có Initial Context Setup Request (2) |
-| pdu-session-establishment | 1b | `attrs.request_type` là initial request (1) |
+| pdu-session-establishment | 1b | `attrs.request_type` của Nsmf_PDUSession_CreateSMContext là initial request (1) |
 | deregistration | 2a | Deregistration Request do UE gửi (3) |
 | deregistration | 2b, 10a | Deregistration Request do mạng gửi (3); không có notification của UDM đi trước (1) |
 | deregistration | 2c, 10b | Không có Deregistration Request (1); UE ở idle trước đó (1) |
-| deregistration | 2d | Notification huỷ đăng ký của UDM đi trước (3) |
+| deregistration | 2d | Có notification huỷ đăng ký của UDM trong 10 giây trước (3) |
 | an-release | 3a | Có UE Context Release Request (3); cause là user inactivity (2) |
 | an-release | 3b | Không có UE Context Release Request (3) |
 | inactive-transition | 3c | `attrs.rrc_state` là inactive (3) |

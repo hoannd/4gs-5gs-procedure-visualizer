@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Phát hiện procedure và biến thể |
-| Version | 1.24 |
+| Version | 1.25 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -55,6 +55,7 @@
 | 1.22 | 2026-12-30 | Author Agent (Claude) | Message tới sau `end`; cách tính điểm tin cậy; `hidden_messages`; hai kiểu đầu vào và xếp hạng instance | ADR-PSIM-046 đến 049, 051 đến 054 | Platform Architect (Hoan) |
 | 1.23 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-055 đến 065 | Platform Architect (Hoan) |
 | 1.24 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
+| 1.25 | 2026-12-31 | Author Agent (Claude) | Mục C.7.3: instance thủ công | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
 
 ---
 ## C.7 Phát hiện procedure và biến thể
@@ -265,6 +266,8 @@ Bảng C7-3 nêu discriminator của 5GS. Cách đọc: giống Bảng C7-2.
 Theo Bảng C7-3, nhóm RRC_INACTIVE là nhóm khó nhất. Trạng thái này do RAN quản lý, và mạng lõi chỉ thấy nó qua vài message tuỳ chọn. Khi UE resume ở cùng gNB và mạng không bật báo cáo chuyển trạng thái, trace mạng lõi không có message nào. Bốn biến thể 3c, 4c, 4d và 7b vì vậy thường cần trace có Xn, hoặc được bind bằng tay. Mục A.5.6 đã ghi nhận giới hạn này trong ma trận nhu cầu trace.
 
 Hai biến thể không có signature: 7a của 4G và 7a của 5GS. Cell reselection bên trong vùng đã đăng ký không tạo message nào tới mạng lõi. Màn hình của chúng chỉ có nội dung soạn sẵn; mọi bước có `observable: false`.
+
+Người dùng thêm được một instance mà signature không tìm ra, theo mục E.5.3. Instance thủ công có họ `manual` và điểm 0, và không được dùng để nhận kiểu trace.
 
 ### C.7.4 Procedure lồng nhau và nối tiếp
 
