@@ -14,70 +14,40 @@ if [[ $# -lt 2 ]]; then
 fi
 bundle="$(realpath "$1")"
 shift
-# shellcheck source=deploy/versions.env
-source "$(dirname "${BASH_SOURCE[0]}")/../../deploy/versions.env"
+# shellcheck source=tools/deploy/simulated_server.sh
+source "$(dirname "${BASH_SOURCE[0]}")/simulated_server.sh"
 
-name="psim-staging-$$"
 finish() {
-  docker rm --force --volumes "$name" > /dev/null 2>&1 || true
-  docker network rm "$name" > /dev/null 2>&1 || true
+  remove_server
+  remove_network
   rm --recursive --force "${passwords:-}"
 }
 trap finish EXIT
-docker network create --internal "$name" > /dev/null
-# A Docker server in a container needs these rights. No product container has
-# them.
-docker run --detach --privileged --name "$name" --network "$name" \
-  --env DOCKER_TLS_CERTDIR= --volume "$bundle:/bundle:ro" "$DOCKER_IMAGE" > /dev/null
-
-on_staging() {
-  docker exec "$name" "$@"
-}
-for _ in {1..60}; do
-  on_staging docker info > /dev/null 2>&1 && break
-  sleep 1
-done
-if on_staging docker pull --quiet hello-world > /dev/null 2>&1; then
-  echo "the staging machine reaches the Internet, the test proves nothing" >&2
-  exit 1
-fi
-
-address="$(docker inspect --format \
-  '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$name")"
-on_staging sh -c 'cd /bundle && sha256sum -c CHECKSUMS.sha256 > /dev/null'
-on_staging /bundle/scripts/preflight.sh /srv/psim
-on_staging sh -c \
-  'for file in /bundle/images/*.tar; do docker load --quiet --input "$file"; done'
-on_staging /bundle/scripts/install.sh /srv/psim "$address"
-compose=(docker compose --env-file /srv/psim/psim.env)
-start() {
-  if ! on_staging "${compose[@]}" up --detach --wait --pull never; then
-    on_staging "${compose[@]}" ps --all >&2
-    on_staging "${compose[@]}" logs --tail 40 >&2
-    exit 1
-  fi
-}
-start
-on_staging /bundle/scripts/smoke.sh /srv/psim
+start_server "$bundle"
+address="$(print_address)"
+# shellcheck disable=SC2119 # no option here
+install_bundle
+start_psim
+on_server /bundle/scripts/smoke.sh /srv/psim
 
 # Keycloak comes later, to a database that has data already.
-on_staging /bundle/scripts/install.sh --keycloak /srv/psim
-start
-on_staging /bundle/scripts/upgrade.sh /srv/psim
+on_server /bundle/scripts/install.sh --keycloak /srv/psim
+start_psim
+on_server /bundle/scripts/upgrade.sh /srv/psim
 # A table that the saved state does not have shows that the way back works.
 sql() {
-  on_staging "${compose[@]}" exec -T postgres psql --username psim \
+  on_server "${compose[@]}" exec -T postgres psql --username psim \
     --no-align --tuples-only --command "$1"
 }
 sql "CREATE TABLE after_upgrade ()"
-on_staging sh -c \
+on_server sh -c \
   '/bundle/scripts/upgrade.sh --back /srv/psim/backup/*-before-upgrade /srv/psim'
 if [[ "$(sql "SELECT to_regclass('after_upgrade') IS NULL")" != t ]]; then
   echo "the database did not go back to the saved state" >&2
   exit 1
 fi
 
-on_staging "${compose[@]}" ps \
+on_server "${compose[@]}" ps \
   --format 'table {{.Service}}\t{{.Image}}\t{{.Status}}'
 
 # Compare the status of a request with the expected one.
@@ -98,9 +68,9 @@ for path in "${closed[@]}"; do
 done
 expect 404 /auth/realms/none
 network="$(docker network inspect --format \
-  '{{range .IPAM.Config}}{{.Subnet}}{{end}}' "$name")"
-on_staging sh -c "echo PSIM_ADMIN_NETWORK=$network >> /srv/psim/psim.env"
-start
+  '{{range .IPAM.Config}}{{.Subnet}}{{end}}' "$server")"
+on_server sh -c "echo PSIM_ADMIN_NETWORK=$network >> /srv/psim/psim.env"
+start_psim
 issuer="$(curl --silent --insecure --noproxy "$address" \
   "https://$address/auth/realms/master/.well-known/openid-configuration" \
   | jq --raw-output .issuer)"
@@ -108,7 +78,7 @@ if [[ "$issuer" != "https://$address/auth/realms/master" ]]; then
   echo "Keycloak has the wrong issuer: $issuer" >&2
   exit 1
 fi
-password="$(on_staging cat /srv/psim/secrets/keycloak_admin_password)"
+password="$(on_server cat /srv/psim/secrets/keycloak_admin_password)"
 curl --fail --silent --insecure --noproxy "$address" --output /dev/null \
   --data grant_type=password --data client_id=admin-cli \
   --data username=psim-admin --data-urlencode password@- \
@@ -117,27 +87,21 @@ curl --fail --silent --insecure --noproxy "$address" --output /dev/null \
 
 passwords="$(mktemp --directory)"
 "$(dirname "${BASH_SOURCE[0]}")/add_test_identities.sh" "$passwords/test" \
-  docker exec --interactive "$name" "${compose[@]}" exec -T keycloak
-PSIM_E2E_URL="https://$address" PSIM_E2E_PASSWORD_FILE="$passwords/test" \
-  PSIM_E2E_WORKER="docker exec --interactive $name ${compose[*]} exec -T worker" \
-  "$@"
+  docker exec --interactive "$server" "${compose[@]}" exec -T keycloak
+run_e2e "$passwords/test" "$@"
 
 # The daily backup, two times, now that there are traces and packs. The second
 # one makes new dumps and no new copy, and takes the place of the first one,
 # because a day keeps only its newest backup.
-back_up() {
-  if ! on_staging "${compose[@]}" run --rm backup > /dev/null; then
-    on_staging "${compose[@]}" --profile backup logs backup-database >&2
-    echo "the backup failed" >&2
-    exit 1
-  fi
-  on_staging sh -c 'cat "$(ls -d /srv/psim/daily-backup/backups/* \
+save_and_read() {
+  back_up > /dev/null
+  on_server sh -c 'cat "$(ls -d /srv/psim/daily-backup/backups/* \
     | tail -n 1)/record.json"' \
     | jq '{databases: (.databases | map(.name)), faults,
         seq: .audit_anchor.seq, new: (.files | map(select(.is_new)) | length)}'
 }
-first="$(back_up)"
-second="$(back_up)"
+first="$(save_and_read)"
+second="$(save_and_read)"
 if ! jq --slurp --exit-status '
     all(.[]; .databases == ["keycloak", "psim"] and .faults == [])
     and .[1].seq > .[0].seq and .[0].new > 0 and .[1].new == 0' \
@@ -145,8 +109,3 @@ if ! jq --slurp --exit-status '
   echo "the records of the backups are wrong: $first $second" >&2
   exit 1
 fi
-# The record is only as good as the dump: read it back.
-on_staging sh -c 'cat "$(ls -d /srv/psim/daily-backup/backups/* \
-  | tail -n 1)/psim.dump"' \
-  | docker exec --interactive "$name" "${compose[@]}" exec -T postgres \
-    pg_restore --list | grep 'TABLE DATA public audit_event' > /dev/null

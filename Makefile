@@ -456,6 +456,11 @@ test-staging: $(if $(BUNDLE),,staging-kit) e2e-setup ## Install a bundle on a ma
 	tools/deploy/test_staging.sh $(or $(BUNDLE),$(STAGING_KIT)) \
 	  $(E2E) run test -- --trace off
 
+.PHONY: test-restore
+test-restore: $(if $(BUNDLE),,staging-kit) e2e-setup ## Restore a backup on an empty machine and test it, option BUNDLE=<directory>
+	tools/deploy/test_restore.sh $(or $(BUNDLE),$(STAGING_KIT)) \
+	  $(E2E) run test -- --trace off
+
 # The images of the pinned version do not depend on this one.
 .PHONY: image-wireshark-next
 image-wireshark-next: ## Build an image with the candidate for the next pin

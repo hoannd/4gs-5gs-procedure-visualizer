@@ -10,7 +10,7 @@ from psim_adapters.filesystem.filesystem_backups_adapter import (
     FilesystemBackupsAdapter,
 )
 from psim_core.model.audit import AuditAnchor
-from psim_core.model.backup import BackupRecord
+from psim_core.model.backup import BackupRecord, SavedFile
 from psim_core.model.errors import InputDataError, TemporaryError
 
 NOW = datetime(2026, 12, 1, 2, tzinfo=UTC)
@@ -176,3 +176,40 @@ def test_given_disk_error_when_open_then_temporary_error(
         backups.open(),
     ):
         raise OSError(errno.EIO, "Input/output error", "/backup/x")
+
+
+def test_given_copies_when_restored_then_only_good_ones(
+    backups: FilesystemBackupsAdapter, target: Path, tmp_path: Path
+) -> None:
+    name, other = "vault/t1/merged.pcapng", "packs/p1/pack.json"
+    with backups.open():
+        record = _store(backups, "20261201T020000Z")
+        saved = []
+        for path in (name, other):
+            copy = backups.copy_file(path)
+            assert copy is not None
+            saved.append(SavedFile(path=path, is_new=True, **copy._asdict()))
+    good, damaged = saved
+    (target / "files" / other).write_text("half")
+
+    new = FilesystemBackupsAdapter(tmp_path / "new", target)
+
+    assert new.restore_file(good)
+    assert new.compute_data_hash(name) == good.sha256
+    # One that is there already does not need its copy.
+    (target / "files" / name).unlink()
+    assert new.restore_file(good)
+    assert not new.restore_file(damaged)
+    assert not (tmp_path / "new" / other).exists()
+    assert not new.restore_file(damaged.model_copy(update={"path": "packs/x"}))
+    (dump, _) = record.databases
+    assert new.compute_dump_hash(record.backup_id, dump.name) == dump.sha256
+    assert new.compute_dump_hash(record.backup_id, "none") is None
+    assert new.retrieve_publication() is None
+
+
+def test_given_place_without_backups_when_read_then_refused(
+    data_dir: Path, tmp_path: Path
+) -> None:
+    with pytest.raises(InputDataError, match="has no backups/"):
+        FilesystemBackupsAdapter(data_dir, tmp_path).retrieve_history()

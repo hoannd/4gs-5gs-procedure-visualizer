@@ -17,10 +17,26 @@ from pydantic import ValidationError
 
 from psim_adapters.filesystem.atomic_store import AtomicStore
 from psim_core.access.ports.for_storing_backups import FileCopy
-from psim_core.model.artifact_paths import UPLOADS_DIRECTORY
+from psim_core.model.artifact_paths import (
+    CURRENT_FILE_PATH,
+    EVIDENCE_INDEX_PATH,
+    UPLOADS_DIRECTORY,
+)
 from psim_core.model.audit import AuditAnchor
-from psim_core.model.backup import BackupHistory, BackupRecord, SavedDatabase
-from psim_core.model.errors import InputDataError, TemporaryError
+from psim_core.model.backup import (
+    BackupHistory,
+    BackupRecord,
+    SavedDatabase,
+    SavedFile,
+    SavedPublication,
+)
+from psim_core.model.errors import (
+    ConflictError,
+    InputDataError,
+    TemporaryError,
+)
+from psim_core.model.evidence_pack import EvidenceIndex
+from psim_core.model.publication import CurrentPublication
 
 # The rest of the data directory can be made again, or it holds keys. The keys
 # and their backup are a part of R2, and the secrets of the pseudonyms may
@@ -50,6 +66,7 @@ class FilesystemBackupsAdapter:
         self._data_dir = data_dir
         self._target = target
         self._store = AtomicStore(target)
+        self._data = AtomicStore(data_dir)
 
     @contextmanager
     def open(self) -> Iterator[None]:
@@ -77,7 +94,10 @@ class FilesystemBackupsAdapter:
     def retrieve_history(self) -> BackupHistory:
         """Read the record of each backup."""
         records, unreadable = [], []
-        for directory in sorted(self._store.resolve(_BACKUPS).iterdir()):
+        root = self._store.resolve(_BACKUPS)
+        if not root.is_dir():
+            raise InputDataError(f"{self._target} has no {_BACKUPS}/")
+        for directory in sorted(root.iterdir()):
             try:
                 records.append(
                     BackupRecord.from_json(
@@ -118,6 +138,18 @@ class FilesystemBackupsAdapter:
             raise InputDataError(_NO_DUMP)
         return dumps
 
+    def retrieve_publication(self) -> SavedPublication | None:
+        """Read the two pointers of the publish root."""
+        try:
+            index = (self._data_dir / EVIDENCE_INDEX_PATH).read_bytes()
+            current = (self._data_dir / CURRENT_FILE_PATH).read_bytes()
+        except FileNotFoundError:
+            return None
+        return SavedPublication(
+            current=CurrentPublication.from_json(current),
+            index=EvidenceIndex.from_json(index),
+        )
+
     def list_data_files(self) -> Mapping[str, int]:
         """Walk through the vault and the packs, without the uploads."""
         found: dict[str, int] = {}
@@ -143,6 +175,36 @@ class FilesystemBackupsAdapter:
                 raise
             return None
         return FileCopy(self._store.resolve(place).stat().st_size, digest)
+
+    def compute_dump_hash(self, backup_id: str, database: str) -> str | None:
+        """Read a dump of a closed backup."""
+        name = f"{database}{_DUMP_SUFFIX}"
+        return _compute_hash_if_there(
+            self._store.resolve(_BACKUPS / backup_id / name)
+        )
+
+    def compute_data_hash(self, path: str) -> str | None:
+        """Read a file of the data directory."""
+        return _compute_hash_if_there(self._data.resolve(PurePosixPath(path)))
+
+    def restore_file(self, file: SavedFile) -> bool:
+        """Copy a file back. One that is there already stays."""
+        if self.compute_data_hash(file.path) == file.sha256:
+            return True
+        source = self._store.resolve(_FILES / file.path)
+        if not source.is_file():
+            return False
+        try:
+            self._data.copy_with_hash(
+                PurePosixPath(file.path), source, file.sha256
+            )
+        except ConflictError:
+            return False
+        except OSError as err:
+            raise TemporaryError(
+                f"the restoration stopped: {err.strerror}: {err.filename}"
+            ) from err
+        return True
 
     def store(self, record: BackupRecord) -> None:
         """Move the dumps to the record. Both appear in one operation."""
@@ -194,6 +256,13 @@ def _list_files(root: Path, start: PurePosixPath) -> Iterator[tuple[str, int]]:
 def _raise_unless_gone(err: OSError) -> None:
     if not isinstance(err, FileNotFoundError):
         raise err
+
+
+def _compute_hash_if_there(path: Path) -> str | None:
+    try:
+        return _compute_hash(path)
+    except FileNotFoundError:
+        return None
 
 
 def _compute_hash(path: Path) -> str:

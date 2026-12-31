@@ -80,8 +80,9 @@ def test_given_second_backup_when_run_then_only_new_files(
     assert _list_new(second) == ["packs/p2/pack.json"]
     assert len(second.record.files) == 3
     assert (first.faults, second.record.faults) == ((), ())
-    event = installation.log.events[-1].content
-    assert event["action"] == "back_up_data"
+    start, event = (item.content for item in installation.log.events[-2:])
+    assert start["action"] == "back_up_data"
+    assert event["action"] == "close_backup"
     assert event["object_id"] == second.record.backup_id
 
 
@@ -159,7 +160,6 @@ def test_given_cut_log_when_run_then_older_anchor_shows_it(
     installation: Installation,
 ) -> None:
     installation.run()
-    installation.log.store(ENTRY)
     installation.run()
     # The chain of the rest is correct, and its own end is a good anchor.
     del installation.log.events[2:]

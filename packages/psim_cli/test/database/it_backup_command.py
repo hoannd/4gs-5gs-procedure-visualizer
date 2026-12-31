@@ -1,4 +1,4 @@
-"""Run `psim backup` after the real service that dumps the databases."""
+"""Run `psim backup` and `psim restore` around the real dumps."""
 
 import json
 import os
@@ -159,8 +159,8 @@ def test_given_two_days_when_backed_up_then_record_and_only_new_files(
         ("packs/p2/pack.json", True),
         ("vault/t1/merged.pcapng", False),
     ]
-    # The second log also has the event of the first backup.
-    assert new["audit_anchor"]["seq"] == 4
+    # The second log also has the two events of the first backup.
+    assert new["audit_anchor"]["seq"] == 5
     assert not list(target.rglob("*pseudonyms*"))
 
     # The dump has the event of the anchor, so a restored log fits to it.
@@ -200,3 +200,67 @@ def test_given_cut_log_when_backed_up_then_backup_and_code_1(
     assert result.exit_code == 1
     assert "event 3 is not the event of the anchor" in result.stderr
     assert (target / "backups" / name / "record.json").is_file()
+
+
+def _load(target: Path, server_url: str, name: str) -> Iterator[str]:
+    """Load a dump into a new database, as `restore.sh` does."""
+    for url in create_database(server_url):
+        _run_in_postgres(
+            target,
+            url,
+            *("pg_restore", "--single-transaction", "--no-owner"),
+            f"--dbname={make_url(url).database}",
+            f"/backup/backups/{name}/psim.dump",
+        )
+        yield url
+
+
+def test_given_lost_server_when_restored_then_checked_and_age_known(
+    engine: Engine,
+    database_url: str,
+    data_dir: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    target = tmp_path / "backup"
+    target.mkdir()
+    log = PostgresAuditEventsAdapter(engine)
+    log.store(ENTRY)
+    name = _set_day(monkeypatch, 0)
+    _dump(target, database_url)
+    runner = CliRunner()
+    by = "--by=admin"
+    saved = runner.invoke(
+        app, ["backup", str(target), f"--data-dir={data_dir}", by]
+    )
+    assert saved.exit_code == 0, saved.stderr
+    anchor = saved.stdout.split()[1]
+    assert runner.invoke(app, ["backup-age"]).exit_code == 0
+
+    new_dir = tmp_path / "new"
+    for area in ("vault", "packs"):
+        (new_dir / area).mkdir(parents=True)
+    command = [str(target), f"--data-dir={new_dir}"]
+    files = runner.invoke(app, ["restore", "files", *command])
+    assert (files.exit_code, files.stdout) == (0, f"{name}\n"), files.stderr
+    assert (new_dir / "vault/t1/merged.pcapng").is_file()
+    assert not list(new_dir.rglob("*pseudonyms*"))
+
+    for url in _load(target, os.environ["PSIM_TEST_DATABASE_URL"], name):
+        monkeypatch.setenv("PSIM_DATABASE_URL", url)
+        check = ["restore", "check", *command, f"--backup={name}", by]
+        good = runner.invoke(app, [*check, f"--anchor={anchor}"])
+        assert good.exit_code == 0, good.stderr
+
+        (new_dir / "packs/p1/pack.json").write_text("x")
+        bad = runner.invoke(app, [*check, f"--anchor=2:{'0' * 64}"])
+        assert bad.exit_code == 1
+        assert "packs/p1/pack.json is damaged" in bad.stderr
+        assert "event 2 is not the event of the anchor" in bad.stderr
+
+        # The dump is older than the end of its backup. So the age starts
+        # with the first event, and the new server soon asks for a backup.
+        _set_day(monkeypatch, 40)
+        age = runner.invoke(app, ["backup-age"])
+        assert age.exit_code == 1
+        assert age.stdout.startswith("no backup in")
