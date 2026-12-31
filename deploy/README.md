@@ -112,7 +112,7 @@ One account approves, publishes and withdraws the packs. PSIM keeps the first ac
 - `psim reviewer change <login> --reason=<text> --by=<name>` gives the place to another account, and the older one loses it.
 - With `PSIM_FOUR_EYES=on` in `psim.env`, many accounts can approve, but nobody can approve a pack that they prepared. Run `docker compose up` again after a change of the setting.
 
-A `raw` pack stays in `data/evidence/`. Only the API gives it out, to a reviewer whose account has the permission `raw`, and to the custodians of its trace. The audit log has the reason for each `raw` pack, and an event for each time that a person opens one. To end such a pack, run `psim review return`.
+A `raw` pack stays in `data/packs/`. Only the API gives it out, to a reviewer whose account has the permission `raw`, and to the custodians of its trace. The audit log has the reason for each `raw` pack, and an event for each time that a person opens one. To end such a pack, run `psim review return`.
 
 `psim review approve` replaces each identifier of a subscriber with a false one, and stops when a real one stays in a message, a name or a reason. `psim publish` does the same check on the label. A server of an older release can have packs with the privacy profile `raw`. The web application does not open them, and `psim publish` stops until they are gone:
 

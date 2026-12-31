@@ -25,7 +25,7 @@ const USES = {
   home: ["data", "schema", "ui"],
   scenario: ["data", "popup", "render", "schema", "ui"],
   popup: ["data", "schema", "ui"],
-  studio: ["data", "schema", "ui"],
+  studio: ["data", "scenario", "schema", "ui"],
   data: ["schema"],
   render: ["schema"],
   ui: ["schema"],
