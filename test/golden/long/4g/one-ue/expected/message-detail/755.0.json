@@ -200,7 +200,7 @@
      "offset": 54,
      "length": 5,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Linked-EPS-Bearer-ID-LBI",
      "children": [
       {
        "label": "IE Type: EPS Bearer ID (EBI) (73)",
@@ -272,7 +272,7 @@
      "offset": 59,
      "length": 17,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "User-Location-Information-ULI",
      "children": [
       {
        "label": "IE Type: User Location Info (ULI) (86)",
@@ -532,7 +532,7 @@
      "offset": 76,
      "length": 14,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Indication-Flags",
      "children": [
       {
        "label": "IE Type: Indication (77)",

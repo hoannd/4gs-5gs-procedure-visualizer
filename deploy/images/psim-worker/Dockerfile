@@ -70,6 +70,7 @@ COPY --from=build /opt/psim /opt/psim
 # (SAD-PSIM-001, G.2.2).
 COPY content/adapters /opt/psim/content/adapters
 COPY content/signatures /opt/psim/content/signatures
+COPY content/spec-catalog /opt/psim/content/spec-catalog
 COPY --from=portable /src/dist-portable /opt/psim/portable
 ARG WIRESHARK_SHA256
 ENV PATH=/opt/psim/bin:$PATH \

@@ -1257,7 +1257,7 @@
            "offset": 270,
            "length": 76,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "notificationUri"
           },
           {
            "label": "Key: notificationUri",
@@ -1319,7 +1319,7 @@
            "offset": 356,
            "length": 20,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "supi"
           },
           {
            "label": "Association IMSI: 001010000000001",
@@ -1388,7 +1388,7 @@
            "offset": 391,
            "length": 13,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "accessType"
           },
           {
            "label": "Key: accessType",
@@ -1450,7 +1450,7 @@
            "offset": 411,
            "length": 25,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "pei"
           },
           {
            "label": "Key: pei",
@@ -1482,7 +1482,7 @@
          "offset": 437,
          "length": 201,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "userLoc",
          "children": [
           {
            "label": "Object",
@@ -1502,7 +1502,7 @@
              "offset": 448,
              "length": 189,
              "quality": "ok",
-             "spec_ie": null,
+             "spec_ie": "nrLocation",
              "children": [
               {
                "label": "Object",
@@ -1522,7 +1522,7 @@
                  "offset": 462,
                  "length": 56,
                  "quality": "ok",
-                 "spec_ie": null,
+                 "spec_ie": "tai",
                  "children": [
                   {
                    "label": "Object",
@@ -1542,7 +1542,7 @@
                      "offset": 469,
                      "length": 33,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "plmnId",
                      "children": [
                       {
                        "label": "Object",
@@ -1740,7 +1740,7 @@
                        "offset": 509,
                        "length": 8,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "tac"
                       },
                       {
                        "label": "Key: tac",
@@ -1796,7 +1796,7 @@
                  "offset": 519,
                  "length": 65,
                  "quality": "ok",
-                 "spec_ie": null,
+                 "spec_ie": "ncgi",
                  "children": [
                   {
                    "label": "Object",
@@ -1816,7 +1816,7 @@
                      "offset": 527,
                      "length": 33,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "plmnId",
                      "children": [
                       {
                        "label": "Object",
@@ -2014,7 +2014,7 @@
                        "offset": 572,
                        "length": 11,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "nrCellId"
                       },
                       {
                        "label": "Key: nrCellId",
@@ -2100,7 +2100,7 @@
                    "offset": 607,
                    "length": 29,
                    "quality": "ok",
-                   "spec_ie": null
+                   "spec_ie": "ueLocationTimestamp"
                   },
                   {
                    "label": "Key: ueLocationTimestamp",
@@ -2210,7 +2210,7 @@
            "offset": 650,
            "length": 8,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "timeZone"
           },
           {
            "label": "Key: timeZone",
@@ -2242,7 +2242,7 @@
          "offset": 659,
          "length": 38,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "servingPlmn",
          "children": [
           {
            "label": "Object",
@@ -2292,7 +2292,7 @@
                "offset": 680,
                "length": 5,
                "quality": "ok",
-               "spec_ie": null
+               "spec_ie": "mcc"
               },
               {
                "label": "Key: mcc",
@@ -2354,7 +2354,7 @@
                "offset": 692,
                "length": 4,
                "quality": "ok",
-               "spec_ie": null
+               "spec_ie": "mnc"
               },
               {
                "label": "Key: mnc",
@@ -2440,7 +2440,7 @@
            "offset": 708,
            "length": 4,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "ratType"
           },
           {
            "label": "Key: ratType",
@@ -2472,7 +2472,7 @@
          "offset": 713,
          "length": 58,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "ueAmbr",
          "children": [
           {
            "label": "Object",
@@ -2522,7 +2522,7 @@
                "offset": 732,
                "length": 13,
                "quality": "ok",
-               "spec_ie": null
+               "spec_ie": "uplink"
               },
               {
                "label": "Key: uplink",
@@ -2584,7 +2584,7 @@
                "offset": 757,
                "length": 13,
                "quality": "ok",
-               "spec_ie": null
+               "spec_ie": "downlink"
               },
               {
                "label": "Key: downlink",
@@ -2640,7 +2640,7 @@
          "offset": 772,
          "length": 28,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "allowedSnssais",
          "children": [
           {
            "label": "Array",
@@ -2700,7 +2700,7 @@
                  "offset": 797,
                  "length": 1,
                  "quality": "ok",
-                 "spec_ie": null
+                 "spec_ie": "sst"
                 },
                 {
                  "label": "Key: sst",
@@ -2758,7 +2758,7 @@
          "offset": 801,
          "length": 60,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "guami",
          "children": [
           {
            "label": "Object",
@@ -2778,7 +2778,7 @@
              "offset": 810,
              "length": 33,
              "quality": "ok",
-             "spec_ie": null,
+             "spec_ie": "plmnId",
              "children": [
               {
                "label": "Object",
@@ -2828,7 +2828,7 @@
                    "offset": 826,
                    "length": 5,
                    "quality": "ok",
-                   "spec_ie": null
+                   "spec_ie": "mcc"
                   },
                   {
                    "label": "Key: mcc",
@@ -2890,7 +2890,7 @@
                    "offset": 838,
                    "length": 4,
                    "quality": "ok",
-                   "spec_ie": null
+                   "spec_ie": "mnc"
                   },
                   {
                    "label": "Key: mnc",
@@ -2976,7 +2976,7 @@
                "offset": 852,
                "length": 8,
                "quality": "ok",
-               "spec_ie": null
+               "spec_ie": "amfId"
               },
               {
                "label": "Key: amfId",
@@ -3062,7 +3062,7 @@
            "offset": 874,
            "length": 1,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "suppFeat"
           },
           {
            "label": "Supported Features: 4",

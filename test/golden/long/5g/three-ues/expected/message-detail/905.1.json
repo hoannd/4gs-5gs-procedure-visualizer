@@ -213,7 +213,7 @@
        "offset": 172,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Extended-protocol-discriminator"
       },
       {
        "label": "0000 .... = Spare Half Octet: 0",
@@ -223,7 +223,7 @@
        "offset": 173,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Spare-half-octet"
       },
       {
        "label": ".... 0000 = Security header type: Plain NAS message, not security protected (0)",
@@ -233,7 +233,7 @@
        "offset": 173,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Security-header-type"
       },
       {
        "label": "Message type: Registration accept (0x42)",
@@ -243,7 +243,7 @@
        "offset": 174,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Registration-accept-message-identity"
       },
       {
        "label": "5GS registration result",
@@ -253,7 +253,7 @@
        "offset": 175,
        "length": 2,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "5GS-registration-result",
        "children": [
         {
          "label": "Length: 1",
@@ -325,7 +325,7 @@
        "offset": 177,
        "length": 14,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "5G-GUTI",
        "children": [
         {
          "label": "Element ID: 0x77",
@@ -477,7 +477,7 @@
        "offset": 191,
        "length": 9,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "TAI-list",
        "children": [
         {
          "label": "Element ID: 0x54",
@@ -571,7 +571,7 @@
        "offset": 200,
        "length": 4,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Allowed-NSSAI",
        "children": [
         {
          "label": "Element ID: 0x15",
@@ -635,7 +635,7 @@
        "offset": 204,
        "length": 4,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "5GS-network-feature-support",
        "children": [
         {
          "label": "Element ID: 0x21",
@@ -797,7 +797,7 @@
        "offset": 208,
        "length": 3,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "T3512-value",
        "children": [
         {
          "label": "Element ID: 0x5e",

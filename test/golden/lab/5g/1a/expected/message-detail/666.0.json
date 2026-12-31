@@ -871,7 +871,7 @@
          "offset": 76,
          "length": 90,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "subscribedSnssaiInfos",
          "children": [
           {
            "label": "Object",
@@ -911,7 +911,7 @@
                  "offset": 106,
                  "length": 58,
                  "quality": "ok",
-                 "spec_ie": null,
+                 "spec_ie": "dnnInfos",
                  "children": [
                   {
                    "label": "Array",
@@ -971,7 +971,7 @@
                          "offset": 125,
                          "length": 10,
                          "quality": "ok",
-                         "spec_ie": null
+                         "spec_ie": "dnn"
                         },
                         {
                          "label": "Key: dnn",
@@ -1033,7 +1033,7 @@
                          "offset": 158,
                          "length": 4,
                          "quality": "ok",
-                         "spec_ie": null
+                         "spec_ie": "defaultDnnIndicator"
                         },
                         {
                          "label": "Key: defaultDnnIndicator",

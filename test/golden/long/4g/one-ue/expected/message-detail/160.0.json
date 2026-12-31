@@ -257,7 +257,7 @@
      "offset": 82,
      "length": 44,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Session-Id",
      "children": [
       {
        "label": "AVP Code: 263 Session-Id",
@@ -401,7 +401,7 @@
      "offset": 126,
      "length": 24,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Origin-Host",
      "children": [
       {
        "label": "AVP Code: 264 Origin-Host",
@@ -545,7 +545,7 @@
      "offset": 150,
      "length": 20,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Origin-Realm",
      "children": [
       {
        "label": "AVP Code: 296 Origin-Realm",
@@ -689,7 +689,7 @@
      "offset": 170,
      "length": 20,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Destination-Realm",
      "children": [
       {
        "label": "AVP Code: 283 Destination-Realm",
@@ -833,7 +833,7 @@
      "offset": 190,
      "length": 12,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Auth-Application-Id",
      "children": [
       {
        "label": "AVP Code: 258 Auth-Application-Id",
@@ -967,7 +967,7 @@
      "offset": 202,
      "length": 12,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "CC-Request-Type",
      "children": [
       {
        "label": "AVP Code: 416 CC-Request-Type",
@@ -1101,7 +1101,7 @@
      "offset": 214,
      "length": 12,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "CC-Request-Number",
      "children": [
       {
        "label": "AVP Code: 415 CC-Request-Number",
@@ -1235,7 +1235,7 @@
      "offset": 226,
      "length": 44,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Subscription-Id",
      "children": [
       {
        "label": "AVP Code: 443 Subscription-Id",
@@ -1691,7 +1691,7 @@
      "offset": 270,
      "length": 56,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Supported-Features",
      "children": [
       {
        "label": "AVP Code: 628 Supported-Features",
@@ -2591,7 +2591,7 @@
      "offset": 326,
      "length": 16,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Network-Request-Support",
      "children": [
       {
        "label": "AVP Code: 1024 Network-Request-Support",
@@ -2735,7 +2735,7 @@
      "offset": 342,
      "length": 12,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Framed-IP-Address",
      "children": [
       {
        "label": "AVP Code: 8 Framed-IP-Address",
@@ -2881,7 +2881,7 @@
      "offset": 354,
      "length": 16,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "IP-CAN-Type",
      "children": [
       {
        "label": "AVP Code: 1027 IP-CAN-Type",
@@ -3025,7 +3025,7 @@
      "offset": 370,
      "length": 16,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "RAT-Type",
      "children": [
       {
        "label": "AVP Code: 1032 RAT-Type",
@@ -3169,7 +3169,7 @@
      "offset": 386,
      "length": 44,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "QoS-Information",
      "children": [
       {
        "label": "AVP Code: 1016 QoS-Information",
@@ -3311,7 +3311,7 @@
          "offset": 398,
          "length": 16,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "APN-Aggregate-Max-Bitrate-UL",
          "children": [
           {
            "label": "AVP Code: 1041 APN-Aggregate-Max-Bitrate-UL",
@@ -3455,7 +3455,7 @@
          "offset": 414,
          "length": 16,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "APN-Aggregate-Max-Bitrate-DL",
          "children": [
           {
            "label": "AVP Code: 1040 APN-Aggregate-Max-Bitrate-DL",
@@ -3603,7 +3603,7 @@
      "offset": 430,
      "length": 88,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Default-EPS-Bearer-QoS",
      "children": [
       {
        "label": "AVP Code: 1049 Default-EPS-Bearer-QoS",
@@ -3745,7 +3745,7 @@
          "offset": 442,
          "length": 16,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "QoS-Class-Identifier",
          "children": [
           {
            "label": "AVP Code: 1028 QoS-Class-Identifier",
@@ -3889,7 +3889,7 @@
          "offset": 458,
          "length": 60,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "Allocation-Retention-Priority",
          "children": [
           {
            "label": "AVP Code: 1034 Allocation-Retention-Priority",
@@ -4031,7 +4031,7 @@
              "offset": 470,
              "length": 16,
              "quality": "ok",
-             "spec_ie": null,
+             "spec_ie": "Priority-Level",
              "children": [
               {
                "label": "AVP Code: 1046 Priority-Level",
@@ -4175,7 +4175,7 @@
              "offset": 486,
              "length": 16,
              "quality": "ok",
-             "spec_ie": null,
+             "spec_ie": "Pre-emption-Capability",
              "children": [
               {
                "label": "AVP Code: 1047 Pre-emption-Capability",
@@ -4319,7 +4319,7 @@
              "offset": 502,
              "length": 16,
              "quality": "ok",
-             "spec_ie": null,
+             "spec_ie": "Pre-emption-Vulnerability",
              "children": [
               {
                "label": "AVP Code: 1048 Pre-emption-Vulnerability",
@@ -5099,7 +5099,7 @@
      "offset": 582,
      "length": 20,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "AN-GW-Address",
      "children": [
       {
        "label": "AVP Code: 1050 AN-GW-Address",
@@ -5275,7 +5275,7 @@
      "offset": 602,
      "length": 16,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Called-Station-Id",
      "children": [
       {
        "label": "AVP Code: 30 Called-Station-Id",
@@ -5409,7 +5409,7 @@
      "offset": 618,
      "length": 16,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Online",
      "children": [
       {
        "label": "AVP Code: 1009 Online",
@@ -5553,7 +5553,7 @@
      "offset": 634,
      "length": 16,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Offline",
      "children": [
       {
        "label": "AVP Code: 1008 Offline",
@@ -5697,7 +5697,7 @@
      "offset": 650,
      "length": 20,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Access-Network-Charging-Address",
      "children": [
       {
        "label": "AVP Code: 501 Access-Network-Charging-Address",
@@ -5873,7 +5873,7 @@
      "offset": 670,
      "length": 28,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Access-Network-Charging-Identifier-Gx",
      "children": [
       {
        "label": "AVP Code: 1022 Access-Network-Charging-Identifier-Gx",
@@ -6015,7 +6015,7 @@
          "offset": 682,
          "length": 16,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "Access-Network-Charging-Identifier-Value",
          "children": [
           {
            "label": "AVP Code: 503 Access-Network-Charging-Identifier-Value",

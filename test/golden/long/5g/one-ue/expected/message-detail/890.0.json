@@ -220,7 +220,7 @@
      "offset": 58,
      "length": 5,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Cause",
      "children": [
       {
        "label": "IE Type: Cause (19)",

@@ -220,7 +220,7 @@
      "offset": 58,
      "length": 9,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Node-ID",
      "children": [
       {
        "label": "IE Type: Node ID (60)",
@@ -282,7 +282,7 @@
      "offset": 67,
      "length": 17,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "CP-F-SEID",
      "children": [
       {
        "label": "IE Type: F-SEID (57)",
@@ -414,7 +414,7 @@
      "offset": 84,
      "length": 78,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Create-PDR",
      "children": [
       {
        "label": "IE Type: Create PDR (1)",
@@ -444,7 +444,7 @@
        "offset": 88,
        "length": 6,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "PDR-ID",
        "children": [
         {
          "label": "IE Type: PDR ID (56)",
@@ -486,7 +486,7 @@
        "offset": 94,
        "length": 8,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Precedence",
        "children": [
         {
          "label": "IE Type: Precedence (29)",
@@ -528,7 +528,7 @@
        "offset": 102,
        "length": 36,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "PDI",
        "children": [
         {
          "label": "IE Type: PDI (2)",
@@ -558,7 +558,7 @@
          "offset": 106,
          "length": 5,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "Source-Interface",
          "children": [
           {
            "label": "IE Type: Source Interface (20)",
@@ -610,7 +610,7 @@
          "offset": 111,
          "length": 13,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "Network-Instance",
          "children": [
           {
            "label": "IE Type: Network Instance (22)",
@@ -652,7 +652,7 @@
          "offset": 124,
          "length": 9,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "UE-IP-address",
          "children": [
           {
            "label": "IE Type: UE IP Address (93)",
@@ -774,7 +774,7 @@
          "offset": 133,
          "length": 5,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "Source-Interface-Type",
          "children": [
           {
            "label": "IE Type: 3GPP Interface Type (160)",
@@ -828,7 +828,7 @@
        "offset": 138,
        "length": 8,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "FAR-ID",
        "children": [
         {
          "label": "IE Type: FAR ID (108)",
@@ -880,7 +880,7 @@
        "offset": 146,
        "length": 8,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "URR-ID",
        "children": [
         {
          "label": "IE Type: URR ID (81)",
@@ -932,7 +932,7 @@
        "offset": 154,
        "length": 8,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "QER-ID",
        "children": [
         {
          "label": "IE Type: QER ID (109)",
@@ -986,7 +986,7 @@
      "offset": 162,
      "length": 77,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Create-PDR",
      "children": [
       {
        "label": "IE Type: Create PDR (1)",
@@ -1016,7 +1016,7 @@
        "offset": 166,
        "length": 6,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "PDR-ID",
        "children": [
         {
          "label": "IE Type: PDR ID (56)",
@@ -1058,7 +1058,7 @@
        "offset": 172,
        "length": 8,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Precedence",
        "children": [
         {
          "label": "IE Type: Precedence (29)",
@@ -1100,7 +1100,7 @@
        "offset": 180,
        "length": 38,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "PDI",
        "children": [
         {
          "label": "IE Type: PDI (2)",
@@ -1130,7 +1130,7 @@
          "offset": 184,
          "length": 5,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "Source-Interface",
          "children": [
           {
            "label": "IE Type: Source Interface (20)",
@@ -1182,7 +1182,7 @@
          "offset": 189,
          "length": 6,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "Local-F-TEID",
          "children": [
           {
            "label": "IE Type: F-TEID (21)",
@@ -1274,7 +1274,7 @@
          "offset": 195,
          "length": 13,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "Network-Instance",
          "children": [
           {
            "label": "IE Type: Network Instance (22)",
@@ -1316,7 +1316,7 @@
          "offset": 208,
          "length": 5,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "QFI",
          "children": [
           {
            "label": "IE Type: QFI (124)",
@@ -1368,7 +1368,7 @@
          "offset": 213,
          "length": 5,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "Source-Interface-Type",
          "children": [
           {
            "label": "IE Type: 3GPP Interface Type (160)",
@@ -1422,7 +1422,7 @@
        "offset": 218,
        "length": 5,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Outer-Header-Removal",
        "children": [
         {
          "label": "IE Type: Outer Header Removal (95)",
@@ -1464,7 +1464,7 @@
        "offset": 223,
        "length": 8,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "FAR-ID",
        "children": [
         {
          "label": "IE Type: FAR ID (108)",
@@ -1516,7 +1516,7 @@
        "offset": 231,
        "length": 8,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "QER-ID",
        "children": [
         {
          "label": "IE Type: QER ID (109)",
@@ -1570,7 +1570,7 @@
      "offset": 239,
      "length": 45,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Create-PDR",
      "children": [
       {
        "label": "IE Type: Create PDR (1)",
@@ -1600,7 +1600,7 @@
        "offset": 243,
        "length": 6,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "PDR-ID",
        "children": [
         {
          "label": "IE Type: PDR ID (56)",
@@ -1642,7 +1642,7 @@
        "offset": 249,
        "length": 8,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Precedence",
        "children": [
         {
          "label": "IE Type: Precedence (29)",
@@ -1684,7 +1684,7 @@
        "offset": 257,
        "length": 14,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "PDI",
        "children": [
         {
          "label": "IE Type: PDI (2)",
@@ -1714,7 +1714,7 @@
          "offset": 261,
          "length": 5,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "Source-Interface",
          "children": [
           {
            "label": "IE Type: Source Interface (20)",
@@ -1766,7 +1766,7 @@
          "offset": 266,
          "length": 5,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "Local-F-TEID",
          "children": [
           {
            "label": "IE Type: F-TEID (21)",
@@ -1850,7 +1850,7 @@
        "offset": 271,
        "length": 5,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Outer-Header-Removal",
        "children": [
         {
          "label": "IE Type: Outer Header Removal (95)",
@@ -1892,7 +1892,7 @@
        "offset": 276,
        "length": 8,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "FAR-ID",
        "children": [
         {
          "label": "IE Type: FAR ID (108)",
@@ -1946,7 +1946,7 @@
      "offset": 284,
      "length": 114,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Create-PDR",
      "children": [
       {
        "label": "IE Type: Create PDR (1)",
@@ -1976,7 +1976,7 @@
        "offset": 288,
        "length": 6,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "PDR-ID",
        "children": [
         {
          "label": "IE Type: PDR ID (56)",
@@ -2018,7 +2018,7 @@
        "offset": 294,
        "length": 8,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Precedence",
        "children": [
         {
          "label": "IE Type: Precedence (29)",
@@ -2060,7 +2060,7 @@
        "offset": 302,
        "length": 83,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "PDI",
        "children": [
         {
          "label": "IE Type: PDI (2)",
@@ -2090,7 +2090,7 @@
          "offset": 306,
          "length": 5,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "Source-Interface",
          "children": [
           {
            "label": "IE Type: Source Interface (20)",
@@ -2142,7 +2142,7 @@
          "offset": 311,
          "length": 6,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "Local-F-TEID",
          "children": [
           {
            "label": "IE Type: F-TEID (21)",
@@ -2234,7 +2234,7 @@
          "offset": 317,
          "length": 13,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "Network-Instance",
          "children": [
           {
            "label": "IE Type: Network Instance (22)",
@@ -2276,7 +2276,7 @@
          "offset": 330,
          "length": 50,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "SDF-Filter",
          "children": [
           {
            "label": "IE Type: SDF Filter (23)",
@@ -2398,7 +2398,7 @@
          "offset": 380,
          "length": 5,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "Source-Interface-Type",
          "children": [
           {
            "label": "IE Type: 3GPP Interface Type (160)",
@@ -2452,7 +2452,7 @@
        "offset": 385,
        "length": 5,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Outer-Header-Removal",
        "children": [
         {
          "label": "IE Type: Outer Header Removal (95)",
@@ -2494,7 +2494,7 @@
        "offset": 390,
        "length": 8,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "FAR-ID",
        "children": [
         {
          "label": "IE Type: FAR ID (108)",
@@ -2548,7 +2548,7 @@
      "offset": 398,
      "length": 23,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Create-FAR",
      "children": [
       {
        "label": "IE Type: Create FAR (3)",
@@ -2578,7 +2578,7 @@
        "offset": 402,
        "length": 8,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "FAR-ID",
        "children": [
         {
          "label": "IE Type: FAR ID (108)",
@@ -2630,7 +2630,7 @@
        "offset": 410,
        "length": 6,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Apply-Action",
        "children": [
         {
          "label": "IE Type: Apply Action (44)",
@@ -2802,7 +2802,7 @@
        "offset": 416,
        "length": 5,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "BAR-ID",
        "children": [
         {
          "label": "IE Type: BAR ID (88)",
@@ -2846,7 +2846,7 @@
      "offset": 421,
      "length": 45,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Create-FAR",
      "children": [
       {
        "label": "IE Type: Create FAR (3)",
@@ -2876,7 +2876,7 @@
        "offset": 425,
        "length": 8,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "FAR-ID",
        "children": [
         {
          "label": "IE Type: FAR ID (108)",
@@ -2928,7 +2928,7 @@
        "offset": 433,
        "length": 6,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Apply-Action",
        "children": [
         {
          "label": "IE Type: Apply Action (44)",
@@ -3100,7 +3100,7 @@
        "offset": 439,
        "length": 27,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Forwarding-Parameters",
        "children": [
         {
          "label": "IE Type: Forwarding Parameters (4)",
@@ -3130,7 +3130,7 @@
          "offset": 443,
          "length": 5,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "Destination-Interface",
          "children": [
           {
            "label": "IE Type: Destination Interface (42)",
@@ -3182,7 +3182,7 @@
          "offset": 448,
          "length": 13,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "Network-Instance",
          "children": [
           {
            "label": "IE Type: Network Instance (22)",
@@ -3224,7 +3224,7 @@
          "offset": 461,
          "length": 5,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "Destination-Interface-Type",
          "children": [
           {
            "label": "IE Type: 3GPP Interface Type (160)",
@@ -3280,7 +3280,7 @@
      "offset": 466,
      "length": 41,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Create-FAR",
      "children": [
       {
        "label": "IE Type: Create FAR (3)",
@@ -3310,7 +3310,7 @@
        "offset": 470,
        "length": 8,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "FAR-ID",
        "children": [
         {
          "label": "IE Type: FAR ID (108)",
@@ -3362,7 +3362,7 @@
        "offset": 478,
        "length": 6,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Apply-Action",
        "children": [
         {
          "label": "IE Type: Apply Action (44)",
@@ -3534,7 +3534,7 @@
        "offset": 484,
        "length": 23,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Forwarding-Parameters",
        "children": [
         {
          "label": "IE Type: Forwarding Parameters (4)",
@@ -3564,7 +3564,7 @@
          "offset": 488,
          "length": 5,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "Destination-Interface",
          "children": [
           {
            "label": "IE Type: Destination Interface (42)",
@@ -3616,7 +3616,7 @@
          "offset": 493,
          "length": 14,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "Outer-Header-Creation",
          "children": [
           {
            "label": "IE Type: Outer Header Creation (84)",
@@ -3792,7 +3792,7 @@
      "offset": 507,
      "length": 37,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Create-URR",
      "children": [
       {
        "label": "IE Type: Create URR (6)",
@@ -3822,7 +3822,7 @@
        "offset": 511,
        "length": 8,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "URR-ID",
        "children": [
         {
          "label": "IE Type: URR ID (81)",
@@ -3874,7 +3874,7 @@
        "offset": 519,
        "length": 5,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Measurement-Method",
        "children": [
         {
          "label": "IE Type: Measurement Method (62)",
@@ -3946,7 +3946,7 @@
        "offset": 524,
        "length": 7,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Reporting-Triggers",
        "children": [
         {
          "label": "IE Type: Reporting Triggers (37)",
@@ -4168,7 +4168,7 @@
        "offset": 531,
        "length": 13,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Volume-Threshold",
        "children": [
         {
          "label": "IE Type: Volume Threshold (31)",
@@ -4252,7 +4252,7 @@
      "offset": 544,
      "length": 36,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Create-QER",
      "children": [
       {
        "label": "IE Type: Create QER (7)",
@@ -4282,7 +4282,7 @@
        "offset": 548,
        "length": 8,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "QER-ID",
        "children": [
         {
          "label": "IE Type: QER ID (109)",
@@ -4334,7 +4334,7 @@
        "offset": 556,
        "length": 5,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Gate-Status",
        "children": [
         {
          "label": "IE Type: Gate Status (25)",
@@ -4386,7 +4386,7 @@
        "offset": 561,
        "length": 14,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Maximum-Bitrate",
        "children": [
         {
          "label": "IE Type: MBR (26)",
@@ -4438,7 +4438,7 @@
        "offset": 575,
        "length": 5,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "QoS-flow-identifier",
        "children": [
         {
          "label": "IE Type: QFI (124)",
@@ -4492,7 +4492,7 @@
      "offset": 580,
      "length": 9,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Create-BAR",
      "children": [
       {
        "label": "IE Type: Create BAR (85)",
@@ -4522,7 +4522,7 @@
        "offset": 584,
        "length": 5,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "BAR-ID",
        "children": [
         {
          "label": "IE Type: BAR ID (88)",
@@ -4566,7 +4566,7 @@
      "offset": 589,
      "length": 5,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "PDN-Type",
      "children": [
       {
        "label": "IE Type: PDN Type (113)",
@@ -4608,7 +4608,7 @@
      "offset": 594,
      "length": 23,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "User-ID",
      "children": [
       {
        "label": "IE Type: User ID (141)",
@@ -4792,7 +4792,7 @@
      "offset": 617,
      "length": 13,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "APN-DNN",
      "children": [
       {
        "label": "IE Type: APN/DNN (159)",
@@ -4834,7 +4834,7 @@
      "offset": 630,
      "length": 8,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "S-NSSAI",
      "children": [
       {
        "label": "IE Type: S-NSSAI (257)",

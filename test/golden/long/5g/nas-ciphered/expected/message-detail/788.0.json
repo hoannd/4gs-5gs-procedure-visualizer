@@ -1274,7 +1274,7 @@
              "offset": 364,
              "length": 88,
              "quality": "ok",
-             "spec_ie": null,
+             "spec_ie": "n1MessageContainer",
              "children": [
               {
                "label": "Object",
@@ -1324,7 +1324,7 @@
                    "offset": 403,
                    "length": 4,
                    "quality": "ok",
-                   "spec_ie": null
+                   "spec_ie": "n1MessageClass"
                   },
                   {
                    "label": "Key: n1MessageClass",
@@ -1356,7 +1356,7 @@
                  "offset": 408,
                  "length": 43,
                  "quality": "ok",
-                 "spec_ie": null,
+                 "spec_ie": "n1MessageContent",
                  "children": [
                   {
                    "label": "Object",
@@ -1406,7 +1406,7 @@
                        "offset": 440,
                        "length": 10,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "contentId"
                       },
                       {
                        "label": "Key: contentId",
@@ -1486,7 +1486,7 @@
              "offset": 453,
              "length": 159,
              "quality": "ok",
-             "spec_ie": null,
+             "spec_ie": "n2InfoContainer",
              "children": [
               {
                "label": "Object",
@@ -1536,7 +1536,7 @@
                    "offset": 493,
                    "length": 4,
                    "quality": "ok",
-                   "spec_ie": null
+                   "spec_ie": "n2InformationClass"
                   },
                   {
                    "label": "Key: n2InformationClass",
@@ -1568,7 +1568,7 @@
                  "offset": 498,
                  "length": 113,
                  "quality": "ok",
-                 "spec_ie": null,
+                 "spec_ie": "smInfo",
                  "children": [
                   {
                    "label": "Object",
@@ -1618,7 +1618,7 @@
                        "offset": 523,
                        "length": 1,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "pduSessionId"
                       },
                       {
                        "label": "Key: pduSessionId",
@@ -1650,7 +1650,7 @@
                      "offset": 525,
                      "length": 85,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "n2InfoContent",
                      "children": [
                       {
                        "label": "Object",
@@ -1700,7 +1700,7 @@
                            "offset": 555,
                            "length": 19,
                            "quality": "ok",
-                           "spec_ie": null
+                           "spec_ie": "ngapIeType"
                           },
                           {
                            "label": "Key: ngapIeType",
@@ -1732,7 +1732,7 @@
                          "offset": 575,
                          "length": 34,
                          "quality": "ok",
-                         "spec_ie": null,
+                         "spec_ie": "ngapData",
                          "children": [
                           {
                            "label": "Object",
@@ -1940,7 +1940,7 @@
                "offset": 628,
                "length": 1,
                "quality": "ok",
-               "spec_ie": null
+               "spec_ie": "pduSessionId"
               },
               {
                "label": "Key: pduSessionId",
@@ -1988,7 +1988,7 @@
        "offset": 662,
        "length": 130,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "binaryDataN1Message",
        "children": [
         {
          "label": "Content-Id: 5gnas-sm\\r\\n",
@@ -2739,7 +2739,7 @@
        "offset": 824,
        "length": 111,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "binaryDataN2Information",
        "children": [
         {
          "label": "Content-Id: ngap-sm\\r\\n",

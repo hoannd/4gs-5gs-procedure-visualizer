@@ -138,7 +138,7 @@
      "offset": 108,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Security-header-type"
     },
     {
      "label": ".... 0111 = Protocol discriminator: EPS mobility management messages (0x7)",
@@ -148,7 +148,7 @@
      "offset": 108,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Protocol-discriminator"
     },
     {
      "label": "NAS EPS Mobility Management Message Type: Security mode command (0x5d)",
@@ -158,7 +158,7 @@
      "offset": 109,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Security-mode-command-message-identity"
     },
     {
      "label": "NAS security algorithms - Selected NAS security algorithms",
@@ -168,7 +168,7 @@
      "offset": 110,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Selected-NAS-security-algorithms",
      "children": [
       {
        "label": "0... .... = Spare bit(s): 0x00",
@@ -220,7 +220,7 @@
      "offset": 111,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Spare-half-octet"
     },
     {
      "label": ".... 0... = Type of security context flag (TSC): Native security context (for KSIasme or KSIamf)",
@@ -240,7 +240,7 @@
      "offset": 111,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "NAS-key-set-identifier"
     },
     {
      "label": "UE security capability - Replayed UE security capabilities",
@@ -250,7 +250,7 @@
      "offset": 112,
      "length": 3,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Replayed-UE-security-capabilities",
      "children": [
       {
        "label": "Length: 2",
@@ -432,7 +432,7 @@
      "offset": 115,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "IMEISV-request",
      "children": [
       {
        "label": "1100 .... = Element ID: 0xc-",
@@ -474,7 +474,7 @@
      "offset": 116,
      "length": 10,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "HashMME",
      "children": [
       {
        "label": "Element ID: 0x4f",

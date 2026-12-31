@@ -1277,7 +1277,7 @@
            "offset": 164,
            "length": 31,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "cause"
           },
           {
            "label": "Key: cause",
@@ -1309,7 +1309,7 @@
          "offset": 196,
          "length": 33,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "ngApCause",
          "children": [
           {
            "label": "Object",
@@ -1359,7 +1359,7 @@
                "offset": 217,
                "length": 1,
                "quality": "ok",
-               "spec_ie": null
+               "spec_ie": "group"
               },
               {
                "label": "Key: group",
@@ -1421,7 +1421,7 @@
                "offset": 227,
                "length": 1,
                "quality": "ok",
-               "spec_ie": null
+               "spec_ie": "value"
               },
               {
                "label": "Key: value",
@@ -1507,7 +1507,7 @@
            "offset": 247,
            "length": 2,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "5gMmCauseValue"
           },
           {
            "label": "Key: 5gMmCauseValue",
@@ -1539,7 +1539,7 @@
          "offset": 250,
          "length": 204,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "ueLocation",
          "children": [
           {
            "label": "Object",
@@ -1559,7 +1559,7 @@
              "offset": 264,
              "length": 189,
              "quality": "ok",
-             "spec_ie": null,
+             "spec_ie": "nrLocation",
              "children": [
               {
                "label": "Object",
@@ -1579,7 +1579,7 @@
                  "offset": 278,
                  "length": 56,
                  "quality": "ok",
-                 "spec_ie": null,
+                 "spec_ie": "tai",
                  "children": [
                   {
                    "label": "Object",
@@ -1599,7 +1599,7 @@
                      "offset": 285,
                      "length": 33,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "plmnId",
                      "children": [
                       {
                        "label": "Object",
@@ -1797,7 +1797,7 @@
                        "offset": 325,
                        "length": 8,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "tac"
                       },
                       {
                        "label": "Key: tac",
@@ -1853,7 +1853,7 @@
                  "offset": 335,
                  "length": 65,
                  "quality": "ok",
-                 "spec_ie": null,
+                 "spec_ie": "ncgi",
                  "children": [
                   {
                    "label": "Object",
@@ -1873,7 +1873,7 @@
                      "offset": 343,
                      "length": 33,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "plmnId",
                      "children": [
                       {
                        "label": "Object",
@@ -2071,7 +2071,7 @@
                        "offset": 388,
                        "length": 11,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "nrCellId"
                       },
                       {
                        "label": "Key: nrCellId",
@@ -2157,7 +2157,7 @@
                    "offset": 423,
                    "length": 29,
                    "quality": "ok",
-                   "spec_ie": null
+                   "spec_ie": "ueLocationTimestamp"
                   },
                   {
                    "label": "Key: ueLocationTimestamp",
@@ -2267,7 +2267,7 @@
            "offset": 468,
            "length": 8,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "ueTimeZone"
           },
           {
            "label": "Key: ueTimeZone",
