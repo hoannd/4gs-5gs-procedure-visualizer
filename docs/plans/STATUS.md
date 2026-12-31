@@ -109,7 +109,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-15d Bộ đọc bảng NAS (`PSIM-132`) | Xong | `feat/PSIM-132-read-nas-tables` | #196 | 2026-12-29 19:39 | 2026-12-30 01:23 | 1 | 0 |
 | R1-15e Bộ đọc bảng GTPv2-C, PFCP và Diameter (`PSIM-133`) | Xong | `feat/PSIM-133-read-tlv-tables` | #199 | 2026-12-29 19:49 | 2026-12-30 07:53 | 1 | 0 |
 | R1-15f File ghi đè, cờ reviewed, báo cáo thay đổi (`PSIM-134`) | Xong | `feat/PSIM-134-add-spec-overrides` | #214 | 2026-12-30 08:13 | 2026-12-30 08:51 | 1 | 0 |
-| R1-15g S8 ghép IE của spec với cây (`PSIM-135`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-15g S8 ghép IE của spec với cây (`PSIM-135`) | Xong | `test/PSIM-135-update-golden-spec-ies` | #277 | 2026-12-31 14:08 | — | 1 | 0 |
 | R1-16a Nội dung 4g/4a, 4g/1a, 5g/4a, đo công thật (`PSIM-136`) | Xong | `test/PSIM-136-update-golden-first-r1-variants` | #221 | 2026-12-30 11:39 | 2026-12-30 12:27 | 1 | 0 |
 | R1-16b Nội dung 5g/1a, 5g/1b (`PSIM-137`) | Xong | `test/PSIM-137-update-golden-5g-registration` | #260 | 2026-12-31 10:23 | 2026-12-31 11:11 | 1 | 0 |
 | R1-16c Nội dung 4g/2a, 5g/2a (`PSIM-138`) | Xong | `test/PSIM-138-update-golden-detach` | #261 | 2026-12-31 10:23 | 2026-12-31 11:11 | 1 | 0 |
