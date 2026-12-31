@@ -1,3 +1,5 @@
+from collections.abc import Sequence
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -8,9 +10,10 @@ from psim_core.model.errors import (
     ConflictError,
     InputDataError,
     NotFoundError,
+    StorageFullError,
 )
 from psim_core.model.jobs import IngestRequest, UploadReference
-from psim_core.model.uploads import Upload, UploadRequest
+from psim_core.model.uploads import DiskSpace, Upload, UploadRequest
 from psim_core.model.vocabulary import Role, Stage, TraceClass
 from psim_core.policy.access_guard import AccessGuard
 from psim_core.policy.reviewer_rule import ReviewerRule
@@ -28,6 +31,7 @@ class _StubUploads:
 
     def __init__(self, *uploads: Upload) -> None:
         self._uploads = {upload.upload_id: upload for upload in uploads}
+        self.space = DiskSpace(free=10, total=100)
 
     def create(self, request: UploadRequest) -> Upload:
         raise NotImplementedError
@@ -46,6 +50,12 @@ class _StubUploads:
 
     def remove(self, upload_id: str) -> None:
         raise NotImplementedError
+
+    def retrieve_idle(self, since: datetime) -> Sequence[str]:
+        raise NotImplementedError
+
+    def measure_space(self) -> DiskSpace:
+        return self.space
 
     def is_writable(self) -> bool:
         return True
@@ -138,5 +148,16 @@ def test_given_real_trace_or_wrong_role_when_queued_then_refused(
     use_case = QueueIngestUseCase(uploads, jobs, _build_guard())
     with pytest.raises(error):
         use_case.execute(request, build_caller(role))
+
+    assert not jobs.jobs
+
+
+def test_given_disk_below_reserve_when_queued_then_refused() -> None:
+    uploads, jobs = _StubUploads(_build_upload(1, "a.pcap")), FakeJobsAdapter()
+    uploads.space = DiskSpace(free=99, total=1000)
+
+    use_case = QueueIngestUseCase(uploads, jobs, _build_guard())
+    with pytest.raises(StorageFullError, match="10 percent"):
+        use_case.execute(_build_request(1), CUSTODIAN)
 
     assert not jobs.jobs

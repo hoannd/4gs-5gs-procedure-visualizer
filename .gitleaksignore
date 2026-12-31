@@ -1,0 +1,4 @@
+# One line for each finding that a person checked. The format is
+# <commit>:<file>:<rule>:<line>, so a line never hides another finding.
+# A made-up UUID as the Idempotency-Key of a test. It opens nothing.
+3c52cd2b8fec46f0db2a48212fa529ecb884089b:apps/api/test/test_api.py:generic-api-key:339

@@ -81,5 +81,6 @@ run_e2e() { # <password file> <command> [argument ...]
   PSIM_E2E_URL="https://$(print_address)" \
     PSIM_E2E_PASSWORD_FILE="$password_file" \
     PSIM_E2E_WORKER="docker exec --interactive $server ${compose[*]} exec -T worker" \
+    PSIM_E2E_OWNER="docker exec --interactive $server ${compose[*]} run --rm -T restore" \
     "$@"
 }

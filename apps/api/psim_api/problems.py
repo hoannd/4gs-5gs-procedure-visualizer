@@ -18,8 +18,10 @@ from psim_core.model.errors import (
     InputDataError,
     NotFoundError,
     PsimError,
+    RateLimitError,
     SamePersonError,
     StateError,
+    StorageFullError,
     TemporaryError,
 )
 
@@ -35,6 +37,8 @@ _STATUS: Final[Mapping[type[PsimError], HTTPStatus]] = {
     IdentityError: HTTPStatus.UNAUTHORIZED,
     # After NotFoundError: a hidden trace is both, and its answer is 404.
     AccessDeniedError: HTTPStatus.FORBIDDEN,
+    RateLimitError: HTTPStatus.TOO_MANY_REQUESTS,
+    StorageFullError: HTTPStatus.INSUFFICIENT_STORAGE,
 }
 # RFC 9110 asks for it in each answer 401.
 _CHALLENGE: Final = {"WWW-Authenticate": "Bearer"}
@@ -123,11 +127,20 @@ def _handle_psim_error(request: Request, err: Exception) -> JSONResponse:
                     err.code,
                     str(err),
                     request.url.path,
-                    retryable=err.retry_limit > 0,
+                    retryable=err.retry_limit > 0
+                    or isinstance(err, RateLimitError),
                 ),
-                headers=_CHALLENGE if kind is IdentityError else None,
+                headers=_build_headers(err),
             )
     return _handle_fault(request, err)
+
+
+def _build_headers(err: PsimError) -> Mapping[str, str] | None:
+    if isinstance(err, IdentityError):
+        return _CHALLENGE
+    if isinstance(err, RateLimitError):
+        return {"Retry-After": str(err.wait_seconds)}
+    return None
 
 
 def _handle_validation(request: Request, err: Exception) -> JSONResponse:

@@ -28,6 +28,14 @@ class ForQueueingJobs(Protocol):
         """Return the jobs of S2 to S9 for a trace, the oldest one first."""
         ...
 
+    def retrieve_open_ingests(self) -> Sequence[Job]:
+        """Return the jobs of S1 that wait or run."""
+        ...
+
+    def retrieve_by_key(self, subject: str, key: str) -> Job | None:
+        """Return the job that a person asked for with this key, if any."""
+        ...
+
     def remove(self, job_id: JobId) -> None:
         """Delete a job that ended. A missing job is not an error.
 

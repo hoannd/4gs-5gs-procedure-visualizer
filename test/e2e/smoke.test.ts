@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { createHash, randomInt } from "node:crypto";
+import { createHash, randomInt, randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { basename } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -43,6 +43,9 @@ const NODES = [
 // How to run a command in the container of the worker. The paths in it start
 // at the root of the repository.
 const WORKER = process.env.PSIM_E2E_WORKER?.split(" ") ?? [];
+// The same for a container with the owner of the database, because the
+// account of the worker cannot make a new database.
+const OWNER = process.env.PSIM_E2E_OWNER?.split(" ") ?? [];
 const ROOT = new URL("../../", import.meta.url);
 // Run S1 to S6 with `psim` in an empty directory, so nothing comes from the
 // jobs of the API. The directory is in the memory of the container.
@@ -413,20 +416,27 @@ test.describe("with a login", () => {
     request,
   }) => {
     const headers = await logIn(request, CUSTODIAN);
-    const files = [];
+    const files: { upload_id: string; capture_point: string }[] = [];
     for (const { path, capture_point } of FILES) {
       const upload_id = await uploadFile(request, headers, new URL(path, LAB));
       files.push({ upload_id, capture_point });
     }
 
-    const created = await request.post(`${API}/traces`, {
-      headers,
-      data: { trace_class: "lab", files },
-    });
+    const key = randomUUID();
+    const send = () =>
+      request.post(`${API}/traces`, {
+        headers: { ...headers, "Idempotency-Key": key },
+        data: { trace_class: "lab", files },
+      });
+    const created = await send();
 
     expect(created.status(), await created.text()).toBe(202);
     const queued = (await created.json()) as Job;
     expect(queued.stage).toBe("ingest");
+    // As after a lost answer: the same request does not make a second job.
+    expect((await (await send()).json()) as Job).toMatchObject({
+      job_id: queued.job_id,
+    });
     const ingest = await waitForJob(request, headers, queued.job_id);
     expect(ingest.next_job_id).not.toBeNull();
     const probe = await waitForJob(request, headers, ingest.next_job_id ?? 0);
@@ -620,14 +630,16 @@ test.describe("with a login", () => {
         prepared_by: CUSTODIAN,
         approved_by: REVIEWER,
       });
-      const [program, ...args] = WORKER;
-      test.skip(!program, "PSIM_E2E_WORKER names no container");
+      const [program, ...args] = OWNER;
+      test.skip(!program, "PSIM_E2E_OWNER names no container");
       const data = await readFile(file);
       const output = execFileSync(
         program ?? "",
         [
           ...args,
           "env",
+          // Only `run.json` has the image, and it is not part of a pack.
+          "PSIM_IMAGE=e2e",
           `PREPARER=${CUSTODIAN}`,
           `APPROVER=${REVIEWER}`,
           "sh",
