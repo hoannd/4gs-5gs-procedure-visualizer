@@ -136,6 +136,7 @@ def test_given_proposal_of_raw_when_asked_then_only_custodian() -> None:
     [
         (Action.WITHDRAW_PACK, Role.REVIEWER),
         (Action.SET_DEFAULT_PACK, Role.REVIEWER),
+        (Action.EXPORT_PACKS, Role.REVIEWER),
         (Action.ACTIVATE_CONTENT, Role.ADMIN),
         (Action.CHANGE_REVIEWER, Role.ADMIN),
     ],

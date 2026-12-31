@@ -4,6 +4,7 @@ import os
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Final
+from zipfile import ZipFile
 
 import pytest
 from sqlalchemy import Engine
@@ -241,6 +242,40 @@ def test_given_published_pack_when_changed_then_each_change_in_log(
     ] == [("reviewer02", "withdraw_pack"), ("admin03", "activate_content")]
     assert newest[0].content["reason"] == "wrong message in s2"
     assert _run("audit", "verify").exit_code == 0
+
+
+def test_given_published_pack_when_exported_then_file_and_event(
+    engine: Engine, instance_id: str, tmp_path: Path
+) -> None:
+    _answer("review", "submit", instance_id, REVISION, "--by=custodian01")
+    by = "--by=reviewer02"
+    _answer("review", "approve", instance_id, REVISION, *CHECKS, by)
+    _answer("publish", _PACK_ID, by)
+    site = tmp_path / "app" / "site"
+    site.mkdir(parents=True)
+    (site / "index.html").write_text("<!doctype html>")
+    target = tmp_path / "copy.zip"
+    export = ("pack", "export", str(target), f"--app-dir={site.parent}")
+    options = (f"--pack={_PACK_ID}", "--without-spec")
+    denied = _fail(*export, *options, "--by=reviewer09")
+    assert isinstance(denied, AccessDeniedError)
+    assert not target.exists()
+
+    result = _run(*export, *options, by)
+
+    assert (result.exit_code, result.stdout) == (0, f"{target}\n")
+    assert f"content {CONTENT_REV}, packs {_PACK_ID}" in result.stderr
+    with ZipFile(target) as archive:
+        config = archive.read("psim-portable/site/config.json")
+        names = archive.namelist()
+    assert b'"reference"' in config
+    assert (
+        f"psim-portable/site/static/evidence/{_PACK_ID}/bindings.json" in names
+    )
+    assert _read_details(engine, "export_packs") == {
+        "packs": _PACK_ID,
+        "has_spec_ies": False,
+    }
 
 
 def test_given_raw_profile_when_approved_then_not_published(

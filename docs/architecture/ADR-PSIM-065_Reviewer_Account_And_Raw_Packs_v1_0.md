@@ -74,9 +74,10 @@ Bảng 2 liệt kê các sự kiện. Cách đọc: cột "Vai" là vai duy nh�
 | `view_raw_pack` | Reviewer có quyền `raw`, hoặc Trace Custodian của trace | Không | Mở `pack.json` của pack `raw` |
 | `withdraw_pack` | Reviewer | Có | Gỡ pack |
 | `set_default_pack` | Reviewer | Không | Đổi pack mặc định |
+| `export_packs` | Reviewer | Không | Trước khi ghi gói mang đi; có mã của mọi pack trong gói |
 | `activate_content` | Admin | Không | Đổi bản nội dung |
 
-Theo Bảng 2, bốn việc trước đây không có dấu vết nay đều có tên người làm. Lệnh không đổi gì, ví dụ gỡ một pack đã gỡ, không tạo sự kiện.
+Theo Bảng 2, những việc trước đây không có dấu vết nay đều có tên người làm. Lệnh không đổi gì, ví dụ gỡ một pack đã gỡ, không tạo sự kiện.
 
 ## 4. Phương án khác
 
@@ -103,7 +104,7 @@ Mục này nêu điều đổi với người vận hành, và điều mã chưa
 - Bật `PSIM_FOUR_EYES` không chặn việc xuất bản một pack đã được tự duyệt trước lúc bật.
 - Một binding set chỉ có một pack đang mở. Muốn đổi từ `raw` sang giá trị giả thì trả lại review rồi duyệt lại.
 - Web chưa có màn hình cho pack `raw`; chỉ có API. Trace thật vẫn bị từ chối cho tới R1-24a.
-- Lệnh `psim pack export` ở PR 251 chưa có trong nhánh này. Việc kiểm vai và audit cho lệnh đó làm sau khi PR 251 vào main.
+- `psim pack export` nay cũng kiểm vai và ghi audit, theo điểm PC-6 đã duyệt của ADR-PSIM-063. Vai là Reviewer, giống `psim pack withdraw`, nên lệnh này cần cơ sở dữ liệu. ADR-PSIM-063 không nêu vai, và dòng `export_packs` ở Bảng 2 được thêm sau lần duyệt ngày 2026-12-31 07:15. Vì vậy Owner xem riêng lựa chọn này trong pull request #253.
 
 Tóm lại, giới hạn đáng chú ý nhất là ở dòng lệnh: nơi đó bảo vệ bằng quyền vào máy chủ, và audit log chỉ cho biết ai đã khai tên.
 

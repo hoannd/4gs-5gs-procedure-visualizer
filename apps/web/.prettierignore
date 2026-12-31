@@ -1,4 +1,5 @@
 dist/
+dist-portable/
 package-lock.json
 CLAUDE.md
 test/expected/

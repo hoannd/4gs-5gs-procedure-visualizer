@@ -275,6 +275,7 @@ image-worker-dev: ## Build the image where tshark and sharkd run
 	docker image inspect $(RUNTIME_WIRESHARK_IMAGE) >/dev/null 2>&1 \
 	  || $(MAKE) image-wireshark
 	docker build --tag $(WORKER_DEV_IMAGE) --target dev \
+	  --build-arg NODE_IMAGE=$(NODE_IMAGE) \
 	  --build-arg RUNTIME_WIRESHARK_IMAGE=$(RUNTIME_WIRESHARK_IMAGE) \
 	  --build-arg UV_IMAGE=$(UV_IMAGE) \
 	  --build-arg PYTHON_URL=$(PYTHON_URL) \
@@ -310,6 +311,7 @@ image-psim-worker:
 	docker image inspect $(RUNTIME_WIRESHARK_IMAGE) >/dev/null 2>&1 \
 	  || $(MAKE) image-wireshark
 	$(call BUILD_IMAGE,psim-worker) --target runtime \
+	  --build-arg NODE_IMAGE=$(NODE_IMAGE) \
 	  --build-arg RUNTIME_WIRESHARK_IMAGE=$(RUNTIME_WIRESHARK_IMAGE) \
 	  --build-arg UV_IMAGE=$(UV_IMAGE) \
 	  --build-arg PYTHON_URL=$(PYTHON_URL) \
@@ -413,6 +415,18 @@ e2e-viewer: e2e-setup ## Test the web application on the packs of the lab traces
 	$(MAKE) web-site WEB_CONTENT=content WEB_DATA_DIR=$(LAB_DATA_DIR)
 	PSIM_VIEWER_SITE="$(CURDIR)/$(LAB_DATA_DIR)/site" \
 	  $(E2E) run test:viewer -- --trace off
+
+# Two copies of the packs that `make lab-evidence` made, with and without the
+# IEs of the spec. The browser that opens them has no network.
+.PHONY: portable
+portable: e2e-setup ## Make a copy of the lab packs for a machine without a network, and open it there
+	@[[ -f "$(LAB_DATA_DIR)/publish/evidence/index.json" ]] \
+	  || { echo "no packs, run \`make lab-evidence\` first" >&2; exit 1; }
+	$(E2E) run format:check
+	$(E2E) run types
+	$(WEB) run build:portable
+	PSIM_WORKER_IMAGE=$(WORKER_DEV_IMAGE) PLAYWRIGHT_IMAGE=$(PLAYWRIGHT_IMAGE) \
+	  tools/database/run_with_database.sh tools/web/test_portable_copy.sh $(LAB_DATA_DIR) apps/web/dist-portable
 
 # A bundle for tests, with the layout of a release. deploy/README.md tells
 # what to do with it on a server.

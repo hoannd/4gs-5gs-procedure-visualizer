@@ -11,11 +11,14 @@ export interface Publication {
   source: ViewerDataSource;
   scenarios: ScenarioIndex;
   evidence: EvidenceIndex;
+  /** Whether the Spec Entries have the IEs, see `AppConfig`. */
+  hasSpecIEs: boolean;
 }
 
 export async function readPublication(
   source: ViewerDataSource,
   appVersion: string,
+  hasSpecIEs = true,
 ): Promise<Publication> {
   const [current, evidence] = await Promise.all([
     source.readCurrent(),
@@ -25,7 +28,7 @@ export async function readPublication(
     throw new StaticFileError("newer", "current.json");
   }
   const scenarios = await source.readScenarioIndex(current.content_rev);
-  return { source, scenarios, evidence };
+  return { source, scenarios, evidence, hasSpecIEs };
 }
 
 export const PublicationContext = createContext<Publication | null>(null);

@@ -202,6 +202,23 @@ describe("Popup of a message", () => {
     ).toBeNull();
   });
 
+  it("given a copy without the IEs, then the tab Spec has a link", async () => {
+    servePack({
+      "config.json": { static_root: "/static/", spec_details: "reference" },
+    });
+    openPage("?step=s2&tab=spec");
+
+    const popup = await screen.findByRole("dialog");
+    expect(
+      await within(popup).findByRole("link", { name: /3GPP/ }),
+    ).toHaveAttribute(
+      "href",
+      "https://www.3gpp.org/ftp/Specs/archive/36_series/36.413/",
+    );
+    expect(within(popup).getByText(/TS 36\.413 v/)).toBeVisible();
+    expect(within(popup).queryByRole("table")).toBeNull();
+  });
+
   it("given no pack, then only the tab Spec opens", async () => {
     const root = serveStaticRoot();
     openPage("?step=s2&tab=hex");

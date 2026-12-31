@@ -18,6 +18,7 @@ DECISIONS: Final = frozenset(
         Action.PUBLISH_PACK,
         Action.WITHDRAW_PACK,
         Action.SET_DEFAULT_PACK,
+        Action.EXPORT_PACKS,
         Action.CHOOSE_RAW_PROFILE,
     }
 )

@@ -29,6 +29,9 @@ from psim_adapters.filesystem.filesystem_traces_adapter import (
     FilesystemTracesAdapter,
 )
 from psim_adapters.filesystem.temporary_area import TemporaryArea
+from psim_adapters.filesystem.zip_portable_copies_adapter import (
+    ZipPortableCopiesAdapter,
+)
 from psim_adapters.input_files import (
     read_adapter_files,
     read_decoding_rules,
@@ -127,6 +130,9 @@ from psim_core.publication.usecases.activate_content_use_case import (
 )
 from psim_core.publication.usecases.approve_pack_use_case import (
     ApprovePackUseCase,
+)
+from psim_core.publication.usecases.export_packs_use_case import (
+    ExportPacksUseCase,
 )
 from psim_core.publication.usecases.publish_pack_use_case import (
     PublishPackUseCase,
@@ -760,6 +766,24 @@ def open_set_default_use_case(
     """
     with _open_review_ports(data_dir) as ports:
         yield SetDefaultPackUseCase(ports.artifacts, ports.guard)
+
+
+@contextmanager
+def open_export_use_case(
+    data_dir: Path, app_dir: Path, target: Path
+) -> Iterator[ExportPacksUseCase]:
+    """Give the use case that writes the portable copy.
+
+    Raises:
+        InputDataError: A setting is missing.
+    """
+    with _open_review_ports(data_dir) as ports:
+        yield ExportPacksUseCase(
+            ports.content,
+            ports.artifacts,
+            ZipPortableCopiesAdapter(app_dir, target),
+            ports.guard,
+        )
 
 
 @contextmanager

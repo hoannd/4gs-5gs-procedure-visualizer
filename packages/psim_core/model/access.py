@@ -38,6 +38,7 @@ class Action(StrEnum):
     PUBLISH_PACK = "publish_pack"
     WITHDRAW_PACK = "withdraw_pack"
     SET_DEFAULT_PACK = "set_default_pack"
+    EXPORT_PACKS = "export_packs"
     ACTIVATE_CONTENT = "activate_content"
     PROPOSE_RAW_PROFILE = "propose_raw_profile"
     CHOOSE_RAW_PROFILE = "choose_raw_profile"
@@ -129,6 +130,8 @@ _POLICY: Final[Mapping[Action, Mapping[Role, _Rule]]] = {
     # be gone. A pack with a fault must not wait for the list of the trace.
     Action.WITHDRAW_PACK: {Role.REVIEWER: _Rule.ALWAYS},
     Action.SET_DEFAULT_PACK: {Role.REVIEWER: _Rule.ALWAYS},
+    # The copy leaves the server, and nobody can take it back.
+    Action.EXPORT_PACKS: {Role.REVIEWER: _Rule.ALWAYS},
     # A step of the installation, without data of a trace.
     Action.ACTIVATE_CONTENT: {Role.ADMIN: _Rule.ALWAYS},
     Action.PROPOSE_RAW_PROFILE: {Role.TRACE_CUSTODIAN: _Rule.VISIBLE},
