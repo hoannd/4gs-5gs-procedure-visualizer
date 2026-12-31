@@ -30,7 +30,8 @@ export function getLineHeight(role: TextRole): number {
 
 /**
  * Break text into lines at spaces. A word that is longer than a line stays
- * whole, or is cut into pieces if `canCutWords` is set.
+ * whole, or is cut into pieces if `canCutWords` is set. A cut comes after a
+ * sign such as the one in `CM-CONNECTED`, if there is one.
  */
 export function wrapText(
   text: string,
@@ -57,6 +58,7 @@ export function wrapText(
       while (end > 1 && !fits(line.slice(0, end))) {
         end -= 1;
       }
+      end = findSignEnd(line, end) ?? end;
       lines.push(line.slice(0, end));
       line = line.slice(end);
     }
@@ -65,6 +67,12 @@ export function wrapText(
     lines.push(line);
   }
   return lines;
+}
+
+/** The place after the last sign that joins two parts of a name. */
+function findSignEnd(word: string, limit: number): number | null {
+  const [start] = /^.+[-_/]/.exec(word.slice(0, limit)) ?? [];
+  return start?.length ?? null;
 }
 
 /** Put lines below each other, from the top of the first line. */

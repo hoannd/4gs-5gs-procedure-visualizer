@@ -42,10 +42,10 @@ Tên và quy ước mã: docs/standards/, file NC-PSIM-001. Chỗ không theo qu
 - `docker compose --env-file <psim.env> run --rm backup`: sao lưu hằng ngày, gồm dump của cơ sở dữ liệu rồi `psim backup`. Chỉ `vault` và `packs` được chép; thư mục mới của `/data` mà không tính lại được thì thêm vào `filesystem_backups_adapter.py` và vào mount của service `backup` (ADR-PSIM-068).
 - `restore.sh` của gói phát hành: phục hồi lên một máy trống, gọi `psim restore files` rồi `psim restore check`. `psim backup-age` trả mã 1 khi 26 giờ không có bản sao lưu mới. Runbook ở `docs/guides/`. `make test-restore`: mất một máy giả lập và phục hồi sang máy thứ hai, `BUNDLE=<thư mục>` như trên (ADR-PSIM-071).
 - `uv run psim audit verify`: đi dọc chuỗi hash của audit log, báo dòng bị sửa. Use case hỏi quyền và ghi audit qua `AccessGuard` ở `psim_core/policy/` (ADR-PSIM-026).
-- `make lab-evidence APPROVED_BY=<tên>`: chạy chín stage trên hai trace lab, xuất bản pack vào `.data/lab/publish/`. Lần sau dùng `LAB_DATA_DIR=<thư mục mới>`. Xem: `make web-preview WEB_CONTENT=content WEB_DATA_DIR=.data/lab`.
+- `make lab-evidence APPROVED_BY=<tên>`: chạy chín stage trên ba trace lab, xuất bản ba pack (hai của `4g/3a`, một của `5g/3a`) vào `.data/lab/publish/`. Lần sau dùng `LAB_DATA_DIR=<thư mục mới>`. Xem: `make web-preview WEB_CONTENT=content WEB_DATA_DIR=.data/lab`.
 - `make accuracy`: so S1 đến S7 với `labels.yaml` của các trace golden, cần image như trên. `ARGS="--require detection"` làm lệnh trượt khi chưa đạt mức; `RESULTS=<thư mục>` chỉ so kết quả có sẵn. `LARGE_MB=20` đo trên một trace ghép có 158 UE biết trước (ADR-PSIM-047).
 - `make e2e-studio`: Playwright trên các màn hình Studio của bản đang chạy, gồm ngắt mạng lúc tải (ADR-PSIM-060), và một trace lab đi từ tải lên tới xuất bản, kèm so audit log (ADR-PSIM-067). Chữ của các màn hình sau giải mã ở `apps/web/src/studio/review-messages.ts`.
-- `make e2e-viewer`: Playwright trên web ở chế độ static, với hai pack của `make lab-evidence`.
+- `make e2e-viewer`: Playwright trên web ở chế độ static, với ba pack của `make lab-evidence`.
 - `uv run psim pack export <file.zip> --app-dir apps/web/dist-portable`: gói mang đi, chỉ có pack `pseudonymized`; `--pack` chọn pack, `--without-spec` bỏ mọi IE của spec. Lệnh kiểm vai Reviewer và ghi audit, nên cần cơ sở dữ liệu. `make portable` làm hai gói từ `make lab-evidence` và mở chúng trong container không có mạng (ADR-PSIM-063).
 - Chạy một test: `uv run pytest <đường dẫn>::<tên test>`.
 

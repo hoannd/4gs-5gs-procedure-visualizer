@@ -333,6 +333,12 @@ article > header > .variant-key {
   margin-bottom: 0.75rem;
 }
 
+/* The name of a pack and its outcome can be long. */
+.diagram-toolbar select {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .diagram-toolbar button[aria-pressed="true"] {
   background: var(--selected);
   font-weight: 600;

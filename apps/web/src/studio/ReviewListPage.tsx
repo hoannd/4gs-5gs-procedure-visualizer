@@ -3,9 +3,9 @@ import { Link } from "react-router";
 
 import type { ApiClient } from "../data/api-client";
 import { listBindingSets } from "../data/studio-api";
+import { describeOutcome } from "../ui/outcome";
 import { useFormats } from "./format";
 import { MoreButton, Waiting } from "./ListParts";
-import { describeOutcome } from "./outcome";
 import { useReviewMessages } from "./review-messages";
 import { buildBindingSetLink } from "./studio-links";
 

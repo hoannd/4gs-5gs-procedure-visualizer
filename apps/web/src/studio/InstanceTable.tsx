@@ -6,8 +6,9 @@ import type {
   ProcedureInstance,
   RankedInstanceView,
 } from "../schema/api.gen";
+import { describeOutcome } from "../ui/outcome";
 import { useFormats } from "./format";
-import { describeOutcome, getLevel } from "./outcome";
+import { getLevel } from "./outcome";
 import { type ReviewMessages, useReviewMessages } from "./review-messages";
 import {
   buildInstanceLink,
