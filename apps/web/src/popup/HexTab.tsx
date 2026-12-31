@@ -10,6 +10,8 @@ import {
 
 import type { MessageDetail } from "../schema/message-detail-1.gen";
 import { useTranslation } from "../ui/messages";
+import { usePreferences } from "../ui/preferences";
+import { findComparedSources, listDifferences } from "./data-sources";
 import { BYTES_PER_ROW, countRows, decodeBytes } from "./hex-bytes";
 import { type HexMarks, HexRow } from "./HexRow";
 import {
@@ -19,6 +21,7 @@ import {
   listPath,
   type TreeItem,
 } from "./ie-tree";
+import { SourceNote } from "./SourceNote";
 
 const ROW_HEIGHT = 22;
 
@@ -49,6 +52,33 @@ export function HexTab(props: HexTabProps) {
   const source = detail.sources.find((item) => item.id === cursor.source);
   const bytes = useMemo(() => decodeBytes(source?.bytes ?? ""), [source]);
 
+  const wantsCompare = usePreferences((state) => state.isComparingBytes);
+  const pair = useMemo(
+    () => findComparedSources(detail.sources, cursor.source),
+    [detail, cursor.source],
+  );
+  const changed = useMemo(
+    () =>
+      pair
+        ? listDifferences(
+            decodeBytes(pair.changed.bytes),
+            decodeBytes(pair.original.bytes),
+          )
+        : undefined,
+    [pair],
+  );
+  // No node points to the original bytes. They are at the same places as the
+  // bytes that the dissector read.
+  const nodeSource = pair?.changed.id ?? cursor.source;
+  const shownMarks: HexMarks = {
+    ...marks,
+    masked: marks.masked
+      .filter((range) => range.source === cursor.source)
+      .map((range) => ({ ...range, source: nodeSource })),
+    cursor: cursor.offset,
+    changed: wantsCompare ? changed : undefined,
+  };
+
   const frame = useRef<HTMLDivElement>(null);
   const virtualizer = useVirtualizer({
     count: countRows(bytes),
@@ -65,7 +95,7 @@ export function HexTab(props: HexTabProps) {
 
   const chooseByte = (offset: number) => {
     setCursor({ source: cursor.source, offset });
-    const item = findItemAtByte(tree, cursor.source, offset);
+    const item = findItemAtByte(tree, nodeSource, offset);
     if (item) {
       onSelect(item);
     }
@@ -103,9 +133,12 @@ export function HexTab(props: HexTabProps) {
               value={cursor.source}
               onChange={(event) => {
                 const id = Number(event.target.value);
+                const isPair =
+                  pair?.changed.id === id || pair?.original.id === id;
+                const start = marks.pdu.find((range) => range.source === id);
                 setCursor({
                   source: id,
-                  offset: id === detail.pdu.source ? detail.pdu.offset : 0,
+                  offset: isPair ? cursor.offset : (start?.offset ?? 0),
                 });
               }}
             >
@@ -117,6 +150,25 @@ export function HexTab(props: HexTabProps) {
             </select>
           </label>
         )}
+        {changed && (
+          <label>
+            <input
+              type="checkbox"
+              checked={wantsCompare}
+              onChange={(event) => {
+                usePreferences.setState({
+                  isComparingBytes: event.target.checked,
+                });
+              }}
+            />{" "}
+            {messages.compareBytes}
+          </label>
+        )}
+        {changed && wantsCompare && (
+          <span role="status">
+            {messages.changedBytes.replace("{}", String(changed.size))}
+          </span>
+        )}
         <p className="hex-path" aria-live="polite">
           {selected
             ? listPath(selected)
@@ -124,6 +176,7 @@ export function HexTab(props: HexTabProps) {
                 .join(" › ")
             : messages.chooseByte}
         </p>
+        {source && <SourceNote detail={detail} source={source} />}
       </div>
       <div
         ref={frame}
@@ -146,9 +199,9 @@ export function HexTab(props: HexTabProps) {
             >
               <HexRow
                 bytes={bytes}
-                source={cursor.source}
+                source={nodeSource}
                 row={index}
-                marks={{ ...marks, cursor: cursor.offset }}
+                marks={shownMarks}
               />
             </div>
           ))}
