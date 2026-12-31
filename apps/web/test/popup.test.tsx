@@ -192,7 +192,9 @@ describe("Popup of a message", () => {
     )) as SpecEntry;
     for (const ie of entry.ies) {
       expect(
-        within(table).getByRole("rowheader", { name: new RegExp(ie.name) }),
+        within(table).getByRole("rowheader", {
+          name: new RegExp(`${ie.name}$`),
+        }),
       ).toBeVisible();
     }
     expect(
