@@ -3,18 +3,18 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-087 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-31 |
 | Work package | R1-19b (`PSIM-155`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả sáu điểm ngày 2026-12-31 |
 | Bản vá của SAD | Văn bản ở Bảng 4; gom vào bản SAD kế tiếp, không sửa SAD ở pull request này |
 | Nguồn | SAD-PSIM-001 bản 1.25, mục C.3.10 và E.4.6; ADR-PSIM-052; ADR-PSIM-056; ADR-PSIM-079; ADR-PSIM-080 |
 
 ## 1. Bối cảnh
 
-Khi một bước không có message đọc được, người xem cần biết vì sao. R1-19b hiện một câu cho mỗi mã lý do của Bảng E4-6, và mở sẵn tab có ích nhất. SAD đã cho câu của từng mã và luật chọn tab. Tài liệu này ghi sáu điểm mà SAD để ngỏ, cách mã đang làm, và lý do.
+Khi một bước không có message đọc được, người xem cần biết vì sao. R1-19b hiện một câu cho mỗi mã lý do của Bảng E4-6, và mở sẵn tab có ích nhất. SAD đã cho câu của từng mã và luật chọn tab. Tài liệu này ghi sáu điểm mà SAD để ngỏ, cách mã đang làm, và lý do. Owner đã duyệt cả sáu điểm ngày 2026-12-31.
 
 Cách tìm ra: tôi viết mã theo chữ của SAD, rồi thử từng mã trên một pack thật của lab, trong trình duyệt. Lab chỉ có vài mã, nên phép thử đổi lý do trong `bindings.json` của pack đó. Message NAS còn mã hoá lấy từ kết quả golden của trace `long/4g/nas-ciphered`.
 
@@ -40,9 +40,9 @@ Theo Hình 1, mọi bước không có message đọc được đều có một 
 
 ## 2. Quyết định
 
-Bảng 1 nêu sáu điểm. Cách đọc: cột "SAD nói" là ý của bản 1.25; cột "Mã đang làm" là điều chờ duyệt. Cả sáu điểm chỉ nằm ở web, nên đổi về sau đều dễ.
+Bảng 1 nêu sáu điểm. Cách đọc: cột "SAD nói" là ý của bản 1.25; cột "Mã đang làm" là điều đã duyệt. Cả sáu điểm chỉ nằm ở web, nên đổi về sau đều dễ.
 
-**Bảng 1 - Sáu điểm chờ duyệt**
+**Bảng 1 - Sáu điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm |
 |---|---|---|
