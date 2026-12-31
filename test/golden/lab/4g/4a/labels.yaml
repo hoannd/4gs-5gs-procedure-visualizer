@@ -25,6 +25,7 @@ ues:
       453, 458, 459, 460, 461, 462, 463, 464, 466, 467,
     ]
 # Note of the Owner, word for word: "Tôi không chắc đây là procedure 4g/1a."
+# The Owner read the whole trace and found no procedure after this one.
 procedures:
   - id: p1
     ue: ue1

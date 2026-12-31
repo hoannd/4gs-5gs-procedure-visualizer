@@ -45,7 +45,7 @@ Bảng 2 liệt kê 24 biến thể của 4G EPS. Cách đọc: cột "Phạm vi
 | 4g/11a | P1 | Chưa có | Chờ trace | Chưa có | — |
 | 4g/11b | P3 | Chưa có | Chưa có | Chưa có | — |
 
-Theo Bảng 2, chín biến thể P1 của 4G có trace lab, và 4g/11a chờ trace. Chỉ 4g/3a có nhãn đã xác nhận. Nhãn nháp do Claude dán, không mù. Bảng kiểm của tám trace còn lại là bản nháp, chờ Owner đọc trace. Trace 4g/3a có cả phần 1a ở trước, và `labels.yaml` của nó có nhãn cho phần này.
+Theo Bảng 2, chín biến thể P1 của 4G có trace lab, và 4g/11a chờ trace. Chỉ 4g/3a có nhãn đã xác nhận. Trong bốn nhãn nháp, Owner dán mù 4g/4a và 4g/5a; Claude dán 4g/1a và 4g/2a, không mù. Bảng kiểm của tám trace còn lại là bản nháp, chờ Owner đọc trace. Trace 4g/3a có cả phần 1a ở trước, và `labels.yaml` của nó có nhãn cho phần này.
 
 Bảng 3 liệt kê 29 biến thể của 5GS, với cùng cách đọc.
 
@@ -83,7 +83,7 @@ Bảng 3 liệt kê 29 biến thể của 5GS, với cùng cách đọc.
 | 5g/11a | P1 | Chưa có | `lab/5g/11a`, lab | Chưa có | — |
 | 5g/11b | P3 | Chưa có | Chưa có | Chưa có | — |
 
-Theo Bảng 3, mười một biến thể P1 của 5GS có trace lab, tức là mọi biến thể P1 cần trace. Chỉ 5g/3a có nhãn đã xác nhận. Nhãn nháp do Claude dán, không mù. Bảng kiểm của mười trace còn lại là bản nháp. Trace 5g/3a có thêm phần 1a và 1b ở trước, và hai phần đó cũng có nhãn.
+Theo Bảng 3, mười một biến thể P1 của 5GS có trace lab, tức là mọi biến thể P1 cần trace. Chỉ 5g/3a có nhãn đã xác nhận. Trong năm nhãn nháp, Owner dán mù 5g/2a; Claude dán 5g/1a, 5g/1b, 5g/4a và 5g/5a, không mù. Bảng kiểm của mười trace còn lại là bản nháp. Trace 5g/3a có thêm phần 1a và 1b ở trước, và hai phần đó cũng có nhãn.
 
 Bảng 4 ghi các biến thể đã thử bắt trace mà không được. Cách đọc: mỗi dòng có lệnh đã thử và lỗi nhận được. Tối đa bảy biến thể của P1 được ở đây, theo W-10 của IMP-PSIM-001.
 

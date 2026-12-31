@@ -31,6 +31,7 @@ ues:
       915, 916, 918,
     ]
 # Note of the Owner, word for word: "Tôi không chắc đây là procedure 5g/1a"
+# The Owner read the whole trace and found no procedure after this one.
 procedures:
   - id: p1
     ue: ue1
