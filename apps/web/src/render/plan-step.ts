@@ -7,7 +7,7 @@ import type {
   TunnelStep,
 } from "../schema/built-content-1.gen";
 import type { Box, DiagramInput, StepLayout, StepShape } from "./diagram";
-import type { Grid } from "./grid";
+import { type Grid, TIMER_TEXT_X } from "./grid";
 import {
   composeLabel,
   getLinesHeight,
@@ -211,7 +211,7 @@ function planTimer(
     return null;
   }
   const x = grid.getX(index);
-  const textX = x + TIMER_RADIUS + BOX_PADDING;
+  const textX = x + TIMER_TEXT_X;
   const label = composeLabel(
     {
       number: getStepNumber(step),
@@ -220,7 +220,8 @@ function planTimer(
       detail: texts.timerEvents[step.event],
       hasSymbol: false,
       maxWidth: x + grid.getReach(index).right - textX,
-      canCutWords: true,
+      // The grid has room for the longest word.
+      canCutWords: false,
     },
     measureText,
   );
