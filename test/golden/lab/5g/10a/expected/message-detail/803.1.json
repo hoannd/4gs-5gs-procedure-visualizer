@@ -1,0 +1,223 @@
+{
+ "schema_version": 1,
+ "key": "803.1",
+ "parent": "803.0",
+ "frame": {
+  "number": 803,
+  "ts": 1798620329859474604,
+  "len": 138,
+  "cap_len": 138,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "nas-5gs",
+  "msg_type": "nas-5gs.DeregistrationAcceptUETerminated",
+  "msg_name": "Deregistration Accept (UE Terminated)",
+  "interface": "N1",
+  "src_node": "ue",
+  "dst_node": "AMF",
+  "src": "10.50.0.30:33703",
+  "dst": "10.50.0.5:38412"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 138,
+   "bytes": "xqvSPOQQDlwK7CTrCABFAgB8AA1AAECEJWkKMgAeCjIABYOnlgyTDXd0AAAAAAMAABDgsEboAAGgAAAAAAAAAwBJHFe8vwABAAcAAAA8AC5ANQAABAAKAAIAAQBVAAIAAQAmAAsKfgGLS0bAA34ASAB5QBNQAPEQAAAAAQAA8RAAAAHu30MpAAAA"
+  },
+  {
+   "id": 1,
+   "name": "Bitstring tvb (5 bytes)",
+   "length": 5,
+   "bytes": "AAAAAQA="
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 102,
+  "length": 10
+ },
+ "carrier": [
+  {
+   "label": "Packet comments",
+   "field": "pkt_comment",
+   "kind": "proto",
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Frame 803: Packet, 138 bytes on wire (1104 bits), 138 bytes captured (1104 bits) on interface br-lab5g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 138,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: 0e:5c:0a:ec:24:eb (0e:5c:0a:ec:24:eb), Dst: c6:ab:d2:3c:e4:10 (c6:ab:d2:3c:e4:10)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.50.0.30, Dst: 10.50.0.5",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Stream Control Transmission Protocol, Src Port: 33703 (33703), Dst Port: 38412 (38412)",
+   "field": "sctp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 44,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "Non-Access-Stratum 5GS (NAS)PDU",
+   "field": "nas-5gs",
+   "kind": "proto",
+   "source": 0,
+   "offset": 102,
+   "length": 10,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "Security protected NAS 5GS message",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 102,
+     "length": 7,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Extended protocol discriminator: 5G mobility management messages (126)",
+       "field": "nas-5gs.epd",
+       "kind": "field",
+       "source": 0,
+       "offset": 102,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0000 .... = Spare Half Octet: 0",
+       "field": "nas-5gs.spare_half_octet",
+       "kind": "field",
+       "source": 0,
+       "offset": 103,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0001 = Security header type: Integrity protected (1)",
+       "field": "nas-5gs.security_header_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 103,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Message authentication code: 0x8b4b46c0",
+       "field": "nas-5gs.msg_auth_code",
+       "kind": "field",
+       "source": 0,
+       "offset": 104,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Sequence number: 3",
+       "field": "nas-5gs.seq_no",
+       "kind": "field",
+       "source": 0,
+       "offset": 108,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "Plain NAS 5GS Message",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 109,
+     "length": 3,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Extended protocol discriminator: 5G mobility management messages (126)",
+       "field": "nas-5gs.epd",
+       "kind": "field",
+       "source": 0,
+       "offset": 109,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": "Extended-protocol-discriminator"
+      },
+      {
+       "label": "0000 .... = Spare Half Octet: 0",
+       "field": "nas-5gs.spare_half_octet",
+       "kind": "field",
+       "source": 0,
+       "offset": 110,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": "Spare-half-octet"
+      },
+      {
+       "label": ".... 0000 = Security header type: Plain NAS message, not security protected (0)",
+       "field": "nas-5gs.security_header_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 110,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": "Security-header-type"
+      },
+      {
+       "label": "Message type: Deregistration accept (UE terminated) (0x48)",
+       "field": "nas-5gs.mm.message_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 111,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": "De-registration-accept-message-identity"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -31,6 +31,7 @@ from psim_core.model.artifact_paths import (
     TOPOLOGY_FILE,
     get_ingest_report_path,
     get_manifest_directory,
+    get_scenario_directory,
     get_topology_draft_path,
 )
 from psim_core.model.audit import Caller
@@ -1802,6 +1803,40 @@ def test_given_time_of_ue_when_instance_added_then_it_can_be_bound(
     )
     review.stages.bind.execute(created["instance_id"], CONTENT_REV)
     assert world.entries.retrieve_bindings(created["instance_id"], CONTENT_REV)
+
+
+def test_given_variant_without_signature_when_instance_added_then_no_packet(
+    client: TestClient, world: _World, review: _Review
+) -> None:
+    detected = world.entries.retrieve_instance(review.instance_id)
+    directory = get_scenario_directory(CONTENT_REV)
+    scenario = json.loads(world.artifacts.retrieve(directory / "4g/3b.json"))
+    del scenario["signature"]
+    for step in scenario["screens"][0]["steps"]:
+        if step["kind"] == "message":
+            step["observable"] = False
+            step.pop("match", None)
+    world.artifacts.store(
+        directory / "4g/7a.json",
+        json.dumps(scenario | {"variant": "4g/7a"}).encode(),
+    )
+
+    response = client.post(
+        "instances",
+        json={
+            "ue_id": detected.ue_id,
+            "variant_key": "4g/7a",
+            "t_start": detected.t_start,
+            "t_end": detected.t_end,
+            "content_rev": CONTENT_REV,
+        },
+    )
+
+    assert response.status_code == 201, response.text
+    instance_id = response.json()["instance_id"]
+    review.stages.bind.execute(instance_id, CONTENT_REV)
+    bindings = world.entries.retrieve_bindings(instance_id, CONTENT_REV)
+    assert {item.state for item in bindings} == {"NO_PACKET"}
 
 
 def test_given_wrong_time_or_ue_when_instance_added_then_problem(

@@ -1,0 +1,117 @@
+# The clause that was open when each step was written (SAD-PSIM-001, D.6.4).
+# The Author Agent compared the steps. The Owner approves the content (D-5).
+- step: 4g/10a/main/s0
+  step_hash: '839ec6b1ba3b'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.8.3, step: 1}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp về việc MME quyết định, và về ví dụ người vận hành. Clause không
+    nêu sóng yếu là lý do. SAD nói mạng thấy tín hiệu yếu dần
+    (ADR-PSIM-080).
+- step: 4g/10a/main/s1
+  step_hash: 'c71adf37e675'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.8.3, step: 1}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Clause cho gửi request này khi UE ở ECM-CONNECTED. TS 24.301
+    V19.8.0, clause 5.5.2.3.1 và 5.5.2.3.2 nêu các loại detach và cause.
+- step: 4g/10a/main/s2
+  step_hash: '8534c690e4e7'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.8.3, step: 2}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Khi PLMN bật báo cáo lưu lượng secondary RAT, MME chờ s9 và làm
+    s10 trước, nên text nói thường. Trace lab có message này một frame trước
+    s1.
+- step: 4g/10a/main/s3
+  step_hash: '77e8915e809b'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.8.3, step: 6}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp.
+- step: 4g/10a/main/s4
+  step_hash: 'baa04f4c103c'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.8.3, step: 8}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp về nội dung. Clause đánh số việc này sau trả lời của P-GW, là bước
+    7. SAD và trace lab có nó trước (ADR-PSIM-069).
+- step: 4g/10a/main/s5
+  step_hash: 'df0db34735f9'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.8.3, step: 8}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp.
+- step: 4g/10a/main/s6
+  step_hash: 'ef941406a2c4'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.8.3, step: 7}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp.
+- step: 4g/10a/main/s7
+  step_hash: 'c83b1911e079'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.8.3, step: 7}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. TS 24.301 V19.8.0, clause 5.5.2.3.2 nêu UE tự xoá các bearer ở
+    phía mình.
+- step: 4g/10a/main/s8
+  step_hash: 'c590f30f0904'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.8.3, step: 9}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp.
+- step: 4g/10a/main/s9
+  step_hash: '12369d8404f6'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.8.3, step: 11}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Clause nêu UE trả lời vào bất cứ lúc nào sau bước 1. TS 24.301
+    V19.8.0, clause 5.5.2.3.5 nêu T3422, bốn lần gửi lại ở mục a, và lỗi lớp
+    dưới ở mục b.
+- step: 4g/10a/main/s10
+  step_hash: '6176cac1f125'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.8.3, step: 12}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Clause nêu MME chờ Detach Accept và Delete Session Response.
+- step: 4g/10a/main/s11
+  step_hash: 'af7a9dac9a8a'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.5, step: 5}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp.
+- step: 4g/10a/main/s12
+  step_hash: '7fa3b27f463b'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.5, step: 6}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp.
+- step: 4g/10a/main/s12a
+  step_hash: '24375cfae4e4'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.3.5, step: 6}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Như ở 2a, dải tunnel cần bước này để đi từ đầu tới cuối
+    (ADR-PSIM-069).
+- step: 4g/10a/main/s13
+  step_hash: 'cd71b3a25503'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 4.6.2.1}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Clause nêu MME không còn vị trí của UE và không gọi được UE.

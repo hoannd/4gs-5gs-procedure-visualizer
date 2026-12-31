@@ -1,0 +1,299 @@
+# The flow is that of 4g/2b, with another start of the story. The clause gives no
+# weak signal as a reason of the MME, so s0 says who decides. See ADR-PSIM-080.
+variant: 4g/10a
+title: Mạng cho UE rời mạng khi UE rời vùng phủ
+summary: >-
+  UE đang dùng dữ liệu trên đường ra khỏi vùng phủ. MME chủ động cho UE rời mạng
+  khi còn báo được cho UE. Mạng xoá phiên PDN, rồi giải phóng kết nối của UE.
+scope: P1
+spec_refs:
+  - {doc: TS 23.401, clause: 5.3.8.3, title: MME-initiated Detach procedure}
+  - {doc: TS 23.401, clause: 5.3.5, title: S1 release procedure}
+sources:
+  - {kind: netmanias, ref: "EMM Procedure, case 10"}
+signature: 4g/10a
+counterpart: 5g/10a
+before: {emm: EMM-REGISTERED, ecm: ECM-CONNECTED, rrc: RRC-CONNECTED}
+after: {emm: EMM-DEREGISTERED, ecm: ECM-IDLE, rrc: RRC-IDLE}
+tunnels:
+  before: {s1_bearer: established, s5_bearer: established}
+  after: {s1_bearer: released, s5_bearer: released}
+
+screens:
+  - key: main
+    title: Detach do MME khởi tạo
+    lifelines: [ue, enb, mme, sgw, pgw, pcrf]
+    phases:
+      - {key: request, title: MME cho UE rời mạng, from: s0, to: s1}
+      - {key: session, title: Xoá phiên PDN, from: s2, to: s8}
+      - {key: answer, title: UE trả lời, from: s9, to: s9}
+      - {key: release, title: Giải phóng kết nối của UE, from: s10, to: s13}
+    steps:
+      - id: s0
+        kind: action
+        at: mme
+        label: Quyết định cho UE rời mạng
+        text: >-
+          MME quyết định xoá đăng ký của UE, ví dụ theo lệnh của người vận hành.
+          MME không đo được sóng của UE. Vì vậy, khi UE mất sóng đột ngột, bước
+          này không xảy ra: eNB báo mất kết nối, và mạng chỉ xoá UE sau khi các
+          timer hết hạn. Đó là 10c. Khi UE đang idle, đó là 10b.
+        spec_ref: {doc: TS 23.401, clause: 5.3.8.3, step: 1}
+        counterpart: 5g/10a/main/s0
+
+      - id: s1
+        kind: message
+        from: mme
+        to: ue
+        interface: NAS
+        label: Detach Request
+        text: >-
+          MME báo UE rằng nó phải rời mạng. Đây là cùng một message với s1 của
+          2a, nhưng đi theo chiều ngược lại. MME báo được vì UE đang connected.
+          Không có message này, UE vẫn tưởng nó còn đăng ký.
+        match:
+          msg_type: nas-eps.DetachRequest
+          where: {attrs.direction: downlink}
+        spec: nas-eps.DetachRequest.UETerminated
+        spec_ref: {doc: TS 23.401, clause: 5.3.8.3, step: 1}
+        counterpart: 5g/10a/main/s1
+        key_ies:
+          - ie: Detach type
+            why: >-
+              Cho UE biết có nên attach lại hay không. Khi loại là re-attach
+              required, UE attach lại sau khi kết nối được giải phóng.
+          - ie: EMM cause
+            why: >-
+              Lý do, nếu MME muốn nêu. UE chỉ đọc nó khi loại là re-attach not
+              required. Với một số lý do, UE không được thử lại ở mạng hoặc vùng
+              này.
+
+      - id: s2
+        kind: message
+        from: mme
+        to: sgw
+        interface: S11
+        label: Delete Session Request
+        text: >-
+          MME xin xoá phiên PDN, vì UE sẽ không còn đăng ký. MME gửi một request
+          cho mỗi phiên, và thường không chờ UE trả lời s1. Vì vậy, trong trace,
+          bước này có thể đến ngay trước hoặc ngay sau s1.
+        match:
+          msg_type: gtpv2.DeleteSessionRequest
+          multi: true
+        spec: gtpv2.DeleteSessionRequest
+        spec_ref: {doc: TS 23.401, clause: 5.3.8.3, step: 2}
+        counterpart: 5g/10a/main/s2
+        same_as: 4g/2a/main/s2
+        key_ies:
+          - ie: Linked EPS Bearer ID (LBI)
+            why: Bearer mặc định của phiên. Xoá nó là xoá cả phiên.
+          - ie: Indication Flags
+            why: Một cờ yêu cầu S-GW chuyển request tới P-GW.
+
+      - id: s3
+        kind: message
+        from: sgw
+        to: pgw
+        interface: S5/S8
+        label: Delete Session Request
+        text: >-
+          S-GW chuyển yêu cầu tới P-GW, là node giữ địa chỉ IP và luật của
+          phiên.
+        match:
+          msg_type: gtpv2.DeleteSessionRequest
+          multi: true
+        spec: gtpv2.DeleteSessionRequest
+        spec_ref: {doc: TS 23.401, clause: 5.3.8.3, step: 6}
+        same_as: 4g/2a/main/s3
+        key_ies:
+          - ie: Linked EPS Bearer ID (LBI)
+            why: Phiên cần xoá.
+
+      - id: s4
+        kind: message
+        from: pgw
+        to: pcrf
+        interface: Gx
+        label: Credit Control Request
+        text: >-
+          P-GW báo PCRF rằng phiên đã kết thúc, để PCRF bỏ các luật của phiên.
+          Mạng không dùng chính sách động thì không có bước này và s5.
+        match:
+          msg_type: diameter.gx.CreditControlRequest
+          where: {attrs.cc_request_type: termination}
+          multi: true
+        spec: diameter.gx.CreditControlRequest
+        spec_ref: {doc: TS 23.401, clause: 5.3.8.3, step: 8}
+        counterpart: 5g/10a/main/s5
+        same_as: 4g/2a/main/s4
+        key_ies:
+          - ie: CC-Request-Type
+            expect: TERMINATION_REQUEST
+            why: Request cuối cùng của phiên Gx.
+
+      - id: s5
+        kind: message
+        from: pcrf
+        to: pgw
+        interface: Gx
+        label: Credit Control Answer
+        text: PCRF xác nhận và quên phiên này.
+        match:
+          msg_type: diameter.gx.CreditControlAnswer
+          where: {attrs.cc_request_type: termination}
+          multi: true
+        spec: diameter.gx.CreditControlAnswer
+        spec_ref: {doc: TS 23.401, clause: 5.3.8.3, step: 8}
+        counterpart: 5g/10a/main/s5a
+        same_as: 4g/2a/main/s5
+        key_ies:
+          - ie: Result-Code
+            expect: DIAMETER_SUCCESS
+            why: PCRF có đóng được phiên Gx hay không.
+
+      - id: s6
+        kind: message
+        from: pgw
+        to: sgw
+        interface: S5/S8
+        label: Delete Session Response
+        text: >-
+          P-GW đã xoá phiên và thu lại địa chỉ IP. Từ lúc này, gói tin gửi tới
+          địa chỉ cũ bị bỏ.
+        match:
+          msg_type: gtpv2.DeleteSessionResponse
+          multi: true
+        spec: gtpv2.DeleteSessionResponse
+        spec_ref: {doc: TS 23.401, clause: 5.3.8.3, step: 7}
+        same_as: 4g/2a/main/s6
+        key_ies:
+          - ie: Cause
+            expect: Request accepted
+            why: P-GW có xoá được phiên hay không.
+
+      - id: s7
+        kind: tunnel
+        between: [sgw, pgw]
+        name: s5_bearer
+        event: released
+        label: S5 bearer được giải phóng
+        text: >-
+          Đoạn này mất cùng với phiên PDN, như ở 2a. UE cũng tự xoá phiên ở phía
+          mình khi nhận s1, không cần thêm message nào.
+        spec_ref: {doc: TS 23.401, clause: 5.3.8.3, step: 7}
+        same_as: 4g/2a/main/s7
+
+      - id: s8
+        kind: message
+        from: sgw
+        to: mme
+        interface: S11
+        label: Delete Session Response
+        text: S-GW báo MME rằng phiên đã được xoá ở cả hai node.
+        match:
+          msg_type: gtpv2.DeleteSessionResponse
+          multi: true
+        spec: gtpv2.DeleteSessionResponse
+        spec_ref: {doc: TS 23.401, clause: 5.3.8.3, step: 9}
+        counterpart: 5g/10a/main/s4
+        same_as: 4g/2a/main/s8
+        key_ies:
+          - ie: Cause
+            expect: Request accepted
+            why: Cho MME biết việc xoá phiên có thành công hay không.
+
+      - id: s9
+        kind: message
+        from: ue
+        to: mme
+        interface: NAS
+        label: Detach Accept
+        text: >-
+          UE xác nhận nó đã rời mạng. UE trả lời ngay khi nhận s1, nên message
+          này có thể đến trước khi mạng xoá xong phiên. Nếu không có trả lời,
+          MME gửi lại s1 tối đa bốn lần, theo timer T3422, rồi tự coi UE đã rời
+          mạng. Khi eNB báo đã mất kết nối, MME dừng ngay và không gửi lại.
+        match:
+          msg_type: nas-eps.DetachAccept
+          where: {attrs.direction: uplink}
+        spec: nas-eps.DetachAccept.UETerminated
+        spec_ref: {doc: TS 23.401, clause: 5.3.8.3, step: 11}
+        counterpart: 5g/10a/main/s1a
+
+      - id: s10
+        kind: message
+        from: mme
+        to: enb
+        interface: S1-MME
+        label: UE Context Release Command
+        text: >-
+          Khi đã có cả trả lời của UE và của S-GW, MME yêu cầu eNB bỏ kết nối
+          của UE. Lý do trong message cho biết UE rời mạng, không phải chỉ về
+          idle.
+        match: {msg_type: s1ap.UEContextReleaseCommand}
+        spec: s1ap.UEContextReleaseCommand
+        spec_ref: {doc: TS 23.401, clause: 5.3.8.3, step: 12}
+        counterpart: 5g/10a/main/s9
+        same_as: 4g/2a/main/s10
+        key_ies:
+          - ie: Cause
+            expect: detach
+            why: UE đã rời mạng.
+          - ie: UE S1AP IDs
+            why: Cho eNB biết phải giải phóng kết nối của UE nào.
+
+      - id: s11
+        kind: message
+        from: enb
+        to: ue
+        interface: Uu
+        label: RRC Connection Release
+        text: >-
+          eNB báo UE bỏ kết nối vô tuyến. Bước này không có khi kết nối RRC đã
+          mất từ trước, ví dụ UE vừa ra khỏi vùng phủ.
+        observable: false
+        spec: lte-rrc.RRCConnectionRelease
+        spec_ref: {doc: TS 23.401, clause: 5.3.5, step: 5}
+        counterpart: 5g/10a/main/s10
+        same_as: 4g/2a/main/s11
+
+      - id: s12
+        kind: message
+        from: enb
+        to: mme
+        interface: S1-MME
+        label: UE Context Release Complete
+        text: >-
+          eNB xác nhận ngay, không chờ UE trả lời. Sau message này, kết nối S1
+          của UE không còn.
+        match: {msg_type: s1ap.UEContextReleaseComplete}
+        spec: s1ap.UEContextReleaseComplete
+        spec_ref: {doc: TS 23.401, clause: 5.3.5, step: 6}
+        counterpart: 5g/10a/main/s11
+        same_as: 4g/2a/main/s12
+
+      - id: s12a
+        kind: tunnel
+        between: [enb, sgw]
+        name: s1_bearer
+        event: released
+        label: S1 bearer được giải phóng
+        text: >-
+          S-GW đã xoá đầu của nó ở s2, và giờ eNB cũng xoá đầu còn lại. UE không
+          còn đoạn nào của đường dữ liệu.
+        spec_ref: {doc: TS 23.401, clause: 5.3.5, step: 6}
+        counterpart: 5g/10a/main/s12
+        same_as: 4g/2a/main/s12a
+
+      - id: s13
+        kind: state
+        at: ue
+        label: UE đã rời mạng
+        text: >-
+          MME không còn biết UE ở đâu và không gọi được UE. Khi có sóng lại, kể
+          cả ở một thành phố khác, UE phải attach. Đó là case 11.
+        set: {emm: EMM-DEREGISTERED, ecm: ECM-IDLE, rrc: RRC-IDLE}
+        spec_ref: {doc: TS 23.401, clause: 4.6.2.1}
+        counterpart: 5g/10a/main/s13
+        same_as: 4g/2a/main/s13

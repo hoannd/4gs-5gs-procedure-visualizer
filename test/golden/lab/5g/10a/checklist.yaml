@@ -53,6 +53,13 @@ procedure:
       message: "Deregistration Request, from the network"
       fields:
         nas-5gs.mm.message_type: ["0x47"]
+    - step: s1a
+      frame: 811
+      from: UE
+      to: AMF
+      message: "Deregistration Accept, from the UE"
+      fields:
+        nas-5gs.mm.message_type: ["0x48"]
     - step: s2
       frame: 816
       from: AMF
@@ -72,7 +79,7 @@ procedure:
         pfcp.msg_type: ["54"]
         pfcp.seid: ["0x0000000000000036"]
         pfcp.seqno: ["7"]
-    - step: s3
+    - step: s3a
       frame: 819
       from: UPF
       to: SMF
@@ -101,7 +108,7 @@ procedure:
         http2.streamid: ["3", "3"]
         http2.headers.method: ["POST"]
         http2.headers.path: ["/npcf-smpolicycontrol/v1/sm-policies/1/delete"]
-    - step: s5
+    - step: s5a
       frame: 825
       from: PCF
       to: SMF
@@ -120,7 +127,7 @@ procedure:
         http2.streamid: ["7"]
         http2.headers.method: ["DELETE"]
         http2.headers.path: ["/nudm-sdm/v2/imsi-001010000000001/sdm-subscriptions/56c4bc30-042d-41f2-aa95-770223f0bc27"]
-    - step: s6
+    - step: s6a
       frame: 828
       from: UDM
       to: SMF
@@ -129,7 +136,7 @@ procedure:
         http2.type: ["1"]
         http2.streamid: ["7"]
         http2.headers.status: ["204"]
-    - step: s6
+    - step: s6b
       frame: 829
       from: SMF
       to: UDM
@@ -139,7 +146,7 @@ procedure:
         http2.streamid: ["9"]
         http2.headers.method: ["DELETE"]
         http2.headers.path: ["/nudm-uecm/v1/imsi-001010000000001/registrations/smf-registrations/1"]
-    - step: s6
+    - step: s6c
       frame: 834
       from: UDM
       to: SMF
@@ -158,7 +165,7 @@ procedure:
         http2.streamid: ["3"]
         http2.headers.method: ["DELETE"]
         http2.headers.path: ["/npcf-am-policy-control/v1/policies/1"]
-    - step: s7
+    - step: s7a
       frame: 841
       from: PCF
       to: AMF
@@ -167,13 +174,6 @@ procedure:
         http2.type: ["1"]
         http2.streamid: ["3"]
         http2.headers.status: ["204"]
-    - step: s8
-      frame: 811
-      from: UE
-      to: AMF
-      message: "Deregistration Accept, from the UE"
-      fields:
-        nas-5gs.mm.message_type: ["0x48"]
     - step: s9
       frame: 844
       from: AMF
