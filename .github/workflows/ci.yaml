@@ -1,16 +1,19 @@
 name: ci
 
+# A new title or description starts only pull-request.yaml. nightly.yaml calls
+# this file, and then every job runs.
 on:
   pull_request:
-    types: [opened, edited, reopened, synchronize]
+    types: [opened, reopened, synchronize]
   push:
     branches: [main, "release/*"]
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -34,33 +37,31 @@ jobs:
           BRANCH_NAME: ${{ github.head_ref }}
         run: tools/ci/check_expected_results.sh "$BASE_SHA" "$BRANCH_NAME"
 
-  lint-commit-msg:
-    name: lint-commit-msg
-    if: github.event_name == 'pull_request'
+  # Decides if test-e2e and test-staging run, see choose_jobs.py.
+  lint-changed-paths:
+    name: lint-changed-paths
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    env:
-      COMMITLINT_VERSION: "21.3.0"
+    outputs:
+      e2e: ${{ steps.choose.outputs.e2e }}
+      staging: ${{ steps.choose.outputs.staging }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: "24"
-      - name: Install commitlint
-        run: >-
-          npm install --no-save --no-package-lock --ignore-scripts
-          "@commitlint/cli@${COMMITLINT_VERSION}"
-          "@commitlint/config-conventional@${COMMITLINT_VERSION}"
-      - name: Check the title and the description of the pull request
+          fetch-depth: 0
+      - name: Choose the jobs that the change needs
+        id: choose
         env:
-          PR_TITLE: ${{ github.event.pull_request.title }}
-          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           set -euo pipefail
-          python3 tools/ci/get_commit_message.py > "$RUNNER_TEMP/message.txt"
-          npx --no-install commitlint --verbose < "$RUNNER_TEMP/message.txt"
+          if [[ -n "$BASE_SHA" ]]; then
+            git diff --name-only --no-renames -z "$BASE_SHA...HEAD" \
+              | python3 tools/ci/choose_jobs.py | tee -a "$GITHUB_OUTPUT"
+          else
+            printf 'e2e=true\nstaging=true\n' | tee -a "$GITHUB_OUTPUT"
+          fi
 
   lint-format:
     name: lint-format
@@ -158,27 +159,23 @@ jobs:
       - run: make test-database
 
   # The compilation takes minutes, so the result is kept in a cache. The key
-  # covers everything that goes into the image.
-  build-psim-worker:
-    name: build-psim-worker
+  # covers everything that goes into the image. The jobs that need the image
+  # wait only for this job, and not for each other.
+  build-runtime-wireshark:
+    name: build-runtime-wireshark
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    env:
+    env: &wireshark-archive
       IMAGE_ARCHIVE: /tmp/runtime-wireshark.tar.zst
     steps:
       - *checkout
-      - *setup-uv
-      - *node-version
-      - *setup-node
       - name: Look for the image runtime-wireshark
         id: cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.IMAGE_ARCHIVE }}
           key: runtime-wireshark-${{ hashFiles('deploy/versions.env', 'deploy/images/base/runtime-wireshark/Dockerfile') }}
-      - name: Load the image
-        if: steps.cache.outputs.cache-hit == 'true'
-        run: zstd -dc "$IMAGE_ARCHIVE" | docker load
+          lookup-only: true
       - name: Build the image
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
@@ -188,18 +185,66 @@ jobs:
           docker save \
             "ghcr.io/hoannd/psim/base/runtime-wireshark:$RUNTIME_WIRESHARK_TAG" \
             | zstd -T0 -o "$IMAGE_ARCHIVE"
-      - name: Keep the image, also when a later step fails
+      - name: Keep the image
         if: steps.cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.IMAGE_ARCHIVE }}
           key: ${{ steps.cache.outputs.cache-primary-key }}
+
+  build-psim-worker:
+    name: build-psim-worker
+    needs: build-runtime-wireshark
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env: *wireshark-archive
+    steps:
+      - *checkout
+      - *setup-uv
+      - *node-version
+      - *setup-node
+      - &get-wireshark
+        name: Get the image runtime-wireshark
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.IMAGE_ARCHIVE }}
+          key: runtime-wireshark-${{ hashFiles('deploy/versions.env', 'deploy/images/base/runtime-wireshark/Dockerfile') }}
+          fail-on-cache-miss: true
+      - &load-wireshark
+        run: zstd -dc "$IMAGE_ARCHIVE" | docker load
       - run: make image-worker-dev
       - run: make doctor
       - run: make field-check
       - run: make trace-check
+
+  test-integration:
+    name: test-integration
+    needs: build-runtime-wireshark
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env: *wireshark-archive
+    steps:
+      - *checkout
+      - *setup-uv
+      - *get-wireshark
+      - *load-wireshark
+      - run: make image-worker-dev
       - run: uv sync --locked
       - run: make test-component
+
+  test-golden:
+    name: test-golden
+    needs: build-runtime-wireshark
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env: *wireshark-archive
+    steps:
+      - *checkout
+      - *setup-uv
+      - *get-wireshark
+      - *load-wireshark
+      - run: make image-worker-dev
+      - run: uv sync --locked
       - run: make test-golden
 
   build-psim-api:
@@ -218,14 +263,54 @@ jobs:
       - *checkout
       - run: make image-psim-proxy
 
-  # The job build-psim-worker keeps the image with Wireshark in the cache.
+  # The whole system, before the merge. Only a change of documents skips it.
   test-e2e:
     name: test-e2e
-    needs: build-psim-worker
+    needs: [build-runtime-wireshark, lint-changed-paths]
+    if: needs.lint-changed-paths.outputs.e2e != 'false'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    env:
-      IMAGE_ARCHIVE: /tmp/runtime-wireshark.tar.zst
+    env: *wireshark-archive
+    steps:
+      - *checkout
+      - *setup-uv
+      - *node-version
+      - *setup-node
+      # Staging finds its images by digest, and only this store can do that.
+      - &containerd-store
+        name: Use the image store of containerd
+        run: |
+          set -euo pipefail
+          file=/etc/docker/daemon.json
+          settings="$(sudo cat "$file" 2> /dev/null || echo '{}')"
+          jq '.features["containerd-snapshotter"] = true' <<< "$settings" \
+            | sudo tee "$file"
+          sudo systemctl restart docker
+          docker info --format '{{.DriverStatus}}' | grep containerd
+      - *get-wireshark
+      - *load-wireshark
+      - run: make web-setup
+      # The packs exist only in this job, so nobody has to approve them.
+      - run: make image-worker-dev
+      - run: make lab-evidence APPROVED_BY="CI test"
+      - run: make e2e-viewer
+      - run: make portable
+      - run: make up
+      - run: make e2e
+      - name: Show the logs of the containers
+        if: failure()
+        run: docker ps --all --quiet | xargs --no-run-if-empty --max-args 1 docker logs --tail 50
+      - run: make down
+
+  # Install, upgrade and go back on a server without Internet. A pull request
+  # runs it only for a change of the deployment; main and the night always do.
+  test-staging:
+    name: test-staging
+    needs: [build-runtime-wireshark, lint-changed-paths]
+    if: needs.lint-changed-paths.outputs.staging != 'false'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env: *wireshark-archive
     steps:
       - *checkout
       - *setup-uv
@@ -237,40 +322,9 @@ jobs:
         run: |
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
           df --human-readable /
-      # Staging finds its images by digest, and only this store can do that.
-      - name: Use the image store of containerd
-        run: |
-          set -euo pipefail
-          file=/etc/docker/daemon.json
-          settings="$(sudo cat "$file" 2> /dev/null || echo '{}')"
-          jq '.features["containerd-snapshotter"] = true' <<< "$settings" \
-            | sudo tee "$file"
-          sudo systemctl restart docker
-          docker info --format '{{.DriverStatus}}' | grep containerd
-      - name: Get the image runtime-wireshark
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ env.IMAGE_ARCHIVE }}
-          key: runtime-wireshark-${{ hashFiles('deploy/versions.env', 'deploy/images/base/runtime-wireshark/Dockerfile') }}
-          fail-on-cache-miss: true
-      - run: zstd -dc "$IMAGE_ARCHIVE" | docker load
-      - run: make web-setup
-      # The packs exist only in this job, so nobody has to approve them.
-      - run: make image-worker-dev
-      - run: make lab-evidence APPROVED_BY="CI test"
-      - run: make e2e-viewer
-      - run: make portable
-      # The next steps need the room on the disk.
-      - name: Remove the image with the browsers
-        run: |
-          source deploy/versions.env
-          docker image rm "$PLAYWRIGHT_IMAGE"
-      - run: make up
-      - run: make e2e
-      - name: Show the logs of the containers
-        if: failure()
-        run: docker ps --all --quiet | xargs --no-run-if-empty --max-args 1 docker logs --tail 50
-      - run: make down
+      - *containerd-store
+      - *get-wireshark
+      - *load-wireshark
       - run: make test-staging
 
   scan-deps:
@@ -311,5 +365,53 @@ jobs:
             "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$archive"
           echo "$GITLEAKS_SHA256  $RUNNER_TEMP/$archive" | sha256sum --check
           tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" gitleaks
-      - name: Scan the whole history for secrets
-        run: '"$RUNNER_TEMP/gitleaks" git --redact --no-banner --verbose .'
+      # One branch with a secret must not stop the others. So a pull request
+      # scans its own commits, main its own history, and the night all branches.
+      - name: Scan the commits for secrets
+        env:
+          COMMITS: >-
+            ${{ github.event_name == 'pull_request'
+            && format('{0}..HEAD', github.event.pull_request.base.sha)
+            || github.event_name == 'push' && 'HEAD' || '--all' }}
+        run: >-
+          "$RUNNER_TEMP/gitleaks" git --redact --no-banner --verbose
+          --log-opts="--full-history $COMMITS" .
+
+  # The rule for main asks for this job, so a new job needs no new rule. GitHub
+  # counts a skipped job as passed, thus this one must run always.
+  test-all-jobs:
+    name: test-all-jobs
+    if: always()
+    needs:
+      - lint-branch-name
+      - lint-changed-paths
+      - lint-format
+      - lint-names
+      - lint-types
+      - lint-imports
+      - test-unit
+      - test-unit-tools
+      - test-unit-web
+      - test-content
+      - test-integration-database
+      - build-runtime-wireshark
+      - build-psim-worker
+      - test-integration
+      - test-golden
+      - build-psim-api
+      - build-psim-proxy
+      - test-e2e
+      - test-staging
+      - scan-deps
+      - scan-sast
+      - scan-secrets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check that no job failed or was cancelled
+        env:
+          JOBS: ${{ toJSON(needs) }}
+        run: |
+          jq --raw-output 'to_entries[] | "\(.value.result)\t\(.key)"' <<< "$JOBS"
+          jq --exit-status 'all(.[]; .result == "success" or .result == "skipped")' \
+            <<< "$JOBS"
