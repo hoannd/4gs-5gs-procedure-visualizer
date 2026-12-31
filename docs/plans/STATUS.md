@@ -100,7 +100,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-13b Lớp một: thay giá trị ở nhãn và ở byte (`PSIM-124`) | Xong | `feat/PSIM-124-mask-message-detail` | #242 | 2026-12-30 20:39 | 2026-12-30 21:42 | 1 | 0 |
 | R1-13c Lớp hai: quét mọi cách mã hoá, dịch thời gian (`PSIM-125`) | Xong | `feat/PSIM-125-scan-real-values` | #246 | 2026-12-30 22:13 | 2026-12-30 23:23 | 1 | 0 |
 | R1-13d Bật bộ lọc riêng tư ở S9 và ở log (`PSIM-126`) | Xong | `test/PSIM-126-update-golden-filtered-packs` | #248 | 2026-12-30 23:59 | 2026-12-31 00:37 | 1 | 0 |
-| R1-13e Lệnh xoá trace (`PSIM-238`) | Xong | `feat/PSIM-238-purge-traces` | #252 | 2026-12-31 01:12 | — | 1 | 0 |
+| R1-13e Lệnh xoá trace (`PSIM-238`) | Xong | `feat/PSIM-238-purge-traces` | #252 | 2026-12-31 01:12 | 2026-12-31 07:53 | 1 | 0 |
 | R1-14a Trạng thái duyệt của pack (`PSIM-127`) | Xong | `feat/PSIM-127-review-packs` | #249 | 2026-12-31 00:03 | 2026-12-31 05:50 | 1 | 0 |
 | R1-14b Một tài khoản Reviewer, quyền raw, gỡ pack (`PSIM-128`) | Xong | `feat/PSIM-128-check-pack-roles` | #253 | 2026-12-31 06:17 | — | 1 | 0 |
 | R1-15a Bổ sung kho spec (`PSIM-129`) | Xong | `docs/PSIM-129-extend-spec-sources` | #178 | 2026-12-29 16:05 | 2026-12-29 19:18 | 1 | 0 |
