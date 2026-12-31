@@ -1,7 +1,7 @@
 """Rows of the catalog: how an entity goes into the tables and comes back."""
 
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from typing import Any, Final
 
 from sqlalchemy import (
@@ -33,7 +33,7 @@ from psim_core.model.errors import (
 )
 from psim_core.model.identifiers import parse_run_counter
 from psim_core.model.review import BindingReview
-from psim_core.model.vocabulary import ReviewStatus
+from psim_core.model.vocabulary import InstanceOrigin, ReviewStatus
 
 _CLOSED: Final = frozenset({ReviewStatus.PUBLISHED, ReviewStatus.SUPERSEDED})
 
@@ -209,6 +209,15 @@ def sort_instances(
     )
 
 
+def select_detected(
+    instances: Iterable[ProcedureInstance],
+) -> list[ProcedureInstance]:
+    """Return the instances that S6 found, without those that people made."""
+    return [
+        item for item in instances if item.origin is InstanceOrigin.DETECTED
+    ]
+
+
 def read_instances(
     connection: Connection, detection_rev: str
 ) -> list[ProcedureInstance]:
@@ -308,8 +317,11 @@ def read_review(
         table.c.instance_id == instance_id, table.c.content_rev == content_rev
     )
     row = connection.execute(query).mappings().one_or_none()
-    if row is None:
-        return None
+    return None if row is None else build_review(row)
+
+
+def build_review(row: RowMapping) -> BindingReview:
+    """Return the review of a row."""
     return BindingReview.model_validate(dict(row), strict=False)
 
 

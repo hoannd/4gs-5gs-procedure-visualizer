@@ -1,6 +1,6 @@
 """The bindings that a person reviews, with the data around them."""
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import PurePosixPath
 from typing import Final
@@ -13,7 +13,7 @@ from psim_core.model import (
 )
 from psim_core.model.artifact_paths import get_message_detail_path
 from psim_core.model.catalog import CatalogedPack, ProcedureInstance
-from psim_core.model.errors import InputDataError, NotFoundError
+from psim_core.model.errors import NotFoundError, StateError
 from psim_core.model.evidence_pack import ROLE_CONFLICT
 from psim_core.model.identifiers import parse_message_key
 from psim_core.model.review import BindingReview
@@ -50,19 +50,8 @@ class BindingSet:
     details: Mapping[MessageKey, MessageDetail]
 
     def find_steps_to_confirm(self) -> dict[str, str]:
-        """Return why the reviewer must look at a step, by its ID.
-
-        These are the steps with a weak binding or a conflict of roles.
-        """
-        steps: dict[str, str] = {}
-        for item in self.bindings:
-            if item.reason is not None and item.reason.startswith(
-                ROLE_CONFLICT
-            ):
-                steps[item.step_id] = item.reason
-            elif item.method in _WEAK_METHODS:
-                steps[item.step_id] = item.method
-        return steps
+        """Return why the reviewer must look at a step, by its ID."""
+        return find_steps_to_confirm(self.bindings)
 
     def find_roles(self) -> dict[str, str]:
         """Return the node of the trace for each lifeline (Z.2.4)."""
@@ -102,7 +91,7 @@ class BindingSetReader:
 
         Raises:
             NotFoundError: The instance or the build does not exist.
-            InputDataError: S7 or S8 did not run.
+            StateError: S7 or S8 did not run.
         """
         instance = self._entries.retrieve_instance(instance_id)
         variant = BuiltVariant.from_json(
@@ -118,7 +107,7 @@ class BindingSetReader:
             )
         }
         if known.keys() != steps.keys():
-            raise InputDataError(
+            raise StateError(
                 f"{instance_id} is not bound to {content_rev}, run `psim bind`"
             )
         bindings = [known[step_id] for step_id in steps]
@@ -145,7 +134,7 @@ class BindingSetReader:
             try:
                 data = self._artifacts.retrieve(path)
             except NotFoundError:
-                raise InputDataError(
+                raise StateError(
                     f"message {key} has no detail, run `psim detail`"
                 ) from None
             details[key] = MessageDetail.from_json(data)
@@ -155,6 +144,20 @@ class BindingSetReader:
         return {
             key: details[key] for key in sorted(details, key=parse_message_key)
         }
+
+
+def find_steps_to_confirm(bindings: Iterable[Binding]) -> dict[str, str]:
+    """Return why the reviewer must look at a step, by its ID.
+
+    These are the steps with a weak binding or a conflict of roles.
+    """
+    steps: dict[str, str] = {}
+    for item in bindings:
+        if item.reason is not None and item.reason.startswith(ROLE_CONFLICT):
+            steps[item.step_id] = item.reason
+        elif item.method in _WEAK_METHODS:
+            steps[item.step_id] = item.method
+    return steps
 
 
 def find_review(

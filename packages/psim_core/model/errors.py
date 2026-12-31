@@ -22,6 +22,12 @@ class InputDataError(PsimError):
     code: ClassVar[str] = "input.invalid"
 
 
+class StateError(InputDataError):
+    """The object exists, but its state does not allow the operation now."""
+
+    code: ClassVar[str] = "state.not_allowed"
+
+
 class CanonicalJSONError(InputDataError, ValueError):
     """A value has no canonical JSON form, so it has no hash."""
 

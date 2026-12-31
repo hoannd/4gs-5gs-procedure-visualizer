@@ -2,7 +2,7 @@
 
 from psim_core.model.access import Action
 from psim_core.model.audit import Caller
-from psim_core.model.errors import InputDataError
+from psim_core.model.errors import StateError
 from psim_core.model.publication import check_committed
 from psim_core.model.review import (
     BindingReview,
@@ -59,8 +59,9 @@ class SubmitReviewUseCase:
             NotFoundError: The instance or the build does not exist, or the
                 caller may not know that it exists.
             AccessDeniedError: No role of the caller allows it.
-            InputDataError: S7 or S8 did not run, the build has no commit, or
-                the bindings are approved already.
+            InputDataError: The build has no commit.
+            StateError: S7 or S8 did not run, or the bindings are approved
+                already.
             ConflictError: Somebody else changed the review.
         """
         manifest, requester = check_result(
@@ -83,12 +84,12 @@ class SubmitReviewUseCase:
             content_rev,
         )
         if pack is not None and pack.status is not PackStatus.WITHDRAWN:
-            raise InputDataError(
+            raise StateError(
                 f"these bindings are in {pack.pack_id}, which is {pack.status}"
             )
         if known is not None and known.state is ReviewState.APPROVED:
             if pack is None:
-                raise InputDataError(
+                raise StateError(
                     "the approval of these bindings stopped before the end; "
                     "approve them again"
                 )

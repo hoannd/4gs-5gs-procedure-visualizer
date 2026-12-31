@@ -18,12 +18,16 @@ from psim_core.model.errors import (
     InputDataError,
     NotFoundError,
     PsimError,
+    SamePersonError,
+    StateError,
     TemporaryError,
 )
 
 _LOG: Final = logging.getLogger(__name__)
 _MEDIA_TYPE: Final = "application/problem+json"
 _STATUS: Final[Mapping[type[PsimError], HTTPStatus]] = {
+    # Before InputDataError, because it is one.
+    StateError: HTTPStatus.CONFLICT,
     InputDataError: HTTPStatus.UNPROCESSABLE_CONTENT,
     NotFoundError: HTTPStatus.NOT_FOUND,
     ConflictError: HTTPStatus.CONFLICT,
@@ -55,6 +59,16 @@ class Problem(BaseModel):
     retryable: bool = False
     job_id: int | None = None
     errors: Sequence[FieldProblem] = ()
+
+
+def find_status(code: str) -> HTTPStatus:
+    """Return the status for the error of a job (table B7-7)."""
+    if code == SamePersonError.code:
+        return HTTPStatus.FORBIDDEN
+    for kind, status in _STATUS.items():
+        if kind.code == code:
+            return status
+    return HTTPStatus.INTERNAL_SERVER_ERROR
 
 
 def build_problem(  # noqa: PLR0913 - the fields of the format

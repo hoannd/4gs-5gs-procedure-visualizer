@@ -101,6 +101,9 @@ from psim_core.decoding.usecases.run_detail_pass_use_case import (
 from psim_core.decoding.usecases.run_index_pass_use_case import (
     RunIndexPassUseCase,
 )
+from psim_core.detection.usecases.create_instance_use_case import (
+    CreateInstanceUseCase,
+)
 from psim_core.detection.usecases.detect_procedures_use_case import (
     DetectProceduresUseCase,
 )
@@ -575,6 +578,26 @@ def open_rank_use_case(data_dir: Path) -> Iterator[RankInstancesUseCase]:
         )
     finally:
         engine.dispose()
+
+
+@contextmanager
+def open_create_instance_use_case(
+    data_dir: Path,
+) -> Iterator[CreateInstanceUseCase]:
+    """Give the use case that adds an instance by hand.
+
+    Raises:
+        InputDataError: A setting is missing.
+    """
+    with _open_review_ports(data_dir) as ports:
+        yield CreateInstanceUseCase(
+            index=DuckDBMessagesAdapter(ports.artifacts),
+            timelines=DuckDBTimelinesAdapter(ports.artifacts),
+            content=ports.content,
+            entries=ports.entries,
+            artifacts=ports.artifacts,
+            guard=ports.guard,
+        )
 
 
 @contextmanager

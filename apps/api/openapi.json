@@ -1588,6 +1588,646 @@
         }
       }
     },
+    "/api/v1/instances": {
+      "post": {
+        "summary": "Create Instance",
+        "description": "Add an instance that S6 did not find, for the endpoint of S7.",
+        "operationId": "create_instance_api_v1_instances_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewManualInstance"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcedureInstance"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/instances/{instance_id}/bindings": {
+      "post": {
+        "summary": "Create Bindings",
+        "description": "Queue S7. S8 follows by itself.",
+        "operationId": "create_bindings_api_v1_instances__instance_id__bindings_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "instance_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Instance Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/NewBindingSet"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Binding Set"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bindingsets": {
+      "get": {
+        "summary": "List Binding Sets",
+        "description": "Return the binding sets that a custodian sent to the reviewer.",
+        "operationId": "list_binding_sets_api_v1_bindingsets_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ReviewState",
+              "default": "submitted"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BindingSetPage"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bindingsets/{binding_set_id}": {
+      "get": {
+        "summary": "Get Binding Set",
+        "description": "Return the bindings, and the facts for each question of the review.",
+        "operationId": "get_binding_set_api_v1_bindingsets__binding_set_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "binding_set_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Binding Set Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BindingSetView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bindingsets/{binding_set_id}/submit": {
+      "post": {
+        "summary": "Submit Binding Set",
+        "description": "Send the bindings to the reviewer.",
+        "operationId": "submit_binding_set_api_v1_bindingsets__binding_set_id__submit_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "binding_set_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Binding Set Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BindingSetView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bindingsets/{binding_set_id}/return": {
+      "post": {
+        "summary": "Return Binding Set",
+        "description": "Queue S9 to send the bindings back to the custodian.",
+        "operationId": "return_binding_set_api_v1_bindingsets__binding_set_id__return_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "binding_set_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Binding Set Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReturnedReview"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bindingsets/{binding_set_id}/approve": {
+      "post": {
+        "summary": "Approve Binding Set",
+        "description": "Queue S9 to close the pack. The viewers do not see it yet.",
+        "operationId": "approve_binding_set_api_v1_bindingsets__binding_set_id__approve_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "binding_set_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Binding Set Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Approval"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/packs": {
+      "get": {
+        "summary": "List Packs",
+        "description": "Return the packs of the visible traces, and all published ones.",
+        "operationId": "list_packs_api_v1_packs_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "name": "trace",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Trace"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/PackStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackPage"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/packs/{pack_id}/publish": {
+      "post": {
+        "summary": "Publish Pack",
+        "description": "Queue S9 to show an approved pack to the viewers.",
+        "operationId": "publish_pack_api_v1_packs__pack_id__publish_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pack_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^ep-[0-9a-f]{12}-[0-9]+$",
+              "title": "Pack Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/NewPublication"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Publication"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/packs/{pack_id}/withdraw": {
+      "post": {
+        "summary": "Withdraw Pack",
+        "description": "Queue S9 to take a pack away from the viewers.",
+        "operationId": "withdraw_pack_api_v1_packs__pack_id__withdraw_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pack_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^ep-[0-9a-f]{12}-[0-9]+$",
+              "title": "Pack Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Withdrawal"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/packs/{pack_id}/default": {
+      "post": {
+        "summary": "Set Default Pack",
+        "description": "Queue S9 to show this pack first in its variant.",
+        "operationId": "set_default_pack_api_v1_packs__pack_id__default_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pack_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^ep-[0-9a-f]{12}-[0-9]+$",
+              "title": "Pack Id"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/evidence/{pack_id}/{path}": {
       "get": {
         "summary": "Get Raw Pack File",
@@ -1653,6 +2293,48 @@
         ],
         "title": "AlgorithmSource",
         "description": "How the NAS algorithm is known."
+      },
+      "Approval": {
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewCheck"
+            },
+            "type": "array",
+            "uniqueItems": true,
+            "title": "Checks"
+          },
+          "confirmed_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true,
+            "title": "Confirmed Steps"
+          },
+          "privacy_profile": {
+            "$ref": "#/components/schemas/PrivacyProfile",
+            "default": "pseudonymized"
+          },
+          "raw_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "checks"
+        ],
+        "title": "Approval",
+        "description": "What the reviewer looked at."
       },
       "AuditEventView": {
         "properties": {
@@ -1810,6 +2492,427 @@
         ],
         "title": "AuditResult",
         "description": "How an operation in the audit log ended (table G1-6)."
+      },
+      "Binding": {
+        "properties": {
+          "instance_id": {
+            "type": "string",
+            "pattern": "^pi-[0-9a-f]{12}-m?[0-9]+$",
+            "title": "Instance Id"
+          },
+          "step_id": {
+            "type": "string",
+            "pattern": "^(4g|5g)/[0-9]+[a-d]/[a-z][a-z0-9_]*/s[0-9]+[a-z]?$",
+            "title": "Step Id"
+          },
+          "content_rev": {
+            "type": "string",
+            "title": "Content Rev"
+          },
+          "state": {
+            "$ref": "#/components/schemas/BindingState"
+          },
+          "message_keys": {
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]+\\.[0-9]+$"
+            },
+            "type": "array",
+            "uniqueItems": true,
+            "title": "Message Keys"
+          },
+          "alternatives": {
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]+\\.[0-9]+$"
+            },
+            "type": "array",
+            "uniqueItems": true,
+            "title": "Alternatives",
+            "default": []
+          },
+          "decode_quality": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecodeQuality"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "method": {
+            "$ref": "#/components/schemas/BindingMethod"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "review_status": {
+            "$ref": "#/components/schemas/ReviewStatus",
+            "default": "draft"
+          },
+          "reviewed_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "instance_id",
+          "step_id",
+          "content_rev",
+          "state",
+          "message_keys",
+          "method",
+          "confidence"
+        ],
+        "title": "Binding",
+        "description": "Link between a step and its messages, with the state of its review."
+      },
+      "BindingMethod": {
+        "type": "string",
+        "enum": [
+          "anchor",
+          "typed",
+          "typed_first",
+          "typed_weak",
+          "positional",
+          "window",
+          "manual",
+          "none"
+        ],
+        "title": "BindingMethod",
+        "description": "How the message of a step was found (table C8-2)."
+      },
+      "BindingReview": {
+        "properties": {
+          "instance_id": {
+            "type": "string",
+            "pattern": "^pi-[0-9a-f]{12}-m?[0-9]+$",
+            "title": "Instance Id"
+          },
+          "content_rev": {
+            "type": "string",
+            "title": "Content Rev"
+          },
+          "state": {
+            "$ref": "#/components/schemas/ReviewState"
+          },
+          "prepared_by": {
+            "$ref": "#/components/schemas/ReviewPerson"
+          },
+          "submitted_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Submitted At"
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewPerson"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "confirmed_steps": {
+            "items": {
+              "type": "string",
+              "pattern": "^(4g|5g)/[0-9]+[a-d]/[a-z][a-z0-9_]*/s[0-9]+[a-z]?$"
+            },
+            "type": "array",
+            "uniqueItems": true,
+            "title": "Confirmed Steps",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "instance_id",
+          "content_rev",
+          "state",
+          "prepared_by",
+          "submitted_at"
+        ],
+        "title": "BindingReview",
+        "description": "The last review of the bindings of an instance to one content.\n\nThe audit log has the steps before that."
+      },
+      "BindingSetLine": {
+        "properties": {
+          "binding_set_id": {
+            "type": "string",
+            "title": "Binding Set Id"
+          },
+          "trace_id": {
+            "type": "string",
+            "title": "Trace Id"
+          },
+          "variant_key": {
+            "type": "string",
+            "title": "Variant Key"
+          },
+          "outcome": {
+            "type": "string",
+            "title": "Outcome"
+          },
+          "review": {
+            "$ref": "#/components/schemas/BindingReview"
+          },
+          "steps_to_confirm": {
+            "type": "integer",
+            "title": "Steps To Confirm"
+          }
+        },
+        "type": "object",
+        "required": [
+          "binding_set_id",
+          "trace_id",
+          "variant_key",
+          "outcome",
+          "review",
+          "steps_to_confirm"
+        ],
+        "title": "BindingSetLine",
+        "description": "A binding set in the list of the reviewer."
+      },
+      "BindingSetPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BindingSetLine"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "BindingSetPage",
+        "description": "Some binding sets, the one that waits longest first."
+      },
+      "BindingSetView": {
+        "properties": {
+          "binding_set_id": {
+            "type": "string",
+            "title": "Binding Set Id"
+          },
+          "instance": {
+            "$ref": "#/components/schemas/ProcedureInstance"
+          },
+          "content_rev": {
+            "type": "string",
+            "title": "Content Rev"
+          },
+          "review": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BindingReview"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bindings": {
+            "items": {
+              "$ref": "#/components/schemas/Binding"
+            },
+            "type": "array",
+            "title": "Bindings"
+          },
+          "steps_to_confirm": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Steps To Confirm"
+          },
+          "roles": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Roles"
+          },
+          "missing_packets": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Missing Packets"
+          },
+          "nas_contexts": {
+            "items": {
+              "$ref": "#/components/schemas/NASContextReport"
+            },
+            "type": "array",
+            "title": "Nas Contexts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "binding_set_id",
+          "instance",
+          "content_rev",
+          "review",
+          "bindings",
+          "steps_to_confirm",
+          "roles",
+          "missing_packets",
+          "nas_contexts"
+        ],
+        "title": "BindingSetView",
+        "description": "The bindings of an instance, and the facts for their review."
+      },
+      "BindingState": {
+        "type": "string",
+        "enum": [
+          "BOUND",
+          "BOUND_MULTI",
+          "CIPHERED",
+          "NO_PACKET"
+        ],
+        "title": "BindingState",
+        "description": "Evidence that a step has (table B5-4)."
+      },
+      "CatalogedPack": {
+        "properties": {
+          "pack_id": {
+            "type": "string",
+            "pattern": "^ep-[0-9a-f]{12}-[0-9]+$",
+            "title": "Pack Id"
+          },
+          "instance_id": {
+            "type": "string",
+            "pattern": "^pi-[0-9a-f]{12}-m?[0-9]+$",
+            "title": "Instance Id"
+          },
+          "content_rev": {
+            "type": "string",
+            "title": "Content Rev"
+          },
+          "manifest_id": {
+            "type": "string",
+            "pattern": "^mf-[0-9a-f]{12}$",
+            "title": "Manifest Id"
+          },
+          "schema_version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Schema Version"
+          },
+          "privacy_profile": {
+            "$ref": "#/components/schemas/PrivacyProfile"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PackStatus"
+          },
+          "supersedes": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^ep-[0-9a-f]{12}-[0-9]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supersedes"
+          },
+          "prepared_by": {
+            "type": "string",
+            "title": "Prepared By"
+          },
+          "approved_by": {
+            "type": "string",
+            "title": "Approved By"
+          },
+          "approved_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Approved At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "pack_id",
+          "instance_id",
+          "content_rev",
+          "manifest_id",
+          "schema_version",
+          "privacy_profile",
+          "status",
+          "prepared_by",
+          "approved_by",
+          "approved_at"
+        ],
+        "title": "CatalogedPack",
+        "description": "Row of an Evidence Pack. `pack.json` in the store has the rest."
       },
       "CauseClass": {
         "type": "string",
@@ -3478,6 +4581,26 @@
         "title": "NASDecipherVersion",
         "description": "Pinned versions of the tool that deciphers NAS."
       },
+      "NewBindingSet": {
+        "properties": {
+          "content_rev": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Rev"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "NewBindingSet",
+        "description": "The scenarios for the bindings."
+      },
       "NewManifest": {
         "properties": {
           "nodes": {
@@ -3509,6 +4632,57 @@
         ],
         "title": "NewManifest",
         "description": "The choices of a person for a new Decode Manifest."
+      },
+      "NewManualInstance": {
+        "properties": {
+          "ue_id": {
+            "type": "string",
+            "title": "Ue Id"
+          },
+          "variant_key": {
+            "type": "string",
+            "pattern": "^(4g|5g)/([1-9]|1[01])[a-d]$",
+            "title": "Variant Key"
+          },
+          "t_start": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "T Start"
+          },
+          "t_end": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "T End"
+          },
+          "outcome": {
+            "type": "string",
+            "pattern": "^(success|failure|late|timeout|incomplete)::.+$",
+            "title": "Outcome",
+            "default": "success::normal"
+          },
+          "content_rev": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Rev"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ue_id",
+          "variant_key",
+          "t_start",
+          "t_end"
+        ],
+        "title": "NewManualInstance",
+        "description": "What a person saw in the timeline of a UE."
       },
       "NewNode": {
         "properties": {
@@ -3558,6 +4732,30 @@
         ],
         "title": "NewNode",
         "description": "One node of the Topology Map."
+      },
+      "NewPublication": {
+        "properties": {
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "make_default": {
+            "type": "boolean",
+            "title": "Make Default",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "NewPublication",
+        "description": "How the viewers see the pack."
       },
       "NewTopology": {
         "properties": {
@@ -3700,6 +4898,81 @@
         "title": "ObservedHint",
         "description": "One rule that fits the node."
       },
+      "PackLine": {
+        "properties": {
+          "pack": {
+            "$ref": "#/components/schemas/CatalogedPack"
+          },
+          "trace_id": {
+            "type": "string",
+            "title": "Trace Id"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "is_default": {
+            "type": "boolean",
+            "title": "Is Default"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pack",
+          "trace_id",
+          "label",
+          "is_default"
+        ],
+        "title": "PackLine",
+        "description": "A pack, and how the viewers see it."
+      },
+      "PackPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PackLine"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "PackPage",
+        "description": "Some packs, the one with the last approval first."
+      },
+      "PackStatus": {
+        "type": "string",
+        "enum": [
+          "approved",
+          "published",
+          "superseded",
+          "withdrawn"
+        ],
+        "title": "PackStatus",
+        "description": "Life cycle of a closed Evidence Pack."
+      },
       "PersonView": {
         "properties": {
           "subject": {
@@ -3733,6 +5006,15 @@
         ],
         "title": "PersonView",
         "description": "The person behind a token, as PSIM knows this person."
+      },
+      "PrivacyProfile": {
+        "type": "string",
+        "enum": [
+          "raw",
+          "pseudonymized"
+        ],
+        "title": "PrivacyProfile",
+        "description": "How an Evidence Pack shows subscriber data (table C9-3)."
       },
       "ProbeInputs": {
         "properties": {
@@ -4115,6 +5397,84 @@
         ],
         "title": "RankedInstanceView",
         "description": "An instance and its place in its variant, from 1."
+      },
+      "ReturnedReview": {
+        "properties": {
+          "comment": {
+            "type": "string",
+            "title": "Comment"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "comment"
+        ],
+        "title": "ReturnedReview",
+        "description": "Why the bindings go back."
+      },
+      "ReviewCheck": {
+        "type": "string",
+        "enum": [
+          "variant",
+          "weak_bindings",
+          "roles",
+          "missing_packets",
+          "nas_algorithms",
+          "annotations",
+          "privacy_profile",
+          "outcome"
+        ],
+        "title": "ReviewCheck",
+        "description": "Questions that the reviewer answers, in the order of table C8-5."
+      },
+      "ReviewPerson": {
+        "properties": {
+          "subject": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Subject"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "subject"
+        ],
+        "title": "ReviewPerson",
+        "description": "Who took a step of the review."
+      },
+      "ReviewState": {
+        "type": "string",
+        "enum": [
+          "submitted",
+          "returned",
+          "approved"
+        ],
+        "title": "ReviewState",
+        "description": "Where the review of a binding set is (figure C8-2)."
+      },
+      "ReviewStatus": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "approved",
+          "published",
+          "superseded"
+        ],
+        "title": "ReviewStatus",
+        "description": "Life cycle of the review of a binding (figure B5-2)."
       },
       "Role": {
         "type": "string",
@@ -4900,6 +6260,21 @@
         ],
         "title": "WiresharkVersion",
         "description": "Pinned version of the dissectors."
+      },
+      "Withdrawal": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "Withdrawal",
+        "description": "Why the pack must go."
       },
       "psim_core__model__message_record__Transport": {
         "type": "string",

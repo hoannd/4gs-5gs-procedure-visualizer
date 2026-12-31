@@ -8,6 +8,7 @@ from psim_cli import (
     audit_commands,
     content_commands,
     database_commands,
+    instance_commands,
     key_commands,
     pack_commands,
     review_commands,
@@ -30,6 +31,7 @@ stage_commands.add_commands(app)
 app.add_typer(audit_commands.app, name="audit")
 app.add_typer(content_commands.app, name="content")
 app.add_typer(database_commands.app, name="database")
+app.add_typer(instance_commands.app, name="instance")
 app.add_typer(key_commands.app, name="key")
 app.add_typer(pack_commands.app, name="pack")
 app.add_typer(review_commands.app, name="review")

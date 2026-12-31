@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
+import { createHash, randomInt } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { basename } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -66,6 +66,102 @@ echo "$correlation"
 psim detect "$correlation" 2>&1
 `;
 
+const REVIEWER = "test-reviewer";
+// The questions of table C8-5.
+const CHECKS = [
+  "variant",
+  "weak_bindings",
+  "roles",
+  "missing_packets",
+  "nas_algorithms",
+  "annotations",
+  "privacy_profile",
+  "outcome",
+];
+// Make the same pack with `psim`, in an empty directory and a new database.
+// Only the content and the secret of the pseudonyms come from the API. The
+// time of the approval is part of the pack, and `psim` has no option for it,
+// so this script changes the clock of one process.
+// Arguments: the size of the trace, the offset of its clock in seconds, the
+// nodes, the build of the content, the variant, the pack, its time, and the
+// steps that the reviewer confirmed.
+const RUN_REVIEW = `
+set -e
+dir="$(mktemp -d)"
+live="$PSIM_DATA_DIR"
+name="e2e_$(basename "$dir" | tr -dc 'A-Za-z0-9' | tr 'A-Z' 'a-z')"
+size="$1" clock="$2" nodes="$3" revision="$4" variant="$5" pack="$6" time="$7"
+shift 7
+run_sql() {
+  python3 -c '
+import sys
+from sqlalchemy import create_engine, text
+from psim_adapters.pipeline_factory import read_database_url
+engine = create_engine(read_database_url(), isolation_level="AUTOCOMMIT")
+with engine.connect() as connection:
+    connection.execute(text(sys.argv[1]))
+' "$1"
+}
+server="$PSIM_DATABASE_URL"
+clean() {
+  PSIM_DATABASE_URL="$server" run_sql "DROP DATABASE IF EXISTS $name" || true
+  rm -rf "$dir"
+}
+trap clean EXIT
+run_sql "CREATE DATABASE $name"
+export PSIM_DATABASE_URL="\${server%/*}/$name" PSIM_DATA_DIR="$dir/data"
+cd "$PSIM_CONTENT_DIR/.."
+{
+  psim database migrate
+  head -c "$size" > "$dir/lab.pcapng"
+  trace="$(psim ingest --trace-class lab --clock-offset "mme=$clock" \\
+    mme="$dir/lab.pcapng")"
+  for part in scenario spec; do
+    mkdir -p "$PSIM_DATA_DIR/publish/$part"
+    cp -r "$live/publish/$part/$revision" "$PSIM_DATA_DIR/publish/$part/"
+  done
+  mkdir -p -m 700 "$PSIM_DATA_DIR/keys/pseudonyms"
+  cp -p "$live/keys/pseudonyms/\${trace#sha256:}.secret" \\
+    "$PSIM_DATA_DIR/keys/pseudonyms/"
+  printf '{"schema_version": 1, "trace": "%s", "nodes": %s}' "$trace" \\
+    "$nodes" > "$dir/topology.yaml"
+  psim probe "$trace"
+  manifest="$(psim decipher --topology "$dir/topology.yaml" --created-by e2e)"
+  psim index "$manifest"
+  psim detect "$(psim correlate "$manifest" 2> "$dir/ues")" \\
+    > "$dir/instances" 2>&1
+  instance="$(sed -n "s|^\\(pi-[^:]*\\): $variant number 1,.*|\\1|p" \\
+    "$dir/instances")"
+  psim bind "$instance" --content-rev "$revision"
+  psim detail "$instance"
+  psim review submit "$instance" --content-rev "$revision" --by "$PREPARER"
+  python3 -c '
+import sys
+from datetime import datetime
+from psim_adapters.system_time_adapter import SystemTimeAdapter
+from psim_cli.main import main
+moment = datetime.fromisoformat(sys.argv[1])
+SystemTimeAdapter.read = lambda self: moment
+sys.argv = ["psim", *sys.argv[2:]]
+main()
+' "$time" review approve "$instance" --content-rev "$revision" \\
+    --by "$APPROVER" "$@"
+  psim publish "$pack" --by "$APPROVER"
+  # An instance by hand has no message of S6, and S7 must still find its steps.
+  added="$(psim instance add "$(grep -om 1 "^ue-[^:]*" "$dir/ues")" \\
+    --variant "$variant" --start 0 --end 9000000000000000000 \\
+    --content-rev "$revision" --by "$PREPARER")"
+  test "$added" = "\${instance%-*}-m1"
+  psim bind "$added" --content-rev "$revision" 2>&1 | tee "$dir/bindings"
+  grep -q BOUND "$dir/bindings"
+} >&2
+for root in "$live" "$PSIM_DATA_DIR"; do
+  (cd "$root/publish/evidence/$pack" && find . -type f -exec sha256sum {} + |
+    sort -k 2)
+  echo
+done
+`;
+
 interface Instance {
   instance: {
     instance_id: string;
@@ -81,6 +177,10 @@ interface InstancePage {
   detection: { detection_rev: string };
   proposed: string | null;
   items: Instance[];
+}
+
+interface PackPage {
+  items: { pack: { pack_id: string; approved_at: string } }[];
 }
 
 interface Job {
@@ -177,6 +277,22 @@ async function waitForJob(
   }).toPass({ timeout: 60_000 });
   expect(job).toMatchObject({ state: "succeeded", error: null });
   return job as Job;
+}
+
+/** Wait for a job and for the jobs that follow it. Return their results. */
+async function followJobs(
+  request: APIRequestContext,
+  headers: { Authorization: string },
+  jobId: number,
+): Promise<Record<string, string>> {
+  const results: Record<string, string> = {};
+  let next: number | null = jobId;
+  while (next !== null) {
+    const job: Job = await waitForJob(request, headers, next);
+    results[job.stage] = job.result ?? "";
+    next = job.next_job_id;
+  }
+  return results;
 }
 
 test("given the proxy when a person opens a variant then its diagram shows", async ({
@@ -368,13 +484,8 @@ test.describe("with a login", () => {
     });
 
     expect(created.status(), await created.text()).toBe(202);
-    const results: Record<string, string | null> = {};
-    let next: number | null = ((await created.json()) as Job).job_id;
-    while (next !== null) {
-      const job: Job = await waitForJob(request, headers, next);
-      results[job.stage] = job.result;
-      next = job.next_job_id;
-    }
+    const { job_id: first } = (await created.json()) as Job;
+    const results = await followJobs(request, headers, first);
     expect(Object.keys(results)).toEqual([
       "probe",
       "decipher",
@@ -436,6 +547,114 @@ test.describe("with a login", () => {
     );
     const proposed = output.find((line) => line.startsWith("proposed: "));
     expect(proposed?.split(/[ ,]+/)[1] ?? null).toBe(page.proposed);
+  });
+
+  test("given an instance when it goes through the review then its pack is that of psim", async ({
+    request,
+  }) => {
+    const custodian = await logIn(request, CUSTODIAN);
+    const reviewer = await logIn(request, REVIEWER);
+    const post = async (
+      headers: { Authorization: string },
+      path: string,
+      data: object = {},
+    ): Promise<Record<string, string>> => {
+      const response = await request.post(`${API}/${path}`, { headers, data });
+      expect(response.status(), await response.text()).toBe(202);
+      const { job_id } = (await response.json()) as Job;
+      return followJobs(request, headers, job_id);
+    };
+    const file = new URL("4g/3a/lab-4g-3a.pcapng", LAB);
+    // Another clock makes another trace, so each run starts without a pack.
+    const clock = randomInt(1, 1_000_000_000);
+    const upload_id = await uploadFile(request, custodian, file);
+    const { ingest: trace = "" } = await post(custodian, "traces", {
+      trace_class: "lab",
+      files: [{ upload_id, capture_point: "mme" }],
+      clock_offsets_ns: { mme: clock },
+    });
+    const { decipher: manifest = "" } = await post(
+      custodian,
+      `traces/${trace}/manifests`,
+      { nodes: NODES },
+    );
+    const listed = await request.get(
+      `${API}/manifests/${manifest}/instances?variant=4g/3a`,
+      { headers: custodian },
+    );
+    const { items } = (await listed.json()) as InstancePage;
+    const instance = items[0]?.instance.instance_id ?? "";
+
+    const { bind: bindings = "" } = await post(
+      custodian,
+      `instances/${instance}/bindings`,
+    );
+    const submitted = await request.post(
+      `${API}/bindingsets/${bindings}/submit`,
+      { headers: custodian },
+    );
+    expect(submitted.status(), await submitted.text()).toBe(200);
+    const waiting = await request.get(`${API}/bindingsets`, {
+      headers: reviewer,
+    });
+    expect(await waiting.text()).toContain(bindings);
+    const { steps_to_confirm } = (await submitted.json()) as {
+      steps_to_confirm: Record<string, string>;
+    };
+    const steps = Object.keys(steps_to_confirm);
+    const { publish: pack = "" } = await post(
+      reviewer,
+      `bindingsets/${bindings}/approve`,
+      { checks: CHECKS, confirmed_steps: steps },
+    );
+    await post(reviewer, `packs/${pack}/publish`);
+
+    try {
+      const packs = await request.get(`${API}/packs?trace=${trace}`, {
+        headers: reviewer,
+      });
+      const [line] = ((await packs.json()) as PackPage).items;
+      expect(line?.pack).toMatchObject({
+        pack_id: pack,
+        status: "published",
+        prepared_by: CUSTODIAN,
+        approved_by: REVIEWER,
+      });
+      const [program, ...args] = WORKER;
+      test.skip(!program, "PSIM_E2E_WORKER names no container");
+      const data = await readFile(file);
+      const output = execFileSync(
+        program ?? "",
+        [
+          ...args,
+          "env",
+          `PREPARER=${CUSTODIAN}`,
+          `APPROVER=${REVIEWER}`,
+          "sh",
+          "-c",
+          RUN_REVIEW,
+          "sh",
+          String(data.length),
+          (clock / 1e9).toFixed(9),
+          JSON.stringify(NODES),
+          bindings.split("@")[1] ?? "",
+          "4g/3a",
+          pack,
+          line?.pack.approved_at ?? "",
+          ...CHECKS.map((check) => `--check=${check}`),
+          ...steps.map((step) => `--confirm=${step}`),
+        ],
+        { cwd: ROOT, input: data, encoding: "utf8" },
+      );
+      const [api = "", cli] = output.trimEnd().split("\n\n");
+      expect(api).toContain("./pack.json");
+      expect(cli).toBe(api);
+    } finally {
+      // The other tests expect the packs that were there before.
+      await post(reviewer, `packs/${pack}/withdraw`, {
+        reason: "end of the test",
+      });
+    }
   });
 
   test("given a real trace when it is sent then the API refuses it", async ({

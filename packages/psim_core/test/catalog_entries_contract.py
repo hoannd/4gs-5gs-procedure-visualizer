@@ -48,6 +48,14 @@ CONTEXT = build_context(CORRELATION)
 DETECTION = build_detection(CORRELATION)
 INSTANCE = build_instance(DETECTION, CONTEXT)
 INSTANCE_ID = INSTANCE.instance_id
+MANUAL = INSTANCE.model_copy(
+    update={
+        "instance_id": INSTANCE_ID.replace("-1", "-m1"),
+        "message_keys": (),
+        "closed_by": None,
+        "origin": InstanceOrigin.MANUAL,
+    }
+)
 PACK = build_pack(INSTANCE)
 REVIEW = BindingReview(
     instance_id=INSTANCE_ID,
@@ -207,6 +215,7 @@ class CatalogEntriesContract:
             lambda: entries.retrieve_detection(DETECTION.detection_rev),
             lambda: entries.retrieve_instance(INSTANCE_ID),
             lambda: entries.retrieve_pack(PACK.pack_id),
+            lambda: entries.retrieve_pack_trace(PACK.pack_id),
             lambda: entries.store_pack_status(
                 PACK.pack_id, PackStatus.PUBLISHED
             ),
@@ -223,6 +232,7 @@ class CatalogEntriesContract:
             lambda: entries.store_manifest(MANIFEST, "a", CREATED_AT),
             lambda: entries.store_correlation(CORRELATION, [CONTEXT]),
             lambda: entries.store_detection(DETECTION, [INSTANCE]),
+            lambda: entries.store_manual_instance(MANUAL),
             lambda: entries.store_bindings([build_binding(INSTANCE)]),
             lambda: entries.store_pack(PACK),
         )
@@ -382,9 +392,41 @@ class CatalogEntriesContract:
         old = PACK.model_copy(update={"status": PackStatus.SUPERSEDED})
         assert list(entries.retrieve_packs(TRACE_ID)) == [old, newer]
         assert entries.retrieve_pack(PACK.pack_id) == old
+        assert entries.retrieve_pack_trace(PACK.pack_id) == TRACE_ID
         assert not entries.retrieve_packs(f"sha256:{'0' * 64}")
         with pytest.raises(ConflictError):
             entries.store_pack(PACK.model_copy(update={"prepared_by": "x"}))
+
+    def test_given_manual_instance_when_s6_runs_again_then_it_stays(
+        self, entries: ForStoringCatalogEntries
+    ) -> None:
+        store_instance(entries)
+        entries.store_manual_instance(MANUAL)
+
+        entries.store_detection(DETECTION, [INSTANCE])
+
+        found = entries.retrieve_instances(DETECTION.detection_rev)
+        assert list(found) == [INSTANCE, MANUAL]
+        with pytest.raises(ConflictError):
+            entries.store_manual_instance(MANUAL)
+
+    def test_given_reviews_when_listed_then_longest_wait_first(
+        self, entries: ForStoringCatalogEntries
+    ) -> None:
+        store_instance(entries)
+        entries.store_manual_instance(MANUAL)
+        older = REVIEW.model_copy(
+            update={
+                "instance_id": MANUAL.instance_id,
+                "submitted_at": CREATED_AT - timedelta(hours=1),
+            }
+        )
+        entries.store_review(REVIEW, None)
+        entries.store_review(older, None)
+
+        found = entries.retrieve_reviews(ReviewState.SUBMITTED)
+
+        assert list(found) == [older, REVIEW]
 
     def test_given_review_when_other_person_changed_it_then_conflict(
         self, entries: ForStoringCatalogEntries
@@ -407,6 +449,10 @@ class CatalogEntriesContract:
 
         entries.store_review(returned, REVIEW)
 
+        assert not entries.retrieve_reviews(ReviewState.SUBMITTED)
+        assert list(entries.retrieve_reviews(ReviewState.RETURNED)) == [
+            returned
+        ]
         assert entries.retrieve_review(INSTANCE_ID, "c0ffee1") == returned
         for older in (None, REVIEW):
             with pytest.raises(ConflictError):

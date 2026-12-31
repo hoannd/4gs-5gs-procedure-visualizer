@@ -9,7 +9,7 @@ from psim_core.model.artifact_paths import (
     get_manifest_directory,
 )
 from psim_core.model.audit import Caller
-from psim_core.model.catalog import ProcedureInstance
+from psim_core.model.catalog import Binding, ProcedureInstance
 from psim_core.model.review import BindingReview
 from psim_core.model.run_records import DecodeReport, NASContextReport
 from psim_core.model.vocabulary import BindingState, PrivacyProfile
@@ -38,6 +38,8 @@ class ReviewSheet:
     missing_packets: Mapping[str, str]
     nas_contexts: Sequence[NASContextReport]
     privacy_profile: PrivacyProfile
+    # In the order of the steps of the variant.
+    bindings: Sequence[Binding]
 
 
 class ReadReviewUseCase:
@@ -65,7 +67,7 @@ class ReadReviewUseCase:
             NotFoundError: The instance or the build does not exist, or the
                 caller may not know that it exists.
             AccessDeniedError: No role of the caller allows it.
-            InputDataError: S7 or S8 did not run.
+            StateError: S7 or S8 did not run.
         """
         manifest, _ = check_result(
             instance_id,
@@ -94,4 +96,5 @@ class ReadReviewUseCase:
             },
             nas_contexts=report.nas,
             privacy_profile=PrivacyProfile.PSEUDONYMIZED,
+            bindings=material.bindings,
         )

@@ -3,12 +3,14 @@
 from collections.abc import Sequence
 from contextlib import AbstractContextManager
 from datetime import datetime
+from typing import cast
 
 from sqlalchemy import Connection, Engine, delete, select, update
 from sqlalchemy.dialects.postgresql import insert
 
 from psim_adapters.postgres import tables
 from psim_adapters.postgres.catalog_rows import (
+    build_review,
     check_equal,
     check_run,
     insert_contexts,
@@ -26,6 +28,7 @@ from psim_adapters.postgres.catalog_rows import (
     read_review,
     read_row,
     read_trace,
+    select_detected,
     sort_contexts,
     sort_instances,
     store_binding,
@@ -56,7 +59,7 @@ from psim_core.model.identifiers import parse_message_key, parse_run_counter
 from psim_core.model.jobs import JobError, JobId, JobOutcome
 from psim_core.model.review import BindingReview
 from psim_core.model.trace_reports import ProbeReference
-from psim_core.model.vocabulary import PackStatus, TraceStatus
+from psim_core.model.vocabulary import PackStatus, ReviewState, TraceStatus
 
 
 class PostgresCatalogEntriesAdapter:
@@ -352,10 +355,11 @@ class PostgresCatalogEntriesAdapter:
                 check_equal(
                     revision, known["document"], run.model_dump(mode="json")
                 )
+                # S6 does not find what a person added after its first run.
                 check_equal(
                     revision,
-                    read_instances(connection, revision),
-                    sort_instances(instances),
+                    select_detected(read_instances(connection, revision)),
+                    select_detected(sort_instances(instances)),
                 )
             make_current(
                 connection, tables.detection_run, manifest_id, revision
@@ -395,6 +399,21 @@ class PostgresCatalogEntriesAdapter:
         """Return one Procedure Instance."""
         with self._begin() as connection:
             return read_instance(connection, instance_id)
+
+    def store_manual_instance(self, instance: ProcedureInstance) -> None:
+        """Add an instance that a person made to a detection."""
+        table = tables.procedure_instance
+        query = select(table.c.instance_id).where(
+            table.c.instance_id == instance.instance_id
+        )
+        with self._begin() as connection:
+            # Two people who take the same number wait for each other here.
+            lock_row(connection, tables.detection_run, instance.detection_rev)
+            if connection.scalar(query) is not None:
+                raise ConflictError(
+                    f"somebody else made {instance.instance_id} a moment ago"
+                )
+            insert_instances(connection, [instance])
 
     def store_content_revision(self, revision: ContentRevision) -> None:
         """Add a build of the content."""
@@ -478,6 +497,20 @@ class PostgresCatalogEntriesAdapter:
             raise NotFoundError(f"the catalog has no review of {instance_id}")
         return review
 
+    def retrieve_reviews(self, state: ReviewState) -> Sequence[BindingReview]:
+        """Return the reviews in a state, the one that waits longest first."""
+        table = tables.binding_review
+        query = (
+            select(table)
+            .where(table.c.state == state)
+            .order_by(
+                table.c.submitted_at, table.c.instance_id, table.c.content_rev
+            )
+        )
+        with self._begin() as connection:
+            rows = connection.execute(query).mappings().all()
+        return [build_review(row) for row in rows]
+
     def store_pack(self, pack: CatalogedPack) -> None:
         """Add an Evidence Pack. The status of a pack that is there stays."""
         with self._begin() as connection:
@@ -532,6 +565,12 @@ class PostgresCatalogEntriesAdapter:
                 read_pack(row) for row in connection.execute(query).mappings()
             ]
         return sorted(packs, key=lambda item: parse_run_counter(item.pack_id))
+
+    def retrieve_pack_trace(self, pack_id: str) -> str:
+        """Return the trace of a pack, also when the trace is purged."""
+        with self._begin() as connection:
+            row = read_row(connection, tables.evidence_pack, pack_id)
+        return cast("str", row["trace_id"])
 
     def purge_trace(
         self, trace_id: str, kept_packs: Sequence[CatalogedPack]

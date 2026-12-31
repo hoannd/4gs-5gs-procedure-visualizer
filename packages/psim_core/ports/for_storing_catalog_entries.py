@@ -25,7 +25,7 @@ from psim_core.model.catalog import (
 from psim_core.model.jobs import JobId, JobOutcome
 from psim_core.model.review import BindingReview
 from psim_core.model.trace_reports import ProbeReference
-from psim_core.model.vocabulary import PackStatus, TraceStatus
+from psim_core.model.vocabulary import PackStatus, ReviewState, TraceStatus
 
 
 class ForStoringCatalogEntries(Protocol):
@@ -159,6 +159,15 @@ class ForStoringCatalogEntries(Protocol):
         """Return one Procedure Instance."""
         ...
 
+    def store_manual_instance(self, instance: ProcedureInstance) -> None:
+        """Add an instance that a person made to a detection that is there.
+
+        Raises:
+            NotFoundError: The detection or the UE does not exist.
+            ConflictError: Another instance has this ID already.
+        """
+        ...
+
     def store_content_revision(self, revision: ContentRevision) -> None:
         """Add a build of the content."""
         ...
@@ -206,6 +215,10 @@ class ForStoringCatalogEntries(Protocol):
         """Return the review of the bindings of an instance."""
         ...
 
+    def retrieve_reviews(self, state: ReviewState) -> Sequence[BindingReview]:
+        """Return the reviews in a state, the one that waits longest first."""
+        ...
+
     def store_pack(self, pack: CatalogedPack) -> None:
         """Add an Evidence Pack. The status of a pack that is there stays."""
         ...
@@ -220,6 +233,14 @@ class ForStoringCatalogEntries(Protocol):
 
     def retrieve_packs(self, trace_id: str) -> Sequence[CatalogedPack]:
         """Return the packs of a trace in the order of their numbers."""
+        ...
+
+    def retrieve_pack_trace(self, pack_id: str) -> str:
+        """Return the trace of a pack, also when the trace is purged.
+
+        Raises:
+            NotFoundError: The catalog does not have the pack.
+        """
         ...
 
     def purge_trace(

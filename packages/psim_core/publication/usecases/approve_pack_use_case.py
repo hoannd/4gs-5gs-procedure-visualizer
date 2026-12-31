@@ -2,7 +2,7 @@
 
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
-from typing import Final
+from typing import Final, Self, TypeIs
 
 from psim_core.model import Binding, DecodeManifest, Trace
 from psim_core.model.access import Action
@@ -12,9 +12,9 @@ from psim_core.model.artifact_paths import (
 )
 from psim_core.model.audit import Caller, check_reason
 from psim_core.model.catalog import CatalogedPack
-from psim_core.model.errors import ConflictError, InputDataError
+from psim_core.model.errors import ConflictError, InputDataError, StateError
 from psim_core.model.identifiers import parse_run_counter, shorten_trace_id
-from psim_core.model.jobs import Requester
+from psim_core.model.jobs import ApproveDecision, Requester
 from psim_core.model.publication import check_committed
 from psim_core.model.review import (
     BindingReview,
@@ -68,6 +68,18 @@ class ApprovalRequest:
     # Why the pack must keep the real identifiers. Only for `raw`.
     raw_reason: str | None = None
 
+    @classmethod
+    def from_decision(cls, instance_id: str, decision: ApproveDecision) -> Self:
+        """Take the approval out of a job."""
+        return cls(
+            instance_id=instance_id,
+            content_rev=decision.content_rev,
+            checks=frozenset(decision.checks),
+            confirmed_steps=frozenset(decision.confirmed_steps),
+            privacy_profile=decision.privacy_profile,
+            raw_reason=decision.raw_reason,
+        )
+
 
 class ApprovePackUseCase:
     """Close the pack in the Evidence Store. The viewers do not see it yet.
@@ -104,9 +116,10 @@ class ApprovePackUseCase:
             NotFoundError: The instance or the build does not exist, or the
                 caller may not know that it exists.
             AccessDeniedError: No role of the caller allows it.
-            InputDataError: Nobody sent the bindings, a question has no
-                answer, a weak binding is not confirmed, the trace is from a
-                real network, or a real value would be in the pack.
+            StateError: Nobody sent the bindings, or they have another pack.
+            InputDataError: A question has no answer, a weak binding is not
+                confirmed, the trace is from a real network, or a real value
+                would be in the pack.
             ConflictError: Somebody else changed the review.
         """
         manifest, requester = check_result(
@@ -120,7 +133,7 @@ class ApprovePackUseCase:
             self._entries,
         )
         trace = self._entries.retrieve_trace(manifest.inputs.trace_id)
-        raw_reason = _check_request(request, trace)
+        raw_reason = check_request(request, trace)
         if raw_reason is not None:
             # The separate permission of SAD G.1.2.
             check_result(
@@ -140,19 +153,9 @@ class ApprovePackUseCase:
             review = find_review(
                 self._entries, request.instance_id, request.content_rev
             )
-            if pack is not None and pack.status is not PackStatus.WITHDRAWN:
-                if pack.status is PackStatus.SUPERSEDED:
-                    raise InputDataError(
-                        f"these bindings are in {pack.pack_id}, which is "
-                        f"{pack.status}"
-                    )
-                if pack.privacy_profile is not request.privacy_profile:
-                    raise InputDataError(
-                        f"these bindings are in {pack.pack_id}, which is "
-                        f"{pack.privacy_profile}; return their review first"
-                    )
+            if is_closed(pack, request):
                 return StageResult(pack.pack_id, was_cached=True)
-            review = _check_review(review, pack)
+            review = check_review(review, pack)
             target = get_binding_set_object(
                 request.instance_id, request.content_rev
             )
@@ -165,7 +168,7 @@ class ApprovePackUseCase:
             material = self._reader.read(
                 manifest, request.instance_id, request.content_rev
             )
-            _check_confirmations(material, request.confirmed_steps)
+            check_confirmations(material, request.confirmed_steps)
             # Before the decision, so that a refusal leaves the review open.
             material = self._filter(
                 material,
@@ -325,8 +328,13 @@ class ApprovePackUseCase:
         return pack
 
 
-def _check_request(request: ApprovalRequest, trace: Trace) -> str | None:
-    """Check what the reviewer sent, and return the reason for `raw`."""
+def check_request(request: ApprovalRequest, trace: Trace) -> str | None:
+    """Check what the reviewer sent, and return the reason for `raw`.
+
+    Raises:
+        InputDataError: The request is not complete, or the trace is from a
+            real network.
+    """
     if trace.trace_class is not TraceClass.LAB:
         raise InputDataError(
             "the trace is from a real network, and this release publishes "
@@ -345,26 +353,57 @@ def _check_request(request: ApprovalRequest, trace: Trace) -> str | None:
     return None
 
 
-def _check_review(
+def is_closed(
+    pack: CatalogedPack | None, request: ApprovalRequest
+) -> TypeIs[CatalogedPack]:
+    """Tell whether the newest pack of the bindings is what a person wants.
+
+    Raises:
+        StateError: The pack is there, but it is another one.
+    """
+    if pack is None or pack.status is PackStatus.WITHDRAWN:
+        return False
+    if pack.status is PackStatus.SUPERSEDED:
+        raise StateError(
+            f"these bindings are in {pack.pack_id}, which is {pack.status}"
+        )
+    if pack.privacy_profile is not request.privacy_profile:
+        raise StateError(
+            f"these bindings are in {pack.pack_id}, which is "
+            f"{pack.privacy_profile}; return their review first"
+        )
+    return True
+
+
+def check_review(
     review: BindingReview | None, pack: CatalogedPack | None
 ) -> BindingReview:
-    """Return the review that this approval decides or continues."""
+    """Return the review that this approval decides or continues.
+
+    Raises:
+        StateError: The bindings do not wait for an approval.
+    """
     if review is None or review.state is ReviewState.RETURNED:
-        raise InputDataError(
+        raise StateError(
             "these bindings do not wait for a review, run `psim review submit`"
         )
     # An approved review without a pack is an approval that stopped.
     if review.state is ReviewState.APPROVED and pack is not None:
-        raise InputDataError(
+        raise StateError(
             f"{pack.pack_id} is withdrawn; its bindings need a new review, "
             "run `psim review submit`"
         )
     return review
 
 
-def _check_confirmations(
+def check_confirmations(
     material: BindingSet, confirmed: frozenset[str]
 ) -> None:
+    """Check that the reviewer looked at each weak step.
+
+    Raises:
+        InputDataError: A step is unknown, or one is not confirmed.
+    """
     unknown = confirmed - material.steps.keys()
     if unknown:
         raise InputDataError(f"no such step: {', '.join(sorted(unknown))}")

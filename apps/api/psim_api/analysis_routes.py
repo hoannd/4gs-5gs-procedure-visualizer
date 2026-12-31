@@ -6,15 +6,23 @@ cases give them only to its Trace Custodians and Reviewers.
 
 from collections.abc import Mapping, Sequence
 from http import HTTPStatus
-from typing import Annotated
+from typing import Annotated, Self
 
 from fastapi import APIRouter, Query, Response
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    model_validator,
+)
+from pydantic_core import PydanticCustomError
 
-from psim_api.job_views import PREFIX, JobView, build_job_view
+from psim_api.job_views import PREFIX, JobView, accept_job
 from psim_api.paging import PageParameters
+from psim_api.parameters import ContentRev
 from psim_api.problems import Problem
-from psim_api.services import CallerParameter, Services, ServicesParameter
+from psim_api.services import CallerParameter, ServicesParameter
 from psim_core.correlation.usecases.list_contexts_use_case import (
     ContextQuery,
     ListContextsUseCase,
@@ -46,6 +54,11 @@ from psim_core.decoding.usecases.read_topology_use_case import (
 from psim_core.decoding.usecases.save_topology_use_case import (
     SaveTopologyUseCase,
 )
+from psim_core.detection.signature_matcher import SUCCESS
+from psim_core.detection.usecases.create_instance_use_case import (
+    CreateInstanceUseCase,
+    NewInstance,
+)
 from psim_core.detection.usecases.list_instances_use_case import (
     InstanceQuery,
     ListInstancesUseCase,
@@ -70,7 +83,8 @@ from psim_core.model import (
     UEContext,
 )
 from psim_core.model.catalog import SavedTopology
-from psim_core.model.jobs import JobId
+from psim_core.model.evidence_pack import Outcome
+from psim_core.model.identifiers import VariantKey
 from psim_core.model.link_rules import LinkRuleKind, LinkStrength
 from psim_core.model.topology_draft import TopologyDraft
 from psim_core.model.trace_reports import IngestReport, ProbeReport
@@ -219,6 +233,27 @@ class InstancePage(BaseModel):
     next_cursor: str | None
 
 
+class NewManualInstance(BaseModel):
+    """What a person saw in the timeline of a UE."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    ue_id: str
+    variant_key: VariantKey
+    # The first and the last time, in nanoseconds since the epoch.
+    t_start: int = Field(ge=0)
+    t_end: int = Field(ge=0)
+    outcome: Outcome = SUCCESS
+    # A build of the content that has the variant. None means the active one.
+    content_rev: ContentRev | None = None
+
+    @model_validator(mode="after")
+    def _check_order(self) -> Self:
+        if self.t_end < self.t_start:
+            raise PydanticCustomError("time", "the end is before the start")
+        return self
+
+
 class ContextParameters(PageParameters):
     """Filters of the UEs. Times are nanoseconds since the epoch."""
 
@@ -324,7 +359,7 @@ def create_manifest(
         manifest.decode_as,
         caller,
     )
-    return _accept(job_id, response, services)
+    return accept_job(job_id, response, services)
 
 
 @router.get("/manifests/{manifest_id}")
@@ -366,7 +401,7 @@ def create_correlation(
         services.jobs, services.entries, services.guard
     )
     job_id = use_case.execute(manifest_id, caller)
-    return _accept(job_id, response, services)
+    return accept_job(job_id, response, services)
 
 
 @router.post(
@@ -383,7 +418,7 @@ def create_detection(
         services.jobs, services.entries, services.guard
     )
     job_id = use_case.execute(manifest_id, caller)
-    return _accept(job_id, response, services)
+    return accept_job(job_id, response, services)
 
 
 @router.get("/manifests/{manifest_id}/ues")
@@ -495,6 +530,37 @@ def get_instance(
     return use_case.execute(instance_id, caller)
 
 
+@router.post("/instances", status_code=HTTPStatus.CREATED)
+def create_instance(
+    caller: CallerParameter,
+    instance: NewManualInstance,
+    response: Response,
+    services: ServicesParameter,
+) -> ProcedureInstance:
+    """Add an instance that S6 did not find, for the endpoint of S7."""
+    use_case = CreateInstanceUseCase(
+        services.index,
+        services.timelines,
+        services.content,
+        services.entries,
+        services.artifacts,
+        services.guard,
+    )
+    created = use_case.execute(
+        NewInstance(
+            ue_id=instance.ue_id,
+            variant_key=instance.variant_key,
+            t_start=instance.t_start,
+            t_end=instance.t_end,
+            outcome=instance.outcome,
+        ),
+        instance.content_rev,
+        caller,
+    )
+    response.headers["Location"] = f"{PREFIX}/instances/{created.instance_id}"
+    return created
+
+
 def _build_manifest_line(item: ManifestSummary) -> ManifestLine:
     manifest, report, detection = (
         item.entry.manifest,
@@ -515,8 +581,3 @@ def _build_manifest_line(item: ManifestSummary) -> ManifestLine:
         signature_rev=(detection.inputs.signature_rev if detection else None),
         variants=item.variants,
     )
-
-
-def _accept(job_id: JobId, response: Response, services: Services) -> JobView:
-    response.headers["Location"] = f"{PREFIX}/jobs/{job_id}"
-    return build_job_view(services.jobs.retrieve(job_id))

@@ -25,7 +25,12 @@ from psim_core.model.identifiers import parse_message_key, parse_run_counter
 from psim_core.model.jobs import JobId, JobOutcome
 from psim_core.model.review import BindingReview
 from psim_core.model.trace_reports import ProbeReference
-from psim_core.model.vocabulary import PackStatus, ReviewStatus, TraceStatus
+from psim_core.model.vocabulary import (
+    PackStatus,
+    ReviewState,
+    ReviewStatus,
+    TraceStatus,
+)
 
 _CLOSED = {ReviewStatus.PUBLISHED, ReviewStatus.SUPERSEDED}
 
@@ -210,6 +215,13 @@ class FakeCatalogEntriesAdapter:
     def retrieve_instance(self, instance_id: str) -> ProcedureInstance:
         return _get(self._instances, instance_id)
 
+    def store_manual_instance(self, instance: ProcedureInstance) -> None:
+        _get(self._detections, instance.detection_rev)
+        _get(self._contexts, instance.ue_id)
+        if instance.instance_id in self._instances:
+            raise ConflictError(f"{instance.instance_id} is there already")
+        self._instances[instance.instance_id] = instance
+
     def store_content_revision(self, revision: ContentRevision) -> None:
         _add(self._contents, revision.content_rev, revision)
 
@@ -267,6 +279,19 @@ class FakeCatalogEntriesAdapter:
         except KeyError:
             raise NotFoundError(f"no review of {instance_id}") from None
 
+    def retrieve_reviews(self, state: ReviewState) -> Sequence[BindingReview]:
+        reviews = (
+            item for item in self._reviews.values() if item.state is state
+        )
+        return sorted(
+            reviews,
+            key=lambda item: (
+                item.submitted_at,
+                item.instance_id,
+                item.content_rev,
+            ),
+        )
+
     def store_pack(self, pack: CatalogedPack) -> None:
         _get(self._instances, pack.instance_id)
         _get(self._contents, pack.content_rev)
@@ -295,6 +320,10 @@ class FakeCatalogEntriesAdapter:
             if self._pack_traces[pack.pack_id] == trace_id
         )
         return sorted(packs, key=lambda item: parse_run_counter(item.pack_id))
+
+    def retrieve_pack_trace(self, pack_id: str) -> str:
+        self.retrieve_pack(pack_id)
+        return self._pack_traces[pack_id]
 
     def purge_trace(
         self, trace_id: str, kept_packs: Sequence[CatalogedPack]

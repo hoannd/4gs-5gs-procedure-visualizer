@@ -4,12 +4,12 @@ from datetime import UTC, datetime
 from typing import Final
 
 from psim_core.intake.usecases.read_trace_use_case import TraceDetails
-from psim_core.model.access import Action, TraceAccess, authorize
+from psim_core.model.access import Action
 from psim_core.model.audit import AuditObject, Caller
-from psim_core.model.errors import AccessDeniedError
 from psim_core.model.paging import Page, PageRequest, cut_page
 from psim_core.model.vocabulary import AuditObjectKind
 from psim_core.policy.access_guard import AccessGuard
+from psim_core.policy.trace_access import can_view_trace
 from psim_core.ports.for_storing_catalog_entries import (
     ForStoringCatalogEntries,
 )
@@ -39,33 +39,16 @@ class ListTracesUseCase:
         """
         self._guard.check(caller, Action.LIST_TRACES, _TRACE_LIST)
         found = [
-            details
-            for trace in self._entries.retrieve_traces()
-            if _is_visible(
-                details := TraceDetails(
-                    trace, self._entries.retrieve_trace_people(trace.trace_id)
-                ),
-                caller,
+            TraceDetails(
+                trace, self._entries.retrieve_trace_people(trace.trace_id)
             )
+            for trace in self._entries.retrieve_traces()
+            if can_view_trace(self._entries, trace, caller)
         ]
         # The sort is stable, so the ID decides between equal times. A trace
         # from the command line has no people, and comes last.
         found.sort(key=_get_time, reverse=True)
         return cut_page(found, lambda item: item.trace.trace_id, page)
-
-
-def _is_visible(details: TraceDetails, caller: Caller) -> bool:
-    # Not through the guard: nobody asked for this trace, so its absence is
-    # no refusal, and the audit log gets no event.
-    try:
-        authorize(
-            caller.identity,
-            Action.VIEW_TRACE,
-            TraceAccess.build(details.trace, details.people),
-        )
-    except AccessDeniedError:
-        return False
-    return True
 
 
 def _get_time(details: TraceDetails) -> datetime:

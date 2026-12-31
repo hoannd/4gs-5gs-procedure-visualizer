@@ -10,7 +10,7 @@ from psim_core.model.artifact_paths import (
     get_published_pack_directory,
 )
 from psim_core.model.catalog import CatalogedPack
-from psim_core.model.errors import InputDataError
+from psim_core.model.errors import StateError
 from psim_core.model.vocabulary import PackStatus, ReviewStatus
 from psim_core.ports.for_storing_artifacts import ForStoringArtifacts
 from psim_core.ports.for_storing_catalog_entries import (
@@ -67,13 +67,13 @@ class PackWithdrawer:
 
         Raises:
             NotFoundError: The catalog does not know the pack.
-            InputDataError: The pack was never published.
+            StateError: The pack was never published.
         """
         with self._artifacts.lock(PUBLISH_ROOT):
             pack = self._entries.retrieve_pack(pack_id)
             is_visible = self._is_visible(pack_id)
             if pack.status is PackStatus.APPROVED and not is_visible:
-                raise InputDataError(f"{pack_id} is not published")
+                raise StateError(f"{pack_id} is not published")
             was_cached = pack.status is PackStatus.WITHDRAWN and not is_visible
             if not was_cached:
                 record(pack)

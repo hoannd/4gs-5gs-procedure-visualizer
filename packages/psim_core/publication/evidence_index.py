@@ -8,7 +8,11 @@ from collections.abc import Iterable, Mapping, Set
 from typing import Final
 
 from psim_core.model import EvidenceIndex, EvidencePack
-from psim_core.model.errors import InputDataError, NotFoundError
+from psim_core.model.errors import (
+    InputDataError,
+    NotFoundError,
+    StateError,
+)
 from psim_core.model.evidence_pack import IndexedPack, VariantPacks
 
 _EMPTY: Final = VariantPacks(default=None, packs=())
@@ -115,7 +119,7 @@ def set_default(index: EvidenceIndex, pack_id: str) -> EvidenceIndex:
 
     Raises:
         NotFoundError: The pack is not published.
-        InputDataError: A newer pack has replaced this one.
+        StateError: A newer pack has replaced this one.
     """
     variant = find_variant(index, pack_id)
     if variant is None:
@@ -125,7 +129,7 @@ def set_default(index: EvidenceIndex, pack_id: str) -> EvidenceIndex:
         item.pack_id == pack_id and item.status == "superseded"
         for item in old.packs
     ):
-        raise InputDataError(
+        raise StateError(
             f"a newer pack replaced {pack_id}; withdraw the newer one first"
         )
     return _replace_variant(

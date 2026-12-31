@@ -21,6 +21,8 @@ from psim_adapters.pipeline_factory import (
     build_probe_use_case,
     get_temporary_area,
     get_variable,
+    open_approve_use_case,
+    open_bind_use_case,
     open_correlate_use_case,
     open_decipher_use_case,
     open_decode_inputs_use_case,
@@ -28,6 +30,10 @@ from psim_adapters.pipeline_factory import (
     open_detect_use_case,
     open_index_use_case,
     open_ingest_use_case,
+    open_publish_use_case,
+    open_return_use_case,
+    open_set_default_use_case,
+    open_withdraw_use_case,
     read_concurrency,
     read_database_url,
     read_decoding_setup,
@@ -47,6 +53,7 @@ from psim_core.model.node_type_rules import (
     NODE_TYPE_RULES_FILE,
     NodeTypeRules,
 )
+from psim_core.model.privacy_rules import PRIVACY_RULES_FILE, PrivacyRules
 from psim_core.model.probe_rules import PROBE_RULES_FILE, ProbeRules
 from psim_worker.queue import build_app
 from psim_worker.stage_runner import StageFactories, StageRunner
@@ -66,6 +73,8 @@ def _run_worker() -> None:
     # S5 and S6 read these files again. A fault must stop the start already.
     read_link_rules(content_dir)
     read_signatures(content_dir)
+    # The same for S9.
+    read_input_file(content_dir / PRIVACY_RULES_FILE, PrivacyRules)
     # A worker that was killed left its files, and they can be large.
     get_temporary_area(data_dir).remove_abandoned()
     concurrency = read_concurrency()
@@ -111,8 +120,20 @@ def _run_worker() -> None:
                     open_detect=partial(
                         open_detect_use_case, data_dir, content_dir
                     ),
+                    open_bind=partial(open_bind_use_case, data_dir),
                     open_detail=partial(
                         open_detail_use_case, data_dir, content_dir
+                    ),
+                    open_return=partial(open_return_use_case, data_dir),
+                    open_approve=partial(
+                        open_approve_use_case, data_dir, content_dir
+                    ),
+                    open_publish=partial(
+                        open_publish_use_case, data_dir, content_dir
+                    ),
+                    open_withdraw=partial(open_withdraw_use_case, data_dir),
+                    open_set_default=partial(
+                        open_set_default_use_case, data_dir
                     ),
                 ),
             )

@@ -8,7 +8,9 @@ from pydantic import BaseModel, ValidationError
 from psim_core.model.errors import InputDataError
 from psim_core.model.identifiers import parse_run_counter
 from psim_core.model.jobs import (
+    ApproveDecision,
     DecipherRequest,
+    DecisionRequest,
     IngestRequest,
     JobError,
     JobId,
@@ -23,6 +25,7 @@ from psim_core.model.vocabulary import (
     BindingState,
     ClosingReason,
     InstanceOrigin,
+    ReviewCheck,
     ReviewStatus,
     Stage,
     TraceClass,
@@ -35,6 +38,12 @@ OTHER_RUN = "0" * 12
 INGEST = IngestRequest(
     trace_class=TraceClass.LAB,
     files=(UploadReference(upload_id=f"up-{'0' * 32}", capture_point="core"),),
+)
+DECISION = DecisionRequest(
+    decision=ApproveDecision(
+        content_rev="c0ffee1", checks=(ReviewCheck.VARIANT,)
+    ),
+    requester=Requester(subject="reviewer02", method=ActorMethod.OIDC),
 )
 
 
@@ -118,15 +127,26 @@ def test_given_stage_when_requested_then_scope_must_fit(stage: Stage) -> None:
         (instance_id, None) if needs_instance else (None, instance_id)
     )
 
-    JobRequest(stage=stage, trace_id=TRACE_ID, instance_id=right)
-    with pytest.raises(ValidationError):
-        JobRequest(stage=stage, trace_id=TRACE_ID, instance_id=wrong)
-    with pytest.raises(ValidationError):
-        JobRequest(stage=stage, instance_id=right)
-    with pytest.raises(ValidationError):
-        JobRequest(
-            stage=stage, trace_id=TRACE_ID, instance_id=right, ingest=INGEST
-        )
+    is_decision = stage is Stage.PUBLISH
+    values: dict[str, Any] = {
+        "stage": stage,
+        "trace_id": TRACE_ID,
+        "instance_id": right,
+        "decision": DECISION if is_decision else None,
+    }
+
+    # The queue keeps the request as JSON.
+    request = JobRequest(**values)
+    assert JobRequest.from_document(request.model_dump(mode="json")) == request
+    changes: tuple[dict[str, Any], ...] = (
+        {"instance_id": wrong},
+        {"trace_id": None},
+        {"ingest": INGEST},
+        {"decision": None if is_decision else DECISION},
+    )
+    for change in changes:
+        with pytest.raises(ValidationError):
+            JobRequest(**(values | change))
 
 
 def test_given_ingest_when_requested_then_uploads_and_no_trace() -> None:
