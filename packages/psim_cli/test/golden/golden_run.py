@@ -7,6 +7,7 @@ levels 1 and 2, and `golden_evidence.py` has the others.
 import json
 import logging
 import re
+import shutil
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -73,6 +74,7 @@ _PSEUDONYM_SECRET: Final = bytes(range(32))
 LEVEL_OF_CONTEXTS: Final = 3
 LEVEL_OF_INSTANCES: Final = 4
 INDEX_FILE: Final = "message-index.jsonl"
+LOG_FILE: Final = "commands.log"
 DETAIL_DIRECTORY: Final = "message-detail"
 _KEY_LABEL: Final = re.compile(r"^(SecurityKey): [0-9a-f]+")
 _NAME_SEPARATOR: Final = ","
@@ -211,6 +213,7 @@ def run_pipeline(  # noqa: PLR0913 - each has a normal value
     last_level: int,
     trace: Path | None = None,
     bound_variants: Sequence[str] = (),
+    content: Path | None = None,
 ) -> Iterator[GoldenRun]:
     """Yield the result of the stages that the levels of table G3-4 need.
 
@@ -223,6 +226,7 @@ def run_pipeline(  # noqa: PLR0913 - each has a normal value
             instances of S6 too, and 6 for all nine stages.
         trace: Another file than that of the checklist, such as a part of it.
         bound_variants: Variants for S7. No person approves their bindings.
+        content: Result of `build_content`, which level 5 and S7 need.
     """
     checklist = _load_yaml(golden / "checklist.yaml")
     trace = trace or golden / checklist["trace"]
@@ -278,7 +282,8 @@ def run_pipeline(  # noqa: PLR0913 - each has a normal value
         )
         detection_rev = _run_psim(environment, "detect", correlation_rev)
         if last_level > LEVEL_OF_INSTANCES or bound_variants:
-            _build_content(environment)
+            assert content is not None
+            _copy_content(content, data_dir)
         instance_id = evidence = None
         if last_level > LEVEL_OF_CONTEXTS:
             instance_id = _run_psim(
@@ -331,6 +336,31 @@ def run_pipeline(  # noqa: PLR0913 - each has a normal value
         )
 
 
+def build_content(data_dir: Path) -> None:
+    """Build `content/` into an empty directory, for all the traces.
+
+    The content is the same for each trace, and one build takes longer than
+    the nine stages (ADR-PSIM-070, section 5).
+    """
+    for part in ("scenario", "spec"):
+        _run_psim(
+            {"PSIM_DATA_DIR": str(data_dir)},
+            part,
+            "build",
+            f"--content-rev={CONTENT_REV}",
+            f"--content-dir={GOLDEN.parents[1] / 'content'}",
+        )
+
+
+def _copy_content(content: Path, data_dir: Path) -> None:
+    """Give a run its own copy of the content, and the log of the build."""
+    shutil.copytree(
+        content / "publish", data_dir / "publish", dirs_exist_ok=True
+    )
+    with (data_dir / LOG_FILE).open("a", encoding="utf-8") as log:
+        log.write((content / LOG_FILE).read_text(encoding="utf-8"))
+
+
 def _store_secret(data_dir: Path, trace_id: str) -> None:
     name = f"{trace_id.removeprefix('sha256:')}.secret"
     path = data_dir / PSEUDONYMS_DIRECTORY / name
@@ -339,7 +369,7 @@ def _store_secret(data_dir: Path, trace_id: str) -> None:
 
 
 def _get_log_path(environment: Mapping[str, str]) -> Path:
-    return Path(environment["PSIM_DATA_DIR"]) / "commands.log"
+    return Path(environment["PSIM_DATA_DIR"]) / LOG_FILE
 
 
 def _bind_variant(
@@ -355,17 +385,6 @@ def _bind_variant(
         return entries.retrieve_bindings(instance_id, CONTENT_REV)
     finally:
         engine.dispose()
-
-
-def _build_content(environment: Mapping[str, str]) -> None:
-    for part in ("scenario", "spec"):
-        _run_psim(
-            environment,
-            part,
-            "build",
-            f"--content-rev={CONTENT_REV}",
-            f"--content-dir={GOLDEN.parents[1] / 'content'}",
-        )
 
 
 def _run_evidence_stages(
