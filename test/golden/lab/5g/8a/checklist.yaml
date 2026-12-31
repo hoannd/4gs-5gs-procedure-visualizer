@@ -75,7 +75,7 @@ procedure:
         http2.streamid: ["5", "5"]
         http2.headers.method: ["POST"]
         http2.headers.path: ["/nsmf-pdusession/v1/sm-contexts/1/modify"]
-    - step: preparation/s4
+    - step: preparation/s4a
       frame: 984
       from: SMF
       to: AMF
@@ -164,7 +164,7 @@ procedure:
         pfcp.msg_type: ["52"]
         pfcp.seid: ["0x000000000000002d"]
         pfcp.seqno: ["10"]
-    - step: execution/s9
+    - step: execution/s9a
       frame: 1000
       from: UPF
       to: SMF
