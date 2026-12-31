@@ -762,6 +762,19 @@
   legacy: false
   reserved_on: 2026-12-31
   issued_on: 2026-12-31
+- id: ADR-PSIM-083
+  type: ADR
+  project: PSIM
+  title: "Khối byte gốc, mảnh của message và dạng văn bản của JSON"
+  document_class: Design
+  id_state: Issued
+  document_status: Proposed
+  current_version: "0.1"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-083_Blocks_Of_Bytes_And_JSON_Text_v0_1.md
+  legacy: false
+  reserved_on: 2026-12-31
+  issued_on: 2026-12-31
 - id: ADR-PSIM-077
   type: ADR
   project: PSIM
