@@ -196,12 +196,27 @@ web-data:
 	$(MAKE) content-build CONTENT=$(WEB_CONTENT) PSIM_DATA_DIR=$(WEB_DATA_DIR)
 	$(MAKE) web-pointers
 
+# The tests of the comparison read the real scenarios. Reading `content/` takes
+# about 20 seconds, so a build has the name of its input and is used again.
+WEB_CONTENT_DIR := .data/web-content
+.PHONY: web-content
+web-content:
+	rev=$$(find content packages/psim_core packages/psim_cli -type f \
+	    -not -name '*.pyc' -print0 \
+	  | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-12); \
+	if [[ ! -f "$(WEB_CONTENT_DIR)/publish/scenario/$$rev/index.json" ]]; then \
+	  $(UV_RUN) psim scenario build --content-dir content \
+	    --data-dir "$(WEB_CONTENT_DIR)" --content-rev "$$rev"; \
+	fi; \
+	echo "$$rev" > "$(WEB_CONTENT_DIR)/content_rev"
+
 .PHONY: web-types
 web-types: ## Write the TypeScript types from `schemas/`
 	$(WEB) run schema
 
 .PHONY: web-check
-web-check: web-data ## Check, test and build the web application
+web-check: ## Check, test and build the web application
+	$(MAKE) --jobs=2 web-data web-content
 	$(WEB) run schema:check
 	$(WEB) run format:check
 	$(WEB) run lint

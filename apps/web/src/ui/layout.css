@@ -33,8 +33,27 @@ main:has(.scenario) {
   max-width: 84rem;
 }
 
+/* Two diagrams need the whole window. */
+main:has(.comparison) {
+  max-width: none;
+}
+
 .scenario > header {
   max-width: 62rem;
+}
+
+.compare-sides {
+  display: flex;
+  gap: 2rem;
+  margin-bottom: 1rem;
+}
+
+.compare-sides > section {
+  flex: 1;
+}
+
+.compare-sides h2 {
+  margin-top: 0;
 }
 
 main:focus {

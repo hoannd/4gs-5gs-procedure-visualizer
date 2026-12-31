@@ -11,11 +11,17 @@ import { parseOutcome } from "../ui/outcome";
 import type { Generation } from "../ui/preferences";
 import { Problem } from "../ui/Problem";
 import { UEStateBadge } from "../ui/UEStateBadge";
+import {
+  describeGeneration,
+  makeComparePath,
+  makeStepKey,
+} from "./compare-view";
 import { DiagramToolbar, type ViewForm } from "./DiagramToolbar";
 import { DiagramView } from "./DiagramView";
 import { EvidenceSummary } from "./EvidenceSummary";
 import { PackPicker } from "./PackPicker";
 import {
+  findVariant,
   type LinkNotice,
   resolveScenarioLink,
   type ScenarioLink,
@@ -250,6 +256,7 @@ export function Scenario(props: ScenarioProps) {
             />
           </dd>
         </dl>
+        {path === undefined && <CompareLink view={view} stepId={selectedId} />}
       </header>
       <Notices notices={notices} pack={view.pack} />
       <EvidenceSummary view={view} />
@@ -351,6 +358,34 @@ export function Scenario(props: ScenarioProps) {
         )}
       </StepLayout>
     </article>
+  );
+}
+
+/** Only a variant with a counterpart has the comparison (E.3.7). */
+function CompareLink(props: { view: ScenarioView; stepId: string | null }) {
+  const { variant, screen, scenarios } = props.view;
+  const { messages } = useTranslation();
+  const { counterpart } = variant;
+  if (
+    counterpart === undefined ||
+    findVariant(scenarios, counterpart) === undefined
+  ) {
+    return null;
+  }
+  return (
+    <p>
+      <Link
+        to={{
+          pathname: makeComparePath(variant.variant),
+          ...makeStepSearch(
+            new URLSearchParams(),
+            props.stepId && makeStepKey(variant, screen, props.stepId),
+          ),
+        }}
+      >
+        {messages.compareWith.replace("{}", describeGeneration(counterpart))}
+      </Link>
+    </p>
   );
 }
 

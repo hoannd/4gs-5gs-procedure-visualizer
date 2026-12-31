@@ -114,7 +114,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-16b Nội dung 5g/1a, 5g/1b (`PSIM-137`) | Xong | `test/PSIM-137-update-golden-5g-registration` | #260 | 2026-12-31 10:23 | 2026-12-31 11:11 | 1 | 0 |
 | R1-16c Nội dung 4g/2a, 5g/2a (`PSIM-138`) | Xong | `test/PSIM-138-update-golden-detach` | #261 | 2026-12-31 10:23 | 2026-12-31 11:11 | 1 | 0 |
 | R1-16d Nội dung 5a và 9a, hai thế hệ (`PSIM-139`) | Xong | `test/PSIM-139-update-golden-periodic-and-idle-mobility` | #268 | 2026-12-31 11:56 | 2026-12-31 12:34 | 1 | 0 |
-| R1-16e Nội dung 6a, hai thế hệ (`PSIM-140`) | Xong | `test/PSIM-140-update-golden-handover` | #272 | 2026-12-31 13:06 | — | 1 | 0 |
+| R1-16e Nội dung 6a, hai thế hệ (`PSIM-140`) | Xong | `test/PSIM-140-update-golden-handover` | #272 | 2026-12-31 13:06 | 2026-12-31 13:47 | 1 | 0 |
 | R1-16f Nội dung 8a, hai thế hệ (`PSIM-141`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-16g Nội dung 7a và 10a, hai thế hệ (`PSIM-142`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-16h Nội dung 11a, hai thế hệ (`PSIM-143`) | Chưa bắt đầu | — | — | — | — | — | — |
@@ -126,11 +126,11 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-18a Phím tắt, zoom, kéo, tải trước (`PSIM-149`) | Xong | `feat/PSIM-149-add-diagram-keyboard` | #181 | 2026-12-29 16:13 | 2026-12-29 20:49 | 1 | 0 |
 | R1-18b Gập phase, gập lifeline, nhiều màn hình (`PSIM-150`) | Xong | `feat/PSIM-150-fold-phases-and-lifelines` | #267 | 2026-12-31 11:28 | 2026-12-31 11:49 | 1 | 0 |
 | R1-18c Bộ chọn pack và dải outcome (`PSIM-151`) | Xong | `feat/PSIM-151-add-pack-picker` | #270 | 2026-12-31 12:04 | 2026-12-31 12:59 | 1 | 0 |
-| R1-18d So sánh 4G và 5GS (`PSIM-152`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-18d So sánh 4G và 5GS (`PSIM-152`) | Xong | `feat/PSIM-152-compare-generations` | #274 | 2026-12-31 13:22 | — | 1 | 0 |
 | R1-18e Xuất SVG, in, tiếp cận, hiệu năng (`PSIM-153`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-19a Sửa lần mở popup đầu tiên (`PSIM-154`) | Xong | `fix/PSIM-154-open-first-popup-faster` | #177 | 2026-12-29 16:04 | 2026-12-29 19:17 | 1 | 0 |
 | R1-19b Câu lý do của No packet và Ciphered (`PSIM-155`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-19c Bước nhiều message, message bao ngoài (`PSIM-156`) | Xong | `feat/PSIM-156-step-with-several-messages` | #273 | 2026-12-31 13:19 | — | 1 | 0 |
+| R1-19c Bước nhiều message, message bao ngoài (`PSIM-156`) | Xong | `feat/PSIM-156-step-with-several-messages` | #273 | 2026-12-31 13:19 | 2026-12-31 13:49 | 1 | 0 |
 | R1-19d Nhiều data source, so với byte gốc (`PSIM-157`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-19e Tab Spec đầy đủ, thông tin frame, sao chép (`PSIM-158`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-20a Bản đồ của hai thế hệ (`PSIM-159`) | Chưa bắt đầu | — | — | — | — | — | — |

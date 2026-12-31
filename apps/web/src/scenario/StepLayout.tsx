@@ -26,6 +26,10 @@ const SHARE_PER_KEY = 5;
 interface StepLayoutProps {
   view: ScenarioView;
   selectedStep: Step | null;
+  /** The steps that the keys go through, if they are not those of `view`. */
+  keysView?: ScenarioView;
+  /** One more thing to do with the chosen step, beside the button to close. */
+  stepAction?: ReactNode;
   /** Change between the diagram and the list. */
   onFormToggle: () => void;
   onPhaseToggle: (phaseKey: string) => void;
@@ -42,7 +46,7 @@ export function StepLayout(props: StepLayoutProps) {
   const [popupShare, setPopupShare] = useState(FIRST_SHARE);
 
   const { handleKey: handleStepKey, close } = useStepKeys({
-    view,
+    view: props.keysView ?? view,
     selectedStep,
     stepView,
     onFormToggle: props.onFormToggle,
@@ -89,6 +93,7 @@ export function StepLayout(props: StepLayoutProps) {
               MessagePopup={MessagePopup}
               view={view}
               step={message}
+              action={props.stepAction}
               onClose={close}
             />
           ) : (
@@ -97,7 +102,12 @@ export function StepLayout(props: StepLayoutProps) {
         </>
       )}
       {selectedStep && !message && (
-        <StepPanel view={view} step={selectedStep} onClose={close} />
+        <StepPanel
+          view={view}
+          step={selectedStep}
+          action={props.stepAction}
+          onClose={close}
+        />
       )}
     </div>
   );
@@ -124,6 +134,7 @@ interface StepMessageProps {
   MessagePopup: NonNullable<ReturnType<typeof useMessagePopup>>;
   view: ScenarioView;
   step: Extract<Step, { kind: "message" }>;
+  action: ReactNode;
   onClose: () => void;
 }
 
@@ -150,6 +161,7 @@ function StepMessage(props: StepMessageProps) {
       packId={pack?.pack_id ?? null}
       binding={binding}
       explanation={<StepExplanation step={step} />}
+      action={props.action}
       leavesFocus={readStepFocus(location)?.focusedStepId === step.id}
       onClose={onClose}
     />
@@ -161,16 +173,18 @@ const NO_KEY_IES: never[] = [];
 interface StepPanelProps {
   view: ScenarioView;
   step: Step;
+  action: ReactNode;
   onClose: () => void;
 }
 
 /** The words about a step that is not a message. */
-function StepPanel({ view, step, onClose }: StepPanelProps) {
+function StepPanel({ view, step, action, onClose }: StepPanelProps) {
   const translation = useTranslation();
   return (
     <aside className="step-panel">
       <h3>{describeStep(step, view.screen, undefined, translation)}</h3>
       <StepExplanation step={step} />
+      {action}
       <button type="button" onClick={onClose}>
         {translation.messages.closeStep}
       </button>
