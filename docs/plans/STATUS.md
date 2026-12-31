@@ -132,7 +132,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-19b Câu lý do của No packet và Ciphered (`PSIM-155`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-19c Bước nhiều message, message bao ngoài (`PSIM-156`) | Xong | `feat/PSIM-156-step-with-several-messages` | #273 | 2026-12-31 13:19 | 2026-12-31 13:49 | 1 | 0 |
 | R1-19d Nhiều data source, so với byte gốc (`PSIM-157`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-19e Tab Spec đầy đủ, thông tin frame, sao chép (`PSIM-158`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-19e Tab Spec đầy đủ, thông tin frame, sao chép (`PSIM-158`) | Xong | `feat/PSIM-158-complete-spec-tab` | #280 | 2026-12-31 15:03 | — | 1 | 0 |
 | R1-20a Bản đồ của hai thế hệ (`PSIM-159`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-20b Hoạt cảnh của story, bảng case (`PSIM-160`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-21a Worker và API cho S3 đến S6 (`PSIM-161`) | Xong | `feat/PSIM-161-run-analysis-stages` | #244 | 2026-12-30 22:08 | 2026-12-30 22:45 | 1 | 0 |
