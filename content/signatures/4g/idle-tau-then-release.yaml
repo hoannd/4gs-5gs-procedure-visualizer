@@ -1,0 +1,8 @@
+# SAD-PSIM-001, C.7.4 and table Z3-2. A UE that has just moved with a handover
+# is not idle, so its TAU belongs to 8a or 8b.
+family: 4g/idle-tau-then-release
+sequence:
+  - {ref: tau, family: 4g/tau, where: {attrs.update_type: ta, attrs.active_flag: "0"}, ue_state: idle}
+  - {ref: rel, family: 4g/s1-release, within: 5s}
+variants:
+  - {variant: 4g/9a, signature: 4g/9a}

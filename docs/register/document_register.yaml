@@ -736,6 +736,19 @@
   legacy: false
   reserved_on: 2026-12-31
   issued_on: 2026-12-31
+- id: ADR-PSIM-074
+  type: ADR
+  project: PSIM
+  title: Nội dung của case 5 và case 9
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-074_Content_Of_Case_5_And_9_v1_0.md
+  legacy: false
+  reserved_on: 2026-12-31
+  issued_on: 2026-12-31
 - id: ADR-PSIM-076
   type: ADR
   project: PSIM

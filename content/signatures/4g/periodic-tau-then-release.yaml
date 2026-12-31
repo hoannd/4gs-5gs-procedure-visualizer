@@ -1,0 +1,7 @@
+# SAD-PSIM-001, C.7.4 and table Z3-2.
+family: 4g/periodic-tau-then-release
+sequence:
+  - {ref: tau, family: 4g/tau, where: {attrs.update_type: periodic, attrs.active_flag: "0"}}
+  - {ref: rel, family: 4g/s1-release, within: 5s}
+variants:
+  - {variant: 4g/5a, signature: 4g/5a}
