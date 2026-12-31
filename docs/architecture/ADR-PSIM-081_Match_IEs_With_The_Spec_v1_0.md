@@ -3,18 +3,18 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-081 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-31 |
 | Work package | R1-15g (`PSIM-135`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả bảy điểm ngày 2026-12-31 |
 | Bản vá của SAD | Văn bản ở Bảng 4; gom vào bản SAD kế tiếp, không sửa SAD ở pull request này |
 | Nguồn | SAD-PSIM-001 bản 1.25, mục C.4, D.5.6, D.5.7 và Z.2.5; ADR-PSIM-015; ADR-PSIM-038; TS 29.244 V19.6.0, bảng 7.5.2.2-1 |
 
 ## 1. Bối cảnh
 
-Tab Spec và ngôi sao của key IE cần biết node nào của cây là IE nào của spec. Mục D.5.7 của SAD giao việc này cho S8, và kết quả là trường `spec_ie` của node. Trước R1-15g, trường này luôn là `null`. Khi viết mã, có bảy điểm mà SAD để ngỏ hoặc nói khác với điều đã đo. Tài liệu này ghi bảy điểm đó, cách mã đang làm, và lý do.
+Tab Spec và ngôi sao của key IE cần biết node nào của cây là IE nào của spec. Mục D.5.7 của SAD giao việc này cho S8, và kết quả là trường `spec_ie` của node. Trước R1-15g, trường này luôn là `null`. Khi viết mã, có bảy điểm mà SAD để ngỏ hoặc nói khác với điều đã đo. Tài liệu này ghi bảy điểm đó, cách mã đang làm, và lý do. Owner đã duyệt cả bảy điểm ngày 2026-12-31.
 
 Cách tìm ra: tôi viết phép ghép theo Bảng D5-6, chạy nó trên 756 message golden, rồi xem từng chỗ một IE bắt buộc không có node. Mọi con số dưới đây đến từ phép chạy đó ngày 2026-12-31.
 
@@ -40,9 +40,9 @@ Hình 1 cho thấy phép ghép đứng sau phép giải mã và không đụng t
 
 ## 2. Quyết định
 
-Bảng 1 nêu bảy điểm. Cách đọc: cột "Mã đang làm" là điều đề nghị duyệt; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu bảy điểm. Cách đọc: cột "Mã đang làm" là điều đã duyệt; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Bảy điểm đề nghị duyệt**
+**Bảng 1 - Bảy điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
