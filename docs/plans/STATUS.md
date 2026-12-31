@@ -118,7 +118,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-16f Nội dung 8a, hai thế hệ (`PSIM-141`) | Xong | `test/PSIM-141-update-golden-handover-with-tracking-area` | #276 | 2026-12-31 14:07 | 2026-12-31 15:48 | 1 | 0 |
 | R1-16g Nội dung 7a và 10a, hai thế hệ (`PSIM-142`) | Xong | `test/PSIM-142-update-golden-coverage-loss` | #275 | 2026-12-31 14:01 | 2026-12-31 15:06 | 1 | 0 |
 | R1-16h Nội dung 11a, hai thế hệ (`PSIM-143`) | Xong | `test/PSIM-143-update-golden-new-core-node` | #281 | 2026-12-31 15:17 | 2026-12-31 17:36 | 1 | 0 |
-| R1-16i Story và lời kể nối giữa các case (`PSIM-144`) | Xong | `feat/PSIM-144-write-story-and-maps` | #290 | 2026-12-31 17:49 | — | 1 | 0 |
+| R1-16i Story và lời kể nối giữa các case (`PSIM-144`) | Xong | `feat/PSIM-144-write-story-and-maps` | #290 | 2026-12-31 17:49 | 2026-12-31 20:17 | 1 | 0 |
 | R1-17a Lược đồ nhãn, COVERAGE.md, make accuracy (`PSIM-145`) | Xong | `feat/PSIM-145-add-accuracy-labels` | #179 | 2026-12-29 16:07 | 2026-12-29 20:48 | 1 | 0 |
 | R1-17b Nhãn của case 1 đến 5 (`PSIM-146`) | Xong | `test/PSIM-146-label-cases-1-to-5` | #288 | 2026-12-31 17:41 | 2026-12-31 18:06 | 1 | 0 |
 | R1-17c Nhãn của case 6 đến 11 (`PSIM-147`) | Chưa bắt đầu | — | — | — | — | — | — |
@@ -133,7 +133,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-19c Bước nhiều message, message bao ngoài (`PSIM-156`) | Xong | `feat/PSIM-156-step-with-several-messages` | #273 | 2026-12-31 13:19 | 2026-12-31 13:49 | 1 | 0 |
 | R1-19d Nhiều data source, so với byte gốc (`PSIM-157`) | Xong | `test/PSIM-157-update-golden-original-bytes` | #279 | 2026-12-31 14:32 | 2026-12-31 16:48 | 1 | 0 |
 | R1-19e Tab Spec đầy đủ, thông tin frame, sao chép (`PSIM-158`) | Xong | `feat/PSIM-158-complete-spec-tab` | #280 | 2026-12-31 15:03 | 2026-12-31 16:07 | 1 | 0 |
-| R1-20a Bản đồ của hai thế hệ (`PSIM-159`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-20a Bản đồ của hai thế hệ (`PSIM-159`) | Xong | `feat/PSIM-159-draw-home-maps` | #294 | 2026-12-31 20:33 | — | 1 | 0 |
 | R1-20b Hoạt cảnh của story, bảng case (`PSIM-160`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-21a Worker và API cho S3 đến S6 (`PSIM-161`) | Xong | `feat/PSIM-161-run-analysis-stages` | #244 | 2026-12-30 22:08 | 2026-12-30 22:45 | 1 | 0 |
 | R1-21b Worker và API cho S7 đến S9 (`PSIM-162`) | Xong | `feat/PSIM-162-review-and-publish-by-api` | #255 | 2026-12-31 08:47 | 2026-12-31 09:27 | 1 | 0 |
