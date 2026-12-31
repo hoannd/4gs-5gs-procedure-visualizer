@@ -4,17 +4,17 @@
 |---|---|
 | Document ID | ADR-PSIM-076 |
 | Version | 1.0 |
-| Status | Proposed |
+| Status | Approved |
 | Date | 2026-12-31 |
 | Work package | R1-18c (`PSIM-151`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả sáu điểm ngày 2026-12-31 |
 | Bản vá của SAD | Văn bản ở Bảng 3; gom vào bản SAD kế tiếp, không sửa SAD ở pull request này |
 | Nguồn | SAD-PSIM-001 bản 1.24, mục B.7.5, C.7.8, C.8.6, E.1.2 và E.3.4; ADR-PSIM-059; ADR-PSIM-061 |
 
 ## 1. Bối cảnh
 
-Một biến thể có thể có nhiều Evidence Pack, từ nhiều trace hoặc với các kết cục khác nhau. R1-18c cho người xem đổi pack ngay trên diagram. Khi procedure của pack thất bại hoặc hết giờ chờ, một dải ở đầu trang nói điều đó. SAD đã nêu hai phần này, nhưng để ngỏ năm điểm. Điểm thứ sáu là một lỗi vẽ chữ, tìm ra khi soạn nội dung của `5g/5a`: tên timer "T3512" bị ngắt thành hai dòng. Tài liệu này ghi sáu điểm đó, cách mã đang làm, và lý do. Chưa điểm nào được coi là chốt cho tới khi Owner duyệt.
+Một biến thể có thể có nhiều Evidence Pack, từ nhiều trace hoặc với các kết cục khác nhau. R1-18c cho người xem đổi pack ngay trên diagram. Khi procedure của pack thất bại hoặc hết giờ chờ, một dải ở đầu trang nói điều đó. SAD đã nêu hai phần này, nhưng để ngỏ năm điểm. Điểm thứ sáu là một lỗi vẽ chữ, tìm ra khi soạn nội dung của `5g/5a`: tên timer "T3512" bị ngắt thành hai dòng. Tài liệu này ghi sáu điểm đó, cách mã đang làm, và lý do. Owner đã duyệt cả sáu điểm ngày 2026-12-31.
 
 Cách tìm ra: tôi viết mã theo chữ của SAD, rồi thử với hai pack thật của `4g/3a`, làm từ hai trace lab. Mỗi chỗ phải chọn thành một điểm ở đây.
 
@@ -37,11 +37,11 @@ flowchart TD
 
 Theo Hình 1, link luôn đổi trước, rồi trang đổi theo link. Vì vậy nút quay lại của trình duyệt đưa người xem về pack trước, và người nhận link thấy đúng pack đã chọn.
 
-## 2. Quyết định đề xuất
+## 2. Quyết định
 
-Bảng 1 nêu sáu điểm. Cách đọc: cột "SAD nói" là ý của bản 1.24; cột "Mã đang làm" là điều cần duyệt. Cả sáu điểm chỉ nằm ở web, nên đổi về sau đều dễ và không chạm dữ liệu.
+Bảng 1 nêu sáu điểm. Cách đọc: cột "SAD nói" là ý của bản 1.24; cột "Mã đang làm" là điều đã duyệt. Cả sáu điểm chỉ nằm ở web, nên đổi về sau đều dễ và không chạm dữ liệu.
 
-**Bảng 1 - Sáu điểm cần duyệt**
+**Bảng 1 - Sáu điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm |
 |---|---|---|

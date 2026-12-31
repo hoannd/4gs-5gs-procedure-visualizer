@@ -742,7 +742,7 @@
   title: "Bộ chọn pack và dải outcome"
   document_class: Design
   id_state: Issued
-  document_status: Proposed
+  document_status: Approved
   current_version: "1.0"
   owner: Platform Architect
   location: docs/architecture/ADR-PSIM-076_Pack_Picker_And_Outcome_Notice_v1_0.md
