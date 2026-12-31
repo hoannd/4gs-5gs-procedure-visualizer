@@ -10,8 +10,12 @@ export class StaticFileError extends Error {
   readonly problem: StaticFileProblem;
   readonly path: string;
 
-  constructor(problem: StaticFileProblem, path: string) {
-    super(`${path}: ${problem}`);
+  constructor(
+    problem: StaticFileProblem,
+    path: string,
+    options?: ErrorOptions,
+  ) {
+    super(`${path}: ${problem}`, options);
     this.name = "StaticFileError";
     this.problem = problem;
     this.path = path;

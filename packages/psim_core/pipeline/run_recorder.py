@@ -2,6 +2,7 @@
 
 from collections.abc import Iterator
 from contextlib import contextmanager
+from datetime import datetime
 
 from psim_core.model import DecodeManifest, RunRecord
 from psim_core.model.artifact_paths import RUN_FILE, get_manifest_directory
@@ -26,14 +27,19 @@ class RunRecorder:
         self._image = image
 
     @contextmanager
-    def record(self, manifest: DecodeManifest, stage: Stage) -> Iterator[None]:
+    def record(
+        self, manifest: DecodeManifest, stage: Stage
+    ) -> Iterator[datetime]:
         """Add the time of the block to `run.json`.
 
         A block that raises an exception leaves no note. The record keeps the
         time of the first run and names the image of the last one.
+
+        Yields:
+            The start of the stage.
         """
         started_at = self._time.read()
-        yield
+        yield started_at
         seconds = (self._time.read() - started_at).total_seconds()
         path = (
             get_manifest_directory(

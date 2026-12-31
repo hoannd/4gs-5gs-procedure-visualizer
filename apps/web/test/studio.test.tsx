@@ -1,11 +1,8 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createBrowserRouter, RouterProvider } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ROUTES } from "../src/app/routes";
 import { openAddress } from "../src/data/open-address";
-import { makeConfig, serveWithLogin } from "./oidc-server";
 import { serveStaticRoot } from "./static-root";
 import {
   makeJob,
@@ -15,59 +12,12 @@ import {
   TRACE,
   TRACE_ID,
 } from "./studio-answers";
+import { type Answers, loadPage, openStudio } from "./studio-page";
 
 vi.mock("../src/data/open-address");
 
 const TRACE_PATH = `/studio/traces/${encodeURIComponent(TRACE_ID)}`;
 const API_TRACE = `/api/v1/traces/${encodeURIComponent(TRACE_ID)}`;
-
-type Answers = Record<string, unknown>;
-
-/** Answer the API from a table. A `Response` is for a status. */
-function answerFrom(answers: Answers) {
-  const sent: { path: string; body: unknown }[] = [];
-  const api = async (request: Request): Promise<Response> => {
-    const path = `${request.method} ${new URL(request.url).pathname}`;
-    const text = await request.text();
-    sent.push({ path, body: text === "" ? null : JSON.parse(text) });
-    const answer = answers[path];
-    if (answer instanceof Response) return answer.clone();
-    return answer === undefined
-      ? Response.json({ code: "x", detail: path }, { status: 404 })
-      : Response.json(answer);
-  };
-  const findBody = (path: string) =>
-    sent.findLast((item) => item.path === path)?.body;
-  return { api, findBody };
-}
-
-function loadPage(path: string) {
-  cleanup();
-  window.history.replaceState(null, "", path);
-  const router = createBrowserRouter(ROUTES);
-  render(<RouterProvider router={router} />);
-  return router;
-}
-
-/** Open a page as a person with a login. */
-async function openStudio(
-  path: string,
-  answers: Answers,
-  roles = ["trace_custodian"],
-) {
-  const { api, findBody } = answerFrom(answers);
-  // There is no publication, as on a new server.
-  const server = serveWithLogin({ config: makeConfig("required"), roles, api });
-  loadPage(path);
-  await vi.waitFor(() => {
-    expect(openAddress).toHaveBeenCalled();
-  });
-  const departure = vi.mocked(openAddress).mock.lastCall?.[0];
-  server.login.nonce = departure?.searchParams.get("nonce") ?? "";
-  const state = departure?.searchParams.get("state") ?? "";
-  const router = loadPage(`/login/callback?code=c1&state=${state}`);
-  return { router, findBody, server };
-}
 
 const TRACE_ANSWERS: Answers = {
   [`GET ${API_TRACE}`]: TRACE,
@@ -84,6 +34,7 @@ beforeEach(() => {
 describe("Way to Studio", () => {
   it.each([
     [["trace_custodian"], 1],
+    [["reviewer"], 1],
     [["viewer"], 0],
   ])(
     "given the roles %j, when a page opens, then %i link to Studio",

@@ -1,15 +1,16 @@
 import { useEffect } from "react";
-import { Link, NavLink } from "react-router";
+import { Link, NavLink, useLocation } from "react-router";
 
 import { LANGUAGES, type Language, useTranslation } from "../ui/messages";
 import { type Theme, usePreferences } from "../ui/preferences";
 import { LoginControl } from "./LoginControl";
-import { useStudioAccess } from "./use-login";
+import { useStudioStart } from "./use-login";
 
 export function AppHeader() {
   const { messages } = useTranslation();
   const { language, theme } = usePreferences();
-  const hasStudio = useStudioAccess();
+  const { pathname } = useLocation();
+  const studioStart = useStudioStart();
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -24,7 +25,14 @@ export function AppHeader() {
       <nav aria-label={messages.mainPages}>
         <NavLink to="/h/4g">4G EPS</NavLink>
         <NavLink to="/h/5g">5GS</NavLink>
-        {hasStudio && <NavLink to="/studio/traces">Studio</NavLink>}
+        {studioStart !== null && (
+          <Link
+            to={studioStart}
+            aria-current={pathname.startsWith("/studio/") ? "page" : undefined}
+          >
+            Studio
+          </Link>
+        )}
       </nav>
       <label>
         {messages.language}

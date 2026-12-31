@@ -79,6 +79,16 @@ main:has(.studio) {
   font-weight: 600;
 }
 
+/* The way back stands above the title. */
+.studio > a:first-of-type {
+  display: inline-block;
+  margin-top: 1rem;
+}
+
+.studio h1 {
+  margin-top: 0.5rem;
+}
+
 /* Upload */
 .upload,
 .job,
@@ -226,4 +236,149 @@ main:has(.studio) {
   margin-top: 0.25rem;
   font-family: ui-monospace, monospace;
   font-size: 0.875rem;
+}
+
+/* UEs, instances and timelines */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  align-items: end;
+  margin: 0.75rem 0;
+}
+
+.filters label {
+  display: grid;
+  gap: 0.25rem;
+  max-width: 24rem;
+}
+
+.studio label:has(> [type="checkbox"], > [type="radio"]) {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+}
+
+.studio input:is([type="checkbox"], [type="radio"]) {
+  width: auto;
+  flex: none;
+}
+
+.tag {
+  display: inline-block;
+  padding: 0 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--selected);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.studio :is(.plain, .tags) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.studio .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.studio td .muted {
+  font-size: 0.875rem;
+}
+
+.studio [data-level="sure"] {
+  font-weight: 600;
+}
+
+.studio [data-level="candidate"] {
+  color: var(--text-muted);
+}
+
+.timeline tr[data-matched] {
+  background: var(--selected);
+}
+
+.timeline td:nth-child(-n + 3) {
+  white-space: nowrap;
+}
+
+.range-buttons {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.range-buttons [aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--selected);
+  font-weight: 600;
+}
+
+/* Bindings, reviews and packs */
+.panel {
+  margin: 1rem 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+}
+
+.panel > h2 {
+  margin-top: 0;
+}
+
+.panel > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.review-layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  align-items: flex-start;
+}
+
+.review-side {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+.review-diagram {
+  flex: 4 1 40rem;
+  min-width: 0;
+}
+
+/* The page of the scenario brings its own title. */
+.review-diagram h1,
+.preview h1 {
+  font-size: 1.25rem;
+}
+
+.checklist ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checklist ol > li {
+  padding: 0.625rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.checklist .check {
+  font-weight: 600;
+}
+
+.checklist li > :not(.check) {
+  margin: 0.25rem 0 0 1.5rem;
+}
+
+.preview {
+  margin-top: 1.5rem;
+  padding-top: 0.5rem;
+  border-top: 2px solid var(--border);
 }

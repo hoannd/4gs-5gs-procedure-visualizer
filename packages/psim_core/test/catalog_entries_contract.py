@@ -319,6 +319,23 @@ class CatalogEntriesContract:
         old = entries.retrieve_instances(DETECTION.detection_rev)
         assert list(old) == [INSTANCE]
 
+    def test_given_detections_when_listed_then_newest_first_and_first_time(
+        self, entries: ForStoringCatalogEntries
+    ) -> None:
+        store_instance(entries)
+        newer = build_detection(CORRELATION, "3" * 12)
+        later = CREATED_AT + timedelta(hours=1)
+        entries.store_detection(newer, [], CREATED_AT)
+
+        # The same rules give the same run, and its first time stays.
+        entries.store_detection(newer, [], later)
+
+        listed = entries.retrieve_detections(MANIFEST_ID)
+        assert [
+            (item.run, item.detected_at, item.is_current) for item in listed
+        ] == [(newer, CREATED_AT, True), (DETECTION, None, False)]
+        assert not list(entries.retrieve_detections("mf-none"))
+
     def test_given_correlations_when_stored_then_last_one_is_current(
         self, entries: ForStoringCatalogEntries
     ) -> None:

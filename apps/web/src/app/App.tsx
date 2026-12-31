@@ -8,10 +8,9 @@ import { Outlet } from "react-router";
 
 import { ApiContext } from "../data/api-client";
 import type { AppConfig } from "../data/app-config";
-import { LoginError } from "../data/login-error";
 import type { LoginSession } from "../data/login-session";
+import { openStaticRoot } from "../data/open-static-root";
 import { PublicationContext, readPublication } from "../data/publication";
-import { StaticDataSource } from "../data/static-data-source";
 import { StaticFileError } from "../data/static-file-error";
 import { useTranslation } from "../ui/messages";
 import { AppHeader } from "./AppHeader";
@@ -103,15 +102,7 @@ function PublishedApp({ config, session }: PublishedAppProps) {
     queryKey: ["publication", config.staticRoot.href],
     queryFn: ({ client }) =>
       readPublication(
-        new StaticDataSource(
-          config.staticRoot,
-          client,
-          config.isLoginRequired
-            ? () =>
-                session?.openFiles() ??
-                Promise.reject(new LoginError("expired"))
-            : undefined,
-        ),
+        openStaticRoot(config, session, client),
         __APP_VERSION__,
         config.hasSpecIEs,
       ),

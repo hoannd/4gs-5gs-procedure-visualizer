@@ -30,23 +30,25 @@ interface ScenarioPageProps {
 }
 
 /** How a person looks at a variant. It is not a part of the link (E.3.6). */
-interface ViewOptions {
+export interface ViewOptions {
   form: ViewForm;
   /** The lifelines that the person showed or hid. */
   visibility: Readonly<Record<string, boolean>>;
   zoom: Zoom;
 }
 
+export const FIRST_OPTIONS: ViewOptions = {
+  form: "diagram",
+  visibility: {},
+  zoom: 1,
+};
+
 export function ScenarioPage(props: ScenarioPageProps) {
   const { messages } = useTranslation();
   const publication = usePublication();
   const [searchParams] = useSearchParams();
   // The options stay when the person goes to another screen of the variant.
-  const [options, setOptions] = useState<ViewOptions>({
-    form: "diagram",
-    visibility: {},
-    zoom: 1,
-  });
+  const [options, setOptions] = useState(FIRST_OPTIONS);
   const link: ScenarioLink = {
     variant: `${props.generation}/${props.variantId}`,
     screen: props.screenKey,
@@ -94,10 +96,13 @@ interface ScenarioProps {
   stepId: string | null;
   options: ViewOptions;
   onOptionsChange: (options: ViewOptions) => void;
+  /** The address of the variant. The key of a screen follows it. */
+  path?: string;
 }
 
-function Scenario(props: ScenarioProps) {
-  const { view, generation, stepId, options, onOptionsChange } = props;
+/** One screen of a variant. Studio shows it too, below its own address. */
+export function Scenario(props: ScenarioProps) {
+  const { view, generation, stepId, options, onOptionsChange, path } = props;
   const { messages, pickText } = useTranslation();
   const { variant, screen, scenarios } = view;
   const { form, visibility, zoom } = options;
@@ -154,7 +159,9 @@ function Scenario(props: ScenarioProps) {
       </header>
       <Notices notices={notices} />
       <EvidenceSummary view={view} />
-      {variant.screens.length > 1 && <ScreenBar view={view} />}
+      {variant.screens.length > 1 && (
+        <ScreenBar view={view} path={path ?? `/s/${variant.variant}`} />
+      )}
       <h2>
         {messages.steps}: {pickText(screen.title)}
       </h2>
@@ -228,7 +235,7 @@ function Notices({ notices }: { notices: LinkNotice[] }) {
 }
 
 /** The screens of the variant in their order (E.3.5). */
-function ScreenBar({ view }: { view: ScenarioView }) {
+function ScreenBar({ view, path }: { view: ScenarioView; path: string }) {
   const { messages, pickText } = useTranslation();
   const [searchParams] = useSearchParams();
   // A step belongs to one screen. The pack and the version stay.
@@ -238,7 +245,7 @@ function ScreenBar({ view }: { view: ScenarioView }) {
         <NavLink
           key={item.key}
           to={{
-            pathname: `/s/${view.variant.variant}/${item.key}`,
+            pathname: `${path}/${item.key}`,
             ...makeStepSearch(searchParams, null),
           }}
         >
