@@ -145,7 +145,7 @@
      "offset": 108,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Security-header-type"
     },
     {
      "label": ".... 0111 = Protocol discriminator: EPS mobility management messages (0x7)",
@@ -155,7 +155,7 @@
      "offset": 108,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Protocol-discriminator"
     },
     {
      "label": "NAS EPS Mobility Management Message Type: Tracking area update accept (0x49)",
@@ -165,7 +165,7 @@
      "offset": 109,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Tracking-area-update-accept-message-identity"
     },
     {
      "label": "0000 .... = Spare half octet: 0",
@@ -175,7 +175,7 @@
      "offset": 110,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Spare-half-octet"
     },
     {
      "label": ".... 0... = Spare bit(s): 0x00",
@@ -195,7 +195,7 @@
      "offset": 110,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "EPS-update-result"
     },
     {
      "label": "GPRS Timer - T3412 value",
@@ -205,7 +205,7 @@
      "offset": 111,
      "length": 2,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "T3412-value",
      "children": [
       {
        "label": "Element ID: 0x5a",
@@ -259,7 +259,7 @@
      "offset": 113,
      "length": 8,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "TAI-list",
      "children": [
       {
        "label": "Element ID: 0x54",
@@ -351,7 +351,7 @@
      "offset": 121,
      "length": 4,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "EPS-bearer-context-status",
      "children": [
       {
        "label": "Element ID: 0x57",
@@ -543,7 +543,7 @@
      "offset": 125,
      "length": 4,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "EPS-network-feature-support",
      "children": [
       {
        "label": "Element ID: 0x64",

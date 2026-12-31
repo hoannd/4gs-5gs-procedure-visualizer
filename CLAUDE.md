@@ -24,6 +24,7 @@ Tên và quy ước mã: docs/standards/, file NC-PSIM-001. Chỗ không theo qu
 - `make test-database`: migration, catalog và hàng đợi job trên PostgreSQL, cần Docker. `make schemas`: sinh lại `schemas/` từ model.
 - `make content-build`: kiểm và build `content/`. `CONTENT=test/content/example` build ví dụ của SAD. Xem thử: `uv run psim scenario preview 4g/3a`.
 - `make spec-generate`: sinh lại `content/spec-catalog/generated/` từ kho spec, khoảng 30 giây. Danh sách message ở `generators/` (tên operation của SBI ở `adapters/sbi.yaml`), lý do của chỗ lệch ở `differences/` (ADR-PSIM-028). Không sửa tay file đã sinh: thêm tên, gợi ý hoặc ngoại lệ ở `overrides/` (ADR-PSIM-038).
+- Luật ghép IE của spec với node của cây (`spec_ie`): `content/spec-catalog/match-rules.yaml`. S8 chạy lại thì ghép lại các detail đã có theo catalog hiện tại (ADR-PSIM-081).
 - `make spec-changes`: catalog spec đổi gì so với `origin/main`. `BASE=<commit>` so với commit khác.
 - `make test-component`: test adapter trong image worker. `make test-golden`: chạy pipeline trên trace golden và so với `expected/`; `ARGS="--update"` ghi lại `expected/`, chỉ trên nhánh `test/PSIM-<n>-update-golden-<tên>`.
 - `tools/worker/run_in_worker.sh <lệnh>`: chạy lệnh trong image có tshark, ví dụ `python3 -m psim_cli probe --help`. `psim ingest` và `psim probe` cần nó.

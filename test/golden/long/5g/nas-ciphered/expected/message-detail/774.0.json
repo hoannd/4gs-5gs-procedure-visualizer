@@ -953,7 +953,7 @@
          "offset": 76,
          "length": 227,
          "quality": "ok",
-         "spec_ie": null,
+         "spec_ie": "sessRules",
          "children": [
           {
            "label": "Object",
@@ -993,7 +993,7 @@
                  "offset": 94,
                  "length": 64,
                  "quality": "ok",
-                 "spec_ie": null,
+                 "spec_ie": "authSessAmbr",
                  "children": [
                   {
                    "label": "Object",
@@ -1043,7 +1043,7 @@
                        "offset": 119,
                        "length": 13,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "uplink"
                       },
                       {
                        "label": "Key: uplink",
@@ -1105,7 +1105,7 @@
                        "offset": 144,
                        "length": 13,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "downlink"
                       },
                       {
                        "label": "Key: downlink",
@@ -1161,7 +1161,7 @@
                  "offset": 159,
                  "length": 125,
                  "quality": "ok",
-                 "spec_ie": null,
+                 "spec_ie": "authDefQos",
                  "children": [
                   {
                    "label": "Object",
@@ -1211,7 +1211,7 @@
                        "offset": 179,
                        "length": 1,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "5qi"
                       },
                       {
                        "label": "Key: 5qi",
@@ -1243,7 +1243,7 @@
                      "offset": 181,
                      "length": 84,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "arp",
                      "children": [
                       {
                        "label": "Object",
@@ -1293,7 +1293,7 @@
                            "offset": 204,
                            "length": 1,
                            "quality": "ok",
-                           "spec_ie": null
+                           "spec_ie": "priorityLevel"
                           },
                           {
                            "label": "Key: priorityLevel",
@@ -1355,7 +1355,7 @@
                            "offset": 219,
                            "length": 13,
                            "quality": "ok",
-                           "spec_ie": null
+                           "spec_ie": "preemptCap"
                           },
                           {
                            "label": "Key: preemptCap",
@@ -1417,7 +1417,7 @@
                            "offset": 247,
                            "length": 17,
                            "quality": "ok",
-                           "spec_ie": null
+                           "spec_ie": "preemptVuln"
                           },
                           {
                            "label": "Key: preemptVuln",
@@ -1503,7 +1503,7 @@
                        "offset": 282,
                        "length": 1,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "priorityLevel"
                       },
                       {
                        "label": "Key: priorityLevel",
@@ -1589,7 +1589,7 @@
                    "offset": 298,
                    "length": 3,
                    "quality": "ok",
-                   "spec_ie": null
+                   "spec_ie": "sessRuleId"
                   },
                   {
                    "label": "Key: sessRuleId",
@@ -1699,7 +1699,7 @@
            "offset": 316,
            "length": 7,
            "quality": "ok",
-           "spec_ie": null
+           "spec_ie": "suppFeat"
           },
           {
            "label": "Supported Features: 4000000",

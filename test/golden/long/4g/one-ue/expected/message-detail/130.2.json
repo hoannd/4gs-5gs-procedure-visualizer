@@ -104,7 +104,7 @@
      "offset": 97,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "EPS-bearer-identity"
     },
     {
      "label": ".... 0010 = Protocol discriminator: EPS session management messages (0x2)",
@@ -114,7 +114,7 @@
      "offset": 97,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Protocol-discriminator"
     },
     {
      "label": "Procedure transaction identity: 1",
@@ -124,7 +124,7 @@
      "offset": 98,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Procedure-transaction-identity"
     },
     {
      "label": "NAS EPS session management messages: PDN connectivity request (0xd0)",
@@ -134,7 +134,7 @@
      "offset": 99,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "PDN-connectivity-request-message-identity"
     },
     {
      "label": "0001 .... = PDN type: IPv4 (1)",
@@ -144,7 +144,7 @@
      "offset": 100,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "PDN-type"
     },
     {
      "label": ".... 0001 = Request type: Initial request (1)",
@@ -154,7 +154,7 @@
      "offset": 100,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Request-type"
     },
     {
      "label": "ESM information transfer flag",
@@ -164,7 +164,7 @@
      "offset": 101,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "ESM-information-transfer-flag",
      "children": [
       {
        "label": "1101 .... = Element ID: 0xd-",

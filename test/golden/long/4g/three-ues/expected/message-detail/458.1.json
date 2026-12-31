@@ -145,7 +145,7 @@
      "offset": 92,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "EPS-bearer-identity"
     },
     {
      "label": ".... 0010 = Protocol discriminator: EPS session management messages (0x2)",
@@ -155,7 +155,7 @@
      "offset": 92,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Protocol-discriminator"
     },
     {
      "label": "Procedure transaction identity: 1",
@@ -165,7 +165,7 @@
      "offset": 93,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Procedure-transaction-identity"
     },
     {
      "label": "NAS EPS session management messages: ESM information request (0xd9)",
@@ -175,7 +175,7 @@
      "offset": 94,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "ESM-information-request-message-identity"
     }
    ]
   }

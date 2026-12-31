@@ -220,7 +220,7 @@
      "offset": 58,
      "length": 5,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Cause",
      "children": [
       {
        "label": "IE Type: Cause (19)",
@@ -262,7 +262,7 @@
      "offset": 63,
      "length": 112,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Usage-Report",
      "children": [
       {
        "label": "IE Type: Usage Report (Session Deletion Response) (79)",
@@ -292,7 +292,7 @@
        "offset": 67,
        "length": 8,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "URR-ID",
        "children": [
         {
          "label": "IE Type: URR ID (81)",
@@ -344,7 +344,7 @@
        "offset": 75,
        "length": 8,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "UR-SEQN",
        "children": [
         {
          "label": "IE Type: UR-SEQN (104)",
@@ -386,7 +386,7 @@
        "offset": 83,
        "length": 7,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Usage-Report-Trigger",
        "children": [
         {
          "label": "IE Type: Usage Report Trigger (63)",
@@ -648,7 +648,7 @@
        "offset": 90,
        "length": 8,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "End-Time",
        "children": [
         {
          "label": "IE Type: End Time (76)",
@@ -690,7 +690,7 @@
        "offset": 98,
        "length": 53,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Volume-Measurement",
        "children": [
         {
          "label": "IE Type: Volume Measurement (66)",
@@ -852,7 +852,7 @@
        "offset": 151,
        "length": 8,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Duration-Measurement",
        "children": [
         {
          "label": "IE Type: Duration Measurement (67)",
@@ -894,7 +894,7 @@
        "offset": 159,
        "length": 8,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Time-of-First-Packet",
        "children": [
         {
          "label": "IE Type: Time of First Packet (69)",
@@ -936,7 +936,7 @@
        "offset": 167,
        "length": 8,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Time-of-Last-Packet",
        "children": [
         {
          "label": "IE Type: Time of Last Packet (70)",

@@ -98,7 +98,7 @@
      "offset": 86,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Security-header-type"
     },
     {
      "label": ".... 0111 = Protocol discriminator: EPS mobility management messages (0x7)",
@@ -108,7 +108,7 @@
      "offset": 86,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Protocol-discriminator"
     },
     {
      "label": "NAS EPS Mobility Management Message Type: Authentication request (0x52)",
@@ -118,7 +118,7 @@
      "offset": 87,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Authentication-request-message-type"
     },
     {
      "label": "0000 .... = Spare half octet: 0",
@@ -128,7 +128,7 @@
      "offset": 88,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Spare-half-octet"
     },
     {
      "label": ".... 0... = Type of security context flag (TSC): Native security context (for KSIasme or KSIamf)",
@@ -148,7 +148,7 @@
      "offset": 88,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "NAS-key-set-identifierASME"
     },
     {
      "label": "Authentication Parameter RAND - EPS challenge",
@@ -158,7 +158,7 @@
      "offset": 89,
      "length": 16,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Authentication-parameter-RAND-EPS-challenge",
      "children": [
       {
        "label": "RAND value: 29a4687b2e041f94d880c1a389c1ab55",
@@ -180,7 +180,7 @@
      "offset": 105,
      "length": 17,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Authentication-parameter-AUTN-EPS-challenge",
      "children": [
       {
        "label": "Length: 16",

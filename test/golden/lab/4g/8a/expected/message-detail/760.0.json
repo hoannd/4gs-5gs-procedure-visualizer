@@ -200,7 +200,7 @@
      "offset": 54,
      "length": 22,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Bearer-Contexts",
      "children": [
       {
        "label": "IE Type: Bearer Context (93)",
@@ -250,7 +250,7 @@
        "offset": 58,
        "length": 5,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "EPS-Bearer-ID",
        "children": [
         {
          "label": "IE Type: EPS Bearer ID (EBI) (73)",
@@ -322,7 +322,7 @@
        "offset": 63,
        "length": 13,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "eNodeB-F-TEID-for-DL-data-forwarding",
        "children": [
         {
          "label": "IE Type: Fully Qualified Tunnel Endpoint Identifier (F-TEID) (87)",

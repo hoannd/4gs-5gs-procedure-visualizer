@@ -183,7 +183,7 @@
        "offset": 93,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Extended-protocol-discriminator"
       },
       {
        "label": "0000 .... = Spare Half Octet: 0",
@@ -193,7 +193,7 @@
        "offset": 94,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Spare-half-octet"
       },
       {
        "label": ".... 0000 = Security header type: Plain NAS message, not security protected (0)",
@@ -203,7 +203,7 @@
        "offset": 94,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Security-header-type"
       },
       {
        "label": "Message type: Security mode complete (0x5e)",
@@ -213,7 +213,7 @@
        "offset": 95,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Security-mode-complete-message-identity"
       },
       {
        "label": "5GS mobile identity",
@@ -223,7 +223,7 @@
        "offset": 96,
        "length": 12,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "IMEISV",
        "children": [
         {
          "label": "Element ID: 0x77",
@@ -285,7 +285,7 @@
        "offset": 108,
        "length": 38,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "NAS-message-container",
        "children": [
         {
          "label": "Element ID: 0x71",

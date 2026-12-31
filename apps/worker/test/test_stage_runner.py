@@ -13,6 +13,7 @@ from psim_adapters.filesystem.filesystem_uploads_adapter import (
 from psim_core.correlation.usecases.correlate_messages_use_case import (
     CorrelateMessagesUseCase,
 )
+from psim_core.decoding.spec_matcher import SpecMatcher
 from psim_core.decoding.usecases.build_decode_inputs_use_case import (
     BuildDecodeInputsUseCase,
     ManifestSetup,
@@ -116,6 +117,7 @@ from psim_core.test.fake_message_records_adapter import (
 from psim_core.test.fake_messages_adapter import FakeMessagesAdapter
 from psim_core.test.fake_probe_frames_adapter import FakeProbeFramesAdapter
 from psim_core.test.fake_reviewer_adapter import FakeReviewerAdapter
+from psim_core.test.fake_spec_entries_adapter import FakeSpecEntriesAdapter
 from psim_core.test.fake_time_adapter import FakeTimeAdapter
 from psim_core.test.fake_timelines_adapter import FakeTimelinesAdapter
 from psim_core.test.fake_traces_adapter import FakeTracesAdapter
@@ -239,7 +241,10 @@ class _World:
             SIGNATURES,
         )
         self._detail = RunDetailPassUseCase(
-            FakeMessageDetailsAdapter(), self.entries, artifacts
+            FakeMessageDetailsAdapter(),
+            self.entries,
+            artifacts,
+            SpecMatcher(FakeSpecEntriesAdapter()),
         )
         # The parts of S7 and S9 share the stores of the other stages.
         self.stages = stages = EvidenceStages(

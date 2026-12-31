@@ -200,7 +200,7 @@
      "offset": 54,
      "length": 12,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "IMSI",
      "children": [
       {
        "label": "IE Type: International Mobile Subscriber Identity (IMSI) (1)",
@@ -294,7 +294,7 @@
      "offset": 66,
      "length": 12,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "ME-Identity-MEI",
      "children": [
       {
        "label": "IE Type: Mobile Equipment Identity (MEI) (75)",
@@ -356,7 +356,7 @@
      "offset": 78,
      "length": 17,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "User-Location-Information-ULI",
      "children": [
       {
        "label": "IE Type: User Location Info (ULI) (86)",
@@ -616,7 +616,7 @@
      "offset": 95,
      "length": 7,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Serving-Network",
      "children": [
       {
        "label": "IE Type: Serving Network (83)",
@@ -688,7 +688,7 @@
      "offset": 102,
      "length": 5,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "RAT-Type",
      "children": [
       {
        "label": "IE Type: RAT Type (82)",
@@ -750,7 +750,7 @@
      "offset": 107,
      "length": 14,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Indication-Flags",
      "children": [
       {
        "label": "IE Type: Indication (77)",
@@ -1572,7 +1572,7 @@
      "offset": 121,
      "length": 13,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Sender-F-TEID-for-Control-Plane",
      "children": [
       {
        "label": "IE Type: Fully Qualified Tunnel Endpoint Identifier (F-TEID) (87)",
@@ -1674,7 +1674,7 @@
      "offset": 134,
      "length": 13,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Access-Point-Name-APN",
      "children": [
       {
        "label": "IE Type: Access Point Name (APN) (71)",
@@ -1736,7 +1736,7 @@
      "offset": 147,
      "length": 5,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Selection-Mode",
      "children": [
       {
        "label": "IE Type: Selection Mode (128)",
@@ -1798,7 +1798,7 @@
      "offset": 152,
      "length": 5,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "PDN-Type",
      "children": [
       {
        "label": "IE Type: PDN Type (99)",
@@ -1870,7 +1870,7 @@
      "offset": 157,
      "length": 9,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "PDN-Address-Allocation-PAA",
      "children": [
       {
        "label": "IE Type: PDN Address Allocation (PAA) (79)",
@@ -1942,7 +1942,7 @@
      "offset": 166,
      "length": 5,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Maximum-APN-Restriction",
      "children": [
       {
        "label": "IE Type: APN Restriction (127)",
@@ -2004,7 +2004,7 @@
      "offset": 171,
      "length": 12,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Aggregate-Maximum-Bit-Rate-APN-AMBR",
      "children": [
       {
        "label": "IE Type: Aggregate Maximum Bit Rate (AMBR) (72)",
@@ -2076,7 +2076,7 @@
      "offset": 183,
      "length": 48,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Bearer-Contexts-to-be-created",
      "children": [
       {
        "label": "IE Type: Bearer Context (93)",
@@ -2126,7 +2126,7 @@
        "offset": 187,
        "length": 5,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "EPS-Bearer-ID",
        "children": [
         {
          "label": "IE Type: EPS Bearer ID (EBI) (73)",
@@ -2198,7 +2198,7 @@
        "offset": 192,
        "length": 13,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "S5-S8-U-SGW-F-TEID",
        "children": [
         {
          "label": "IE Type: Fully Qualified Tunnel Endpoint Identifier (F-TEID) (87)",
@@ -2300,7 +2300,7 @@
        "offset": 205,
        "length": 26,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "Bearer-Level-QoS",
        "children": [
         {
          "label": "IE Type: Bearer Level Quality of Service (Bearer QoS) (80)",
@@ -2434,7 +2434,7 @@
      "offset": 231,
      "length": 6,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "UE-Time-Zone",
      "children": [
       {
        "label": "IE Type: UE Time Zone (114)",

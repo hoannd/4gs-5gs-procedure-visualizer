@@ -248,7 +248,7 @@
                      "offset": 90,
                      "length": 2,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "MME-UE-S1AP-ID"
                     }
                    ]
                   }
@@ -314,7 +314,7 @@
                      "offset": 96,
                      "length": 2,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "eNB-UE-S1AP-ID"
                     }
                    ]
                   }
@@ -380,7 +380,7 @@
                      "offset": 102,
                      "length": 10,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "uEaggregateMaximumBitrate",
                      "children": [
                       {
                        "label": "uEaggregateMaximumBitRateDL: 100000000bits/s",
@@ -390,7 +390,7 @@
                        "offset": 102,
                        "length": 5,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "uEaggregateMaximumBitRateDL"
                       },
                       {
                        "label": "uEaggregateMaximumBitRateUL: 100000000bits/s",
@@ -400,7 +400,7 @@
                        "offset": 107,
                        "length": 5,
                        "quality": "ok",
-                       "spec_ie": null
+                       "spec_ie": "uEaggregateMaximumBitRateUL"
                       }
                      ]
                     }
@@ -468,7 +468,7 @@
                      "offset": 117,
                      "length": 18,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "E-RABToBeSetupListCtxtSUReq",
                      "children": [
                       {
                        "label": "Item 0: id-E-RABToBeSetupItemCtxtSUReq",
@@ -528,7 +528,7 @@
                              "offset": 121,
                              "length": 14,
                              "quality": "ok",
-                             "spec_ie": null,
+                             "spec_ie": "E-RABToBeSetupItemCtxtSUReq",
                              "children": [
                               {
                                "label": "e-RAB-ID: 5",
@@ -538,7 +538,7 @@
                                "offset": 121,
                                "length": 1,
                                "quality": "ok",
-                               "spec_ie": null
+                               "spec_ie": "e-RAB-ID"
                               },
                               {
                                "label": "e-RABlevelQoSParameters",
@@ -548,7 +548,7 @@
                                "offset": 122,
                                "length": 3,
                                "quality": "ok",
-                               "spec_ie": null,
+                               "spec_ie": "e-RABlevelQoSParameters",
                                "children": [
                                 {
                                  "label": "qCI: 9",
@@ -558,7 +558,7 @@
                                  "offset": 123,
                                  "length": 1,
                                  "quality": "ok",
-                                 "spec_ie": null
+                                 "spec_ie": "qCI"
                                 },
                                 {
                                  "label": "allocationRetentionPriority",
@@ -568,7 +568,7 @@
                                  "offset": 124,
                                  "length": 1,
                                  "quality": "ok",
-                                 "spec_ie": null,
+                                 "spec_ie": "allocationRetentionPriority",
                                  "children": [
                                   {
                                    "label": "priorityLevel: Unknown (8)",
@@ -612,7 +612,7 @@
                                "offset": 127,
                                "length": 4,
                                "quality": "ok",
-                               "spec_ie": null,
+                               "spec_ie": "transportLayerAddress",
                                "children": [
                                 {
                                  "label": "transportLayerAddress(IPv4): 10.40.0.6",
@@ -634,7 +634,7 @@
                                "offset": 131,
                                "length": 4,
                                "quality": "ok",
-                               "spec_ie": null
+                               "spec_ie": "gTP-TEID"
                               }
                              ]
                             }
@@ -710,7 +710,7 @@
                      "offset": 139,
                      "length": 4,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "UESecurityCapabilities",
                      "children": [
                       {
                        "label": "encryptionAlgorithms: e000 [bit length 16, 1110 0000  0000 0000 decimal value 57344]",
@@ -720,7 +720,7 @@
                        "offset": 0,
                        "length": 2,
                        "quality": "ok",
-                       "spec_ie": null,
+                       "spec_ie": "encryptionAlgorithms",
                        "children": [
                         {
                          "label": "1... .... .... .... = 128-EEA1: Supported",
@@ -772,7 +772,7 @@
                        "offset": 0,
                        "length": 2,
                        "quality": "ok",
-                       "spec_ie": null,
+                       "spec_ie": "integrityProtectionAlgorithms",
                        "children": [
                         {
                          "label": "1... .... .... .... = 128-EIA1: Supported",
@@ -892,7 +892,7 @@
                      "offset": 148,
                      "length": 32,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "SecurityKey"
                     }
                    ]
                   }
@@ -958,7 +958,7 @@
                      "offset": 185,
                      "length": 16,
                      "quality": "ok",
-                     "spec_ie": null,
+                     "spec_ie": "UERadioCapability",
                      "children": [
                       {
                        "label": "UERadioAccessCapabilityInformation",
@@ -1891,7 +1891,7 @@
                      "offset": 205,
                      "length": 8,
                      "quality": "ok",
-                     "spec_ie": null
+                     "spec_ie": "Masked-IMEISV"
                     }
                    ]
                   }

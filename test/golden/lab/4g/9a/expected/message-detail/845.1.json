@@ -150,7 +150,7 @@
      "offset": 86,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Security-header-type"
     },
     {
      "label": ".... 0111 = Protocol discriminator: EPS mobility management messages (0x7)",
@@ -160,7 +160,7 @@
      "offset": 86,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Protocol-discriminator"
     },
     {
      "label": "NAS EPS Mobility Management Message Type: Tracking area update request (0x48)",
@@ -170,7 +170,7 @@
      "offset": 87,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Tracking-area-update-request-message-identity"
     },
     {
      "label": "0... .... = Type of security context flag (TSC): Native security context (for KSIasme or KSIamf)",
@@ -190,7 +190,7 @@
      "offset": 88,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "NAS-key-set-identifier"
     },
     {
      "label": ".... 0... = Active flag: No bearer establishment requested",
@@ -210,7 +210,7 @@
      "offset": 88,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "EPS-update-type"
     },
     {
      "label": "EPS mobile identity - Old GUTI",
@@ -220,7 +220,7 @@
      "offset": 89,
      "length": 12,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Old-GUTI",
      "children": [
       {
        "label": "Length: 11",
@@ -312,7 +312,7 @@
      "offset": 101,
      "length": 4,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "UE-network-capability",
      "children": [
       {
        "label": "Element ID: 0x58",
@@ -504,7 +504,7 @@
      "offset": 105,
      "length": 6,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Last-visited-registered-TAI",
      "children": [
       {
        "label": "Element ID: 0x52",
@@ -556,7 +556,7 @@
      "offset": 111,
      "length": 4,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "EPS-bearer-context-status",
      "children": [
       {
        "label": "Element ID: 0x57",

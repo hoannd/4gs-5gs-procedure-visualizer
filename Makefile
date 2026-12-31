@@ -502,12 +502,13 @@ SAD_DIR := docs/architecture/SAD-PSIM-001
 FIELD_CHECK_IMAGE := \
   $(if $(filter 5.0,$(WS)),$(NEXT_WIRESHARK_IMAGE),$(WORKER_DEV_IMAGE))
 .PHONY: field-check
-field-check: ## Compare tshark with the SAD and the privacy catalogue, options ARGS="<protocol>" and WS=5.0
+field-check: ## Compare tshark with the SAD, the privacy catalogue and the match rules, options ARGS="<protocol>" and WS=5.0
 	$(UV_RUN) python tools/field-check/check_fields.py \
 	  --image $(FIELD_CHECK_IMAGE) \
 	  --fields $(SAD_DIR)/Z01_Danh_muc_field_tshark.md \
 	  --preferences $(SAD_DIR)/C04_Dissection_engine.md \
-	  --privacy content/adapters/privacy.yaml $(ARGS)
+	  --privacy content/adapters/privacy.yaml \
+	  --match-rules content/spec-catalog/match-rules.yaml $(ARGS)
 ifeq ($(strip $(ARGS)),)
 	$(UV_RUN) python tools/field-check/check_behavior.py \
 	  --image $(FIELD_CHECK_IMAGE)

@@ -881,7 +881,7 @@
            "offset": 77,
            "length": 23,
            "quality": "ok",
-           "spec_ie": null,
+           "spec_ie": "singleNssai",
            "children": [
             {
              "label": "Object",
@@ -931,7 +931,7 @@
                  "offset": 98,
                  "length": 1,
                  "quality": "ok",
-                 "spec_ie": null
+                 "spec_ie": "sst"
                 },
                 {
                  "label": "Key: sst",
@@ -987,7 +987,7 @@
            "offset": 101,
            "length": 407,
            "quality": "ok",
-           "spec_ie": null,
+           "spec_ie": "dnnConfigurations",
            "children": [
             {
              "label": "Object",
@@ -1027,7 +1027,7 @@
                    "offset": 134,
                    "length": 78,
                    "quality": "ok",
-                   "spec_ie": null,
+                   "spec_ie": "pduSessionTypes",
                    "children": [
                     {
                      "label": "Object",
@@ -1077,7 +1077,7 @@
                          "offset": 174,
                          "length": 6,
                          "quality": "ok",
-                         "spec_ie": null
+                         "spec_ie": "defaultSessionType"
                         },
                         {
                          "label": "Key: defaultSessionType",
@@ -1109,7 +1109,7 @@
                        "offset": 181,
                        "length": 30,
                        "quality": "ok",
-                       "spec_ie": null,
+                       "spec_ie": "allowedSessionTypes",
                        "children": [
                         {
                          "label": "Array",
@@ -1207,7 +1207,7 @@
                    "offset": 213,
                    "length": 101,
                    "quality": "ok",
-                   "spec_ie": null,
+                   "spec_ie": "sscModes",
                    "children": [
                     {
                      "label": "Object",
@@ -1257,7 +1257,7 @@
                          "offset": 242,
                          "length": 12,
                          "quality": "ok",
-                         "spec_ie": null
+                         "spec_ie": "defaultSscMode"
                         },
                         {
                          "label": "Key: defaultSscMode",
@@ -1289,7 +1289,7 @@
                        "offset": 255,
                        "length": 58,
                        "quality": "ok",
-                       "spec_ie": null,
+                       "spec_ie": "allowedSscModes",
                        "children": [
                         {
                          "label": "Array",
@@ -1447,7 +1447,7 @@
                    "offset": 315,
                    "length": 127,
                    "quality": "ok",
-                   "spec_ie": null,
+                   "spec_ie": "5gQosProfile",
                    "children": [
                     {
                      "label": "Object",
@@ -1497,7 +1497,7 @@
                          "offset": 337,
                          "length": 1,
                          "quality": "ok",
-                         "spec_ie": null
+                         "spec_ie": "5qi"
                         },
                         {
                          "label": "Key: 5qi",
@@ -1529,7 +1529,7 @@
                        "offset": 339,
                        "length": 84,
                        "quality": "ok",
-                       "spec_ie": null,
+                       "spec_ie": "arp",
                        "children": [
                         {
                          "label": "Object",
@@ -1789,7 +1789,7 @@
                          "offset": 440,
                          "length": 1,
                          "quality": "ok",
-                         "spec_ie": null
+                         "spec_ie": "priorityLevel"
                         },
                         {
                          "label": "Key: priorityLevel",
@@ -1845,7 +1845,7 @@
                    "offset": 443,
                    "length": 63,
                    "quality": "ok",
-                   "spec_ie": null,
+                   "spec_ie": "sessionAmbr",
                    "children": [
                     {
                      "label": "Object",
@@ -1895,7 +1895,7 @@
                          "offset": 467,
                          "length": 13,
                          "quality": "ok",
-                         "spec_ie": null
+                         "spec_ie": "uplink"
                         },
                         {
                          "label": "Key: uplink",
@@ -1957,7 +1957,7 @@
                          "offset": 492,
                          "length": 13,
                          "quality": "ok",
-                         "spec_ie": null
+                         "spec_ie": "downlink"
                         },
                         {
                          "label": "Key: downlink",
