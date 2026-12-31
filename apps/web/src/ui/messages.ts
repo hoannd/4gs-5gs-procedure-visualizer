@@ -147,6 +147,21 @@ const VI = {
   messageBytes: "Byte của message",
   dataSource: "Khối byte",
   chooseByte: "Bấm một byte để thấy nó thuộc field nào.",
+  compareBytes: "So với byte gốc",
+  changedBytes: "Khác {} byte",
+  bodyAsText: "Body ở dạng văn bản JSON",
+  jsonText: "Body JSON ở dạng văn bản",
+  sourceJoined: "Khối này được ghép từ các frame {}.",
+  sourceReassembled: "Khối này được ghép từ nhiều phần.",
+  sourceDecrypted: "Đây là byte sau khi giải mã, không phải byte của trace.",
+  sourceDeciphered:
+    "Đây là byte của frame sau khi PSIM ghi bản rõ của message vào.",
+  sourceOriginal:
+    "Đây là byte của frame trong trace gốc, trước khi PSIM ghi bản rõ vào.",
+  sourceDerived: "Wireshark tính ra khối này từ một khối khác.",
+  sourceSecondFrame: "Frame này mang phần còn lại của message.",
+  otherParts: "Các mảnh còn lại ở frame {}.",
+  restInBlock: "Phần còn lại của message ở khối {}.",
   clause: "Clause",
   specNotReviewed: "Entry này chưa được đối chiếu với spec.",
   specWithoutIEs:
@@ -407,6 +422,21 @@ const EN: Messages = {
   messageBytes: "Bytes of the message",
   dataSource: "Block of bytes",
   chooseByte: "Choose a byte to see its field.",
+  compareBytes: "Compare with the original bytes",
+  changedBytes: "{} bytes are different",
+  bodyAsText: "Body as JSON text",
+  jsonText: "JSON body as text",
+  sourceJoined: "This block was joined from the frames {}.",
+  sourceReassembled: "This block was joined from several parts.",
+  sourceDecrypted: "These bytes are decrypted. They are not in the trace.",
+  sourceDeciphered:
+    "These are the bytes of the frame after PSIM wrote the clear text of the message in it.",
+  sourceOriginal:
+    "These are the bytes of the frame in the original trace, before PSIM wrote the clear text in it.",
+  sourceDerived: "Wireshark made this block from another block.",
+  sourceSecondFrame: "This frame has the rest of the message.",
+  otherParts: "The other parts are in frame {}.",
+  restInBlock: "The rest of the message is in the block {}.",
   clause: "Clause",
   specNotReviewed: "Nobody has compared this entry with the spec yet.",
   specWithoutIEs:

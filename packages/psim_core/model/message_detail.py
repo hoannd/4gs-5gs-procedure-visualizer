@@ -1,5 +1,6 @@
 """Message Detail: all data of the popup of one message (Z.2.5)."""
 
+from collections.abc import Iterable
 from enum import StrEnum
 from typing import Annotated
 
@@ -29,6 +30,12 @@ class DataSourceKind(StrEnum):
     DECRYPTED = "decrypted"
     DECIPHERED = "deciphered"
     ORIGINAL = "original"
+
+
+class TextFormat(StrEnum):
+    """Format of a body that people read as text."""
+
+    JSON = "json"
 
 
 class NodeKind(StrEnum):
@@ -72,6 +79,23 @@ class MessageSummary(Contract):
     dst: str | None = None
 
 
+class FragmentPlace(Contract):
+    """Where the bytes of a fragment are in another data source."""
+
+    source: Count
+    offset: Count
+
+
+class SourceFragment(Contract):
+    """A part of a joined data source, and the frame that carried it."""
+
+    frame: Count
+    offset: Count
+    length: Count
+    # Only the fragment in the frame of the message has a place.
+    place: Omittable[FragmentPlace] = None
+
+
 class DataSource(Contract):
     """One block of bytes."""
 
@@ -80,6 +104,9 @@ class DataSource(Contract):
     kind: Omittable[DataSourceKind] = None
     length: Count
     data: Annotated[Base64Data, Field(alias="bytes")]
+    fragments: Omittable[NonEmptyTuple[SourceFragment]] = None
+    # What S3 did to the frame. It names the context and never a key.
+    note: Omittable[str] = None
 
 
 class PDURange(Contract):
@@ -88,6 +115,15 @@ class PDURange(Contract):
     source: int
     offset: int
     length: int
+
+
+class TextBody(Contract):
+    """Place of a body that people read as text."""
+
+    source: Count
+    offset: Count
+    length: Count
+    format: TextFormat
 
 
 class MaskedRange(Contract):
@@ -138,4 +174,20 @@ class MessageDetail(Contract):
     pdu: PDURange
     carrier: tuple[DetailNode, ...] = ()
     tree: tuple[DetailNode, ...]
+    bodies: Omittable[NonEmptyTuple[TextBody]] = None
     privacy: Omittable[PrivacyMark] = None
+
+
+def pair_originals(sources: Iterable[DataSource]) -> dict[int, int]:
+    """Return the block that S3 changed for each block of original bytes.
+
+    The two have the same length, and the changed one comes first.
+    """
+    pairs = {}
+    changed = None
+    for source in sources:
+        if source.kind is DataSourceKind.DECIPHERED:
+            changed = source.id
+        elif source.kind is DataSourceKind.ORIGINAL and changed is not None:
+            pairs[source.id] = changed
+    return pairs

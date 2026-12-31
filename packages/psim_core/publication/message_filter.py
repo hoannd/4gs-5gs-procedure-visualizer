@@ -170,6 +170,7 @@ class MessageFilter:
         for root in roots:
             _carry_changes(root, sources)
         sources.hide_unknown()
+        sources.follow_changed()
         labels = LabelRewriter(pairs)
         with_short_pairs = [item for item in items if item.short_pairs]
         carrier = detail.carrier

@@ -22,6 +22,20 @@ schema_version: 1
 #                   name (table C4-7). `remarks` are fields of its remarks.
 #                   For S1AP and NGAP it only shows the number: the pinned
 #                   version has a name for each number up to `last`.
+#
+# fragment_fields   Each is one part of a joined block, and its value is the
+#                   number of the frame that carried the part.
+# text_bodies       The bytes of this node are a text that people read, so the
+#                   popup can show them as text (ADR-PSIM-083).
+fragment_fields:
+  - ip.fragment
+  - ipv6.fragment
+  - sctp.fragment
+  - tcp.segment
+  - tls.segment
+  - http2.body.fragment
+text_bodies:
+  - {field: json, format: json}
 protocols:
   - name: s1ap
     message_fields: [s1ap.procedureCode]

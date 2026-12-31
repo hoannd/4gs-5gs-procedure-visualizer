@@ -1,8 +1,11 @@
 """Join the tree of a message with its line of the index (C.4.4)."""
 
 from collections.abc import Mapping, Sequence
+from typing import Any
 
+from psim_core.decoding.data_sources import list_text_bodies, move_sources
 from psim_core.decoding.message_tree import DissectedFrame, MessageTree
+from psim_core.model.dissection_rules import TextBodyRule
 from psim_core.model.errors import ToolError
 from psim_core.model.message_detail import (
     DataSource,
@@ -18,6 +21,7 @@ def build_message_detail(
     record: MessageRecord,
     frame: FrameInfo,
     trees: Mapping[tuple[int, int], MessageTree],
+    text_bodies: Sequence[TextBodyRule] = (),
 ) -> MessageDetail:
     """Return the message detail of one record.
 
@@ -26,6 +30,7 @@ def build_message_detail(
         frame: The frame of the message key.
         trees: The PDUs of that frame, and of the frame with the body, by
             frame and sub index.
+        text_bodies: The nodes whose bytes are a text.
 
     Raises:
         ToolError: The two passes do not find the same PDUs.
@@ -42,6 +47,9 @@ def build_message_detail(
             f"the Detail pass does not find the message {record.key}"
         ) from None
     sources, tree = _join_body(main, body)
+    bodies = list_text_bodies(tree, text_bodies)
+    # A field of the contract without a value must stay out.
+    optional: dict[str, Any] = {"bodies": bodies} if bodies else {}
     return MessageDetail(
         schema_version=1,
         key=record.key,
@@ -65,6 +73,7 @@ def build_message_detail(
         pdu=main.pdu,
         carrier=main.carrier,
         tree=tree,
+        **optional,
     )
 
 
@@ -98,17 +107,7 @@ def _join_body(
         return main.sources, main.tree + body.tree
     # The sources of the other frame come after those of the first one.
     first = len(main.sources)
-    sources = tuple(
-        source.model_copy(
-            update={
-                "id": source.id + first,
-                "name": (
-                    f"Frame {body.frame}" if source.id == 0 else source.name
-                ),
-            }
-        )
-        for source in body.sources
-    )
+    sources = move_sources(body.sources, first, f"Frame {body.frame}")
     return main.sources + sources, main.tree + tuple(
         _move_source(node, first) for node in body.tree
     )
