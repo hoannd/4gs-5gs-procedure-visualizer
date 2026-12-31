@@ -3,18 +3,18 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-083 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2026-12-31 |
 | Work package | R1-19d (`PSIM-157`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả bảy điểm ngày 2026-12-31 |
 | Bản vá của SAD | Văn bản ở Bảng 4; gom vào bản SAD kế tiếp, không sửa SAD ở pull request này |
 | Nguồn | SAD-PSIM-001 bản 1.25, mục C.3.5, C.4.4, C.9.4, E.4.2, E.4.4 và Z.2.5; ADR-PSIM-015, điểm Y-7; ADR-PSIM-025; ADR-PSIM-055 |
 
 ## 1. Bối cảnh
 
-Byte của một message không phải lúc nào cũng nằm gọn trong một frame. Message có TLS cần giải mã. Message dài đi trong nhiều frame. Với NAS, S3 sửa frame để Wireshark đọc được. Mục E.4.4 của SAD muốn người xem thấy rõ từng trường hợp đó, và so được frame đã sửa với frame gốc. Mục E.4.2 muốn body JSON có thêm dạng văn bản. SAD nêu ý, nhưng dữ liệu của popup, là Message Detail, chưa có đủ thông tin cho hai việc này. Tài liệu này nêu bảy điểm phải chọn.
+Byte của một message không phải lúc nào cũng nằm gọn trong một frame. Message có TLS cần giải mã. Message dài đi trong nhiều frame. Với NAS, S3 sửa frame để Wireshark đọc được. Mục E.4.4 của SAD muốn người xem thấy rõ từng trường hợp đó, và so được frame đã sửa với frame gốc. Mục E.4.2 muốn body JSON có thêm dạng văn bản. SAD nêu ý, nhưng dữ liệu của popup, là Message Detail, chưa có đủ thông tin cho hai việc này. Tài liệu này nêu bảy điểm phải chọn. Owner đã duyệt cả bảy điểm ngày 2026-12-31.
 
 Cách tìm ra: tôi xem câu trả lời thật của sharkd, bản Wireshark 4.6.11, với bốn loại message: message có TLS của trace lab, message SBI có header và body ở hai frame, frame NAS mà S3 đã sửa, và các gói tự tạo có mảnh TCP, SCTP và IP. Không trace lab nào có mảnh TCP, SCTP hoặc IP, nên loại cuối chỉ có gói tự tạo.
 
@@ -34,11 +34,11 @@ flowchart LR
 
 Theo Hình 1, chỉ S8 đọc trace gốc. Web không phải đoán: mọi điều nó nói về một khối byte đều có trong Message Detail.
 
-## 2. Đề xuất
+## 2. Quyết định
 
-Bảng 1 nêu bảy điểm. Cách đọc: cột "SAD nói" là ý của bản 1.25; cột "Mã đang làm" là đề xuất, chưa được chốt cho tới khi Owner duyệt.
+Bảng 1 nêu bảy điểm. Cách đọc: cột "SAD nói" là ý của bản 1.25; cột "Mã đang làm" là điều đã duyệt.
 
-**Bảng 1 - Bảy điểm cần duyệt**
+**Bảng 1 - Bảy điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm |
 |---|---|---|
