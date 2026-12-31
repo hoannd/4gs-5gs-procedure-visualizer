@@ -267,13 +267,7 @@ def test_given_golden_labels_when_read_then_steps_are_those_of_the_checklist(
         name = step if "/" in step else f"main/{step}"
         frames.setdefault(name, []).append(message["frame"])
 
-    with_steps = [p for p in labels.procedures if p.steps]
-
-    if labels.is_blind:
-        # A blind reader names the procedures, and no steps.
-        assert not with_steps
-        return
-    (procedure,) = with_steps
+    (procedure,) = [p for p in labels.procedures if p.steps]
     assert procedure.variant == checklist["variant"]
     named = {
         step: messages.frames | {frame for frame, _ in messages.messages}
@@ -284,6 +278,20 @@ def test_given_golden_labels_when_read_then_steps_are_those_of_the_checklist(
         # The body of a message can be in a second frame, without a name.
         assert frames[step][0] in found
         assert found <= set(frames[step])
+
+
+@pytest.mark.parametrize(
+    "path", sorted(GOLDEN.rglob("labels-blind.yaml")), ids=str
+)
+def test_given_blind_answer_when_labels_are_completed_then_it_is_kept(
+    path: Path,
+) -> None:
+    answer = read_labels(path, SCHEMA)
+    labels = read_labels(path.with_name("labels.yaml"), SCHEMA)
+
+    assert answer.is_blind
+    assert not labels.is_blind
+    assert all(p in labels.procedures for p in answer.procedures)
 
 
 def test_given_coverage_when_read_then_53_variants_with_their_labels() -> None:

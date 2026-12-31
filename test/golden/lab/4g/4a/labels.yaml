@@ -5,12 +5,12 @@
 schema_version: 1
 trace: lab-4g-4a.pcapng
 status: draft
-# Claude made the list `ues` by the rule below, and wrote this file from the
-# answer of the Owner. The Owner chose each procedure.
-labelled_by: Platform Architect (Hoan)
-# Blind: the Owner had the messages only, under a neutral name, and no result
-# of the pipeline.
-blind: true
+# The Owner named p1 without a result of the pipeline: see labels-blind.yaml.
+# Claude added the list `ues`, p2, p3 and the steps.
+labelled_by: Platform Architect (Hoan) and Author Agent (Claude)
+# Not blind: p2 and p3 come from handover.yaml, after a run of the pipeline. The
+# Owner approved them on 2026-12-31.
+blind: false
 confirmed_by: null
 confirmed_on: null
 # The lab has one UE. Its messages were read from the trace by this rule:
@@ -24,8 +24,7 @@ ues:
       218, 219, 220, 221, 222, 404, 405, 406, 407, 408, 409, 410, 445, 446,
       453, 458, 459, 460, 461, 462, 463, 464, 466, 467,
     ]
-# Note of the Owner, word for word: "Tôi không chắc đây là procedure 4g/1a."
-# The Owner read the whole trace and found no procedure after this one.
+# Note of the Owner on p1, word for word: "Tôi không chắc đây là procedure 4g/1a."
 procedures:
   - id: p1
     ue: ue1
@@ -33,3 +32,23 @@ procedures:
     start: 162
     end: 217
     outcome: success
+  - id: p2
+    ue: ue1
+    variant: 4g/3a
+    start: 404
+    end: 410
+    outcome: success
+  - id: p3
+    ue: ue1
+    variant: 4g/4a
+    start: 445
+    end: 467
+    outcome: success
+    # The steps and frames of checklist.yaml.
+    steps:
+      main/s3: ["445.1"]
+      main/s4: ["445.0"]
+      main/s6: [446]
+      main/s8: [459]
+      main/s9: [462]
+      main/s10: [467]
