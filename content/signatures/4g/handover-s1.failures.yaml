@@ -1,0 +1,25 @@
+# SAD-PSIM-001, tables Z3-10 and Z3-11. The operator sets TS1RELOCprep and
+# TS1RELOCoverall, so their two timeouts wait for R2-04 (ADR-PSIM-077).
+family: 4g/handover-s1
+failures:
+  - id: 4g/handover-s1/reject
+    kind: reject
+    when:
+      any:
+        - {msg_type: s1ap.HandoverPreparationFailure}
+        - {msg_type: s1ap.HandoverFailure}
+        - {msg_type: s1ap.HandoverCancel}
+    reason: "{msg_type}:{cause}"
+  - id: 4g/handover-s1/cause
+    kind: cause
+    when:
+      any:
+        - {msg_type: gtpv2.ModifyBearerResponse, where: {cause_class: reject}}
+    reason: "{msg_type}:{cause}"
+  - id: 4g/handover-s1/timeout
+    kind: timeout
+    when:
+      any:
+        - {request: gtpv2.CreateIndirectDataForwardingTunnelRequest, response: gtpv2.CreateIndirectDataForwardingTunnelResponse, timer: T3-RESPONSE, limit: 3s, attempts: 3}
+        - {request: gtpv2.ModifyBearerRequest, response: gtpv2.ModifyBearerResponse, timer: T3-RESPONSE, limit: 3s, attempts: 3}
+    reason: "{request}:no-response"

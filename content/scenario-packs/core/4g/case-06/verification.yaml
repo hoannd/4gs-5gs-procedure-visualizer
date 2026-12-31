@@ -1,0 +1,191 @@
+# The clause that was open when each step was written (SAD-PSIM-001, D.6.4).
+# The Author Agent compared the steps. The Owner approves the content (D-5).
+- step: 4g/6a/preparation/s1
+  step_hash: '94fac76936ef'
+  spec: {doc: TS 36.331, version: 19.5.0, clause: 5.5.5.1}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Clause cho UE gửi kết quả đo khi việc báo cáo bị kích hoạt. Bước
+    này không quan sát được trong trace của mạng lõi.
+- step: 4g/6a/preparation/s2
+  step_hash: '37b39d3c5c07'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.5.1.2.2, step: 1}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Không có X2, lỗi của lần thử qua X2 và thông tin eNB học được là
+    ba ví dụ của clause. Bước này không quan sát được trong trace của mạng
+    lõi.
+- step: 4g/6a/preparation/s3
+  step_hash: 'a60fcbac116a'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.5.1.2.2, step: 2}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. SAD, Bảng D3-15, cũng có bước này.
+- step: 4g/6a/preparation/s4
+  step_hash: '0a4ed23df6c5'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.5.1.2.2, step: 5}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Không đổi MME và S-GW, nên bước 3, 4 và 7 của clause không có.
+- step: 4g/6a/preparation/s5
+  step_hash: '316faeaba681'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.5.1.2.2, step: 5}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Từ chối mọi bearer mặc định là trường hợp của clause 5.5.1.2.3.
+- step: 4g/6a/preparation/s6
+  step_hash: '7c6020fde482'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.5.1.2.2, step: 5}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Địa chỉ nhận dữ liệu chuyển tiếp chỉ có khi cần.
+- step: 4g/6a/preparation/s7
+  step_hash: 'ca5bc9a9b762'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.5.1.2.2, step: 8}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Bước có điều kiện: chỉ khi chuyển tiếp gián tiếp. S-GW không đổi,
+    nên là bước 8, không phải bước 6.
+- step: 4g/6a/preparation/s8
+  step_hash: '0fe872c7edef'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.5.1.2.2, step: 8}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Cùng điều kiện với s7. IE theo TS 29.274, clause 7.2.19: MME nguồn
+    nhận F-TEID có tên S1-U.
+- step: 4g/6a/execution/s1
+  step_hash: 'c0d3d900a1af'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.5.1.2.2, step: 9}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp.
+- step: 4g/6a/execution/s2
+  step_hash: 'f1f397b23e96'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.5.1.2.2, step: 9a}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Clause gọi lệnh này là Handover Command. Theo TS 36.331, clause
+    5.3.5.4, đó là RRCConnectionReconfiguration có mobilityControlInfo.
+- step: 4g/6a/execution/s3
+  step_hash: 'fd03d988fdf7'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.5.1.2.2, step: 10}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khác SAD: bước này là tuỳ chọn. Clause cho eNB nguồn bỏ message khi
+    không bearer nào cần giữ trạng thái PDCP. Xem ADR-PSIM-077.
+- step: 4g/6a/execution/s4
+  step_hash: '55096123354f'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.5.1.2.2, step: 10}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khác SAD: tuỳ chọn, cùng lý do với s3. Không đổi MME, nên MME nguồn gửi
+    thẳng cho eNB đích.
+- step: 4g/6a/execution/s5
+  step_hash: 'a15cce0f36a6'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.5.1.2.2, step: 11}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Clause có hai cách: trực tiếp (bước 11a) và gián tiếp (bước 11b).
+- step: 4g/6a/execution/s6
+  step_hash: 'b302c18def04'
+  spec: {doc: TS 36.331, version: 19.5.0, clause: 5.3.5.4}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Theo clause, UE đồng bộ downlink với cell đích ngay khi nhận lệnh.
+- step: 4g/6a/execution/s7
+  step_hash: 'a5a2ae937aa8'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.5.1.2.2, step: 12}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Clause gọi message này là Handover Confirm.
+- step: 4g/6a/completion/s1
+  step_hash: '5d39e3363290'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.5.1.2.2, step: 13}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Message có TAI và ECGI. Điều kiện để UE gửi TAU nằm ở bước 18 của
+    clause, qua danh sách ở clause 5.3.3.0.
+- step: 4g/6a/completion/s2
+  step_hash: '47bb3b20e33c'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.5.1.2.2, step: 15}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Một request cho mỗi kết nối PDN. Clause cũng cho dùng Modify
+    Access Bearers Request; trace lab và SAD dùng Modify Bearer.
+- step: 4g/6a/completion/s3
+  step_hash: '1701bc34a42d'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.5.1.2.2, step: 17}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. P-GW chỉ được báo khi request có vị trí, múi giờ, CSG hoặc serving
+    network (bước 16).
+- step: 4g/6a/completion/s4
+  step_hash: '304ad5a8a64c'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.5.1.2.2, step: 16}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Bước 16, trường hợp S-GW không đổi và không phải báo P-GW: gói
+    downlink đi ngay tới eNB đích.
+- step: 4g/6a/completion/s5
+  step_hash: '149deeebd705'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.5.1.2.2, step: 17}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Khi S-GW không đổi, S-GW gửi End Marker ngay sau khi đổi đường
+    (bước 17).
+- step: 4g/6a/completion/s6
+  step_hash: '0603648110da'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.5.1.2.2, step: 19}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Timer bắt đầu ở bước 14, cả khi MME không đổi.
+- step: 4g/6a/completion/s7
+  step_hash: '287252c84dff'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.5.1.2.2, step: 19}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp.
+- step: 4g/6a/completion/s8
+  step_hash: '6f68c407ed2d'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.5.1.2.2, step: 20}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. Bước có điều kiện: chỉ khi đã dùng chuyển tiếp gián tiếp.
+- step: 4g/6a/completion/s9
+  step_hash: 'a0714a3fe78c'
+  spec: {doc: TS 29.274, version: 19.6.0, clause: 7.2.13}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khớp. TS 23.401 chỉ nêu request ở bước 20. Response nằm ở TS 29.274.
+- step: 4g/6a/completion/s9a
+  step_hash: '11e7fa015c45'
+  spec: {doc: TS 23.401, version: 19.6.0, clause: 5.5.1.2.2, step: 20}
+  verified_by: Author Agent (Claude)
+  verified_on: '2026-12-31'
+  note: >-
+    Khác SAD: SAD không có bước này. Nó cho dải trạng thái biết đường chuyển
+    tiếp đã hết. Xem ADR-PSIM-077.

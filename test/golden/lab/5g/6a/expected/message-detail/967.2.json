@@ -1,0 +1,216 @@
+{
+ "schema_version": 1,
+ "key": "967.2",
+ "parent": "967.0",
+ "frame": {
+  "number": 967,
+  "ts": 1798620503170581855,
+  "len": 498,
+  "cap_len": 498,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "ngap",
+  "msg_type": "ngap.InformationElement",
+  "msg_name": "Handover Request Acknowledge Transfer",
+  "interface": "SBI",
+  "src_node": "AMF",
+  "dst_node": "SMF",
+  "src": "10.50.0.5:52122",
+  "dst": "10.50.0.4:7777"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 498,
+   "bytes": "DhahFuIyat+NdV7OCABFAAHkbItAAEAGuBwKMgAFCjIABMuaHmEZqEsAnhGNhIAYAD8WQwAAAQEICg/gUYb1xRmsAAB0AQQAAAAHg4bIBJ1ipFMq1clqCoQY9THcLCKViHqSXylDAWKTyGl9f36Z5Fk+lGQKXykUEATigHrjT1wTK4XH1MWjf8RfrKbaEmrHYliwtA0lk+1Iz21SDs9QfzAsQScmbZfPfe7ZIXd2HF/vlre8QQfzyMQPDQMyOTgAASoAAQAAAActLT0tYzJ0SUtRRG9EOHFJQTdTRkcrV1A4dz09DQpDb250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb24NCg0KeyJob1N0YXRlIjoiUFJFUEFSRUQiLCJuMlNtSW5mbyI6eyJjb250ZW50SWQiOiJuZ2FwLXNtIn0sIm4yU21JbmZvVHlwZSI6IkhBTkRPVkVSX1JFUV9BQ0sifQ0KLS09LWMydElLUURvRDhxSUE3U0ZHK1dQOHc9PQ0KQ29udGVudC1JZDogbmdhcC1zbQ0KQ29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi92bmQuM2dwcC5uZ2FwDQoNCgAHwAoyAB8AAAABAAENCi0tPS1jMnRJS1FEb0Q4cUlBN1NGRytXUDh3PT0tLQ0K"
+  },
+  {
+   "id": 1,
+   "name": "Decompressed Header (400 bytes)",
+   "length": 400,
+   "bytes": "AAAABzptZXRob2QAAAAEUE9TVAAAAAc6c2NoZW1lAAAABGh0dHAAAAAKOmF1dGhvcml0eQAAAA4xMC41MC4wLjQ6Nzc3NwAAAAU6cGF0aAAAACgvbnNtZi1wZHVzZXNzaW9uL3YxL3NtLWNvbnRleHRzLzEvbW9kaWZ5AAAAGTNncHAtc2JpLXNlbmRlci10aW1lc3RhbXAAAAAhV2VkLCAzMCBEZWMgMjAyNiAwODo0ODoyMy4xNjkgR01UAAAAFTNncHAtc2JpLW1heC1yc3AtdGltZQAAAAUxMDAwMAAAAAxjb250ZW50LXR5cGUAAAA4bXVsdGlwYXJ0L3JlbGF0ZWQ7IGJvdW5kYXJ5PSI9LWMydElLUURvRDhxSUE3U0ZHK1dQOHc9PSIAAAAKdXNlci1hZ2VudAAAAANBTUYAAAAGYWNjZXB0AAAAKWFwcGxpY2F0aW9uL2pzb24sYXBwbGljYXRpb24vcHJvYmxlbStqc29uAAAADmNvbnRlbnQtbGVuZ3RoAAAAAzI5OA=="
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 451,
+  "length": 13
+ },
+ "carrier": [
+  {
+   "label": "Frame 967: Packet, 498 bytes on wire (3984 bits), 498 bytes captured (3984 bits) on interface br-lab5g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 498,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: 6a:df:8d:75:5e:ce (6a:df:8d:75:5e:ce), Dst: 0e:16:a1:16:e2:32 (0e:16:a1:16:e2:32)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.50.0.5, Dst: 10.50.0.4",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Transmission Control Protocol, Src Port: 52122, Dst Port: 7777, Seq: 2304, Ack: 593, Len: 432",
+   "field": "tcp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 32,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "NG Application Protocol",
+   "field": "ngap",
+   "kind": "proto",
+   "source": 0,
+   "offset": 451,
+   "length": 13,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "HandoverRequestAcknowledgeTransfer",
+     "field": "ngap.HandoverRequestAcknowledgeTransfer_element",
+     "kind": "field",
+     "source": 0,
+     "offset": 451,
+     "length": 13,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "dL-NGU-UP-TNLInformation: gTPTunnel (0)",
+       "field": "ngap.dL_NGU_UP_TNLInformation",
+       "kind": "field",
+       "source": 0,
+       "offset": 451,
+       "length": 11,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "gTPTunnel",
+         "field": "ngap.gTPTunnel_element",
+         "kind": "field",
+         "source": 0,
+         "offset": 451,
+         "length": 11,
+         "quality": "ok",
+         "spec_ie": null,
+         "children": [
+          {
+           "label": "transportLayerAddress: 0a32001f [bit length 32, 0000 1010  0011 0010  0000 0000  0001 1111 decimal value 171048991]",
+           "field": "ngap.transportLayerAddress",
+           "kind": "field",
+           "source": 0,
+           "offset": 454,
+           "length": 4,
+           "quality": "ok",
+           "spec_ie": null,
+           "children": [
+            {
+             "label": "TransportLayerAddress (IPv4): 10.50.0.31",
+             "field": "ngap.TransportLayerAddressIPv4",
+             "kind": "field",
+             "source": 0,
+             "offset": 454,
+             "length": 4,
+             "quality": "ok",
+             "spec_ie": null
+            }
+           ]
+          },
+          {
+           "label": "gTP-TEID: 00000001",
+           "field": "ngap.gTP_TEID",
+           "kind": "field",
+           "source": 0,
+           "offset": 458,
+           "length": 4,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "label": "qosFlowSetupResponseList: 1 item",
+       "field": "ngap.qosFlowSetupResponseList",
+       "kind": "field",
+       "source": 0,
+       "offset": 462,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Item 0",
+         "field": null,
+         "kind": "field",
+         "source": 0,
+         "offset": 462,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null,
+         "children": [
+          {
+           "label": "QosFlowItemWithDataForwarding",
+           "field": "ngap.QosFlowItemWithDataForwarding_element",
+           "kind": "field",
+           "source": 0,
+           "offset": 462,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null,
+           "children": [
+            {
+             "label": "qosFlowIdentifier: 1",
+             "field": "ngap.qosFlowIdentifier",
+             "kind": "field",
+             "source": 0,
+             "offset": 463,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -13,7 +13,6 @@ import {
 } from "react";
 import { useSearchParams } from "react-router";
 
-import { readFirstMessage } from "../data/message-files";
 import { usePublication } from "../data/publication";
 import { LoginError } from "../data/login-error";
 import { StaticFileError } from "../data/static-file-error";
@@ -34,17 +33,27 @@ import {
   type TreeItem,
 } from "./ie-tree";
 import { mapKeyIEs } from "./key-ies";
-import { makeDetailQuery, makeSpecEntryQuery } from "./message-queries";
+import { describeEnds } from "./message-ends";
+import {
+  makeDetailQuery,
+  makeFirstMessageQuery,
+  makeSpecEntryQuery,
+} from "./message-queries";
+import { formatDelay, formatTime } from "./message-time";
+import { EnclosingMessages, MessageList } from "./MessageChoice";
 import { chooseTab, type Tab, type TabAvailability, TABS } from "./popup-link";
 import { SpecTab } from "./SpecTab";
+import { useOpenMessage } from "./use-open-message";
 
-const NANOSECONDS_PER_MILLISECOND = 1e6;
 const WEAK_METHODS = [
   "positional",
   "window",
   "typed_weak",
   "manual",
 ] as const satisfies PackBinding["method"][];
+
+const NO_KEYS: string[] = [];
+const NO_KEY_IES: KeyIE[] = [];
 
 interface MessagePopupProps {
   /** Number and label of the step. */
@@ -72,27 +81,45 @@ interface MessagePopupProps {
 
 /** The message of one step in three tabs (SAD-PSIM-001, E.4). */
 export function MessagePopup(props: MessagePopupProps) {
-  const { packId, binding, contentRev, specKey, onClose } = props;
+  const { packId, binding, contentRev, onClose } = props;
   const { source } = usePublication();
   const { messages } = useTranslation();
   const [searchParams] = useSearchParams();
   const titleId = useId();
-  // Several messages in one step come with R1-19. The first is the main one.
-  const messageKey = binding?.message_keys[0] ?? null;
+  const messageKeys = binding?.message_keys ?? NO_KEYS;
+  const {
+    openKey: messageKey,
+    boundKey,
+    chain,
+    choose,
+  } = useOpenMessage(packId, messageKeys);
+  const isOuter = messageKey !== boundKey;
 
   const detail = useQuery({
     ...makeDetailQuery(source, packId ?? "", messageKey ?? ""),
     enabled: packId !== null && messageKey !== null,
   });
+  // The content names the entry of the main message. The others have a type of
+  // their own, which is also the key of its entry.
+  const ownSpecKey =
+    messageKey === messageKeys[0] ? null : detail.data?.summary.msg_type;
+  const specKey = ownSpecKey ?? props.specKey;
   const entry = useQuery({
     ...makeSpecEntryQuery(source, contentRev, specKey ?? ""),
     enabled: specKey !== null,
   });
 
+  const hasNoEntry =
+    Boolean(ownSpecKey) &&
+    entry.error instanceof StaticFileError &&
+    entry.error.problem === "broken";
+  // The author wrote about the message of the step, not about the outer one.
+  const keyIEs = isOuter ? NO_KEY_IES : props.keyIEs;
+
   const available: TabAvailability = {
     decoded: messageKey !== null,
     hex: messageKey !== null,
-    spec: specKey !== null,
+    spec: specKey !== null && !hasNoEntry,
   };
   const tab = chooseTab(searchParams.get("tab"), available);
 
@@ -101,10 +128,12 @@ export function MessagePopup(props: MessagePopupProps) {
       titleId={titleId}
       title={props.title}
       action={props.action}
+      messageKey={messageKey}
       leavesFocus={props.leavesFocus}
       onClose={onClose}
     >
-      <PopupFacts {...props} detail={detail.data} />
+      <PopupFacts {...props} detail={detail.data} isOuter={isOuter} />
+      <EnclosingMessages chain={chain} openKey={messageKey} onChoose={choose} />
       <Explanation>{props.explanation}</Explanation>
       <TabBar tab={tab} available={available} />
       <div
@@ -120,7 +149,7 @@ export function MessagePopup(props: MessagePopupProps) {
             <SpecTab
               key={specKey}
               entry={entry.data}
-              keyIEs={mapKeyIEs(props.keyIEs, entry.data)}
+              keyIEs={mapKeyIEs(keyIEs, entry.data)}
             />
           ) : (
             <FileProblem error={entry.error} />
@@ -131,13 +160,21 @@ export function MessagePopup(props: MessagePopupProps) {
             key={`${packId ?? ""} ${messageKey ?? ""}`}
             detail={detail.data}
             entry={entry.data}
-            keyIEs={props.keyIEs}
+            keyIEs={keyIEs}
             tab={tab}
           />
         ) : (
           <FileProblem error={detail.error} />
         )}
       </div>
+      {packId !== null && messageKeys.length > 1 && (
+        <MessageList
+          packId={packId}
+          messageKeys={messageKeys}
+          boundKey={boundKey}
+          onChoose={choose}
+        />
+      )}
     </PopupDialog>
   );
 }
@@ -146,6 +183,7 @@ interface PopupDialogProps {
   titleId: string;
   title: string;
   action: ReactNode;
+  messageKey: string | null;
   leavesFocus: boolean;
   onClose: () => void;
   children: ReactNode;
@@ -156,7 +194,7 @@ interface PopupDialogProps {
  * one the popup is modal, and the browser keeps the focus inside.
  */
 function PopupDialog(props: PopupDialogProps) {
-  const { titleId, title, leavesFocus, onClose, children } = props;
+  const { titleId, title, messageKey, leavesFocus, onClose, children } = props;
   const { messages } = useTranslation();
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -185,6 +223,12 @@ function PopupDialog(props: PopupDialogProps) {
       element?.close();
     };
   }, [isNarrow]);
+  // The focus can be on a node or a byte of the message that goes away.
+  useLayoutEffect(() => {
+    if (document.activeElement === document.body) {
+      heading.current?.focus({ preventScroll: true });
+    }
+  }, [messageKey]);
 
   return (
     <dialog
@@ -212,31 +256,42 @@ function PopupDialog(props: PopupDialogProps) {
 
 /** The head of the popup (table E4-1). */
 function PopupFacts(
-  props: MessagePopupProps & { detail: MessageDetail | undefined },
+  props: MessagePopupProps & {
+    detail: MessageDetail | undefined;
+    /** The message is around the one of the step. */
+    isOuter: boolean;
+  },
 ) {
-  const { place, nodes, interfaceName, state, binding, packId, detail } = props;
+  const { nodes, state, binding, packId, detail, isOuter } = props;
+  const summary = isOuter ? detail?.summary : undefined;
+  const place = isOuter ? summary && describeEnds(summary) : props.place;
+  const interfaceName = summary?.interface ?? props.interfaceName;
   const { source } = usePublication();
   const { messages } = useTranslation();
   const first = useQuery({
-    queryKey: ["first-message", packId],
-    queryFn: () => readFirstMessage(source, packId ?? ""),
+    ...makeFirstMessageQuery(source, packId ?? ""),
     enabled: packId !== null,
-    staleTime: Infinity,
   });
-  const method = WEAK_METHODS.find((item) => item === binding?.method);
+  const method = isOuter
+    ? undefined
+    : WEAK_METHODS.find((item) => item === binding?.method);
   return (
     <>
       <dl className="popup-facts">
-        <dt>{messages.ends}</dt>
-        <dd>
-          {place}
-          {nodes !== null && (
-            <span className="muted">
-              {" "}
-              ({messages.nodes}: {nodes})
-            </span>
-          )}
-        </dd>
+        {place && (
+          <>
+            <dt>{messages.ends}</dt>
+            <dd>
+              {place}
+              {nodes !== null && !isOuter && (
+                <span className="muted">
+                  {" "}
+                  ({messages.nodes}: {nodes})
+                </span>
+              )}
+            </dd>
+          </>
+        )}
         <dt>{messages.interfaceAndProtocol}</dt>
         <dd>
           {interfaceName}
@@ -271,16 +326,6 @@ function PopupFacts(
       {method && <p className="notice">{messages[`method${method}`]}</p>}
     </>
   );
-}
-
-/** Nanoseconds since 1970, as UTC. */
-function formatTime(ts: number): string {
-  return new Date(ts / NANOSECONDS_PER_MILLISECOND).toISOString();
-}
-
-/** JSON numbers keep these times to less than one microsecond. */
-function formatDelay(nanoseconds: number): string {
-  return (nanoseconds / NANOSECONDS_PER_MILLISECOND).toFixed(1);
 }
 
 function Explanation({ children }: { children: ReactNode }) {

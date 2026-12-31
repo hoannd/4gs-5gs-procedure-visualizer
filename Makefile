@@ -131,6 +131,8 @@ LAB_DATA_DIR := .data/lab
 LAB_TRACES := test/golden/lab/4g/3a test/golden/lab/5g/3a
 # The Viewer chooses between packs, so one variant has a second one.
 LAB_SECOND_PACK := test/golden/long/4g/one-ue=4g/3a
+# These have NAS inside S1AP and NGAP, and steps with several messages.
+LAB_REGISTRATIONS := test/golden/lab/4g/1a test/golden/lab/5g/1a
 APPROVED_BY ?=
 .PHONY: lab-evidence
 lab-evidence: ## Publish the packs of the lab traces, option APPROVED_BY=<name>
@@ -144,7 +146,8 @@ lab-evidence: ## Publish the packs of the lab traces, option APPROVED_BY=<name>
 	  tools/database/run_with_database.sh bash -c \
 	  'PSIM_DATABASE_URL="$$PSIM_TEST_DATABASE_URL" exec "$$@"' bash \
 	  tools/worker/run_in_worker.sh \
-	  python3 tools/evidence/publish_lab_evidence.py $(LAB_TRACES) $(LAB_SECOND_PACK) \
+	  python3 tools/evidence/publish_lab_evidence.py \
+	  $(LAB_TRACES) $(LAB_SECOND_PACK) $(LAB_REGISTRATIONS) \
 	  --data-dir $(LAB_DATA_DIR) --approved-by "$(APPROVED_BY)" \
 	  --content-rev "$$(basename $(LAB_DATA_DIR)/publish/scenario/*)"
 	$(MAKE) web-pointers WEB_CONTENT=content WEB_DATA_DIR=$(LAB_DATA_DIR)

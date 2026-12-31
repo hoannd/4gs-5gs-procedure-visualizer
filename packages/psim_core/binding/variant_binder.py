@@ -68,6 +68,7 @@ class VariantBinder:
         self._matcher = StepMatcher(
             [line for screen in screens for line in screen.lifelines],
             evidence.topology,
+            evidence.records,
         )
         self._evidence = evidence
         self._records = sorted(evidence.records, key=_get_place)
@@ -94,7 +95,9 @@ class VariantBinder:
         """Return one result for each step, in the order of the variant."""
         self._assign_roles()
         self._bind_anchors()
-        for number in self._list_open():
+        # An optional step can have the same message as another step. The
+        # network always sends the message of the other one, so that is first.
+        for number in sorted(self._list_open(), key=self._is_optional):
             self._bind_by_type(number)
         while found := self._find_positions():
             for number, record in found.items():
@@ -176,6 +179,9 @@ class VariantBinder:
             self._bind(
                 number, BindingMethod.TYPED_WEAK, (weak[0],), tuple(weak[1:])
             )
+
+    def _is_optional(self, number: int) -> bool:
+        return bool(self._steps[number].step.optional)
 
     def _find_strangers(
         self, step: MessageStep, records: Sequence[MessageRecord]
