@@ -17,6 +17,8 @@ interface Preferences {
   isBodyText: boolean;
   /** Whether the tab Hex marks the bytes that PSIM changed. */
   isComparingBytes: boolean;
+  /** Whether the tab Spec leaves out the IEs that the message lacks. */
+  showsPresentIEsOnly: boolean;
 }
 
 /** Only wishes of the person are here, never data of a trace (E.1.3). */
@@ -29,6 +31,7 @@ export const usePreferences = create<Preferences>()(
       isExplanationOpen: true,
       isBodyText: false,
       isComparingBytes: false,
+      showsPresentIEsOnly: false,
     }),
     { name: "psim-preferences", version: 1 },
   ),

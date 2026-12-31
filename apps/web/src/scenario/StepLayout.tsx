@@ -9,9 +9,11 @@ import {
 } from "react";
 import { useLocation } from "react-router";
 
+import { usePublication } from "../data/publication";
 import { getStepNumber, type Step } from "../render/step";
 import { useTranslation } from "../ui/messages";
 import type { ScenarioView } from "./resolve-link";
+import { makeStepAddress } from "./step-address";
 import { readStepFocus } from "./step-focus";
 import { describePlace, describeState, describeStep } from "./step-text";
 import { StepExplanation } from "./StepExplanation";
@@ -141,6 +143,7 @@ interface StepMessageProps {
 function StepMessage(props: StepMessageProps) {
   const { MessagePopup, view, step, onClose } = props;
   const { messages, pickText } = useTranslation();
+  const { evidence } = usePublication();
   const location = useLocation();
   const { roles, pack } = view;
   const binding = view.bindings.get(step.id);
@@ -156,6 +159,7 @@ function StepMessage(props: StepMessageProps) {
       interfaceName={step.interface}
       state={describeState(step, binding, messages)}
       contentRev={view.scenarios.content_rev}
+      address={makeStepAddress(view, step.id, evidence)}
       specKey={step.spec ?? null}
       keyIEs={step.key_ies ?? NO_KEY_IES}
       packId={pack?.pack_id ?? null}

@@ -67,11 +67,9 @@ journey:
   - {case: 5, variants: {4g: [4g/5a], 5g: [5g/5a]}}
   - {case: 4, note: UE A lại có dữ liệu và sang connected.}
   - {case: 6, variants: {4g: [4g/6a], 5g: [5g/6a]}}
-  - {case: 3, note: UE A lại ngừng dùng dữ liệu và về idle.}
-  - {case: 7, variants: {4g: [4g/7a], 5g: [5g/7a]}}
-  - {case: 4, note: UE A lại có dữ liệu và sang connected.}
   - {case: 8, variants: {4g: [4g/8a], 5g: [5g/8a]}}
   - {case: 3, note: UE A lại ngừng dùng dữ liệu và về idle.}
+  - {case: 7, variants: {4g: [4g/7a], 5g: [5g/7a]}}
   - {case: 9, variants: {4g: [4g/9a], 5g: [5g/9a]}}
   - {case: 4, note: UE A có dữ liệu trên đường rời thành phố.}
   - {case: 10, variants: {4g: [4g/10a], 5g: [5g/10a]}}

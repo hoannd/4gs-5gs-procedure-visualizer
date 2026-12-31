@@ -27,9 +27,17 @@
   {
    "id": 0,
    "name": "Frame",
-   "kind": "frame",
+   "kind": "deciphered",
    "length": 98,
-   "bytes": "DlwK7CTrxqvSPOQQCABFAgBU8TlAAECENGQKMgAFCjIAHpYMg6c0DIS7AAAAAAADADPgsEboAAEABQAAADwABEAfAAADAAoAAgABAFUAAgABACYADAt+ATIEgNkEfgBHAQA="
+   "bytes": "DlwK7CTrxqvSPOQQCABFAgBU8TlAAECENGQKMgAFCjIAHpYMg6c0DIS7AAAAAAADADPgsEboAAEABQAAADwABEAfAAADAAoAAgABAFUAAgABACYADAt+ATIEgNkEfgBHAQA=",
+   "note": "nas-0001, NEA0 from smc, changed the NAS security header type to not ciphered"
+  },
+  {
+   "id": 1,
+   "name": "Original",
+   "kind": "original",
+   "length": 98,
+   "bytes": "DlwK7CTrxqvSPOQQCABFAgBU8TlAAECENGQKMgAFCjIAHpYMg6c0DIS7AAAAAAADADPgsEboAAEABQAAADwABEAfAAADAAoAAgABAFUAAgABACYADAt+AjIEgNkEfgBHAQA="
   }
  ],
  "pdu": {
@@ -177,7 +185,7 @@
        "offset": 93,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Extended-protocol-discriminator"
       },
       {
        "label": "0000 .... = Spare Half Octet: 0",
@@ -187,7 +195,7 @@
        "offset": 94,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Spare-half-octet"
       },
       {
        "label": ".... 0000 = Security header type: Plain NAS message, not security protected (0)",
@@ -197,7 +205,7 @@
        "offset": 94,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Security-header-type"
       },
       {
        "label": "Message type: Deregistration request (UE terminated) (0x47)",
@@ -207,7 +215,7 @@
        "offset": 95,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "De-registration-request-message-identity"
       },
       {
        "label": "De-registration type",
@@ -217,7 +225,7 @@
        "offset": 96,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null,
+       "spec_ie": "De-registration-type",
        "children": [
         {
          "label": ".... 0... = Switch off: Normal de-registration",

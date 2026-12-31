@@ -264,7 +264,7 @@
      "offset": 98,
      "length": 44,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Session-Id",
      "children": [
       {
        "label": "AVP Code: 263 Session-Id",
@@ -408,7 +408,7 @@
      "offset": 142,
      "length": 12,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Auth-Application-Id",
      "children": [
       {
        "label": "AVP Code: 258 Auth-Application-Id",
@@ -542,7 +542,7 @@
      "offset": 154,
      "length": 12,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "CC-Request-Type",
      "children": [
       {
        "label": "AVP Code: 416 CC-Request-Type",
@@ -676,7 +676,7 @@
      "offset": 166,
      "length": 12,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "CC-Request-Number",
      "children": [
       {
        "label": "AVP Code: 415 CC-Request-Number",
@@ -810,7 +810,7 @@
      "offset": 178,
      "length": 24,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Origin-Host",
      "children": [
       {
        "label": "AVP Code: 264 Origin-Host",
@@ -944,7 +944,7 @@
      "offset": 202,
      "length": 20,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Origin-Realm",
      "children": [
       {
        "label": "AVP Code: 296 Origin-Realm",
@@ -1088,7 +1088,7 @@
      "offset": 222,
      "length": 12,
      "quality": "ok",
-     "spec_ie": null,
+     "spec_ie": "Result-Code",
      "children": [
       {
        "label": "AVP Code: 268 Result-Code",

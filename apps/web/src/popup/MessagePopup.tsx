@@ -14,7 +14,6 @@ import {
 import { useSearchParams } from "react-router";
 
 import { usePublication } from "../data/publication";
-import { LoginError } from "../data/login-error";
 import { StaticFileError } from "../data/static-file-error";
 import type { KeyIE } from "../schema/built-content-1.gen";
 import type { PackBinding } from "../schema/evidence-pack-1.gen";
@@ -25,6 +24,8 @@ import { usePreferences } from "../ui/preferences";
 import { NARROW_WINDOW, useMediaQuery } from "../ui/use-media-query";
 import { listMessageRanges } from "./data-sources";
 import { DecodedTab } from "./DecodedTab";
+import { FileProblem } from "./FileProblem";
+import { FrameFacts } from "./FrameFacts";
 import { HexTab } from "./HexTab";
 import {
   buildTree,
@@ -42,8 +43,18 @@ import {
 } from "./message-queries";
 import { formatDelay, formatTime } from "./message-time";
 import { EnclosingMessages, MessageList } from "./MessageChoice";
-import { chooseTab, type Tab, type TabAvailability, TABS } from "./popup-link";
+import { NodeActions } from "./NodeActions";
+import {
+  chooseTab,
+  type StepAddress,
+  type Tab,
+  type TabAvailability,
+  TABS,
+} from "./popup-link";
+import { PackNotes } from "./PackNotes";
 import { SpecTab } from "./SpecTab";
+import { StepCopies } from "./StepCopies";
+import { findIEAround } from "./spec-rows";
 import { useOpenMessage } from "./use-open-message";
 
 const WEAK_METHODS = [
@@ -67,6 +78,7 @@ interface MessagePopupProps {
   /** The state of the binding in words. */
   state: string | null;
   contentRev: string;
+  address: StepAddress;
   specKey: string | null;
   keyIEs: KeyIE[];
   packId: string | null;
@@ -145,15 +157,19 @@ export function MessagePopup(props: MessagePopupProps) {
       >
         {!available[tab] ? (
           <p>{messages.nothingToShow}</p>
-        ) : tab === "spec" ? (
-          entry.data ? (
+        ) : tab === "spec" && !entry.data ? (
+          <FileProblem error={entry.error} />
+        ) : tab === "spec" && entry.data && !detail.data ? (
+          // The table does not wait for a message that cannot come.
+          detail.isLoading ? (
+            <p role="status">{messages.loading}</p>
+          ) : (
             <SpecTab
               key={specKey}
               entry={entry.data}
               keyIEs={mapKeyIEs(keyIEs, entry.data)}
+              message={null}
             />
-          ) : (
-            <FileProblem error={entry.error} />
           )
         ) : // The entry names the key IEs, so the tree waits for its answer.
         detail.data && !entry.isLoading ? (
@@ -176,6 +192,28 @@ export function MessagePopup(props: MessagePopupProps) {
           onChoose={choose}
         />
       )}
+      {packId !== null && binding && (
+        <PackNotes
+          packId={packId}
+          step={binding.step}
+          messageKey={messageKey}
+        />
+      )}
+      <footer className="popup-footer">
+        {packId !== null && binding && detail.data && (
+          <FrameFacts packId={packId} binding={binding} detail={detail.data} />
+        )}
+        <StepCopies
+          title={props.title}
+          place={props.place}
+          interfaceName={props.interfaceName}
+          state={props.state}
+          address={props.address}
+          messageKey={messageKey === messageKeys[0] ? null : messageKey}
+          tab={tab}
+          isPrivate={packId !== null && props.address.pack === null}
+        />
+      </footer>
     </PopupDialog>
   );
 }
@@ -429,12 +467,13 @@ interface MessageBodyProps {
   detail: MessageDetail;
   entry: SpecEntry | undefined;
   keyIEs: KeyIE[];
-  tab: "decoded" | "hex";
+  tab: Tab;
 }
 
-/** The two tabs that share the chosen node (figure E4-2). */
+/** The tabs share the chosen node (figure E4-2). */
 function MessageBody({ detail, entry, keyIEs, tab }: MessageBodyProps) {
   const { messages } = useTranslation();
+  const { hasSpecIEs } = usePublication();
   const [searchParams, setSearchParams] = useSearchParams();
   const tree = useMemo(
     () => buildTree(detail, messages.lowerLayers),
@@ -455,77 +494,93 @@ function MessageBody({ detail, entry, keyIEs, tab }: MessageBodyProps) {
 
   const messageRanges = useMemo(() => listMessageRanges(detail), [detail]);
 
-  const select = (item: TreeItem) => {
+  const select = (item: TreeItem, nextTab: Tab = tab) => {
     setExpanded((current) => openParents(current, [item]));
     setSearchParams(
       (current) => {
         current.set("ie", item.path);
+        if (nextTab !== tab) {
+          current.set("tab", nextTab);
+        }
         return current;
       },
       { replace: true, preventScrollReset: true },
     );
   };
+  // The button that leads to another tab goes away, so the focus goes along.
+  const hasJumped = useRef(false);
+  const jump = (item: TreeItem, nextTab: Tab) => {
+    hasJumped.current = true;
+    select(item, nextTab);
+  };
+  useLayoutEffect(() => {
+    if (hasJumped.current) {
+      hasJumped.current = false;
+      const panel = document.getElementById(getPanelId(tab));
+      const target =
+        panel?.querySelector<HTMLElement>("[aria-current]") ??
+        panel?.querySelector<HTMLElement>('[tabindex="0"]');
+      target?.focus({ preventScroll: true });
+    }
+  }, [tab]);
+
   const marks = {
     pdu: messageRanges,
     keyIEs: keyItems.flatMap((item) => getByteRange(item.node) ?? []),
     masked: detail.privacy?.masked ?? [],
     selected: selected && getByteRange(selected.node),
   };
-  return tab === "decoded" ? (
-    <DecodedTab
-      detail={detail}
-      tree={tree}
-      keyIEs={keyIEsById}
-      marks={marks}
-      selected={selected}
-      onSelect={select}
-      expanded={expanded}
-      onExpandedChange={setExpanded}
-    />
-  ) : (
-    <HexTab
-      detail={detail}
-      tree={tree}
-      marks={marks}
-      selected={selected}
-      onSelect={select}
-    />
-  );
-}
-
-/** One file is absent. The rest of the popup still works. */
-function FileProblem({ error }: { error: Error | null }) {
-  const { messages } = useTranslation();
-  if (error === null) {
-    return <p role="status">{messages.loading}</p>;
-  }
-  if (error instanceof LoginError && error.problem !== "unreachable") {
+  if (tab === "spec") {
     return (
-      <p role="alert">
-        {messages.loginExpired}{" "}
-        <button
-          type="button"
-          onClick={() => {
-            // The address keeps the step, so the login comes back to it.
-            window.location.reload();
+      entry && (
+        <SpecTab
+          entry={entry}
+          keyIEs={keyIEsById}
+          message={{
+            detail,
+            tree,
+            selected,
+            onOpen: (item) => {
+              jump(item, "decoded");
+            },
           }}
-        >
-          {messages.logInAgain}
-        </button>
-      </p>
+        />
+      )
     );
   }
-  if (error instanceof LoginError) {
-    return <p role="alert">{messages.loginUnreachable}</p>;
-  }
-  if (!(error instanceof StaticFileError)) {
-    return <p role="alert">{messages.problemUnknown}</p>;
-  }
-  return error.problem === "unreachable" ? (
-    <p role="alert">{messages.problemUnreachable}</p>
-  ) : (
-    <p role="alert">
-      {messages.problemBroken} <code>{error.path}</code>
-    </p>
+  const ieAround = entry && hasSpecIEs ? findIEAround(selected) : null;
+  return (
+    <>
+      {tab === "decoded" ? (
+        <DecodedTab
+          detail={detail}
+          tree={tree}
+          keyIEs={keyIEsById}
+          marks={marks}
+          selected={selected}
+          onSelect={select}
+          expanded={expanded}
+          onExpandedChange={setExpanded}
+        />
+      ) : (
+        <HexTab
+          detail={detail}
+          tree={tree}
+          marks={marks}
+          selected={selected}
+          onSelect={select}
+        />
+      )}
+      <NodeActions
+        detail={detail}
+        selected={selected}
+        onShowInSpec={
+          ieAround &&
+          (() => {
+            jump(ieAround, "spec");
+          })
+        }
+      />
+    </>
   );
 }

@@ -27,15 +27,23 @@
   {
    "id": 0,
    "name": "Frame",
-   "kind": "frame",
+   "kind": "deciphered",
    "length": 138,
-   "bytes": "xqvSPOQQDlwK7CTrCABFAgB8AA1AAECEJWkKMgAeCjIABYOnlgyTDXd0AAAAAAMAABDgsEboAAGgAAAAAAAAAwBJHFe8vwABAAcAAAA8AC5ANQAABAAKAAIAAQBVAAIAAQAmAAsKfgGLS0bAA34ASAB5QBNQAPEQAAAAAQAA8RAAAAHu30MpAAAA"
+   "bytes": "xqvSPOQQDlwK7CTrCABFAgB8AA1AAECEJWkKMgAeCjIABYOnlgyTDXd0AAAAAAMAABDgsEboAAGgAAAAAAAAAwBJHFe8vwABAAcAAAA8AC5ANQAABAAKAAIAAQBVAAIAAQAmAAsKfgGLS0bAA34ASAB5QBNQAPEQAAAAAQAA8RAAAAHu30MpAAAA",
+   "note": "nas-0001, NEA0 from smc, changed the NAS security header type to not ciphered"
   },
   {
    "id": 1,
    "name": "Bitstring tvb (5 bytes)",
    "length": 5,
    "bytes": "AAAAAQA="
+  },
+  {
+   "id": 2,
+   "name": "Original",
+   "kind": "original",
+   "length": 138,
+   "bytes": "xqvSPOQQDlwK7CTrCABFAgB8AA1AAECEJWkKMgAeCjIABYOnlgyTDXd0AAAAAAMAABDgsEboAAGgAAAAAAAAAwBJHFe8vwABAAcAAAA8AC5ANQAABAAKAAIAAQBVAAIAAQAmAAsKfgKLS0bAA34ASAB5QBNQAPEQAAAAAQAA8RAAAAHu30MpAAAA"
   }
  ],
  "pdu": {
@@ -183,7 +191,7 @@
        "offset": 109,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Extended-protocol-discriminator"
       },
       {
        "label": "0000 .... = Spare Half Octet: 0",
@@ -193,7 +201,7 @@
        "offset": 110,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Spare-half-octet"
       },
       {
        "label": ".... 0000 = Security header type: Plain NAS message, not security protected (0)",
@@ -203,7 +211,7 @@
        "offset": 110,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "Security-header-type"
       },
       {
        "label": "Message type: Deregistration accept (UE terminated) (0x48)",
@@ -213,7 +221,7 @@
        "offset": 111,
        "length": 1,
        "quality": "ok",
-       "spec_ie": null
+       "spec_ie": "De-registration-accept-message-identity"
       }
      ]
     }

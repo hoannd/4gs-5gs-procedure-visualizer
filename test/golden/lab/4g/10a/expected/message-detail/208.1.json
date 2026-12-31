@@ -27,9 +27,17 @@
   {
    "id": 0,
    "name": "Frame",
-   "kind": "frame",
+   "kind": "deciphered",
    "length": 98,
-   "bytes": "2kTFOA1IjmlTjVcNCABFAgBUNbBAAECE8AQKKAAMCigAFI48u9wIlN10AAAAAAADADE5gDfWAAEABQAAABIAC0AdAAADAAAAAgABAAgAAgABABoACgkXYZ90ogQHRQIAAAA="
+   "bytes": "2kTFOA1IjmlTjVcNCABFAgBUNbBAAECE8AQKKAAMCigAFI48u9wIlN10AAAAAAADADE5gDfWAAEABQAAABIAC0AdAAADAAAAAgABAAgAAgABABoACgkXYZ90ogQHRQIAAAA=",
+   "note": "nas-0001, EEA0 from smc, changed the NAS security header type to not ciphered"
+  },
+  {
+   "id": 1,
+   "name": "Original",
+   "kind": "original",
+   "length": 98,
+   "bytes": "2kTFOA1IjmlTjVcNCABFAgBUNbBAAECE8AQKKAAMCigAFI48u9wIlN10AAAAAAADADE5gDfWAAEABQAAABIAC0AdAAADAAAAAgABAAgAAgABABoACgknYZ90ogQHRQIAAAA="
   }
  ],
  "pdu": {
@@ -145,7 +153,7 @@
      "offset": 92,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Security-header-type"
     },
     {
      "label": ".... 0111 = Protocol discriminator: EPS mobility management messages (0x7)",
@@ -155,7 +163,7 @@
      "offset": 92,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Protocol-discriminator"
     },
     {
      "label": "NAS EPS Mobility Management Message Type: Detach request (0x45)",
@@ -165,7 +173,7 @@
      "offset": 93,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Detach-request-message-identity"
     },
     {
      "label": "Downlink",
@@ -185,7 +193,7 @@
      "offset": 94,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Spare-half-octet"
     },
     {
      "label": ".... 0... = Spare bit(s): 0x00",
@@ -205,7 +213,7 @@
      "offset": 94,
      "length": 1,
      "quality": "ok",
-     "spec_ie": null
+     "spec_ie": "Detach-type"
     }
    ]
   }

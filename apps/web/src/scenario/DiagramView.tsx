@@ -4,14 +4,12 @@ import { useEffect, useMemo, useRef } from "react";
 import { Link, useSearchParams } from "react-router";
 
 import { makeStepSearch } from "../popup/popup-link";
-import { layoutDiagram } from "../render/layout-diagram";
 import { listStepLifelines, type Step } from "../render/step";
 import { useTranslation } from "../ui/messages";
 import type { Generation } from "../ui/preferences";
-import { describePhase, makeDiagramTexts } from "./diagram-texts";
-import { createTextMeasure } from "./measure-text";
+import { describePhase } from "./diagram-texts";
+import { layoutScreen } from "./layout-screen";
 import type { ScenarioView } from "./resolve-link";
-import { computeMoments, describeBands } from "./screen-bands";
 import { DiagramBody, DiagramHeader } from "./SequenceDiagram";
 import { listDisplayedStates } from "./step-states";
 import { describeStep } from "./step-text";
@@ -41,7 +39,7 @@ const STEP_MARGIN = 8;
 export function DiagramView(props: DiagramViewProps) {
   const { view, generation, hiddenLifelines, selectedStep } = props;
   const { collapsedGroups, collapsedPhases } = props;
-  const { variant, screen, pack, scenarios } = view;
+  const { variant, screen, pack, scenarios, roles } = view;
   const translation = useTranslation();
   const { pickText } = translation;
   const [searchParams] = useSearchParams();
@@ -49,30 +47,21 @@ export function DiagramView(props: DiagramViewProps) {
   const selectedId = selectedStep?.id ?? null;
 
   const layout = useMemo(() => {
-    return layoutDiagram({
-      screen,
-      hiddenLifelines,
-      collapsedGroups,
-      collapsedPhases,
-      bands: describeBands(
-        computeMoments(variant, screen.key),
-        scenarios.states,
-        generation,
-        translation,
-      ),
-      roles: view.roles,
-      texts: makeDiagramTexts(translation),
-      measureText: createTextMeasure(),
-    });
+    return layoutScreen(
+      { variant, screen, scenarios, roles },
+      generation,
+      { hiddenLifelines, collapsedGroups, collapsedPhases },
+      translation,
+    );
   }, [
     variant,
     screen,
-    scenarios.states,
+    scenarios,
+    roles,
     generation,
     hiddenLifelines,
     collapsedGroups,
     collapsedPhases,
-    view.roles,
     translation,
   ]);
 

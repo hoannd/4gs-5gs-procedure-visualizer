@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 
-import { readFirstMessage } from "../data/message-files";
+import { readAnnotations, readFirstMessage } from "../data/message-files";
 import type { ViewerDataSource } from "../data/viewer-data-source";
 import type { MessageDetail } from "../schema/message-detail-1.gen";
 
@@ -39,6 +39,44 @@ export function makeFirstMessageQuery(
   return queryOptions({
     queryKey: ["first-message", packId],
     queryFn: () => readFirstMessage(source, packId),
+    staleTime: Infinity,
+  });
+}
+
+/** `pack.json`, or `null` for bindings that are not a pack yet. */
+export function makePackQuery(source: ViewerDataSource, packId: string) {
+  return queryOptions({
+    queryKey: ["pack-file", packId],
+    queryFn: () => source.readPack(packId),
+    staleTime: Infinity,
+  });
+}
+
+export function makeAnnotationsQuery(source: ViewerDataSource, packId: string) {
+  return queryOptions({
+    queryKey: ["annotations", packId],
+    queryFn: () => readAnnotations(source, packId),
+    staleTime: Infinity,
+  });
+}
+
+/** The main message of the step before this one that has a message. */
+export function makePreviousMessageQuery(
+  source: ViewerDataSource,
+  packId: string,
+  step: string,
+) {
+  return queryOptions({
+    queryKey: ["previous-message", packId, step],
+    queryFn: async () => {
+      const { bindings } = await source.readBindings(packId);
+      const index = bindings.findIndex((item) => item.step === step);
+      const before = bindings
+        .slice(0, Math.max(index, 0))
+        .findLast((item) => item.message_keys.length > 0);
+      const [key] = before?.message_keys ?? [];
+      return key === undefined ? null : source.readMessageDetail(packId, key);
+    },
     staleTime: Infinity,
   });
 }
