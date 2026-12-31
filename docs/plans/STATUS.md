@@ -60,7 +60,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-03b Audit log chỉ cho thêm, có chuỗi hash (`PSIM-87`) | Xong | `feat/PSIM-87-add-audit-log` | #191 | 2026-12-29 19:27 | 2026-12-30 00:23 | 1 | 0 |
 | R1-03c API kiểm token OIDC, Keycloak cho dev (`PSIM-88`) | Xong | `feat/PSIM-88-validate-oidc-tokens` | #197 | 2026-12-29 19:46 | 2026-12-30 01:41 | 1 | 0 |
 | R1-03d Web đăng nhập bằng PKCE (`PSIM-89`) | Xong | `feat/PSIM-89-add-web-login` | #210 | 2026-12-30 02:03 | 2026-12-30 08:19 | 1 | 0 |
-| R1-03e Phần API còn lại của ADR-PSIM-009 (`PSIM-90`) | Xong | `feat/PSIM-90-limit-api-rights` | #271 | 2026-12-31 12:04 | — | 1 | 0 |
+| R1-03e Phần API còn lại của ADR-PSIM-009 (`PSIM-90`) | Xong | `feat/PSIM-90-limit-api-rights` | #271 | 2026-12-31 12:04 | 2026-12-31 13:33 | 1 | 0 |
 | R1-04a Lệnh psim backup (`PSIM-91`) | Xong | `feat/PSIM-91-add-backup-command` | #256 | 2026-12-31 09:39 | 2026-12-31 10:18 | 1 | 0 |
 | R1-04b Lệnh psim restore, cảnh báo và runbook (`PSIM-92`) | Xong | `feat/PSIM-92-add-restore-command` | #265 | 2026-12-31 11:09 | 2026-12-31 11:35 | 1 | 0 |
 | R1-05a Gộp nhiều điểm bắt, chỉnh lệch đồng hồ (`PSIM-93`) | Xong | `feat/PSIM-93-align-capture-clocks` | #185 | 2026-12-29 16:23 | 2026-12-29 20:50 | 1 | 0 |
