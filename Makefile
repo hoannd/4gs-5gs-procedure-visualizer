@@ -428,7 +428,7 @@ e2e-other-login:
 	PSIM_E2E_PASSWORD_FILE="$${PSIM_E2E_PASSWORD_FILE-$(abspath $(DEV_PASSWORD))}" \
 	  $(E2E) run test -- --trace off --grep @viewer-login
 
-# R1-22c puts this test into the CI, with the other steps of Studio.
+# In the CI this runs before `make e2e`, whose `e2e-log` then reads its logs too.
 .PHONY: e2e-studio
 e2e-studio: e2e-setup ## Test the screens of Studio on the PSIM that `make up` started
 	$(E2E) run format:check

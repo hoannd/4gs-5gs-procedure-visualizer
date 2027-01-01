@@ -140,8 +140,8 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-21c Studio: tải trace, Probe, Topology Map (`PSIM-163`) | Xong | `feat/PSIM-163-add-studio-upload` | #247 | 2026-12-30 23:26 | 2026-12-31 00:03 | 1 | 0 |
 | R1-21d Studio: chọn instance, duyệt, xuất bản (`PSIM-164`) | Xong | `feat/PSIM-164-review-packs-in-studio` | #257 | 2026-12-31 10:03 | 2026-12-31 10:52 | 1 | 0 |
 | R1-22a Phép thử bất biến, pipeline nightly (`PSIM-165`) | Đang làm | `test/PSIM-165-add-invariant-tests` | #305 | 2027-01-01 17:51 | 2027-01-01 18:04 | 1 | — |
-| R1-22b Đầu cuối cho Viewer (`PSIM-166`) | Xong | `test/PSIM-166-open-viewer-in-two-browsers` | #309 | 2027-01-01 18:43 | — | 1 | 0 |
-| R1-22c Đầu cuối cho Studio, đo lại QR-02 (`PSIM-167`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-22b Đầu cuối cho Viewer (`PSIM-166`) | Xong | `test/PSIM-166-open-viewer-in-two-browsers` | #309 | 2027-01-01 18:43 | 2027-01-02 06:14 | 1 | 0 |
+| R1-22c Đầu cuối cho Studio, đo lại QR-02 (`PSIM-167`) | Xong | `test/PSIM-167-run-studio-in-ci` | #311 | 2027-01-01 19:10 | — | 1 | 0 |
 | R1-23a Gói phát hành, SBOM, licence (`PSIM-168`) | Xong | `build/PSIM-168-complete-release-bundle` | #182 | 2026-12-29 16:22 | 2026-12-29 20:49 | 1 | 0 |
 | R1-23b Máy staging thật (`PSIM-169`) | Đang làm | `feat/PSIM-169-add-server-setup` | #307 | 2027-01-01 18:36 | 2027-01-01 21:48 | 1 | — |
 | R1-23c Cài prod lần đầu (`PSIM-170`) | Chưa bắt đầu | — | — | — | — | — | — |

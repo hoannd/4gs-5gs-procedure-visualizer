@@ -324,6 +324,8 @@ test("a lab trace goes from the upload to the Viewer with Studio alone, and the 
     // The groups of table E5-6 for these steps, each with one event.
     const events = (await readAudit(request))
       .filter(({ seq }) => seq > (last?.seq ?? 0))
+      // On a new PSIM the first approval also gives the account its role.
+      .filter(({ action }) => action !== "claim_reviewer_role")
       .toReversed();
     expect(
       events.map((event) => [
