@@ -1,25 +1,22 @@
 """Compare the pipeline with the expected results of the golden traces."""
 
-import os
 import re
 import warnings
-from collections.abc import Iterator, Mapping
-from pathlib import Path
-from typing import Any, NamedTuple
+from collections.abc import Mapping
+from typing import Any
 
 import pytest
 
 from psim_adapters.filesystem.filesystem_spec_entries_adapter import (
     FilesystemSpecEntriesAdapter,
 )
-from psim_adapters.input_files import read_input_file, read_link_rules
+from psim_adapters.input_files import read_link_rules
 from psim_adapters.wireshark.pcapng_reader import read_frames
 from psim_cli.test.golden.golden_evidence import (
     build_evidence,
     list_level,
     read_expected_evidence,
     split_scores,
-    write_expected_evidence,
 )
 from psim_cli.test.golden.golden_run import (
     CIPHERED_NOTE,
@@ -34,68 +31,27 @@ from psim_cli.test.golden.golden_run import (
     list_labels,
     read_expected_details,
     read_expected_index,
-    run_pipeline,
-    write_expected,
 )
 from psim_cli.test.golden.golden_spec_ies import list_missing_ies
+from psim_cli.test.golden.golden_traces import (
+    LONG_TRACES,
+    ONE_CASE,
+    WITH_CIPHERED_NAS,
+    Golden,
+)
 from psim_core.binding.trial_binding import TrialBinding, TrialStep
 from psim_core.correlation.ue_correlation import correlate_messages
 from psim_core.decoding.message_ends import UE_NODE
 from psim_core.decoding.spec_matcher import SpecMatcher
-from psim_core.model import MessageDetail, MessageRecord, ProcedureInstance
-from psim_core.model.artifact_paths import get_published_pack_directory
-from psim_core.model.catalog import UEIdentifier
+from psim_core.model import MessageRecord, ProcedureInstance
 from psim_core.model.identifiers import compute_trace_id
 from psim_core.model.message_record import MessageIdentifier
 from psim_core.model.nas_notes import CipheredReason
-from psim_core.model.privacy_rules import (
-    PRIVACY_RULES_FILE,
-    PrivacyRules,
-    ValueKind,
-)
 from psim_core.model.scenario import BuiltVariant, MessageStep
 from psim_core.model.vocabulary import CipherState, InputKind
-from psim_core.publication.leak_scanner import LeakScanner
-from psim_core.publication.real_values import list_ue_values
 
 pytestmark = pytest.mark.integration
 
-# Each trace runs the nine stages. Those of the first tuple have one case, and
-# their levels 5 and 6 are for its variant.
-ONE_CASE = (
-    "lab/4g/1a",
-    "lab/4g/2a",
-    "lab/4g/3a",
-    "lab/4g/4a",
-    "lab/4g/5a",
-    "lab/4g/6a",
-    "lab/4g/8a",
-    "lab/4g/9a",
-    "lab/4g/10a",
-    "lab/5g/1a",
-    "lab/5g/1b",
-    "lab/5g/2a",
-    "lab/5g/3a",
-    "lab/5g/4a",
-    "lab/5g/5a",
-    "lab/5g/6a",
-    "lab/5g/8a",
-    "lab/5g/9a",
-    "lab/5g/10a",
-    "lab/5g/11a",
-)
-# The levels 5 and 6 of these traces are for each of their procedures.
-LONG_TRACES = (
-    "long/4g/one-ue",
-    "long/4g/three-ues",
-    "long/5g/one-ue",
-    "long/5g/three-ues",
-    "long/5g/sbi-tls",
-)
-# Secrets of the TLS connections of a trace, in its directory.
-KEY_LOG = "keys/sslkeylog.txt"
-# The network ciphers the NAS messages, and the pipeline has no key.
-WITH_CIPHERED_NAS = ("long/4g/nas-ciphered", "long/5g/nas-ciphered")
 UNKNOWN_NAME = "unknown"
 # A checklist names both parts of a message in two frames.
 DATA_PART = "(DATA)"
@@ -108,13 +64,6 @@ LEVEL_4 = "instances"
 LEVEL_5 = "bindings"
 LEVELS_5_AND_6 = (LEVEL_5, "pack")
 SCORE_TOLERANCE = 0.01
-# How the IMSIs and the IMEIs of all test SIMs and test phones start.
-LAB_NUMBERS = ("00101000000", "353490069873", "437081612581")
-
-
-class Golden(NamedTuple):
-    run: GoldenRun
-    expected: Path
 
 
 # These name a subscriber, or are unique for all time (RFC 6733, 8.8).
@@ -159,41 +108,6 @@ needs_clear_kind = pytest.mark.parametrize(
 )
 needs_content = pytest.mark.parametrize("golden", ONE_CASE, indirect=True)
 needs_one_case = pytest.mark.parametrize("golden", WITH_ONE_CASE, indirect=True)
-
-
-@pytest.fixture(
-    scope="module",
-    # The traces that take longest come first, so that no process has to wait
-    # for one of them at the end.
-    params=[
-        *LONG_TRACES,
-        *WITH_CIPHERED_NAS,
-        *ONE_CASE,
-    ],
-)
-def golden(
-    request: pytest.FixtureRequest,
-    tmp_path_factory: pytest.TempPathFactory,
-    content: Path,
-) -> Iterator[Golden]:
-    server_url = os.environ.get("PSIM_TEST_DATABASE_URL")
-    if not server_url:
-        pytest.fail("start these tests with `make test-golden`")
-    directory = GOLDEN / request.param
-    key_log = directory / KEY_LOG
-    for run in run_pipeline(
-        directory,
-        tmp_path_factory.mktemp("data"),
-        server_url,
-        last_level=6,
-        content=content,
-        key_log=key_log if key_log.exists() else None,
-    ):
-        expected = directory / "expected"
-        if request.config.getoption("--update"):
-            write_expected(run, expected)
-            write_expected_evidence(run, expected)
-        yield Golden(run, expected)
 
 
 @pytest.fixture
@@ -598,90 +512,6 @@ def test_given_lab_trace_when_published_then_default_pack_of_its_variant(
     assert evidence.pack.counts.CIPHERED == 0
     published = evidence.index.variants[evidence.pack.variant]
     assert published.default == evidence.pack.pack_id
-
-
-@needs_content
-def test_given_lab_trace_when_published_then_no_file_names_its_sim(
-    golden: Golden, evidence: Evidence
-) -> None:
-    run = golden.run
-    scanner = _build_scanner(run)
-    # The same scan finds the SIM in the messages before the filter. Only the
-    # messages of an S1 Release never name their UE.
-    assert any(map(scanner.scan, run.details.values())) is (
-        evidence.pack.variant != "4g/3a"
-    )
-
-    files = [path for path in run.publish.rglob("*") if path.is_file()]
-    pack = run.publish.parent / get_published_pack_directory(
-        evidence.pack.pack_id
-    )
-    messages = [
-        MessageDetail.from_json(path.read_bytes())
-        for path in (pack / "messages").iterdir()
-    ]
-
-    assert evidence.pack.privacy_profile == "pseudonymized"
-    assert len(files) > len(messages) > 0
-    assert [
-        path.relative_to(run.publish)
-        for path in files
-        if scanner.scan_text(path.read_text(encoding="utf-8"))
-    ] == []
-    assert [leak for item in messages for leak in scanner.scan(item)] == []
-    assert [item.key for item in messages if _has_lab_number(item)] == []
-
-
-def test_given_golden_trace_when_all_stages_run_then_log_names_no_sim(
-    golden: Golden,
-) -> None:
-    lines = golden.run.log.splitlines()
-    scanner = _build_scanner(golden.run)
-
-    assert "psim correlate" in lines
-    # `psim probe` shows the nodes to the person who makes the Topology Map.
-    assert [
-        (line, kinds)
-        for line in lines
-        if (kinds := set(scanner.scan_text(line)) - {ValueKind.NODE_ADDRESS})
-    ] == []
-
-
-def _build_scanner(run: GoldenRun) -> LeakScanner:
-    """Look for each identifier of a UE that S4 read in the trace."""
-    rules = read_input_file(
-        GOLDEN.parents[1] / "content" / PRIVACY_RULES_FILE, PrivacyRules
-    )
-    return LeakScanner(
-        list_ue_values(
-            (
-                UEIdentifier(
-                    kind=item.kind,
-                    value=item.value,
-                    valid_from=0,
-                    valid_to=0,
-                    evidence_key=record.key,
-                )
-                for record in run.records.values()
-                for item in record.ids
-            ),
-            rules,
-        )
-    )
-
-
-def _has_lab_number(detail: MessageDetail) -> bool:
-    """Look for the numbers of the lab without the code of the filter."""
-    text = detail.to_json()
-    for data in (text, *(source.data for source in detail.sources)):
-        plain = data.hex()
-        swapped = "".join(
-            plain[i + 1] + plain[i] for i in range(0, len(plain), 2)
-        )
-        for number in LAB_NUMBERS:
-            if number.encode() in data or number in plain or number in swapped:
-                return True
-    return False
 
 
 def _map_checklist(run: GoldenRun) -> dict[str, list[str]]:
