@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Dissection engine |
-| Version | 1.27 |
+| Version | 1.28 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -58,6 +58,7 @@
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
 | 1.26 | 2026-12-31 | Author Agent (Claude) | Mục C.4.4: ba trường `note`, `fragments`, `bodies`, và hai khoá mới của `dissection.yaml` | ADR-PSIM-074 đến 085, 087, 088 | Platform Architect (Hoan) |
 | 1.27 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-086 | Platform Architect (Hoan) |
+| 1.28 | 2026-12-31 | Author Agent (Claude) | Mục C.4.5: khoá `content_field` của `dissection.yaml` | ADR-PSIM-085, 087, 089 đến 091 | Platform Architect (Hoan) |
 
 ---
 ## C.4 Dissection engine: tshark và sharkd
@@ -353,7 +354,7 @@ Adapter xử lý theo ba mức:
 - **Frame chia được.** Frame có nhiều PDU của một giao thức có luật trong `content/adapters/frame-lists.yaml`, hiện là HTTP/2. Luật nêu mỗi field thuộc loại PDU nào, và phần thân thuộc PDU nào. Khi số giá trị khớp với số PDU, adapter gán từng giá trị mà không cần cây.
 - **Frame nhiều PDU.** Một giao thức có hai PDU trở lên, hoặc danh sách field không đủ để biết giá trị nào thuộc PDU nào. Khi frame cũng không khớp luật chia, adapter đánh dấu frame, và lượt cấu trúc xử lý.
 
-Luật tách PDU nằm ở một file, `content/adapters/dissection.yaml`. File này nêu các giao thức có chỉ số con, field loại message, field của message nằm trong message khác, và giá trị header nghĩa là ciphered. Index pass và Detail pass dùng chung file này và chung một hàm tách, nên hai lượt luôn cho cùng chỉ số con.
+Luật tách PDU nằm ở một file, `content/adapters/dissection.yaml`. File này nêu các giao thức có chỉ số con, field loại message, field của message nằm trong message khác, và giá trị header nghĩa là ciphered. `content_field` nêu node của phần không đọc được; S8 ghi `quality` của nó là `ciphered`. Index pass và Detail pass dùng chung file này và chung một hàm tách, nên hai lượt luôn cho cùng chỉ số con.
 
 **Lượt cấu trúc.** Lượt này gọi tshark lần hai, với `-T pdml`. Khi các frame đã đánh dấu gộp thành tối đa 5 000 dải liên tiếp, một display filter chọn đúng các frame đó. Trên mức này, tshark ghi mọi cây, và adapter bỏ các frame thừa. Lượt này tắt dissector của SCTP, TCP hoặc UDP khi không frame đã đánh dấu nào dùng tầng đó. **Đã kiểm**: PDML lặp lại phần tử `proto` cho từng PDU và ghi vị trí byte của từng phần tử, nên việc tách là chắc chắn. Lượt này phải đọc cả trace, vì trạng thái ghép mảnh cần các frame trước đó. Nó chỉ chạy khi trace có frame được đánh dấu.
 

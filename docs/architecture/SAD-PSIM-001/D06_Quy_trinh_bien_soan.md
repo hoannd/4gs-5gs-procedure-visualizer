@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Quy trình biên soạn |
-| Version | 1.27 |
+| Version | 1.28 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -58,6 +58,7 @@
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
 | 1.26 | 2026-12-31 | Author Agent (Claude) | Ngoại lệ của phép kiểm "Tương ứng"; số họ đơn ở Bảng D6-4 | ADR-PSIM-074 đến 085, 087, 088 | Platform Architect (Hoan) |
 | 1.27 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-086 | Platform Architect (Hoan) |
+| 1.28 | 2026-12-31 | Author Agent (Claude) | Bảng D6-3: ba phép kiểm mới của story và bản đồ; ngoại lệ 5g/1b | ADR-PSIM-085, 087, 089 đến 091 | Platform Architect (Hoan) |
 
 ---
 ## D.6 Quy trình biên soạn và kiểm duyệt nội dung
@@ -191,8 +192,11 @@ Theo Hình D6-2, ba kiểm tra đầu là lỗi chặn; bốn kiểm tra sau cho
 
 | Kiểm tra | Nội dung | Mức |
 |---|---|---|
-| Story | Cặp `before` và `after` của mỗi biến thể là một cạnh của đồ thị ở Hình D2-3 hoặc Hình D2-5; ngoại lệ phải được khai trong `story.yaml` | Lỗi |
+| Story | Cặp `before` và `after` của mỗi biến thể là một cạnh của đồ thị ở Hình D2-3 hoặc Hình D2-5; ngoại lệ phải được khai trong `story.yaml`, kèm lý do. Tới nay chỉ có 5g/1b | Lỗi |
 | Chặng của story | `after` của một biến thể bằng `before` của biến thể kế tiếp trong `journey`; mọi biến thể trong `journey` có file (mục D.2.4) | Lỗi |
+| Chỗ của UE | Mỗi case bắt đầu tại trạm mà case trước kết thúc; khi UE ở ngoài vùng phủ, nó có thể hiện ra ở bất kỳ trạm nào | Lỗi |
+| Vùng của UE | Sau mỗi case, vùng của trạm nằm trong danh sách vùng của UE | Lỗi |
+| Bản đồ | Mỗi case có đúng một hotspot; mỗi đường nối đúng với hai loại node ở hai đầu; đường gấp khúc và đường SBI nằm trong lưới | Lỗi |
 | Tương ứng | `counterpart` đối xứng: nếu bước A trỏ tới B thì B trỏ tới A. Trừ bước có hai bước cùng trỏ tới nó từ hai biến thể, như 4g/1a | Lỗi |
 | Bản chép | Hai bước nối bằng `same_as` có cùng `match`, cùng `interface`, cùng loại | Lỗi |
 | Signature | Mọi `msg_type` trong signature có trong sổ tên chuẩn, ở Phụ lục Z.3 | Lỗi |
@@ -203,7 +207,7 @@ Theo Hình D6-2, ba kiểm tra đầu là lỗi chặn; bốn kiểm tra sau cho
 
 Theo Bảng D6-3, kiểm tra ảnh chụp không phán đúng sai. Nó cho người duyệt thấy hình đã đổi thế nào, cạnh hình cũ. Khi hình đổi có chủ ý, người sửa ghi lại ảnh trong cùng thay đổi, theo Bảng G3-6. Một thay đổi ở `lifelines.yaml` có thể làm đổi hàng chục màn hình; báo cáo này cho thấy phạm vi ảnh hưởng trước khi merge.
 
-Kiểm tra về signature đã có một dạng đầu trong bộ tài liệu này: script sinh Phụ lục Z.3 quét mọi khối YAML của tài liệu và đối chiếu tên message với sổ tên chuẩn. Cùng script đó, đưa vào CI, là kiểm tra ở dòng thứ tư.
+Kiểm tra về signature đã có một dạng đầu trong bộ tài liệu này: script sinh Phụ lục Z.3 quét mọi khối YAML của tài liệu và đối chiếu tên message với sổ tên chuẩn. Cùng script đó, đưa vào CI, là kiểm tra ở dòng "Signature".
 
 Máy không kiểm được điều quan trọng nhất: luồng có đúng với spec không. Việc đó thuộc người duyệt kỹ thuật, và thuộc mục sau.
 

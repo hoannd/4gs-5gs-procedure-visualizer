@@ -116,7 +116,7 @@ def test_given_journey_of_sad_when_read_then_all_cases_in_order() -> None:
     [
         pytest.param(index, id=f"stage-{index}")
         for index, stage in enumerate(_load_journey())
-        if "note" in stage
+        if "variants" not in stage
     ],
 )
 def test_given_no_joining_stage_when_followed_then_jump_in_both(
