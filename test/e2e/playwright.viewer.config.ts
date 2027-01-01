@@ -20,7 +20,7 @@ export default defineConfig({
   retries: 0,
   reporter: "list",
   use: { baseURL: url },
-  // The target browsers of ADR-PSIM-095. Playwright brings one version of
+  // The target browsers of ADR-PSIM-096. Playwright brings one version of
   // each.
   projects: [
     {

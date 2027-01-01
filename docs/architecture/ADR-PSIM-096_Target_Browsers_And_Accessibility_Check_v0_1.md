@@ -1,8 +1,8 @@
-# ADR-PSIM-095 Trình duyệt đích và phép kiểm tiếp cận của Viewer
+# ADR-PSIM-096 Trình duyệt đích và phép kiểm tiếp cận của Viewer
 
 | Trường | Giá trị |
 |---|---|
-| Document ID | ADR-PSIM-095 |
+| Document ID | ADR-PSIM-096 |
 | Version | 0.1 |
 | Status | Proposed. Riêng TB-1 (PD-13) đã được Owner chốt |
 | Date | 2027-01-01 |
