@@ -3,12 +3,12 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-096 |
-| Version | 0.1 |
-| Status | Proposed. Riêng TB-1 (PD-13) đã được Owner chốt |
-| Date | 2027-01-01 |
+| Version | 1.0 |
+| Status | Approved |
+| Date | 2027-01-02 |
 | Work package | R1-22b (`PSIM-166`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan): TB-1 duyệt ngày 2027-01-01; TB-2 đến TB-7 chờ duyệt |
+| Approver | Platform Architect (Hoan): TB-1 duyệt ngày 2027-01-01; TB-2 đến TB-7 duyệt trên thẻ quyết định ngày 2027-01-02 |
 | Bản vá của SAD | Chưa làm; văn bản ở Mục 5 |
 | Nguồn | SAD-PSIM-001, mục E.1.5, E.3.1, G.3.5 và PD-13 |
 
@@ -37,19 +37,19 @@ Theo Hình 1, ba biến thể không có pack: `4g/7a` và `5g/7a` không có me
 
 ## 2. Quyết định
 
-Bảng 1 nêu bảy điểm. Cách đọc: cột "Trạng thái" cho biết điểm nào còn chờ Owner; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu bảy điểm. Cách đọc: cột "Trạng thái" cho biết ngày Owner duyệt từng điểm; cột cuối cho biết đổi về sau có dễ không.
 
 **Bảng 1 - Bảy điểm**
 
 | Mã | Nội dung | Trạng thái | Đổi về sau |
 |---|---|---|---|
 | TB-1 | PD-13: trình duyệt đích là hai bản mới nhất của trình duyệt nền Chromium và của Firefox | Owner chốt ngày 2027-01-01 | Dễ |
-| TB-2 | CI chạy một bản của mỗi trình duyệt, là bản đi kèm Playwright đang pin. Bản liền trước không được chạy tự động | Chờ duyệt | Dễ |
-| TB-3 | Công cụ kiểm tiếp cận là axe-core 4.14.1. Phép thử trượt với mọi lỗi của WCAG 2.1 mức A và AA, và mọi khuyến nghị của axe, không chỉ lỗi nặng. Nó chạy ở cả theme sáng và theme tối | Chờ duyệt | Dễ |
-| TB-4 | Tên của một bước trong diagram bắt đầu bằng đúng chữ trên hình, theo thứ tự đó, rồi mới tới hai đầu và trạng thái | Chờ duyệt | Dễ |
-| TB-5 | Tên của trạng thái UE nới cột khi cần, để không từ nào bị cắt giữa chừng | Chờ duyệt | Dễ |
-| TB-6 | `make lab-evidence` xuất bản pack của mọi trace lab, thay cho sáu pack | Chờ duyệt | Dễ |
-| TB-7 | Khi không IE nào của message ghép được với entry, và entry có hơn 1.000 dòng, bảng ở tab Spec bắt đầu ở dạng thu gọn. Người xem mở từng phần bằng nút có sẵn | Chờ duyệt | Dễ |
+| TB-2 | CI chạy một bản của mỗi trình duyệt, là bản đi kèm Playwright đang pin. Bản liền trước không được chạy tự động | Owner duyệt ngày 2027-01-02 | Dễ |
+| TB-3 | Công cụ kiểm tiếp cận là axe-core 4.14.1. Phép thử trượt với mọi lỗi của WCAG 2.1 mức A và AA, và mọi khuyến nghị của axe, không chỉ lỗi nặng. Nó chạy ở cả theme sáng và theme tối | Owner duyệt ngày 2027-01-02 | Dễ |
+| TB-4 | Tên của một bước trong diagram bắt đầu bằng đúng chữ trên hình, theo thứ tự đó, rồi mới tới hai đầu và trạng thái | Owner duyệt ngày 2027-01-02 | Dễ |
+| TB-5 | Tên của trạng thái UE nới cột khi cần, để không từ nào bị cắt giữa chừng | Owner duyệt ngày 2027-01-02 | Dễ |
+| TB-6 | `make lab-evidence` xuất bản pack của mọi trace lab, thay cho sáu pack | Owner duyệt ngày 2027-01-02 | Dễ |
+| TB-7 | Khi không IE nào của message ghép được với entry, và entry có hơn 1.000 dòng, bảng ở tab Spec bắt đầu ở dạng thu gọn. Người xem mở từng phần bằng nút có sẵn | Owner duyệt ngày 2027-01-02 | Dễ |
 
 Theo Bảng 1, chỉ TB-4, TB-5 và TB-7 đổi điều mà người xem thấy hoặc nghe. Các điểm còn lại là về bộ thử.
 
@@ -88,7 +88,7 @@ Bảng 3 cho kết quả của `make e2e-viewer` ngày 2027-01-01, trên máy cl
 | Tiếp cận, ở hai theme | 26/26, không lỗi | 26/26, không lỗi |
 | Tổng | 117/117 | 117/117 |
 
-Theo Bảng 3, cả 234 phép thử đạt, trong 11 phút 12 giây với hai tiến trình. Máy cloud có sẵn Chromium 159, còn CI dùng Chromium 161 đi kèm Playwright. Phép thử từng chập chờn ở TB-7 đạt 40 trên 40 lần chạy lặp sau khi sửa.
+Theo Bảng 3, cả 234 phép thử đạt, trong 11 phút 12 giây với hai tiến trình. Máy cloud có sẵn Chromium 159, còn CI dùng Chromium 161 đi kèm Playwright. Trên GitHub, job `test-e2e` đạt trong 21 phút 23 giây; trước đó nó mất khoảng bảy phút rưỡi. Phép thử từng chập chờn ở TB-7 đạt 40 trên 40 lần chạy lặp sau khi sửa.
 
 ## 4. Phương án khác
 

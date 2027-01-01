@@ -491,6 +491,20 @@ test-staging: $(if $(BUNDLE),,staging-kit) e2e-setup ## Install a bundle on a ma
 	tools/deploy/test_staging.sh $(or $(BUNDLE),$(STAGING_KIT)) \
 	  $(E2E) run test -- --trace off
 
+# PACKAGES=<directory> uses Docker packages that are there already.
+DOCKER_PACKAGES := .data/docker-packages-ubuntu-24.04
+PACKAGES ?=
+.PHONY: docker-packages
+docker-packages: ## Get Docker for an Ubuntu server without Internet
+	@[[ -f "$(DOCKER_PACKAGES)/SHA256SUMS" ]] \
+	  || BUILD_FLAGS="$(BUILD_FLAGS)" \
+	    tools/deploy/collect_docker_packages.sh $(DOCKER_PACKAGES)
+
+.PHONY: test-setup
+test-setup: $(if $(BUNDLE),,staging-kit) $(if $(PACKAGES),,docker-packages) ## Run setup_server.sh on a new Ubuntu without Internet, options BUNDLE=<directory> and PACKAGES=<directory>
+	BUILD_FLAGS="$(BUILD_FLAGS)" tools/deploy/test_setup.sh \
+	  $(or $(BUNDLE),$(STAGING_KIT)) $(or $(PACKAGES),$(DOCKER_PACKAGES))
+
 .PHONY: test-restore
 test-restore: $(if $(BUNDLE),,staging-kit) e2e-setup ## Restore a backup on an empty machine and test it, option BUNDLE=<directory>
 	tools/deploy/test_restore.sh $(or $(BUNDLE),$(STAGING_KIT)) \

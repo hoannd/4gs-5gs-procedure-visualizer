@@ -18,12 +18,30 @@ This page tells how to put a release of PSIM on a server that has Docker but no 
 | `sbom/` | The components of each image and of the web application, in the format SPDX 2.3 |
 | `licenses/` | The licence texts and one table of all licences, see `licenses/README.md` |
 | `pylock.toml` | The Python libraries (PEP 751) |
-| `guides/` | The runbooks in Vietnamese: GUIDE-PSIM-001 for a first installation, GUIDE-PSIM-002 for a restoration |
-| `scripts/` | `preflight.sh`, `install.sh`, `upgrade.sh`, `restore.sh`, `smoke.sh` |
+| `guides/` | The runbooks in Vietnamese: GUIDE-PSIM-001 for a first installation, GUIDE-PSIM-002 for a restoration, GUIDE-PSIM-003 for the staging server |
+| `scripts/` | `setup_server.sh` for all steps in one command. It uses `prepare_server.sh`, `preflight.sh`, `install.sh`, `upgrade.sh`, `smoke.sh`, `schedule_backup.sh` and `add_user.sh`. `restore.sh` is for a lost server |
 
 Table 1 shows that the server needs nothing else but Docker. `psim-agent` joins the images in R3.
 
+## One command for an Ubuntu server
+
+On a new server with Ubuntu 24.04, `setup_server.sh` does all steps of the next section. It installs Docker, starts PSIM with Keycloak, adds the first user, and lets systemd make a backup each night:
+
+```bash
+sudo ./scripts/setup_server.sh --host <host name> --admin-network <network> --user <login>
+```
+
+Three points about the script:
+
+- A server without Internet also needs `--packages <directory>`, with the Docker of Ubuntu. `make docker-packages` makes this directory on a machine with Internet.
+- A second run keeps the data and the settings. In the bundle of a newer release, the same command is the upgrade. It also shows the new content to the viewers; `--keep-content` prevents that.
+- The worker gets the memory of the server minus 6 GB, and at most 24 GB, unless `psim.env` has a value.
+
+GUIDE-PSIM-003 has the same work step by step, in Vietnamese. To add a person later, run `add_user.sh <directory> <login> <role> [role ...]`. It prints a first password, which the person must change.
+
 ## First installation
+
+This section is for another Linux, or for a person who wants to see each step.
 
 The Docker server must use the image store of containerd: `docker info --format '{{.DriverStatus}}'` then shows `io.containerd.snapshotter.v1`. A new installation of Docker 29 does; an older one needs `"features": {"containerd-snapshotter": true}` in `/etc/docker/daemon.json`. Without it, Docker cannot find a loaded image by its digest.
 
@@ -176,7 +194,7 @@ echo PSIM_BACKUP_DIR=/mnt/backup/psim | sudo tee --append /srv/psim/psim.env
 
 Without this setting, the backups go to `/srv/psim/daily-backup/`. That is on the disk of the data, so one broken disk takes both, and the command warns you each time.
 
-Then let the server run the command each night, for example with this file `/etc/cron.d/psim-backup`:
+Then let the server run the command each night. On a server with systemd, run `sudo ./scripts/schedule_backup.sh /srv/psim`. On another one, use for example this file `/etc/cron.d/psim-backup`:
 
 ```text
 0 2 * * * root docker compose --env-file /srv/psim/psim.env run --rm backup
@@ -222,4 +240,4 @@ The anchor is the number and the hash from the copy outside the server. The scri
 
 ## How this page is tested
 
-`make test-staging` does this page, except the restoration and the copy for a computer without a network, on a simulated server without Internet. `make test-restore` makes a backup on one simulated server, removes it, and restores the backup on a second one. Both take `BUNDLE=<directory>` for a bundle that is there already.
+`make test-setup` runs `setup_server.sh` two times on a simulated Ubuntu without Internet. `make test-staging` does the other steps of this page, except the restoration and the copy for a computer without a network, on a simulated server without Internet. `make test-restore` makes a backup on one simulated server, removes it, and restores the backup on a second one. Both take `BUNDLE=<directory>` for a bundle that is there already.
