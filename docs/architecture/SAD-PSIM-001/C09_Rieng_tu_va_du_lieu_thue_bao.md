@@ -7,7 +7,7 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Riêng tư và dữ liệu thuê bao |
-| Version | 1.27 |
+| Version | 1.28 |
 | Status | Approved |
 | Date | 2026-12-31 |
 | Classification | Public |
@@ -58,6 +58,7 @@
 | 1.25 | 2026-12-31 | Author Agent (Claude) | Mục C.9.3: một bộ binding chỉ có một pack đang mở | ADR-PSIM-066 đến 069, 071 đến 073 | Platform Architect (Hoan) |
 | 1.26 | 2026-12-31 | Author Agent (Claude) | Mục C.9.4: cách che khối `original` | ADR-PSIM-074 đến 085, 087, 088 | Platform Architect (Hoan) |
 | 1.27 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-086 | Platform Architect (Hoan) |
+| 1.28 | 2026-12-31 | Author Agent (Claude) | Mục C.9.2: tên server của kết nối TLS | ADR-PSIM-085, 087, 089 đến 091 | Platform Architect (Hoan) |
 
 ---
 ## C.9 Riêng tư và dữ liệu thuê bao
@@ -121,6 +122,8 @@ Bảng C9-2 là danh mục. Cách đọc: cột "Xuất hiện ở" dùng các f
 | Key trong handover và khi đổi MME | `s1ap.nextHopParameter`; `ngap.nextHopNH`; `gtpv2.mm_context_kasme`; `gtpv2.mm_context_nh` | Xoá, ở mọi chế độ |
 
 Theo Bảng C9-2, mỗi giá trị giả giữ lại phần không chỉ ra một người: PLMN của IMSI, định danh MME trong GUTI, cấu trúc của URI. Người xem vẫn đọc được message như một message thật: một IMSI vẫn có 15 chữ số và vẫn thuộc đúng mạng.
+
+Tên server của một kết nối TLS được thay như tên của một node. Popup vì vậy hiện cùng một tên giả ở tóm tắt của kết nối và ở trong message.
 
 Ba loại giá trị không có trong bảng, vì chúng không được thay:
 
