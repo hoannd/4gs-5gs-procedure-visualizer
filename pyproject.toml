@@ -150,4 +150,5 @@ markers = [
     "integration: needs a real tool or service, runs in test-integration",
     "e2e: end-to-end test",
     "bench: benchmark, started by a person",
+    "invariant(row): checks this row of table G3-2 of the SAD",
 ]
