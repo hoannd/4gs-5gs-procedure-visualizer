@@ -812,6 +812,19 @@
   legacy: false
   reserved_on: 2026-12-31
   issued_on: 2026-12-31
+- id: ADR-PSIM-094
+  type: ADR
+  project: PSIM
+  title: Gán response theo request của nó
+  document_class: Design
+  id_state: Issued
+  document_status: Approved
+  current_version: "1.0"
+  owner: Platform Architect
+  location: docs/architecture/ADR-PSIM-094_Answer_Bound_By_Its_Request_v1_0.md
+  legacy: false
+  reserved_on: 2027-01-01
+  issued_on: 2027-01-01
 - id: ADR-PSIM-086
   type: ADR
   project: PSIM

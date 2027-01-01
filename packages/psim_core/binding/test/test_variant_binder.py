@@ -590,3 +590,101 @@ def _hide_traffic(interface: str, client: str, server: str) -> HiddenTraffic:
         HiddenConnection(client=client, server=server),
         "tls_no_secret",
     )
+
+
+def _delay_answer(seconds: float) -> MessageRecord:
+    """Return the answer as a busy node sends it: after the next message."""
+    return RESPONSE.model_copy(
+        update={"frame": 20, "ts": ORDER.ts + round(seconds * SECOND)}
+    )
+
+
+@pytest.mark.parametrize("signed", [(), (ORDER,), (ASK, ORDER, DONE)])
+def test_given_late_answer_when_bound_then_its_request_finds_it(
+    signed: Sequence[MessageRecord],
+) -> None:
+    late = _delay_answer(0.05)
+
+    results = _bind([ASK, REQUEST, ORDER, late, DONE], signed)
+
+    # The order of the drawing still finds the message before the answer.
+    assert [item.messages for item in results] == [
+        (ASK,),
+        (REQUEST,),
+        (late,),
+        (ORDER,),
+        (),
+        (DONE,),
+    ]
+    assert results[2].method == "typed"
+
+
+def test_given_late_answer_of_another_request_when_bound_then_not_found() -> (
+    None
+):
+    other = _delay_answer(0.05).model_copy(update={"txn": "6"})
+
+    results = _bind([ASK, REQUEST, ORDER, other, DONE], [ASK, ORDER, DONE])
+
+    assert results[2].reason == "not_found"
+
+
+def test_given_two_answers_when_bound_then_each_has_its_request() -> None:
+    steps = [
+        *RELEASE_STEPS[:4],
+        build_step(7, "office", "gate", {"msg_type": "core.Request"}),
+        build_step(8, "gate", "office", {"msg_type": "core.Response"}),
+    ]
+    request = REQUEST.model_copy(update={"frame": 6, "ts": DONE.ts, "txn": "6"})
+    second = RESPONSE.model_copy(
+        update={"frame": 7, "ts": DONE.ts + SECOND // 10, "txn": "6"}
+    )
+    first = RESPONSE.model_copy(
+        update={"frame": 8, "ts": DONE.ts + SECOND // 5}
+    )
+
+    results = _bind([ASK, REQUEST, ORDER, request, second, first], (), steps)
+
+    assert [item.messages for item in results] == [
+        (ASK,),
+        (REQUEST,),
+        (first,),
+        (ORDER,),
+        (request,),
+        (second,),
+    ]
+
+
+def test_given_late_answer_when_bound_then_ciphered_gap_stays_open() -> None:
+    steps = [
+        *RELEASE_STEPS[:3],
+        build_step(
+            7, "office", "phone", {"msg_type": "x.Y"}, interface="Inner"
+        ),
+        LAST,
+    ]
+    late = RESPONSE.model_copy(
+        update={"frame": 20, "ts": DONE.ts + SECOND // 10}
+    )
+
+    results = _bind([ASK, REQUEST, HIDDEN_DOWN, DONE, late], (), steps)
+
+    assert results[2].messages == (late,)
+    assert _describe(results)[3] == ("positional", "13.0")
+
+
+def test_given_same_answer_twice_in_drawing_when_late_then_first_step() -> None:
+    answer = {"msg_type": "core.Response"}
+    steps = [
+        *RELEASE_STEPS[:2],
+        build_step(3, "gate", "office", answer, optional=True),
+        RELEASE_STEPS[3],
+        build_step(7, "gate", "office", answer),
+        RELEASE_STEPS[5],
+    ]
+    late = _delay_answer(1)
+
+    results = _bind([ASK, REQUEST, ORDER, DONE, late], [DONE], steps)
+
+    assert results[2].messages == (late,)
+    assert results[4].reason == "not_found"
