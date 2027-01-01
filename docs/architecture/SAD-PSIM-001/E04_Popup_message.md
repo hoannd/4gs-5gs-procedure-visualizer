@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Popup message |
-| Version | 1.28 |
+| Version | 1.29 |
 | Status | Approved |
-| Date | 2026-12-31 |
+| Date | 2027-01-01 |
 | Classification | Public |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -59,6 +59,7 @@
 | 1.26 | 2026-12-31 | Author Agent (Claude) | Bộ chọn message, message bao ngoài, entry của message phụ; cột giá trị của tab Spec, chú thích và sao chép; mảnh của message, byte gốc và văn bản JSON; câu lý do của No packet và Ciphered | ADR-PSIM-074 đến 085, 087, 088 | Platform Architect (Hoan) |
 | 1.27 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-086 | Platform Architect (Hoan) |
 | 1.28 | 2026-12-31 | Author Agent (Claude) | Bảng E4-7: tóm tắt của kết nối TLS lấy từ các đợt hoạt động | ADR-PSIM-085, 087, 089 đến 091 | Platform Architect (Hoan) |
+| 1.29 | 2027-01-01 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-092 đến 094 | Platform Architect (Hoan) |
 
 ---
 ## E.4 Popup message

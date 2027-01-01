@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Kiến trúc frontend và Home |
-| Version | 1.28 |
+| Version | 1.29 |
 | Status | Approved |
-| Date | 2026-12-31 |
+| Date | 2027-01-01 |
 | Classification | Public |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -59,6 +59,7 @@
 | 1.26 | 2026-12-31 | Author Agent (Claude) | Bảng E1-2: `step` của màn hình so sánh là khoá đầy đủ | ADR-PSIM-074 đến 085, 087, 088 | Platform Architect (Hoan) |
 | 1.27 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-086 | Platform Architect (Hoan) |
 | 1.28 | 2026-12-31 | Author Agent (Claude) | Chỗ của UE khi chưa chọn case, đường nối được tô đậm, viền của vùng đã đăng ký, công tắc, bề rộng của bản đồ, ô "Hiện NRF", token `journey` | ADR-PSIM-085, 087, 089 đến 091 | Platform Architect (Hoan) |
+| 1.29 | 2027-01-01 | Author Agent (Claude) | Nghĩa của `case` và `story`; bảng của case đổi chữ trước hoạt cảnh; trạng thái đi qua; danh sách `planned`; bốn dòng trước và sau; chỗ của tiêu điểm | ADR-PSIM-092 đến 094 | Platform Architect (Hoan) |
 
 ---
 ## E.1 Kiến trúc frontend
@@ -170,6 +171,8 @@ Bảng E1-2 liệt kê các route. Cách đọc: cột "Cần đăng nhập" áp
 | `/live/<session_id>` | Màn hình Live | — | Có |
 
 Theo Bảng E1-2, popup không có route riêng. Nó là một trạng thái của route Scenario: có tham số `step` của một message thì popup mở, không cần `tab`. Khi không có `tab`, Hình E4-4 chọn tab mở sẵn. Cách này giữ cho diagram vẫn hiện cạnh popup, và việc đóng popup chỉ là bỏ tham số. Một lần đóng cũng bỏ chọn bước. Điều này theo ADR-PSIM-015, điểm Y-1.
+
+Hai tham số của Home nói hai điều khác nhau. `case` là case có bảng đang mở; khi chỉ có `case`, UE ở vị trí và trạng thái trước case đó. `story` là số của chặng vừa kể xong, từ 1 đến 18; khi có nó, UE ở vị trí và trạng thái sau chặng đó. Cần `story` vì một case có thể có mặt ở nhiều chặng, ví dụ case 3 ở bốn chặng. Điều này theo ADR-PSIM-092, điểm ST-1.
 
 Việc đổi tham số có hai kiểu. Chọn một bước thêm một mục vào lịch sử của trình duyệt, để nút quay lại hoạt động. Đổi tab hoặc chọn một node trong cây IE thay mục hiện tại, không thêm mục mới; nếu không, người dùng phải bấm quay lại hàng chục lần để ra khỏi một popup.
 
@@ -375,7 +378,7 @@ Bảng E2-1 nêu các thành phần và nguồn dữ liệu của chúng. Cách 
 | Bản đồ | Một SVG dựng từ lưới ô: vùng, node, đường nối | `topology-4g.yaml` hoặc `topology-5g.yaml`, mục D.2.1 và D.2.2 |
 | Hotspot | Nhãn có số và tên case, tại vị trí của case | Danh sách `hotspots`, mục D.2.4 |
 | Biểu tượng UE | Một biểu tượng, ở vị trí và trạng thái hiện tại của story | Hành trình và `states.yaml`, mục D.2.3 |
-| Bảng của case | Tình huống, trạng thái trước và sau, danh sách biến thể | `story.yaml` và chỉ mục biến thể; Bảng D2-5 |
+| Bảng của case | Tình huống, bốn điều trước và sau, danh sách biến thể. Khi chưa chọn case, chỗ này có danh sách mười một case | `story.yaml` và chỉ mục biến thể; Bảng D2-5 |
 | Điều khiển story | Nút lui và tới; mười một mốc trên thanh tiến độ | Danh sách chặng trong `story.yaml` |
 | Chú giải | Các dòng của Bảng D2-4 áp dụng cho thế hệ đang chọn; ở 5GS có thêm ô đánh dấu "Hiện NRF". Lựa chọn ở ô này không được nhớ sau khi rời trang | `states.yaml` |
 
@@ -429,16 +432,16 @@ sequenceDiagram
   participant M as Bản đồ
   participant P as Bảng của case
   U->>C: bấm tới
+  C->>P: mở bảng của case 6
+  P-->>U: tình huống, trạng thái trước và sau, nút mở biến thể của story
   C->>M: chặng kế tiếp là case 6
   M->>M: tô sáng hotspot của case 6
   M->>M: di chuyển biểu tượng UE từ eNB-1 tới eNB-2
   M->>M: đổi trạng thái của biểu tượng, nếu case làm đổi trạng thái
   M->>M: đổi đường nối đang hoạt động, từ eNB-1 sang eNB-2
-  C->>P: mở bảng của case 6
-  P-->>U: tình huống, trạng thái trước và sau, nút mở biến thể của story
 ```
 
-Theo Hình E2-2, hoạt cảnh có ba phần mang nghĩa: UE ở đâu, UE ở trạng thái nào, và UE đang nối với node nào. Phần thứ ba thường bị bỏ qua nhưng quan trọng: sau handover, đường từ UE tới mạng lõi đi qua trạm khác; sau case 11, nó đi qua bộ node lõi của City 2.
+Theo Hình E2-2, hoạt cảnh có ba phần mang nghĩa: UE ở đâu, UE ở trạng thái nào, và UE đang nối với node nào. Phần thứ ba thường bị bỏ qua nhưng quan trọng: sau handover, đường từ UE tới mạng lõi đi qua trạm khác; sau case 11, nó đi qua bộ node lõi của City 2. Bảng của case đổi chữ ngay khi người xem bấm, và hoạt cảnh chạy cùng lúc, nên người đọc không phải chờ. Nút lui, việc tải lại trang và nút quay lại của trình duyệt không chạy hoạt cảnh: bản đồ hiện thẳng trạng thái cuối.
 
 Bảng E2-3 nêu cách các loại chặng được diễn. Cách đọc: mỗi dòng là một loại chặng, theo đồ thị ở Hình D2-3 và Hình D2-5.
 
@@ -456,6 +459,10 @@ Bảng E2-3 nêu cách các loại chặng được diễn. Cách đọc: mỗi 
 
 Theo Bảng E2-3, vùng đã đăng ký, tức TAI list hoặc Registration Area, là một phần tử được vẽ và thay đổi theo story. Nó giải thích bằng hình vì sao case 7 không có cập nhật vùng mà case 9 thì có.
 
+**Trạng thái đi qua.** Ở case 5 và case 9, UE sáng lên connected trong chốc lát rồi về idle. Lệnh build tính các trạng thái này từ những bước loại `state` của biến thể, rồi ghi vào trường `states_between` của chỉ mục nội dung. Mã của web vì vậy không cần biết case nào có trạng thái đi qua.
+
+**Chặng nối.** Bảng của case hiện `note` của chặng thay cho tình huống của case, và bản đồ không tô sáng hotspot. Tình huống và hotspot của case nói về trạm 1, còn ở chặng nối UE có thể đang ở trạm khác.
+
 Hoạt cảnh chỉ minh hoạ. Nó không chứa nội dung nào mà bảng của case không có ở dạng chữ. Người dùng trình đọc màn hình, hoặc người đã tắt chuyển động, nhận đủ thông tin từ bảng.
 
 Người xem không bắt buộc phải đi theo thứ tự. Thanh tiến độ có mười một mốc bấm được, mỗi case một mốc. Chặng nối của Bảng D2-7 không có mốc riêng: nó nằm giữa hai mốc và chạy khi người xem bấm tới. Ngoài ra, hotspot nào trên bản đồ cũng bấm được. Khi nhảy tới một case, biểu tượng UE được đặt vào vị trí và trạng thái trước case đó, tính từ danh sách chặng. Khi chưa chọn case, UE ở điểm bắt đầu của câu chuyện: trạm 1, trạng thái Off. Số case không có trong thế hệ đang xem được coi như chưa chọn.
@@ -464,7 +471,7 @@ Người xem không bắt buộc phải đi theo thứ tự. Thanh tiến độ 
 
 Mục này nêu bước cuối trên Home: từ bảng của case tới màn hình Scenario. Luồng điều hướng đã có ở Hình D2-4; ở đây là chi tiết của tương tác.
 
-Bảng của case có ba phần, từ trên xuống: tình huống của UE, bằng một đoạn văn ngắn; trạng thái trước và sau, bằng hai biểu tượng theo Bảng D2-4; và danh sách biến thể. Mỗi dòng của danh sách mang các thông tin ở Bảng D2-5.
+Bảng của case có ba phần, từ trên xuống: tình huống của UE, bằng một đoạn văn ngắn; một bảng nhỏ nêu bốn điều trước và sau, là chỗ của UE, trạng thái theo Bảng D2-4, node đang nối tới và vùng đã đăng ký; và danh sách biến thể. Bảng nhỏ này nêu bằng chữ mọi điều mà hoạt cảnh diễn. Mỗi dòng của danh sách mang các thông tin ở Bảng D2-5.
 
 Thứ tự của danh sách theo ba quy tắc:
 
@@ -476,8 +483,8 @@ Bấm một dòng mở màn hình Scenario của biến thể đó, ở màn hì
 
 Tình trạng bằng chứng trên mỗi dòng đến từ chỉ mục evidence, một trong hai file con trỏ. Nó có ba dạng: "chưa có trace"; "có trace", kèm số bước có gói trên tổng số bước bind được; và, khi biến thể có pack với outcome lỗi, thêm một dấu báo có kết cục lỗi để xem. Người xem đang tìm ví dụ về một lần Attach bị từ chối thấy ngay case nào có.
 
-Một biến thể chưa có nội dung, vì chưa tới lượt trong lộ trình, vẫn có trong danh sách với ghi chú "đang soạn", và không bấm được. Danh sách 53 biến thể vì vậy hiện đủ ngay từ R1, và người xem thấy phạm vi của sản phẩm trước khi nó đầy.
+Một biến thể chưa có nội dung, vì chưa tới lượt trong lộ trình, vẫn có trong danh sách với ghi chú "đang soạn", và không bấm được. Danh sách 53 biến thể vì vậy hiện đủ ngay từ R1, và người xem thấy phạm vi của sản phẩm trước khi nó đầy. Mã và tên của các biến thể này nằm ở danh sách `planned` của `story.yaml`. Khi một biến thể có file, tên thật nằm ở file đó, và lệnh build báo lỗi cho tới khi dòng của nó ở `planned` được bỏ.
 
-Toàn bộ bảng dùng được bằng bàn phím: mũi tên lên xuống đi qua các biến thể, Enter mở, Escape đóng bảng và trả tiêu điểm về hotspot.
+Toàn bộ bảng dùng được bằng bàn phím: mũi tên lên xuống đi qua các biến thể, Enter mở, Escape đóng bảng và trả tiêu điểm về hotspot. Khi người xem bấm một link tới case trên trang Home, ví dụ một hotspot, tiêu điểm vào dòng đầu của danh sách, nên Enter mở được ngay. Khi người xem bấm "Tới", tiêu điểm ở lại nút đó.
 
 Tóm lại, màn hình Home vẽ bản đồ từ dữ liệu của chương D.2, giữ nguyên địa lý khi đổi thế hệ, kể story bằng ba dấu hiệu là vị trí, trạng thái và đường nối, và đưa người xem tới một biến thể qua bảng của case. Chương E.3 tiếp theo mô tả màn hình mà bảng đó mở ra: sequence diagram.

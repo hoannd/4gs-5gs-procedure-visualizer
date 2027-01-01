@@ -7,7 +7,7 @@
   document_class: Design
   id_state: Issued
   document_status: Approved
-  current_version: "1.28"
+  current_version: "1.29"
   owner: Platform Architect
   location: docs/architecture/SAD-PSIM-001/
   parts: 50
@@ -342,9 +342,9 @@
   document_class: Test
   id_state: Reserved
   document_status: Draft
-  current_version: "0.1"
+  current_version: "0.2"
   owner: Platform Architect
-  location: docs/test/TST-PSIM-008_Binding_Accuracy_Report_v0_1.md
+  location: docs/test/TST-PSIM-008_Binding_Accuracy_Report_v0_2.md
   legacy: false
   reserved_on: 2026-12-31
 - id: TST-PSIM-007

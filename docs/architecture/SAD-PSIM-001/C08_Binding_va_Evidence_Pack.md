@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Binding và Evidence Pack |
-| Version | 1.28 |
+| Version | 1.29 |
 | Status | Approved |
-| Date | 2026-12-31 |
+| Date | 2027-01-01 |
 | Classification | Public |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -59,6 +59,7 @@
 | 1.26 | 2026-12-31 | Author Agent (Claude) | Pha 1: một vai nhận hai phần của một chức năng; pha 3: bước bắt buộc trước bước tuỳ chọn | ADR-PSIM-074 đến 085, 087, 088 | Platform Architect (Hoan) |
 | 1.27 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-086 | Platform Architect (Hoan) |
 | 1.28 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-085, 087, 089 đến 091 | Platform Architect (Hoan) |
+| 1.29 | 2027-01-01 | Author Agent (Claude) | Mục C.8.2: gán response theo request ở pha 3; điểm biên của pha 4 | ADR-PSIM-092 đến 094 | Platform Architect (Hoan) |
 
 ---
 ## C.8 Binding bước sang frame và Evidence Pack
@@ -134,15 +135,15 @@ Theo Hình C8-1, các pha đi từ căn cứ mạnh tới căn cứ yếu. Một
 
 **Pha 2, neo.** Mỗi message trong `message_keys` của instance mang `ref` của điều kiện signature mà nó khớp. Bước nào của scenario có `match` trùng loại message đó, và qua được step matcher, thì nhận message đó. Các điểm neo chia màn hình thành các đoạn.
 
-**Pha 3, lấp.** Trong mỗi đoạn giữa hai điểm neo, thuật toán duyệt các bước theo thứ tự của scenario. Bước bắt buộc được xét trước bước tuỳ chọn. Với mỗi bước, nó tìm message khớp trong khoảng thời gian của đoạn, theo ba quy tắc:
+**Pha 3, lấp.** Trong mỗi đoạn giữa hai điểm neo, thuật toán duyệt các bước theo thứ tự của scenario. Bước bắt buộc được xét trước bước tuỳ chọn. Khi request của một response đã được gán, response đó được gán cho bước response đầu tiên sau bước của request, trên cùng màn hình. Thời gian không được xét. Với mỗi bước còn lại, thuật toán tìm message khớp trong khoảng thời gian của đoạn, theo ba quy tắc:
 
 - Nếu có đúng một message khớp, gán.
 - Nếu có nhiều message khớp và bước có `multi`, gán tất cả.
 - Nếu có nhiều message khớp và bước không có `multi`, gán message sớm nhất chưa dùng, và ghi các message còn lại là lựa chọn thay thế.
 
-Thứ tự giữa các bước được giữ một cách lỏng. Hai bước trên cùng một giao diện phải theo đúng thứ tự thời gian. Hai bước trên hai giao diện khác nhau được phép lệch nhau một khoảng nhỏ, bằng sai số đồng hồ còn lại giữa hai điểm bắt, theo giả định AS-08.
+Thứ tự giữa các bước được giữ một cách lỏng. Hai bước trên cùng một giao diện phải theo đúng thứ tự thời gian. Hai bước trên hai giao diện khác nhau được phép lệch nhau một khoảng nhỏ, bằng sai số đồng hồ còn lại giữa hai điểm bắt, theo giả định AS-08. Một response chỉ giới hạn các bước sau nó bằng thời điểm của request. Vì vậy một response đến muộn không làm mất message của bước kế tiếp. Điều này theo ADR-PSIM-094.
 
-**Pha 4, vị trí.** Đây là trường hợp đã nêu dưới Bảng B5-4 và ở mục C.3.10. Một bước NAS còn trống được gán cho một bản ghi `nas.ciphered` khi bản ghi đó đúng chiều, nằm giữa hai bước đã gán ở trước và sau, và chưa được dùng. Khi số bước NAS còn trống trong một đoạn bằng số bản ghi `nas.ciphered` trong đoạn, việc gán là một-một theo thứ tự. Khi hai số khác nhau, không bước nào trong đoạn được gán theo vị trí; chúng ở lại cho con người. Pha này lặp lại tới khi không có kết quả mới, và một bước vừa được gán cũng là điểm biên. Khi hai đoạn cùng nhận một bản ghi, không đoạn nào được gán. Bước NAS còn trống trong một đoạn có bản ghi `nas.ciphered` nhận mã `ciphered_not_assigned` của Bảng E4-6; các bản ghi đó nằm ở `alternatives`.
+**Pha 4, vị trí.** Đây là trường hợp đã nêu dưới Bảng B5-4 và ở mục C.3.10. Một bước NAS còn trống được gán cho một bản ghi `nas.ciphered` khi bản ghi đó đúng chiều, nằm giữa hai bước đã gán ở trước và sau, và chưa được dùng. Khi số bước NAS còn trống trong một đoạn bằng số bản ghi `nas.ciphered` trong đoạn, việc gán là một-một theo thứ tự. Khi hai số khác nhau, không bước nào trong đoạn được gán theo vị trí; chúng ở lại cho con người. Pha này lặp lại tới khi không có kết quả mới, và một bước vừa được gán cũng là điểm biên. Một response đến sau một bước kế tiếp của diagram không là điểm biên. Khi hai đoạn cùng nhận một bản ghi, không đoạn nào được gán. Bước NAS còn trống trong một đoạn có bản ghi `nas.ciphered` nhận mã `ciphered_not_assigned` của Bảng E4-6; các bản ghi đó nằm ở `alternatives`.
 
 **Pha 5, khoảng thời gian.** Một bước SBI còn trống nhận trạng thái CIPHERED khi có lưu lượng TLS không giải mã được giữa đúng hai node của bước, trong khoảng thời gian của instance, theo Hình C3-5. Khoảng này là từ `t_start` tới `t_end`, không có lề.
 
