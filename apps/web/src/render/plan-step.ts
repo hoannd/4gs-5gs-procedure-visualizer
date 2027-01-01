@@ -7,7 +7,7 @@ import type {
   TunnelStep,
 } from "../schema/built-content-1.gen";
 import type { Box, DiagramInput, StepLayout, StepShape } from "./diagram";
-import { type Grid, TIMER_TEXT_X } from "./grid";
+import { BOX_PADDING, type Grid, TIMER_TEXT_X } from "./grid";
 import {
   composeLabel,
   getLinesHeight,
@@ -16,11 +16,10 @@ import {
   placeLabel,
   SYMBOL_WIDTH,
 } from "./label";
-import { getStepNumber, type Step } from "./step";
+import { describeUEState, getStepNumber, type Step } from "./step";
 import { getLineHeight, placeLines, type TextLine } from "./text";
 
 const ROW_PADDING = 8;
-const BOX_PADDING = 8;
 const AREA_PADDING = 4;
 const LINE_GAP = 6;
 export const TUNNEL_HEIGHT = 12;
@@ -156,7 +155,7 @@ function planBox(
       number: step.kind === "note" ? null : getStepNumber(step),
       text:
         step.kind === "state"
-          ? Object.values(step.set).join(", ")
+          ? describeUEState(step.set)
           : texts.pickText(step.kind === "note" ? step.text : step.label),
       role: "box",
       hasSymbol: step.kind === "state",

@@ -255,7 +255,7 @@ function HotspotContent({ case: number, badge, label }: HotspotLayout) {
         textAnchor="middle"
       >
         {number}
-      </text>
+      </text>{" "}
       <MapText {...label} />
     </>
   );

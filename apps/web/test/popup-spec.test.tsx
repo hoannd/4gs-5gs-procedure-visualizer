@@ -86,7 +86,11 @@ const PARTS = [
   makePart("Newer part", 46),
 ];
 
-async function openSpec(tree: DetailNode[] = PARTS, search = "&tab=spec") {
+async function openSpec(
+  tree: DetailNode[] = PARTS,
+  search = "&tab=spec",
+  ies: SpecIE[] = IES,
+) {
   const rev = await readContentRev();
   const path = `spec/${rev}/s1ap.UEContextReleaseRequest.json`;
   const entry = (await readBuiltFile(path)) as SpecEntry;
@@ -94,7 +98,7 @@ async function openSpec(tree: DetailNode[] = PARTS, search = "&tab=spec") {
     "evidence/index.json": makeEvidenceIndex(PACK, [makePack(PACK)]),
     [`evidence/${PACK}/bindings.json`]: makeBindings(PACK),
     [`evidence/${PACK}/messages/1532.0.json`]: makeDetail("1532.0", { tree }),
-    [path]: { ...entry, ies: IES } satisfies SpecEntry,
+    [path]: { ...entry, ies } satisfies SpecEntry,
   });
   const router = createMemoryRouter(ROUTES, {
     initialEntries: [`/s/4g/3a/main?step=s2${search}`],
@@ -220,6 +224,19 @@ describe("Tab Spec with a message", () => {
     expect(await screen.findByText(/Không IE nào của message/)).toBeVisible();
     expect(document.querySelector("[data-state='missing']")).toBeNull();
     expect((await findRow("Identity")).textContent).not.toContain("⚠");
+  });
+
+  it("given a message without any IE and a very long entry, then it starts closed", async () => {
+    const parts = Array.from({ length: 1000 }, (_, index) =>
+      makeIE(`Part ${String(index)}`),
+    );
+    const long = [makeIE("Form", { children: parts })];
+    await openSpec([{ label: "Empty", kind: "field" }], undefined, long);
+
+    const form = await findRow("Form");
+    expect(screen.getAllByRole("rowheader")).toHaveLength(1);
+    await userEvent.click(within(form).getByRole("button", { name: /^Mở/ }));
+    expect(document.querySelectorAll("tbody th")).toHaveLength(1001);
   });
 
   it("given a key IE, then its row has the star and the reason", async () => {

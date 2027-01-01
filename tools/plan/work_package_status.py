@@ -6,7 +6,9 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Final
 
-STATES: Final = frozenset({"Chưa bắt đầu", "Đang làm", "Bị chặn", "Xong"})
+STATES: Final = frozenset(
+    {"Chưa bắt đầu", "Đang làm", "Bị chặn", "Xong", "Lùi sang R2"}
+)
 NO_VALUE: Final = "—"
 
 _CODE = r"R[1-9]\d*-\d{2}[a-z]"

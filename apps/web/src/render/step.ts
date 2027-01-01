@@ -1,4 +1,8 @@
-import type { BuiltScreen, Phase } from "../schema/built-content-1.gen";
+import type {
+  BuiltScreen,
+  Phase,
+  UEState,
+} from "../schema/built-content-1.gen";
 
 export type Step = BuiltScreen["steps"][number];
 
@@ -36,4 +40,9 @@ export function listPhaseSteps(screen: BuiltScreen, phase: Phase): Step[] {
 /** A note has no link of its own; every other step has one (E.3.3). */
 export function isSelectable(step: Step): boolean {
   return step.kind !== "note";
+}
+
+/** The values of a state of the UE, such as `EMM-REGISTERED, ECM-IDLE`. */
+export function describeUEState(state: UEState): string {
+  return Object.values(state).join(", ");
 }

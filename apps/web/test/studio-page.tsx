@@ -1,3 +1,7 @@
+// The first load of these pages can need longer than a query waits, so they
+// load before the tests start.
+import "../src/studio/StudioRoutes";
+
 import { cleanup, render } from "@testing-library/react";
 import { createBrowserRouter, RouterProvider } from "react-router";
 import { expect, vi } from "vitest";

@@ -251,8 +251,8 @@ for (const { reason, binding, sentence } of REASONS) {
 test("given no published trace when a step opens then the popup says so", async ({
   page,
 }) => {
-  await page.goto("/s/4g/4a/main");
-  await page.locator('[data-step="s4"] a').click();
+  await page.goto("/s/4g/11a/session");
+  await page.locator('[data-step="s3"] a').click();
 
   const popup = getPopup(page);
   await expect(
@@ -1058,8 +1058,12 @@ test("given real packs when the tab Spec opens then no IE is missing", async ({
 test("given the buttons to copy when they are clicked then the clipboard has the text", async ({
   page,
   context,
+  browserName,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  // Firefox has no such permission, and its project has a setting instead.
+  if (browserName === "chromium") {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  }
   const popup = getPopup(page);
   const copy = async (name: string) => {
     await popup.getByRole("button", { name }).click();

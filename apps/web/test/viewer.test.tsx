@@ -72,7 +72,7 @@ describe("Viewer on the static files of 4g/3a", () => {
 
     expect(steps).toHaveLength(9);
     expect(steps[1]).toHaveAccessibleName(
-      /2.*eNB → MME.*UE Context Release Request.*S1-MME/,
+      /^2, UE Context Release Request, S1-MME, eNB → MME/,
     );
     expect(steps[4]).toHaveAccessibleName(/5.*eNB ↔ S-GW/);
   });
@@ -165,7 +165,9 @@ describe("Diagram", () => {
     await userEvent.click(await screen.findByRole("checkbox", { name: "eNB" }));
 
     expect(screen.getByText(/MME đang ẩn|1 bước đang ẩn/)).toBeVisible();
-    expect(screen.getByRole("link", { name: /^2, eNB → MME/ })).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: /^2, UE Context Release Request/ }),
+    ).toBeVisible();
 
     await userEvent.click(screen.getByRole("button", { name: "Hiện tất cả" }));
     expect(screen.queryByText(/bước đang ẩn/)).toBeNull();
