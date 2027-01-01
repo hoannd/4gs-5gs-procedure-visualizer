@@ -3,19 +3,20 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | TST-PSIM-008 |
-| Version | 0.1 |
+| Version | 0.2 |
 | Status | Draft |
-| Date | 2026-12-31 |
+| Date | 2027-01-01 |
 | Work package | R1-12b (`PSIM-120`) |
 | Prepared By | Author Agent (Claude) |
 | Approver | Platform Architect (Hoan) |
+| Thay đổi so với bản 0.1 | Số đo sau khi sửa bước `s10a` (`PSIM-299`, PR #300): Mục 1, Bảng 1, Mục 4 và Mục 6 |
 
 ## 1. Tóm tắt
 
 Báo cáo này trả lời hai câu hỏi: stage S7 gán message vào bước đúng tới đâu, và nội dung của mỗi biến thể có khớp trace lab không. Người đọc dùng nó để quyết định R1-17d được bắt đầu.
 
-- **Các mức của R1-12b đều đạt.** Mọi binding `anchor` và `typed` đúng: 497/497 và 324/324. Mọi biến thể có trace qua phép bind thử.
-- **S7 bỏ sót một bước trong 822.** Đó là `main/s10a` của `5g/1b`, trên trace `lab/5g/4a`. Mục 4 nêu nguyên nhân. Lỗi chưa được sửa.
+- **Các mức của R1-12b đều đạt.** Mọi binding `anchor` và `typed` đúng: 497/497 và 325/325. Mọi biến thể có trace qua phép bind thử.
+- **Mọi bước có nhãn đều có binding: 822/822.** Lần đo đầu, ngày 2026-12-31, cho 821/822: S7 bỏ sót `main/s10a` của `5g/1b`, trên trace `lab/5g/4a`. PR #300 đã sửa lỗi này theo ADR-PSIM-094. Mục 4 nêu nguyên nhân.
 - **Phép bind thử nay chặn merge.** Nó nằm trong job `test-golden`, và đã bắt được lỗi cài sẵn ở nội dung.
 - **Bằng chứng còn hẹp.** Mọi trace đến từ lab, và phần lớn nhãn còn là nháp do Claude dán.
 
@@ -44,18 +45,18 @@ Sáu lần chạy không có nhãn bước. Ba lần là phần Owner dán mù, 
 
 ## 3. Kết quả
 
-Bảng 1 nêu số đo của nhóm binding, từ `make accuracy` ngày 2026-12-31 với Wireshark 4.6.11. Cách đọc: cột "Nhãn cũ" chỉ có 264 bước của 20 lần chạy; cột "Nhãn mới" có đủ 49 lần.
+Bảng 1 nêu số đo của nhóm binding, từ `make accuracy` với Wireshark 4.6.11. Cách đọc: cột "Nhãn cũ" chỉ có 264 bước của 20 lần chạy; hai cột sau có đủ 49 lần. Cột "Trước khi sửa" là lần đo ngày 2026-12-31; cột "Sau khi sửa" là số của PR #300, ngày 2027-01-01.
 
 **Bảng 1 - Số đo của nhóm binding**
 
-| Số đo | Mức | Nhãn cũ | Nhãn mới | Kết quả |
-|---|---|---|---|---|
-| Đúng message, `anchor` | Từ 99 phần trăm | 178/178 | 497/497, 100 phần trăm | Đạt |
-| Đúng message, `typed` | Từ 99 phần trăm | 86/86 | 324/324, 100 phần trăm | Đạt |
-| Bước có binding | Từ 95 phần trăm | 264/264 | 821/822, 99,9 phần trăm | Đạt |
-| Lần chạy qua phép bind thử | Tất cả | 20/20 | 49/49 | Đạt |
+| Số đo | Mức | Nhãn cũ | Nhãn mới, trước khi sửa | Nhãn mới, sau khi sửa | Kết quả |
+|---|---|---|---|---|---|
+| Đúng message, `anchor` | Từ 99 phần trăm | 178/178 | 497/497 | 497/497, 100 phần trăm | Đạt |
+| Đúng message, `typed` | Từ 99 phần trăm | 86/86 | 324/324 | 325/325, 100 phần trăm | Đạt |
+| Bước có binding | Từ 95 phần trăm | 264/264 | 821/822 | 822/822, 100 phần trăm | Đạt |
+| Lần chạy qua phép bind thử | Tất cả | 20/20 | 49/49 | 49/49 | Đạt |
 
-Theo Bảng 1, S7 không gán sai message nào. Chỗ sót duy nhất chỉ thấy được nhờ nhãn mới. Trên các trace này không có binding `typed_first`, `typed_weak`, `positional` hay `window`, nên báo cáo không nói gì về bốn loại đó.
+Theo Bảng 1, S7 không gán sai message nào, và nay không bỏ sót bước nào. Chỗ sót của lần đo đầu chỉ thấy được nhờ nhãn mới. Ô 49/49 sau khi sửa được suy ra, không đo lại: so từng bước, chỉ `s10a` đổi, từ thiếu thành có, nên không lần chạy nào đang đạt có thể trượt. Trên các trace này không có binding `typed_first`, `typed_weak`, `positional` hay `window`, nên báo cáo không nói gì về bốn loại đó.
 
 Bảng 2 nêu phép bind thử trên trace của chính mỗi biến thể. Cách đọc: "Bước neo" và "Bước được tính" là số có gói trên tổng số; cột cuối là bước tuỳ chọn mà không trace lab nào có.
 
@@ -86,20 +87,20 @@ Bảng 2 nêu phép bind thử trên trace của chính mỗi biến thể. Các
 
 Theo Bảng 2, mọi biến thể có trace đều đạt đủ. Nhưng 32 bước tuỳ chọn chưa từng gặp message thật, nên lỗi ở đó chưa ai thấy được. Báo cáo của `make accuracy` nêu tên từng bước.
 
-## 4. Bước bị sót
+## 4. Bước bị sót ở lần đo đầu, và cách sửa
 
-Mục này giải thích chỗ sót, vì mạng thật có thể gặp nó thường hơn lab. Bảng 3 nêu thời điểm của ba message quanh nó. Cách đọc: thời gian tính từ `N1N2MessageTransfer`, bước `s10`.
+Mục này giải thích chỗ sót của lần đo ngày 2026-12-31, vì mạng thật có thể gặp nó thường hơn lab. Bảng 3 nêu thời điểm của ba message quanh nó. Cách đọc: thời gian tính từ `N1N2MessageTransfer`, bước `s10`.
 
 **Bảng 3 - Ba message quanh bước `s10a`**
 
-| Bước | Message | `lab/5g/9a`, gắn được | `lab/5g/4a`, bị sót |
+| Bước | Message | `lab/5g/9a`, gắn được | `lab/5g/4a`, bị sót ở lần đo đầu |
 |---|---|---|---|
 | s11 | PDU Session Resource Setup Request, AMF tới gNB | 2,4 ms | 35,5 ms |
 | s10a | Response của N1N2MessageTransfer, AMF tới SMF | 2,6 ms | 53,5 ms |
 
-Theo Bảng 3, ở cả hai trace AMF gửi response sau khi đã gửi message tới gNB. Diagram vẽ response trước. S7 cho phép hai giao diện lệch thứ tự tới 10 ms; lần này độ lệch là 18 ms, nên S7 bỏ message đúng và ghi `not_found`. Hệ quả cho người xem: mũi tên của một bước có thật hiện là không có gói.
+Theo Bảng 3, ở cả hai trace AMF gửi response sau khi đã gửi message tới gNB. Diagram vẽ response trước. S7 khi đó chỉ cho phép hai giao diện lệch thứ tự tới 10 ms; lần này độ lệch là 18 ms, nên S7 bỏ message đúng và ghi `not_found`. Hệ quả cho người xem là mũi tên của một bước có thật hiện là không có gói.
 
-Mục C.8.2 của SAD đã ghi 10 ms là giá trị khởi đầu, chờ số đo. Có hai cách sửa: tăng giá trị đó, hoặc gắn response theo chính request của nó. Tôi nghiêng về cách thứ hai, vì một AMF bận có thể chậm hơn bất kỳ giá trị cố định nào. Cách đó đổi thuật toán của S7, nên cần Owner quyết định và một thay đổi riêng.
+Mục C.8.2 của SAD đã ghi 10 ms là giá trị khởi đầu, chờ số đo. Có hai cách sửa: tăng giá trị đó, hoặc gắn response theo chính request của nó. Owner đã duyệt cách thứ hai ngày 2027-01-01, ở ADR-PSIM-094, vì một AMF bận có thể chậm hơn bất kỳ giá trị cố định nào. PR #300 làm việc này. Kết quả là `s10a` của `lab/5g/4a` có gói, không bước nào khác đổi, và không file `expected/` nào đổi.
 
 ## 5. Phép bind thử có bắt được lỗi không
 
@@ -128,4 +129,4 @@ Bảng 5 nêu điều mà các con số chưa chứng minh. Cách đọc: cột 
 | 32 bước tuỳ chọn chưa có trace | Chưa biết các bước đó có viết đúng không | Trace thật, hoặc lab cấu hình khác |
 | 4g/11a chưa có trace | Chưa có phép bind thử cho biến thể này | R1-24a |
 
-Theo Bảng 5, trace thật là việc có ích nhất. Tóm lại, S7 và nội dung đạt mức của R1-12b trên bộ nhãn hiện có, phép bind thử nay chặn merge, và một lỗi về thứ tự message chờ Owner quyết định.
+Theo Bảng 5, trace thật là việc có ích nhất. Tóm lại, S7 và nội dung đạt mức của R1-12b trên bộ nhãn hiện có, phép bind thử nay chặn merge, và lỗi về thứ tự message đã được sửa.
