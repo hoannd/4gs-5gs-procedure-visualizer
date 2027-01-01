@@ -447,22 +447,18 @@
       <rect class="step-area" x="250" y="113" width="204" height="77" rx="4"></rect>
       <line class="arrow" x1="254" y1="162" x2="450" y2="162"></line>
       <path class="arrow-head" d="M450 162l-10 -5v10z"></path>
-      <circle class="symbol-fill" cx="274" cy="129" r="5"></circle>
       <text class="text-number" x="286" y="133" font-size="13" font-weight="700">2</text>
       <text class="text-message" x="301" y="133" font-size="13" font-weight="600">
         UE Context Release
       </text>
       <text class="text-message" x="301" y="151" font-size="13" font-weight="600">Request</text>
       <text class="text-detail" x="301" y="178" font-size="12" font-weight="400">S1-MME</text>
+      <circle class="symbol-fill" cx="274" cy="129" r="5"></circle>
     </g>
     <g class="diagram-step" data-step="s3" data-kind="message" data-state="BOUND_MULTI">
       <rect class="step-area" x="446" y="232" width="191" height="77" rx="4"></rect>
       <line class="arrow" x1="450" y1="281" x2="633" y2="281"></line>
       <path class="arrow-head" d="M633 281l-10 -5v10z"></path>
-      <g transform="translate(475.5 248)">
-        <circle class="symbol-fill" r="8"></circle>
-        <text class="symbol-count" y="3.5" text-anchor="middle">2</text>
-      </g>
       <text class="text-number" x="487.5" y="252" font-size="13" font-weight="700">3</text>
       <text class="text-message" x="502.5" y="252" font-size="13" font-weight="600">
         Release Access
@@ -471,16 +467,15 @@
         Bearers Request
       </text>
       <text class="text-detail" x="502.5" y="297" font-size="12" font-weight="400">S11</text>
+      <g transform="translate(475.5 248)">
+        <circle class="symbol-fill" r="8"></circle>
+        <text class="symbol-count" y="3.5" text-anchor="middle">2</text>
+      </g>
     </g>
     <g class="diagram-step" data-step="s4" data-kind="message" data-state="BOUND">
       <rect class="step-area" x="446" y="311" width="191" height="77" rx="4"></rect>
       <line class="arrow" x1="633" y1="360" x2="450" y2="360"></line>
       <path class="arrow-head" d="M450 360l10 -5v10z"></path>
-      <circle class="symbol-fill" cx="470" cy="327" r="5"></circle>
-      <g class="partial-mark" transform="translate(470 372.5)">
-        <path d="M0 -6L6.5 5.5H-6.5Z"></path>
-        <path d="M0 -2V2M0 3.5V4"></path>
-      </g>
       <text class="text-number" x="482" y="331" font-size="13" font-weight="700">4</text>
       <text class="text-message" x="497" y="331" font-size="13" font-weight="600">
         Release Access
@@ -489,6 +484,11 @@
         Bearers Response
       </text>
       <text class="text-detail" x="497" y="376" font-size="12" font-weight="400">S11</text>
+      <circle class="symbol-fill" cx="470" cy="327" r="5"></circle>
+      <g class="partial-mark" transform="translate(470 372.5)">
+        <path d="M0 -6L6.5 5.5H-6.5Z"></path>
+        <path d="M0 -2V2M0 3.5V4"></path>
+      </g>
     </g>
     <g class="diagram-step" data-step="s5" data-kind="tunnel">
       <title>s5 S1 bearer được giải phóng; S-GW buffer dữ liệu downlink</title>
@@ -509,54 +509,54 @@
       <rect class="step-area" x="250" y="521" width="204" height="77" rx="4"></rect>
       <line class="arrow" x1="450" y1="570" x2="254" y2="570"></line>
       <path class="arrow-head" d="M254 570l10 -5v10z"></path>
-      <g transform="translate(274 537)">
-        <path class="symbol-line" d="M-3 -1V-3.5a3 3 0 0 1 6 0V-1"></path>
-        <rect class="symbol-fill" x="-5" y="-1" width="10" height="7" rx="1.5"></rect>
-      </g>
       <text class="text-number" x="286" y="541" font-size="13" font-weight="700">6</text>
       <text class="text-message" x="301" y="541" font-size="13" font-weight="600">
         UE Context Release
       </text>
       <text class="text-message" x="301" y="559" font-size="13" font-weight="600">Command</text>
       <text class="text-detail" x="301" y="586" font-size="12" font-weight="400">S1-MME</text>
+      <g transform="translate(274 537)">
+        <path class="symbol-line" d="M-3 -1V-3.5a3 3 0 0 1 6 0V-1"></path>
+        <rect class="symbol-fill" x="-5" y="-1" width="10" height="7" rx="1.5"></rect>
+      </g>
     </g>
     <g class="diagram-step" data-step="s7" data-kind="message" data-state="NO_PACKET">
       <rect class="step-area" x="80" y="600" width="178" height="77" rx="4"></rect>
       <line class="arrow" x1="254" y1="649" x2="84" y2="649"></line>
       <path class="arrow-head" d="M84 649l10 -5v10z"></path>
-      <g transform="translate(104 616)">
-        <circle class="symbol-fill" cy="4" r="1.5"></circle>
-        <path class="symbol-line" d="M-3 1a4.2 4.2 0 0 1 6 0M-6 -2a8.4 8.4 0 0 1 12 0"></path>
-      </g>
       <text class="text-number" x="116" y="620" font-size="13" font-weight="700">7</text>
       <text class="text-message" x="131" y="620" font-size="13" font-weight="600">
         RRC Connection
       </text>
       <text class="text-message" x="131" y="638" font-size="13" font-weight="600">Release</text>
       <text class="text-detail" x="131" y="665" font-size="12" font-weight="400">Uu</text>
+      <g transform="translate(104 616)">
+        <circle class="symbol-fill" cy="4" r="1.5"></circle>
+        <path class="symbol-line" d="M-3 1a4.2 4.2 0 0 1 6 0M-6 -2a8.4 8.4 0 0 1 12 0"></path>
+      </g>
     </g>
     <g class="diagram-step" data-step="s8" data-kind="message" data-state="NO_PACKET">
       <rect class="step-area" x="250" y="679" width="204" height="77" rx="4"></rect>
       <line class="arrow" x1="254" y1="728" x2="450" y2="728"></line>
       <path class="arrow-head" d="M450 728l-10 -5v10z"></path>
-      <circle class="symbol-line" cx="274" cy="695" r="4.5"></circle>
       <text class="text-number" x="286" y="699" font-size="13" font-weight="700">8</text>
       <text class="text-message" x="301" y="699" font-size="13" font-weight="600">
         UE Context Release
       </text>
       <text class="text-message" x="301" y="717" font-size="13" font-weight="600">Complete</text>
       <text class="text-detail" x="301" y="744" font-size="12" font-weight="400">S1-MME</text>
+      <circle class="symbol-line" cx="274" cy="695" r="4.5"></circle>
     </g>
     <g class="diagram-step" data-step="s9" data-kind="state">
       <title>s9 UE về trạng thái idle</title>
       <rect class="step-area" x="18.5" y="758" width="131" height="66" rx="4"></rect>
       <rect class="state" x="22.5" y="765" width="123" height="52" rx="16"></rect>
-      <g data-color="state-idle" transform="translate(38.5 782)">
-        <circle class="symbol-fill" r="4.5"></circle>
-      </g>
       <text class="text-number" x="50.5" y="786" font-size="13" font-weight="700">9</text>
       <text class="text-box" x="65.5" y="786" font-size="13" font-weight="400">ECM-IDLE,</text>
       <text class="text-box" x="65.5" y="804" font-size="13" font-weight="400">RRC-IDLE</text>
+      <g data-color="state-idle" transform="translate(38.5 782)">
+        <circle class="symbol-fill" r="4.5"></circle>
+      </g>
     </g>
   </svg>
 </svg>

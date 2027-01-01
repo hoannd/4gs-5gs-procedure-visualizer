@@ -1,14 +1,20 @@
 import type { BuiltLifeline } from "../schema/built-content-1.gen";
 import { computeSpaces, sumSpaces, type WidthNeed } from "./columns";
 import type { DiagramInput } from "./diagram";
-import { LABEL_PADDING, makeLabel, NUMBER_GAP } from "./label";
-import { getStepNumber, listStepLifelines, type Step } from "./step";
+import { LABEL_PADDING, makeLabel, NUMBER_GAP, SYMBOL_WIDTH } from "./label";
+import {
+  describeUEState,
+  getStepNumber,
+  listStepLifelines,
+  type Step,
+} from "./step";
 
 /** The usual width of a label. It grows until the label has two lines. */
 const LABEL_WIDTH = 200;
 const LABEL_WIDTH_STEP = 20;
 const MAX_LABEL_LINES = 2;
 const BOX_MARGIN = 6;
+export const BOX_PADDING = 8;
 /** From the lifeline to the text of a timer, past its clock. */
 export const TIMER_TEXT_X = 17;
 /** The space between a short arrow and the next lifeline. */
@@ -50,6 +56,7 @@ export class Grid {
       if (need) {
         needs.push(need);
       }
+      needs.push(...this.listStateNeeds(step, input));
     }
     this.spaces = computeSpaces(this.columns.length, needs);
     this.width = sumSpaces(this.spaces, 0, this.columns.length);
@@ -165,8 +172,39 @@ export class Grid {
   }
 
   /**
-   * Only arrows, tunnels with a hidden end, and the names of timers make a
-   * space wider.
+   * The name of a state can break after a hyphen, but not inside a word. Its
+   * box needs that room on both sides of the lifeline.
+   */
+  private listStateNeeds(step: Step, { measureText }: DiagramInput) {
+    const index = step.kind === "state" ? this.findIndex(step.at) : null;
+    if (
+      step.kind !== "state" ||
+      index === null ||
+      this.findOwner(step) !== null
+    ) {
+      return [];
+    }
+    const parts = describeUEState(step.set).split(/\s+|(?<=-)/);
+    const boxWidth =
+      2 * BOX_PADDING +
+      SYMBOL_WIDTH +
+      measureText(getStepNumber(step), "number") +
+      NUMBER_GAP +
+      Math.max(...parts.map((part) => measureText(part, "box")));
+    const reach = boxWidth / 2 + BOX_MARGIN;
+    return [index, index + 1].map((space): WidthNeed => {
+      const isMargin = space === 0 || space === this.columns.length;
+      return {
+        first: space,
+        last: space,
+        width: Math.ceil(isMargin ? reach : 2 * reach),
+      };
+    });
+  }
+
+  /**
+   * Besides the names of states, only arrows, tunnels with a hidden end, and
+   * the names of timers make a space wider.
    */
   private getWidthNeed(step: Step, input: DiagramInput): WidthNeed | null {
     if (step.kind === "timer") {

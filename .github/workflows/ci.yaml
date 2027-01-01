@@ -331,6 +331,7 @@ jobs:
       - run: make test-staging
       # The bundle of the step before is there, so this only installs it twice.
       - run: make test-restore BUNDLE=.data/staging-kit
+      - run: make test-setup BUNDLE=.data/staging-kit
 
   scan-deps:
     name: scan-deps

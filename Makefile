@@ -131,14 +131,15 @@ BUILD_SITE = $(UV_RUN) python tools/web/build_static_site.py \
 # To see the result:
 #   make web-preview WEB_CONTENT=content WEB_DATA_DIR=.data/lab
 LAB_DATA_DIR := .data/lab
-LAB_TRACES := test/golden/lab/4g/3a test/golden/lab/5g/3a
+# Each variant that has a trace. Case 7 has no message in the core network, and
+# nobody has a trace of 4g/11a yet (test/golden/COVERAGE.md).
+LAB_TRACES := $(sort $(wildcard test/golden/lab/?g/*))
 # The Viewer chooses between packs, so one variant has a second one.
 LAB_SECOND_PACK := test/golden/long/4g/one-ue=4g/3a
-# These have NAS inside S1AP and NGAP, and steps with several messages.
-LAB_REGISTRATIONS := test/golden/lab/4g/1a test/golden/lab/5g/1a
 # Its SBI is in TLS, and a response has its header and its body in two frames.
 LAB_TLS := test/golden/long/5g/sbi-tls=5g/1a
 APPROVED_BY ?=
+LAB_PROCESSES ?= 4
 .PHONY: lab-evidence
 lab-evidence: ## Publish the packs of the lab traces, option APPROVED_BY=<name>
 	@[[ -n "$(APPROVED_BY)" ]] \
@@ -152,7 +153,8 @@ lab-evidence: ## Publish the packs of the lab traces, option APPROVED_BY=<name>
 	  'PSIM_DATABASE_URL="$$PSIM_TEST_DATABASE_URL" exec "$$@"' bash \
 	  tools/worker/run_in_worker.sh \
 	  python3 tools/evidence/publish_lab_evidence.py \
-	  $(LAB_TRACES) $(LAB_SECOND_PACK) $(LAB_REGISTRATIONS) $(LAB_TLS) \
+	  $(LAB_TRACES) $(LAB_SECOND_PACK) $(LAB_TLS) \
+	  --processes $(LAB_PROCESSES) \
 	  --data-dir $(LAB_DATA_DIR) --approved-by "$(APPROVED_BY)" \
 	  --content-rev "$$(basename $(LAB_DATA_DIR)/publish/scenario/*)"
 	$(MAKE) web-pointers WEB_CONTENT=content WEB_DATA_DIR=$(LAB_DATA_DIR)
@@ -411,7 +413,8 @@ endif
 e2e-log: ## Look for identifiers of the lab traces in the logs of `make up`
 	$(DEV_COMPOSE) logs --no-color --no-log-prefix api worker proxy \
 	  | $(UV_RUN) python tools/privacy/scan_log.py \
-	    --expect "the stage is complete" $(LAB_TRACES)
+	    --expect "the stage is complete" \
+	    test/golden/lab/4g/3a test/golden/lab/5g/3a
 
 # The proxy of this machine gets the other value of PSIM_VIEWER_LOGIN for the
 # tests of the published files, and then its own value again.
@@ -433,14 +436,20 @@ e2e-studio: e2e-setup ## Test the screens of Studio on the PSIM that `make up` s
 	PSIM_E2E_PASSWORD_FILE="$${PSIM_E2E_PASSWORD_FILE-$(abspath $(DEV_PASSWORD))}" \
 	  $(E2E) run test:studio -- --trace off
 
-# The Viewer in the static mode, on the packs that `make lab-evidence` made.
+# The Viewer in the static mode, on the packs that `make lab-evidence` made, in
+# Chromium and in Firefox. A cloud machine gets its Firefox with
+# tools/cloud/install_firefox.sh. PROJECT=firefox runs one of the two.
+PROJECT ?=
 .PHONY: e2e-viewer
 e2e-viewer: e2e-setup ## Test the web application on the packs of the lab traces
+	if [[ -z "$${PSIM_E2E_BROWSER:-}" ]]; then \
+	  cd test/e2e && npx --no-install playwright install firefox; \
+	fi
 	@[[ -f "$(LAB_DATA_DIR)/publish/evidence/index.json" ]] \
 	  || { echo "no packs, run \`make lab-evidence\` first" >&2; exit 1; }
 	$(MAKE) web-site WEB_CONTENT=content WEB_DATA_DIR=$(LAB_DATA_DIR)
 	PSIM_VIEWER_SITE="$(CURDIR)/$(LAB_DATA_DIR)/site" \
-	  $(E2E) run test:viewer -- --trace off
+	  $(E2E) run test:viewer -- --trace off $(addprefix --project=,$(PROJECT))
 
 # Two copies of the packs that `make lab-evidence` made, with and without the
 # IEs of the spec. The browser that opens them has no network.
@@ -481,6 +490,20 @@ BUNDLE ?=
 test-staging: $(if $(BUNDLE),,staging-kit) e2e-setup ## Install a bundle on a machine without Internet and test it, option BUNDLE=<directory>
 	tools/deploy/test_staging.sh $(or $(BUNDLE),$(STAGING_KIT)) \
 	  $(E2E) run test -- --trace off
+
+# PACKAGES=<directory> uses Docker packages that are there already.
+DOCKER_PACKAGES := .data/docker-packages-ubuntu-24.04
+PACKAGES ?=
+.PHONY: docker-packages
+docker-packages: ## Get Docker for an Ubuntu server without Internet
+	@[[ -f "$(DOCKER_PACKAGES)/SHA256SUMS" ]] \
+	  || BUILD_FLAGS="$(BUILD_FLAGS)" \
+	    tools/deploy/collect_docker_packages.sh $(DOCKER_PACKAGES)
+
+.PHONY: test-setup
+test-setup: $(if $(BUNDLE),,staging-kit) $(if $(PACKAGES),,docker-packages) ## Run setup_server.sh on a new Ubuntu without Internet, options BUNDLE=<directory> and PACKAGES=<directory>
+	BUILD_FLAGS="$(BUILD_FLAGS)" tools/deploy/test_setup.sh \
+	  $(or $(BUNDLE),$(STAGING_KIT)) $(or $(PACKAGES),$(DOCKER_PACKAGES))
 
 .PHONY: test-restore
 test-restore: $(if $(BUNDLE),,staging-kit) e2e-setup ## Restore a backup on an empty machine and test it, option BUNDLE=<directory>

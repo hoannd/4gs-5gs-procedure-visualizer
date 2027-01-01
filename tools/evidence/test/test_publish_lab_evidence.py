@@ -147,3 +147,27 @@ def test_given_real_trace_when_run_then_refused(
 
     assert [call[0] for call in psim.calls] == ["database"]
     assert "not a lab trace" in capsys.readouterr().err
+
+
+def test_given_two_traces_when_run_together_then_published_in_their_order(
+    golden: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    psim = _FakePsim()
+    monkeypatch.setattr(subprocess, "run", psim)
+
+    traces = [f"{golden}=4g/3a", f"{golden}=4g/4a", f"{golden}=4g/5a"]
+    status = run(
+        [
+            *traces,
+            "--processes=3",
+            f"--data-dir={golden.parents[1] / 'data'}",
+            "--content-rev=c0ffee1",
+            "--approved-by=reviewer02",
+        ]
+    )
+
+    assert status == 0
+    names = [call[0] for call in psim.calls]
+    # The index of the packs has one writer, after all reviews.
+    assert names[-3:] == ["publish"] * 3
+    assert names.count("review") == 6

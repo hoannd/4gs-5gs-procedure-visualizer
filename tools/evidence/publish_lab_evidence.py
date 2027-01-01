@@ -12,7 +12,9 @@ import os
 import subprocess
 import sys
 from collections.abc import Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Lock
 from typing import Any, Final
 
 from ruamel.yaml import YAML
@@ -24,6 +26,9 @@ TOOL_NAME: Final = "publish_lab_evidence.py"
 _CAPTURE_POINT: Final = "core"
 # What a handover sheet says when the trace has no key log.
 _NO_KEY: Final = "none"
+# The first `psim bind` of a build adds the build to the catalog. A second one
+# that does the same at that moment fails, so only one runs at a time.
+_BIND_LOCK: Final = Lock()
 
 
 class EvidenceError(Exception):
@@ -86,14 +91,14 @@ def _add_key_log(
     return (f"--key={key_id}",)
 
 
-def publish_trace(
+def approve_trace(
     golden: Path,
     data_dir: Path,
     content_rev: str,
     approved_by: str,
     variant: str | None = None,
 ) -> str:
-    """Publish the pack of one lab trace and return its `pack_id`.
+    """Run S1 to S8 on one lab trace, approve its pack and return `pack_id`.
 
     Args:
         golden: Directory of the trace, such as `test/golden/lab/4g/3a`.
@@ -115,7 +120,8 @@ def publish_trace(
         environment, "detect", correlation_rev, f"--variant={variant}"
     )
     revision = f"--content-rev={content_rev}"
-    run_psim(environment, "bind", instance_id, revision)
+    with _BIND_LOCK:
+        run_psim(environment, "bind", instance_id, revision)
     run_psim(environment, "detail", instance_id)
     run_psim(
         environment,
@@ -126,19 +132,34 @@ def publish_trace(
         f"--by={TOOL_NAME}",
     )
     # The person who starts the tool answers all questions with yes.
-    approver = f"--by={approved_by}"
-    pack_id = run_psim(
+    return run_psim(
         environment,
         "review",
         "approve",
         instance_id,
         revision,
         *(f"--check={check}" for check in ReviewCheck),
-        approver,
+        f"--by={approved_by}",
     )
+
+
+def publish_pack(
+    pack_id: str, golden: Path, data_dir: Path, approved_by: str
+) -> str:
+    """Publish an approved pack and return its `pack_id`.
+
+    Raises:
+        EvidenceError: The stage failed.
+    """
     # Several packs of one variant need names that a person can tell apart.
     label = f"--label={golden.parent.name}/{golden.name}"
-    return run_psim(environment, "publish", pack_id, label, approver)
+    return run_psim(
+        build_environment(data_dir),
+        "publish",
+        pack_id,
+        label,
+        f"--by={approved_by}",
+    )
 
 
 def run_psim(environment: Mapping[str, str], *arguments: str) -> str:
@@ -177,22 +198,43 @@ def run(argv: Sequence[str]) -> int:
         metavar="DIRECTORY[=VARIANT]",
         help="Trace, and the variant to publish when the trace has several.",
     )
+    parser.add_argument(
+        "--processes",
+        type=int,
+        default=1,
+        help="Traces to read at the same time.",
+    )
     parser.add_argument("--data-dir", type=Path, required=True)
     parser.add_argument("--content-rev", required=True)
     parser.add_argument("--approved-by", required=True)
     args = parser.parse_args(argv)
     try:
         run_psim(os.environ, "database", "migrate")
-        for trace in args.traces:
-            directory, _, variant = trace.partition("=")
-            pack_id = publish_trace(
-                Path(directory),
+        traces = [
+            (Path(directory), variant or None)
+            for directory, _, variant in (
+                trace.partition("=") for trace in args.traces
+            )
+        ]
+
+        def approve(trace: tuple[Path, str | None]) -> str:
+            golden, variant = trace
+            return approve_trace(
+                golden,
                 args.data_dir,
                 args.content_rev,
                 args.approved_by,
-                variant or None,
+                variant,
             )
-            sys.stdout.write(f"{pack_id}\n")
+
+        with ThreadPoolExecutor(args.processes) as pool:
+            packs = list(pool.map(approve, traces))
+        # The first pack of a variant is its default, so the order matters.
+        for (golden, _), pack_id in zip(traces, packs, strict=True):
+            published = publish_pack(
+                pack_id, golden, args.data_dir, args.approved_by
+            )
+            sys.stdout.write(f"{published}\n")
     except (EvidenceError, OSError, KeyError) as err:
         sys.stderr.write(f"{TOOL_NAME}: {err}\n")
         return 1
