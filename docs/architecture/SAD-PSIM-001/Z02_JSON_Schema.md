@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — JSON Schema |
-| Version | 1.28 |
+| Version | 1.29 |
 | Status | Approved |
-| Date | 2026-12-31 |
+| Date | 2027-01-01 |
 | Classification | Public |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -59,6 +59,7 @@
 | 1.26 | 2026-12-31 | Author Agent (Claude) | `signature` tuỳ chọn; ví dụ của `spec_ie` theo cấp; dòng "Luật ghép IE" ở Bảng Z2-1; `note`, `fragments` và `bodies` của Message Detail | ADR-PSIM-074 đến 085, 087, 088 | Platform Architect (Hoan) |
 | 1.27 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-086 | Platform Architect (Hoan) |
 | 1.28 | 2026-12-31 | Author Agent (Claude) | `wireshark` và `hidden_connections` ở Z.2.4; `records` và `size` của `activity` ở Z.2.8; các trường mới của `topology_yaml` ở Z.2.10 | ADR-PSIM-085, 087, 089 đến 091 | Platform Architect (Hoan) |
+| 1.29 | 2027-01-01 | Author Agent (Claude) | `branches` và `planned` của `story_yaml` ở Z.2.10; `states_between` ở Z.2.12 | ADR-PSIM-092 đến 094 | Platform Architect (Hoan) |
 
 ---
 ## Z.2 JSON Schema
@@ -2093,6 +2094,24 @@ $defs:
           required: [variant, reason]
           additionalProperties: false
           properties: {variant: {$ref: "#/$defs/variant"}, reason: {$ref: "#/$defs/text"}}
+      branches:
+        type: array
+        items:
+          type: object
+          required: [state, title, text, variants]
+          additionalProperties: false
+          properties:
+            state: {$ref: "#/$defs/key"}
+            title: {$ref: "#/$defs/text"}
+            text: {$ref: "#/$defs/text"}
+            variants: {type: array, minItems: 1, items: {$ref: "#/$defs/variant"}}
+      planned:
+        type: array
+        items:
+          type: object
+          required: [variant, title]
+          additionalProperties: false
+          properties: {variant: {$ref: "#/$defs/variant"}, title: {$ref: "#/$defs/text"}}
   states_yaml:
     type: object
     required: [states]
@@ -2177,7 +2196,7 @@ Bảng Z2-7 nối từng định nghĩa với file của nó. Cách đọc: cộ
 |---|---|---|---|
 | `lifelines_yaml` | `lifelines.yaml` | D.1.3 | `group`, `base` và mọi loại node trong `passes` có tồn tại |
 | `topology_yaml` | `story/topology-4g.yaml`, `story/topology-5g.yaml` | D.2.1 và D.2.4 | Node và điểm được nhắc trong `links` và `hotspots` có tồn tại; ô nằm trong lưới |
-| `story_yaml` | `story/story.yaml` | D.2.4 | Đủ 11 case; `after` của một chặng khớp `before` của chặng sau |
+| `story_yaml` | `story/story.yaml` | D.2.4 | Đủ 11 case; `after` của một chặng khớp `before` của chặng sau; mã trong `planned` chưa có file và không lặp lại; `state` của `branches` có trong `states.yaml`, và mỗi biến thể của nó có file hoặc có trong `planned` |
 | `states_yaml` | `story/states.yaml` | D.2.3 | Hai trạng thái không trùng tổ hợp; tên token màu có trong theme |
 | `verification_yaml` | `verification.yaml`, cạnh các file biến thể | D.6.4 | `step_hash` còn khớp với bước hiện tại |
 | `pack_yaml` | `pack.yaml` của pack lõi | D.1.1 | — |
@@ -2193,6 +2212,11 @@ Trong `topology_yaml`, các trường sau là tuỳ chọn:
 - `hidden` của một node: node chỉ hiện khi người xem bật, như NRF.
 - `via` của một đường nối: các ô mà đường rẽ qua, theo thứ tự từ `from` tới `to`.
 - `only_for` của một đường nối: các biến thể dùng đường này. Bản đồ vẽ nó bằng nét đứt, như S10.
+
+Trong `story_yaml`, hai trường sau là tuỳ chọn:
+
+- `branches`: các nhóm biến thể rời luồng chính của story, như RRC_INACTIVE. Mỗi nhóm có trạng thái, tiêu đề và một câu giải thích.
+- `planned`: mã và tên của các biến thể chưa có file. Bảng của case hiện chúng với ghi chú "đang soạn".
 - `hidden` của một đường nối: đường chỉ hiện khi người xem mở một biến thể của `only_for`, như X2 và Xn.
 - `buses`: các đường ngang, như SBI. `row` là hàng của đường, `cols` là cột đầu và cột cuối; mỗi node trong `nodes` nối tới nó bằng một đường dọc.
 - `tai_list` của một hotspot: danh sách vùng mới của UE, khi case thay danh sách cũ.
@@ -2279,7 +2303,7 @@ Có ba điều lược đồ này không kiểm được, và mã kiểm: một 
 | Định nghĩa | File | Khác với file nguồn |
 |---|---|---|
 | `variant_json` | `scenario/<content_rev>/<gen>/<variant>.json` | Có `schema_version` và `content_rev`; mỗi lifeline mang sẵn nhãn, loại và nhóm; mọi `text` là một bảng theo mã ngôn ngữ |
-| `scenario_index_json` | `scenario/<content_rev>/index.json` | Gộp story, topology, trạng thái và danh sách biến thể cho Home. Phần story và trạng thái là `null` khi nội dung chưa có |
+| `scenario_index_json` | `scenario/<content_rev>/index.json` | Gộp story, topology, trạng thái và danh sách biến thể cho Home. Phần story và trạng thái là `null` khi nội dung chưa có. Mỗi biến thể có thêm `states_between`: các trạng thái mà UE đi qua giữa `before` và `after`; trường này vắng khi không có trạng thái nào |
 | `spec_index_json` | `spec/<content_rev>/index.json` | Danh sách Spec Entry, kèm cờ `reviewed` |
 | `current_json` | `current.json` | Không có file nguồn; bước xuất bản ghi nó sau cùng, theo Hình B7-2. Bốn trường: `schema_version`; `content_rev`; `evidence_version`, chép từ `version` của `evidence/index.json`; `min_app_version`, dạng `x.y.z` |
 

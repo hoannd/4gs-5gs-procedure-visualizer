@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Story và bản đồ Home |
-| Version | 1.28 |
+| Version | 1.29 |
 | Status | Approved |
-| Date | 2026-12-31 |
+| Date | 2027-01-01 |
 | Classification | Public |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -59,6 +59,7 @@
 | 1.26 | 2026-12-31 | Author Agent (Claude) | Bố cục bản đồ đã duyệt: khung "Dùng chung", đường S1-U, X2 và Xn ẩn; thêm Bảng D2-8 | ADR-PSIM-074 đến 085, 087, 088 | Platform Architect (Hoan) |
 | 1.27 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-086 | Platform Architect (Hoan) |
 | 1.28 | 2026-12-31 | Author Agent (Claude) | Lưới và toạ độ thật của bản đồ, chỗ của NRF, trường `tai_list` của hotspot; lời kể của case có di chuyển; ba luật mới của lệnh build và ngoại lệ 5g/1b | ADR-PSIM-085, 087, 089 đến 091 | Platform Architect (Hoan) |
+| 1.29 | 2027-01-01 | Author Agent (Claude) | Mục D.2.5: nhóm RRC_INACTIVE khai ở `branches`; phần chờ nội dung | ADR-PSIM-092 đến 094 | Platform Architect (Hoan) |
 
 ---
 ## D.2 Story và bản đồ Home
@@ -542,13 +543,15 @@ Bảng D2-6 nêu cách bản đồ thể hiện nhóm này. Cách đọc: mọi 
 | Phần tử | Cách thể hiện |
 |---|---|
 | Hotspot của case 3, 4 và 7 | Có thêm một dấu nhỏ màu của trạng thái inactive, báo rằng case có biến thể RRC_INACTIVE |
-| Bảng của case | Các biến thể RRC_INACTIVE nằm trong một nhóm riêng, có tiêu đề và một câu giải thích trạng thái này |
+| Bảng của case | Các biến thể RRC_INACTIVE nằm trong một nhóm riêng, có tiêu đề và một câu giải thích trạng thái này. Nhóm được khai ở `branches` của `story.yaml` |
 | Biểu tượng UE | Dùng dòng `inactive` của Bảng D2-4 khi người xem đang ở nhánh inactive |
 | RAN-based Notification Area | Một vùng viền đứt bao gNB-1 và gNB-2, bật và tắt được; mặc định tắt |
 | Chế độ đi theo story | Đi theo nhánh idle; có một nút "xem nhánh RRC_INACTIVE" ở case 3 |
 | Bản đồ 4G | Không có phần tử nào ở trên |
 
 Theo Bảng D2-6, vùng RNA là phần tử duy nhất được thêm vào bản đồ. Nó cần cho biến thể 7b: UE ở trạng thái inactive đổi cell, và việc có báo cho mạng hay không phụ thuộc cell mới nằm trong hay ngoài RNA. Tôi đặt RNA gồm gNB-1 và gNB-2, để việc đi từ gNB-2 sang gNB-3 ở case 7 ra khỏi RNA và gây RNA Update.
+
+**Phần đã có và phần chờ nội dung.** Theo ADR-PSIM-092, điểm ST-5, nhóm riêng trong bảng của case có từ R1, dù bốn biến thể của nó còn đang soạn. Dấu ở hotspot, biểu tượng ở trạng thái inactive, vùng RNA và nút "xem nhánh RRC_INACTIVE" chờ tới khi các biến thể 3c, 4c, 4d và 7b có nội dung.
 
 Có một điểm về tính trung thực của story cần nói rõ. Nhánh inactive không có trong tài liệu gốc về 11 case; nó là phần mở rộng của dự án cho 5GS. Bảng của case ghi điều đó bằng một câu, để người xem không nghĩ rằng story 4G thiếu một phần.
 

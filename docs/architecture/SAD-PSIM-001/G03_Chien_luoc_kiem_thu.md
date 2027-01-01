@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Chiến lược kiểm thử |
-| Version | 1.28 |
+| Version | 1.29 |
 | Status | Approved |
-| Date | 2026-12-31 |
+| Date | 2027-01-01 |
 | Classification | Public |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -59,6 +59,7 @@
 | 1.26 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-074 đến 085, 087, 088 | Platform Architect (Hoan) |
 | 1.27 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-086 | Platform Architect (Hoan) |
 | 1.28 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-085, 087, 089 đến 091 | Platform Architect (Hoan) |
+| 1.29 | 2027-01-01 | Author Agent (Claude) | Mục G.3.4: bước được tính và bước neo của phép bind thử; Bảng G3-5: dòng "Bind thử" | ADR-PSIM-092 đến 094 | Platform Architect (Hoan) |
 
 ---
 ## G.3 Chiến lược kiểm thử và nghiệm thu
@@ -238,6 +239,7 @@ Bảng G3-5 nêu các số đo. Cách đọc: cột "Mức đề xuất" là m�
 | Phát hiện | Hiệu chỉnh của điểm tin cậy | Phần instance ở mức "Chắc" mà đúng cả biến thể | Từ 95 phần trăm |
 | Binding | Độ đúng theo `method` | Phần binding trỏ đúng message, tính riêng cho từng `method` | Từ 99 phần trăm cho `anchor` và `typed`; sau số đo đầu cho các loại khác |
 | Binding | Độ phủ | Phần bước có message trong trace mà được gắn | Từ 95 phần trăm |
+| Binding | Bind thử | Phần lần chạy có nhãn bước đạt hai ngưỡng của mục G.3.4 | Mọi lần chạy |
 | Binding | Tỉ lệ xác nhận của binding theo vị trí | Phần binding `positional` mà Reviewer giữ nguyên | Sau số đo đầu |
 | Binding | Số lần ghi đè trên một pack | Lấy từ audit event của Bảng E5-6 | Báo cáo; theo dõi xu hướng |
 | Deviation | Sai lệch giả | Số sai lệch mức cảnh báo trở lên trên các trace thành công đã dán nhãn | 0 |
@@ -309,7 +311,7 @@ Bảng G3-6 nêu các nhóm. Cách đọc: cột "Mức" cho biết phép kiểm
 | Bind thử | Mỗi biến thể được bind tự động với golden trace của chính nó | Chặn, theo ngưỡng bên dưới |
 | Catalog sinh tự động | Đầu ra của bốn bộ sinh khớp phép đối chiếu với pycrate, theo mục D.5.6 | Chặn |
 
-Theo Bảng G3-6, dòng "bind thử" là phép kiểm có giá trị nhất, vì nó là chỗ duy nhất nội dung gặp thực tế. Một scenario có thể hợp lệ về lược đồ, đẹp về trình bày, đúng về tham chiếu, mà vẫn sai: thứ tự bước không như mạng thật làm, hoặc `where` của một bước không bao giờ khớp. Bind thử bắt được điều đó. Ngưỡng tôi đề xuất: mọi bước neo phải gắn được; và ít nhất 90 phần trăm số bước quan sát được, trên các giao diện mà trace có, phải ở trạng thái BOUND. Một merge request làm một biến thể rơi dưới ngưỡng thì không merge được, cho tới khi nội dung hoặc golden trace được sửa.
+Theo Bảng G3-6, dòng "bind thử" là phép kiểm có giá trị nhất, vì nó là chỗ duy nhất nội dung gặp thực tế. Một scenario có thể hợp lệ về lược đồ, đẹp về trình bày, đúng về tham chiếu, mà vẫn sai: thứ tự bước không như mạng thật làm, hoặc `where` của một bước không bao giờ khớp. Bind thử bắt được điều đó. Ngưỡng tôi đề xuất: mọi bước neo phải gắn được; và ít nhất 90 phần trăm số bước quan sát được, trên các giao diện mà trace có, phải ở trạng thái BOUND. Bước neo là bước mà message trong nhãn cũng là message signature đã khớp. Bước tuỳ chọn chỉ được tính khi nhãn nêu một message cho nó. Binding `typed_weak` không đạt, vì `where` của bước sai. Phép kiểm chạy trong `make test-golden` và trong nhóm `binding` của `make accuracy`. Các luật này theo ADR-PSIM-093. Một merge request làm một biến thể rơi dưới ngưỡng thì không merge được, cho tới khi nội dung hoặc golden trace được sửa.
 
 Phép kiểm này cũng chạy theo chiều ngược. Khi một signature hoặc một adapter đổi, mọi biến thể được bind thử lại. Nội dung không đổi mà kết quả bind xấu đi là dấu hiệu của một lỗi ở phía pipeline.
 
