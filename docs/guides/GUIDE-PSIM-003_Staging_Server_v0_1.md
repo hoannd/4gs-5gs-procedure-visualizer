@@ -54,21 +54,21 @@ Theo Bảng 1, tên máy là điều cần quyết định trước. Nếu mạn
 
 ## 3. Chép file sang máy staging
 
-Mục này đưa bộ cài từ máy tính của bạn sang máy staging. Bảng 2 nêu bốn file cần tải. Cách đọc: file ở hai dòng cuối chỉ cần khi máy staging không có Internet.
+Mục này đưa bộ cài từ máy tính của bạn sang máy staging. Bảng 2 nêu năm file cần tải. Cách đọc: file ở hai dòng cuối chỉ cần khi máy staging không có Internet.
 
 **Bảng 2 - File cần tải về**
 
 | File | Nội dung |
 |---|---|
-| `psim-release-0.2.0-rc.1.tar.gz` | Gói phát hành: image, script, nội dung và hướng dẫn |
-| `psim-release-0.2.0-rc.1.tar.gz.sha256` | Mã kiểm của gói |
+| `psim-release-0.2.0-rc.1.tar.gz.part-1` và `.part-2` | Gói phát hành, chia làm hai phần: image, script, nội dung và hướng dẫn |
+| `psim-release-0.2.0-rc.1.tar.gz.sha256` | Mã kiểm của gói, sau khi ghép |
 | `docker-packages-ubuntu-24.04.tar.gz` | Docker cho Ubuntu 24.04, khi máy không có Internet |
 | `docker-packages-ubuntu-24.04.tar.gz.sha256` | Mã kiểm của file trên |
 
 Tải các file của Bảng 2 vào một thư mục trên máy tính của bạn. Mở một cửa sổ lệnh ở thư mục đó rồi chạy lệnh dưới đây. Lệnh này chạy được trên Windows, macOS và Linux. Thay `hoan@192.168.1.50` bằng tài khoản và địa chỉ của máy staging:
 
 ```bash
-scp psim-release-0.2.0-rc.1.tar.gz psim-release-0.2.0-rc.1.tar.gz.sha256 docker-packages-ubuntu-24.04.tar.gz docker-packages-ubuntu-24.04.tar.gz.sha256 hoan@192.168.1.50:
+scp psim-release-0.2.0-rc.1.tar.gz.part-1 psim-release-0.2.0-rc.1.tar.gz.part-2 psim-release-0.2.0-rc.1.tar.gz.sha256 docker-packages-ubuntu-24.04.tar.gz docker-packages-ubuntu-24.04.tar.gz.sha256 hoan@192.168.1.50:
 ```
 
 Sau đó đăng nhập vào máy staging. Từ đây, mọi lệnh tới hết Mục 5 chạy trên máy đó:
@@ -77,9 +77,10 @@ Sau đó đăng nhập vào máy staging. Từ đây, mọi lệnh tới hết M
 ssh hoan@192.168.1.50
 ```
 
-Kiểm các file, rồi giải nén. Mỗi dòng kiểm phải có chữ `OK`. Nếu máy có Internet và bạn không chép gói Docker, bỏ hai lệnh có `docker-packages`:
+Ghép hai phần của gói, kiểm các file, rồi giải nén. Mỗi dòng kiểm phải có chữ `OK`. Nếu máy có Internet và bạn không chép gói Docker, bỏ hai lệnh có `docker-packages`:
 
 ```bash
+cat psim-release-0.2.0-rc.1.tar.gz.part-* > psim-release-0.2.0-rc.1.tar.gz
 sha256sum -c psim-release-0.2.0-rc.1.tar.gz.sha256
 sha256sum -c docker-packages-ubuntu-24.04.tar.gz.sha256
 tar -xzf psim-release-0.2.0-rc.1.tar.gz
