@@ -32,6 +32,32 @@ procedures:
     start: 549
     end: 688
     outcome: success
+    # Read from the trace by type, sender and receiver, not from S7.
+    steps:
+      security/s2: ["549.1"]
+      security/s3: ["549.0"]
+      security/s5: [555]
+      security/s6: [566]
+      security/s6a: [588]
+      security/s7: [592]
+      security/s8: ["596.1"]
+      security/s9: ["597.1"]
+      security/s10: [598]
+      security/s10a: [610]
+      security/s11: ["615.1"]
+      security/s12: ["616.1", "616.2"]
+      registration/s2: [625]
+      registration/s2a: [630]
+      registration/s3: [633, 641, 649]
+      registration/s3a: [638, 646, 650]
+      registration/s4: [653]
+      registration/s4a: [654]
+      registration/s5: [664]
+      registration/s5a: [681]
+      registration/s6: ["685.0"]
+      registration/s7: ["685.1"]
+      registration/s9: [686]
+      registration/s10: ["688.1"]
   # From PDU Session Establishment Request to the last answer of the SMF.
   - id: p2
     ue: ue1

@@ -34,6 +34,34 @@ procedures:
     start: 204
     end: 265
     outcome: late
+    # Read from the trace by type, sender and receiver, not from S7.
+    # Attach Accept: the first one, in Initial Context Setup Request.
+    steps:
+      security/s2: ["204.1", "204.2"]
+      security/s3: ["204.0"]
+      security/s4: [205]
+      security/s5: [206]
+      security/s6: ["209.1"]
+      security/s7: ["212.1"]
+      security/s8: ["213.1"]
+      security/s9: ["215.1"]
+      security/s10: ["218.1"]
+      security/s11: ["221.1"]
+      session/s1: [216]
+      session/s2: [217]
+      session/s3: [222]
+      session/s4: [225]
+      session/s5: [226]
+      session/s6: [227]
+      session/s8: [230]
+      session/s10: [234]
+      completion/s1: ["235.0"]
+      completion/s2: ["235.1", "235.2"]
+      completion/s4: [249]
+      completion/s5: [258]
+      completion/s6: ["260.1", "260.2"]
+      completion/s7: [261]
+      completion/s8: [265]
   # S1 handover in tracking area 7 of both cells: no Tracking Area Update follows.
   # Frame 1292 is the End Marker to the source eNB. Frames 1293 and 1295 are the
   # End Markers on the forwarding tunnel, and no step has them.

@@ -34,6 +34,34 @@ procedures:
     start: 243
     end: 315
     outcome: late
+    # Read from the trace by type, sender and receiver, not from S7.
+    # Attach Accept: the first one, in Initial Context Setup Request.
+    steps:
+      security/s2: ["243.1", "243.2"]
+      security/s3: ["243.0"]
+      security/s4: [244]
+      security/s5: [245]
+      security/s6: ["246.1"]
+      security/s7: ["255.1"]
+      security/s8: ["256.1"]
+      security/s9: ["258.1"]
+      security/s10: ["261.1"]
+      security/s11: ["268.1"]
+      session/s1: [259]
+      session/s2: [260]
+      session/s3: [269]
+      session/s4: [272]
+      session/s5: [273]
+      session/s6: [274]
+      session/s8: [277]
+      session/s10: [280]
+      completion/s1: ["281.0"]
+      completion/s2: ["281.1", "281.2"]
+      completion/s4: [286]
+      completion/s5: [308]
+      completion/s6: ["310.1", "310.2"]
+      completion/s7: [311]
+      completion/s8: [315]
   # S1 handover to tracking area 8, then the Tracking Area Update of the connected
   # UE. The MME gave no new GUTI, so there is no Tracking Area Update Complete.
   # Frames 1974 and 1975 are End Markers on the forwarding tunnel, without a step.

@@ -33,6 +33,34 @@ procedures:
     start: 263
     end: 348
     outcome: late
+    # Read from the trace by type, sender and receiver, not from S7.
+    # Attach Accept: the first one, in Initial Context Setup Request.
+    steps:
+      security/s2: ["263.1", "263.2"]
+      security/s3: ["263.0"]
+      security/s4: [264]
+      security/s5: [267]
+      security/s6: ["268.1"]
+      security/s7: ["280.1"]
+      security/s8: ["281.1"]
+      security/s9: ["291.1"]
+      security/s10: ["295.1"]
+      security/s11: ["300.1"]
+      session/s1: [292]
+      session/s2: [294]
+      session/s3: [301]
+      session/s4: [304]
+      session/s5: [305]
+      session/s6: [306]
+      session/s8: [310]
+      session/s10: [313]
+      completion/s1: ["314.0"]
+      completion/s2: ["314.1", "314.2"]
+      completion/s4: [321]
+      completion/s5: [341]
+      completion/s6: ["343.1", "343.2"]
+      completion/s7: [344]
+      completion/s8: [348]
   # The eNB asks for the release: user-inactivity.
   - id: p2
     ue: ue1
@@ -40,6 +68,13 @@ procedures:
     start: 675
     end: 681
     outcome: success
+    # Read from the trace by type, sender and receiver, not from S7.
+    steps:
+      main/s2: [675]
+      main/s3: [676]
+      main/s4: [679]
+      main/s6: [680]
+      main/s8: [681]
   # The idle UE sends the update in tracking area 8, with the Active Flag 0. The
   # MME then releases the connection. Frames 862 and 866, Release Access Bearers,
   # are in the procedure, but no step has them.

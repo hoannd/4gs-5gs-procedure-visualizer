@@ -32,6 +32,7 @@ BY_HAND = {
     "right message, anchor": (2, 2, "ok"),
     "right message, typed": (1, 2, "MISSED"),
     "steps with a binding": (4, 5, "MISSED"),
+    "runs that pass the trial binding": (0, 1, "MISSED"),
 }
 
 type Edit = Callable[[dict[str, Any]], object]
@@ -142,6 +143,31 @@ def test_given_other_variants_when_measured_then_closest_one_is_in_report(
     assert _run(results) == 0
 
     assert "  4g/3a   0.9000  4g/3b with 0.5000\n" in capsys.readouterr().out
+
+
+def test_given_small_set_when_run_then_report_has_trial_binding(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert _run(EXAMPLE) == 0
+
+    report = " ".join(capsys.readouterr().out.split())
+    assert "4g/3a small-set p1 4/5 4/5 FAILED main/s8: not_found" in report
+    assert "Optional steps that no run has: 4g/3a main/s9" in report
+
+
+def test_given_wrong_variant_when_measured_then_trial_fails(
+    results: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = results / "small-set/result.json"
+    document = json.loads(path.read_text())
+    document["instances"][0]["variant"] = "4g/3b"
+    path.write_text(json.dumps(document))
+
+    assert _run(results) == 0
+
+    assert "p1 not found as this variant, FAILED" in " ".join(
+        capsys.readouterr().out.split()
+    )
 
 
 def test_given_missed_target_when_group_is_required_then_fails() -> None:
@@ -284,8 +310,10 @@ def test_given_golden_labels_when_read_then_steps_are_those_of_the_checklist(
         name = step if "/" in step else f"main/{step}"
         frames.setdefault(name, []).append(message["frame"])
 
-    (procedure,) = [p for p in labels.procedures if p.steps]
-    assert procedure.variant == checklist["variant"]
+    # Another run of the trace can have steps too, but not in the checklist.
+    (procedure,) = [
+        p for p in labels.procedures if p.variant == checklist["variant"]
+    ]
     named = {
         step: messages.frames | {frame for frame, _ in messages.messages}
         for step, messages in procedure.steps.items()

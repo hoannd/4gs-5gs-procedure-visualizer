@@ -22,6 +22,7 @@ from psim_cli.test.golden.golden_evidence import (
 )
 from psim_cli.test.golden.golden_run import (
     CIPHERED_NOTE,
+    CONTENT_REV,
     GOLDEN,
     Evidence,
     GoldenRun,
@@ -36,10 +37,11 @@ from psim_cli.test.golden.golden_run import (
     write_expected,
 )
 from psim_cli.test.golden.golden_spec_ies import list_missing_ies
+from psim_core.binding.trial_binding import TrialBinding, TrialStep
 from psim_core.correlation.ue_correlation import correlate_messages
 from psim_core.decoding.message_ends import UE_NODE
 from psim_core.decoding.spec_matcher import SpecMatcher
-from psim_core.model import MessageDetail, MessageRecord
+from psim_core.model import MessageDetail, MessageRecord, ProcedureInstance
 from psim_core.model.artifact_paths import get_published_pack_directory
 from psim_core.model.catalog import UEIdentifier
 from psim_core.model.identifiers import compute_trace_id
@@ -50,6 +52,7 @@ from psim_core.model.privacy_rules import (
     PrivacyRules,
     ValueKind,
 )
+from psim_core.model.scenario import BuiltVariant, MessageStep
 from psim_core.model.vocabulary import CipherState, InputKind
 from psim_core.publication.leak_scanner import LeakScanner
 from psim_core.publication.real_values import list_ue_values
@@ -91,6 +94,8 @@ WITH_CIPHERED_NAS = ("long/4g/nas-ciphered", "long/5g/nas-ciphered")
 UNKNOWN_NAME = "unknown"
 # A checklist names both parts of a message in two frames.
 DATA_PART = "(DATA)"
+# The checklist names the screen only when the variant has several.
+MAIN = "main/"
 CIPHERED_TYPE = "nas.ciphered"
 WITHOUT_ENTRY = {CIPHERED_TYPE, "ngap.InformationElement"}
 LEVEL_3 = "ue_contexts"
@@ -466,9 +471,8 @@ def test_given_checklist_when_bound_then_steps_have_messages_of_the_person(
     expected = _map_checklist(run)
     variant = run.checklist["procedure"]["variant"]
 
-    # The checklist names the screen only when the variant has several.
     bindings = {
-        item.step.removeprefix(f"{variant}/").removeprefix("main/"): item
+        item.step.removeprefix(f"{variant}/").removeprefix(MAIN): item
         for item in evidence.bindings.bindings
     }
 
@@ -485,14 +489,39 @@ def test_given_checklist_when_bound_then_steps_have_messages_of_the_person(
 
 
 @needs_content
+def test_given_content_when_bound_to_its_own_trace_then_trial_passes(
+    golden: Golden, evidence: Evidence
+) -> None:
+    """Gate of table G3-6. `--update` cannot change its answer."""
+    run = golden.run
+    variant = run.checklist["procedure"]["variant"]
+    named = _map_checklist(run)
+    instance = _get_instance(run, evidence)
+    signed = {item.message_key for item in instance.message_keys}
+    optional = _list_optional_steps(run, variant)
+
+    trial = TrialBinding.from_steps(
+        TrialStep(
+            name=name,
+            state=item.state,
+            method=item.method,
+            reason=item.reason,
+            is_optional=name in optional,
+            is_named=name in named,
+            is_anchor=not signed.isdisjoint(named.get(name, ())),
+        )
+        for item in evidence.bindings.bindings
+        for name in [item.step.removeprefix(f"{variant}/").removeprefix(MAIN)]
+    )
+
+    assert trial.is_passed, [(s.name, s.reason) for s in trial.missing]
+
+
+@needs_content
 def test_given_lab_trace_when_published_then_default_pack_of_its_variant(
     golden: Golden, evidence: Evidence
 ) -> None:
-    (instance,) = (
-        item
-        for item in golden.run.instances or ()
-        if item.instance_id == evidence.instance_id
-    )
+    instance = _get_instance(golden.run, evidence)
 
     assert instance.outcome == evidence.pack.outcome == "success::normal"
     assert evidence.pack.trace_class == "lab"
@@ -593,6 +622,25 @@ def _map_checklist(run: GoldenRun) -> dict[str, list[str]]:
             key = run.find_message(message).key
             steps.setdefault(message["step"], []).append(key)
     return steps
+
+
+def _get_instance(run: GoldenRun, evidence: Evidence) -> ProcedureInstance:
+    (instance,) = (
+        item
+        for item in run.instances or ()
+        if item.instance_id == evidence.instance_id
+    )
+    return instance
+
+
+def _list_optional_steps(run: GoldenRun, variant: str) -> set[str]:
+    path = run.publish / "scenario" / CONTENT_REV / f"{variant}.json"
+    return {
+        f"{screen.key}/{step.id}".removeprefix(MAIN)
+        for screen in BuiltVariant.from_json(path.read_bytes()).screens
+        for step in screen.steps
+        if isinstance(step, MessageStep) and step.optional
+    }
 
 
 def _rename(identifier: MessageIdentifier) -> str:

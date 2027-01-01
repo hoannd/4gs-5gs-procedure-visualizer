@@ -12,11 +12,14 @@
   {"name": "i1", "variant": "4g/3a", "outcome": "success::normal", "score": 0.95,
    "messages": ["10.0", "11.0", "12.0", "13.0", "13.1"],
    "bindings": [
-    {"step": "main/s2", "method": "anchor", "messages": ["10.0"]},
-    {"step": "main/s3", "method": "typed", "messages": ["11.0"]},
-    {"step": "main/s4", "method": "typed", "messages": ["11.0"]},
-    {"step": "main/s6", "method": "anchor", "messages": ["13.0"]},
-    {"step": "main/s8", "method": "none", "messages": []}
+    {"step": "main/s2", "method": "anchor", "messages": ["10.0"], "state": "BOUND"},
+    {"step": "main/s3", "method": "typed", "messages": ["11.0"], "state": "BOUND"},
+    {"step": "main/s4", "method": "typed", "messages": ["11.0"], "state": "BOUND"},
+    {"step": "main/s6", "method": "anchor", "messages": ["13.0"], "state": "BOUND"},
+    {"step": "main/s8", "method": "none", "messages": [],
+     "state": "NO_PACKET", "reason": "not_found"},
+    {"step": "main/s9", "method": "none", "messages": [],
+     "state": "NO_PACKET", "reason": "not_found", "is_optional": true}
    ]},
   {"name": "i2", "variant": "4g/1c", "outcome": "success::normal", "score": 0.85,
    "messages": ["20.0", "21.0", "22.0"], "bindings": []},

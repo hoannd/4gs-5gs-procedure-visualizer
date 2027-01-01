@@ -16,6 +16,8 @@ from accuracy_labels import (
     format_message,
     parse_message,
 )
+from psim_core.binding.trial_binding import TrialBinding, TrialStep
+from psim_core.model.vocabulary import BindingMethod, BindingState
 
 GROUPS: Final = ("correlation", "detection", "binding")
 # Level "sure" of table C7-6.
@@ -34,6 +36,10 @@ class FoundBinding:
     step: str
     method: str
     messages: tuple[Message, ...]
+    state: BindingState
+    reason: str | None = None
+    # The scenario permits a network to leave the step out.
+    is_optional: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -84,6 +90,9 @@ class Result:
                             messages=tuple(
                                 map(parse_message, binding["messages"])
                             ),
+                            state=BindingState(binding["state"]),
+                            reason=binding.get("reason"),
+                            is_optional=binding.get("is_optional", False),
                         )
                         for binding in item["bindings"]
                     ),
@@ -136,6 +145,23 @@ _BELOW_5: Final = Target("< 5 %", 0.05, is_minimum=False)
 _FROM_90: Final = Target(">= 90 %", 0.90, is_minimum=True)
 _FROM_95: Final = Target(">= 95 %", 0.95, is_minimum=True)
 _FROM_99: Final = Target(">= 99 %", 0.99, is_minimum=True)
+_ALL: Final = Target("100 %", 1, is_minimum=True)
+
+
+@dataclass(frozen=True, slots=True)
+class Trial:
+    """Trial binding of a variant on one labelled run (G.3.4)."""
+
+    trace: str
+    procedure: str
+    variant: str
+    # None when the pipeline did not find the run as this variant.
+    result: TrialBinding | None
+
+    @property
+    def is_passed(self) -> bool:
+        """Tell whether the content of the variant fits the run."""
+        return self.result is not None and self.result.is_passed
 
 
 @dataclass(frozen=True, slots=True)
@@ -167,6 +193,7 @@ class Accuracy:
         self.confusion: Counter[tuple[str, str]] = Counter()
         # The right variants, to show which discriminators are weak.
         self.margins: dict[str, Margin] = {}
+        self.trials: list[Trial] = []
         self._counts: Counter[str] = Counter()
         self._methods: defaultdict[str, Counter[bool]] = defaultdict(Counter)
 
@@ -183,6 +210,7 @@ class Accuracy:
             *self._add_detection(labels, result),
         ):
             self.mistakes.append(f"{trace}: {mistake}")
+        self.trials += _list_trials(trace, labels, result)
 
     def _add_correlation(self, labels: Labels, result: Result) -> Iterator[str]:
         ues_of: defaultdict[str, set[str]] = defaultdict(set)
@@ -372,7 +400,53 @@ class Accuracy:
                 _FROM_95,
             )
         )
+        measurements.append(
+            Measurement(
+                binding,
+                "runs that pass the trial binding",
+                sum(trial.is_passed for trial in self.trials),
+                len(self.trials),
+                _ALL,
+            )
+        )
         return measurements
+
+
+def _list_trials(trace: str, labels: Labels, result: Result) -> list[Trial]:
+    pairs = _match(labels, result)
+    return [
+        Trial(
+            trace,
+            procedure.name,
+            procedure.variant,
+            _try_binding(procedure, instance)
+            if instance is not None and instance.variant == procedure.variant
+            else None,
+        )
+        for procedure in labels.procedures
+        if procedure.steps
+        for instance in [pairs.get(procedure.name)]
+    ]
+
+
+def _try_binding(
+    procedure: LabelledProcedure, instance: FoundInstance
+) -> TrialBinding:
+    return TrialBinding.from_steps(
+        TrialStep(
+            name=item.step,
+            state=item.state,
+            method=BindingMethod(item.method),
+            reason=item.reason,
+            is_optional=item.is_optional,
+            is_named=item.step in procedure.steps,
+            is_anchor=any(
+                message in procedure.steps.get(item.step, ())
+                for message in instance.messages
+            ),
+        )
+        for item in instance.bindings
+    )
 
 
 def _is_p1(variant: str) -> bool:

@@ -93,7 +93,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-11c Tự nhận kiểu đầu vào, xếp hạng instance (`PSIM-117`) | Xong | `feat/PSIM-117-recognize-input-kind` | #231 | 2026-12-30 15:21 | 2026-12-30 15:54 | 1 | 0 |
 | R1-11d Đo Detect và chỉnh trọng số (`PSIM-118`) | Xong | `test/PSIM-118-update-golden-detection` | #295 | 2026-12-31 21:00 | 2026-12-31 21:13 | 1 | 0 |
 | R1-12a Bind đầy đủ (`PSIM-119`) | Xong | `test/PSIM-119-update-golden-full-binding` | #243 | 2026-12-30 20:48 | 2026-12-30 21:42 | 1 | 0 |
-| R1-12b Cổng bind thử của nội dung, đo Bind (`PSIM-120`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-12b Cổng bind thử của nội dung, đo Bind (`PSIM-120`) | Xong | `feat/PSIM-120-gate-content-by-trial-binding` | #298 | 2026-12-31 21:39 | — | 1 | 0 |
 | R1-12c Xuất bản nhiều pack (`PSIM-121`) | Xong | `feat/PSIM-121-publish-several-packs` | #245 | 2026-12-30 22:12 | 2026-12-30 23:23 | 1 | 0 |
 | R1-12d Gói mang đi (`PSIM-122`) | Xong | `feat/PSIM-122-add-portable-copy` | #251 | 2026-12-31 00:53 | 2026-12-31 07:16 | 1 | 0 |
 | R1-13a Danh mục định danh và ánh xạ xác định (`PSIM-123`) | Xong | `feat/PSIM-123-map-subscriber-identifiers` | #235 | 2026-12-30 17:10 | 2026-12-30 19:57 | 1 | 0 |

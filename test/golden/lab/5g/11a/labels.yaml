@@ -43,12 +43,62 @@ procedures:
     start: 642
     end: "781.1"
     outcome: success
+    # Read from the trace by type, sender and receiver, not from S7.
+    steps:
+      security/s2: ["642.1"]
+      security/s3: ["642.0"]
+      security/s5: [648]
+      security/s6: [659]
+      security/s6a: [683]
+      security/s7: [686]
+      security/s8: ["689.1"]
+      security/s9: ["690.1"]
+      security/s10: [691]
+      security/s10a: [699]
+      security/s11: ["702.1"]
+      security/s12: ["703.1", "703.2"]
+      registration/s2: [710]
+      registration/s2a: [719]
+      registration/s3: [722, 730, 738]
+      registration/s3a: [727, 735, 739]
+      registration/s4: [742]
+      registration/s4a: [743]
+      registration/s5: [751]
+      registration/s5a: [771]
+      registration/s6: ["774.0"]
+      registration/s7: ["774.1"]
+      registration/s9: [776]
+      registration/s10: ["781.1"]
   - id: p2
     ue: ue1
     variant: 5g/1b
     start: "781.2"
     end: 884
     outcome: success
+    # Read from the trace by type, sender and receiver, not from S7.
+    steps:
+      main/s1: ["781.3", "781.4"]
+      main/s3: ["790.0"]
+      main/s4: [797]
+      main/s4a: [808]
+      main/s4b: [811]
+      main/s4c: [812]
+      main/s5: [815]
+      main/s6: [825]
+      main/s6a: [846]
+      main/s8: [851]
+      main/s9: [852]
+      main/s10: ["858.0"]
+      main/s10a: [871]
+      main/s11: ["868.0"]
+      main/s12: ["868.1", "868.2"]
+      main/s14: [874]
+      main/s15: ["875.0"]
+      main/s16: [876]
+      main/s16a: [877]
+      main/s16b: [878]
+      main/s16c: [881]
+      main/s17: [884]
   # The gNB asks for the release: user-inactivity.
   - id: p3
     ue: ue1
@@ -56,6 +106,15 @@ procedures:
     start: 956
     end: 965
     outcome: success
+    # Read from the trace by type, sender and receiver, not from S7.
+    steps:
+      main/s2: [956]
+      main/s3: [957]
+      main/s4: [958]
+      main/s5: [959]
+      main/s7: [960]
+      main/s8: [964]
+      main/s10: [965]
   # Registration at AMF 2 with the 5G-GUTI of AMF 1. Frame 1170 has the end of 11a
   # and the start of the new 1b.
   - id: p4
@@ -94,3 +153,27 @@ procedures:
     start: "1170.2"
     end: 1245
     outcome: success
+    # Read from the trace by type, sender and receiver, not from S7.
+    steps:
+      main/s1: ["1170.3", "1170.4"]
+      main/s3: ["1177.0"]
+      main/s4: [1183]
+      main/s4a: [1192]
+      main/s4b: [1195]
+      main/s4c: [1197]
+      main/s5: [1200]
+      main/s6: [1201]
+      main/s6a: [1212]
+      main/s8: [1216]
+      main/s9: [1217]
+      main/s10: ["1226.0"]
+      main/s10a: [1230]
+      main/s11: ["1229.0"]
+      main/s12: ["1229.1", "1229.2"]
+      main/s14: [1233]
+      main/s15: ["1234.0"]
+      main/s16: [1236]
+      main/s16a: [1237]
+      main/s16b: [1238]
+      main/s16c: [1242]
+      main/s17: [1245]
