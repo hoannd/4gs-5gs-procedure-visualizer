@@ -3,9 +3,9 @@
 import os
 import re
 import warnings
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from pathlib import Path
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
 import pytest
 
@@ -16,6 +16,7 @@ from psim_adapters.input_files import read_input_file, read_link_rules
 from psim_adapters.wireshark.pcapng_reader import read_frames
 from psim_cli.test.golden.golden_evidence import (
     build_evidence,
+    list_level,
     read_expected_evidence,
     split_scores,
     write_expected_evidence,
@@ -59,9 +60,9 @@ from psim_core.publication.real_values import list_ue_values
 
 pytestmark = pytest.mark.integration
 
-# The variants of the first tuple run the nine stages. The others run S1 to S5
-# and S8, for the levels 1 to 3, and S6 only for the kind of the input.
-WITH_CONTENT = (
+# Each trace runs the nine stages. Those of the first tuple have one case, and
+# their levels 5 and 6 are for its variant.
+ONE_CASE = (
     "lab/4g/1a",
     "lab/4g/2a",
     "lab/4g/3a",
@@ -83,12 +84,16 @@ WITH_CONTENT = (
     "lab/5g/10a",
     "lab/5g/11a",
 )
-WITHOUT_CONTENT = (
+# The levels 5 and 6 of these traces are for each of their procedures.
+LONG_TRACES = (
     "long/4g/one-ue",
     "long/4g/three-ues",
     "long/5g/one-ue",
     "long/5g/three-ues",
+    "long/5g/sbi-tls",
 )
+# Secrets of the TLS connections of a trace, in its directory.
+KEY_LOG = "keys/sslkeylog.txt"
 # The network ciphers the NAS messages, and the pipeline has no key.
 WITH_CIPHERED_NAS = ("long/4g/nas-ciphered", "long/5g/nas-ciphered")
 UNKNOWN_NAME = "unknown"
@@ -100,7 +105,8 @@ CIPHERED_TYPE = "nas.ciphered"
 WITHOUT_ENTRY = {CIPHERED_TYPE, "ngap.InformationElement"}
 LEVEL_3 = "ue_contexts"
 LEVEL_4 = "instances"
-LEVELS_5_AND_6 = ("bindings", "pack")
+LEVEL_5 = "bindings"
+LEVELS_5_AND_6 = (LEVEL_5, "pack")
 SCORE_TOLERANCE = 0.01
 # How the IMSIs and the IMEIs of all test SIMs and test phones start.
 LAB_NUMBERS = ("00101000000", "353490069873", "437081612581")
@@ -131,7 +137,7 @@ FRAMES_OF_A_COPY = 1_000_000
 NAS_PREFIX = "nas"
 needs_null_algorithm = pytest.mark.parametrize(
     "golden",
-    [*WITH_CONTENT, *WITHOUT_CONTENT],
+    [*ONE_CASE, *LONG_TRACES],
     indirect=True,
 )
 needs_ciphered_nas = pytest.mark.parametrize(
@@ -139,28 +145,30 @@ needs_ciphered_nas = pytest.mark.parametrize(
 )
 # After 5g/11a, the UE of the lab starts its PDU session again (5g/1b). So case
 # 1 comes back, and S6 takes the trace for a long one (ADR-PSIM-086).
-WITH_ONE_CASE = [name for name in WITH_CONTENT if name != "lab/5g/11a"]
-# In the 4G trace with ciphered NAS, no case comes back. So S6 can't see that
-# the trace is long (ADR-PSIM-048, section 4).
+WITH_ONE_CASE = [name for name in ONE_CASE if name != "lab/5g/11a"]
+# In the 4G trace with ciphered NAS and in the one with TLS, no case comes back.
+# So S6 can't see that these traces are long (ADR-PSIM-048, section 4).
 needs_clear_kind = pytest.mark.parametrize(
     "golden",
     [
         *WITH_ONE_CASE,
-        *WITHOUT_CONTENT,
+        *(name for name in LONG_TRACES if name != "long/5g/sbi-tls"),
         "long/5g/nas-ciphered",
     ],
     indirect=True,
 )
-needs_content = pytest.mark.parametrize("golden", WITH_CONTENT, indirect=True)
+needs_content = pytest.mark.parametrize("golden", ONE_CASE, indirect=True)
 needs_one_case = pytest.mark.parametrize("golden", WITH_ONE_CASE, indirect=True)
 
 
 @pytest.fixture(
     scope="module",
+    # The traces that take longest come first, so that no process has to wait
+    # for one of them at the end.
     params=[
-        *WITH_CONTENT,
-        *WITHOUT_CONTENT,
+        *LONG_TRACES,
         *WITH_CIPHERED_NAS,
+        *ONE_CASE,
     ],
 )
 def golden(
@@ -172,12 +180,14 @@ def golden(
     if not server_url:
         pytest.fail("start these tests with `make test-golden`")
     directory = GOLDEN / request.param
+    key_log = directory / KEY_LOG
     for run in run_pipeline(
         directory,
         tmp_path_factory.mktemp("data"),
         server_url,
-        last_level=6 if request.param in WITH_CONTENT else 3,
+        last_level=6,
         content=content,
+        key_log=key_log if key_log.exists() else None,
     ):
         expected = directory / "expected"
         if request.config.getoption("--update"):
@@ -188,8 +198,8 @@ def golden(
 
 @pytest.fixture
 def evidence(golden: Golden) -> Evidence:
-    assert golden.run.evidence is not None
-    return golden.run.evidence
+    (evidence,) = golden.run.evidence
+    return evidence
 
 
 def test_given_golden_trace_when_indexed_then_level_1_is_equal(
@@ -240,7 +250,6 @@ def test_given_golden_trace_when_correlated_then_level_3_is_equal(
     assert actual[LEVEL_3] == expected[LEVEL_3]
 
 
-@needs_content
 def test_given_golden_trace_when_detected_then_level_4_is_equal(
     golden: Golden,
 ) -> None:
@@ -274,15 +283,15 @@ def test_given_one_case_when_detected_then_its_own_variant_is_proposed(
     assert proposed.variant_key == golden.run.checklist["procedure"]["variant"]
 
 
-@needs_content
 @pytest.mark.parametrize("level", LEVELS_5_AND_6)
 def test_given_golden_trace_when_published_then_levels_5_and_6_are_equal(
     golden: Golden, level: str
 ) -> None:
-    actual = build_evidence(golden.run)
-    expected = read_expected_evidence(golden.expected)
+    actual = list_level(build_evidence(golden.run), level)
+    expected = list_level(read_expected_evidence(golden.expected), level)
 
-    assert actual[level] == expected[level]
+    assert actual
+    assert actual == expected
 
 
 def test_given_every_message_when_indexed_then_type_and_ends_are_known(
@@ -486,6 +495,67 @@ def test_given_checklist_when_bound_then_steps_have_messages_of_the_person(
     others = {item.reason for s, item in bindings.items() if s not in expected}
     assert "not_observable:Uu" in others
     assert others <= {"not_observable:Uu", "not_found"}
+
+
+# Not the 5G trace with ciphered NAS. Its first frame after the registration has
+# two ciphered messages, and S7 gives neither to a step. Nobody can see its
+# deregistration without the key. `it_ciphered_binding.py` has its other steps.
+@pytest.mark.parametrize(
+    "golden", [*LONG_TRACES, "long/4g/nas-ciphered"], indirect=True
+)
+def test_given_long_trace_when_bound_then_each_procedure_of_the_person(
+    golden: Golden,
+) -> None:
+    run = golden.run
+    left = list(run.evidence)
+
+    for procedure in run.list_procedures():
+        same = [item for item in left if _is_procedure(run, item, procedure)]
+        assert len(same) == 1, (procedure["variant"], procedure.get("ue"))
+        left.remove(same[0])
+    # The person named each procedure of the trace.
+    assert [item.pack.variant for item in left] == []
+
+
+def _is_procedure(
+    run: GoldenRun, evidence: Evidence, procedure: Mapping[str, Any]
+) -> bool:
+    """Tell whether each step has the messages that the person named."""
+    variant = procedure["variant"]
+    if evidence.pack.variant != variant:
+        return False
+    steps: dict[str, list[set[str]]] = {}
+    for message in procedure["messages"]:
+        if not message["message"].endswith(DATA_PART):
+            # With several UEs, one frame can have the message of each.
+            keys = {record.key for record in run.find_messages(message)}
+            steps.setdefault(message["step"], []).append(keys)
+    bound = {
+        item.step.removeprefix(f"{variant}/").removeprefix(MAIN): set(
+            item.message_keys
+        )
+        for item in evidence.bindings.bindings
+        if item.message_keys
+    }
+    if "ue" in procedure:
+        # Of a trace with several UEs, the person read only the messages
+        # between the RAN and the core.
+        named = {
+            run.records[key].interface
+            for choices in steps.values()
+            for keys in choices
+            for key in keys
+        }
+        bound = {
+            step: keys
+            for step, keys in bound.items()
+            if {run.records[key].interface for key in keys} <= named
+        }
+    return bound.keys() == steps.keys() and all(
+        len(bound[step]) == len(choices)
+        and all(bound[step] & keys for keys in choices)
+        for step, choices in steps.items()
+    )
 
 
 @needs_content
