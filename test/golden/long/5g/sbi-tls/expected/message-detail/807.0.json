@@ -1,0 +1,1098 @@
+{
+ "schema_version": 1,
+ "key": "807.0",
+ "parent": null,
+ "frame": {
+  "number": 807,
+  "ts": 1798538489542851351,
+  "len": 119,
+  "cap_len": 119,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "sbi",
+  "msg_type": "sbi.Nausf_UEAuthentication_Authenticate.response",
+  "msg_name": "Nausf_UEAuthentication_Authenticate Response",
+  "interface": "SBI",
+  "src_node": "AUSF",
+  "dst_node": "AMF",
+  "src": "10.50.0.11:7777",
+  "dst": "10.50.0.5:38746"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 119,
+   "bytes": "ssk74RiOim5Eu5T5CABFAABpC4JAAEAGGpoKMgALCjIABR5hl1pdwC7ke0ah14AYAH8UzwAAAQEICkI6caa76iMNFwMDADCOZF2hBMfZ0SJ+N0iiGGvyPtlzf1Ywgc4jo30xFKe6WjzQPbghwHlsbvh2YBbMFB4="
+  },
+  {
+   "id": 1,
+   "name": "Decrypted TLS (31 bytes)",
+   "kind": "decrypted",
+   "length": 31,
+   "bytes": "AAAWAQQAAAADiMC/Dw0DMTQ0X4sdddBiDSY9THRB6g=="
+  },
+  {
+   "id": 2,
+   "name": "Decompressed Header (148 bytes)",
+   "length": 148,
+   "bytes": "AAAABzpzdGF0dXMAAAADMjAwAAAABnNlcnZlcgAAAA5PcGVuNUdTIHYyLjguMAAAAARkYXRlAAAAHVR1ZSwgMjkgRGVjIDIwMjYgMTA6MDE6MjkgR01UAAAADmNvbnRlbnQtbGVuZ3RoAAAAAzE0NAAAAAxjb250ZW50LXR5cGUAAAAQYXBwbGljYXRpb24vanNvbg=="
+  },
+  {
+   "id": 3,
+   "name": "Frame 808",
+   "kind": "frame",
+   "length": 241,
+   "bytes": "ssk74RiOim5Eu5T5CABFAADjC4NAAEAGGh8KMgALCjIABR5hl1pdwC8Ze0ah14AYAH8VSQAAAQEICkI6caa76iMNFwMDAKqNzMSO5KLk5ExIxoXjZzl/lK7dABrscfqv+u4LmRTbojirEPe9XhyFxKYeJEtLtbVx0Ih4Nr6ohf8MYOWWU1PDKwaKXZufDB04uHbWW8BStBOCrycN6GmBRRfSAsHGL3EGnfZGj2erLUsg6kSptTUo2Y21fvDCjW8/8Ku35S++RWa1XnA047E2ceX6fB1HWPfvkLf2DHgF3GMf3lPGeLvJrhMwA338YI2RDw=="
+  },
+  {
+   "id": 4,
+   "name": "Decrypted TLS (153 bytes)",
+   "kind": "decrypted",
+   "length": 153,
+   "bytes": "AACQAAEAAAADeyJhdXRoUmVzdWx0IjoiQVVUSEVOVElDQVRJT05fU1VDQ0VTUyIsInN1cGkiOiJpbXNpLTAwMTAxMDAwMDAwMDAwMSIsImtzZWFmIjoiZjUzMzYyNDgzNDM0OGMyMjUyMWE0ZTA3MDc2NmJhNmIwZDRjOTY5MWViNDFkMTE0ZTY1NDM4ODc2ODRiYTVkMyJ9"
+  }
+ ],
+ "pdu": {
+  "source": 1,
+  "offset": 0,
+  "length": 31
+ },
+ "carrier": [
+  {
+   "label": "Frame 807: Packet, 119 bytes on wire (952 bits), 119 bytes captured (952 bits) on interface br-lab5g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 119,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: 8a:6e:44:bb:94:f9 (8a:6e:44:bb:94:f9), Dst: b2:c9:3b:e1:18:8e (b2:c9:3b:e1:18:8e)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.50.0.11, Dst: 10.50.0.5",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Transmission Control Protocol, Src Port: 7777, Dst Port: 38746, Seq: 1850, Ack: 1116, Len: 53",
+   "field": "tcp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 32,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Transport Layer Security",
+   "field": "tls",
+   "kind": "proto",
+   "source": 0,
+   "offset": 66,
+   "length": 53,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "HyperText Transfer Protocol 2",
+   "field": "http2",
+   "kind": "proto",
+   "source": 1,
+   "offset": 0,
+   "length": 31,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "Stream: HEADERS, Stream ID: 3, Length 22, 200 OK",
+     "field": "http2.stream",
+     "kind": "field",
+     "source": 1,
+     "offset": 0,
+     "length": 31,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Length: 22",
+       "field": "http2.length",
+       "kind": "field",
+       "source": 1,
+       "offset": 0,
+       "length": 3,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Type: HEADERS (1)",
+       "field": "http2.type",
+       "kind": "field",
+       "source": 1,
+       "offset": 3,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Flags: 0x04, End Headers",
+       "field": "http2.flags",
+       "kind": "field",
+       "source": 1,
+       "offset": 4,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "00.0 ..0. = Unused: 0x00",
+         "field": "http2.flags.unused_headers",
+         "kind": "field",
+         "source": 1,
+         "offset": 4,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..0. .... = Priority: False",
+         "field": "http2.flags.priority",
+         "kind": "field",
+         "source": 1,
+         "offset": 4,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = Padded: False",
+         "field": "http2.flags.padded",
+         "kind": "field",
+         "source": 1,
+         "offset": 4,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .1.. = End Headers: True",
+         "field": "http2.flags.eh",
+         "kind": "field",
+         "source": 1,
+         "offset": 4,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = End Stream: False",
+         "field": "http2.flags.end_stream",
+         "kind": "field",
+         "source": 1,
+         "offset": 4,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "0... .... .... .... .... .... .... .... = Reserved: 0x0",
+       "field": "http2.r",
+       "kind": "field",
+       "source": 1,
+       "offset": 5,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".000 0000 0000 0000 0000 0000 0000 0011 = Stream Identifier: 3",
+       "field": "http2.streamid",
+       "kind": "field",
+       "source": 1,
+       "offset": 5,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Pad Length: 0",
+       "field": "http2.pad_length",
+       "kind": "generated",
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Header Block Fragment: 88c0bf0f0d033134345f8b1d75d0620d263d4c7441ea",
+       "field": "http2.headers",
+       "kind": "field",
+       "source": 1,
+       "offset": 9,
+       "length": 22,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Header Length: 148",
+       "field": "http2.header.length",
+       "kind": "generated",
+       "source": 2,
+       "offset": 0,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Header Count: 5",
+       "field": "http2.header.count",
+       "kind": "generated",
+       "source": 2,
+       "offset": 0,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Header: :status: 200 OK",
+       "field": "http2.header",
+       "kind": "field",
+       "source": 1,
+       "offset": 9,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Name Length: 7",
+         "field": "http2.header.name.length",
+         "kind": "field",
+         "source": 2,
+         "offset": 0,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Name: :status",
+         "field": "http2.header.name",
+         "kind": "field",
+         "source": 2,
+         "offset": 4,
+         "length": 7,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Value Length: 3",
+         "field": "http2.header.value.length",
+         "kind": "field",
+         "source": 2,
+         "offset": 11,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Value: 200",
+         "field": "http2.header.value",
+         "kind": "field",
+         "source": 2,
+         "offset": 15,
+         "length": 3,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ":status: 200",
+         "field": "http2.headers.status",
+         "kind": "field",
+         "source": 2,
+         "offset": 15,
+         "length": 3,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Representation: Indexed Header Field",
+         "field": "http2.header.repr",
+         "kind": "field",
+         "source": 1,
+         "offset": 9,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Index: 8",
+         "field": "http2.header.index",
+         "kind": "field",
+         "source": 1,
+         "offset": 9,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Header: server: Open5GS v2.8.0",
+       "field": "http2.header",
+       "kind": "field",
+       "source": 1,
+       "offset": 10,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Name Length: 6",
+         "field": "http2.header.name.length",
+         "kind": "field",
+         "source": 2,
+         "offset": 18,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Name: server",
+         "field": "http2.header.name",
+         "kind": "field",
+         "source": 2,
+         "offset": 22,
+         "length": 6,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Value Length: 14",
+         "field": "http2.header.value.length",
+         "kind": "field",
+         "source": 2,
+         "offset": 28,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Value: Open5GS v2.8.0",
+         "field": "http2.header.value",
+         "kind": "field",
+         "source": 2,
+         "offset": 32,
+         "length": 14,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "server: Open5GS v2.8.0",
+         "field": "http2.headers.server",
+         "kind": "field",
+         "source": 2,
+         "offset": 32,
+         "length": 14,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Representation: Indexed Header Field",
+         "field": "http2.header.repr",
+         "kind": "field",
+         "source": 1,
+         "offset": 10,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Index: 64",
+         "field": "http2.header.index",
+         "kind": "field",
+         "source": 1,
+         "offset": 10,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Header: date: Tue, 29 Dec 2026 10:01:29 GMT",
+       "field": "http2.header",
+       "kind": "field",
+       "source": 1,
+       "offset": 11,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Name Length: 4",
+         "field": "http2.header.name.length",
+         "kind": "field",
+         "source": 2,
+         "offset": 46,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Name: date",
+         "field": "http2.header.name",
+         "kind": "field",
+         "source": 2,
+         "offset": 50,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Value Length: 29",
+         "field": "http2.header.value.length",
+         "kind": "field",
+         "source": 2,
+         "offset": 54,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Value: Tue, 29 Dec 2026 10:01:29 GMT",
+         "field": "http2.header.value",
+         "kind": "field",
+         "source": 2,
+         "offset": 58,
+         "length": 29,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "date: Tue, 29 Dec 2026 10:01:29 GMT",
+         "field": "http2.headers.date",
+         "kind": "field",
+         "source": 2,
+         "offset": 58,
+         "length": 29,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Representation: Indexed Header Field",
+         "field": "http2.header.repr",
+         "kind": "field",
+         "source": 1,
+         "offset": 11,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Index: 63",
+         "field": "http2.header.index",
+         "kind": "field",
+         "source": 1,
+         "offset": 11,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Header: content-length: 144",
+       "field": "http2.header",
+       "kind": "field",
+       "source": 1,
+       "offset": 12,
+       "length": 6,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Name Length: 14",
+         "field": "http2.header.name.length",
+         "kind": "field",
+         "source": 2,
+         "offset": 87,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Name: content-length",
+         "field": "http2.header.name",
+         "kind": "field",
+         "source": 2,
+         "offset": 91,
+         "length": 14,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Value Length: 3",
+         "field": "http2.header.value.length",
+         "kind": "field",
+         "source": 2,
+         "offset": 105,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Value: 144",
+         "field": "http2.header.value",
+         "kind": "field",
+         "source": 2,
+         "offset": 109,
+         "length": 3,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "content-length: 144",
+         "field": "http2.headers.content_length",
+         "kind": "field",
+         "source": 2,
+         "offset": 109,
+         "length": 3,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Representation: Literal Header Field without Indexing - Indexed Name",
+         "field": "http2.header.repr",
+         "kind": "field",
+         "source": 1,
+         "offset": 12,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Index: 28",
+         "field": "http2.header.index",
+         "kind": "field",
+         "source": 1,
+         "offset": 12,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Header: content-type: application/json",
+       "field": "http2.header",
+       "kind": "field",
+       "source": 1,
+       "offset": 18,
+       "length": 13,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Name Length: 12",
+         "field": "http2.header.name.length",
+         "kind": "field",
+         "source": 2,
+         "offset": 112,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Name: content-type",
+         "field": "http2.header.name",
+         "kind": "field",
+         "source": 2,
+         "offset": 116,
+         "length": 12,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Value Length: 16",
+         "field": "http2.header.value.length",
+         "kind": "field",
+         "source": 2,
+         "offset": 128,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Value: application/json",
+         "field": "http2.header.value",
+         "kind": "field",
+         "source": 2,
+         "offset": 132,
+         "length": 16,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "content-type: application/json",
+         "field": "http2.headers.content_type",
+         "kind": "field",
+         "source": 2,
+         "offset": 132,
+         "length": 16,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Representation: Literal Header Field with Incremental Indexing - Indexed Name",
+         "field": "http2.header.repr",
+         "kind": "field",
+         "source": 1,
+         "offset": 18,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Index: 31",
+         "field": "http2.header.index",
+         "kind": "field",
+         "source": 1,
+         "offset": 18,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Time since request: 60.853760 milliseconds",
+       "field": "http2.time",
+       "kind": "generated",
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Request in frame: 796",
+       "field": "http2.request_in",
+       "kind": "generated",
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Full request URI: https://ausf.psim.test:7777/nausf-auth/v1/ue-authentications/1/5g-aka-confirmation",
+       "field": "http2.request.full_uri",
+       "kind": "generated",
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "HyperText Transfer Protocol 2",
+   "field": "http2",
+   "kind": "proto",
+   "source": 4,
+   "offset": 0,
+   "length": 153,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "Stream: DATA, Stream ID: 3, Length 144",
+     "field": "http2.stream",
+     "kind": "field",
+     "source": 4,
+     "offset": 0,
+     "length": 153,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Length: 144",
+       "field": "http2.length",
+       "kind": "field",
+       "source": 4,
+       "offset": 0,
+       "length": 3,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Type: DATA (0)",
+       "field": "http2.type",
+       "kind": "field",
+       "source": 4,
+       "offset": 3,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Flags: 0x01, End Stream",
+       "field": "http2.flags",
+       "kind": "field",
+       "source": 4,
+       "offset": 4,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "0000 .00. = Unused: 0x00",
+         "field": "http2.flags.unused_data",
+         "kind": "field",
+         "source": 4,
+         "offset": 4,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = Padded: False",
+         "field": "http2.flags.padded",
+         "kind": "field",
+         "source": 4,
+         "offset": 4,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...1 = End Stream: True",
+         "field": "http2.flags.end_stream",
+         "kind": "field",
+         "source": 4,
+         "offset": 4,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "0... .... .... .... .... .... .... .... = Reserved: 0x0",
+       "field": "http2.r",
+       "kind": "field",
+       "source": 4,
+       "offset": 5,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".000 0000 0000 0000 0000 0000 0000 0011 = Stream Identifier: 3",
+       "field": "http2.streamid",
+       "kind": "field",
+       "source": 4,
+       "offset": 5,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Pad Length: 0",
+       "field": "http2.pad_length",
+       "kind": "generated",
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Data […]: 7b2261757468526573756c74223a2241555448454e5449434154494f4e5f53554343455353222c2273757069223a22696d73692d303031303130303030303030303031222c226b73656166223a2266353333363234383334333438633232353231613465303730373636626136623064346",
+       "field": "http2.data.data",
+       "kind": "field",
+       "source": 4,
+       "offset": 9,
+       "length": 144,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Connection window size (before): 1048575719",
+       "field": "http2.calculated.connection.window_size.before",
+       "kind": "generated",
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Connection window size (after): 1048575575",
+       "field": "http2.calculated.connection.window_size.after",
+       "kind": "generated",
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Stream window size (before): 10485760",
+       "field": "http2.calculated.stream.window_size.before",
+       "kind": "generated",
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Stream window size (after): 10485616",
+       "field": "http2.calculated.stream.window_size.after",
+       "kind": "generated",
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Full request URI: https://ausf.psim.test:7777/nausf-auth/v1/ue-authentications/1/5g-aka-confirmation",
+       "field": "http2.request.full_uri",
+       "kind": "generated",
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "JavaScript Object Notation: application/json",
+     "field": "json",
+     "kind": "proto",
+     "source": 4,
+     "offset": 9,
+     "length": 144,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Object",
+       "field": "json.object",
+       "kind": "field",
+       "source": 4,
+       "offset": 9,
+       "length": 144,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Member: authResult",
+         "field": "json.member",
+         "kind": "field",
+         "source": 4,
+         "offset": 10,
+         "length": 37,
+         "quality": "ok",
+         "spec_ie": null,
+         "children": [
+          {
+           "label": "Path with value: /authResult:AUTHENTICATION_SUCCESS",
+           "field": "json.path_with_value",
+           "kind": "generated",
+           "source": 4,
+           "offset": 23,
+           "length": 24,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "Member with value: authResult:AUTHENTICATION_SUCCESS",
+           "field": "json.member_with_value",
+           "kind": "generated",
+           "source": 4,
+           "offset": 23,
+           "length": 24,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "String value: AUTHENTICATION_SUCCESS",
+           "field": "json.value.string",
+           "kind": "field",
+           "source": 4,
+           "offset": 23,
+           "length": 24,
+           "quality": "ok",
+           "spec_ie": "authResult"
+          },
+          {
+           "label": "Key: authResult",
+           "field": "json.key",
+           "kind": "field",
+           "source": 4,
+           "offset": 10,
+           "length": 12,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "Path: /authResult",
+           "field": "json.path",
+           "kind": "generated",
+           "source": 4,
+           "offset": 10,
+           "length": 37,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        },
+        {
+         "label": "Member: supi",
+         "field": "json.member",
+         "kind": "field",
+         "source": 4,
+         "offset": 48,
+         "length": 29,
+         "quality": "ok",
+         "spec_ie": null,
+         "children": [
+          {
+           "label": "Path with value: /supi:imsi-001010000000001",
+           "field": "json.path_with_value",
+           "kind": "generated",
+           "source": 4,
+           "offset": 55,
+           "length": 22,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "Member with value: supi:imsi-001010000000001",
+           "field": "json.member_with_value",
+           "kind": "generated",
+           "source": 4,
+           "offset": 55,
+           "length": 22,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "supi: imsi-001010000000001",
+           "field": "json.3gpp.supi",
+           "kind": "field",
+           "source": 4,
+           "offset": 56,
+           "length": 20,
+           "quality": "ok",
+           "spec_ie": "supi"
+          },
+          {
+           "label": "Association IMSI: 001010000000001",
+           "field": "e212.assoc.imsi",
+           "kind": "generated",
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "Key: supi",
+           "field": "json.key",
+           "kind": "field",
+           "source": 4,
+           "offset": 48,
+           "length": 6,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "Path: /supi",
+           "field": "json.path",
+           "kind": "generated",
+           "source": 4,
+           "offset": 48,
+           "length": 29,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        },
+        {
+         "label": "Member: kseaf",
+         "field": "json.member",
+         "kind": "field",
+         "source": 4,
+         "offset": 78,
+         "length": 74,
+         "quality": "ok",
+         "spec_ie": null,
+         "children": [
+          {
+           "label": "Path with value: /kseaf:f533624834348c22521a4e070766ba6b0d4c9691eb41d114e6543887684ba5d3",
+           "field": "json.path_with_value",
+           "kind": "generated",
+           "source": 4,
+           "offset": 86,
+           "length": 66,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "Member with value: kseaf:f533624834348c22521a4e070766ba6b0d4c9691eb41d114e6543887684ba5d3",
+           "field": "json.member_with_value",
+           "kind": "generated",
+           "source": 4,
+           "offset": 86,
+           "length": 66,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "String value: f533624834348c22521a4e070766ba6b0d4c9691eb41d114e6543887684ba5d3",
+           "field": "json.value.string",
+           "kind": "field",
+           "source": 4,
+           "offset": 86,
+           "length": 66,
+           "quality": "ok",
+           "spec_ie": "kseaf"
+          },
+          {
+           "label": "Key: kseaf",
+           "field": "json.key",
+           "kind": "field",
+           "source": 4,
+           "offset": 78,
+           "length": 7,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "Path: /kseaf",
+           "field": "json.path",
+           "kind": "generated",
+           "source": 4,
+           "offset": 78,
+           "length": 74,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "bodies": [
+  {
+   "source": 4,
+   "offset": 9,
+   "length": 144,
+   "format": "json"
+  }
+ ]
+}

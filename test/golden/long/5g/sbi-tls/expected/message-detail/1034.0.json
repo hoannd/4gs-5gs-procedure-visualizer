@@ -1,0 +1,996 @@
+{
+ "schema_version": 1,
+ "key": "1034.0",
+ "parent": null,
+ "frame": {
+  "number": 1034,
+  "ts": 1798538491197366807,
+  "len": 158,
+  "cap_len": 158,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "pfcp",
+  "msg_type": "pfcp.SessionEstablishmentResponse",
+  "msg_name": "PFCP Session Establishment Response",
+  "interface": "N4",
+  "src_node": "UPF",
+  "dst_node": "SMF",
+  "src": "10.50.0.7:8805",
+  "dst": "10.50.0.4:8805"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 158,
+   "bytes": "jpdh/vKU0gvWNvWyCABFAACQAp1AAEARI1IKMgAHCjIABCJlImUAfBT8ITMAcAAAAAAAAAAjAAAEAAA8AAUACjIABwATAAEBADkADQIAAAAAAAAALgoyAAcACAATADgAAgACABUACQEAAANYCjIABwAIABMAOAACAAMAFQAJAQAAAwEKMgAHAAgAEwA4AAIABAAVAAkBAAADWAoyAAc="
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 42,
+  "length": 116
+ },
+ "carrier": [
+  {
+   "label": "Frame 1034: Packet, 158 bytes on wire (1264 bits), 158 bytes captured (1264 bits) on interface br-lab5g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 158,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: d2:0b:d6:36:f5:b2 (d2:0b:d6:36:f5:b2), Dst: 8e:97:61:fe:f2:94 (8e:97:61:fe:f2:94)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.50.0.7, Dst: 10.50.0.4",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "User Datagram Protocol, Src Port: 8805, Dst Port: 8805",
+   "field": "udp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 8,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "Packet Forwarding Control Protocol",
+   "field": "pfcp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 42,
+   "length": 116,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "Flags: 0x21, SEID (S)",
+     "field": "pfcp.flags",
+     "kind": "field",
+     "source": 0,
+     "offset": 42,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "001. .... = Version: 1",
+       "field": "pfcp.version",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "...0 .... = Spare: 0",
+       "field": "pfcp.spare_b4",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0... = Spare: 0",
+       "field": "pfcp.spare_b3",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .0.. = Follow On (FO): False",
+       "field": "pfcp.fo_flag",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ..0. = Message Priority (MP): False",
+       "field": "pfcp.mp_flag",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ...1 = SEID (S): True",
+       "field": "pfcp.s",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "Message Type: PFCP Session Establishment Response (51)",
+     "field": "pfcp.msg_type",
+     "kind": "field",
+     "source": 0,
+     "offset": 43,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Length: 112",
+     "field": "pfcp.length",
+     "kind": "field",
+     "source": 0,
+     "offset": 44,
+     "length": 2,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "SEID: 0x0000000000000023",
+     "field": "pfcp.seid",
+     "kind": "field",
+     "source": 0,
+     "offset": 46,
+     "length": 8,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Sequence Number: 4",
+     "field": "pfcp.seqno",
+     "kind": "field",
+     "source": 0,
+     "offset": 54,
+     "length": 3,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Spare: 0",
+     "field": "pfcp.spare_oct",
+     "kind": "field",
+     "source": 0,
+     "offset": 57,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Node ID : IPv4 address: 10.50.0.7",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 58,
+     "length": 9,
+     "quality": "ok",
+     "spec_ie": "Node-ID",
+     "children": [
+      {
+       "label": "IE Type: Node ID (60)",
+       "field": "pfcp.ie_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 58,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IE Length: 5",
+       "field": "pfcp.ie_len",
+       "kind": "field",
+       "source": 0,
+       "offset": 60,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0000 .... = Spare: 0",
+       "field": "pfcp.spare_h1",
+       "kind": "field",
+       "source": 0,
+       "offset": 62,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0000 = Address Type: IPv4 address (0)",
+       "field": "pfcp.node_id_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 62,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IPv4: 10.50.0.7",
+       "field": "pfcp.node_id_ipv4",
+       "kind": "field",
+       "source": 0,
+       "offset": 63,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "Cause : Request accepted(success)",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 67,
+     "length": 5,
+     "quality": "ok",
+     "spec_ie": "Cause",
+     "children": [
+      {
+       "label": "IE Type: Cause (19)",
+       "field": "pfcp.ie_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 67,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IE Length: 1",
+       "field": "pfcp.ie_len",
+       "kind": "field",
+       "source": 0,
+       "offset": 69,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Cause: Request accepted(success) (1)",
+       "field": "pfcp.cause",
+       "kind": "field",
+       "source": 0,
+       "offset": 71,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "F-SEID : SEID: 0x000000000000002e, IPv4 10.50.0.7",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 72,
+     "length": 17,
+     "quality": "ok",
+     "spec_ie": "UP-F-SEID",
+     "children": [
+      {
+       "label": "IE Type: F-SEID (57)",
+       "field": "pfcp.ie_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 72,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IE Length: 13",
+       "field": "pfcp.ie_len",
+       "kind": "field",
+       "source": 0,
+       "offset": 74,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0... .... = Spare: 0",
+       "field": "pfcp.spare_b7",
+       "kind": "field",
+       "source": 0,
+       "offset": 76,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".0.. .... = Spare: 0",
+       "field": "pfcp.spare_b6",
+       "kind": "field",
+       "source": 0,
+       "offset": 76,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "..0. .... = Spare: 0",
+       "field": "pfcp.spare_b5",
+       "kind": "field",
+       "source": 0,
+       "offset": 76,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "...0 .... = Spare: 0",
+       "field": "pfcp.spare_b4",
+       "kind": "field",
+       "source": 0,
+       "offset": 76,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0... = Spare: 0",
+       "field": "pfcp.spare_b3",
+       "kind": "field",
+       "source": 0,
+       "offset": 76,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .0.. = Spare: 0",
+       "field": "pfcp.spare_b2",
+       "kind": "field",
+       "source": 0,
+       "offset": 76,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ..1. = V4 (IPv4): Present",
+       "field": "pfcp.f_seid_flags.v4",
+       "kind": "field",
+       "source": 0,
+       "offset": 76,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ...0 = V6 (IPv6): Not Present",
+       "field": "pfcp.f_seid_flags.v6",
+       "kind": "field",
+       "source": 0,
+       "offset": 76,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "SEID: 0x000000000000002e",
+       "field": "pfcp.seid",
+       "kind": "field",
+       "source": 0,
+       "offset": 77,
+       "length": 8,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IPv4 address: 10.50.0.7",
+       "field": "pfcp.f_seid.ipv4",
+       "kind": "field",
+       "source": 0,
+       "offset": 85,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "Created PDR : [Grouped IE]: PDR ID: 2",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 89,
+     "length": 23,
+     "quality": "ok",
+     "spec_ie": "Created-PDR",
+     "children": [
+      {
+       "label": "IE Type: Created PDR (8)",
+       "field": "pfcp.ie_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 89,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IE Length: 19",
+       "field": "pfcp.ie_len",
+       "kind": "field",
+       "source": 0,
+       "offset": 91,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "PDR ID : 2",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 93,
+       "length": 6,
+       "quality": "ok",
+       "spec_ie": "PDR-ID",
+       "children": [
+        {
+         "label": "IE Type: PDR ID (56)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 93,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 2",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 95,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Rule ID: 2",
+         "field": "pfcp.pdr_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 97,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "F-TEID : TEID: 0x00000358, IPv4 10.50.0.7",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 99,
+       "length": 13,
+       "quality": "ok",
+       "spec_ie": "Local-F-TEID",
+       "children": [
+        {
+         "label": "IE Type: F-TEID (21)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 99,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 9",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 101,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0000 .... = Spare: 0",
+         "field": "pfcp.fteid_flg.spare",
+         "kind": "field",
+         "source": 0,
+         "offset": 103,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = CHID (CHOOSE_ID): False",
+         "field": "pfcp.f_teid_flags.ch_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 103,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = CH (CHOOSE): False",
+         "field": "pfcp.f_teid_flags.ch",
+         "kind": "field",
+         "source": 0,
+         "offset": 103,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = V6 (IPv6): Not Present",
+         "field": "pfcp.f_teid_flags.v6",
+         "kind": "field",
+         "source": 0,
+         "offset": 103,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...1 = V4 (IPv4): Present",
+         "field": "pfcp.f_teid_flags.v4",
+         "kind": "field",
+         "source": 0,
+         "offset": 103,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "TEID: 0x00000358",
+         "field": "pfcp.f_teid.teid",
+         "kind": "field",
+         "source": 0,
+         "offset": 104,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IPv4 address: 10.50.0.7",
+         "field": "pfcp.f_teid.ipv4_addr",
+         "kind": "field",
+         "source": 0,
+         "offset": 108,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Created PDR : [Grouped IE]: PDR ID: 3",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 112,
+     "length": 23,
+     "quality": "ok",
+     "spec_ie": "Created-PDR",
+     "children": [
+      {
+       "label": "IE Type: Created PDR (8)",
+       "field": "pfcp.ie_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 112,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IE Length: 19",
+       "field": "pfcp.ie_len",
+       "kind": "field",
+       "source": 0,
+       "offset": 114,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "PDR ID : 3",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 116,
+       "length": 6,
+       "quality": "ok",
+       "spec_ie": "PDR-ID",
+       "children": [
+        {
+         "label": "IE Type: PDR ID (56)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 116,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 2",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 118,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Rule ID: 3",
+         "field": "pfcp.pdr_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 120,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "F-TEID : TEID: 0x00000301, IPv4 10.50.0.7",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 122,
+       "length": 13,
+       "quality": "ok",
+       "spec_ie": "Local-F-TEID",
+       "children": [
+        {
+         "label": "IE Type: F-TEID (21)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 122,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 9",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 124,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0000 .... = Spare: 0",
+         "field": "pfcp.fteid_flg.spare",
+         "kind": "field",
+         "source": 0,
+         "offset": 126,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = CHID (CHOOSE_ID): False",
+         "field": "pfcp.f_teid_flags.ch_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 126,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = CH (CHOOSE): False",
+         "field": "pfcp.f_teid_flags.ch",
+         "kind": "field",
+         "source": 0,
+         "offset": 126,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = V6 (IPv6): Not Present",
+         "field": "pfcp.f_teid_flags.v6",
+         "kind": "field",
+         "source": 0,
+         "offset": 126,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...1 = V4 (IPv4): Present",
+         "field": "pfcp.f_teid_flags.v4",
+         "kind": "field",
+         "source": 0,
+         "offset": 126,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "TEID: 0x00000301",
+         "field": "pfcp.f_teid.teid",
+         "kind": "field",
+         "source": 0,
+         "offset": 127,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IPv4 address: 10.50.0.7",
+         "field": "pfcp.f_teid.ipv4_addr",
+         "kind": "field",
+         "source": 0,
+         "offset": 131,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Created PDR : [Grouped IE]: PDR ID: 4",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 135,
+     "length": 23,
+     "quality": "ok",
+     "spec_ie": "Created-PDR",
+     "children": [
+      {
+       "label": "IE Type: Created PDR (8)",
+       "field": "pfcp.ie_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 135,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IE Length: 19",
+       "field": "pfcp.ie_len",
+       "kind": "field",
+       "source": 0,
+       "offset": 137,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "PDR ID : 4",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 139,
+       "length": 6,
+       "quality": "ok",
+       "spec_ie": "PDR-ID",
+       "children": [
+        {
+         "label": "IE Type: PDR ID (56)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 139,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 2",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 141,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Rule ID: 4",
+         "field": "pfcp.pdr_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 143,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "F-TEID : TEID: 0x00000358, IPv4 10.50.0.7",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 145,
+       "length": 13,
+       "quality": "ok",
+       "spec_ie": "Local-F-TEID",
+       "children": [
+        {
+         "label": "IE Type: F-TEID (21)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 145,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 9",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 147,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0000 .... = Spare: 0",
+         "field": "pfcp.fteid_flg.spare",
+         "kind": "field",
+         "source": 0,
+         "offset": 149,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = CHID (CHOOSE_ID): False",
+         "field": "pfcp.f_teid_flags.ch_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 149,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = CH (CHOOSE): False",
+         "field": "pfcp.f_teid_flags.ch",
+         "kind": "field",
+         "source": 0,
+         "offset": 149,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = V6 (IPv6): Not Present",
+         "field": "pfcp.f_teid_flags.v6",
+         "kind": "field",
+         "source": 0,
+         "offset": 149,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...1 = V4 (IPv4): Present",
+         "field": "pfcp.f_teid_flags.v4",
+         "kind": "field",
+         "source": 0,
+         "offset": 149,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "TEID: 0x00000358",
+         "field": "pfcp.f_teid.teid",
+         "kind": "field",
+         "source": 0,
+         "offset": 150,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IPv4 address: 10.50.0.7",
+         "field": "pfcp.f_teid.ipv4_addr",
+         "kind": "field",
+         "source": 0,
+         "offset": 154,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Response To: 1033",
+     "field": "pfcp.response_to",
+     "kind": "generated",
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Response Time: 3.153920 milliseconds",
+     "field": "pfcp.response_time",
+     "kind": "generated",
+     "quality": "ok",
+     "spec_ie": null
+    }
+   ]
+  }
+ ]
+}

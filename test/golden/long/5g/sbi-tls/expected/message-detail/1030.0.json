@@ -1,0 +1,2057 @@
+{
+ "schema_version": 1,
+ "key": "1030.0",
+ "parent": null,
+ "frame": {
+  "number": 1030,
+  "ts": 1798538491168857111,
+  "len": 204,
+  "cap_len": 204,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "sbi",
+  "msg_type": "sbi.Npcf_SMPolicyControl_Create.response",
+  "msg_name": "Npcf_SMPolicyControl_Create Response",
+  "interface": "SBI",
+  "src_node": "PCF",
+  "dst_node": "SMF",
+  "src": "10.50.0.14:7777",
+  "dst": "10.50.0.4:50824"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 204,
+   "bytes": "jpdh/vKU3hkSyJoHCABFAAC+LYFAAEAG+EMKMgAOCjIABB5hxoj6bul8FO4CQoAYAH4VJgAAAQEICjmOiFEIGMMLFwMDAIUoYm72vlDBDLa9ac6u9NXEiUtGuQCXPyMhgJKdc4v09q/yJTzeZ8tdPlZFQdCFrLlVCAUSrFbkVu1gGYZgalBrL54jWjEyBHLBDFooLYjncI2JFplrjjfTAS7io5OjjsOC2UBXqW1jx+NZthg7pSRIplcov0pa64EBV+5Xi5QoL2+vgUHK"
+  },
+  {
+   "id": 1,
+   "name": "Decrypted TLS (116 bytes)",
+   "kind": "decrypted",
+   "length": 116,
+   "bytes": "AABrAQQAAAABSIIQA3aL1VlqbxblO4l3lwdhlt9pfpQT6l8pFBAE4oEFwAbjIVMWjf8PDYITYA8frZ0prRcYYrJKvWg1K6SoTcddddYqrJKsims9BieiHqTYehjuFhFK1Z6DEMVDAV+LHXXQYg0mPUx0Qeo="
+  },
+  {
+   "id": 2,
+   "name": "Decompressed Header (228 bytes)",
+   "length": 228,
+   "bytes": "AAAABzpzdGF0dXMAAAADMjAxAAAABnNlcnZlcgAAAA5PcGVuNUdTIHYyLjguMAAAAARkYXRlAAAAHVR1ZSwgMjkgRGVjIDIwMjYgMTA6MDE6MzEgR01UAAAADmNvbnRlbnQtbGVuZ3RoAAAAAzI1MAAAAAhsb2NhdGlvbgAAAEBodHRwczovL3BjZi5wc2ltLnRlc3Q6Nzc3Ny9ucGNmLXNtcG9saWN5Y29udHJvbC92MS9zbS1wb2xpY2llcy8xAAAADGNvbnRlbnQtdHlwZQAAABBhcHBsaWNhdGlvbi9qc29u"
+  },
+  {
+   "id": 3,
+   "name": "Frame 1031",
+   "kind": "frame",
+   "length": 347,
+   "bytes": "jpdh/vKU3hkSyJoHCABFAAFNLYJAAEAG97MKMgAOCjIABB5hxoj6buoGFO4CQoAYAH4VtQAAAQEICjmOiFIIGMMLFwMDARSHmu9PqyxL4B4aa4cikK3Om2MnPyWpmCn7jN07i4++7kgiyP9xEaTvj8Ycqyl4P6rM/kIl5w9AJKq+U5n3ZgSf3vqymROu8/OZRTfBQZytzHKay90+ufU3T59plPhxLqUqa6QNzh8+uv401JCULhcO/4x9cPZOera4UhXf4wpxZejrcie7EAgVANlW+ZXNrreJHSc7r6IHVEcvP6wRIFvkOxdPV0B6LluiQHm3VbsH3Yhe+QFmnffzWaU7AvqOfSsTMEl4yJf8rH5QR1MudaA59SzAR6hEUmcKBTvgkIQ4aP7YN+SrNrYf0eaXEHX+e/4lCLw4Kwk4e3GD1IIHlVGGa5aQCPayguiJVZ4wL2QZwJ/ylBU="
+  },
+  {
+   "id": 4,
+   "name": "Decrypted TLS (259 bytes)",
+   "kind": "decrypted",
+   "length": 259,
+   "bytes": "AAD6AAEAAAABeyJzZXNzUnVsZXMiOnsiMSI6eyJhdXRoU2Vzc0FtYnIiOnsidXBsaW5rIjoiMTAwMDAwIEticHMiLCJkb3dubGluayI6IjEwMDAwMCBLYnBzIn0sImF1dGhEZWZRb3MiOnsiNXFpIjo5LCJhcnAiOnsicHJpb3JpdHlMZXZlbCI6OCwicHJlZW1wdENhcCI6Ik5PVF9QUkVFTVBUIiwicHJlZW1wdFZ1bG4iOiJOT1RfUFJFRU1QVEFCTEUifSwicHJpb3JpdHlMZXZlbCI6OH0sInNlc3NSdWxlSWQiOiIxIn19LCJzdXBwRmVhdCI6IjQwMDAwMDAifQ=="
+  }
+ ],
+ "pdu": {
+  "source": 1,
+  "offset": 0,
+  "length": 116
+ },
+ "carrier": [
+  {
+   "label": "Frame 1030: Packet, 204 bytes on wire (1632 bits), 204 bytes captured (1632 bits) on interface br-lab5g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 204,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: de:19:12:c8:9a:07 (de:19:12:c8:9a:07), Dst: 8e:97:61:fe:f2:94 (8e:97:61:fe:f2:94)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.50.0.14, Dst: 10.50.0.4",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Transmission Control Protocol, Src Port: 7777, Dst Port: 50824, Seq: 1392, Ack: 1564, Len: 138",
+   "field": "tcp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 32,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Transport Layer Security",
+   "field": "tls",
+   "kind": "proto",
+   "source": 0,
+   "offset": 66,
+   "length": 138,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "HyperText Transfer Protocol 2",
+   "field": "http2",
+   "kind": "proto",
+   "source": 1,
+   "offset": 0,
+   "length": 116,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "Stream: HEADERS, Stream ID: 1, Length 107, 201 Created",
+     "field": "http2.stream",
+     "kind": "field",
+     "source": 1,
+     "offset": 0,
+     "length": 116,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Length: 107",
+       "field": "http2.length",
+       "kind": "field",
+       "source": 1,
+       "offset": 0,
+       "length": 3,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Type: HEADERS (1)",
+       "field": "http2.type",
+       "kind": "field",
+       "source": 1,
+       "offset": 3,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Flags: 0x04, End Headers",
+       "field": "http2.flags",
+       "kind": "field",
+       "source": 1,
+       "offset": 4,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "00.0 ..0. = Unused: 0x00",
+         "field": "http2.flags.unused_headers",
+         "kind": "field",
+         "source": 1,
+         "offset": 4,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..0. .... = Priority: False",
+         "field": "http2.flags.priority",
+         "kind": "field",
+         "source": 1,
+         "offset": 4,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = Padded: False",
+         "field": "http2.flags.padded",
+         "kind": "field",
+         "source": 1,
+         "offset": 4,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .1.. = End Headers: True",
+         "field": "http2.flags.eh",
+         "kind": "field",
+         "source": 1,
+         "offset": 4,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = End Stream: False",
+         "field": "http2.flags.end_stream",
+         "kind": "field",
+         "source": 1,
+         "offset": 4,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "0... .... .... .... .... .... .... .... = Reserved: 0x0",
+       "field": "http2.r",
+       "kind": "field",
+       "source": 1,
+       "offset": 5,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".000 0000 0000 0000 0000 0000 0000 0001 = Stream Identifier: 1",
+       "field": "http2.streamid",
+       "kind": "field",
+       "source": 1,
+       "offset": 5,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Pad Length: 0",
+       "field": "http2.pad_length",
+       "kind": "generated",
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Header Block Fragment: 48821003768bd5596a6f16e53b897797076196df697e9413ea5f29141004e28105c006e32153168dff0f0d8213600f1fad9d29ad171862b24abd68352ba4a84dc75d75d62aac92ac8a6b3d0627a21ea4d87a18ee16114ad59e8310c543015f8b1d75d0620d263d4c7441ea",
+       "field": "http2.headers",
+       "kind": "field",
+       "source": 1,
+       "offset": 9,
+       "length": 107,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Header Length: 228",
+       "field": "http2.header.length",
+       "kind": "generated",
+       "source": 2,
+       "offset": 0,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Header Count: 6",
+       "field": "http2.header.count",
+       "kind": "generated",
+       "source": 2,
+       "offset": 0,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Header: :status: 201 Created",
+       "field": "http2.header",
+       "kind": "field",
+       "source": 1,
+       "offset": 9,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Name Length: 7",
+         "field": "http2.header.name.length",
+         "kind": "field",
+         "source": 2,
+         "offset": 0,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Name: :status",
+         "field": "http2.header.name",
+         "kind": "field",
+         "source": 2,
+         "offset": 4,
+         "length": 7,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Value Length: 3",
+         "field": "http2.header.value.length",
+         "kind": "field",
+         "source": 2,
+         "offset": 11,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Value: 201",
+         "field": "http2.header.value",
+         "kind": "field",
+         "source": 2,
+         "offset": 15,
+         "length": 3,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ":status: 201",
+         "field": "http2.headers.status",
+         "kind": "field",
+         "source": 2,
+         "offset": 15,
+         "length": 3,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Representation: Literal Header Field with Incremental Indexing - Indexed Name",
+         "field": "http2.header.repr",
+         "kind": "field",
+         "source": 1,
+         "offset": 9,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Index: 8",
+         "field": "http2.header.index",
+         "kind": "field",
+         "source": 1,
+         "offset": 9,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Header: server: Open5GS v2.8.0",
+       "field": "http2.header",
+       "kind": "field",
+       "source": 1,
+       "offset": 13,
+       "length": 13,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Name Length: 6",
+         "field": "http2.header.name.length",
+         "kind": "field",
+         "source": 2,
+         "offset": 18,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Name: server",
+         "field": "http2.header.name",
+         "kind": "field",
+         "source": 2,
+         "offset": 22,
+         "length": 6,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Value Length: 14",
+         "field": "http2.header.value.length",
+         "kind": "field",
+         "source": 2,
+         "offset": 28,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Value: Open5GS v2.8.0",
+         "field": "http2.header.value",
+         "kind": "field",
+         "source": 2,
+         "offset": 32,
+         "length": 14,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "server: Open5GS v2.8.0",
+         "field": "http2.headers.server",
+         "kind": "field",
+         "source": 2,
+         "offset": 32,
+         "length": 14,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Representation: Literal Header Field with Incremental Indexing - Indexed Name",
+         "field": "http2.header.repr",
+         "kind": "field",
+         "source": 1,
+         "offset": 13,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Index: 54",
+         "field": "http2.header.index",
+         "kind": "field",
+         "source": 1,
+         "offset": 13,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Header: date: Tue, 29 Dec 2026 10:01:31 GMT",
+       "field": "http2.header",
+       "kind": "field",
+       "source": 1,
+       "offset": 26,
+       "length": 24,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Name Length: 4",
+         "field": "http2.header.name.length",
+         "kind": "field",
+         "source": 2,
+         "offset": 46,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Name: date",
+         "field": "http2.header.name",
+         "kind": "field",
+         "source": 2,
+         "offset": 50,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Value Length: 29",
+         "field": "http2.header.value.length",
+         "kind": "field",
+         "source": 2,
+         "offset": 54,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Value: Tue, 29 Dec 2026 10:01:31 GMT",
+         "field": "http2.header.value",
+         "kind": "field",
+         "source": 2,
+         "offset": 58,
+         "length": 29,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "date: Tue, 29 Dec 2026 10:01:31 GMT",
+         "field": "http2.headers.date",
+         "kind": "field",
+         "source": 2,
+         "offset": 58,
+         "length": 29,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Representation: Literal Header Field with Incremental Indexing - Indexed Name",
+         "field": "http2.header.repr",
+         "kind": "field",
+         "source": 1,
+         "offset": 26,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Index: 33",
+         "field": "http2.header.index",
+         "kind": "field",
+         "source": 1,
+         "offset": 26,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Header: content-length: 250",
+       "field": "http2.header",
+       "kind": "field",
+       "source": 1,
+       "offset": 50,
+       "length": 5,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Name Length: 14",
+         "field": "http2.header.name.length",
+         "kind": "field",
+         "source": 2,
+         "offset": 87,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Name: content-length",
+         "field": "http2.header.name",
+         "kind": "field",
+         "source": 2,
+         "offset": 91,
+         "length": 14,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Value Length: 3",
+         "field": "http2.header.value.length",
+         "kind": "field",
+         "source": 2,
+         "offset": 105,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Value: 250",
+         "field": "http2.header.value",
+         "kind": "field",
+         "source": 2,
+         "offset": 109,
+         "length": 3,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "content-length: 250",
+         "field": "http2.headers.content_length",
+         "kind": "field",
+         "source": 2,
+         "offset": 109,
+         "length": 3,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Representation: Literal Header Field without Indexing - Indexed Name",
+         "field": "http2.header.repr",
+         "kind": "field",
+         "source": 1,
+         "offset": 50,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Index: 28",
+         "field": "http2.header.index",
+         "kind": "field",
+         "source": 1,
+         "offset": 50,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Header: location: https://pcf.psim.test:7777/npcf-smpolicycontrol/v1/sm-policies/1",
+       "field": "http2.header",
+       "kind": "field",
+       "source": 1,
+       "offset": 55,
+       "length": 48,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Name Length: 8",
+         "field": "http2.header.name.length",
+         "kind": "field",
+         "source": 2,
+         "offset": 112,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Name: location",
+         "field": "http2.header.name",
+         "kind": "field",
+         "source": 2,
+         "offset": 116,
+         "length": 8,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Value Length: 64",
+         "field": "http2.header.value.length",
+         "kind": "field",
+         "source": 2,
+         "offset": 124,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Value: https://pcf.psim.test:7777/npcf-smpolicycontrol/v1/sm-policies/1",
+         "field": "http2.header.value",
+         "kind": "field",
+         "source": 2,
+         "offset": 128,
+         "length": 64,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "location: https://pcf.psim.test:7777/npcf-smpolicycontrol/v1/sm-policies/1",
+         "field": "http2.headers.location",
+         "kind": "field",
+         "source": 2,
+         "offset": 128,
+         "length": 64,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Representation: Literal Header Field without Indexing - Indexed Name",
+         "field": "http2.header.repr",
+         "kind": "field",
+         "source": 1,
+         "offset": 55,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Index: 46",
+         "field": "http2.header.index",
+         "kind": "field",
+         "source": 1,
+         "offset": 55,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Header: content-type: application/json",
+       "field": "http2.header",
+       "kind": "field",
+       "source": 1,
+       "offset": 103,
+       "length": 13,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Name Length: 12",
+         "field": "http2.header.name.length",
+         "kind": "field",
+         "source": 2,
+         "offset": 192,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Name: content-type",
+         "field": "http2.header.name",
+         "kind": "field",
+         "source": 2,
+         "offset": 196,
+         "length": 12,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Value Length: 16",
+         "field": "http2.header.value.length",
+         "kind": "field",
+         "source": 2,
+         "offset": 208,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Value: application/json",
+         "field": "http2.header.value",
+         "kind": "field",
+         "source": 2,
+         "offset": 212,
+         "length": 16,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "content-type: application/json",
+         "field": "http2.headers.content_type",
+         "kind": "field",
+         "source": 2,
+         "offset": 212,
+         "length": 16,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Representation: Literal Header Field with Incremental Indexing - Indexed Name",
+         "field": "http2.header.repr",
+         "kind": "field",
+         "source": 1,
+         "offset": 103,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Index: 31",
+         "field": "http2.header.index",
+         "kind": "field",
+         "source": 1,
+         "offset": 103,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Time since request: 399.799552 milliseconds",
+       "field": "http2.time",
+       "kind": "generated",
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Request in frame: 989",
+       "field": "http2.request_in",
+       "kind": "generated",
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Full request URI: https://pcf.psim.test:7777/npcf-smpolicycontrol/v1/sm-policies",
+       "field": "http2.request.full_uri",
+       "kind": "generated",
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "HyperText Transfer Protocol 2",
+   "field": "http2",
+   "kind": "proto",
+   "source": 4,
+   "offset": 0,
+   "length": 259,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "Stream: DATA, Stream ID: 1, Length 250",
+     "field": "http2.stream",
+     "kind": "field",
+     "source": 4,
+     "offset": 0,
+     "length": 259,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Length: 250",
+       "field": "http2.length",
+       "kind": "field",
+       "source": 4,
+       "offset": 0,
+       "length": 3,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Type: DATA (0)",
+       "field": "http2.type",
+       "kind": "field",
+       "source": 4,
+       "offset": 3,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Flags: 0x01, End Stream",
+       "field": "http2.flags",
+       "kind": "field",
+       "source": 4,
+       "offset": 4,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "0000 .00. = Unused: 0x00",
+         "field": "http2.flags.unused_data",
+         "kind": "field",
+         "source": 4,
+         "offset": 4,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = Padded: False",
+         "field": "http2.flags.padded",
+         "kind": "field",
+         "source": 4,
+         "offset": 4,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...1 = End Stream: True",
+         "field": "http2.flags.end_stream",
+         "kind": "field",
+         "source": 4,
+         "offset": 4,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "0... .... .... .... .... .... .... .... = Reserved: 0x0",
+       "field": "http2.r",
+       "kind": "field",
+       "source": 4,
+       "offset": 5,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".000 0000 0000 0000 0000 0000 0000 0001 = Stream Identifier: 1",
+       "field": "http2.streamid",
+       "kind": "field",
+       "source": 4,
+       "offset": 5,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Pad Length: 0",
+       "field": "http2.pad_length",
+       "kind": "generated",
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Data […]: 7b227365737352756c6573223a7b2231223a7b226175746853657373416d6272223a7b2275706c696e6b223a22313030303030204b627073222c22646f776e6c696e6b223a22313030303030204b627073227d2c2261757468446566516f73223a7b22357169223a392c22617270223a7b2",
+       "field": "http2.data.data",
+       "kind": "field",
+       "source": 4,
+       "offset": 9,
+       "length": 250,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Connection window size (before): 1048576000",
+       "field": "http2.calculated.connection.window_size.before",
+       "kind": "generated",
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Connection window size (after): 1048575750",
+       "field": "http2.calculated.connection.window_size.after",
+       "kind": "generated",
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Stream window size (before): 10485760",
+       "field": "http2.calculated.stream.window_size.before",
+       "kind": "generated",
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Stream window size (after): 10485510",
+       "field": "http2.calculated.stream.window_size.after",
+       "kind": "generated",
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Full request URI: https://pcf.psim.test:7777/npcf-smpolicycontrol/v1/sm-policies",
+       "field": "http2.request.full_uri",
+       "kind": "generated",
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "JavaScript Object Notation: application/json",
+     "field": "json",
+     "kind": "proto",
+     "source": 4,
+     "offset": 9,
+     "length": 250,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "Object",
+       "field": "json.object",
+       "kind": "field",
+       "source": 4,
+       "offset": 9,
+       "length": 250,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Member: sessRules",
+         "field": "json.member",
+         "kind": "field",
+         "source": 4,
+         "offset": 10,
+         "length": 227,
+         "quality": "ok",
+         "spec_ie": "sessRules",
+         "children": [
+          {
+           "label": "Object",
+           "field": "json.object",
+           "kind": "field",
+           "source": 4,
+           "offset": 22,
+           "length": 215,
+           "quality": "ok",
+           "spec_ie": null,
+           "children": [
+            {
+             "label": "Member: 1",
+             "field": "json.member",
+             "kind": "field",
+             "source": 4,
+             "offset": 23,
+             "length": 213,
+             "quality": "ok",
+             "spec_ie": null,
+             "children": [
+              {
+               "label": "Object",
+               "field": "json.object",
+               "kind": "field",
+               "source": 4,
+               "offset": 27,
+               "length": 209,
+               "quality": "ok",
+               "spec_ie": null,
+               "children": [
+                {
+                 "label": "Member: authSessAmbr",
+                 "field": "json.member",
+                 "kind": "field",
+                 "source": 4,
+                 "offset": 28,
+                 "length": 64,
+                 "quality": "ok",
+                 "spec_ie": "authSessAmbr",
+                 "children": [
+                  {
+                   "label": "Object",
+                   "field": "json.object",
+                   "kind": "field",
+                   "source": 4,
+                   "offset": 43,
+                   "length": 49,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "Member: uplink",
+                     "field": "json.member",
+                     "kind": "field",
+                     "source": 4,
+                     "offset": 44,
+                     "length": 22,
+                     "quality": "ok",
+                     "spec_ie": null,
+                     "children": [
+                      {
+                       "label": "Path with value: /sessRules/1/authSessAmbr/uplink:100000 Kbps",
+                       "field": "json.path_with_value",
+                       "kind": "generated",
+                       "source": 4,
+                       "offset": 53,
+                       "length": 13,
+                       "quality": "ok",
+                       "spec_ie": null
+                      },
+                      {
+                       "label": "Member with value: uplink:100000 Kbps",
+                       "field": "json.member_with_value",
+                       "kind": "generated",
+                       "source": 4,
+                       "offset": 53,
+                       "length": 13,
+                       "quality": "ok",
+                       "spec_ie": null
+                      },
+                      {
+                       "label": "String value: 100000 Kbps",
+                       "field": "json.value.string",
+                       "kind": "field",
+                       "source": 4,
+                       "offset": 53,
+                       "length": 13,
+                       "quality": "ok",
+                       "spec_ie": "uplink"
+                      },
+                      {
+                       "label": "Key: uplink",
+                       "field": "json.key",
+                       "kind": "field",
+                       "source": 4,
+                       "offset": 44,
+                       "length": 8,
+                       "quality": "ok",
+                       "spec_ie": null
+                      },
+                      {
+                       "label": "Path: /sessRules/1/authSessAmbr/uplink",
+                       "field": "json.path",
+                       "kind": "generated",
+                       "source": 4,
+                       "offset": 44,
+                       "length": 22,
+                       "quality": "ok",
+                       "spec_ie": null
+                      }
+                     ]
+                    },
+                    {
+                     "label": "Member: downlink",
+                     "field": "json.member",
+                     "kind": "field",
+                     "source": 4,
+                     "offset": 67,
+                     "length": 24,
+                     "quality": "ok",
+                     "spec_ie": null,
+                     "children": [
+                      {
+                       "label": "Path with value: /sessRules/1/authSessAmbr/downlink:100000 Kbps",
+                       "field": "json.path_with_value",
+                       "kind": "generated",
+                       "source": 4,
+                       "offset": 78,
+                       "length": 13,
+                       "quality": "ok",
+                       "spec_ie": null
+                      },
+                      {
+                       "label": "Member with value: downlink:100000 Kbps",
+                       "field": "json.member_with_value",
+                       "kind": "generated",
+                       "source": 4,
+                       "offset": 78,
+                       "length": 13,
+                       "quality": "ok",
+                       "spec_ie": null
+                      },
+                      {
+                       "label": "String value: 100000 Kbps",
+                       "field": "json.value.string",
+                       "kind": "field",
+                       "source": 4,
+                       "offset": 78,
+                       "length": 13,
+                       "quality": "ok",
+                       "spec_ie": "downlink"
+                      },
+                      {
+                       "label": "Key: downlink",
+                       "field": "json.key",
+                       "kind": "field",
+                       "source": 4,
+                       "offset": 67,
+                       "length": 10,
+                       "quality": "ok",
+                       "spec_ie": null
+                      },
+                      {
+                       "label": "Path: /sessRules/1/authSessAmbr/downlink",
+                       "field": "json.path",
+                       "kind": "generated",
+                       "source": 4,
+                       "offset": 67,
+                       "length": 24,
+                       "quality": "ok",
+                       "spec_ie": null
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "label": "Key: authSessAmbr",
+                   "field": "json.key",
+                   "kind": "field",
+                   "source": 4,
+                   "offset": 28,
+                   "length": 14,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "Path: /sessRules/1/authSessAmbr",
+                   "field": "json.path",
+                   "kind": "generated",
+                   "source": 4,
+                   "offset": 28,
+                   "length": 64,
+                   "quality": "ok",
+                   "spec_ie": null
+                  }
+                 ]
+                },
+                {
+                 "label": "Member: authDefQos",
+                 "field": "json.member",
+                 "kind": "field",
+                 "source": 4,
+                 "offset": 93,
+                 "length": 125,
+                 "quality": "ok",
+                 "spec_ie": "authDefQos",
+                 "children": [
+                  {
+                   "label": "Object",
+                   "field": "json.object",
+                   "kind": "field",
+                   "source": 4,
+                   "offset": 106,
+                   "length": 112,
+                   "quality": "ok",
+                   "spec_ie": null,
+                   "children": [
+                    {
+                     "label": "Member: 5qi",
+                     "field": "json.member",
+                     "kind": "field",
+                     "source": 4,
+                     "offset": 107,
+                     "length": 7,
+                     "quality": "ok",
+                     "spec_ie": null,
+                     "children": [
+                      {
+                       "label": "Path with value: /sessRules/1/authDefQos/5qi:9",
+                       "field": "json.path_with_value",
+                       "kind": "generated",
+                       "source": 4,
+                       "offset": 113,
+                       "length": 1,
+                       "quality": "ok",
+                       "spec_ie": null
+                      },
+                      {
+                       "label": "Member with value: 5qi:9",
+                       "field": "json.member_with_value",
+                       "kind": "generated",
+                       "source": 4,
+                       "offset": 113,
+                       "length": 1,
+                       "quality": "ok",
+                       "spec_ie": null
+                      },
+                      {
+                       "label": "Number value: 9",
+                       "field": "json.value.number",
+                       "kind": "field",
+                       "source": 4,
+                       "offset": 113,
+                       "length": 1,
+                       "quality": "ok",
+                       "spec_ie": "5qi"
+                      },
+                      {
+                       "label": "Key: 5qi",
+                       "field": "json.key",
+                       "kind": "field",
+                       "source": 4,
+                       "offset": 107,
+                       "length": 5,
+                       "quality": "ok",
+                       "spec_ie": null
+                      },
+                      {
+                       "label": "Path: /sessRules/1/authDefQos/5qi",
+                       "field": "json.path",
+                       "kind": "generated",
+                       "source": 4,
+                       "offset": 107,
+                       "length": 7,
+                       "quality": "ok",
+                       "spec_ie": null
+                      }
+                     ]
+                    },
+                    {
+                     "label": "Member: arp",
+                     "field": "json.member",
+                     "kind": "field",
+                     "source": 4,
+                     "offset": 115,
+                     "length": 84,
+                     "quality": "ok",
+                     "spec_ie": "arp",
+                     "children": [
+                      {
+                       "label": "Object",
+                       "field": "json.object",
+                       "kind": "field",
+                       "source": 4,
+                       "offset": 121,
+                       "length": 78,
+                       "quality": "ok",
+                       "spec_ie": null,
+                       "children": [
+                        {
+                         "label": "Member: priorityLevel",
+                         "field": "json.member",
+                         "kind": "field",
+                         "source": 4,
+                         "offset": 122,
+                         "length": 17,
+                         "quality": "ok",
+                         "spec_ie": null,
+                         "children": [
+                          {
+                           "label": "Path with value: /sessRules/1/authDefQos/arp/priorityLevel:8",
+                           "field": "json.path_with_value",
+                           "kind": "generated",
+                           "source": 4,
+                           "offset": 138,
+                           "length": 1,
+                           "quality": "ok",
+                           "spec_ie": null
+                          },
+                          {
+                           "label": "Member with value: priorityLevel:8",
+                           "field": "json.member_with_value",
+                           "kind": "generated",
+                           "source": 4,
+                           "offset": 138,
+                           "length": 1,
+                           "quality": "ok",
+                           "spec_ie": null
+                          },
+                          {
+                           "label": "Number value: 8",
+                           "field": "json.value.number",
+                           "kind": "field",
+                           "source": 4,
+                           "offset": 138,
+                           "length": 1,
+                           "quality": "ok",
+                           "spec_ie": "priorityLevel"
+                          },
+                          {
+                           "label": "Key: priorityLevel",
+                           "field": "json.key",
+                           "kind": "field",
+                           "source": 4,
+                           "offset": 122,
+                           "length": 15,
+                           "quality": "ok",
+                           "spec_ie": null
+                          },
+                          {
+                           "label": "Path: /sessRules/1/authDefQos/arp/priorityLevel",
+                           "field": "json.path",
+                           "kind": "generated",
+                           "source": 4,
+                           "offset": 122,
+                           "length": 17,
+                           "quality": "ok",
+                           "spec_ie": null
+                          }
+                         ]
+                        },
+                        {
+                         "label": "Member: preemptCap",
+                         "field": "json.member",
+                         "kind": "field",
+                         "source": 4,
+                         "offset": 140,
+                         "length": 26,
+                         "quality": "ok",
+                         "spec_ie": null,
+                         "children": [
+                          {
+                           "label": "Path with value: /sessRules/1/authDefQos/arp/preemptCap:NOT_PREEMPT",
+                           "field": "json.path_with_value",
+                           "kind": "generated",
+                           "source": 4,
+                           "offset": 153,
+                           "length": 13,
+                           "quality": "ok",
+                           "spec_ie": null
+                          },
+                          {
+                           "label": "Member with value: preemptCap:NOT_PREEMPT",
+                           "field": "json.member_with_value",
+                           "kind": "generated",
+                           "source": 4,
+                           "offset": 153,
+                           "length": 13,
+                           "quality": "ok",
+                           "spec_ie": null
+                          },
+                          {
+                           "label": "String value: NOT_PREEMPT",
+                           "field": "json.value.string",
+                           "kind": "field",
+                           "source": 4,
+                           "offset": 153,
+                           "length": 13,
+                           "quality": "ok",
+                           "spec_ie": "preemptCap"
+                          },
+                          {
+                           "label": "Key: preemptCap",
+                           "field": "json.key",
+                           "kind": "field",
+                           "source": 4,
+                           "offset": 140,
+                           "length": 12,
+                           "quality": "ok",
+                           "spec_ie": null
+                          },
+                          {
+                           "label": "Path: /sessRules/1/authDefQos/arp/preemptCap",
+                           "field": "json.path",
+                           "kind": "generated",
+                           "source": 4,
+                           "offset": 140,
+                           "length": 26,
+                           "quality": "ok",
+                           "spec_ie": null
+                          }
+                         ]
+                        },
+                        {
+                         "label": "Member: preemptVuln",
+                         "field": "json.member",
+                         "kind": "field",
+                         "source": 4,
+                         "offset": 167,
+                         "length": 31,
+                         "quality": "ok",
+                         "spec_ie": null,
+                         "children": [
+                          {
+                           "label": "Path with value: /sessRules/1/authDefQos/arp/preemptVuln:NOT_PREEMPTABLE",
+                           "field": "json.path_with_value",
+                           "kind": "generated",
+                           "source": 4,
+                           "offset": 181,
+                           "length": 17,
+                           "quality": "ok",
+                           "spec_ie": null
+                          },
+                          {
+                           "label": "Member with value: preemptVuln:NOT_PREEMPTABLE",
+                           "field": "json.member_with_value",
+                           "kind": "generated",
+                           "source": 4,
+                           "offset": 181,
+                           "length": 17,
+                           "quality": "ok",
+                           "spec_ie": null
+                          },
+                          {
+                           "label": "String value: NOT_PREEMPTABLE",
+                           "field": "json.value.string",
+                           "kind": "field",
+                           "source": 4,
+                           "offset": 181,
+                           "length": 17,
+                           "quality": "ok",
+                           "spec_ie": "preemptVuln"
+                          },
+                          {
+                           "label": "Key: preemptVuln",
+                           "field": "json.key",
+                           "kind": "field",
+                           "source": 4,
+                           "offset": 167,
+                           "length": 13,
+                           "quality": "ok",
+                           "spec_ie": null
+                          },
+                          {
+                           "label": "Path: /sessRules/1/authDefQos/arp/preemptVuln",
+                           "field": "json.path",
+                           "kind": "generated",
+                           "source": 4,
+                           "offset": 167,
+                           "length": 31,
+                           "quality": "ok",
+                           "spec_ie": null
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      {
+                       "label": "Key: arp",
+                       "field": "json.key",
+                       "kind": "field",
+                       "source": 4,
+                       "offset": 115,
+                       "length": 5,
+                       "quality": "ok",
+                       "spec_ie": null
+                      },
+                      {
+                       "label": "Path: /sessRules/1/authDefQos/arp",
+                       "field": "json.path",
+                       "kind": "generated",
+                       "source": 4,
+                       "offset": 115,
+                       "length": 84,
+                       "quality": "ok",
+                       "spec_ie": null
+                      }
+                     ]
+                    },
+                    {
+                     "label": "Member: priorityLevel",
+                     "field": "json.member",
+                     "kind": "field",
+                     "source": 4,
+                     "offset": 200,
+                     "length": 17,
+                     "quality": "ok",
+                     "spec_ie": null,
+                     "children": [
+                      {
+                       "label": "Path with value: /sessRules/1/authDefQos/priorityLevel:8",
+                       "field": "json.path_with_value",
+                       "kind": "generated",
+                       "source": 4,
+                       "offset": 216,
+                       "length": 1,
+                       "quality": "ok",
+                       "spec_ie": null
+                      },
+                      {
+                       "label": "Member with value: priorityLevel:8",
+                       "field": "json.member_with_value",
+                       "kind": "generated",
+                       "source": 4,
+                       "offset": 216,
+                       "length": 1,
+                       "quality": "ok",
+                       "spec_ie": null
+                      },
+                      {
+                       "label": "Number value: 8",
+                       "field": "json.value.number",
+                       "kind": "field",
+                       "source": 4,
+                       "offset": 216,
+                       "length": 1,
+                       "quality": "ok",
+                       "spec_ie": "priorityLevel"
+                      },
+                      {
+                       "label": "Key: priorityLevel",
+                       "field": "json.key",
+                       "kind": "field",
+                       "source": 4,
+                       "offset": 200,
+                       "length": 15,
+                       "quality": "ok",
+                       "spec_ie": null
+                      },
+                      {
+                       "label": "Path: /sessRules/1/authDefQos/priorityLevel",
+                       "field": "json.path",
+                       "kind": "generated",
+                       "source": 4,
+                       "offset": 200,
+                       "length": 17,
+                       "quality": "ok",
+                       "spec_ie": null
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "label": "Key: authDefQos",
+                   "field": "json.key",
+                   "kind": "field",
+                   "source": 4,
+                   "offset": 93,
+                   "length": 12,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "Path: /sessRules/1/authDefQos",
+                   "field": "json.path",
+                   "kind": "generated",
+                   "source": 4,
+                   "offset": 93,
+                   "length": 125,
+                   "quality": "ok",
+                   "spec_ie": null
+                  }
+                 ]
+                },
+                {
+                 "label": "Member: sessRuleId",
+                 "field": "json.member",
+                 "kind": "field",
+                 "source": 4,
+                 "offset": 219,
+                 "length": 16,
+                 "quality": "ok",
+                 "spec_ie": null,
+                 "children": [
+                  {
+                   "label": "Path with value: /sessRules/1/sessRuleId:1",
+                   "field": "json.path_with_value",
+                   "kind": "generated",
+                   "source": 4,
+                   "offset": 232,
+                   "length": 3,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "Member with value: sessRuleId:1",
+                   "field": "json.member_with_value",
+                   "kind": "generated",
+                   "source": 4,
+                   "offset": 232,
+                   "length": 3,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "String value: 1",
+                   "field": "json.value.string",
+                   "kind": "field",
+                   "source": 4,
+                   "offset": 232,
+                   "length": 3,
+                   "quality": "ok",
+                   "spec_ie": "sessRuleId"
+                  },
+                  {
+                   "label": "Key: sessRuleId",
+                   "field": "json.key",
+                   "kind": "field",
+                   "source": 4,
+                   "offset": 219,
+                   "length": 12,
+                   "quality": "ok",
+                   "spec_ie": null
+                  },
+                  {
+                   "label": "Path: /sessRules/1/sessRuleId",
+                   "field": "json.path",
+                   "kind": "generated",
+                   "source": 4,
+                   "offset": 219,
+                   "length": 16,
+                   "quality": "ok",
+                   "spec_ie": null
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "label": "Key: 1",
+               "field": "json.key",
+               "kind": "field",
+               "source": 4,
+               "offset": 23,
+               "length": 3,
+               "quality": "ok",
+               "spec_ie": null
+              },
+              {
+               "label": "Path: /sessRules/1",
+               "field": "json.path",
+               "kind": "generated",
+               "source": 4,
+               "offset": 23,
+               "length": 213,
+               "quality": "ok",
+               "spec_ie": null
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "label": "Key: sessRules",
+           "field": "json.key",
+           "kind": "field",
+           "source": 4,
+           "offset": 10,
+           "length": 11,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "Path: /sessRules",
+           "field": "json.path",
+           "kind": "generated",
+           "source": 4,
+           "offset": 10,
+           "length": 227,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        },
+        {
+         "label": "Member: suppFeat",
+         "field": "json.member",
+         "kind": "field",
+         "source": 4,
+         "offset": 238,
+         "length": 20,
+         "quality": "ok",
+         "spec_ie": null,
+         "children": [
+          {
+           "label": "Path with value: /suppFeat:4000000",
+           "field": "json.path_with_value",
+           "kind": "generated",
+           "source": 4,
+           "offset": 249,
+           "length": 9,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "Member with value: suppFeat:4000000",
+           "field": "json.member_with_value",
+           "kind": "generated",
+           "source": 4,
+           "offset": 249,
+           "length": 9,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "suppFeat: 4000000",
+           "field": "json.3gpp.suppFeat",
+           "kind": "field",
+           "source": 4,
+           "offset": 250,
+           "length": 7,
+           "quality": "ok",
+           "spec_ie": "suppFeat"
+          },
+          {
+           "label": "Supported Features: 4000000",
+           "field": "json.3gpp.suppfeat",
+           "kind": "field",
+           "source": 4,
+           "offset": 250,
+           "length": 7,
+           "quality": "ok",
+           "spec_ie": null,
+           "children": [
+            {
+             "label": "...0 = TSC: False",
+             "field": "json.3gpp.suppfeat.tsc",
+             "kind": "field",
+             "source": 4,
+             "offset": 256,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": "..0. = ResShare: False",
+             "field": "json.3gpp.suppfeat.resshare",
+             "kind": "field",
+             "source": 4,
+             "offset": 256,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": ".0.. = 3GPP-PS-Data-Off: False",
+             "field": "json.3gpp.suppfeat.3gpppsdataoff",
+             "kind": "field",
+             "source": 4,
+             "offset": 256,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": "0... = ADC: False",
+             "field": "json.3gpp.suppfeat.adc",
+             "kind": "field",
+             "source": 4,
+             "offset": 256,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": "...0 = UMC: False",
+             "field": "json.3gpp.suppfeat.umc",
+             "kind": "field",
+             "source": 4,
+             "offset": 255,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": "..0. = NetLoc: False",
+             "field": "json.3gpp.suppfeat.netloc",
+             "kind": "field",
+             "source": 4,
+             "offset": 255,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": ".0.. = RAN-NAS-Cause: False",
+             "field": "json.3gpp.suppfeat.rannascause",
+             "kind": "field",
+             "source": 4,
+             "offset": 255,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": "0... = ProvAFsignalFlow: False",
+             "field": "json.3gpp.suppfeat.provafsignalflow",
+             "kind": "field",
+             "source": 4,
+             "offset": 255,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": "...0 = PCSCF-Restoration-Enhancement: False",
+             "field": "json.3gpp.suppfeat.pcscfrestorationenhancement",
+             "kind": "field",
+             "source": 4,
+             "offset": 254,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": "..0. = PRA: False",
+             "field": "json.3gpp.suppfeat.pra",
+             "kind": "field",
+             "source": 4,
+             "offset": 254,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": ".0.. = RuleVersioning: False",
+             "field": "json.3gpp.suppfeat.ruleversioning",
+             "kind": "field",
+             "source": 4,
+             "offset": 254,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": "0... = SponsoredConnectivity: False",
+             "field": "json.3gpp.suppfeat.sponsoredconnectivity",
+             "kind": "field",
+             "source": 4,
+             "offset": 254,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": "...0 = RAN-Support-Info: False",
+             "field": "json.3gpp.suppfeat.ransupportinfo",
+             "kind": "field",
+             "source": 4,
+             "offset": 253,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": "..0. = PolicyUpdateWhenUESuspends: False",
+             "field": "json.3gpp.suppfeat.policyupdatewhenuesuspends",
+             "kind": "field",
+             "source": 4,
+             "offset": 253,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": ".0.. = AccessTypeCondition: False",
+             "field": "json.3gpp.suppfeat.accesstypecondition",
+             "kind": "field",
+             "source": 4,
+             "offset": 253,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": "0... = MultiIpv6AddrPrefix: False",
+             "field": "json.3gpp.suppfeat.multiipv6addrprefix",
+             "kind": "field",
+             "source": 4,
+             "offset": 253,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": "...0 = SessionRuleErrorHandling: False",
+             "field": "json.3gpp.suppfeat.sessionruleerrorhandling",
+             "kind": "field",
+             "source": 4,
+             "offset": 252,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": "..0. = AF_Charging_Identifier: False",
+             "field": "json.3gpp.suppfeat.af_charging_identifier",
+             "kind": "field",
+             "source": 4,
+             "offset": 252,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": ".0.. = ATSSS: False",
+             "field": "json.3gpp.suppfeat.atsss",
+             "kind": "field",
+             "source": 4,
+             "offset": 252,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": "0... = PendingTransaction: False",
+             "field": "json.3gpp.suppfeat.pendingtransaction",
+             "kind": "field",
+             "source": 4,
+             "offset": 252,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": "...0 = URLLC: False",
+             "field": "json.3gpp.suppfeat.urllc",
+             "kind": "field",
+             "source": 4,
+             "offset": 251,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": "..0. = MacAddressRange: False",
+             "field": "json.3gpp.suppfeat.macaddressrange",
+             "kind": "field",
+             "source": 4,
+             "offset": 251,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": ".0.. = WWC: False",
+             "field": "json.3gpp.suppfeat.wwc",
+             "kind": "field",
+             "source": 4,
+             "offset": 251,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": "0... = QosMonitoring: False",
+             "field": "json.3gpp.suppfeat.qosmonitoring",
+             "kind": "field",
+             "source": 4,
+             "offset": 251,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": "...0 = AuthorizationWithRequiredQoS: False",
+             "field": "json.3gpp.suppfeat.authorizationwithrequiredqos",
+             "kind": "field",
+             "source": 4,
+             "offset": 250,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": "..0. = EnhancedBackgroundDataTransfer: False",
+             "field": "json.3gpp.suppfeat.enhancedbackgrounddatatransfer",
+             "kind": "field",
+             "source": 4,
+             "offset": 250,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": ".1.. = DN-Authorization: True",
+             "field": "json.3gpp.suppfeat.dn_authorization",
+             "kind": "field",
+             "source": 4,
+             "offset": 250,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            },
+            {
+             "label": "0... = PDUSessionRelCause: False",
+             "field": "json.3gpp.suppfeat.pdusessionrelcause",
+             "kind": "field",
+             "source": 4,
+             "offset": 250,
+             "length": 1,
+             "quality": "ok",
+             "spec_ie": null
+            }
+           ]
+          },
+          {
+           "label": "Key: suppFeat",
+           "field": "json.key",
+           "kind": "field",
+           "source": 4,
+           "offset": 238,
+           "length": 10,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "Path: /suppFeat",
+           "field": "json.path",
+           "kind": "generated",
+           "source": 4,
+           "offset": 238,
+           "length": 20,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "bodies": [
+  {
+   "source": 4,
+   "offset": 9,
+   "length": 250,
+   "format": "json"
+  }
+ ]
+}
