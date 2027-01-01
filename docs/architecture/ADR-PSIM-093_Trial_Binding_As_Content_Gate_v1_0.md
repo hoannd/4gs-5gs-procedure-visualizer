@@ -3,18 +3,18 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-093 |
-| Version | 0.1 |
-| Status | Proposed |
-| Date | 2026-12-31 |
+| Version | 1.0 |
+| Status | Approved |
+| Date | 2027-01-01 |
 | Work package | R1-12b (`PSIM-120`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả bốn điểm trên thẻ quyết định ngày 2027-01-01 |
 | Bản vá của SAD | Chưa làm; văn bản ở Mục 5 |
 | Nguồn | SAD-PSIM-001 bản 1.27, mục C.8.2, G.3.3 và G.3.4; TST-PSIM-008 |
 
 ## 1. Bối cảnh
 
-Phép bind thử gán message của một trace lab vào các bước của biến thể, để biết nội dung có khớp thực tế không. Mục G.3.4 của SAD đặt hai ngưỡng: mọi bước neo phải gắn được, và ít nhất 90 phần trăm bước quan sát được phải ở trạng thái BOUND. Khi viết phép kiểm, tôi gặp bốn điểm mà SAD để ngỏ. Tài liệu này nêu cách mã đang làm ở bốn điểm đó, và chờ Owner duyệt.
+Phép bind thử gán message của một trace lab vào các bước của biến thể, để biết nội dung có khớp thực tế không. Mục G.3.4 của SAD đặt hai ngưỡng: mọi bước neo phải gắn được, và ít nhất 90 phần trăm bước quan sát được phải ở trạng thái BOUND. Khi viết phép kiểm, tôi gặp bốn điểm mà SAD để ngỏ. Tài liệu này ghi câu trả lời cho bốn điểm đó.
 
 Cách tìm ra: tôi tính hai ngưỡng theo đúng chữ của SAD trên 20 trace lab, rồi cố ý làm hỏng nội dung để xem phép kiểm có thấy không.
 
@@ -36,11 +36,11 @@ flowchart TD
 
 Theo Hình 1, nhãn quyết định trước. Vì vậy một lỗi của nội dung không tự che được nó: bước không khớp message nào vẫn có tên trong nhãn.
 
-## 2. Quyết định đề xuất
+## 2. Quyết định
 
-Bảng 1 nêu bốn điểm. Cách đọc: cột "Mã đang làm" là đề xuất và đã chạy được.
+Bảng 1 nêu bốn điểm. Cách đọc: cột "Mã đang làm" là điều đã được duyệt.
 
-**Bảng 1 - Bốn điểm chờ duyệt**
+**Bảng 1 - Bốn điểm đã duyệt**
 
 | Mã | Điều SAD để ngỏ | Mã đang làm |
 |---|---|---|
@@ -97,7 +97,7 @@ Các hệ quả cần biết:
 
 ## 5. Văn bản cần đổi trong SAD
 
-Bảng 4 nêu câu cần thêm sau khi Owner duyệt. Cách đọc: mỗi dòng là một chỗ của SAD.
+Bảng 4 nêu câu cần thêm vào SAD. Cách đọc: mỗi dòng là một chỗ của SAD.
 
 **Bảng 4 - Câu cần thêm vào SAD**
 
