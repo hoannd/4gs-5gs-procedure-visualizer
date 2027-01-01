@@ -1,0 +1,4891 @@
+{
+ "schema_version": 1,
+ "key": "1033.0",
+ "parent": null,
+ "frame": {
+  "number": 1033,
+  "ts": 1798538491194212887,
+  "len": 638,
+  "cap_len": 638,
+  "capture_point": "core"
+ },
+ "summary": {
+  "protocol": "pfcp",
+  "msg_type": "pfcp.SessionEstablishmentRequest",
+  "msg_name": "PFCP Session Establishment Request",
+  "interface": "N4",
+  "src_node": "SMF",
+  "dst_node": "UPF",
+  "src": "10.50.0.4:8805",
+  "dst": "10.50.0.7:8805"
+ },
+ "cipher_state": "plain",
+ "cipher_note": null,
+ "decode_quality": "full",
+ "flags": [],
+ "sources": [
+  {
+   "id": 0,
+   "name": "Frame",
+   "kind": "frame",
+   "length": 638,
+   "bytes": "0gvWNvWyjpdh/vKUCABFAAJwzt9AAEARVS8KMgAECjIAByJlImUCXBbcITICUAAAAAAAAAAAAAAEAAA8AAUACjIABAA5AA0CAAAAAAAAACMKMgAEAAEASgA4AAIAAQAdAAQAAP//AAIAIAAUAAEBABYACQhpbnRlcm5ldABdAAUGCi4AAgCgAAERAGwABAAAAAEAUQAEAAAAAQBtAAQAAAABAAEASQA4AAIAAgAdAAQAAP//AAIAIgAUAAEAABUAAg8FABYACQhpbnRlcm5ldAB8AAEBAKAAAQsAXwABBgBsAAQAAAACAG0ABAAAAAEAAQApADgAAgADAB0ABAAAAP8AAgAKABQAAQMAFQABBwBfAAEGAGwABAAAAAEAAQBuADgAAgAEAB0ABAAAAP8AAgBPABQAAQAAFQACDwUAFgAJCGludGVybmV0ABcALgEAACpwZXJtaXQgb3V0IDU4IGZyb20gZmYwMjo6Mi8xMjggdG8gYXNzaWduZWQAoAABCwBfAAEGAGwABAAAAAMAAwATAGwABAAAAAEALAACDAAAWAABAQADACkAbAAEAAAAAgAsAAICAAAEABcAKgABAQAWAAkIaW50ZXJuZXQAoAABEQADACUAbAAEAAAAAwAsAAICAAAEABMAKgABAwBUAAoBAAAAAAEKMgAEAAYAIQBRAAQAAAABAD4AAQIAJQADAgAAAB8ACQEAAAAABkAAAAAHACAAbQAEAAAAAQAZAAEAABoACgAAAYagAAABhqAAfAABAQBVAAUAWAABAQBxAAEBAI0AEwMIAAEBAAAAAPEINAcYFlIYFhUAnwAJCGludGVybmV0AQEABAH///8="
+  }
+ ],
+ "pdu": {
+  "source": 0,
+  "offset": 42,
+  "length": 596
+ },
+ "carrier": [
+  {
+   "label": "Frame 1033: Packet, 638 bytes on wire (5104 bits), 638 bytes captured (5104 bits) on interface br-lab5g, id 0",
+   "field": "frame",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 638,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Ethernet II, Src: 8e:97:61:fe:f2:94 (8e:97:61:fe:f2:94), Dst: d2:0b:d6:36:f5:b2 (d2:0b:d6:36:f5:b2)",
+   "field": "eth",
+   "kind": "proto",
+   "source": 0,
+   "offset": 0,
+   "length": 14,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "Internet Protocol Version 4, Src: 10.50.0.4, Dst: 10.50.0.7",
+   "field": "ip",
+   "kind": "proto",
+   "source": 0,
+   "offset": 14,
+   "length": 20,
+   "quality": "ok",
+   "spec_ie": null
+  },
+  {
+   "label": "User Datagram Protocol, Src Port: 8805, Dst Port: 8805",
+   "field": "udp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 34,
+   "length": 8,
+   "quality": "ok",
+   "spec_ie": null
+  }
+ ],
+ "tree": [
+  {
+   "label": "Packet Forwarding Control Protocol",
+   "field": "pfcp",
+   "kind": "proto",
+   "source": 0,
+   "offset": 42,
+   "length": 596,
+   "quality": "ok",
+   "spec_ie": null,
+   "children": [
+    {
+     "label": "Flags: 0x21, SEID (S)",
+     "field": "pfcp.flags",
+     "kind": "field",
+     "source": 0,
+     "offset": 42,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null,
+     "children": [
+      {
+       "label": "001. .... = Version: 1",
+       "field": "pfcp.version",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "...0 .... = Spare: 0",
+       "field": "pfcp.spare_b4",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0... = Spare: 0",
+       "field": "pfcp.spare_b3",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .0.. = Follow On (FO): False",
+       "field": "pfcp.fo_flag",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ..0. = Message Priority (MP): False",
+       "field": "pfcp.mp_flag",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ...1 = SEID (S): True",
+       "field": "pfcp.s",
+       "kind": "field",
+       "source": 0,
+       "offset": 42,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "Message Type: PFCP Session Establishment Request (50)",
+     "field": "pfcp.msg_type",
+     "kind": "field",
+     "source": 0,
+     "offset": 43,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Length: 592",
+     "field": "pfcp.length",
+     "kind": "field",
+     "source": 0,
+     "offset": 44,
+     "length": 2,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "SEID: 0x0000000000000000",
+     "field": "pfcp.seid",
+     "kind": "field",
+     "source": 0,
+     "offset": 46,
+     "length": 8,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Sequence Number: 4",
+     "field": "pfcp.seqno",
+     "kind": "field",
+     "source": 0,
+     "offset": 54,
+     "length": 3,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Spare: 0",
+     "field": "pfcp.spare_oct",
+     "kind": "field",
+     "source": 0,
+     "offset": 57,
+     "length": 1,
+     "quality": "ok",
+     "spec_ie": null
+    },
+    {
+     "label": "Node ID : IPv4 address: 10.50.0.4",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 58,
+     "length": 9,
+     "quality": "ok",
+     "spec_ie": "Node-ID",
+     "children": [
+      {
+       "label": "IE Type: Node ID (60)",
+       "field": "pfcp.ie_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 58,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IE Length: 5",
+       "field": "pfcp.ie_len",
+       "kind": "field",
+       "source": 0,
+       "offset": 60,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0000 .... = Spare: 0",
+       "field": "pfcp.spare_h1",
+       "kind": "field",
+       "source": 0,
+       "offset": 62,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0000 = Address Type: IPv4 address (0)",
+       "field": "pfcp.node_id_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 62,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IPv4: 10.50.0.4",
+       "field": "pfcp.node_id_ipv4",
+       "kind": "field",
+       "source": 0,
+       "offset": 63,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "F-SEID : SEID: 0x0000000000000023, IPv4 10.50.0.4",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 67,
+     "length": 17,
+     "quality": "ok",
+     "spec_ie": "CP-F-SEID",
+     "children": [
+      {
+       "label": "IE Type: F-SEID (57)",
+       "field": "pfcp.ie_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 67,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IE Length: 13",
+       "field": "pfcp.ie_len",
+       "kind": "field",
+       "source": 0,
+       "offset": 69,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0... .... = Spare: 0",
+       "field": "pfcp.spare_b7",
+       "kind": "field",
+       "source": 0,
+       "offset": 71,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".0.. .... = Spare: 0",
+       "field": "pfcp.spare_b6",
+       "kind": "field",
+       "source": 0,
+       "offset": 71,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "..0. .... = Spare: 0",
+       "field": "pfcp.spare_b5",
+       "kind": "field",
+       "source": 0,
+       "offset": 71,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "...0 .... = Spare: 0",
+       "field": "pfcp.spare_b4",
+       "kind": "field",
+       "source": 0,
+       "offset": 71,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0... = Spare: 0",
+       "field": "pfcp.spare_b3",
+       "kind": "field",
+       "source": 0,
+       "offset": 71,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .0.. = Spare: 0",
+       "field": "pfcp.spare_b2",
+       "kind": "field",
+       "source": 0,
+       "offset": 71,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ..1. = V4 (IPv4): Present",
+       "field": "pfcp.f_seid_flags.v4",
+       "kind": "field",
+       "source": 0,
+       "offset": 71,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ...0 = V6 (IPv6): Not Present",
+       "field": "pfcp.f_seid_flags.v6",
+       "kind": "field",
+       "source": 0,
+       "offset": 71,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "SEID: 0x0000000000000023",
+       "field": "pfcp.seid",
+       "kind": "field",
+       "source": 0,
+       "offset": 72,
+       "length": 8,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IPv4 address: 10.50.0.4",
+       "field": "pfcp.f_seid.ipv4",
+       "kind": "field",
+       "source": 0,
+       "offset": 80,
+       "length": 4,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "Create PDR : [Grouped IE]: PDR ID: 1",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 84,
+     "length": 78,
+     "quality": "ok",
+     "spec_ie": "Create-PDR",
+     "children": [
+      {
+       "label": "IE Type: Create PDR (1)",
+       "field": "pfcp.ie_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 84,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IE Length: 74",
+       "field": "pfcp.ie_len",
+       "kind": "field",
+       "source": 0,
+       "offset": 86,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "PDR ID : 1",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 88,
+       "length": 6,
+       "quality": "ok",
+       "spec_ie": "PDR-ID",
+       "children": [
+        {
+         "label": "IE Type: PDR ID (56)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 88,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 2",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 90,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Rule ID: 1",
+         "field": "pfcp.pdr_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 92,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Precedence : 65535",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 94,
+       "length": 8,
+       "quality": "ok",
+       "spec_ie": "Precedence",
+       "children": [
+        {
+         "label": "IE Type: Precedence (29)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 94,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 4",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 96,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Precedence: 65535",
+         "field": "pfcp.precedence",
+         "kind": "field",
+         "source": 0,
+         "offset": 98,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "PDI : [Grouped IE]",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 102,
+       "length": 36,
+       "quality": "ok",
+       "spec_ie": "PDI",
+       "children": [
+        {
+         "label": "IE Type: PDI (2)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 102,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 32",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 104,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Source Interface : Core",
+         "field": null,
+         "kind": "field",
+         "source": 0,
+         "offset": 106,
+         "length": 5,
+         "quality": "ok",
+         "spec_ie": "Source-Interface",
+         "children": [
+          {
+           "label": "IE Type: Source Interface (20)",
+           "field": "pfcp.ie_type",
+           "kind": "field",
+           "source": 0,
+           "offset": 106,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "IE Length: 1",
+           "field": "pfcp.ie_len",
+           "kind": "field",
+           "source": 0,
+           "offset": 108,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "0000 .... = Spare: 0",
+           "field": "pfcp.spare_h1",
+           "kind": "field",
+           "source": 0,
+           "offset": 110,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".... 0001 = Source Interface: Core (1)",
+           "field": "pfcp.source_interface",
+           "kind": "field",
+           "source": 0,
+           "offset": 110,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        },
+        {
+         "label": "Network Instance : internet",
+         "field": null,
+         "kind": "field",
+         "source": 0,
+         "offset": 111,
+         "length": 13,
+         "quality": "ok",
+         "spec_ie": "Network-Instance",
+         "children": [
+          {
+           "label": "IE Type: Network Instance (22)",
+           "field": "pfcp.ie_type",
+           "kind": "field",
+           "source": 0,
+           "offset": 111,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "IE Length: 9",
+           "field": "pfcp.ie_len",
+           "kind": "field",
+           "source": 0,
+           "offset": 113,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "Network Instance: internet",
+           "field": "pfcp.network_instance",
+           "kind": "field",
+           "source": 0,
+           "offset": 115,
+           "length": 9,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        },
+        {
+         "label": "UE IP Address : ",
+         "field": null,
+         "kind": "field",
+         "source": 0,
+         "offset": 124,
+         "length": 9,
+         "quality": "ok",
+         "spec_ie": "UE-IP-address",
+         "children": [
+          {
+           "label": "IE Type: UE IP Address (93)",
+           "field": "pfcp.ie_type",
+           "kind": "field",
+           "source": 0,
+           "offset": 124,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "IE Length: 5",
+           "field": "pfcp.ie_len",
+           "kind": "field",
+           "source": 0,
+           "offset": 126,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "0... .... = Spare: 0",
+           "field": "pfcp.spare_b7",
+           "kind": "field",
+           "source": 0,
+           "offset": 128,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".0.. .... = IPV6PL: Source IP address",
+           "field": "pfcp.ue_ip_address_flag.v6pl",
+           "kind": "field",
+           "source": 0,
+           "offset": 128,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "..0. .... = CHV6: Source IP address",
+           "field": "pfcp.ue_ip_address_flag.chv6",
+           "kind": "field",
+           "source": 0,
+           "offset": 128,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "...0 .... = CHV4: Source IP address",
+           "field": "pfcp.ue_ip_address_flag.chv4",
+           "kind": "field",
+           "source": 0,
+           "offset": 128,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".... 0... = IPv6D: Source IP address",
+           "field": "pfcp.ue_ip_address_flag.v6d",
+           "kind": "field",
+           "source": 0,
+           "offset": 128,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".... .1.. = S/D: Destination IP address",
+           "field": "pfcp.ue_ip_address_flag.sd",
+           "kind": "field",
+           "source": 0,
+           "offset": 128,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".... ..1. = V4 (IPv4): Present",
+           "field": "pfcp.ue_ip_address_flag.v4",
+           "kind": "field",
+           "source": 0,
+           "offset": 128,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".... ...0 = V6 (IPv6): Not Present",
+           "field": "pfcp.ue_ip_address_flag.v6",
+           "kind": "field",
+           "source": 0,
+           "offset": 128,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "IPv4 address: 10.46.0.2",
+           "field": "pfcp.ue_ip_addr_ipv4",
+           "kind": "field",
+           "source": 0,
+           "offset": 129,
+           "length": 4,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        },
+        {
+         "label": "3GPP Interface Type : N6: ",
+         "field": null,
+         "kind": "field",
+         "source": 0,
+         "offset": 133,
+         "length": 5,
+         "quality": "ok",
+         "spec_ie": "Source-Interface-Type",
+         "children": [
+          {
+           "label": "IE Type: 3GPP Interface Type (160)",
+           "field": "pfcp.ie_type",
+           "kind": "field",
+           "source": 0,
+           "offset": 133,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "IE Length: 1",
+           "field": "pfcp.ie_len",
+           "kind": "field",
+           "source": 0,
+           "offset": 135,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "0001 .... = Spare: 1",
+           "field": "pfcp.spare_h1",
+           "kind": "field",
+           "source": 0,
+           "offset": 137,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "..01 0001 = 3GPP Interface Type: N6 (17)",
+           "field": "pfcp.tgpp_interface_type",
+           "kind": "field",
+           "source": 0,
+           "offset": 137,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "label": "FAR ID : Dynamic by CP 1",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 138,
+       "length": 8,
+       "quality": "ok",
+       "spec_ie": "FAR-ID",
+       "children": [
+        {
+         "label": "IE Type: FAR ID (108)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 138,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 4",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 140,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP",
+         "field": "pfcp.far_id_flg",
+         "kind": "field",
+         "source": 0,
+         "offset": 142,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".000 0000 0000 0000 0000 0000 0000 0001 = FAR ID: 1",
+         "field": "pfcp.far_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 142,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "URR ID : Dynamic by CP 1",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 146,
+       "length": 8,
+       "quality": "ok",
+       "spec_ie": "URR-ID",
+       "children": [
+        {
+         "label": "IE Type: URR ID (81)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 146,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 4",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 148,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP",
+         "field": "pfcp.urr_id_flg",
+         "kind": "field",
+         "source": 0,
+         "offset": 150,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".000 0000 0000 0000 0000 0000 0000 0001 = URR ID: 1",
+         "field": "pfcp.urr_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 150,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "QER ID : Dynamic by CP 1",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 154,
+       "length": 8,
+       "quality": "ok",
+       "spec_ie": "QER-ID",
+       "children": [
+        {
+         "label": "IE Type: QER ID (109)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 154,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 4",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 156,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP",
+         "field": "pfcp.qer_id_flg",
+         "kind": "field",
+         "source": 0,
+         "offset": 158,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".000 0000 0000 0000 0000 0000 0000 0001 = QER ID: 1",
+         "field": "pfcp.qer_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 158,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Create PDR : [Grouped IE]: PDR ID: 2",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 162,
+     "length": 77,
+     "quality": "ok",
+     "spec_ie": "Create-PDR",
+     "children": [
+      {
+       "label": "IE Type: Create PDR (1)",
+       "field": "pfcp.ie_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 162,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IE Length: 73",
+       "field": "pfcp.ie_len",
+       "kind": "field",
+       "source": 0,
+       "offset": 164,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "PDR ID : 2",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 166,
+       "length": 6,
+       "quality": "ok",
+       "spec_ie": "PDR-ID",
+       "children": [
+        {
+         "label": "IE Type: PDR ID (56)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 166,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 2",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 168,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Rule ID: 2",
+         "field": "pfcp.pdr_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 170,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Precedence : 65535",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 172,
+       "length": 8,
+       "quality": "ok",
+       "spec_ie": "Precedence",
+       "children": [
+        {
+         "label": "IE Type: Precedence (29)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 172,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 4",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 174,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Precedence: 65535",
+         "field": "pfcp.precedence",
+         "kind": "field",
+         "source": 0,
+         "offset": 176,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "PDI : [Grouped IE]",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 180,
+       "length": 38,
+       "quality": "ok",
+       "spec_ie": "PDI",
+       "children": [
+        {
+         "label": "IE Type: PDI (2)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 180,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 34",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 182,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Source Interface : Access",
+         "field": null,
+         "kind": "field",
+         "source": 0,
+         "offset": 184,
+         "length": 5,
+         "quality": "ok",
+         "spec_ie": "Source-Interface",
+         "children": [
+          {
+           "label": "IE Type: Source Interface (20)",
+           "field": "pfcp.ie_type",
+           "kind": "field",
+           "source": 0,
+           "offset": 184,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "IE Length: 1",
+           "field": "pfcp.ie_len",
+           "kind": "field",
+           "source": 0,
+           "offset": 186,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "0000 .... = Spare: 0",
+           "field": "pfcp.spare_h1",
+           "kind": "field",
+           "source": 0,
+           "offset": 188,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".... 0000 = Source Interface: Access (0)",
+           "field": "pfcp.source_interface",
+           "kind": "field",
+           "source": 0,
+           "offset": 188,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        },
+        {
+         "label": "F-TEID : ",
+         "field": null,
+         "kind": "field",
+         "source": 0,
+         "offset": 189,
+         "length": 6,
+         "quality": "ok",
+         "spec_ie": "Local-F-TEID",
+         "children": [
+          {
+           "label": "IE Type: F-TEID (21)",
+           "field": "pfcp.ie_type",
+           "kind": "field",
+           "source": 0,
+           "offset": 189,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "IE Length: 2",
+           "field": "pfcp.ie_len",
+           "kind": "field",
+           "source": 0,
+           "offset": 191,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "0000 .... = Spare: 0",
+           "field": "pfcp.fteid_flg.spare",
+           "kind": "field",
+           "source": 0,
+           "offset": 193,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".... 1... = CHID (CHOOSE_ID): True",
+           "field": "pfcp.f_teid_flags.ch_id",
+           "kind": "field",
+           "source": 0,
+           "offset": 193,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".... .1.. = CH (CHOOSE): True",
+           "field": "pfcp.f_teid_flags.ch",
+           "kind": "field",
+           "source": 0,
+           "offset": 193,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".... ..1. = V6 (IPv6): Present",
+           "field": "pfcp.f_teid_flags.v6",
+           "kind": "field",
+           "source": 0,
+           "offset": 193,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".... ...1 = V4 (IPv4): Present",
+           "field": "pfcp.f_teid_flags.v4",
+           "kind": "field",
+           "source": 0,
+           "offset": 193,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "Choose Id: 05",
+           "field": "pfcp.f_teid.choose_id",
+           "kind": "field",
+           "source": 0,
+           "offset": 194,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        },
+        {
+         "label": "Network Instance : internet",
+         "field": null,
+         "kind": "field",
+         "source": 0,
+         "offset": 195,
+         "length": 13,
+         "quality": "ok",
+         "spec_ie": "Network-Instance",
+         "children": [
+          {
+           "label": "IE Type: Network Instance (22)",
+           "field": "pfcp.ie_type",
+           "kind": "field",
+           "source": 0,
+           "offset": 195,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "IE Length: 9",
+           "field": "pfcp.ie_len",
+           "kind": "field",
+           "source": 0,
+           "offset": 197,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "Network Instance: internet",
+           "field": "pfcp.network_instance",
+           "kind": "field",
+           "source": 0,
+           "offset": 199,
+           "length": 9,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        },
+        {
+         "label": "QFI : ",
+         "field": null,
+         "kind": "field",
+         "source": 0,
+         "offset": 208,
+         "length": 5,
+         "quality": "ok",
+         "spec_ie": "QFI",
+         "children": [
+          {
+           "label": "IE Type: QFI (124)",
+           "field": "pfcp.ie_type",
+           "kind": "field",
+           "source": 0,
+           "offset": 208,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "IE Length: 1",
+           "field": "pfcp.ie_len",
+           "kind": "field",
+           "source": 0,
+           "offset": 210,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "00.. .... = Spare: 0",
+           "field": "pfcp.spare_b7_b6",
+           "kind": "field",
+           "source": 0,
+           "offset": 212,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "..00 0001 = QFI: 0x01",
+           "field": "pfcp.qfi_value",
+           "kind": "field",
+           "source": 0,
+           "offset": 212,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        },
+        {
+         "label": "3GPP Interface Type : N3 3GPP Access: ",
+         "field": null,
+         "kind": "field",
+         "source": 0,
+         "offset": 213,
+         "length": 5,
+         "quality": "ok",
+         "spec_ie": "Source-Interface-Type",
+         "children": [
+          {
+           "label": "IE Type: 3GPP Interface Type (160)",
+           "field": "pfcp.ie_type",
+           "kind": "field",
+           "source": 0,
+           "offset": 213,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "IE Length: 1",
+           "field": "pfcp.ie_len",
+           "kind": "field",
+           "source": 0,
+           "offset": 215,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "0000 .... = Spare: 0",
+           "field": "pfcp.spare_h1",
+           "kind": "field",
+           "source": 0,
+           "offset": 217,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "..00 1011 = 3GPP Interface Type: N3 3GPP Access (11)",
+           "field": "pfcp.tgpp_interface_type",
+           "kind": "field",
+           "source": 0,
+           "offset": 217,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "label": "Outer Header Removal : GTP-U/UDP/IP",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 218,
+       "length": 5,
+       "quality": "ok",
+       "spec_ie": "Outer-Header-Removal",
+       "children": [
+        {
+         "label": "IE Type: Outer Header Removal (95)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 218,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 1",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 220,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Outer Header Removal Description: GTP-U/UDP/IP (6)",
+         "field": "pfcp.out_hdr_desc",
+         "kind": "field",
+         "source": 0,
+         "offset": 222,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "FAR ID : Dynamic by CP 2",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 223,
+       "length": 8,
+       "quality": "ok",
+       "spec_ie": "FAR-ID",
+       "children": [
+        {
+         "label": "IE Type: FAR ID (108)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 223,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 4",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 225,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP",
+         "field": "pfcp.far_id_flg",
+         "kind": "field",
+         "source": 0,
+         "offset": 227,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".000 0000 0000 0000 0000 0000 0000 0010 = FAR ID: 2",
+         "field": "pfcp.far_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 227,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "QER ID : Dynamic by CP 1",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 231,
+       "length": 8,
+       "quality": "ok",
+       "spec_ie": "QER-ID",
+       "children": [
+        {
+         "label": "IE Type: QER ID (109)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 231,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 4",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 233,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP",
+         "field": "pfcp.qer_id_flg",
+         "kind": "field",
+         "source": 0,
+         "offset": 235,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".000 0000 0000 0000 0000 0000 0000 0001 = QER ID: 1",
+         "field": "pfcp.qer_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 235,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Create PDR : [Grouped IE]: PDR ID: 3",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 239,
+     "length": 45,
+     "quality": "ok",
+     "spec_ie": "Create-PDR",
+     "children": [
+      {
+       "label": "IE Type: Create PDR (1)",
+       "field": "pfcp.ie_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 239,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IE Length: 41",
+       "field": "pfcp.ie_len",
+       "kind": "field",
+       "source": 0,
+       "offset": 241,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "PDR ID : 3",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 243,
+       "length": 6,
+       "quality": "ok",
+       "spec_ie": "PDR-ID",
+       "children": [
+        {
+         "label": "IE Type: PDR ID (56)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 243,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 2",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 245,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Rule ID: 3",
+         "field": "pfcp.pdr_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 247,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Precedence : 255",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 249,
+       "length": 8,
+       "quality": "ok",
+       "spec_ie": "Precedence",
+       "children": [
+        {
+         "label": "IE Type: Precedence (29)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 249,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 4",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 251,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Precedence: 255",
+         "field": "pfcp.precedence",
+         "kind": "field",
+         "source": 0,
+         "offset": 253,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "PDI : [Grouped IE]",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 257,
+       "length": 14,
+       "quality": "ok",
+       "spec_ie": "PDI",
+       "children": [
+        {
+         "label": "IE Type: PDI (2)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 257,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 10",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 259,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Source Interface : CP-function",
+         "field": null,
+         "kind": "field",
+         "source": 0,
+         "offset": 261,
+         "length": 5,
+         "quality": "ok",
+         "spec_ie": "Source-Interface",
+         "children": [
+          {
+           "label": "IE Type: Source Interface (20)",
+           "field": "pfcp.ie_type",
+           "kind": "field",
+           "source": 0,
+           "offset": 261,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "IE Length: 1",
+           "field": "pfcp.ie_len",
+           "kind": "field",
+           "source": 0,
+           "offset": 263,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "0000 .... = Spare: 0",
+           "field": "pfcp.spare_h1",
+           "kind": "field",
+           "source": 0,
+           "offset": 265,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".... 0011 = Source Interface: CP-function (3)",
+           "field": "pfcp.source_interface",
+           "kind": "field",
+           "source": 0,
+           "offset": 265,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        },
+        {
+         "label": "F-TEID : ",
+         "field": null,
+         "kind": "field",
+         "source": 0,
+         "offset": 266,
+         "length": 5,
+         "quality": "ok",
+         "spec_ie": "Local-F-TEID",
+         "children": [
+          {
+           "label": "IE Type: F-TEID (21)",
+           "field": "pfcp.ie_type",
+           "kind": "field",
+           "source": 0,
+           "offset": 266,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "IE Length: 1",
+           "field": "pfcp.ie_len",
+           "kind": "field",
+           "source": 0,
+           "offset": 268,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "0000 .... = Spare: 0",
+           "field": "pfcp.fteid_flg.spare",
+           "kind": "field",
+           "source": 0,
+           "offset": 270,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".... 0... = CHID (CHOOSE_ID): False",
+           "field": "pfcp.f_teid_flags.ch_id",
+           "kind": "field",
+           "source": 0,
+           "offset": 270,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".... .1.. = CH (CHOOSE): True",
+           "field": "pfcp.f_teid_flags.ch",
+           "kind": "field",
+           "source": 0,
+           "offset": 270,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".... ..1. = V6 (IPv6): Present",
+           "field": "pfcp.f_teid_flags.v6",
+           "kind": "field",
+           "source": 0,
+           "offset": 270,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".... ...1 = V4 (IPv4): Present",
+           "field": "pfcp.f_teid_flags.v4",
+           "kind": "field",
+           "source": 0,
+           "offset": 270,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "label": "Outer Header Removal : GTP-U/UDP/IP",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 271,
+       "length": 5,
+       "quality": "ok",
+       "spec_ie": "Outer-Header-Removal",
+       "children": [
+        {
+         "label": "IE Type: Outer Header Removal (95)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 271,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 1",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 273,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Outer Header Removal Description: GTP-U/UDP/IP (6)",
+         "field": "pfcp.out_hdr_desc",
+         "kind": "field",
+         "source": 0,
+         "offset": 275,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "FAR ID : Dynamic by CP 1",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 276,
+       "length": 8,
+       "quality": "ok",
+       "spec_ie": "FAR-ID",
+       "children": [
+        {
+         "label": "IE Type: FAR ID (108)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 276,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 4",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 278,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP",
+         "field": "pfcp.far_id_flg",
+         "kind": "field",
+         "source": 0,
+         "offset": 280,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".000 0000 0000 0000 0000 0000 0000 0001 = FAR ID: 1",
+         "field": "pfcp.far_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 280,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Create PDR : [Grouped IE]: PDR ID: 4",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 284,
+     "length": 114,
+     "quality": "ok",
+     "spec_ie": "Create-PDR",
+     "children": [
+      {
+       "label": "IE Type: Create PDR (1)",
+       "field": "pfcp.ie_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 284,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IE Length: 110",
+       "field": "pfcp.ie_len",
+       "kind": "field",
+       "source": 0,
+       "offset": 286,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "PDR ID : 4",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 288,
+       "length": 6,
+       "quality": "ok",
+       "spec_ie": "PDR-ID",
+       "children": [
+        {
+         "label": "IE Type: PDR ID (56)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 288,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 2",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 290,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Rule ID: 4",
+         "field": "pfcp.pdr_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 292,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Precedence : 255",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 294,
+       "length": 8,
+       "quality": "ok",
+       "spec_ie": "Precedence",
+       "children": [
+        {
+         "label": "IE Type: Precedence (29)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 294,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 4",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 296,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Precedence: 255",
+         "field": "pfcp.precedence",
+         "kind": "field",
+         "source": 0,
+         "offset": 298,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "PDI : [Grouped IE]",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 302,
+       "length": 83,
+       "quality": "ok",
+       "spec_ie": "PDI",
+       "children": [
+        {
+         "label": "IE Type: PDI (2)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 302,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 79",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 304,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Source Interface : Access",
+         "field": null,
+         "kind": "field",
+         "source": 0,
+         "offset": 306,
+         "length": 5,
+         "quality": "ok",
+         "spec_ie": "Source-Interface",
+         "children": [
+          {
+           "label": "IE Type: Source Interface (20)",
+           "field": "pfcp.ie_type",
+           "kind": "field",
+           "source": 0,
+           "offset": 306,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "IE Length: 1",
+           "field": "pfcp.ie_len",
+           "kind": "field",
+           "source": 0,
+           "offset": 308,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "0000 .... = Spare: 0",
+           "field": "pfcp.spare_h1",
+           "kind": "field",
+           "source": 0,
+           "offset": 310,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".... 0000 = Source Interface: Access (0)",
+           "field": "pfcp.source_interface",
+           "kind": "field",
+           "source": 0,
+           "offset": 310,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        },
+        {
+         "label": "F-TEID : ",
+         "field": null,
+         "kind": "field",
+         "source": 0,
+         "offset": 311,
+         "length": 6,
+         "quality": "ok",
+         "spec_ie": "Local-F-TEID",
+         "children": [
+          {
+           "label": "IE Type: F-TEID (21)",
+           "field": "pfcp.ie_type",
+           "kind": "field",
+           "source": 0,
+           "offset": 311,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "IE Length: 2",
+           "field": "pfcp.ie_len",
+           "kind": "field",
+           "source": 0,
+           "offset": 313,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "0000 .... = Spare: 0",
+           "field": "pfcp.fteid_flg.spare",
+           "kind": "field",
+           "source": 0,
+           "offset": 315,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".... 1... = CHID (CHOOSE_ID): True",
+           "field": "pfcp.f_teid_flags.ch_id",
+           "kind": "field",
+           "source": 0,
+           "offset": 315,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".... .1.. = CH (CHOOSE): True",
+           "field": "pfcp.f_teid_flags.ch",
+           "kind": "field",
+           "source": 0,
+           "offset": 315,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".... ..1. = V6 (IPv6): Present",
+           "field": "pfcp.f_teid_flags.v6",
+           "kind": "field",
+           "source": 0,
+           "offset": 315,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".... ...1 = V4 (IPv4): Present",
+           "field": "pfcp.f_teid_flags.v4",
+           "kind": "field",
+           "source": 0,
+           "offset": 315,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "Choose Id: 05",
+           "field": "pfcp.f_teid.choose_id",
+           "kind": "field",
+           "source": 0,
+           "offset": 316,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        },
+        {
+         "label": "Network Instance : internet",
+         "field": null,
+         "kind": "field",
+         "source": 0,
+         "offset": 317,
+         "length": 13,
+         "quality": "ok",
+         "spec_ie": "Network-Instance",
+         "children": [
+          {
+           "label": "IE Type: Network Instance (22)",
+           "field": "pfcp.ie_type",
+           "kind": "field",
+           "source": 0,
+           "offset": 317,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "IE Length: 9",
+           "field": "pfcp.ie_len",
+           "kind": "field",
+           "source": 0,
+           "offset": 319,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "Network Instance: internet",
+           "field": "pfcp.network_instance",
+           "kind": "field",
+           "source": 0,
+           "offset": 321,
+           "length": 9,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        },
+        {
+         "label": "SDF Filter : ",
+         "field": null,
+         "kind": "field",
+         "source": 0,
+         "offset": 330,
+         "length": 50,
+         "quality": "ok",
+         "spec_ie": "SDF-Filter",
+         "children": [
+          {
+           "label": "IE Type: SDF Filter (23)",
+           "field": "pfcp.ie_type",
+           "kind": "field",
+           "source": 0,
+           "offset": 330,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "IE Length: 46",
+           "field": "pfcp.ie_len",
+           "kind": "field",
+           "source": 0,
+           "offset": 332,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "0000 .... = Spare: 0",
+           "field": "pfcp.spare_h1",
+           "kind": "field",
+           "source": 0,
+           "offset": 334,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "...0 .... = BID (Bidirectional SDF Filter): False",
+           "field": "pfcp.sdf_filter.bid",
+           "kind": "field",
+           "source": 0,
+           "offset": 334,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".... 0... = FL (Flow Label): False",
+           "field": "pfcp.sdf_filter.fl",
+           "kind": "field",
+           "source": 0,
+           "offset": 334,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".... .0.. = SPI (Security Parameter Index): False",
+           "field": "pfcp.sdf_filter.spi",
+           "kind": "field",
+           "source": 0,
+           "offset": 334,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".... ..0. = TTC (ToS Traffic Class): False",
+           "field": "pfcp.sdf_filter.ttc",
+           "kind": "field",
+           "source": 0,
+           "offset": 334,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".... ...1 = FD (Flow Description): True",
+           "field": "pfcp.sdf_filter.fd",
+           "kind": "field",
+           "source": 0,
+           "offset": 334,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "Spare: 0",
+           "field": "pfcp.spare",
+           "kind": "field",
+           "source": 0,
+           "offset": 335,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "Length of Flow Description: 42",
+           "field": "pfcp.flow_desc_len",
+           "kind": "field",
+           "source": 0,
+           "offset": 336,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "Flow Description: permit out 58 from ff02::2/128 to assigned",
+           "field": "pfcp.flow_desc",
+           "kind": "field",
+           "source": 0,
+           "offset": 338,
+           "length": 42,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        },
+        {
+         "label": "3GPP Interface Type : N3 3GPP Access: ",
+         "field": null,
+         "kind": "field",
+         "source": 0,
+         "offset": 380,
+         "length": 5,
+         "quality": "ok",
+         "spec_ie": "Source-Interface-Type",
+         "children": [
+          {
+           "label": "IE Type: 3GPP Interface Type (160)",
+           "field": "pfcp.ie_type",
+           "kind": "field",
+           "source": 0,
+           "offset": 380,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "IE Length: 1",
+           "field": "pfcp.ie_len",
+           "kind": "field",
+           "source": 0,
+           "offset": 382,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "0000 .... = Spare: 0",
+           "field": "pfcp.spare_h1",
+           "kind": "field",
+           "source": 0,
+           "offset": 384,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "..00 1011 = 3GPP Interface Type: N3 3GPP Access (11)",
+           "field": "pfcp.tgpp_interface_type",
+           "kind": "field",
+           "source": 0,
+           "offset": 384,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "label": "Outer Header Removal : GTP-U/UDP/IP",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 385,
+       "length": 5,
+       "quality": "ok",
+       "spec_ie": "Outer-Header-Removal",
+       "children": [
+        {
+         "label": "IE Type: Outer Header Removal (95)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 385,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 1",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 387,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Outer Header Removal Description: GTP-U/UDP/IP (6)",
+         "field": "pfcp.out_hdr_desc",
+         "kind": "field",
+         "source": 0,
+         "offset": 389,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "FAR ID : Dynamic by CP 3",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 390,
+       "length": 8,
+       "quality": "ok",
+       "spec_ie": "FAR-ID",
+       "children": [
+        {
+         "label": "IE Type: FAR ID (108)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 390,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 4",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 392,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP",
+         "field": "pfcp.far_id_flg",
+         "kind": "field",
+         "source": 0,
+         "offset": 394,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".000 0000 0000 0000 0000 0000 0000 0011 = FAR ID: 3",
+         "field": "pfcp.far_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 394,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Create FAR : [Grouped IE]: FAR ID: Dynamic by CP 1",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 398,
+     "length": 23,
+     "quality": "ok",
+     "spec_ie": "Create-FAR",
+     "children": [
+      {
+       "label": "IE Type: Create FAR (3)",
+       "field": "pfcp.ie_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 398,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IE Length: 19",
+       "field": "pfcp.ie_len",
+       "kind": "field",
+       "source": 0,
+       "offset": 400,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "FAR ID : Dynamic by CP 1",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 402,
+       "length": 8,
+       "quality": "ok",
+       "spec_ie": "FAR-ID",
+       "children": [
+        {
+         "label": "IE Type: FAR ID (108)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 402,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 4",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 404,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP",
+         "field": "pfcp.far_id_flg",
+         "kind": "field",
+         "source": 0,
+         "offset": 406,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".000 0000 0000 0000 0000 0000 0000 0001 = FAR ID: 1",
+         "field": "pfcp.far_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 406,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Apply Action : ",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 410,
+       "length": 6,
+       "quality": "ok",
+       "spec_ie": "Apply-Action",
+       "children": [
+        {
+         "label": "IE Type: Apply Action (44)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 410,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 2",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 412,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0... .... = DFRT (Duplicate for Redundant Transmission): False",
+         "field": "pfcp.apply_action.dfrt",
+         "kind": "field",
+         "source": 0,
+         "offset": 414,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".0.. .... = IPMD (IP Multicast Deny): False",
+         "field": "pfcp.apply_action.ipmd",
+         "kind": "field",
+         "source": 0,
+         "offset": 414,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..0. .... = IPMA (IP Multicast Accept): False",
+         "field": "pfcp.apply_action.ipma",
+         "kind": "field",
+         "source": 0,
+         "offset": 414,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...0 .... = DUPL (Duplicate): False",
+         "field": "pfcp.apply_action.dupl",
+         "kind": "field",
+         "source": 0,
+         "offset": 414,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 1... = NOCP (Notify the CP function): True",
+         "field": "pfcp.apply_action.nocp",
+         "kind": "field",
+         "source": 0,
+         "offset": 414,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .1.. = BUFF (Buffer): True",
+         "field": "pfcp.apply_action.buff",
+         "kind": "field",
+         "source": 0,
+         "offset": 414,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = FORW (Forward): False",
+         "field": "pfcp.apply_action.forw",
+         "kind": "field",
+         "source": 0,
+         "offset": 414,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = DROP (Drop): False",
+         "field": "pfcp.apply_action.drop",
+         "kind": "field",
+         "source": 0,
+         "offset": 414,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "000. .... = Spare: 0",
+         "field": "pfcp.spare_b7_b5",
+         "kind": "field",
+         "source": 0,
+         "offset": 415,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...0 .... = MBSU (Forward and replicate MBS data using Unicast transport): False",
+         "field": "pfcp.apply_action.mbsu",
+         "kind": "field",
+         "source": 0,
+         "offset": 415,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = FSSM (Forward packets to lower layer SSM): False",
+         "field": "pfcp.apply_action.fssm",
+         "kind": "field",
+         "source": 0,
+         "offset": 415,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = DDPN (Discared Downlink Packet Notification): False",
+         "field": "pfcp.apply_action.ddpn",
+         "kind": "field",
+         "source": 0,
+         "offset": 415,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = BDPN (Buffered Downlink Packet Notification): False",
+         "field": "pfcp.apply_action.bdpn",
+         "kind": "field",
+         "source": 0,
+         "offset": 415,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = EDRT (Eliminate Duplicate Packets for Redundant Transmission): False",
+         "field": "pfcp.apply_action.edrt",
+         "kind": "field",
+         "source": 0,
+         "offset": 415,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "BAR ID : 1",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 416,
+       "length": 5,
+       "quality": "ok",
+       "spec_ie": "BAR-ID",
+       "children": [
+        {
+         "label": "IE Type: BAR ID (88)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 416,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 1",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 418,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "BAR ID: 1",
+         "field": "pfcp.bar_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 420,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Create FAR : [Grouped IE]: FAR ID: Dynamic by CP 2",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 421,
+     "length": 45,
+     "quality": "ok",
+     "spec_ie": "Create-FAR",
+     "children": [
+      {
+       "label": "IE Type: Create FAR (3)",
+       "field": "pfcp.ie_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 421,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IE Length: 41",
+       "field": "pfcp.ie_len",
+       "kind": "field",
+       "source": 0,
+       "offset": 423,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "FAR ID : Dynamic by CP 2",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 425,
+       "length": 8,
+       "quality": "ok",
+       "spec_ie": "FAR-ID",
+       "children": [
+        {
+         "label": "IE Type: FAR ID (108)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 425,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 4",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 427,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP",
+         "field": "pfcp.far_id_flg",
+         "kind": "field",
+         "source": 0,
+         "offset": 429,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".000 0000 0000 0000 0000 0000 0000 0010 = FAR ID: 2",
+         "field": "pfcp.far_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 429,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Apply Action : ",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 433,
+       "length": 6,
+       "quality": "ok",
+       "spec_ie": "Apply-Action",
+       "children": [
+        {
+         "label": "IE Type: Apply Action (44)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 433,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 2",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 435,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0... .... = DFRT (Duplicate for Redundant Transmission): False",
+         "field": "pfcp.apply_action.dfrt",
+         "kind": "field",
+         "source": 0,
+         "offset": 437,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".0.. .... = IPMD (IP Multicast Deny): False",
+         "field": "pfcp.apply_action.ipmd",
+         "kind": "field",
+         "source": 0,
+         "offset": 437,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..0. .... = IPMA (IP Multicast Accept): False",
+         "field": "pfcp.apply_action.ipma",
+         "kind": "field",
+         "source": 0,
+         "offset": 437,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...0 .... = DUPL (Duplicate): False",
+         "field": "pfcp.apply_action.dupl",
+         "kind": "field",
+         "source": 0,
+         "offset": 437,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = NOCP (Notify the CP function): False",
+         "field": "pfcp.apply_action.nocp",
+         "kind": "field",
+         "source": 0,
+         "offset": 437,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = BUFF (Buffer): False",
+         "field": "pfcp.apply_action.buff",
+         "kind": "field",
+         "source": 0,
+         "offset": 437,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..1. = FORW (Forward): True",
+         "field": "pfcp.apply_action.forw",
+         "kind": "field",
+         "source": 0,
+         "offset": 437,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = DROP (Drop): False",
+         "field": "pfcp.apply_action.drop",
+         "kind": "field",
+         "source": 0,
+         "offset": 437,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "000. .... = Spare: 0",
+         "field": "pfcp.spare_b7_b5",
+         "kind": "field",
+         "source": 0,
+         "offset": 438,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...0 .... = MBSU (Forward and replicate MBS data using Unicast transport): False",
+         "field": "pfcp.apply_action.mbsu",
+         "kind": "field",
+         "source": 0,
+         "offset": 438,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = FSSM (Forward packets to lower layer SSM): False",
+         "field": "pfcp.apply_action.fssm",
+         "kind": "field",
+         "source": 0,
+         "offset": 438,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = DDPN (Discared Downlink Packet Notification): False",
+         "field": "pfcp.apply_action.ddpn",
+         "kind": "field",
+         "source": 0,
+         "offset": 438,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = BDPN (Buffered Downlink Packet Notification): False",
+         "field": "pfcp.apply_action.bdpn",
+         "kind": "field",
+         "source": 0,
+         "offset": 438,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = EDRT (Eliminate Duplicate Packets for Redundant Transmission): False",
+         "field": "pfcp.apply_action.edrt",
+         "kind": "field",
+         "source": 0,
+         "offset": 438,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Forwarding Parameters : [Grouped IE]",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 439,
+       "length": 27,
+       "quality": "ok",
+       "spec_ie": "Forwarding-Parameters",
+       "children": [
+        {
+         "label": "IE Type: Forwarding Parameters (4)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 439,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 23",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 441,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Destination Interface : Core",
+         "field": null,
+         "kind": "field",
+         "source": 0,
+         "offset": 443,
+         "length": 5,
+         "quality": "ok",
+         "spec_ie": "Destination-Interface",
+         "children": [
+          {
+           "label": "IE Type: Destination Interface (42)",
+           "field": "pfcp.ie_type",
+           "kind": "field",
+           "source": 0,
+           "offset": 443,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "IE Length: 1",
+           "field": "pfcp.ie_len",
+           "kind": "field",
+           "source": 0,
+           "offset": 445,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "0000 .... = Spare: 0",
+           "field": "pfcp.spare_h1",
+           "kind": "field",
+           "source": 0,
+           "offset": 447,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".... 0001 = Interface: Core (1)",
+           "field": "pfcp.dst_interface",
+           "kind": "field",
+           "source": 0,
+           "offset": 447,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        },
+        {
+         "label": "Network Instance : internet",
+         "field": null,
+         "kind": "field",
+         "source": 0,
+         "offset": 448,
+         "length": 13,
+         "quality": "ok",
+         "spec_ie": "Network-Instance",
+         "children": [
+          {
+           "label": "IE Type: Network Instance (22)",
+           "field": "pfcp.ie_type",
+           "kind": "field",
+           "source": 0,
+           "offset": 448,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "IE Length: 9",
+           "field": "pfcp.ie_len",
+           "kind": "field",
+           "source": 0,
+           "offset": 450,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "Network Instance: internet",
+           "field": "pfcp.network_instance",
+           "kind": "field",
+           "source": 0,
+           "offset": 452,
+           "length": 9,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        },
+        {
+         "label": "3GPP Interface Type : N6: ",
+         "field": null,
+         "kind": "field",
+         "source": 0,
+         "offset": 461,
+         "length": 5,
+         "quality": "ok",
+         "spec_ie": "Destination-Interface-Type",
+         "children": [
+          {
+           "label": "IE Type: 3GPP Interface Type (160)",
+           "field": "pfcp.ie_type",
+           "kind": "field",
+           "source": 0,
+           "offset": 461,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "IE Length: 1",
+           "field": "pfcp.ie_len",
+           "kind": "field",
+           "source": 0,
+           "offset": 463,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "0001 .... = Spare: 1",
+           "field": "pfcp.spare_h1",
+           "kind": "field",
+           "source": 0,
+           "offset": 465,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "..01 0001 = 3GPP Interface Type: N6 (17)",
+           "field": "pfcp.tgpp_interface_type",
+           "kind": "field",
+           "source": 0,
+           "offset": 465,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Create FAR : [Grouped IE]: FAR ID: Dynamic by CP 3",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 466,
+     "length": 41,
+     "quality": "ok",
+     "spec_ie": "Create-FAR",
+     "children": [
+      {
+       "label": "IE Type: Create FAR (3)",
+       "field": "pfcp.ie_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 466,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IE Length: 37",
+       "field": "pfcp.ie_len",
+       "kind": "field",
+       "source": 0,
+       "offset": 468,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "FAR ID : Dynamic by CP 3",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 470,
+       "length": 8,
+       "quality": "ok",
+       "spec_ie": "FAR-ID",
+       "children": [
+        {
+         "label": "IE Type: FAR ID (108)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 470,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 4",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 472,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP",
+         "field": "pfcp.far_id_flg",
+         "kind": "field",
+         "source": 0,
+         "offset": 474,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".000 0000 0000 0000 0000 0000 0000 0011 = FAR ID: 3",
+         "field": "pfcp.far_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 474,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Apply Action : ",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 478,
+       "length": 6,
+       "quality": "ok",
+       "spec_ie": "Apply-Action",
+       "children": [
+        {
+         "label": "IE Type: Apply Action (44)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 478,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 2",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 480,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0... .... = DFRT (Duplicate for Redundant Transmission): False",
+         "field": "pfcp.apply_action.dfrt",
+         "kind": "field",
+         "source": 0,
+         "offset": 482,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".0.. .... = IPMD (IP Multicast Deny): False",
+         "field": "pfcp.apply_action.ipmd",
+         "kind": "field",
+         "source": 0,
+         "offset": 482,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..0. .... = IPMA (IP Multicast Accept): False",
+         "field": "pfcp.apply_action.ipma",
+         "kind": "field",
+         "source": 0,
+         "offset": 482,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...0 .... = DUPL (Duplicate): False",
+         "field": "pfcp.apply_action.dupl",
+         "kind": "field",
+         "source": 0,
+         "offset": 482,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = NOCP (Notify the CP function): False",
+         "field": "pfcp.apply_action.nocp",
+         "kind": "field",
+         "source": 0,
+         "offset": 482,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = BUFF (Buffer): False",
+         "field": "pfcp.apply_action.buff",
+         "kind": "field",
+         "source": 0,
+         "offset": 482,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..1. = FORW (Forward): True",
+         "field": "pfcp.apply_action.forw",
+         "kind": "field",
+         "source": 0,
+         "offset": 482,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = DROP (Drop): False",
+         "field": "pfcp.apply_action.drop",
+         "kind": "field",
+         "source": 0,
+         "offset": 482,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "000. .... = Spare: 0",
+         "field": "pfcp.spare_b7_b5",
+         "kind": "field",
+         "source": 0,
+         "offset": 483,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...0 .... = MBSU (Forward and replicate MBS data using Unicast transport): False",
+         "field": "pfcp.apply_action.mbsu",
+         "kind": "field",
+         "source": 0,
+         "offset": 483,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = FSSM (Forward packets to lower layer SSM): False",
+         "field": "pfcp.apply_action.fssm",
+         "kind": "field",
+         "source": 0,
+         "offset": 483,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = DDPN (Discared Downlink Packet Notification): False",
+         "field": "pfcp.apply_action.ddpn",
+         "kind": "field",
+         "source": 0,
+         "offset": 483,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = BDPN (Buffered Downlink Packet Notification): False",
+         "field": "pfcp.apply_action.bdpn",
+         "kind": "field",
+         "source": 0,
+         "offset": 483,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = EDRT (Eliminate Duplicate Packets for Redundant Transmission): False",
+         "field": "pfcp.apply_action.edrt",
+         "kind": "field",
+         "source": 0,
+         "offset": 483,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Forwarding Parameters : [Grouped IE]",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 484,
+       "length": 23,
+       "quality": "ok",
+       "spec_ie": "Forwarding-Parameters",
+       "children": [
+        {
+         "label": "IE Type: Forwarding Parameters (4)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 484,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 19",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 486,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Destination Interface : CP- Function",
+         "field": null,
+         "kind": "field",
+         "source": 0,
+         "offset": 488,
+         "length": 5,
+         "quality": "ok",
+         "spec_ie": "Destination-Interface",
+         "children": [
+          {
+           "label": "IE Type: Destination Interface (42)",
+           "field": "pfcp.ie_type",
+           "kind": "field",
+           "source": 0,
+           "offset": 488,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "IE Length: 1",
+           "field": "pfcp.ie_len",
+           "kind": "field",
+           "source": 0,
+           "offset": 490,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "0000 .... = Spare: 0",
+           "field": "pfcp.spare_h1",
+           "kind": "field",
+           "source": 0,
+           "offset": 492,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".... 0011 = Interface: CP- Function (3)",
+           "field": "pfcp.dst_interface",
+           "kind": "field",
+           "source": 0,
+           "offset": 492,
+           "length": 1,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        },
+        {
+         "label": "Outer Header Creation : ",
+         "field": null,
+         "kind": "field",
+         "source": 0,
+         "offset": 493,
+         "length": 14,
+         "quality": "ok",
+         "spec_ie": "Outer-Header-Creation",
+         "children": [
+          {
+           "label": "IE Type: Outer Header Creation (84)",
+           "field": "pfcp.ie_type",
+           "kind": "field",
+           "source": 0,
+           "offset": 493,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "IE Length: 10",
+           "field": "pfcp.ie_len",
+           "kind": "field",
+           "source": 0,
+           "offset": 495,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "0... .... .... .... = S-TAG: False",
+           "field": "pfcp.pfcp_outer_hdr_desc.stag",
+           "kind": "field",
+           "source": 0,
+           "offset": 497,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".0.. .... .... .... = C-TAG: False",
+           "field": "pfcp.pfcp_outer_hdr_desc.ctag",
+           "kind": "field",
+           "source": 0,
+           "offset": 497,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "..0. .... .... .... = IPv6: False",
+           "field": "pfcp.pfcp_outer_hdr_desc.ipv6",
+           "kind": "field",
+           "source": 0,
+           "offset": 497,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "...0 .... .... .... = IPv4: False",
+           "field": "pfcp.pfcp_outer_hdr_desc.ipv4",
+           "kind": "field",
+           "source": 0,
+           "offset": 497,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".... 0... .... .... = UDP/IPv6: False",
+           "field": "pfcp.pfcp_outer_hdr_desc.udp_ipv6",
+           "kind": "field",
+           "source": 0,
+           "offset": 497,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".... .0.. .... .... = UDP/IPv4: False",
+           "field": "pfcp.pfcp_outer_hdr_desc.udp_ipv4",
+           "kind": "field",
+           "source": 0,
+           "offset": 497,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".... ..0. .... .... = GTP-U/UDP/IPv6: False",
+           "field": "pfcp.pfcp_outer_hdr_desc.gtpu_udp_ipv6",
+           "kind": "field",
+           "source": 0,
+           "offset": 497,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".... ...1 .... .... = GTP-U/UDP/IPv4: True",
+           "field": "pfcp.pfcp_outer_hdr_desc.gtpu_udp_ipv4",
+           "kind": "field",
+           "source": 0,
+           "offset": 497,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".... .... 0000 0... = Spare: 0",
+           "field": "pfcp.pfcp_outer_hdr_desc.spare",
+           "kind": "field",
+           "source": 0,
+           "offset": 497,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".... .... .... .0.. = Low Layer SSM and C-TEID: False",
+           "field": "pfcp.pfcp_outer_hdr_desc.ssm_cteid",
+           "kind": "field",
+           "source": 0,
+           "offset": 497,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".... .... .... ..0. = N6 Indication: False",
+           "field": "pfcp.pfcp_outer_hdr_desc.n6",
+           "kind": "field",
+           "source": 0,
+           "offset": 497,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": ".... .... .... ...0 = N19 Indication: False",
+           "field": "pfcp.pfcp_outer_hdr_desc.n19",
+           "kind": "field",
+           "source": 0,
+           "offset": 497,
+           "length": 2,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "TEID: 0x00000001",
+           "field": "pfcp.outer_hdr_creation.teid",
+           "kind": "field",
+           "source": 0,
+           "offset": 499,
+           "length": 4,
+           "quality": "ok",
+           "spec_ie": null
+          },
+          {
+           "label": "IPv4 Address: 10.50.0.4",
+           "field": "pfcp.outer_hdr_creation.ipv4",
+           "kind": "field",
+           "source": 0,
+           "offset": 503,
+           "length": 4,
+           "quality": "ok",
+           "spec_ie": null
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Create URR : [Grouped IE]: URR ID: Dynamic by CP 1",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 507,
+     "length": 37,
+     "quality": "ok",
+     "spec_ie": "Create-URR",
+     "children": [
+      {
+       "label": "IE Type: Create URR (6)",
+       "field": "pfcp.ie_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 507,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IE Length: 33",
+       "field": "pfcp.ie_len",
+       "kind": "field",
+       "source": 0,
+       "offset": 509,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "URR ID : Dynamic by CP 1",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 511,
+       "length": 8,
+       "quality": "ok",
+       "spec_ie": "URR-ID",
+       "children": [
+        {
+         "label": "IE Type: URR ID (81)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 511,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 4",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 513,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP",
+         "field": "pfcp.urr_id_flg",
+         "kind": "field",
+         "source": 0,
+         "offset": 515,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".000 0000 0000 0000 0000 0000 0000 0001 = URR ID: 1",
+         "field": "pfcp.urr_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 515,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Measurement Method : ",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 519,
+       "length": 5,
+       "quality": "ok",
+       "spec_ie": "Measurement-Method",
+       "children": [
+        {
+         "label": "IE Type: Measurement Method (62)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 519,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 1",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 521,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0000 0... = Spare: 0",
+         "field": "pfcp.spare_b7_b3",
+         "kind": "field",
+         "source": 0,
+         "offset": 523,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = EVENT (Event): False",
+         "field": "pfcp.measurement_method_flags.event",
+         "kind": "field",
+         "source": 0,
+         "offset": 523,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..1. = VOLUM (Volume): True",
+         "field": "pfcp.measurement_method_flags.volume",
+         "kind": "field",
+         "source": 0,
+         "offset": 523,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = DURAT (Duration): False",
+         "field": "pfcp.measurement_method_flags.durat",
+         "kind": "field",
+         "source": 0,
+         "offset": 523,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Reporting Triggers : ",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 524,
+       "length": 7,
+       "quality": "ok",
+       "spec_ie": "Reporting-Triggers",
+       "children": [
+        {
+         "label": "IE Type: Reporting Triggers (37)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 524,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 3",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 526,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0... .... = LIUSA (Linked Usage Reporting): False",
+         "field": "pfcp.reporting_triggers_flags.liusa",
+         "kind": "field",
+         "source": 0,
+         "offset": 528,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".0.. .... = DROTH (Dropped DL Traffic Threshold): False",
+         "field": "pfcp.reporting_triggers_flags.droth",
+         "kind": "field",
+         "source": 0,
+         "offset": 528,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..0. .... = STOPT (Stop of Traffic): False",
+         "field": "pfcp.reporting_triggers_flags.stopt",
+         "kind": "field",
+         "source": 0,
+         "offset": 528,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...0 .... = START (Start of Traffic): False",
+         "field": "pfcp.reporting_triggers_flags.start",
+         "kind": "field",
+         "source": 0,
+         "offset": 528,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = QUHTI (Quota Holding Time): False",
+         "field": "pfcp.reporting_triggers_flags.quhti",
+         "kind": "field",
+         "source": 0,
+         "offset": 528,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = TIMTH (Time Threshold): False",
+         "field": "pfcp.reporting_triggers_flags.timth",
+         "kind": "field",
+         "source": 0,
+         "offset": 528,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..1. = VOLTH (Volume Threshold): True",
+         "field": "pfcp.reporting_triggers_flags.volth",
+         "kind": "field",
+         "source": 0,
+         "offset": 528,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = PERIO (Periodic Reporting): False",
+         "field": "pfcp.reporting_triggers_flags.perio",
+         "kind": "field",
+         "source": 0,
+         "offset": 528,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0... .... = QUVTI (Quota Validity Time): False",
+         "field": "pfcp.reporting_triggers_flags.quvti",
+         "kind": "field",
+         "source": 0,
+         "offset": 529,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".0.. .... = IPMJL (IP Multicast Join/Leave): False",
+         "field": "pfcp.reporting_triggers_flags.ipmjl",
+         "kind": "field",
+         "source": 0,
+         "offset": 529,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..0. .... = EVEQU (Event Quota): False",
+         "field": "pfcp.reporting_triggers_flags.evequ",
+         "kind": "field",
+         "source": 0,
+         "offset": 529,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "...0 .... = EVETH (Event Threshold): False",
+         "field": "pfcp.reporting_triggers_flags.eveth",
+         "kind": "field",
+         "source": 0,
+         "offset": 529,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 0... = MACAR (MAC Addresses Reporting): False",
+         "field": "pfcp.reporting_triggers_flags.macar",
+         "kind": "field",
+         "source": 0,
+         "offset": 529,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = ENVCL (Envelope Closure): False",
+         "field": "pfcp.reporting_triggers_flags.envcl",
+         "kind": "field",
+         "source": 0,
+         "offset": 529,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = TIMQU (Time Quota): False",
+         "field": "pfcp.reporting_triggers_flags.timqu",
+         "kind": "field",
+         "source": 0,
+         "offset": 529,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = VOLQU (Volume Quota): False",
+         "field": "pfcp.reporting_triggers_flags.volqu",
+         "kind": "field",
+         "source": 0,
+         "offset": 529,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0000 00.. = Spare: 0",
+         "field": "pfcp.spare_b7_b2",
+         "kind": "field",
+         "source": 0,
+         "offset": 530,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = UPINT (User Plane Inactivity Timer): False",
+         "field": "pfcp.reporting_triggers_flags.upint",
+         "kind": "field",
+         "source": 0,
+         "offset": 530,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...0 = REEMR (REport the End Marker Reception): False",
+         "field": "pfcp.reporting_triggers_flags.reemr",
+         "kind": "field",
+         "source": 0,
+         "offset": 530,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Volume Threshold : ",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 531,
+       "length": 13,
+       "quality": "ok",
+       "spec_ie": "Volume-Threshold",
+       "children": [
+        {
+         "label": "IE Type: Volume Threshold (31)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 531,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 9",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 533,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0000 0... = Spare: 0",
+         "field": "pfcp.spare_b7_b3",
+         "kind": "field",
+         "source": 0,
+         "offset": 535,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... .0.. = DLVOL: False",
+         "field": "pfcp.volume_threshold_flags.dlvol",
+         "kind": "field",
+         "source": 0,
+         "offset": 535,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..0. = ULVOL: False",
+         "field": "pfcp.volume_threshold_flags.ulvol",
+         "kind": "field",
+         "source": 0,
+         "offset": 535,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ...1 = TOVOL: True",
+         "field": "pfcp.volume_threshold_flags.tovol",
+         "kind": "field",
+         "source": 0,
+         "offset": 535,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Total Volume: 104857600",
+         "field": "pfcp.volume_threshold.tovol",
+         "kind": "field",
+         "source": 0,
+         "offset": 536,
+         "length": 8,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Create QER : [Grouped IE]: QER ID: Dynamic by CP 1",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 544,
+     "length": 36,
+     "quality": "ok",
+     "spec_ie": "Create-QER",
+     "children": [
+      {
+       "label": "IE Type: Create QER (7)",
+       "field": "pfcp.ie_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 544,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IE Length: 32",
+       "field": "pfcp.ie_len",
+       "kind": "field",
+       "source": 0,
+       "offset": 546,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "QER ID : Dynamic by CP 1",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 548,
+       "length": 8,
+       "quality": "ok",
+       "spec_ie": "QER-ID",
+       "children": [
+        {
+         "label": "IE Type: QER ID (109)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 548,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 4",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 550,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP",
+         "field": "pfcp.qer_id_flg",
+         "kind": "field",
+         "source": 0,
+         "offset": 552,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".000 0000 0000 0000 0000 0000 0000 0001 = QER ID: 1",
+         "field": "pfcp.qer_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 552,
+         "length": 4,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Gate Status : ",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 556,
+       "length": 5,
+       "quality": "ok",
+       "spec_ie": "Gate-Status",
+       "children": [
+        {
+         "label": "IE Type: Gate Status (25)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 556,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 1",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 558,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... 00.. = UL Gate: OPEN (0)",
+         "field": "pfcp.gate_status.ulgate",
+         "kind": "field",
+         "source": 0,
+         "offset": 560,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": ".... ..00 = DL Gate: OPEN (0)",
+         "field": "pfcp.gate_status.dlgate",
+         "kind": "field",
+         "source": 0,
+         "offset": 560,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "MBR : ",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 561,
+       "length": 14,
+       "quality": "ok",
+       "spec_ie": "Maximum-Bitrate",
+       "children": [
+        {
+         "label": "IE Type: MBR (26)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 561,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 10",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 563,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "UL MBR: 100000",
+         "field": "pfcp.ul_mbr",
+         "kind": "field",
+         "source": 0,
+         "offset": 565,
+         "length": 5,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "DL MBR: 100000",
+         "field": "pfcp.dl_mbr",
+         "kind": "field",
+         "source": 0,
+         "offset": 570,
+         "length": 5,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "QFI : ",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 575,
+       "length": 5,
+       "quality": "ok",
+       "spec_ie": "QoS-flow-identifier",
+       "children": [
+        {
+         "label": "IE Type: QFI (124)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 575,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 1",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 577,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "00.. .... = Spare: 0",
+         "field": "pfcp.spare_b7_b6",
+         "kind": "field",
+         "source": 0,
+         "offset": 579,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "..00 0001 = QFI: 0x01",
+         "field": "pfcp.qfi_value",
+         "kind": "field",
+         "source": 0,
+         "offset": 579,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Create BAR : [Grouped IE]: BAR ID: 1",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 580,
+     "length": 9,
+     "quality": "ok",
+     "spec_ie": "Create-BAR",
+     "children": [
+      {
+       "label": "IE Type: Create BAR (85)",
+       "field": "pfcp.ie_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 580,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IE Length: 5",
+       "field": "pfcp.ie_len",
+       "kind": "field",
+       "source": 0,
+       "offset": 582,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "BAR ID : 1",
+       "field": null,
+       "kind": "field",
+       "source": 0,
+       "offset": 584,
+       "length": 5,
+       "quality": "ok",
+       "spec_ie": "BAR-ID",
+       "children": [
+        {
+         "label": "IE Type: BAR ID (88)",
+         "field": "pfcp.ie_type",
+         "kind": "field",
+         "source": 0,
+         "offset": 584,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "IE Length: 1",
+         "field": "pfcp.ie_len",
+         "kind": "field",
+         "source": 0,
+         "offset": 586,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "BAR ID: 1",
+         "field": "pfcp.bar_id",
+         "kind": "field",
+         "source": 0,
+         "offset": 588,
+         "length": 1,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "PDN Type : IPv4",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 589,
+     "length": 5,
+     "quality": "ok",
+     "spec_ie": "PDN-Type",
+     "children": [
+      {
+       "label": "IE Type: PDN Type (113)",
+       "field": "pfcp.ie_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 589,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IE Length: 1",
+       "field": "pfcp.ie_len",
+       "kind": "field",
+       "source": 0,
+       "offset": 591,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .001 = PDN Type: IPv4 (1)",
+       "field": "pfcp.pdn_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 593,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "User ID : ",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 594,
+     "length": 23,
+     "quality": "ok",
+     "spec_ie": "User-ID",
+     "children": [
+      {
+       "label": "IE Type: User ID (141)",
+       "field": "pfcp.ie_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 594,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IE Length: 19",
+       "field": "pfcp.ie_len",
+       "kind": "field",
+       "source": 0,
+       "offset": 596,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "0... .... = Spare: 0",
+       "field": "pfcp.spare_b7",
+       "kind": "field",
+       "source": 0,
+       "offset": 598,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".0.. .... = PEIF: Not Present",
+       "field": "pfcp.user_id.flags.peif",
+       "kind": "field",
+       "source": 0,
+       "offset": 598,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "..0. .... = GPSIF: Not Present",
+       "field": "pfcp.user_id.flags.gpsif",
+       "kind": "field",
+       "source": 0,
+       "offset": 598,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "...0 .... = SUPIF: Not Present",
+       "field": "pfcp.user_id.flags.supif",
+       "kind": "field",
+       "source": 0,
+       "offset": 598,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... 0... = NAIF: Not Present",
+       "field": "pfcp.user_id.flags.naif",
+       "kind": "field",
+       "source": 0,
+       "offset": 598,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... .0.. = MSISDNF: Not Present",
+       "field": "pfcp.user_id.flags.msisdnf",
+       "kind": "field",
+       "source": 0,
+       "offset": 598,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ..1. = IMEIF: Present",
+       "field": "pfcp.user_id.flags.imeif",
+       "kind": "field",
+       "source": 0,
+       "offset": 598,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": ".... ...1 = IMSIF: Present",
+       "field": "pfcp.user_id.flags.imsif",
+       "kind": "field",
+       "source": 0,
+       "offset": 598,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Length of IMSI: 8",
+       "field": "pfcp.user_id.length_of_imsi",
+       "kind": "field",
+       "source": 0,
+       "offset": 599,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IMSI: 001010000000001",
+       "field": "e212.imsi",
+       "kind": "field",
+       "source": 0,
+       "offset": 600,
+       "length": 8,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "Association IMSI: 001010000000001",
+       "field": "e212.assoc.imsi",
+       "kind": "generated",
+       "source": 0,
+       "offset": 600,
+       "length": 8,
+       "quality": "ok",
+       "spec_ie": null,
+       "children": [
+        {
+         "label": "Mobile Country Code (MCC): Test network (001)",
+         "field": "e212.mcc",
+         "kind": "field",
+         "source": 0,
+         "offset": 600,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        },
+        {
+         "label": "Mobile Network Code (MNC): Test network (01)",
+         "field": "e212.mnc",
+         "kind": "field",
+         "source": 0,
+         "offset": 601,
+         "length": 2,
+         "quality": "ok",
+         "spec_ie": null
+        }
+       ]
+      },
+      {
+       "label": "Length of IMEI: 8",
+       "field": "pfcp.user_id.length_of_imei",
+       "kind": "field",
+       "source": 0,
+       "offset": 608,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IMEI: 4370816125816151",
+       "field": "pfcp.user_id.imei",
+       "kind": "field",
+       "source": 0,
+       "offset": 609,
+       "length": 8,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "APN/DNN : internet",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 617,
+     "length": 13,
+     "quality": "ok",
+     "spec_ie": "APN-DNN",
+     "children": [
+      {
+       "label": "IE Type: APN/DNN (159)",
+       "field": "pfcp.ie_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 617,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IE Length: 9",
+       "field": "pfcp.ie_len",
+       "kind": "field",
+       "source": 0,
+       "offset": 619,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "APN/DNN: internet",
+       "field": "pfcp.apn_dnn",
+       "kind": "field",
+       "source": 0,
+       "offset": 621,
+       "length": 9,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "S-NSSAI : ",
+     "field": null,
+     "kind": "field",
+     "source": 0,
+     "offset": 630,
+     "length": 8,
+     "quality": "ok",
+     "spec_ie": "S-NSSAI",
+     "children": [
+      {
+       "label": "IE Type: S-NSSAI (257)",
+       "field": "pfcp.ie_type",
+       "kind": "field",
+       "source": 0,
+       "offset": 630,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "IE Length: 4",
+       "field": "pfcp.ie_len",
+       "kind": "field",
+       "source": 0,
+       "offset": 632,
+       "length": 2,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "SST: 01",
+       "field": "pfcp.s_nssai_sst.sst",
+       "kind": "field",
+       "source": 0,
+       "offset": 634,
+       "length": 1,
+       "quality": "ok",
+       "spec_ie": null
+      },
+      {
+       "label": "SD: ffffff",
+       "field": "pfcp.s_nssai_sst.sd",
+       "kind": "field",
+       "source": 0,
+       "offset": 635,
+       "length": 3,
+       "quality": "ok",
+       "spec_ie": null
+      }
+     ]
+    },
+    {
+     "label": "Response In: 1034",
+     "field": "pfcp.response_in",
+     "kind": "generated",
+     "quality": "ok",
+     "spec_ie": null
+    }
+   ]
+  }
+ ]
+}

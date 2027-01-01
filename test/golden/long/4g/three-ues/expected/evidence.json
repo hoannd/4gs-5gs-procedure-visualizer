@@ -200,5 +200,1772 @@
    "1032.0",
    "1033.0"
   ]
- }
+ },
+ "instances": [
+  {
+   "family": "4g/attach",
+   "variant": "4g/1a",
+   "outcome": "success::normal",
+   "messages": [
+    "388.1 att_req",
+    "389.0 air",
+    "393.1 auth_req",
+    "407.1 smc",
+    "416.1 smc",
+    "419.0 ulr",
+    "420.0 ula",
+    "433.0 cs_req",
+    "447.0 cs_rsp",
+    "448.0 ics_req",
+    "448.1 att_acc",
+    "513.0 ics_rsp",
+    "515.1 att_cpl",
+    "516.0 mb_req"
+   ],
+   "confidence": {
+    "score": 1.0,
+    "completeness": 1.0,
+    "ending": 1.0,
+    "classification": 1.0,
+    "linking": 1.0
+   }
+  },
+  {
+   "family": "4g/attach",
+   "variant": "4g/1a",
+   "outcome": "success::normal",
+   "messages": [
+    "396.1 att_req",
+    "397.0 air",
+    "403.1 auth_req",
+    "413.1 auth_req",
+    "414.1 smc",
+    "438.1 smc",
+    "454.0 ulr",
+    "457.0 ula",
+    "476.0 cs_req",
+    "489.0 cs_rsp",
+    "490.0 ics_req",
+    "490.1 att_acc",
+    "557.1 att_cpl",
+    "559.0 ics_rsp",
+    "560.0 mb_req"
+   ],
+   "confidence": {
+    "score": 1.0,
+    "completeness": 1.0,
+    "ending": 1.0,
+    "classification": 1.0,
+    "linking": 1.0
+   }
+  },
+  {
+   "family": "4g/attach",
+   "variant": "4g/1a",
+   "outcome": "success::normal",
+   "messages": [
+    "461.1 att_req",
+    "462.0 air",
+    "464.1 auth_req",
+    "473.1 smc",
+    "499.1 smc",
+    "506.0 ulr",
+    "509.0 ula",
+    "537.0 cs_req",
+    "549.0 cs_rsp",
+    "550.0 ics_req",
+    "550.1 att_acc",
+    "589.0 ics_rsp",
+    "591.1 att_cpl",
+    "592.0 mb_req"
+   ],
+   "confidence": {
+    "score": 1.0,
+    "completeness": 1.0,
+    "ending": 1.0,
+    "classification": 1.0,
+    "linking": 1.0
+   }
+  },
+  {
+   "family": "4g/s1-release",
+   "variant": "4g/3a",
+   "outcome": "success::normal",
+   "messages": [
+    "928.0 rel_req",
+    "929.0 rab_req",
+    "932.0 rab_rsp",
+    "933.0 rel_cmd",
+    "934.0 rel_cpl"
+   ],
+   "confidence": {
+    "score": 1.0,
+    "completeness": 1.0,
+    "ending": 1.0,
+    "classification": 1.0,
+    "linking": 1.0
+   }
+  },
+  {
+   "family": "4g/service-request",
+   "variant": "4g/4a",
+   "outcome": "success::normal",
+   "messages": [
+    "1000.1 srv_req",
+    "1001.0 ics_req",
+    "1029.0 ics_rsp",
+    "1030.0 mb_req",
+    "1033.0 mb_rsp"
+   ],
+   "confidence": {
+    "score": 1.0,
+    "completeness": 1.0,
+    "ending": 1.0,
+    "classification": 1.0,
+    "linking": 1.0
+   }
+  },
+  {
+   "family": "4g/detach",
+   "variant": "4g/2a",
+   "outcome": "success::normal",
+   "messages": [
+    "1109.1 det_req",
+    "1110.0 ds_req",
+    "1111.0 ds5_req",
+    "1114.0 ccr_t",
+    "1116.0 ds_rsp",
+    "1119.0 ds_rsp",
+    "1120.0 rel_cmd",
+    "1121.0 rel_cpl"
+   ],
+   "confidence": {
+    "score": 1.0,
+    "completeness": 1.0,
+    "ending": 1.0,
+    "classification": 1.0,
+    "linking": 1.0
+   }
+  }
+ ],
+ "procedures": [
+  {
+   "bindings": [
+    {
+     "step": "4g/1a/security/s1",
+     "state": "NO_PACKET",
+     "message_keys": [],
+     "method": "none",
+     "reason": "not_observable:Uu"
+    },
+    {
+     "step": "4g/1a/security/s2",
+     "state": "BOUND",
+     "message_keys": [
+      "388.1"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/security/s3",
+     "state": "BOUND",
+     "message_keys": [
+      "388.0"
+     ],
+     "method": "typed",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/security/s4",
+     "state": "BOUND",
+     "message_keys": [
+      "389.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/security/s5",
+     "state": "BOUND",
+     "message_keys": [
+      "392.0"
+     ],
+     "method": "typed",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/security/s6",
+     "state": "BOUND",
+     "message_keys": [
+      "393.1"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/security/s7",
+     "state": "BOUND",
+     "message_keys": [
+      "406.1"
+     ],
+     "method": "typed",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/security/s8",
+     "state": "BOUND",
+     "message_keys": [
+      "407.1"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/security/s9",
+     "state": "BOUND",
+     "message_keys": [
+      "418.1"
+     ],
+     "method": "typed_first",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/security/s10",
+     "state": "BOUND",
+     "message_keys": [
+      "421.1"
+     ],
+     "method": "typed",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/security/s11",
+     "state": "BOUND",
+     "message_keys": [
+      "432.1"
+     ],
+     "method": "typed",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/session/s1",
+     "state": "BOUND",
+     "message_keys": [
+      "419.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/session/s2",
+     "state": "BOUND",
+     "message_keys": [
+      "420.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/session/s3",
+     "state": "BOUND",
+     "message_keys": [
+      "433.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/session/s4",
+     "state": "BOUND",
+     "message_keys": [
+      "436.0"
+     ],
+     "method": "typed",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/session/s5",
+     "state": "BOUND",
+     "message_keys": [
+      "437.0"
+     ],
+     "method": "typed",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/session/s6",
+     "state": "BOUND",
+     "message_keys": [
+      "440.0"
+     ],
+     "method": "typed",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/session/s8",
+     "state": "BOUND",
+     "message_keys": [
+      "443.0"
+     ],
+     "method": "typed",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/session/s10",
+     "state": "BOUND",
+     "message_keys": [
+      "447.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/completion/s1",
+     "state": "BOUND",
+     "message_keys": [
+      "448.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/completion/s2",
+     "state": "BOUND",
+     "message_keys": [
+      "448.1"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/completion/s3",
+     "state": "NO_PACKET",
+     "message_keys": [],
+     "method": "none",
+     "reason": "not_observable:Uu"
+    },
+    {
+     "step": "4g/1a/completion/s4",
+     "state": "BOUND",
+     "message_keys": [
+      "493.0"
+     ],
+     "method": "typed",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/completion/s5",
+     "state": "BOUND",
+     "message_keys": [
+      "513.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/completion/s6",
+     "state": "BOUND",
+     "message_keys": [
+      "515.1"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/completion/s7",
+     "state": "BOUND",
+     "message_keys": [
+      "516.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/completion/s8",
+     "state": "BOUND",
+     "message_keys": [
+      "520.0"
+     ],
+     "method": "typed",
+     "reason": null
+    }
+   ],
+   "pack": {
+    "schema_version": 1,
+    "pack_id": "ep-40559db93312-1",
+    "variant": "4g/1a",
+    "instance_id": "pi-262119d69359-1",
+    "outcome": "success::normal",
+    "content_rev": "c0ffee123456",
+    "manifest_id": "mf-20ff7c7a21c2",
+    "wireshark": "4.6.11",
+    "trace_id12": "40559db93312",
+    "trace_class": "lab",
+    "privacy_profile": "pseudonymized",
+    "status": "approved",
+    "supersedes": null,
+    "prepared_by": "custodian01",
+    "approved_by": "reviewer02",
+    "approved_at": "2026-01-01T00:00:00Z",
+    "counts": {
+     "BOUND": 25,
+     "BOUND_MULTI": 0,
+     "CIPHERED": 0,
+     "NO_PACKET": 2
+    },
+    "files": [
+     {
+      "path": "bindings.json",
+      "sha256": "9e5eabd0a03d5c542e932dc493d5cbebbff85ad1b4eb54e7202a91d4d2062c17"
+     },
+     {
+      "path": "messages/388.0.json",
+      "sha256": "535fc95a6b0c13bda7020e0e38a4804ff4c5aa58fe7191e3f3863339e07317ec"
+     },
+     {
+      "path": "messages/388.1.json",
+      "sha256": "71e3f9e132f5b745972c5746d7aad2b58d04e0195db15737b845cc65a834d77a"
+     },
+     {
+      "path": "messages/389.0.json",
+      "sha256": "dfa6cc1ba104119973fe0bdb5495c98c9429f5551833af1df1af93e349dabc3a"
+     },
+     {
+      "path": "messages/392.0.json",
+      "sha256": "f906b9e240f7e049cf4d37f7e62cd8bb3130a0636f3c8807668f78494a8b1f34"
+     },
+     {
+      "path": "messages/393.0.json",
+      "sha256": "8a5c5cae28823d42b988d3224afef91d5094eb5b00698da1a7b0524e9cd5e9e8"
+     },
+     {
+      "path": "messages/393.1.json",
+      "sha256": "1588cc6c23e2b82b8bff5002567dc32c241dd015d669283c279d6906f09e57ae"
+     },
+     {
+      "path": "messages/406.0.json",
+      "sha256": "9f52355ce77a2827bb044a7f74683094d26ed0a70959a7571f577c0b6b05442d"
+     },
+     {
+      "path": "messages/406.1.json",
+      "sha256": "9f4bb5e5cfde478c1e1daaa00f8a634373a2a895805423e8f2172f3226b13160"
+     },
+     {
+      "path": "messages/407.0.json",
+      "sha256": "d3cc7207a391cc324e9c29f24dc2cd7d9be4385c638d35d3e40a01d8a5421bec"
+     },
+     {
+      "path": "messages/407.1.json",
+      "sha256": "5da746285fc31d64fb3e1e4f0c0d5e9a6af3f8e781de5bf05ea86b1336213d8d"
+     },
+     {
+      "path": "messages/418.0.json",
+      "sha256": "f6f6d96e71dbc072e499d1aa7082a0c313a191efef43690a1d1bb99a2cea8a47"
+     },
+     {
+      "path": "messages/418.1.json",
+      "sha256": "8a1330e81f3d469876106df721bd2f9266b1618937eb8d0cfab9db9087e154ff"
+     },
+     {
+      "path": "messages/419.0.json",
+      "sha256": "9750e261aeb5d4eb48fdd57a028a55fbc68f8afebe42c4bc6ad770e42769d400"
+     },
+     {
+      "path": "messages/420.0.json",
+      "sha256": "3e38674cc9e2e3ce4aba05e8f5ef86dcce138fb0d1524c3fe04e26e04cb66d87"
+     },
+     {
+      "path": "messages/421.0.json",
+      "sha256": "05b24a0758d313aabffc12cc1f488bd89acf8959f90a3b93396583ab4e062f22"
+     },
+     {
+      "path": "messages/421.1.json",
+      "sha256": "dc60734d8439ce3772784443dc11f5c3665df85785e39ab69476ee2e6576c746"
+     },
+     {
+      "path": "messages/432.0.json",
+      "sha256": "ec98b1540113bab3ce18b506d06876230f6ce456ab6799dcbe712d4315d21e37"
+     },
+     {
+      "path": "messages/432.1.json",
+      "sha256": "8c953dddbc705b053939d20768db48b26e7f3955e8e6da1af107c4f2aed38c53"
+     },
+     {
+      "path": "messages/433.0.json",
+      "sha256": "01f7e0afbf70193c905677b7293e48029a0dcdba14a6861e49a6cfd4e1818905"
+     },
+     {
+      "path": "messages/436.0.json",
+      "sha256": "1a141b5809b90689514d31640eb617b8e29a844b5f9f9ee3934f89cac7fccd21"
+     },
+     {
+      "path": "messages/437.0.json",
+      "sha256": "640d554fa611bd67bf5c8b3fe13cf1757d6696c66abd42b67b7b57939f29d65d"
+     },
+     {
+      "path": "messages/440.0.json",
+      "sha256": "83fafb8419af23c1bd9eaf1048fae44ae9ab5f3a1085bacf7f607b438b9546d7"
+     },
+     {
+      "path": "messages/443.0.json",
+      "sha256": "cdc34f6b5a45f93ac45ea23d0ee2cdab160f142e6f5e4e76ac4311f2e2d9d56d"
+     },
+     {
+      "path": "messages/447.0.json",
+      "sha256": "c6a050c11a252528c213b64407b419eff358622898427703e438dbe29e0c04e0"
+     },
+     {
+      "path": "messages/448.0.json",
+      "sha256": "9d13b7b27acbdb3134ce3b1c42bf5babf2f5599ef093d4f7445f100d6ee4cfd6"
+     },
+     {
+      "path": "messages/448.1.json",
+      "sha256": "198568f2b318db3fc373f3d908bc3b3c4c9c0abc7c3279e2b77ae60b3ddf206f"
+     },
+     {
+      "path": "messages/493.0.json",
+      "sha256": "fdd800ede42eda6f2073109d457e5e658ce0be97e3a440b93f50e8c36ed5117c"
+     },
+     {
+      "path": "messages/513.0.json",
+      "sha256": "5c4cba608680a85cd328da597aa685374def66b9b013e3898cf382d2de169d31"
+     },
+     {
+      "path": "messages/515.0.json",
+      "sha256": "683fc9d51a774efc8b2042e643713d2eb4bda44ace72db39b02bd5a1a3f4b77f"
+     },
+     {
+      "path": "messages/515.1.json",
+      "sha256": "d952c230439805fd472ff9c9b5ccd7ad55d8c6bd4b21fa0e628c8f36fa5a04b5"
+     },
+     {
+      "path": "messages/516.0.json",
+      "sha256": "5fb960eced2b247f1622c2b08861c88d2e5d1899aed3e510358c7dcecf5a0447"
+     },
+     {
+      "path": "messages/520.0.json",
+      "sha256": "9a726458b01e48af4a78eff8060d07f6efebad896b5840fba289bc1841cc0ff5"
+     }
+    ]
+   }
+  },
+  {
+   "bindings": [
+    {
+     "step": "4g/1a/security/s1",
+     "state": "NO_PACKET",
+     "message_keys": [],
+     "method": "none",
+     "reason": "not_observable:Uu"
+    },
+    {
+     "step": "4g/1a/security/s2",
+     "state": "BOUND",
+     "message_keys": [
+      "396.1"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/security/s3",
+     "state": "BOUND",
+     "message_keys": [
+      "396.0"
+     ],
+     "method": "typed",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/security/s4",
+     "state": "BOUND",
+     "message_keys": [
+      "397.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/security/s5",
+     "state": "BOUND",
+     "message_keys": [
+      "402.0"
+     ],
+     "method": "typed",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/security/s6",
+     "state": "BOUND",
+     "message_keys": [
+      "403.1"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/security/s7",
+     "state": "BOUND",
+     "message_keys": [
+      "412.1"
+     ],
+     "method": "typed",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/security/s8",
+     "state": "BOUND",
+     "message_keys": [
+      "414.1"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/security/s9",
+     "state": "BOUND",
+     "message_keys": [
+      "453.1"
+     ],
+     "method": "typed_first",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/security/s10",
+     "state": "BOUND",
+     "message_keys": [
+      "458.1"
+     ],
+     "method": "typed",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/security/s11",
+     "state": "BOUND",
+     "message_keys": [
+      "475.1"
+     ],
+     "method": "typed",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/session/s1",
+     "state": "BOUND",
+     "message_keys": [
+      "454.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/session/s2",
+     "state": "BOUND",
+     "message_keys": [
+      "457.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/session/s3",
+     "state": "BOUND",
+     "message_keys": [
+      "476.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/session/s4",
+     "state": "BOUND",
+     "message_keys": [
+      "479.0"
+     ],
+     "method": "typed",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/session/s5",
+     "state": "BOUND",
+     "message_keys": [
+      "480.0"
+     ],
+     "method": "typed",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/session/s6",
+     "state": "BOUND",
+     "message_keys": [
+      "482.0"
+     ],
+     "method": "typed",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/session/s8",
+     "state": "BOUND",
+     "message_keys": [
+      "486.0"
+     ],
+     "method": "typed",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/session/s10",
+     "state": "BOUND",
+     "message_keys": [
+      "489.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/completion/s1",
+     "state": "BOUND",
+     "message_keys": [
+      "490.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/completion/s2",
+     "state": "BOUND",
+     "message_keys": [
+      "490.1"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/completion/s3",
+     "state": "NO_PACKET",
+     "message_keys": [],
+     "method": "none",
+     "reason": "not_observable:Uu"
+    },
+    {
+     "step": "4g/1a/completion/s4",
+     "state": "BOUND",
+     "message_keys": [
+      "534.0"
+     ],
+     "method": "typed",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/completion/s5",
+     "state": "BOUND",
+     "message_keys": [
+      "559.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/completion/s6",
+     "state": "BOUND",
+     "message_keys": [
+      "557.1"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/completion/s7",
+     "state": "BOUND",
+     "message_keys": [
+      "560.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/completion/s8",
+     "state": "BOUND",
+     "message_keys": [
+      "563.0"
+     ],
+     "method": "typed",
+     "reason": null
+    }
+   ],
+   "pack": {
+    "schema_version": 1,
+    "pack_id": "ep-40559db93312-2",
+    "variant": "4g/1a",
+    "instance_id": "pi-262119d69359-2",
+    "outcome": "success::normal",
+    "content_rev": "c0ffee123456",
+    "manifest_id": "mf-20ff7c7a21c2",
+    "wireshark": "4.6.11",
+    "trace_id12": "40559db93312",
+    "trace_class": "lab",
+    "privacy_profile": "pseudonymized",
+    "status": "approved",
+    "supersedes": null,
+    "prepared_by": "custodian01",
+    "approved_by": "reviewer02",
+    "approved_at": "2026-01-01T00:00:00Z",
+    "counts": {
+     "BOUND": 25,
+     "BOUND_MULTI": 0,
+     "CIPHERED": 0,
+     "NO_PACKET": 2
+    },
+    "files": [
+     {
+      "path": "bindings.json",
+      "sha256": "f19efce3926656302e27527c4a7bd9baf6d772cb55f9fa19316184467ff940eb"
+     },
+     {
+      "path": "messages/396.0.json",
+      "sha256": "0a016a26691df99d3321ec259779b5a787105ac485ee29756baff72110774c3a"
+     },
+     {
+      "path": "messages/396.1.json",
+      "sha256": "4f64f420bdc0145e47af129a0ac9f64b60081597ff95a7ecfec08c182b3d080c"
+     },
+     {
+      "path": "messages/397.0.json",
+      "sha256": "b8fcb25cf59978c38e5030d60ae8f3d274286a904450f7c073bef3956166f000"
+     },
+     {
+      "path": "messages/402.0.json",
+      "sha256": "ee8a5621f5c0ab3f36fcbd82e73fb808c76e08c0ef3b9a38f0bc8937fed838cb"
+     },
+     {
+      "path": "messages/403.0.json",
+      "sha256": "4e40131a8cd7342c9e16148bf7e3bc56b139acc4b527731fbf3ffb1989339dc5"
+     },
+     {
+      "path": "messages/403.1.json",
+      "sha256": "ff8f73dfbe9f6ddbb8c854bffdbab9ff3c75162be101e0a1e2928466beba48c6"
+     },
+     {
+      "path": "messages/412.0.json",
+      "sha256": "245ff2ddc97a83f22ab97536fae0009aa2d27d2fecef8676d0ef4589460def65"
+     },
+     {
+      "path": "messages/412.1.json",
+      "sha256": "99e8335045b6296899918d7cfcf4b2eca3cf068229f4a0aeb2f8d7184195f4e4"
+     },
+     {
+      "path": "messages/414.0.json",
+      "sha256": "0da4c37481dfd2402629e2e21274ef2ae43af18d88b3df8f844bfd1bb305c533"
+     },
+     {
+      "path": "messages/414.1.json",
+      "sha256": "6279cc9955360e155b64099446f266a1911ab7635476eb7f936b6411d07d9364"
+     },
+     {
+      "path": "messages/453.0.json",
+      "sha256": "7eda6c378b2b0bed9295763961f1c31549c658ca4808102c4c5adec937583025"
+     },
+     {
+      "path": "messages/453.1.json",
+      "sha256": "4ff13f9f355535f6bf9746966eb696902a7af4a6c2dcc260bcb05bb34d8a6687"
+     },
+     {
+      "path": "messages/454.0.json",
+      "sha256": "2ba1d752e8ad3bbb7111e7c5cafcaa2986dc1524ae9bf7a55c89b28f57d0a693"
+     },
+     {
+      "path": "messages/457.0.json",
+      "sha256": "51e1f9462d88571082b80bcb0fd4fa7f9fa9572213698cc37d0077aa8a72f345"
+     },
+     {
+      "path": "messages/458.0.json",
+      "sha256": "b55a87de85939aa8c6aad02e673ac183fa47f844262cafb10dfcfac2816bc015"
+     },
+     {
+      "path": "messages/458.1.json",
+      "sha256": "4f6690df62ed1c9a0257a72f1833d481b1a4fc70cdf4366855612ffdc53144ae"
+     },
+     {
+      "path": "messages/475.0.json",
+      "sha256": "8c077583d247f12e8a2c30c10207c9c48179a2df3c86dd3f4cf57ee51ccb4b3f"
+     },
+     {
+      "path": "messages/475.1.json",
+      "sha256": "e78a1615b129548174ef73d10599950122e0b74429a1ba95a7c973ec250e7de8"
+     },
+     {
+      "path": "messages/476.0.json",
+      "sha256": "6b1dca4db20917f1d984cccb0d4be99c73f8c891c6a57009f11b36fdb60ecae4"
+     },
+     {
+      "path": "messages/479.0.json",
+      "sha256": "759d614c6590319e607a7dc7a28ed64aa8fa7e4710ced2062d2f5ce9e89404e2"
+     },
+     {
+      "path": "messages/480.0.json",
+      "sha256": "8c0d55fd970574c9b0f9f6b400efdd7d814cbec44dd7eb93ed607e78168795b0"
+     },
+     {
+      "path": "messages/482.0.json",
+      "sha256": "61433ece06d1c9d95aa8ed5d2456ec7ec7d4eed5c35e0a26ae835843204d4ad5"
+     },
+     {
+      "path": "messages/486.0.json",
+      "sha256": "48589b6b6f3d2d8e480ec34224f5185d74970fe7cc44395c917add5ee4e40a1d"
+     },
+     {
+      "path": "messages/489.0.json",
+      "sha256": "68b1b309bb04000815efdaba3384529eb378f091f60c9d02f0613fd090d49b64"
+     },
+     {
+      "path": "messages/490.0.json",
+      "sha256": "b01999a540a4b3bd53bee501ff0cc891026e87f7af7cb56adc21d8307c1b86ec"
+     },
+     {
+      "path": "messages/490.1.json",
+      "sha256": "bb6da60081deb9dd4e50097daeb67b6ac14fdee44a141db139204129b7236f62"
+     },
+     {
+      "path": "messages/534.0.json",
+      "sha256": "37a61b24c079e42cd0f7fc44a88eecd827dd7ca177d357b9874143c722b10fcf"
+     },
+     {
+      "path": "messages/557.0.json",
+      "sha256": "158b991b702a03f92d54320eedc33da86b75674dfbe947a071c6890206844d7b"
+     },
+     {
+      "path": "messages/557.1.json",
+      "sha256": "69bc70e15b06076333ac65119dbe6b24a6994c6de2749ce3fbd521abbbd00fb7"
+     },
+     {
+      "path": "messages/559.0.json",
+      "sha256": "82c8fece226db0a72fc1532ff4fa6298b9ead229f7f5397e14dea285952451d6"
+     },
+     {
+      "path": "messages/560.0.json",
+      "sha256": "229e20ca6696424998f0c0d660e2bd46ab449020df5ad6f7f7abd116fd36f1d2"
+     },
+     {
+      "path": "messages/563.0.json",
+      "sha256": "6688417813a61eb65e028ec25a89fec572d143560e81d6e669a27b63aba137b5"
+     }
+    ]
+   }
+  },
+  {
+   "bindings": [
+    {
+     "step": "4g/1a/security/s1",
+     "state": "NO_PACKET",
+     "message_keys": [],
+     "method": "none",
+     "reason": "not_observable:Uu"
+    },
+    {
+     "step": "4g/1a/security/s2",
+     "state": "BOUND",
+     "message_keys": [
+      "461.1"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/security/s3",
+     "state": "BOUND",
+     "message_keys": [
+      "461.0"
+     ],
+     "method": "typed",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/security/s4",
+     "state": "BOUND",
+     "message_keys": [
+      "462.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/security/s5",
+     "state": "BOUND",
+     "message_keys": [
+      "463.0"
+     ],
+     "method": "typed",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/security/s6",
+     "state": "BOUND",
+     "message_keys": [
+      "464.1"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/security/s7",
+     "state": "BOUND",
+     "message_keys": [
+      "472.1"
+     ],
+     "method": "typed",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/security/s8",
+     "state": "BOUND",
+     "message_keys": [
+      "473.1"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/security/s9",
+     "state": "BOUND",
+     "message_keys": [
+      "505.1"
+     ],
+     "method": "typed_first",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/security/s10",
+     "state": "BOUND",
+     "message_keys": [
+      "510.1"
+     ],
+     "method": "typed",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/security/s11",
+     "state": "BOUND",
+     "message_keys": [
+      "536.1"
+     ],
+     "method": "typed",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/session/s1",
+     "state": "BOUND",
+     "message_keys": [
+      "506.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/session/s2",
+     "state": "BOUND",
+     "message_keys": [
+      "509.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/session/s3",
+     "state": "BOUND",
+     "message_keys": [
+      "537.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/session/s4",
+     "state": "BOUND",
+     "message_keys": [
+      "540.0"
+     ],
+     "method": "typed",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/session/s5",
+     "state": "BOUND",
+     "message_keys": [
+      "542.0"
+     ],
+     "method": "typed",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/session/s6",
+     "state": "BOUND",
+     "message_keys": [
+      "543.0"
+     ],
+     "method": "typed",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/session/s8",
+     "state": "BOUND",
+     "message_keys": [
+      "546.0"
+     ],
+     "method": "typed",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/session/s10",
+     "state": "BOUND",
+     "message_keys": [
+      "549.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/completion/s1",
+     "state": "BOUND",
+     "message_keys": [
+      "550.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/completion/s2",
+     "state": "BOUND",
+     "message_keys": [
+      "550.1"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/completion/s3",
+     "state": "NO_PACKET",
+     "message_keys": [],
+     "method": "none",
+     "reason": "not_observable:Uu"
+    },
+    {
+     "step": "4g/1a/completion/s4",
+     "state": "BOUND",
+     "message_keys": [
+      "571.0"
+     ],
+     "method": "typed",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/completion/s5",
+     "state": "BOUND",
+     "message_keys": [
+      "589.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/completion/s6",
+     "state": "BOUND",
+     "message_keys": [
+      "591.1"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/completion/s7",
+     "state": "BOUND",
+     "message_keys": [
+      "592.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/1a/completion/s8",
+     "state": "BOUND",
+     "message_keys": [
+      "596.0"
+     ],
+     "method": "typed",
+     "reason": null
+    }
+   ],
+   "pack": {
+    "schema_version": 1,
+    "pack_id": "ep-40559db93312-3",
+    "variant": "4g/1a",
+    "instance_id": "pi-262119d69359-3",
+    "outcome": "success::normal",
+    "content_rev": "c0ffee123456",
+    "manifest_id": "mf-20ff7c7a21c2",
+    "wireshark": "4.6.11",
+    "trace_id12": "40559db93312",
+    "trace_class": "lab",
+    "privacy_profile": "pseudonymized",
+    "status": "approved",
+    "supersedes": null,
+    "prepared_by": "custodian01",
+    "approved_by": "reviewer02",
+    "approved_at": "2026-01-01T00:00:00Z",
+    "counts": {
+     "BOUND": 25,
+     "BOUND_MULTI": 0,
+     "CIPHERED": 0,
+     "NO_PACKET": 2
+    },
+    "files": [
+     {
+      "path": "bindings.json",
+      "sha256": "2858acf6d7e284cfd971d12c3658cbc6df8dbd501ce7d628d1c6a975ab00a312"
+     },
+     {
+      "path": "messages/461.0.json",
+      "sha256": "c7d0df915cd921e1741912d15668279ccc155312ecabd1f2c5ab2ee1ac88a9e6"
+     },
+     {
+      "path": "messages/461.1.json",
+      "sha256": "f18a08e4cdf1e7705d90c5a3de23d195f038488a72c052050f53d797f7a2382f"
+     },
+     {
+      "path": "messages/462.0.json",
+      "sha256": "2387dffbcb1fff64a46cd6ade77b44aa318b0d433d1c9b0165d68b9064a269d8"
+     },
+     {
+      "path": "messages/463.0.json",
+      "sha256": "2ed349c81c385f648895e8f53124e492eb7001462dc7ac57387fbb15ff8636a0"
+     },
+     {
+      "path": "messages/464.0.json",
+      "sha256": "2d3b25147e20293efae88c0d1235b1fc4bf0ee3120dbcc9f531ad3cb31e2874d"
+     },
+     {
+      "path": "messages/464.1.json",
+      "sha256": "8b4a03f8e82436a99f1599c98d5fdd6a1ee553579d01b67f5cd5b1d374ebd180"
+     },
+     {
+      "path": "messages/472.0.json",
+      "sha256": "a6ecb042d208647c6725e0c119c54622b661c0bff535d086112ba0956cd72926"
+     },
+     {
+      "path": "messages/472.1.json",
+      "sha256": "d0b9d2e17a88db238a75d04bfcc255ed4d8508ed622cae4ee58853ee67d17653"
+     },
+     {
+      "path": "messages/473.0.json",
+      "sha256": "79aedbda2c32f69c9087b9c1d3e9971dbdb4e2513ee70ab456c0f60d7d6bce55"
+     },
+     {
+      "path": "messages/473.1.json",
+      "sha256": "0ec615c6cae1c252849391c06fbd9a390b285df4af7403c751b02c2d71303b83"
+     },
+     {
+      "path": "messages/505.0.json",
+      "sha256": "fc613b225661c2868b2c695e0ca2a105902c99ffc83e8121b105e242946663f9"
+     },
+     {
+      "path": "messages/505.1.json",
+      "sha256": "c4d65d6af4d487bae2ddc5c364186016e436461d5f3c6682a138156c8e421a1e"
+     },
+     {
+      "path": "messages/506.0.json",
+      "sha256": "550512c671dac4b51f65a05a08a85b58bce1991b1f831f176d4ecc61e9164af1"
+     },
+     {
+      "path": "messages/509.0.json",
+      "sha256": "4d418a20db13540f2c62c56a2748774e07861ceb4d93e320cd09ecca87357a1f"
+     },
+     {
+      "path": "messages/510.0.json",
+      "sha256": "bbab1d15d161408719b6a1163900a1af324322f7cb2056396849b52f31eadf1e"
+     },
+     {
+      "path": "messages/510.1.json",
+      "sha256": "4adf7e8372e0e48800a3fd452d2c3b99332517c09ad2b254e9de405762f545f8"
+     },
+     {
+      "path": "messages/536.0.json",
+      "sha256": "869391064edf6ee643e12be170376af602242823f3006522bbc265d7a2a0233a"
+     },
+     {
+      "path": "messages/536.1.json",
+      "sha256": "3f19bf9a42b2bd4d36fc8c06de4ad194178e7d2cedd68042c672993f05913db0"
+     },
+     {
+      "path": "messages/537.0.json",
+      "sha256": "209820e29f0f7e04659def2f387c26906aa20610ed3cd1c12ab385a26a56149a"
+     },
+     {
+      "path": "messages/540.0.json",
+      "sha256": "c51e531c7df213d54e3d7e6dd5550262cc791131918946411c5ce420e19067ac"
+     },
+     {
+      "path": "messages/542.0.json",
+      "sha256": "1ba50d8d4ad2c37a5a9d1ec8bfbad7545691d725c3c8ad5afe064c1827060b97"
+     },
+     {
+      "path": "messages/543.0.json",
+      "sha256": "a7fc00c03042a86f73012014ee66abdf3144ffc75b97d803f2434ca0023f017a"
+     },
+     {
+      "path": "messages/546.0.json",
+      "sha256": "bb0ed2ba5983e23773b6e5dc9625d8260bc4b4600d3d1e2f4d07f2d338f5dbaf"
+     },
+     {
+      "path": "messages/549.0.json",
+      "sha256": "e2f52b40f89b574efd4f1ef241429e2b05373699180c4135116d3d59e67939d0"
+     },
+     {
+      "path": "messages/550.0.json",
+      "sha256": "a34cbf9655f7147dbf74ad4d74ed6fbc22e4c0c06883d9dab446fa5e3e9867ce"
+     },
+     {
+      "path": "messages/550.1.json",
+      "sha256": "7339aae16bbaa352e720554187ed40ebb5ca4e06bda01595f65547ac83ccda4d"
+     },
+     {
+      "path": "messages/571.0.json",
+      "sha256": "16269fe821bc969dcdb90ff2c339d904491b8ef066a30bc33363f95ff9de39f7"
+     },
+     {
+      "path": "messages/589.0.json",
+      "sha256": "2be06df7c757426e260a2205be1cba41116d186dc173f94acc93c84301108b5f"
+     },
+     {
+      "path": "messages/591.0.json",
+      "sha256": "0a9bd386f4727bcf1d0d7a70680ec2f1b7cdd212d16ddfb45a5d4f3b226646d2"
+     },
+     {
+      "path": "messages/591.1.json",
+      "sha256": "2c61b60f9f2eda4aa0e12e4bc3c24f20ddae472098ef69e5af0ea1a6865a46d5"
+     },
+     {
+      "path": "messages/592.0.json",
+      "sha256": "0bcdc89212f7042ec112668ef724b2730fed8b24c25e60ae78a5da6cb3f0bf96"
+     },
+     {
+      "path": "messages/596.0.json",
+      "sha256": "fa6370f7328db339af6d3b40ac6134439302b0269c0942ee21c0ec4e0e02b27d"
+     }
+    ]
+   }
+  },
+  {
+   "bindings": [
+    {
+     "step": "4g/3a/main/s2",
+     "state": "BOUND",
+     "message_keys": [
+      "928.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/3a/main/s3",
+     "state": "BOUND",
+     "message_keys": [
+      "929.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/3a/main/s4",
+     "state": "BOUND",
+     "message_keys": [
+      "932.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/3a/main/s6",
+     "state": "BOUND",
+     "message_keys": [
+      "933.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/3a/main/s7",
+     "state": "NO_PACKET",
+     "message_keys": [],
+     "method": "none",
+     "reason": "not_observable:Uu"
+    },
+    {
+     "step": "4g/3a/main/s8",
+     "state": "BOUND",
+     "message_keys": [
+      "934.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    }
+   ],
+   "pack": {
+    "schema_version": 1,
+    "pack_id": "ep-40559db93312-4",
+    "variant": "4g/3a",
+    "instance_id": "pi-262119d69359-4",
+    "outcome": "success::normal",
+    "content_rev": "c0ffee123456",
+    "manifest_id": "mf-20ff7c7a21c2",
+    "wireshark": "4.6.11",
+    "trace_id12": "40559db93312",
+    "trace_class": "lab",
+    "privacy_profile": "pseudonymized",
+    "status": "approved",
+    "supersedes": null,
+    "prepared_by": "custodian01",
+    "approved_by": "reviewer02",
+    "approved_at": "2026-01-01T00:00:00Z",
+    "counts": {
+     "BOUND": 5,
+     "BOUND_MULTI": 0,
+     "CIPHERED": 0,
+     "NO_PACKET": 1
+    },
+    "files": [
+     {
+      "path": "bindings.json",
+      "sha256": "c2b09d20107cf3ada3f59b7eaa1036d7c950ca221e6135f26d6d240b53357405"
+     },
+     {
+      "path": "messages/928.0.json",
+      "sha256": "210e035247c38ad292efd85994a74bce40f8b170c2a206caa0fc97983b1169b7"
+     },
+     {
+      "path": "messages/929.0.json",
+      "sha256": "4934445c3144ea579f35e4f3a7f959b3b4d7f482141096048b915f02e0a6a5cf"
+     },
+     {
+      "path": "messages/932.0.json",
+      "sha256": "29ec21d315a83a8b880ff23950634b525d4f4a7f5e40e784391127a4271b7ea5"
+     },
+     {
+      "path": "messages/933.0.json",
+      "sha256": "54bcda73aa0473c58af4e4e076e5117251758b6a0805ef2e75517d3f0148fec4"
+     },
+     {
+      "path": "messages/934.0.json",
+      "sha256": "531514d2f4efff6e24eaa651926ca6e5fd9c48f2730bb580128b50b6bd50c59c"
+     }
+    ]
+   }
+  },
+  {
+   "bindings": [
+    {
+     "step": "4g/4a/main/s2",
+     "state": "NO_PACKET",
+     "message_keys": [],
+     "method": "none",
+     "reason": "not_observable:Uu"
+    },
+    {
+     "step": "4g/4a/main/s3",
+     "state": "BOUND",
+     "message_keys": [
+      "1000.1"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/4a/main/s4",
+     "state": "BOUND",
+     "message_keys": [
+      "1000.0"
+     ],
+     "method": "typed",
+     "reason": null
+    },
+    {
+     "step": "4g/4a/main/s5",
+     "state": "NO_PACKET",
+     "message_keys": [],
+     "method": "none",
+     "reason": "not_found"
+    },
+    {
+     "step": "4g/4a/main/s5a",
+     "state": "NO_PACKET",
+     "message_keys": [],
+     "method": "none",
+     "reason": "not_found"
+    },
+    {
+     "step": "4g/4a/main/s6",
+     "state": "BOUND",
+     "message_keys": [
+      "1001.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/4a/main/s7",
+     "state": "NO_PACKET",
+     "message_keys": [],
+     "method": "none",
+     "reason": "not_observable:Uu"
+    },
+    {
+     "step": "4g/4a/main/s8",
+     "state": "BOUND",
+     "message_keys": [
+      "1029.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/4a/main/s9",
+     "state": "BOUND",
+     "message_keys": [
+      "1030.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/4a/main/s10",
+     "state": "BOUND",
+     "message_keys": [
+      "1033.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    }
+   ],
+   "pack": {
+    "schema_version": 1,
+    "pack_id": "ep-40559db93312-5",
+    "variant": "4g/4a",
+    "instance_id": "pi-262119d69359-5",
+    "outcome": "success::normal",
+    "content_rev": "c0ffee123456",
+    "manifest_id": "mf-20ff7c7a21c2",
+    "wireshark": "4.6.11",
+    "trace_id12": "40559db93312",
+    "trace_class": "lab",
+    "privacy_profile": "pseudonymized",
+    "status": "approved",
+    "supersedes": null,
+    "prepared_by": "custodian01",
+    "approved_by": "reviewer02",
+    "approved_at": "2026-01-01T00:00:00Z",
+    "counts": {
+     "BOUND": 6,
+     "BOUND_MULTI": 0,
+     "CIPHERED": 0,
+     "NO_PACKET": 4
+    },
+    "files": [
+     {
+      "path": "bindings.json",
+      "sha256": "eb27b36bfacf84b31a65fe2d3c2f3e4f18610cb9e8f46a3bc047220daed04865"
+     },
+     {
+      "path": "messages/1000.0.json",
+      "sha256": "f28399794a540ac949aaa3e3b2f9b80e83bd064f5606b67abf4c63f5999b2899"
+     },
+     {
+      "path": "messages/1000.1.json",
+      "sha256": "06b98695eda43cd727ceb874d0ddb575a11d8897817fcbe0e1ef55eae974988d"
+     },
+     {
+      "path": "messages/1001.0.json",
+      "sha256": "4daeb90748c7217b7746ae0b8816fd354535743329470b3f6119b0138caa41d1"
+     },
+     {
+      "path": "messages/1029.0.json",
+      "sha256": "ff61fbbe1a36a750c0ef1ac9d94a6b1cf5b4605fddfd95ef584643c5af4437f8"
+     },
+     {
+      "path": "messages/1030.0.json",
+      "sha256": "f305e0c7574f6ce22f08fe697d810d8971a068af1e4419ce64512adc2a987088"
+     },
+     {
+      "path": "messages/1033.0.json",
+      "sha256": "974405dbbdebf169f33e9bfc810dcb495909d40f7d9a5b4e3580416582a62436"
+     }
+    ]
+   }
+  },
+  {
+   "bindings": [
+    {
+     "step": "4g/2a/main/s1",
+     "state": "BOUND",
+     "message_keys": [
+      "1109.1"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/2a/main/s2",
+     "state": "BOUND",
+     "message_keys": [
+      "1110.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/2a/main/s3",
+     "state": "BOUND",
+     "message_keys": [
+      "1111.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/2a/main/s4",
+     "state": "BOUND",
+     "message_keys": [
+      "1114.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/2a/main/s5",
+     "state": "BOUND",
+     "message_keys": [
+      "1115.0"
+     ],
+     "method": "typed",
+     "reason": null
+    },
+    {
+     "step": "4g/2a/main/s6",
+     "state": "BOUND",
+     "message_keys": [
+      "1116.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/2a/main/s8",
+     "state": "BOUND",
+     "message_keys": [
+      "1119.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/2a/main/s9",
+     "state": "NO_PACKET",
+     "message_keys": [],
+     "method": "none",
+     "reason": "not_found"
+    },
+    {
+     "step": "4g/2a/main/s10",
+     "state": "BOUND",
+     "message_keys": [
+      "1120.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    },
+    {
+     "step": "4g/2a/main/s11",
+     "state": "NO_PACKET",
+     "message_keys": [],
+     "method": "none",
+     "reason": "not_observable:Uu"
+    },
+    {
+     "step": "4g/2a/main/s12",
+     "state": "BOUND",
+     "message_keys": [
+      "1121.0"
+     ],
+     "method": "anchor",
+     "reason": null
+    }
+   ],
+   "pack": {
+    "schema_version": 1,
+    "pack_id": "ep-40559db93312-6",
+    "variant": "4g/2a",
+    "instance_id": "pi-262119d69359-6",
+    "outcome": "success::normal",
+    "content_rev": "c0ffee123456",
+    "manifest_id": "mf-20ff7c7a21c2",
+    "wireshark": "4.6.11",
+    "trace_id12": "40559db93312",
+    "trace_class": "lab",
+    "privacy_profile": "pseudonymized",
+    "status": "approved",
+    "supersedes": null,
+    "prepared_by": "custodian01",
+    "approved_by": "reviewer02",
+    "approved_at": "2026-01-01T00:00:00Z",
+    "counts": {
+     "BOUND": 9,
+     "BOUND_MULTI": 0,
+     "CIPHERED": 0,
+     "NO_PACKET": 2
+    },
+    "files": [
+     {
+      "path": "bindings.json",
+      "sha256": "9c194e57e4bf3ec92ea0cc00fd8f9bff4ea44736ca87d59b1a94234fd3af0266"
+     },
+     {
+      "path": "messages/1109.0.json",
+      "sha256": "3d1d53edaaec54045943afc267261605d3e6ac8185dd4e204e6f68505ec92ebf"
+     },
+     {
+      "path": "messages/1109.1.json",
+      "sha256": "84d4fd59a67cb409e3c73da14bcb6d67fc6e054ce42576394a8a7321e8ab4118"
+     },
+     {
+      "path": "messages/1110.0.json",
+      "sha256": "a4527576ed65ab2a4a2c526e34bcd5424a68f3c7dc00f73c03bf02660e03690e"
+     },
+     {
+      "path": "messages/1111.0.json",
+      "sha256": "fbd781bddabaf2f0852fd0f69384bb41b34401181dd457bb2afc6a4d83e1354c"
+     },
+     {
+      "path": "messages/1114.0.json",
+      "sha256": "33bea7a5b4903a3006160156b44884806c3137efea3f0ab004111a37e1826fa9"
+     },
+     {
+      "path": "messages/1115.0.json",
+      "sha256": "3d3b1a60bfec17bc8bb4e4cd1a762f6bcce88a5b099e522feeecccefb8083cef"
+     },
+     {
+      "path": "messages/1116.0.json",
+      "sha256": "f8a8a924b40cae6cfc61ecab790ba0a9048721f1e144cb2f2fc3a4639f3ad0f3"
+     },
+     {
+      "path": "messages/1119.0.json",
+      "sha256": "51a2101d7083d81cf296748876cbf2039acf209cedab2133380fe969b22e868b"
+     },
+     {
+      "path": "messages/1120.0.json",
+      "sha256": "3e8a70a3c48a18427d8aff5c7eab99e5269a532e00205e5a62ea453ce631db2b"
+     },
+     {
+      "path": "messages/1121.0.json",
+      "sha256": "abe38305bc3cb98de3ae4d2d174c2430716e844464ebb77ca1783d4dd90eafbf"
+     }
+    ]
+   }
+  }
+ ]
 }
