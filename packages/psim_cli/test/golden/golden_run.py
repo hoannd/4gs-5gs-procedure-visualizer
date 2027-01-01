@@ -141,10 +141,20 @@ class GoldenRun:
     # Files of the vault: the input and the output of S3.
     merged: Path
     derived: Path
-    # What the viewers can read.
-    publish: Path
+    # Settings of the commands of this run.
+    environment: Mapping[str, str]
     # All answers and notes of the commands, and the log with each level.
     log: str
+
+    @property
+    def data_dir(self) -> Path:
+        """Directory of all results."""
+        return Path(self.environment["PSIM_DATA_DIR"])
+
+    @property
+    def publish(self) -> Path:
+        """What the viewers can read."""
+        return self.data_dir / "publish"
 
     @property
     def is_long(self) -> bool:
@@ -248,13 +258,13 @@ def run_pipeline(  # noqa: PLR0913 - each has a normal value
             "PSIM_DATABASE_URL": url,
             "PSIM_IMAGE": "test",
         }
-        trace_id = _run_psim(
+        trace_id = run_psim(
             environment, "ingest", "--trace-class=lab", f"core={trace}"
         )
         _store_secret(data_dir, trace_id)
         keys_of_trace = []
         if key_log is not None:
-            _run_psim(
+            run_psim(
                 environment,
                 "key",
                 "add-tls",
@@ -264,21 +274,21 @@ def run_pipeline(  # noqa: PLR0913 - each has a normal value
                 "--added-by=custodian01",
             )
             keys_of_trace.append(f"--key={_KEY_ID}")
-        _run_psim(environment, "probe", trace_id, *keys_of_trace)
+        run_psim(environment, "probe", trace_id, *keys_of_trace)
         topology = data_dir / "topology.json"
         topology.write_text(
             json.dumps(
                 _load_yaml(golden / "topology.yaml") | {"trace": trace_id}
             )
         )
-        manifest_id = _run_psim(
+        manifest_id = run_psim(
             environment,
             "decipher",
             f"--topology={topology}",
             "--created-by=custodian01",
             *keys_of_trace,
         )
-        _run_psim(environment, "index", manifest_id)
+        run_psim(environment, "index", manifest_id)
         manifest = DecodeManifest.from_json(
             (
                 data_dir
@@ -298,13 +308,13 @@ def run_pipeline(  # noqa: PLR0913 - each has a normal value
             for key, record in records.items()
             if record.ts in times.values()
         ]
-        correlation_rev = _run_psim(environment, "correlate", manifest_id)
+        correlation_rev = run_psim(environment, "correlate", manifest_id)
         timeline = list(
             DuckDBTimelinesAdapter(
                 FilesystemArtifactsAdapter(data_dir)
             ).retrieve(manifest, correlation_rev)
         )
-        detection_rev = _run_psim(environment, "detect", correlation_rev)
+        detection_rev = run_psim(environment, "detect", correlation_rev)
         if last_level > LEVEL_OF_INSTANCES or bound_variants:
             assert content is not None
             _copy_content(content, data_dir)
@@ -320,7 +330,7 @@ def run_pipeline(  # noqa: PLR0913 - each has a normal value
                 ]
                 if _is_long(checklist)
                 else [
-                    _run_psim(
+                    run_psim(
                         environment,
                         "detect",
                         correlation_rev,
@@ -335,7 +345,7 @@ def run_pipeline(  # noqa: PLR0913 - each has a normal value
                 for target in targets
             ]
         # The pack has only the messages of its steps.
-        _run_psim(
+        run_psim(
             environment,
             "detail",
             manifest_id,
@@ -371,7 +381,7 @@ def run_pipeline(  # noqa: PLR0913 - each has a normal value
             ),
             vault.retrieve(trace_id),
             vault.retrieve_derived(trace_id, manifest_id),
-            data_dir / "publish",
+            environment,
             _get_log_path(environment).read_text(encoding="utf-8"),
         )
 
@@ -383,7 +393,7 @@ def build_content(data_dir: Path) -> None:
     the nine stages (ADR-PSIM-070, section 5).
     """
     for part in ("scenario", "spec"):
-        _run_psim(
+        run_psim(
             {"PSIM_DATA_DIR": str(data_dir)},
             part,
             "build",
@@ -415,10 +425,10 @@ def _get_log_path(environment: Mapping[str, str]) -> Path:
 def _bind_variant(
     environment: Mapping[str, str], correlation_rev: str, variant: str
 ) -> Sequence[Binding]:
-    instance_id = _run_psim(
+    instance_id = run_psim(
         environment, "detect", correlation_rev, f"--variant={variant}"
     )
-    _run_psim(environment, "bind", instance_id, f"--content-rev={CONTENT_REV}")
+    run_psim(environment, "bind", instance_id, f"--content-rev={CONTENT_REV}")
     return _read_bindings(environment, instance_id)
 
 
@@ -442,14 +452,14 @@ def _run_evidence_stages(
     binding. Without it, such a step stops the run.
     """
     revision = f"--content-rev={CONTENT_REV}"
-    _run_psim(environment, "bind", instance_id, revision)
+    run_psim(environment, "bind", instance_id, revision)
     weak_steps = (
         find_steps_to_confirm(_read_bindings(environment, instance_id))
         if has_weak_steps
         else ()
     )
-    _run_psim(environment, "detail", instance_id)
-    _run_psim(
+    run_psim(environment, "detail", instance_id)
+    run_psim(
         environment,
         "review",
         "submit",
@@ -457,7 +467,7 @@ def _run_evidence_stages(
         revision,
         "--by=custodian01",
     )
-    pack_id = _run_psim(
+    pack_id = run_psim(
         environment,
         "review",
         "approve",
@@ -467,7 +477,7 @@ def _run_evidence_stages(
         *(f"--confirm={step}" for step in weak_steps),
         "--by=reviewer02",
     )
-    _run_psim(environment, "publish", pack_id, "--by=reviewer02")
+    run_psim(environment, "publish", pack_id, "--by=reviewer02")
     data_dir = Path(environment["PSIM_DATA_DIR"])
     pack = data_dir / get_published_pack_directory(pack_id)
     return Evidence(
@@ -508,7 +518,8 @@ def _read_overview(
         engine.dispose()
 
 
-def _run_psim(environment: Mapping[str, str], *arguments: str) -> str:
+def run_psim(environment: Mapping[str, str], *arguments: str) -> str:
+    """Run one command, keep what it says, and return its answer."""
     path = _get_log_path(environment)
     path.parent.mkdir(parents=True, exist_ok=True)
     handler = logging.FileHandler(path, encoding="utf-8")
