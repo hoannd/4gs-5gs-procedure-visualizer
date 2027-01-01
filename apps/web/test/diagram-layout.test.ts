@@ -7,6 +7,7 @@ import type {
   StepLayout,
 } from "../src/render/diagram";
 import { layoutDiagram } from "../src/render/layout-diagram";
+import { describeUEState } from "../src/render/step";
 import {
   estimateTextWidth,
   TEXT_STYLES,
@@ -18,6 +19,7 @@ import type {
   BuiltVariant,
 } from "../src/schema/built-content-1.gen";
 import { HANDOVER_BANDS, makeDiagramInput } from "./diagram-input";
+import { readRealVariant } from "./real-content";
 import { HANDOVER_SCREEN } from "./handover-screen";
 import { readBuiltFile, readContentRev } from "./static-root";
 import { STEP_KINDS_SCREEN } from "./step-kinds-screen";
@@ -471,6 +473,24 @@ describe("Name of a timer", () => {
       ]);
       for (const { x, width } of texts) {
         expect(x + width).toBeLessThanOrEqual(diagram.width);
+      }
+    },
+  );
+});
+
+describe("Name of a state", () => {
+  it.each(["5g/2a", "5g/10a", "4g/2a"])(
+    "given %s, then no word of a state is cut",
+    async (variant) => {
+      const { screens } = await readRealVariant(variant);
+      for (const screen of screens) {
+        for (const { step, texts } of layoutDiagram(makeDiagramInput(screen))
+          .steps) {
+          if (step.kind !== "state") continue;
+          const words = describeUEState(step.set).split(/[\s-]+/);
+          const drawn = texts.flatMap(({ text }) => text.split(/[\s-]+/));
+          expect(drawn).toEqual(expect.arrayContaining(words));
+        }
       }
     },
   );

@@ -1,4 +1,4 @@
-import type { KeyboardEvent, ReactNode } from "react";
+import { Fragment, type KeyboardEvent, type ReactNode } from "react";
 
 import type {
   BandLayout,
@@ -311,6 +311,8 @@ function StepGroup({
       {step.kind !== "message" && <title>{describeStep(step)}</title>}
       <rect className="step-area" {...area} rx={4} />
       <Shape shape={shape} />
+      {/* Before the symbols, in the order of the name of the step. */}
+      <TextLines lines={texts} />
       {symbol && binding && step.kind === "message" && (
         <BindingSymbol
           {...symbol}
@@ -329,7 +331,6 @@ function StepGroup({
           shape={displayed.shape}
         />
       )}
-      <TextLines lines={texts} />
     </>
   );
   return (
@@ -406,16 +407,18 @@ function Tunnel(shape: TunnelShape) {
 }
 
 function TextLines({ lines }: { lines: TextLine[] }) {
+  // The space is not visible. It keeps two lines from being read as one word.
   return lines.map((line) => (
-    <text
-      key={`${String(line.x)} ${String(line.y)}`}
-      className={`text-${line.role}`}
-      x={line.x}
-      y={line.y}
-      fontSize={TEXT_STYLES[line.role].size}
-      fontWeight={TEXT_STYLES[line.role].weight}
-    >
-      {line.text}
-    </text>
+    <Fragment key={`${String(line.x)} ${String(line.y)}`}>
+      <text
+        className={`text-${line.role}`}
+        x={line.x}
+        y={line.y}
+        fontSize={TEXT_STYLES[line.role].size}
+        fontWeight={TEXT_STYLES[line.role].weight}
+      >
+        {line.text}
+      </text>{" "}
+    </Fragment>
   ));
 }

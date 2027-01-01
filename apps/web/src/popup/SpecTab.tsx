@@ -29,6 +29,11 @@ import {
 const SHOWN_VALUES = 3;
 /** The bytes of an unreadable IE that stand in the table. */
 const SHOWN_BYTES = 16;
+/**
+ * An entry with more rows than this starts closed when it has no values. A
+ * browser can need seconds to draw thousands of rows.
+ */
+const MAX_OPEN_ROWS = 1000;
 
 /** The message whose values stand beside the entry. */
 interface SpecMessage {
@@ -103,6 +108,7 @@ function SpecIEs({ entry, keyIEs, message }: SpecTabProps) {
   );
   /** The rows that a person opened or closed, against the first state. */
   const [toggled, setToggled] = useState<ReadonlySet<string>>(new Set());
+  const allRows = useMemo(() => listAll(rows), [rows]);
   const current = findIEAround(message?.selected ?? null);
   const table = useRef<HTMLTableElement>(null);
   useLayoutEffect(() => {
@@ -112,9 +118,10 @@ function SpecIEs({ entry, keyIEs, message }: SpecTabProps) {
   }, []);
 
   const isOpen = (row: SpecRow) =>
-    // The parts of an absent IE tell nothing about this message.
-    (matched === null || isPresent(row) || contains(row, current)) !==
-    toggled.has(row.path);
+    (matched === null
+      ? allRows.length <= MAX_OPEN_ROWS
+      : // The parts of an absent IE tell nothing about this message.
+        isPresent(row) || contains(row, current)) !== toggled.has(row.path);
   const listShown = (items: SpecRow[]): SpecRow[] =>
     items.flatMap((row) =>
       matched && showsPresentOnly && !isNoteworthy(row)
@@ -132,7 +139,6 @@ function SpecIEs({ entry, keyIEs, message }: SpecTabProps) {
   };
 
   // Each family of protocols fills other attributes (table E4-5).
-  const allRows = listAll(rows);
   const columns = (
     [
       ["iei", messages.specIEI],

@@ -38,7 +38,7 @@ R1 bắt đầu ngày 2026-12-29. Mục này theo dõi 101 work package của IM
 
 Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 
-- Cột "Trạng thái" nhận bốn giá trị như ở Bảng 1.
+- Cột "Trạng thái" nhận bốn giá trị như ở Bảng 1, và thêm "Lùi sang R2" cho việc mà Owner đã quyết không làm trong R1.
 - "PR" là số của pull request chính. Pull request phụ, ví dụ để cập nhật golden, không có trong bảng.
 - "Giờ mở" và "Giờ merge" là giờ Bangkok, dạng `2026-12-29 15:30`.
 - Một pull request không biết giờ merge của chính nó. Vì vậy pull request kế tiếp của bất kỳ work package nào điền giờ merge còn thiếu.
@@ -76,7 +76,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-08c SBI: bảng operation và notification (`PSIM-102`) | Xong | `test/PSIM-102-update-golden-sbi-names` | #219 | 2026-12-30 10:14 | 2026-12-30 11:07 | 1 | 0 |
 | R1-08d Message của di động (`PSIM-103`) | Xong | `test/PSIM-103-update-golden-mobility` | #223 | 2026-12-30 12:24 | 2026-12-30 12:51 | 1 | 0 |
 | R1-08e Các trường còn thiếu của Message Record (`PSIM-104`) | Xong | `test/PSIM-104-update-golden-message-record` | #233 | 2026-12-30 16:27 | 2026-12-30 16:52 | 1 | 0 |
-| R1-08f Adapter của X2AP và XnAP (`PSIM-105`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-08f Adapter của X2AP và XnAP (`PSIM-105`) | Lùi sang R2 | — | — | — | — | — | — |
 | R1-09a Sửa M-2: bỏ bộ lọc dài (`PSIM-106`) | Xong | `perf/PSIM-106-drop-long-frame-filter` | #186 | 2026-12-29 16:29 | 2026-12-29 20:50 | 1 | 0 |
 | R1-09b Sửa M-1: tách HTTP/2 không đọc PDML (`PSIM-107`) | Xong | `perf/PSIM-107-split-http2-from-fields` | #209 | 2026-12-30 01:04 | 2026-12-30 07:37 | 1 | 0 |
 | R1-09c Sửa M-3: hai làn và chia làn TCP (`PSIM-108`) | Xong | `perf/PSIM-108-split-trace-in-parts` | #215 | 2026-12-30 08:15 | 2026-12-30 08:52 | 1 | 0 |
@@ -140,7 +140,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-21c Studio: tải trace, Probe, Topology Map (`PSIM-163`) | Xong | `feat/PSIM-163-add-studio-upload` | #247 | 2026-12-30 23:26 | 2026-12-31 00:03 | 1 | 0 |
 | R1-21d Studio: chọn instance, duyệt, xuất bản (`PSIM-164`) | Xong | `feat/PSIM-164-review-packs-in-studio` | #257 | 2026-12-31 10:03 | 2026-12-31 10:52 | 1 | 0 |
 | R1-22a Phép thử bất biến, pipeline nightly (`PSIM-165`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-22b Đầu cuối cho Viewer (`PSIM-166`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-22b Đầu cuối cho Viewer (`PSIM-166`) | Đang làm | `test/PSIM-166-test-viewer-in-two-browsers` | — | — | — | 1 | — |
 | R1-22c Đầu cuối cho Studio, đo lại QR-02 (`PSIM-167`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-23a Gói phát hành, SBOM, licence (`PSIM-168`) | Xong | `build/PSIM-168-complete-release-bundle` | #182 | 2026-12-29 16:22 | 2026-12-29 20:49 | 1 | 0 |
 | R1-23b Máy staging thật (`PSIM-169`) | Chưa bắt đầu | — | — | — | — | — | — |
@@ -151,6 +151,8 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-25b Work package của R2, bản 0.2.0-rc.1 (`PSIM-174`) | Chưa bắt đầu | — | — | — | — | — | — |
 
 Theo Bảng 2, mã và số issue đi cùng thứ tự, trừ R1-06c, R1-09f, R1-09g và R1-13e, vì bốn việc này được thêm sau khi mở R1. `make check` so các mã này với Mục 13 của IMP-PSIM-001: thiếu một mã hoặc thừa một mã thì phép thử trượt. Việc nào phải chờ việc nào nằm ở cột "Chờ" của Mục 13, không ở đây.
+
+**Việc lùi sang R2.** Owner quyết ngày 2027-01-01 lùi R1-08f (adapter của X2AP và XnAP) sang R2. Không biến thể P1 nào cần hai adapter này, và không việc nào của R1 chờ nó, theo Bảng 44 của IMP-PSIM-001.
 
 ## Giờ công của nội dung
 

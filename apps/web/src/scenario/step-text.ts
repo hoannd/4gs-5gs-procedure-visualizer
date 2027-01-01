@@ -1,7 +1,8 @@
 import type { BuiltScreen } from "../schema/built-content-1.gen";
 import type { PackBinding } from "../schema/evidence-pack-1.gen";
-import { getStepNumber, type Step } from "../render/step";
+import { describeUEState, getStepNumber, type Step } from "../render/step";
 import type { Translation } from "../ui/messages";
+import { makeDiagramTexts } from "./diagram-texts";
 
 /** Where the step happens, with the labels of the lifelines. */
 export function describePlace(step: Step, screen: BuiltScreen): string {
@@ -48,27 +49,51 @@ export function describePacketState(
     : state;
 }
 
-/** A step as one sentence, also for people who do not see the diagram. */
+/**
+ * A step as one sentence, also for people who do not see the diagram. It
+ * starts with the words of the drawing in their order, so a person who steers
+ * by voice can say what is on the screen (WCAG 2.1, 2.5.3).
+ */
 export function describeStep(
   step: Step,
   screen: BuiltScreen,
   binding: PackBinding | undefined,
-  { messages, pickText }: Translation,
+  translation: Translation,
 ): string {
-  const parts = [
-    getStepNumber(step),
-    describePlace(step, screen),
-    pickText(step.label),
-  ];
-  if (step.kind === "message") {
-    parts.push(step.interface);
-    if (step.optional) {
-      parts.push(messages.optional);
-    }
+  const { messages } = translation;
+  const parts = [getStepNumber(step), ...listDrawnWords(step, translation)];
+  const isSeveral = step.kind === "message" && binding?.state === "BOUND_MULTI";
+  if (isSeveral) {
+    const count = String(binding.message_keys.length);
+    parts.push(messages.packetCount.replace("{}", count));
   }
+  parts.push(describePlace(step, screen));
   const state = describeState(step, binding, messages);
   if (state !== null) {
     parts.push(state);
   }
   return parts.join(", ");
+}
+
+/** The words that the drawing has next to the number (`plan-step.ts`). */
+function listDrawnWords(step: Step, translation: Translation): string[] {
+  const { messages, pickText } = translation;
+  const { timerEvents, tunnelEvents } = makeDiagramTexts(translation);
+  switch (step.kind) {
+    case "message":
+      return [
+        pickText(step.label),
+        step.interface,
+        ...(step.optional ? [messages.optional] : []),
+      ];
+    case "tunnel":
+      return [pickText(step.label), tunnelEvents[step.event]];
+    case "timer":
+      return [step.timer, timerEvents[step.event], pickText(step.label)];
+    case "state":
+      return [describeUEState(step.set), pickText(step.label)];
+    case "action":
+    case "note":
+      return [pickText(step.label)];
+  }
 }

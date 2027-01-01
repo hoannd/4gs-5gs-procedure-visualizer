@@ -530,12 +530,12 @@
       <title>s9 UE về trạng thái idle</title>
       <rect class="step-area" x="18.5" y="758" width="131" height="66" rx="4"></rect>
       <rect class="state" x="22.5" y="765" width="123" height="52" rx="16"></rect>
-      <g data-color="state-idle" transform="translate(38.5 782)">
-        <circle class="symbol-fill" r="4.5"></circle>
-      </g>
       <text class="text-number" x="50.5" y="786" font-size="13" font-weight="700">9</text>
       <text class="text-box" x="65.5" y="786" font-size="13" font-weight="400">ECM-IDLE,</text>
       <text class="text-box" x="65.5" y="804" font-size="13" font-weight="400">RRC-IDLE</text>
+      <g data-color="state-idle" transform="translate(38.5 782)">
+        <circle class="symbol-fill" r="4.5"></circle>
+      </g>
     </g>
   </svg>
 </svg>

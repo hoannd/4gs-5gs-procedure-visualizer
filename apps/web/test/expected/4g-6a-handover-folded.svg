@@ -502,12 +502,12 @@
       <rect class="step-area" x="521" y="292" width="221" height="59" rx="4"></rect>
       <line class="arrow" x1="525" y1="323" x2="738" y2="323"></line>
       <path class="arrow-head" d="M738 323l-10 -5v10z"></path>
-      <circle class="symbol-fill" cx="563" cy="308" r="5"></circle>
       <text class="text-number" x="575" y="312" font-size="13" font-weight="700">16</text>
       <text class="text-message" x="598" y="312" font-size="13" font-weight="600">
         Handover Notify
       </text>
       <text class="text-detail" x="598" y="339" font-size="12" font-weight="400">S1-MME</text>
+      <circle class="symbol-fill" cx="563" cy="308" r="5"></circle>
     </g>
     <g class="diagram-step" data-step="s19" data-kind="tunnel">
       <title>s19 S1 bearer đi tới eNB đích</title>
