@@ -11,10 +11,12 @@ import {
   type HotspotLayout,
   type Label,
   layoutMap,
+  type LineLayout,
   type MapLayout,
 } from "./map-layout";
-import type { UEPlace } from "./story-place";
+import type { StoryStage, UEPlace } from "./story-place";
 import "./story-map.css";
+import "./story-play.css";
 
 interface StoryMapProps {
   topology: TopologyFile;
@@ -22,13 +24,16 @@ interface StoryMapProps {
   displayed: DisplayedState | undefined;
   selectedCase: number | null;
   showsHiddenNodes: boolean;
+  /** The stage that plays now. */
+  playedStage: StoryStage | null;
   /** Put the drawing of a case in a link, which this module does not know. */
   renderLink: (hotspot: HotspotLayout, content: ReactNode) => ReactNode;
 }
 
 /** The map of one generation in a box that scrolls when it is too narrow. */
 export function StoryMap(props: StoryMapProps) {
-  const { topology, place, selectedCase, showsHiddenNodes } = props;
+  const { topology, place, selectedCase, showsHiddenNodes, playedStage } =
+    props;
   const { messages, pickText } = useTranslation();
   const box = useRef<HTMLDivElement>(null);
   const layout = useMemo(
@@ -43,13 +48,20 @@ export function StoryMap(props: StoryMapProps) {
     [topology, place, showsHiddenNodes, pickText, messages],
   );
   const middle = layout.ue.station.x / layout.width;
+  const isOpen = selectedCase !== null;
 
   useEffect(() => {
     const element = box.current;
     element?.scrollTo({
       left: middle * element.scrollWidth - element.clientWidth / 2,
     });
-  }, [middle, selectedCase]);
+    if (isOpen) {
+      // The panel of the case covers a part of a narrow window.
+      element
+        ?.querySelector(".map-ue-place")
+        ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+  }, [middle, isOpen, selectedCase]);
 
   return (
     <div ref={box} className="story-map-box">
@@ -65,6 +77,10 @@ export function StoryMap(props: StoryMapProps) {
           ...(props.displayed ? [pickText(props.displayed.label)] : []),
         ].join(" · ")}
         selectedCase={selectedCase}
+        playedStage={playedStage}
+        appears={
+          playedStage?.motion === "jump" && place.at === playedStage.after.at
+        }
         renderLink={props.renderLink}
       />
     </div>
@@ -77,18 +93,28 @@ interface MapDrawingProps {
   displayed: DisplayedState | undefined;
   ueLabel: string;
   selectedCase: number | null;
+  playedStage: StoryStage | null;
+  /** The UE is at a new place, and no way leads there. */
+  appears: boolean;
   renderLink: StoryMapProps["renderLink"];
 }
 
 export function MapDrawing(props: MapDrawingProps) {
-  const { layout, displayed, ueLabel, selectedCase } = props;
+  const { layout, displayed, ueLabel, selectedCase, playedStage } = props;
   const { ue, registered } = layout;
+  const motion = playedStage?.motion ?? "none";
+  const jumped = motion === "jump" ? (playedStage?.variants ?? []) : [];
+  // In case 11, the old node of the core tells the new one about the UE.
+  const isFlashing = ({ onlyFor }: LineLayout) =>
+    jumped.some((name) => onlyFor?.includes(name) === true);
+  const hasFlash = layout.lines.some(isFlashing);
   return (
     <svg
       className="story-map"
       viewBox={`-1 -1 ${String(layout.width + 2)} ${String(layout.height + 2)}`}
       role="group"
       aria-label={props.name}
+      data-motion={playedStage ? motion : undefined}
     >
       {layout.areas.map(({ key, kind, box, label }) => (
         <g key={key} className="map-area" data-kind={kind}>
@@ -96,7 +122,13 @@ export function MapDrawing(props: MapDrawingProps) {
           <MapText {...label} />
         </g>
       ))}
-      {registered && <path className="map-registered" d={registered.path} />}
+      {registered && (
+        <path
+          key={registered.path}
+          className="map-registered"
+          d={registered.path}
+        />
+      )}
       {layout.lines.map((line) => (
         <path
           key={line.key}
@@ -104,7 +136,8 @@ export function MapDrawing(props: MapDrawingProps) {
           d={line.path}
           data-active={line.isActive || undefined}
           data-station={line.isOfStation || undefined}
-          data-special={line.isSpecial || undefined}
+          data-special={line.onlyFor !== null || undefined}
+          data-flash={isFlashing(line) || undefined}
         >
           <title>{line.interface}</title>
         </path>
@@ -112,7 +145,11 @@ export function MapDrawing(props: MapDrawingProps) {
       {layout.buses.map((bus) => (
         <g key={bus.interface}>
           <path className="map-line" d={bus.stubs} />
-          <path className="map-bus" d={bus.path} />
+          <path
+            className="map-bus"
+            d={bus.path}
+            data-flash={motion === "jump" && !hasFlash ? true : undefined}
+          />
         </g>
       ))}
       {layout.hotspots.map(
@@ -160,9 +197,20 @@ export function MapDrawing(props: MapDrawingProps) {
           </text>
         </g>
       ))}
+      <rect
+        className="map-ue-place"
+        x={ue.station.x - 40}
+        y={ue.station.y - 50}
+        width={150}
+        height={100}
+      />
       <g
+        key={props.appears ? "new" : "old"}
         className="map-ue"
-        transform={`translate(${String(ue.x)} ${String(ue.y)})`}
+        data-appears={props.appears || undefined}
+        style={{
+          transform: `translate(${String(ue.x)}px, ${String(ue.y)}px)`,
+        }}
       >
         <rect
           width={estimateWidth(ueLabel) + 32}

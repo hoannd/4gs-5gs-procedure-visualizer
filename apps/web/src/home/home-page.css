@@ -1,0 +1,294 @@
+/* The map, and at its side the panel of one case or the list of all cases. */
+.home:has(.home-map) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 23rem;
+  gap: 0 1rem;
+  align-items: start;
+}
+
+.home > h1 {
+  grid-column: 1 / -1;
+}
+
+.case-panel,
+.case-list {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+}
+
+.case-panel {
+  border-color: var(--journey);
+}
+
+.home:has(.home-map) .case-panel {
+  position: sticky;
+  top: 1rem;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+}
+
+.case-panel header {
+  display: flex;
+  gap: 0.5rem;
+  align-items: start;
+  justify-content: space-between;
+}
+
+.case-panel h2,
+.case-list h2 {
+  margin: 0 0 0.5rem;
+}
+
+.case-panel h3 {
+  margin: 1rem 0 0.25rem;
+  font-size: 1rem;
+}
+
+.case-panel p {
+  margin: 0 0 0.5rem;
+}
+
+.case-panel .case-note {
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--journey);
+}
+
+.case-list ol,
+.case-variants,
+.variant-facts,
+.story-controls ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.case-list a {
+  display: block;
+  padding: 0.375rem 0;
+}
+
+.case-change {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.case-change th,
+.case-change td {
+  width: 36%;
+  padding: 0.25rem 0.5rem 0.25rem 0;
+  border-top: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.case-change thead > tr > * {
+  border-top: 0;
+}
+
+.case-change th {
+  width: 28%;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.case-panel .ue-state {
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+}
+
+/* The line below the map has the exact values. */
+.case-panel .ue-state-values {
+  display: none;
+}
+
+.case-change td span {
+  white-space: nowrap;
+}
+
+.case-panel .case-between {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+}
+
+/* The link covers the whole row. */
+.case-variants > li {
+  position: relative;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+}
+
+.case-variants > li + li {
+  margin-top: 0.5rem;
+}
+
+.case-variants > li:has(a):hover,
+.case-variants > li:has(a:focus-visible) {
+  background: var(--selected);
+}
+
+.case-variants > li[data-planned] {
+  border-style: dashed;
+}
+
+.case-variants a {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.case-variants a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.case-variants a:focus-visible {
+  outline: none;
+}
+
+.case-variants a:focus-visible::after {
+  border-radius: 0.375rem;
+  outline: 3px solid var(--accent);
+}
+
+.case-variants > li > .muted {
+  display: block;
+}
+
+.case-variants p {
+  margin: 0.25rem 0;
+}
+
+.case-mark {
+  display: inline-block;
+  padding: 0 0.5rem;
+  border: 1px solid var(--journey);
+  border-radius: 1rem;
+  color: var(--journey);
+  font-size: 0.75rem;
+}
+
+.case-other-end {
+  color: var(--packet-unreadable);
+  font-weight: 600;
+}
+
+.story-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  margin-top: 0.75rem;
+}
+
+.story-controls ol {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.story-controls a {
+  display: block;
+  min-width: 1.75rem;
+  border: 2px solid var(--journey);
+  border-radius: 1rem;
+  background: var(--surface);
+  color: var(--journey);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.story-controls a[data-told] {
+  background: var(--journey);
+  color: var(--surface);
+}
+
+.story-controls a[aria-current] {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.story-controls button {
+  padding: 0.375rem 1rem;
+}
+
+.story-controls .story-next {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--surface);
+  font-weight: 600;
+}
+
+.story-controls button[aria-disabled="true"] {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+}
+
+/* The panel comes up from the bottom, above the buttons of the story. */
+@media (width < 60rem) {
+  .home:has(.home-map) {
+    display: block;
+    padding-bottom: 6rem;
+  }
+
+  .home:has(.home-map) > .case-panel {
+    position: fixed;
+    inset: auto 0 5.5rem;
+    z-index: 2;
+    max-height: 45vh;
+    border-width: 2px 0 0;
+    border-radius: 0.75rem 0.75rem 0 0;
+  }
+
+  .home:has(.home-map > .story-controls):has(.case-panel) {
+    padding-bottom: calc(45vh + 6rem);
+  }
+
+  html:has(.home-map ~ .case-panel) {
+    scroll-padding-bottom: calc(45vh + 6rem);
+  }
+
+  .home-map > .story-controls {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 2;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    height: 5.5rem;
+    margin: 0;
+    padding: 0.375rem 0.75rem;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .home-map > .story-controls ol {
+    flex: 1 1 100%;
+    order: -1;
+    justify-content: space-between;
+    gap: 0.125rem;
+  }
+
+  .home-map > .story-controls a {
+    min-width: 1.5rem;
+  }
+
+  .home-map > .story-controls .muted {
+    order: 1;
+    flex: 1;
+    text-align: center;
+    font-size: 0.75rem;
+  }
+
+  .home-map > .story-controls .story-next {
+    order: 2;
+  }
+}

@@ -11,6 +11,7 @@ from psim_core.model.content_files import (
     StoryFile,
     TopologyFile,
 )
+from psim_core.model.content_values import UEState
 from psim_core.model.errors import NotFoundError
 from psim_core.model.scenario import (
     BuiltLifeline,
@@ -22,6 +23,7 @@ from psim_core.model.scenario import (
     ScenarioVariant,
     Screen,
     ScreenLifeline,
+    StateStep,
     Step,
 )
 from psim_core.model.spec_entry import IndexedSpecEntry, SpecIndex
@@ -140,6 +142,7 @@ def build_scenario_files(
         indexed.append(
             IndexedVariant(
                 **_list_written_fields(variant, _INDEXED_FIELDS),
+                states_between=_list_states_between(variant),
                 path=str(path),
                 screens=tuple(screen.key for screen in variant.screens),
             )
@@ -156,6 +159,20 @@ def build_scenario_files(
     )
     files[PurePosixPath("index.json")] = index.to_json()
     return files
+
+
+def _list_states_between(variant: ScenarioVariant) -> tuple[UEState, ...]:
+    """Return the states that the UE enters and leaves again (table E2-3)."""
+    current = variant.before.list_values()
+    ends = (current, variant.after.list_values())
+    between: list[dict[str, str]] = []
+    for screen in variant.screens:
+        for step in screen.steps:
+            if isinstance(step, StateStep):
+                current = {**current, **step.set.list_values()}
+                if current not in ends:
+                    between.append(current)
+    return tuple(UEState.model_validate(values) for values in between)
 
 
 def _get_sort_key(variant: ScenarioVariant) -> tuple[str, int, str]:

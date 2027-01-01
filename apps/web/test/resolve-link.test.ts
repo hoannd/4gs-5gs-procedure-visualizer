@@ -1,10 +1,10 @@
 import { QueryClient } from "@tanstack/react-query";
 import { describe, expect, it } from "vitest";
 
+import { choosePack } from "../src/data/pack-choice";
 import { readPublication } from "../src/data/publication";
 import { StaticDataSource } from "../src/data/static-data-source";
 import {
-  choosePack,
   resolveScenarioLink,
   type ScenarioLink,
 } from "../src/scenario/resolve-link";

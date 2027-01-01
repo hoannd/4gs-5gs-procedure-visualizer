@@ -387,6 +387,7 @@ export interface IndexedVariant {
   counterpart?: string;
   before: UEState;
   after: UEState;
+  states_between?: UEState[];
   screens: string[];
 }
 /**
@@ -502,6 +503,16 @@ export interface UEStart {
   state: UEState;
 }
 /**
+ * Variant that has no file yet. The page of its case names it.
+ */
+export interface PlannedVariant {
+  variant: string;
+  title: {
+    vi: string;
+    [k: string]: string;
+  };
+}
+/**
  * The file `scenario/<content_rev>/index.json` (table B7-2).
  *
  * A part of the story is `null` until its file exists.
@@ -527,6 +538,8 @@ export interface StoryFile {
    */
   journey: [JourneyStage, ...JourneyStage[]];
   exceptions?: StoryException[];
+  branches?: StoryBranch[];
+  planned?: PlannedVariant[];
 }
 /**
  * One case of the story.
@@ -561,6 +574,24 @@ export interface StoryException {
     vi: string;
     [k: string]: string;
   };
+}
+/**
+ * Variants that leave the main way of the story (D.2.5).
+ */
+export interface StoryBranch {
+  state: string;
+  title: {
+    vi: string;
+    [k: string]: string;
+  };
+  text: {
+    vi: string;
+    [k: string]: string;
+  };
+  /**
+   * @minItems 1
+   */
+  variants: [string, ...string[]];
 }
 /**
  * The file `topology-4g.yaml` or `topology-5g.yaml`.

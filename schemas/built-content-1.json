@@ -495,6 +495,13 @@
         "after": {
           "$ref": "#/$defs/UEState"
         },
+        "states_between": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/UEState"
+          },
+          "type": "array"
+        },
         "screens": {
           "items": {
             "pattern": "^[a-z][a-z0-9_]*$",
@@ -1043,6 +1050,31 @@
       "title": "Phase",
       "type": "object"
     },
+    "PlannedVariant": {
+      "additionalProperties": false,
+      "description": "Variant that has no file yet. The page of its case names it.",
+      "properties": {
+        "variant": {
+          "pattern": "^(4g|5g)/([1-9]|1[01])[a-d]$",
+          "type": "string"
+        },
+        "title": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "required": [
+            "vi"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "variant",
+        "title"
+      ],
+      "title": "PlannedVariant",
+      "type": "object"
+    },
     "scenario_index_json": {
       "additionalProperties": false,
       "description": "The file `scenario/<content_rev>/index.json` (table B7-2).\n\nA part of the story is `null` until its file exists.",
@@ -1303,6 +1335,50 @@
       "title": "StepMatch",
       "type": "object"
     },
+    "StoryBranch": {
+      "additionalProperties": false,
+      "description": "Variants that leave the main way of the story (D.2.5).",
+      "properties": {
+        "state": {
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "type": "string"
+        },
+        "title": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "required": [
+            "vi"
+          ],
+          "type": "object"
+        },
+        "text": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "required": [
+            "vi"
+          ],
+          "type": "object"
+        },
+        "variants": {
+          "items": {
+            "pattern": "^(4g|5g)/([1-9]|1[01])[a-d]$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "state",
+        "title",
+        "text",
+        "variants"
+      ],
+      "title": "StoryBranch",
+      "type": "object"
+    },
     "StoryCase": {
       "additionalProperties": false,
       "description": "One case of the story.",
@@ -1393,6 +1469,20 @@
           "default": [],
           "items": {
             "$ref": "#/$defs/StoryException"
+          },
+          "type": "array"
+        },
+        "branches": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/StoryBranch"
+          },
+          "type": "array"
+        },
+        "planned": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/PlannedVariant"
           },
           "type": "array"
         }

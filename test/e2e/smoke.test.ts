@@ -307,7 +307,7 @@ test("given the proxy when a person opens a variant then its diagram shows", asy
     if (message.type() === "error") faults.push(message.text());
   });
 
-  await openPage(page, "/h/4g");
+  await openPage(page, "/h/4g?case=3");
   await page.getByRole("link", { name: "4g/3a" }).click();
 
   await expect(page.locator("svg").first()).toBeVisible();
@@ -344,7 +344,7 @@ test.describe("published files @viewer-login", () => {
   }) => {
     test.skip(await isLoginRequired(page.request), "a login is required");
 
-    await page.goto("/h/4g");
+    await page.goto("/h/4g?case=3");
 
     await expect(page.getByRole("link", { name: "4g/3a" })).toBeVisible();
   });
@@ -393,7 +393,9 @@ test.describe("published files @viewer-login", () => {
       // The session at Keycloak is over too, so it asks for the password.
       await expect(page.locator("#password")).toBeVisible();
     } else {
-      await expect(page.getByRole("link", { name: "4g/3a" })).toBeVisible();
+      await expect(
+        page.getByRole("link", { name: /^Case 3\b/ }).first(),
+      ).toBeVisible();
       await expect(page.getByText("test-viewer")).toHaveCount(0);
     }
     const after = await page.request.get("/static/current.json");

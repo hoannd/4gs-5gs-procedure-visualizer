@@ -4,6 +4,7 @@ The DSL is in SAD-PSIM-001, chapter D.1. The contract is Z.2.1. The model
 checks one file. `psim_core.authoring` checks the rules between files.
 """
 
+import operator
 from collections.abc import Mapping
 from enum import StrEnum
 from typing import Annotated, Any, Final, Literal, Self
@@ -309,6 +310,10 @@ class IndexedVariant(Contract):
     counterpart: Omittable[str] = None
     before: UEState
     after: UEState
+    # What the UE is for a moment, when it is not `before` or `after`.
+    states_between: tuple[UEState, ...] = Field(
+        default=(), exclude_if=operator.not_
+    )
     screens: tuple[ScreenKey, ...]
 
 

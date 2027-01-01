@@ -95,3 +95,46 @@ exceptions:
     reason: >-
       Case 1 của 5GS có hai phần. 1a đưa UE sang connected; 1b tạo phiên dữ liệu
       khi UE đã connected, nên trạng thái không đổi.
+# Variants that the main way of the story does not have. The page of a case
+# shows them below the other ones (D.2.5).
+branches:
+  - state: inactive
+    title: RRC_INACTIVE
+    text: >-
+      RRC_INACTIVE chỉ có ở 5GS: gNB giữ UE ở trạng thái tiết kiệm pin, còn mạng
+      lõi vẫn coi UE là connected. Nhánh này là phần mở rộng, không thuộc câu
+      chuyện mười một case. Trace của mạng lõi thấy rất ít về nó.
+    variants: [5g/3c, 5g/4c, 5g/4d, 5g/7b]
+# The rest of the 53 variants (tables A5-2 and A5-3). Remove a line when its
+# variant gets a file.
+planned:
+  - {variant: 4g/1c, title: "Attach bằng GUTI cũ, MME phải hỏi lại IMSI"}
+  - {variant: 4g/1d, title: "Attach bằng GUTI cũ, MME còn nhớ UE"}
+  - {variant: 4g/2b, title: "Detach do MME khởi tạo, có báo UE"}
+  - {variant: 4g/2c, title: "Detach do MME khởi tạo, không báo được UE"}
+  - {variant: 4g/2d, title: Detach do HSS khởi tạo}
+  - {variant: 4g/3b, title: S1 Release do MME khởi tạo}
+  - {variant: 4g/4b, title: "Service Request do mạng khởi tạo, có Paging"}
+  - {variant: 4g/5b, title: "Periodic TAU, khi UE có dữ liệu chờ gửi"}
+  - {variant: 4g/6b, title: "Handover qua X2, không kèm TAU"}
+  - {variant: 4g/8b, title: "Handover qua X2, kèm TAU"}
+  - {variant: 4g/10b, title: Rời vùng phủ khi UE đang idle}
+  - {variant: 4g/10c, title: "Mất sóng, trước khi mạng kịp báo UE"}
+  - {variant: 4g/11b, title: "Attach ở MME mới, không lấy được context cũ"}
+  - {variant: 5g/1c, title: "Registration bằng 5G-GUTI cũ, AMF phải hỏi lại SUCI"}
+  - {variant: 5g/1d, title: "Registration bằng 5G-GUTI cũ, AMF còn nhớ UE"}
+  - {variant: 5g/2b, title: "Deregistration do AMF khởi tạo, có báo UE"}
+  - {variant: 5g/2c, title: "Deregistration do AMF khởi tạo, không báo được UE"}
+  - {variant: 5g/2d, title: Deregistration do UDM khởi tạo}
+  - {variant: 5g/3b, title: AN Release do AMF khởi tạo}
+  - {variant: 5g/3c, title: gNB chuyển UE sang RRC_INACTIVE}
+  - {variant: 5g/4b, title: "Service Request do mạng khởi tạo, có Paging"}
+  - {variant: 5g/4c, title: "UE ở RRC_INACTIVE nối lại, để gửi dữ liệu"}
+  - {variant: 5g/4d, title: "Mạng gọi UE ở RRC_INACTIVE nối lại"}
+  - {variant: 5g/5b, title: "Periodic Registration Update, khi UE có dữ liệu chờ gửi"}
+  - {variant: 5g/6b, title: "Handover qua Xn, không kèm Registration"}
+  - {variant: 5g/7b, title: "UE ở RRC_INACTIVE đổi cell, có RNA Update"}
+  - {variant: 5g/8b, title: "Handover qua Xn, kèm Registration"}
+  - {variant: 5g/10b, title: Rời vùng phủ khi UE đang idle}
+  - {variant: 5g/10c, title: "Mất sóng, trước khi mạng kịp báo UE"}
+  - {variant: 5g/11b, title: "Registration ở AMF mới, không lấy được context cũ"}

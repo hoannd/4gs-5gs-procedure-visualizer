@@ -49,8 +49,8 @@ export interface LineLayout {
   isActive: boolean;
   /** One end is a station. These lines are many, so they are pale. */
   isOfStation: boolean;
-  /** Only some variants use the line. */
-  isSpecial: boolean;
+  /** The variants that use the line, when most of the story does not. */
+  onlyFor: readonly string[] | null;
   label: Label | null;
 }
 
@@ -112,9 +112,7 @@ export function layoutMap(input: MapInput): MapLayout {
     ]),
   );
   const shown = new Set(nodes.map(({ key }) => key));
-  const stations = new Set(
-    topology.hotspots.flatMap(({ at, path }) => [at ?? [], path ?? []].flat()),
-  );
+  const stations = listStations(topology);
   const lines = topology.links
     .filter(
       ({ hidden, from, to }) => !hidden && shown.has(from) && shown.has(to),
@@ -154,6 +152,23 @@ export function layoutMap(input: MapInput): MapLayout {
     hotspots,
     ue: layoutUE(place, topology.hotspots, places),
   };
+}
+
+/** The places where the story puts the UE. */
+function listStations({ hotspots }: TopologyFile): Set<string> {
+  return new Set(
+    hotspots.flatMap(({ at, path }) => [at ?? [], path ?? []].flat()),
+  );
+}
+
+/** The lines of the station that serves the UE, from there to the core. */
+export function listUsedLines(
+  topology: TopologyFile,
+  { connectedAt }: UEPlace,
+): MapLink[] {
+  return topology.links.filter(
+    ({ hidden, from }) => !hidden && from === connectedAt,
+  );
 }
 
 function getCenter([column, row]: readonly [number, number]): Point {
@@ -243,14 +258,14 @@ function layoutLine(
   const to = places.get(link.to) ?? origin;
   const points = [from, ...(link.via ?? []).map(getCenter), to];
   const station = [link.from, link.to].find((key) => stations.has(key));
-  const isActive = place.isConnected && station === place.at;
+  const isActive = station !== undefined && station === place.connectedAt;
   return {
     key: `${link.from}-${link.to}-${link.interface}`,
     interface: link.interface,
     path: drawPath(points),
     isActive,
     isOfStation: station !== undefined,
-    isSpecial: link.only_for !== undefined,
+    onlyFor: link.only_for ?? null,
     label:
       station === undefined
         ? labelLongestPart(link.interface, points)

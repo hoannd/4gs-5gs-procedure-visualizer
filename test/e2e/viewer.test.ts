@@ -15,6 +15,11 @@ const VARIANTS = [
 ];
 const FIRST_STEP = "/s/4g/3a/main?step=s2";
 
+/** The panel of the open case on Home. */
+function getCase(page: Page) {
+  return page.getByRole("region", { name: /^Case/ });
+}
+
 function getPopup(page: Page) {
   return page.getByRole("dialog");
 }
@@ -1347,7 +1352,7 @@ test("given a case on the map when the generation changes then the case and the 
     "true",
   );
   await expect(status).toContainText("gNB-1");
-  await expect(page.locator(".cases [aria-current]")).toContainText("5g/6a");
+  await expect(getCase(page)).toContainText("5g/6a");
   expect(await readPlaces()).toEqual(places);
 
   await page.goBack();
@@ -1370,3 +1375,174 @@ test("given a narrow window when a case is chosen then its UE is visible", async
   expect(width).toBe(390);
   expect(isScrolled).toBe(true);
 });
+
+// Case 11 of 5GS shows 5g/1b again, so it counts only once.
+for (const [generation, total] of [
+  ["4g", 11],
+  ["5g", 12],
+] as const) {
+  test(`given Home of ${generation} when each case opens then the ${String(total)} variants of the story open`, async ({
+    page,
+  }) => {
+    const opened = new Set<string>();
+    await page.goto(`/h/${generation}`);
+    const map = page.getByRole("group", { name: /^Bản đồ/ });
+    for (let number = 1; number <= 11; number += 1) {
+      await map
+        .getByRole("link", { name: new RegExp(`^Case ${String(number)}:`) })
+        .click();
+      const rows = getCase(page).getByRole("link");
+      await expect(rows.first()).toBeFocused();
+      const count = await rows.count();
+      for (let index = 0; index < count; index += 1) {
+        const name = await rows.nth(index).locator(".variant-key").innerText();
+        await rows.nth(index).click();
+        await expect(page).toHaveURL(new RegExp(`/s/${name}/[a-z]+$`));
+        await expect(page.locator(".diagram-step").first()).toBeVisible();
+        opened.add(name);
+        // The case is in the address, so it is still open.
+        await page.goBack();
+        await expect(rows.nth(index)).toBeVisible();
+      }
+    }
+    expect(opened.size).toBe(total);
+  });
+}
+
+/** What the page tells at each stage: once from the panel, once below the map. */
+async function followStory(page: Page) {
+  const next = page.getByRole("button", { name: "Tới" });
+  const told: string[] = [];
+  while ((await next.getAttribute("aria-disabled")) !== "true") {
+    await next.click();
+    const count = told.length + 1;
+    await expect(
+      page.getByText(`Đã kể ${String(count)} trên 18`),
+    ).toBeVisible();
+    await expect(page.locator(".story-map")).not.toHaveAttribute("data-motion");
+    const [heading, status, symbol] = await Promise.all([
+      getCase(page).getByRole("heading", { level: 2 }).innerText(),
+      page.getByRole("status").innerText(),
+      page.locator(".map-ue text").textContent(),
+    ]);
+    told.push([heading, status, symbol].join(" | ").replace(/\s+/g, " "));
+  }
+  return told;
+}
+
+for (const generation of ["4g", "5g"]) {
+  test(`given ${generation} and less motion when the story goes on then it tells the eleven cases`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(`/h/${generation}`);
+    const told = await followStory(page);
+
+    expect(told).toHaveLength(18);
+    const cases = told.map((text) => Number(/Case (\d+)/.exec(text)?.[1]));
+    expect(cases).toEqual([
+      1, 2, 1, 3, 4, 3, 5, 4, 6, 3, 7, 4, 8, 3, 9, 4, 10, 11,
+    ]);
+    // The picture and the words tell the same state.
+    for (const text of told) {
+      const state = /UE · (\w+)$/.exec(text)?.[1] ?? "?";
+      expect(text).toMatch(new RegExp(`Sau case .* ${state} .*UE ·`));
+    }
+    // Nothing moves on the page.
+    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+  });
+}
+
+test("given motion when case 6 plays then the UE goes along its way, and its lines change", async ({
+  page,
+}) => {
+  await page.goto("/h/4g?case=6");
+  const map = page.locator(".story-map");
+  const ue = page.locator(".map-ue");
+  const readLeft = async () => (await ue.boundingBox())?.x ?? NaN;
+  const start = await readLeft();
+  await page.evaluate(() => {
+    const places: number[] = [];
+    const element = document.querySelector(".map-ue");
+    const watch = () => {
+      if (element) places.push(element.getBoundingClientRect().x);
+      document.documentElement.dataset.places = places.join();
+      requestAnimationFrame(watch);
+    };
+    watch();
+  });
+
+  await page.getByRole("button", { name: "Tới" }).click();
+
+  await expect(map).toHaveAttribute("data-motion", "way");
+  await expect(map).not.toHaveAttribute("data-motion");
+  const end = await readLeft();
+  expect(end).toBeGreaterThan(start + 50);
+  const places = await page.evaluate(() =>
+    (document.documentElement.dataset.places ?? "").split(",").map(Number),
+  );
+  const between = places.filter((x) => x > start + 5 && x < end - 5);
+  expect(between.length).toBeGreaterThan(3);
+  await expect(page.getByRole("status")).toContainText("eNB-2");
+
+  // Back in the history, nothing plays again.
+  await page.reload();
+  await expect(page.getByRole("status")).toContainText("Sau case 6");
+  await expect(map).not.toHaveAttribute("data-motion");
+});
+
+test("given only the keyboard when a case is open then the arrows, Enter and Escape work", async ({
+  page,
+}) => {
+  await page.goto("/h/5g");
+  const hotspot = page.locator('.map-hotspot[data-case="11"] a');
+  await hotspot.focus();
+  await page.keyboard.press("Enter");
+  const rows = getCase(page).getByRole("link");
+  await expect(rows.first()).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(rows.nth(1)).toBeFocused();
+
+  await page.keyboard.press("Escape");
+  await expect(getCase(page)).toHaveCount(0);
+  await expect(hotspot).toBeFocused();
+
+  await page.keyboard.press("Enter");
+  await expect(rows.first()).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/s\/5g\/11a\//);
+});
+
+for (const width of [390, 320]) {
+  test(`given a window of ${String(width)} pixels when the story goes on then the panel leaves the UE visible`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/h/4g");
+    const next = page.getByRole("button", { name: "Tới" });
+    for (let stage = 1; stage <= 18; stage += 1) {
+      await next.click();
+      await expect(getCase(page)).toBeVisible();
+      await expect
+        .poll(async () => {
+          const [ue, panel] = await Promise.all([
+            page.locator(".map-ue").boundingBox(),
+            getCase(page).boundingBox(),
+          ]);
+          return (
+            ue !== null &&
+            panel !== null &&
+            ue.y >= 0 &&
+            ue.y + ue.height <= panel.y &&
+            ue.x >= 0 &&
+            ue.x + ue.width <= width
+          );
+        })
+        .toBe(true);
+    }
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
+  });
+}
