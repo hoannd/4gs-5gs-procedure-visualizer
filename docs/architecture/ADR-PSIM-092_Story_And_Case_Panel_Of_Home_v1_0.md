@@ -3,18 +3,18 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-092 |
-| Version | 0.1 |
-| Status | Proposed |
-| Date | 2026-12-31 |
+| Version | 1.0 |
+| Status | Approved |
+| Date | 2027-01-01 |
 | Work package | R1-20b (`PSIM-160`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả tám điểm, 30 tên và câu về RRC_INACTIVE ngày 2027-01-01 |
 | Bản vá của SAD | Văn bản ở Bảng 5; gom vào bản SAD kế tiếp, không sửa SAD ở pull request này |
 | Nguồn | SAD-PSIM-001 bản 1.27, mục D.2.3 đến D.2.5, E.1.2, E.1.5, E.2.3, E.2.4, Bảng A5-2 và A5-3; ADR-PSIM-089; ADR-PSIM-090 |
 
 ## 1. Bối cảnh
 
-R1-20b thêm hai thứ vào màn hình Home: câu chuyện chạy từng chặng trên bản đồ, và bảng của case để mở một biến thể. SAD nêu phần lớn hành vi. Khi viết mã, tôi gặp tám điểm mà SAD để ngỏ, hoặc nói khác điều nên làm. Tài liệu này ghi tám điểm đó. Chưa điểm nào được coi là chốt cho tới khi Owner duyệt.
+R1-20b thêm hai thứ vào màn hình Home: câu chuyện chạy từng chặng trên bản đồ, và bảng của case để mở một biến thể. SAD nêu phần lớn hành vi. Khi viết mã, tôi gặp tám điểm mà SAD để ngỏ, hoặc nói khác điều nên làm. Tài liệu này ghi tám điểm đó. Owner đã duyệt cả tám điểm ngày 2027-01-01.
 
 Cách tìm ra: tôi cho câu chuyện chạy hết mười tám chặng ở hai thế hệ trên nội dung thật. Tôi xem trang ở cửa sổ rộng 1366, 390 và 320 pixel, có và không có chuyển động.
 
@@ -40,9 +40,9 @@ Theo Hình 1, chặng dài nhất là case 9, và nó đổi xong sau 1,9 giây.
 
 ## 2. Quyết định
 
-Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" là ý của bản 1.27; cột "Mã đang làm" là điều xin duyệt; cột cuối cho biết đổi về sau có dễ không.
+Bảng 1 nêu tám điểm. Cách đọc: cột "SAD nói" là ý của bản 1.27; cột "Mã đang làm" là điều đã duyệt; cột cuối cho biết đổi về sau có dễ không.
 
-**Bảng 1 - Tám điểm xin duyệt**
+**Bảng 1 - Tám điểm đã duyệt**
 
 | Mã | SAD nói | Mã đang làm | Đổi về sau |
 |---|---|---|---|
@@ -63,7 +63,7 @@ Theo Bảng 1, chỉ ST-2 làm khác chữ của SAD. ST-3, ST-4 và ST-5 thêm 
 
 ## 3. Tên của 30 biến thể đang soạn
 
-Mục này chi tiết hoá ST-4. Người xem đọc các tên này, nên Owner cần duyệt chúng như nội dung. Bảng 2 nêu tên, theo tình huống ở Bảng A5-2 và A5-3. Cách đọc: mỗi dòng là một mã; dấu "—" nghĩa là thế hệ đó không có biến thể này.
+Mục này chi tiết hoá ST-4. Người xem đọc các tên này, nên Owner đã duyệt chúng như nội dung. Bảng 2 nêu tên, theo tình huống ở Bảng A5-2 và A5-3. Cách đọc: mỗi dòng là một mã; dấu "—" nghĩa là thế hệ đó không có biến thể này.
 
 **Bảng 2 - Tên của các biến thể đang soạn**
 
@@ -105,7 +105,7 @@ Bảng 3 so các điểm có lựa chọn thật. Cách đọc: cột cuối nê
 | ST-4 | Ghi 30 tên trong mã của web | Tên có tên giao thức, mà các tên đó chỉ được nằm trong `content/` |
 | ST-6 | Bản đồ rộng hết trang khi chưa chọn case | Lần bấm đầu tiên làm bản đồ co lại ngay dưới con trỏ |
 
-Theo Bảng 3, ST-2 là lựa chọn sát nhất. Nếu Owner muốn đúng SAD, chỉ cần giữ bảng cũ tới khi hoạt cảnh xong.
+Theo Bảng 3, ST-2 là lựa chọn sát nhất. Owner đã chọn cách của mã, nên SAD sửa theo.
 
 ## 5. Hệ quả
 
