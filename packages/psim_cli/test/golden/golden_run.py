@@ -64,6 +64,7 @@ from psim_core.model.artifact_paths import (
 from psim_core.model.run_records import DecodeReport
 from psim_core.model.timeline import TimelineEntry
 from psim_core.model.vocabulary import CipherState, ReviewCheck
+from psim_core.publication.binding_set import find_steps_to_confirm
 
 GOLDEN: Final = Path(__file__).resolve().parents[4] / "test/golden"
 # A fixed name, so that the pack does not depend on the commit.
@@ -71,6 +72,8 @@ CONTENT_REV: Final = "c0ffee123456"
 # With a fixed secret, the false values are the same in each run. The program
 # has no option for the secret (ADR-PSIM-054).
 _PSEUDONYM_SECRET: Final = bytes(range(32))
+# The same ID in each run, because the Decode Manifest has it.
+_KEY_ID: Final = "k-1"
 LEVEL_OF_CONTEXTS: Final = 3
 LEVEL_OF_INSTANCES: Final = 4
 INDEX_FILE: Final = "message-index.jsonl"
@@ -131,8 +134,9 @@ class GoldenRun:
     bindings: Mapping[str, Sequence[Binding]]
     # Kind of the input, for all traces, and the order of the instances.
     overview: InstanceOverview
-    # None when S7 to S9 did not run.
-    evidence: Evidence | None
+    # Results of S7 to S9: one for a trace of one case, and one for each
+    # procedure of a long trace. Empty when these stages did not run.
+    evidence: Sequence[Evidence]
     decode_report: DecodeReport
     # Files of the vault: the input and the output of S3.
     merged: Path
@@ -141,6 +145,11 @@ class GoldenRun:
     publish: Path
     # All answers and notes of the commands, and the log with each level.
     log: str
+
+    @property
+    def is_long(self) -> bool:
+        """Tell whether the trace has several procedures to compare."""
+        return _is_long(self.checklist)
 
     def list_messages(self) -> list[Mapping[str, Any]]:
         """Return each message of the checklist, in its order."""
@@ -214,6 +223,7 @@ def run_pipeline(  # noqa: PLR0913 - each has a normal value
     trace: Path | None = None,
     bound_variants: Sequence[str] = (),
     content: Path | None = None,
+    key_log: Path | None = None,
 ) -> Iterator[GoldenRun]:
     """Yield the result of the stages that the levels of table G3-4 need.
 
@@ -227,6 +237,7 @@ def run_pipeline(  # noqa: PLR0913 - each has a normal value
         trace: Another file than that of the checklist, such as a part of it.
         bound_variants: Variants for S7. No person approves their bindings.
         content: Result of `build_content`, which level 5 and S7 need.
+        key_log: Secrets of the TLS connections of the trace.
     """
     checklist = _load_yaml(golden / "checklist.yaml")
     trace = trace or golden / checklist["trace"]
@@ -241,7 +252,19 @@ def run_pipeline(  # noqa: PLR0913 - each has a normal value
             environment, "ingest", "--trace-class=lab", f"core={trace}"
         )
         _store_secret(data_dir, trace_id)
-        _run_psim(environment, "probe", trace_id)
+        keys_of_trace = []
+        if key_log is not None:
+            _run_psim(
+                environment,
+                "key",
+                "add-tls",
+                trace_id,
+                str(key_log),
+                f"--key-id={_KEY_ID}",
+                "--added-by=custodian01",
+            )
+            keys_of_trace.append(f"--key={_KEY_ID}")
+        _run_psim(environment, "probe", trace_id, *keys_of_trace)
         topology = data_dir / "topology.json"
         topology.write_text(
             json.dumps(
@@ -253,6 +276,7 @@ def run_pipeline(  # noqa: PLR0913 - each has a normal value
             "decipher",
             f"--topology={topology}",
             "--created-by=custodian01",
+            *keys_of_trace,
         )
         _run_psim(environment, "index", manifest_id)
         manifest = DecodeManifest.from_json(
@@ -284,16 +308,32 @@ def run_pipeline(  # noqa: PLR0913 - each has a normal value
         if last_level > LEVEL_OF_INSTANCES or bound_variants:
             assert content is not None
             _copy_content(content, data_dir)
-        instance_id = evidence = None
+        instances = None
+        evidence = []
         if last_level > LEVEL_OF_CONTEXTS:
-            instance_id = _run_psim(
-                environment,
-                "detect",
-                correlation_rev,
-                f"--variant={_list_procedures(checklist)[0]['variant']}",
+            instances = _read_instances(environment, detection_rev)
+        if instances is not None and last_level > LEVEL_OF_INSTANCES:
+            targets = (
+                [
+                    item.instance_id
+                    for item in _list_targets(instances, data_dir)
+                ]
+                if _is_long(checklist)
+                else [
+                    _run_psim(
+                        environment,
+                        "detect",
+                        correlation_rev,
+                        f"--variant={checklist['procedure']['variant']}",
+                    )
+                ]
             )
-        if instance_id is not None and last_level > LEVEL_OF_INSTANCES:
-            evidence = _run_evidence_stages(environment, instance_id)
+            evidence = [
+                _run_evidence_stages(
+                    environment, target, has_weak_steps=_is_long(checklist)
+                )
+                for target in targets
+            ]
         # The pack has only the messages of its steps.
         _run_psim(
             environment,
@@ -322,7 +362,7 @@ def run_pipeline(  # noqa: PLR0913 - each has a normal value
             times,
             details,
             timeline,
-            _read_instances(environment, instance_id) if instance_id else None,
+            instances,
             bindings,
             _read_overview(environment, data_dir, detection_rev),
             evidence,
@@ -379,6 +419,12 @@ def _bind_variant(
         environment, "detect", correlation_rev, f"--variant={variant}"
     )
     _run_psim(environment, "bind", instance_id, f"--content-rev={CONTENT_REV}")
+    return _read_bindings(environment, instance_id)
+
+
+def _read_bindings(
+    environment: Mapping[str, str], instance_id: str
+) -> Sequence[Binding]:
     engine = build_engine(environment["PSIM_DATABASE_URL"])
     try:
         entries = PostgresCatalogEntriesAdapter(engine)
@@ -388,10 +434,20 @@ def _bind_variant(
 
 
 def _run_evidence_stages(
-    environment: Mapping[str, str], instance_id: str
+    environment: Mapping[str, str], instance_id: str, *, has_weak_steps: bool
 ) -> Evidence:
+    """Run S7 to S9 for one instance.
+
+    With `has_weak_steps`, the reviewer confirms each step with a weak
+    binding. Without it, such a step stops the run.
+    """
     revision = f"--content-rev={CONTENT_REV}"
     _run_psim(environment, "bind", instance_id, revision)
+    weak_steps = (
+        find_steps_to_confirm(_read_bindings(environment, instance_id))
+        if has_weak_steps
+        else ()
+    )
     _run_psim(environment, "detail", instance_id)
     _run_psim(
         environment,
@@ -408,6 +464,7 @@ def _run_evidence_stages(
         instance_id,
         revision,
         *(f"--check={check}" for check in ReviewCheck),
+        *(f"--confirm={step}" for step in weak_steps),
         "--by=reviewer02",
     )
     _run_psim(environment, "publish", pack_id, "--by=reviewer02")
@@ -426,14 +483,12 @@ def _run_evidence_stages(
 
 
 def _read_instances(
-    environment: Mapping[str, str], instance_id: str
+    environment: Mapping[str, str], detection_rev: str
 ) -> Sequence[ProcedureInstance]:
-    """Return all instances of the run that found this one."""
     engine = build_engine(environment["PSIM_DATABASE_URL"])
     try:
         entries = PostgresCatalogEntriesAdapter(engine)
-        instance = entries.retrieve_instance(instance_id)
-        return entries.retrieve_instances(instance.detection_rev)
+        return entries.retrieve_instances(detection_rev)
     finally:
         engine.dispose()
 
@@ -483,6 +538,26 @@ def _list_messages(checklist: Any) -> list[Mapping[str, Any]]:
         message
         for procedure in _list_procedures(checklist)
         for message in procedure["messages"]
+    ]
+
+
+def _is_long(checklist: Any) -> bool:
+    return "procedures" in checklist
+
+
+def _list_targets(
+    instances: Sequence[ProcedureInstance], data_dir: Path
+) -> list[ProcedureInstance]:
+    """Return the procedures of a long trace that have a screen.
+
+    A part of another procedure has no pack of its own.
+    """
+    screens = data_dir / "publish/scenario" / CONTENT_REV
+    return [
+        item
+        for item in instances
+        if item.parent is None
+        and (screens / f"{item.variant_key}.json").exists()
     ]
 
 

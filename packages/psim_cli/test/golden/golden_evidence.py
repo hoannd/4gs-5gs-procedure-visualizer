@@ -10,6 +10,7 @@ from psim_core.model import ProcedureInstance
 from psim_core.model.timeline import TimelineEntry
 
 EVIDENCE_FILE: Final = "evidence.json"
+PROCEDURES: Final = "procedures"
 # A person gives this time, so it is an input and not a result (G.3.2).
 _APPROVED_AT: Final = "2026-01-01T00:00:00Z"
 
@@ -17,14 +18,22 @@ _APPROVED_AT: Final = "2026-01-01T00:00:00Z"
 def build_evidence(run: GoldenRun) -> dict[str, Any]:
     """Return what the levels 3 to 6 compare, by the name of the level.
 
-    A trace whose variant has no signature yet has only level 3.
+    A long trace has the levels 5 and 6 once for each of its procedures.
     """
     document: dict[str, Any] = {"ue_contexts": _build_contexts(run.timeline)}
     if run.instances is not None:
         document["instances"] = _build_instances(run.instances)
-    if run.evidence is not None:
-        document |= _build_levels_5_and_6(run.evidence)
+    levels = [_build_levels_5_and_6(item) for item in run.evidence]
+    if run.is_long:
+        return document | {PROCEDURES: levels}
+    for level in levels:
+        document |= level
     return document
+
+
+def list_level(evidence: dict[str, Any], level: str) -> list[Any]:
+    """Return level 5 or 6 of each procedure that the trace has to compare."""
+    return [item[level] for item in evidence.get(PROCEDURES, [evidence])]
 
 
 def _build_contexts(timeline: Iterable[TimelineEntry]) -> dict[str, list[str]]:
