@@ -3,12 +3,12 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-095 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2027-01-01 |
 | Work package | R1-23b (`PSIM-169`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt cả bảy điểm trên thẻ quyết định ngày 2027-01-01 |
 | Bản vá của SAD | Chưa làm; văn bản ở Mục 5 |
 | Nguồn | SAD-PSIM-001 mục G.2, IMP-PSIM-001 mục 8, ADR-PSIM-016, ADR-PSIM-068 |
 
@@ -16,9 +16,9 @@
 
 Owner sẽ cài máy staging thật, và yêu cầu gom các lệnh cài thành script chạy tự động. Gói phát hành đã có từng script riêng, nhưng người vận hành vẫn phải tự cài Docker, sửa cấu hình, tạo người dùng trên trang quản trị và đặt lịch sao lưu. R1-23b còn một điểm mở: cập nhật máy này ra sao, vì GitHub Actions không tới được nó.
 
-Tài liệu này ghi bảy điểm mà SAD và IMP chưa nêu. Mục 2 nêu từng điểm, để Owner duyệt hoặc sửa riêng.
+Tài liệu này ghi bảy điểm mà SAD và IMP chưa nêu. Mục 2 nêu từng điểm.
 
-## 2. Quyết định đề xuất
+## 2. Quyết định
 
 Bảng 1 nêu bảy điểm. Cách đọc: cột cuối cho biết lý do chính.
 
@@ -77,4 +77,4 @@ Theo Bảng 2, mọi cách khác đều thêm một phần phải vận hành.
 
 ## 5. Văn bản vá
 
-Khi được duyệt, bản SAD kế tiếp thêm vào mục G.2.2 một câu: "`setup_server.sh` của gói phát hành cài, sửa và nâng cấp một máy Ubuntu bằng một lệnh; các bước riêng vẫn dùng được." IMP mục 8.3 và 8.5 dẫn tới GUIDE-PSIM-003, và ghi SV-2 là cách cập nhật staging.
+Bản SAD kế tiếp thêm vào mục G.2.2 một câu: "`setup_server.sh` của gói phát hành cài, sửa và nâng cấp một máy Ubuntu bằng một lệnh; các bước riêng vẫn dùng được." IMP mục 8.3 và 8.5 dẫn tới GUIDE-PSIM-003, và ghi SV-2 là cách cập nhật staging.
