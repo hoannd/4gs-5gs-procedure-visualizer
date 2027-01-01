@@ -297,6 +297,8 @@ jobs:
       - run: make e2e-viewer
       - run: make portable
       - run: make up
+      # Before `make e2e`, because that also scans the logs of the containers.
+      - run: make e2e-studio
       - run: make e2e
       - name: Show the logs of the containers
         if: failure()

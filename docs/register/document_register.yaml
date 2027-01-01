@@ -304,10 +304,10 @@
   title: Báo cáo số đo và nghiệm thu R0
   document_class: Test
   id_state: Issued
-  document_status: Approved
-  current_version: "1.1"
+  document_status: Draft
+  current_version: "1.2"
   owner: Platform Architect
-  location: docs/test/TST-PSIM-004_R0_Measurement_And_Acceptance_Report_v1_1.md
+  location: docs/test/TST-PSIM-004_R0_Measurement_And_Acceptance_Report_v1_2.md
   legacy: false
   reserved_on: 2026-12-29
   issued_on: 2026-12-29

@@ -3,18 +3,21 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | TST-PSIM-004 |
-| Version | 1.1 |
-| Status | Approved |
-| Date | 2026-12-30 |
-| Work package | R0-15 (`PSIM-24`); R1-09e (`PSIM-110`) cho Mục 9 |
+| Version | 1.2 |
+| Status | Draft |
+| Date | 2027-01-01 |
+| Work package | R0-15 (`PSIM-24`); R1-09e (`PSIM-110`) cho Mục 9; R1-22c (`PSIM-167`) cho Mục 10 |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan). Bản 1.0 được duyệt ở cổng G0 ngày 2026-12-29; bản 1.1 được duyệt ngày 2026-12-30 |
+| Approver | Platform Architect (Hoan). Bản 1.0 được duyệt ở cổng G0 ngày 2026-12-29; bản 1.1 được duyệt ngày 2026-12-30; bản 1.2 chờ duyệt |
+| Thay đổi so với bản 1.1 | Thêm Mục 10: đo lại QR-02 khi R1 có đủ adapter. Mục 2 đến 9 không đổi |
 
 ## 1. Tóm tắt
 
 Báo cáo này trả lời hai câu hỏi của cổng G0: R0 có đạt tiêu chí không, và mục tiêu QR-02 nên giữ hay sửa. Nó dựa trên chín số đo của IMP-PSIM-001, Bảng 33, và trên các phép thử của repo.
 
 Mục 1 đến 8 giữ nguyên số đo của R0, vì cổng G0 đã dựa vào chúng. Bản 1.1 thêm Mục 9: QR-02 được đo lại trên trace 1 GB, sau khi R1 sửa bốn nguyên nhân chậm. Trên máy cloud bốn nhân, S4 nay mất từ 312 đến 345 giây, dưới mức 600 giây. Vì vậy dòng QR-02 của Bảng 1 chỉ còn đúng cho R0.
+
+Bản 1.2 thêm Mục 10: cùng phép đo, khi R1 đã có đủ adapter. S4 mất từ 360 đến 406 giây, vẫn dưới mức 600 giây. S2 và S3 nay dùng nhiều nhất 3,0 GB bộ nhớ, thay cho 10,9 GB.
 
 Bảng 1 nêu kết luận. Cách đọc: mỗi dòng là một câu hỏi của cổng G0; cột cuối là mục có bằng chứng.
 
@@ -365,3 +368,76 @@ Mục này nêu điều đã rõ và điều Owner đã quyết ngày 2026-12-30
 Theo Bảng 17, Đ-2 được làm trước: thay đổi nhỏ, và lợi ích đã đo được. Đ-3 lớn hơn, vì S2 theo dõi kết nối TCP và security context theo thứ tự frame, nên các phần phải được trộn lại đúng thứ tự trước khi phân tích. Cả hai cần một ADR, và không việc nào chặn các work package khác của R1.
 
 **Tổng kết §9.** R1 đã đưa S4 từ khoảng 80 phút, là số ước tính, xuống khoảng 5 phút rưỡi trên cùng cỡ máy. Mức của QR-02 đạt với phần dư ít nhất 16 phần trăm trên máy chậm nhất đã gặp. Chỗ yếu tiếp theo của trace lớn là S2 và S3, không còn là S4.
+
+## 10. Đo lại QR-02 với đủ adapter
+
+Mục 9 đo S4 khi R1 còn đang thêm adapter và luật. Từ đó, S2 và S3 đã được sửa để dùng ít bộ nhớ hơn, và S4 đọc thêm thông tin về message còn mã hoá và về byte gốc. Mục này trả lời hai câu hỏi: mức 600 giây còn đạt không, và người dùng phải chờ bao lâu cho cả ba stage.
+
+"Đủ adapter" nghĩa là mọi adapter của R1 trên `main` tại `d375d70`. X2AP và XnAP không nằm trong đó, vì Owner đã lùi R1-08f sang R2 ngày 2027-01-01.
+
+### 10.1 Cách đo
+
+Cách đo giống Mục 9.1, để các số so được với nhau: cùng trace 1 GB với mã băm đã kiểm, cùng cỡ máy cloud bốn nhân Intel Xeon 2,1 GHz và 15 GB bộ nhớ, `/tmp` là 2 GB, các lượt chạy nối tiếp và không có việc nào khác chạy cùng lúc. Các lệnh là `make measure ARGS="index <trace>"`, `probe` và `decipher`.
+
+Có một bước thêm. Máy cloud mỗi buổi một khác, nên chênh lệch với Mục 9 có thể do máy. Vì vậy S4 của mã cũ, `1ae08aa` ở Bảng 13, cũng được chạy một lượt trên máy này, ngay trước một lượt của mã mới.
+
+### 10.2 Kết quả của S4
+
+Phần này trả lời câu hỏi thứ nhất. Bảng 18 nêu mọi lượt chạy của S4. Cách đọc: cột "Còn dư" so lượt chậm nhất của dòng với mức 600 giây.
+
+**Bảng 18 - Thời gian của S4 trên trace 1 GB với đủ adapter**
+
+| Cách chạy | Các lượt, giây | Còn dư | Tổng bộ nhớ lúc cao nhất |
+|---|---|---|---|
+| 4 tiến trình | 363, 383, 360 | 36% | 2,8 GB |
+| 4 tiến trình, trên trace mà S3 tạo ra | 406 | 32% | 2,8 GB |
+| 2 tiến trình | 504 | 16% | 1,7 GB |
+| 4 tiến trình, mã cũ `1ae08aa`, cùng máy | 340 | 43% | 2,7 GB |
+
+Theo Bảng 18, mọi lượt đều dưới 600 giây, nên QR-02 vẫn đạt. Số message giống Bảng 13: 2 205 852, và 2 229 444 trên trace mà S3 tạo ra.
+
+Các lượt với bốn tiến trình chậm hơn trung bình 323 giây của Bảng 13. Phần lớn là do máy: mã cũ cũng mất 340 giây ở đây, so với 319 giây ở buổi trước. Lượt của mã mới chạy ngay sau đó mất 360 giây, tức chậm hơn 6 phần trăm. Mức này ngang với dao động giữa các lượt, và mã cũ chỉ có một lượt. Vì vậy số đo chưa cho biết mã mới có thật sự chậm hơn không; nó chỉ cho biết phần chậm thêm, nếu có, là nhỏ.
+
+### 10.3 Ba stage nối tiếp
+
+Phần này trả lời câu hỏi thứ hai. Bảng 19 so buổi này với Mục 9. Cách đọc: dòng S4 lấy lượt chạy trên trace mà S3 tạo ra, vì sản phẩm đọc trace đó.
+
+**Bảng 19 - S2, S3 và S4 trước và sau khi sửa**
+
+| Stage | Mục 9, giây | Mục 9, bộ nhớ | Buổi này, giây | Buổi này, bộ nhớ |
+|---|---|---|---|---|
+| S2 Probe, 4 tiến trình | 382 | 10,8 GB | 248 | 3,0 GB |
+| S3 Decipher | 341 | 10,9 GB | 104 | 0,6 GB |
+| S4 Index, 4 tiến trình | 342 | 2,8 GB | 406 | 2,8 GB |
+| Cả ba | 1 065 | 10,9 GB | 758 | 3,0 GB |
+
+Theo Bảng 19, cả ba stage nay mất khoảng 12 phút rưỡi, thay cho khoảng 18 phút, dù máy của buổi này chậm hơn. Bộ nhớ cao nhất giảm hơn ba lần. Khuyến nghị Đ-4 ở Bảng 17, mỗi lúc chỉ nạp một trace 1 GB trên máy 16 GB, chỉ còn cần cho trace có tunnel, như ADR-PSIM-053 đã nêu. S3 vẫn mở đúng 51 116 message trong 40 security context, như Bảng 16.
+
+Hình 4 vẽ thời gian chờ đó. Cách đọc: từ trái sang phải, theo thứ tự chạy.
+
+```mermaid
+flowchart LR
+    A["S2 Probe<br/>248 giây, 3,0 GB"] --> B["S3 Decipher<br/>104 giây, 0,6 GB"]
+    B --> C["S4 Index<br/>406 giây, 2,8 GB"]
+```
+
+**Hình 4 - Ba stage trên trace 1 GB, bốn tiến trình**
+
+Theo Hình 4, S4 lại là stage dài nhất, và chiếm hơn một nửa thời gian.
+
+### 10.4 Kết luận và giới hạn
+
+Bảng 20 nêu điều đã rõ và điều còn mở. Cách đọc: cột cuối là work package sẽ trả lời phần còn mở.
+
+**Bảng 20 - Kết luận của R1-22c**
+
+| Điểm | Trạng thái | Việc tiếp theo |
+|---|---|---|
+| S4 dưới 600 giây cho 1 GB, với đủ adapter | Đạt trên máy bốn nhân, với hai và với bốn tiến trình | — |
+| Cùng phép đo trên máy tám nhân, như QR-02 nêu | Chưa đo; chưa có máy | R1-23b, nếu máy staging có tám nhân |
+| Trace thật | Chưa đo. Trace này chỉ ghép từ hai trace lab 3a, nên không có message handover hay S10. Mọi adapter đều được nạp, nhưng không phải adapter nào cũng có message để đọc | R1-24b |
+| Máy bốn nhân chậm như của R1-09d, hai tiến trình | Ước tính khoảng 700 giây, vượt mức, như Mục 9.2 | Dùng máy tám nhân cho trace 1 GB |
+
+Theo Bảng 20, QR-02 không chặn việc nghiệm thu R1. Hai phần còn mở cần máy thật và trace thật, nên chúng không đo được trên cloud.
+
+**Tổng kết §10.** Việc thêm adapter trong R1 không làm mất mức của QR-02. Một trace 1 GB nay đi qua S2, S3 và S4 trong khoảng 12 phút rưỡi, với nhiều nhất 3,0 GB bộ nhớ.

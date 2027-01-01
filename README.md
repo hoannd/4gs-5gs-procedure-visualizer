@@ -33,6 +33,7 @@ You need `uv`, `make`, Git and Node.js 26. `uv` installs Python 3.14. Table 2 sh
 | `make web-preview` | Build the web application and serve it with the example 4g/3a on port 4173 |
 | `make up`, `make down` | Start and stop PSIM in containers, http://localhost:8080 |
 | `make e2e` | Run the smoke test on the PSIM that `make up` started |
+| `make e2e-studio` | Test the screens of Studio on the PSIM that `make up` started |
 | `make e2e-viewer` | Test the web application in a browser, on the packs of `make lab-evidence` |
 | `make help` | Show all commands that work today |
 | `tools/cloud/setup_cloud_environment.sh` | Rebuild the environment in a Claude Code cloud session |
