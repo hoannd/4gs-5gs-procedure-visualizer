@@ -15,6 +15,7 @@ from psim_core.binding.step_matcher import MatchStrength, StepMatcher
 from psim_core.model import MessageRecord, TopologyMap
 from psim_core.model.evidence_pack import ROLE_CONFLICT, HiddenConnection
 from psim_core.model.scenario import BuiltScreen, MessageStep
+from psim_core.model.transactions import map_requests
 from psim_core.model.vocabulary import BindingMethod, CipherState
 
 # Two capture points can have clocks that differ by this much (10 ms).
@@ -72,6 +73,7 @@ class VariantBinder:
         )
         self._evidence = evidence
         self._records = sorted(evidence.records, key=_get_place)
+        self._requests = map_requests(self._records)
         self._signed = [
             record
             for record in self._records
@@ -90,6 +92,8 @@ class VariantBinder:
         ]
         self._bound: dict[int, BoundStep] = {}
         self._used: set[str] = set()
+        # Steps with an answer that came after a later step of the drawing.
+        self._late: set[int] = set()
 
     def bind(self) -> list[BoundStep]:
         """Return one result for each step, in the order of the variant."""
@@ -99,6 +103,7 @@ class VariantBinder:
         # network always sends the message of the other one, so that is first.
         for number in sorted(self._list_open(), key=self._is_optional):
             self._bind_by_type(number)
+        self._late = {n for n in self._bound if self._is_late_answer(n)}
         while found := self._find_positions():
             for number, record in found.items():
                 self._bind(
@@ -143,6 +148,10 @@ class VariantBinder:
         step = self._steps[number].step
         if step.match is None:
             return
+        answer = self._find_answer(number)
+        if answer is not None:
+            self._bind(number, BindingMethod.TYPED, (answer,))
+            return
         records = [
             record
             for record in self._records
@@ -180,6 +189,50 @@ class VariantBinder:
                 number, BindingMethod.TYPED_WEAK, (weak[0],), tuple(weak[1:])
             )
 
+    def _find_answer(self, number: int) -> MessageRecord | None:
+        """Return the answer to the request of a step before this one.
+
+        The transaction is a surer sign than the time: a busy node can send
+        its answer after the next messages of the drawing.
+        """
+        screen, step = self._steps[number]
+        if step.match is None or step.match.multi:
+            return None
+        for record in self._find(step, self._records):
+            request = self._requests.get(record.key)
+            asked = next(
+                (
+                    other
+                    for other, bound in self._bound.items()
+                    if other < number
+                    and bound.screen == screen
+                    and request in bound.messages
+                ),
+                None,
+            )
+            # Of two steps with the same message, the first one gets it.
+            if asked is not None and not any(
+                self._steps[other].screen == screen
+                and self._matcher.match(self._steps[other].step, record)
+                is MatchStrength.STRONG
+                for other in range(asked + 1, number)
+            ):
+                return record
+        return None
+
+    def _is_late_answer(self, number: int) -> bool:
+        """Tell whether a later step of the drawing came before the answer."""
+        messages = self._bound[number].messages
+        if len(messages) != 1 or messages[0].key not in self._requests:
+            return False
+        return any(
+            other > number
+            and bound.screen == self._bound[number].screen
+            and len(bound.messages) == 1
+            and not _can_follow(messages[0], bound.messages[0])
+            for other, bound in self._bound.items()
+        )
+
     def _is_optional(self, number: int) -> bool:
         return bool(self._steps[number].step.optional)
 
@@ -211,6 +264,9 @@ class VariantBinder:
             return True
         for other in self._list_anchors(number):
             anchor = self._bound[other].messages[0]
+            if number > other:
+                # An answer can be late, so its request is the limit.
+                anchor = self._requests.get(anchor.key, anchor)
             if self._steps[other].step.interface == record.interface:
                 is_after = _get_place(record) > _get_place(anchor)
                 if is_after != (number > other):
@@ -232,6 +288,7 @@ class VariantBinder:
         for other, bound in sorted(self._bound.items()):
             if (
                 other != number
+                and other not in self._late
                 # A step with several messages has no single place in time.
                 and len(bound.messages) == 1
                 and not (bound.step.match and bound.step.match.multi)

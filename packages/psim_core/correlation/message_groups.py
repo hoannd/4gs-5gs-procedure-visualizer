@@ -1,14 +1,11 @@
 """Messages that belong together without any identifier (SAD C.6.2)."""
 
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from psim_core.model import MessageKey, MessageRecord
 from psim_core.model.message_record import MessageFlag
-from psim_core.model.vocabulary import MessageKind
-
-# The two ends and the transaction of a request.
-type _Transaction = tuple[object, ...]
+from psim_core.model.transactions import map_requests
 
 
 @dataclass(frozen=True, slots=True)
@@ -49,7 +46,7 @@ def list_units(records: Sequence[MessageRecord]) -> list[MessageUnit]:
     members: dict[MessageKey, list[MessageRecord]] = {}
     for key, record in of_one_ue.items():
         members.setdefault(outer_keys[key], []).append(record)
-    requests = dict(_list_answers(of_one_ue.values()))
+    requests = map_requests(of_one_ue.values())
     units = [
         MessageUnit((record,), names_many_ues=True)
         for record in records
@@ -60,7 +57,7 @@ def list_units(records: Sequence[MessageRecord]) -> list[MessageUnit]:
         units.append(
             MessageUnit(
                 tuple(found),
-                None if request is None else members[request][0].key,
+                None if request is None else members[request.key][0].key,
             )
         )
     places = {record.key: place for place, record in enumerate(records)}
@@ -74,29 +71,3 @@ def _find_outer(
     while parent is not None and parent in records:
         key, parent = parent, records[parent].parent_key
     return key
-
-
-def _list_answers(
-    records: Iterable[MessageRecord],
-) -> Iterator[tuple[MessageKey, MessageKey]]:
-    """Return each answer with its request.
-
-    A sequence number comes back after some time, so an answer belongs to
-    the last request with its number.
-    """
-    requests: dict[_Transaction, MessageKey] = {}
-    for record in records:
-        # The transaction of a nested message is unique for its UE only. Its
-        # outer message already tells the UE.
-        if record.txn is None or record.parent_sub is not None:
-            continue
-        source = (record.src_ip, record.src_port)
-        target = (record.dst_ip, record.dst_port)
-        if record.kind is MessageKind.REQUEST:
-            requests[record.protocol, source, target, record.txn] = record.key
-        elif record.kind in {MessageKind.RESPONSE, MessageKind.REJECT}:
-            request = requests.get(
-                (record.protocol, target, source, record.txn)
-            )
-            if request is not None:
-                yield record.key, request
