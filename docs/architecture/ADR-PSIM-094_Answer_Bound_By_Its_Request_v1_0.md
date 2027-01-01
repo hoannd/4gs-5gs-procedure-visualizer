@@ -3,18 +3,18 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-094 |
-| Version | 0.1 |
-| Status | Proposed |
+| Version | 1.0 |
+| Status | Approved |
 | Date | 2027-01-01 |
 | Work package | Việc thêm sau R1-12b (`PSIM-299`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), chưa duyệt |
+| Approver | Platform Architect (Hoan), duyệt trên thẻ quyết định ngày 2027-01-01 |
 | Bản vá của SAD | Chưa làm; văn bản ở Mục 5 |
 | Nguồn | SAD-PSIM-001, mục C.6.2 và C.8.2; trace `lab/5g/4a` và `lab/5g/9a` |
 
 ## 1. Bối cảnh
 
-Stage S7 gán message của trace cho từng bước của diagram. Tài liệu này đề xuất một luật mới cho response đến muộn, và cho biết vì sao luật theo thời gian là chưa đủ.
+Stage S7 gán message của trace cho từng bước của diagram. Tài liệu này ghi một luật mới cho response đến muộn, và cho biết vì sao luật theo thời gian là chưa đủ.
 
 Ở pha 3, S7 cho hai bước trên hai giao diện lệch thứ tự tối đa 10 ms. SAD C.8.2 ghi 10 ms là giá trị khởi đầu, chờ số đo. Lần đo Bind của R1-12b (PR #298) tìm ra một chỗ sót: bước `5g/1b/main/s10a` của `lab/5g/4a`. Diagram vẽ AMF trả lời SMF (`s10a`) trước khi gửi message tới gNB (`s11`). Trong trace, AMF làm ngược lại.
 
@@ -30,7 +30,7 @@ Bảng 1 nêu thời điểm của hai message đó. Cách đọc: thời gian t
 
 Theo Bảng 1, hai trace có cùng thứ tự, và chỉ khác độ lệch. Trace thứ hai vượt 10 ms, nên S7 bỏ message đúng và popup ghi "No packet". Độ lệch này là thời gian xử lý của AMF, không phải sai số đồng hồ, nên một mạng bận có thể lệch nhiều hơn.
 
-## 2. Quyết định đề xuất
+## 2. Quyết định
 
 Response mang cùng số giao dịch với request của nó, trên cùng kết nối. Dấu hiệu này chắc hơn thời gian. S7 vì vậy có ba luật mới:
 
@@ -88,7 +88,7 @@ Theo Bảng 3, sửa cách ghép là cách duy nhất không phụ thuộc vào 
 
 ## 5. Bản vá của SAD
 
-Bảng 4 nêu văn bản vá, để người viết bản SAD kế tiếp chép vào sau khi Owner duyệt. Cách đọc: mỗi dòng là một chỗ của mục C.8.2.
+Bảng 4 nêu văn bản vá, để người viết bản SAD kế tiếp chép vào. Cách đọc: mỗi dòng là một chỗ của mục C.8.2.
 
 **Bảng 4 - Văn bản vá của SAD**
 
