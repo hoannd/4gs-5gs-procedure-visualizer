@@ -19,9 +19,23 @@ newer="$(realpath "${3:-$1}")"
 source "$(dirname "${BASH_SOURCE[0]}")/simulated_server.sh"
 trap 'remove_server; remove_network' EXIT
 
+# `docker exec` starts a program in the top cgroup of the server. With cgroup
+# v2, systemd then cannot give the limits of memory and of processes to Docker.
+# So each program first goes to the cgroup of systemd itself.
+on_server() {
+  # shellcheck disable=SC2016 # the shell on the server reads this
+  docker exec "$server" sh -c '
+    place=/sys/fs/cgroup/init.scope/cgroup.procs
+    until [ ! -f /sys/fs/cgroup/cgroup.controllers ] || [ -f "$place" ]; do
+      sleep 0.1
+    done
+    if [ -f "$place" ]; then echo $$ > "$place"; fi
+    exec "$@"' on_server "$@"
+}
+
 # An Ubuntu server has these programs, and the image does not.
 # shellcheck disable=SC2086 # BUILD_FLAGS can have several words
-docker build ${BUILD_FLAGS:-} --tag psim-test-ubuntu - > /dev/null 2>&1 << DOCKERFILE
+docker build ${BUILD_FLAGS:-} --quiet --tag psim-test-ubuntu - > /dev/null << DOCKERFILE
 FROM $UBUNTU_IMAGE
 RUN apt-get update && apt-get install --yes --no-install-recommends \
   systemd systemd-sysv python3
@@ -36,6 +50,10 @@ docker run --detach --privileged --cgroupns private --name "$server" \
   --volume "$packages:/packages:ro" psim-test-ubuntu /sbin/init > /dev/null
 on_server sh -c 'until systemctl is-system-running 2> /dev/null \
   | grep -qE "running|degraded"; do sleep 1; done'
+# Docker needs these two controllers, so stop here when they are absent.
+on_server sh -c '[ ! -f /sys/fs/cgroup/cgroup.controllers ] \
+  || { grep memory /sys/fs/cgroup/cgroup.subtree_control | grep -q pids; }' \
+  || { echo "the simulated server has no limits for Docker" >&2; exit 1; }
 if on_server sh -c 'command -v docker'; then
   echo "the server has Docker already, the test proves nothing" >&2
   exit 1
