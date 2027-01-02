@@ -147,7 +147,7 @@ Bảng 2 có một dòng cho mỗi work package. Cách đọc:
 | R1-23c Cài prod lần đầu (`PSIM-170`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-24a Nhận trace thật đầu tiên (`PSIM-171`) | Chưa bắt đầu | — | — | — | — | — | — |
 | R1-24b Số đo 4 trên trace thật (`PSIM-172`) | Chưa bắt đầu | — | — | — | — | — | — |
-| R1-25a Báo cáo nghiệm thu R1 (`PSIM-173`) | Chưa bắt đầu | — | — | — | — | — | — |
+| R1-25a Báo cáo nghiệm thu R1 (`PSIM-173`) | Đang làm | `docs/PSIM-173-draft-r1-acceptance-report` | #317 | 2027-01-02 15:19 | — | 1 | — |
 | R1-25b Work package của R2, bản 0.2.0-rc.1 (`PSIM-174`) | Chưa bắt đầu | — | — | — | — | — | — |
 
 Theo Bảng 2, mã và số issue đi cùng thứ tự, trừ R1-06c, R1-09f, R1-09g và R1-13e, vì bốn việc này được thêm sau khi mở R1. `make check` so các mã này với Mục 13 của IMP-PSIM-001: thiếu một mã hoặc thừa một mã thì phép thử trượt. Việc nào phải chờ việc nào nằm ở cột "Chờ" của Mục 13, không ở đây.
