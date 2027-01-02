@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Chiến lược kiểm thử |
-| Version | 1.29 |
+| Version | 1.30 |
 | Status | Approved |
-| Date | 2027-01-01 |
+| Date | 2027-01-02 |
 | Classification | Public |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -60,6 +60,7 @@
 | 1.27 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-086 | Platform Architect (Hoan) |
 | 1.28 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-085, 087, 089 đến 091 | Platform Architect (Hoan) |
 | 1.29 | 2027-01-01 | Author Agent (Claude) | Mục G.3.4: bước được tính và bước neo của phép bind thử; Bảng G3-5: dòng "Bind thử" | ADR-PSIM-092 đến 094 | Platform Architect (Hoan) |
+| 1.30 | 2027-01-02 | Author Agent (Claude) | Mục G.3.5: trình duyệt đích đã chốt; công cụ và mức của phép kiểm tiếp cận | ADR-PSIM-095, 096 | Platform Architect (Hoan) |
 
 ---
 ## G.3 Chiến lược kiểm thử và nghiệm thu
@@ -343,9 +344,9 @@ Ba ghi chú:
 
 - **Đo QR-01.** Thời gian mở popup được đo trong Playwright, từ lúc bấm tới lúc cây IE có dòng đầu tiên, trên bản build của release, với static root phục vụ qua proxy thật. Phép đo lặp nhiều lần trên nhiều message, và báo phân vị 95. Con số đo trong CI là để phát hiện suy giảm; con số nghiệm thu được đo trên mạng nội bộ của Anh.
 - **Ngân sách là phép thử.** Mỗi dòng của Bảng E1-4 có một phép thử làm build trượt khi vượt. Một ngân sách chỉ nằm trong tài liệu sẽ bị vượt dần, từng chút một.
-- **Tiếp cận.** Công cụ tự động tìm được các lỗi máy thấy: thiếu tên, tương phản thấp, thứ tự tiêu điểm. Nó không thay được việc một người dùng thử diagram bằng bàn phím và bằng trình đọc màn hình. Danh sách kiểm thủ công chạy trước mỗi release có thay đổi giao diện. Công cụ kiểm tự động được chọn sẽ được ghi vào sổ third party ở mục B.6.3.
+- **Tiếp cận.** Công cụ tự động tìm được các lỗi máy thấy: thiếu tên, tương phản thấp, thứ tự tiêu điểm. Nó không thay được việc một người dùng thử diagram bằng bàn phím và bằng trình đọc màn hình. Danh sách kiểm thủ công chạy trước mỗi release có thay đổi giao diện. Công cụ là axe-core. Mọi lỗi của WCAG 2.1 mức AA, ở hai theme, làm phép thử trượt. Công cụ này có trong Bảng B6-4.
 
-Trình duyệt đích tôi đề xuất: hai phiên bản mới nhất của trình duyệt nền Chromium và của Firefox. Đây là một công cụ nội bộ chạy on-prem; danh sách ngắn giữ chi phí kiểm thử ở mức hợp lý. Anh có thể thêm trình duyệt mà tổ chức dùng.
+Trình duyệt đích là hai phiên bản mới nhất của trình duyệt nền Chromium và của Firefox (PD-13). CI chạy bản đi kèm Playwright của mỗi trình duyệt. Đây là một công cụ nội bộ chạy on-prem; danh sách ngắn giữ chi phí kiểm thử ở mức hợp lý. Anh có thể thêm trình duyệt mà tổ chức dùng.
 
 ### G.3.6 Tiêu chí nghiệm thu theo release
 

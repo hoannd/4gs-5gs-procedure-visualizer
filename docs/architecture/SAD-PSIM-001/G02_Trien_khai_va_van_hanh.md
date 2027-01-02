@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Triển khai và vận hành |
-| Version | 1.29 |
+| Version | 1.30 |
 | Status | Approved |
-| Date | 2027-01-01 |
+| Date | 2027-01-02 |
 | Classification | Public |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -60,6 +60,7 @@
 | 1.27 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-086 | Platform Architect (Hoan) |
 | 1.28 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-085, 087, 089 đến 091 | Platform Architect (Hoan) |
 | 1.29 | 2027-01-01 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-092 đến 094 | Platform Architect (Hoan) |
+| 1.30 | 2027-01-02 | Author Agent (Claude) | Mục G.2.2: `setup_server.sh` | ADR-PSIM-095, 096 | Platform Architect (Hoan) |
 
 ---
 ## G.2 Triển khai và vận hành
@@ -159,6 +160,8 @@ Bảng G2-2 nêu các container. Cách đọc: cột "Gắn" là các thư mục
 | `restore` | `psim-worker` | Bản sao lưu, chỉ đọc; `/data`, để ghi | Không có; chạy một lần | Chỉ chạy khi được gọi |
 
 Theo Bảng G2-2, có năm image do dự án build: `psim-api`, `psim-worker`, `psim-proxy`, `psim-keycloak` và `psim-agent`. Frontend không có container riêng; bản build của nó nằm trong image của `proxy`. Image `psim-worker` có bản build web cho gói mang đi, ở `/opt/psim/portable`. Trước mỗi lần khởi động, một container chạy một lần tên `migrate` dùng image `psim-worker` để chạy lệnh `psim database migrate`; `api` và `worker` chờ nó xong. Lệnh này cũng tạo hai tài khoản `psim_api` và `psim_worker`, và cấp quyền cho chúng. Máy phát triển dùng đúng các image và file Compose này, với một file phụ chỉ đổi cổng, HTTPS và bộ nhớ (ADR-PSIM-009, điểm H-8 và H-9). Mọi container dùng các biện pháp gia cố của Bảng G1-7. Khi có Keycloak, container chạy một lần tên `keycloak-database` tạo tài khoản và cơ sở dữ liệu riêng của nó trong `postgres`.
+
+`setup_server.sh` của gói phát hành cài, sửa và nâng cấp một máy Ubuntu bằng một lệnh; các bước riêng vẫn dùng được (ADR-PSIM-095).
 
 Đoạn dưới đây minh hoạ phần của `worker` trong file Compose, với các biện pháp đó. Nó là minh hoạ của thiết kế, chưa được chạy; tên của image và của secret là ví dụ.
 

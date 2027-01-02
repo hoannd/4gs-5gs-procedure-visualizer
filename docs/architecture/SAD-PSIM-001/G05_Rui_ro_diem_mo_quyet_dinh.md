@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Rủi ro, điểm mở, quyết định |
-| Version | 1.29 |
+| Version | 1.30 |
 | Status | Approved |
-| Date | 2027-01-01 |
+| Date | 2027-01-02 |
 | Classification | Public |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -60,6 +60,7 @@
 | 1.27 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-086 | Platform Architect (Hoan) |
 | 1.28 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-085, 087, 089 đến 091 | Platform Architect (Hoan) |
 | 1.29 | 2027-01-01 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-092 đến 094 | Platform Architect (Hoan) |
+| 1.30 | 2027-01-02 | Author Agent (Claude) | Đóng PD-13; mười ba quyết định còn chờ; sửa số đếm ở đoạn tóm lại | ADR-PSIM-095, 096 | Platform Architect (Hoan) |
 
 ---
 ## G.5 Rủi ro, điểm mở và quyết định chờ duyệt
@@ -194,7 +195,7 @@ Bảng G5-3 liệt kê chúng. Cách đọc: cột "Cần trước" là thời �
 | PD-10 | Các giới hạn của kết quả tool, và các ngưỡng của deviation engine | Giá trị khởi đầu ở Bảng E7-4 và mục C.11.3; chỉnh sau khi thử | Sau lần thử đầu của R2 | E.7.4, C.11.3 |
 | PD-11 | Các mức độ chính xác và tiêu chí nghiệm thu | Bảng G3-5 và Bảng G3-8. Phần của R1: **Anh đã chốt** ngày 2026-12-29 | R1: đã đóng ở cổng G0. R2 trở đi: trước release tương ứng | G.3.3, G.3.6 |
 | PD-12 | Mục tiêu sao lưu: mất tối đa bao nhiêu, phục hồi trong bao lâu | **Anh đã chốt** ngày 2026-12-29: mất tối đa một ngày, phục hồi trong một ngày làm việc | Đã đóng ở cổng G0 | G.2.4 |
-| PD-13 | Trình duyệt đích | Hai bản mới nhất của trình duyệt nền Chromium và của Firefox | R1 | G.3.5 |
+| PD-13 | Trình duyệt đích | **Anh đã chốt** ngày 2027-01-01: hai bản mới nhất của trình duyệt nền Chromium và của Firefox | Đã đóng | G.3.5 |
 | PD-14 | Tám việc tổng quát hoá của lõi, gồm cả dạng mã biến thể của Extension Pack | Làm ở R2, như Bảng F1-4 | Giữa R2 | F.1.2 |
 | PD-15 | Trường `extends` ở cấp biến thể | Thêm vào lược đồ cùng lúc với PD-14 | Giữa R2 | F.6.3 |
 | PD-16 | Story, số case và danh sách biến thể của từng pack trong bảy pack, theo X-4 | 27 case và 41 biến thể, như band F | Trước release của pack | Bảng F1-5 |
@@ -203,15 +204,15 @@ Bảng G5-3 liệt kê chúng. Cách đọc: cột "Cần trước" là thời �
 | PD-19 | Mục tiêu độ trễ của live: 5 giây ở phân vị 95 | Giữ làm mục tiêu; xác nhận sau số đo | R3 | C.10.4 |
 | PD-20 | Thứ tự của R3 đến R5 | Như Bảng 6 của ASB-PSIM-001; đổi được | Cổng sau R2 | G.4.1 |
 
-Theo Bảng G5-3, sáu quyết định đã đóng: PD-01, PD-03, PD-08, và ba quyết định của cổng G0 là PD-04, PD-06 và PD-12. PD-11 đã đóng phần của R1. Mười bốn quyết định còn lại, tính cả PD-11, không cần cùng lúc. Hình G5-2 xếp chúng theo thời điểm. Cách đọc: mỗi ô là một mốc; các mã trong ô là quyết định cần có trước mốc đó.
+Theo Bảng G5-3, bảy quyết định đã đóng: PD-01, PD-03, PD-08, PD-13, và ba quyết định của cổng G0 là PD-04, PD-06 và PD-12. PD-11 đã đóng phần của R1. Mười ba quyết định còn lại, tính cả PD-11, không cần cùng lúc. Hình G5-2 xếp chúng theo thời điểm. Cách đọc: mỗi ô là một mốc; các mã trong ô là quyết định cần có trước mốc đó.
 
 **Hình G5-2 – Quyết định theo mốc của lộ trình**
 
 ```mermaid
 flowchart LR
   M0["Cổng G0, đã đóng:<br/>PD-04, PD-06, PD-12"]
-  M1["Trước khi R1 xuất bản:<br/>PD-02, PD-13"]
-  MD["Đã đóng trong R1:<br/>PD-01, PD-03"]
+  M1["Trước khi R1 xuất bản:<br/>PD-02"]
+  MD["Đã đóng trong R1:<br/>PD-01, PD-03, PD-13"]
   M2["Trong R2:<br/>PD-05, PD-07, PD-09, PD-10, PD-14, PD-15"]
   M3["Cổng sau R2:<br/>PD-16, PD-20"]
   M4["Theo từng release sau:<br/>PD-17, PD-18, PD-19"]
@@ -226,7 +227,7 @@ flowchart LR
   MX -.-> M4
 ```
 
-Theo Hình G5-2, ba quyết định cần sớm nhất đã đóng ở cổng G0, và PD-01 cùng PD-03 đã đóng trong R1. Quyết định nặng nhất còn lại của R1 là PD-02. Nó chặn việc xuất bản, không chặn việc làm: nhóm làm được toàn bộ R1 trước khi nó được đóng, nhưng không đưa được kết quả tới người xem.
+Theo Hình G5-2, ba quyết định cần sớm nhất đã đóng ở cổng G0, và PD-01, PD-03 cùng PD-13 đã đóng trong R1. Quyết định nặng nhất còn lại của R1 là PD-02. Nó chặn việc xuất bản, không chặn việc làm: nhóm làm được toàn bộ R1 trước khi nó được đóng, nhưng không đưa được kết quả tới người xem.
 
 PD-16 là quyết định lớn nhất về phạm vi còn lại. Bảy story của band F là đề xuất của tôi, theo X-4. Anh có thể duyệt, sửa, hoặc bỏ từng pack; mỗi lựa chọn đổi trực tiếp các dòng X1 đến X10 của Bảng G4-2.
 
@@ -258,4 +259,4 @@ Theo Bảng G5-4, OW-01 đứng đầu vì một lý do. Thiết kế đã đặ
 
 OW-04 là đầu vào chi phối lịch nhiều nhất, như mục G.4.3 đã nêu. Tôi đề xuất coi việc xin trace là một hạng mục có người chịu trách nhiệm và có danh sách: Bảng A5-8 nêu điểm bắt tối thiểu của từng case của story lõi, và các bảng nhu cầu trace của band F nêu phần của từng pack.
 
-Tóm lại, chương này chứa hai mươi mốt rủi ro, hai mươi hai điểm mở, hai mươi quyết định mà một đã đóng, và mười một việc cần Anh cung cấp. Ba rủi ro lớn nhất nằm ở trace và ở người viết nội dung, không ở phần mềm. Bốn điểm mở phải đóng ở R0. Ba quyết định cần trước bản cài đặt đầu, và bốn quyết định cần trước lần xuất bản đầu. Việc đầu tiên trong mọi việc là đối chiếu pháp lý về dữ liệu cá nhân. Phụ lục Z.5 tiếp theo, theo thứ tự tạo, liệt kê các nguồn mà bộ tài liệu đã dựa vào.
+Tóm lại, chương này chứa hai mươi mốt rủi ro, hai mươi hai điểm mở, hai mươi quyết định mà bảy đã đóng, và mười một việc cần Anh cung cấp. Ba rủi ro lớn nhất nằm ở trace và ở người viết nội dung, không ở phần mềm. Bốn điểm mở phải đóng ở R0. Trong các quyết định còn chờ, PD-02 cần trước lần xuất bản đầu. Việc đầu tiên trong mọi việc là đối chiếu pháp lý về dữ liệu cá nhân. Phụ lục Z.5 tiếp theo, theo thứ tự tạo, liệt kê các nguồn mà bộ tài liệu đã dựa vào.

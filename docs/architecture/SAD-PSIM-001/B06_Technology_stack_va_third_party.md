@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Technology stack và third party |
-| Version | 1.29 |
+| Version | 1.30 |
 | Status | Approved |
-| Date | 2027-01-01 |
+| Date | 2027-01-02 |
 | Classification | Public |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -60,6 +60,7 @@
 | 1.27 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-086 | Platform Architect (Hoan) |
 | 1.28 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-085, 087, 089 đến 091 | Platform Architect (Hoan) |
 | 1.29 | 2027-01-01 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-092 đến 094 | Platform Architect (Hoan) |
+| 1.30 | 2027-01-02 | Author Agent (Claude) | Bảng B6-4: dòng axe-core | ADR-PSIM-095, 096 | Platform Architect (Hoan) |
 
 ---
 ## B.6 Technology stack và third party
@@ -192,6 +193,7 @@ Bảng B6-4 liệt kê các bên không nằm trong sản phẩm nhưng dự án
 | AI client và model | Phân tích issue qua `psim mcp` | Tuỳ chọn; chọn model theo X-8 |
 | VisualEther, 5g-trace-visualizer, Wiregasm | Tham khảo ý tưởng | Không tích hợp |
 | Syft, bản 1.58.0 | Sinh SBOM lúc đóng gói, định dạng SPDX 2.3 | Không nằm trong sản phẩm. Wireshark được thêm vào SBOM bằng script, vì nó được biên dịch từ mã nguồn |
+| axe-core 4.14.1, qua `@axe-core/playwright` | Kiểm tiếp cận trong bộ thử | MPL-2.0; không nằm trong sản phẩm |
 
 Theo Bảng B6-3 và Bảng B6-4, không third party thương mại nào là bắt buộc. Rủi ro tập trung ở ba dòng đầu của Bảng B6-3: cả ba quyết định việc popup có nội dung hay không.
 

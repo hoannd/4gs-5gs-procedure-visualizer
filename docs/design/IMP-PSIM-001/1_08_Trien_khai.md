@@ -8,9 +8,9 @@
 | Document Class | Plan |
 | Title | Kế hoạch implement cho 4G EPS and 5GS Procedures Visualizer — Triển khai ứng dụng |
 | Short Name | Kế hoạch implement PSIM |
-| Version | 1.12 |
+| Version | 1.13 |
 | Status | Approved |
-| Date | 2026-12-31 |
+| Date | 2027-01-02 |
 | Classification | Public |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -25,7 +25,7 @@
 | Depends On | 1_06 |
 | Creation Order | 7 of 13 |
 | Parent Document | SAD-PSIM-001 |
-| Parent Version | 1.26 |
+| Parent Version | 1.30 |
 
 ## Revision History
 
@@ -46,6 +46,7 @@
 | 1.10 | 2026-12-31 | Author Agent (Claude) | Classification là Public; nội dung part này không đổi | Owner instruction, 2026-12-31 | Platform Architect (Hoan) |
 | 1.11 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-070 | Platform Architect (Hoan) |
 | 1.12 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | Lời văn đề xuất, chưa có ADR; theo ADR-PSIM-079, Mục 4 | Platform Architect (Hoan) |
+| 1.13 | 2027-01-02 | Author Agent (Claude) | Mục 8.3: `setup_server.sh` và GUIDE-PSIM-003; mục 8.5: cách cập nhật staging | ADR-PSIM-095 | Platform Architect (Hoan) |
 
 ---
 
@@ -138,6 +139,8 @@ Một lần chạy `install.sh` làm nhiều bước của Hình 11. Nó tạo t
 
 Ở bước 6, hai tham số cần có là `PSIM_PUBLIC_URL`, mà `install.sh` điền theo tên máy, và `PSIM_OIDC_ISSUER`. Hai công tắc `PSIM_LIVE_ENABLED` và `PSIM_MCP_ENABLED` ở trạng thái tắt trong một bản cài mới. Danh sách đầy đủ nằm ở Bảng G2-3 của SAD. Việc kích hoạt nội dung là đổi con trỏ `current.json`, theo SAD mục B.7.4. Hướng dẫn đầy đủ cho người vận hành là `README.md` của gói.
 
+Trên Ubuntu 24.04, `setup_server.sh` của gói làm các bước trên bằng một lệnh, gồm cả việc cài Docker và đặt lịch sao lưu. GUIDE-PSIM-003 hướng dẫn cài máy staging từng bước, theo cả hai cách. Lần phục hồi thử của bước 11 vẫn là một việc riêng.
+
 ### 8.4 Triển khai theo release
 
 Không phải release nào cũng lên `prod`. Bảng 21 nêu mỗi release được cài ở đâu, và điều gì mới về mặt vận hành. Cách đọc: cột cuối là thứ người vận hành phải học thêm ở release đó.
@@ -155,10 +158,11 @@ Theo Bảng 21, R1 là lần đầu trace thật có thể vào hệ thống. **
 
 ### 8.5 Nâng cấp, lùi và sao lưu
 
-Plan không thêm gì vào thiết kế của SAD ở ba việc này; nó chỉ nêu nơi chúng thành việc làm:
+Plan không thêm gì vào thiết kế của SAD ở ba việc nâng cấp, lùi và sao lưu; nó chỉ nêu nơi chúng thành việc làm. Danh sách dưới đây có thêm cách cập nhật staging:
 
 - **Nâng cấp** theo thủ tục ở Hình G2-3 của SAD: kiểm trước, nạp image, dừng `api` và cho `worker` xử lý xong job, sao lưu, chạy migration, khởi động, kiểm nhanh. Script `upgrade.sh` của gói phát hành làm đúng trình tự đó. Bốn việc nhỏ của hình chưa có trong script: kiểm image của các bản pin cũ, chạy một trace nhỏ, kiểm chuỗi audit, và ghi audit event.
 - **Lùi** là phục hồi bản sao lưu, không phải chạy migration ngược. Lệnh `upgrade.sh --back` làm việc này. Migration của database chỉ đi tới.
+- **Cập nhật staging** được làm bằng tay, theo điểm SV-2 của ADR-PSIM-095: chép gói mới sang máy, rồi chạy lại `setup_server.sh`. GitHub Actions không tới được máy này, và không có đường nào từ Internet vào nó. Các lệnh ở GUIDE-PSIM-003, Mục 8.
 - **Sao lưu** có mục tiêu mà SAD đề xuất: mất tối đa một ngày dữ liệu, phục hồi trong một ngày làm việc. Phần tối thiểu là N6, ở R1: sao lưu hằng ngày bốn loại dữ liệu, biên bản, `psim restore`, và cảnh báo. Phần đầy đủ là N4, ở R2, với lịch phục hồi thử mỗi quý.
 
 Ba runbook nằm ở `docs/guides/`, mỗi runbook một file `GUIDE-PSIM-<nnn>`. Runbook cài đặt và runbook phục hồi được viết ở R1, cùng N6, vì R1 là lần đầu cần chúng. Runbook nâng cấp được viết cùng N5, ở R2. Cả ba được chạy thử trên staging trước khi dùng.
