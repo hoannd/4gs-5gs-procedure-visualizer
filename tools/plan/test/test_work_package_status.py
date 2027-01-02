@@ -3,8 +3,10 @@ from pathlib import Path
 import pytest
 
 from work_package_status import (
+    is_draft,
     list_planned_codes,
     list_status_errors,
+    list_wait_errors,
     parse_status_rows,
 )
 
@@ -26,9 +28,49 @@ def _list_errors(status: str) -> list[str]:
     )
 
 
+def _read_parts() -> list[str]:
+    return [path.read_text("utf-8") for path in sorted(ROOT.glob(PLAN_PARTS))]
+
+
+def test_given_repository_when_waits_checked_then_no_fault() -> None:
+    plan = "\n".join(_read_parts())
+    codes = list_planned_codes(plan)
+
+    assert len(codes) == len(set(codes))
+    assert list_wait_errors(plan) == []
+
+
+def test_given_draft_part_when_read_then_draft() -> None:
+    assert is_draft("| Field | Value |\n| Status | Draft |\n")
+
+
+def test_given_approved_part_when_read_then_not_draft() -> None:
+    assert not is_draft("| Field | Value |\n| Status | Approved |\n")
+
+
+@pytest.mark.parametrize(
+    ("wait", "want"),
+    [
+        pytest.param(
+            "R1-01c, PD-05",
+            "R1-01a: it waits for R1-01c, which is not in the plan",
+            id="unknown",
+        ),
+        pytest.param("R1-01b", "a cycle: ", id="cycle"),
+    ],
+)
+def test_given_wrong_wait_when_checked_then_reported(
+    wait: str, want: str
+) -> None:
+    plan = f"| R1-01a | x | {wait} |\n| R1-01b | x | R1-01a |\n"
+
+    (error,) = list_wait_errors(plan)
+
+    assert error.startswith(want)
+
+
 def test_given_repository_when_compared_then_no_difference() -> None:
-    parts = sorted(ROOT.glob(PLAN_PARTS))
-    plan = "\n".join(part.read_text("utf-8") for part in parts)
+    plan = "\n".join(part for part in _read_parts() if not is_draft(part))
     status = (ROOT / STATUS_FILE).read_text("utf-8")
 
     planned = list_planned_codes(plan)
