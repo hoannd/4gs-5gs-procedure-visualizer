@@ -8,9 +8,9 @@
 | Document Class | Standard |
 | Title | PSIM profile của bộ quy ước đặt tên và viết mã |
 | Short Name | PSIM Profile |
-| Version | 1.6 |
+| Version | 1.7 |
 | Status | Approved |
-| Date | 2026-12-31 |
+| Date | 2027-01-02 |
 | Classification | Public |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -34,6 +34,7 @@
 | 1.4 | 2026-12-31 | Author Agent (Claude) | Mục 5: thêm pipeline `pull-request` và năm job vào Hình 4 và Bảng 8 | ADR-PSIM-070 | Platform Architect (Hoan) |
 | 1.5 | 2026-12-31 | Author Agent (Claude) | Repo ở chế độ public, theo Apache-2.0: Bảng 1 (QD-1, QD-2), Bảng 3 và đoạn Licence ở §2 | ADR-PSIM-072 | Platform Architect (Hoan) |
 | 1.6 | 2026-12-31 | Author Agent (Claude) | Classification là Public, vì repo ở chế độ public; nội dung không đổi | Quyết định CL-1 của SAD-PSIM-001, mở rộng cho tài liệu này | Platform Architect (Hoan) |
+| 1.7 | 2027-01-02 | Author Agent (Claude) | Bảng 8: thêm job `test-e2e-viewer` | ADR-PSIM-070 bản 1.2 | Platform Architect (Hoan) |
 
 ---
 
@@ -294,6 +295,7 @@ Hình 4 cho thấy `prod` không có pipeline nào. Máy `prod` không có Inter
 | `test` | `test-content` | 6 | R0-10a |
 | `test` | `test-integration-database` | 4 | R0-05 |
 | `test` | `test-e2e` | 7 | R0-16 |
+| `test` | `test-e2e-viewer` | 7 | ADR-PSIM-070 |
 | `test` | `test-staging`, `test-all-jobs` | 7 | ADR-PSIM-070 |
 | `scan` | `scan-secrets` | Mới | PRE-03 |
 | `scan` | `scan-deps`, `scan-sast` | Mới | R0-01 |
@@ -301,7 +303,7 @@ Hình 4 cho thấy `prod` không có pipeline nào. Máy `prod` không có Inter
 | `publish` | `publish-artifacts`, `publish-images` | 8 | Cuối R0 |
 | `deploy` | `deploy-staging` | Mới | R0-16 |
 
-Bảng 8 cho thấy mọi bước cũ còn đủ. Pipeline `nightly` chạy mọi job của `ci`. Mười một tên việc `types`, `imports`, `content`, `golden`, `secrets`, `unit-tools`, `unit-web`, `changed-paths`, `runtime-wireshark`, `staging` và `all-jobs` chưa có trong danh sách của NC-CUDP-009; EXC-012 ghi điều đó. Các action của bên ngoài được ghim bằng SHA của commit, không bằng tag.
+Bảng 8 cho thấy mọi bước cũ còn đủ. Pipeline `nightly` chạy mọi job của `ci`. Mười hai tên việc `types`, `imports`, `content`, `golden`, `secrets`, `unit-tools`, `unit-web`, `changed-paths`, `runtime-wireshark`, `staging`, `e2e-viewer` và `all-jobs` chưa có trong danh sách của NC-CUDP-009; EXC-012 ghi điều đó. Các action của bên ngoài được ghim bằng SHA của commit, không bằng tag.
 
 **Tổng kết §5.** Có năm pipeline (Hình 4) và mỗi job có một step tạo ra nó (Bảng 8). Mục 6 nói về nơi các image chạy.
 

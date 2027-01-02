@@ -48,9 +48,9 @@
   document_class: Standard
   id_state: Issued
   document_status: Approved
-  current_version: "1.6"
+  current_version: "1.7"
   owner: Platform Architect
-  location: docs/standards/NC-PSIM-001_PSIM_Profile_v1_6.md
+  location: docs/standards/NC-PSIM-001_PSIM_Profile_v1_7.md
   legacy: false
   reserved_on: 2026-12-25
   issued_on: 2026-12-25
@@ -61,9 +61,9 @@
   document_class: Design
   id_state: Issued
   document_status: Approved
-  current_version: "1.1"
+  current_version: "1.2"
   owner: Platform Architect
-  location: docs/architecture/ADR-PSIM-070_CI_Pipeline_Order_v1_1.md
+  location: docs/architecture/ADR-PSIM-070_CI_Pipeline_Order_v1_2.md
   legacy: false
   reserved_on: 2026-12-31
   issued_on: 2026-12-31

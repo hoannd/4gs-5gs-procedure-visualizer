@@ -38,7 +38,7 @@ jobs:
         # the event can be older, and then changes of main count as ours.
         run: tools/ci/check_expected_results.sh HEAD^1 "$BRANCH_NAME"
 
-  # Decides if test-e2e and test-staging run, see choose_jobs.py.
+  # Decides if the jobs test-e2e* and test-staging run, see choose_jobs.py.
   lint-changed-paths:
     name: lint-changed-paths
     runs-on: ubuntu-24.04
@@ -270,7 +270,7 @@ jobs:
     needs: [build-runtime-wireshark, lint-changed-paths]
     if: needs.lint-changed-paths.outputs.e2e != 'false'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 15
     env: *wireshark-archive
     steps:
       - *checkout
@@ -290,12 +290,6 @@ jobs:
           docker info --format '{{.DriverStatus}}' | grep containerd
       - *get-wireshark
       - *load-wireshark
-      - run: make web-setup
-      # The packs exist only in this job, so nobody has to approve them.
-      - run: make image-worker-dev
-      - run: make lab-evidence APPROVED_BY="CI test"
-      - run: make e2e-viewer
-      - run: make portable
       - run: make up
       # Before `make e2e`, because that also scans the logs of the containers.
       - run: make e2e-studio
@@ -304,6 +298,36 @@ jobs:
         if: failure()
         run: docker ps --all --quiet | xargs --no-run-if-empty --max-args 1 docker logs --tail 50
       - run: make down
+
+  # The web application on the packs of the lab traces. Each browser has its
+  # own job, because both in one job need more than 15 minutes.
+  test-e2e-viewer:
+    name: test-e2e-viewer (${{ matrix.browser }})
+    needs: [build-runtime-wireshark, lint-changed-paths]
+    if: needs.lint-changed-paths.outputs.e2e != 'false'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      # A fault in one browser must not hide the result of the other.
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox]
+    env: *wireshark-archive
+    steps:
+      - *checkout
+      - *setup-uv
+      - *node-version
+      - *setup-node
+      - *get-wireshark
+      - *load-wireshark
+      - run: make web-setup
+      - run: make image-worker-dev
+      # The packs exist only in this job, so nobody has to approve them.
+      - run: make lab-evidence APPROVED_BY="CI test"
+      - run: make e2e-viewer PROJECT=${{ matrix.browser }}
+      # It always uses the Chromium of its own container, so once is enough.
+      - run: make portable
+        if: matrix.browser == 'chromium'
 
   # Install, upgrade and go back on a server without Internet. A pull request
   # runs it only for a change of the deployment; main and the night always do.
@@ -407,6 +431,7 @@ jobs:
       - build-psim-api
       - build-psim-proxy
       - test-e2e
+      - test-e2e-viewer
       - test-staging
       - scan-deps
       - scan-sast
