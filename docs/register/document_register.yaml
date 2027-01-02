@@ -335,6 +335,18 @@
   location: docs/test/TST-PSIM-006_R1_Uncertain_Variants_Survey_v0_1.md
   legacy: false
   reserved_on: 2026-12-30
+- id: TST-PSIM-009
+  type: TST
+  project: PSIM
+  title: Báo cáo nghiệm thu R1
+  document_class: Test
+  id_state: Reserved
+  document_status: Draft
+  current_version: "0.1"
+  owner: Platform Architect
+  location: docs/test/TST-PSIM-009_R1_Acceptance_Report_v0_1.md
+  legacy: false
+  reserved_on: 2027-01-02
 - id: TST-PSIM-008
   type: TST
   project: PSIM
