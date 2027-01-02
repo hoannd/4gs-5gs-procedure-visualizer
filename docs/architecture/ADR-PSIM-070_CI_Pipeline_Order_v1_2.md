@@ -3,12 +3,12 @@
 | Trường | Giá trị |
 |---|---|
 | Document ID | ADR-PSIM-070 |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Approved |
-| Date | 2026-12-31 |
+| Date | 2027-01-02 |
 | Work package | Ngoài bảng của R1 (`PSIM-258`) |
 | Prepared By | Author Agent (Claude) |
-| Approver | Platform Architect (Hoan), duyệt CI-1 đến CI-7 ngày 2026-12-31; ba điểm ở Bảng 2 được duyệt khi merge (PF-6); Mục 5 duyệt trên thẻ ngày 2026-12-31 (`PSIM-285`) |
+| Approver | Platform Architect (Hoan), duyệt CI-1 đến CI-7 ngày 2026-12-31; ba điểm ở Bảng 2 được duyệt khi merge (PF-6); Mục 5 duyệt trên thẻ ngày 2026-12-31 (`PSIM-285`); Mục 6 theo yêu cầu của Owner ngày 2027-01-02, và được duyệt khi merge |
 | Bản vá của IMP | Chưa làm; văn bản ở Mục 4 |
 | Nguồn | IMP-PSIM-001 bản 1.9, mục 6.2; NC-PSIM-001, mục 5; báo cáo đánh giá CI ngày 2026-12-31 |
 
@@ -36,7 +36,7 @@ Theo Bảng 1, không phép thử nào bị bỏ hẳn. CI-4 chỉ đổi lúc c
 
 Hình 1 vẽ thứ tự mới. Cách đọc: mũi tên nghĩa là "phải chờ".
 
-**Hình 1 - Thứ tự job sau ADR này**
+**Hình 1 - Thứ tự job của bản 1.0; bản 1.2 thêm một job, xem Hình 2**
 
 ```mermaid
 flowchart LR
@@ -116,3 +116,50 @@ Quyết định gồm ba điểm:
 - Giới hạn của job là 15 phút, để một lần tăng bất thường lộ ra sớm.
 
 Không phép thử nào bị bỏ, và `expected/` không đổi. Có một điểm mất đi: trước đây 22 lần build ngầm cho thấy lệnh build không phụ thuộc vào thư mục dữ liệu. Không phép thử nào kiểm điều đó một cách tường minh.
+
+## 6. Tách phép thử của Viewer khỏi test-e2e
+
+Mục này thêm ở bản 1.2. Nó nêu vì sao `test-e2e` lại thành job dài nhất, và cách tách job. Số liệu lấy từ lần chạy của `main` tại commit `1c83394`, ngày 2027-01-02 giờ Bangkok.
+
+R1-22b thêm phép thử của Viewer trên hai trình duyệt, và R1-22c thêm phép thử của Studio. Job `test-e2e` sau đó mất 18 phút, trong khi `test-staging`, job dài thứ hai, mất 11 phút 45 giây. Bảng 5 cho thấy thời gian đó nằm ở đâu. Cách đọc: cột cuối là job chạy bước đó từ bản 1.2.
+
+**Bảng 5 - Thời gian của từng bước trong test-e2e cũ**
+
+| Bước | Thời gian | Job mới |
+|---|---:|---|
+| Chuẩn bị máy và image | 31 giây | Cả hai |
+| `make lab-evidence` | 3 phút 23 giây | `test-e2e-viewer` |
+| `make e2e-viewer`, hai trình duyệt | 10 phút 42 giây | `test-e2e-viewer` |
+| `make portable` | 32 giây | `test-e2e-viewer`, chỉ ở Chromium |
+| `make up` | 1 phút 16 giây | `test-e2e` |
+| `make e2e-studio` và `make e2e` | 1 phút 33 giây | `test-e2e` |
+
+Theo Bảng 5, phép thử của Viewer chiếm hơn một nửa thời gian. Bản PSIM của `make up` dùng nội dung ví dụ, không dùng pack của `make lab-evidence`, nên hai nhóm không cần nhau.
+
+Hình 2 vẽ cách chia mới. Cách đọc: mũi tên nghĩa là "phải chờ".
+
+**Hình 2 - Ba job đầu cuối chạy cạnh nhau**
+
+```mermaid
+flowchart LR
+  P["lint-changed-paths"] --> E["test-e2e"]
+  P --> C["test-e2e-viewer, chromium"]
+  P --> F["test-e2e-viewer, firefox"]
+  W["build-runtime-wireshark"] --> E
+  W --> C
+  W --> F
+  E --> A["test-all-jobs"]
+  C --> A
+  F --> A
+```
+
+Theo Hình 2, `test-all-jobs` chờ cả ba job, nên rule của `main` không phải sửa.
+
+Quyết định gồm bốn điểm:
+
+- Mỗi trình duyệt có một job riêng. Nếu để cả hai trong một job, job đó vẫn cần hơn 15 phút, là mức của issue `PSIM-258`.
+- Mỗi job của Viewer tự chạy `make lab-evidence`. Một job chuẩn bị chung không làm pipeline ngắn hơn, vì hai job kia vẫn phải chờ nó.
+- Lỗi ở một trình duyệt không dừng job của trình duyệt kia.
+- Giới hạn là 15 phút cho `test-e2e` và 20 phút cho `test-e2e-viewer`, để một lần tăng bất thường lộ ra sớm.
+
+Không phép thử nào bị bỏ. Cái giá là `make lab-evidence` chạy hai lần, tức là thêm khoảng bốn phút máy cho mỗi lần chạy CI. Một phép thử trong `tools/ci/test/` so danh sách trình duyệt của CI với cấu hình Playwright, nên thêm một trình duyệt mà quên job thì phép thử trượt.
