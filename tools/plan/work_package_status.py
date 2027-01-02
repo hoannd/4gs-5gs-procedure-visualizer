@@ -4,6 +4,7 @@ import re
 from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime
+from graphlib import CycleError, TopologicalSorter
 from typing import Final
 
 STATES: Final = frozenset(
@@ -17,6 +18,10 @@ _TRACKED: Final = re.compile(rf"^\| {_CODE} .*$", re.MULTILINE)
 _FIRST_CELL: Final = re.compile(
     rf"(?P<code>{_CODE}) .+ \(`(?P<issue>PSIM-[1-9]\d*)`\)"
 )
+_PLAN_ROW: Final = re.compile(
+    rf"^\| (?P<code>{_CODE}) \|.*\| (?P<waits>[^|]*) \|$", re.MULTILINE
+)
+_DRAFT: Final = re.compile(r"^\| Status \| Draft \|$", re.MULTILINE)
 _COLUMNS = 8
 _TIME_FORMAT = "%Y-%m-%d %H:%M"
 
@@ -35,6 +40,37 @@ class StatusRow:
 def list_planned_codes(plan: str) -> list[str]:
     """Return the code of each row in the tables of section 13."""
     return _PLANNED.findall(plan)
+
+
+def is_draft(part: str) -> bool:
+    """Tell if the Owner has not yet approved this part of the plan.
+
+    A draft has no issues, thus STATUS.md must not have its rows.
+    """
+    return _DRAFT.search(part) is not None
+
+
+def list_wait_errors(plan: str) -> list[str]:
+    """Return one message for each fault in the last column, `Chờ`."""
+    waits = {
+        row["code"]: re.findall(_CODE, row["waits"])
+        for row in _PLAN_ROW.finditer(plan)
+    }
+    errors = [
+        f"{code}: it waits for {other}, which is not in the plan"
+        for code, others in waits.items()
+        for other in others
+        if other not in waits
+    ]
+    known = {
+        code: [other for other in others if other in waits]
+        for code, others in waits.items()
+    }
+    try:
+        TopologicalSorter(known).prepare()
+    except CycleError as error:
+        errors.append(f"a cycle: {' -> '.join(error.args[1])}")
+    return errors
 
 
 def parse_status_rows(status: str) -> list[StatusRow]:
