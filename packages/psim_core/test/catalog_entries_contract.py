@@ -508,6 +508,18 @@ class CatalogEntriesContract:
                 CONTENT.model_copy(update={"variants": {}})
             )
 
+    def test_given_content_when_stored_later_again_then_first_time_stays(
+        self, entries: ForStoringCatalogEntries
+    ) -> None:
+        later = CONTENT.built_at + timedelta(seconds=1)
+        entries.store_content_revision(CONTENT)
+
+        entries.store_content_revision(
+            CONTENT.model_copy(update={"built_at": later})
+        )
+
+        assert entries.retrieve_content_revision("c0ffee1") == CONTENT
+
     def test_given_bindings_when_read_then_order_of_messages_stays(
         self, entries: ForStoringCatalogEntries
     ) -> None:

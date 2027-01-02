@@ -1,4 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor
+from datetime import timedelta
 
 import pytest
 from sqlalchemy import Engine, func, select
@@ -23,6 +24,7 @@ from psim_core.test.catalog_entries_contract import (
     store_manifest,
 )
 from psim_core.test.catalog_samples import (
+    CONTENT,
     TRACE_ID,
     build_correlation,
     build_detection,
@@ -50,6 +52,21 @@ class TestPostgresCatalogEntriesAdapter(CatalogEntriesContract):
             assert connection.scalar(query) == 9
             current = query.where(detection_run.c.is_current)
             assert connection.scalar(current) == 1
+
+    def test_given_same_content_when_stored_in_parallel_then_one_stays(
+        self, entries: PostgresCatalogEntriesAdapter
+    ) -> None:
+        builds = [
+            CONTENT.model_copy(
+                update={"built_at": CONTENT.built_at + timedelta(seconds=n)}
+            )
+            for n in range(8)
+        ]
+
+        with ThreadPoolExecutor() as pool:
+            list(pool.map(entries.store_content_revision, builds))
+
+        assert entries.retrieve_content_revision("c0ffee1") in builds
 
     def test_given_run_when_other_children_stored_then_conflict(
         self, entries: PostgresCatalogEntriesAdapter

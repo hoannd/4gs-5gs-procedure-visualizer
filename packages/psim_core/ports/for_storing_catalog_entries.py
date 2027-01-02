@@ -185,7 +185,14 @@ class ForStoringCatalogEntries(Protocol):
         ...
 
     def store_content_revision(self, revision: ContentRevision) -> None:
-        """Add a build of the content."""
+        """Add a build of the content, or keep the one that is there.
+
+        Two jobs can add the same build at the same time, each with its own
+        `built_at`. The time of the first one stays.
+
+        Raises:
+            ConflictError: The build that is there has other variants.
+        """
         ...
 
     def retrieve_content_revision(self, content_rev: str) -> ContentRevision:

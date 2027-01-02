@@ -449,7 +449,10 @@ class PostgresCatalogEntriesAdapter:
             row = revision.model_dump()
             if not insert_rows(connection, tables.content_revision, [row]):
                 known = read_content(connection, revision.content_rev)
-                check_equal(revision.content_rev, known, revision)
+                # Two jobs that add one build at once read different clocks.
+                check_equal(
+                    revision.content_rev, known.variants, revision.variants
+                )
 
     def retrieve_content_revision(self, content_rev: str) -> ContentRevision:
         """Return one build of the content."""

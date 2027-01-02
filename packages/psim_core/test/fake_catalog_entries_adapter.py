@@ -250,7 +250,9 @@ class FakeCatalogEntriesAdapter:
         self._instances[instance.instance_id] = instance
 
     def store_content_revision(self, revision: ContentRevision) -> None:
-        _add(self._contents, revision.content_rev, revision)
+        known = self._contents.setdefault(revision.content_rev, revision)
+        if known.variants != revision.variants:
+            raise ConflictError(f"{revision.content_rev} has other data")
 
     def retrieve_content_revision(self, content_rev: str) -> ContentRevision:
         return _get(self._contents, content_rev)
