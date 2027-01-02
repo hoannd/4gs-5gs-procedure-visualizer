@@ -14,7 +14,6 @@ import sys
 from collections.abc import Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from threading import Lock
 from typing import Any, Final
 
 from ruamel.yaml import YAML
@@ -26,9 +25,6 @@ TOOL_NAME: Final = "publish_lab_evidence.py"
 _CAPTURE_POINT: Final = "core"
 # What a handover sheet says when the trace has no key log.
 _NO_KEY: Final = "none"
-# The first `psim bind` of a build adds the build to the catalog. A second one
-# that does the same at that moment fails, so only one runs at a time.
-_BIND_LOCK: Final = Lock()
 
 
 class EvidenceError(Exception):
@@ -120,8 +116,7 @@ def approve_trace(
         environment, "detect", correlation_rev, f"--variant={variant}"
     )
     revision = f"--content-rev={content_rev}"
-    with _BIND_LOCK:
-        run_psim(environment, "bind", instance_id, revision)
+    run_psim(environment, "bind", instance_id, revision)
     run_psim(environment, "detail", instance_id)
     run_psim(
         environment,
