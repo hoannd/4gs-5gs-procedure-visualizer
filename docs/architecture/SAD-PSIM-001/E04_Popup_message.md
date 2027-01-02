@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Popup message |
-| Version | 1.29 |
+| Version | 1.30 |
 | Status | Approved |
-| Date | 2027-01-01 |
+| Date | 2027-01-02 |
 | Classification | Public |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -60,6 +60,7 @@
 | 1.27 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-086 | Platform Architect (Hoan) |
 | 1.28 | 2026-12-31 | Author Agent (Claude) | Bảng E4-7: tóm tắt của kết nối TLS lấy từ các đợt hoạt động | ADR-PSIM-085, 087, 089 đến 091 | Platform Architect (Hoan) |
 | 1.29 | 2027-01-01 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-092 đến 094 | Platform Architect (Hoan) |
+| 1.30 | 2027-01-02 | Author Agent (Claude) | Mục E.4.5: entry dài bắt đầu ở dạng thu gọn khi không IE nào ghép được | ADR-PSIM-095, 096 | Platform Architect (Hoan) |
 
 ---
 ## E.4 Popup message
@@ -268,7 +269,7 @@ Thân tab là một bảng, mỗi dòng một IE của entry, theo thứ tự c�
 | Instance | `attrs.instance` | GTPv2-C |
 | Kiểu JSON | `attrs.json_type` | SBI |
 
-Theo Bảng E4-5, cột "giá trị trong message này" là thứ biến bảng của spec thành một công cụ đọc message. Mỗi dòng ở một trong năm tình trạng của Bảng D5-7, và được vẽ theo cột "hiển thị" của bảng đó: giá trị, dòng mờ, cảnh báo, tên kèm byte thô, hoặc nhóm "không có trong entry" ở cuối. Một IE lặp lại hiện ba giá trị đầu; phần còn lại mở bằng một nút. Khi IE cha vắng, các dòng con được thu lại.
+Theo Bảng E4-5, cột "giá trị trong message này" là thứ biến bảng của spec thành một công cụ đọc message. Mỗi dòng ở một trong năm tình trạng của Bảng D5-7, và được vẽ theo cột "hiển thị" của bảng đó: giá trị, dòng mờ, cảnh báo, tên kèm byte thô, hoặc nhóm "không có trong entry" ở cuối. Một IE lặp lại hiện ba giá trị đầu; phần còn lại mở bằng một nút. Khi IE cha vắng, các dòng con được thu lại. Khi không IE nào của message ghép được, entry có hơn 1.000 dòng bắt đầu ở dạng thu gọn.
 
 Cột này cần `spec_ie`, nên nó có từ R1-15. Trước lúc đó, tab Spec chỉ hiện cấu trúc, và nói rõ rằng giá trị nằm ở tab Decoded, theo ADR-PSIM-015, điểm Y-3.
 

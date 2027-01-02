@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Kiến trúc frontend và Home |
-| Version | 1.29 |
+| Version | 1.30 |
 | Status | Approved |
-| Date | 2027-01-01 |
+| Date | 2027-01-02 |
 | Classification | Public |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -60,6 +60,7 @@
 | 1.27 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-086 | Platform Architect (Hoan) |
 | 1.28 | 2026-12-31 | Author Agent (Claude) | Chỗ của UE khi chưa chọn case, đường nối được tô đậm, viền của vùng đã đăng ký, công tắc, bề rộng của bản đồ, ô "Hiện NRF", token `journey` | ADR-PSIM-085, 087, 089 đến 091 | Platform Architect (Hoan) |
 | 1.29 | 2027-01-01 | Author Agent (Claude) | Nghĩa của `case` và `story`; bảng của case đổi chữ trước hoạt cảnh; trạng thái đi qua; danh sách `planned`; bốn dòng trước và sau; chỗ của tiêu điểm | ADR-PSIM-092 đến 094 | Platform Architect (Hoan) |
+| 1.30 | 2027-01-02 | Author Agent (Claude) | Bảng E1-5: tên của bước bắt đầu bằng chữ đang hiện | ADR-PSIM-095, 096 | Platform Architect (Hoan) |
 
 ---
 ## E.1 Kiến trúc frontend
@@ -270,7 +271,7 @@ Một sequence diagram là hình vẽ, và hình vẽ khó tiếp cận với ng
 
 | Nhu cầu | Biện pháp |
 |---|---|
-| Đọc diagram bằng trình đọc màn hình | Mỗi màn hình có một dạng danh sách song song với hình vẽ: các bước theo thứ tự, mỗi bước là một câu có đủ số bước, hai đầu, tên message và trạng thái binding. Người xem chuyển được giữa hình và danh sách |
+| Đọc diagram bằng trình đọc màn hình | Mỗi màn hình có một dạng danh sách song song với hình vẽ: các bước theo thứ tự, mỗi bước là một câu có đủ số bước, hai đầu, tên message và trạng thái binding. Người xem chuyển được giữa hình và danh sách. Trong hình, tên của bước bắt đầu bằng chữ đang hiện, theo đúng thứ tự |
 | Điều hướng bằng bàn phím | Phím mũi tên đi qua các bước, và tiêu điểm ở lại bước đang chọn; Enter đưa tiêu điểm vào popup; Escape đóng; Tab đi qua thanh công cụ. Bước đang chọn có viền rõ |
 | Không dựa riêng vào màu | Trạng thái binding có nét vẽ và biểu tượng riêng, theo Bảng C8-3. Trạng thái của UE có hình dạng và nhãn, theo Bảng D2-4 |
 | Tương phản | Màu chữ và nền đạt tỉ lệ tương phản của mức AA ở cả hai theme |

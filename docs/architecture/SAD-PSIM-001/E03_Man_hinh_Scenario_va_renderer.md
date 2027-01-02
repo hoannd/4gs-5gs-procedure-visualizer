@@ -7,9 +7,9 @@
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Màn hình Scenario và renderer |
-| Version | 1.29 |
+| Version | 1.30 |
 | Status | Approved |
-| Date | 2027-01-01 |
+| Date | 2027-01-02 |
 | Classification | Public |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(chưa xác định; dự án chưa có khung abstraction level)* |
@@ -60,6 +60,7 @@
 | 1.27 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-086 | Platform Architect (Hoan) |
 | 1.28 | 2026-12-31 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-085, 087, 089 đến 091 | Platform Architect (Hoan) |
 | 1.29 | 2027-01-01 | Author Agent (Claude) | Đồng bộ phiên bản; nội dung part này không đổi | ADR-PSIM-092 đến 094 | Platform Architect (Hoan) |
+| 1.30 | 2027-01-02 | Author Agent (Claude) | Mục E.3.1: tên trạng thái của UE cũng nới cột | ADR-PSIM-095, 096 | Platform Architect (Hoan) |
 
 ---
 ## E.3 Màn hình Scenario và sequence diagram renderer
@@ -111,7 +112,7 @@ Theo Hình E3-1, tuỳ chỉnh của người xem chỉ đi vào bước 1. Ẩn
 
 Theo Bảng E3-1, bề ngang do mũi tên quyết định, còn hộp chữ thì theo bề ngang đã có. Thứ tự đó tránh một vòng lặp: nếu cả hai cùng nới cột, một ghi chú dài sẽ kéo giãn cả diagram.
 
-Tên timer cũng nới cột, để không từ nào bị cắt. Từ quá dài trong hộp được cắt sau dấu gạch nối, gạch dưới hoặc gạch chéo.
+Tên timer và tên trạng thái của UE cũng nới cột, để không từ nào bị cắt. Từ quá dài trong hộp được cắt sau dấu gạch nối, gạch dưới hoặc gạch chéo.
 
 Thuật toán của chiều ngang chạy hai lượt. Lượt đầu xét các mũi tên nối hai cột kề nhau và đặt khoảng cách cho từng cặp. Lượt thứ hai xét các mũi tên vượt nhiều cột, theo thứ tự từ ngắn tới dài, và nới thêm khi cần. Chiều dọc chỉ cần một lượt: cộng dồn chiều cao của các hàng. Chi phí là tuyến tính theo số step.
 

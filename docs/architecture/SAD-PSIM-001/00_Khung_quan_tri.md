@@ -9,9 +9,9 @@ Khối dưới đây theo định dạng lõi của PROP-FM-001 §6.2. File này
 | Document ID | SAD-PSIM-001 |
 | Document Class | Design |
 | Title | Giải pháp kiến trúc chi tiết cho 4G EPS and 5GS Procedures Visualizer — Khung quản trị bộ tài liệu |
-| Version | 1.29 |
+| Version | 1.30 |
 | Status | Approved |
-| Date | 2027-01-01 |
+| Date | 2027-01-02 |
 | Classification | Public |
 | Phase | — *(chưa xác định; dự án chưa có mô hình phase)* |
 | Abstraction Level | — *(không áp dụng; file quản trị của bộ tài liệu)* |
@@ -60,6 +60,7 @@ Khối dưới đây theo định dạng lõi của PROP-FM-001 §6.2. File này
 | 1.27 | 2026-12-31 | Author Agent (Claude) | Thêm dòng ADR-86 vào decision log, dòng 1.27 vào Bảng 0-5; cập nhật Bảng 0-1 | ADR-PSIM-086 | Platform Architect (Hoan) |
 | 1.28 | 2026-12-31 | Author Agent (Claude) | Thêm ba dòng ADR-89 đến ADR-91 vào decision log, bổ sung dòng ADR-87, thêm dòng 1.28 vào Bảng 0-5; cập nhật Bảng 0-1 | ADR-PSIM-085, 087, 089 đến 091 | Platform Architect (Hoan) |
 | 1.29 | 2027-01-01 | Author Agent (Claude) | Thêm ba dòng ADR-92 đến ADR-94 vào decision log, dòng 1.29 vào Bảng 0-5; cập nhật Bảng 0-1 | ADR-PSIM-092 đến 094 | Platform Architect (Hoan) |
+| 1.30 | 2027-01-02 | Author Agent (Claude) | Thêm hai dòng ADR-95 và ADR-96 vào decision log, dòng 1.30 vào Bảng 0-5; cập nhật Bảng 0-1 | ADR-PSIM-095, 096 | Platform Architect (Hoan) |
 
 ---
 
@@ -82,8 +83,8 @@ Bảng 0-1 liệt kê các trường và giá trị dùng chung của bộ tài 
 | Document ID | SAD-PSIM-001 | Giống nhau. Anh đã chốt ở X-7 ngày 2026-11-28 |
 | Document Class | Design | Giống nhau |
 | Classification | Public | Giống nhau; từ bản 1.24, theo CL-1. Tới bản 1.23 là Internal |
-| Version | 1.29 | Giống nhau; cả bộ có một phiên bản, theo PROP-FM-001 §7.4 |
-| Status | Approved | Giống nhau; Anh duyệt bản 1.0, bản 1.1 và các thay đổi của bản 1.2 ngày 2026-12-25; các thay đổi của bản 1.3, bản 1.4, bản 1.5, bản 1.6, bản 1.7, bản 1.8, bản 1.9, bản 1.10, bản 1.11, bản 1.12, bản 1.13, bản 1.14 và bản 1.15 ngày 2026-12-28; các thay đổi của bản 1.16, bản 1.17, bản 1.18 và bản 1.19 ngày 2026-12-29; các quyết định của bản 1.20 cùng ngày, và lời văn của bản đó ngày 2026-12-30, khi merge; các quyết định của bản 1.21 ngày 2026-12-29 và 2026-12-30, và lời văn của bản đó ngày 2026-12-30, khi merge; các quyết định của bản 1.22 ngày 2026-12-30, và lời văn của bản đó cùng ngày, khi merge; các quyết định của bản 1.23 ngày 2026-12-30 và 2026-12-31, và lời văn của bản đó ngày 2026-12-31, khi merge; bản 1.24 ngày 2026-12-31, khi merge; các quyết định của bản 1.25 cùng ngày, và lời văn của bản đó cùng ngày, khi merge; các quyết định của bản 1.26 cùng ngày, và lời văn của bản đó cùng ngày, khi merge; các quyết định của bản 1.27 cùng ngày, và lời văn của bản đó cùng ngày, khi merge; các quyết định của bản 1.28 cùng ngày, và lời văn của bản đó ngày 2027-01-01, khi merge; các quyết định của bản 1.29 ngày 2027-01-01, và lời văn của bản đó được duyệt khi merge, theo PF-6 |
+| Version | 1.30 | Giống nhau; cả bộ có một phiên bản, theo PROP-FM-001 §7.4 |
+| Status | Approved | Giống nhau; Anh duyệt bản 1.0, bản 1.1 và các thay đổi của bản 1.2 ngày 2026-12-25; các thay đổi của bản 1.3, bản 1.4, bản 1.5, bản 1.6, bản 1.7, bản 1.8, bản 1.9, bản 1.10, bản 1.11, bản 1.12, bản 1.13, bản 1.14 và bản 1.15 ngày 2026-12-28; các thay đổi của bản 1.16, bản 1.17, bản 1.18 và bản 1.19 ngày 2026-12-29; các quyết định của bản 1.20 cùng ngày, và lời văn của bản đó ngày 2026-12-30, khi merge; các quyết định của bản 1.21 ngày 2026-12-29 và 2026-12-30, và lời văn của bản đó ngày 2026-12-30, khi merge; các quyết định của bản 1.22 ngày 2026-12-30, và lời văn của bản đó cùng ngày, khi merge; các quyết định của bản 1.23 ngày 2026-12-30 và 2026-12-31, và lời văn của bản đó ngày 2026-12-31, khi merge; bản 1.24 ngày 2026-12-31, khi merge; các quyết định của bản 1.25 cùng ngày, và lời văn của bản đó cùng ngày, khi merge; các quyết định của bản 1.26 cùng ngày, và lời văn của bản đó cùng ngày, khi merge; các quyết định của bản 1.27 cùng ngày, và lời văn của bản đó cùng ngày, khi merge; các quyết định của bản 1.28 cùng ngày, và lời văn của bản đó ngày 2027-01-01, khi merge; các quyết định của bản 1.29 ngày 2027-01-01, và lời văn của bản đó cùng ngày, khi merge; các quyết định của bản 1.30 ngày 2027-01-01 và 2027-01-02, và lời văn của bản đó được duyệt khi merge, theo PF-6 |
 | Part | Vị trí đọc, dạng n of 50 | Đổi theo file |
 | Sections In This Part | Dải mục con của file | Đổi theo file |
 | Depends On | Các part phải viết trước, ghi bằng mã file | Đổi theo file |
@@ -322,6 +323,8 @@ Bảng 0-4 liệt kê các quyết định. Cách đọc: cột "Giá trị đã
 | ADR-92 | Hoạt cảnh của story và bảng của case | Duyệt cả tám điểm ST-1 đến ST-8 của ADR-PSIM-092, tên của 30 biến thể đang soạn, và câu về RRC_INACTIVE | 2027-01-01 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
 | ADR-93 | Luật của phép bind thử | Duyệt cả bốn điểm T-1 đến T-4 của ADR-PSIM-093 | 2027-01-01 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
 | ADR-94 | Gán response theo request của nó | Duyệt ba luật AN-1 đến AN-3 của ADR-PSIM-094 | 2027-01-01 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-95 | Cài và cập nhật máy chủ bằng một lệnh | Duyệt cả bảy điểm SV-1 đến SV-7 của ADR-PSIM-095 | 2027-01-01 | Owner duyệt trên thẻ quyết định; ghi ở đầu ADR |
+| ADR-96 | Trình duyệt đích và phép kiểm tiếp cận của Viewer | Duyệt cả bảy điểm TB-1 đến TB-7 của ADR-PSIM-096; TB-1 đóng PD-13 | TB-1 ngày 2027-01-01; TB-2 đến TB-7 ngày 2027-01-02 | Owner viết câu trả lời cho PD-13 trong project chat, và duyệt các điểm còn lại trên thẻ quyết định; ghi ở đầu ADR |
 | APR-1 | Nội dung của SAD-PSIM-001 và IMP-PSIM-001 | Duyệt toàn bộ nội dung bản 0.2 của hai tài liệu; phát hành thành bản 1.0 theo PROP-FM-001 §7.3 | 2026-12-25 | Lời nhắn của Owner: "Duyệt toàn bộ nội dung của hai tài liệu IMP-PSIM-001 và SAD-PSIM-001" |
 
 Bảng 0-4 có một chỗ cần nói rõ cách tôi hiểu. Ở X-4, Anh duyệt quy trình "tôi đề xuất story, Anh duyệt trước khi tôi viết band F". Cùng lúc, Anh yêu cầu viết đủ 50 part rồi mới giao. Tôi hiểu như sau: story của từng miền được viết ngay trong các part của band F và mang nhãn **Đề xuất — chờ duyệt**. Khi Anh sửa story, tôi patch các part đó.
@@ -384,8 +387,9 @@ Bảng 0-5 ghi các phiên bản của cả bộ tài liệu. Cách đọc: mỗ
 | 1.27 | 2026-12-31 | Vá theo ADR-PSIM-086, duyệt trước khi bản 1.26 được merge nhưng chưa kịp vào bản đó: nội dung của case 11, và message mở đầu của họ `4g/attach`. 4 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | ADR-PSIM-086 |
 | 1.28 | 2026-12-31 | Vá theo ba ADR duyệt sau bản 1.27, là 089 đến 091, và hai phần để lại của ADR-PSIM-085 (VC-5) và ADR-PSIM-087 (CR-7 đến CR-10): story và hai bản đồ của màn hình Home, tóm tắt của kết nối TLS không đọc được, phiên bản Wireshark trong pack, điều kiện mới của 5g/1d. 10 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | ADR-PSIM-085, 087, 089 đến 091 |
 | 1.29 | 2027-01-01 | Vá theo ba ADR duyệt sau bản 1.28: hoạt cảnh của story và bảng của case ở màn hình Home, luật của phép bind thử, và cách gán response theo request của nó. 5 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | ADR-PSIM-092 đến 094 |
+| 1.30 | 2027-01-02 | Vá theo hai ADR duyệt sau bản 1.29: cài, sửa và nâng cấp máy chủ bằng một lệnh; trình duyệt đích, phép kiểm tiếp cận và ba chỗ của giao diện đi cùng nó. 7 part đổi nội dung, 2 part ghi lại việc duyệt, các part khác chỉ đồng bộ phiên bản | ADR-PSIM-095, 096 |
 
-Theo Bảng 0-5, bộ tài liệu có ba mươi mốt phiên bản. Bản 1.0 là đường gốc để implement; mọi thay đổi sau đó là một bản vá 1.1 trở đi. Bản 0.2 đi theo cách patch-don't-rewrite: mỗi part ghi thay đổi của riêng nó ở một dòng của Revision History, và bản ghi của cả bộ nằm ở `A01`.
+Theo Bảng 0-5, bộ tài liệu có ba mươi hai phiên bản. Bản 1.0 là đường gốc để implement; mọi thay đổi sau đó là một bản vá 1.1 trở đi. Bản 0.2 đi theo cách patch-don't-rewrite: mỗi part ghi thay đổi của riêng nó ở một dòng của Revision History, và bản ghi của cả bộ nằm ở `A01`.
 
 ## 7. Sáu phép kiểm tuân thủ
 
